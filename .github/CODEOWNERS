@@ -78,6 +78,7 @@ ui/pages/notifications/**                                         @MetaMask/enga
 ui/pages/notification-details/**                                  @MetaMask/engagement
 ui/pages/notifications-settings/**                                @MetaMask/engagement
 ui/helpers/utils/notification.util.ts                             @MetaMask/engagement
+app/scripts/lib/segment/README.md                                 @MetaMask/engagement
 
 # Accounts team is responsible for code related with: Snap accounts,
 # Multichain accounts, Authentication, Backup and sync, Hardware Wallets
