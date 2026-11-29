@@ -1,7 +1,7 @@
 import React from 'react';
 import classnames from 'clsx';
 import PropTypes from 'prop-types';
-import { Box } from '@metamask/design-system-react';
+import { Box, twMerge } from '@metamask/design-system-react';
 import {
   Color,
   FONT_WEIGHT,
@@ -84,6 +84,37 @@ function spacingClass(prefix, value) {
 }
 
 /**
+ * Converts a legacy Box responsive spacing value (number or array) to Tailwind
+ * classes. Array index maps to breakpoints: 0=base, 1=sm, 2=md, 3=lg.
+ *
+ * @param {string} prefix - Tailwind prefix (e.g. 'p', 'm')
+ * @param {number|string|Array<number|string>|undefined|null} value - Spacing value
+ * @returns {string|undefined} Tailwind class string
+ */
+function responsiveSpacingClass(prefix, value) {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (Array.isArray(value)) {
+    const breakpointPrefixes = [null, 'sm', 'md', 'lg'];
+    return value
+      .map((entry, index) => {
+        const cls = spacingClass(prefix, entry);
+        if (!cls) {
+          return undefined;
+        }
+        const breakpoint = breakpointPrefixes[index];
+        return breakpoint ? `${breakpoint}:${cls}` : cls;
+      })
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  return spacingClass(prefix, value);
+}
+
+/**
  * @deprecated `<Typography />` has been deprecated in favor of the `<Text />` component in ./ui/components/component-library/text/text.js
  *
  * See storybook documentation for Text here https://metamask.github.io/metamask-storybook/?path=/docs/components-componentlibrary-text--default-story#text
@@ -136,17 +167,42 @@ export default function Typography({
     Tag = H6;
   }
 
-  const { className: boxPropsClassName, ...restBoxProps } = boxProps;
+  const {
+    className: boxPropsClassName,
+    margin: boxMargin,
+    marginTop: boxMarginTop,
+    marginRight: boxMarginRight,
+    marginBottom: boxMarginBottom,
+    marginLeft: boxMarginLeft,
+    padding: boxPadding,
+    paddingTop: boxPaddingTop,
+    paddingRight: boxPaddingRight,
+    paddingBottom: boxPaddingBottom,
+    paddingLeft: boxPaddingLeft,
+    ...restBoxProps
+  } = boxProps;
 
+  // Match legacy Box spread order: Typography margins first, then boxProps
+  // (including responsive arrays) so boxProps can override via twMerge.
   return (
     <Box
       asChild
-      className={classnames(
-        spacingClass('m', margin),
-        spacingClass('mt', marginTop),
-        spacingClass('mr', marginRight),
-        spacingClass('mb', marginBottom),
-        spacingClass('ml', marginLeft),
+      className={twMerge(
+        responsiveSpacingClass('m', margin),
+        responsiveSpacingClass('mt', marginTop),
+        responsiveSpacingClass('mr', marginRight),
+        responsiveSpacingClass('mb', marginBottom),
+        responsiveSpacingClass('ml', marginLeft),
+        responsiveSpacingClass('m', boxMargin),
+        responsiveSpacingClass('mt', boxMarginTop),
+        responsiveSpacingClass('mr', boxMarginRight),
+        responsiveSpacingClass('mb', boxMarginBottom),
+        responsiveSpacingClass('ml', boxMarginLeft),
+        responsiveSpacingClass('p', boxPadding),
+        responsiveSpacingClass('pt', boxPaddingTop),
+        responsiveSpacingClass('pr', boxPaddingRight),
+        responsiveSpacingClass('pb', boxPaddingBottom),
+        responsiveSpacingClass('pl', boxPaddingLeft),
         boxPropsClassName,
       )}
       {...restBoxProps}
