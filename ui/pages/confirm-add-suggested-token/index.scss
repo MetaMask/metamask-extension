@@ -41,11 +41,6 @@
     text-overflow: ellipsis;
   }
 
-  &__token-icon {
-    margin-right: 12px;
-    flex: 0 0 auto;
-  }
-
   &.page-container {
     transition: margin-top 0.3s ease-in-out, margin-bottom 0.3s ease-in-out;
   }

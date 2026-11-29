@@ -48,32 +48,8 @@
     color: var(--color-warning-default);
   }
 
-  &__cached-secondary-balance {
-    @include design-system.Paragraph;
-
-    color: var(--color-warning-muted);
-  }
-
-  &__secondary-balance {
-    @include design-system.Paragraph;
-
-    color: var(--color-text-alternative);
-  }
-
-
   &__button:last-of-type {
     margin-right: 0;
-  }
-
-  &__circle {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 36px;
-    width: 36px;
-    background: var(--color-primary-default);
-    border-radius: 18px;
-    margin-top: 6px;
   }
 }
 
@@ -103,12 +79,6 @@
     color: var(--color-text-default);
     width: 100%;
     justify-content: center;
-  }
-
-  &__secondary-balance {
-    @include design-system.H5;
-
-    color: var(--color-text-alternative);
   }
 
   &__button:last-of-type {

@@ -51,10 +51,6 @@
     align-self: flex-start;
   }
 
-  &__nft-tokenid {
-    @include design-system.H7;
-  }
-
   &__nft-remove-tooltip {
     background-color: black;
     color: white;

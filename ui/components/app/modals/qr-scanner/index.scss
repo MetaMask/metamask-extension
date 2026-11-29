@@ -42,23 +42,6 @@
     }
   }
 
-  &__footer {
-    padding: 20px;
-    flex-direction: row;
-    display: flex;
-
-    button {
-      margin-right: 15px;
-    }
-
-    button:last-of-type {
-      margin-right: 0;
-      background-color: var(--color-primary-default);
-      border: none;
-      color: var(--color-primary-inverse);
-    }
-  }
-
   &__close::after {
     content: '\00D7';
     font-size: 35px;

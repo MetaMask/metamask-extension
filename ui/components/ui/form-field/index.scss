@@ -14,16 +14,6 @@
     align-self: center;
   }
 
-  &__heading-title {
-    &__tooltip {
-      width: 180px;
-
-      &__warning-icon {
-        color: var(--color-error-default) !important;
-      }
-    }
-  }
-
   &__error,
   &__error h6 {
     color: var(--color-error-default) !important;

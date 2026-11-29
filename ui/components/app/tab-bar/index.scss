@@ -57,19 +57,6 @@
         }
       }
 
-      &__description {
-        display: none;
-
-        @include design-system.screen-sm-max {
-          @include design-system.H6;
-
-          display: block;
-          font-weight: 300;
-          margin-top: 8px;
-          min-height: 14px;
-        }
-      }
-
       &__icon {
         display: flex;
         justify-content: center;
@@ -99,9 +86,5 @@
         background-color: var(--color-primary-muted);
       }
     }
-  }
-
-  &__grow-tab {
-    flex-grow: 1;
   }
 }

@@ -49,18 +49,6 @@
     font-size: 14px !important;
   }
 
-  &__avatar {
-    margin-inline-end: 2px;
-  }
-
-  &__selected-indicator {
-    width: 4px;
-    height: calc(100% - 8px);
-    position: absolute;
-    top: 4px;
-    left: 4px;
-  }
-
   &__content {
     overflow: hidden;
     flex: 1;
