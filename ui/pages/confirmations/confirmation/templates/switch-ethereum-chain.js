@@ -1,10 +1,10 @@
 import { providerErrors } from '@metamask/rpc-errors';
+import { TextVariant } from '@metamask/design-system-react';
 import {
   JustifyContent,
   SEVERITIES,
   TextAlign,
   TextColor,
-  TextVariant,
 } from '../../../../helpers/constants/design-system';
 
 const PENDING_TX_DROP_NOTICE = {
@@ -37,7 +37,7 @@ function getValues(pendingApproval, t, actions) {
         key: 'title',
         children: t('switchEthereumChainConfirmationTitle'),
         props: {
-          variant: TextVariant.headingMd,
+          variant: TextVariant.HeadingMd,
           textAlign: TextAlign.Center,
           fontWeight: 'normal',
           margin: [0, 0, 2],
@@ -49,7 +49,7 @@ function getValues(pendingApproval, t, actions) {
         key: 'description',
         children: t('switchEthereumChainConfirmationDescription'),
         props: {
-          variant: TextVariant.bodySm,
+          variant: TextVariant.BodySm,
           color: TextColor.textAlternative,
           textAlign: TextAlign.Center,
           padding: [0, 4, 0, 4],
