@@ -32,6 +32,19 @@ describe('preventScssFileAdditions()', (): void => {
     expect(hasRulePassed).toBe(true);
   });
 
+  it('should pass when renaming an existing SCSS file', (): void => {
+    const testDiff = `
+diff --git a/ui/components/app/button/button.scss b/ui/components/app/new-button/new-button.scss
+similarity index 100%
+rename from ui/components/app/button/button.scss
+rename to ui/components/app/new-button/new-button.scss
+`;
+
+    const hasRulePassed = preventScssFileAdditions(testDiff);
+
+    expect(hasRulePassed).toBe(true);
+  });
+
   it('should pass when creating a new TS file', (): void => {
     const testDiff = [
       generateModifyFilesDiff('new-file.ts', 'foo', 'bar'),

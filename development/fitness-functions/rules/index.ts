@@ -26,7 +26,7 @@ const RULES: IRule[] = [
     name: "Don't add new SCSS files",
     fn: preventScssFileAdditions,
     errorMessage:
-      'The diff includes a newly created SCSS file. Please use Tailwind CSS utility classes instead.',
+      'The diff includes a newly created SCSS file. Please use Tailwind CSS utility classes instead. See: https://github.com/MetaMask/metamask-extension/blob/main/docs/tailwind-css-guide.md',
   },
 ];
 
