@@ -36,6 +36,15 @@ function mapBackgroundColorToClass(value) {
   return `bg-${value}`;
 }
 
+/**
+ * @param {object} props - Card props
+ * @param {boolean} [props.border] - Whether to show a border
+ * @param {string} [props.backgroundColor] - Legacy BackgroundColor value
+ * @param {number|string} [props.padding] - Default padding token
+ * @param {React.ReactNode} props.children - Card content
+ * @param {string} [props.className] - Optional extra class names
+ * @returns {React.ReactElement} Card
+ */
 const Card = ({
   border = true,
   backgroundColor = BackgroundColor.backgroundDefault,
@@ -78,7 +87,7 @@ Card.propTypes = {
   /**
    * The content of the Card
    */
-  children: PropTypes.node,
+  children: PropTypes.node.isRequired,
   /**
    * Additional className to assign the Card component
    */

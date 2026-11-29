@@ -42,10 +42,10 @@ exports[`SnapsSection renders section for typed sign request 1`] = `
           style="overflow-y: auto;"
         >
           <div
-            class="box snap-ui-renderer__container box--display-flex box--flex-direction-column"
+            class="mm-box snap-ui-renderer__container mm-box--display-flex mm-box--flex-direction-column"
           >
             <div
-              class="box snap-ui-renderer__panel box--display-flex box--flex-direction-column box--justify-content-flex-start box--color-text-default"
+              class="mm-box snap-ui-renderer__panel mm-box--display-flex mm-box--flex-direction-column mm-box--justify-content-flex-start mm-box--color-text-default"
             >
               <p
                 class="mm-box mm-text snap-ui-renderer__text mm-text--body-md mm-text--font-weight-normal mm-text--overflow-wrap-break-word mm-box--color-inherit"
@@ -103,10 +103,10 @@ exports[`SnapsSection renders section personal sign request 1`] = `
           style="overflow-y: auto;"
         >
           <div
-            class="box snap-ui-renderer__container box--display-flex box--flex-direction-column"
+            class="mm-box snap-ui-renderer__container mm-box--display-flex mm-box--flex-direction-column"
           >
             <div
-              class="box snap-ui-renderer__panel box--display-flex box--flex-direction-column box--justify-content-flex-start box--color-text-default"
+              class="mm-box snap-ui-renderer__panel mm-box--display-flex mm-box--flex-direction-column mm-box--justify-content-flex-start mm-box--color-text-default"
             >
               <p
                 class="mm-box mm-text snap-ui-renderer__text mm-text--body-md mm-text--font-weight-normal mm-text--overflow-wrap-break-word mm-box--color-inherit"

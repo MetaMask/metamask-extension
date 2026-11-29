@@ -7,10 +7,10 @@ exports[`CollapsibleSection can expand 1`] = `
     style="overflow-y: auto;"
   >
     <div
-      class="box snap-ui-renderer__container box--display-flex box--flex-direction-column"
+      class="mm-box snap-ui-renderer__container mm-box--display-flex mm-box--flex-direction-column"
     >
       <div
-        class="box snap-ui-renderer__panel box--display-flex box--flex-direction-column box--justify-content-flex-start box--color-text-default"
+        class="mm-box snap-ui-renderer__panel mm-box--display-flex mm-box--flex-direction-column mm-box--justify-content-flex-start mm-box--color-text-default"
       >
         <div
           class="mm-box snap-ui-renderer__collapsible-section mm-box--display-flex mm-box--flex-direction-column mm-box--background-color-background-default mm-box--rounded-lg"
