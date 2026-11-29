@@ -9,6 +9,7 @@ import {
   parseBaselineKey,
   parseJsonc,
   selectorTokens,
+  splitTopLevelSelector,
 } from './unused-css-lib';
 
 describe('selectorTokens', () => {
@@ -28,6 +29,45 @@ describe('selectorTokens', () => {
     expect(selectorTokens('.mm-box--sm\\:padding-0')).toStrictEqual([
       'mm-box--sm',
     ]);
+  });
+});
+
+describe('splitTopLevelSelector', () => {
+  it('splits on top-level commas and trims the parts', () => {
+    expect(splitTopLevelSelector('.a, .b ,\n.c')).toStrictEqual([
+      '.a',
+      '.b',
+      '.c',
+    ]);
+  });
+
+  it('keeps commas inside functional pseudo-classes intact', () => {
+    expect(
+      splitTopLevelSelector(':root:has(.cta-footer, .multichain-page-footer)'),
+    ).toStrictEqual([':root:has(.cta-footer, .multichain-page-footer)']);
+    expect(
+      splitTopLevelSelector(
+        '.x:not(.multichain-network-list-item--selected, .multichain-network-list-item--disabled), .y',
+      ),
+    ).toStrictEqual([
+      '.x:not(.multichain-network-list-item--selected, .multichain-network-list-item--disabled)',
+      '.y',
+    ]);
+  });
+
+  it('keeps commas inside attribute selectors intact', () => {
+    expect(splitTopLevelSelector('[data-x="a,b"], .c')).toStrictEqual([
+      '[data-x="a,b"]',
+      '.c',
+    ]);
+  });
+
+  it('does not split on escaped commas', () => {
+    expect(splitTopLevelSelector('.a\\,b, .c')).toStrictEqual(['.a\\,b', '.c']);
+  });
+
+  it('drops empty parts', () => {
+    expect(splitTopLevelSelector('.a,, .b')).toStrictEqual(['.a', '.b']);
   });
 });
 

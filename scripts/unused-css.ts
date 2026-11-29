@@ -35,6 +35,7 @@ import {
   parseBaselineKey,
   parseJsonc,
   selectorTokens,
+  splitTopLevelSelector,
   type DynamicFragments,
 } from './unused-css-lib';
 
@@ -249,7 +250,7 @@ async function compileEntryStylesheet(): Promise<{
   }
   const sources = result.sourceMap.sources.map((source) => {
     if (source.startsWith('file://')) {
-      return decodeURIComponent(source.slice('file://'.length));
+      return fileURLToPath(source);
     }
     // The entry itself is inlined as a data URI because it is compiled from a
     // file path; map it back to the real file.
@@ -300,7 +301,9 @@ function parseWithSourceMap(
       const original =
         start && node.source?.input.origin(start.line, start.column);
       if (original && typeof original === 'object' && original.file) {
-        file = decodeURIComponent(original.file.replace(/^file:\/\//u, ''));
+        file = original.file.startsWith('file://')
+          ? fileURLToPath(original.file)
+          : original.file;
         line = original.line ?? null;
         column = original.column ?? null;
       }
@@ -359,7 +362,7 @@ function collectRepoTokens(): Set<string> {
   return tokens;
 }
 
-/** Custom property names referenced anywhere in content files or the CSS itself. */
+/** Custom property names referenced in content files or via `var()` in the compiled CSS. */
 function collectReferencedCustomProperties(
   contentFiles: string[],
   css: string,
@@ -377,8 +380,12 @@ function collectReferencedCustomProperties(
       referenced.add(match[0]);
     }
   }
-  for (const match of css.matchAll(pattern)) {
-    referenced.add(match[0]);
+  // In CSS only a `var()` call references a custom property; counting the
+  // declarations too would make every rule that sets a custom property count
+  // as referenced by itself.
+  const varPattern = /\bvar\(\s*(--[a-zA-Z0-9-]+)/gu;
+  for (const match of css.matchAll(varPattern)) {
+    referenced.add(match[1]);
   }
   return referenced;
 }
@@ -438,10 +445,7 @@ async function analyze(): Promise<Analysis> {
     const lineText = readSourceLine(file, line);
     const placeholderOrigin = lineText.trim().startsWith('%');
     const interpolated = lineText.includes('#{');
-    const selectorParts = node.selector
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean);
+    const selectorParts = splitTopLevelSelector(node.selector);
     const rejectedParts = selectorParts.filter((part) => rejectedSet.has(part));
     const declarations: string[] = [];
     node.walkDecls((decl) => {

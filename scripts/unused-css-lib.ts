@@ -39,6 +39,38 @@ export function selectorTokens(selector: string): string[] {
   );
 }
 
+/**
+ * Split a selector list on its top-level commas, trimming each part. Commas
+ * inside functional pseudo-classes (`:has()`, `:not()`, `:is()`) and inside
+ * attribute selectors are kept intact so every part matches the selector
+ * strings PurgeCSS reports as rejected.
+ */
+export function splitTopLevelSelector(selector: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let depth = 0;
+  let escaped = false;
+  for (const char of selector) {
+    if (char === ',' && depth === 0 && !escaped) {
+      parts.push(current.trim());
+      current = '';
+    } else {
+      current += char;
+      if (escaped) {
+        escaped = false;
+      } else if (char === '\\') {
+        escaped = true;
+      } else if (char === '(' || char === '[') {
+        depth += 1;
+      } else if (char === ')' || char === ']') {
+        depth = Math.max(depth - 1, 0);
+      }
+    }
+  }
+  parts.push(current.trim());
+  return parts.filter(Boolean);
+}
+
 /** Remove a trailing/leading separator so fragments align on class boundaries. */
 function normalizeFragmentEdge(fragment: string): string {
   return fragment
