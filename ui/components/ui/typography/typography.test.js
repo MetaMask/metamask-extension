@@ -58,4 +58,24 @@ describe('Typography', () => {
     expect(container.querySelector('label')).toBeDefined();
     expect(getByText('label')).toBeDefined();
   });
+
+  it('converts legacy boxProps spacing arrays to responsive Tailwind classes', () => {
+    const { container } = render(
+      <Typography boxProps={{ margin: [0, 0, 2], padding: [0, 4, 0, 4] }}>
+        Test type
+      </Typography>,
+    );
+
+    expect(container.firstChild).toHaveClass(
+      'm-0',
+      'sm:m-0',
+      'md:m-2',
+      'mt-1',
+      'mb-1',
+      'p-0',
+      'sm:p-4',
+      'md:p-0',
+      'lg:p-4',
+    );
+  });
 });

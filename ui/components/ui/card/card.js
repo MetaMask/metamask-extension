@@ -39,13 +39,17 @@ function mapBackgroundColorToClass(value) {
 const Card = ({
   border = true,
   backgroundColor = BackgroundColor.backgroundDefault,
+  padding = 4,
   children,
   className,
   ...props
 }) => (
   <Box
+    // The default padding must be a Box prop, not a `p-4` class: the Box
+    // twMerges prop-generated classes before `className`, so a `p-4` class
+    // would override caller-provided directional padding props.
+    padding={padding}
     className={classnames(
-      'p-4',
       border && 'border border-solid border-muted rounded-md',
       mapBackgroundColorToClass(backgroundColor),
       className,
@@ -67,6 +71,11 @@ Card.propTypes = {
    * Defaults to Color.backgroundDefault
    */
   backgroundColor: PropTypes.oneOf(Object.values(BackgroundColor)),
+  /**
+   * The padding of the card
+   * Defaults to 4
+   */
+  padding: PropTypes.number,
   /**
    * The content of the Card
    */

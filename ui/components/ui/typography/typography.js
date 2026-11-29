@@ -84,6 +84,37 @@ function spacingClass(prefix, value) {
 }
 
 /**
+ * Converts a legacy Box responsive spacing value (number or array) to Tailwind
+ * classes. Array index maps to breakpoints: 0=base, 1=sm, 2=md, 3=lg.
+ *
+ * @param {string} prefix - Tailwind prefix (e.g. 'p')
+ * @param {number|string|Array<number|string>|undefined|null} value - Spacing value
+ * @returns {string|undefined} Tailwind class string
+ */
+function responsiveSpacingClass(prefix, value) {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (Array.isArray(value)) {
+    const breakpointPrefixes = [null, 'sm', 'md', 'lg'];
+    return value
+      .map((entry, index) => {
+        const cls = spacingClass(prefix, entry);
+        if (!cls) {
+          return undefined;
+        }
+        const breakpoint = breakpointPrefixes[index];
+        return breakpoint ? `${breakpoint}:${cls}` : cls;
+      })
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  return spacingClass(prefix, value);
+}
+
+/**
  * @deprecated `<Typography />` has been deprecated in favor of the `<Text />` component in ./ui/components/component-library/text/text.js
  *
  * See storybook documentation for Text here https://metamask.github.io/metamask-storybook/?path=/docs/components-componentlibrary-text--default-story#text
@@ -136,17 +167,39 @@ export default function Typography({
     Tag = H6;
   }
 
-  const { className: boxPropsClassName, ...restBoxProps } = boxProps;
+  // Legacy boxProps spacing props (including responsive arrays) take
+  // precedence over the dedicated margin props, matching the old spread order.
+  // MMDS Box only understands single spacing tokens, so convert the spacing
+  // values to Tailwind classes here instead of spreading them.
+  const {
+    className: boxPropsClassName,
+    margin: boxMargin,
+    marginTop: boxMarginTop,
+    marginRight: boxMarginRight,
+    marginBottom: boxMarginBottom,
+    marginLeft: boxMarginLeft,
+    padding: boxPadding,
+    paddingTop: boxPaddingTop,
+    paddingRight: boxPaddingRight,
+    paddingBottom: boxPaddingBottom,
+    paddingLeft: boxPaddingLeft,
+    ...restBoxProps
+  } = boxProps;
 
   return (
     <Box
       asChild
       className={classnames(
-        spacingClass('m', margin),
-        spacingClass('mt', marginTop),
-        spacingClass('mr', marginRight),
-        spacingClass('mb', marginBottom),
-        spacingClass('ml', marginLeft),
+        responsiveSpacingClass('m', boxMargin ?? margin),
+        responsiveSpacingClass('mt', boxMarginTop ?? marginTop),
+        responsiveSpacingClass('mr', boxMarginRight ?? marginRight),
+        responsiveSpacingClass('mb', boxMarginBottom ?? marginBottom),
+        responsiveSpacingClass('ml', boxMarginLeft ?? marginLeft),
+        responsiveSpacingClass('p', boxPadding),
+        responsiveSpacingClass('pt', boxPaddingTop),
+        responsiveSpacingClass('pr', boxPaddingRight),
+        responsiveSpacingClass('pb', boxPaddingBottom),
+        responsiveSpacingClass('pl', boxPaddingLeft),
         boxPropsClassName,
       )}
       {...restBoxProps}

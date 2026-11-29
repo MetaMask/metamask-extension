@@ -1,0 +1,11 @@
+.snap-result {
+  .page-container__footer {
+    width: 100%;
+    border-top: 0;
+  }
+
+  &__content {
+    flex: 1 1 auto;
+    overflow-y: auto;
+  }
+}

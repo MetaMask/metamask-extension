@@ -1,3 +1,5 @@
+import React from 'react';
+import PropTypes from 'prop-types';
 import ConfirmationNetworkSwitch from '../../../pages/confirmations/confirmation/components/confirmation-network-switch';
 import {
   AvatarIcon,
@@ -6,6 +8,7 @@ import {
   FormTextField,
   Text,
 } from '../../component-library';
+import { Display } from '../../../helpers/constants/design-system';
 import { AccountListItem } from '../../multichain/account-list-item';
 import ActionableMessage from '../../ui/actionable-message/actionable-message';
 import Button from '../../ui/button';
@@ -65,6 +68,36 @@ import { DefiReferralConsent } from '../../../pages/core/defi-referral-consent';
 import { HyperliquidDepositPrompt } from '../hyperliquid-deposit-prompt/hyperliquid-deposit-prompt';
 import { Delineator } from '../../ui/delineator';
 
+// Template-based UI (Snap interfaces and confirmation templates) was written
+// against the deprecated `ui/box`, which automatically applied `display: flex`
+// whenever `alignItems` or `justifyContent` was provided without an explicit
+// `display`. The design-system Box does not do this, so alignment props would
+// be silently ignored on block containers. Restore that behavior for rendered
+// templates.
+const TemplateBox = ({ display, alignItems, justifyContent, ...props }) => (
+  <Box
+    display={display ?? ((alignItems || justifyContent) && Display.Flex)}
+    alignItems={alignItems}
+    justifyContent={justifyContent}
+    {...props}
+  />
+);
+
+TemplateBox.propTypes = {
+  display: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.arrayOf(PropTypes.string),
+  ]),
+  alignItems: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.arrayOf(PropTypes.string),
+  ]),
+  justifyContent: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.arrayOf(PropTypes.string),
+  ]),
+};
+
 export const safeComponentList = {
   a: 'a',
   AccountListItem,
@@ -72,7 +105,7 @@ export const safeComponentList = {
   AvatarIcon,
   b: 'b',
   BannerAlert,
-  Box,
+  Box: TemplateBox,
   Button,
   Chip,
   ConfirmationNetworkSwitch,
