@@ -1,17 +1,57 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-
 import classnames from 'clsx';
 
-import {
-  BorderStyle,
-  BlockSize,
-  Size,
-  BorderColor,
-  BackgroundColor,
-} from '../../../helpers/constants/design-system';
-import Box from '../box';
+import { Box } from '@metamask/design-system-react';
 import { RESIZE } from './textarea.constants';
+
+/**
+ * Builds a Tailwind spacing utility class from a legacy size / 'auto' value.
+ *
+ * @param {string} prefix - Tailwind prefix (e.g. 'p', 'm')
+ * @param {number|'auto'|undefined|null} value - Spacing value
+ * @returns {string|undefined} Tailwind class
+ */
+function spacingClass(prefix, value) {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (value === 'auto') {
+    return `${prefix}-auto`;
+  }
+  return `${prefix}-${value}`;
+}
+
+/**
+ * Converts a legacy Box responsive spacing value (number or array) to Tailwind
+ * classes. Array index maps to breakpoints: 0=base, 1=sm, 2=md, 3=lg.
+ *
+ * @param {string} prefix - Tailwind prefix (e.g. 'p')
+ * @param {number|string|Array<number|string>|undefined|null} value - Spacing value
+ * @returns {string|undefined} Tailwind class string
+ */
+function responsiveSpacingClass(prefix, value) {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (Array.isArray(value)) {
+    const breakpointPrefixes = [null, 'sm', 'md', 'lg'];
+    return value
+      .map((entry, index) => {
+        const cls = spacingClass(prefix, entry);
+        if (!cls) {
+          return undefined;
+        }
+        const breakpoint = breakpointPrefixes[index];
+        return breakpoint ? `${breakpoint}:${cls}` : cls;
+      })
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  return spacingClass(prefix, value);
+}
 
 /**
  * @deprecated `<TextArea />` has been deprecated in favor of the `<Textarea />`
@@ -29,7 +69,7 @@ const TextArea = ({
   resize = RESIZE.BOTH,
   scrollable = false,
   height,
-  boxProps,
+  boxProps = {},
   ...props
 }) => {
   const textAreaClassnames = classnames(
@@ -41,24 +81,36 @@ const TextArea = ({
       'textarea--not-scrollable': !scrollable,
     },
   );
+
+  const {
+    className: boxPropsClassName,
+    padding,
+    // Legacy Box-only props — not accepted by MMDS Box; styles live in className
+    borderRadius: _borderRadius,
+    borderStyle: _borderStyle,
+    backgroundColor: _backgroundColor,
+    width: _width,
+    ...restBoxProps
+  } = boxProps;
+
+  const paddingClass = responsiveSpacingClass('p', padding);
+
   return (
     <Box
-      backgroundColor={BackgroundColor.backgroundDefault}
-      borderColor={BorderColor.borderDefault}
-      borderRadius={Size.SM}
-      borderStyle={BorderStyle.solid}
-      padding={4}
-      width={BlockSize.Full}
-      {...boxProps}
-    >
-      {(boxClassName) => (
-        <textarea
-          required
-          style={{ height }}
-          className={classnames(boxClassName, textAreaClassnames)}
-          {...{ value, onChange, ...props }}
-        />
+      asChild
+      className={classnames(
+        'bg-default border border-solid border-default rounded-sm w-full',
+        paddingClass || 'p-4',
+        boxPropsClassName,
       )}
+      {...restBoxProps}
+    >
+      <textarea
+        required
+        style={{ height }}
+        className={textAreaClassnames}
+        {...{ value, onChange, ...props }}
+      />
     </Box>
   );
 };
@@ -91,11 +143,9 @@ TextArea.propTypes = {
    */
   scrollable: PropTypes.bool,
   /**
-   * The Textarea component accepts all Box component props inside the boxProps object
+   * The Textarea component accepts Box component props inside the boxProps object
    */
-  boxProps: PropTypes.shape({
-    ...Box.propTypes,
-  }),
+  boxProps: PropTypes.object,
 };
 
 export default TextArea;

@@ -2,12 +2,12 @@ import ConfirmationNetworkSwitch from '../../../pages/confirmations/confirmation
 import {
   AvatarIcon,
   BannerAlert,
+  Box,
   FormTextField,
   Text,
 } from '../../component-library';
 import { AccountListItem } from '../../multichain/account-list-item';
 import ActionableMessage from '../../ui/actionable-message/actionable-message';
-import Box from '../../ui/box';
 import Button from '../../ui/button';
 import Chip from '../../ui/chip';
 import DefinitionList from '../../ui/definition-list';

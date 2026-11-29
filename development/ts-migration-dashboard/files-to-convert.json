@@ -505,8 +505,6 @@
   "ui/components/ui/alert/alert.stories.js",
   "ui/components/ui/alert/index.js",
   "ui/components/ui/alert/index.test.js",
-  "ui/components/ui/box/box.js",
-  "ui/components/ui/box/index.js",
   "ui/components/ui/button-group/button-group-component.test.js",
   "ui/components/ui/button-group/button-group.component.js",
   "ui/components/ui/button-group/button-group.stories.js",

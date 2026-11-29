@@ -1,11 +1,6 @@
 import React from 'react';
 import { useArgs } from 'storybook/preview-api';
 
-import {
-  BorderStyle,
-  BorderColor,
-  Size,
-} from '../../../helpers/constants/design-system';
 import { RESIZE } from './textarea.constants';
 import Textarea from '.';
 
@@ -72,10 +67,7 @@ DefaultStory.args = {
   resize: RESIZE.BOTH,
   scrollable: false,
   boxProps: {
-    borderColor: BorderColor.borderMuted,
-    borderRadius: Size.SM,
-    borderStyle: BorderStyle.solid,
-    padding: [2, 4],
+    className: 'border-muted p-2 sm:p-4',
   },
   height: 'auto',
 };

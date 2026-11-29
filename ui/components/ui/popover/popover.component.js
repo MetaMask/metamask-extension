@@ -2,18 +2,12 @@ import React, { PureComponent } from 'react';
 import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import classnames from 'clsx';
+import { Box } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import Box from '../box';
 import {
-  AlignItems,
-  BackgroundColor,
-  FLEX_DIRECTION,
-  JustifyContent,
   Color,
-  DISPLAY,
   TextVariant,
   Size,
-  BorderColor,
   IconColor,
   TextAlign,
   BLOCK_SIZES,
@@ -27,27 +21,14 @@ import {
   Text,
 } from '../../component-library';
 
-const defaultHeaderProps = {
-  padding: [6, 4, 4],
-  display: 'flex',
-  flexDirection: FLEX_DIRECTION.COLUMN,
-  backgroundColor: BackgroundColor.backgroundDefault,
-  borderRadius: 'xl',
-};
+// Use directional base padding so call-site `px-*` overrides (e.g. connected-accounts) merge correctly.
+const defaultHeaderClassName =
+  'pt-6 px-6 pb-6 sm:p-4 md:p-4 flex flex-col bg-default rounded-xl';
 
-const defaultContentProps = {
-  display: 'flex',
-  flexDirection: FLEX_DIRECTION.COLUMN,
-  justifyContent: JustifyContent.flexStart,
-  alignItems: AlignItems.stretch,
-  borderRadius: 'xl',
-};
+const defaultContentClassName =
+  'flex flex-col justify-start items-stretch rounded-xl';
 
-const defaultFooterProps = {
-  display: 'flex',
-  justifyContent: JustifyContent.spaceBetween,
-  padding: [4, 6, 6],
-};
+const defaultFooterClassName = 'flex justify-between p-4 sm:p-6 md:p-6';
 
 /**
  * @deprecated The `<Popover>` component has been deprecated in favor of the new `<Modal>` component from the component-library.
@@ -76,25 +57,35 @@ const Popover = ({
   onScrollDownButtonClick,
   centerTitle,
   wrapTitle,
-  headerProps = defaultHeaderProps,
-  contentProps = defaultContentProps,
-  footerProps = defaultFooterProps,
+  headerProps = {},
+  contentProps = {},
+  footerProps = {},
 }) => {
   const t = useI18nContext();
   const showHeader = title || onBack || subtitle || onClose;
+  const { className: headerPropsClassName, ...restHeaderProps } = headerProps;
+  const { className: contentPropsClassName, ...restContentProps } =
+    contentProps;
+  const { className: footerPropsClassName, ...restFooterProps } = footerProps;
+
   const Header = () => (
     <Box
-      {...{ ...defaultHeaderProps, ...headerProps }}
-      className="popover-header"
+      className={classnames(
+        'popover-header',
+        defaultHeaderClassName,
+        headerPropsClassName,
+      )}
+      {...restHeaderProps}
     >
       <Box
-        display={DISPLAY.FLEX}
-        alignItems={AlignItems.center}
-        justifyContent={centerTitle ? null : JustifyContent.spaceBetween}
-        className={classnames('popover-header__title', {
-          'popover-header__title--center': centerTitle,
-        })}
-        marginBottom={2}
+        className={classnames(
+          'popover-header__title',
+          'flex items-center mb-2',
+          {
+            'popover-header__title--center': centerTitle,
+            'justify-between': !centerTitle,
+          },
+        )}
       >
         {onBack && (
           <ButtonIcon
@@ -149,23 +140,22 @@ const Popover = ({
         {showHeader && <Header />}
         {children ? (
           <Box
-            className={classnames('popover-content', contentClassName)}
+            className={classnames(
+              'popover-content',
+              defaultContentClassName,
+              contentClassName,
+              contentPropsClassName,
+            )}
             onScroll={onScroll}
-            {...{ ...defaultContentProps, ...contentProps }}
+            {...restContentProps}
           >
             {children}
           </Box>
         ) : null}
         {showScrollDown ? (
           <Box
-            display={DISPLAY.FLEX}
-            alignItems={AlignItems.center}
-            justifyContent={JustifyContent.center}
-            borderColor={BorderColor.borderDefault}
-            backgroundColor={BackgroundColor.backgroundDefault}
-            color={Color.iconDefault}
+            className="popover-scroll-button flex items-center justify-center border border-default bg-default text-icon-default"
             onClick={onScrollDownButtonClick}
-            className="popover-scroll-button"
             style={{ bottom: footer ? '140px' : '12px' }}
             data-testid="popover-scroll-button"
           >
@@ -179,8 +169,13 @@ const Popover = ({
         ) : null}
         {footer ? (
           <Box
-            className={classnames('popover-footer', footerClassName)}
-            {...{ ...defaultFooterProps, ...footerProps }}
+            className={classnames(
+              'popover-footer',
+              defaultFooterClassName,
+              footerClassName,
+              footerPropsClassName,
+            )}
+            {...restFooterProps}
           >
             {footer}
           </Box>
@@ -261,15 +256,15 @@ Popover.propTypes = {
   /**
    * Box props for the header
    */
-  headerProps: PropTypes.shape({ ...Box.propTypes }),
+  headerProps: PropTypes.object,
   /**
    * Box props for the content
    */
-  contentProps: PropTypes.shape({ ...Box.propTypes }),
+  contentProps: PropTypes.object,
   /**
    * Box props for the footer
    */
-  footerProps: PropTypes.shape({ ...Box.propTypes }),
+  footerProps: PropTypes.object,
 };
 
 /**

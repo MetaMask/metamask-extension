@@ -72,8 +72,7 @@ export default function ConnectedAccounts({
           : getURLHost(activeTabOrigin)
       }
       headerProps={{
-        paddingLeft: 4,
-        paddingRight: 4,
+        className: 'px-4',
       }}
       subtitle={subtitle}
       onClose={() => navigate(mostRecentOverviewPage)}
