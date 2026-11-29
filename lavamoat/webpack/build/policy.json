@@ -2704,7 +2704,7 @@
         "assert": true
       },
       "packages": {
-        "purgecss>postcss-selector-parser": true,
+        "stylelint>postcss-selector-parser": true,
         "stylelint>postcss-value-parser": true
       }
     },
@@ -2782,7 +2782,7 @@
         "browserslist": true,
         "@metamask/platform-api-docs>@docusaurus/core>@docusaurus/bundler>cssnano>cssnano-preset-default>postcss-colormin>caniuse-api": true,
         "@metamask/platform-api-docs>@docusaurus/core>@docusaurus/bundler>cssnano>cssnano-preset-default>cssnano-utils": true,
-        "purgecss>postcss-selector-parser": true
+        "stylelint>postcss-selector-parser": true
       }
     },
     "@metamask/platform-api-docs>@docusaurus/core>@docusaurus/bundler>cssnano>cssnano-preset-default>postcss-minify-font-values": {
@@ -2812,20 +2812,18 @@
     },
     "@metamask/platform-api-docs>@docusaurus/core>@docusaurus/bundler>cssnano>cssnano-preset-default>postcss-minify-selectors": {
       "packages": {
-        "purgecss>postcss-selector-parser": true
+        "stylelint>postcss-selector-parser": true
       }
     },
     "css-loader>postcss-modules-local-by-default": {
       "packages": {
         "css-loader>icss-utils": true,
-        "purgecss>postcss-selector-parser": true,
         "stylelint>postcss-selector-parser": true,
         "stylelint>postcss-value-parser": true
       }
     },
     "css-loader>postcss-modules-scope": {
       "packages": {
-        "purgecss>postcss-selector-parser": true,
         "stylelint>postcss-selector-parser": true
       }
     },
@@ -2836,7 +2834,7 @@
     },
     "tailwindcss>postcss-nested": {
       "packages": {
-        "purgecss>postcss-selector-parser": true,
+        "stylelint>postcss-selector-parser": true,
         "tailwindcss>postcss": true
       }
     },
@@ -2923,8 +2921,9 @@
         "postcss-rtlcss>rtlcss": true
       }
     },
-    "purgecss>postcss-selector-parser": {
+    "stylelint>postcss-selector-parser": {
       "packages": {
+        "stylelint>postcss-selector-parser>cssesc": true,
         "readable-stream-2>util-deprecate": true
       }
     },
@@ -2940,7 +2939,7 @@
     },
     "@metamask/platform-api-docs>@docusaurus/core>@docusaurus/bundler>cssnano>cssnano-preset-default>postcss-unique-selectors": {
       "packages": {
-        "purgecss>postcss-selector-parser": true
+        "stylelint>postcss-selector-parser": true
       }
     },
     "css-loader>postcss": {
@@ -3538,7 +3537,7 @@
       },
       "packages": {
         "browserslist": true,
-        "purgecss>postcss-selector-parser": true
+        "stylelint>postcss-selector-parser": true
       }
     },
     "tailwindcss>sucrase": {
@@ -3639,7 +3638,7 @@
         "postcss>picocolors": true,
         "tailwindcss>postcss-js": true,
         "tailwindcss>postcss-nested": true,
-        "purgecss>postcss-selector-parser": true,
+        "stylelint>postcss-selector-parser": true,
         "tailwindcss>postcss": true,
         "tailwindcss>sucrase": true
       }

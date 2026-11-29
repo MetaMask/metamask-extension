@@ -810,7 +810,6 @@
     "prettier-2": "npm:prettier@^2.8.8",
     "prettier-plugin-sort-json": "^4.1.1",
     "process": "^0.11.10",
-    "purgecss": "9.1.0",
     "react-compiler-webpack": "^1.0.0",
     "react-refresh": "^0.14.0",
     "react-syntax-highlighter": "^15.5.0",
