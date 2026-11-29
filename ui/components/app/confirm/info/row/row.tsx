@@ -24,9 +24,10 @@ import {
   TextColor,
   TextVariant,
 } from '../../../../../helpers/constants/design-system';
-import { SizeNumber } from '../../../../ui/box/box';
 import { useBoolean } from '../../../../../hooks/useBoolean';
 import { CopyIcon } from './copy-icon';
+
+type SizeNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | null;
 
 export enum ConfirmInfoRowVariant {
   Default = 'default',

@@ -1,10 +1,5 @@
 import * as React from 'react';
 import { render, fireEvent } from '@testing-library/react';
-import {
-  BorderColor,
-  BorderStyle,
-  Size,
-} from '../../../helpers/constants/design-system';
 import { RESIZE } from './textarea.constants';
 import TextArea from '.';
 
@@ -20,9 +15,6 @@ describe('TextArea', () => {
       resize: RESIZE.BOTH,
       scrollable: false,
       boxProps: {
-        borderColor: BorderColor.borderMuted,
-        borderRadius: Size.SM,
-        borderStyle: BorderStyle.solid,
         padding: [2, 4],
       },
       height: '100px',

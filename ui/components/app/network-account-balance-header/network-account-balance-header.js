@@ -1,18 +1,13 @@
 import React, { useContext } from 'react';
 import PropTypes from 'prop-types';
-import { AvatarAccountSize } from '@metamask/design-system-react';
+import { AvatarAccountSize, Box } from '@metamask/design-system-react';
 import IconWithFallback from '../../ui/icon-with-fallback';
 import {
-  Display,
-  FlexDirection,
   TextVariant,
   FontWeight,
-  AlignItems,
-  JustifyContent,
   TextAlign,
   TextColor,
 } from '../../../helpers/constants/design-system';
-import Box from '../../ui/box/box';
 import { I18nContext } from '../../../contexts/i18n';
 import { CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP } from '../../../../shared/constants/network';
 import { Text } from '../../component-library';
@@ -33,25 +28,9 @@ export default function NetworkAccountBalanceHeader({
     : 'network-account-balance-header__network-account__ident-icon-ethereum--gray';
 
   return (
-    <Box
-      display={Display.Flex}
-      flexDirection={FlexDirection.Row}
-      padding={4}
-      className="network-account-balance-header"
-      alignItems={AlignItems.center}
-      justifyContent={JustifyContent.spaceBetween}
-    >
-      <Box
-        display={Display.Flex}
-        flexDirection={FlexDirection.Row}
-        alignItems={AlignItems.center}
-        gap={2}
-      >
-        <Box
-          display={Display.Flex}
-          flexDirection={FlexDirection.Row}
-          alignItems={AlignItems.center}
-        >
+    <Box className="flex flex-row items-center justify-between border-t border-b border-muted p-4">
+      <Box className="flex flex-row items-center gap-2">
+        <Box className="flex flex-row items-center">
           <PreferredAvatar
             address={accountAddress}
             size={AvatarAccountSize.Md}
@@ -63,11 +42,7 @@ export default function NetworkAccountBalanceHeader({
             wrapperClassName={networkIconWrapperClass}
           />
         </Box>
-        <Box
-          display={Display.Flex}
-          alignItems={AlignItems.flexStart}
-          flexDirection={FlexDirection.Column}
-        >
+        <Box className="flex flex-col items-start">
           <Text
             variant={TextVariant.bodySm}
             as="h6"
@@ -87,11 +62,7 @@ export default function NetworkAccountBalanceHeader({
           </Text>
         </Box>
       </Box>
-      <Box
-        display={Display.Flex}
-        alignItems={AlignItems.flexEnd}
-        flexDirection={FlexDirection.Column}
-      >
+      <Box className="flex flex-col items-end">
         <Text
           variant={TextVariant.bodySm}
           as="h6"

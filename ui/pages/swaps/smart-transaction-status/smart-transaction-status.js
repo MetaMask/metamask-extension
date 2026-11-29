@@ -3,6 +3,7 @@ import { useSelector, shallowEqual } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getBlockExplorerLink } from '@metamask/etherscan-link';
 import { isEqual } from 'lodash';
+import { Box } from '@metamask/design-system-react';
 import { I18nContext } from '../../../contexts/i18n';
 import {
   getFetchParams,
@@ -29,15 +30,10 @@ import {
   PREPARE_SWAP_ROUTE,
 } from '../../../helpers/constants/routes';
 import { Text } from '../../../components/component-library';
-import Box from '../../../components/ui/box';
 import UrlIcon from '../../../components/ui/url-icon';
 import {
-  BLOCK_SIZES,
   TextVariant,
-  JustifyContent,
-  DISPLAY,
   FontWeight,
-  AlignItems,
   TextColor,
 } from '../../../helpers/constants/design-system';
 import {
@@ -270,21 +266,8 @@ export default function SmartTransactionStatusPage() {
 
   return (
     <div className="smart-transaction-status">
-      <Box
-        paddingLeft={8}
-        paddingRight={8}
-        height={BLOCK_SIZES.FULL}
-        justifyContent={JustifyContent.flexStart}
-        display={DISPLAY.FLEX}
-        className="smart-transaction-status__content"
-      >
-        <Box
-          marginTop={10}
-          marginBottom={0}
-          display={DISPLAY.FLEX}
-          justifyContent={JustifyContent.center}
-          alignItems={AlignItems.center}
-        >
+      <Box className="smart-transaction-status__content flex h-full justify-start pl-8 pr-8">
+        <Box className="mt-10 mb-0 flex justify-center items-center">
           <Text
             color={TextColor.textAlternative}
             variant={TextVariant.bodySm}
@@ -313,7 +296,7 @@ export default function SmartTransactionStatusPage() {
               fallbackClassName="smart-transactions-status-summary__icon-fallback"
             />
           ) : null}
-          <Box display={DISPLAY.BLOCK} marginLeft={2} marginRight={2}>
+          <Box className="block ml-2 mr-2">
             <ArrowIcon />
           </Box>
           {fetchParamsDestinationTokenInfo.iconUrl ? (
@@ -345,23 +328,10 @@ export default function SmartTransactionStatusPage() {
               latestSmartTransaction?.destinationTokenSymbol}
           </Text>
         </Box>
-        <Box
-          marginTop={3}
-          className="smart-transaction-status__spacer-box--top"
-        />
-        {icon && (
-          <Box marginTop={3} marginBottom={2}>
-            {icon}
-          </Box>
-        )}
+        <Box className="smart-transaction-status__spacer-box--top mt-3" />
+        {icon && <Box className="mt-3 mb-2">{icon}</Box>}
         {isSmartTransactionPending && (
-          <Box
-            marginTop={7}
-            marginBottom={1}
-            display={DISPLAY.FLEX}
-            justifyContent={JustifyContent.center}
-            alignItems={AlignItems.center}
-          >
+          <Box className="mt-7 mb-1 flex justify-center items-center">
             <TimerIcon />
             <Text
               color={TextColor.textAlternative}
@@ -422,10 +392,7 @@ export default function SmartTransactionStatusPage() {
             sensitiveTrackingProperties={sensitiveProperties}
           />
         )}
-        <Box
-          marginTop={3}
-          className="smart-transaction-status__spacer-box--bottom"
-        />
+        <Box className="smart-transaction-status__spacer-box--bottom mt-3" />
         {subDescription && (
           <Text
             variant={TextVariant.bodySm}
@@ -440,7 +407,7 @@ export default function SmartTransactionStatusPage() {
       {showCancelSwapLink &&
         latestSmartTransactionUuid &&
         isSmartTransactionPending && (
-          <Box marginBottom={0}>
+          <Box className="mb-0">
             <a
               className="smart-transaction-status__cancel-swap-link"
               href="#"

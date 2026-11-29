@@ -1,5 +1,5 @@
 import React from 'react';
-import Box from '../box/box';
+import { Box } from '@metamask/design-system-react';
 import { Icon, IconName, Text } from '../../component-library';
 import { IconColor } from '../../../helpers/constants/design-system';
 import Tooltip from '.';
@@ -57,7 +57,7 @@ export default {
 };
 
 export const DefaultStory = (args) => (
-  <Box display="flex">
+  <Box className="flex">
     <Text>Hover over the info icon to see the tooltip</Text>
     <Tooltip {...args}>
       <Icon name={IconName.Info} color={IconColor.iconAlternative} />
@@ -68,7 +68,7 @@ export const DefaultStory = (args) => (
 DefaultStory.storyName = 'Default';
 
 export const HTML = (args) => (
-  <Box display="flex">
+  <Box className="flex">
     <Text>This tooltips content is html</Text>
     <Tooltip {...args}>
       <Icon name={IconName.Info} color={IconColor.iconAlternative} />

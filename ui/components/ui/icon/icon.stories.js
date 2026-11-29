@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import { Box } from '@metamask/design-system-react';
 import {
   BackgroundColor,
   SEVERITIES,
@@ -8,7 +9,6 @@ import {
   FontWeight,
 } from '../../../helpers/constants/design-system';
 import Card from '../card';
-import Box from '../box';
 import { Text } from '../../component-library';
 
 import Approve from './approve-icon.component';
@@ -67,7 +67,7 @@ const IconItem = ({ Component }) => {
       textAlign="center"
       backgroundColor={BackgroundColor.backgroundDefault}
     >
-      <Box marginBottom={2}>{Component}</Box>
+      <Box className="mb-2">{Component}</Box>
       <code>{`${Component.type.name}`}</code>
     </Card>
   );
@@ -101,7 +101,7 @@ export const DefaultStory = (args) => (
       correct licensing or has been created in house from scratch. Please use
       the ./icon-caret-left.js as the template.
     </Text>
-    <Box marginBottom={4}>
+    <Box className="mb-4">
       <div
         style={{
           display: 'grid',
@@ -113,7 +113,7 @@ export const DefaultStory = (args) => (
         <IconItem Component={<SearchIcon {...args} />} />
       </div>
     </Box>
-    <Box marginBottom={4}>
+    <Box className="mb-4">
       <div
         style={{
           display: 'grid',

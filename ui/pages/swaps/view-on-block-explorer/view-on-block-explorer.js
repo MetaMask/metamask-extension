@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import PropTypes from 'prop-types';
 
-import Box from '../../../components/ui/box';
+import { Box, TextButton, TextButtonSize } from '@metamask/design-system-react';
 import { I18nContext } from '../../../contexts/i18n';
 import { getURLHostName } from '../../../helpers/utils/util';
 import { useAnalytics } from '../../../hooks/useAnalytics';
@@ -20,8 +20,9 @@ export default function ViewOnBlockExplorer({
   const blockExplorerHostName = getURLHostName(blockExplorerUrl);
 
   return (
-    <Box marginTop={6} className="view-on-block-explorer">
-      <button
+    <Box className="mt-6">
+      <TextButton
+        size={TextButtonSize.BodyXs}
         onClick={() => {
           trackEvent(
             createEventBuilder(MetaMetricsEventName.ExternalLinkClicked)
@@ -41,7 +42,7 @@ export default function ViewOnBlockExplorer({
           t('blockExplorerSwapAction'),
           blockExplorerHostName,
         ])}
-      </button>
+      </TextButton>
     </Box>
   );
 }
