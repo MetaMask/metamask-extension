@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'clsx';
+import { omit } from 'lodash';
 
 import { Box } from '@metamask/design-system-react';
 import { RESIZE } from './textarea.constants';
@@ -82,18 +83,17 @@ const TextArea = ({
     },
   );
 
-  const {
-    className: boxPropsClassName,
-    padding,
-    // Legacy Box-only props — not accepted by MMDS Box; styles live in className
-    borderRadius: _borderRadius,
-    borderStyle: _borderStyle,
-    backgroundColor: _backgroundColor,
-    width: _width,
-    ...restBoxProps
-  } = boxProps;
-
-  const paddingClass = responsiveSpacingClass('p', padding);
+  // Strip legacy Box layout props; express styles via className. Convert
+  // responsive padding arrays (e.g. [2, 4] → `p-2 sm:p-4`).
+  const paddingClass = responsiveSpacingClass('p', boxProps.padding);
+  const restBoxProps = omit(boxProps, [
+    'className',
+    'padding',
+    'borderRadius',
+    'borderStyle',
+    'backgroundColor',
+    'width',
+  ]);
 
   return (
     <Box
@@ -101,7 +101,7 @@ const TextArea = ({
       className={classnames(
         'bg-default border border-solid border-default rounded-sm w-full',
         paddingClass || 'p-4',
-        boxPropsClassName,
+        boxProps.className,
       )}
       {...restBoxProps}
     >
