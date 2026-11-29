@@ -266,7 +266,7 @@ export default function SmartTransactionStatusPage() {
 
   return (
     <div className="smart-transaction-status">
-      <Box className="smart-transaction-status__content flex h-full justify-start pl-8 pr-8">
+      <Box className="flex h-full justify-start pl-8 pr-8">
         <Box className="mt-10 mb-0 flex justify-center items-center">
           <Text
             color={TextColor.textAlternative}
@@ -328,7 +328,7 @@ export default function SmartTransactionStatusPage() {
               latestSmartTransaction?.destinationTokenSymbol}
           </Text>
         </Box>
-        <Box className="smart-transaction-status__spacer-box--top mt-3" />
+        <Box className="mt-3" />
         {icon && <Box className="mt-3 mb-2">{icon}</Box>}
         {isSmartTransactionPending && (
           <Box className="mt-7 mb-1 flex justify-center items-center">
@@ -392,7 +392,7 @@ export default function SmartTransactionStatusPage() {
             sensitiveTrackingProperties={sensitiveProperties}
           />
         )}
-        <Box className="smart-transaction-status__spacer-box--bottom mt-3" />
+        <Box className="mt-3" />
         {subDescription && (
           <Text
             variant={TextVariant.bodySm}

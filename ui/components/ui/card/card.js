@@ -44,8 +44,10 @@ const Card = ({
   ...props
 }) => (
   <Box
+    // Default padding as a prop so caller paddingTop/paddingBottom can override
+    // via twMerge inside MMDS Box (className `p-4` would win over those props).
+    padding={4}
     className={classnames(
-      'p-4',
       border && 'border border-solid border-muted rounded-md',
       mapBackgroundColorToClass(backgroundColor),
       className,

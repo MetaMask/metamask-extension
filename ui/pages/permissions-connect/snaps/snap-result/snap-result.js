@@ -56,7 +56,6 @@ export default function SnapResult({
     return (
       <Box className="flex h-full flex-col items-center justify-center bg-alternative pb-2 pt-2">
         <AvatarIcon
-          className="snap-result__header__icon"
           iconName={IconName.Confirmation}
           size={AvatarIconSize.Xl}
           severity={AvatarIconSeverity.Success}
@@ -117,14 +116,14 @@ export default function SnapResult({
   }
 
   return (
-    <Box className="page-container snap-result flex h-full flex-col justify-between border-none bg-alternative">
+    <Box className="page-container flex h-full flex-col justify-between rounded-sm border border-muted bg-alternative shadow-lg">
       <SnapAuthorshipHeader
         snapId={targetSubjectMetadata.origin}
         onCancel={onSubmit}
       />
-      <Box className="snap-result__content flex h-full flex-col items-center justify-center bg-alternative pl-4 pr-4">
+      <Box className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-alternative px-4">
         {isLoading && (
-          <Box className="snap-result__content__loader-container flex h-full flex-col items-center justify-center">
+          <Box className="flex h-full flex-col items-center justify-center">
             <PulseLoader />
           </Box>
         )}
@@ -133,12 +132,13 @@ export default function SnapResult({
           getSuccessScreen(requestState.type, snapName)}
         {hasError && getFailedScreen(requestState.type, snapName)}
       </Box>
-      <Box className="snap-result__footer flex flex-col items-center bg-alternative">
+      <Box className="flex w-full flex-col items-center bg-alternative">
         <PageContainerFooter
           hideCancel
           disabled={isLoading}
           onSubmit={onSubmit}
           submitText={t('ok').toUpperCase()}
+          footerClassName="w-full border-t-0"
         />
       </Box>
     </Box>
