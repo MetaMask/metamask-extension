@@ -138,7 +138,7 @@ export default function SnapResult({
           disabled={isLoading}
           onSubmit={onSubmit}
           submitText={t('ok').toUpperCase()}
-          footerClassName="w-full border-t-0"
+          footerClassName="w-full !border-t-0"
         />
       </Box>
     </Box>
