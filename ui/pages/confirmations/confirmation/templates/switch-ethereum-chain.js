@@ -2,8 +2,9 @@ import { providerErrors } from '@metamask/rpc-errors';
 import {
   JustifyContent,
   SEVERITIES,
+  TextAlign,
   TextColor,
-  TypographyVariant,
+  TextVariant,
 } from '../../../../helpers/constants/design-system';
 
 const PENDING_TX_DROP_NOTICE = {
@@ -32,30 +33,26 @@ function getValues(pendingApproval, t, actions) {
   return {
     content: [
       {
-        element: 'Typography',
+        element: 'Text',
         key: 'title',
         children: t('switchEthereumChainConfirmationTitle'),
         props: {
-          variant: TypographyVariant.H3,
-          align: 'center',
+          variant: TextVariant.headingMd,
+          textAlign: TextAlign.Center,
           fontWeight: 'normal',
-          boxProps: {
-            margin: [0, 0, 2],
-            padding: [0, 4, 0, 4],
-          },
+          margin: [0, 0, 2],
+          padding: [0, 4, 0, 4],
         },
       },
       {
-        element: 'Typography',
+        element: 'Text',
         key: 'description',
         children: t('switchEthereumChainConfirmationDescription'),
         props: {
-          variant: TypographyVariant.H7,
+          variant: TextVariant.bodySm,
           color: TextColor.textAlternative,
-          align: 'center',
-          boxProps: {
-            padding: [0, 4, 0, 4],
-          },
+          textAlign: TextAlign.Center,
+          padding: [0, 4, 0, 4],
         },
       },
       {
