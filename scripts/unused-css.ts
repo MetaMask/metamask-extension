@@ -131,6 +131,8 @@ const PURGECSS_SAFELIST = {
 type RuleRecord = {
   selectorParts: string[];
   rejectedParts: string[];
+  /** Rejected parts that the analysis skipped (dynamic fragment, repo token…). */
+  skippedParts: string[];
   file: string;
   line: number;
   column: number;
@@ -461,14 +463,7 @@ async function analyze(): Promise<Analysis> {
       .filter((prop) => prop.startsWith('--'))
       .map((prop) => prop.trim());
 
-    rules.push({
-      selectorParts,
-      rejectedParts,
-      file,
-      line,
-      column,
-      customProperties,
-    });
+    const skippedParts: string[] = [];
 
     for (const selector of rejectedParts) {
       let reason = '';
@@ -505,6 +500,9 @@ async function analyze(): Promise<Analysis> {
           }
         }
       }
+      if (reason !== '') {
+        skippedParts.push(selector);
+      }
       candidates.push({
         selector,
         file,
@@ -515,6 +513,16 @@ async function analyze(): Promise<Analysis> {
         placeholderOrigin,
       });
     }
+
+    rules.push({
+      selectorParts,
+      rejectedParts,
+      skippedParts,
+      file,
+      line,
+      column,
+      customProperties,
+    });
   }
 
   candidates.sort(
@@ -1013,20 +1021,26 @@ async function prune(): Promise<void> {
         continue;
       }
       // Every compiled rule that maps into this node's line range must be
-      // unused as a whole (no kept selectors may live inside).
+      // confidently unused as a whole: besides kept selectors, a rejected
+      // part that the analysis skipped (dynamic fragment, repo token, …)
+      // also blocks the deletion, because removing the node would delete
+      // that selector from the shipped stylesheet too.
       const innerRules = rulesInFile.filter(
         (rule) => rule.line >= start.line && rule.line <= end.line,
       );
       const usedInnerRule = innerRules.find(
-        (rule) => rule.rejectedParts.length < rule.selectorParts.length,
+        (rule) =>
+          rule.rejectedParts.length < rule.selectorParts.length ||
+          rule.skippedParts.length > 0,
       );
       if (usedInnerRule) {
-        const keptPart = usedInnerRule.selectorParts.find(
-          (part) => !usedInnerRule.rejectedParts.includes(part),
-        );
+        const keptPart =
+          usedInnerRule.selectorParts.find(
+            (part) => !usedInnerRule.rejectedParts.includes(part),
+          ) ?? usedInnerRule.skippedParts[0];
         skippedNodes.push({
           line,
-          reason: `contains kept selector ${keptPart}`,
+          reason: `contains kept or skipped selector ${keptPart}`,
         });
         continue;
       }
@@ -1049,10 +1063,12 @@ async function prune(): Promise<void> {
       plannedSet.add(node);
     }
 
-    // Cascade: when a deletion leaves its parent with no declarations, no
-    // surviving child rules and no child at-rules with a block, the parent
-    // becomes an empty block and is removed as well (recursively). Such
-    // parents never emit CSS themselves, so this cannot remove kept styles.
+    // Cascade: when a deletion leaves its parent with no declarations and no
+    // surviving child rules or at-rules, the parent becomes an empty block
+    // and is removed as well (recursively). Blockless at-rules such as a
+    // declaration-mixin `@include` or an `@extend` still emit CSS (onto the
+    // parent selector or other rules), so any child at-rule keeps the
+    // parent alive and only truly empty parents are removed.
     const cascadeQueue: (postcss.Rule | postcss.AtRule)[] = [
       ...plannedNodes.map(({ node }) => node),
     ];
@@ -1083,8 +1099,7 @@ async function prune(): Promise<void> {
           child !== node &&
           (child.type === 'decl' ||
             child.type === 'rule' ||
-            (child.type === 'atrule' &&
-              ((child as postcss.AtRule).nodes?.length ?? 0) > 0)) &&
+            child.type === 'atrule') &&
           !plannedSet.has(child),
       );
       if (!hasSurvivingContent) {
@@ -1328,7 +1343,12 @@ function removeEmptiedFiles(
           importerEdits.push({ importer, kept });
         }
       }
-      originalFileTexts.set(file, readFileSync(file, 'utf8'));
+      // Keep the pre-prune snapshot for files the main loop already edited;
+      // reading from disk here would store the already-pruned text.
+      originalFileTexts.set(
+        file,
+        originalFileTexts.get(file) ?? readFileSync(file, 'utf8'),
+      );
       rmSync(file);
       deleted.push(relativeToRepo(file));
       for (const { importer, kept } of importerEdits) {
