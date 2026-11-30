@@ -69,7 +69,7 @@ export default function HardwareWalletSignatures() {
 
   return (
     <Box
-      className="hardware-wallet-signatures flex-1 w-full min-h-full"
+      className="hardware-wallet-signatures min-h-full w-full flex-1"
       flexDirection={BoxFlexDirection.Column}
       alignItems={BoxAlignItems.Center}
       data-testid="hardware-wallet-signatures"

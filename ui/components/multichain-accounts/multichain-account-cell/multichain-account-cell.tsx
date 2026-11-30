@@ -43,7 +43,7 @@ const AccountCellAvatar = ({
 }: AccountCellAvatarProps) => {
   return (
     <Box
-      className="w-10 h-10 flex-shrink-0"
+      className="size-10 flex-shrink-0"
       flexDirection={BoxFlexDirection.Row}
       justifyContent={BoxJustifyContent.Center}
       alignItems={BoxAlignItems.Center}

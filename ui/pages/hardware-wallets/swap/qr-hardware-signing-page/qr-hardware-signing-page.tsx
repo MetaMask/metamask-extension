@@ -46,7 +46,7 @@ export const QrHardwareSigningPage = ({
 
   return (
     <Box
-      className="qr-hardware-signing-page flex-1 w-full min-h-full"
+      className="qr-hardware-signing-page min-h-full w-full flex-1"
       flexDirection={BoxFlexDirection.Column}
       alignItems={BoxAlignItems.Center}
       data-testid="qr-hardware-signing-page"
@@ -66,14 +66,14 @@ export const QrHardwareSigningPage = ({
         />
       </Box>
       <Box
-        className="flex-1 w-full"
+        className="w-full flex-1"
         flexDirection={BoxFlexDirection.Column}
         gap={6}
         paddingHorizontal={4}
         alignItems={BoxAlignItems.Center}
       >
         <Box
-          className="qr-hardware-signing-page__viewport w-full min-h-[293px] rounded-lg overflow-hidden"
+          className="qr-hardware-signing-page__viewport min-h-[293px] w-full overflow-hidden rounded-lg"
           alignItems={BoxAlignItems.Center}
           justifyContent={BoxJustifyContent.Center}
           backgroundColor={BoxBackgroundColor.BackgroundMuted}

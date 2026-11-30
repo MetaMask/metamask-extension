@@ -39,7 +39,7 @@ export const LedgerConnectionStatusDeviceSelector = ({
       gap={2}
       backgroundColor={BoxBackgroundColor.BackgroundMuted}
       padding={3}
-      className={`rounded-xl w-full max-w-80${isClickable ? ' cursor-pointer' : ''}`}
+      className={`w-full max-w-80 rounded-xl${isClickable ? ' cursor-pointer' : ''}`}
       data-testid="ledger-connection-status-device-selector"
       {...(isClickable ? { onClick: onDeviceSelectorClick } : {})}
     >

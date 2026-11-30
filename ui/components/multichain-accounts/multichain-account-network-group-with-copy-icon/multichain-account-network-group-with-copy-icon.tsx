@@ -60,7 +60,7 @@ export const MultichainAccountNetworkGroupWithCopyIcon = ({
       }
       padding={1}
       gap={1}
-      className={classnames('rounded-lg h-6', {
+      className={classnames('h-6 rounded-lg', {
         'cursor-pointer': displayDefaultAddress,
         'hover:bg-muted-hover': !addressCopied,
       })}

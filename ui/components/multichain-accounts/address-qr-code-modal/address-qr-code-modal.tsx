@@ -172,7 +172,7 @@ export const AddressQRCodeModal = ({
             gap={4}
           >
             <Box
-              className="relative flex border-1 border-muted rounded-2xl"
+              className="border-1 relative flex rounded-2xl border-muted"
               justifyContent={BoxJustifyContent.Center}
               alignItems={BoxAlignItems.Center}
             >
@@ -181,13 +181,13 @@ export const AddressQRCodeModal = ({
                   src={qrImageUrl}
                   alt={`QR code: ${address}`}
                   // Background and border must remain white regardless of theme
-                  className="bg-white border-4 border-white rounded-2xl"
+                  className="rounded-2xl border-4 border-white bg-white"
                 />
               )}
 
               <Box
                 // Background and border must remain white regardless of theme
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-8 border-white bg-white rounded-xl flex"
+                className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rounded-xl border-8 border-white bg-white"
                 justifyContent={BoxJustifyContent.Center}
                 alignItems={BoxAlignItems.Center}
               >
@@ -225,7 +225,7 @@ export const AddressQRCodeModal = ({
                 textAlign={TextAlign.Center}
                 variant={TextVariant.BodyMd}
                 fontWeight={FontWeight.Medium}
-                className="break-all max-w-64"
+                className="max-w-64 break-all"
                 data-testid="account-address"
               >
                 <Text asChild>

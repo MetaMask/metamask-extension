@@ -99,7 +99,7 @@ const FailureStep = ({ step, state, onAction }: StepProps<'failure'>) => {
             alt=""
             width={370}
             height={64}
-            className="self-center max-w-full h-auto"
+            className="h-auto max-w-full self-center"
           />
         }
         title={t(title)}

@@ -71,7 +71,7 @@ export const MultichainAccountCellDefaultAddress = ({
             size: IconSize.Xs,
           }}
           ariaLabel={t('openMultichainAccountAddressMenu')}
-          className="text-icon-alternative rounded-lg"
+          className="rounded-lg text-icon-alternative"
           data-testid="default-address-menu-button"
         />
       </MultichainTriggeredAddressRowsList>
@@ -88,7 +88,7 @@ export const MultichainAccountCellDefaultAddress = ({
           paddingVertical={1}
           paddingHorizontal={2}
           gap={1}
-          className={classnames('rounded-lg h-6 min-w-0', {
+          className={classnames('h-6 min-w-0 rounded-lg', {
             'hover:bg-muted-hover': !addressCopied,
           })}
           data-testid="default-address-container"
