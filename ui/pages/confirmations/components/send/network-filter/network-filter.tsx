@@ -233,7 +233,7 @@ export const NetworkFilter = ({
           size={ButtonBaseSize.Sm}
           startIconName={IconName.Filter}
           startIconProps={{ 'data-testid': 'icon-filter' }}
-          className={`bg-transparent border border-border-muted hover:bg-hover active:bg-pressed my-2 ${
+          className={`my-2 border border-border-muted bg-transparent hover:bg-hover active:bg-pressed ${
             isSingleNetworkSelected ? 'text-primary-default' : 'text-default'
           }`}
         >

@@ -91,7 +91,7 @@ const PageNumber = ({
     <Text
       variant={TextVariant.BodySm}
       color={TextColor.TextAlternative}
-      className="whitespace-nowrap mx-1"
+      className="mx-1 whitespace-nowrap"
       data-testid="send-alert-modal-page-counter"
     >
       {`${safeIndex + 1} ${t('ofTextNofM')} ${alertsLength}`}
@@ -264,7 +264,7 @@ export const SendAlertModal = ({
             color={TextColor.TextAlternative}
             textAlign={TextAlign.Center}
             data-testid="send-alert-modal-message"
-            className="break-words max-w-full"
+            className="max-w-full break-words"
             style={{ overflowWrap: 'anywhere' }}
           >
             {currentAlert.message}
