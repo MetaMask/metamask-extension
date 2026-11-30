@@ -18,14 +18,20 @@ import {
 const BASE_TIMESTAMP = Date.now();
 
 describe('Stellar - Activity status', function () {
-  it('shows a failed XLM send with Failed status in the list and details', async function () {
+  it('shows confirmed and failed XLM sends with their status in the list and details', async function () {
     // Horizon maps successful → Confirmed / Failed only. Pending (Unconfirmed)
     // is snap-local and belongs in the Send flow, not a storage-seed + reload.
+    const confirmedSend = xlmSendTx({
+      amount: '1',
+      destination: STELLAR_RECIPIENT_ADDRESS,
+      status: 'confirmed',
+      timestamp: BASE_TIMESTAMP - 60_000,
+    });
     const failedSend = xlmSendTx({
       amount: '3',
       destination: STELLAR_RECIPIENT_ADDRESS,
       status: 'failed',
-      timestamp: BASE_TIMESTAMP - 60_000,
+      timestamp: BASE_TIMESTAMP - 120_000,
     });
 
     await withStellarFixtures(
@@ -33,7 +39,7 @@ describe('Stellar - Activity status', function () {
         accounts: [
           {
             address: DEFAULT_STELLAR_ADDRESS,
-            horizonTransactions: [failedSend],
+            horizonTransactions: [confirmedSend, failedSend],
           },
         ],
         title: this.test?.fullTitle(),
@@ -48,8 +54,22 @@ describe('Stellar - Activity status', function () {
         const activityTab = new ActivityTab(driver);
         await activityTab.checkPageIsLoaded();
 
+        await activityTab.checkTransactionActivityByText('Sent XLM');
+        await activityTab.checkTransactionAmount('-1 XLM');
         await activityTab.checkTransactionActivityByText('Send failed');
         await activityTab.checkTransactionAmount('-3 XLM');
+
+        const confirmedDetails = await openActivityTransactionDetails({
+          driver,
+          activityTab,
+          activityText: 'Sent XLM',
+        });
+        await confirmedDetails.checkTitle('Sent XLM');
+        await confirmedDetails.checkStatus('Confirmed');
+        await confirmedDetails.checkAmount('-1 XLM');
+        await confirmedDetails.checkHashLinkPresent();
+        await confirmedDetails.checkViewDetailsLink();
+        await closeActivityTransactionDetails({ driver, activityTab });
 
         const failedDetails = await openActivityTransactionDetails({
           driver,
@@ -61,7 +81,6 @@ describe('Stellar - Activity status', function () {
         await failedDetails.checkAmount('-3 XLM');
         await failedDetails.checkHashLinkPresent();
         await failedDetails.checkViewDetailsLink();
-        await closeActivityTransactionDetails({ driver, activityTab });
       },
     );
   });

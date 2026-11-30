@@ -28,7 +28,7 @@ const BASE_TIMESTAMP = Date.now();
 
 describe('Stellar - Activity types', function () {
   it('renders sent, received, swapped and bridged transactions', async function () {
-    // Staggered timestamps keep the activity list ordering deterministic.
+    // Distinct timestamps keep each seeded fixture identifiable.
     const sendTx = xlmSendTx({
       amount: '1',
       destination: STELLAR_RECIPIENT_ADDRESS,
@@ -125,7 +125,6 @@ describe('Stellar - Activity types', function () {
         await bridgeDetails.checkTitle('Bridged XLM');
         await bridgeDetails.checkAmount('-1.5 XLM');
         await bridgeDetails.checkAmount('+1.49 USDC');
-        await closeActivityTransactionDetails({ driver, activityTab });
       },
     );
   });
@@ -146,7 +145,6 @@ describe('Stellar - Activity types', function () {
             horizonTransactions: [sendTx],
           },
         ],
-        fixtures: buildStellarFixture().build(),
         testSpecificMock: mockEvmActivityApi,
         title: this.test?.fullTitle(),
       },
