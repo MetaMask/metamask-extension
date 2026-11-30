@@ -24,11 +24,7 @@ const REPOSITORY =
   process.env.GITHUB_REPOSITORY ?? 'MetaMask/metamask-extension';
 const HOUR_MS = 60 * 60 * 1000;
 
-type ListedRun = RunInfo & {
-  title: string;
-  createdAt: string;
-  finishedAt: string;
-};
+type ListedRun = RunInfo & { title: string; finishedAt: string };
 
 function listRuns(
   workflow: string,
@@ -40,7 +36,7 @@ function listRuns(
     `repos/${REPOSITORY}/actions/workflows/${workflow}/runs?per_page=100&created=${created}${filters}`,
     {
       paginate: true,
-      jq: '.workflow_runs[] | {sha: .head_sha, title: .display_title, conclusion, url: .html_url, createdAt: .created_at, finishedAt: .updated_at}',
+      jq: '.workflow_runs[] | {sha: .head_sha, title: .display_title, conclusion, url: .html_url, finishedAt: .updated_at}',
     },
   );
   return output
@@ -83,17 +79,17 @@ async function main(): Promise<void> {
     // Positive controls and canaries say nothing about whether the commit was checked.
     .filter((run) => run.sha !== '' && !/\((aa|inject)\)/u.test(run.title));
 
-  // Scheduled runs are named after their kind, not a commit.
+  // Scheduled runs are named after their kind, not a commit. No upper bound on
+  // the start time: GitHub can start a cron run hours late, past the window's end,
+  // and the next slot of each kind falls after this check runs.
   const scheduledRuns = listRuns(
     'main-detector.yml',
     new Date(from),
     '&event=schedule',
-  )
-    .filter((run) => Date.parse(run.createdAt) < to)
-    .flatMap((run) => {
-      const kind = run.title.match(/\((throttled|drift|calibration)\)/u)?.[1];
-      return kind ? [{ ...run, kind: kind as ScheduledKind }] : [];
-    });
+  ).flatMap((run) => {
+    const kind = run.title.match(/\((throttled|drift|calibration)\)/u)?.[1];
+    return kind ? [{ ...run, kind: kind as ScheduledKind }] : [];
+  });
   const schedule = assessSchedule(scheduledDue(from, to), scheduledRuns);
 
   const health = assessHealth(mainRuns, detectorRuns, schedule);
