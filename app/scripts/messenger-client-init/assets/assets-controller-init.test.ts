@@ -13,10 +13,19 @@ import {
   AssetsControllerInitMessenger,
 } from '../messengers/assets/assets-controller-messenger';
 import { ASSETS_UNIFY_STATE_FLAG } from '../../../../shared/lib/assets-unify-state/remote-feature-flag';
-import { traceAsControllerCallback } from '../../../../shared/lib/trace';
+import {
+  traceAsControllerCallback,
+  TraceName,
+} from '../../../../shared/lib/trace';
+import {
+  readActiveSpan,
+  startServiceWorkerSentry,
+  stopServiceWorkerSentry,
+} from '../../../../test/lib/service-worker-sentry';
 import { AssetsControllerInit } from './assets-controller-init';
 
 jest.mock('../../../../shared/lib/trace', () => ({
+  ...jest.requireActual('../../../../shared/lib/trace'),
   traceAsControllerCallback: jest.fn((_req, fn) =>
     Promise.resolve(fn?.('traced-context')),
   ),
@@ -29,7 +38,9 @@ jest.mock('@metamask/assets-controller', () => ({
 }));
 
 jest.mock('@metamask/core-backend', () => ({
-  createApiPlatformClient: jest.fn().mockReturnValue({ mockApiClient: true }),
+  createApiPlatformClient: jest.fn(() => ({
+    accounts: { fetchV2SupportedNetworks: jest.fn() },
+  })),
 }));
 
 function buildClientControllerMock(isUiOpen = true): ClientController {
@@ -158,7 +169,6 @@ describe('AssetsControllerInit', () => {
         enabled: false,
       },
       isOnboarded: expect.any(Function),
-      tempMigrateAssetsInfoMetadataAssets3346: expect.any(Function),
       trace: expect.any(Function),
     });
   });
@@ -198,7 +208,6 @@ describe('AssetsControllerInit', () => {
         enabled: false,
       },
       isOnboarded: expect.any(Function),
-      tempMigrateAssetsInfoMetadataAssets3346: expect.any(Function),
       trace: expect.any(Function),
     });
   });
@@ -608,60 +617,6 @@ describe('AssetsControllerInit', () => {
     });
   });
 
-  describe('tempMigrateAssetsInfoMetadataAssets3346', () => {
-    it('returns the TokensController and AccountsController persisted state slices for the healing migration', () => {
-      const persistedState = {
-        TokensController: {
-          allTokens: {
-            '0xe': {
-              '0x0000000000000000000000000000000000000001': [
-                {
-                  address: '0x0000000000000000000000000000000000000002',
-                  symbol: 'NICHE',
-                  decimals: 18,
-                },
-              ],
-            },
-          },
-        },
-        AccountsController: {
-          internalAccounts: {
-            accounts: {
-              'account-id-1': {
-                address: '0x0000000000000000000000000000000000000001',
-              },
-            },
-          },
-        },
-      };
-
-      const requestMock = getInitRequestMock();
-      // The healing migration treats the persisted state as untrusted and
-      // re-validates every shape, so a partial fixture is intentional here.
-      requestMock.persistedState =
-        persistedState as unknown as typeof requestMock.persistedState;
-
-      AssetsControllerInit(requestMock);
-
-      const constructorCall = jest.mocked(AssetsController).mock.calls[0][0];
-      const getMigrationState =
-        constructorCall.tempMigrateAssetsInfoMetadataAssets3346;
-      if (!getMigrationState) {
-        throw new Error(
-          'Expected tempMigrateAssetsInfoMetadataAssets3346 to be defined',
-        );
-      }
-
-      const migrationState = getMigrationState();
-      expect(migrationState.TokensController).toBe(
-        persistedState.TokensController,
-      );
-      expect(migrationState.AccountsController).toBe(
-        persistedState.AccountsController,
-      );
-    });
-  });
-
   describe('queryApiClient', () => {
     it('creates the API client with correct clientProduct', () => {
       // Use jest.isolateModules so assets-controller-init gets a fresh module
@@ -677,6 +632,40 @@ describe('AssetsControllerInit', () => {
         clientVersion: process.env.METAMASK_VERSION,
         getBearerToken: expect.any(Function),
       });
+    });
+
+    it('fetches supported networks with no caller under their own root trace (real SDK)', async () => {
+      const ambientTraceId = startServiceWorkerSentry();
+      let seen: ReturnType<typeof readActiveSpan>;
+      const client = {
+        accounts: {
+          fetchV2SupportedNetworks: jest.fn(async () => {
+            seen = readActiveSpan();
+          }),
+        },
+      };
+      jest
+        .mocked(createApiPlatformClient)
+        .mockReturnValueOnce(
+          client as unknown as ReturnType<typeof createApiPlatformClient>,
+        );
+
+      try {
+        jest.isolateModules(() => {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+          const freshModule = require('./assets-controller-init') as any;
+          freshModule.AssetsControllerInit(getInitRequestMock());
+        });
+        await client.accounts.fetchV2SupportedNetworks();
+      } finally {
+        stopServiceWorkerSentry();
+      }
+
+      expect(seen).toStrictEqual({
+        traceId: expect.any(String),
+        rootName: TraceName.AccountsApiSupportedNetworksFetch,
+      });
+      expect(seen?.traceId).not.toBe(ambientTraceId);
     });
 
     it('reuses the cached API client across multiple init calls', () => {
