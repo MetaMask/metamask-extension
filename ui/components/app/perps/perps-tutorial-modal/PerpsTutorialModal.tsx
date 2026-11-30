@@ -165,7 +165,7 @@ const PerpsTutorialModal = ({ onClose }: PerpsTutorialModalProps) => {
           paddingBottom={0}
           onClose={handleClose}
         />
-        <ModalBody className="w-full h-full pt-6 pb-4 flex flex-col">
+        <ModalBody className="flex size-full flex-col pb-4 pt-6">
           <ProgressIndicator
             totalSteps={TUTORIAL_STEPS_ORDER.length}
             currentStep={currentStepIndex + 1}

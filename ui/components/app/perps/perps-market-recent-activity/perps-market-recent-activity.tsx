@@ -119,7 +119,7 @@ export const PerpsMarketRecentActivity = ({
       {hasTransactions ? (
         <ButtonBase
           onClick={handleSeeAll}
-          className="w-full flex flex-row justify-between items-center px-4 py-2 bg-transparent rounded-none hover:bg-hover active:bg-pressed"
+          className="flex w-full flex-row items-center justify-between rounded-none bg-transparent px-4 py-2 hover:bg-hover active:bg-pressed"
           data-testid="perps-market-detail-view-all-activity"
           aria-label={`${t('perpsRecentActivity')}, ${t('perpsSeeAll')}`}
         >

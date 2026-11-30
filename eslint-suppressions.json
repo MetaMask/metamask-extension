@@ -754,19 +754,9 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/dropdown/dropdown.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/app/perps/edit-margin/edit-margin-expandable.tsx": {
     "tailwindcss/classnames-order": {
       "count": 6
-    }
-  },
-  "ui/components/app/perps/edit-margin/edit-margin-modal-content.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
     }
   },
   "ui/components/app/perps/hooks/usePerpsWithdrawNavigation.ts": {
@@ -774,25 +764,7 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/order-book/order-book-skeleton.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/order-book/order-book.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 3
-    }
-  },
   "ui/components/app/perps/order-card/order-card.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    }
-  },
-  "ui/components/app/perps/order-entry/components/auto-close-section/auto-close-section.tsx": {
     "tailwindcss/classnames-order": {
       "count": 2
     }
@@ -800,24 +772,6 @@
   "ui/components/app/perps/order-entry/components/direction-tabs/direction-tabs.tsx": {
     "tailwindcss/classnames-order": {
       "count": 5
-    }
-  },
-  "ui/components/app/perps/order-entry/components/leverage-slider/leverage-slider.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/order-entry/components/limit-price-input/limit-price-input.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    }
-  },
-  "ui/components/app/perps/order-entry/components/order-entry-header/order-entry-header.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
     }
   },
   "ui/components/app/perps/order-entry/order-entry.tsx": {
@@ -859,70 +813,12 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/perps-fill-tag/perps-fill-tag.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-market-about/perps-market-about.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-market-recent-activity/perps-market-recent-activity.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-positions-orders/perps-positions-orders.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-section-header/perps-section-header.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-skeletons/perps-card-skeleton.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
-    }
-  },
   "ui/components/app/perps/perps-skeletons/perps-detail-page-skeleton.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 4
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
   },
-  "ui/components/app/perps/perps-skeletons/perps-home-card-skeleton.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
-    }
-  },
-  "ui/components/app/perps/perps-skeletons/perps-start-trade-cta-skeleton.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
-    }
-  },
   "ui/components/app/perps/perps-slider/perps-slider.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -932,74 +828,12 @@
       "count": 2
     }
   },
-  "ui/components/app/perps/perps-toast/perps-toast.presentation.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-top-movers/perps-top-movers.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
-    }
-  },
   "ui/components/app/perps/perps-trade-buttons/perps-trade-buttons.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 4
     }
   },
-  "ui/components/app/perps/perps-tutorial-modal/PerpsTutorialModal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/ProgressIndicator.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/steps/ChooseLeverageStep.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/steps/CloseAnytimeStep.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/steps/GoLongShortStep.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 5
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/steps/ReadyToTradeStep.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/steps/WatchLiquidationStep.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    }
-  },
-  "ui/components/app/perps/perps-tutorial-modal/steps/WhatArePerpsStep.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    }
-  },
   "ui/components/app/perps/perps-withdraw-toast.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -1012,32 +846,9 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/reverse-position/reverse-position-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/slippage-config/perps-slippage-config-modal.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/perps/start-trade-cta/start-trade-cta.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
   "ui/components/app/perps/transaction-card/transaction-card.tsx": {
     "tailwindcss/classnames-order": {
       "count": 3
-    }
-  },
-  "ui/components/app/perps/update-tpsl/update-tpsl-modal-content.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
     }
   },
   "ui/components/app/product-safety/scam-questionnaire/question-screen.tsx": {
@@ -4105,21 +3916,6 @@
       "count": 1
     }
   },
-  "ui/pages/perps/market-list/components/market-row-skeleton/market-row-skeleton.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/pages/perps/market-list/components/sort-dropdown/sort-dropdown.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/pages/perps/market-list/index.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    }
-  },
   "ui/pages/perps/perps-market-detail-page.tsx": {
     "tailwindcss/classnames-order": {
       "count": 18
@@ -4143,9 +3939,6 @@
     }
   },
   "ui/pages/perps/perps-withdraw-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }

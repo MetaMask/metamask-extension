@@ -37,7 +37,7 @@ export const PerpsDetailPageSkeleton = () => {
           gap={2}
         >
           {/* Back Button Placeholder */}
-          <Box className="p-2 -ml-2">
+          <Box className="-ml-2 p-2">
             <Icon
               name={IconName.ArrowLeft}
               size={IconSize.Md}
@@ -46,7 +46,7 @@ export const PerpsDetailPageSkeleton = () => {
           </Box>
 
           {/* Token Logo Skeleton */}
-          <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+          <Skeleton className="size-10 shrink-0 rounded-full" />
 
           {/* Market Identity Skeleton */}
           <Box
@@ -145,12 +145,12 @@ export const PerpsDetailPageSkeleton = () => {
           {[1, 2, 3].map((index) => (
             <Box
               key={index}
-              className="w-full bg-muted pt-2 pb-2 px-4 h-[62px]"
+              className="h-[62px] w-full bg-muted px-4 py-2"
               flexDirection={BoxFlexDirection.Row}
               alignItems={BoxAlignItems.Center}
               gap={4}
             >
-              <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+              <Skeleton className="size-8 shrink-0 rounded-full" />
               <Box
                 flexDirection={BoxFlexDirection.Column}
                 alignItems={BoxAlignItems.Start}
@@ -181,7 +181,7 @@ export const PerpsDetailPageSkeleton = () => {
 
       {/* Sticky Footer Skeleton */}
       <Box
-        className="sticky bottom-0 left-0 right-0 bg-default border-t border-muted"
+        className="sticky inset-x-0 bottom-0 border-t border-muted bg-default"
         paddingLeft={4}
         paddingRight={4}
         paddingTop={3}

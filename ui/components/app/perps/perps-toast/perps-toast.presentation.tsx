@@ -151,7 +151,7 @@ export const getPerpsToastIcon = ({
   if (icon.type === 'spinner') {
     return (
       <Box
-        className="flex h-8 w-8 items-center justify-center"
+        className="flex size-8 items-center justify-center"
         data-testid={icon.dataTestId}
       >
         <Icon

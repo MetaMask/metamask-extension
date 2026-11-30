@@ -81,7 +81,7 @@ export function PerpsWithdrawToast() {
     <Toast
       key={`perps-withdraw-toast-${lastWithdrawResult.timestamp}`}
       dataTestId="perps-withdraw-toast"
-      className="perps-toast self-center w-full max-w-[408px]"
+      className="perps-toast w-full max-w-[408px] self-center"
       contentProps={{ className: 'items-center' }}
       text={toastText}
       description={description}

@@ -302,7 +302,7 @@ export const PerpsSlippageConfigModal = ({
                   type="button"
                   onClick={handleOpenCustom}
                   data-testid="perps-slippage-config-edit"
-                  className="flex h-full w-full cursor-pointer items-center justify-center border-0 bg-transparent p-0"
+                  className="flex size-full cursor-pointer items-center justify-center border-0 bg-transparent p-0"
                 >
                   <Text
                     variant={TextVariant.BodyMd}
