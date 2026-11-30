@@ -110,6 +110,19 @@ export function beginAbSession(index: number): AbBuild | undefined {
   return build;
 }
 
+/**
+ * The build of the session begun last, so code that runs inside an iteration
+ * (a mock registered by `withFixtures`) can tell base from head.
+ *
+ * @returns `A` or `B`, or undefined when the pilot is off or no session began.
+ */
+export function getCurrentAbBuild(): AbBuild | undefined {
+  if (!isAbPilotEnabled()) {
+    return undefined;
+  }
+  return sessions[sessions.length - 1]?.build;
+}
+
 export function endAbSession(
   index: number,
   details: Pick<AbSessionRecord, 'success' | 'pageLoads'>,
