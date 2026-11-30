@@ -64,7 +64,10 @@ import { ApprovalController } from '@metamask/approval-controller';
 import { NetworkEnablementController } from '@metamask/network-enablement-controller';
 import { PermissionLogController } from '@metamask/permission-log-controller';
 import { AnnouncementController } from '@metamask/announcement-controller';
-import { PhishingController } from '@metamask/phishing-controller';
+import {
+  PhishingController,
+  SecurityAlertsApiService,
+} from '@metamask/phishing-controller';
 import { LoggingController } from '@metamask/logging-controller';
 import { StorageService } from '@metamask/storage-service';
 import { AddressBookController } from '@metamask/address-book-controller';
@@ -202,6 +205,7 @@ export type MessengerClient =
   | PermissionLogController
   | PerpsController
   | PhishingController
+  | SecurityAlertsApiService
   | PPOMController
   | PreferencesController
   | QrSyncController

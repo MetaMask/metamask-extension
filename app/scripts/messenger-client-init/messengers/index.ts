@@ -126,6 +126,7 @@ import { getShieldSubscriptionServiceMessenger } from './subscription/shield-sub
 import { getAnnouncementControllerMessenger } from './announcement-controller-messenger';
 import { getAccountOrderControllerMessenger } from './account-order-controller-messenger';
 import { getPhishingControllerMessenger } from './phishing-controller-messenger';
+import { getSecurityAlertsApiServiceMessenger } from './security-alerts-api-service-messenger';
 import { getAlertControllerMessenger } from './alert-controller-messenger';
 import { getMetaMetricsDataDeletionControllerMessenger } from './metametrics-data-deletion-controller-messenger';
 import { getAppMetadataControllerMessenger } from './app-metadata-controller-messenger';
@@ -248,6 +249,7 @@ export { getComplianceServiceMessenger } from './compliance-service-messenger';
 export type { PerpsControllerMessenger } from './perps-controller-messenger';
 export { getPerpsControllerMessenger } from './perps-controller-messenger';
 export { getPhishingControllerMessenger } from './phishing-controller-messenger';
+export { getSecurityAlertsApiServiceMessenger } from './security-alerts-api-service-messenger';
 export type { SignatureControllerInitMessenger } from './signature-controller-messenger';
 export {
   getSignatureControllerMessenger,
@@ -476,6 +478,10 @@ export const MESSENGER_FACTORIES = {
   },
   PhishingController: {
     getMessenger: getPhishingControllerMessenger,
+    getInitMessenger: noop,
+  },
+  SecurityAlertsApiService: {
+    getMessenger: getSecurityAlertsApiServiceMessenger,
     getInitMessenger: noop,
   },
   RateLimitController: {

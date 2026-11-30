@@ -357,6 +357,7 @@ import { PermissionLogControllerInit } from './messenger-client-init/permission-
 import { AnnouncementControllerInit } from './messenger-client-init/announcement-controller-init';
 import { AccountOrderControllerInit } from './messenger-client-init/account-order-controller-init';
 import { PhishingControllerInit } from './messenger-client-init/phishing-controller-init';
+import { SecurityAlertsApiServiceInit } from './messenger-client-init/security-alerts-api-service-init';
 import { AlertControllerInit } from './messenger-client-init/alert-controller-init';
 import { MetaMetricsDataDeletionControllerInit } from './messenger-client-init/metametrics-data-deletion-controller-init';
 import { AppMetadataControllerInit } from './messenger-client-init/app-metadata-controller-init';
@@ -581,6 +582,7 @@ export default class MetamaskController extends EventEmitter {
       PPOMController: PPOMControllerInit,
       AccountTrackerController: AccountTrackerControllerInit,
       PhishingController: PhishingControllerInit,
+      SecurityAlertsApiService: SecurityAlertsApiServiceInit,
       TransactionPayController: TransactionPayControllerInit,
       SmartTransactionsController: SmartTransactionsControllerInit,
       BridgeController: BridgeControllerInit,
