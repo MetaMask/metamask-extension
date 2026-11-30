@@ -74,7 +74,7 @@ export function GasSponsorshipModal({
         >
           {t('gasSponsorshipModalTitle')}
         </ModalHeader>
-        <ModalBody className="flex flex-col pl-0 pr-0 pb-0">
+        <ModalBody className="flex flex-col px-0 pb-0">
           <SponsorshipOption
             isSelected={isSponsoredSelected}
             onClick={handleSelectSponsored}
@@ -185,7 +185,7 @@ function CircularIconWrapper({ children }: { children: React.ReactNode }) {
   return (
     <Box
       backgroundColor={BoxBackgroundColor.BackgroundMuted}
-      className="flex items-center justify-center rounded-full shrink-0"
+      className="flex shrink-0 items-center justify-center rounded-full"
       style={{ width: 40, height: 40 }}
     >
       {children}

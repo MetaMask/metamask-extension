@@ -124,7 +124,7 @@ export const AmountRecipient = () => {
       flexDirection={BoxFlexDirection.Column}
       justifyContent={BoxJustifyContent.Between}
       padding={4}
-      className="flex-1 h-full"
+      className="h-full flex-1"
     >
       <Box>
         <SendHero asset={asset as Asset} />
