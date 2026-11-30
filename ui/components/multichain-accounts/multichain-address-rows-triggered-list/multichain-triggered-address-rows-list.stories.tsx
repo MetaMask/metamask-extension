@@ -306,7 +306,9 @@ type Story = StoryObj<typeof MultichainTriggeredAddressRowsList>;
 export const MultipleDifferentAccounts: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see multiple accounts</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see multiple accounts</button>
+    ),
   },
   decorators: [
     (Story) => {
@@ -332,7 +334,9 @@ export const MultipleDifferentAccounts: Story = {
 export const SingleEthereumAccount: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see Ethereum account</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see Ethereum account</button>
+    ),
   },
   decorators: [
     (Story) => {
@@ -353,7 +357,9 @@ export const SingleEthereumAccount: Story = {
 export const SpecificNetworkAccount: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see specific network</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see specific network</button>
+    ),
   },
   decorators: [
     (Story) => {
@@ -374,7 +380,9 @@ export const SpecificNetworkAccount: Story = {
 export const SolanaOnly: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see Solana account</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see Solana account</button>
+    ),
   },
   decorators: [
     (Story) => {
@@ -395,7 +403,9 @@ export const SolanaOnly: Story = {
 export const MultiChainSingleAccount: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see multi-chain account</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see multi-chain account</button>
+    ),
   },
   parameters: {
     docs: {
@@ -424,7 +434,9 @@ export const MultiChainSingleAccount: Story = {
 export const NonEvmOnly: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see non-EVM networks</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see non-EVM networks</button>
+    ),
   },
   parameters: {
     docs: {
@@ -452,7 +464,9 @@ export const NonEvmOnly: Story = {
 export const EmptyState: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see empty state</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see empty state</button>
+    ),
   },
   decorators: [
     (Story) => {
@@ -473,7 +487,9 @@ export const EmptyState: Story = {
 export const AllAccounts: Story = {
   args: {
     groupId: GROUP_ID,
-    children: (triggerProps) => <button {...triggerProps}>Hover to see all accounts</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Hover to see all accounts</button>
+    ),
   },
   parameters: {
     docs: {
@@ -503,7 +519,9 @@ export const ClickTriggerMode: Story = {
   args: {
     groupId: GROUP_ID,
     triggerMode: 'click',
-    children: (triggerProps) => <button {...triggerProps}>Click to see accounts</button>,
+    children: (triggerProps) => (
+      <button {...triggerProps}>Click to see accounts</button>
+    ),
   },
   parameters: {
     docs: {

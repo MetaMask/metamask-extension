@@ -64,18 +64,18 @@ export const MultichainAccountCellDefaultAddress = ({
         showDefaultAddressSection={false}
       >
         {(triggerProps) => (
-            <ButtonIcon
-              iconName={IconName.ArrowDown}
-              size={ButtonIconSize.Sm}
-              variant={ButtonIconVariant.Filled}
-              iconProps={{
-                size: IconSize.Xs,
-              }}
-              ariaLabel={t('openMultichainAccountAddressMenu')}
-              className="text-icon-alternative rounded-lg"
-              data-testid="default-address-menu-button"
-              {...triggerProps}
-            />
+          <ButtonIcon
+            iconName={IconName.ArrowDown}
+            size={ButtonIconSize.Sm}
+            variant={ButtonIconVariant.Filled}
+            iconProps={{
+              size: IconSize.Xs,
+            }}
+            ariaLabel={t('openMultichainAccountAddressMenu')}
+            className="text-icon-alternative rounded-lg"
+            data-testid="default-address-menu-button"
+            {...triggerProps}
+          />
         )}
       </MultichainTriggeredAddressRowsList>
       {displayDefaultAddress && defaultAddress ? (

@@ -236,10 +236,6 @@ class HeaderNavbar {
     const trigger = await container.findElement({
       css: '[data-testid="network-group-with-copy-icon"]',
     });
-    // A real pointer move is needed for interestfor. Do not synthesize a
-    // MouseEvent in the page: LavaMoat scuttling blocks globalThis.MouseEvent
-    // in the test build. Leave the trigger first: if the pointer is already
-    // over it (e.g. left there by the previous click), no hover starts.
     await this.driver.hoverElement(await this.driver.findElement('body'));
     await this.driver.hoverElement(trigger);
   }
