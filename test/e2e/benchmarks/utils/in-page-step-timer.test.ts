@@ -1,4 +1,13 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import type { Driver } from '../../webdriver/driver';
+import {
+  beginAbSession,
+  getMarkerKey,
+  getMarkerValue,
+  resetAbPilot,
+} from './ab-pilot';
 import {
   IN_PAGE_DESTINATIONS,
   KNOWN_ANSWER_INPAGE_MS,
@@ -514,6 +523,87 @@ describe('in-page-step-timer', () => {
         expect(() => getInPageKnownAnswerMs('step')).toThrow(
           `${KNOWN_ANSWER_INPAGE_MS} must be a non-negative integer, got "-5"`,
         );
+      });
+
+      describe('under the A/B pilot', () => {
+        const originalEnv = { ...process.env };
+        const originalCwd = process.cwd();
+        let workDir: string;
+
+        beforeEach(() => {
+          workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'in-page-hold-'));
+          process.chdir(workDir);
+          for (const build of ['A', 'B'] as const) {
+            const dir = path.join(
+              workDir,
+              'dist',
+              `chrome-${build.toLowerCase()}`,
+            );
+            fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(
+              path.join(dir, 'manifest.json'),
+              JSON.stringify({
+                [getMarkerKey('chrome')]: getMarkerValue(build),
+              }),
+            );
+          }
+          process.env.BENCHMARK_AB_PILOT = '1';
+          process.env.SELENIUM_BROWSER = 'chrome';
+          process.env.BENCHMARK_AB_SEQUENCE = 'ABBA';
+          delete process.env.BENCHMARK_AB_FLIP;
+          resetAbPilot();
+          process.env[KNOWN_ANSWER_INPAGE_MS] = '300';
+          process.env[KNOWN_ANSWER_INPAGE_STEP] = 'step';
+        });
+
+        afterEach(() => {
+          process.chdir(originalCwd);
+          process.env = { ...originalEnv };
+          resetAbPilot();
+          fs.rmSync(workDir, { recursive: true, force: true });
+        });
+
+        it('holds the head build (B) at the named step and not the base build (A)', () => {
+          const holds = [0, 1, 2, 3].map((index) => {
+            beginAbSession(index);
+            return getInPageKnownAnswerMs('step');
+          });
+
+          expect(holds).toStrictEqual([0, 300, 300, 0]);
+        });
+
+        it('holds no step the hold does not name, in a head iteration either', () => {
+          beginAbSession(1);
+
+          expect(getInPageKnownAnswerMs('other')).toBe(0);
+        });
+
+        it('still rejects a hold that names no step in a base iteration', () => {
+          delete process.env[KNOWN_ANSWER_INPAGE_STEP];
+          beginAbSession(0);
+
+          expect(() => getInPageKnownAnswerMs('step')).not.toThrow();
+          beginAbSession(1);
+          expect(() => getInPageKnownAnswerMs('step')).toThrow('names no step');
+        });
+
+        it('puts the hold in the probe configuration of head iterations only', async () => {
+          const executeScript = jest.fn().mockResolvedValue(null);
+          const driver = { executeScript } as unknown as Driver;
+          const options = { endSelector: '.destination' };
+          const log = jest.spyOn(console, 'log').mockImplementation(() => 0);
+
+          beginAbSession(0);
+          await startInPageStep(driver, 'step', options);
+          beginAbSession(1);
+          await startInPageStep(driver, 'step', options);
+
+          const configs = executeScript.mock.calls.map(
+            ([, config]) => (config as InPageProbeConfig).holdMs,
+          );
+          expect(configs).toStrictEqual([0, 300]);
+          expect(log).toHaveBeenCalledTimes(1);
+        });
       });
     });
 

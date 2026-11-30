@@ -32,7 +32,7 @@ on:
         required: false
         type: string
       known_answer_delays:
-        description: 'Dry run only, extra ms on mocked responses in the head build''s CUF iterations, as JSON by flow, e.g. {"bridgeUserActions":{"TOKEN_SEARCH":72}} (test/e2e/benchmarks/mocks/known-answer.ts)'
+        description: 'Dry run only, extra ms on mocked responses in the head build''s CUF iterations, as JSON by flow, e.g. {"bridgeUserActions":{"TOKEN_SEARCH":72,"INPAGE":{"ms":100,"steps":["bridge_load_page"]}}}; INPAGE holds the page''s main thread at the trigger of the named in-page steps (test/e2e/benchmarks/mocks/known-answer.ts, test/e2e/benchmarks/utils/in-page-step-timer.ts)'
         required: false
         type: string
       post_slack:
@@ -395,7 +395,9 @@ jobs:
         run: echo "BENCHMARK_AB_FLIP=$(( SHARD % 2 ))" >> "$GITHUB_ENV"
 
       # A positive control for the paired rule: known-answer.ts delays these
-      # responses in the head build's iterations only.
+      # responses, and in-page-step-timer.ts holds the page at these steps'
+      # triggers, in the head build's iterations only. INPAGE is
+      # {"ms": <integer>, "steps": [<in-page step id>, ...]}.
       - name: Set the known-answer delays
         if: ${{ inputs.known_answer_delays != '' }}
         env:
@@ -403,7 +405,7 @@ jobs:
           FLOW: ${{ matrix.flow }}
         run: |
           set -euo pipefail
-          jq -r --arg flow "$FLOW" '.[$flow] // {} | to_entries[] | "\(.key) \(.value)"' <<< "$DELAYS" |
+          jq -r --arg flow "$FLOW" '.[$flow] // {} | to_entries[] | select(.key != "INPAGE") | "\(.key) \(.value)"' <<< "$DELAYS" |
             while read -r name ms; do
               if [[ ! "$name" =~ ^[A-Z_]+$ || ! "$ms" =~ ^[0-9]+$ ]]; then
                 echo "::error::known_answer_delays: \"$name\": $ms is not RESPONSE_NAME: integer ms"
@@ -411,6 +413,17 @@ jobs:
               fi
               echo "BENCHMARK_KNOWN_ANSWER_${name}_DELAY_MS=$ms" | tee -a "$GITHUB_ENV"
             done
+          inpage_ms=$(jq -r --arg flow "$FLOW" '.[$flow].INPAGE.ms // empty | tostring' <<< "$DELAYS")
+          inpage_steps=$(jq -r --arg flow "$FLOW" '.[$flow].INPAGE.steps // empty | join(",")' <<< "$DELAYS")
+          has_inpage=$(jq -r --arg flow "$FLOW" '(.[$flow] // {}) | has("INPAGE")' <<< "$DELAYS")
+          if [[ "$has_inpage" == true ]]; then
+            if [[ ! "$inpage_ms" =~ ^[0-9]+$ || ! "$inpage_steps" =~ ^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$ ]]; then
+              echo "::error::known_answer_delays: INPAGE for $FLOW must be {\"ms\": integer, \"steps\": [step ids]}, got ms=\"$inpage_ms\" steps=\"$inpage_steps\""
+              exit 1
+            fi
+            echo "BENCHMARK_KNOWN_ANSWER_INPAGE_MS=$inpage_ms" | tee -a "$GITHUB_ENV"
+            echo "BENCHMARK_KNOWN_ANSWER_INPAGE_STEP=$inpage_steps" | tee -a "$GITHUB_ENV"
+          fi
 
       - name: Run the A/B benchmark
         timeout-minutes: 35
