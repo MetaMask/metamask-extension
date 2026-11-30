@@ -87,7 +87,7 @@ const BalanceOverviewSkeleton = () => (
   >
     <Box className="wallet-overview__balance-skeleton-lines flex w-full flex-col items-start min-[491px]:items-center wide-layout:items-start">
       <Box className="flex h-14 items-center md:h-[75px]">
-        <Skeleton className="h-14 w-[7rem] rounded-lg md:h-[75px]" />
+        <Skeleton className="h-14 w-28 rounded-lg md:h-[75px]" />
       </Box>
       <Box className="flex h-6 items-center">
         <Skeleton className="h-4 w-52" />

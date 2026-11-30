@@ -511,6 +511,37 @@ module.exports = defineConfig([
     },
   },
   /**
+   * Tailwind CSS (extended scope)
+   *
+   * Enforces `no-unnecessary-arbitrary-value` across all UI and shared
+   * source that renders Tailwind classes. Tests, stories and mocks are
+   * excluded. The full tailwindcss rule set below remains scoped to the
+   * design system.
+   */
+  {
+    files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
+    ignores: [
+      '**/*.test.{js,jsx,ts,tsx}',
+      '**/*.stories.{js,jsx,ts,tsx}',
+      '**/__mocks__/**/*',
+    ],
+    plugins: {
+      tailwindcss: tailwindCssPlugin,
+    },
+    rules: {
+      'tailwindcss/no-unnecessary-arbitrary-value': 'error',
+    },
+    settings: {
+      tailwindcss: {
+        // Local aliases of the `clsx` helper, plus `twMerge` re-exported by
+        // `@metamask/design-system-react`.
+        callees: ['classnames', 'classNames', 'clsx', 'cn', 'twMerge'],
+        config: 'tailwind.config.js',
+        classRegex: ['^(class(Name)?)$'],
+      },
+    },
+  },
+  /**
    * Tailwind CSS
    */
   {
