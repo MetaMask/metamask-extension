@@ -224,7 +224,7 @@ const MoneyFtueSplashContent = () => {
           <header className="flex items-center justify-between gap-2 py-4 pl-6 pr-4">
             <h2
               id={titleId}
-              className="text-default text-s-heading-md leading-s-heading-md font-medium"
+              className="text-s-heading-md font-medium leading-s-heading-md text-default"
               data-testid="money-ftue-splash-title"
             >
               {t('moneyFtueTitle')}
@@ -251,7 +251,7 @@ const MoneyFtueSplashContent = () => {
                       : MONEY_FTUE_HERO_BACKGROUND_CARD
                   }
                   alt=""
-                  className="absolute inset-0 h-full w-full"
+                  className="absolute inset-0 size-full"
                 />
                 <img
                   src={MONEY_FTUE_HERO_COINS}
@@ -263,8 +263,8 @@ const MoneyFtueSplashContent = () => {
               <h2
                 className={
                   isPopup
-                    ? 'mt-6 text-default text-s-display-md leading-s-display-md font-bold'
-                    : 'mt-6 text-default text-s-heading-lg leading-s-heading-lg font-bold'
+                    ? 'mt-6 text-s-display-md font-bold leading-s-display-md text-default'
+                    : 'mt-6 text-s-heading-lg font-bold leading-s-heading-lg text-default'
                 }
                 data-testid="money-ftue-splash-headline"
               >

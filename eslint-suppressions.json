@@ -647,24 +647,6 @@
       "count": 2
     }
   },
-  "ui/components/app/money/money-earn-banner/money-earn-banner.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/money/money-ftue-splash/money-ftue-splash.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/money/tooltip-text/tooltip-text.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/app/multiple-notifications/multiple-notifications.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 7
@@ -3856,9 +3838,6 @@
     }
   },
   "ui/pages/musd/screens/education.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
