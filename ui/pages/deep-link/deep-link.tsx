@@ -274,7 +274,7 @@ const DeepLinkInterstitial = () => {
         alignItems={BoxAlignItems.Center}
       >
         <img
-          className="metamask-deep-link-logo h-40 w-40"
+          className="metamask-deep-link-logo size-40"
           alt="MetaMask logo"
           src="./images/logo/metamask-fox.svg"
         />
