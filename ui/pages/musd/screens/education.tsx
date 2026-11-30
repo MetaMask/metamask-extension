@@ -283,12 +283,12 @@ const MusdEducationScreen = () => {
 
   return (
     <Box
-      className="musd-education-screen relative w-full min-h-0 flex-1 overflow-hidden"
+      className="musd-education-screen relative min-h-0 w-full flex-1 overflow-hidden"
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
     >
       <ButtonIcon
-        className="absolute top-3 right-4"
+        className="absolute right-4 top-3"
         iconName={IconName.Close}
         ariaLabel={t('close') as string}
         size={ButtonIconSize.Sm}
@@ -297,7 +297,7 @@ const MusdEducationScreen = () => {
         data-testid="musd-education-skip-button"
       />
       <MarketingMoment
-        className="pt-12 px-4"
+        className="px-4 pt-12"
         title={t('musdEducationHeadline', [String(MUSD_CONVERSION_APY)])}
         titleProps={{
           className: 'whitespace-pre-line',
