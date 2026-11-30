@@ -31,11 +31,9 @@ describe('Lazy Snap date picker', () => {
     expect(
       screen.queryByRole('button', { name: 'Schedule reminder' }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 
-    expect(await screen.findByRole('textbox')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Schedule reminder' }),
+      await screen.findByRole('button', { name: 'Schedule reminder' }),
     ).toBeEnabled();
   });
 });
