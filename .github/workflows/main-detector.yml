@@ -31,13 +31,17 @@ on:
         description: Dry run only, milliseconds of busy-wait added to the head build
         required: false
         type: string
+      known_answer_delays:
+        description: 'Dry run only, extra ms on mocked responses in the head build''s CUF iterations, as JSON by flow, e.g. {"bridgeUserActions":{"TOKEN_SEARCH":72}} (test/e2e/benchmarks/mocks/known-answer.ts)'
+        required: false
+        type: string
       post_slack:
         description: Post a ping to Slack (workflow_run always does)
         required: false
         type: boolean
         default: false
 
-run-name: ${{ format('Main performance detector {0}{1}{2}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', inputs.mode == 'aa' && ' (aa)' || '', inputs.inject_head_ms && ' (inject)' || '') }}
+run-name: ${{ format('Main performance detector {0}{1}{2}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', inputs.mode == 'aa' && ' (aa)' || '', (inputs.inject_head_ms || inputs.known_answer_delays) && ' (inject)' || '') }}
 
 # One run per commit. Runs for different commits are independent and none is
 # cancelled: a later merge must not drop the check of an earlier one. A dispatch
@@ -75,7 +79,7 @@ jobs:
         env:
           HEAD_INPUT: ${{ inputs.head_sha || github.event.workflow_run.head_sha }}
           MODE: ${{ inputs.mode }}
-          INJECT: ${{ inputs.inject_head_ms }}
+          INJECT: ${{ inputs.inject_head_ms || inputs.known_answer_delays }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -203,6 +207,7 @@ jobs:
           HEAD_SHA: ${{ steps.quick.outputs.head }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          KNOWN_ANSWER: ${{ inputs.known_answer_delays }}
           MAIN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
@@ -246,7 +251,7 @@ jobs:
           canary=false
           if [[ "$MODE" == aa ]]; then
             canary=true
-          elif [[ "$identical" == true && -z "$INJECT" ]]; then
+          elif [[ "$identical" == true && -z "$INJECT" && -z "$KNOWN_ANSWER" ]]; then
             if (( 16#${head:0:8} % 10 == 0 )); then
               canary=true
             else
@@ -388,6 +393,24 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: echo "BENCHMARK_AB_FLIP=$(( SHARD % 2 ))" >> "$GITHUB_ENV"
+
+      # A positive control for the paired rule: known-answer.ts delays these
+      # responses in the head build's iterations only.
+      - name: Set the known-answer delays
+        if: ${{ inputs.known_answer_delays != '' }}
+        env:
+          DELAYS: ${{ inputs.known_answer_delays }}
+          FLOW: ${{ matrix.flow }}
+        run: |
+          set -euo pipefail
+          jq -r --arg flow "$FLOW" '.[$flow] // {} | to_entries[] | "\(.key) \(.value)"' <<< "$DELAYS" |
+            while read -r name ms; do
+              if [[ ! "$name" =~ ^[A-Z_]+$ || ! "$ms" =~ ^[0-9]+$ ]]; then
+                echo "::error::known_answer_delays: \"$name\": $ms is not RESPONSE_NAME: integer ms"
+                exit 1
+              fi
+              echo "BENCHMARK_KNOWN_ANSWER_${name}_DELAY_MS=$ms" | tee -a "$GITHUB_ENV"
+            done
 
       - name: Run the A/B benchmark
         timeout-minutes: 35
