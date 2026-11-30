@@ -152,7 +152,7 @@ export const PerpsTopMovers = ({
     >
       {/* Heading with the chevron tucked directly after the title, as on mobile */}
       <ButtonBase
-        className="w-auto self-start h-auto justify-start gap-1 bg-transparent px-4 pt-4 rounded-none hover:bg-transparent active:bg-transparent"
+        className="size-auto justify-start gap-1 self-start rounded-none bg-transparent px-4 pt-4 hover:bg-transparent active:bg-transparent"
         onClick={handleSeeAll}
         data-testid="perps-top-movers-header"
       >
@@ -182,7 +182,7 @@ export const PerpsTopMovers = ({
             isActive={isGainers}
             onClick={handleSelectGainers}
             aria-pressed={isGainers}
-            className="flex-1 h-7 rounded-full"
+            className="h-7 flex-1 rounded-full"
             data-testid="perps-top-movers-gainers"
           >
             {t('perpsTopMoversGainers')}
@@ -191,7 +191,7 @@ export const PerpsTopMovers = ({
             isActive={!isGainers}
             onClick={handleSelectLosers}
             aria-pressed={!isGainers}
-            className="flex-1 h-7 rounded-full"
+            className="h-7 flex-1 rounded-full"
             data-testid="perps-top-movers-losers"
           >
             {t('perpsTopMoversLosers')}

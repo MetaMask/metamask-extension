@@ -832,7 +832,7 @@ export const MarketListView = () => {
       >
         <ButtonBase
           onClick={handleBack}
-          className="rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+          className="h-auto min-w-0 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
           data-testid="back-button"
           aria-label={t('back')}
         >
@@ -847,7 +847,7 @@ export const MarketListView = () => {
         </Text>
         <ButtonBase
           onClick={handleSearchToggle}
-          className="rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+          className="h-auto min-w-0 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
           data-testid="market-list-search-toggle"
           aria-label={t('perpsSearchMarkets')}
           aria-expanded={isSearchOpen}
@@ -861,7 +861,7 @@ export const MarketListView = () => {
         {hasWatchlistMarkets && (
           <ButtonBase
             onClick={handleWatchlistToggle}
-            className="rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+            className="h-auto min-w-0 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
             data-testid="market-list-watchlist-toggle"
             aria-label={t('perpsWatchlist')}
             aria-pressed={isWatchlistFilterActive}

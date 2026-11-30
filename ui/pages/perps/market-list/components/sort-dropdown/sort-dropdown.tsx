@@ -159,7 +159,7 @@ export const SortDropdown = ({
                   <ButtonBase
                     key={option.id}
                     onClick={() => handleSelectField(option.id)}
-                    className={`w-full justify-between text-left rounded-none p-4 min-w-0 h-auto active:bg-pressed ${
+                    className={`h-auto w-full min-w-0 justify-between rounded-none p-4 text-left active:bg-pressed ${
                       isSelected
                         ? 'bg-background-muted'
                         : 'bg-transparent hover:bg-hover'

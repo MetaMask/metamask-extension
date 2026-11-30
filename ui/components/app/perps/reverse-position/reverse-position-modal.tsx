@@ -362,7 +362,7 @@ export const ReversePositionModal = ({
               </Box>
               {error && (
                 <Box
-                  className="bg-error-muted rounded-lg px-3 py-2"
+                  className="rounded-lg bg-error-muted px-3 py-2"
                   flexDirection={BoxFlexDirection.Row}
                   alignItems={BoxAlignItems.Center}
                 >

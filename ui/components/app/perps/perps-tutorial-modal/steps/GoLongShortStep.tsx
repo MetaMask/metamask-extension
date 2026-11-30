@@ -8,26 +8,26 @@ const GoLongShortStep = () => {
 
   return (
     <Box
-      className="flex-1 flex flex-col items-center px-6 pt-4 pb-2"
+      className="flex flex-1 flex-col items-center px-6 pb-2 pt-4"
       data-testid="perps-tutorial-go-long-short"
     >
-      <Text variant={TextVariant.HeadingLg} className="text-left mb-2 w-full">
+      <Text variant={TextVariant.HeadingLg} className="mb-2 w-full text-left">
         {t('perpsTutorialGoLongShortTitle')}
       </Text>
       <Text
         variant={TextVariant.BodyMd}
-        className="text-left text-alternative mb-1 w-full"
+        className="mb-1 w-full text-left text-alternative"
       >
         {t('perpsTutorialGoLongShortDescription')}
       </Text>
       <Text
         variant={TextVariant.BodyMd}
-        className="text-left text-alternative w-full"
+        className="w-full text-left text-alternative"
       >
         {t('perpsTutorialGoLongShortSubtitle')}
       </Text>
       <Box
-        className="flex-1 flex items-center justify-center w-full"
+        className="flex w-full flex-1 items-center justify-center"
         data-testid="perps-tutorial-step-image"
       >
         <PerpsTutorialAnimation artboardName="01_Short_Long" />

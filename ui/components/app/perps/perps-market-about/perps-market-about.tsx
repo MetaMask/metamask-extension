@@ -94,7 +94,7 @@ const PerpsMarketAboutContent = ({
       {!isExpanded && isOverflowing && (
         <Box paddingTop={2}>
           <TextButton
-            className="w-fit !text-inherit underline underline-offset-2 [text-decoration-skip-ink:none] hover:!text-inherit hover:![text-decoration-color:inherit] hover:!underline-offset-2"
+            className="w-fit !text-inherit underline underline-offset-2 [text-decoration-skip-ink:none] hover:!text-inherit hover:!underline-offset-2 hover:![text-decoration-color:inherit]"
             onClick={() => setIsExpanded(true)}
             aria-label={
               trimmedAssetName
