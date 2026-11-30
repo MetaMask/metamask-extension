@@ -68,7 +68,7 @@ import { HyperliquidDepositPrompt } from '../hyperliquid-deposit-prompt/hyperliq
 import { Delineator } from '../../ui/delineator';
 
 /**
- * Template-renderer Box compatible with the removed ui/box behavior:
+ * Template-renderer Box compatible with the removed legacy Box behavior:
  * when justifyContent or alignItems is set without display, default to flex.
  *
  * @param {object} props - Component-library Box props
