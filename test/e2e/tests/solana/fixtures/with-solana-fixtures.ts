@@ -1,6 +1,9 @@
 import { MockedEndpoint, Mockttp } from 'mockttp';
 import { withFixtures } from '../../../helpers';
-import { SolanaNode } from '../../../seeder/solana/node';
+import {
+  SolanaNode,
+  type SolanaGenesisAccount,
+} from '../../../seeder/solana/node';
 import {
   mockClientSideDetectionApi,
   mockMultiCoinPrice,
@@ -10,6 +13,11 @@ import {
 } from '../common-solana';
 import { proxySolanaBlockchainCalls } from '../mocks/local-solana-node-mocks';
 import { buildSolanaPositiveBalanceFixture } from '../unified-solana-assets';
+import { mockSolanaFixtureAccountsApi } from './spl-token-mocks';
+import {
+  buildSplTokenGenesisAccounts,
+  type SolanaFixtureTokenBalance,
+} from './spl-tokens';
 
 type WithFixturesOptions = Parameters<typeof withFixtures>[0];
 type WithFixturesTestSuite = Parameters<typeof withFixtures>[1];
@@ -27,6 +35,11 @@ export type SolanaFixtureAccount = {
    * so use it only in specs that don't assert on activity.
    */
   funding?: SolanaFundingMode;
+  /**
+   * SPL token balances held by the account. The token mints and the
+   * account's associated token accounts are created at genesis.
+   */
+  tokens?: SolanaFixtureTokenBalance[];
 };
 
 export type WithSolanaFixturesOptions = Omit<
@@ -69,11 +82,14 @@ export const SOLANA_FIXTURE_TICKS_PER_SLOT = 64;
  * @param accounts - Accounts that must be funded on the local node.
  * @returns The start options consumed by `SolanaNode.start`.
  */
-export function buildSolanaNodeOptions(accounts: SolanaFixtureAccount[]): {
+export async function buildSolanaNodeOptions(
+  accounts: SolanaFixtureAccount[],
+): Promise<{
+  genesisAccounts: SolanaGenesisAccount[];
   genesisBalances: Record<string, number>;
   initialBalances: Record<string, number>;
   ticksPerSlot: number;
-} {
+}> {
   const toBalances = (mode: SolanaFundingMode) =>
     Object.fromEntries(
       accounts
@@ -83,6 +99,11 @@ export function buildSolanaNodeOptions(accounts: SolanaFixtureAccount[]): {
 
   return {
     ticksPerSlot: SOLANA_FIXTURE_TICKS_PER_SLOT,
+    genesisAccounts: await buildSplTokenGenesisAccounts(
+      accounts
+        .filter(({ tokens }) => tokens?.length)
+        .map(({ address, tokens = [] }) => ({ address, tokens })),
+    ),
     genesisBalances: toBalances('genesis'),
     initialBalances: toBalances('airdrop'),
   };
@@ -120,7 +141,7 @@ export async function withSolanaFixtures(
       fixtures,
       localNodeOptions: [
         ...(includeAnvil ? ['anvil'] : []),
-        { type: 'solana', options: buildSolanaNodeOptions(accounts) },
+        { type: 'solana', options: await buildSolanaNodeOptions(accounts) },
       ],
       afterLocalNodesStart: async (context: { localNodes: unknown[] }) => {
         capturedLocalNodes = context.localNodes;
@@ -134,6 +155,7 @@ export async function withSolanaFixtures(
         const solanaEndpoints = await mockSolanaFixtureApis(
           mockServer,
           capturedLocalNodes,
+          accounts,
         );
         return [...customEndpoints, ...solanaEndpoints];
       },
@@ -145,6 +167,7 @@ export async function withSolanaFixtures(
 async function mockSolanaFixtureApis(
   mockServer: Mockttp,
   localNodes: unknown[],
+  accounts: SolanaFixtureAccount[],
 ): Promise<MockedEndpoint[]> {
   const solanaNode = localNodes.find(
     (node): node is SolanaNode => node instanceof SolanaNode,
@@ -160,5 +183,10 @@ async function mockSolanaFixtureApis(
     await mockClientSideDetectionApi(mockServer),
     await mockPhishingDetectionApi(mockServer),
     ...(await proxySolanaBlockchainCalls(mockServer, solanaNode)),
+    // Accounts API balances are only served when SPL tokens are involved, so
+    // SOL-only specs keep reading balances from the local node via the Snap.
+    ...(accounts.some(({ tokens }) => tokens?.length)
+      ? await mockSolanaFixtureAccountsApi(mockServer, accounts)
+      : []),
   ];
 }
