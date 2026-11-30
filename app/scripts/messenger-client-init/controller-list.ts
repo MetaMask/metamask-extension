@@ -21,7 +21,6 @@ import {
   NftController,
   NftDetectionController,
   RatesController,
-  TokensController,
 } from '@metamask/assets-controllers';
 import { AssetsController } from '@metamask/assets-controller';
 import { MultichainNetworkController } from '@metamask/multichain-network-controller';
@@ -106,7 +105,9 @@ import { SentinelApiService } from '@metamask/sentinel-api-service';
 import { MoneyAccountApiDataService } from '@metamask/money-account-api-data-service';
 import { MoneyAccountBalanceService } from '@metamask/money-account-balance-service';
 import { MoneyAccountController } from '@metamask/money-account-controller';
+import { MoneyAccountLifecycleController } from '@metamask/money-account-lifecycle-controller';
 import { MoneyAccountUpgradeController } from '@metamask/money-account-upgrade-controller';
+import { AiDigestController } from '@metamask/ai-controllers';
 import { MoneyAccountAvailabilityService } from '../lib/money/money-account-availability';
 import { OnboardingController } from '../controllers/onboarding';
 import { PreferencesController } from '../controllers/preferences-controller';
@@ -138,6 +139,7 @@ import { SentryTracingService } from '../services/sentry/sentry-tracing-service'
  */
 export type MessengerClient =
   | AccountOrderController
+  | AiDigestController
   | AccountsController
   | AddressBookController
   | AlertController
@@ -177,6 +179,8 @@ export type MessengerClient =
   | MoneyAccountAvailabilityService
   | MoneyAccountBalanceService
   | MoneyAccountController
+  // Not in MessengerClientFlatState: its `moneyAccounts` key collides with MoneyAccountController's.
+  | MoneyAccountLifecycleController
   | MoneyAccountUpgradeController
   | MultichainAssetsController
   | MultichainTransactionsController
@@ -223,7 +227,6 @@ export type MessengerClient =
   | SnapsNameProvider
   | SubjectMetadataController
   | ShieldSubscriptionService
-  | TokensController
   | TransactionController
   | TransactionPayController
   | InstitutionalSnapController
@@ -316,7 +319,6 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   SnapInterfaceController['state'] &
   SnapRegistryController['state'] &
   SubscriptionController['state'] &
-  TokensController['state'] &
   StaticAssetsController['state'] &
   TransactionController['state'] &
   TransactionPayController['state'] &
@@ -324,4 +326,5 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   NftController['state'] &
   NftDetectionController['state'] &
   NetworkEnablementController['state'] &
+  AiDigestController['state'] &
   ProfileMetricsController['state'];

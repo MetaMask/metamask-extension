@@ -1,8 +1,9 @@
 import type * as Sentry from '@sentry/browser';
 import {
-  getActiveSpan,
   SPAN_STATUS_ERROR,
   SPAN_STATUS_OK,
+  getActiveSpan,
+  getRootSpan,
   spanToJSON,
 } from '@sentry/core';
 import type {
@@ -84,6 +85,11 @@ export enum TraceName {
   LoadCollectibles = 'Load Collectibles',
   GetAssetHistoricalPrices = 'Get Asset Historical Prices',
   OnFinishedTransaction = 'On Finished Transaction',
+  AccountsApiSupportedNetworksFetch = 'Accounts API Supported Networks Fetch',
+  GeolocationFetch = 'Geolocation Fetch',
+  PhishingListsUpdate = 'Phishing Lists Update',
+  RampsInit = 'Ramps Init',
+  RemoteFeatureFlagsFetch = 'Remote Feature Flags Fetch',
   AccountSyncFull = 'Multichain Account Syncing - Full',
   AccountSyncSaveIndividual = 'Account Sync Save Individual',
   ContactSyncFull = 'Contact Sync Full',
@@ -264,6 +270,11 @@ export type SharedTraceState = {
    * Unset outside the background.
    */
   backgroundPageloadSpanId?: string;
+  /**
+   * The trace id of the UI document's latest pageload or navigation. Unset in
+   * the background.
+   */
+  documentRouteTraceId?: string;
 };
 
 type PendingTrace = {
@@ -382,6 +393,9 @@ export type TraceRequest = {
    *
    * In the background, work with no resolved parent and no active span to nest
    * under is a root too: the pageload's trace id stays on the scope there.
+   *
+   * In a UI document, work on the current route's trace id is a root too,
+   * unless an active span adopts it.
    */
   root?: boolean;
 };
@@ -621,9 +635,7 @@ function getSharedState(): SharedTraceState {
  * @param client - The Sentry client that emits the pageload's `spanStart`.
  */
 export function trackBackgroundPageload(client?: Client): void {
-  if (
-    getEnvironmentType(globalThis.location.href) !== ENVIRONMENT_TYPE_BACKGROUND
-  ) {
+  if (!isBackground()) {
     return;
   }
 
@@ -655,10 +667,150 @@ function isOnBackgroundPageload(): boolean {
   if (!backgroundPageloadTraceId) {
     return false;
   }
-  const scopeTraceId = globalThis.sentry
-    ?.getCurrentScope?.()
-    ?.getPropagationContext?.()?.traceId;
-  return scopeTraceId === backgroundPageloadTraceId;
+  return getScopeTraceId() === backgroundPageloadTraceId;
+}
+
+const ROUTE_OPS = new Set(['pageload', 'navigation']);
+
+/**
+ * Records UI route trace ids for {@link TraceRequest.root}. Call right after
+ * `Sentry.init`.
+ *
+ * @param client - The Sentry client that emits each navigation's `spanStart`.
+ */
+export function trackDocumentRouteTrace(client?: Client): void {
+  if (!client || isBackground()) {
+    return;
+  }
+
+  const recordRoute = (span?: Span) => {
+    if (
+      span &&
+      getRootSpan(span) === span &&
+      ROUTE_OPS.has(spanToJSON(span).op ?? '')
+    ) {
+      getSharedState().documentRouteTraceId = span.spanContext().traceId;
+    }
+  };
+
+  recordRoute(getActiveSpan());
+  client.on('spanStart', recordRoute);
+}
+
+/**
+ * Whether the scope still holds the latest route's trace id.
+ *
+ * @returns True when such work should start its own trace.
+ */
+function isOnDocumentRouteTrace(): boolean {
+  const { documentRouteTraceId } = getSharedState();
+  return (
+    documentRouteTraceId !== undefined &&
+    getScopeTraceId() === documentRouteTraceId
+  );
+}
+
+function isBackground(): boolean {
+  return (
+    getEnvironmentType(globalThis.location.href) === ENVIRONMENT_TYPE_BACKGROUND
+  );
+}
+
+function getScopeTraceId(): string | undefined {
+  return globalThis.sentry?.getCurrentScope?.()?.getPropagationContext?.()
+    ?.traceId;
+}
+
+/**
+ * Children of a segment root that were still running when the root ended and
+ * were handed to the standalone-span path, so they are sent when they end.
+ */
+export const IN_FLIGHT_STANDALONE_ATTRIBUTE =
+  'trace.in_flight_children.standalone';
+
+/**
+ * Children of a segment root that were still running when the root ended and
+ * could not be handed off, so the SDK will never send them.
+ */
+export const IN_FLIGHT_LOST_ATTRIBUTE = 'trace.in_flight_children.lost';
+
+/**
+ * Finished children past the SDK's per-transaction cap, which it cuts without
+ * reporting.
+ */
+export const OVER_SPAN_LIMIT_ATTRIBUTE = 'trace.children_over_span_limit';
+
+/**
+ * `MAX_SPAN_COUNT` in `@sentry/core`'s `SentrySpan`, which is not exported.
+ */
+const MAX_CHILD_SPANS_PER_TRANSACTION = 1000;
+
+type StandaloneCapableSpan = Span & {
+  // Private `SentrySpan` field read by its `_onSpanEnded`.
+  _isStandaloneSpan?: boolean;
+  isStandaloneSpan?: () => boolean;
+};
+
+function isStandaloneSpan(span: Span): boolean {
+  const { isStandaloneSpan: check } = span as StandaloneCapableSpan;
+  return typeof check === 'function' && check.call(span);
+}
+
+/**
+ * Mark a span standalone. False means an SDK rename broke the private write.
+ *
+ * @param span - A running child span.
+ */
+function markStandalone(span: Span): boolean {
+  const candidate = span as StandaloneCapableSpan;
+  if (typeof candidate.isStandaloneSpan !== 'function') {
+    return false;
+  }
+  candidate._isStandaloneSpan = true;
+  return candidate.isStandaloneSpan();
+}
+
+/**
+ * Send a root's still-running children standalone and count them on the root.
+ *
+ * @param span - The span about to end.
+ */
+function preserveInFlightChildren(span: Span | null | undefined): void {
+  const globalGetRootSpan = globalThis.sentry?.getRootSpan;
+  const getSpanDescendants = globalThis.sentry?.getSpanDescendants;
+
+  if (!span || !globalGetRootSpan || !getSpanDescendants) {
+    return;
+  }
+
+  if (globalGetRootSpan(span) !== span) {
+    return;
+  }
+
+  let standalone = 0;
+  let lost = 0;
+  let finished = 0;
+
+  // Only sampled spans are returned, so a non-recording one has ended.
+  for (const child of getSpanDescendants(span)) {
+    if (child === span || isStandaloneSpan(child)) {
+      continue;
+    }
+    if (!child.isRecording()) {
+      finished += 1;
+    } else if (markStandalone(child)) {
+      standalone += 1;
+    } else {
+      lost += 1;
+    }
+  }
+
+  span.setAttribute(IN_FLIGHT_STANDALONE_ATTRIBUTE, standalone);
+  span.setAttribute(IN_FLIGHT_LOST_ATTRIBUTE, lost);
+  span.setAttribute(
+    OVER_SPAN_LIMIT_ATTRIBUTE,
+    Math.max(0, finished - MAX_CHILD_SPANS_PER_TRANSACTION),
+  );
 }
 
 /**
@@ -698,6 +850,7 @@ export function endTrace(request: EndTraceRequest): void {
     finalizeOnboardingMachineTime(pendingTrace.span);
   }
 
+  preserveInFlightChildren(pendingTrace.span);
   pendingTrace.end(endTime);
 
   tracesByKey.delete(key);
@@ -893,6 +1046,8 @@ function traceCallback<ResultType>(
         throw currentError;
       },
       () => {
+        // Runs before the SDK ends the span on return or settlement.
+        preserveInFlightChildren(span);
         const end = Date.now();
         logTrace(request, start, end, error);
       },
@@ -1096,13 +1251,16 @@ function startSpan<T>(
   // has no span. `resolveParentSpan` returns `null` for both, so read the input.
   const parentDeclared = parentContext !== undefined;
 
-  // With no parent and nothing to nest under, work takes the scope's trace id,
-  // which in the background is the pageload's.
+  // With no parent and nothing to nest under, work takes the scope's trace id:
+  // the background pageload's, or the UI document's latest route's.
   const root =
     request.root ||
     (!parentSpan &&
       !((parentDeclared || allowActiveSpanFallback) && sentryGetActiveSpan()) &&
-      isOnBackgroundPageload());
+      isOnBackgroundPageload()) ||
+    (!parentSpan &&
+      isOnDocumentRouteTrace() &&
+      (!parentDeclared || !sentryGetActiveSpan()));
 
   // Read the active span before `withScope` forks the scope. `forceTransaction`
   // keeps an inherited span in transaction-level dashboards.
@@ -1395,7 +1553,8 @@ export function sentryGetActiveSpan(): Sentry.Span | null {
 
 /**
  * Baggage for a continued trace. It must carry `sentry-sampled`, which backends
- * route spans to Sentry on.
+ * route spans to Sentry on, and `public_key`: a root's frozen DSC without it
+ * leaves a standalone child's envelope with no `trace` header, so it is rejected.
  *
  * @param sentryTrace - A `{traceId}-{spanId}-{sampled}` header.
  * @returns A `baggage` string, or undefined when the header is malformed.
@@ -1405,7 +1564,19 @@ function sentryTraceToBaggage(sentryTrace: string): string | undefined {
   if (!traceId || (sampled !== '0' && sampled !== '1')) {
     return undefined;
   }
-  return `sentry-trace_id=${traceId},sentry-sampled=${sampled === '1'}`;
+  const client = globalThis.sentry?.getClient?.();
+  const options = client?.getOptions();
+  const entries: Record<string, string | undefined> = {
+    'sentry-trace_id': traceId,
+    'sentry-public_key': client?.getDsn()?.publicKey,
+    'sentry-environment': options?.environment,
+    'sentry-release': options?.release,
+    'sentry-sampled': String(sampled === '1'),
+  };
+  return Object.entries(entries)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value as string)}`)
+    .join(',');
 }
 
 // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
