@@ -34,7 +34,7 @@ const Favicon = (props: { src?: string; name: string }) => {
   };
 
   return imageLoadError ? (
-    <div className="h-full w-full content-center bg-background-muted">
+    <div className="size-full content-center bg-background-muted">
       {getAvatarFallbackLetter(name)}
     </div>
   ) : (
