@@ -15,18 +15,19 @@ import { MoneyAccountBalanceServiceQueryKeys } from '../../../shared/lib/money/q
 import type { I18NMessageDict } from '../../../shared/lib/i18n';
 import { queryClient } from '../../contexts/query-client';
 import { getEnLocaleMessages } from '../../ducks/locale/locale';
+import type { MoneyFtueOrigin } from '../../ducks/money-ftue';
 import { getMessage } from '../../helpers/utils/i18n-helper';
 import {
   getMoneyPayChainIds,
   isMoneyDepositTx,
   isMoneyWithdrawTx,
 } from '../../helpers/money/money-transaction-guards';
+import { toMoneyFtueSegmentProperties } from '../../helpers/money/money-ftue-origin';
 import {
   MoneyBottomSheetName,
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyOnboardingStepAction,
   MoneyScreenName,
   MoneySurfaceType,
@@ -45,8 +46,7 @@ export type MoneyAnalyticsLocation = {
   screenName?: MoneyScreenName;
   bottomSheetName?: MoneyBottomSheetName;
   componentName?: MoneyComponentName;
-  entryPoint?: MoneyFtueEntryPoint;
-  originatingComponentName?: MoneyComponentName;
+  origin?: MoneyFtueOrigin | null;
 };
 
 type MoneyButtonClickedBase = {
@@ -119,13 +119,7 @@ const asLabel = (message: unknown, fallback: string) =>
   typeof message === 'string' && message.length > 0 ? message : fallback;
 
 export const useMoneyAnalytics = (location: MoneyAnalyticsLocation = {}) => {
-  const {
-    screenName,
-    bottomSheetName,
-    componentName,
-    entryPoint,
-    originatingComponentName,
-  } = location;
+  const { screenName, bottomSheetName, componentName, origin } = location;
   const { trackEvent, createEventBuilder } = useAnalytics();
   const t = useI18nContext();
   const { availability } = useMoneyAccountAvailability();
@@ -161,21 +155,13 @@ export const useMoneyAnalytics = (location: MoneyAnalyticsLocation = {}) => {
       screenName,
       componentName,
       bottomSheetName,
-      entryPoint,
-      originatingComponentName,
+      ...toMoneyFtueSegmentProperties(origin),
       isMoneyBalanceLoading,
       isAccountFunded: isMoneyBalanceLoading
         ? null
         : new BigNumber(settledTotal ?? '0').gt(0),
     };
-  }, [
-    bottomSheetName,
-    componentName,
-    entryPoint,
-    moneyAccountAddress,
-    originatingComponentName,
-    screenName,
-  ]);
+  }, [bottomSheetName, componentName, moneyAccountAddress, origin, screenName]);
 
   const resolveLabel = useCallback(
     (labelKey: string, substitutions?: string[]) => ({
