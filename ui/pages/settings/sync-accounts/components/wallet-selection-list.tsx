@@ -13,7 +13,6 @@ import {
   IconColor,
   IconName,
   IconSize,
-  Tag,
   Text,
   TextColor,
   TextVariant,
@@ -279,19 +278,6 @@ export const WalletSelectionList = ({
             accountId={item.groupId}
             accountName={item.groupData.metadata.name}
             avatarSeedAddress={item.avatarSeedAddress}
-            accountNameAccessory={
-              item.isImported ? (
-                <Box
-                  flexDirection={BoxFlexDirection.Row}
-                  alignItems={BoxAlignItems.Center}
-                  className="h-5 shrink-0"
-                >
-                  <Tag data-testid={`qr-sync-imported-tag-${item.groupId}`}>
-                    {t('qrSyncAlreadyImported')}
-                  </Tag>
-                </Box>
-              ) : undefined
-            }
             accountNameString={item.groupData.metadata.name}
             balance={balance}
             disableHoverEffect

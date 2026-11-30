@@ -209,7 +209,7 @@ describe('WalletSelectionList', () => {
     expect(onSelectionChange).toHaveBeenCalledWith([groupOneId, groupTwoId]);
   });
 
-  it('marks imported accounts as imported and prevents selecting them again', () => {
+  it('disables imported accounts without showing an imported tag', () => {
     const onSelectionChange = jest.fn();
     render({
       importedAccountGroups: [groupOneId],
@@ -223,9 +223,7 @@ describe('WalletSelectionList', () => {
     expect(
       document.querySelector(`input[id="account-select-${groupOneId}"]`),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText('Already imported').closest('.shrink-0'),
-    ).toBeInTheDocument();
+    expect(screen.queryByText('Already imported')).not.toBeInTheDocument();
     expect(importedAccount).toHaveAttribute('data-hover-disabled', 'true');
     expect(screen.getByTestId(`qr-sync-account-row-${groupOneId}`)).toHaveStyle(
       { opacity: 0.5 },
