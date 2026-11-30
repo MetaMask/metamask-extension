@@ -1508,6 +1508,7 @@
     "@metamask/core-backend": {
       "globals": {
         "AbortController": true,
+        "AggregateError": true,
         "URL": true,
         "WebSocket": true,
         "clearTimeout": true,
@@ -1524,35 +1525,13 @@
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@tanstack/react-query>@tanstack/query-core": true,
         "async-mutex": true,
         "cockatiel": true,
         "@metamask/core-backend>uuid": true
-      }
-    },
-    "@metamask/wallet>@metamask/core-backend": {
-      "globals": {
-        "AggregateError": true,
-        "URL": true,
-        "WebSocket": true,
-        "clearTimeout": true,
-        "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/controller-utils": true,
-        "@metamask/utils>@metamask/error-utils": true,
-        "@metamask/superstruct": true,
-        "@metamask/utils": true,
-        "cockatiel": true,
-        "@metamask/wallet>@metamask/core-backend>uuid": true
       }
     },
     "@metamask/snaps-utils>@metamask/cryptography": {
@@ -2796,7 +2775,7 @@
         "deep-freeze-strict": true,
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
-        "nanoid": true
+        "@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -3561,7 +3540,7 @@
         "@metamask/config-registry-controller": true,
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
-        "@metamask/wallet>@metamask/core-backend": true,
+        "@metamask/core-backend": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
         "@metamask/keyring-controller": true,
@@ -6411,6 +6390,11 @@
       }
     },
     "nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/permission-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
