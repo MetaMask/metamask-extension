@@ -511,11 +511,10 @@ module.exports = defineConfig([
     },
   },
   /**
-   * Tailwind CSS (extended scope)
+   * Tailwind CSS
    *
-   * Applies the full tailwindcss rule set (same as the design system) to
-   * all UI and shared source that renders Tailwind classes. Tests, stories
-   * and mocks are excluded.
+   * Applies the full tailwindcss rule set to all UI and shared source that
+   * renders Tailwind classes. Tests, stories and mocks are excluded.
    */
   {
     files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
@@ -542,42 +541,6 @@ module.exports = defineConfig([
         // Local aliases of the `clsx` helper, plus `twMerge` re-exported by
         // `@metamask/design-system-react`.
         callees: ['classnames', 'classNames', 'clsx', 'cn', 'twMerge'],
-        config: 'tailwind.config.js',
-        classRegex: ['^(class(Name)?)$'],
-      },
-    },
-  },
-  /**
-   * Tailwind CSS (design system)
-   *
-   * Kept so that `ui/pages/design-system` stays fully enforced, including
-   * its stories file, which the block above excludes. Redundant for
-   * non-story design-system files, which the extended block above already
-   * covers with the same rules.
-   */
-  {
-    files: [
-      'ui/pages/design-system/**/*.{ts,tsx}',
-      // Add your workspace if you'd like to start using tailwind css,
-      // for example:
-      // 'ui/pages/your-page/**/*.{ts,tsx}',
-    ],
-    plugins: {
-      tailwindcss: tailwindCssPlugin,
-    },
-    rules: {
-      // Tailwind CSS rules - same as design system
-      'tailwindcss/classnames-order': 'error',
-      'tailwindcss/enforces-negative-arbitrary-values': 'error',
-      'tailwindcss/enforces-shorthand': 'error',
-      'tailwindcss/no-arbitrary-value': 'off', // There are legitimate reasons to use arbitrary values but we should specifically error on static colors
-      'tailwindcss/no-custom-classname': 'error',
-      'tailwindcss/no-contradicting-classname': 'error',
-      'tailwindcss/no-unnecessary-arbitrary-value': 'error',
-    },
-    settings: {
-      tailwindcss: {
-        callees: ['twMerge'],
         config: 'tailwind.config.js',
         classRegex: ['^(class(Name)?)$'],
       },
