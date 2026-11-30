@@ -40,8 +40,15 @@ function getValues(pendingApproval, t, actions) {
           variant: TextVariant.HeadingMd,
           textAlign: TextAlign.Center,
           fontWeight: 'normal',
-          margin: [0, 0, 2],
-          padding: [0, 4, 0, 4],
+          // Match legacy Typography defaults (marginTop/Bottom = 1) plus the
+          // old boxProps margin:[0,0,2] which only emitted md:m-2 (zeros were
+          // skipped). Avoid margin:[0,0,2] on Text — it emits margin-0 at base
+          // and wipes the vertical spacing.
+          marginTop: 1,
+          marginBottom: 1,
+          // Same for padding:[0,4,0,4]: legacy Box skipped zeros so sm:p-4
+          // carried through md; emitting md:p-0 would remove that padding.
+          className: 'md:m-2 sm:p-4 lg:p-4',
         },
       },
       {
@@ -52,7 +59,9 @@ function getValues(pendingApproval, t, actions) {
           variant: TextVariant.BodySm,
           color: TextColor.textAlternative,
           textAlign: TextAlign.Center,
-          padding: [0, 4, 0, 4],
+          marginTop: 1,
+          marginBottom: 1,
+          className: 'sm:p-4 lg:p-4',
         },
       },
       {
