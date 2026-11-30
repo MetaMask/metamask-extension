@@ -8735,6 +8735,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/key-derivation-purposes@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "@metamask/key-derivation-purposes@npm:0.1.0"
+  checksum: 10/aa0cfa1b2bf1c79cd85f8f20da727193e4c3ae77de7936fd1e62ba5e69bfa1389fe2c670c265cd5c97450d107daa8c5c20d11be7d6fd901a9790db9e41917ba8
+  languageName: node
+  linkType: hard
+
 "@metamask/key-tree@npm:^10.1.1":
   version: 10.1.1
   resolution: "@metamask/key-tree@npm:10.1.1"
@@ -8824,11 +8831,12 @@ __metadata:
   linkType: hard
 
 "@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.1.0, @metamask/keyring-sdk@npm:^4.2.1":
-  version: 4.2.1
-  resolution: "@metamask/keyring-sdk@npm:4.2.1"
+  version: 4.3.0
+  resolution: "@metamask/keyring-sdk@npm:4.3.0"
   dependencies:
     "@ethereumjs/tx": "npm:^5.4.0"
     "@metamask/eth-sig-util": "npm:^10.0.0"
+    "@metamask/key-derivation-purposes": "npm:^0.1.0"
     "@metamask/keyring-api": "npm:^24.3.0"
     "@metamask/keyring-utils": "npm:^5.0.0"
     "@metamask/scure-bip39": "npm:^2.1.1"
@@ -8838,7 +8846,7 @@ __metadata:
     async-mutex: "npm:^0.5.0"
     ethereum-cryptography: "npm:^2.2.1"
     uuid: "npm:^9.0.1"
-  checksum: 10/80002877bdbc9ecc849d0f02cfde5ddd936559c15dd9546e0d798fc4e39796aa3f93ee59c12b4daf564d67b8ba6d575362794071eb07302085a274103f488edf
+  checksum: 10/f72ae0f7758b52558f4e264c30ff11630ac4a8998f10454c4c9dc7afcb0bb51b7b30b5e69f557d7ac848b63bfeb5ff541e3676679e67cc420a16c62944da7242
   languageName: node
   linkType: hard
 
