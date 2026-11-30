@@ -8,7 +8,7 @@ import {
 import type { Preferences } from '../../../../../shared/types/preferences';
 import { submitRequestToBackground } from '../../../../store/background-connection';
 import { CHART_TYPE_LINE } from './advanced-chart-interval-bar';
-import { DEFAULT_LINE_RANGE } from './chart-window-mapping';
+import { DEFAULT_LINE_RANGE, type LineRange } from './chart-window-mapping';
 
 /**
  * Writes one preference through the PreferencesController.
@@ -66,7 +66,7 @@ export function useAdvancedChartPreferences() {
   const persistedIndicators = useSelector(getTdpChartIndicators);
 
   const [lineTimeRange, setLineTimeRange] =
-    useState<string>(DEFAULT_LINE_RANGE);
+    useState<LineRange>(DEFAULT_LINE_RANGE);
 
   // Rendered interval. Equals the saved `interval` unless a toggle stepped it
   // (e.g. line 1Y → candle 1w while saved 1m is kept). Never persisted.

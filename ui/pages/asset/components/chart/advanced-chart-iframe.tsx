@@ -473,8 +473,8 @@ const AdvancedChartIframe = ({
     // Anchor the initial visible window to the latest loaded bar so the
     // engine frames a recent span instead of auto-fitting all history
     // (which makes candle mode reach much further back than the line).
-    // `ohlcvData` is non-empty here (guarded above).
-    const lastBarTime = ohlcvData[ohlcvData.length - 1].time;
+    // `ohlcvData` is non-empty here (guarded above), so the bar exists.
+    const lastBarTime = (ohlcvData.at(-1) as OHLCVBar).time;
     const intervalConfig = getCandleIntervalConfig(selectedInterval);
     const windowMs = intervalConfig?.visibleWindowMs;
     const visibleFromMs =

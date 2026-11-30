@@ -126,16 +126,6 @@ export function getCandleIntervalConfig(
 }
 
 /**
- * Looks up the TradingView resolution for a candle interval.
- *
- * @param interval - The candle interval, e.g. `5m`.
- * @returns The TradingView resolution, or `undefined` for unknown intervals.
- */
-export function getTvResolution(interval: string): string | undefined {
-  return getCandleIntervalConfig(interval)?.tvResolution;
-}
-
-/**
  * Looks up the OHLCV API `timePeriod` for a candle interval.
  *
  * @param interval - The candle interval, e.g. `5m`.
@@ -182,15 +172,24 @@ export const LINE_RANGE_CONFIG: Record<LineRange, LineRangeConfig> = {
 export const DEFAULT_LINE_RANGE: LineRange = '1D';
 
 /**
+ * Whether a string is a supported line time range. Own-property check, so
+ * inherited keys such as `toString` are rejected.
+ *
+ * @param range - The value to check, e.g. `1W`.
+ * @returns True when `range` is a {@link LineRange}.
+ */
+export function isLineRange(range: string): range is LineRange {
+  return Object.hasOwn(LINE_RANGE_CONFIG, range);
+}
+
+/**
  * Looks up the config for a line time range.
  *
  * @param range - The line time range, e.g. `1W`.
  * @returns The range's config, or `undefined` for unknown ranges.
  */
 export function getLineRangeConfig(range: string): LineRangeConfig | undefined {
-  return Object.hasOwn(LINE_RANGE_CONFIG, range)
-    ? LINE_RANGE_CONFIG[range as LineRange]
-    : undefined;
+  return isLineRange(range) ? LINE_RANGE_CONFIG[range] : undefined;
 }
 
 /** Each line range's span, in {@link LINE_RANGES} order. */

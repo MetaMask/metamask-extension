@@ -6,8 +6,8 @@ import {
   getCandleIntervalConfig,
   getLineRangeConfig,
   getOhlcvTimePeriod,
-  getTvResolution,
   isCandleInterval,
+  isLineRange,
   LINE_RANGE_CONFIG,
   LINE_RANGES,
   mapCandleIntervalToLineRange,
@@ -160,23 +160,16 @@ describe('chart-window-mapping', () => {
       });
     });
 
-    it.each<string>(['', '1h', 'toString'])(
-      'returns undefined for unknown range %j',
-      (range) => {
-        expect(getLineRangeConfig(range)).toBeUndefined();
-      },
-    );
-  });
-
-  describe('getTvResolution', () => {
-    it('returns the resolution for a known interval', () => {
-      expect(getTvResolution('4h')).toBe('240');
+    it('accepts a known range', () => {
+      expect(isLineRange('1W')).toBe(true);
+      expect(getLineRangeConfig('1W')).toBe(LINE_RANGE_CONFIG['1W']);
     });
 
-    it.each<string>(['', '2h', 'toString'])(
-      'returns undefined for unknown interval %j',
-      (interval) => {
-        expect(getTvResolution(interval)).toBeUndefined();
+    it.each<string>(['', '1h', 'toString'])(
+      'rejects unknown range %j',
+      (range) => {
+        expect(isLineRange(range)).toBe(false);
+        expect(getLineRangeConfig(range)).toBeUndefined();
       },
     );
   });

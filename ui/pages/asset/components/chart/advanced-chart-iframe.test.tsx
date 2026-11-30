@@ -8,39 +8,42 @@ import AdvancedChartIframe, {
   getChartOrigin,
   LOAD_TIMEOUT_MS,
 } from './advanced-chart-iframe';
-import {
-  getCandleIntervalConfig,
-  getTvResolution,
-} from './chart-window-mapping';
 
 type Bar = { time: number };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Expected visible window and TradingView resolution for the intervals these
+ * tests render. Literals rather than `chart-window-mapping` lookups, so a wrong
+ * mapping cannot be masked by the helper computing the same value.
+ */
+const EXPECTED_BY_INTERVAL = {
+  '15m': { windowMs: DAY_MS, resolution: '15' },
+  '1d': { windowMs: 30 * DAY_MS, resolution: '1D' },
+} as const;
 
 /**
  * Builds the expected `SET_OHLCV_DATA` payload for a full (re)build, matching
  * the iframe's own field order so an exact JSON string comparison succeeds.
  * The visible window is anchored to the last bar using the per-interval default.
  *
- * @param data - The bars the payload carries.
+ * @param data - The bars the payload carries (non-empty).
  * @param interval - The candle interval the window defaults to.
  * @returns The expected payload object.
  */
 function setOhlcvPayload(
   data: Bar[],
-  interval = '15m',
+  interval: keyof typeof EXPECTED_BY_INTERVAL = '15m',
 ): Record<string, unknown> {
-  const lastBarTime = data[data.length - 1]?.time;
-  const windowMs = getCandleIntervalConfig(interval)?.visibleWindowMs;
-  const visibleFromMs =
-    lastBarTime !== undefined && windowMs !== undefined
-      ? lastBarTime - windowMs
-      : undefined;
-  const resolution = getTvResolution(interval);
+  const { windowMs, resolution } = EXPECTED_BY_INTERVAL[interval];
+  const lastBarTime = (data.at(-1) as Bar).time;
   return {
     data,
     rnBackedPagination: { enabled: true },
     boundedIntervalWindow: true,
-    ...(visibleFromMs === undefined ? {} : { visibleFromMs }),
-    ...(resolution === undefined ? {} : { resolution }),
+    visibleFromMs: lastBarTime - windowMs,
+    resolution,
   };
 }
 
@@ -266,8 +269,8 @@ describe('AdvancedChartIframe', () => {
         const payload = postMessageSpy.mock.calls
           .map(([message]) => JSON.parse(message))
           .find(({ type }) => type === 'SET_OHLCV_DATA')?.payload;
-        // Literals rather than `getTvResolution`/config lookups, so a wrong
-        // mapping cannot be masked by the helper computing the same value.
+        // Literals rather than config lookups, so a wrong mapping cannot be
+        // masked by the test computing the same value.
         expect(payload).toMatchObject({
           resolution: '15',
           visibleFromMs: 1700003600 - 24 * 60 * 60 * 1000,

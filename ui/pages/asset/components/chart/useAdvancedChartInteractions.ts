@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useChartAnalytics } from './useChartAnalytics';
 import { CHART_TYPE_LINE } from './advanced-chart-interval-bar';
 import {
+  isLineRange,
+  type LineRange,
   mapCandleIntervalToLineRange,
   resolveCandleForLineRange,
 } from './chart-window-mapping';
@@ -14,7 +16,7 @@ type UseAdvancedChartInteractionsParams = {
   /** Candle interval currently on screen (may be a toggle override). */
   displayInterval: string;
   /** Active line time range, used to resolve the candle interval on line -> candle. */
-  lineTimeRange: string;
+  lineTimeRange: LineRange;
   /** Currently active indicator names. */
   indicators: Set<string>;
   /** Whether the chart is in line mode. */
@@ -28,7 +30,7 @@ type UseAdvancedChartInteractionsParams = {
   /** Number of loaded candles. */
   ohlcvBarCount: number;
   setChartType: (type: number) => void;
-  setLineTimeRange: (range: string) => void;
+  setLineTimeRange: (range: LineRange) => void;
   setCandleInterval: (interval: string) => void;
   /** Seeds the candle interval from a toggle, without persisting. */
   applyToggleCandle: (interval: string) => void;
@@ -122,6 +124,11 @@ export function useAdvancedChartInteractions({
 
   const handleLineTimeRangeSelect = useCallback(
     (next: string) => {
+      // `IntervalBar` reports plain strings; it only ever offers `LINE_RANGES`
+      // in line mode, so anything else is ignored.
+      if (!isLineRange(next)) {
+        return;
+      }
       trackChartInteraction({
         interactionType: 'timeframe_changed',
         chartTimeframe: next,
