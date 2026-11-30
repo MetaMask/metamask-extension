@@ -4,7 +4,7 @@ import {
   QuoteStatusGetError,
   QuoteStatusUpdateError,
 } from '@metamask/bridge-status-controller';
-import { handleFetch } from '@metamask/controller-utils';
+import { handleFetch, SwapFeatureTag } from '@metamask/controller-utils';
 import { BridgeClientId } from '@metamask/bridge-controller';
 import { trace, traceBackgroundPoll } from '../../../shared/lib/trace';
 import { BRIDGE_API_BASE_URL } from '../../../shared/constants/bridge';
@@ -87,7 +87,12 @@ export const BridgeStatusControllerInit: MessengerClientInitFunction<
       error: QuoteStatusUpdateError | QuoteStatusGetError,
     ) => {
       if (error instanceof QuoteStatusUpdateError) {
-        captureException(error);
+        captureException(error, {
+          level: 'log',
+          tags: {
+            feature: SwapFeatureTag.SWAP,
+          },
+        });
       }
     },
     isQuoteStatusManagerEnabled: () => {
