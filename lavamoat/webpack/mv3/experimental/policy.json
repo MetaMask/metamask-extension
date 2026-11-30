@@ -3518,7 +3518,7 @@
         "@noble/hashes": true,
         "nock>debug": true,
         "lodash": true,
-        "@metamask/utils>semver": true
+        "semver": true
       }
     },
     "@metamask/wallet": {
@@ -7377,15 +7377,6 @@
       }
     },
     "@ledgerhq/hw-transport-webhid>@ledgerhq/devices>semver": {
-      "globals": {
-        "console.error": true,
-        "process": true
-      },
-      "packages": {
-        "process": true
-      }
-    },
-    "@metamask/utils>semver": {
       "globals": {
         "console.error": true,
         "process": true
