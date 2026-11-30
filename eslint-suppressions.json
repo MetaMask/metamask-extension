@@ -3509,15 +3509,7 @@
       "count": 2
     }
   },
-  "ui/pages/deep-link/deep-link-mobile-share.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
   "ui/pages/deep-link/deep-link.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
