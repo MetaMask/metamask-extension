@@ -195,7 +195,7 @@ const TokenTableHeader = ({
   return (
     <Box
       flexDirection={BoxFlexDirection.Row}
-      className={`${COLUMNS_CLASS_NAME} py-2 border-b border-b-muted`}
+      className={`${COLUMNS_CLASS_NAME} border-b border-b-muted py-2`}
       data-testid="token-table-header"
     >
       {HEADER_COLUMNS.map((column) => (
