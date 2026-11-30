@@ -36,6 +36,7 @@ import {
 } from './utils/constants';
 import { getAbPilotRecord, resetAbPilot } from './utils/ab-pilot';
 import { THRESHOLD_REGISTRY } from './utils/thresholds';
+import { resolveFlowIterations } from './utils/flow-iterations';
 import {
   validateResultThresholds,
   logThresholdResult,
@@ -209,17 +210,19 @@ async function runBenchmarkFile(
   if (supportsIterations(filePath) && options.iterations > 0) {
     const testTitle = benchmark.testTitle || fileName;
     const { persona } = benchmark;
-
-    console.log(
-      `Running ${fileName} with ${options.iterations} iterations (retries: ${options.retries})`,
+    const { iterations, warmupRuns } = resolveFlowIterations(
+      fileName,
+      benchmark,
+      options,
     );
 
     const summary = await runBenchmarkWithIterations(
       fileName,
       runFn,
-      options.iterations,
+      iterations,
       options.retries,
       thresholdConfig,
+      warmupRuns,
     );
 
     console.log(

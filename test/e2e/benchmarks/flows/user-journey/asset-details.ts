@@ -5,17 +5,22 @@
 
 import { generateWalletState } from '../../../../../app/scripts/fixtures/generate-wallet-state';
 import { withFixtures } from '../../../helpers';
+import type { MockedEndpoint } from '../../../mock-e2e';
 import { login } from '../../../page-objects/flows/login.flow';
 import { switchToNetworkFromNetworkSelect } from '../../../page-objects/flows/network.flow';
 import AccountListPage from '../../../page-objects/pages/accounts/list-page';
-import HeaderNavbar from '../../../page-objects/pages/home/header-navbar';
 import TokensTab from '../../../page-objects/pages/home/tokens-tab';
 import { Driver } from '../../../webdriver/driver';
 import { collectTimerResults } from '../../utils/timer-helper';
 import {
-  measureStepWithLongTasks,
-  buildLongTaskTimerResults,
-} from '../../utils/long-task-helper';
+  sentryCountResult,
+  sentryTimerResult,
+  waitForSentryTransactions,
+} from '../../utils/sentry-transactions';
+import { TraceName } from '../../../../../shared/lib/trace';
+import { buildLongTaskTimerResults } from '../../utils/long-task-helper';
+import { getSentryTransactionManifestFlags } from '../../utils/sentry-transaction-flags';
+import { measureAssetClickToPriceChart } from '../../utils/asset-price-chart-step';
 import {
   getTestSpecificMock,
   shouldUseMockedRequests,
@@ -27,14 +32,20 @@ import {
 } from '../../../../../shared/constants/benchmarks';
 import { WITH_STATE_POWER_USER } from '../../utils/constants';
 import { collectWebVitals } from '../../utils';
-import type { BenchmarkRunResult, LongTaskStepResult } from '../../utils/types';
+import type {
+  BenchmarkRunResult,
+  LongTaskStepResult,
+  TimerResult,
+} from '../../utils/types';
+import { openAccountMenu } from '../../../page-objects/flows/account-menu.flow';
 
-const ETH_TOKEN_ADDRESS = '0x0000000000000000000000000000000000000000';
 export const testTitle = 'benchmark-asset-details-power-user';
 export const persona = BENCHMARK_PERSONA.POWER_USER;
 
 export async function runAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
   const steps: LongTaskStepResult[] = [];
+  const traceTimers: TimerResult[] = [];
+  const inPageTimers: TimerResult[] = [];
   let webVitals: WebVitalsMetrics | undefined;
   try {
     await withFixtures(
@@ -47,19 +58,27 @@ export async function runAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
           testing: {
             infuraProjectId: process.env.INFURA_PROJECT_ID,
           },
+          // The `Asset Details` span must reach the mocked Sentry endpoint this
+          // benchmark reads it from.
+          ...getSentryTransactionManifestFlags(),
         },
         useMockingPassThrough: !shouldUseMockedRequests(),
         disableServerMochaToBackground: true,
         extendedTimeoutMultiplier: 3,
         testSpecificMock: getTestSpecificMock(),
       },
-      async ({ driver }: { driver: Driver }) => {
+      async ({
+        driver,
+        mockedEndpoint,
+      }: {
+        driver: Driver;
+        mockedEndpoint: MockedEndpoint[];
+      }) => {
         // Login flow
         await login(driver, { validateBalance: false });
 
         // Verify power user accounts are loaded correctly
-        const headerNavbar = new HeaderNavbar(driver);
-        await headerNavbar.openAccountMenu();
+        await openAccountMenu(driver);
         const accountListPage = new AccountListPage(driver);
 
         // Wait for Account Sync to finish.
@@ -82,17 +101,34 @@ export async function runAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
         // Wait for token list to refresh after network switch
         await tokensTab.checkTokenListIsDisplayed();
 
-        await tokensTab.clickOnAsset('Ethereum');
-
-        // Measure: Asset click to price chart loaded
-        steps.push(
-          await measureStepWithLongTasks(
+        // Measure: Asset click to the price chart's data.
+        inPageTimers.push(
+          ...(await measureAssetClickToPriceChart(
             driver,
-            'assetClickToPriceChart',
-            async () => {
-              await tokensTab.checkPriceChartIsShown();
-              await tokensTab.checkPriceChartLoaded(ETH_TOKEN_ADDRESS);
-            },
+            tokensTab,
+            'Ethereum',
+            steps,
+          )),
+        );
+
+        // `Asset Details` ends at the asset page's mount, before the chart data
+        // where `assetClickToPriceChart` ends, so it is reported under its own
+        // id and has no threshold.
+        const transactions = await waitForSentryTransactions(
+          driver,
+          mockedEndpoint,
+          [TraceName.AssetDetails],
+        );
+        traceTimers.push(
+          sentryTimerResult(
+            transactions,
+            TraceName.AssetDetails,
+            'assetDetails',
+          ),
+          sentryCountResult(
+            transactions,
+            TraceName.AssetDetails,
+            'assetDetailsCount',
           ),
         );
 
@@ -105,14 +141,25 @@ export async function runAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
     );
 
     return {
-      timers: [...collectTimerResults(), ...buildLongTaskTimerResults(steps)],
+      timers: [
+        ...collectTimerResults(),
+        ...buildLongTaskTimerResults(steps),
+        ...traceTimers,
+        ...inPageTimers,
+      ],
+      expectedTimers: ['assetClickToPriceChart'],
       webVitals,
       success: true,
       benchmarkType: BENCHMARK_TYPE.PERFORMANCE,
     };
   } catch (error) {
     return {
-      timers: [...collectTimerResults(), ...buildLongTaskTimerResults(steps)],
+      timers: [
+        ...collectTimerResults(),
+        ...buildLongTaskTimerResults(steps),
+        ...traceTimers,
+        ...inPageTimers,
+      ],
       webVitals,
       success: false,
       error: error instanceof Error ? error.message : String(error),
