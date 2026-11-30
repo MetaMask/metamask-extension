@@ -97,6 +97,8 @@ export type PlanOptions = {
   kind: ScheduledPlan['kind'];
   // Compare the head with itself, to measure the false positive rate (FPR).
   canary?: boolean;
+  // Dry run only: milliseconds of busy-wait added to the head build.
+  injectMs?: number;
 };
 
 export type MeasureResolution = Extract<
@@ -130,5 +132,6 @@ export function buildScheduledPlan(
     cpuThrottleRate: options.rate,
     kind: options.kind,
     ...(options.kind === 'power-user' && { preset: 'startupPowerUserHome' }),
+    ...(options.injectMs !== undefined && { injectMs: options.injectMs }),
   };
 }

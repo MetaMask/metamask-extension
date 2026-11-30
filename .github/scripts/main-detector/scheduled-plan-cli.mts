@@ -1,6 +1,6 @@
 // origin: ai-synthesis
 /**
- * Usage: node .github/scripts/main-detector/scheduled-plan-cli.mts --kind daily|drift --rate 2 --iterations 20 [--head SHA] [--base SHA] [--canary] [--depth 1500] [--main-ref origin/main] [--github-output FILE]
+ * Usage: node .github/scripts/main-detector/scheduled-plan-cli.mts --kind daily|drift --rate 2 --iterations 20 [--head SHA] [--base SHA] [--canary] [--inject-ms 147] [--depth 1500] [--main-ref origin/main] [--github-output FILE]
  * Plans a scheduled run that slows Chrome's CPU. The head is the newest
  * first-parent commit on main with a build. The base is --base, else the
  * pinned reference of `drift-reference.json` for `drift`, else the commit the
@@ -95,12 +95,15 @@ async function main(): Promise<void> {
       head: { type: 'string' },
       base: { type: 'string' },
       canary: { type: 'boolean', default: false },
+      'inject-ms': { type: 'string' },
       depth: { type: 'string', default: '1500' },
       'main-ref': { type: 'string', default: 'origin/main' },
       'github-output': { type: 'string' },
     },
   });
   const { kind, canary } = values;
+  const injectMs =
+    values['inject-ms'] === undefined ? undefined : Number(values['inject-ms']);
   const rate = Number(values.rate);
   const iterations = Number(values.iterations);
   if (kind !== 'daily' && kind !== 'drift') {
@@ -210,6 +213,7 @@ async function main(): Promise<void> {
     rate,
     kind,
     canary,
+    injectMs,
   });
   const powerUser =
     kind === 'daily'
@@ -218,6 +222,7 @@ async function main(): Promise<void> {
             rate,
             kind: 'power-user',
             canary,
+            injectMs,
           }),
         )
       : '';

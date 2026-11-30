@@ -139,6 +139,15 @@ describe('buildScheduledPlan', () => {
       buildScheduledPlan(resolved, { rate: 2, kind: 'drift' }),
     ).not.toHaveProperty('preset');
   });
+
+  it('records a dry run injection so the report names it', () => {
+    expect(
+      buildScheduledPlan(resolved, { rate: 2, kind: 'daily', injectMs: 147 }),
+    ).toMatchObject({ injectMs: 147 });
+    expect(
+      buildScheduledPlan(resolved, { rate: 2, kind: 'daily' }),
+    ).not.toHaveProperty('injectMs');
+  });
 });
 
 describe('parseDriftReference', () => {

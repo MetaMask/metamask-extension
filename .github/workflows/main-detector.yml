@@ -369,6 +369,7 @@ jobs:
           ITERATIONS: ${{ inputs.iterations || '20' }}
           HEAD_SHA: ${{ inputs.head_sha }}
           BASE_SHA: ${{ inputs.base_sha }}
+          INJECT: ${{ inputs.inject_head_ms }}
         run: |
           set -euo pipefail
           kind=daily
@@ -384,6 +385,9 @@ jobs:
           fi
           if [[ -n "$BASE_SHA" ]]; then
             args+=(--base "$BASE_SHA")
+          fi
+          if [[ -n "$INJECT" ]]; then
+            args+=(--inject-ms "$INJECT")
           fi
           node .github/scripts/main-detector/scheduled-plan-cli.mts "${args[@]}" | tee message.txt
           printf '## Main performance detector (%s)\n\n%s\n' "$kind" "$(cat message.txt)" >> "$GITHUB_STEP_SUMMARY"
