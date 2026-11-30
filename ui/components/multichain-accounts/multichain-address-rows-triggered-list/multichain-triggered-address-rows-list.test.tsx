@@ -348,9 +348,11 @@ const renderComponent = (
       showDefaultAddressSection={showDefaultAddressSection}
       triggerMode={triggerMode}
     >
-      <button type="button" data-testid="hover-trigger">
-        Hover Me
-      </button>
+      {(triggerProps) => (
+        <button type="button" data-testid="hover-trigger" {...triggerProps}>
+          Hover Me
+        </button>
+      )}
     </MultichainTriggeredAddressRowsList>,
     store,
   );

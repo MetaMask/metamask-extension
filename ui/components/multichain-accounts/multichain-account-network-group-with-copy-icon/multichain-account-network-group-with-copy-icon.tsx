@@ -20,13 +20,10 @@ import { useDefaultAddress } from '../hooks/useDefaultAddress';
 
 type Props = {
   groupId: AccountGroupId;
-  // Set by MultichainTriggeredAddressRowsList to open its popover.
   style?: React.CSSProperties;
   interestfor?: string;
 };
 
-// One button: hovering or focusing it opens the address list, clicking it
-// copies the default address when there is one.
 export function MultichainAccountNetworkGroupWithCopyIcon({
   groupId,
   ...invokerProps
@@ -47,7 +44,6 @@ export function MultichainAccountNetworkGroupWithCopyIcon({
     visibleText = addressCopied
       ? `${t(DEFAULT_ADDRESS_DISPLAY_KEY_BY_SCOPE[defaultAddressScope])} ${t('addressCopied').toLowerCase()}`
       : shortenAddress(normalizeSafeAddress(address));
-    // Starts with the visible text so voice control users can say it.
     ariaLabel = addressCopied
       ? visibleText
       : `${visibleText}, ${t('copyAddress')}`;

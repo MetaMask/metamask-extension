@@ -50,9 +50,9 @@ export type MultichainAddressRowsListProps = {
    */
   groupId: AccountGroupId;
   /**
-   * The child element that triggers the popover.
+   * Renders the button that opens the popover. Spread the given props onto it.
    */
-  children: React.ReactNode;
+  children: (triggerProps: AddressPopoverTriggerProps) => React.ReactNode;
   /**
    * Whether to show the account header and balance.
    */
@@ -72,7 +72,18 @@ export type MultichainAddressRowsListProps = {
    * Used e.g. on the account list page.
    */
   showDefaultAddressSection?: boolean;
+  /**
+   * How the popover is triggered: 'hover' (default) or 'click'.
+   * When 'click', the popover toggles on click and closes when clicking outside.
+   */
+  triggerMode?: 'hover' | 'click';
 };
+
+// Invoker attributes React's types don't know yet. The invoker becomes the
+// popover's implicit anchor, so no anchor-name is needed.
+export type AddressPopoverTriggerProps =
+  | { interestfor: string }
+  | { popovertarget: string };
 
 const Divider = () => (
   <div className="my-3 mx-4 shrink-0 border-t border-border-muted" />
@@ -119,10 +130,10 @@ export const MultichainTriggeredAddressRowsList = ({
   onViewAllClick,
   showViewAllButton = true,
   showDefaultAddressSection = true,
+  triggerMode = 'hover',
 }: MultichainAddressRowsListProps) => {
   const t = useI18nContext();
   const popoverId = useId();
-  const anchorName = '--multichain-address-popover-anchor';
 
   // useCopyToClipboard analysis: Copies one of your public addresses
   const [, handleCopy] = useCopyToClipboard();
@@ -290,27 +301,17 @@ export const MultichainTriggeredAddressRowsList = ({
 
   return (
     <>
-      <span
-        style={{ anchorName }}
-        // @ts-expect-error React types do not include interestfor yet.
-        interestfor={popoverId}
-      >
-        {children}
-      </span>
+      {children(
+        triggerMode === 'hover'
+          ? { interestfor: popoverId }
+          : { popovertarget: popoverId },
+      )}
       <div
         id={popoverId}
         // @ts-expect-error React types do not include popover yet.
         popover="auto"
-        className="rounded-lg border border-border-muted bg-background-elevated2 p-2 supports-[top:anchor(bottom)]:[inset:auto] supports-[top:anchor(bottom)]:[margin:2px_0_0]"
+        className="rounded-lg border border-border-muted bg-background-elevated2 p-2 w-[360px] max-w-[calc(100vw-16px)] [position-anchor:auto] [top:anchor(bottom)] [left:anchor(left)] [position-try-fallbacks:flip-block,flip-inline] supports-[top:anchor(bottom)]:[inset:auto] supports-[top:anchor(bottom)]:[margin:2px_0_0]"
         data-testid="multichain-address-rows-popover"
-        style={{
-          width: '360px',
-          maxWidth: 'calc(100vw - 16px)',
-          positionAnchor: anchorName,
-          top: 'anchor(bottom)',
-          left: 'anchor(left)',
-          positionTryFallbacks: 'flip-block, flip-inline',
-        }}
       >
         <Box
           flexDirection={BoxFlexDirection.Column}

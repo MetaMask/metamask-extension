@@ -192,9 +192,12 @@ export const AppHeaderUnlockedContent = ({
                 });
               }}
             >
-              <MultichainAccountNetworkGroupWithCopyIcon
-                groupId={selectedMultichainAccountId}
-              />
+              {(triggerProps) => (
+                <MultichainAccountNetworkGroupWithCopyIcon
+                  groupId={selectedMultichainAccountId}
+                  {...triggerProps}
+                />
+              )}
             </MultichainTriggeredAddressRowsList>
           </Box>
         )}

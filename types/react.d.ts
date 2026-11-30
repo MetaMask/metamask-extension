@@ -7,7 +7,5 @@ declare namespace React {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   export interface CSSProperties extends CSS.Properties<string | number> {
     '--progress'?: string;
-    anchorName?: string;
-    positionAnchor?: string;
   }
 }

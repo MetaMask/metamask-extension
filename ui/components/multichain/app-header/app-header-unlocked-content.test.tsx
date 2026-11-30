@@ -80,7 +80,6 @@ describe('AppHeaderUnlockedContent trace', () => {
     const menuRef = { current: null } as React.RefObject<HTMLButtonElement>;
     renderWithProvider(<AppHeaderUnlockedContent menuRef={menuRef} />, store);
 
-    // The popover content is always rendered; the browser only shows it.
     const viewAllButton = await screen.findByText(
       messages.multichainAddressViewAll.message,
     );
