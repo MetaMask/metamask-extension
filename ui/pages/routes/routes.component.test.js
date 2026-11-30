@@ -16,6 +16,7 @@ import {
   HARDWARE_WALLET_SIGNATURES_ROUTE,
   MFA_FLOW_ROUTE,
   RAMPS_BUY_INTERSTITIAL_ROUTE,
+  TOKEN_APPROVALS_ROUTE,
   TOKEN_MANAGEMENT_ROUTE,
 } from '../../helpers/constants/routes';
 import { renderWithProvider } from '../../../test/lib/render-helpers-navigate';
@@ -282,6 +283,18 @@ describe('Routes Component', () => {
       undefined,
       undefined,
       RAMPS_BUY_INTERSTITIAL_ROUTE,
+    ]);
+    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
+    expect(matches?.[1].route.element.type).toBe(RequireBasicFunctionality);
+  });
+
+  it('puts the token approvals route behind the basic functionality guard', () => {
+    const matches = matchRoutes(routeConfig, TOKEN_APPROVALS_ROUTE);
+
+    expect(matches?.map(({ route }) => route.path)).toStrictEqual([
+      undefined,
+      undefined,
+      TOKEN_APPROVALS_ROUTE,
     ]);
     expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
     expect(matches?.[1].route.element.type).toBe(RequireBasicFunctionality);

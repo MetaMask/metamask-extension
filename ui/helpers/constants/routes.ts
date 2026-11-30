@@ -135,6 +135,7 @@ export const GATOR_PERMISSIONS = '/gator-permissions';
 export const TOKEN_TRANSFER_ROUTE = '/gator-permissions/token-transfer';
 export const TOKEN_TRANSFER_DETAILS_ROUTE =
   `${TOKEN_TRANSFER_ROUTE}/:origin?` as const;
+export const TOKEN_APPROVALS_ROUTE = '/gator-permissions/token-approvals';
 export const REVIEW_GATOR_PERMISSIONS_ROUTE = '/review-gator-permissions';
 export const REVIEW_GATOR_PERMISSIONS_DETAILS_ROUTE =
   `${REVIEW_GATOR_PERMISSIONS_ROUTE}/:chainId/:permissionGroupName/:origin?` as const;
@@ -891,6 +892,11 @@ export const ROUTES = [
   {
     path: TOKEN_TRANSFER_DETAILS_ROUTE,
     label: 'Gator Permissions Token Transfer',
+    trackInAnalytics: false,
+  },
+  {
+    path: TOKEN_APPROVALS_ROUTE,
+    label: 'Token Approvals',
     trackInAnalytics: false,
   },
   {

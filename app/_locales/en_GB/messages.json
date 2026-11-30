@@ -12520,6 +12520,126 @@
   "tokenAlreadyAdded": {
     "message": "Token has already been added."
   },
+  "tokenApprovals": {
+    "message": "Token approvals",
+    "description": "Title of the Token Approvals section in Permissions"
+  },
+  "tokenApprovalsAllowance": {
+    "message": "Allowance: $1",
+    "description": "$1 is the approved amount, e.g. '100 USDC' or 'Unlimited'"
+  },
+  "tokenApprovalsAllowanceUnavailable": {
+    "message": "amount unavailable",
+    "description": "Shown as the allowance when the token's decimals are unknown"
+  },
+  "tokenApprovalsEmpty": {
+    "message": "No active token approvals found on the networks checked.",
+    "description": "Shown when every network loaded and no approvals were found"
+  },
+  "tokenApprovalsEmptyLoadedNetworks": {
+    "message": "No active token approvals found on the networks that loaded.",
+    "description": "Shown when no approvals were found but some networks failed to load"
+  },
+  "tokenApprovalsErrorDescription": {
+    "message": "This doesn't mean you have no approvals. Try again in a moment.",
+    "description": "Shown when token approvals failed to load"
+  },
+  "tokenApprovalsErrorIncompatible": {
+    "message": "Update MetaMask to see your token approvals.",
+    "description": "Shown when the server response is from a newer, incompatible version"
+  },
+  "tokenApprovalsErrorTitle": {
+    "message": "Couldn't load token approvals",
+    "description": "Title shown when token approvals failed to load"
+  },
+  "tokenApprovalsExposure": {
+    "message": "Spendable now (estimate): $1",
+    "description": "$1 is a USD amount: an estimate of current holdings this approval could move. Not a predicted loss"
+  },
+  "tokenApprovalsExposureNote": {
+    "message": "Spendable amounts estimate what each approval could move from your current balance. They aren't predicted losses and can't be added together.",
+    "description": "Explains the spendable estimate on the Token Approvals list"
+  },
+  "tokenApprovalsExposureUnavailable": {
+    "message": "Spendable amount unavailable",
+    "description": "Shown when the spendable estimate for an approval is not available. Must not imply $0"
+  },
+  "tokenApprovalsGroupMalicious": {
+    "message": "Malicious ($1)",
+    "description": "Heading for approvals to malicious spenders. $1 is the count"
+  },
+  "tokenApprovalsGroupOpen": {
+    "message": "Other approvals ($1)",
+    "description": "Heading for approvals with no known risk or unknown risk. $1 is the count"
+  },
+  "tokenApprovalsGroupWarning": {
+    "message": "Warning ($1)",
+    "description": "Heading for approvals with a risk warning. $1 is the count"
+  },
+  "tokenApprovalsLoading": {
+    "message": "Loading token approvals",
+    "description": "Accessible label for the Token Approvals loading spinner"
+  },
+  "tokenApprovalsNoEvmAccount": {
+    "message": "Token approvals are only available for Ethereum-compatible accounts.",
+    "description": "Shown when the selected account has no EVM address"
+  },
+  "tokenApprovalsPartialDescription": {
+    "message": "Approvals on $1 aren't shown. This doesn't mean there are none.",
+    "description": "$1 is a comma-separated list of network names that failed to load"
+  },
+  "tokenApprovalsPartialTitle": {
+    "message": "Some networks didn't load",
+    "description": "Title shown when some networks failed to load token approvals"
+  },
+  "tokenApprovalsRefresh": {
+    "message": "Refresh token approvals",
+    "description": "Accessible label for the Token Approvals refresh button"
+  },
+  "tokenApprovalsRetry": {
+    "message": "Try again",
+    "description": "Button to retry loading token approvals"
+  },
+  "tokenApprovalsRiskBenign": {
+    "message": "No known risk",
+    "description": "Risk label for an approval with no known risk"
+  },
+  "tokenApprovalsRiskMalicious": {
+    "message": "Malicious",
+    "description": "Risk label for an approval to a malicious spender"
+  },
+  "tokenApprovalsRiskUnknown": {
+    "message": "Risk unknown",
+    "description": "Risk label when the spender's risk could not be assessed. Must not read as safe"
+  },
+  "tokenApprovalsRiskWarning": {
+    "message": "Warning",
+    "description": "Risk label for an approval with a risk warning"
+  },
+  "tokenApprovalsShowMore": {
+    "message": "Show $1 more",
+    "description": "Button to show more approvals. $1 is the number not yet shown"
+  },
+  "tokenApprovalsSpenderOnNetwork": {
+    "message": "$1 on $2",
+    "description": "$1 is the spender name or address, $2 is the network name"
+  },
+  "tokenApprovalsStaleDescription": {
+    "message": "Showing results from $1. They may be out of date.",
+    "description": "$1 is the date and time of the last successful load"
+  },
+  "tokenApprovalsStaleTitle": {
+    "message": "Couldn't refresh",
+    "description": "Title shown when refreshing token approvals failed and older results are shown"
+  },
+  "tokenApprovalsUnsupported": {
+    "message": "Not checked: $1",
+    "description": "$1 is a comma-separated list of networks that are not checked for approvals"
+  },
+  "tokenApprovalsValuationPartial": {
+    "message": "Spendable amount unavailable for $1 of $2 approvals.",
+    "description": "$1 is the number of approvals without an estimate, $2 the total"
+  },
   "tokenContractAddress": {
     "message": "Token contract address"
   },

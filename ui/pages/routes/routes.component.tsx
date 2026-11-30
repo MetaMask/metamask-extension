@@ -70,6 +70,7 @@ import {
   SHIELD_PLAN_ROUTE,
   GATOR_PERMISSIONS,
   TOKEN_TRANSFER_DETAILS_ROUTE,
+  TOKEN_APPROVALS_ROUTE,
   REVIEW_GATOR_PERMISSIONS_DETAILS_ROUTE,
   REWARDS_ROUTE,
   PERPS_MARKET_LIST_ROUTE,
@@ -165,6 +166,7 @@ import { ALLOWED_CAPABILITIES as SNAP_VIEW_ROUTE_ALLOWED_CAPABILITIES } from '..
 import { ALLOWED_CAPABILITIES as HOME_ROUTE_ALLOWED_CAPABILITIES } from '../home/messenger';
 import { ALLOWED_CAPABILITIES as MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES } from '../money/messenger';
 import { ALLOWED_CAPABILITIES as ASSET_ROUTE_ALLOWED_CAPABILITIES } from '../asset/messenger';
+import { TOKEN_APPROVALS_ROUTE_ALLOWED_CAPABILITIES } from '../token-approvals/messenger';
 import { createRouteWithMessenger } from '../../helpers/route-messenger-helpers';
 import { UNLOCK_ROUTE_CAPABILITIES } from '../unlock-page/messenger';
 import { RESTORE_VAULT_ROUTE_CAPABILITIES } from '../keychains/restore-vault-messenger';
@@ -269,6 +271,7 @@ const GatorPermissionsTokenTransferPermissionsPage = mmLazy(
   () =>
     import('../../components/multichain/pages/gator-permissions/token-transfer/token-transfer-page.tsx'),
 );
+const TokenApprovalsPage = mmLazy(() => import('../token-approvals/index.ts'));
 const GatorPermissionsReviewPermissionsPage = mmLazy(
   () =>
     import('../../components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx'),
@@ -544,6 +547,16 @@ export const routeConfig = [
       {
         path: TOKEN_TRANSFER_DETAILS_ROUTE,
         element: <GatorPermissionsTokenTransferPermissionsPage />,
+      },
+      {
+        element: <RequireBasicFunctionality />,
+        children: [
+          createRouteWithMessenger({
+            path: TOKEN_APPROVALS_ROUTE,
+            capabilities: TOKEN_APPROVALS_ROUTE_ALLOWED_CAPABILITIES,
+            element: <TokenApprovalsPage />,
+          }),
+        ],
       },
       {
         path: REVIEW_GATOR_PERMISSIONS_DETAILS_ROUTE,
