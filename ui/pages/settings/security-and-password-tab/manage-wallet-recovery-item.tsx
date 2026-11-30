@@ -50,7 +50,7 @@ const ManageWalletRecoveryItem = ({ route }: ManageWalletRecoveryItemProps) => {
           </Text>
           {!isSRPBackedUp && (
             <Box
-              className="inline-flex self-start items-center gap-1 rounded-md bg-error-muted px-2 py-0.5"
+              className="inline-flex items-center gap-1 self-start rounded-md bg-error-muted px-2 py-0.5"
               data-testid="backup-incomplete-tag"
             >
               <Icon

@@ -14,7 +14,7 @@ export const ExportYourDataItem = () => {
         <Button
           data-testid="privacy-tab-export-your-data-button"
           onClick={() => setShowModal(true)}
-          className="text-text-default !bg-transparent p-0 text-left"
+          className="!bg-transparent p-0 text-left text-text-default"
         >
           {t(PRIVACY_ITEMS['export-your-data'])}
         </Button>

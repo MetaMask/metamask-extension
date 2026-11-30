@@ -74,7 +74,7 @@ export const StakeableLink = ({ chainId, symbol }: StakeableLinkProps) => {
             .build(),
         );
       }}
-      className="cursor-pointer border-none p-0 m-0 bg-transparent"
+      className="m-0 cursor-pointer border-none bg-transparent p-0"
     >
       <Box
         flexDirection={BoxFlexDirection.Row}

@@ -39,7 +39,7 @@ const ShowENSDomainsToggleItem = createToggleItem({
   formatDescription: (t) => (
     <>
       {t('ensDomainsSettingDescriptionIntroduction')}
-      <ul className="list-disc pl-6 my-1">
+      <ul className="my-1 list-disc pl-6">
         <li>{t('ensDomainsSettingDescriptionPart1')}</li>
         <li>{t('ensDomainsSettingDescriptionPart2')}</li>
       </ul>

@@ -107,7 +107,7 @@ export const AvatarGroup = ({
         })}
         {showTag && isTagOverlay && (
           <AvatarBase
-            className="border border-background-default bg-overlay-alternative text-overlay-inverse rounded-md"
+            className="rounded-md border border-background-default bg-overlay-alternative text-overlay-inverse"
             style={{ marginLeft: marginLeftValue, fontSize: 8 }}
             size={AvatarBaseSize.Xs}
           >

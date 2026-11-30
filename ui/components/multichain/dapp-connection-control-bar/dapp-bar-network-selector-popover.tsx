@@ -279,7 +279,7 @@ export const DappBarEVMNetworkSelectorPopover: React.FC<
           paddingBottom={2}
           paddingLeft={4}
           borderColor={BoxBorderColor.BorderMuted}
-          className="shrink-0 border-x-0 border-t-0 border-b"
+          className="shrink-0 border-x-0 border-b border-t-0"
           data-testid="dapp-bar-network-selector-popover__testnet-toggle-row"
         >
           <Text

@@ -90,7 +90,7 @@ const LanguageSubPage = () => {
       <Text
         variant={TextVariant.BodyMd}
         color={TextColor.TextAlternative}
-        className="px-4 pt-3 pb-2"
+        className="px-4 pb-2 pt-3"
         data-testid="supported-languages-section-heading"
       >
         {t('supportedLanguagesSectionTitle')}
@@ -100,7 +100,7 @@ const LanguageSubPage = () => {
       <Text
         variant={TextVariant.BodyMd}
         color={TextColor.TextAlternative}
-        className="px-4 pt-3 pb-2"
+        className="px-4 pb-2 pt-3"
         data-testid="community-languages-section-heading"
       >
         {t('communityContributedLanguagesSectionTitle')}

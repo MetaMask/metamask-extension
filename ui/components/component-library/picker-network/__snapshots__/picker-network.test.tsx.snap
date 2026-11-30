@@ -44,7 +44,7 @@ exports[`PickerNetwork should render multiple avatars when avatarGroupProps is p
           </div>
         </div>
         <div
-          class="inline-flex shrink-0 items-center justify-center overflow-hidden h-4 w-4 border border-background-default bg-overlay-alternative text-overlay-inverse rounded-md"
+          class="inline-flex shrink-0 items-center justify-center overflow-hidden h-4 w-4 rounded-md border border-background-default bg-overlay-alternative text-overlay-inverse"
           style="margin-left: -8px; font-size: 8px;"
         >
           +2
@@ -108,7 +108,7 @@ exports[`PickerNetwork should render multiple avatars with a stacked tag when is
           </div>
         </div>
         <div
-          class="inline-flex shrink-0 items-center justify-center overflow-hidden h-4 w-4 border border-background-default bg-overlay-alternative text-overlay-inverse rounded-md"
+          class="inline-flex shrink-0 items-center justify-center overflow-hidden h-4 w-4 rounded-md border border-background-default bg-overlay-alternative text-overlay-inverse"
           style="margin-left: -8px; font-size: 8px;"
         >
           +2

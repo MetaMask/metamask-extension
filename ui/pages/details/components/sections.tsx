@@ -32,7 +32,7 @@ export function TokensSection({
     <div className="flex flex-col gap-2 pb-4">
       {visibleTokens.map(({ label, token }) => (
         <div key={token?.assetId}>
-          {label && <p className="text-alternative mb-1">{label}</p>}
+          {label && <p className="mb-1 text-alternative">{label}</p>}
           <TokenRow token={token} showNetworkBadge={showBadge} />
         </div>
       ))}

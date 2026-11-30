@@ -31,7 +31,7 @@ export const PermissionsEmptyState = () => {
       alignItems={BoxAlignItems.Center}
       justifyContent={BoxJustifyContent.Center}
       gap={3}
-      className="max-w-64 mx-auto pb-12"
+      className="mx-auto max-w-64 pb-12"
     >
       <img src={imageSrc} alt={descriptionText} width={72} height={72} />
       <Text variant={TextVariant.BodyLg} fontWeight={FontWeight.Medium}>
