@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   TextColor,
-  TypographyVariant,
+  TextVariant,
 } from '../../../helpers/constants/design-system';
 import MetaMaskTemplateRenderer from '.';
 
@@ -25,21 +25,21 @@ const SECTIONS = {
   },
   children: [
     {
-      element: 'Typography',
+      element: 'Text',
       key: 'A Test String',
       children: 'A Test String',
       props: {
         color: TextColor.textMuted,
-        variant: TypographyVariant.H2,
+        variant: TextVariant.headingLg,
       },
     },
     {
-      element: 'Typography',
+      element: 'Text',
       key: 'Some more text',
       children: 'Some more text as a paragraph',
       props: {
         color: TextColor.textAlternative,
-        variant: TypographyVariant.paragraph,
+        variant: TextVariant.bodyMd,
       },
     },
     {

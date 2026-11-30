@@ -6,7 +6,7 @@ import type {
   Event as SentryEvent,
   TransactionEvent,
 } from '@sentry/types';
-import { debug as sentrySdkLogger } from '@sentry/core';
+import { debug as sentrySdkLogger, type StartSpanOptions } from '@sentry/core';
 import { cloneDeep, escapeRegExp } from 'lodash';
 import browser from 'webextension-polyfill';
 import { BROWSER_SHUTTING_DOWN_ERROR } from '../../../shared/constants/errors';
@@ -15,7 +15,10 @@ import { isManifestV3 } from '../../../shared/lib/mv3.utils';
 import { getManifestFlags } from '../../../shared/lib/manifestFlags';
 import { getSentryRelease } from '../../../shared/lib/sentry-release';
 import { applySentryRemoteRates } from '../../../shared/lib/sentry-remote-rates';
-import { trackBackgroundPageload } from '../../../shared/lib/trace';
+import {
+  trackDocumentRouteTrace,
+  trackBackgroundPageload,
+} from '../../../shared/lib/trace';
 import extractEthjsErrorMessage from './extractEthjsErrorMessage';
 import { metaMetricsIntegration } from './sentry-metametrics';
 import {
@@ -206,6 +209,7 @@ function getClientOptions(): SentryClientOptions {
         // Pairs with TBT aggregate measurements from performance-observers.ts.
         enableLongAnimationFrame: true,
         shouldCreateSpanForRequest,
+        beforeStartSpan: nameRouteSpanAfterDocument,
       }),
       metaMetricsIntegration({
         getAnalyticsState,
@@ -365,6 +369,7 @@ function setSentryClient(): true {
   Sentry.registerSpanErrorInstrumentation();
   Sentry.init(clientOptions);
   trackBackgroundPageload(Sentry.getClient());
+  trackDocumentRouteTrace(Sentry.getClient());
 
   // Apply remote-flag sample-rate overrides once, post-init; compile-time
   // rates remain the fallback when the flag is absent or malformed.
@@ -416,6 +421,21 @@ export function beforeBreadcrumb(): BeforeBreadcrumbHandler {
     }
     return breadcrumb;
   };
+}
+
+/**
+ * Names a pageload or navigation span after the document path (`/home.html`).
+ * The SDK would otherwise resolve a hash route against `location.origin` and
+ * name every navigation `/`.
+ *
+ * @param options - The route span's start options.
+ * @returns The options, named after the document path.
+ */
+export function nameRouteSpanAfterDocument(
+  options: StartSpanOptions,
+): StartSpanOptions {
+  const { pathname } = globalThis.location ?? {};
+  return pathname ? { ...options, name: pathname } : options;
 }
 
 /**
