@@ -52,7 +52,7 @@ const SyncError = ({ onRetry, onCancel }: SyncErrorProps) => {
       className="flex-1"
     >
       <Box
-        className="text-center flex-1 justify-center"
+        className="flex-1 justify-center text-center"
         flexDirection={BoxFlexDirection.Column}
         alignItems={BoxAlignItems.Center}
         gap={6}
@@ -63,7 +63,7 @@ const SyncError = ({ onRetry, onCancel }: SyncErrorProps) => {
           alt=""
           width={370}
           height={64}
-          className="self-center max-w-full h-auto"
+          className="h-auto max-w-full self-center"
           data-testid="qr-sync-error-illustration"
         />
         <Box

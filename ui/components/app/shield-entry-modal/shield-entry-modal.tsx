@@ -237,7 +237,7 @@ const ShieldEntryModal = ({
           }}
           // ModalBody is position:relative and paints after this header.
           // Without a z-index the close control stays visible but cannot be clicked.
-          className="absolute top-4 left-0 right-0 z-10 w-full"
+          className="absolute inset-x-0 top-4 z-10 w-full"
         />
         <ModalBody className="overflow-y-auto py-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <MarketingMoment

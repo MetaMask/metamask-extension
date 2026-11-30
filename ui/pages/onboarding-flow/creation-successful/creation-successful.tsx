@@ -227,12 +227,12 @@ export default function CreationSuccessful() {
         >
           <Text
             variant={TextVariant.HeadingLg}
-            className="self-start mb-4 flex justify-center"
+            className="mb-4 flex justify-center self-start"
           >
             {t('yourWalletIsReadyFromReminder')}
           </Text>
-          <Box className="w-full mb-6">
-            <Box className="w-36 h-36 mx-auto">{renderFox}</Box>
+          <Box className="mb-6 w-full">
+            <Box className="mx-auto size-36">{renderFox}</Box>
           </Box>
           <Text
             variant={TextVariant.BodyMd}
@@ -249,7 +249,7 @@ export default function CreationSuccessful() {
             {t('walletReadyLearn', [
               <TextButton
                 key="walletReadyLearn"
-                className="hover:bg-transparent active:bg-transparent w-fit"
+                className="w-fit hover:bg-transparent active:bg-transparent"
                 onClick={handleLearnMoreClick}
               >
                 {t('learnHow')}

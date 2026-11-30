@@ -132,7 +132,7 @@ const AddFundsModal = ({
       <Box
         asChild
         data-testid={id}
-        className="add-funds-modal__row flex items-center w-full gap-3 p-4"
+        className="add-funds-modal__row flex w-full items-center gap-3 p-4"
         onClick={onClick}
       >
         <button disabled={disabled}>

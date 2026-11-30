@@ -130,7 +130,7 @@ export default function ImportSRP({
             ariaLabel={t('back')}
           />
         </Box>
-        <Box className="text-left mb-2">
+        <Box className="mb-2 text-left">
           <Text variant={TextVariant.HeadingLg}>{t('importAWallet')}</Text>
         </Box>
         <SrpInputForm

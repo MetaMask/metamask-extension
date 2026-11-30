@@ -65,7 +65,7 @@ const CryptoAccountDisplay = ({
   };
 
   return (
-    <Box className="flex gap-2 items-center">
+    <Box className="flex items-center gap-2">
       {showIcon && renderIcon()}
       {renderAccountName()}
     </Box>

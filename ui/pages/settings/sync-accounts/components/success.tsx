@@ -61,7 +61,7 @@ const Success = ({
       data-synced-account-count={syncedPrivateKeyAccountCount}
     >
       <Box
-        className="text-center flex-1 justify-center"
+        className="flex-1 justify-center text-center"
         flexDirection={BoxFlexDirection.Column}
         alignItems={BoxAlignItems.Center}
         gap={0}

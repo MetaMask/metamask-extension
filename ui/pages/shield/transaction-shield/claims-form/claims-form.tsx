@@ -604,7 +604,7 @@ const ClaimsForm = ({
 
   return (
     <Box
-      className="submit-claim-page flex flex-col pt-4 px-4 pb-4 overflow-y-auto"
+      className="submit-claim-page flex flex-col overflow-y-auto p-4"
       data-testid="submit-claim-page"
       gap={4}
     >
@@ -641,7 +641,7 @@ const ClaimsForm = ({
         </Text>
         <Box
           borderColor={BoxBorderColor.BorderMuted}
-          className="w-full h-px border border-b-0"
+          className="h-px w-full border border-b-0"
         ></Box>
       </Box>
       <FormTextField
@@ -714,7 +714,7 @@ const ClaimsForm = ({
         </Text>
         <Box
           borderColor={BoxBorderColor.BorderMuted}
-          className="w-full h-px border border-b-0"
+          className="h-px w-full border border-b-0"
         ></Box>
       </Box>
       <AccountSelector

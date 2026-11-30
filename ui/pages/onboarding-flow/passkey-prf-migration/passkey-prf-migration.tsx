@@ -63,7 +63,7 @@ export default function PasskeyPrfMigration() {
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="h-full w-full"
+      className="size-full"
       data-testid="parent-selector-passkey-prf-migration"
     >
       {isReplacementStarted ? (
