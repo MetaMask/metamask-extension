@@ -37,6 +37,11 @@ export type ConfirmContextType = {
    */
   goBackAction?: ConfirmationGoBackAction;
   /**
+   * In-app route to show when the confirmation is submitted or removed.
+   * Back and reject still use `goBackTo`, as does the fallback when omitted.
+   */
+  goToAfterSubmit?: string;
+  /**
    * Call before triggering a navigation elsewhere (e.g. navigating back to
    * the Send page) to prevent the auto-exit effect below from racing it with
    * its own navigate(goBackTo ?? DEFAULT_ROUTE) once the confirmation is
@@ -68,10 +73,14 @@ export const ConfirmContextProvider = ({
   /** Test hook for a confirmation that opens with a typed amount still pending. */
   initialIsAmountPending?: boolean;
 }>) => {
-  const { goBackTo: goBackFromUrl, goBackAction: goBackActionFromUrl } =
-    useConfirmationNavigationOptions();
+  const {
+    goBackTo: goBackFromUrl,
+    goBackAction: goBackActionFromUrl,
+    goToAfterSubmit: goToAfterSubmitFromUrl,
+  } = useConfirmationNavigationOptions();
   const [goBackTo] = useState(goBackFromUrl);
   const [goBackAction] = useState(goBackActionFromUrl);
+  const [goToAfterSubmit] = useState(goToAfterSubmitFromUrl);
   const { key: locationKey } = useLocation();
   const [isScrollToBottomCompleted, setIsScrollToBottomCompleted] =
     useState(true);
@@ -125,6 +134,7 @@ export const ConfirmContextProvider = ({
       navigateConfirmationExit(navigate, {
         goBackTo,
         goBackAction,
+        goToAfterSubmit,
         locationKey,
       });
     }
@@ -135,6 +145,7 @@ export const ConfirmContextProvider = ({
     navigate,
     goBackTo,
     goBackAction,
+    goToAfterSubmit,
     locationKey,
     isHardwareWalletErrorModalVisible,
   ]);
@@ -147,6 +158,7 @@ export const ConfirmContextProvider = ({
       setIsScrollToBottomCompleted,
       goBackTo,
       goBackAction,
+      goToAfterSubmit,
       suppressAutoExit,
       isAmountPending,
       setIsAmountPending,
@@ -158,6 +170,7 @@ export const ConfirmContextProvider = ({
       setIsScrollToBottomCompleted,
       goBackTo,
       goBackAction,
+      goToAfterSubmit,
       suppressAutoExit,
       isAmountPending,
       setIsAmountPending,
@@ -186,6 +199,7 @@ export const useConfirmContext = <CurrentConfirmation = Confirmation>() => {
     setIsScrollToBottomCompleted: (isScrollToBottomCompleted: boolean) => void;
     goBackTo: string | undefined;
     goBackAction?: ConfirmationGoBackAction;
+    goToAfterSubmit?: string;
     suppressAutoExit: () => void;
     isAmountPending: boolean;
     setIsAmountPending: (isAmountPending: boolean) => void;

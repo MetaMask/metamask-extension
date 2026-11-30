@@ -38,6 +38,23 @@ jest.mock('../perps/hooks/usePerpsDepositConfirmation', () => ({
     mockUsePerpsDepositConfirmation(options),
 }));
 
+const mockUsePerpsWithdrawNavigation = jest.fn();
+
+jest.mock('../perps/hooks/usePerpsWithdrawNavigation', () => {
+  const actual = jest.requireActual(
+    '../perps/hooks/usePerpsWithdrawNavigation',
+  );
+  return {
+    ...actual,
+    usePerpsWithdrawNavigation: (options?: unknown) => {
+      mockUsePerpsWithdrawNavigation(options);
+      return actual.usePerpsWithdrawNavigation(options);
+    },
+  };
+});
+
+const GO_TO_AFTER_SUBMIT = '/perps-home?source=hyperliquid_connection_bar';
+
 const LocationProbe = () => {
   const { pathname } = useLocation();
   return <div data-testid="location">{pathname}</div>;
@@ -75,11 +92,12 @@ describe('HyperliquidConnectionBar', () => {
   });
 
   describe('Add funds', () => {
-    it('starts the deposit with the Hyperliquid entry point', () => {
+    it('starts the deposit with the Hyperliquid entry point and lands on Perps home after submit', () => {
       const { getByTestId } = renderBar();
 
       expect(mockUsePerpsDepositConfirmation).toHaveBeenCalledWith({
         entryPoint: HYPERLIQUID_DEPOSIT_PROMPT,
+        goToAfterSubmit: GO_TO_AFTER_SUBMIT,
       });
 
       fireEvent.click(getByTestId('perps-balance-actions-add-funds'));
@@ -103,6 +121,13 @@ describe('HyperliquidConnectionBar', () => {
   });
 
   describe('Withdraw', () => {
+    it('lands on Perps home after submit', () => {
+      renderBar();
+
+      expect(mockUsePerpsWithdrawNavigation).toHaveBeenCalledWith({
+        goToAfterSubmit: GO_TO_AFTER_SUBMIT,
+      });
+    });
     it('navigates to the Perps withdraw route', async () => {
       const { getByTestId } = renderBar();
 
