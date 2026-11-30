@@ -4,55 +4,8 @@ import classnames from 'clsx';
 import { omit } from 'lodash';
 
 import { Box } from '@metamask/design-system-react';
+import { responsiveSpacingClass } from '../../../helpers/utils/responsive-spacing-class';
 import { RESIZE } from './textarea.constants';
-
-/**
- * Builds a Tailwind spacing utility class from a legacy size / 'auto' value.
- *
- * @param {string} prefix - Tailwind prefix (e.g. 'p', 'm')
- * @param {number|'auto'|undefined|null} value - Spacing value
- * @returns {string|undefined} Tailwind class
- */
-function spacingClass(prefix, value) {
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (value === 'auto') {
-    return `${prefix}-auto`;
-  }
-  return `${prefix}-${value}`;
-}
-
-/**
- * Converts a legacy Box responsive spacing value (number or array) to Tailwind
- * classes. Array index maps to breakpoints: 0=base, 1=sm, 2=md, 3=lg.
- *
- * @param {string} prefix - Tailwind prefix (e.g. 'p')
- * @param {number|string|Array<number|string>|undefined|null} value - Spacing value
- * @returns {string|undefined} Tailwind class string
- */
-function responsiveSpacingClass(prefix, value) {
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-
-  if (Array.isArray(value)) {
-    const breakpointPrefixes = [null, 'sm', 'md', 'lg'];
-    return value
-      .map((entry, index) => {
-        const cls = spacingClass(prefix, entry);
-        if (!cls) {
-          return undefined;
-        }
-        const breakpoint = breakpointPrefixes[index];
-        return breakpoint ? `${breakpoint}:${cls}` : cls;
-      })
-      .filter(Boolean)
-      .join(' ');
-  }
-
-  return spacingClass(prefix, value);
-}
 
 /**
  * @deprecated `<TextArea />` has been deprecated in favor of the `<Textarea />`
