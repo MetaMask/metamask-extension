@@ -635,7 +635,7 @@ export const tokenMetadata = defineApiMock({
   id: 'token-metadata',
   method: 'GET',
   url: new RegExp(
-    String.raw`^https:\/\/token\.api\.cx\.metamask\.io\/token\/\d+${ANY_QUERY}`,
+    String.raw`^https:\/\/token\.api\.cx\.metamask\.io\/token\/(?:\d+|0x[0-9a-fA-F]+)${ANY_QUERY}`,
     'u',
   ),
   urlFor: ({ chainId }: ChainParams) =>

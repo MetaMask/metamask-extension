@@ -14,6 +14,7 @@ import {
   priceV1ExchangeRates,
   priceV3Spot,
   tokenList,
+  tokenMetadata,
   tokensV3Assets,
   txSentinelBatchStatus,
   txSentinelNetwork,
@@ -142,6 +143,24 @@ describe('API endpoint definitions', () => {
       expect(Object.keys(entry).sort()).toStrictEqual(
         Object.keys(fixtureKeys).sort(),
       );
+    });
+  });
+
+  describe('tokenMetadata', () => {
+    it('matches a decimal and a hex chain id, with a query', () => {
+      const { url } = tokenMetadata;
+
+      expect(url).toBeInstanceOf(RegExp);
+      for (const chain of ['1337', '0x539']) {
+        expect(
+          (url as RegExp).test(
+            `https://token.api.cx.metamask.io/token/${chain}?address=0xabc`,
+          ),
+        ).toBe(true);
+      }
+      expect(
+        (url as RegExp).test('https://token.api.cx.metamask.io/tokens/1337'),
+      ).toBe(false);
     });
   });
 
