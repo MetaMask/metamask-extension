@@ -306,7 +306,7 @@ export const ChooseNewWalletTypePage = () => {
               />
               <Box
                 flexDirection={BoxFlexDirection.Column}
-                className="flex-1 min-w-0"
+                className="min-w-0 flex-1"
               >
                 <Text
                   variant={TextVariant.BodyMd}

@@ -193,7 +193,7 @@ export const MultichainAddressRow = ({
           flexDirection={BoxFlexDirection.Row}
           alignItems={BoxAlignItems.Center}
           gap={1}
-          className="min-w-0 w-full"
+          className="w-full min-w-0"
         >
           <Text
             variant={TextVariant.BodyMd}

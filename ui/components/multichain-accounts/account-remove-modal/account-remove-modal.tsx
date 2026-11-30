@@ -55,7 +55,7 @@ export const AccountRemoveModal = ({
             <Text
               variant={TextVariant.BodyLg}
               fontWeight={FontWeight.Medium}
-              className="mt-2 mb-2"
+              className="my-2"
             >
               {accountName}
             </Text>

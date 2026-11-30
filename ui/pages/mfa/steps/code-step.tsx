@@ -209,7 +209,7 @@ const CodeStep = ({ step, state, onAction }: StepProps<'otp'>) => {
             {CELLS.map((index) => (
               <Box
                 key={index}
-                className={`flex-1 h-14 flex items-center justify-center rounded-xl border bg-muted ${getCellBorder(
+                className={`flex h-14 flex-1 items-center justify-center rounded-xl border bg-muted ${getCellBorder(
                   isFocused && index === Math.min(code.length, CODE_LENGTH - 1),
                 )}`}
               >
@@ -230,7 +230,7 @@ const CodeStep = ({ step, state, onAction }: StepProps<'otp'>) => {
             autoCorrect="off"
             aria-invalid={showErrorState}
             {...INPUT_A11Y_PROPS}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+            className="absolute inset-0 size-full cursor-text opacity-0"
             data-testid={MfaFlowTestIds.CODE_INPUT}
           />
         </Box>

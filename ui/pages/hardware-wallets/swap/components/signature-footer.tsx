@@ -44,7 +44,7 @@ const SignatureFooter = ({
 
   return (
     <Box
-      className="hardware-wallet-signatures__footer w-full mt-auto"
+      className="hardware-wallet-signatures__footer mt-auto w-full"
       flexDirection={BoxFlexDirection.Column}
       gap={4}
       padding={4}

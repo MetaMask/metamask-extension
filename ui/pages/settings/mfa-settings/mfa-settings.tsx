@@ -116,7 +116,7 @@ const MfaSettings = () => {
       <Text
         variant={TextVariant.BodyMd}
         color={TextColor.TextAlternative}
-        className="px-4 pt-4 pb-2"
+        className="px-4 pb-2 pt-4"
       >
         {t(
           isSocialLogin ? 'mfaSettingsNoticeSocialLogin' : 'mfaSettingsNotice',
@@ -131,7 +131,7 @@ const MfaSettings = () => {
           alignItems={BoxAlignItems.Center}
           paddingVertical={3}
           paddingHorizontal={4}
-          className="w-full border-0 bg-transparent text-left text-inherit cursor-pointer hover:bg-background-default-hover disabled:cursor-default"
+          className="w-full cursor-pointer border-0 bg-transparent text-left text-inherit hover:bg-background-default-hover disabled:cursor-default"
         >
           <button
             type="button"

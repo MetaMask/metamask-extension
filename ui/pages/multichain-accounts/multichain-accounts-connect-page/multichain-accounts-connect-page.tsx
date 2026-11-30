@@ -584,7 +584,7 @@ export const MultichainAccountsConnectPage = ({
         backgroundColor={BackgroundColor.backgroundDefault}
       >
         <Header paddingTop={12} paddingBottom={6}>
-          <Box className="flex justify-center mt-4 mb-6">
+          <Box className="mb-6 mt-4 flex justify-center">
             {targetSubjectMetadata.iconUrl ? (
               <AvatarFavicon
                 className="bg-muted"
@@ -595,7 +595,7 @@ export const MultichainAccountsConnectPage = ({
             ) : (
               <AvatarBase
                 size={AvatarBaseSize.Lg}
-                className="flex items-center justify-center text-alternative bg-muted border-0"
+                className="flex items-center justify-center border-0 bg-muted text-alternative"
               >
                 {isIpAddress(title) ? '?' : getAvatarFallbackLetter(title)}
               </AvatarBase>
@@ -604,7 +604,7 @@ export const MultichainAccountsConnectPage = ({
           <Box flexDirection={BoxFlexDirection.Column} gap={2}>
             <Text
               variant={TextVariant.HeadingMd}
-              className="break-words whitespace-normal"
+              className="whitespace-normal break-words"
             >
               {title}
             </Text>
@@ -615,7 +615,7 @@ export const MultichainAccountsConnectPage = ({
               {t('connectionDescription')}
             </Text>
           </Box>
-          <Box className="flex justify-center mt-4">
+          <Box className="mt-4 flex justify-center">
             <TrustSignalPill state={trustSignalState} />
           </Box>
         </Header>
@@ -635,7 +635,7 @@ export const MultichainAccountsConnectPage = ({
             </Text>
             <Box
               backgroundColor={BoxBackgroundColor.BackgroundMuted}
-              className="rounded-lg cursor-pointer"
+              className="cursor-pointer rounded-lg"
               data-testid="account-selection-section"
             >
               {singleAccountData && (
