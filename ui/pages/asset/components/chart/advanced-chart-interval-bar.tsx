@@ -78,7 +78,7 @@ const IntervalBar = ({
           hidden, so the gradient is what says there is more to see. */}
       <Box
         data-testid="advanced-chart-intervals"
-        className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] tablist-fade"
+        className="tablist-fade flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]"
       >
         {intervals.map((interval) => {
           const isSelected =

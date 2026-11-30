@@ -321,7 +321,7 @@ const TokenButtons = ({
         // the balance is zero) / More, with the displaced actions in More.
         <Box
           ref={containerRef}
-          className="flex relative w-full"
+          className="relative flex w-full"
           flexDirection={BoxFlexDirection.Row}
           justifyContent={BoxJustifyContent.Between}
           gap={3}
