@@ -542,7 +542,7 @@ export const NetworksPage = () => {
   }, [dispatch, navigate, runCloseTransition, searchParams]);
 
   return (
-    <Box className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background-default">
+    <Box className="flex size-full min-h-0 flex-col overflow-hidden bg-background-default">
       {view === '' ? (
         <>
           <PageHeaderWithSearch

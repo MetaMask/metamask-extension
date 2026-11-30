@@ -47,7 +47,7 @@ export function ReferralDialog({
       {...props}
       ref={ref}
       data-no-focus-lock
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none items-center justify-center border-0 bg-overlay-default p-4 text-default open:flex sm:py-8 md:py-12 [@media(max-height:475px)]:p-2 backdrop:bg-transparent"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none items-center justify-center border-0 bg-overlay-default p-4 text-default backdrop:bg-transparent open:flex sm:py-8 md:py-12 [@media(max-height:475px)]:p-2"
       onCancel={handleCancel}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {

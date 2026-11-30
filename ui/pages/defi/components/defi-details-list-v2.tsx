@@ -24,7 +24,7 @@ export default function DefiDetailsListV2({
           <Text
             variant={TextVariant.BodyMd}
             fontWeight={FontWeight.Medium}
-            className="pl-4 pb-2"
+            className="pb-2 pl-4"
             color={TextColor.TextAlternative}
             data-testid={`defi-details-list-v2-${section.productName}-section`}
           >
@@ -49,7 +49,7 @@ export default function DefiDetailsListV2({
             >
               <Box
                 borderColor={BoxBorderColor.BorderMuted}
-                className="w-full h-px border border-b-0"
+                className="h-px w-full border border-b-0"
                 data-testid="defi-details-list-v2-section-separator"
               />
             </Box>

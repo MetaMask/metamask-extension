@@ -64,7 +64,7 @@ export function ContactListItem({
       onClick={onSelect}
       onKeyDown={onKeyDown}
       data-testid="contact-list-item"
-      className="contact-list-item flex w-full cursor-pointer flex-row items-center gap-2 bg-transparent py-4 pl-0 pr-0"
+      className="contact-list-item flex w-full cursor-pointer flex-row items-center gap-2 bg-transparent px-0 py-4"
     >
       <Box
         flexDirection={BoxFlexDirection.Row}
@@ -76,7 +76,7 @@ export function ContactListItem({
           <BadgeWrapper
             badge={
               <AvatarNetwork
-                className="border-2 border-background-default rounded-md"
+                className="rounded-md border-2 border-background-default"
                 size={AvatarNetworkSize.Xs}
                 name={networkName}
                 src={networkImage}

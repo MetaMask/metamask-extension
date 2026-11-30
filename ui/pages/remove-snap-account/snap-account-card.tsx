@@ -112,7 +112,7 @@ export const SnapAccountCard = ({
       }}
     >
       <Box display={Display.Flex} padding={4} className="items-center">
-        <Box className="flex w-full gap-2 items-center">
+        <Box className="flex w-full items-center gap-2">
           <PreferredAvatar address={address} />
 
           <Box

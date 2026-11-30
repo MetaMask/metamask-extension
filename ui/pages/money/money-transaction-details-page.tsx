@@ -183,7 +183,7 @@ export function MoneyTransactionDetailsPage() {
         className="flex min-h-full flex-col gap-4 p-4"
         data-testid="money-transaction-details-loading"
       >
-        <Skeleton className="h-8 w-8" />
+        <Skeleton className="size-8" />
         <Skeleton className="h-10 w-40" />
         <Skeleton className="h-8 w-full" />
       </div>
@@ -220,7 +220,7 @@ export function MoneyTransactionDetailsPage() {
         className="flex min-h-full flex-col"
         data-testid="money-transaction-details-page"
       >
-        <div className="grid grid-cols-[auto_1fr_auto] items-center px-4 py-4">
+        <div className="grid grid-cols-[auto_1fr_auto] items-center p-4">
           <ButtonIcon
             iconName={IconName.ArrowLeft}
             ariaLabel={t('back')}

@@ -404,7 +404,7 @@ export function MoneyHomePage() {
 
   const header = (
     <header
-      className="flex items-center justify-between pl-4 pt-4 pb-2"
+      className="flex items-center justify-between pb-2 pl-4 pt-4"
       style={{ paddingRight: `calc(1rem - ${scrollbarGutterWidth}px)` }}
     >
       <Text variant={TextVariant.HeadingLg} fontWeight={FontWeight.Bold}>
@@ -522,7 +522,7 @@ export function MoneyHomePage() {
         ) : null}
 
         <div className="mb-5 flex flex-col items-center gap-2 px-4 pt-2 wide-layout:items-start">
-          <div className="flex w-full max-w-[784px] flex-col gap-1 sm:items-center wide-layout:max-w-none wide-layout:items-start">
+          <div className="flex w-full max-w-[784px] flex-col gap-1 wide-layout:max-w-none wide-layout:items-start sm:items-center">
             <SensitiveText
               variant={TextVariant.AmountDisplayLg}
               fontFamily={FontFamily.Hero}
@@ -579,7 +579,7 @@ export function MoneyHomePage() {
             </div>
           </div>
 
-          <div className="mt-2 flex w-full max-w-[389px] gap-2 self-start pt-2 sm:self-center wide-layout:mb-2 wide-layout:max-w-sm wide-layout:self-auto">
+          <div className="mt-2 flex w-full max-w-[389px] gap-2 self-start pt-2 wide-layout:mb-2 wide-layout:max-w-sm wide-layout:self-auto sm:self-center">
             <MoneyActionButton
               icon={IconName.Add}
               label={t('moneyAdd')}
@@ -670,7 +670,7 @@ export function MoneyHomePage() {
                 <Link
                   to={MONEY_HOW_IT_WORKS_ROUTE}
                   onClick={handleHowItWorksHeaderClick}
-                  className="flex items-center gap-1 text-left no-underline text-inherit"
+                  className="flex items-center gap-1 text-left text-inherit no-underline"
                   data-testid="money-how-it-works-header"
                 >
                   <Text

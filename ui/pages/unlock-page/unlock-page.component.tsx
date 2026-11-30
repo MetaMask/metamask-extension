@@ -639,7 +639,7 @@ class UnlockPageBase extends Component<UnlockPageProps, UnlockPageState> {
         )}
         {isBeta() ? (
           <Text
-            className="unlock-page__mascot-container__beta bg-primary-default rounded-lg p-1"
+            className="unlock-page__mascot-container__beta rounded-lg bg-primary-default p-1"
             color={TextColor.PrimaryInverse}
             textTransform={TextTransform.Uppercase}
             fontWeight={FontWeight.Medium}
@@ -775,7 +775,7 @@ class UnlockPageBase extends Component<UnlockPageProps, UnlockPageState> {
                 <Button
                   variant={ButtonVariant.Primary}
                   size={ButtonSize.Lg}
-                  className="w-full mb-6"
+                  className="mb-6 w-full"
                   type="submit"
                   data-testid="unlock-submit"
                   disabled={!password || isLocked}

@@ -69,7 +69,7 @@ export const UnlockPasskeyIconButton = ({
         color: IconColor.IconAlternative,
         size: IconSize.Lg,
       }}
-      className="flex self-start mb-4 h-12 w-12 rounded-lg"
+      className="mb-4 flex size-12 self-start rounded-lg"
       disabled={disabled}
       onClick={handleClick}
       type="button"

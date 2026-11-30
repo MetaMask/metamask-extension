@@ -142,7 +142,7 @@ export function RevealSeedContent({
           <TextButton
             onClick={onCopy}
             data-testid="reveal-seed-copy-button"
-            className={`flex justify-center items-center w-full ${
+            className={`flex w-full items-center justify-center ${
               copied
                 ? 'bg-success-muted text-success-default'
                 : 'hover:bg-transparent active:bg-transparent'
@@ -166,7 +166,7 @@ export function RevealSeedContent({
             alignItems={BoxAlignItems.Center}
             backgroundColor={BoxBackgroundColor.BackgroundDefault}
             data-testid="qr-srp"
-            className="mt-4 relative"
+            className="relative mt-4"
           >
             <img
               src={qrDataUrl}
@@ -178,7 +178,7 @@ export function RevealSeedContent({
             <img
               src="images/logo/metamask-fox.svg"
               alt=""
-              className="absolute top-1/2 left-1/2 w-12 h-12 object-contain -translate-x-1/2 -translate-y-1/2"
+              className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 object-contain"
               aria-hidden
             />
           </Box>

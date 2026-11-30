@@ -9,7 +9,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
     />
     <div>
       <div
-        class="flex-col flex w-full confirm-add-suggested-nft page-container h-full confirm-add-suggested-nft--has-app-header-multichain"
+        class="flex-col flex size-full confirm-add-suggested-nft page-container h-full confirm-add-suggested-nft--has-app-header-multichain"
       >
         <div
           class="pb-2 confirm-add-suggested-nft__header"
@@ -161,13 +161,13 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
           class="page-container__content confirm-add-suggested-nft__content"
         >
           <div
-            class="p-2 rounded-md confirm-add-suggested-nft__card"
+            class="p-2 confirm-add-suggested-nft__card rounded-md"
           >
             <div
               class=""
             >
               <div
-                class="m-0 p-0 rounded-md confirm-add-suggested-nft__nft-single"
+                class="m-0 p-0 confirm-add-suggested-nft__nft-single rounded-md"
               >
                 <div
                   class="flex-row items-center justify-center flex confirm-add-suggested-nft__nft-single-image-default nft-default rounded-lg"
@@ -178,7 +178,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
                   class="flex-row items-center justify-between p-1 flex"
                 >
                   <div
-                    class="flex-col flex-nowrap justify-evenly flex w-full confirm-add-suggested-nft__nft-single-sub-details"
+                    class="flex-col flex-nowrap justify-evenly confirm-add-suggested-nft__nft-single-sub-details flex w-full"
                   >
                     <a
                       class="mm-box mm-text mm-button-base confirm-add-suggested-nft__nft-name mm-button-link mm-button-link--size-inherit mm-text--body-md-medium mm-box--padding-0 mm-box--padding-right-0 mm-box--padding-left-0 mm-box--display-inline-flex mm-box--justify-content-center mm-box--align-items-center mm-box--color-primary-default mm-box--background-color-transparent"
@@ -223,7 +223,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
   </body>,
   "container": <div>
     <div
-      class="flex-col flex w-full confirm-add-suggested-nft page-container h-full confirm-add-suggested-nft--has-app-header-multichain"
+      class="flex-col flex size-full confirm-add-suggested-nft page-container h-full confirm-add-suggested-nft--has-app-header-multichain"
     >
       <div
         class="pb-2 confirm-add-suggested-nft__header"
@@ -375,13 +375,13 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
         class="page-container__content confirm-add-suggested-nft__content"
       >
         <div
-          class="p-2 rounded-md confirm-add-suggested-nft__card"
+          class="p-2 confirm-add-suggested-nft__card rounded-md"
         >
           <div
             class=""
           >
             <div
-              class="m-0 p-0 rounded-md confirm-add-suggested-nft__nft-single"
+              class="m-0 p-0 confirm-add-suggested-nft__nft-single rounded-md"
             >
               <div
                 class="flex-row items-center justify-center flex confirm-add-suggested-nft__nft-single-image-default nft-default rounded-lg"
@@ -392,7 +392,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
                 class="flex-row items-center justify-between p-1 flex"
               >
                 <div
-                  class="flex-col flex-nowrap justify-evenly flex w-full confirm-add-suggested-nft__nft-single-sub-details"
+                  class="flex-col flex-nowrap justify-evenly confirm-add-suggested-nft__nft-single-sub-details flex w-full"
                 >
                   <a
                     class="mm-box mm-text mm-button-base confirm-add-suggested-nft__nft-name mm-button-link mm-button-link--size-inherit mm-text--body-md-medium mm-box--padding-0 mm-box--padding-right-0 mm-box--padding-left-0 mm-box--display-inline-flex mm-box--justify-content-center mm-box--align-items-center mm-box--color-primary-default mm-box--background-color-transparent"

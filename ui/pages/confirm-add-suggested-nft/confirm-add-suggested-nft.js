@@ -204,7 +204,7 @@ const ConfirmAddSuggestedNFT = () => {
 
   return (
     <Box
-      className={`flex h-full w-full ${classNames}`}
+      className={`flex size-full ${classNames}`}
       flexDirection={BoxFlexDirection.Column}
     >
       <Nav confirmationId={approvalId} />
@@ -258,7 +258,7 @@ const ConfirmAddSuggestedNFT = () => {
         </Text>
       </Box>
       <Box className="page-container__content confirm-add-suggested-nft__content">
-        <Box className="rounded-md confirm-add-suggested-nft__card" padding={2}>
+        <Box className="confirm-add-suggested-nft__card rounded-md" padding={2}>
           <Box
             className={classnames({
               'confirm-add-suggested-nft__nft-list': suggestedNfts.length > 1,
@@ -296,7 +296,7 @@ const ConfirmAddSuggestedNFT = () => {
                 if (suggestedNfts.length === 1) {
                   return (
                     <Box
-                      className="rounded-md confirm-add-suggested-nft__nft-single"
+                      className="confirm-add-suggested-nft__nft-single rounded-md"
                       key={`confirm-add-suggested-nft__nft-single-${id}`}
                       margin={0}
                       padding={0}
@@ -322,7 +322,7 @@ const ConfirmAddSuggestedNFT = () => {
                         alignItems={BoxAlignItems.Center}
                       >
                         <Box
-                          className="flex w-full confirm-add-suggested-nft__nft-single-sub-details"
+                          className="confirm-add-suggested-nft__nft-single-sub-details flex w-full"
                           flexDirection={BoxFlexDirection.Column}
                           justifyContent={BoxJustifyContent.Evenly}
                           flexWrap={BoxFlexWrap.NoWrap}
@@ -360,7 +360,7 @@ const ConfirmAddSuggestedNFT = () => {
                 }
                 return (
                   <Box
-                    className="flex confirm-add-suggested-nft__nft-list-item"
+                    className="confirm-add-suggested-nft__nft-list-item flex"
                     flexDirection={BoxFlexDirection.Row}
                     flexWrap={BoxFlexWrap.NoWrap}
                     alignItems={BoxAlignItems.Center}
@@ -385,7 +385,7 @@ const ConfirmAddSuggestedNFT = () => {
                         <NftDefaultImage className="confirm-add-suggested-nft__nft-image-default" />
                       )}
                       <Box
-                        className="flex w-full confirm-add-suggested-nft__nft-sub-details"
+                        className="confirm-add-suggested-nft__nft-sub-details flex w-full"
                         flexDirection={BoxFlexDirection.Column}
                         justifyContent={BoxJustifyContent.Evenly}
                         flexWrap={BoxFlexWrap.NoWrap}

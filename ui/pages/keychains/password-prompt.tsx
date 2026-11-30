@@ -88,7 +88,7 @@ export function PasswordPrompt({
       <Box
         gap={4}
         data-testid="reveal-seed-password-footer"
-        className="w-full mt-auto cta-footer"
+        className="cta-footer mt-auto w-full"
       >
         <Button
           size={ButtonSize.Lg}

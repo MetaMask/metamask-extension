@@ -43,7 +43,7 @@ const Menu = ({
         className={classnames(
           'menu__container',
           className,
-          'bg-elevated2 border border-alternative',
+          'border border-alternative bg-elevated2',
         )}
         data-testid={className}
         ref={setPopperElement}

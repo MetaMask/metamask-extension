@@ -157,7 +157,7 @@ export function MoneyActivityPage() {
         className="flex min-h-full flex-col gap-4 p-4"
         data-testid="money-activity-loading"
       >
-        <Skeleton className="h-8 w-8" />
+        <Skeleton className="size-8" />
         <Skeleton className="h-10 w-32" />
         <Skeleton className="h-8 w-48" />
       </div>
@@ -166,7 +166,7 @@ export function MoneyActivityPage() {
     let listBody: React.ReactNode;
     if (isSettling) {
       listBody = (
-        <MoneyActivitySettlingSkeletons className="flex flex-col gap-3 px-4 py-4">
+        <MoneyActivitySettlingSkeletons className="flex flex-col gap-3 p-4">
           {scrollSentinel}
         </MoneyActivitySettlingSkeletons>
       );
@@ -276,7 +276,7 @@ export function MoneyActivityPage() {
 
     body = (
       <div className="min-h-full pb-5" data-testid="money-activity-page">
-        <div className="flex items-center px-2 py-2">
+        <div className="flex items-center p-2">
           <ButtonIcon
             iconName={IconName.ArrowLeft}
             ariaLabel={t('back')}

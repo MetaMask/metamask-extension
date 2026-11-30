@@ -82,10 +82,10 @@ const ZERO_FIAT_BALANCE_DELAY_MS = 1500;
 
 const BalanceOverviewSkeleton = () => (
   <Box
-    className="wallet-overview__balance-skeleton flex w-full max-w-[400px] items-center self-start min-[491px]:self-center wide-layout:self-start"
+    className="wallet-overview__balance-skeleton flex w-full max-w-[400px] items-center self-start wide-layout:self-start min-[491px]:self-center"
     data-testid="coin-overview-balance-skeleton"
   >
-    <Box className="wallet-overview__balance-skeleton-lines flex w-full flex-col items-start min-[491px]:items-center wide-layout:items-start">
+    <Box className="wallet-overview__balance-skeleton-lines flex w-full flex-col items-start wide-layout:items-start min-[491px]:items-center">
       <Box className="flex h-14 items-center md:h-[75px]">
         <Skeleton className="h-14 w-28 rounded-lg md:h-[75px]" />
       </Box>
@@ -422,7 +422,7 @@ export const CoinOverview = ({
       <BalanceEmptyState
         className={classnames('w-full max-w-[460px]', {
           'self-center': !isWideLayout,
-          'self-start max-w-none': isWideLayout,
+          'max-w-none self-start': isWideLayout,
         })}
         data-testid="coin-overview-balance-empty-state"
         onClickReceive={handleReceiveOnClick}

@@ -114,7 +114,7 @@ function QrCodeView({
         gap={2}
         alignItems={BoxAlignItems.Center}
         color={TextColor.primaryDefault}
-        className="flex qr-code__copy-button"
+        className="qr-code__copy-button flex"
         data-testid="address-copy-button-text"
         data-clipboard-text={checksummedAddress}
         onClick={() => {

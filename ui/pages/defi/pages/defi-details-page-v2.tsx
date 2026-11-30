@@ -64,7 +64,7 @@ export default function DeFiDetailsPageV2() {
   return (
     <Box className="main-container asset__container">
       <Box
-        className="flex pt-4 sticky top-0 z-10 bg-background-default"
+        className="sticky top-0 z-10 flex bg-background-default pt-4"
         paddingLeft={2}
         paddingBottom={4}
       >
@@ -87,7 +87,7 @@ export default function DeFiDetailsPageV2() {
       >
         <Text
           variant={TextVariant.HeadingLg}
-          className="pl-4 pb-2"
+          className="pb-2 pl-4"
           data-testid="defi-details-page-title"
         >
           {protocolDetails.protocolId}
@@ -116,7 +116,7 @@ export default function DeFiDetailsPageV2() {
       <Box paddingLeft={4} paddingBottom={4} paddingRight={4}>
         <Box
           borderColor={BoxBorderColor.BorderMuted}
-          className="w-full h-px border border-b-0"
+          className="h-px w-full border border-b-0"
           data-testid="defi-details-page-v2-separator"
         />
       </Box>

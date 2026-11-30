@@ -53,7 +53,7 @@ function PermissionPageContainerContent({
 
   return (
     <Box
-      className="permission-page-container-content flex flex-col h-full"
+      className="permission-page-container-content flex h-full flex-col"
       justifyContent={BoxJustifyContent.Start}
       alignItems={BoxAlignItems.Center}
       paddingLeft={4}

@@ -73,7 +73,7 @@ export const TrustSignalPill = ({
     <Box
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
-      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 bg-muted"
+      className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-3 py-1.5"
       data-testid={testId}
     >
       <Icon name={config.icon} size={IconSize.Sm} color={config.iconColor} />

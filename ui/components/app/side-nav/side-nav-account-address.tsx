@@ -58,7 +58,7 @@ export const SideNavAccountAddress = ({
   return (
     <button
       type="button"
-      className="relative z-10 flex min-w-0 items-center gap-1 px-1 rounded-lg hover:bg-hover"
+      className="relative z-10 flex min-w-0 items-center gap-1 rounded-lg px-1 hover:bg-hover"
       onClick={handleClick}
       data-testid="side-nav-account-cell-address"
     >

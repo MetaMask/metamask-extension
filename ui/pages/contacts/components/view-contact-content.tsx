@@ -46,7 +46,7 @@ export function ViewContactContent({
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="flex h-full w-full min-h-0 flex-1 flex-col"
+      className="flex size-full min-h-0 flex-1 flex-col"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}

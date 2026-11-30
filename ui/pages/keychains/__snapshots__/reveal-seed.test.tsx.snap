@@ -41,7 +41,7 @@ exports[`Reveal Seed Page should match snapshot 1`] = `
     >
       <img
         alt="Reveal SRP"
-        class="w-[205px] h-[184px] object-contain"
+        class="h-[184px] w-[205px] object-contain"
         src="images/reveal_srp_intro.png"
       />
       <p
@@ -51,7 +51,7 @@ exports[`Reveal Seed Page should match snapshot 1`] = `
       </p>
     </div>
     <div
-      class="flex flex-col gap-4 items-center justify-center w-full mt-auto"
+      class="flex flex-col gap-4 items-center justify-center mt-auto w-full"
     >
       <button
         class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"

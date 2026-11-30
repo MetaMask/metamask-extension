@@ -45,7 +45,7 @@ export const DiscoverSearchSectionHeader = ({
 
   return (
     <Box
-      className="px-4 pb-3 pt-3"
+      className="px-4 py-3"
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       justifyContent={BoxJustifyContent.Between}
@@ -56,7 +56,7 @@ export const DiscoverSearchSectionHeader = ({
       </Text>
       {shouldShowViewAll ? (
         <ButtonBase
-          className="h-auto gap-1 rounded-none bg-transparent px-0 py-0 hover:bg-transparent active:bg-transparent"
+          className="h-auto gap-1 rounded-none bg-transparent p-0 hover:bg-transparent active:bg-transparent"
           onClick={onViewAll}
           data-testid={`${dataTestId ?? 'discover-section'}-view-all`}
         >

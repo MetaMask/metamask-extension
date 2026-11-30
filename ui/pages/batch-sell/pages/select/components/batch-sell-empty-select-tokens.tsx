@@ -51,7 +51,7 @@ export const BatchSellEmptySelectTokens = () => {
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="h-full w-full"
+      className="size-full"
       data-testid="batch-sell-select-empty-page"
     >
       <Box
@@ -62,7 +62,7 @@ export const BatchSellEmptySelectTokens = () => {
         padding={4}
         className="flex-1"
       >
-        <img alt={t('defiIcon')} src={defiIcon} className="h-[72px] w-[72px]" />
+        <img alt={t('defiIcon')} src={defiIcon} className="size-[72px]" />
         <Box
           flexDirection={BoxFlexDirection.Column}
           alignItems={BoxAlignItems.Center}

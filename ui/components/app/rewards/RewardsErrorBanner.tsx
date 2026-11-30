@@ -38,11 +38,11 @@ const RewardsErrorBanner = ({
     <Box
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Start}
-      className="bg-error-muted rounded-2xl p-4 gap-4 w-full"
+      className="w-full gap-4 rounded-2xl bg-error-muted p-4"
       data-testid="rewards-error-banner"
     >
       {/* Column 1: Error Icon */}
-      <Box className="w-8 h-8">
+      <Box className="size-8">
         <Icon
           name={IconName.Error}
           size={IconSize.Xl}

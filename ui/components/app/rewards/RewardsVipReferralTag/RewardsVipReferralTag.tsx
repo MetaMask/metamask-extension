@@ -25,7 +25,7 @@ export const RewardsVipReferralTag = () => {
 
   return (
     <Box
-      className="rewards-vip-referral-tag shrink-0 flex flex-row items-center gap-1.5 rounded-md pl-2.5 pr-2 py-1"
+      className="rewards-vip-referral-tag flex shrink-0 flex-row items-center gap-1.5 rounded-md py-1 pl-2.5 pr-2"
       style={
         {
           backgroundColor: VIP_GOLD_BACKGROUND_MUTED,

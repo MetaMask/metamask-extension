@@ -967,7 +967,7 @@ export default function Routes() {
       className={classnames('app', {
         [`os-${os}`]: Boolean(os),
         [`browser-${browser}`]: Boolean(browser),
-        'group app--sidepanel': isSidepanel,
+        'app--sidepanel group': isSidepanel,
       })}
       dir={textDirection}
     >
