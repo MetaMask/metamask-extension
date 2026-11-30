@@ -27,7 +27,7 @@ export default function GenericAssetCellLayout({
     <Box
       flexDirection={BoxFlexDirection.Row}
       gap={4}
-      className="flex h-full w-full [container-name:list-item] [container-type:inline-size]"
+      className="flex size-full [container-name:list-item] [container-type:inline-size]"
     >
       <Box asChild>
         <a
@@ -37,7 +37,7 @@ export default function GenericAssetCellLayout({
               onClick();
             }
           }}
-          className={`flex w-full flex-row py-2 px-4 ${onClick ? 'hover:bg-hover cursor-pointer' : ''}`}
+          className={`flex w-full flex-row px-4 py-2 ${onClick ? 'cursor-pointer hover:bg-hover' : ''}`}
           style={{
             height: ASSET_CELL_HEIGHT,
           }}
@@ -47,7 +47,7 @@ export default function GenericAssetCellLayout({
           <Box
             flexDirection={BoxFlexDirection.Column}
             justifyContent={BoxJustifyContent.Center}
-            className="flex w-full overflow-hidden grow"
+            className="flex w-full grow overflow-hidden"
           >
             <Box
               flexDirection={BoxFlexDirection.Row}
