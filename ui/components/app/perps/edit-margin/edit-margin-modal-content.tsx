@@ -608,7 +608,7 @@ export const EditMarginModalContent = ({
       {/* Risk warning (remove mode) */}
       {showRiskWarning && (
         <Box
-          className="bg-warning-muted rounded-lg px-3 py-2"
+          className="rounded-lg bg-warning-muted px-3 py-2"
           flexDirection={BoxFlexDirection.Row}
           alignItems={BoxAlignItems.Center}
           gap={2}

@@ -184,7 +184,7 @@ export const LeverageSlider = ({
 
       <Box
         flexDirection={BoxFlexDirection.Row}
-        className="px-3 justify-between"
+        className="justify-between px-3"
         style={{ marginRight: 'calc(72px + 8px)' }}
       >
         <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>

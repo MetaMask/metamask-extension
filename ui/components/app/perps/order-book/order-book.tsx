@@ -530,7 +530,7 @@ export const PerpsOrderBook = ({
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="h-full w-full overflow-hidden bg-default"
+      className="size-full overflow-hidden bg-default"
       data-testid={dataTestId}
       aria-busy={showLoadingSkeleton || undefined}
     >
@@ -550,10 +550,10 @@ export const PerpsOrderBook = ({
           type="button"
           onClick={handleCycleViewMode}
           aria-label={t(VIEW_MODE_ARIA_LABEL_KEY[viewMode])}
-          className="inline-flex h-8 w-8 -ml-1 cursor-pointer items-center justify-center rounded-lg bg-transparent p-0 hover:bg-hover active:bg-pressed"
+          className="-ml-1 inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-transparent p-0 hover:bg-hover active:bg-pressed"
           data-testid={`${dataTestId}-view-toggle`}
         >
-          <OrderBookViewIcon mode={viewMode} className="h-6 w-6" />
+          <OrderBookViewIcon mode={viewMode} className="size-6" />
         </button>
         <ButtonIcon
           iconName={IconName.Setting}
@@ -622,7 +622,7 @@ export const PerpsOrderBook = ({
           flexDirection={BoxFlexDirection.Column}
           paddingLeft={4}
           paddingRight={4}
-          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
         >
           {/* Asks (sell) — sit directly above the spread. The ladder is a
               compact block anchored to the top of the panel (fast mode caps the

@@ -714,8 +714,8 @@ export const UpdateTPSLModalContent = ({
               onClick={isSaving ? undefined : () => handleTpPresetClick(preset)}
               className={
                 isSaving
-                  ? 'flex-1 py-1.5 rounded-lg bg-muted text-center opacity-50 cursor-not-allowed pointer-events-none'
-                  : 'flex-1 py-1.5 rounded-lg bg-background-default cursor-pointer text-center hover:bg-muted-hover active:bg-muted-pressed border border-muted transition-colors duration-150'
+                  ? 'pointer-events-none flex-1 cursor-not-allowed rounded-lg bg-muted py-1.5 text-center opacity-50'
+                  : 'flex-1 cursor-pointer rounded-lg border border-muted bg-background-default py-1.5 text-center transition-colors duration-150 hover:bg-muted-hover active:bg-muted-pressed'
               }
             >
               <Text
@@ -856,8 +856,8 @@ export const UpdateTPSLModalContent = ({
               onClick={isSaving ? undefined : () => handleSlPresetClick(preset)}
               className={
                 isSaving
-                  ? 'flex-1 py-1.5 rounded-lg bg-muted text-center opacity-50 cursor-not-allowed pointer-events-none'
-                  : 'flex-1 py-1.5 rounded-lg bg-background-default cursor-pointer text-center hover:bg-muted-hover active:bg-muted-pressed border border-muted transition-colors duration-150'
+                  ? 'pointer-events-none flex-1 cursor-not-allowed rounded-lg bg-muted py-1.5 text-center opacity-50'
+                  : 'flex-1 cursor-pointer rounded-lg border border-muted bg-background-default py-1.5 text-center transition-colors duration-150 hover:bg-muted-hover active:bg-muted-pressed'
               }
             >
               <Text

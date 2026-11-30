@@ -36,7 +36,7 @@ export const PerpsSectionHeader = ({
   'aria-label': ariaLabel,
 }: PerpsSectionHeaderProps) => (
   <ButtonBase
-    className="w-full flex flex-row justify-between items-center px-4 py-3 bg-transparent rounded-none hover:bg-hover active:bg-pressed"
+    className="flex w-full flex-row items-center justify-between rounded-none bg-transparent px-4 py-3 hover:bg-hover active:bg-pressed"
     onClick={onClick}
     data-testid={dataTestId}
     aria-label={ariaLabel}

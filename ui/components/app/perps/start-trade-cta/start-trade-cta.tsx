@@ -51,7 +51,7 @@ export const StartTradeCta = ({ onPress }: StartTradeCtaProps) => {
   return (
     <>
       <ButtonBase
-        className="w-full px-0 h-[62px] rounded-none bg-transparent hover:bg-hover active:bg-pressed"
+        className="h-[62px] w-full rounded-none bg-transparent px-0 hover:bg-hover active:bg-pressed"
         onClick={handleClick}
         data-testid="start-new-trade-cta"
       >
@@ -69,7 +69,7 @@ export const StartTradeCta = ({ onPress }: StartTradeCtaProps) => {
             justifyContent={BoxJustifyContent.Center}
             alignItems={BoxAlignItems.Center}
             backgroundColor={BoxBackgroundColor.BackgroundMuted}
-            className="flex h-8 w-8 shrink-0 rounded-full"
+            className="flex size-8 shrink-0 rounded-full"
           >
             <Icon name={IconName.Add} size={IconSize.Xs} />
           </Box>

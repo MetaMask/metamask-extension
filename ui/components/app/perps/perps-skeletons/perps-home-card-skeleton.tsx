@@ -13,14 +13,14 @@ import {
 export const PerpsHomeCardSkeleton = () => {
   return (
     <Box
-      className="pt-2 pb-2 px-4 h-[62px] bg-background-muted"
+      className="h-[62px] bg-background-muted px-4 py-2"
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={4}
       data-testid="perps-home-card-skeleton"
     >
       {/* Token Logo Skeleton - matches AvatarTokenSize.Md (32px) */}
-      <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
 
       {/* Left side: Symbol and info */}
       <Box

@@ -126,7 +126,7 @@ export const LimitPriceInput = ({
     <Box
       flexDirection={BoxFlexDirection.Column}
       gap={2}
-      className="min-w-0 w-full"
+      className="w-full min-w-0"
     >
       <Box
         flexDirection={BoxFlexDirection.Row}
@@ -159,7 +159,7 @@ export const LimitPriceInput = ({
             type="button"
             size={ButtonBaseSize.Sm}
             onClick={handleMidClick}
-            className="bg-transparent rounded-none px-2 min-w-0 h-auto"
+            className="h-auto min-w-0 rounded-none bg-transparent px-2"
             data-testid="limit-price-mid-button"
             textProps={{
               color: TextColor.PrimaryDefault,

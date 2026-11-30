@@ -13,14 +13,14 @@ import {
 export const PerpsStartTradeCtaSkeleton = () => {
   return (
     <Box
-      className="h-[62px] pt-2 pb-2 px-4 bg-transparent"
+      className="h-[62px] bg-transparent px-4 py-2"
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={4}
       data-testid="perps-start-trade-cta-skeleton"
     >
       {/* Icon circle - matches StartTradeCta (h-8 w-8) */}
-      <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
       <Skeleton className="h-4 w-36" />
     </Box>
   );
