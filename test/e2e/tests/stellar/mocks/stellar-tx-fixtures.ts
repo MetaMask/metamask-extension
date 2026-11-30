@@ -34,6 +34,8 @@ type BuiltTx = ReturnType<TransactionBuilder['build']>;
 
 type BuildClassicOptions = {
   source?: { accountId: string; sequence: string };
+  /** Fixture created-at time in ms; used for deterministic timebounds/hash. */
+  timestamp: number;
 };
 
 const DEFAULT_SOURCE = {
@@ -43,7 +45,7 @@ const DEFAULT_SOURCE = {
 
 function buildClassicTransaction(
   buildOps: (builder: TransactionBuilder) => void,
-  options: BuildClassicOptions = {},
+  options: BuildClassicOptions,
 ): BuiltTx {
   const source = options.source ?? DEFAULT_SOURCE;
   const account = new Account(source.accountId, source.sequence);
@@ -52,7 +54,11 @@ function buildClassicTransaction(
     networkPassphrase: Networks.PUBLIC,
   });
   buildOps(builder);
-  return builder.setTimeout(300).build();
+  // Base expiry on the fixture timestamp (not Date.now()) so envelope hash is
+  // stable across runs when amount/destination/status are unchanged.
+  const minTime = 0;
+  const maxTime = Math.floor(options.timestamp / 1000) + 300;
+  return builder.setTimebounds(minTime, maxTime).build();
 }
 
 function deterministicPagingToken(seed: string): string {
@@ -110,21 +116,24 @@ export function xlmSendTx(opts: {
   status: StellarHorizonTxStatus;
   timestamp: number;
 }): Horizon.ServerApi.TransactionRecord {
-  const built = buildClassicTransaction((builder) => {
-    builder.addOperation(
-      Operation.payment({
-        destination: opts.destination,
-        asset: Asset.native(),
-        amount: opts.amount,
-      }),
-    );
-  });
+  const built = buildClassicTransaction(
+    (builder) => {
+      builder.addOperation(
+        Operation.payment({
+          destination: opts.destination,
+          asset: Asset.native(),
+          amount: opts.amount,
+        }),
+      );
+    },
+    { timestamp: opts.timestamp },
+  );
   return toHorizonRecord({
     built,
     successful: opts.status === 'confirmed',
     createdAt: isoFromMs(opts.timestamp),
     pagingToken: deterministicPagingToken(
-      `send:${opts.amount}:${opts.destination}:${opts.status}`,
+      `send:${opts.amount}:${opts.destination}:${opts.status}:${opts.timestamp}`,
     ),
   });
 }
@@ -152,13 +161,18 @@ export function xlmReceiveTx(opts: {
         }),
       );
     },
-    { source: { accountId: opts.from, sequence: '9876543210' } },
+    {
+      source: { accountId: opts.from, sequence: '9876543210' },
+      timestamp: opts.timestamp,
+    },
   );
   return toHorizonRecord({
     built,
     successful: true,
     createdAt: isoFromMs(opts.timestamp),
-    pagingToken: deterministicPagingToken(`recv:${opts.amount}:${opts.from}`),
+    pagingToken: deterministicPagingToken(
+      `recv:${opts.amount}:${opts.from}:${opts.timestamp}`,
+    ),
   });
 }
 
@@ -177,24 +191,27 @@ export function xlmSwapTx(opts: {
   timestamp: number;
 }): Horizon.ServerApi.TransactionRecord {
   const usdc = new Asset('USDC', STELLAR_USDC_ISSUER);
-  const built = buildClassicTransaction((builder) => {
-    builder.addOperation(
-      Operation.pathPaymentStrictSend({
-        sendAsset: Asset.native(),
-        sendAmount: opts.sendAmount,
-        destination: DEFAULT_STELLAR_ADDRESS,
-        destAsset: usdc,
-        destMin: opts.destMin,
-        path: [],
-      }),
-    );
-  });
+  const built = buildClassicTransaction(
+    (builder) => {
+      builder.addOperation(
+        Operation.pathPaymentStrictSend({
+          sendAsset: Asset.native(),
+          sendAmount: opts.sendAmount,
+          destination: DEFAULT_STELLAR_ADDRESS,
+          destAsset: usdc,
+          destMin: opts.destMin,
+          path: [],
+        }),
+      );
+    },
+    { timestamp: opts.timestamp },
+  );
   return toHorizonRecord({
     built,
     successful: true,
     createdAt: isoFromMs(opts.timestamp),
     pagingToken: deterministicPagingToken(
-      `swap:${opts.sendAmount}:${opts.destMin}`,
+      `swap:${opts.sendAmount}:${opts.destMin}:${opts.timestamp}`,
     ),
   });
 }
