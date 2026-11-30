@@ -127,7 +127,7 @@ describe('useNetworkPillBalances', () => {
     expect(result.current.total).toBe(110);
   });
 
-  it('adds a streamed price change outside the pill networks to the total only', () => {
+  it('excludes streamed price changes from networks outside the pill', () => {
     mockState({
       getBalance: () => ({
         totalBalanceInUserCurrency: 100,
@@ -169,7 +169,7 @@ describe('useNetworkPillBalances', () => {
     expect(result.current.balanceByChainId).toStrictEqual({
       'eip155:1': 110,
     });
-    expect(result.current.total).toBe(111);
+    expect(result.current.total).toBe(110);
   });
 
   it('keeps the polled balance for a network with no streamed price', () => {

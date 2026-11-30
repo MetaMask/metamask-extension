@@ -64,17 +64,18 @@ export const useNetworkPillBalances = (
 
   const selectDeltas = useCallback(
     (quotes: LivePriceMap) => {
-      const allAssets: Asset[] = Object.values(assetsByChain ?? {}).flat();
-
       const networkDeltas = new Map<string, number>();
+      const allPillAssets: Asset[] = [];
+
       networks.forEach((network) => {
         const networkAssets: Asset[] =
           assetsByChain?.[getSelectableChainId(network)] ?? [];
+        allPillAssets.push(...networkAssets);
         const delta = liveFiatDelta(networkAssets, quotes, assetToCaipId);
         networkDeltas.set(network.chainId, delta);
       });
 
-      const totalDelta = liveFiatDelta(allAssets, quotes, assetToCaipId);
+      const totalDelta = liveFiatDelta(allPillAssets, quotes, assetToCaipId);
 
       return { networkDeltas, totalDelta };
     },
