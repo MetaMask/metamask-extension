@@ -27,7 +27,7 @@ const REPO_ROOT = path.join(__dirname, '..', '..');
 const SPACING_RULE = 'design-system/spacing-grid';
 const REASON_RULE = 'design-system/spacing-grid-disable-reason';
 const SYNTAX_RULE = 'no-restricted-syntax';
-const EXPECTED_SELECTOR_COUNT = 9;
+const EXPECTED_SELECTOR_COUNT = 10;
 
 const UI_SOURCE_FILE = 'ui/pages/asset/components/chart/asset-chart.tsx';
 const UI_JS_SOURCE_FILE =
@@ -95,6 +95,12 @@ const SPACING_CASES: SpacingCase[] = [
     name: 'allows on-grid ternary branches',
     file: UI_SOURCE_FILE,
     code: 'const a = <div style={{ padding: expanded ? 8 : 0 }} />;',
+    messages: [],
+  },
+  {
+    name: 'ignores numbers and px strings in a ternary condition',
+    file: UI_SOURCE_FILE,
+    code: 'const a = <div style={{ paddingTop: count > 3 ? 8 : 0, marginTop: offset === -6 ? 4 : 0, margin: size === "6px" ? "8px" : "4px" }} />;',
     messages: [],
   },
   {

@@ -23,7 +23,7 @@ module.exports = {
     },
     schema: [],
     messages: {
-      missingReason: `Disable directives for ${RULE_NAME} require a reason. Add "-- <reason>" to the comment, or fix the spacing instead.`,
+      missingReason: `An eslint-disable for ${RULE_NAME} needs a reason. Add "-- <why>" after the rule name, or fix the spacing instead.`,
     },
   },
 

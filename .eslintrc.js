@@ -47,9 +47,9 @@ const ARBITRARY_SPACING_CLASS =
   '/(^|[\\s:!])-?((m|p)[trblxyse]?|gap(-[xy])?|space(-[xy])?)-\\[-?\\d/';
 const CLASS_HELPER = '/^(twMerge|classnames|clsx|classNames)$/';
 const OFF_GRID_MESSAGE =
-  'Spacing is off the 4px grid. Use a multiple of 4, or a design-system spacing prop (1 = 4px). A 2px half-step or optical offset needs an eslint-disable comment that says why.';
+  'Spacing is off the 4px grid. Use a Tailwind spacing class (p-4 = 16px, p-0.5 = 2px), or a multiple of 4. A 2px half-step or optical offset needs an eslint-disable comment that says why.';
 const ARBITRARY_SPACING_MESSAGE =
-  'Arbitrary spacing values like p-[15px] skip the 4px grid. Use a spacing step (p-4 = 16px, p-0.5 = 2px). An optical offset needs an eslint-disable comment that says why.';
+  'Arbitrary spacing values like p-[15px] skip the 4px grid. Use a Tailwind spacing class (p-4 = 16px, p-0.5 = 2px). An optical offset needs an eslint-disable comment that says why.';
 const spacingGridSelectors = [
   // Off-grid px numbers on spacing keys, inside inline `style` objects.
   // Box-prop objects such as `labelProps={{ marginBottom: 1 }}` use the
@@ -62,9 +62,15 @@ const spacingGridSelectors = [
     selector: `JSXAttribute[name.name='style'] Property[key.name=${SPACING_KEY}] > UnaryExpression > Literal[raw=${OFF_GRID_NUMBER}]`,
     message: OFF_GRID_MESSAGE,
   },
-  // Ternary branches, e.g. `style={{ paddingTop: expanded ? 22 : 0 }}`.
+  // Ternary branches, e.g. `style={{ paddingTop: expanded ? 22 : 0 }}`. Direct
+  // children only, so a number in the condition (`count > 3 ? 8 : 0`) is not
+  // flagged.
   {
-    selector: `JSXAttribute[name.name='style'] Property[key.name=${SPACING_KEY}] > ConditionalExpression Literal[raw=${OFF_GRID_NUMBER}]`,
+    selector: `JSXAttribute[name.name='style'] Property[key.name=${SPACING_KEY}] > ConditionalExpression > Literal[raw=${OFF_GRID_NUMBER}]`,
+    message: OFF_GRID_MESSAGE,
+  },
+  {
+    selector: `JSXAttribute[name.name='style'] Property[key.name=${SPACING_KEY}] > ConditionalExpression > UnaryExpression > Literal[raw=${OFF_GRID_NUMBER}]`,
     message: OFF_GRID_MESSAGE,
   },
   // Off-grid px tokens in string values, e.g. `style={{ margin: '1px 4px' }}`.
@@ -73,7 +79,7 @@ const spacingGridSelectors = [
     message: OFF_GRID_MESSAGE,
   },
   {
-    selector: `JSXAttribute[name.name='style'] Property[key.name=${SPACING_KEY}] > ConditionalExpression Literal[value=${OFF_GRID_PX_STRING}]`,
+    selector: `JSXAttribute[name.name='style'] Property[key.name=${SPACING_KEY}] > ConditionalExpression > Literal[value=${OFF_GRID_PX_STRING}]`,
     message: OFF_GRID_MESSAGE,
   },
   // Arbitrary Tailwind spacing classes in className strings. The `:not` keeps
