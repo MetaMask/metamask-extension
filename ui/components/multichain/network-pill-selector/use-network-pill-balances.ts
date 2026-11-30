@@ -37,8 +37,9 @@ const toEnabledNetworkMap = (
 /**
  * The selected account group's balance for each of the given networks and for
  * all of them together. Each network pill adjusts that network's polled balance
- * with streamed prices for its own assets. The combined total uses the same
- * streamed-price adjustment as the wallet overview, across every asset row.
+ * with streamed prices for its own assets. The combined total and its
+ * streamed-price adjustment cover only the pill's networks (the networks given
+ * in the parameter), not all chains.
  *
  * @param networks - The networks to get balances for.
  * @returns The balance of each network keyed by CAIP chain ID, the total of all
