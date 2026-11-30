@@ -10,7 +10,10 @@ import {
   isDevOrUatBuild,
 } from '../../../shared/lib/shield/config';
 import { selectPrimaryMoneyAccount } from '../../selectors/money-account';
-import { selectMoneyAccountVaultConfig } from '../../selectors/money/money-account-feature-flags';
+import {
+  selectMoneyAccountVaultConfig,
+  selectProSubscriptionEnabled,
+} from '../../selectors/money/money-account-feature-flags';
 import {
   findMoneyAccountPlusHubSubscription,
   getMoneyAccountPlusHubSubscription,
@@ -31,6 +34,7 @@ export function useStartMoneyAccountPlusSubscription() {
   const payerAddress = useSelector(selectPrimaryMoneyAccount)?.address;
   const chainId = useSelector(selectMoneyAccountVaultConfig)?.chainId;
   const existingSubscription = useSelector(getMoneyAccountPlusHubSubscription);
+  const acquisitionEnabled = useSelector(selectProSubscriptionEnabled);
   const canUseTestClock = isDevOrUatBuild() || isDevOrTestEnvironment();
   const submissionInFlight = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,7 +61,7 @@ export function useStartMoneyAccountPlusSubscription() {
 
   const getPayment = useCallback(
     (recurringInterval: RecurringInterval) => {
-      if (!payerAddress || !chainId) {
+      if (!acquisitionEnabled || !payerAddress || !chainId) {
         throw new Error('Money Account payment is unavailable');
       }
       return {
@@ -67,7 +71,7 @@ export function useStartMoneyAccountPlusSubscription() {
         recurringInterval,
       };
     },
-    [payerAddress, chainId],
+    [acquisitionEnabled, payerAddress, chainId],
   );
 
   const checkBalance = useCallback(

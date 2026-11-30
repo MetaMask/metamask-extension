@@ -1,5 +1,5 @@
 import React from 'react';
-import ShieldPlan from './shield-plan';
+import { ShieldPlan } from './shield-plan';
 
 export default {
   title: 'Components/UI/ShieldPlan',

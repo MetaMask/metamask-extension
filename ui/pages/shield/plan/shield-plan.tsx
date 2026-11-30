@@ -96,14 +96,15 @@ import { RewardsBadge } from '../../../components/app/rewards/RewardsBadge';
 import { getIntlLocale } from '../../../ducks/locale/locale';
 import { getPendingRedirectRoute } from '../../../selectors';
 import { PendingRedirectRoute } from '../../../../shared/lib/pending-redirect-state';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../shared/lib/environment';
 import { ShieldPaymentModal } from './shield-payment-modal';
 import { ShieldRewardsModal } from './shield-rewards-modal';
 import { Plan } from './types';
 import { getProductPrice } from './utils';
 
-const ShieldPlan = () => {
+export const ShieldPlan = () => {
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const handleBack = useLeaveShieldPlan();
   const locale = useSelector(getIntlLocale);
   const t = useI18nContext();
   const dispatch = useDispatch();
@@ -111,10 +112,6 @@ const ShieldPlan = () => {
   const lastUsedPaymentDetails = useSelector(
     getLastUsedShieldSubscriptionPaymentDetails,
   );
-
-  const pendingRedirectRoute = useSelector(
-    getPendingRedirectRoute,
-  ) as PendingRedirectRoute | null;
 
   const { shieldSubscriptionApiError, getSubscriptionErrorMessage } =
     useSubscriptionError();
@@ -420,29 +417,6 @@ const ShieldPlan = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showRewardsModal, setShowRewardsModal] = useState(false);
 
-  const handleBack = async () => {
-    // Clear pending redirect when user intentionally leaves this page.
-    if (pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE)) {
-      try {
-        await dispatch(setPendingRedirectRoute(null));
-      } catch (error) {
-        log.error('[shield plan] clear pending redirect error', error);
-      }
-    }
-
-    const source = new URLSearchParams(search).get('source');
-    if (source === ShieldMetricsSourceEnum.Settings) {
-      // this happens when user is from settings or transaction shield page
-      navigate(SETTINGS_ROUTE, { replace: true });
-    } else if (source === ShieldMetricsSourceEnum.ShieldSettings) {
-      // this happens when user is from shield management page
-      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
-    } else {
-      // this happens when user is from homepage or post transaction page
-      navigate(DEFAULT_ROUTE, { replace: true });
-    }
-  };
-
   const boxRowClassName = 'flex justify-between items-center p-4 bg-section';
 
   return (
@@ -703,4 +677,53 @@ const ShieldPlan = () => {
   );
 };
 
-export default ShieldPlan;
+function useLeaveShieldPlan() {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const dispatch = useDispatch();
+  const pendingRedirectRoute = useSelector(
+    getPendingRedirectRoute,
+  ) as PendingRedirectRoute | null;
+  const hasPendingPlanRedirect = Boolean(
+    pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
+  );
+
+  return useCallback(async () => {
+    if (hasPendingPlanRedirect) {
+      try {
+        await dispatch(setPendingRedirectRoute(null));
+      } catch (error) {
+        log.error('[shield plan] clear pending redirect error', error);
+      }
+    }
+
+    const source = new URLSearchParams(search).get('source');
+    if (source === ShieldMetricsSourceEnum.Settings) {
+      navigate(SETTINGS_ROUTE, { replace: true });
+    } else if (source === ShieldMetricsSourceEnum.ShieldSettings) {
+      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
+    } else {
+      navigate(DEFAULT_ROUTE, { replace: true });
+    }
+  }, [dispatch, hasPendingPlanRedirect, navigate, search]);
+}
+
+const DisabledShieldPlan = () => {
+  const handleBack = useLeaveShieldPlan();
+
+  useEffect(() => {
+    handleBack().catch((error) => {
+      log.error('[shield plan] leave disabled plan error', error);
+    });
+  }, [handleBack]);
+
+  return null;
+};
+
+export default function ShieldPlanRoute() {
+  return getIsMetaMaskShieldFeatureEnabled() ? (
+    <ShieldPlan />
+  ) : (
+    <DisabledShieldPlan />
+  );
+}

@@ -13,6 +13,7 @@ import {
   isDevOrUatBuild,
 } from '../../../shared/lib/shield/config';
 import { selectPrimaryMoneyAccount } from '../../selectors/money-account';
+import { selectProSubscriptionEnabled } from '../../selectors/money/money-account-feature-flags';
 import { getMoneyAccountPlusHubSubscription } from '../../selectors/subscription/subscription';
 import {
   forceUpdateMetamaskState,
@@ -61,8 +62,16 @@ const mockGetSubscriptions = jest.mocked(getSubscriptions);
 const dispatch = jest.fn();
 const reloadThunk = jest.fn();
 
-function mockPayment(address?: string, chain?: string, subscription?: object) {
+function mockPayment(
+  address?: string,
+  chain?: string,
+  subscription?: object,
+  acquisitionEnabled = true,
+) {
   jest.mocked(useSelector).mockImplementation((selector) => {
+    if (selector === selectProSubscriptionEnabled) {
+      return acquisitionEnabled;
+    }
     if (selector === selectPrimaryMoneyAccount) {
       return { address };
     }
@@ -82,12 +91,13 @@ describe('useStartMoneyAccountPlusSubscription', () => {
   });
 
   it.each([
-    [undefined, chainId],
-    [payerAddress, undefined],
+    ['payer is missing', undefined, chainId, true],
+    ['chain is missing', payerAddress, undefined, true],
+    ['acquisition is off', payerAddress, chainId, false],
   ])(
-    'rejects a missing payer or chain before calling the background',
-    async (address, chain) => {
-      mockPayment(address, chain);
+    'blocks checkout before calling the background when the %s',
+    async (_condition, address, chain, acquisitionEnabled) => {
+      mockPayment(address, chain, undefined, acquisitionEnabled);
       const { result } = renderHook(useStartMoneyAccountPlusSubscription);
       await expect(result.current.checkBalance(interval)).rejects.toThrow(
         'payment is unavailable',
