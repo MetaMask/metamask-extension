@@ -165,7 +165,7 @@ describe('QrCodeScan', () => {
 
     const fox = screen.getByTestId('qr-code-fox');
 
-    expect(fox).toHaveClass('h-[35px]', 'w-[35px]', 'object-contain');
+    expect(fox).toHaveClass('size-[35px]', 'object-contain');
     expect(fox.parentElement).toHaveClass('h-10', 'w-[45px]', 'bg-white');
   });
 
