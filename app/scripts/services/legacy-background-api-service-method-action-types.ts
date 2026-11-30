@@ -486,24 +486,6 @@ export type LegacyBackgroundApiServiceChangePasswordAction = {
 };
 
 /**
- * Resolves the current Seedless password synchronization state.
- *
- * Non-Seedless wallets and wallets that have not completed onboarding are
- * already in sync from the perspective of Seedless password recovery.
- *
- * @param options - Options for resolving the password synchronization state.
- * @param options.skipCache - Whether to bypass the controller's cached remote
- * state. A pending Seedless password change always forces an authoritative
- * remote check.
- * @returns The current password synchronization and recovery status.
- */
-export type LegacyBackgroundApiServiceResolveSeedlessPasswordSyncInstructionAction =
-  {
-    type: `LegacyBackgroundApiService:resolveSeedlessPasswordSyncInstruction`;
-    handler: LegacyBackgroundApiService['resolveSeedlessPasswordSyncInstruction'];
-  };
-
-/**
  * Checks if the seedless password is outdated.
  *
  * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
@@ -1253,7 +1235,6 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
   | LegacyBackgroundApiServiceGetNextNonceAction
   | LegacyBackgroundApiServiceChangePasswordAction
-  | LegacyBackgroundApiServiceResolveSeedlessPasswordSyncInstructionAction
   | LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction
   | LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction

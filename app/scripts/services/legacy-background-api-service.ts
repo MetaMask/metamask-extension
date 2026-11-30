@@ -567,7 +567,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'resetAccount',
   'resetWallet',
   'restoreSocialBackupAndGetSeedPhrase',
-  'resolveSeedlessPasswordSyncInstruction',
   'setAccountLabel',
   'setCurrentCurrency',
   'setEnabledAllPopularNetworks',
@@ -2307,7 +2306,7 @@ export class LegacyBackgroundApiService {
    * remote check.
    * @returns The current password synchronization and recovery status.
    */
-  async resolveSeedlessPasswordSyncInstruction({
+  async #resolveSeedlessPasswordSyncInstruction({
     skipCache = false,
   }: { skipCache?: boolean } = {}): Promise<PasswordSyncInstruction> {
     const isSocialLoginFlow = this.#messenger.call(
@@ -2340,24 +2339,10 @@ export class LegacyBackgroundApiService {
     captureSentryError = false,
   } = {}): Promise<boolean | undefined> {
     try {
-      const isSocialLoginFlow = this.#messenger.call(
-        'OnboardingController:getIsSocialLoginFlow',
-      );
-      const { completedOnboarding } = this.#messenger.call(
-        'OnboardingController:getState',
-      );
+      const passwordSyncInstruction =
+        await this.#resolveSeedlessPasswordSyncInstruction({ skipCache });
 
-      if (!isSocialLoginFlow || !completedOnboarding) {
-        // this is only available for seedless onboarding flow and completed onboarding
-        return false;
-      }
-
-      const passwordSyncState = await this.#messenger.call(
-        'SeedlessOnboardingController:resolvePasswordSyncState',
-        { skipCache },
-      );
-
-      return passwordSyncState !== PasswordSyncInstruction.InSync;
+      return passwordSyncInstruction !== PasswordSyncInstruction.InSync;
     } catch (error) {
       if (captureSentryError) {
         this.#messenger.captureException?.(
@@ -2393,7 +2378,7 @@ export class LegacyBackgroundApiService {
       let isRecovery = false;
       try {
         const passwordSyncInstruction =
-          await this.resolveSeedlessPasswordSyncInstruction({
+          await this.#resolveSeedlessPasswordSyncInstruction({
             skipCache: true,
           });
 
