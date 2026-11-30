@@ -66,7 +66,7 @@ const SwapTabs = React.memo(
         <Tab
           tabKey={SwapType.Metamask}
           name={t('metamaskSwap')}
-          className="flex-1 animate-mm-swap-text"
+          className="animate-mm-swap-text flex-1"
           data-testid="metamask-swap-tab"
         />
       </Tabs>

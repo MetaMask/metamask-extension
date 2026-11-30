@@ -121,7 +121,7 @@ const NetworkFeeRow = ({
           className="flex"
         >
           {showFiat && estimatedFeeFiat && (
-            <Text className="text-alternative font-medium">
+            <Text className="font-medium text-alternative">
               {estimatedFeeFiat}
             </Text>
           )}
@@ -131,7 +131,7 @@ const NetworkFeeRow = ({
             gap={1}
             className="flex"
           >
-            <Text className="text-default font-medium">
+            <Text className="font-medium text-default">
               {estimatedFeeNative}
             </Text>
             <AvatarToken
@@ -140,7 +140,7 @@ const NetworkFeeRow = ({
               name={nativeCurrency}
             />
             {nativeCurrency && (
-              <Text className="text-default font-medium">{nativeCurrency}</Text>
+              <Text className="font-medium text-default">{nativeCurrency}</Text>
             )}
           </Box>
         </Box>

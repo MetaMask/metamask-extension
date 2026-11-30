@@ -3068,11 +3068,6 @@
       "count": 19
     }
   },
-  "ui/pages/confirmations/cancel-speedup/cancel-speedup.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    }
-  },
   "ui/pages/confirmations/components/UI/asset/asset.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
@@ -3085,9 +3080,6 @@
   },
   "ui/pages/confirmations/components/confirm/dapp-swap-comparison-banner/dapp-swap-comparison-banner.tsx": {
     "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "tailwindcss/classnames-order": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
@@ -3178,14 +3170,6 @@
       "count": 3
     }
   },
-  "ui/pages/confirmations/components/confirm/info/shared/gas-sponsorship-modal/gas-sponsorship-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/components/confirm/info/shared/send-heading/send-heading.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
@@ -3266,26 +3250,6 @@
       "count": 1
     }
   },
-  "ui/pages/confirmations/components/modals/pay-info-dialogs/pay-checklist-dialog.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/pages/confirmations/components/revert-reason/revert-reason.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/pages/confirmations/components/rows/enforced-simulations-row/enforced-simulations-row.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/pages/confirmations/components/send/amount-recipient/amount-recipient.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/components/send/amount/amount.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -3296,17 +3260,6 @@
   },
   "ui/pages/confirmations/components/send/asset-list/asset-list.tsx": {
     "react-hooks/incompatible-library": {
-      "count": 1
-    },
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/pages/confirmations/components/send/diff-highlighted-address/diff-highlighted-address.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
       "count": 1
     }
   },
@@ -3320,20 +3273,12 @@
       "count": 1
     }
   },
-  "ui/pages/confirmations/components/send/network-filter/network-filter.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/components/send/recipient-input/confusable-recipient-name.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
   },
   "ui/pages/confirmations/components/send/send-alert-modal/send-alert-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
@@ -3396,11 +3341,6 @@
   "ui/pages/confirmations/confirmation/confirmation.js": {
     "tailwindcss/no-custom-classname": {
       "count": 2
-    }
-  },
-  "ui/pages/confirmations/external/add-ethereum-chain/add-ethereum-chain.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
     }
   },
   "ui/pages/confirmations/hooks/alerts/transactions/useContractCode.ts": {
