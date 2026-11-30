@@ -34,6 +34,11 @@ on:
         required: false
         type: boolean
         default: false
+      inject_head_ms:
+        description: Dry run only, milliseconds of busy-wait added to the head build
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -92,6 +97,7 @@ jobs:
       browsers: '["chrome"]'
       cpu_throttle_rate: ${{ needs.meta.outputs.rate }}
       browser_loads: ${{ inputs.iterations }}
+      inject_head_ms: ${{ inputs.inject_head_ms }}
       artifact_prefix: ${{ needs.meta.outputs.prefix }}
 
   # origin: ai-synthesis
@@ -252,6 +258,7 @@ jobs:
       browsers: '["chrome"]'
       cpu_throttle_rate: ${{ needs.meta.outputs.rate }}
       browser_loads: ${{ inputs.iterations }}
+      inject_head_ms: ${{ inputs.inject_head_ms }}
       artifact_prefix: ${{ needs.meta.outputs.prefix }}
 
   report:

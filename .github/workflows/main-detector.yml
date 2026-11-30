@@ -415,6 +415,7 @@ jobs:
       iterations: ${{ needs.scheduled.outputs.iterations }}
       include_cufs: true
       post_slack: ${{ inputs.post_slack == true }}
+      inject_head_ms: ${{ inputs.inject_head_ms }}
 
   # The power-user startup preset, measured in the daily run on the same range.
   power-user:
@@ -430,6 +431,7 @@ jobs:
       iterations: '10'
       include_cufs: false
       post_slack: ${{ inputs.post_slack == true }}
+      inject_head_ms: ${{ inputs.inject_head_ms }}
 
   drift:
     needs: scheduled
