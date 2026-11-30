@@ -96,7 +96,7 @@ exports[`remove-snap-account confirmation should match snapshot 1`] = `
                   class="mm-box items-center mm-box--padding-4 mm-box--display-flex"
                 >
                   <div
-                    class="mm-box flex w-full gap-2 items-center"
+                    class="mm-box flex w-full items-center gap-2"
                   >
                     <div
                       class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-lg h-8 w-8"

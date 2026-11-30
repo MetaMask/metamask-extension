@@ -143,13 +143,13 @@ export const ImportSrp = () => {
         onClearClipboardRetry={() => setShouldClearClipboard(false)}
         onClipboardClearFailed={() => setShouldClearClipboard(true)}
       />
-      <Box className="w-full cta-footer">
+      <Box className="cta-footer w-full">
         <Button
           size={ButtonSize.Lg}
           data-testid="import-srp-confirm"
           onClick={importWallet}
           disabled={!secretRecoveryPhrase.trim() || Boolean(srpError)}
-          className="w-full import-srp__continue-button"
+          className="import-srp__continue-button w-full"
         >
           {t('continue')}
         </Button>

@@ -93,7 +93,7 @@ export default function Pna25Modal() {
               {t('pna25ModalBody3')}
               <TextButton
                 asChild
-                className="!text-inherit !font-normal underline underline-offset-2 [text-decoration-skip-ink:none] cursor-pointer hover:!text-inherit hover:!font-normal hover:![text-decoration-color:inherit] hover:!underline-offset-2 hover:!cursor-pointer"
+                className="cursor-pointer !font-normal !text-inherit underline underline-offset-2 [text-decoration-skip-ink:none] hover:!cursor-pointer hover:!font-normal hover:!text-inherit hover:!underline-offset-2 hover:![text-decoration-color:inherit]"
               >
                 <a
                   href={PNA25_BLOG_POST_LINK}

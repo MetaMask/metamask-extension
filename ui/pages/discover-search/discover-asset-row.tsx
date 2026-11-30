@@ -244,7 +244,7 @@ export const DiscoverAssetRow = ({
               name={network.name}
               src={network.imageUrl}
               size={AvatarNetworkSize.Xs}
-              className="h-4 w-4 min-w-4 rounded-md border-2 border-background-default bg-background-default"
+              className="size-4 min-w-4 rounded-md border-2 border-background-default bg-background-default"
               data-testid={`${testId}-network`}
             />
           ) : null

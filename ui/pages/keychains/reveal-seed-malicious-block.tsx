@@ -33,7 +33,7 @@ export function RevealSeedMaliciousBlock({
       alignItems={BoxAlignItems.Center}
       gap={4}
       data-testid="reveal-seed-malicious-block"
-      className="h-full w-full"
+      className="size-full"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}
@@ -47,7 +47,7 @@ export function RevealSeedMaliciousBlock({
           color={IconColor.ErrorDefault}
           aria-label={t('srpRevealMaliciousBlockIconAriaLabel')}
           data-testid="reveal-seed-malicious-block-icon"
-          className="w-10 h-10"
+          className="size-10"
         />
         <Text
           variant={TextVariant.DisplayMd}
@@ -68,7 +68,7 @@ export function RevealSeedMaliciousBlock({
           ])}
         </Text>
       </Box>
-      <Box className="w-full mt-auto cta-footer">
+      <Box className="cta-footer mt-auto w-full">
         <Button
           size={ButtonSize.Lg}
           onClick={onDismiss}

@@ -116,7 +116,7 @@ export const RevealSrpList = () => {
               <Box className="flex" alignItems={BoxAlignItems.Center} gap={2}>
                 {renderSocialLoginIcon(socialLoginType as AuthConnection)}
               </Box>
-              <Box className="flex-col flex">
+              <Box className="flex flex-col">
                 <Text fontWeight={FontWeight.Medium}>
                   {t('securitySocialLoginEnabled')}
                 </Text>

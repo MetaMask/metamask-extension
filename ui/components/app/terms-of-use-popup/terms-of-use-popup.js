@@ -113,7 +113,7 @@ export default function TermsOfUsePopup({ onClose, onAccept }) {
             {t('termsOfUseTitle')}
           </Text>
         </ModalHeader>
-        <Box className="flex terms-of-use-popup__body-container">
+        <Box className="terms-of-use-popup__body-container flex">
           <Box ref={scrollContainerRef} className="terms-of-use-popup__body">
             <Text variant={TextVariant.bodySm} marginBottom={4}>
               IMPORTANT NOTICE: THIS AGREEMENT IS SUBJECT TO BINDING ARBITRATION
@@ -1220,7 +1220,7 @@ export default function TermsOfUsePopup({ onClose, onAccept }) {
         </Box>
         {/* Not using ModalFooter since the confirm button text can't be changed to `agree`*/}
         <Box
-          className="terms-of-use-popup__footer flex flex-col mx-4"
+          className="terms-of-use-popup__footer mx-4 flex flex-col"
           alignItems={BoxAlignItems.Center}
           marginTop={6}
           paddingTop={6}

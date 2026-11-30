@@ -139,7 +139,7 @@ export default function ResetPasswordModal({
         >
           <ul>
             <Box asChild>
-              <li className="flex gap-4 items-center">
+              <li className="flex items-center gap-4">
                 <Icon
                   name={IconName.FaceId}
                   size={IconSize.Md}
@@ -164,7 +164,7 @@ export default function ResetPasswordModal({
               </li>
             </Box>
             <Box asChild>
-              <li className="flex gap-4 items-center">
+              <li className="flex items-center gap-4">
                 <Icon
                   name={IconName.SecurityKey}
                   size={IconSize.Md}
@@ -363,7 +363,7 @@ export default function ResetPasswordModal({
           )}
           <Text
             variant={TextVariant.HeadingSm}
-            className="mb-4 mx-auto"
+            className="mx-auto mb-4"
             color={TextColor.TextDefault}
             textAlign={TextAlign.Center}
           >

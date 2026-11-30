@@ -57,7 +57,7 @@ export const SideNavAccountAddress = ({
 
   return (
     <Box
-      className="flex min-w-[60px] basis-[60px] grow max-w-max items-center gap-1"
+      className="flex min-w-[60px] max-w-max grow basis-[60px] items-center gap-1"
       data-testid="side-nav-account-cell-address"
     >
       <Text

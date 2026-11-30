@@ -246,7 +246,7 @@ export const AddRpcUrlPageForm = ({
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="flex h-full w-full min-h-0 flex-col"
+      className="flex size-full min-h-0 flex-col"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}
@@ -264,7 +264,7 @@ export const AddRpcUrlPageForm = ({
                   src={networkImageUrl}
                 />
               ) : (
-                <Box className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-medium text-text-default">
+                <Box className="text-sm flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted font-medium text-text-default">
                   {networkName.charAt(0).toUpperCase()}
                 </Box>
               )}
@@ -322,7 +322,7 @@ export const AddRpcUrlPageForm = ({
                 <Text
                   variant={TextVariant.BodyMd}
                   textAlign={TextAlign.Left}
-                  className="block w-full px-4 py-4 text-text-alternative"
+                  className="block w-full p-4 text-text-alternative"
                 >
                   {t('chainlistNoMatches')}
                 </Text>
@@ -355,7 +355,7 @@ export const AddRpcUrlPageForm = ({
                 data-testid="add-rpc-chainlist-suggestions"
                 onMouseDown={(event) => event.preventDefault()}
               >
-                <Box className="px-3 pt-3 pb-2">
+                <Box className="px-3 pb-2 pt-3">
                   <ChainlistSourceBanner
                     description={(learnMore) =>
                       t('chainlistRpcDataSourceBanner', [learnMore])

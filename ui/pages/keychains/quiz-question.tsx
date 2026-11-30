@@ -199,7 +199,7 @@ export function QuizQuestion({
             alignItems={BoxAlignItems.Center}
             justifyContent={BoxJustifyContent.Center}
             gap={4}
-            className="w-full mt-auto"
+            className="mt-auto w-full"
           >
             <Button
               variant={ButtonVariant.Secondary}

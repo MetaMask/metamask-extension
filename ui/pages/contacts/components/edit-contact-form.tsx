@@ -169,7 +169,7 @@ export function EditContactForm({
   };
 
   return (
-    <Box className="flex h-full w-full min-h-0 flex-col">
+    <Box className="flex size-full min-h-0 flex-col">
       <Box
         className="flex min-h-0 flex-1 flex-col overflow-auto"
         flexDirection={BoxFlexDirection.Column}

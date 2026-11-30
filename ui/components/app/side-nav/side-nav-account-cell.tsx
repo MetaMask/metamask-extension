@@ -73,7 +73,7 @@ export const SideNavAccountCell = ({
 
   return (
     <div
-      className={`group/account-cell relative flex w-full min-w-0 items-center gap-2 py-4 px-3 transition-colors duration-200 hover:bg-background-default-hover${
+      className={`group/account-cell relative flex w-full min-w-0 items-center gap-2 px-3 py-4 transition-colors duration-200 hover:bg-background-default-hover${
         selected ? ' bg-background-muted' : ''
       }${pending ? ' opacity-60' : ''}`}
       data-testid={`side-nav-account-cell-${accountId}`}
@@ -129,7 +129,7 @@ export const SideNavAccountCell = ({
       </div>
       {endAccessory ? (
         <div
-          className="relative z-10 flex shrink-0 items-center justify-end opacity-0 pointer-events-none group-hover/account-cell:pointer-events-auto group-hover/account-cell:opacity-100 has-[[aria-expanded=true]]:pointer-events-auto has-[[aria-expanded=true]]:opacity-100"
+          className="pointer-events-none relative z-10 flex shrink-0 items-center justify-end opacity-0 group-hover/account-cell:pointer-events-auto group-hover/account-cell:opacity-100 has-[[aria-expanded=true]]:pointer-events-auto has-[[aria-expanded=true]]:opacity-100"
           data-testid="side-nav-account-cell-menu"
         >
           {endAccessory}

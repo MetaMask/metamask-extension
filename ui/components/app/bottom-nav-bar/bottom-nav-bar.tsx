@@ -30,7 +30,7 @@ const NavTab = ({
     <button
       data-testid={testId}
       onClick={onClick}
-      className="group/tab flex flex-1 flex-col gap-1 items-center justify-center"
+      className="group/tab flex flex-1 flex-col items-center justify-center gap-1"
       aria-current={isActive ? 'page' : undefined}
       aria-label={label}
     >
@@ -58,7 +58,7 @@ export function BottomNavBar() {
   return (
     <nav
       data-testid="parent-selector-main-nav"
-      className="bottom-nav-bar sticky bottom-0 mt-auto w-full shrink-0 bg-background-default border-t border-[color:var(--bar-border-color)] flex flex-row justify-between p-2 gap-2 z-[100] transition-[background-color,backdrop-filter] duration-200"
+      className="bottom-nav-bar sticky bottom-0 z-[100] mt-auto flex w-full shrink-0 flex-row justify-between gap-2 border-t border-[color:var(--bar-border-color)] bg-background-default p-2 transition-[background-color,backdrop-filter] duration-200"
       style={{ viewTransitionName: 'bottom-nav-bar' }}
     >
       {items.map(({ id, icon, label, isActive, onClick }) => (

@@ -692,7 +692,7 @@ export const HardwareWalletErrorModal = React.memo(
                               <TextButton
                                 size={TextButtonSize.BodyMd}
                                 onClick={handleRepairDevice}
-                                className="hover:bg-transparent active:bg-transparent w-fit"
+                                className="w-fit hover:bg-transparent active:bg-transparent"
                               >
                                 {t('hardwareWalletRepairLink')}
                               </TextButton>

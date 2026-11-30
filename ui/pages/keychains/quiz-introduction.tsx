@@ -36,7 +36,7 @@ export function QuizIntroduction({
         <img
           src="images/reveal_srp_intro.png"
           alt="Reveal SRP"
-          className="w-[205px] h-[184px] object-contain"
+          className="h-[184px] w-[205px] object-contain"
         />
         <Text variant={TextVariant.BodyMd} color={TextColor.TextAlternative}>
           {t('quizIntroduction')}
@@ -47,7 +47,7 @@ export function QuizIntroduction({
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Center}
         gap={4}
-        className="w-full mt-auto"
+        className="mt-auto w-full"
       >
         <Button
           variant={ButtonVariant.Primary}

@@ -114,7 +114,7 @@ const CreatePasswordForm = ({
       flexDirection={BoxFlexDirection.Column}
       justifyContent={BoxJustifyContent.Between}
       gap={4}
-      className="create-password h-full w-full"
+      className="create-password size-full"
       data-testid="parent-selector-onboarding-password"
     >
       <form onSubmit={handleCreatePassword}>

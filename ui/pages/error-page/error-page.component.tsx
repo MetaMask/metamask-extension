@@ -105,7 +105,7 @@ const ErrorPage = ({ error }: ErrorPageProps) => {
     <section className="error-page">
       <section className="error-page__inner-wrapper">
         <Box
-          className="flex error-page__header"
+          className="error-page__header flex"
           flexDirection={BoxFlexDirection.Column}
           alignItems={BoxAlignItems.Center}
         >
@@ -138,7 +138,7 @@ const ErrorPage = ({ error }: ErrorPageProps) => {
         </Text>
 
         <Box
-          className="flex rounded-lg error-page__error-message-wrapper"
+          className="error-page__error-message-wrapper flex rounded-lg"
           marginBottom={2}
           marginTop={2}
           backgroundColor={BoxBackgroundColor.ErrorMuted}

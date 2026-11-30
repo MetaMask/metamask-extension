@@ -147,7 +147,7 @@ export const HardwareWalletRepair: React.FC = () => {
 
   return (
     <>
-      <div className="hidden sm:flex justify-center">
+      <div className="hidden justify-center sm:flex">
         <MultichainMetaFoxLogo />
       </div>
       <Page data-testid="hardware-wallet-repair">
