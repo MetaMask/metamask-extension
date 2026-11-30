@@ -4406,6 +4406,16 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  tokenApprovalsDashboard: {
+    inProd: false,
+    name: 'tokenApprovalsDashboard',
+    productionDefault: {
+      enabled: false,
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   tokenDetailsAdvancedCharts: {
     inProd: true,
     name: 'tokenDetailsAdvancedCharts',
