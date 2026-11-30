@@ -930,7 +930,6 @@
     },
     "@metamask/assets-controllers": {
       "globals": {
-        "AbortController": true,
         "URL": true,
         "URLSearchParams": true,
         "clearInterval": true,
@@ -955,7 +954,6 @@
         "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/contract-metadata": true,
         "@metamask/controller-utils": true,
         "@metamask/core-backend": true,
         "@metamask/keyring-api": true,
@@ -967,10 +965,8 @@
         "@metamask/snaps-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@tanstack/react-query>@tanstack/query-core": true,
         "async-mutex": true,
         "ethereumjs-util>bn.js": true,
-        "@metamask/controller-utils>lodash-es": true,
         "@metamask/assets-controllers>multiformats": true,
         "@metamask/assets-controllers>reselect": true,
         "@metamask/assets-controllers>single-call-balance-checker-abi": true,
@@ -1133,10 +1129,30 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
         "@metamask/permission-controller": true,
-        "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@metamask/controller-utils>lodash-es": true
+      }
+    },
+    "@metamask/multichain-api-middleware>@metamask/chain-agnostic-permission": {
+      "globals": {
+        "console.error": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/multichain-api-middleware>@metamask/api-specs": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/multichain-api-middleware>@metamask/controller-utils": true,
+        "@metamask/permission-controller": true,
+        "@metamask/rpc-errors": true,
+        "@metamask/utils>@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "lodash": true
       }
     },
     "@metamask/chomp-api-service": {
@@ -1262,9 +1278,33 @@
         "@metamask/controller-utils>lodash-es": true
       }
     },
+    "@metamask/multichain-api-middleware>@metamask/controller-utils": {
+      "globals": {
+        "Buffer.from": true,
+        "console.error": true,
+        "fetch": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/controller-utils>@metamask/ethjs-unit": true,
+        "@metamask/utils": true,
+        "ethereumjs-util>bn.js": true,
+        "buffer": true,
+        "eth-ens-namehash": true,
+        "eslint>fast-deep-equal": true,
+        "lodash": true
+      }
+    },
     "@metamask/core-backend": {
       "globals": {
         "AbortController": true,
+        "AggregateError": true,
         "URL": true,
         "WebSocket": true,
         "clearTimeout": true,
@@ -1281,6 +1321,7 @@
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@tanstack/react-query>@tanstack/query-core": true,
@@ -2296,10 +2337,10 @@
       "packages": {
         "@metamask/multichain-api-middleware>@metamask/api-specs": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/chain-agnostic-permission": true,
-        "@metamask/controller-utils": true,
+        "@metamask/multichain-api-middleware>@metamask/chain-agnostic-permission": true,
+        "@metamask/multichain-api-middleware>@metamask/controller-utils": true,
         "@metamask/eth-json-rpc-filters": true,
-        "@metamask/json-rpc-engine": true,
+        "@metamask/multichain-api-middleware>@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/safe-event-emitter": true,
@@ -2526,7 +2567,7 @@
         "deep-freeze-strict": true,
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
-        "nanoid": true
+        "@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -3100,8 +3141,10 @@
     "@metamask/subscription-controller": {
       "globals": {
         "URL": true,
+        "clearTimeout": true,
         "crypto.getRandomValues": true,
-        "fetch": true
+        "fetch": true,
+        "setTimeout": true
       },
       "meta": {
         "webpack-optimization": [
@@ -3273,6 +3316,7 @@
         "@metamask/config-registry-controller": true,
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
+        "@metamask/core-backend": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
         "@metamask/keyring-controller": true,
@@ -3648,20 +3692,10 @@
         "@open-rpc/schema-utils-js>@json-schema-tools/dereferencer": true,
         "@open-rpc/schema-utils-js>@json-schema-tools/meta-schema": true,
         "@open-rpc/schema-utils-js>@json-schema-tools/reference-resolver": true,
-        "@open-rpc/schema-utils-js>@open-rpc/spec-types": true,
-        "@open-rpc/schema-utils-js>@open-rpc/specification-extension-spec": true,
+        "@open-rpc/meta-schema": true,
         "eslint>ajv": true,
         "@metamask/rpc-errors>fast-safe-stringify": true,
-        "@open-rpc/schema-utils-js>is-url": true,
-        "@open-rpc/test-coverage>isomorphic-fetch": true
-      }
-    },
-    "@open-rpc/schema-utils-js>@open-rpc/spec-types": {
-      "globals": {
-        "spec": true
-      },
-      "packages": {
-        "@open-rpc/schema-utils-js>@open-rpc/spec-types>@open-rpc/spec": true
+        "@open-rpc/schema-utils-js>is-url": true
       }
     },
     "@popperjs/core": {
@@ -6053,6 +6087,11 @@
       }
     },
     "nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/permission-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
