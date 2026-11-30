@@ -5,6 +5,7 @@
 
 import type { Mockttp } from 'mockttp';
 import type { Driver } from '../../../webdriver/driver';
+import { bridgeGetTokensPopular } from '../../../mock-response-data/api-responses';
 import bridgeTokensPopular from '../../mocks/bridge-tokens-popular.json';
 import type { BenchmarkRunResult } from '../../utils/types';
 
@@ -177,12 +178,16 @@ type RecordedRule = {
  */
 function recordingMockServer() {
   const rules: RecordedRule[] = [];
-  const rule = (method: string) => (pattern: RegExp) => ({
-    thenCallback: async (respond: RecordedRule['respond']) => {
-      rules.push({ method, pattern, respond });
-      return { method, pattern };
-    },
-  });
+  const rule = (method: string) => (pattern: RegExp) => {
+    const builder = {
+      always: () => builder,
+      thenCallback: async (respond: RecordedRule['respond']) => {
+        rules.push({ method, pattern, respond });
+        return { method, pattern };
+      },
+    };
+    return builder;
+  };
   const server = {
     forPost: rule('POST'),
     forGet: rule('GET'),
@@ -312,7 +317,7 @@ describe('bridge user actions', () => {
     };
     expect(response).toStrictEqual({
       statusCode: 200,
-      json: bridgeTokensPopular,
+      json: bridgeGetTokensPopular.response(bridgeTokensPopular),
     });
     // A body the app can parse: what the default mocks sent was empty.
     expect(JSON.parse(JSON.stringify(response.json))).toHaveLength(4);

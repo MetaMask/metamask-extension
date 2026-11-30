@@ -16,6 +16,7 @@ import {
   MOCK_TOKENS_ETHEREUM,
 } from '../../../tests/bridge/constants';
 import { Driver } from '../../../webdriver/driver';
+import { bridgeGetTokensPopular } from '../../../mock-response-data/api-responses';
 import {
   buildLongTaskTimerResults,
   legacyStepTimerId,
@@ -78,9 +79,7 @@ export const BRIDGE_POPULAR_TOKENS_MOCK =
   'BENCHMARK_BRIDGE_POPULAR_TOKENS_MOCK';
 
 async function mockPopularTokens(mockServer: Mockttp) {
-  return await mockServer
-    .forPost(/getTokens\/popular/u)
-    .thenCallback(() => ({ statusCode: 200, json: bridgeTokensPopular }));
+  return await bridgeGetTokensPopular.mock(mockServer, bridgeTokensPopular);
 }
 
 async function mockBridgeEndpoints(mockServer: Mockttp) {
