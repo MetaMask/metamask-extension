@@ -55,7 +55,7 @@ export const ChainBadge = ({
     <BadgeWrapper
       badge={
         <AvatarNetwork
-          className="border-2 border-background-default rounded-md"
+          className="rounded-md border-2 border-background-default"
           style={getTestNetworkBackground(hexChainId)}
           size={size}
           name={networkName}

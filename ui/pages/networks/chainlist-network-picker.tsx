@@ -496,7 +496,7 @@ export const ChainlistNetworkPicker = ({
             src={networkImageUrl}
           />
         ) : (
-          <Box className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-medium uppercase text-text-default">
+          <Box className="text-sm flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted font-medium uppercase text-text-default">
             {displayName.charAt(0)}
           </Box>
         )}
@@ -569,7 +569,7 @@ export const ChainlistNetworkPicker = ({
             <Text
               variant={TextVariant.BodyMd}
               textAlign={TextAlign.Left}
-              className="block w-full px-4 py-4 text-text-alternative"
+              className="block w-full p-4 text-text-alternative"
             >
               {t('chainlistNoMatches')}
             </Text>

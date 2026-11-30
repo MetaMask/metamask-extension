@@ -146,7 +146,7 @@ const OnboardingMainStep: React.FC<OnboardingMainStepProps> = ({
 
   const renderHero = () => (
     <Box
-      className="flex justify-center items-center"
+      className="flex items-center justify-center"
       data-testid="rewards-onboarding-main-image"
     >
       <img
@@ -178,14 +178,14 @@ const OnboardingMainStep: React.FC<OnboardingMainStepProps> = ({
 
   const renderActions = () => (
     <Box
-      className="flex flex-col w-full"
+      className="flex w-full flex-col"
       data-testid="rewards-onboarding-main-actions"
     >
       <Button
         variant={ButtonVariant.Primary}
         size={ButtonSize.Lg}
         onClick={handleNext}
-        className="w-full my-2"
+        className="my-2 w-full"
         disabled={isCtaDisabled}
         isDisabled={isCtaDisabled}
         isLoading={isCtaLoading}
@@ -210,12 +210,12 @@ const OnboardingMainStep: React.FC<OnboardingMainStepProps> = ({
     };
     return (
       <Box
-        className="w-full flex-row mt-6"
+        className="mt-6 w-full flex-row"
         data-testid="rewards-onboarding-main-legal-disclaimer"
       >
         <Text
           variant={TextVariant.BodySm}
-          className="text-alternative text-center"
+          className="text-center text-alternative"
         >
           {t('rewardsOnboardingLegalDisclaimer', [
             <TextButton
@@ -242,7 +242,7 @@ const OnboardingMainStep: React.FC<OnboardingMainStepProps> = ({
 
   return (
     <ModalBody
-      className="w-full h-full p-4 flex flex-col gap-12"
+      className="flex size-full flex-col gap-12 p-4"
       data-testid="rewards-onboarding-main-container"
     >
       {optinError && (
@@ -252,7 +252,7 @@ const OnboardingMainStep: React.FC<OnboardingMainStepProps> = ({
         />
       )}
 
-      <Box className="flex-1 flex flex-col justify-center items-center gap-4 px-4">
+      <Box className="flex flex-1 flex-col items-center justify-center gap-4 px-4">
         {renderHero()}
         {renderInfo()}
       </Box>

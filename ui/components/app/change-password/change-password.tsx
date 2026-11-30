@@ -596,7 +596,7 @@ const ChangePassword = ({
                       {createPasswordLink}
                     </>
                   }
-                  className="items-start flex"
+                  className="flex items-start"
                 />
               </Box>
             </Box>

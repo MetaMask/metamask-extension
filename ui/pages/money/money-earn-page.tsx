@@ -94,7 +94,7 @@ export function MoneyEarnPage() {
         className="flex min-h-full flex-col gap-4 bg-background-default p-4"
         data-testid="money-earn-loading"
       >
-        <Skeleton className="h-8 w-8" />
+        <Skeleton className="size-8" />
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-16 w-full" />
@@ -106,7 +106,7 @@ export function MoneyEarnPage() {
         className="flex min-h-full flex-col bg-background-default"
         data-testid="money-earn-page"
       >
-        <div className="flex items-center px-2 py-2">
+        <div className="flex items-center p-2">
           <ButtonIcon
             iconName={IconName.ArrowLeft}
             ariaLabel={t('back')}
@@ -140,7 +140,7 @@ export function MoneyEarnPage() {
           ))}
         </div>
 
-        <div className="sticky bottom-0 bg-background-default px-4 py-4">
+        <div className="sticky bottom-0 bg-background-default p-4">
           <Button
             size={ButtonSize.Lg}
             isLoading={isDepositLoading}

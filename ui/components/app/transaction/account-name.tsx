@@ -21,7 +21,7 @@ export function AccountName({ address }: { address?: string | null }) {
   const shortAddress = shortenAddress(address);
 
   return (
-    <div className="flex items-center gap-2 w-full">
+    <div className="flex w-full items-center gap-2">
       <PreferredAvatar
         className="rounded"
         address={address}
@@ -35,7 +35,7 @@ export function AccountName({ address }: { address?: string | null }) {
       >
         {accountName ? (
           <>
-            <span className="whitespace-nowrap mr-1">{accountName}</span>
+            <span className="mr-1 whitespace-nowrap">{accountName}</span>
             <span className="truncate">({shortAddress})</span>
           </>
         ) : (

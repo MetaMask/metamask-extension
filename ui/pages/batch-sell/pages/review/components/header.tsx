@@ -101,7 +101,7 @@ export const Header = ({
         <Button
           variant={ButtonVariant.Secondary}
           onClick={onSelectAssetClick}
-          className="flex flex-row items-center gap-2 shrink-0"
+          className="flex shrink-0 flex-row items-center gap-2"
         >
           <AvatarToken
             size={AvatarTokenSize.Sm}

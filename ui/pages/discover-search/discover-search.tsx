@@ -851,11 +851,11 @@ export const DiscoverSearchPage = () => {
     <Box
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
-      className="h-full min-h-0 w-full overflow-hidden"
+      className="size-full min-h-0 overflow-hidden"
       data-testid="discover-search-page"
     >
       <Box
-        className="shrink-0 gap-2 bg-background-default px-4 py-4"
+        className="shrink-0 gap-2 bg-background-default p-4"
         flexDirection={BoxFlexDirection.Row}
         alignItems={BoxAlignItems.Center}
       >

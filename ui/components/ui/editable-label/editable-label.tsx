@@ -52,7 +52,7 @@ export default function EditableLabel({
     );
 
     return (
-      <Box className={classnames('flex editable-label', className)} gap={3}>
+      <Box className={classnames('editable-label flex', className)} gap={3}>
         <FormTextField
           required
           value={value}

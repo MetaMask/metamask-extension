@@ -64,14 +64,14 @@ export default function ConnectedSnaps({ connectedSubjects }) {
       {connectedSubjects.map((subject) => (
         <Box
           key={subject.origin}
-          className="flex connected-snaps-list__content-row"
+          className="connected-snaps-list__content-row flex"
           width={BlockSize.Full}
           flexDirection={BoxFlexDirection.Row}
           padding={4}
           justifyContent={BoxJustifyContent.Between}
         >
           <Box
-            className="flex connected-snaps-list__subject-info"
+            className="connected-snaps-list__subject-info flex"
             gap={4}
             alignItems={BoxAlignItems.Center}
           >

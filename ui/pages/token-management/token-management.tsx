@@ -1690,7 +1690,7 @@ export const TokenManagementPage = () => {
     <Box
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
-      className="w-full h-full min-h-0"
+      className="size-full min-h-0"
       data-testid="parent-selector-token-management-page"
     >
       <Header startAccessory={startAccessory}>{t('manageTokens')}</Header>
@@ -1723,7 +1723,7 @@ export const TokenManagementPage = () => {
           data-testid="token-management-network-filter"
           size={ButtonBaseSize.Sm}
           startIconName={IconName.Filter}
-          className={`bg-default border border-muted ${
+          className={`border border-muted bg-default ${
             isSingleNetworkFilterSelected
               ? 'text-primary-default'
               : 'text-default'

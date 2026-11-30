@@ -55,7 +55,7 @@ export function DeeplinkQRCode({
 }: DeeplinkQRCodeProps) {
   return (
     <ModalBody
-      className="w-full h-full pt-8 pb-4 flex flex-col"
+      className="flex size-full flex-col pb-4 pt-8"
       data-testid={testId}
     >
       <Box className="flex flex-1 flex-col items-center justify-center gap-4">
@@ -73,7 +73,7 @@ export function DeeplinkQRCode({
           variant={ButtonVariant.Primary}
           size={ButtonSize.Lg}
           onClick={onDone}
-          className="w-full my-2"
+          className="my-2 w-full"
         >
           {doneLabel}
         </Button>

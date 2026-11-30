@@ -313,7 +313,7 @@ export const CustomTokenImportForm = ({
           flexDirection={BoxFlexDirection.Column}
           padding={4}
           gap={6}
-          className="flex flex-1 flex-col overflow-auto min-h-0"
+          className="flex min-h-0 flex-1 flex-col overflow-auto"
         >
           <CustomTokenWarningBanner onSecurityLinkClick={onSecurityLinkClick} />
           <NetworkPickerField

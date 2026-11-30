@@ -120,7 +120,7 @@ const YouSellRow = ({
         flexDirection={BoxFlexDirection.Row}
         alignItems={BoxAlignItems.Center}
         gap={2}
-        className="cursor-pointer bg-transparent border-0 p-0"
+        className="cursor-pointer border-0 bg-transparent p-0"
       >
         <button type="button" onClick={onToggle} aria-expanded={isExpanded}>
           <AvatarGroup

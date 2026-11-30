@@ -141,7 +141,7 @@ export const ConfirmInfoRowAddressDisplay = memo(
             <TextButton
               size={TextButtonSize.BodyMd}
               onClick={handleClick}
-              className="flex-1 hover:bg-transparent active:bg-transparent whitespace-nowrap"
+              className="flex-1 whitespace-nowrap hover:bg-transparent active:bg-transparent"
               data-testid="confirm-info-row-display-name"
             >
               <Text

@@ -41,7 +41,7 @@ const MONEY_OUTLINK_ICON = (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="inline-block h-5 w-5 shrink-0 text-icon-default"
+    className="inline-block size-5 shrink-0 text-icon-default"
     aria-hidden="true"
     data-testid="money-more-menu-benefits-icon"
   >
@@ -160,7 +160,7 @@ export function MoneyMoreMenu() {
         preventOverflow
         flip
         padding={0}
-        className="min-w-[220px] rounded-lg z-[1050]"
+        className="z-[1050] min-w-[220px] rounded-lg"
         onClickOutside={closeMenu}
         onPressEscKey={closeMenu}
         data-testid="money-more-menu"

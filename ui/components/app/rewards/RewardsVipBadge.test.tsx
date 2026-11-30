@@ -72,14 +72,14 @@ describe('RewardsVipBadge', () => {
       expect(container).toMatchInlineSnapshot(`
         <div>
           <div
-            class="w-max rounded-md bg-gradient-to-r from-[#ECB920] to-65% to-[#ECBC2D]/[11%] p-px border-1"
+            class="border-1 w-max rounded-md bg-gradient-to-r from-[#ECB920] to-[#ECBC2D]/[11%] to-65% p-px"
             data-testid="rewards-vip-badge"
           >
             <div
-              class="w-max flex flex-row rounded-md bg-warning-inverse"
+              class="flex w-max flex-row rounded-md bg-warning-inverse"
             >
               <div
-                class="w-max flex flex-row rounded-md whitespace-nowrap px-2 py-0 gap-1 bg-[#ECBC2D]/[11%]"
+                class="flex w-max flex-row gap-1 whitespace-nowrap rounded-md bg-[#ECBC2D]/[11%] px-2 py-0"
               >
                 <img
                   alt="Rewards points"

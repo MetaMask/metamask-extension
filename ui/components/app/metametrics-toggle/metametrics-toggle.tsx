@@ -91,7 +91,7 @@ const MetametricsToggle = ({
   return (
     <Box>
       <Box
-        className="flex settings-page__content-row"
+        className="settings-page__content-row flex"
         flexDirection={BoxFlexDirection.Row}
         justifyContent={BoxJustifyContent.Between}
         gap={4}

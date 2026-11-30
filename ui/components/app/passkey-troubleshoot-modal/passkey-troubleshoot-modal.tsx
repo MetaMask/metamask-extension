@@ -129,7 +129,7 @@ export default function PasskeyTroubleshootModal({
         >
           <Text
             variant={TextVariant.HeadingSm}
-            className="mb-4 mx-auto"
+            className="mx-auto mb-4"
             color={TextColor.TextDefault}
             textAlign={TextAlign.Center}
           >

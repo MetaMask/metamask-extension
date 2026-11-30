@@ -95,7 +95,7 @@ const DeFiDetailsPageV1 = () => {
   return (
     <Box className="main-container asset__container">
       <Box
-        className="flex pt-4 sticky top-0 z-10 bg-background-default"
+        className="sticky top-0 z-10 flex bg-background-default pt-4"
         paddingLeft={2}
         paddingBottom={4}
       >

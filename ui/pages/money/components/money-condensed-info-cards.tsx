@@ -100,7 +100,7 @@ export function MoneyCondensedInfoCards({
           const content = (
             <>
               <span
-                className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-xl bg-background-muted"
+                className="flex size-[78px] shrink-0 items-center justify-center rounded-xl bg-background-muted"
                 data-testid={`money-condensed-info-card-${key}-image`}
               >
                 <img
