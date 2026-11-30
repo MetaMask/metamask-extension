@@ -1814,17 +1814,11 @@
     }
   },
   "ui/components/multichain/account-list-item/account-list-item.js": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
     "tailwindcss/no-custom-classname": {
       "count": 11
     }
   },
   "ui/components/multichain/account-overview/account-overview-layout.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
