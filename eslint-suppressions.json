@@ -2967,18 +2967,12 @@
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
     },
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/pages/bridge/awaiting-signatures/awaiting-signatures.tsx": {
     "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "tailwindcss/classnames-order": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
@@ -3017,9 +3011,6 @@
     "react-hooks/exhaustive-deps": {
       "count": 1
     },
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
@@ -3030,11 +3021,6 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 2
-    }
-  },
-  "ui/pages/bridge/quotes/multichain-bridge-quote-card.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
     }
   },
   "ui/pages/bridge/token-insights-modal/token-insights-modal.tsx": {

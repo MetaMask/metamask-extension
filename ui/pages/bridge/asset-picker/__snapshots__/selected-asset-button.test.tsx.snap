@@ -42,7 +42,7 @@ exports[`SelectedAssetButton renders with a native asset 1`] = `
         </div>
       </div>
       <label
-        class="mm-box mm-text mm-label cursor-pointer ml-1 mm-text--body-md mm-text--font-weight-medium mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+        class="mm-box mm-text mm-label ml-1 cursor-pointer mm-text--body-md mm-text--font-weight-medium mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
       >
         ETH
       </label>
@@ -100,7 +100,7 @@ exports[`SelectedAssetButton renders with a non-EVM asset 1`] = `
         </div>
       </div>
       <label
-        class="mm-box mm-text mm-label cursor-pointer ml-1 mm-text--body-md mm-text--font-weight-medium mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+        class="mm-box mm-text mm-label ml-1 cursor-pointer mm-text--body-md mm-text--font-weight-medium mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
       >
         BTC
       </label>
@@ -158,7 +158,7 @@ exports[`SelectedAssetButton renders with an ERC20 asset 1`] = `
         </div>
       </div>
       <label
-        class="mm-box mm-text mm-label cursor-pointer ml-1 mm-text--body-md mm-text--font-weight-medium mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+        class="mm-box mm-text mm-label ml-1 cursor-pointer mm-text--body-md mm-text--font-weight-medium mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
       >
         mUSD
       </label>

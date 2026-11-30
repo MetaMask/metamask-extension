@@ -573,7 +573,7 @@ const PrepareBridgePage = ({
           />
 
           {/* Zero-height anchor centred in the 8px gap between the cards */}
-          <div className="relative z-10 h-0 -my-1">
+          <div className="relative z-10 -my-1 h-0">
             <svg
               className="absolute"
               style={{ top: -20, left: 'calc(50% - 28px)' }}
@@ -740,7 +740,7 @@ const PrepareBridgePage = ({
 
         {!isInitialQuoteLoading && (
           <Column
-            className="sticky bottom-0 z-10 flex-1 shrink-0 group-has-[.bottom-nav-bar]/shell:bottom-16 cta-footer"
+            className="cta-footer sticky bottom-0 z-10 flex-1 shrink-0 group-has-[.bottom-nav-bar]/shell:bottom-16"
             justifyContent={JustifyContent.flexEnd}
             width={BlockSize.Full}
             gap={3}

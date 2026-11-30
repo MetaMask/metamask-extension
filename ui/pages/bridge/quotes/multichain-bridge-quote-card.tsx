@@ -403,7 +403,7 @@ export const MultichainBridgeQuoteCard = ({
                     flexDirection={BoxFlexDirection.Row}
                     alignItems={BoxAlignItems.Center}
                     backgroundColor={BoxBackgroundColor.BackgroundMuted}
-                    className="gap-0.5 px-1.5 rounded-md"
+                    className="gap-0.5 rounded-md px-1.5"
                     data-testid="network-fees-included-token"
                   >
                     <AvatarToken
