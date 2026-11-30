@@ -11,6 +11,13 @@ import {
 import { mapToTemplate } from '../utils';
 import { UIComponent, UIComponentFactory } from './types';
 
+// Adjacent fields inside a horizontal panel split the available width evenly
+// (equivalent to the previous `flex: 1 1 50%` rule for `.snap-ui-renderer__field`).
+// The underscores in the BEM class name must be escaped with a backslash,
+// otherwise Tailwind turns them into spaces inside the arbitrary variant.
+// String.raw keeps those single backslashes intact in the emitted class name.
+const HORIZONTAL_PANEL_CLASS_NAME = String.raw`snap-ui-renderer__panel [&_.snap-ui-renderer\_\_field]:flex-[1_1_50%]`;
+
 function generateJustifyContent(alignment?: BoxProps['alignment']) {
   switch (alignment) {
     default:
@@ -55,6 +62,8 @@ function generateAlignItems(
 }
 
 export const box: UIComponentFactory<BoxElement> = ({ element, ...params }) => {
+  const isHorizontal = element.props.direction === 'horizontal';
+
   const scrollBehavior = params.isScrollableContainer
     ? {
         ref: params.scrollableContainerRef,
@@ -68,22 +77,22 @@ export const box: UIComponentFactory<BoxElement> = ({ element, ...params }) => {
       mapToTemplate({
         ...params,
         isScrollableContainer: false,
+        isInHorizontalPanel: params.isInHorizontalPanel || isHorizontal,
         element: children as JSXElement,
       }),
     ) as NonEmptyArray<UIComponent>,
     props: {
       display: Display.Flex,
-      flexDirection:
-        element.props.direction === 'horizontal'
-          ? FlexDirection.Row
-          : FlexDirection.Column,
+      flexDirection: isHorizontal ? FlexDirection.Row : FlexDirection.Column,
       justifyContent: generateJustifyContent(element.props.alignment),
       alignItems: generateAlignItems(
         element.props.crossAlignment,
         element.props.center,
       ),
       ...scrollBehavior,
-      className: 'snap-ui-renderer__panel',
+      className: isHorizontal
+        ? HORIZONTAL_PANEL_CLASS_NAME
+        : 'snap-ui-renderer__panel',
       color: TextColor.textDefault,
     },
   };

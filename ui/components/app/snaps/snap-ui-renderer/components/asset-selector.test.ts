@@ -236,4 +236,116 @@ describe('SnapUIAssetSelector', () => {
 
     expect(getByText('This is an error')).toBeInTheDocument();
   });
+
+  it('renders compact inside a horizontal panel field', () => {
+    const { container } = renderInterface(
+      Box({
+        direction: 'horizontal',
+        children: [
+          Field({
+            label: 'Asset Selector',
+            children: AssetSelector({
+              name: 'asset-selector',
+              addresses: [
+                'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:7S3P4HxJpyyigGzodYwHtCxZyUQe9JiBMHyRWXArAaKv',
+              ],
+            }),
+          }),
+        ],
+      }),
+      {
+        state: mockInterfaceState,
+        metamaskState: mockState,
+      },
+    );
+
+    const assetSelector = container.getElementsByClassName(
+      'snap-ui-renderer__asset-selector',
+    )[0];
+
+    // Compact selector uses 8px horizontal padding.
+    expect(assetSelector).toHaveClass('mm-box--padding-left-2');
+    expect(assetSelector).toHaveClass('mm-box--padding-right-2');
+
+    // The balance is hidden in the selected value.
+    expect(
+      container.getElementsByClassName(
+        'snap-ui-renderer__asset-selector-option__balance',
+      ),
+    ).toHaveLength(0);
+
+    expect(container).toMatchSnapshot();
+  });
+
+  it('keeps the balance in the modal options when compact', async () => {
+    const { container, getByText } = renderInterface(
+      Box({
+        direction: 'horizontal',
+        children: [
+          Field({
+            label: 'Asset Selector',
+            children: AssetSelector({
+              name: 'asset-selector',
+              addresses: [
+                'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:7S3P4HxJpyyigGzodYwHtCxZyUQe9JiBMHyRWXArAaKv',
+              ],
+            }),
+          }),
+        ],
+      }),
+      {
+        state: mockInterfaceState,
+        metamaskState: mockState,
+      },
+    );
+
+    const assetSelector = container.getElementsByClassName(
+      'snap-ui-renderer__asset-selector',
+    )[0];
+
+    expect(
+      container.getElementsByClassName(
+        'snap-ui-renderer__asset-selector-option__balance',
+      ),
+    ).toHaveLength(0);
+
+    fireEvent.click(assetSelector);
+
+    await waitFor(() => expect(getByText('1 SOL')).toBeInTheDocument());
+  });
+
+  it('does not render compact in a horizontal panel field without a label', () => {
+    const { container } = renderInterface(
+      Box({
+        direction: 'horizontal',
+        children: [
+          Field({
+            children: AssetSelector({
+              name: 'asset-selector',
+              addresses: [
+                'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:7S3P4HxJpyyigGzodYwHtCxZyUQe9JiBMHyRWXArAaKv',
+              ],
+            }),
+          }),
+        ],
+      }),
+      {
+        state: mockInterfaceState,
+        metamaskState: mockState,
+      },
+    );
+
+    const assetSelector = container.getElementsByClassName(
+      'snap-ui-renderer__asset-selector',
+    )[0];
+
+    expect(assetSelector).toHaveClass('mm-box--padding-left-4');
+    expect(assetSelector).toHaveClass('mm-box--padding-right-4');
+
+    expect(
+      container.getElementsByClassName(
+        'snap-ui-renderer__asset-selector-option__balance',
+      ),
+    ).toHaveLength(1);
+  });
 });

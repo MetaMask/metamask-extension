@@ -221,6 +221,10 @@ export const field: UIComponentFactory<FieldElement> = ({
           label: element.props.label,
           form,
           error: element.props.error,
+          // Inside a horizontal panel the selector is rendered next to
+          // another field, so it uses its compact (narrow) state.
+          compact:
+            params.isInHorizontalPanel && element.props.label !== undefined,
         },
       };
     }

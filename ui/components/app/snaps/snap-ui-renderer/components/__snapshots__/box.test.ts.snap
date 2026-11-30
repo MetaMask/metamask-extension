@@ -1,0 +1,164 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SnapUIBox keeps the split class on a horizontal panel with nested content 1`] = `
+<div>
+  <div
+    class="mm-box snap-ui-renderer__content mm-box--height-full mm-box--background-color-background-alternative"
+    style="overflow-y: auto;"
+  >
+    <div
+      class="mm-box snap-ui-renderer__container mm-box--display-flex mm-box--flex-direction-column"
+    >
+      <div
+        class="mm-box snap-ui-renderer__panel [&_.snap-ui-renderer\\_\\_field]:flex-[1_1_50%] mm-box--display-flex mm-box--flex-direction-row mm-box--justify-content-flex-start mm-box--color-text-default"
+      >
+        <div
+          class="mm-box snap-ui-renderer__panel mm-box--display-flex mm-box--flex-direction-column mm-box--justify-content-flex-start mm-box--color-text-default"
+        >
+          <div
+            class="mm-box mm-form-text-field snap-ui-renderer__input snap-ui-renderer__field mm-box--display-flex mm-box--flex-direction-column"
+          >
+            <label
+              class="mm-box mm-text mm-label mm-label--html-for mm-form-text-field__label mm-text--body-md mm-text--font-weight-medium mm-box--margin-bottom-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+              for="asset"
+            >
+              Asset
+            </label>
+            <div
+              class="mm-box mm-text-field mm-text-field--size-md mm-text-field--truncate mm-form-text-field__text-field mm-box--padding-right-0 mm-box--padding-left-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--background-color-background-default mm-box--rounded-xl mm-box--border-width-1 box--border-style-solid"
+            >
+              <input
+                autocomplete="off"
+                class="mm-box mm-text mm-input mm-input--disable-state-styles mm-text-field__input mm-text--body-md mm-box--margin-0 mm-box--padding-0 mm-box--padding-right-4 mm-box--padding-left-4 mm-box--color-text-default mm-box--background-color-transparent mm-box--border-style-none"
+                focused="false"
+                id="asset"
+                type="text"
+                value=""
+              />
+            </div>
+          </div>
+          <p
+            class="mm-box mm-text snap-ui-renderer__text mm-text--body-md mm-text--font-weight-normal mm-text--overflow-wrap-break-word mm-box--color-inherit"
+          >
+            Nested
+          </p>
+        </div>
+      </div>
+    </div>
+    <span
+      data-renders="1"
+      data-testid="performance"
+    />
+  </div>
+</div>
+`;
+
+exports[`SnapUIBox renders a horizontal panel that splits fields evenly 1`] = `
+<div>
+  <div
+    class="mm-box snap-ui-renderer__content mm-box--height-full mm-box--background-color-background-alternative"
+    style="overflow-y: auto;"
+  >
+    <div
+      class="mm-box snap-ui-renderer__container mm-box--display-flex mm-box--flex-direction-column"
+    >
+      <div
+        class="mm-box snap-ui-renderer__panel [&_.snap-ui-renderer\\_\\_field]:flex-[1_1_50%] mm-box--display-flex mm-box--flex-direction-row mm-box--justify-content-flex-start mm-box--color-text-default"
+      >
+        <div
+          class="mm-box mm-form-text-field snap-ui-renderer__input snap-ui-renderer__field mm-box--display-flex mm-box--flex-direction-column"
+        >
+          <label
+            class="mm-box mm-text mm-label mm-label--html-for mm-form-text-field__label mm-text--body-md mm-text--font-weight-medium mm-box--margin-bottom-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+            for="asset"
+          >
+            Asset
+          </label>
+          <div
+            class="mm-box mm-text-field mm-text-field--size-md mm-text-field--truncate mm-form-text-field__text-field mm-box--padding-right-0 mm-box--padding-left-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--background-color-background-default mm-box--rounded-xl mm-box--border-width-1 box--border-style-solid"
+          >
+            <input
+              autocomplete="off"
+              class="mm-box mm-text mm-input mm-input--disable-state-styles mm-text-field__input mm-text--body-md mm-box--margin-0 mm-box--padding-0 mm-box--padding-right-4 mm-box--padding-left-4 mm-box--color-text-default mm-box--background-color-transparent mm-box--border-style-none"
+              focused="false"
+              id="asset"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="mm-box mm-form-text-field snap-ui-renderer__input snap-ui-renderer__field mm-box--display-flex mm-box--flex-direction-column"
+        >
+          <label
+            class="mm-box mm-text mm-label mm-label--html-for mm-form-text-field__label mm-text--body-md mm-text--font-weight-medium mm-box--margin-bottom-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+            for="amount"
+          >
+            Amount
+          </label>
+          <div
+            class="mm-box mm-text-field mm-text-field--size-md mm-text-field--truncate mm-form-text-field__text-field mm-box--padding-right-0 mm-box--padding-left-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--background-color-background-default mm-box--rounded-xl mm-box--border-width-1 box--border-style-solid"
+          >
+            <input
+              autocomplete="off"
+              class="mm-box mm-text mm-input mm-input--disable-state-styles mm-text-field__input mm-text--body-md mm-box--margin-0 mm-box--padding-0 mm-box--padding-right-4 mm-box--padding-left-4 mm-box--color-text-default mm-box--background-color-transparent mm-box--border-style-none"
+              focused="false"
+              id="amount"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+    <span
+      data-renders="1"
+      data-testid="performance"
+    />
+  </div>
+</div>
+`;
+
+exports[`SnapUIBox renders a vertical panel without the horizontal field split class 1`] = `
+<div>
+  <div
+    class="mm-box snap-ui-renderer__content mm-box--height-full mm-box--background-color-background-alternative"
+    style="overflow-y: auto;"
+  >
+    <div
+      class="mm-box snap-ui-renderer__container mm-box--display-flex mm-box--flex-direction-column"
+    >
+      <div
+        class="mm-box snap-ui-renderer__panel mm-box--display-flex mm-box--flex-direction-column mm-box--justify-content-flex-start mm-box--color-text-default"
+      >
+        <div
+          class="mm-box mm-form-text-field snap-ui-renderer__input snap-ui-renderer__field mm-box--display-flex mm-box--flex-direction-column"
+        >
+          <label
+            class="mm-box mm-text mm-label mm-label--html-for mm-form-text-field__label mm-text--body-md mm-text--font-weight-medium mm-box--margin-bottom-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--color-text-default"
+            for="asset"
+          >
+            Asset
+          </label>
+          <div
+            class="mm-box mm-text-field mm-text-field--size-md mm-text-field--truncate mm-form-text-field__text-field mm-box--padding-right-0 mm-box--padding-left-0 mm-box--display-inline-flex mm-box--align-items-center mm-box--background-color-background-default mm-box--rounded-xl mm-box--border-width-1 box--border-style-solid"
+          >
+            <input
+              autocomplete="off"
+              class="mm-box mm-text mm-input mm-input--disable-state-styles mm-text-field__input mm-text--body-md mm-box--margin-0 mm-box--padding-0 mm-box--padding-right-4 mm-box--padding-left-4 mm-box--color-text-default mm-box--background-color-transparent mm-box--border-style-none"
+              focused="false"
+              id="asset"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+    <span
+      data-renders="1"
+      data-testid="performance"
+    />
+  </div>
+</div>
+`;

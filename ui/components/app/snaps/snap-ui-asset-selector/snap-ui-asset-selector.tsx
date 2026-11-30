@@ -36,6 +36,8 @@ import { SnapUIAsset, useSnapAssetSelectorData } from './useSnapAssetDisplay';
  * @param props.fiat - The asset balance in fiat.
  * @param props.networkName - The network name.
  * @param props.networkIcon - The network icon.
+ * @param props.hideBalance - Hides the balance, used for the selected value of
+ * a compact selector.
  * @returns The Asset Selector option.
  */
 const SnapUIAssetSelectorOption = ({
@@ -46,7 +48,8 @@ const SnapUIAssetSelectorOption = ({
   fiat,
   networkName,
   networkIcon,
-}: SnapUIAsset) => (
+  hideBalance,
+}: SnapUIAsset & { hideBalance?: boolean }) => (
   <Box
     className="snap-ui-renderer__asset-selector-option"
     display={Display.Flex}
@@ -85,18 +88,20 @@ const SnapUIAssetSelectorOption = ({
         {networkName}
       </Text>
     </Box>
-    <Box
-      display={Display.Flex}
-      flexDirection={FlexDirection.Column}
-      marginLeft={'auto'}
-      textAlign={TextAlign.End}
-      className="snap-ui-renderer__asset-selector-option__balance"
-    >
-      <Text variant={TextVariant.bodySmMedium}>{balance}</Text>
-      <Text color={TextColor.textAlternative} variant={TextVariant.bodySm}>
-        {fiat}
-      </Text>
-    </Box>
+    {!hideBalance && (
+      <Box
+        display={Display.Flex}
+        flexDirection={FlexDirection.Column}
+        marginLeft={'auto'}
+        textAlign={TextAlign.End}
+        className="snap-ui-renderer__asset-selector-option__balance"
+      >
+        <Text variant={TextVariant.bodySmMedium}>{balance}</Text>
+        <Text color={TextColor.textAlternative} variant={TextVariant.bodySm}>
+          {fiat}
+        </Text>
+      </Box>
+    )}
   </Box>
 );
 
@@ -111,6 +116,12 @@ type SnapUIAssetSelectorProps = {
   form?: string;
   label?: string;
   error?: string;
+  /**
+   * Renders the selector in its compact state: tighter horizontal padding
+   * and no balance in the selected value, for when the selector is displayed
+   * next to another field inside a horizontal panel.
+   */
+  compact?: boolean;
 };
 
 /**
@@ -120,12 +131,14 @@ type SnapUIAssetSelectorProps = {
  * @param props.addresses - The addresses to get the assets for.
  * @param props.chainIds - The chainIds to filter the assets by.
  * @param props.disabled - Whether the selector is disabled.
+ * @param props.compact - Whether to render the selector in its compact state.
  * @returns The AssetSelector component.
  */
 export const SnapUIAssetSelector = ({
   addresses,
   chainIds,
   disabled,
+  compact,
   ...props
 }: SnapUIAssetSelectorProps) => {
   const t = useI18nContext();
@@ -141,12 +154,20 @@ export const SnapUIAssetSelector = ({
     <SnapUIAssetSelectorOption {...asset} key={index} />
   ));
 
+  const selectedOptionComponents = compact
+    ? assets.map((asset, index) => (
+        <SnapUIAssetSelectorOption {...asset} key={index} hideBalance />
+      ))
+    : undefined;
+
   return (
     <SnapUISelector
       className="snap-ui-renderer__asset-selector"
       title={t('snapUIAssetSelectorTitle')}
       options={options}
       optionComponents={optionComponents}
+      selectedOptionComponents={selectedOptionComponents}
+      compact={compact}
       disabled={disabled || assets.length === 0}
       {...props}
     />

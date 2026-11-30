@@ -19,6 +19,10 @@ export type UIComponentParams<T extends JSXElement> = {
   contentBackgroundColor: string | undefined;
   componentMap: COMPONENT_MAPPING;
   isScrollableContainer?: boolean;
+  // Whether this element is nested inside a horizontal panel (snap `Box`
+  // with `direction="horizontal"`). Used to render fields in their compact
+  // side-by-side state.
+  isInHorizontalPanel?: boolean;
   setScroll: () => void;
   scrollableContainerRef: React.RefObject<HTMLDivElement>;
 };
