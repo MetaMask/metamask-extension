@@ -41,6 +41,17 @@ export type SnapUISelectorProps = {
   title: string;
   options: { key?: string; value: State; disabled: boolean }[];
   optionComponents: React.ReactNode[];
+  /**
+   * Optional alternative option components used to render the selected value
+   * in the closed selector, e.g. a more compact representation than the
+   * options listed in the modal.
+   */
+  selectedOptionComponents?: React.ReactNode[];
+  /**
+   * Renders the selector with tighter horizontal padding, for when it is
+   * displayed next to another field.
+   */
+  compact?: boolean;
   form?: string;
   label?: string;
   error?: string;
@@ -131,6 +142,8 @@ export const SnapUISelector = ({
   title,
   options,
   optionComponents,
+  selectedOptionComponents,
+  compact,
   form,
   label,
   error,
@@ -191,7 +204,9 @@ export const SnapUISelector = ({
       : option.value === selectedOptionValue,
   );
 
-  const selectedOption = optionComponents[selectedOptionIndex];
+  const selectedOption = (selectedOptionComponents ?? optionComponents)[
+    selectedOptionIndex
+  ];
 
   return (
     <>
@@ -216,8 +231,8 @@ export const SnapUISelector = ({
           borderRadius={BorderRadius.LG}
           paddingTop={2}
           paddingBottom={2}
-          paddingRight={4}
-          paddingLeft={4}
+          paddingRight={compact ? 2 : 4}
+          paddingLeft={compact ? 2 : 4}
           ellipsis
           textProps={{
             display: Display.Flex,
