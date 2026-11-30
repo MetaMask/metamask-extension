@@ -5346,6 +5346,120 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
+    it('locks the seedless controller and rethrows when the keyring is still locked after reconcilePassword', async () => {
+      const error = new Error('Failed to submit encryption key');
+
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getState',
+          jest.fn().mockReturnValue({ completedOnboarding: true }),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:verifyPassword',
+          jest.fn().mockRejectedValue(new Error('Incorrect password')),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('keyring-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:submitEncryptionKey',
+          jest.fn().mockRejectedValue(error),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          // The Keyring unlock failed, so the Keyring is still locked.
+          jest.fn().mockReturnValue({ isUnlocked: false }),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+            'global-password',
+          ),
+        ).rejects.toThrow(error);
+
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:setLocked',
+        );
+        expect(callSpy).not.toHaveBeenCalledWith('KeyringController:setLocked');
+      });
+    });
+
+    it('rethrows the original error when locking the seedless controller fails', async () => {
+      const error = new Error('Failed to submit encryption key');
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getState',
+          jest.fn().mockReturnValue({ completedOnboarding: true }),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:verifyPassword',
+          jest.fn().mockRejectedValue(new Error('Incorrect password')),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('keyring-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:submitEncryptionKey',
+          jest.fn().mockRejectedValue(error),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:setLocked',
+          jest.fn().mockRejectedValue(new Error('Failed to lock')),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          jest.fn().mockReturnValue({ isUnlocked: false }),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+            'global-password',
+          ),
+        ).rejects.toThrow(error);
+      });
+    });
+
     it('throws an outdated password error when the keyring password is valid but the global password is reported as incorrect', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
         rootMessenger.registerActionHandler(

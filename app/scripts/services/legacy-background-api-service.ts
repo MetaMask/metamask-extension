@@ -2423,6 +2423,17 @@ export class LegacyBackgroundApiService {
         );
         if (isUnlocked) {
           await this.setLocked({ skipSeedlessOperationLock: true });
+        } else {
+          // `reconcilePassword` can unlock Seedless before the Keyring unlock
+          // fails. Seedless does not expose its lock state, and locking an
+          // already locked controller is safe, so lock it here as well.
+          try {
+            await this.#messenger.call(
+              'SeedlessOnboardingController:setLocked',
+            );
+          } catch (lockError) {
+            log.error('error while locking seedless controller', lockError);
+          }
         }
         throw error;
       }
