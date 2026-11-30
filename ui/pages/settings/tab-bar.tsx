@@ -107,7 +107,7 @@ function renderTabItems({
         iconColor={IconColor.IconAlternative}
         iconSize={IconSize.Lg}
         textVariant={TextVariant.BodyMd}
-        className={`!rounded-none hover:bg-hover focus:outline-none focus:[outline:none] focus-visible:outline-none focus-visible:[outline:none] focus:shadow-none ${activeClass}`}
+        className={`!rounded-none hover:bg-hover focus:shadow-none focus:outline-none focus:[outline:none] focus-visible:outline-none focus-visible:[outline:none] ${activeClass}`}
         data-testid={dataTestId}
         onClick={handleClick}
       >
@@ -175,7 +175,7 @@ const TabBar = ({
     return (
       <Box
         flexDirection={BoxFlexDirection.Column}
-        className="w-full h-full overflow-y-auto py-4"
+        className="size-full overflow-y-auto py-4"
         data-testid="settings-tab-bar-grouped"
       >
         {renderTabSections(sections, tabItemOptions)}

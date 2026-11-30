@@ -135,7 +135,7 @@ export default function AboutInfo(): React.ReactElement {
         <img
           src="./images/logo/metamask-fox.svg"
           alt="MetaMask Logo"
-          className="info-tab__logo w-24 h-24"
+          className="info-tab__logo size-24"
         />
       </Box>
       <Box data-testid="info-tab-version">

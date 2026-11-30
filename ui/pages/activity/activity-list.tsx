@@ -210,7 +210,7 @@ export function ActivityList({
           isLoading ? (
             <ActivityListSkeleton />
           ) : (
-            <TransactionActivityEmptyState className="mx-auto mt-5 mb-6" />
+            <TransactionActivityEmptyState className="mx-auto mb-6 mt-5" />
           )
         }
         enableScrollMargin={Boolean(filter)}

@@ -49,7 +49,7 @@ const renderMenuItemContent = (
       justifyContent={BoxJustifyContent.Between}
       className="w-full"
     >
-      <Box className="flex-1 min-w-0">{label}</Box>
+      <Box className="min-w-0 flex-1">{label}</Box>
       <Box
         flexDirection={BoxFlexDirection.Row}
         alignItems={BoxAlignItems.Center}
@@ -81,7 +81,7 @@ export const GlobalMenuList = ({
         <Box key={section.id} flexDirection={BoxFlexDirection.Column}>
           {/* Section Separator - Show before section if it's not the first section */}
           {sectionIndex > 0 && !section.hideDividerAbove && (
-            <Box className="w-full px-2 py-2">
+            <Box className="w-full p-2">
               <hr className="m-0 w-full border-0 border-t border-muted" />
             </Box>
           )}

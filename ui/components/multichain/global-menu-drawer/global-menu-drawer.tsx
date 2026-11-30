@@ -38,7 +38,7 @@ const dialogClassNameBase = classnames(
   'h-full max-h-full w-[min(400px,100%)] overflow-clip [translate:none]',
 
   // Dialog enter/exit
-  'transition-[display,overlay] transition-discrete duration-300 ease-in-out',
+  'transition-[display,overlay] duration-300 ease-in-out transition-discrete',
   'motion-reduce:duration-[0.01ms]',
 
   // Backdrop fade
@@ -68,7 +68,7 @@ const getDialogLayoutClassName = (
     : '[--drawer-header-height:0px]';
 
 const frameClassName = classnames(
-  'h-full w-full',
+  'size-full',
 
   // Closed: slide out
   '[translate:100%_0]',
@@ -170,7 +170,7 @@ export const GlobalMenuDrawer = ({
 
   const panel = (
     <Box
-      className={`h-full min-h-0 flex flex-col overflow-hidden shadow-[var(--shadow-size-lg)_var(--color-shadow-default)]${isLargeDrawer ? ' border-l border-alternative' : ''}`}
+      className={`flex h-full min-h-0 flex-col overflow-hidden shadow-[var(--shadow-size-lg)_var(--color-shadow-default)]${isLargeDrawer ? ' border-l border-alternative' : ''}`}
       backgroundColor={
         isLargeDrawer
           ? BoxBackgroundColor.BackgroundElevated1
@@ -178,7 +178,7 @@ export const GlobalMenuDrawer = ({
       }
     >
       {showCloseButton && (
-        <Box className="flex-shrink-0 flex flex-row items-center justify-start p-4 w-full overflow-hidden">
+        <Box className="flex w-full flex-shrink-0 flex-row items-center justify-start overflow-hidden p-4">
           <ButtonIcon
             iconName={IconName.ArrowLeft}
             size={ButtonIconSize.Md}
@@ -197,7 +197,7 @@ export const GlobalMenuDrawer = ({
       <Box
         ref={scrollRef}
         flexDirection={BoxFlexDirection.Column}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-6"
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-6"
       >
         {children}
       </Box>
