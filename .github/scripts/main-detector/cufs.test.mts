@@ -59,6 +59,21 @@ describe('critical user flows', () => {
     }
   });
 
+  it('scores the in-page step timers: each step series is a bare id its flow expects', () => {
+    const longTask = /^(?:longTask|tbt)/u;
+    const steps = cufSeries()
+      .map((entry) => splitSeries(entry.series))
+      .filter(({ metric }) => !longTask.test(metric));
+    expect(steps.length).toBeGreaterThan(0);
+    for (const { flow, metric } of steps) {
+      // The harness-clock twin of an in-page timer is `<step>Legacy`.
+      expect(metric).not.toMatch(/Legacy$/u);
+      const source = fs.readFileSync(CUF_FLOW_FILES[flow], 'utf8');
+      const expected = source.slice(source.indexOf('expectedTimers'));
+      expect(expected.slice(0, 400)).toContain(`'${metric}'`);
+    }
+  });
+
   it('runs exactly the CUF flows in the cufs job of main-detector.yml', () => {
     const workflow = fs.readFileSync(
       '.github/workflows/main-detector.yml',
