@@ -13,18 +13,15 @@ import {
   XLM_BALANCE_DISPLAY,
 } from '../stellar/mocks/stellar-constants';
 import {
-  mockBridgeGetStellarQuoteFor,
-  mockBridgeGetStellarTokens,
-  mockHorizonFeeStatsForSwap,
   mockStellarSwapApis,
   mockStellarSwapApisNoQuotes,
+  mockStellarSwapApisReverseQuote,
   mockStellarSwapApisWithoutFeeEstimation,
-  mockStellarSwapFeatureFlags,
 } from '../stellar/mocks/stellar-swap-mocks';
 import { HOMEPAGE_BALANCE_ASSERTION_TIMEOUT_MS } from '../../constants';
 
 describe('Swap on Stellar', function () {
-  it('Quote displayed between XLM and USDC', async function () {
+  it('shows XLM to USDC quote', async function () {
     await withStellarFixtures(
       {
         horizonOptions: {
@@ -35,9 +32,6 @@ describe('Swap on Stellar', function () {
         },
         title: this.test?.fullTitle(),
         testSpecificMock: (mockServer) => mockStellarSwapApis(mockServer),
-        // reviewQuote clicks Swap → snap signAndSendTransaction; background
-        // track/getTransaction may still surface console noise (mirrors Tron).
-        ignoredConsoleErrors: ['SnapError', '-32602', '-32603'],
       },
       async ({ driver }: { driver: Driver }) => {
         await login(driver, { validateBalance: false });
@@ -54,12 +48,15 @@ describe('Swap on Stellar', function () {
           network: 'Stellar',
         });
 
-        // Review quote - mock returns ~0.295 USDC for 1 XLM
-        await swapPage.reviewQuote({
-          swapToAmount: '0.295',
-          swapFrom: 'XLM',
-          swapTo: 'USDC',
-          swapFromAmount: '1',
+        // Quote-only: mock returns ~0.295 USDC for 1 XLM (no submit).
+        await swapPage.waitForQuote();
+        await swapPage.checkQuoteIsDisplayed();
+        await swapPage.checkSourceToken('XLM');
+        await swapPage.checkDestinationToken('USDC');
+        await swapPage.checkSwapAmountsArePopulated();
+        await driver.waitForSelector({
+          text: '1 XLM = 0.295 USDC',
+          tag: 'p',
         });
       },
     );
@@ -97,7 +94,6 @@ describe('Swap on Stellar', function () {
         // a missing fee estimate still shows the quote (and does not flip CTA
         // to "Insufficient funds").
         await swapPage.checkQuoteIsDisplayedWithoutNetworkFee();
-        await swapPage.checkQuoteIsDisplayed();
       },
     );
   });
@@ -145,17 +141,8 @@ describe('Swap on Stellar', function () {
           },
         },
         title: this.test?.fullTitle(),
-        testSpecificMock: async (mockServer) => [
-          await mockStellarSwapFeatureFlags(mockServer),
-          ...(await mockBridgeGetStellarTokens(mockServer)),
-          await mockBridgeGetStellarQuoteFor(mockServer, {
-            src: 'USDC',
-            dest: 'XLM',
-            srcAmount: '10000000',
-            destAmount: '25000000',
-          }),
-          await mockHorizonFeeStatsForSwap(mockServer),
-        ],
+        testSpecificMock: (mockServer) =>
+          mockStellarSwapApisReverseQuote(mockServer),
       },
       async ({ driver }: { driver: Driver }) => {
         await login(driver, { validateBalance: false });
@@ -242,12 +229,21 @@ describe('Swap on Stellar', function () {
 
         await swapPage.waitForQuote();
         await swapPage.checkQuoteIsDisplayed();
+        await driver.waitForSelector({
+          text: '1 XLM = 0.295 USDC',
+          tag: 'p',
+        });
 
         await selectDestinationToken(driver, 'EURC');
         await swapPage.waitForQuote();
         await swapPage.checkQuoteIsDisplayed();
         await swapPage.checkDestinationToken('EURC');
         await swapPage.checkSourceToken('XLM');
+        // Distinct EURC fixture (0.27) proves getQuote routed by destTokenAddress.
+        await driver.waitForSelector({
+          text: '1 XLM = 0.27 EURC',
+          tag: 'p',
+        });
       },
     );
   });

@@ -10,6 +10,7 @@ import {
 } from '../../../mock-response-data/api-responses';
 import {
   FEATURE_FLAGS_URL,
+  HORIZON_BASE_PATH_SOURCE,
   STELLAR_CHAIN_ID,
   STELLAR_NATIVE_ASSET_ID,
   STELLAR_USDC_ASSET_ID,
@@ -18,13 +19,10 @@ import {
   XLM_TO_USD_RATE,
 } from './stellar-constants';
 
-/**
- * Preinstalled stellar-wallet-snap Horizon hosts (Infura) plus public Horizon
- * for local/dev snaps. Path-only `/horizon/accounts/…` forms also match via
- * mockttp's RegexPathMatcher dual absolute/path test.
- */
-const HORIZON_ACCOUNT_RE =
-  /(?:^https:\/\/(?:horizon\.stellar\.org|stellar-(?:mainnet|testnet)\.infura\.io\/v3\/[^/?#]+\/horizon)|(?:^|\/)horizon)\/accounts\/([A-Z0-9]{56})\/?(?:[?#].*)?$/iu;
+const HORIZON_ACCOUNT_RE = new RegExp(
+  `${HORIZON_BASE_PATH_SOURCE}/accounts/([A-Z0-9]{56})/?(?:[?#].*)?$`,
+  'iu',
+);
 
 export type StellarHorizonBalanceOptions = {
   /** When true, Horizon returns 404 (unfunded / zero balance). */
@@ -224,8 +222,10 @@ export type StellarAccountTransactionFixture = {
   records: object[];
 };
 
-const HORIZON_ACCOUNT_TRANSACTIONS_RE =
-  /(?:^https:\/\/(?:horizon\.stellar\.org|stellar-(?:mainnet|testnet)\.infura\.io\/v3\/[^/?#]+\/horizon)|(?:^|\/)horizon)\/accounts\/([A-Z0-9]{56})\/transactions\/?(?:[?#].*)?$/iu;
+const HORIZON_ACCOUNT_TRANSACTIONS_RE = new RegExp(
+  `${HORIZON_BASE_PATH_SOURCE}/accounts/([A-Z0-9]{56})/transactions/?(?:[?#].*)?$`,
+  'iu',
+);
 
 /**
  * Mocks Horizon account transactions list. Defaults to an empty page so sync

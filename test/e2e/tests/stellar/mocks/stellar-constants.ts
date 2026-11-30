@@ -35,3 +35,10 @@ export const XLM_FIAT_DISPLAY = '$40.00';
 
 export const FEATURE_FLAGS_URL =
   'https://client-config.api.cx.metamask.io/v1/flags';
+
+/**
+ * Shared Horizon host/path prefix for Infura + public Horizon. Path-only
+ * `/horizon/…` forms also match via mockttp's RegexPathMatcher dual test.
+ * Compose with a path suffix (e.g. `/accounts/…`, `/fee_stats`) into a RegExp.
+ */
+export const HORIZON_BASE_PATH_SOURCE = String.raw`(?:^https:\/\/(?:horizon\.stellar\.org|stellar-(?:mainnet|testnet)\.infura\.io\/v3\/[^/?#]+\/horizon)|(?:^|\/)horizon)`;

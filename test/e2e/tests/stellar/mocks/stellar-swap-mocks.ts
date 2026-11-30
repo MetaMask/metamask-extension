@@ -11,6 +11,7 @@ import {
 } from '../../../feature-flags';
 import {
   FEATURE_FLAGS_URL,
+  HORIZON_BASE_PATH_SOURCE,
   STELLAR_BRIDGE_CHAIN_ID,
   STELLAR_CHAIN_ID,
   STELLAR_EURC_ASSET_ID,
@@ -26,12 +27,18 @@ import {
  * Kept swap-only: shared Stellar fixtures use production account flags only.
  */
 export function buildStellarE2eBridgeConfig(): Record<string, unknown> {
-  const production =
-    (getRegistryEntry('bridgeConfig')?.productionDefault as Record<
-      string,
-      unknown
-    >) ?? {};
-  const bridgeConfig = cloneDeep(production) as {
+  const productionDefault = getRegistryEntry('bridgeConfig')?.productionDefault;
+  if (
+    productionDefault === undefined ||
+    productionDefault === null ||
+    typeof productionDefault !== 'object' ||
+    Array.isArray(productionDefault)
+  ) {
+    throw new Error(
+      'Missing bridgeConfig.productionDefault in feature-flag registry',
+    );
+  }
+  const bridgeConfig = cloneDeep(productionDefault) as {
     sse?: { enabled?: boolean; minimumVersion?: string };
     bip44DefaultPairs?: Record<string, unknown>;
     chains?: Record<string, Record<string, unknown>>;
@@ -92,8 +99,10 @@ export async function mockStellarSwapFeatureFlags(
 const BRIDGE_GET_QUOTE_RE =
   /^https:\/\/bridge\.(api|dev-api)\.cx\.metamask\.io\/getQuote(?!Stream)/u;
 
-const HORIZON_FEE_STATS_RE =
-  /(?:^https:\/\/(?:horizon\.stellar\.org|stellar-(?:mainnet|testnet)\.infura\.io\/v3\/[^/?#]+\/horizon)|(?:^|\/)horizon)\/fee_stats\/?(?:[?#].*)?$/iu;
+const HORIZON_FEE_STATS_RE = new RegExp(
+  `${HORIZON_BASE_PATH_SOURCE}/fee_stats/?(?:[?#].*)?$`,
+  'iu',
+);
 
 /**
  * Stellar Soroban RPC (Infura) used by stellar-wallet-snap `sendTransaction`.
@@ -117,6 +126,33 @@ type StellarQuoteFixture = {
   destAmount: string;
   /** Inclusion fee in stroops (1 XLM = 1e7 stroops). */
   feeStroops?: string;
+};
+
+/** Default quote: 1 XLM → ~0.295 USDC (7-decimal raw amounts). */
+const DEFAULT_XLM_TO_USDC_QUOTE: StellarQuoteFixture = {
+  src: 'XLM',
+  dest: 'USDC',
+  // 1 XLM minus 0.000875 XLM fee buffer in 7-decimal stroops.
+  srcAmount: '9991250',
+  destAmount: '2950000',
+  feeStroops: '8750',
+};
+
+/** Distinct EURC quote so destination-token switches are observable. */
+const DEFAULT_XLM_TO_EURC_QUOTE: StellarQuoteFixture = {
+  src: 'XLM',
+  dest: 'EURC',
+  srcAmount: '9991250',
+  destAmount: '2700000',
+  feeStroops: '8750',
+};
+
+/** Reverse-direction quote used by the USDC → XLM E2E case. */
+const DEFAULT_USDC_TO_XLM_QUOTE: StellarQuoteFixture = {
+  src: 'USDC',
+  dest: 'XLM',
+  srcAmount: '10000000',
+  destAmount: '25000000',
 };
 
 const STELLAR_SWAP_TOKEN_REGISTRY: Record<
@@ -404,21 +440,33 @@ export async function mockBridgeGetStellarQuoteFor(
 }
 
 /**
- * Default quote: 1 XLM → ~0.295 USDC (mirrors Tron 1 TRX → 0.295 USDT).
+ * Default getQuote mock: routes by `destTokenAddress` so XLM→USDC and
+ * XLM→EURC return distinct fixtures (EURC destination-switch coverage).
  *
  * @param mockServer - Mockttp server.
  */
 export async function mockBridgeGetStellarQuote(
   mockServer: Mockttp,
 ): Promise<MockedEndpoint> {
-  return mockBridgeGetStellarQuoteFor(mockServer, {
-    src: 'XLM',
-    dest: 'USDC',
-    // 1 XLM minus 0.000875 XLM fee buffer in 7-decimal stroops.
-    srcAmount: '9991250',
-    destAmount: '2950000',
-    feeStroops: '8750',
-  });
+  return mockServer
+    .forGet(BRIDGE_GET_QUOTE_RE)
+    .always()
+    .thenCallback((req) => {
+      const destTokenAddress =
+        new URL(req.url).searchParams.get('destTokenAddress') ?? '';
+      const isEurcDestination =
+        destTokenAddress.includes('EURC') ||
+        destTokenAddress
+          .toLowerCase()
+          .includes(STELLAR_EURC_ISSUER.toLowerCase());
+      const fixture = isEurcDestination
+        ? DEFAULT_XLM_TO_EURC_QUOTE
+        : DEFAULT_XLM_TO_USDC_QUOTE;
+      return {
+        statusCode: 200,
+        json: [buildStellarQuoteResponse(fixture)],
+      };
+    });
 }
 
 /**
@@ -452,6 +500,22 @@ export async function mockStellarSwapApis(
     await mockBridgeGetStellarQuote(mockServer),
     await mockHorizonFeeStatsForSwap(mockServer),
     await mockStellarRpcSendTransaction(mockServer),
+  ];
+}
+
+/**
+ * Swap mocks for USDC → XLM (reverse of the default XLM → USDC pair).
+ *
+ * @param mockServer - Mockttp server.
+ */
+export async function mockStellarSwapApisReverseQuote(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint[]> {
+  return [
+    await mockStellarSwapFeatureFlags(mockServer),
+    ...(await mockBridgeGetStellarTokens(mockServer)),
+    await mockBridgeGetStellarQuoteFor(mockServer, DEFAULT_USDC_TO_XLM_QUOTE),
+    await mockHorizonFeeStatsForSwap(mockServer),
   ];
 }
 
