@@ -22,7 +22,6 @@ import type {
   SnapControllerHandleRequestAction,
   SnapControllerSnapInstalledEvent,
   SnapControllerSnapUpdatedEvent,
-  SnapControllerStopSnapAction,
 } from '@metamask/snaps-controllers';
 import type { SnapId } from '@metamask/snaps-sdk';
 import { HandlerType, SnapStatus } from '@metamask/snaps-utils';
@@ -56,8 +55,7 @@ type AllowedActions =
   | PreferencesControllerGetStateAction
   | SnapControllerClearSnapStateAction
   | SnapControllerGetSnapAction
-  | SnapControllerHandleRequestAction
-  | SnapControllerStopSnapAction;
+  | SnapControllerHandleRequestAction;
 
 type AllowedEvents =
   | AnalyticsControllerStateChangeEvent
@@ -223,7 +221,7 @@ export class BrazeService {
     return result?.flushed !== false;
   }
 
-  async #clear(): Promise<boolean> {
+  #clear(): boolean {
     const snap = this.#messenger.call('SnapController:getSnap', BRAZE_SNAP_ID);
     if (!snap) {
       return true;
@@ -231,7 +229,6 @@ export class BrazeService {
     if (snap.status === SnapStatus.Installing) {
       return false;
     }
-    await this.#messenger.call('SnapController:stopSnap', BRAZE_SNAP_ID);
     this.#messenger.call('SnapController:clearSnapState', BRAZE_SNAP_ID, false);
     return true;
   }
@@ -263,7 +260,7 @@ export class BrazeService {
         const applied =
           action.type === 'identify'
             ? await this.#identify(action.profileId, action.language)
-            : await this.#clear();
+            : this.#clear();
 
         if (!applied) {
           this.#lastAppliedIdentity = undefined;

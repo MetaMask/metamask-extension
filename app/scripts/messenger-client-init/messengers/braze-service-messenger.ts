@@ -36,7 +36,6 @@ export function getBrazeServiceMessenger(
       'SnapController:clearSnapState',
       'SnapController:getSnap',
       'SnapController:handleRequest',
-      'SnapController:stopSnap',
     ],
     events: [
       'AnalyticsController:stateChange',

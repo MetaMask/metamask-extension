@@ -10,7 +10,7 @@ so no extension document or extension dependency includes Braze code.
 
 | State | Action |
 | --- | --- |
-| Onboarding incomplete, Basic Functionality off, or both MetaMetrics & marketing off | `clear`: stop the snap and clear its unencrypted state (0 network calls; defers if `Installing`) |
+| Onboarding incomplete, Basic Functionality off, or both MetaMetrics & marketing off | `clear`: clear the snap's unencrypted state (0 network calls; defers if `Installing`) |
 | Locked, auto-sign-in pending, missing profile ID, or no UI document open (`!isUiOpen`) | `keep`: leave persisted Braze state intact so background wakeups never start sessions |
 | Unlocked, signed in, canonical profile ID present, either consent on, and UI open | `identify`: send `syncUser` (`profileId`, ISO 639-1 `language`, `config`), retrying if `flushed: false` |
 

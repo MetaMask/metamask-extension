@@ -82,7 +82,6 @@ function setup(initialState: WalletState = eligibleState) {
         ? null
         : { id: BRAZE_SNAP_ID, status: state.snapStatus },
     );
-  const stopSnap = jest.fn().mockResolvedValue(undefined);
   const clearSnapState = jest.fn();
 
   rootMessenger.registerActionHandler(
@@ -142,7 +141,6 @@ function setup(initialState: WalletState = eligibleState) {
     handleRequest,
   );
   rootMessenger.registerActionHandler('SnapController:getSnap', getSnap);
-  rootMessenger.registerActionHandler('SnapController:stopSnap', stopSnap);
   rootMessenger.registerActionHandler(
     'SnapController:clearSnapState',
     clearSnapState,
@@ -164,7 +162,6 @@ function setup(initialState: WalletState = eligibleState) {
       'SnapController:clearSnapState',
       'SnapController:getSnap',
       'SnapController:handleRequest',
-      'SnapController:stopSnap',
     ],
     events: [
       'AnalyticsController:stateChange',
@@ -233,7 +230,6 @@ function setup(initialState: WalletState = eligibleState) {
   return {
     service,
     handleRequest,
-    stopSnap,
     clearSnapState,
     update,
     lockWithLegacySignOut,
@@ -293,11 +289,7 @@ describe('BrazeService', () => {
     const first = setup({ ...eligibleState, completedOnboarding: false });
     await flush();
 
-    expect(first.stopSnap).toHaveBeenCalledWith(BRAZE_SNAP_ID);
     expect(first.clearSnapState).toHaveBeenCalledWith(BRAZE_SNAP_ID, false);
-    expect(first.stopSnap.mock.invocationCallOrder[0]).toBeLessThan(
-      first.clearSnapState.mock.invocationCallOrder[0],
-    );
     expect(first.handleRequest).not.toHaveBeenCalled();
 
     const missing = setup({
@@ -307,7 +299,6 @@ describe('BrazeService', () => {
     });
     await flush();
 
-    expect(missing.stopSnap).not.toHaveBeenCalled();
     expect(missing.clearSnapState).not.toHaveBeenCalled();
   });
 
@@ -330,18 +321,12 @@ describe('BrazeService', () => {
   });
 
   it('preserves Braze state on wallet lock (including performSignOut) and resumes after unlock sign-in', async () => {
-    const {
-      handleRequest,
-      stopSnap,
-      clearSnapState,
-      lockWithLegacySignOut,
-      update,
-    } = setup();
+    const { handleRequest, clearSnapState, lockWithLegacySignOut, update } =
+      setup();
     await flush();
     handleRequest.mockClear();
 
     await lockWithLegacySignOut();
-    expect(stopSnap).not.toHaveBeenCalled();
     expect(clearSnapState).not.toHaveBeenCalled();
     expect(handleRequest).not.toHaveBeenCalled();
 
@@ -388,7 +373,7 @@ describe('BrazeService', () => {
   });
 
   it('defers clearing while snap is Installing and retries on snapUpdated', async () => {
-    const { stopSnap, clearSnapState, publishSnapEvent, setState } = setup({
+    const { clearSnapState, publishSnapEvent, setState } = setup({
       ...eligibleState,
       useExternalServices: false,
       snapStatus: SnapStatus.Installing,
@@ -405,7 +390,6 @@ describe('BrazeService', () => {
 
     setState({ snapStatus: SnapStatus.Stopped });
     await publishSnapEvent('SnapController:snapUpdated');
-    expect(stopSnap).toHaveBeenCalledTimes(1);
     expect(clearSnapState).toHaveBeenCalledTimes(1);
   });
 
@@ -448,8 +432,7 @@ describe('BrazeService', () => {
   });
 
   it('retries on flushed: false without Sentry noise, and retries/reports unexpected failures', async () => {
-    const { handleRequest, stopSnap, clearSnapState, update } =
-      setup(lockedState);
+    const { handleRequest, clearSnapState, update } = setup(lockedState);
     await flush();
     handleRequest.mockResolvedValueOnce({ flushed: false });
 
@@ -470,13 +453,15 @@ describe('BrazeService', () => {
     await update({});
     expect(handleRequest).toHaveBeenCalledTimes(3);
 
-    const clearError = new Error('Stop failed');
-    stopSnap.mockRejectedValueOnce(clearError);
+    const clearError = new Error('Clear failed');
+    clearSnapState.mockImplementationOnce(() => {
+      throw clearError;
+    });
     await update({ useExternalServices: false });
     expect(captureException).toHaveBeenCalledWith(clearError);
 
     await update({});
-    expect(clearSnapState).toHaveBeenCalledTimes(1);
+    expect(clearSnapState).toHaveBeenCalledTimes(2);
   });
 
   it('suppresses Sentry noise on cancelled identify after opt-out and recovers from decision errors', async () => {
