@@ -930,7 +930,6 @@
     },
     "@metamask/assets-controllers": {
       "globals": {
-        "AbortController": true,
         "URL": true,
         "URLSearchParams": true,
         "clearInterval": true,
@@ -955,7 +954,6 @@
         "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/contract-metadata": true,
         "@metamask/controller-utils": true,
         "@metamask/core-backend": true,
         "@metamask/keyring-api": true,
@@ -967,10 +965,8 @@
         "@metamask/snaps-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@tanstack/react-query>@tanstack/query-core": true,
         "async-mutex": true,
         "ethereumjs-util>bn.js": true,
-        "@metamask/controller-utils>lodash-es": true,
         "@metamask/assets-controllers>multiformats": true,
         "@metamask/assets-controllers>reselect": true,
         "@metamask/assets-controllers>single-call-balance-checker-abi": true,
@@ -1330,6 +1326,29 @@
         "async-mutex": true,
         "cockatiel": true,
         "@metamask/core-backend>uuid": true
+      }
+    },
+    "@metamask/wallet>@metamask/core-backend": {
+      "globals": {
+        "AggregateError": true,
+        "URL": true,
+        "WebSocket": true,
+        "clearTimeout": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/controller-utils": true,
+        "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/superstruct": true,
+        "@metamask/utils": true,
+        "cockatiel": true,
+        "@metamask/wallet>@metamask/core-backend>uuid": true
       }
     },
     "@metamask/snaps-utils>@metamask/cryptography": {
@@ -3143,8 +3162,10 @@
     "@metamask/subscription-controller": {
       "globals": {
         "URL": true,
+        "clearTimeout": true,
         "crypto.getRandomValues": true,
-        "fetch": true
+        "fetch": true,
+        "setTimeout": true
       },
       "meta": {
         "webpack-optimization": [
@@ -3316,6 +3337,7 @@
         "@metamask/config-registry-controller": true,
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
+        "@metamask/wallet>@metamask/core-backend": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
         "@metamask/keyring-controller": true,
