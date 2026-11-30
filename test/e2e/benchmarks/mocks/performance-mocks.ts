@@ -573,6 +573,9 @@ export function userStorageHostMock(server: Mockttp): Promise<MockedEndpoint> {
 
 const SOLANA_URL_REGEX = /^https:\/\/solana-mainnet\.infura\.io\/v3\/.*/u;
 
+const HISTORICAL_PRICES_V3_URL =
+  /^https:\/\/price\.api\.cx\.metamask\.io\/v3\/historical-prices\/[^/]+\/[^/]+/u;
+
 export async function mockBenchmarkEndpoints(
   server: Mockttp,
 ): Promise<MockedEndpoint[]> {
@@ -1038,6 +1041,19 @@ export async function mockBenchmarkEndpoints(
       .forGet(
         /https:\/\/price\.api\.cx\.metamask\.io\/v[1-9]\/networks\/.*\/historical-prices/u,
       )
+      .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
+      .always()
+      .thenCallback(delayedResponse(600, buildHistoricalPricesResponse())),
+  );
+
+  // The asset page's price chart requests
+  // `/v3/historical-prices/{caipChainId}/{assetType}`
+  // (`ui/pages/asset/hooks/useHistoricalPrices.ts`), which neither rule above
+  // matches, so it fell to the empty-200 catch-all and the chart rendered
+  // without waiting on its data.
+  endpoints.push(
+    await server
+      .forGet(HISTORICAL_PRICES_V3_URL)
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
       .thenCallback(delayedResponse(600, buildHistoricalPricesResponse())),
