@@ -641,7 +641,7 @@ const ClaimsForm = ({
         </Text>
         <Box
           borderColor={BoxBorderColor.BorderMuted}
-          className="w-full h-px border border-b-0"
+          className="w-full h-[1px] border border-b-0"
         ></Box>
       </Box>
       <FormTextField
@@ -714,7 +714,7 @@ const ClaimsForm = ({
         </Text>
         <Box
           borderColor={BoxBorderColor.BorderMuted}
-          className="w-full h-px border border-b-0"
+          className="w-full h-[1px] border border-b-0"
         ></Box>
       </Box>
       <AccountSelector
