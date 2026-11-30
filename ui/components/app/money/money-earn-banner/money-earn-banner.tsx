@@ -115,7 +115,7 @@ export const MoneyEarnBanner = ({ token }: MoneyEarnBannerProps) => {
       className="cursor-pointer rounded-xl"
       onClick={onBannerClick}
     >
-      <Box className="relative h-[72px] w-[72px] shrink-0 overflow-hidden">
+      <Box className="relative size-[72px] shrink-0 overflow-hidden">
         {sourceTokenImage ? (
           <img
             src={sourceTokenImage.src}
