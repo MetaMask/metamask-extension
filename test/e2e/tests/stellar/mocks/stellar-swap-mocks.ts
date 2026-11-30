@@ -2,6 +2,10 @@
 import { cloneDeep } from 'lodash';
 import { MockedEndpoint, Mockttp } from 'mockttp';
 import {
+  bridgeGetTokensPopular,
+  bridgeGetTokensSearch,
+} from '../../../mock-response-data/api-responses';
+import {
   getProductionRemoteFlagApiResponse,
   getRegistryEntry,
 } from '../../../feature-flags';
@@ -279,34 +283,18 @@ const MOCK_STELLAR_SWAP_TOKENS = [
 ];
 
 /**
- * Mocks bridge token search/popular lists for Stellar Swap.
+ * Mocks bridge token search/popular lists for Stellar Swap via the shared
+ * endpoint definitions from `mock-response-data/api-responses`.
  *
  * @param mockServer - Mockttp server.
  */
 export async function mockBridgeGetStellarTokens(
   mockServer: Mockttp,
 ): Promise<MockedEndpoint[]> {
-  const searchEndpoint = await mockServer
-    .forPost(/getTokens\/search/u)
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        pageInfo: {
-          hasNextPage: false,
-          endCursor: null,
-        },
-        data: MOCK_STELLAR_SWAP_TOKENS,
-      },
-    }));
-
-  const popularEndpoint = await mockServer
-    .forPost(/getTokens\/popular/u)
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: MOCK_STELLAR_SWAP_TOKENS,
-    }));
-
-  return [searchEndpoint, popularEndpoint];
+  return [
+    await bridgeGetTokensSearch.mock(mockServer, MOCK_STELLAR_SWAP_TOKENS),
+    await bridgeGetTokensPopular.mock(mockServer, MOCK_STELLAR_SWAP_TOKENS),
+  ];
 }
 
 /**
