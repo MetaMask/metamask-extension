@@ -16,7 +16,6 @@ jest.mock('../../../store/actions', () => {
     setTokenNetworkFilter: jest.fn(),
     updateSlides: jest.fn(),
     removeSlide: jest.fn(),
-    addImportedTokens: jest.fn(),
   };
 });
 
@@ -52,6 +51,7 @@ const render = (
     activeTab: mockState.activeTab,
     metamask: {
       ...mockState.metamask,
+      useExternalServices: true,
       remoteFeatureFlags: { assetsDefiPositionsEnabled: true }, // this to be removed when the feature flag is removed
       preferences: {
         ...mockState.metamask.preferences,
@@ -89,6 +89,22 @@ describe('AccountOverviewEth', () => {
     expect(queryByTestId('account-overview__asset-tab')).toBeInTheDocument();
     expect(queryByTestId('account-overview__nfts-tab')).toBeInTheDocument();
     expect(queryByTestId('account-overview__defi-tab')).toBeInTheDocument();
+  });
+
+  it('hides the DeFi tab when Basic Functionality is off', () => {
+    const { queryByTestId } = render(
+      {
+        setBasicFunctionalityModalOpen: jest.fn(),
+        onSupportLinkClick: jest.fn(),
+      },
+      {
+        useExternalServices: false,
+      },
+    );
+
+    expect(queryByTestId('account-overview__asset-tab')).toBeInTheDocument();
+    expect(queryByTestId('account-overview__nfts-tab')).toBeInTheDocument();
+    expect(queryByTestId('account-overview__defi-tab')).not.toBeInTheDocument();
   });
 
   it('hides the DeFi tab when DeFi positions are disabled', () => {

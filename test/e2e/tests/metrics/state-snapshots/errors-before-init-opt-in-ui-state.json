@@ -36,6 +36,7 @@
       "eventsConfig": "object",
       "marketingCampaignCookieId": null,
       "marketingConsentDecisionMade": "boolean",
+      "marketingConsentSyncPending": "boolean",
       "optedIn": true,
       "optedInToMarketing": "boolean"
     },
@@ -199,9 +200,6 @@
       "onboardingJourneyEnded": true,
       "seedPhraseBackedUp": null
     },
-    "PPOMController": {
-      "storageMetadata": "object"
-    },
     "PasskeyController": {
       "passkeyRecord": null
     },
@@ -243,6 +241,7 @@
         "hideZeroBalanceTokens": false,
         "isBasicFunctionalityConsolidatedEnabled": "boolean",
         "privacyMode": "boolean",
+        "shouldShowSupportConsent": "boolean",
         "showConfirmationAdvancedDetails": false,
         "showDefaultAddress": "boolean",
         "showExtensionInFullSizeView": false,
@@ -254,6 +253,7 @@
         "skipDeepLinkInterstitial": "boolean",
         "smartTransactionsMigrationApplied": "boolean",
         "smartTransactionsOptInStatus": true,
+        "supportDataSharingPreference": null,
         "tdpChartIndicators": "object",
         "tdpChartInterval": "string",
         "tdpChartType": "number",
@@ -352,9 +352,6 @@
       "transactionBatches": "object",
       "transactions": "object"
     },
-    "UserOperationController": {
-      "userOperations": "object"
-    },
     "UserStorageController": {
       "isAccountSyncingEnabled": true,
       "isBackupAndSyncEnabled": true,
@@ -365,6 +362,6 @@
   },
   "meta": {
     "storageKind": "split",
-    "version": 235
+    "version": 238
   }
 }

@@ -380,6 +380,24 @@ describe('Actions', () => {
     });
   });
 
+  describe('checkFirstTimeInteraction', () => {
+    it('requests the interaction check through the legacy service messenger', async () => {
+      const request = { chainId: 1, from: '0x123', to: '0x456' };
+      background.messengerCall.resolves(true);
+      setBackgroundConnection(background);
+
+      const result = await actions.checkFirstTimeInteraction(request);
+
+      expect(result).toBe(true);
+      expect(
+        background.messengerCall.calledOnceWithExactly(
+          'LegacyBackgroundApiService:checkFirstTimeInteraction',
+          [request],
+        ),
+      ).toBe(true);
+    });
+  });
+
   describe('createAndBackupSeedPhrase', () => {
     afterEach(() => {
       sinon.restore();
@@ -2190,6 +2208,24 @@ describe('Actions', () => {
     });
   });
 
+  describe('backupUserData', () => {
+    it('requests the backup from LegacyBackgroundApiService', async () => {
+      const backup = { fileName: 'MetaMaskUserData.json', data: '{}' };
+      background.messengerCall.resolves(backup);
+      setBackgroundConnection(background);
+
+      const result = await actions.backupUserData();
+
+      expect(result).toStrictEqual(backup);
+      expect(
+        background.messengerCall.calledOnceWithExactly(
+          'LegacyBackgroundApiService:backupUserData',
+          [],
+        ),
+      ).toBe(true);
+    });
+  });
+
   describe('#updateTransaction', () => {
     const txParams = {
       from: '0x1',
@@ -2625,62 +2661,6 @@ describe('Actions', () => {
           decimals: 18,
           networkClientId: 'networkClientId1',
         }),
-      );
-
-      expect(store.getActions()).toStrictEqual(expectedActions);
-    });
-  });
-
-  describe('#ignoreTokens', () => {
-    afterEach(() => {
-      sinon.restore();
-    });
-
-    it('calls ignoreTokens in background', async () => {
-      const store = mockStore();
-
-      const messengerCallStub = sinon
-        .stub()
-        .withArgs('LegacyBackgroundApiService:ignoreTokens', [
-          ['0x0000001'],
-          null,
-        ])
-        .resolves();
-      setBackgroundConnection({
-        messengerCall: messengerCallStub,
-        getStatePatches: sinon.stub().resolves([]),
-      });
-
-      await store.dispatch(
-        actions.ignoreTokens({ tokensToIgnore: '0x0000001' }),
-      );
-      expect(
-        messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:ignoreTokens',
-          [['0x0000001'], null],
-        ),
-      ).toBe(true);
-    });
-
-    it('hides loading indicator when ignoreTokens in background fails', async () => {
-      const store = mockStore();
-
-      const messengerCallStub = sinon
-        .stub()
-        .withArgs('LegacyBackgroundApiService:ignoreTokens', sinon.match.array)
-        .rejects(new Error('error'));
-      setBackgroundConnection({
-        messengerCall: messengerCallStub,
-        getStatePatches: sinon.stub().resolves([]),
-      });
-
-      const expectedActions = [
-        { type: 'SHOW_LOADING_INDICATION', payload: undefined },
-        { type: 'HIDE_LOADING_INDICATION' },
-      ];
-
-      await store.dispatch(
-        actions.ignoreTokens({ tokensToIgnore: '0x0000001' }),
       );
 
       expect(store.getActions()).toStrictEqual(expectedActions);
@@ -6690,28 +6670,6 @@ describe('Actions', () => {
         messengerCallStub.calledOnceWithExactly(
           'NotificationServicesController:disableNotificationServices',
           [],
-        ),
-      ).toBe(true);
-    });
-  });
-
-  describe('addImportedTokens', () => {
-    it('forwards imported tokens through the messenger', async () => {
-      const store = mockStore();
-      const messengerCallStub = sinon.stub().resolves();
-      setBackgroundConnection({
-        messengerCall: messengerCallStub,
-        getStatePatches: sinon.stub().resolves([]),
-      });
-
-      await store.dispatch(
-        actions.addImportedTokens([{ address: '0x123' }], 'mainnet'),
-      );
-
-      expect(
-        messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:addImportedTokens',
-          [[{ address: '0x123' }], 'mainnet'],
         ),
       ).toBe(true);
     });

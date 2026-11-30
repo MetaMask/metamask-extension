@@ -1,92 +1,124 @@
-import { cloneDeep } from 'lodash';
-import { migrate, version } from './236';
+import migrate, { version } from './236';
 
-const VERSION = version;
-const PREVIOUS_VERSION = VERSION - 1;
+/*eslint accessor-pairs: ["error", { "setWithoutGet": false }]*/
+/*eslint no-empty-function: ["error", { "allow": ["setters"] }]*/
 
-type VersionedData = {
-  meta: { version: number };
-  data: Record<string, unknown>;
-};
+const PPOM_DB_NAME = 'PPOMDB';
 
-const removedControllerStateKeys = [
-  'AccountTracker',
-  'CurrencyController',
-  'MultichainAssetsRatesController',
-  'MultichainBalancesController',
-  'TokenBalancesController',
-  'TokenListController',
-  'TokenRatesController',
-];
+describe(`migration #${version}`, () => {
+  let deleteDbMock: jest.Mock;
 
-describe(`migration #${VERSION}`, () => {
-  it('bumps the version', async () => {
-    const oldStorage: VersionedData = {
-      meta: { version: PREVIOUS_VERSION },
-      data: {},
-    };
-
-    const versionedData = cloneDeep(oldStorage);
-    await migrate(versionedData, new Set<string>());
-
-    expect(versionedData.meta.version).toBe(VERSION);
-  });
-
-  it('deletes state for removed legacy asset controllers', async () => {
-    const oldStorage: VersionedData = {
-      meta: { version: PREVIOUS_VERSION },
-      data: Object.fromEntries(
-        removedControllerStateKeys.map((controllerName) => [
-          controllerName,
-          { legacy: true },
-        ]),
-      ),
-    };
-    oldStorage.data.OtherController = { retained: true };
-
-    const versionedData = cloneDeep(oldStorage);
-    const changedControllers = new Set<string>();
-    await migrate(versionedData, changedControllers);
-
-    expect(versionedData.data).toStrictEqual({
-      OtherController: { retained: true },
+  beforeEach(() => {
+    deleteDbMock = jest.fn().mockReturnValue({
+      set onsuccess(handler: () => void) {
+        handler();
+      },
+      set onerror(_handler: () => void) {},
+      set onblocked(_handler: () => void) {},
     });
-    expect(changedControllers).toStrictEqual(
-      new Set(removedControllerStateKeys),
-    );
+
+    Object.defineProperty(globalThis, 'indexedDB', {
+      value: { deleteDatabase: deleteDbMock },
+      writable: true,
+      configurable: true,
+    });
   });
 
-  it('retains TokensController state for ASSETS-3346 metadata healing', async () => {
-    const oldStorage: VersionedData = {
-      meta: { version: PREVIOUS_VERSION },
+  afterEach(() => {
+    // @ts-expect-error Cleaning up global mock
+    delete globalThis.indexedDB;
+  });
+
+  it('bumps the state version', async () => {
+    const state = { meta: { version: version - 1 }, data: {} };
+    await migrate(state, new Set());
+    expect(state.meta.version).toBe(version);
+  });
+
+  it('removes PPOMController from state', async () => {
+    const state = {
+      meta: { version: version - 1 },
       data: {
-        TokensController: {
-          allTokens: { '0x1': {} },
+        PPOMController: {
+          versionInfo: [{ name: 'blob', chainId: '0x1' }],
+          storageMetadata: [],
         },
+        OtherController: { kept: true },
       },
     };
+    const changedKeys = new Set<string>();
+    await migrate(state, changedKeys);
 
-    const versionedData = cloneDeep(oldStorage);
-    const changedControllers = new Set<string>();
-    await migrate(versionedData, changedControllers);
-
-    expect(versionedData.data).toStrictEqual(oldStorage.data);
-    expect(changedControllers.size).toBe(0);
+    expect(state.data.PPOMController).toBeUndefined();
+    expect(state.data.OtherController).toStrictEqual({ kept: true });
+    expect(changedKeys).toStrictEqual(new Set(['PPOMController']));
   });
 
-  it('does nothing when removed controller state is missing', async () => {
-    const oldStorage: VersionedData = {
-      meta: { version: PREVIOUS_VERSION },
-      data: {
-        OtherController: { retained: true },
-      },
+  it('is a no-op for state when PPOMController is absent', async () => {
+    const state = {
+      meta: { version: version - 1 },
+      data: { OtherController: { kept: true } },
     };
+    const changedKeys = new Set<string>();
+    await migrate(state, changedKeys);
 
-    const versionedData = cloneDeep(oldStorage);
-    const changedControllers = new Set<string>();
-    await migrate(versionedData, changedControllers);
+    expect(state.data).toStrictEqual({ OtherController: { kept: true } });
+    expect(changedKeys.size).toBe(0);
+  });
 
-    expect(versionedData.data).toStrictEqual(oldStorage.data);
-    expect(changedControllers.size).toBe(0);
+  it('deletes the PPOMDB IndexedDB database', async () => {
+    const state = { meta: { version: version - 1 }, data: {} };
+    await migrate(state, new Set());
+
+    expect(deleteDbMock).toHaveBeenCalledWith(PPOM_DB_NAME);
+  });
+
+  it('does not throw when IndexedDB deletion fails', async () => {
+    deleteDbMock.mockReturnValue({
+      set onsuccess(_handler: () => void) {},
+      set onerror(handler: () => void) {
+        handler();
+      },
+      set onblocked(_handler: () => void) {},
+    });
+
+    const state = {
+      meta: { version: version - 1 },
+      data: { PPOMController: {} },
+    };
+    const changedKeys = new Set<string>();
+
+    await expect(migrate(state, changedKeys)).resolves.toBeUndefined();
+    expect(state.data.PPOMController).toBeUndefined();
+    expect(changedKeys).toStrictEqual(new Set(['PPOMController']));
+  });
+
+  it('does not throw when IndexedDB deletion is blocked', async () => {
+    deleteDbMock.mockReturnValue({
+      set onsuccess(_handler: () => void) {},
+      set onerror(_handler: () => void) {},
+      set onblocked(handler: () => void) {
+        handler();
+      },
+    });
+
+    const state = { meta: { version: version - 1 }, data: {} };
+
+    await expect(migrate(state, new Set())).resolves.toBeUndefined();
+  });
+
+  it('does not throw when indexedDB is unavailable', async () => {
+    // @ts-expect-error Simulating missing indexedDB
+    delete globalThis.indexedDB;
+
+    const state = {
+      meta: { version: version - 1 },
+      data: { PPOMController: { storageMetadata: [] } },
+    };
+    const changedKeys = new Set<string>();
+
+    await expect(migrate(state, changedKeys)).resolves.toBeUndefined();
+    expect(state.data.PPOMController).toBeUndefined();
+    expect(changedKeys).toStrictEqual(new Set(['PPOMController']));
   });
 });

@@ -32,7 +32,6 @@ import {
   NetworkEnablementControllerState,
   NetworkEnablementControllerStateChangeEvent,
 } from '@metamask/network-enablement-controller';
-import { SelectedNetworkControllerGetNetworkClientIdForDomainAction } from '@metamask/selected-network-controller';
 import {
   add0x,
   bytesToHex,
@@ -104,6 +103,7 @@ import { QrKeyring as QrKeyringV2 } from '@metamask/eth-qr-keyring/v2';
 import { KeyringType } from '@metamask/keyring-api/v2';
 import { normalize } from '@metamask/eth-sig-util';
 import {
+  getAccountAddressRelationship,
   TransactionContainerType,
   TransactionControllerAddTransactionAction,
   TransactionControllerAddTransactionBatchAction,
@@ -273,7 +273,10 @@ import {
   ShieldControllerStopAction,
 } from '@metamask/shield-controller';
 import { ClaimsControllerClearStateAction } from '@metamask/claims-controller';
-import { AddressBookControllerClearAction } from '@metamask/address-book-controller';
+import {
+  AddressBookControllerClearAction,
+  AddressBookControllerGetStateAction,
+} from '@metamask/address-book-controller';
 import {
   GasFeeControllerDisableNonRPCGasFeeApisAction,
   GasFeeControllerEnableNonRPCGasFeeApisAction,
@@ -320,7 +323,6 @@ import {
   MetaMetricsEventName,
 } from '../../../shared/constants/metametrics';
 import { restrictKeyringForDeviceRead } from '../lib/hardware-device-read-keyring';
-import type { UsePPOMAction } from '../lib/ppom/ppom-util';
 import {
   OnboardingControllerGetIsSocialLoginFlowAction,
   OnboardingControllerResetOnboardingAction,
@@ -411,6 +413,7 @@ import {
   LatticeKeyringV2,
   LatticeCreateAccountOptions,
 } from '../lib/offscreen-bridge/lattice-keyring-v2';
+import { prependZero } from '../../../shared/lib/string-utils';
 import type {
   SentryTracingServiceBufferedEndTraceAction,
   SentryTracingServiceBufferedTraceAction,
@@ -486,7 +489,6 @@ type TokenStandardAndDetails = {
  */
 const MESSENGER_EXPOSED_METHODS = [
   'acceptPermissionsRequest',
-  'addImportedTokens',
   'addNetwork',
   'addPermittedAccount',
   'addPermittedAccounts',
@@ -497,10 +499,12 @@ const MESSENGER_EXPOSED_METHODS = [
   'addTransactionAndWaitForPublish',
   'applyTransactionContainersExisting',
   'attemptLedgerTransportCreation',
+  'backupUserData',
   'captureTestError',
   'changePassword',
   'changePasswordWithPasskeyVerification',
   'checkDelegationDisabled',
+  'checkFirstTimeInteraction',
   'checkHardwareStatus',
   'checkIsSeedlessPasswordOutdated',
   'connectHardware',
@@ -535,7 +539,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'getTrezorFeatures',
   'handleDefiReferral',
   'handleDefiReferralOnPermittedAccountsAdded',
-  'ignoreTokens',
   'importAccountWithStrategy',
   'importMnemonicToVault',
   'isPublicEndpointUrl',
@@ -616,6 +619,7 @@ type AllowedActions =
   | AccountsControllerSetSelectedAccountAction
   | AccountsControllerUpdateAccountsAction
   | AddressBookControllerClearAction
+  | AddressBookControllerGetStateAction
   | ApprovalControllerAcceptRequestAction
   | ApprovalControllerAddAction
   | ApprovalControllerAddAndShowApprovalRequestAction
@@ -744,7 +748,6 @@ type AllowedActions =
   | SeedlessOnboardingControllerSyncLatestGlobalPasswordAction
   | SeedlessOnboardingControllerUpdateBackupMetadataStateAction
   | SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction
-  | SelectedNetworkControllerGetNetworkClientIdForDomainAction
   | GetSignatureState
   | ShieldControllerClearStateAction
   | ShieldControllerStartAction
@@ -767,7 +770,6 @@ type AllowedActions =
   | TransactionControllerUpdateEditableParamsAction
   | TransactionControllerUpdateSecurityAlertResponseAction
   | TransactionControllerWipeTransactionsAction
-  | UsePPOMAction
   | UserOperationControllerAddUserOperationFromTransactionAction
   | UserOperationControllerStartPollingByNetworkClientIdAction;
 
@@ -931,15 +933,10 @@ export class LegacyBackgroundApiService {
   /**
    * Sets the selected currency on the AssetsController.
    *
-   * The controller action is synchronous. This still returns a promise because
-   * the legacy background API invokes it through the messenger, which callers
-   * await.
-   *
    * @param currencyCode - The currency code to set as the current currency.
    */
-  setCurrentCurrency(currencyCode: SupportedCurrency): Promise<void> {
+  async setCurrentCurrency(currencyCode: SupportedCurrency): Promise<void> {
     this.#messenger.call('AssetsController:setSelectedCurrency', currencyCode);
-    return Promise.resolve();
   }
 
   /**
@@ -1013,85 +1010,6 @@ export class LegacyBackgroundApiService {
         ...(image ? { iconUrl: image } : {}),
       },
     );
-  }
-
-  /**
-   * Imports tokens as custom assets on the AssetsController for the currently
-   * selected account.
-   *
-   * @param tokensToImport - The tokens to import.
-   * @param networkClientId - The ID of the network client the tokens are on.
-   * Defaults to the selected network client.
-   */
-  async addImportedTokens(
-    tokensToImport: Token[],
-    networkClientId?: string | null,
-  ): Promise<void> {
-    const selectedAccount = this.#messenger.call(
-      'AccountsController:getSelectedAccount',
-    );
-    const chainId = this.#getChainIdForNetworkClient(networkClientId);
-
-    await Promise.all(
-      (tokensToImport ?? []).map(async (token) => {
-        const assetId = toAssetId(token.address, chainId);
-        if (!assetId) {
-          return;
-        }
-        await this.#messenger.call(
-          'AssetsController:addCustomAsset',
-          selectedAccount.id,
-          assetId,
-          {
-            address: token.address,
-            symbol: token.symbol,
-            name: token.name ?? token.symbol,
-            decimals: token.decimals,
-            chainId,
-            ...(token.image ? { iconUrl: token.image } : {}),
-            ...(token.aggregators ? { aggregators: token.aggregators } : {}),
-          },
-        );
-      }),
-    );
-  }
-
-  /**
-   * Hides tokens on the AssetsController.
-   *
-   * @param tokensToIgnore - The token contract addresses to hide.
-   * @param networkClientId - The ID of the network client the tokens are on.
-   * Defaults to the selected network client.
-   */
-  async ignoreTokens(
-    tokensToIgnore: string[],
-    networkClientId?: string | null,
-  ): Promise<void> {
-    const chainId = this.#getChainIdForNetworkClient(networkClientId);
-    const addresses = Array.isArray(tokensToIgnore)
-      ? tokensToIgnore
-      : [tokensToIgnore];
-
-    for (const address of addresses) {
-      const assetId = toAssetId(address, chainId);
-      if (assetId) {
-        this.#messenger.call('AssetsController:hideAsset', assetId);
-      }
-    }
-  }
-
-  #getChainIdForNetworkClient(networkClientId?: string | null): Hex {
-    const resolvedNetworkClientId =
-      networkClientId ??
-      this.#messenger.call('NetworkController:getState')
-        .selectedNetworkClientId;
-    const {
-      configuration: { chainId },
-    } = this.#messenger.call(
-      'NetworkController:getNetworkClientById',
-      resolvedNetworkClientId,
-    );
-    return chainId;
   }
 
   /**
@@ -4264,10 +4182,13 @@ export class LegacyBackgroundApiService {
 
       // Only emit a span when discovery actually created accounts.
       if (result.length > 0) {
+        // Discovery runs after onboarding or an SRP import, often detached from
+        // the request that triggered it, and no caller context reaches here.
         trace({
           name: TraceName.DiscoverAccounts,
           op: TraceOperation.AccountDiscover,
           startTime,
+          root: true,
         });
         endTrace({
           name: TraceName.DiscoverAccounts,
@@ -4805,25 +4726,6 @@ export class LegacyBackgroundApiService {
 
     if (hasPendingApproval) {
       return;
-    }
-
-    // If the partner requires a specific chain and user's chain doesn't match,
-    // return early to avoid the referral code potentially not being applied.
-    // Don't write any account status so that the prompt can show on the next
-    // trigger (NewConnection or OnNavigateConnectedTab) once the user has switched chain
-    if (partner.requiredChainId) {
-      const networkClientId = this.#messenger.call(
-        'SelectedNetworkController:getNetworkClientIdForDomain',
-        partner.origin,
-      );
-      const networkConfig = this.#messenger.call(
-        'NetworkController:getNetworkConfigurationByNetworkClientId',
-        networkClientId,
-      );
-      const currentChainId = networkConfig?.chainId;
-      if (currentChainId !== partner.requiredChainId) {
-        return;
-      }
     }
 
     const { activePermittedAddressOverride } = options;
@@ -5579,5 +5481,67 @@ export class LegacyBackgroundApiService {
     }
 
     return analyticsId;
+  }
+
+  /**
+   * Determines whether the sender has no prior interaction with an address.
+   *
+   * Missing relationship data and request failures remain unknown so callers
+   * can distinguish them from a confirmed first interaction.
+   *
+   * @param request - The chain, sender, and recipient to check.
+   * @param request.chainId - The numeric chain ID.
+   * @param request.from - The sender address.
+   * @param request.to - The recipient address.
+   * @returns Whether this is the first interaction, or undefined if unknown.
+   */
+  // TODO: Move this to `transaction-controller` and expose as a messenger
+  // action.
+  async checkFirstTimeInteraction(request: {
+    chainId: number;
+    from: string;
+    to: string;
+  }): Promise<boolean | undefined> {
+    try {
+      const result = await getAccountAddressRelationship(request);
+      return result.count === undefined ? undefined : result.count === 0;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Creates a JSON backup of the user's preferences, accounts, address book,
+   * and network configurations for download from the UI.
+   *
+   * @returns The backup filename and serialized data.
+   */
+  backupUserData(): { fileName: string; data: string } {
+    const preferences = this.#messenger.call('PreferencesController:getState');
+    const { internalAccounts } = this.#messenger.call(
+      'AccountsController:getState',
+    );
+    const addressBook = this.#messenger.call('AddressBookController:getState');
+    const { networkConfigurationsByChainId } = this.#messenger.call(
+      'NetworkController:getState',
+    );
+
+    const data = JSON.stringify({
+      preferences: { ...preferences },
+      internalAccounts: { internalAccounts },
+      addressBook: { ...addressBook },
+      network: { networkConfigurationsByChainId },
+    });
+
+    const date = new Date();
+    const prefixZero = (num: number): string => prependZero(num, 2);
+
+    const userDataFileName = `MetaMaskUserData.${date.getFullYear()}_${prefixZero(
+      date.getMonth() + 1,
+    )}_${prefixZero(date.getDay())}_${prefixZero(date.getHours())}_${prefixZero(
+      date.getMinutes(),
+    )}_${prefixZero(date.getDay())}.json`;
+
+    return { fileName: userDataFileName, data };
   }
 }

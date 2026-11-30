@@ -1,4 +1,6 @@
 import { Mutex } from 'async-mutex';
+import nock from 'nock';
+import { it as jestIt } from '@jest/globals';
 import {
   AnalyticsController,
   type AnalyticsControllerInitialState,
@@ -66,7 +68,7 @@ import { createSentryError } from '../../../shared/lib/error';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
-import { TraceName, TraceOperation } from '../../../shared/lib/trace';
+import { trace, TraceName, TraceOperation } from '../../../shared/lib/trace';
 import { PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS } from '../../../shared/constants/passkey';
 import { DecodedTransactionDataSource } from '../../../shared/types/transaction-decode';
 import { enforceSimulations } from '../lib/transaction/containers/enforced-simulations';
@@ -299,143 +301,6 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         expect(addCustomAssetHandler).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('addImportedTokens', () => {
-    const tokens = [
-      {
-        address: '0x6b175474e89094c44da98b954eedeac495271d0f',
-        symbol: 'DAI',
-        name: 'Dai Stablecoin',
-        decimals: 18,
-        image: 'https://example.com/dai.png',
-        aggregators: ['CoinGecko'],
-      },
-      {
-        address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
-        symbol: 'USDC',
-        decimals: 6,
-      },
-    ];
-
-    it('adds each token as a custom asset via the AssetsController', async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'AccountsController:getSelectedAccount',
-          jest.fn().mockReturnValue({ id: 'account-1' }),
-        );
-        const getNetworkClientById = jest
-          .fn()
-          .mockReturnValue({ configuration: { chainId: '0x1' } });
-        rootMessenger.registerActionHandler(
-          'NetworkController:getNetworkClientById',
-          getNetworkClientById,
-        );
-        const addCustomAssetHandler = jest.fn();
-        rootMessenger.registerActionHandler(
-          'AssetsController:addCustomAsset',
-          addCustomAssetHandler,
-        );
-
-        await rootMessenger.call(
-          'LegacyBackgroundApiService:addImportedTokens',
-          tokens,
-          'mainnet',
-        );
-
-        expect(getNetworkClientById).toHaveBeenCalledWith('mainnet');
-        expect(addCustomAssetHandler).toHaveBeenCalledTimes(2);
-        expect(addCustomAssetHandler).toHaveBeenCalledWith(
-          'account-1',
-          toAssetId(tokens[0].address, '0x1'),
-          {
-            address: tokens[0].address,
-            symbol: 'DAI',
-            name: 'Dai Stablecoin',
-            decimals: 18,
-            chainId: '0x1',
-            iconUrl: tokens[0].image,
-            aggregators: ['CoinGecko'],
-          },
-        );
-        expect(addCustomAssetHandler).toHaveBeenCalledWith(
-          'account-1',
-          toAssetId(tokens[1].address, '0x1'),
-          {
-            address: tokens[1].address,
-            symbol: 'USDC',
-            name: 'USDC',
-            decimals: 6,
-            chainId: '0x1',
-          },
-        );
-      });
-    });
-
-    it('uses the selected network client when none is provided', async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'AccountsController:getSelectedAccount',
-          jest.fn().mockReturnValue({ id: 'account-1' }),
-        );
-        rootMessenger.registerActionHandler(
-          'NetworkController:getState',
-          jest.fn().mockReturnValue({ selectedNetworkClientId: 'linea' }),
-        );
-        const getNetworkClientById = jest
-          .fn()
-          .mockReturnValue({ configuration: { chainId: '0xe708' } });
-        rootMessenger.registerActionHandler(
-          'NetworkController:getNetworkClientById',
-          getNetworkClientById,
-        );
-        rootMessenger.registerActionHandler(
-          'AssetsController:addCustomAsset',
-          jest.fn(),
-        );
-
-        await rootMessenger.call(
-          'LegacyBackgroundApiService:addImportedTokens',
-          [tokens[1]],
-        );
-
-        expect(getNetworkClientById).toHaveBeenCalledWith('linea');
-      });
-    });
-  });
-
-  describe('ignoreTokens', () => {
-    it('hides each token via the AssetsController', async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'NetworkController:getNetworkClientById',
-          jest.fn().mockReturnValue({ configuration: { chainId: '0x1' } }),
-        );
-        const hideAssetHandler = jest.fn();
-        rootMessenger.registerActionHandler(
-          'AssetsController:hideAsset',
-          hideAssetHandler,
-        );
-        const addresses = [
-          '0x6b175474e89094c44da98b954eedeac495271d0f',
-          '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
-        ];
-
-        await rootMessenger.call(
-          'LegacyBackgroundApiService:ignoreTokens',
-          addresses,
-          'mainnet',
-        );
-
-        expect(hideAssetHandler).toHaveBeenCalledTimes(2);
-        expect(hideAssetHandler).toHaveBeenCalledWith(
-          toAssetId(addresses[0], '0x1'),
-        );
-        expect(hideAssetHandler).toHaveBeenCalledWith(
-          toAssetId(addresses[1], '0x1'),
-        );
       });
     });
   });
@@ -6633,6 +6498,34 @@ describe('LegacyBackgroundApiService', () => {
         expect(counts).toStrictEqual({ Bitcoin: 1, Solana: 1, Tron: 1 });
       });
     });
+
+    it('roots the Discover Accounts trace when accounts are discovered', async () => {
+      await withService(async ({ rootMessenger, service }) => {
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          jest.fn().mockReturnValue({
+            keyrings: [{ metadata: { id: 'kr1' } }],
+          }),
+        );
+        rootMessenger.registerActionHandler(
+          'MultichainAccountService:getMultichainAccountWallet',
+          jest.fn().mockReturnValue({
+            discoverAccounts: jest
+              .fn()
+              .mockResolvedValue([{ type: SolAccountType.DataAccount }]),
+          }),
+        );
+
+        await service.discoverAndCreateAccounts();
+
+        expect(jest.mocked(trace)).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: TraceName.DiscoverAccounts,
+            root: true,
+          }),
+        );
+      });
+    });
   });
 
   describe('isRelaySupported', () => {
@@ -6656,7 +6549,6 @@ describe('LegacyBackgroundApiService', () => {
   describe('DeFi referral', () => {
     const HYPERLIQUID = DEFI_REFERRAL_PARTNERS[DefiReferralPartner.Hyperliquid];
     const GMX = DEFI_REFERRAL_PARTNERS[DefiReferralPartner.GMX];
-    const VARIATIONAL = DEFI_REFERRAL_PARTNERS[DefiReferralPartner.Variational];
     const mockTabId = 140;
     const mockPermittedAccount = '0x123';
     const mockPermittedAccounts = [mockPermittedAccount, '0x456'];
@@ -6761,26 +6653,6 @@ describe('LegacyBackgroundApiService', () => {
       rootMessenger.registerActionHandler(
         'NetworkController:getNetworkClientById',
         jest.fn().mockReturnValue({ provider: { request: jest.fn() } }),
-      );
-    }
-
-    /**
-     * Registers the network handlers used by the requiredChainId gate.
-     *
-     * @param rootMessenger - The root messenger to register handlers on.
-     * @param chainId - The active chain ID for the partner's domain.
-     */
-    function registerPartnerNetwork(
-      rootMessenger: RootMessenger,
-      chainId: string,
-    ) {
-      rootMessenger.registerActionHandler(
-        'SelectedNetworkController:getNetworkClientIdForDomain',
-        jest.fn().mockReturnValue('network-client-id'),
-      );
-      rootMessenger.registerActionHandler(
-        'NetworkController:getNetworkConfigurationByNetworkClientId',
-        jest.fn().mockReturnValue({ chainId }),
       );
     }
 
@@ -7471,69 +7343,6 @@ describe('LegacyBackgroundApiService', () => {
               );
 
               expect(checkHyperliquidHasReferralCode).not.toHaveBeenCalled();
-            },
-          );
-        });
-      });
-
-      describe('requiredChainId gate', () => {
-        it('does not proceed when the active chain does not match requiredChainId', async () => {
-          const getPermittedAccounts = jest
-            .fn()
-            .mockResolvedValue(mockPermittedAccounts);
-          await withService(
-            { options: { getPermittedAccounts } },
-            async ({ rootMessenger }) => {
-              const handlers = registerReferralHandlers(rootMessenger, {
-                featureFlags: { [DefiReferralPartner.Variational]: true },
-                referrals: { [DefiReferralPartner.Variational]: {} },
-              });
-              registerPartnerNetwork(rootMessenger, '0x1');
-
-              await rootMessenger.call(
-                'LegacyBackgroundApiService:handleDefiReferral',
-                VARIATIONAL,
-                mockTabId,
-                ReferralTriggerType.NewConnection,
-              );
-
-              expect(handlers.add).not.toHaveBeenCalled();
-              expect(handlers.addReferralPassedAccount).not.toHaveBeenCalled();
-            },
-          );
-        });
-
-        it('proceeds when the active chain matches requiredChainId', async () => {
-          const getPermittedAccounts = jest
-            .fn()
-            .mockResolvedValue(mockPermittedAccounts);
-          await withService(
-            { options: { getPermittedAccounts } },
-            async ({ rootMessenger }) => {
-              const handlers = registerReferralHandlers(rootMessenger, {
-                featureFlags: { [DefiReferralPartner.Variational]: true },
-                referrals: { [DefiReferralPartner.Variational]: {} },
-              });
-              registerPartnerNetwork(rootMessenger, '0xa4b1');
-
-              await rootMessenger.call(
-                'LegacyBackgroundApiService:handleDefiReferral',
-                VARIATIONAL,
-                mockTabId,
-                ReferralTriggerType.NewConnection,
-              );
-
-              expect(handlers.add).toHaveBeenCalledWith({
-                origin: VARIATIONAL.origin,
-                type: VARIATIONAL.approvalType,
-                requestData: {
-                  learnMoreUrl: VARIATIONAL.learnMoreUrl,
-                  partnerId: DefiReferralPartner.Variational,
-                  partnerName: VARIATIONAL.name,
-                  selectedAddress: mockPermittedAccount,
-                },
-                shouldShowRequest: true,
-              });
             },
           );
         });
@@ -8875,6 +8684,88 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
   });
+
+  describe('checkFirstTimeInteraction', () => {
+    jestIt.each([
+      [0, true],
+      [1, false],
+      [undefined, undefined],
+    ])('returns %s interactions as %s', async (count, expected) => {
+      await withService(async ({ rootMessenger }) => {
+        const scope = nock('https://accounts.api.cx.metamask.io')
+          .get('/v1/networks/1/accounts/0x123/relationships/0x456')
+          .reply(200, count === undefined ? {} : { count });
+
+        const result = await rootMessenger.call(
+          'LegacyBackgroundApiService:checkFirstTimeInteraction',
+          { chainId: 1, from: '0x123', to: '0x456' },
+        );
+
+        expect(result).toBe(expected);
+        expect(scope.isDone()).toBe(true);
+      });
+    });
+
+    it('returns undefined when the relationship request fails', async () => {
+      await withService(async ({ rootMessenger }) => {
+        const scope = nock('https://accounts.api.cx.metamask.io')
+          .get('/v1/networks/1/accounts/0x123/relationships/0x456')
+          .replyWithError('Request failed');
+
+        const result = await rootMessenger.call(
+          'LegacyBackgroundApiService:checkFirstTimeInteraction',
+          { chainId: 1, from: '0x123', to: '0x456' },
+        );
+
+        expect(result).toBeUndefined();
+        expect(scope.isDone()).toBe(true);
+      });
+    });
+  });
+
+  describe('backupUserData', () => {
+    it('returns a JSON backup of preferences, accounts, address book, and networks', async () => {
+      const preferences = { theme: 'dark' };
+      const internalAccounts = { accounts: {}, selectedAccount: 'account-1' };
+      const addressBook = { addressBook: { '0x1': {} } };
+      const networkConfigurationsByChainId = { '0x1': { chainId: '0x1' } };
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'PreferencesController:getState',
+          jest.fn().mockReturnValue(preferences),
+        );
+        rootMessenger.registerActionHandler(
+          'AccountsController:getState',
+          jest.fn().mockReturnValue({ internalAccounts }),
+        );
+        rootMessenger.registerActionHandler(
+          'AddressBookController:getState',
+          jest.fn().mockReturnValue(addressBook),
+        );
+        rootMessenger.registerActionHandler(
+          'NetworkController:getState',
+          jest.fn().mockReturnValue({ networkConfigurationsByChainId }),
+        );
+
+        const backup = await rootMessenger.call(
+          'LegacyBackgroundApiService:backupUserData',
+        );
+
+        expect(backup).toMatchObject({
+          fileName: expect.stringMatching(
+            /^MetaMaskUserData\.\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}\.json$/u,
+          ),
+          data: JSON.stringify({
+            preferences,
+            internalAccounts: { internalAccounts },
+            addressBook,
+            network: { networkConfigurationsByChainId },
+          }),
+        });
+      });
+    });
+  });
 });
 
 /**
@@ -8947,7 +8838,7 @@ function getMessenger(
       'NetworkController:findNetworkClientIdByChainId',
       'NetworkController:getNetworkClientById',
       'NetworkController:getNetworkConfigurationByNetworkClientId',
-      'SelectedNetworkController:getNetworkClientIdForDomain',
+      'AddressBookController:getState',
       'NetworkController:getSelectedNetworkClient',
       'NetworkController:addNetwork',
       'NetworkController:setActiveNetwork',
@@ -9092,7 +8983,6 @@ function getMessenger(
       'TransactionController:updateSecurityAlertResponse',
       'UserOperationController:addUserOperationFromTransaction',
       'UserOperationController:startPollingByNetworkClientId',
-      'PPOMController:usePPOM',
       'KeyringController:getKeyringForAccount',
       'SignatureController:getState',
       'AppStateController:getAddressSecurityAlertResponse',
