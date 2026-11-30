@@ -404,7 +404,7 @@
     "@metamask/connectivity-controller": "^1.0.0",
     "@metamask/contract-metadata": "^2.5.0",
     "@metamask/controller-utils": "^13.0.0",
-    "@metamask/core-backend": "^14.1.0",
+    "@metamask/core-backend": "^15.0.0",
     "@metamask/delegation-controller": "^4.0.0",
     "@metamask/delegation-core": "^2.0.0",
     "@metamask/delegation-deployments": "^2.1.0",
