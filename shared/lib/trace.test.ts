@@ -1,5 +1,9 @@
 import * as Sentry from '@sentry/browser';
-import { SPAN_STATUS_ERROR, SPAN_STATUS_OK } from '@sentry/core';
+import {
+  _INTERNAL_setSpanForScope as setSpanForScope,
+  SPAN_STATUS_ERROR,
+  SPAN_STATUS_OK,
+} from '@sentry/core';
 import { it as jestIt } from '@jest/globals';
 import {
   annotateTrace,
@@ -9,7 +13,10 @@ import {
   getSerializedTraceContext,
   getTraceContext,
   withoutTraceContext,
+  IN_FLIGHT_LOST_ATTRIBUTE,
+  IN_FLIGHT_STANDALONE_ATTRIBUTE,
   ONBOARDING_MACHINE_TIME_ATTRIBUTE,
+  OVER_SPAN_LIMIT_ATTRIBUTE,
   serializeTraceContext,
   trace,
   traceBackgroundPoll,
@@ -20,6 +27,13 @@ import {
 const TRACE_ID_MOCK = '4bf92f3577b34da6a3ce929d0e0e4736';
 const SPAN_ID_MOCK = '00f067aa0ba902b7';
 const TRACEPARENT_MOCK = `00-${TRACE_ID_MOCK}-${SPAN_ID_MOCK}-01`;
+
+function resetSentryScopes() {
+  for (const scope of [Sentry.getCurrentScope(), Sentry.getIsolationScope()]) {
+    setSpanForScope(scope, undefined);
+    scope.setPropagationContext(new Sentry.Scope().getPropagationContext());
+  }
+}
 
 jest.replaceProperty(global, 'sentry', {
   withIsolationScope: jest.fn(),
@@ -1625,10 +1639,7 @@ describe('concurrent trace() calls (MetaMask-planning#7523)', () => {
     initRealSentryClient();
   });
 
-  afterEach(() => {
-    Sentry.getCurrentScope().clear();
-    Sentry.getIsolationScope().clear();
-  });
+  afterEach(resetSentryScopes);
 
   describe('when two trace() calls run sequentially', () => {
     it('does not parent the second span under the first', async () => {
@@ -1737,5 +1748,135 @@ describe('concurrent trace() calls (MetaMask-planning#7523)', () => {
         await aPromise;
       }
     });
+  });
+});
+
+describe('children still running when their root ends', () => {
+  // Real SDK: the loss happens in `SentrySpan`'s conversion of the root to a
+  // transaction, which this file's `globalThis.sentry` mock does not model.
+
+  type EnvelopeItem = [{ type: string }, Record<string, unknown>];
+  let client: Sentry.BrowserClient;
+  let sentItems: EnvelopeItem[];
+
+  beforeEach(() => {
+    sentItems = [];
+    client = new Sentry.BrowserClient({
+      dsn: 'https://public@example.ingest.sentry.io/1',
+      transport: () => ({
+        send: (envelope) => {
+          sentItems.push(...(envelope[1] as unknown as EnvelopeItem[]));
+          return Promise.resolve({});
+        },
+        flush: () => Promise.resolve(true),
+      }),
+      stackParser: Sentry.defaultStackParser,
+      integrations: [],
+      tracesSampleRate: 1,
+      traceLifecycle: 'static',
+    });
+    Sentry.getCurrentScope().setClient(client);
+    client.init();
+    globalThis.sentry = { ...Sentry } as typeof globalThis.sentry;
+  });
+
+  afterEach(resetSentryScopes);
+
+  async function flushItems(type: string) {
+    await client.flush(1000);
+    return sentItems
+      .filter(([header]) => header.type === type)
+      .map(([, payload]) => payload);
+  }
+
+  function rootData(transaction: Record<string, unknown>) {
+    return (
+      transaction.contexts as { trace: { data: Record<string, unknown> } }
+    ).trace.data;
+  }
+
+  it('sends a child still running at endTrace once it ends, under its original ids', async () => {
+    const root = trace({
+      name: NAME_MOCK,
+      id: 'root',
+      root: true,
+    }) as Sentry.Span;
+    const child = trace({
+      name: NAME_MOCK,
+      id: 'child',
+      parentContext: root,
+    }) as Sentry.Span;
+
+    endTrace({ name: NAME_MOCK, id: 'root' });
+
+    const [transaction] = await flushItems('transaction');
+    expect(transaction.spans).toStrictEqual([]);
+    expect(rootData(transaction)).toMatchObject({
+      [IN_FLIGHT_STANDALONE_ATTRIBUTE]: 1,
+      [IN_FLIGHT_LOST_ATTRIBUTE]: 0,
+      [OVER_SPAN_LIMIT_ATTRIBUTE]: 0,
+    });
+
+    endTrace({ name: NAME_MOCK, id: 'child' });
+
+    const spans = await flushItems('span');
+    expect(spans).toMatchObject([
+      {
+        items: [
+          {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            span_id: child.spanContext().spanId,
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            trace_id: root.spanContext().traceId,
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            parent_span_id: root.spanContext().spanId,
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('sends a child still running when a trace() callback root settles', async () => {
+    let child: Sentry.Span | undefined;
+
+    await trace({ name: NAME_MOCK, root: true }, async () => {
+      child = Sentry.startInactiveSpan({ name: 'fetch', op: 'http.client' });
+    });
+
+    const [transaction] = await flushItems('transaction');
+    expect(transaction.spans).toStrictEqual([]);
+    expect(rootData(transaction)[IN_FLIGHT_STANDALONE_ATTRIBUTE]).toBe(1);
+
+    child?.end();
+
+    const spans = await flushItems('span');
+    expect(spans).toMatchObject([
+      {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        items: [{ span_id: child?.spanContext().spanId }],
+      },
+    ]);
+  });
+
+  it('records zero, not nothing, when every child had finished', async () => {
+    trace({ name: NAME_MOCK, id: 'root', root: true });
+    trace(
+      {
+        name: NAME_MOCK,
+        parentContext: getTraceContext({ name: NAME_MOCK, id: 'root' }),
+      },
+      () => undefined,
+    );
+
+    endTrace({ name: NAME_MOCK, id: 'root' });
+
+    const [transaction] = await flushItems('transaction');
+    expect(transaction.spans).toHaveLength(1);
+    expect(rootData(transaction)).toMatchObject({
+      [IN_FLIGHT_STANDALONE_ATTRIBUTE]: 0,
+      [IN_FLIGHT_LOST_ATTRIBUTE]: 0,
+      [OVER_SPAN_LIMIT_ATTRIBUTE]: 0,
+    });
+    expect(await flushItems('span')).toStrictEqual([]);
   });
 });

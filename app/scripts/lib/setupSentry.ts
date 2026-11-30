@@ -6,7 +6,7 @@ import type {
   Event as SentryEvent,
   TransactionEvent,
 } from '@sentry/core';
-import { debug as sentrySdkLogger } from '@sentry/core';
+import { debug as sentrySdkLogger, type StartSpanOptions } from '@sentry/core';
 import { cloneDeep, escapeRegExp } from 'lodash';
 import browser from 'webextension-polyfill';
 import { BROWSER_SHUTTING_DOWN_ERROR } from '../../../shared/constants/errors';
@@ -15,11 +15,16 @@ import { isManifestV3 } from '../../../shared/lib/mv3.utils';
 import { getManifestFlags } from '../../../shared/lib/manifestFlags';
 import { getSentryRelease } from '../../../shared/lib/sentry-release';
 import { applySentryRemoteRates } from '../../../shared/lib/sentry-remote-rates';
+import {
+  trackDocumentRouteTrace,
+  trackBackgroundPageload,
+} from '../../../shared/lib/trace';
 import extractEthjsErrorMessage from './extractEthjsErrorMessage';
 import { metaMetricsIntegration } from './sentry-metametrics';
 import {
   BACKEND_TRACE_PROPAGATION_TARGETS,
   consensysTracePropagationIntegration,
+  isClaimedRequest,
 } from './sentry-trace-propagation';
 import {
   getAnalyticsState,
@@ -225,6 +230,7 @@ function getClientOptions(): SentryClientOptions {
         // Pairs with TBT aggregate measurements from performance-observers.ts.
         enableLongAnimationFrame: true,
         shouldCreateSpanForRequest,
+        beforeStartSpan: nameRouteSpanAfterDocument,
       }),
       // v11 separates performance.mark/measure spans from browser tracing.
       Sentry.userTimingIntegration(),
@@ -386,6 +392,8 @@ function setSentryClient(): true {
 
   Sentry.registerSpanErrorInstrumentation();
   Sentry.init(clientOptions);
+  trackBackgroundPageload(Sentry.getClient());
+  trackDocumentRouteTrace(Sentry.getClient());
 
   // Apply remote-flag sample-rate overrides once, post-init; compile-time
   // rates remain the fallback when the flag is absent or malformed.
@@ -440,6 +448,21 @@ export function beforeBreadcrumb(): BeforeBreadcrumbHandler {
 }
 
 /**
+ * Names a pageload or navigation span after the document path (`/home.html`).
+ * The SDK's default name for hash-only navigation does not identify the
+ * extension document.
+ *
+ * @param options - The route span's start options.
+ * @returns The options, named after the document path.
+ */
+export function nameRouteSpanAfterDocument(
+  options: StartSpanOptions,
+): StartSpanOptions {
+  const { pathname } = globalThis.location ?? {};
+  return pathname ? { ...options, name: pathname } : options;
+}
+
+/**
  * Returns whether a span should be created for a given request URL.
  *
  * Filters out high-volume fetches with no per-request diagnostic value:
@@ -451,12 +474,17 @@ export function beforeBreadcrumb(): BeforeBreadcrumbHandler {
  * Never filter a URL matching
  * `BACKEND_TRACE_PROPAGATION_TARGETS` — the SDK propagates the request span's
  * id as the W3C `traceparent` parent, so dropping that span client-side
- * orphans the backend's subtree of the trace.
+ * orphans the backend's subtree of the trace. A claimed request is the
+ * exception: its headers name the claimant (`claimBackendRequests`).
  *
  * @param url - The request URL.
  * @returns Whether to create a span for the request.
  */
 export function shouldCreateSpanForRequest(url: string): boolean {
+  // A claimed request's trace headers name its claimant, not the active span.
+  if (isClaimedRequest(url)) {
+    return false;
+  }
   // Do not create spans for high-volume remote fetches with no per-request
   // diagnostic value: telemetry endpoints (sentry.io, segment.io) and static
   // config files re-fetched on a constant poll cadence (chainid.network chain
