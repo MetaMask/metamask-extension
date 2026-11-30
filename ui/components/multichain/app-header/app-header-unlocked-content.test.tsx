@@ -98,16 +98,8 @@ describe('AppHeaderUnlockedContent trace', () => {
     const menuRef = { current: null } as React.RefObject<HTMLButtonElement>;
     renderWithProvider(<AppHeaderUnlockedContent menuRef={menuRef} />, store);
 
-    const hoverTarget = screen.getByTestId('multichain-address-rows-trigger');
-    fireEvent.mouseEnter(hoverTarget);
-
-    await waitFor(() => {
-      expect(
-        screen.getByTestId('multichain-address-rows-list'),
-      ).toBeInTheDocument();
-    });
-
-    const viewAllButton = screen.getByText(
+    // The popover content is always rendered; the browser only shows it.
+    const viewAllButton = await screen.findByText(
       messages.multichainAddressViewAll.message,
     );
     fireEvent.click(viewAllButton);

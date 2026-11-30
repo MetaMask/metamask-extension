@@ -1,11 +1,4 @@
-import React, {
-  useMemo,
-  useCallback,
-  useId,
-  useRef,
-  useEffect,
-  useState,
-} from 'react';
+import React, { useMemo, useCallback, useId } from 'react';
 import { useSelector } from 'react-redux';
 import { type AccountGroupId } from '@metamask/account-api';
 import { CaipChainId } from '@metamask/utils';
@@ -51,28 +44,6 @@ const MAX_NETWORK_AVATARS = 4;
 // the "View all" button and the default address section always stay visible.
 const POPOVER_CONTENT_MAX_HEIGHT = 300;
 
-/**
- * Whether the current browser supports Interest Invokers (`interestfor`).
- * Exposed as a mutable object so tests can exercise native and fallback paths.
- * Firefox and Safari do not support this API yet.
- */
-export const interestInvokerSupport = {
-  detected:
-    typeof HTMLButtonElement !== 'undefined' &&
-    'interestForElement' in HTMLButtonElement.prototype,
-};
-
-/**
- * Whether the current browser supports Invoker Commands (`command` /
- * `commandfor` on buttons). Exposed as a mutable object so tests can exercise
- * native and fallback paths.
- */
-export const commandInvokerSupport = {
-  detected:
-    typeof HTMLButtonElement !== 'undefined' &&
-    'commandForElement' in HTMLButtonElement.prototype,
-};
-
 export type MultichainAddressRowsListProps = {
   /**
    * The account group ID.
@@ -106,15 +77,13 @@ export type MultichainAddressRowsListProps = {
    * When 'click', the popover toggles on click and closes when clicking outside.
    */
   triggerMode?: 'hover' | 'click';
-  /**
-   * Delay in ms before the hover fallback closes after pointer leave.
-   * Gives the pointer time to move onto the popover (WCAG 1.4.13).
-   */
-  hoverCloseDelay?: number;
-  /**
-   * Accessible name for the trigger button (required for hover mode).
-   */
-  ariaLabel?: string;
+};
+
+// Invoker attributes React's types don't know yet.
+type TriggerProps = {
+  style?: React.CSSProperties;
+  interestfor?: string;
+  popovertarget?: string;
 };
 
 const Divider = () => (
@@ -163,28 +132,10 @@ export const MultichainTriggeredAddressRowsList = ({
   showViewAllButton = true,
   showDefaultAddressSection = true,
   triggerMode = 'hover',
-  hoverCloseDelay = 50,
-  ariaLabel,
 }: MultichainAddressRowsListProps) => {
   const t = useI18nContext();
   const popoverId = useId().replace(/:/gu, '');
   const anchorName = `--multichain-address-rows-${popoverId}`;
-  const popoverRef = useRef<HTMLDivElement | null>(null);
-  const hoverCloseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const isPopoverOpenRef = useRef(false);
-  const wasOpenOnPointerDownRef = useRef<boolean | null>(null);
-  // Content stays unmounted until open, matching the previous Popover. The
-  // default-address toggle is a class component and warns on every mount.
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-
-  const useNativeInterest =
-    triggerMode === 'hover' && interestInvokerSupport.detected;
-  const useNativeCommand =
-    triggerMode === 'click' && commandInvokerSupport.detected;
-  const useHoverFallback = triggerMode === 'hover' && !useNativeInterest;
-  const useClickFallback = triggerMode === 'click' && !useNativeCommand;
 
   // useCopyToClipboard analysis: Copies one of your public addresses
   const [, handleCopy] = useCopyToClipboard();
@@ -214,112 +165,6 @@ export const MultichainTriggeredAddressRowsList = ({
 
   const getAccountsSpreadByNetworkByGroupId = useSelector((state) =>
     getInternalAccountListSpreadByScopesByGroupId(state, groupId),
-  );
-
-  const clearHoverCloseTimeout = useCallback(() => {
-    if (hoverCloseTimeoutRef.current) {
-      clearTimeout(hoverCloseTimeoutRef.current);
-      hoverCloseTimeoutRef.current = null;
-    }
-  }, []);
-
-  const showFallbackPopover = useCallback(() => {
-    clearHoverCloseTimeout();
-    const popover = popoverRef.current;
-    if (popover?.showPopover) {
-      popover.showPopover();
-      return;
-    }
-    // jsdom has no Popover API and does not fire `toggle`.
-    isPopoverOpenRef.current = true;
-    setIsPopoverOpen(true);
-  }, [clearHoverCloseTimeout]);
-
-  const hideFallbackPopover = useCallback(() => {
-    clearHoverCloseTimeout();
-    const popover = popoverRef.current;
-    if (popover?.hidePopover) {
-      popover.hidePopover();
-      return;
-    }
-    isPopoverOpenRef.current = false;
-    setIsPopoverOpen(false);
-  }, [clearHoverCloseTimeout]);
-
-  const scheduleHideFallbackPopover = useCallback(
-    (event?: React.FocusEvent | React.MouseEvent) => {
-      if (event?.relatedTarget instanceof Node) {
-        const popover = popoverRef.current;
-        if (popover?.contains(event.relatedTarget)) {
-          return;
-        }
-      }
-      clearHoverCloseTimeout();
-      hoverCloseTimeoutRef.current = setTimeout(() => {
-        hideFallbackPopover();
-      }, hoverCloseDelay);
-    },
-    [clearHoverCloseTimeout, hideFallbackPopover, hoverCloseDelay],
-  );
-
-  useEffect(
-    () => () => {
-      clearHoverCloseTimeout();
-    },
-    [clearHoverCloseTimeout],
-  );
-
-  useEffect(() => {
-    const popover = popoverRef.current;
-    if (!popover) {
-      return undefined;
-    }
-    const handleToggle = (event: Event) => {
-      const open = (event as Event & { newState?: string }).newState === 'open';
-      isPopoverOpenRef.current = open;
-      setIsPopoverOpen(open);
-    };
-    popover.addEventListener('toggle', handleToggle);
-    return () => popover.removeEventListener('toggle', handleToggle);
-  }, []);
-
-  // An `auto` popover light-dismisses on pointerup when the trigger is not
-  // linked via popovertarget/commandfor, so by click time it is already
-  // closed. Capture the state at pointerdown to know the click means "close".
-  const handlePointerDownTrigger = useCallback(() => {
-    if (useClickFallback) {
-      wasOpenOnPointerDownRef.current = isPopoverOpenRef.current;
-    }
-  }, [useClickFallback]);
-
-  const handleClickTrigger = useCallback(
-    (e: React.MouseEvent) => {
-      if (triggerMode !== 'click') {
-        return;
-      }
-      e.stopPropagation();
-      if (!useClickFallback) {
-        return;
-      }
-      const wasOpen =
-        wasOpenOnPointerDownRef.current ?? isPopoverOpenRef.current;
-      wasOpenOnPointerDownRef.current = null;
-      const popover = popoverRef.current;
-      if (wasOpen) {
-        if (popover?.hidePopover) {
-          popover.hidePopover();
-        } else {
-          isPopoverOpenRef.current = false;
-          setIsPopoverOpen(false);
-        }
-      } else if (popover?.showPopover) {
-        popover.showPopover();
-      } else {
-        isPopoverOpenRef.current = true;
-        setIsPopoverOpen(true);
-      }
-    },
-    [triggerMode, useClickFallback],
   );
 
   const sortByPriorityNetworks = useCallback(
@@ -456,96 +301,27 @@ export const MultichainTriggeredAddressRowsList = ({
     sortByPriorityNetworks,
   ]);
 
-  const trigger = useMemo(() => {
-    // Hover requires a real <button> — interestfor only activates on button/a/area.
-    // Do not cloneElement onto arbitrary children (e.g. Box/div) for hover.
-    if (triggerMode === 'hover') {
-      return (
-        <button
-          type="button"
-          className="inline-flex border-0 bg-transparent p-0 text-inherit"
-          style={{ anchorName } as React.CSSProperties}
-          // @ts-expect-error React types do not include interestfor yet.
-          interestfor={useNativeInterest ? popoverId : undefined} // eslint-disable-line react/no-unknown-property
-          onMouseEnter={useHoverFallback ? showFallbackPopover : undefined}
-          onMouseLeave={
-            useHoverFallback ? scheduleHideFallbackPopover : undefined
-          }
-          onFocus={useHoverFallback ? showFallbackPopover : undefined}
-          onBlur={useHoverFallback ? scheduleHideFallbackPopover : undefined}
-          data-testid="multichain-address-rows-trigger"
-          aria-label={ariaLabel}
-        >
-          {children}
-        </button>
-      );
-    }
-
-    // Click mode: prefer cloning onto the child when it is already a button
-    // (e.g. ButtonIcon), so we do not nest buttons.
-    if (React.isValidElement(children)) {
-      const child = children as React.ReactElement<{
-        style?: React.CSSProperties;
-        onClick?: (e: React.MouseEvent) => void;
-        onPointerDown?: (e: React.PointerEvent) => void;
-        commandfor?: string;
-        command?: string;
-      }>;
-
-      return React.cloneElement(child, {
-        style: {
-          ...child.props.style,
-          anchorName,
-        } as React.CSSProperties,
-        ...(useNativeCommand
-          ? {
-              commandfor: popoverId,
-              command: 'toggle-popover',
-            }
-          : {}),
-        onPointerDown: (e: React.PointerEvent) => {
-          handlePointerDownTrigger();
-          child.props.onPointerDown?.(e);
-        },
-        onClick: (e: React.MouseEvent) => {
-          handleClickTrigger(e);
-          child.props.onClick?.(e);
-        },
-      });
-    }
-
-    return children;
-  }, [
-    anchorName,
-    ariaLabel,
-    children,
-    handleClickTrigger,
-    handlePointerDownTrigger,
-    popoverId,
-    scheduleHideFallbackPopover,
-    showFallbackPopover,
-    triggerMode,
-    useHoverFallback,
-    useNativeCommand,
-    useNativeInterest,
-  ]);
+  // The child must be a button. The browser (or the interestfor polyfill
+  // loaded in ui/index.js) opens the popover on hover or focus after the
+  // default interest delay. Click mode uses popovertarget, which toggles and
+  // light-dismisses natively.
+  const trigger = React.isValidElement<TriggerProps>(children)
+    ? React.cloneElement(children, {
+        style: { ...children.props.style, anchorName } as React.CSSProperties,
+        ...(triggerMode === 'hover'
+          ? { interestfor: popoverId }
+          : { popovertarget: popoverId }),
+      })
+    : children;
 
   return (
     <>
       {trigger}
       <div
-        ref={popoverRef}
         id={popoverId}
         // @ts-expect-error React types do not include popover yet.
         popover="auto"
-        tabIndex={-1}
         className="rounded-lg border border-border-muted bg-background-elevated2 p-2 supports-[top:anchor(bottom)]:[inset:auto] supports-[top:anchor(bottom)]:[margin:2px_0_0]"
-        onMouseEnter={useHoverFallback ? showFallbackPopover : undefined}
-        onMouseLeave={
-          useHoverFallback ? scheduleHideFallbackPopover : undefined
-        }
-        onFocus={useHoverFallback ? showFallbackPopover : undefined}
-        onBlur={useHoverFallback ? scheduleHideFallbackPopover : undefined}
         data-testid="multichain-address-rows-popover"
         style={
           {
@@ -558,52 +334,47 @@ export const MultichainTriggeredAddressRowsList = ({
           } as React.CSSProperties
         }
       >
-        {isPopoverOpen && (
-          <Box
-            flexDirection={BoxFlexDirection.Column}
-            style={{ maxHeight: `${POPOVER_CONTENT_MAX_HEIGHT}px` }}
-            data-testid="multichain-address-rows-list"
-          >
-            {showAccountHeaderAndBalance && (
-              <Box
-                marginBottom={2}
-                flexDirection={BoxFlexDirection.Row}
-                justifyContent={BoxJustifyContent.Between}
-                className="shrink-0"
+        <Box
+          flexDirection={BoxFlexDirection.Column}
+          style={{ maxHeight: `${POPOVER_CONTENT_MAX_HEIGHT}px` }}
+          data-testid="multichain-address-rows-list"
+        >
+          {showAccountHeaderAndBalance && (
+            <Box
+              marginBottom={2}
+              flexDirection={BoxFlexDirection.Row}
+              justifyContent={BoxJustifyContent.Between}
+              className="shrink-0"
+            >
+              <Text variant={TextVariant.BodySm} fontWeight={FontWeight.Medium}>
+                {accountGroup?.metadata.name}
+              </Text>
+              <Text
+                variant={TextVariant.BodySm}
+                fontWeight={FontWeight.Medium}
+                color={TextColor.TextAlternative}
               >
-                <Text
-                  variant={TextVariant.BodySm}
-                  fontWeight={FontWeight.Medium}
-                >
-                  {accountGroup?.metadata.name}
-                </Text>
-                <Text
-                  variant={TextVariant.BodySm}
-                  fontWeight={FontWeight.Medium}
-                  color={TextColor.TextAlternative}
-                >
-                  {balance}
-                </Text>
-              </Box>
-            )}
-            {/* Only the address rows scroll, so the footer below them keeps its
+                {balance}
+              </Text>
+            </Box>
+          )}
+          {/* Only the address rows scroll, so the footer below them keeps its
               spacing instead of being cut off by the max height. */}
-            <Box className="overflow-y-auto">{renderedRows}</Box>
-            {showViewAllButton && (
-              <ViewAllButton
-                handleViewAllClick={handleViewAllClick}
-                text={t('multichainAddressViewAll')}
-                showDefaultAddressStyles={showDefaultAddressSection}
-              />
-            )}
-            {showDefaultAddressSection && (
-              <>
-                <Divider />
-                <DefaultAddress />
-              </>
-            )}
-          </Box>
-        )}
+          <Box className="overflow-y-auto">{renderedRows}</Box>
+          {showViewAllButton && (
+            <ViewAllButton
+              handleViewAllClick={handleViewAllClick}
+              text={t('multichainAddressViewAll')}
+              showDefaultAddressStyles={showDefaultAddressSection}
+            />
+          )}
+          {showDefaultAddressSection && (
+            <>
+              <Divider />
+              <DefaultAddress />
+            </>
+          )}
+        </Box>
       </div>
     </>
   );
