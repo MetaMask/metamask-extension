@@ -38,7 +38,7 @@ export const AppHeader = () => {
       )}
       <div
         className={classnames(
-          'flex items-center gap-2 pl-2 pr-4 py-2',
+          'flex items-center gap-2 py-2 pl-2 pr-4',
           isWideLayout
             ? 'h-[var(--header-height-wide-layout)]'
             : 'min-h-[var(--header-height)]',

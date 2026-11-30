@@ -294,7 +294,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
       </div>
     </div>
     <div
-      class="bg-muted my-2 h-px w-auto mx-4"
+      class="bg-muted mx-4 my-2 h-px w-auto"
     />
     <div>
       <div
@@ -410,7 +410,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <button
-        class="inline-flex items-center justify-center rounded-full font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default text-error-default !bg-transparent p-0 text-left mx-4"
+        class="inline-flex items-center justify-center rounded-full font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default mx-4 !bg-transparent p-0 text-left text-error-default"
         data-testid="delete-metametrics-data-button"
         disabled=""
         role="button"
@@ -477,11 +477,11 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
       </div>
     </div>
     <div
-      class="bg-muted my-2 h-px w-auto mx-4"
+      class="bg-muted mx-4 my-2 h-px w-auto"
     />
     <div>
       <button
-        class="inline-flex items-center justify-center rounded-full font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default text-text-default !bg-transparent p-0 text-left mx-4"
+        class="inline-flex items-center justify-center rounded-full font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default mx-4 !bg-transparent p-0 text-left text-text-default"
         data-testid="advanced-setting-state-logs-button"
         role="button"
       >
@@ -497,7 +497,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
         class="mx-4 mt-2"
       >
         <button
-          class="inline-flex items-center justify-center rounded-full font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default text-text-default !bg-transparent p-0 text-left"
+          class="inline-flex items-center justify-center rounded-full font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default !bg-transparent p-0 text-left text-text-default"
           data-testid="privacy-tab-export-your-data-button"
           role="button"
         >

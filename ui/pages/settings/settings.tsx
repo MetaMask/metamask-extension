@@ -349,7 +349,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
         })}
       >
         <Box
-          className={classnames('w-full h-full max-w-[262px] bg-muted', {
+          className={classnames('size-full max-w-[262px] bg-muted', {
             flex: isOnSettingsRoot || !usesCompactSettingsLayout,
             hidden: !isOnSettingsRoot && usesCompactSettingsLayout,
           })}
@@ -388,7 +388,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
           />
         </Box>
         <Box
-          className={classnames('flex-auto flex-col w-full min-w-0 pt-2', {
+          className={classnames('w-full min-w-0 flex-auto flex-col pt-2', {
             flex: !isOnSettingsRoot || !usesCompactSettingsLayout,
             hidden: isOnSettingsRoot && usesCompactSettingsLayout,
           })}
@@ -427,7 +427,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
                     ) : (
                       <Link
                         to={crumb.path}
-                        className="flex items-center gap-2 cursor-pointer"
+                        className="flex cursor-pointer items-center gap-2"
                         onClick={(event) => {
                           event.preventDefault();
                           transitionBack(() => navigate(crumb.path));
@@ -466,7 +466,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
       data-testid="parent-selector-settings-page"
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
-      className="h-full w-full shadow-xs"
+      className="size-full shadow-xs"
     >
       {showShieldEntryModal && (
         <ShieldEntryModal

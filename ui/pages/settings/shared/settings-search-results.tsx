@@ -49,7 +49,7 @@ export const SettingsSearchResults = ({
         return (
           <button
             key={`${item.tabRoute}-${item.titleKey}`}
-            className="border-none bg-transparent w-full text-left hover:bg-background-default-hover"
+            className="w-full border-none bg-transparent text-left hover:bg-background-default-hover"
             onClick={() => onClickResult(item)}
             data-testid="settings-search-result-item"
           >
@@ -67,7 +67,7 @@ export const SettingsSearchResults = ({
               <Box
                 flexDirection={BoxFlexDirection.Row}
                 alignItems={BoxAlignItems.Center}
-                className="flex-1 min-w-0"
+                className="min-w-0 flex-1"
               >
                 <Text
                   variant={TextVariant.BodyMd}
@@ -82,13 +82,13 @@ export const SettingsSearchResults = ({
       })}
       {results.length === 0 && (
         <Box flexDirection={BoxFlexDirection.Column} padding={4}>
-          <Box className="pt-3 pb-3">
+          <Box className="py-3">
             <Text variant={TextVariant.BodyMd}>
               {t('settingsSearchMatchingNotFound')}
             </Text>
           </Box>
           <Divider />
-          <Box className="pt-3 pb-3">
+          <Box className="py-3">
             <Text
               variant={TextVariant.BodyMd}
               color={TextColor.TextAlternative}

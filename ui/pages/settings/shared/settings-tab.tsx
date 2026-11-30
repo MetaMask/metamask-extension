@@ -46,7 +46,7 @@ export const SettingsTab = ({ items, subHeader }: SettingsTabProps) => {
         <Text
           variant={TextVariant.BodyMd}
           color={TextColor.TextAlternative}
-          className="py-2 px-4"
+          className="px-4 py-2"
         >
           {subHeader}
         </Text>

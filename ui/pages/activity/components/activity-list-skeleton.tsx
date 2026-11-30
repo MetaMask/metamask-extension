@@ -16,7 +16,7 @@ const ActivityRowSkeleton = () => {
       alignItems={BoxAlignItems.Center}
       gap={4}
     >
-      <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
 
       <Box
         className="min-w-0 flex-1"
@@ -52,7 +52,7 @@ export const ActivityListSkeleton = () => {
       data-testid="activity-list-skeleton"
       className="pb-4"
     >
-      <Box className="px-4 pt-4 pb-1">
+      <Box className="px-4 pb-1 pt-4">
         <Skeleton className="h-4 w-24" />
       </Box>
 

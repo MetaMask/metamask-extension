@@ -23,7 +23,7 @@ export function ActivityRowLayout({
   return (
     <div className="[container-name:list-item] [container-type:inline-size]">
       <div
-        className="grid min-h-[62px] grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-2 transition-transform duration-200 ease-out hover:bg-hover cursor-pointer"
+        className="grid min-h-[62px] cursor-pointer grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-2 transition-transform duration-200 ease-out hover:bg-hover"
         role="button"
         data-testid="activity-list-item"
         data-tx-status={txStatus}
@@ -34,13 +34,13 @@ export function ActivityRowLayout({
         </div>
         <div className="min-w-0">
           <Text
-            className="flex min-w-0 items-center gap-1 font-medium text-s-body-md @compact:text-s-body-sm"
+            className="flex min-w-0 items-center gap-1 text-s-body-md font-medium @compact:text-s-body-sm"
             data-testid="activity-list-item-action"
           >
             {title}
           </Text>
           {subtitle ? (
-            <div className="text-s-body-sm truncate text-alternative">
+            <div className="truncate text-s-body-sm text-alternative">
               {subtitle}
             </div>
           ) : null}
@@ -48,7 +48,7 @@ export function ActivityRowLayout({
         <div className="flex flex-col items-end whitespace-nowrap">
           {primaryAmount && (
             <Text
-              className="font-medium text-s-body-md @compact:text-s-body-sm"
+              className="text-s-body-md font-medium @compact:text-s-body-sm"
               data-testid="transaction-list-item-primary-currency"
             >
               {primaryAmount}

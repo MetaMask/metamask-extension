@@ -99,7 +99,7 @@ const PopularNetworkList = ({
               isOpen={isOpen}
               flip
               onMouseLeave={close}
-              className="bg-section pt-3 pb-3"
+              className="bg-section py-3"
               style={{
                 width: '326px',
               }}

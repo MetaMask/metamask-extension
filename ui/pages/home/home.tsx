@@ -242,7 +242,7 @@ export default function Home() {
 
   if (location.pathname === CONNECTED_ROUTE) {
     return (
-      <div className="flex flex-col flex-1 min-h-0">
+      <div className="flex min-h-0 flex-1 flex-col">
         <ScrollContainer className="main-container main-container--has-shadow min-h-0 flex-1">
           <ConnectedSites navigate={navigate} />
         </ScrollContainer>
@@ -253,7 +253,7 @@ export default function Home() {
 
   if (location.pathname === CONNECTED_ACCOUNTS_ROUTE) {
     return (
-      <div className="flex flex-col flex-1 min-h-0">
+      <div className="flex min-h-0 flex-1 flex-col">
         <ScrollContainer className="main-container main-container--has-shadow min-h-0 flex-1">
           <ConnectedAccounts navigate={navigate} />
         </ScrollContainer>
@@ -299,7 +299,7 @@ export default function Home() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="grow">{homeBody}</div>
-      <div className="sticky bottom-0 shrink-0 group-has-[.bottom-nav-bar]/shell:bottom-16 z-10">
+      <div className="sticky bottom-0 z-10 shrink-0 group-has-[.bottom-nav-bar]/shell:bottom-16">
         <DappConnectionControlBar />
       </div>
     </div>

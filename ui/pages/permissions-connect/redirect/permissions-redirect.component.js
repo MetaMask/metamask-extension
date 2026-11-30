@@ -45,12 +45,12 @@ export default function PermissionsRedirect({ subjectMetadata }) {
 
   return (
     <Box
-      className="flex h-full w-full"
+      className="flex size-full"
       flexDirection={BoxFlexDirection.Column}
       justifyContent={BoxJustifyContent.Between}
     >
       <Box
-        className="flex h-full w-full rounded-sm"
+        className="flex size-full rounded-sm"
         flexDirection={BoxFlexDirection.Column}
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Center}
