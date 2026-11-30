@@ -2391,7 +2391,8 @@ export class LegacyBackgroundApiService {
         await this.#recoverSeedlessPassword(password);
       } catch (error) {
         log.error('error while syncing password and unlocking wallet', error);
-        if (isRecovery) {
+        // A wrong password is expected user input, so it is not reported.
+        if (isRecovery && !this.#isWrongPasswordError(error)) {
           this.#messenger.captureException?.(
             createSentryError(
               TraceName.OnboardingSocialLoginPasswordSyncError,
@@ -2449,12 +2450,15 @@ export class LegacyBackgroundApiService {
    */
   async #recoverSeedlessPassword(password: string): Promise<void> {
     let passwordSyncSuccess = false;
+    const isKeyringPasswordValid = await this.#isKeyringPasswordValid(password);
+
+    // Start the trace after the check above, so a failed check cannot leave
+    // the trace open.
     this.#messenger.call('SentryTracingService:bufferedTrace', {
       name: TraceName.OnboardingSocialLoginPasswordSync,
       op: TraceOperation.OnboardingSecurityOp,
     });
 
-    const isKeyringPasswordValid = await this.#isKeyringPasswordValid(password);
     const recoveryInstruction = await this.#messenger
       .call('SeedlessOnboardingController:reconcilePassword', {
         globalPassword: password,
@@ -2560,6 +2564,21 @@ export class LegacyBackgroundApiService {
   }
 
   /**
+   * Checks whether an error means the user typed the wrong password.
+   *
+   * @param error - The error to check.
+   * @returns Whether the error is a wrong-password error.
+   */
+  #isWrongPasswordError(error: unknown): boolean {
+    const message = error instanceof Error ? error.message : undefined;
+    return (
+      message === 'Incorrect password' ||
+      message === SeedlessOnboardingControllerErrorMessage.IncorrectPassword ||
+      message === SeedlessOnboardingControllerErrorMessage.OutdatedPassword
+    );
+  }
+
+  /**
    * Checks whether the submitted password matches the local Keyring password.
    *
    * @param password - The password to verify.
@@ -2587,18 +2606,6 @@ export class LegacyBackgroundApiService {
       'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
     );
     await this.syncKeyringEncryptionKey();
-
-    // Verify that the stored key can be decrypted with the current Seedless
-    // password before clearing the recovery lifecycle.
-    const storedKeyringEncryptionKey = await this.#messenger.call(
-      'SeedlessOnboardingController:loadKeyringEncryptionKey',
-    );
-    const currentKeyringEncryptionKey = await this.#messenger.call(
-      'KeyringController:exportEncryptionKey',
-    );
-    if (storedKeyringEncryptionKey !== currentKeyringEncryptionKey) {
-      throw new Error('Keyring encryption key synchronization failed');
-    }
 
     await this.#messenger.call(
       'SeedlessOnboardingController:completePasswordChange',

@@ -5624,6 +5624,113 @@ describe('LegacyBackgroundApiService', () => {
         });
       });
 
+      it('does not report a wrong password to Sentry', async () => {
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: false,
+            reconcilePasswordError: new Error('Incorrect password'),
+          });
+
+          const captureExceptionSpy = jest.spyOn(
+            serviceMessenger,
+            'captureException',
+          );
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'wrong-password',
+            ),
+          ).rejects.toThrow('Incorrect password');
+
+          expect(captureExceptionSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      it('reports an unrelated recovery error to Sentry', async () => {
+        const error = new Error('Something else went wrong');
+
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: false,
+            reconcilePasswordError: error,
+          });
+
+          const captureExceptionSpy = jest.spyOn(
+            serviceMessenger,
+            'captureException',
+          );
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'global-password',
+            ),
+          ).rejects.toBe(error);
+
+          expect(captureExceptionSpy).toHaveBeenCalledWith(
+            createSentryError(
+              TraceName.OnboardingSocialLoginPasswordSyncError,
+              error,
+            ),
+          );
+        });
+      });
+
+      it('does not start the password sync trace when the keyring password check fails unexpectedly', async () => {
+        const error = new Error('Vault decryption failed');
+
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          rootMessenger.registerActionHandler(
+            'OnboardingController:getIsSocialLoginFlow',
+            jest.fn().mockReturnValue(true),
+          );
+          rootMessenger.registerActionHandler(
+            'OnboardingController:getState',
+            jest.fn().mockReturnValue({ completedOnboarding: true }),
+          );
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:resolvePasswordSyncState',
+            jest
+              .fn()
+              .mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+          );
+          rootMessenger.registerActionHandler(
+            'KeyringController:verifyPassword',
+            jest.fn().mockRejectedValue(error),
+          );
+          rootMessenger.registerActionHandler(
+            'KeyringController:getState',
+            jest.fn().mockReturnValue({ isUnlocked: false }),
+          );
+          registerUnlockSideEffectHandlers(rootMessenger);
+
+          const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'global-password',
+            ),
+          ).rejects.toBe(error);
+
+          expect(callSpy).not.toHaveBeenCalledWith(
+            'SentryTracingService:bufferedTrace',
+            expect.objectContaining({
+              name: TraceName.OnboardingSocialLoginPasswordSync,
+            }),
+          );
+          expect(callSpy).not.toHaveBeenCalledWith(
+            'SentryTracingService:bufferedEndTrace',
+            expect.anything(),
+          );
+        });
+      });
+
       it('rethrows unrelated errors without mapping them to an outdated password', async () => {
         const error = new Error('Something else went wrong');
 
