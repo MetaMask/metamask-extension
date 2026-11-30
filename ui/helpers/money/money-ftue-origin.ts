@@ -1,19 +1,22 @@
-/* eslint-disable @typescript-eslint/naming-convention -- Segment properties use snake_case to match mobile */
-import type { MoneyFtueOrigin } from '../../ducks/money-ftue/money-ftue';
+import type {
+  MoneyDeeplinkName,
+  MoneyFtueOrigin,
+} from '../../ducks/money-ftue/money-ftue';
+import type { MoneyComponentName, MoneyScreenName } from './money-event-names';
 
-export type MoneyFtueSegmentProperties = {
-  entry_point?: string;
-  originating_component_name?: string;
+export type MoneyFtueAnalyticsProperties = {
+  entryPoint?: MoneyScreenName | MoneyDeeplinkName | 'unknown';
+  originatingComponentName?: MoneyComponentName;
 };
 
 /**
- * Maps a Money FTUE origin to the Segment field names the Money events use.
+ * Maps a Money FTUE origin to the Money analytics base properties.
  *
  * @param origin - The origin recorded when the splash opened, if any.
  */
-export const toMoneyFtueSegmentProperties = (
+export const toMoneyFtueAnalyticsProperties = (
   origin: MoneyFtueOrigin | null | undefined,
-): MoneyFtueSegmentProperties => {
+): MoneyFtueAnalyticsProperties => {
   if (!origin) {
     return {};
   }
@@ -21,15 +24,15 @@ export const toMoneyFtueSegmentProperties = (
   switch (origin.kind) {
     case 'surface':
       return {
-        entry_point: origin.screenName,
+        entryPoint: origin.screenName,
         ...(origin.componentName
-          ? { originating_component_name: origin.componentName }
+          ? { originatingComponentName: origin.componentName }
           : {}),
       };
     case 'deeplink':
-      return { entry_point: origin.deeplinkName };
+      return { entryPoint: origin.deeplinkName };
     case 'unknown':
-      return { entry_point: 'unknown' };
+      return { entryPoint: 'unknown' };
     default: {
       const exhaustiveCheck: never = origin;
       return exhaustiveCheck;

@@ -22,7 +22,7 @@ import {
   isMoneyDepositTx,
   isMoneyWithdrawTx,
 } from '../../helpers/money/money-transaction-guards';
-import { toMoneyFtueSegmentProperties } from '../../helpers/money/money-ftue-origin';
+import { toMoneyFtueAnalyticsProperties } from '../../helpers/money/money-ftue-origin';
 import {
   MoneyBottomSheetName,
   MoneyButtonIntent,
@@ -155,7 +155,7 @@ export const useMoneyAnalytics = (location: MoneyAnalyticsLocation = {}) => {
       screenName,
       componentName,
       bottomSheetName,
-      ...toMoneyFtueSegmentProperties(origin),
+      ...toMoneyFtueAnalyticsProperties(origin),
       isMoneyBalanceLoading,
       isAccountFunded: isMoneyBalanceLoading
         ? null
