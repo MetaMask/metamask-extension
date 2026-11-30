@@ -11,12 +11,7 @@ import { login } from '../../page-objects/flows/login.flow';
 // Globals that code still reads after LavaMoat scuttles them. Each read logs a
 // warning and fails, and the callers we know of swallow the failure, so a new
 // entry here means something stopped working without an error.
-const KNOWN_SCUTTLED_READS = [
-  // Sentry request matching and URL parsing. Excepting `URL` alone makes Sentry
-  // name every UI navigation transaction `/`, so it needs the route-name fix
-  // that ships with it.
-  'URL',
-];
+const KNOWN_SCUTTLED_READS: string[] = [];
 
 const SCUTTLED_READ = /property "([^"]+)" of globalThis is inaccessible/u;
 
