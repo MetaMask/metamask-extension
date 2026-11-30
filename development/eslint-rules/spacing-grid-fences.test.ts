@@ -92,6 +92,12 @@ const SPACING_CASES: SpacingCase[] = [
     messages: [],
   },
   {
+    name: 'flags off-grid literals in nested ternary branches',
+    file: UI_SOURCE_FILE,
+    code: 'const a = <div style={{ paddingTop: a ? (b ? 22 : 0) : 8, marginTop: a ? (b ? -10 : 0) : 8 }} />;',
+    messages: [OFF_GRID, OFF_GRID],
+  },
+  {
     name: 'allows on-grid ternary branches',
     file: UI_SOURCE_FILE,
     code: 'const a = <div style={{ padding: expanded ? 8 : 0 }} />;',
