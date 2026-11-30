@@ -50,7 +50,7 @@ export const NotificationDetailCollection = ({
     <AvatarToken
       src={badgeSrc}
       size={AvatarTokenSize.Sm}
-      className="bg-info-default border-2 border-background-default"
+      className="border-2 border-background-default bg-info-default"
     />
   );
 
