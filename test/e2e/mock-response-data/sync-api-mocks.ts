@@ -4,15 +4,15 @@
  * are the definitions in `api-responses/index.ts`: each one's `syncUrl` is
  * fetched and its `api-responses/<id>.json` fixture is aligned to it.
  *
- * Exit 0: no change. Exit 1: a fixture was written. Exit 2: nothing was
- * written and a fetch failed. Exit 3: the registry is inconsistent (a
- * duplicate id or endpoint, or a fixture without a definition).
- * Exit 5: a blocking row's write was refused. Exit 6: only a non-blocking row's
- * write was refused. Exit 6 passes a pull-request check and is not a clean run.
+ * Drift is not an error: the exit code is 0 whether or not a fixture was
+ * written. It is 1 only when the run cannot be trusted: the registry is
+ * inconsistent (a duplicate id or endpoint, or a fixture without a
+ * definition) or the script crashed.
  *
- * `--changed-since <ref>` still writes all drift, but exit 1 only covers rows
- * whose definition is new or whose fixture differs from `<ref>`. Drift only in
- * other rows exits 4 and is noted on stderr as `info`.
+ * `--report <path>` writes a JSON `SyncReport` with one row per definition
+ * (status, whether it blocks, the change or warning), which the CI reads.
+ * `--changed-since <ref>` marks a row as blocking only when its definition is
+ * new or its fixture differs from `<ref>`; all drift is still written.
  */
 import { execFileSync } from 'child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'fs';
@@ -348,6 +348,17 @@ const sleep = (ms: number) =>
     setTimeout(resolve, ms);
   });
 
+/** A fetch that failed after its retries. `retryable` is false for a 4xx. */
+export class SyncFetchError extends Error {
+  readonly retryable: boolean;
+
+  constructor(message: string, retryable: boolean) {
+    super(message);
+    this.name = 'SyncFetchError';
+    this.retryable = retryable;
+  }
+}
+
 /**
  * GETs JSON, retrying on 429, 5xx, and network errors with backoff (1s, 2s).
  *
@@ -357,6 +368,7 @@ const sleep = (ms: number) =>
  * @param options.wait - Delay between attempts.
  * @param options.attempts - Total attempts.
  * @returns The parsed body.
+ * @throws {SyncFetchError} When every attempt failed.
  */
 export async function fetchJsonWithRetry(
   url: string,
@@ -371,8 +383,9 @@ export async function fetchJsonWithRetry(
   } = {},
 ): Promise<Json> {
   let lastError: unknown;
+  let retryable = true;
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    let retryable = true;
+    retryable = true;
     try {
       const response = await fetchImpl(url, {
         headers: { 'User-Agent': 'metamask-e2e-mock-sync' },
@@ -391,7 +404,10 @@ export async function fetchJsonWithRetry(
     }
     await wait(1000 * 2 ** (attempt - 1));
   }
-  throw lastError;
+  throw new SyncFetchError(
+    lastError instanceof Error ? lastError.message : String(lastError),
+    retryable,
+  );
 }
 
 /**
@@ -448,8 +464,35 @@ export function refuseWriteReason(current: Json, aligned: Json): string | null {
   return null;
 }
 
-/** Outcome of comparing one row with its live response. */
-export type RowResult = 'unchanged' | 'changed' | 'refused';
+/** What one row's comparison with its live response did. */
+type RowOutcome =
+  | { status: 'unchanged' }
+  | { status: 'changed'; change: string }
+  | { status: 'refused'; warning: string };
+
+export type SyncRowStatus =
+  | 'unchanged'
+  | 'changed'
+  | 'refused'
+  | 'fetch-failed'
+  | 'skipped';
+
+/** One definition's result in the report the CI reads. */
+export type SyncReportRow = {
+  id: string;
+  url: string;
+  status: SyncRowStatus;
+  /** Whether drift or a failure on this row fails a pull-request check. */
+  blocking: boolean;
+  /** What changed, for `changed`. */
+  change?: string;
+  /** Why the row was refused, failed or skipped. */
+  warning?: string;
+  /** For `fetch-failed`: false for a 4xx, which retrying does not fix. */
+  retryable?: boolean;
+};
+
+export type SyncReport = { rows: SyncReportRow[] };
 
 /**
  * Aligns one row's fixture with an already-fetched live response.
@@ -458,20 +501,19 @@ export type RowResult = 'unchanged' | 'changed' | 'refused';
  * @param live - Live response body.
  * @returns What happened to the row.
  */
-async function applyRow(row: SyncRow, live: Json): Promise<RowResult> {
+async function applyRow(row: SyncRow, live: Json): Promise<RowOutcome> {
   const { id, url, file, mapPaths = [] } = row;
   const filePath = path.join(__dirname, file);
   const current = JSON.parse(readFileSync(filePath, 'utf8')) as Json;
   const aligned = alignShape(current, live, false, { mapPaths });
   if (canonical(current) === canonical(aligned)) {
-    return 'unchanged';
+    return { status: 'unchanged' };
   }
   const refusal = refuseWriteReason(current, aligned);
   if (refusal) {
-    console.warn(
-      `refused ${id} ${url}: ${refusal}. The response may be an error body; the fixture was not changed.`,
-    );
-    return 'refused';
+    const warning = `${refusal}. The response may be an error body; the fixture was not changed.`;
+    console.warn(`refused ${id} ${url}: ${warning}`);
+    return { status: 'refused', warning };
   }
   const next = aligned;
   // Loaded only when a file is written. A static import breaks Jest, which
@@ -486,11 +528,12 @@ async function applyRow(row: SyncRow, live: Json): Promise<RowResult> {
   });
   // Compare the formatted text, so a run that does not change the file writes nothing.
   if (readFileSync(filePath, 'utf8') === formatted) {
-    return 'unchanged';
+    return { status: 'unchanged' };
   }
-  console.log(`${id} ${url}: ${describeChange(current, aligned)}`);
+  const change = describeChange(current, aligned);
+  console.log(`${id} ${url}: ${change}`);
   writeFileSync(filePath, formatted);
-  return 'changed';
+  return { status: 'changed', change };
 }
 
 /**
@@ -591,6 +634,7 @@ export function planSyncRows(
 ): {
   errors: string[];
   warnings: string[];
+  skipped: SyncReportRow[];
   rows: (SyncRow & { entry: string })[];
 } {
   const errors = findDuplicateEndpoints(entries);
@@ -604,6 +648,7 @@ export function planSyncRows(
   }
   const files = new Set(fixtureIds);
   const warnings: string[] = [];
+  const skipped: SyncReportRow[] = [];
   const rows: (SyncRow & { entry: string })[] = [];
   for (const [key, endpoint] of entries) {
     if (!files.has(key)) {
@@ -618,6 +663,13 @@ export function planSyncRows(
       warnings.push(
         `skip ${endpoint.id} ${endpoint.method} ${endpoint.syncUrl}: ${reason}`,
       );
+      skipped.push({
+        id: endpoint.id,
+        url: endpoint.syncUrl,
+        status: 'skipped',
+        blocking: false,
+        warning: reason,
+      });
       continue;
     }
     rows.push({
@@ -628,77 +680,7 @@ export function planSyncRows(
       entry: syncEntry(endpoint),
     });
   }
-  return { errors, warnings, rows };
-}
-
-/**
- * Lines that describe a fixture write. Skip warnings and the no-drift line
- * are not fixture updates, even if a log mixed them into the same file.
- *
- * @param report - Captured stdout from a sync run.
- * @returns The changed-API lines only.
- */
-export function selectFixtureChangeLines(report: string): string[] {
-  return report.split('\n').filter((line) => {
-    if (
-      line === '' ||
-      line.startsWith('skip ') ||
-      line.startsWith('info ') ||
-      line.startsWith('refused ')
-    ) {
-      return false;
-    }
-    return line.includes(' https://') || line.includes(' http://');
-  });
-}
-
-/**
- * Exit code for one sync run, after discovery errors (exit 3) are handled.
- *
- * `refused` means a 200 body looked like an error on a row this run blocks
- * on: every row in weekly mode, and only rows the pull request changed
- * otherwise. That fails the check (exit 5) and is not hidden by drift that
- * only touched other rows (exit 4). `refusedOther` is the same for a row this
- * pull request did not change. That is exit 6: the check passes, and it is
- * not exit 0, so a previous drift comment is kept.
- *
- * @param outcome - What the run did.
- * @param outcome.changed - A blocking row was written.
- * @param outcome.changedOther - Only a non-blocking row was written.
- * @param outcome.refused - A blocking row's write was refused.
- * @param outcome.refusedOther - Only a non-blocking row's write was refused.
- * @param outcome.failed - A fetch failed.
- * @returns 0, 1, 2, 4, 5, or 6.
- */
-export function syncExitCode({
-  changed,
-  changedOther,
-  refused,
-  refusedOther = false,
-  failed,
-}: {
-  changed: boolean;
-  changedOther: boolean;
-  refused: boolean;
-  refusedOther?: boolean;
-  failed: boolean;
-}): number {
-  if (changed) {
-    return 1;
-  }
-  if (refused) {
-    return 5;
-  }
-  if (changedOther) {
-    return 4;
-  }
-  if (failed) {
-    return 2;
-  }
-  if (refusedOther) {
-    return 6;
-  }
-  return 0;
+  return { errors, warnings, skipped, rows };
 }
 
 const MOCK_DATA_DIR = 'test/e2e/mock-response-data';
@@ -775,7 +757,7 @@ async function main(): Promise<number> {
     for (const error of plan.errors) {
       console.error(error);
     }
-    return 3;
+    return 1;
   }
   for (const warning of plan.warnings) {
     console.warn(warning);
@@ -783,8 +765,8 @@ async function main(): Promise<number> {
   const { rows } = plan;
 
   // With a base revision, every drifted row is still written, so a pull
-  // request can apply all of it, but only rows that pull request changed
-  // make the run fail. Decided before any write.
+  // request can apply all of it, but only rows that pull request changed are
+  // blocking. Decided before any write.
   const changedSince = argValue('--changed-since');
   let isBlocking = (_row: SyncRow & { entry: string }) => true;
   if (changedSince) {
@@ -804,21 +786,25 @@ async function main(): Promise<number> {
       });
   }
 
+  const report: SyncReport = { rows: [] };
   const fetchable = rows.filter((row) => {
     const missing = [...row.url.matchAll(/\$([A-Z_]+)/gu)]
       .map(([, name]) => name)
       .filter((name) => !process.env[name]);
     if (missing.length > 0) {
-      console.warn(
-        `skip ${row.id}: ${missing.map((name) => `$${name}`).join(', ')} not set`,
-      );
+      const warning = `${missing.map((name) => `$${name}`).join(', ')} not set`;
+      console.warn(`skip ${row.id}: ${warning}`);
+      report.rows.push({
+        id: row.id,
+        url: row.url,
+        status: 'skipped',
+        blocking: false,
+        warning,
+      });
       return false;
     }
     return true;
   });
-  const blocking = new Set(
-    fetchable.filter((row) => isBlocking(row)).map((row) => row.id),
-  );
   const fetched = await mapWithConcurrency(
     fetchable,
     FETCH_CONCURRENCY,
@@ -836,57 +822,45 @@ async function main(): Promise<number> {
   );
 
   // Rows are applied one at a time, in registry order.
-  let changed = false;
-  let changedOther = false;
-  let failed = false;
-  let refused = false;
-  let refusedOther = false;
   for (const [index, row] of fetchable.entries()) {
     const result = fetched[index];
+    const reportRow = {
+      id: row.id,
+      url: row.url,
+      blocking: isBlocking(row),
+    };
     if ('error' in result) {
-      failed = true;
-      console.error(`${row.id} ${row.url}: ${String(result.error)}`);
-      continue;
-    }
-    const outcome = await applyRow(row, result.live);
-    if (outcome === 'refused') {
-      if (blocking.has(row.id)) {
-        refused = true;
-      } else {
-        refusedOther = true;
-        console.warn(
-          `info ${row.id} ${row.url}: refused write is not in rows this pull request changed, so it does not fail the check`,
-        );
-      }
-      continue;
-    }
-    if (outcome !== 'changed') {
-      continue;
-    }
-    if (blocking.has(row.id)) {
-      changed = true;
-    } else {
-      changedOther = true;
-      console.warn(
-        `info ${row.id} ${row.url}: not changed by this pull request, so this drift does not fail the check`,
+      const warning = String(
+        result.error instanceof Error ? result.error.message : result.error,
       );
+      console.error(`${row.id} ${row.url}: ${warning}`);
+      report.rows.push({
+        ...reportRow,
+        status: 'fetch-failed',
+        warning,
+        retryable:
+          result.error instanceof SyncFetchError
+            ? result.error.retryable
+            : true,
+      });
+      continue;
     }
+    report.rows.push({ ...reportRow, ...(await applyRow(row, result.live)) });
   }
-  const exitCode = syncExitCode({
-    changed,
-    changedOther,
-    refused,
-    refusedOther,
-    failed,
-  });
-  if (exitCode === 5 || refusedOther) {
-    console.warn(
-      'refused: a response looked like an error body, so the fixture was not written',
-    );
-  } else if (exitCode === 0) {
+  report.rows.push(...plan.skipped);
+
+  const reportPath = argValue('--report');
+  if (reportPath) {
+    writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+  }
+  if (
+    report.rows.every(
+      ({ status }) => status === 'unchanged' || status === 'skipped',
+    )
+  ) {
     console.log('No API changes detected');
   }
-  return exitCode;
+  return 0;
 }
 
 if (process.argv[1]?.endsWith('sync-api-mocks.ts')) {
@@ -896,6 +870,6 @@ if (process.argv[1]?.endsWith('sync-api-mocks.ts')) {
     })
     .catch((error: unknown) => {
       console.error(String(error));
-      process.exitCode = 2;
+      process.exitCode = 1;
     });
 }

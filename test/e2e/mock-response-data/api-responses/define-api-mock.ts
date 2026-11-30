@@ -170,7 +170,7 @@ export type ApiMock<Body, Input, Response, Params, Variant extends string> = {
    * the default, which `mock-e2e.js` registers after the test's mocks. For
    * the same reason, the first `mock()` for a matcher answers every request,
    * so a second `mock()`, `mockVariant()` or `mockRaw()` for the same matcher
-   * on the same server throws.
+   * on the same server logs a warning.
    */
   mock: (
     server: Mockttp,

@@ -129,20 +129,25 @@ async function importTokensTestMock(mockServer: Mockttp) {
 
 async function mockPriceFetch(mockServer: Mockttp) {
   return [
-    await priceV3Spot.mockRaw(mockServer, {
+    await priceV3Spot.mock(mockServer, {
       'eip155:1/slip44:60': {
+        id: 'ethereum',
         price: ETH_CONVERSION_RATE_USD,
       },
       'eip155:59144/slip44:60': {
+        id: 'ethereum',
         price: ETH_CONVERSION_RATE_USD,
       },
       'eip155:1/erc20:0x06af07097c9eeb7fd685c692751d5c66db49c215': {
+        id: 'chai',
         price: 0.0002 * ETH_CONVERSION_RATE_USD,
       },
       'eip155:1/erc20:0x514910771af9ca656af840dff83e8264ecf986ca': {
+        id: 'chainlink',
         price: 0.0003 * ETH_CONVERSION_RATE_USD,
       },
       'eip155:1/erc20:0x7d4b8cce0591c9044a22ee543533b72e976e36c3': {
+        id: 'token-0x7d4b8cce',
         price: 0.0001 * ETH_CONVERSION_RATE_USD,
       },
     }),

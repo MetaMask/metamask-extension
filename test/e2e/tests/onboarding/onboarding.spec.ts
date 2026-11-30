@@ -59,7 +59,7 @@ const NATIVE_ASSETS_INFO = {
 };
 
 async function mockSpotPrices(mockServer: Mockttp) {
-  return await priceV3Spot.mockRaw(mockServer, {
+  return await priceV3Spot.mock(mockServer, {
     'eip155:1/slip44:60': {
       id: 'ethereum',
       price: MOCK_ETH_PRICE,
@@ -89,7 +89,7 @@ async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
       partialSupport: ['eip155:42220', 'eip155:43114'],
     });
 
-  await priceV3Spot.mockRaw(mockServer, {
+  await priceV3Spot.mock(mockServer, {
     'eip155:1338/slip44:60': {
       id: 'ethereum',
       price: 1700,

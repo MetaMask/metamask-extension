@@ -12,9 +12,8 @@ import {
   planSyncRows,
   readFixtureAtRef,
   refuseWriteReason,
-  selectFixtureChangeLines,
+  SyncFetchError,
   syncEntry,
-  syncExitCode,
   type SyncEndpoint,
 } from './sync-api-mocks';
 
@@ -202,6 +201,30 @@ describe('fetchJsonWithRetry', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 
+  it('marks a failure retryable for 5xx and network errors, not for a 4xx', async () => {
+    const wait = jest.fn().mockResolvedValue(undefined);
+    const failure = async (fetchImpl: jest.Mock): Promise<SyncFetchError> =>
+      fetchJsonWithRetry('https://example.test', { fetchImpl, wait }).then(
+        () => {
+          throw new Error('expected a failure');
+        },
+        (error: SyncFetchError) => error,
+      );
+
+    expect(
+      (await failure(jest.fn().mockResolvedValue(jsonResponse(503, {}))))
+        .retryable,
+    ).toBe(true);
+    expect(
+      (await failure(jest.fn().mockRejectedValue(new TypeError('offline'))))
+        .retryable,
+    ).toBe(true);
+    expect(
+      (await failure(jest.fn().mockResolvedValue(jsonResponse(400, {}))))
+        .retryable,
+    ).toBe(false);
+  });
+
   it('does not retry a 404', async () => {
     const fetchImpl = jest.fn().mockResolvedValue(jsonResponse(404, {}));
     const wait = jest.fn().mockResolvedValue(undefined);
@@ -284,28 +307,6 @@ describe('isRowChanged', () => {
   });
 });
 
-describe('syncExitCode', () => {
-  it('fails a blocking refused write even when other rows drifted', () => {
-    const base = {
-      changed: false,
-      changedOther: false,
-      refused: false,
-      failed: false,
-    };
-    expect(syncExitCode({ ...base, refused: true })).toBe(5);
-    expect(syncExitCode({ ...base, refused: true, changedOther: true })).toBe(
-      5,
-    );
-    expect(syncExitCode({ ...base, changed: true, refused: true })).toBe(1);
-    expect(syncExitCode({ ...base, changedOther: true })).toBe(4);
-    expect(syncExitCode({ ...base, refusedOther: true })).toBe(6);
-    expect(
-      syncExitCode({ ...base, refusedOther: true, changedOther: true }),
-    ).toBe(4);
-    expect(syncExitCode(base)).toBe(0);
-  });
-});
-
 describe('fixture git paths', () => {
   it('normalizes a path that steps out of mock-response-data', () => {
     expect(fixtureGitPath('../other/file.json')).toBe(
@@ -323,22 +324,6 @@ describe('fixture git paths', () => {
     expect(
       readFixtureAtRef('HEAD', 'api-responses/does-not-exist.json'),
     ).toBeUndefined();
-  });
-});
-
-describe('selectFixtureChangeLines', () => {
-  it('drops skip warnings from a mixed sync report', () => {
-    const report = [
-      'skip bridge-get-tokens-popular POST https://bridge.api.cx.metamask.io/getTokens/popular: POST with a request-specific body',
-      'info chomp https://chomp.api.cx.metamask.io/v1/chomp: added auth (not changed by this pull request; left for the weekly sync)',
-      'refused gas https://gas.api.cx.metamask.io/networks/1/gasPrices: 3 of 3 top-level fields would be removed',
-      'gas-prices https://gas.api.cx.metamask.io/networks/1/gasPrices: added low',
-      'No API changes detected',
-      '',
-    ].join('\n');
-    expect(selectFixtureChangeLines(report)).toStrictEqual([
-      'gas-prices https://gas.api.cx.metamask.io/networks/1/gasPrices: added low',
-    ]);
   });
 });
 
@@ -390,6 +375,22 @@ describe('planSyncRows', () => {
     expect(plan.warnings).toStrictEqual([
       'skip popular POST https://gas.example/p: POST endpoints are not fetched',
       'skip auth GET https://auth.example/a: needs a profile token',
+    ]);
+    expect(plan.skipped).toStrictEqual([
+      {
+        id: 'popular',
+        url: 'https://gas.example/p',
+        status: 'skipped',
+        blocking: false,
+        warning: 'POST endpoints are not fetched',
+      },
+      {
+        id: 'auth',
+        url: 'https://auth.example/a',
+        status: 'skipped',
+        blocking: false,
+        warning: 'needs a profile token',
+      },
     ]);
   });
 

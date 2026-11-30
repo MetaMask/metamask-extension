@@ -44,7 +44,7 @@ describe('MultiRpc:', function (this: Suite) {
             },
           })),
         // Mock spot-prices for balance display
-        await priceV3Spot.mockRaw(mockServer, {
+        await priceV3Spot.mock(mockServer, {
           'eip155:1/slip44:60': {
             id: 'ethereum',
             price: MOCK_ETH_PRICE,
@@ -181,7 +181,7 @@ describe('MultiRpc:', function (this: Suite) {
             },
           })),
         // Mock spot-prices for balance display
-        await priceV3Spot.mockRaw(mockServer, {
+        await priceV3Spot.mock(mockServer, {
           'eip155:1/slip44:60': {
             id: 'ethereum',
             price: MOCK_ETH_PRICE,
@@ -313,7 +313,7 @@ describe('MultiRpc:', function (this: Suite) {
             },
           })),
         // Mock spot-prices for balance display
-        await priceV3Spot.mockRaw(mockServer, {
+        await priceV3Spot.mock(mockServer, {
           'eip155:1/slip44:60': {
             id: 'ethereum',
             price: MOCK_ETH_PRICE,
@@ -432,7 +432,7 @@ describe('MultiRpc:', function (this: Suite) {
             },
           })),
         // Mock spot-prices for balance display
-        await priceV3Spot.mockRaw(mockServer, {
+        await priceV3Spot.mock(mockServer, {
           'eip155:1/slip44:60': {
             id: 'ethereum',
             price: MOCK_ETH_PRICE,

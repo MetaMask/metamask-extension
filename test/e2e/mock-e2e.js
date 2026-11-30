@@ -45,6 +45,7 @@ const {
   rampsCountries,
   swapsToken,
   tokenBlocklist,
+  tokenMetadata,
   tokensV3Assets,
 } = require('./mock-response-data/api-responses');
 
@@ -802,16 +803,16 @@ async function setupMocking(
   // config-registry-controller 5.0.0). Without these mocks the unmocked-host
   // catch-all returns a bare 200 with an empty body, which fails JSON parsing
   // and retries 4x per poll before surfacing as a Sentry capture.
-  await server
-    .forGet('https://client-config.api.cx.metamask.io/v1/config/networks')
+  await clientConfigNetworks
+    .rule(server)
     .asPriority(RulePriority.FALLBACK)
     .thenCallback(() => ({
       ok: true,
       statusCode: 200,
       json: clientConfigNetworks.body,
     }));
-  await server
-    .forGet('https://client-config.api.cx.metamask.io/v1/config/events-config')
+  await clientConfigEvents
+    .rule(server)
     .asPriority(RulePriority.FALLBACK)
     .thenCallback(() => ({
       ok: true,
@@ -1012,8 +1013,8 @@ async function setupMocking(
     await endpoint.mockDefault(server, { chainId });
   }
 
-  await server
-    .forGet('https://bridge.api.cx.metamask.io/networks/1/token')
+  await swapsToken
+    .rule(server)
     .withQuery({ address: '0x72c9Fb7ED19D3ce51cea5C56B3e023cd918baaDf' })
     .thenCallback(() => {
       return {
@@ -1028,8 +1029,8 @@ async function setupMocking(
       };
     });
 
-  await server
-    .forGet('https://tokens.api.cx.metamask.io/blocklist')
+  await tokenBlocklist
+    .rule(server)
     .withQuery({ chainId: '1', region: 'global' })
     .thenCallback(() => {
       return {
@@ -1056,14 +1057,12 @@ async function setupMocking(
       };
     });
 
-  await server
-    .forGet(`https://token.api.cx.metamask.io/token/${chainId}`)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: {},
-      };
-    });
+  await tokenMetadata.rule(server, { chainId }).thenCallback(() => {
+    return {
+      statusCode: 200,
+      json: {},
+    };
+  });
 
   // It disables loading of token icons, e.g. this URL: https://static.cx.metamask.io/api/v1/tokenIcons/1337/0x0000000000000000000000000000000000000000.png
   const tokenIconRegex = new RegExp(
@@ -1207,8 +1206,8 @@ async function setupMocking(
   // endpoint. The fixture lists are that same hardcoded fallback
   // (`SPOT_PRICES_SUPPORT_INFO` in @metamask/assets-controllers), so supported
   // chains are unchanged and only the repeated requests go away.
-  await server
-    .forGet('https://price.api.cx.metamask.io/v2/supportedNetworks')
+  await priceSupportedNetworks
+    .rule(server)
     .asPriority(RulePriority.FALLBACK)
     .always()
     .thenJson(200, priceSupportedNetworks.body);
@@ -1251,8 +1250,8 @@ async function setupMocking(
       },
     }));
 
-  await server
-    .forGet('https://price.api.cx.metamask.io/v1/spot-prices/bitcoin')
+  await priceV1Btc
+    .rule(server)
     .withQuery({ vsCurrency: 'usd' })
     .thenCallback(() => ({
       statusCode: 200,
@@ -1373,8 +1372,8 @@ async function setupMocking(
   // Money API: positions for a Money account, fetched as the API leg of
   // MoneyAccountBalanceService:fetchBalanceWithFallback. A zero balance
   // satisfies the service's balance invariant (musd + vmusd === total).
-  await server
-    .forGet(/^https:\/\/money\.api\.cx\.metamask\.io\/v1\/positions\/[^/]+$/u)
+  await moneyPositions
+    .rule(server)
     .always()
     .thenCallback((req) => {
       const url = new URL(req.url);
@@ -1438,8 +1437,8 @@ async function setupMocking(
     });
 
   // Accounts API: transactions
-  await server
-    .forGet('https://accounts.api.cx.metamask.io/v5/multiaccount/transactions')
+  await accountsTransactions
+    .rule(server)
     .always()
     .thenCallback(() => {
       return {
@@ -1508,21 +1507,13 @@ async function setupMocking(
   }
 
   // On Ramp: Countries list (RampsController.init on startup)
-  for (const host of [
-    'on-ramp-cache.api.cx.metamask.io',
-    'on-ramp-cache.uat-api.cx.metamask.io',
-    'on-ramp.dev-api.cx.metamask.io',
-  ]) {
-    await server
-      .forGet(`https://${host}/v2/regions/countries`)
-      .thenCallback(() => {
-        return {
-          statusCode: 200,
-          // The fixture keeps one placeholder country so its type is checked.
-          json: rampsCountries.body.filter((country) => country.isoCode),
-        };
-      });
-  }
+  await rampsCountries.rule(server).thenCallback(() => {
+    return {
+      statusCode: 200,
+      // The fixture keeps one placeholder country so its type is checked.
+      json: rampsCountries.body.filter((country) => country.isoCode),
+    };
+  });
 
   // Snaps: Execution environment html
   await server
@@ -1945,8 +1936,8 @@ async function setupMocking(
     });
 
   // Dynamic Banner Content
-  await server
-    .forGet(/^https:\/\/(cdn|preview)\.contentful\.com\/.*$/u)
+  await contentfulBanners
+    .rule(server)
     .withQuery({
       content_type: 'promotionalBanner',
     })
@@ -2086,8 +2077,8 @@ async function mockTokenNameProvider(server) {
   for (const address of Object.keys(namesByAddress)) {
     const name = namesByAddress[address];
 
-    await server
-      .forGet(/https:\/\/token\.api\.cx\.metamask\.io\/token\/.*/gu)
+    await tokenMetadata
+      .rule(server)
       .withQuery({ address })
       .thenCallback(() => {
         return {

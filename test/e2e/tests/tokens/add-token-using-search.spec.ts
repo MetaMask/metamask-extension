@@ -133,7 +133,7 @@ describe('Add existing token using search', function () {
     mockServer: Mockttp,
   ): Promise<MockedEndpoint[]> {
     return [
-      await tokensV3Assets.mockRaw(mockServer, [
+      await tokensV3Assets.mock(mockServer, [
         {
           assetId: 'eip155:56/slip44:714',
           name: 'BNB',
