@@ -37,8 +37,8 @@ export type ConfirmContextType = {
    */
   goBackAction?: ConfirmationGoBackAction;
   /**
-   * In-app route to show when the confirmation is submitted or removed.
-   * Back and reject still use `goBackTo`, as does the fallback when omitted.
+   * In-app route to show on exit after a submit or removal. Back still uses
+   * `goBackTo`, as does the fallback when omitted.
    */
   goToAfterSubmit?: string;
   /**
