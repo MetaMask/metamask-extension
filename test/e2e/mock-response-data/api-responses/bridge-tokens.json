@@ -11,25 +11,6 @@
     "occurrences": 0,
     "iconUrl": "",
     "coinLabel": "",
-    "rwaData": {
-      "instrumentType": "",
-      "market": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "nextPause": {
-        "end": "",
-        "start": "",
-        "reason": ""
-      },
-      "ticker": "",
-      "offhours": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "custodians": [""],
-      "isOpen": false
-    },
     "badgeLabel": ""
   },
   {
@@ -44,25 +25,6 @@
     "occurrences": 0,
     "iconUrl": "",
     "coinLabel": "",
-    "rwaData": {
-      "instrumentType": "",
-      "market": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "nextPause": {
-        "end": "",
-        "start": "",
-        "reason": ""
-      },
-      "ticker": "",
-      "offhours": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "custodians": [""],
-      "isOpen": false
-    },
     "badgeLabel": ""
   },
   {
@@ -77,25 +39,6 @@
     "occurrences": 0,
     "iconUrl": "",
     "coinLabel": "",
-    "rwaData": {
-      "instrumentType": "",
-      "market": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "nextPause": {
-        "end": "",
-        "start": "",
-        "reason": ""
-      },
-      "ticker": "",
-      "offhours": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "custodians": [""],
-      "isOpen": false
-    },
     "badgeLabel": ""
   },
   {
@@ -110,25 +53,6 @@
     "occurrences": 0,
     "iconUrl": "",
     "coinLabel": "",
-    "rwaData": {
-      "instrumentType": "",
-      "market": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "nextPause": {
-        "end": "",
-        "start": "",
-        "reason": ""
-      },
-      "ticker": "",
-      "offhours": {
-        "nextOpen": "",
-        "nextClose": ""
-      },
-      "custodians": [""],
-      "isOpen": false
-    },
     "badgeLabel": ""
   }
 ]
