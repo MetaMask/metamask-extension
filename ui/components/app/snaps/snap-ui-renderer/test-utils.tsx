@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { type ReactElement } from 'react';
 import { DeepPartial, Reducer } from 'redux';
 import { RenderResult } from '@testing-library/react';
 import type { SnapId } from '@metamask/snaps-sdk';
@@ -23,6 +23,7 @@ type RenderInterfaceOptions = {
   contentBackgroundColor?: string;
   state?: Record<string, unknown>;
   metamaskState?: DeepPartial<MetaMaskReduxState>;
+  wrap?: (renderer: ReactElement) => ReactElement;
 };
 
 // Combine the renderWithProvider result with our custom properties
@@ -45,6 +46,7 @@ type RenderInterfaceResult = RenderResult & {
  * @param options.state - The state of the interface.
  * @param options.metamaskState - The initial state of the MetaMask store.
  * @param options.snapId - The ID of the snap to render the interface for.
+ * @param options.wrap - A wrapper for modeling the screen around the renderer.
  * @returns Testing utilities with render result, plus updateInterface and getRenderCount functions.
  */
 export function renderInterface(
@@ -56,6 +58,7 @@ export function renderInterface(
     contentBackgroundColor,
     state = {},
     metamaskState = {},
+    wrap = (renderer) => renderer,
   }: RenderInterfaceOptions = {},
 ): RenderInterfaceResult {
   const store = configureStore({
@@ -114,7 +117,7 @@ export function renderInterface(
   };
 
   const result = renderWithProvider(
-    <Suspense fallback={null}>
+    wrap(
       <SnapUIRenderer
         snapId={snapId}
         interfaceId={MOCK_INTERFACE_ID}
@@ -122,8 +125,8 @@ export function renderInterface(
         onCancel={onCancel}
         contentBackgroundColor={contentBackgroundColor}
         PERF_DEBUG
-      />
-    </Suspense>,
+      />,
+    ),
     store,
   );
 

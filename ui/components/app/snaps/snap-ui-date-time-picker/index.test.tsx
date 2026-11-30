@@ -1,9 +1,10 @@
 import { Button, DateTimePicker, Form } from '@metamask/snaps-sdk/jsx';
 import { screen } from '@testing-library/react';
+import React, { Suspense } from 'react';
 import { renderInterface } from '../snap-ui-renderer/test-utils';
 
 describe('Lazy Snap date picker', () => {
-  it('keeps form actions hidden until the date picker is ready', async () => {
+  it('keeps the screen visible and hides form actions until the date picker is ready', async () => {
     renderInterface(
       Form({
         name: 'schedule',
@@ -16,8 +17,17 @@ describe('Lazy Snap date picker', () => {
           }),
         ],
       }),
+      {
+        wrap: (renderer) => (
+          <Suspense fallback={null}>
+            <h1>Schedule</h1>
+            {renderer}
+          </Suspense>
+        ),
+      },
     );
 
+    expect(screen.getByRole('heading', { name: 'Schedule' })).toBeVisible();
     expect(
       screen.queryByRole('button', { name: 'Schedule reminder' }),
     ).not.toBeInTheDocument();

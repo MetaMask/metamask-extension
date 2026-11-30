@@ -65,7 +65,6 @@ import { DefiReferralConsent } from '../../../pages/core/defi-referral-consent';
 import { HyperliquidDepositPrompt } from '../hyperliquid-deposit-prompt/hyperliquid-deposit-prompt';
 import { Delineator } from '../../ui/delineator';
 
-// The owning screen suspends until all interface fields and actions are ready.
 const SnapUIDateTimePicker = mmLazy(
   () => import('../snaps/snap-ui-date-time-picker'),
 );

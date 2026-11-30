@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, {
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { Container } from '@metamask/snaps-sdk/jsx';
@@ -21,6 +28,18 @@ import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { mapToExtensionCompatibleColor, mapToTemplate } from './utils';
 import { COMPONENT_MAPPING } from './components';
 import { PerformanceTracker } from './performance-tracker';
+
+const SNAP_UI_LOADING_FALLBACK = (
+  <Box
+    display={Display.Flex}
+    justifyContent={JustifyContent.center}
+    alignItems={AlignItems.center}
+    height={BlockSize.Full}
+    width={BlockSize.Full}
+  >
+    <PulseLoader />
+  </Box>
+);
 
 // Renders snap UI with scroll refs passed as props so mapToTemplate receives a
 // real RefObject without crossing a parent useMemo closure (React Compiler safe).
@@ -60,7 +79,11 @@ const SnapUIContent = ({
     ],
   );
 
-  return <MetaMaskTemplateRenderer sections={sections} />;
+  return (
+    <Suspense fallback={SNAP_UI_LOADING_FALLBACK}>
+      <MetaMaskTemplateRenderer sections={sections} />
+    </Suspense>
+  );
 };
 
 SnapUIContent.propTypes = {
@@ -137,17 +160,7 @@ const SnapUIRendererComponent = ({
     BackgroundColor.backgroundAlternative;
 
   if (isLoading || !content) {
-    return (
-      <Box
-        display={Display.Flex}
-        justifyContent={JustifyContent.center}
-        alignItems={AlignItems.center}
-        height={BlockSize.Full}
-        width={BlockSize.Full}
-      >
-        <PulseLoader />
-      </Box>
-    );
+    return SNAP_UI_LOADING_FALLBACK;
   }
 
   const { state: initialState } = interfaceState;
