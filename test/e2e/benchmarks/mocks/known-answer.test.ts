@@ -12,7 +12,14 @@ import { getKnownAnswerDelayMs, withKnownAnswerDelay } from './known-answer';
 const NAME = 'BENCHMARK_KNOWN_ANSWER_TEST_DELAY_MS';
 
 describe('known-answer', () => {
+  let log: jest.SpyInstance;
+
+  beforeEach(() => {
+    log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
   afterEach(() => {
+    log.mockRestore();
     delete process.env[NAME];
     jest.useRealTimers();
   });
@@ -119,6 +126,9 @@ describe('known-answer', () => {
       await jest.advanceTimersByTimeAsync(1);
       await pending;
       expect(reply).toBe('head');
+      expect(log.mock.calls).toStrictEqual([
+        [`[benchmark] ${NAME}: response delayed 300 ms`],
+      ]);
     });
   });
 

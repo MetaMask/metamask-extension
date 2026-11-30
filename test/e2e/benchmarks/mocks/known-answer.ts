@@ -64,6 +64,8 @@ export function withKnownAnswerDelay<TRequest, TResponse>(
   const delayMs = getKnownAnswerDelayMs(name);
   return async (request) => {
     if (delayMs > 0) {
+      // The log shows which iterations a recall run actually slowed.
+      console.log(`[benchmark] ${name}: response delayed ${delayMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
     return handler(request);
