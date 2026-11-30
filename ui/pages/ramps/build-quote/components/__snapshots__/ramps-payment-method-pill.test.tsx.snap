@@ -3,7 +3,7 @@
 exports[`RampsPaymentMethodPill matches snapshot 1`] = `
 <div>
   <button
-    class="justify-center font-medium text-default overflow-hidden relative transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] inline-flex items-center gap-2 rounded-full bg-background-alternative px-3 py-2 min-w-0 h-auto hover:bg-hover active:bg-pressed"
+    class="justify-center font-medium text-default overflow-hidden relative transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] inline-flex h-auto min-w-0 items-center gap-2 rounded-full bg-background-alternative px-3 py-2 hover:bg-hover active:bg-pressed"
     data-testid="ramps-payment-method-pill"
     role="button"
   >

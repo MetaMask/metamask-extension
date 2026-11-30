@@ -77,7 +77,7 @@ export function BuyInterstitial() {
       aria-label={t('loading')}
       data-testid="ramps-buy-interstitial-loading"
     >
-      <Spinner className="h-8 w-8" />
+      <Spinner className="size-8" />
     </Box>
   );
 }
