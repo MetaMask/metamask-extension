@@ -3908,7 +3908,6 @@
       "globals": {
         "HTMLElement": true,
         "Headers": true,
-        "PerformanceObserver.supportedEntryTypes.includes": true,
         "Request": true,
         "URL": true,
         "WebAssembly": true,
@@ -3990,6 +3989,7 @@
     "@sentry/browser>@sentry/feedback": {
       "globals": {
         "FormData": true,
+        "HTMLElement": true,
         "HTMLFormElement": true,
         "__SENTRY_DEBUG__": true,
         "cancelAnimationFrame": true,
@@ -4017,7 +4017,6 @@
         "WeakRef": true,
         "Worker": true,
         "cancelAnimationFrame": true,
-        "console.debug": true,
         "console.error": true,
         "createImageBitmap": true,
         "document": true,
