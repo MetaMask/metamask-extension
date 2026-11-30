@@ -513,10 +513,9 @@ module.exports = defineConfig([
   /**
    * Tailwind CSS (extended scope)
    *
-   * Enforces `no-unnecessary-arbitrary-value` across all UI and shared
-   * source that renders Tailwind classes. Tests, stories and mocks are
-   * excluded. The full tailwindcss rule set below remains scoped to the
-   * design system.
+   * Applies the full tailwindcss rule set (same as the design system) to
+   * all UI and shared source that renders Tailwind classes. Tests, stories
+   * and mocks are excluded.
    */
   {
     files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
@@ -529,6 +528,13 @@ module.exports = defineConfig([
       tailwindcss: tailwindCssPlugin,
     },
     rules: {
+      // Tailwind CSS rules - same as design system
+      'tailwindcss/classnames-order': 'error',
+      'tailwindcss/enforces-negative-arbitrary-values': 'error',
+      'tailwindcss/enforces-shorthand': 'error',
+      'tailwindcss/no-arbitrary-value': 'off', // There are legitimate reasons to use arbitrary values but we should specifically error on static colors
+      'tailwindcss/no-custom-classname': 'error',
+      'tailwindcss/no-contradicting-classname': 'error',
       'tailwindcss/no-unnecessary-arbitrary-value': 'error',
     },
     settings: {
@@ -542,7 +548,12 @@ module.exports = defineConfig([
     },
   },
   /**
-   * Tailwind CSS
+   * Tailwind CSS (design system)
+   *
+   * Kept so that `ui/pages/design-system` stays fully enforced, including
+   * its stories file, which the block above excludes. Redundant for
+   * non-story design-system files, which the extended block above already
+   * covers with the same rules.
    */
   {
     files: [
