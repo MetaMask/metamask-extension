@@ -109,3 +109,9 @@ place of a status object.
 
 `test/e2e/tests/bridge/mocks/*.json` holds bridge quote scenarios in a separate
 layout. Moving them here as one quote endpoint with variants is a follow-up.
+
+Node endpoints are not defined here: Horizon, Solana and Tron RPC, and
+JSON-RPC in general. Their mocks stay in each chain's `mocks/` folder (for
+example `tests/stellar/mocks/` and `tests/tron/mocks/`). Those folders do use
+the endpoints defined here, such as the supported-networks and spot-price
+APIs, through `rule()`.
