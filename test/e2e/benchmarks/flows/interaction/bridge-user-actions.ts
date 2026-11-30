@@ -23,6 +23,10 @@ import {
 import { runUserActionBenchmark, collectWebVitals } from '../../utils';
 import type { BenchmarkRunResult, LongTaskStepResult } from '../../utils/types';
 import bridgeTokensPopular from '../../mocks/bridge-tokens-popular.json';
+import {
+  KNOWN_ANSWER_TOKEN_SEARCH_DELAY,
+  withKnownAnswerDelay,
+} from '../../mocks/known-answer';
 
 export const testTitle = 'benchmark-user-actions-bridge-user-actions';
 export const persona = BENCHMARK_PERSONA.STANDARD;
@@ -35,24 +39,24 @@ async function mockTokensEthereum(mockServer: Mockttp) {
     .forPost(/getTokens\/popular/u)
     .always()
     .thenJson(200, bridgeTokensPopular);
-  const search = await mockServer
-    .forPost(/getTokens\/search/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: {
-          data: MOCK_TOKENS_ETHEREUM.map((token) => ({
-            ...token,
-            assetId: `eip155:1/erc20:${token.address.toLowerCase()}`,
-            chainId: 'eip155:1',
-          })),
-          pageInfo: {
-            hasNextPage: false,
-            endCursor: null,
-          },
+  // `bridge_search_token` waits on this response, so its known-answer delay
+  // moves that step by the delay.
+  const search = await mockServer.forPost(/getTokens\/search/u).thenCallback(
+    withKnownAnswerDelay(KNOWN_ANSWER_TOKEN_SEARCH_DELAY, () => ({
+      statusCode: 200,
+      json: {
+        data: MOCK_TOKENS_ETHEREUM.map((token) => ({
+          ...token,
+          assetId: `eip155:1/erc20:${token.address.toLowerCase()}`,
+          chainId: 'eip155:1',
+        })),
+        pageInfo: {
+          hasNextPage: false,
+          endCursor: null,
         },
-      };
-    });
+      },
+    })),
+  );
   return [popular, search];
 }
 

@@ -13,6 +13,10 @@ import {
   mockTokensV2SupportedNetworks,
   mockTokensV3Assets,
 } from '../../tests/btc/mocks/tokens-api';
+import {
+  KNOWN_ANSWER_HISTORICAL_PRICES_DELAY,
+  withKnownAnswerDelay,
+} from './known-answer';
 import { POWER_USER_PRICES } from './price-data';
 import { buildSseResponseBody } from './swap-mocks';
 import bridgeNetworkTokens from './bridge-network-tokens.json';
@@ -1026,6 +1030,8 @@ export async function mockBenchmarkEndpoints(
       ),
   );
 
+  // The three historical-prices rules carry the known-answer lever outside
+  // their fixed delay.
   endpoints.push(
     await server
       .forGet(
@@ -1033,7 +1039,12 @@ export async function mockBenchmarkEndpoints(
       )
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
-      .thenCallback(delayedResponse(600, buildHistoricalPricesResponse())),
+      .thenCallback(
+        withKnownAnswerDelay(
+          KNOWN_ANSWER_HISTORICAL_PRICES_DELAY,
+          delayedResponse(600, buildHistoricalPricesResponse()),
+        ),
+      ),
   );
 
   endpoints.push(
@@ -1043,7 +1054,12 @@ export async function mockBenchmarkEndpoints(
       )
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
-      .thenCallback(delayedResponse(600, buildHistoricalPricesResponse())),
+      .thenCallback(
+        withKnownAnswerDelay(
+          KNOWN_ANSWER_HISTORICAL_PRICES_DELAY,
+          delayedResponse(600, buildHistoricalPricesResponse()),
+        ),
+      ),
   );
 
   // The asset page's price chart requests
@@ -1056,7 +1072,12 @@ export async function mockBenchmarkEndpoints(
       .forGet(HISTORICAL_PRICES_V3_URL)
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
-      .thenCallback(delayedResponse(600, buildHistoricalPricesResponse())),
+      .thenCallback(
+        withKnownAnswerDelay(
+          KNOWN_ANSWER_HISTORICAL_PRICES_DELAY,
+          delayedResponse(600, buildHistoricalPricesResponse()),
+        ),
+      ),
   );
 
   endpoints.push(
