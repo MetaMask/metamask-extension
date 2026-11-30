@@ -22,6 +22,7 @@ const DEPRECATED_COMPONENT_PATHS = [
   'component-library/text',
   // Deprecated ui/components/ui paths
   'ui/actionable-message',
+  'ui/box',
   'ui/button',
   'ui/callout',
   'ui/chip',
