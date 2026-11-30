@@ -2066,17 +2066,11 @@
     }
   },
   "ui/components/multichain/notification-detail-asset/notification-detail-asset.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
   },
   "ui/components/multichain/notification-detail-collection/notification-detail-collection.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
@@ -2092,9 +2086,6 @@
     }
   },
   "ui/components/multichain/notification-list-item-icon/notification-list-item-icon.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 4
     }
