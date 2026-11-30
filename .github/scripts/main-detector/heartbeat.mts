@@ -30,6 +30,8 @@ export type ScheduledRun = {
 
 export type ScheduledKind = 'throttled' | 'drift' | 'calibration';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 // Keep in step with the crons in main-detector.yml: [kind, UTC weekday or null for daily, UTC hour].
 const SCHEDULES: [ScheduledKind, number | null, number][] = [
   ['throttled', null, 7],
@@ -146,7 +148,6 @@ export function assessHealth(
 // Keep in step with the cron in main-detector-heartbeat.yml.
 const SLOT_HOUR_UTC = 14;
 const SLOT_MINUTE_UTC = 17;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The latest scheduled heartbeat time at or before now. Anchoring the window

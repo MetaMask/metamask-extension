@@ -154,7 +154,7 @@ describe('assessSchedule', () => {
       [scheduled('throttled', 'success'), scheduled('drift', 'failure')],
     );
     expect(result.scheduleMissing).toStrictEqual(['calibration']);
-    expect(result.scheduleFailed.map((run) => run.kind)).toStrictEqual([
+    expect(result.scheduleFailed.map((item) => item.kind)).toStrictEqual([
       'drift',
     ]);
   });
