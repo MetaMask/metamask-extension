@@ -145,7 +145,7 @@ const MfaFlowHost = () => {
     // and the side panel show the same phone-width screens.
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="h-full w-full max-w-[446px] mx-auto bg-default"
+      className="mx-auto size-full max-w-[446px] bg-default"
       data-testid={`${MfaFlowTestIds.CONTAINER}-${step.name}`}
     >
       {/* The picker mirrors mobile's sheet, closed from its end; the other

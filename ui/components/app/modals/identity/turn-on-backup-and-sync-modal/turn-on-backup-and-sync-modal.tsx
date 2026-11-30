@@ -123,7 +123,7 @@ export function TurnOnBackupAndSyncModal() {
         <ModalBody>
           <img
             src="./images/turn-on-backup-and-sync.png"
-            className="w-full rounded-md mb-4"
+            className="mb-4 w-full rounded-md"
             alt=""
           />
           <Box marginBottom={4}>

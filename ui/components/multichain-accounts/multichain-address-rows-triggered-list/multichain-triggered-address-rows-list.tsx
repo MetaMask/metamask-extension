@@ -91,7 +91,7 @@ export type MultichainAddressRowsListProps = {
 };
 
 const Divider = () => (
-  <div className="my-3 mx-4 shrink-0 border-t border-border-muted" />
+  <div className="mx-4 my-3 shrink-0 border-t border-border-muted" />
 );
 
 const ViewAllButton = ({
@@ -108,14 +108,14 @@ const ViewAllButton = ({
       size={ButtonSize.Sm}
       variant={ButtonVariant.Secondary}
       onClick={handleViewAllClick}
-      className="mt-2 ml-3 mr-3 shrink-0"
+      className="mx-3 mt-2 shrink-0"
       data-testid="multichain-address-rows-view-all-button"
     >
       {text}
     </Button>
   ) : (
     <>
-      <div className="my-1 -mx-1 shrink-0 border-t border-border-muted" />
+      <div className="-mx-1 my-1 shrink-0 border-t border-border-muted" />
       <Button
         size={ButtonSize.Sm}
         variant={ButtonVariant.Tertiary}

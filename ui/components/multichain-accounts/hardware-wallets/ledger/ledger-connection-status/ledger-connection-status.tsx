@@ -51,7 +51,7 @@ export const LedgerConnectionStatus = ({
     <Box
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
-      className="h-full w-full"
+      className="size-full"
       data-testid={`ledger-connection-status-${status}`}
     >
       {onBack ? (

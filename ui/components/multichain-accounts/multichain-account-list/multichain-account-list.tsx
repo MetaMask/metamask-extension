@@ -798,7 +798,7 @@ export const MultichainAccountList = ({
                     onClick={() =>
                       toggleSectionExpanded(item.sectionKey as string)
                     }
-                    className="flex w-full px-4 py-2 justify-between items-center"
+                    className="flex w-full items-center justify-between px-4 py-2"
                     data-testid={item.testId}
                     aria-expanded={isExpanded}
                   >
