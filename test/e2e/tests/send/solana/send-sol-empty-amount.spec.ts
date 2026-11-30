@@ -48,8 +48,7 @@ describe('Solana Send', function (this: Suite) {
         await sendPage.fillRecipient({
           recipientAddress: commonSolanaAddress,
         });
-        // Continue stays enabled with an empty amount. Pressing it moves to the
-        // confirmation page instead of showing "Invalid value".
+
         await sendPage.pressContinueButton();
 
         const confirmation = new SnapTransactionConfirmation(driver);
