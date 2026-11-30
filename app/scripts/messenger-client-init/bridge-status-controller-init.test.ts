@@ -202,7 +202,7 @@ describe('BridgeStatusControllerInit', () => {
         quoteId: 'quote-1',
       });
       onQuoteStatusManagerError(error);
-      expect(captureException).toHaveBeenCalledWith(error);
+      expect(captureException).toHaveBeenCalledWith(error, { level: 'log'});
     });
 
     it('does not call captureException for QuoteStatusGetError', () => {
