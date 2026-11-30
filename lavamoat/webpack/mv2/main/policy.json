@@ -2174,7 +2174,7 @@
         "buffer": true,
         "@metamask/mobile-wallet-protocol-core>centrifuge": true,
         "core-js-pure": true,
-        "@metamask/mobile-wallet-protocol-core>eventemitter3": true,
+        "prool>eventemitter3": true,
         "@metamask/mobile-wallet-protocol-core>uuid": true
       }
     },
