@@ -46,12 +46,16 @@ export class Anvil {
   #options: AnvilOptions | undefined;
 
   async start(opts: AnvilOptions = {}): Promise<void> {
-    const options: AnvilOptions = { ...defaultOptions, ...opts };
+    // Anvil boolean flags take no value, but prool passes `false` as
+    // `--flag false`, which Anvil rejects, so disabled flags are omitted.
+    const options = Object.fromEntries(
+      Object.entries({ ...defaultOptions, ...opts }).filter(
+        ([, value]) => value !== false,
+      ),
+    ) as AnvilOptions;
 
-    // blockTime and noMining are incompatible. prool also passes `false` as
-    // `--no-mining false`, which Anvil rejects, so the flag is dropped when unset.
+    // blockTime and noMining are incompatible.
     if (!options.noMining) {
-      delete options.noMining;
       options.blockTime ??= 2;
     }
 
