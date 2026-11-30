@@ -68,7 +68,7 @@ export const ScamWarning: React.FC<ScamWarningProps> = ({
     <Box className="flex h-full flex-col">
       <Box className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4">
         <Box className="mb-2 flex justify-center">
-          <Box className="bg-error-muted flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
+          <Box className="flex size-12 shrink-0 items-center justify-center rounded-full bg-error-muted">
             <Icon
               name={IconName.Danger}
               size={IconSize.Lg}

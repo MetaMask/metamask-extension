@@ -40,7 +40,7 @@ export const QuestionScreen: React.FC<QuestionScreenProps> = ({
     <Box className="flex h-full flex-col">
       <Box className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 pt-4">
         <Box className="mb-2 flex justify-center">
-          <Box className="bg-muted flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
+          <Box className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted">
             <Icon
               name={iconName}
               size={IconSize.Lg}
@@ -76,12 +76,12 @@ export const QuestionScreen: React.FC<QuestionScreenProps> = ({
                 }`}
               >
                 <Box
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                  className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${
                     isSelected ? 'border-primary-default' : 'border-muted'
                   }`}
                 >
                   {isSelected && (
-                    <Box className="bg-primary-default h-2.5 w-2.5 rounded-full" />
+                    <Box className="size-2.5 rounded-full bg-primary-default" />
                   )}
                 </Box>
                 <Box className="flex flex-col">
