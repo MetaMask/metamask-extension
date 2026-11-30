@@ -74,7 +74,7 @@ const TokenListContainer = React.memo(
       return (
         <>
           <NetworkPillSelector />
-          <div className="my-1 border-b border-1 border-border-muted" />
+          <div className="border-1 my-1 border-b border-border-muted" />
           <TokenTable onTokenClick={onTokenClick} safeChains={safeChains} />
         </>
       );
