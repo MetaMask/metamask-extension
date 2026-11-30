@@ -112,13 +112,13 @@ export function BridgeDetails({
         <div className="flex flex-col gap-2 pb-4">
           {sourceToken && (
             <div>
-              <p className="text-alternative mb-1">{t('youSent')}</p>
+              <p className="mb-1 text-alternative">{t('youSent')}</p>
               <TokenRow token={sourceToken} showNetworkBadge={showFromTo} />
             </div>
           )}
           {destinationToken && (
             <div>
-              <p className="text-alternative mb-1">{t('youReceived')}</p>
+              <p className="mb-1 text-alternative">{t('youReceived')}</p>
               <TokenRow
                 token={destinationToken}
                 showNetworkBadge={showFromTo}

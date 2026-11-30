@@ -79,7 +79,7 @@ export function BridgeExplorerButtons({
             aria-label="Close"
             onClick={() => setShowPopup(false)}
           />
-          <div className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-lg border border-border-muted bg-background-default p-4 shadow-lg">
+          <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-lg border border-border-muted bg-background-default p-4 shadow-lg">
             <p className="text-body-sm mb-3 text-text-alternative">
               {t('bridgeExplorerPopupDescription')}
             </p>
