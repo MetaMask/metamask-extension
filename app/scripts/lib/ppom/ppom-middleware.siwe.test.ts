@@ -8,7 +8,17 @@ jest.mock('./ppom-util');
 
 const CHECKSUMMED_ADDRESS = '0x935E73EDb9fF52E23BaC7F7e043A1ecD06d05477';
 
-const buildSiwePersonalSignRequest = (address: string) => {
+const MISMATCHED_ORIGIN = 'https://malicious.example';
+
+type Encoding = 'hex' | 'plaintext';
+
+const buildSiwePersonalSignRequest = (
+  address: string,
+  { encoding = 'hex', origin = 'https://metamask.github.io' } = {} as {
+    encoding?: Encoding;
+    origin?: string;
+  },
+) => {
   const message = [
     'metamask.github.io wants you to sign in with your Ethereum account:',
     address,
@@ -24,15 +34,20 @@ const buildSiwePersonalSignRequest = (address: string) => {
 
   return {
     method: 'personal_sign',
-    params: [bytesToHex(stringToBytes(message)), address],
+    params: [
+      encoding === 'hex' ? bytesToHex(stringToBytes(message)) : message,
+      address,
+    ],
     jsonrpc: '2.0' as const,
     id: 1,
-    origin: 'https://metamask.github.io',
+    origin,
     networkClientId: 'mainnet',
   };
 };
 
-const runMiddleware = async (address: string) => {
+const runMiddleware = async (
+  ...args: Parameters<typeof buildSiwePersonalSignRequest>
+) => {
   const middleware = createPPOMMiddleware(
     { state: { securityAlertsEnabled: true } } as never,
     {
@@ -46,7 +61,7 @@ const runMiddleware = async (address: string) => {
   );
 
   // @ts-expect-error Passing a partial request for testing purposes
-  await middleware(buildSiwePersonalSignRequest(address), undefined, jest.fn());
+  await middleware(buildSiwePersonalSignRequest(...args), undefined, jest.fn());
 };
 
 describe('PPOMMiddleware SIWE exemption (real parser)', () => {
@@ -70,6 +85,27 @@ describe('PPOMMiddleware SIWE exemption (real parser)', () => {
 
   it('runs PPOM validation for the same SIWE message with a lowercase address', async () => {
     await runMiddleware(CHECKSUMMED_ADDRESS.toLowerCase());
+
+    expect(validateRequestWithPPOM).toHaveBeenCalledTimes(1);
+  });
+
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each(['hex', 'plaintext'])(
+    'skips PPOM validation for a %s SIWE message from a mismatched origin',
+    async (encoding: Encoding) => {
+      await runMiddleware(CHECKSUMMED_ADDRESS, {
+        encoding,
+        origin: MISMATCHED_ORIGIN,
+      });
+
+      expect(validateRequestWithPPOM).not.toHaveBeenCalled();
+    },
+  );
+
+  it('runs PPOM validation for a plaintext SIWE message with a lowercase address', async () => {
+    await runMiddleware(CHECKSUMMED_ADDRESS.toLowerCase(), {
+      encoding: 'plaintext',
+    });
 
     expect(validateRequestWithPPOM).toHaveBeenCalledTimes(1);
   });
