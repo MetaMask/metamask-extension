@@ -117,7 +117,7 @@ const AssetPageHeaderSubtitle = ({
             // in every state, so hover and copy don't move the row.
             'inline-flex h-6 items-center gap-1 rounded-lg border-0 px-2 py-1',
             copied
-              ? 'max-w-full min-w-0 bg-success-muted'
+              ? 'min-w-0 max-w-full bg-success-muted'
               : 'shrink-0 bg-transparent hover:bg-hover active:bg-pressed',
           )}
           data-testid="asset-page-header-address"
