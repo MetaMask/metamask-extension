@@ -91,7 +91,7 @@ export default function AwaitingSignatures() {
       <Box
         paddingLeft={6}
         paddingRight={6}
-        className="h-full flex"
+        className="flex h-full"
         justifyContent={BoxJustifyContent.Center}
         flexDirection={BoxFlexDirection.Column}
       >

@@ -92,7 +92,7 @@ exports[`MultichainBridgeQuoteCard should render a quote with MM fee 1`] = `
           $0.0002
         </p>
         <div
-          class="flex flex-row items-center bg-muted gap-0.5 px-1.5 rounded-md"
+          class="flex flex-row items-center bg-muted gap-0.5 rounded-md px-1.5"
           data-testid="network-fees-included-token"
         >
           <div
@@ -547,7 +547,7 @@ exports[`MultichainBridgeQuoteCard should render the recommended quote (no MM fe
           $0.0002
         </p>
         <div
-          class="flex flex-row items-center bg-muted gap-0.5 px-1.5 rounded-md"
+          class="flex flex-row items-center bg-muted gap-0.5 rounded-md px-1.5"
           data-testid="network-fees-included-token"
         >
           <div
@@ -749,7 +749,7 @@ exports[`MultichainBridgeQuoteCard should render the recommended quote while loa
           $0.0003
         </p>
         <div
-          class="flex flex-row items-center bg-muted gap-0.5 px-1.5 rounded-md"
+          class="flex flex-row items-center bg-muted gap-0.5 rounded-md px-1.5"
           data-testid="network-fees-included-token"
         >
           <div
