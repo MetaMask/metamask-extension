@@ -32,12 +32,15 @@ type Hardfork =
 
 type Hex = `0x${string}`;
 
+// Only Ethereum mainnet (and the local chains standing in for it) has
+// Amsterdam; other networks (e.g. L2s) stay on Prague until they upgrade.
+const AMSTERDAM_CHAIN_IDS = [1, 1337, 1338];
+
 const defaultOptions = {
   balance: 25,
   chainId: 1337,
   gasLimit: 30000000,
   gasPrice: 2000000000,
-  hardfork: 'Amsterdam' as Hardfork,
   host: '127.0.0.1',
   mnemonic:
     'spread raise short crane omit tent fringe mandate neglect detail suspect cradle',
@@ -62,7 +65,18 @@ export class Anvil {
       noMining?: boolean;
     } = {},
   ): Promise<void> {
-    const options: CreateAnvilOptions = { ...defaultOptions, ...opts };
+    const chainId = Number(opts.chainId ?? defaultOptions.chainId);
+    const options: Omit<CreateAnvilOptions, 'hardfork'> & {
+      hardfork: Hardfork;
+      network: 'ethereum';
+    } = {
+      ...defaultOptions,
+      hardfork: AMSTERDAM_CHAIN_IDS.includes(chainId) ? 'Amsterdam' : 'Prague',
+      // Anvil infers the network from the chain ID (e.g. 10 is Optimism) and
+      // rejects Ethereum hardforks for those chains, so it is pinned.
+      network: 'ethereum',
+      ...opts,
+    };
 
     // Set blockTime if noMining is disabled, as those 2 options are incompatible
     if (!opts?.noMining && !opts?.blockTime) {
@@ -87,7 +101,9 @@ export class Anvil {
       throw new Error('Anvil binary is not accessible.');
     }
 
-    this.#server = createAnvil(options);
+    // `@viem/anvil` types lag behind Anvil, but unknown/newer values are
+    // still forwarded as CLI flags.
+    this.#server = createAnvil(options as unknown as CreateAnvilOptions);
     await this.#server.start();
   }
 
