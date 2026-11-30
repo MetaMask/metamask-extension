@@ -84,7 +84,7 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="-mx-4 flex-1 min-h-0"
+      className="-mx-4 min-h-0 flex-1"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}
@@ -110,7 +110,7 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
         />
       </ScrollContainer>
       <Box
-        className="w-full mt-auto flex-shrink-0"
+        className="mt-auto w-full flex-shrink-0"
         paddingHorizontal={4}
         paddingTop={3}
         paddingBottom={4}

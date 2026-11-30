@@ -72,7 +72,7 @@ const EnterPassword = ({ onPasswordChange }: EnterPasswordProps) => {
         </form>
       </Box>
       <Button
-        className="w-full mt-auto"
+        className="mt-auto w-full"
         onClick={onSubmit}
         isDisabled={isIncorrectPasswordError || !password}
         data-testid="qr-sync-password-continue"

@@ -580,7 +580,7 @@ export default function OnboardingWelcome() {
       flexDirection={BoxFlexDirection.Column}
       justifyContent={BoxJustifyContent.Center}
       alignItems={BoxAlignItems.Center}
-      className="welcome-container h-full w-full"
+      className="welcome-container size-full"
       data-testid="parent-selector-onboarding-welcome"
     >
       {!isLoggingIn && (

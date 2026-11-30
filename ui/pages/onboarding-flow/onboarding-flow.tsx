@@ -403,7 +403,7 @@ const OnboardingFlowContent = () => {
           : BoxAlignItems.Center
       }
       justifyContent={BoxJustifyContent.Start}
-      className="onboarding-flow h-full w-full"
+      className="onboarding-flow size-full"
       style={{
         backgroundColor: backgroundColorForWelcomePage,
       }}
@@ -419,7 +419,7 @@ const OnboardingFlowContent = () => {
           // Same radius as ModalContent's dialog. The in-repo ModalContent and
           // @metamask/design-system-react both use `rounded-[32px]` (32px).
           // `rounded-3xl` is 24px with this Tailwind setup, so it does not match.
-          'onboarding-flow__container w-full rounded-[32px] mx-auto',
+          'onboarding-flow__container mx-auto w-full rounded-[32px]',
           {
             'onboarding-flow__container--full': isFullPage,
             'onboarding-flow__container--popup': isPopup,

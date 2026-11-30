@@ -6,7 +6,7 @@ exports[`OnboardingAppHeader shoul match snapshot on onboarding completion page 
     class="p-4 bg-default onboarding-app-header w-full"
   >
     <div
-      class="flex flex-row justify-between onboarding-app-header__contents w-full mx-auto"
+      class="flex flex-row justify-between onboarding-app-header__contents mx-auto w-full"
     >
       <div
         class="mm-box onboarding-app-header__logo-container mm-box--background-color-transparent"
@@ -99,7 +99,7 @@ exports[`OnboardingAppHeader should match snapshot 1`] = `
     class="p-4 bg-default onboarding-app-header w-full"
   >
     <div
-      class="flex flex-row justify-between onboarding-app-header__contents w-full mx-auto"
+      class="flex flex-row justify-between onboarding-app-header__contents mx-auto w-full"
     >
       <div
         class="mm-box onboarding-app-header__logo-container mm-box--background-color-transparent"

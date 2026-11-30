@@ -195,7 +195,7 @@ export default function RecoveryPhraseChips({
     <Box flexDirection={BoxFlexDirection.Column} gap={4}>
       <Box
         className={classnames(
-          'recovery-phrase__secret rounded-lg w-full',
+          'recovery-phrase__secret w-full rounded-lg',
           recoveryPhraseChipsContainerClassName,
         )}
       >
@@ -285,7 +285,7 @@ export default function RecoveryPhraseChips({
         {!phraseRevealed && (
           <Box
             key="recovery-phrase__secret-blocker-container"
-            className="recovery-phrase__secret-blocker-container w-full h-full"
+            className="recovery-phrase__secret-blocker-container size-full"
           >
             <Box
               flexDirection={BoxFlexDirection.Column}
@@ -293,7 +293,7 @@ export default function RecoveryPhraseChips({
               justifyContent={BoxJustifyContent.Center}
               paddingTop={2}
               paddingBottom={9}
-              className="recovery-phrase__secret-blocker rounded-sm w-full h-full px-0"
+              className="recovery-phrase__secret-blocker size-full rounded-sm px-0"
             />
             <Box
               flexDirection={BoxFlexDirection.Column}
@@ -301,7 +301,7 @@ export default function RecoveryPhraseChips({
               justifyContent={BoxJustifyContent.Center}
               backgroundColor={BoxBackgroundColor.Transparent}
               gap={2}
-              className="recovery-phrase__secret-blocker-text w-full h-full"
+              className="recovery-phrase__secret-blocker-text size-full"
               onClick={() => {
                 revealPhrase?.();
               }}
@@ -342,7 +342,7 @@ export default function RecoveryPhraseChips({
                 data-testid={`recovery-phrase-quiz-answered-${actualIdxInSrp}`}
                 key={quizWord.index}
                 color={TextColor.TextAlternative}
-                className="rounded-lg w-full bg-muted hover:bg-muted-hover active:bg-muted-pressed"
+                className="w-full rounded-lg bg-muted hover:bg-muted-hover active:bg-muted-pressed"
                 onClick={() => {
                   removeQuizWord(quizWord.word);
                 }}
@@ -354,7 +354,7 @@ export default function RecoveryPhraseChips({
                 data-testid={`recovery-phrase-quiz-unanswered-${actualIdxInSrp}`}
                 key={quizWord.index}
                 variant={ButtonVariant.Secondary}
-                className="rounded-lg w-full"
+                className="w-full rounded-lg"
                 onClick={() => {
                   addQuizWord(quizWord.word, actualIdxInSrp);
                 }}

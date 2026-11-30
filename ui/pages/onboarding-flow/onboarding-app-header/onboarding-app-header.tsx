@@ -83,7 +83,7 @@ export default function OnboardingAppHeader({
               ? BoxJustifyContent.End
               : BoxJustifyContent.Between
           }
-          className="onboarding-app-header__contents w-full mx-auto"
+          className="onboarding-app-header__contents mx-auto w-full"
         >
           {pathname !== ONBOARDING_WELCOME_ROUTE && (
             <MetaFoxLogo unsetIconHeight isOnboarding />

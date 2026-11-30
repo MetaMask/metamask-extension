@@ -42,7 +42,7 @@ export function AccountStatusLayout({
           justifyContent={BoxJustifyContent.Center}
           alignItems={BoxAlignItems.Start}
         >
-          <Text variant={TextVariant.HeadingLg} className="self-start mb-4">
+          <Text variant={TextVariant.HeadingLg} className="mb-4 self-start">
             {title}
           </Text>
           <Box
@@ -56,7 +56,7 @@ export function AccountStatusLayout({
               width={276}
               height={276}
               alt={title}
-              className="self-center mx-auto"
+              className="mx-auto self-center"
             />
           </Box>
           <Text variant={TextVariant.BodyMd} className="mb-6">
