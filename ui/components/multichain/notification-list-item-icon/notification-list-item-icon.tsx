@@ -57,7 +57,7 @@ const AvatarTokenComponent = ({ src }: { src: string }): JSX.Element => (
     data-testid="avatar-token"
     src={src}
     size={AvatarTokenSize.Md}
-    className="bg-transparent border-none p-1"
+    className="border-none bg-transparent p-1"
   />
 );
 
