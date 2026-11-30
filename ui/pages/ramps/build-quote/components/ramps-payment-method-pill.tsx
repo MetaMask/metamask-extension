@@ -37,7 +37,7 @@ export default function RampsPaymentMethodPill({
     <ButtonBase
       onClick={onClick}
       isDisabled={!onClick}
-      className="inline-flex items-center gap-2 rounded-full bg-background-alternative px-3 py-2 min-w-0 h-auto hover:bg-hover active:bg-pressed"
+      className="inline-flex h-auto min-w-0 items-center gap-2 rounded-full bg-background-alternative px-3 py-2 hover:bg-hover active:bg-pressed"
       data-testid="ramps-payment-method-pill"
     >
       <Box
