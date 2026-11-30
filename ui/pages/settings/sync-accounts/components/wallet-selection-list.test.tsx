@@ -175,27 +175,26 @@ describe('WalletSelectionList', () => {
     expect(screen.getAllByTestId('qr-sync-wallet-divider')).toHaveLength(1);
   });
 
-  it('renders the selection state for each account', () => {
-    render({ selectedAccountGroups: [groupOneId] });
+  it('shows selection controls only for wallets', () => {
+    const onSelectionChange = jest.fn();
+    render({
+      selectedAccountGroups: [groupOneId, groupTwoId],
+      onSelectionChange,
+    });
 
     expect(
-      document.querySelector(`input[id="account-select-${groupOneId}"]`),
+      document.querySelector(`input[id="wallet-select-${walletId}"]`),
     ).toBeChecked();
     expect(
-      document.querySelector(`input[id="account-select-${groupTwoId}"]`),
-    ).not.toBeChecked();
-  });
+      document.querySelector(`input[id^="account-select-"]`),
+    ).not.toBeInTheDocument();
 
-  it('selects an individual account', () => {
-    const onSelectionChange = jest.fn();
-    render({ onSelectionChange });
+    fireEvent.click(screen.getByText('Account 1'));
 
-    const checkbox = document.querySelector(
-      `input[id="account-select-${groupOneId}"]`,
-    ) as HTMLInputElement;
-    fireEvent.click(checkbox);
-
-    expect(onSelectionChange).toHaveBeenCalledWith([groupOneId]);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    screen.getAllByTestId('account-cell').forEach((accountCell) => {
+      expect(accountCell).toHaveAttribute('data-hover-disabled', 'true');
+    });
   });
 
   it('selects all accounts when the wallet header checkbox is clicked', () => {
@@ -217,15 +216,13 @@ describe('WalletSelectionList', () => {
       onSelectionChange,
     });
 
-    const importedCheckbox = document.querySelector(
-      `input[id="account-select-${groupOneId}"]`,
-    ) as HTMLInputElement;
     const importedAccount = screen
       .getByText('Account 1')
       .closest('[data-testid="account-cell"]');
 
-    expect(importedCheckbox).toBeChecked();
-    expect(importedCheckbox).toBeDisabled();
+    expect(
+      document.querySelector(`input[id="account-select-${groupOneId}"]`),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByText('Already imported').closest('.shrink-0'),
     ).toBeInTheDocument();

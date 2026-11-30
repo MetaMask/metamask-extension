@@ -1361,7 +1361,7 @@
     "message": "Choose what to import"
   },
   "add_wallets_desc": {
-    "message": "Pick the wallets and accounts to import."
+    "message": "Pick the wallets to import."
   },
   "added": {
     "message": "Added"

@@ -176,19 +176,6 @@ export const WalletSelectionList = ({
     [selectedSet, onSelectionChange],
   );
 
-  const toggleAccount = useCallback(
-    (groupId: AccountGroupId) => {
-      const next = new Set(selectedSet);
-      if (next.has(groupId)) {
-        next.delete(groupId);
-      } else {
-        next.add(groupId);
-      }
-      onSelectionChange(Array.from(next));
-    },
-    [onSelectionChange, selectedSet],
-  );
-
   const renderItem = useCallback(
     (info: { item: ListItem }) => {
       const { item } = info;
@@ -281,8 +268,6 @@ export const WalletSelectionList = ({
             groupBalance.currency,
           )
         : formatCurrencyWithMinThreshold(item.demoBalance, 'USD');
-      const isSelected = selectedSet.has(item.groupId);
-
       return (
         <Box
           style={{ opacity: item.isImported ? 0.5 : undefined }}
@@ -309,25 +294,7 @@ export const WalletSelectionList = ({
             }
             accountNameString={item.groupData.metadata.name}
             balance={balance}
-            selected={isSelected}
-            onClick={
-              item.isImported ? undefined : () => toggleAccount(item.groupId)
-            }
-            disableHoverEffect={item.isImported}
-            startAccessory={
-              <Box
-                flexDirection={BoxFlexDirection.Row}
-                alignItems={BoxAlignItems.Center}
-                onClick={(event: React.MouseEvent) => event.stopPropagation()}
-              >
-                <Checkbox
-                  id={`account-select-${item.groupId}`}
-                  isSelected={item.isImported || isSelected}
-                  isDisabled={item.isImported}
-                  onChange={() => toggleAccount(item.groupId)}
-                />
-              </Box>
-            }
+            disableHoverEffect
           />
         </Box>
       );
@@ -337,7 +304,6 @@ export const WalletSelectionList = ({
       formatCurrencyWithMinThreshold,
       selectedSet,
       t,
-      toggleAccount,
       toggleWallet,
       toggleCollapsed,
     ],
