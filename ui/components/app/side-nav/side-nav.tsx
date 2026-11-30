@@ -9,6 +9,9 @@ const widthStorageKey = 'metamask-side-nav-width';
 const defaultWidth = 360;
 const minWidth = 240;
 const maxWidth = 480;
+// Kept out of the JSX template literal: the `tailwindcss/classnames-order`
+// lint autofix misorders arbitrary values that contain interpolations.
+const minWidthClass = `min-w-[${minWidth}px]`;
 
 function clampSideNavWidth(width: number) {
   return Math.min(maxWidth, Math.max(minWidth, width));
@@ -39,7 +42,7 @@ export const SideNav = () => {
   return (
     <div
       data-testid="parent-selector-main-nav"
-      className={`side-nav min-w-[ relative flex h-full min-h-0 w-[var(--side-nav-width)]${minWidth}px] max-w-[${maxWidth}px] shrink-0 flex-col border-r border-border-muted bg-background-default`}
+      className={`side-nav relative flex h-full min-h-0 w-[var(--side-nav-width)] ${minWidthClass} max-w-[${maxWidth}px] shrink-0 flex-col border-r border-border-muted bg-background-default`}
       // Keeps the side nav out of the root page transition, like the bottom nav bar.
       style={
         {

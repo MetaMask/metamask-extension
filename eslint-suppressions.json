@@ -1048,7 +1048,7 @@
   },
   "ui/components/app/side-nav/side-nav.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 5
+      "count": 3
     }
   },
   "ui/components/app/snaps/copyable/copyable.js": {
