@@ -1,10 +1,6 @@
 import { execSync } from 'child_process';
 import { delimiter, join } from 'path';
-import {
-  Anvil as AnvilType,
-  createAnvil,
-  CreateAnvilOptions,
-} from '@viem/anvil';
+import type { Instance } from 'prool';
 import { createAnvilClients } from './anvil-clients';
 
 type Hardfork =
@@ -26,9 +22,13 @@ type Hardfork =
   | 'Shanghai'
   | 'Latest';
 
+type AnvilOptions = Omit<Instance.anvil.Parameters, 'hardfork'> & {
+  hardfork?: Hardfork;
+};
+
 type Hex = `0x${string}`;
 
-const defaultOptions = {
+const defaultOptions: AnvilOptions = {
   balance: 25,
   chainId: 1337,
   gasLimit: 30000000,
@@ -38,31 +38,21 @@ const defaultOptions = {
   mnemonic:
     'spread raise short crane omit tent fringe mandate neglect detail suspect cradle',
   port: 8545,
-  noMining: false,
 };
 
 export class Anvil {
-  #server: AnvilType | undefined;
+  #server: ReturnType<typeof Instance.anvil> | undefined;
 
-  async start(
-    opts: {
-      balance?: number;
-      blockTime?: number;
-      chainId?: number;
-      gasLimit?: number;
-      gasPrice?: number;
-      hardfork?: Hardfork;
-      host?: string;
-      mnemonic?: string;
-      port?: number;
-      noMining?: boolean;
-    } = {},
-  ): Promise<void> {
-    const options: CreateAnvilOptions = { ...defaultOptions, ...opts };
+  #options: AnvilOptions | undefined;
 
-    // Set blockTime if noMining is disabled, as those 2 options are incompatible
-    if (!opts?.noMining && !opts?.blockTime) {
-      options.blockTime = 2;
+  async start(opts: AnvilOptions = {}): Promise<void> {
+    const options: AnvilOptions = { ...defaultOptions, ...opts };
+
+    // blockTime and noMining are incompatible. prool also passes `false` as
+    // `--no-mining false`, which Anvil rejects, so the flag is dropped when unset.
+    if (!options.noMining) {
+      delete options.noMining;
+      options.blockTime ??= 2;
     }
 
     // Determine the path to the anvil binary directory
@@ -83,18 +73,22 @@ export class Anvil {
       throw new Error('Anvil binary is not accessible.');
     }
 
-    this.#server = createAnvil(options);
+    // prool is ESM-only and this module is also loaded by CommonJS Jest tests,
+    // so it is only imported once Anvil actually starts.
+    const { Instance } = await import('prool');
+    this.#options = options;
+    this.#server = Instance.anvil(options);
     await this.#server.start();
   }
 
   getProvider() {
-    if (!this.#server) {
+    if (!this.#server || !this.#options) {
       throw new Error('Server not running yet');
     }
     const { walletClient, publicClient, testClient } = createAnvilClients(
       this.#server,
-      this.#server.options.chainId ?? 1337,
-      this.#server.options.port ?? 8545,
+      this.#options.chainId ?? 1337,
+      this.#options.port ?? 8545,
     );
 
     return { walletClient, publicClient, testClient };
