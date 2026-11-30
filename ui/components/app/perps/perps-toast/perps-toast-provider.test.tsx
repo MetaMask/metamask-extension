@@ -201,7 +201,8 @@ const expectSuccessToastIcon = () => {
   const successIcon = screen.getByTestId('perps-toast-icon-check-bold');
   expect(successIcon).toHaveClass(
     'inline-flex',
-    'size-8',
+    'h-8',
+    'w-8',
     'bg-success-muted',
   );
   expect(successIcon).toHaveClass('perps-toast__success-icon');
@@ -232,7 +233,8 @@ const expectErrorAvatarToastIcon = () => {
   const warningIcon = screen.getByTestId('perps-toast-icon-warning');
   expect(warningIcon).toHaveClass(
     'inline-flex',
-    'size-8',
+    'h-8',
+    'w-8',
     'bg-error-muted',
   );
   expect(warningIcon.querySelector('svg')).toBeInTheDocument();
