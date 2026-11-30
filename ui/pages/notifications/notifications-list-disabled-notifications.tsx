@@ -24,7 +24,7 @@ export const NotificationsListDisabledNotifications = () => {
 
   return (
     <Box
-      className="h-full w-full px-4 pt-4 text-center"
+      className="size-full px-4 pt-4 text-center"
       justifyContent={BoxJustifyContent.Center}
       alignItems={BoxAlignItems.Center}
       flexDirection={BoxFlexDirection.Column}
