@@ -49,18 +49,18 @@ export const SecurityCheckHeader: React.FC<SecurityCheckHeaderProps> = ({
         >
           {t('scamQuestionnaireHeaderTitle')}
         </Text>
-        <Box className="h-8 w-8" />
+        <Box className="size-8" />
       </Box>
       {currentStep !== null && (
         <Box
-          className="bg-muted h-1 w-full overflow-hidden"
+          className="h-1 w-full overflow-hidden bg-muted"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={totalSteps}
           aria-valuenow={currentStep + 1}
         >
           <Box
-            className="bg-primary-default h-full transition-[width] duration-300 ease-out"
+            className="h-full bg-primary-default transition-[width] duration-300 ease-out"
             style={{ width: `${fillPercent}%` }}
           />
         </Box>

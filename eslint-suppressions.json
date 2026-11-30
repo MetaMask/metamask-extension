@@ -1066,30 +1066,6 @@
       "count": 4
     }
   },
-  "ui/components/app/product-safety/scam-questionnaire/question-screen.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 3
-    }
-  },
-  "ui/components/app/product-safety/scam-questionnaire/scam-warning.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/app/product-safety/scam-questionnaire/security-check-header.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
   "ui/components/app/product-safety/scam-questionnaire/useScamQuestionnaire.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
