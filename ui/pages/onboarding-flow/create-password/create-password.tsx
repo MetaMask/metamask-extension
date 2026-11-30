@@ -401,7 +401,7 @@ export default function CreatePassword({
   };
 
   return (
-    <Box className="h-full w-full">
+    <Box className="size-full">
       <CreatePasswordForm
         isSocialLoginFlow={isSocialLoginFlow}
         onSubmit={handleCreatePassword}

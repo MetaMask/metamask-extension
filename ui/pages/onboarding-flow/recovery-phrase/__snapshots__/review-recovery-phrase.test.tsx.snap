@@ -62,7 +62,7 @@ exports[`Review Recovery Phrase Component renders match snapshot when isFromRemi
              
             This is your 
             <button
-              class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed hover:bg-transparent active:bg-transparent w-fit"
+              class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed w-fit hover:bg-transparent active:bg-transparent"
               role="button"
             >
               <span
@@ -80,7 +80,7 @@ exports[`Review Recovery Phrase Component renders match snapshot when isFromRemi
         class="flex flex-col gap-4"
       >
         <div
-          class="recovery-phrase__secret rounded-lg w-full"
+          class="recovery-phrase__secret w-full rounded-lg"
         >
           <div
             class="items-center justify-center recovery-phrase__chips grid recovery-phrase__chips--hidden"
@@ -282,13 +282,13 @@ exports[`Review Recovery Phrase Component renders match snapshot when isFromRemi
             </div>
           </div>
           <div
-            class="recovery-phrase__secret-blocker-container w-full h-full"
+            class="recovery-phrase__secret-blocker-container size-full"
           >
             <div
-              class="flex flex-col items-center justify-center pt-2 pb-9 recovery-phrase__secret-blocker rounded-sm w-full h-full px-0"
+              class="flex flex-col items-center justify-center pt-2 pb-9 recovery-phrase__secret-blocker size-full rounded-sm px-0"
             />
             <div
-              class="flex flex-col gap-2 items-center justify-center bg-transparent recovery-phrase__secret-blocker-text w-full h-full"
+              class="flex flex-col gap-2 items-center justify-center bg-transparent recovery-phrase__secret-blocker-text size-full"
               data-testid="recovery-phrase-reveal"
             >
               <svg
@@ -364,7 +364,7 @@ exports[`Review Recovery Phrase Component should match snapshot 1`] = `
              
             This is your 
             <button
-              class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed hover:bg-transparent active:bg-transparent w-fit"
+              class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed w-fit hover:bg-transparent active:bg-transparent"
               role="button"
             >
               <span
@@ -382,7 +382,7 @@ exports[`Review Recovery Phrase Component should match snapshot 1`] = `
         class="flex flex-col gap-4"
       >
         <div
-          class="recovery-phrase__secret rounded-lg w-full"
+          class="recovery-phrase__secret w-full rounded-lg"
         >
           <div
             class="items-center justify-center recovery-phrase__chips grid recovery-phrase__chips--hidden"
@@ -584,13 +584,13 @@ exports[`Review Recovery Phrase Component should match snapshot 1`] = `
             </div>
           </div>
           <div
-            class="recovery-phrase__secret-blocker-container w-full h-full"
+            class="recovery-phrase__secret-blocker-container size-full"
           >
             <div
-              class="flex flex-col items-center justify-center pt-2 pb-9 recovery-phrase__secret-blocker rounded-sm w-full h-full px-0"
+              class="flex flex-col items-center justify-center pt-2 pb-9 recovery-phrase__secret-blocker size-full rounded-sm px-0"
             />
             <div
-              class="flex flex-col gap-2 items-center justify-center bg-transparent recovery-phrase__secret-blocker-text w-full h-full"
+              class="flex flex-col gap-2 items-center justify-center bg-transparent recovery-phrase__secret-blocker-text size-full"
               data-testid="recovery-phrase-reveal"
             >
               <svg
@@ -677,7 +677,7 @@ exports[`Review Recovery Phrase Component should match snapshot after reveal rec
              
             This is your 
             <button
-              class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed hover:bg-transparent active:bg-transparent w-fit"
+              class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed w-fit hover:bg-transparent active:bg-transparent"
               role="button"
             >
               <span
@@ -695,7 +695,7 @@ exports[`Review Recovery Phrase Component should match snapshot after reveal rec
         class="flex flex-col gap-4"
       >
         <div
-          class="recovery-phrase__secret rounded-lg w-full"
+          class="recovery-phrase__secret w-full rounded-lg"
         >
           <div
             class="items-center justify-center recovery-phrase__chips grid"

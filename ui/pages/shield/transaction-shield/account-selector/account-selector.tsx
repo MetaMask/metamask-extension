@@ -114,7 +114,7 @@ const AccountSelector = ({
       <Box
         asChild
         borderColor={BoxBorderColor.BorderDefault}
-        className="w-full flex items-center gap-2 px-4 h-12 border rounded-lg"
+        className="flex h-12 w-full items-center gap-2 rounded-lg border px-4"
         onClick={() => setShowAccountListMenu(true)}
         aria-label={modalTitle}
       >
@@ -171,7 +171,7 @@ const AccountSelector = ({
                       asChild
                       key={account.id}
                       className={classnames(
-                        'account-selector-modal__account w-full flex items-center gap-4 px-4 py-3',
+                        'account-selector-modal__account flex w-full items-center gap-4 px-4 py-3',
                         {
                           'account-selector-modal__account--selected':
                             account.address.toLowerCase() ===

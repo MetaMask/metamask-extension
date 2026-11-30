@@ -111,7 +111,7 @@ export default function LoginErrorModal({
           );
         }}
         asChild
-        className="hover:bg-transparent active:bg-transparent w-fit"
+        className="w-fit hover:bg-transparent active:bg-transparent"
       >
         <a href={SUPPORT_LINK} target="_blank" rel="noopener noreferrer">
           {t('loginErrorGenericSupport')}
