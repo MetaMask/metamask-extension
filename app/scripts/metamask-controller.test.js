@@ -2990,6 +2990,91 @@ describe('MetaMaskController', () => {
         streamTest.end();
       });
 
+      it('does not serve requests from a site on the phishing blocklist', async () => {
+        localMetamaskController.preferencesController.setUsePhishDetect(true);
+        const messageSender = {
+          url: 'http://test.metamask-phishing.io',
+          tab: { id: 456 },
+          frameId: 0,
+        };
+        const streamTest = createThroughStream((chunk, _, cb) => {
+          if (chunk && chunk.method) {
+            cb(null, chunk);
+            return;
+          }
+          cb();
+        });
+
+        localMetamaskController.setupUntrustedCommunicationCaip({
+          connectionStream: streamTest,
+          sender: messageSender,
+        });
+
+        await new Promise((resolve) => {
+          streamTest.write(
+            {
+              method: 'wallet_invokeMethod',
+              params: {
+                scope: 'eip155:1',
+                request: { jsonrpc: '2.0', method: 'eth_chainId' },
+              },
+            },
+            null,
+            () => {
+              setTimeout(() => {
+                expect(loggerMiddlewareMock.requests).toHaveLength(0);
+                resolve();
+              });
+            },
+          );
+        });
+        streamTest.end();
+      });
+
+      it('serves a site on the phishing blocklist when phishing detection is off', async () => {
+        localMetamaskController.preferencesController.setUsePhishDetect(false);
+        const messageSender = {
+          url: 'http://test.metamask-phishing.io',
+          tab: { id: 456 },
+          frameId: 0,
+        };
+        const streamTest = createThroughStream((chunk, _, cb) => {
+          if (chunk && chunk.method) {
+            cb(null, chunk);
+            return;
+          }
+          cb();
+        });
+
+        localMetamaskController.setupUntrustedCommunicationCaip({
+          connectionStream: streamTest,
+          sender: messageSender,
+        });
+
+        await new Promise((resolve) => {
+          streamTest.write(
+            {
+              method: 'wallet_invokeMethod',
+              params: {
+                scope: 'eip155:1',
+                request: { jsonrpc: '2.0', method: 'eth_chainId' },
+              },
+            },
+            null,
+            () => {
+              setTimeout(() => {
+                expect(loggerMiddlewareMock.requests[0]).toHaveProperty(
+                  'origin',
+                  'http://test.metamask-phishing.io',
+                );
+                resolve();
+              });
+            },
+          );
+        });
+        streamTest.end();
+      });
+
       it('scans the origin for wallet_createSession', async () => {
         localMetamaskController.preferencesController.setSecurityAlertsEnabled(
           true,
