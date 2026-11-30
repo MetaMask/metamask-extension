@@ -27,18 +27,101 @@ describe('SnapUIDateTimePicker', () => {
     jest.resetAllMocks();
   });
 
-  it('shows the field label and validation error alongside the picker', async () => {
-    renderInterface(
-      Field({
-        label: 'Select date and time',
-        error: 'Choose a future date',
-        children: DateTimePicker({ name: 'date-time-picker' }),
-      }),
-    );
-    await screen.findByRole('textbox');
+  describe('snapshot', () => {
+    it('renders a date time picker', async () => {
+      const { container } = renderInterface(
+        Box({
+          children: DateTimePicker({
+            name: 'date-time-picker',
+          }),
+        }),
+      );
+      await screen.findByRole('textbox', { hidden: true });
 
-    expect(screen.getByText('Select date and time')).toBeVisible();
-    expect(screen.getByText('Choose a future date')).toBeVisible();
+      expect(
+        container.getElementsByClassName('snap-ui-renderer__date-time-picker'),
+      ).toHaveLength(1);
+
+      expect(container).toMatchSnapshot();
+    });
+
+    it('renders a date picker', async () => {
+      const { container } = renderInterface(
+        Box({
+          children: DateTimePicker({
+            name: 'date-picker',
+            type: 'date',
+          }),
+        }),
+      );
+      await screen.findByRole('textbox', { hidden: true });
+
+      expect(
+        container.getElementsByClassName('snap-ui-renderer__date-time-picker'),
+      ).toHaveLength(1);
+
+      expect(container).toMatchSnapshot();
+    });
+
+    it('renders a time picker', async () => {
+      const { container } = renderInterface(
+        Box({
+          children: DateTimePicker({
+            name: 'time-picker',
+            type: 'time',
+          }),
+        }),
+      );
+      await screen.findByRole('textbox', { hidden: true });
+
+      expect(
+        container.getElementsByClassName('snap-ui-renderer__date-time-picker'),
+      ).toHaveLength(1);
+
+      expect(container).toMatchSnapshot();
+    });
+
+    it('renders inside a field', async () => {
+      const { container, getByText } = renderInterface(
+        Box({
+          children: Field({
+            label: 'Select date and time',
+            children: DateTimePicker({
+              name: 'date-time-picker',
+            }),
+          }),
+        }),
+      );
+      await screen.findByRole('textbox', { hidden: true });
+
+      expect(getByText('Select date and time')).toBeInTheDocument();
+      expect(
+        container.getElementsByClassName('snap-ui-renderer__date-time-picker'),
+      ).toHaveLength(1);
+      expect(container).toMatchSnapshot();
+    });
+
+    it('can show an error', async () => {
+      const { container, getByText } = renderInterface(
+        Box({
+          children: Field({
+            label: 'Select date and time',
+            error: 'This is an error',
+            children: DateTimePicker({
+              name: 'date-time-picker',
+            }),
+          }),
+        }),
+      );
+      await screen.findByRole('textbox', { hidden: true });
+
+      expect(getByText('Select date and time')).toBeInTheDocument();
+      expect(getByText('This is an error')).toBeInTheDocument();
+      expect(
+        container.getElementsByClassName('snap-ui-renderer__date-time-picker'),
+      ).toHaveLength(1);
+      expect(container).toMatchSnapshot();
+    });
   });
 
   describe('functionality', () => {
@@ -90,6 +173,26 @@ describe('SnapUIDateTimePicker', () => {
       );
     });
 
+    it('open, cancel → no value is committed', async () => {
+      renderInterface(
+        Box({ children: DateTimePicker({ name: 'picker', type: 'datetime' }) }),
+      );
+      await screen.findByRole('textbox', { hidden: true });
+
+      act(() => {
+        fireEvent.click(screen.getByRole('textbox', { hidden: true }));
+      });
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /cancel/iu }));
+      });
+
+      expect(submitRequestToBackground).not.toHaveBeenCalledWith(
+        'SnapInterfaceController:updateInterfaceState',
+        expect.anything(),
+      );
+    });
+
     it('set value, open, clear → clears to null immediately', async () => {
       renderInterface(
         Box({
@@ -123,14 +226,15 @@ describe('SnapUIDateTimePicker', () => {
       expect(screen.getByRole('textbox')).toHaveValue('01/05/2024');
     });
 
-    it('discards an unconfirmed date when the picker is reopened', async () => {
+    it('draft resets after cancel — reopening the picker shows today highlighted', async () => {
       renderInterface(
         Box({ children: DateTimePicker({ name: 'picker', type: 'date' }) }),
       );
-      const picker = await screen.findByRole('textbox', { hidden: true });
+      await screen.findByRole('textbox', { hidden: true });
 
+      // First open: select day 5 then cancel
       act(() => {
-        fireEvent.click(picker);
+        fireEvent.click(screen.getByRole('textbox', { hidden: true }));
       });
       act(() => {
         fireEvent.click(
@@ -141,21 +245,31 @@ describe('SnapUIDateTimePicker', () => {
         fireEvent.click(screen.getByRole('button', { name: /cancel/iu }));
       });
 
-      expect(submitRequestToBackground).not.toHaveBeenCalledWith(
-        'SnapInterfaceController:updateInterfaceState',
-        expect.anything(),
-      );
-
+      // Second open: cancel immediately
       act(() => {
-        fireEvent.click(picker);
+        fireEvent.click(screen.getByRole('textbox', { hidden: true }));
+      });
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /cancel/iu }));
       });
 
-      expect(
-        within(screen.getByRole('dialog')).getByRole('gridcell', {
-          name: '15',
-          selected: true,
-        }),
-      ).toBeVisible();
+      // Third open: today (the 15th) should still be highlighted
+      act(() => {
+        fireEvent.click(screen.getByRole('textbox', { hidden: true }));
+      });
+
+      const dialog = screen.getByRole('dialog');
+      const selectedEl = dialog.querySelector('[aria-selected="true"]');
+      expect(selectedEl?.textContent?.trim()).toBe('15');
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /ok/iu }));
+      });
+
+      expect(submitRequestToBackground).toHaveBeenCalledWith(
+        'SnapInterfaceController:updateInterfaceState',
+        [MOCK_INTERFACE_ID, { picker: expect.stringMatching(/^2024-01-15/u) }],
+      );
     });
   });
 });

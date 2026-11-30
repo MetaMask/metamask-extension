@@ -27,6 +27,7 @@ import {
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { mapToExtensionCompatibleColor, mapToTemplate } from './utils';
 import { COMPONENT_MAPPING } from './components';
+import { PerformanceTracker } from './performance-tracker';
 
 const SNAP_UI_LOADING_FALLBACK = (
   <Box
@@ -109,6 +110,7 @@ const SnapUIRendererComponent = ({
   useFooter = false,
   onCancel,
   contentBackgroundColor,
+  PERF_DEBUG,
 }) => {
   const scrollableContainerRef = useRef(null);
   const scrollRef = useRef(0);
@@ -187,6 +189,7 @@ const SnapUIRendererComponent = ({
           scrollableContainerRef={scrollableContainerRef}
           setScroll={setScroll}
         />
+        {PERF_DEBUG && <PerformanceTracker content={rawContent} />}
       </Box>
     </SnapInterfaceContextProvider>
   );
@@ -209,4 +212,5 @@ SnapUIRendererComponent.propTypes = {
   useFooter: PropTypes.bool,
   onCancel: PropTypes.func,
   contentBackgroundColor: PropTypes.string,
+  PERF_DEBUG: PropTypes.bool, // DO NOT USE THIS IN PRODUCTION
 };
