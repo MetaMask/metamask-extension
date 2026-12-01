@@ -46,6 +46,7 @@ import type {
   UserActionMeasurement,
 } from './types';
 import { performanceTracker } from './performance-tracker';
+import { assertNoMissingTimers } from './missing-timers';
 import { beginAbSession, endAbSession, isAbPilotEnabled } from './ab-pilot';
 
 /**
@@ -149,6 +150,8 @@ export async function runBenchmarkWithIterations(
   // Discard the warm-up runs, failed or not, before any statistic.
   const scoredResults = allResults.slice(warmupRuns);
   const scoredIterations = iterations - warmupRuns;
+
+  assertNoMissingTimers(scoredResults);
 
   // Aggregate timer results and collect per-run web vitals
   const timerMap = new Map<string, MetricSample[]>();
@@ -649,8 +652,8 @@ export async function runUserActionBenchmark(
   benchmarkType?: BenchmarkType,
 ): Promise<BenchmarkRunResult> {
   try {
-    const { timers, webVitals } = await measureFn();
-    return { timers, webVitals, success: true, benchmarkType };
+    const { timers, webVitals, expectedTimers } = await measureFn();
+    return { timers, webVitals, expectedTimers, success: true, benchmarkType };
   } catch (error) {
     return {
       timers: [],
