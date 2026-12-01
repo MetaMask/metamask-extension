@@ -1337,9 +1337,7 @@ describe('SeedlessOnboardingService', () => {
     it('locks the seedless onboarding controller during a social login flow', async () => {
       await withService(async ({ rootMessenger }) => {
         registerSocialLoginState(rootMessenger);
-        const setLockedControllerMock = jest
-          .fn()
-          .mockResolvedValue(undefined);
+        const setLockedControllerMock = jest.fn().mockResolvedValue(undefined);
         rootMessenger.registerActionHandler(
           'SeedlessOnboardingController:setLocked',
           setLockedControllerMock,
@@ -1492,26 +1490,33 @@ describe('SeedlessOnboardingService', () => {
     });
 
     it('updates only the local backup metadata when syncWithSocial is false', async () => {
-      await withService(async ({ rootMessenger, service, serviceMessenger }) => {
-        const addNewSecretDataHandler = jest.fn();
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:addNewSecretData',
-          addNewSecretDataHandler,
-        );
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
+      await withService(
+        async ({ rootMessenger, service, serviceMessenger }) => {
+          const updateBackupMetadataStateHandler = jest.fn();
+          const addNewSecretDataHandler = jest.fn();
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:updateBackupMetadataState',
+            updateBackupMetadataStateHandler,
+          );
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:addNewSecretData',
+            addNewSecretDataHandler,
+          );
+          const callSpy = jest.spyOn(serviceMessenger, 'call');
 
-        await service.addNewSeedPhraseBackup(mnemonic, 'keyring-id', false);
+          await service.addNewSeedPhraseBackup(mnemonic, 'keyring-id', false);
 
-        expect(addNewSecretDataHandler).not.toHaveBeenCalled();
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:updateBackupMetadataState',
-          {
-            keyringId: 'keyring-id',
-            data: expect.any(Uint8Array),
-            type: SecretType.Mnemonic,
-          },
-        );
-      });
+          expect(addNewSecretDataHandler).not.toHaveBeenCalled();
+          expect(callSpy).toHaveBeenCalledWith(
+            'SeedlessOnboardingController:updateBackupMetadataState',
+            {
+              keyringId: 'keyring-id',
+              data: expect.any(Uint8Array),
+              type: SecretType.Mnemonic,
+            },
+          );
+        },
+      );
     });
   });
 
@@ -1523,45 +1528,47 @@ describe('SeedlessOnboardingService', () => {
     );
 
     it('creates the backup and stores the keyring encryption key', async () => {
-      await withService(async ({ rootMessenger, service, serviceMessenger }) => {
-        const createBackupHandler = jest.fn().mockResolvedValue(undefined);
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
-          createBackupHandler,
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
+      await withService(
+        async ({ rootMessenger, service, serviceMessenger }) => {
+          const createBackupHandler = jest.fn().mockResolvedValue(undefined);
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
+            createBackupHandler,
+          );
+          rootMessenger.registerActionHandler(
+            'KeyringController:exportEncryptionKey',
+            jest.fn().mockResolvedValue('encryption-key'),
+          );
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:storeKeyringEncryptionKey',
+            jest.fn().mockResolvedValue(undefined),
+          );
+          const callSpy = jest.spyOn(serviceMessenger, 'call');
 
-        await service.createSeedPhraseBackup(
-          'password',
-          encodedSeedPhrase,
-          'keyring-id',
-        );
+          await service.createSeedPhraseBackup(
+            'password',
+            encodedSeedPhrase,
+            'keyring-id',
+          );
 
-        expect(createBackupHandler).toHaveBeenCalledWith(
-          'password',
-          expect.any(Uint8Array),
-          'keyring-id',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'encryption-key',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SentryTracingService:bufferedEndTrace',
-          {
-            name: TraceName.OnboardingCreateKeyAndBackupSrp,
-            data: { success: true },
-          },
-        );
-      });
+          expect(createBackupHandler).toHaveBeenCalledWith(
+            'password',
+            expect.any(Uint8Array),
+            'keyring-id',
+          );
+          expect(callSpy).toHaveBeenCalledWith(
+            'SeedlessOnboardingController:storeKeyringEncryptionKey',
+            'encryption-key',
+          );
+          expect(callSpy).toHaveBeenCalledWith(
+            'SentryTracingService:bufferedEndTrace',
+            {
+              name: TraceName.OnboardingCreateKeyAndBackupSrp,
+              data: { success: true },
+            },
+          );
+        },
+      );
     });
 
     it('captures the error and rethrows when backup creation fails', async () => {
@@ -1617,7 +1624,9 @@ describe('SeedlessOnboardingService', () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
         rootMessenger.registerActionHandler(
           'KeyringController:getState',
-          jest.fn().mockReturnValue({ keyrings: [{ metadata: { id: 'kr1' } }] }),
+          jest
+            .fn()
+            .mockReturnValue({ keyrings: [{ metadata: { id: 'kr1' } }] }),
         );
         const updateBackupMetadataStateHandler = jest.fn();
         rootMessenger.registerActionHandler(
@@ -1668,8 +1677,14 @@ describe('SeedlessOnboardingService', () => {
           rootMessenger.registerActionHandler(
             'SeedlessOnboardingController:fetchAllSecretData',
             jest.fn().mockResolvedValue([
-              { data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer), type: SecretType.Mnemonic },
-              { data: new Uint8Array(new Uint16Array([2]).buffer), type: SecretType.Mnemonic },
+              {
+                data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer),
+                type: SecretType.Mnemonic,
+              },
+              {
+                data: new Uint8Array(new Uint16Array([2]).buffer),
+                type: SecretType.Mnemonic,
+              },
               { data: privateKeyData, type: SecretType.PrivateKey },
             ]),
           );
@@ -1692,13 +1707,10 @@ describe('SeedlessOnboardingService', () => {
           await service.syncSeedPhrases();
 
           expect(importMnemonicHandler).toHaveBeenCalledTimes(1);
-          expect(importMnemonicHandler).toHaveBeenCalledWith(
-            'able',
-            {
-              shouldCreateSocialBackup: false,
-              shouldSelectAccount: false,
-            },
-          );
+          expect(importMnemonicHandler).toHaveBeenCalledWith('able', {
+            shouldCreateSocialBackup: false,
+            shouldSelectAccount: false,
+          });
           expect(importAccountHandler).toHaveBeenCalledWith(
             AccountImportStrategy.privateKey,
             [expect.any(String)],
@@ -1731,8 +1743,14 @@ describe('SeedlessOnboardingService', () => {
         rootMessenger.registerActionHandler(
           'SeedlessOnboardingController:fetchAllSecretData',
           jest.fn().mockResolvedValue([
-            { data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer), type: SecretType.Mnemonic },
-            { data: new Uint8Array(new Uint16Array([2]).buffer), type: SecretType.Mnemonic },
+            {
+              data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer),
+              type: SecretType.Mnemonic,
+            },
+            {
+              data: new Uint8Array(new Uint16Array([2]).buffer),
+              type: SecretType.Mnemonic,
+            },
           ]),
         );
         rootMessenger.registerActionHandler(
@@ -1772,7 +1790,10 @@ describe('SeedlessOnboardingService', () => {
     it('restores the root seed phrase and then the remaining secrets', async () => {
       await withService(async ({ rootMessenger, service }) => {
         const restoreVaultWithPasswordHandler = jest.fn().mockResolvedValue([
-          { data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer), type: SecretType.Mnemonic },
+          {
+            data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer),
+            type: SecretType.Mnemonic,
+          },
           { data: new Uint8Array(32).fill(1), type: SecretType.PrivateKey },
         ]);
         const createNewVaultAndRestoreHandler = jest

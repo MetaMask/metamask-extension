@@ -155,8 +155,6 @@ import {
 import { SmartTransactionsControllerWipeSmartTransactionsAction } from '@metamask/smart-transactions-controller';
 import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-status-controller';
 import {
-} from '@metamask/seedless-onboarding-controller';
-import {
   CaveatSpecificationConstraint,
   ExtractPermission,
   MethodNames,

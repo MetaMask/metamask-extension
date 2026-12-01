@@ -250,7 +250,10 @@ export class SeedlessOnboardingService {
    * @param newPassword - The new password.
    * @param oldPassword - The old password.
    */
-  async changePassword(newPassword: string, oldPassword: string): Promise<void> {
+  async changePassword(
+    newPassword: string,
+    oldPassword: string,
+  ): Promise<void> {
     const releaseLock = await this.#seedlessOperationMutex.acquire();
     let isSocialLoginFlow = false;
     try {
@@ -514,7 +517,10 @@ export class SeedlessOnboardingService {
         oldPassword,
       );
 
-      await this.#messenger.call('KeyringController:changePassword', newPassword);
+      await this.#messenger.call(
+        'KeyringController:changePassword',
+        newPassword,
+      );
 
       await this.#syncAndCompleteKeyringEncryptionKey();
     } catch (error) {

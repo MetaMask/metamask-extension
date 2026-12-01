@@ -4107,12 +4107,8 @@ describe('MetaMaskController', () => {
         await seedlessOnboardingService.syncSeedPhrases();
 
         // Should only import the second SRP (the one that doesn't exist locally)
-        expect(
-          importMnemonicToVaultMock,
-        ).toHaveBeenCalledTimes(1);
-        expect(
-          importMnemonicToVaultMock,
-        ).toHaveBeenCalledWith(mockMnemonic, {
+        expect(importMnemonicToVaultMock).toHaveBeenCalledTimes(1);
+        expect(importMnemonicToVaultMock).toHaveBeenCalledWith(mockMnemonic, {
           shouldCreateSocialBackup: false,
           shouldSelectAccount: false,
         });
@@ -4139,9 +4135,7 @@ describe('MetaMaskController', () => {
         await seedlessOnboardingService.syncSeedPhrases();
 
         // Should not import any SRPs since they all exist locally
-        expect(
-          importMnemonicToVaultMock,
-        ).not.toHaveBeenCalled();
+        expect(importMnemonicToVaultMock).not.toHaveBeenCalled();
       });
 
       it('should handle multiple seed phrases that need to be imported', async () => {
@@ -4189,15 +4183,15 @@ describe('MetaMaskController', () => {
         await seedlessOnboardingService.syncSeedPhrases();
 
         // Should import both SRPs that don't exist locally
-        expect(
-          importMnemonicToVaultMock,
-        ).toHaveBeenCalledTimes(2);
-        expect(
-          importMnemonicToVaultMock,
-        ).toHaveBeenNthCalledWith(1, mockMnemonic1, {
-          shouldCreateSocialBackup: false,
-          shouldSelectAccount: false,
-        });
+        expect(importMnemonicToVaultMock).toHaveBeenCalledTimes(2);
+        expect(importMnemonicToVaultMock).toHaveBeenNthCalledWith(
+          1,
+          mockMnemonic1,
+          {
+            shouldCreateSocialBackup: false,
+            shouldSelectAccount: false,
+          },
+        );
       });
     });
 
@@ -4282,9 +4276,10 @@ describe('MetaMaskController', () => {
         expect(
           utils.convertEnglishWordlistIndicesToCodepoints,
         ).toHaveBeenCalledWith(mockEncodedMnemonic);
-        expect(
-          createNewVaultAndRestoreMock,
-        ).toHaveBeenCalledWith(mockPassword, mockEncodedSeedPhrase);
+        expect(createNewVaultAndRestoreMock).toHaveBeenCalledWith(
+          mockPassword,
+          mockEncodedSeedPhrase,
+        );
         expect(
           seedlessOnboardingService.restoreSeedPhrasesToVault,
         ).toHaveBeenCalledWith(mockRemainingSecretData);
@@ -4312,9 +4307,10 @@ describe('MetaMaskController', () => {
             mockPassword,
           );
 
-        expect(
-          createNewVaultAndRestoreMock,
-        ).toHaveBeenCalledWith(mockPassword, mockEncodedSeedPhrase);
+        expect(createNewVaultAndRestoreMock).toHaveBeenCalledWith(
+          mockPassword,
+          mockEncodedSeedPhrase,
+        );
         expect(
           seedlessOnboardingService.restoreSeedPhrasesToVault,
         ).not.toHaveBeenCalled();
@@ -4405,9 +4401,7 @@ describe('MetaMaskController', () => {
         );
 
         const mockError = new Error('Failed to create vault');
-        createNewVaultAndRestoreMock.mockRejectedValue(
-          mockError,
-        );
+        createNewVaultAndRestoreMock.mockRejectedValue(mockError);
 
         await expect(
           seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
