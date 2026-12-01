@@ -107,6 +107,8 @@ async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
 
 describe('MetaMask onboarding', function () {
   it("Creates a new wallet, sets up a secure password, and doesn't complete the onboarding process and refreshes the page", async function () {
+    // This test runs two full onboarding flows (incomplete + refresh + complete)
+    this.timeout(120_000);
     await withFixtures(
       {
         fixtures: new FixtureBuilderV2({ onboarding: true })
