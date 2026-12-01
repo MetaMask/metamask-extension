@@ -33,6 +33,7 @@ jest.mock('../../../../../../store/actions', () => ({
     upperTimeBound: 60000,
   }),
   getTokenStandardAndDetailsByChain: jest.fn(),
+  getContractMethodData: jest.fn(() => () => Promise.resolve()),
 }));
 
 jest.mock('../../../../../../hooks/usePolling', () => jest.fn());
