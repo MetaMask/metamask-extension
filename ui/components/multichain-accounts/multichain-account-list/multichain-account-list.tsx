@@ -86,6 +86,7 @@ import { useDispatch } from '../../../store/hooks';
 import { useDisconnectAccountGroup } from '../../../hooks/useDisconnectAccountGroup';
 import { useTrackAccountHidden } from '../hooks/useTrackAccountHidden';
 import { useTrackAccountRemoved } from '../hooks/useTrackAccountRemoved';
+import { useLiveAccountGroupFiatAdjustments } from './use-live-account-group-fiat-adjustments';
 
 export type MultichainAccountListProps = {
   wallets: AccountTreeWallets;
@@ -233,6 +234,7 @@ export const MultichainAccountList = ({
   );
   const { formatCurrencyWithMinThreshold } = useFormatters();
   const allBalances = useSelector(selectBalanceForAllWallets);
+  const liveAdjustments = useLiveAccountGroupFiatAdjustments();
   const hdEntropyIndex = useSelector(getHDEntropyIndex);
   const { privacyMode } = useSelector(getPreferences);
   const internalAccountsById = useSelector(getInternalAccountsObject);
@@ -512,7 +514,7 @@ export const MultichainAccountList = ({
       const balance =
         groupBalance &&
         formatCurrencyWithMinThreshold(
-          groupBalance.amount,
+          groupBalance.amount + (liveAdjustments.get(groupId) ?? 0),
           groupBalance.currency,
         );
 
@@ -520,21 +522,25 @@ export const MultichainAccountList = ({
       const isRemovable = false;
 
       const wallet = wallets[walletId as AccountWalletId];
+      const isEffectivelyHidden = getEffectiveIsHidden(
+        groupId,
+        groupData.metadata.hidden,
+        visibilityOverrides,
+      );
       // Only imported private-key accounts can be deleted, so they get delete
-      // mode while every other wallet gets visible/hidden mode. The two modes
-      // are mutually exclusive.
+      // mode while every other wallet gets visible/hidden mode. A hidden
+      // private-key account (hidden before hiding was removed for them) gets
+      // visibility mode instead, so it can be revealed first and only then
+      // deleted. The two modes are mutually exclusive.
       const isDeleteMode =
-        isEditMode && Boolean(wallet) && isPrivateKeyWallet(wallet);
+        isEditMode &&
+        Boolean(wallet) &&
+        isPrivateKeyWallet(wallet) &&
+        !isEffectivelyHidden;
       const isVisibilityMode = isEditMode && !isDeleteMode;
       // Hidden styling is an edit-mode affordance; outside edit mode the hidden
       // section renders these cells with their normal appearance.
-      const isHidden =
-        isVisibilityMode &&
-        getEffectiveIsHidden(
-          groupId,
-          groupData.metadata.hidden,
-          visibilityOverrides,
-        );
+      const isHidden = isVisibilityMode && isEffectivelyHidden;
 
       const isConnectedAccount = connectedAccountGroups.find(
         (accountGroup) => accountGroup.id === groupId,
@@ -631,6 +637,7 @@ export const MultichainAccountList = ({
     },
     [
       allBalances,
+      liveAdjustments,
       formatCurrencyWithMinThreshold,
       connectedAccountGroups,
       showConnectionStatus,

@@ -23,6 +23,10 @@ import {
 import { runUserActionBenchmark, collectWebVitals } from '../../utils';
 import type { BenchmarkRunResult, LongTaskStepResult } from '../../utils/types';
 import bridgeTokensPopular from '../../mocks/bridge-tokens-popular.json';
+import {
+  bridgeGetTokensPopular,
+  bridgeGetTokensSearch,
+} from '../../../mock-response-data/api-responses';
 
 export const testTitle = 'benchmark-user-actions-bridge-user-actions';
 export const persona = BENCHMARK_PERSONA.STANDARD;
@@ -31,12 +35,12 @@ export const persona = BENCHMARK_PERSONA.STANDARD;
 // reaches the mock server's catch-all, whose empty 200 body fails
 // `response.json()` and the unhandled rejection fails the iteration.
 async function mockTokensEthereum(mockServer: Mockttp) {
-  const popular = await mockServer
-    .forPost(/getTokens\/popular/u)
+  const popular = await bridgeGetTokensPopular
+    .rule(mockServer)
     .always()
     .thenJson(200, bridgeTokensPopular);
-  const search = await mockServer
-    .forPost(/getTokens\/search/u)
+  const search = await bridgeGetTokensSearch
+    .rule(mockServer)
     .thenCallback(() => {
       return {
         statusCode: 200,
@@ -100,6 +104,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         await driver.resetLongTaskMetrics();
@@ -117,6 +122,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         const tokenToSearch = 'FXS';
@@ -139,6 +145,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         try {

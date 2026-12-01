@@ -59,7 +59,6 @@ import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import { flushPromises } from '../../test/lib/timer-helpers';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
 import { MultichainNetworks } from '../../shared/constants/multichain/networks';
-import { toChecksumHexAddress } from '../../shared/lib/hexstring-utils';
 import { toAssetId } from '../../shared/lib/asset-utils';
 import * as gatorPermissionFeatureFlags from '../../shared/lib/gator-permissions/feature-flags';
 import * as environment from '../../shared/lib/environment';
@@ -360,6 +359,7 @@ jest.mock('@metamask/core-backend', () => ({
     queryClient: { fetchQuery: jest.fn().mockResolvedValue({}) },
     setCachedData: jest.fn(),
     getCachedData: jest.fn().mockReturnValue({}),
+    accounts: { fetchV2SupportedNetworks: jest.fn().mockResolvedValue({}) },
   }),
 }));
 
@@ -716,10 +716,6 @@ describe('MetaMaskController', () => {
             .spyOn(metamaskController.assetsController, 'addCustomAsset')
             .mockResolvedValue(undefined);
 
-          jest
-            .spyOn(metamaskController.tokensController, 'watchAsset')
-            .mockResolvedValue(undefined);
-
           // Intercept only the watch-asset approval request; delegate every
           // other messenger call to the real implementation.
           const originalCall = metamaskController.controllerMessenger.call.bind(
@@ -787,12 +783,6 @@ describe('MetaMaskController', () => {
             unlisted: false,
             iconUrl: 'https://example.com/icon.svg',
           });
-
-          // The unified path must not route through the deprecated
-          // TokensController.watchAsset.
-          expect(
-            metamaskController.tokensController.watchAsset,
-          ).not.toHaveBeenCalled();
 
           const approvalOrder = addRequestSpy.mock.invocationCallOrder[0];
           const addOrder =
@@ -1258,12 +1248,14 @@ describe('MetaMaskController', () => {
           .spyOn(metamaskController.onboardingController, 'state', 'get')
           .mockReturnValue({ completedOnboarding: true });
 
-        // Give account 2 a token
+        // TokensController was removed; token membership is derived from AssetsController.
         jest
-          .spyOn(metamaskController.tokensController, 'state', 'get')
+          .spyOn(metamaskController.assetsController, 'state', 'get')
           .mockReturnValue({
-            allTokens: {},
-            allIgnoredTokens: {},
+            assetsInfo: {},
+            assetsBalance: {},
+            customAssets: {},
+            assetPreferences: {},
           });
 
         await metamaskController.legacyBackgroundApiService.createNewVaultAndRestore(
@@ -1332,7 +1324,35 @@ describe('MetaMaskController', () => {
     });
 
     describe('#getBalance', () => {
-      it('should ask the network for a balance when not known by accountTrackerController', async () => {
+      it('should return the balance from AssetsController-derived AccountTracker state', async () => {
+        const balance = '0x14ced5122ce0a000';
+        const accountId = 'test-account-id';
+        const nativeAssetId = 'eip155:1/slip44:60';
+
+        jest.spyOn(metamaskController, '_getMetaMaskState').mockReturnValue({
+          metamask: {
+            assetsInfo: {
+              [nativeAssetId]: { type: 'native', decimals: 18 },
+            },
+            assetsBalance: {
+              [accountId]: {
+                [nativeAssetId]: { amount: '1.49937' },
+              },
+            },
+            internalAccounts: {
+              accounts: {
+                [accountId]: { address: TEST_ADDRESS, type: 'eip155:eoa' },
+              },
+            },
+          },
+        });
+
+        const gotten = await metamaskController.getBalance(TEST_ADDRESS);
+
+        expect(balance).toStrictEqual(gotten);
+      });
+
+      it('should ask the network for a balance when not known in derived AccountTracker state', async () => {
         const balance = '0x14ced5122ce0a000';
         const { provider } = createTestProviderTools({
           scaffold: {
@@ -1340,15 +1360,11 @@ describe('MetaMaskController', () => {
           },
         });
 
-        jest
-          .spyOn(metamaskController.accountTrackerController, 'state', 'get')
-          .mockReturnValue({
-            accountsByChainId: {
-              '0x1': {
-                [toChecksumHexAddress(TEST_ADDRESS)]: { balance },
-              },
-            },
-          });
+        jest.spyOn(metamaskController, '_getMetaMaskState').mockReturnValue({
+          metamask: {
+            accountsByChainId: {},
+          },
+        });
 
         const gotten = await metamaskController.getBalance(
           TEST_ADDRESS,
@@ -2605,7 +2621,7 @@ describe('MetaMaskController', () => {
       it('checks the sender hostname with the phishing controller', async () => {
         jest
           .spyOn(metamaskController.phishingController, 'maybeUpdateState')
-          .mockReturnValue();
+          .mockResolvedValue();
 
         jest
           .spyOn(metamaskController.phishingController, 'test')
@@ -2975,61 +2991,52 @@ describe('MetaMaskController', () => {
       });
 
       it('scans the origin for wallet_createSession', async () => {
-        const previousSecurityAlertsApiEnabled =
-          process.env.SECURITY_ALERTS_API_ENABLED;
-        process.env.SECURITY_ALERTS_API_ENABLED = 'true';
+        localMetamaskController.preferencesController.setSecurityAlertsEnabled(
+          true,
+        );
 
-        try {
-          localMetamaskController.preferencesController.setSecurityAlertsEnabled(
-            true,
-          );
+        const scanUrlSpy = jest
+          .spyOn(localMetamaskController.phishingController, 'scanUrl')
+          .mockResolvedValue({});
 
-          const scanUrlSpy = jest
-            .spyOn(localMetamaskController.phishingController, 'scanUrl')
-            .mockResolvedValue({});
+        const messageSender = { url: 'http://mycrypto.com' };
+        const streamTest = createThroughStream((chunk, _, cb) => {
+          if (chunk && chunk.method) {
+            cb(null, chunk);
+            return;
+          }
+          cb();
+        });
 
-          const messageSender = { url: 'http://mycrypto.com' };
-          const streamTest = createThroughStream((chunk, _, cb) => {
-            if (chunk && chunk.method) {
-              cb(null, chunk);
-              return;
-            }
-            cb();
-          });
+        localMetamaskController.setupUntrustedCommunicationCaip({
+          connectionStream: streamTest,
+          sender: messageSender,
+        });
 
-          localMetamaskController.setupUntrustedCommunicationCaip({
-            connectionStream: streamTest,
-            sender: messageSender,
-          });
-
-          streamTest.write(
-            {
-              id: 1,
-              jsonrpc: '2.0',
-              method: 'wallet_createSession',
-              params: {
-                requiredScopes: {
-                  'eip155:1': { methods: [], notifications: [] },
-                },
+        streamTest.write(
+          {
+            id: 1,
+            jsonrpc: '2.0',
+            method: 'wallet_createSession',
+            params: {
+              requiredScopes: {
+                'eip155:1': { methods: [], notifications: [] },
               },
             },
-            null,
-            () => undefined,
-          );
+          },
+          null,
+          () => undefined,
+        );
 
-          await waitForAllPromises();
-          await new Promise((resolve) => setTimeout(resolve, 0));
+        await waitForAllPromises();
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
-          expect(scanUrlSpy).toHaveBeenCalledWith(
-            'http://mycrypto.com',
-            RequestSourceFlow.DappConnection,
-          );
+        expect(scanUrlSpy).toHaveBeenCalledWith(
+          'http://mycrypto.com',
+          RequestSourceFlow.DappConnection,
+        );
 
-          streamTest.end();
-        } finally {
-          process.env.SECURITY_ALERTS_API_ENABLED =
-            previousSecurityAlertsApiEnabled;
-        }
+        streamTest.end();
       });
     });
 
@@ -4173,7 +4180,7 @@ describe('MetaMaskController', () => {
         Buffer.from(mockMnemonic, 'utf8').values(),
       );
 
-      let fetchAllSecretDataMock;
+      let restoreVaultWithPasswordMock;
 
       beforeEach(async () => {
         // Unlock the keyring controller first
@@ -4181,9 +4188,9 @@ describe('MetaMaskController', () => {
           'test-password',
         );
 
-        fetchAllSecretDataMock = mockMessengerControllerAction(
+        restoreVaultWithPasswordMock = mockMessengerControllerAction(
           metamaskController.seedlessOnboardingController,
-          'SeedlessOnboardingController:fetchAllSecretData',
+          'SeedlessOnboardingController:restoreVaultWithPassword',
         );
 
         jest.spyOn(utils, 'convertEnglishWordlistIndicesToCodepoints');
@@ -4222,7 +4229,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4236,7 +4243,9 @@ describe('MetaMaskController', () => {
             mockPassword,
           );
 
-        expect(fetchAllSecretDataMock).toHaveBeenCalledWith(mockPassword);
+        expect(restoreVaultWithPasswordMock).toHaveBeenCalledWith({
+          password: mockPassword,
+        });
         expect(
           utils.convertEnglishWordlistIndicesToCodepoints,
         ).toHaveBeenCalledWith(mockEncodedMnemonic);
@@ -4261,7 +4270,7 @@ describe('MetaMaskController', () => {
           dataType: 1, // PrimarySrp
         };
 
-        fetchAllSecretDataMock.mockResolvedValue([mockFirstSecretData]);
+        restoreVaultWithPasswordMock.mockResolvedValue([mockFirstSecretData]);
 
         utils.convertEnglishWordlistIndicesToCodepoints.mockReturnValue(
           Buffer.from(mockMnemonic, 'utf8'),
@@ -4319,7 +4328,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4340,9 +4349,9 @@ describe('MetaMaskController', () => {
         expect(result).toBe(mockMnemonic);
       });
 
-      it('should handle errors from fetchAllSecretData', async () => {
+      it('should handle errors from restoreVaultWithPassword', async () => {
         const mockError = new Error('Failed to fetch secret data');
-        fetchAllSecretDataMock.mockRejectedValue(mockError);
+        restoreVaultWithPasswordMock.mockRejectedValue(mockError);
 
         await expect(
           metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
@@ -4361,7 +4370,7 @@ describe('MetaMaskController', () => {
           dataType: 1, // PrimarySrp
         };
 
-        fetchAllSecretDataMock.mockResolvedValue([mockFirstSecretData]);
+        restoreVaultWithPasswordMock.mockResolvedValue([mockFirstSecretData]);
 
         utils.convertEnglishWordlistIndicesToCodepoints.mockReturnValue(
           Buffer.from(mockMnemonic, 'utf8'),
@@ -4399,7 +4408,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);

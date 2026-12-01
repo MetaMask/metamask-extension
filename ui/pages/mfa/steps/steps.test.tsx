@@ -154,6 +154,31 @@ describe('IntroStep', () => {
 });
 
 describe('PickerStep', () => {
+  const PASSKEY_FAILURES: MfaFlowErrorCode[] = [
+    'passkey_ceremony_cancelled',
+    'invalid_assertion',
+  ];
+
+  it.each(PASSKEY_FAILURES)(
+    'offers to try again or use another method when the passkey fails (%s)',
+    (error) => {
+      render(
+        <PickerStep
+          {...buildState(
+            { name: 'picker', purpose: 'verify', options: ['passkey', 'totp'] },
+            { error },
+          )}
+          reason={reason}
+          onAction={jest.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByText(messages.mfaPickerPasskeyFailed.message),
+      ).toBeInTheDocument();
+    },
+  );
+
   it('leads with the passkey, then the other methods below an "or"', () => {
     const onAction = jest.fn();
     render(
@@ -915,8 +940,10 @@ describe('TotpSetupStep', () => {
     expect(qrCode).toHaveAttribute('src', 'data:image/png;base64,QR');
     expect(qrCode).toHaveAttribute('width', '184');
     expect(qrCode).toHaveAttribute('height', '184');
-    expect(qrCode).toHaveClass('mix-blend-multiply');
-    expect(qrCode.parentElement).toHaveClass('bg-muted');
+    expect(qrCode).not.toHaveClass('mix-blend-multiply');
+    expect(qrCode.parentElement).toHaveClass('bg-white');
+    expect(qrCode.parentElement).toHaveClass('border');
+    expect(qrCode.parentElement).toHaveClass('border-muted');
     expect(qrCode.parentElement).not.toHaveClass('p-4');
     expect(screen.getByTestId(MfaFlowTestIds.TOTP_SETUP_KEY)).toHaveTextContent(
       'JBSW Y3DP EHPK 3PXP',
@@ -934,13 +961,15 @@ describe('TotpSetupStep', () => {
     ).not.toHaveTextContent('Then enter the 6-digit code it shows.');
   });
 
-  it('keeps the QR card white without blending in dark mode', () => {
+  it('uses consistent styling in both light and dark mode', () => {
     mockTheme = ThemeType.dark;
     renderSetup();
 
     const qrCode = screen.getByTestId(MfaFlowTestIds.TOTP_QR_IMAGE);
     expect(qrCode).not.toHaveClass('mix-blend-multiply');
     expect(qrCode.parentElement).toHaveClass('bg-white');
+    expect(qrCode.parentElement).toHaveClass('border');
+    expect(qrCode.parentElement).toHaveClass('border-muted');
     expect(qrCode.parentElement).not.toHaveClass('p-4');
   });
 
