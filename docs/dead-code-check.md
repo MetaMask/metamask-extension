@@ -3,29 +3,34 @@
 This repository runs [knip](https://knip.dev) to stop dead code from
 accumulating: files that nothing references, `package.json` dependencies that
 nothing imports, and imports of packages that are not declared in
-`package.json`. CI runs `yarn knip:check` in the **Repository health checks**
-job (alongside depcheck and the yarn audit).
+`package.json`.
 
 The check gates on the diff against the committed baseline
 (`scripts/knip-baseline.jsonc`), not on the raw knip report. The baseline is
-the work queue: it lists known dead code so CI only fails on _new_ findings,
-and each waiting entry can be cleaned up by its owning team over time. It
-mirrors the guardrail introduced in
+the work queue: it lists known dead code so the check only fails on _new_
+findings, and each waiting entry can be cleaned up by its owning team over
+time. It mirrors the guardrail introduced in
 [MetaMask/metamask-mobile#40535](https://github.com/MetaMask/metamask-mobile/pull/40535).
 Phase 1 gates only on unused **files**, unused **dependencies** and
 **unlisted** dependencies; everything else (unused exports/types, duplicates,
 unresolved imports, binaries, cycles, ...) is off in `knip.config.ts` and can
 be enabled incrementally in later phases.
 
+The check is deliberately **not part of the per-PR CI pipeline** (it is not
+worth the runner minutes on every run, and Mobile is removing its CI leg
+too). It runs through a scheduled nightly automation that keeps the baseline
+in sync, and can be run manually at any time — for example before opening a
+cleanup PR for a slice of the baseline.
+
 ## Commands
 
-| Command                         | What it does                                                                                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yarn knip:check`               | Run knip and compare against the baseline; fails on new findings and on baselined findings that no longer appear (the baseline must be shrunk after fixes). Same check CI runs. |
-| `yarn knip:update`              | Rewrite the baseline from the current report; refuses to grow it unless `--allow-grow` is passed.                                                                               |
-| `yarn knip:update --allow-grow` | Rewrite the baseline, allowing new entries — only when growing it is genuinely intended.                                                                                        |
-| `yarn knip:codeowners`          | Print the current findings grouped by `.github/CODEOWNERS` team — the work-queue view used to hand findings to owning teams.                                                    |
-| `yarn knip`                     | Run knip directly with the default reporter (respects `knip.config.ts`).                                                                                                        |
+| Command                         | What it does                                                                                                                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yarn knip:check`               | Run knip and compare against the baseline; fails on new findings and on baselined findings that no longer appear (the baseline must be shrunk after fixes). Same check the nightly automation runs. |
+| `yarn knip:update`              | Rewrite the baseline from the current report; refuses to grow it unless `--allow-grow` is passed.                                                                                                   |
+| `yarn knip:update --allow-grow` | Rewrite the baseline, allowing new entries — only when growing it is genuinely intended.                                                                                                            |
+| `yarn knip:codeowners`          | Print the current findings grouped by `.github/CODEOWNERS` team — the work-queue view used to hand findings to owning teams.                                                                        |
+| `yarn knip`                     | Run knip directly with the default reporter (respects `knip.config.ts`).                                                                                                                            |
 
 ## Working with the baseline
 
@@ -34,15 +39,15 @@ hand. Each entry is a stable `<type>|<file>|<symbol>` key with no line
 numbers (e.g. `files|app/scripts/runtime-cjs.ts`), so entries survive
 unrelated edits and the file diffs cleanly.
 
-When CI fails with new findings: fix them (preferred), or — if they are
+When the check reports new findings: fix them (preferred), or — if they are
 intentional — suppress them in `knip.config.ts` (`entry`, `ignore` or
 `ignoreDependencies`, always with a reason comment; intentional findings
 should not live in the baseline). Only if growing the baseline is genuinely
 intended, run `yarn knip:update --allow-grow` and commit the change.
 
-When CI fails because baselined findings disappeared (thank you for fixing
-them!), run `yarn knip:update` — it shrinks the baseline, and still refuses to
-grow it — then commit the change.
+When the check reports baselined findings that no longer exist (thank you for
+fixing them!), run `yarn knip:update` — it shrinks the baseline, and still
+refuses to grow it — then commit the change.
 
 ## Configuration
 
@@ -64,8 +69,7 @@ with `.depcheckrc.yml`.
 
 ## Notes
 
-Runtime is a few seconds locally and on CI, so the check fits inside the
-existing job. knip's built-in `--reporter codeowners` currently crashes on
-unused-file findings in knip 6.48; `yarn knip:codeowners` provides the same
-grouping from the JSON report instead. Revisit once knip ships a fixed
-release.
+Runtime is a few seconds locally, cheap enough for a scheduled run. knip's
+built-in `--reporter codeowners` currently crashes on unused-file findings in
+knip 6.48; `yarn knip:codeowners` provides the same grouping from the JSON
+report instead. Revisit once knip ships a fixed release.

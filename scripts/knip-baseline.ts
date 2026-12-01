@@ -2,20 +2,22 @@
 /**
  * Knip baseline driver for the dead-code check.
  *
- * Gating CI on a greenfield knip report would fail every branch, so this
- * script gates on the DIFF between the current knip report and the committed
+ * Gating on a greenfield knip report would flag every branch, so this script
+ * gates on the DIFF between the current knip report and the committed
  * baseline in `scripts/knip-baseline.jsonc` (same pattern as
- * development/circular-deps.ts + circular-deps.jsonc). See
- * docs/dead-code-check.md for the full workflow.
+ * development/circular-deps.ts + circular-deps.jsonc). The check is not part
+ * of per-PR CI: it runs through a scheduled nightly automation and can be
+ * run manually at any time. See docs/dead-code-check.md for the full
+ * workflow.
  *
  * The script lives in `scripts/` (not `development/`), like the mobile
- * counterpart: it is CI tooling driven from package.json scripts, and the
- * Sonar analysis trees (app, development, shared, types, ui) carry the
- * new-code coverage gate that runtime app code is held to.
+ * counterpart: it is tooling driven from package.json scripts, and the Sonar
+ * analysis trees (app, development, shared, types, ui) carry the new-code
+ * coverage gate that runtime app code is held to.
  *
- * - `yarn knip:check` fails on NEW findings (as GitHub annotations in CI) and
- *   on baselined findings that were fixed but not yet removed from the
- *   baseline via `yarn knip:update`.
+ * - `yarn knip:check` fails on NEW findings (as GitHub annotations when run
+ *   from GitHub Actions) and on baselined findings that were fixed but not
+ *   yet removed from the baseline via `yarn knip:update`.
  * - `yarn knip:update` rewrites the baseline and refuses to GROW it unless
  *   `--allow-grow` is passed, so a routine update cannot silently whitelist
  *   new dead code.

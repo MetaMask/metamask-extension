@@ -3,18 +3,19 @@ import type { KnipConfig } from 'knip';
 /**
  * Knip configuration for MetaMask Extension.
  *
- * Phase 1 scope: the check fails CI only on unused `files`, unused
+ * Phase 1 scope: the check reports only unused `files`, unused
  * `dependencies`, and `unlisted` dependencies (imports of packages that are
  * not declared in package.json). Everything else (unused exports, unused
  * types, duplicate exports, enum members, unresolved imports, binaries,
  * cycles, ...) is `off` for now: those reports are far too noisy in a
  * codebase of this size to gate on and can be enabled incrementally later.
  *
- * Findings never fail CI directly. `yarn knip:check` compares the knip report
- * against the committed baseline in `scripts/knip-baseline.jsonc`
- * (scripts/knip-baseline.ts). The baseline is the work queue: new findings
- * fail, already-known findings are listed there and get cleaned up by the
- * owning teams over time. See docs/dead-code-check.md.
+ * `yarn knip:check` compares the knip report against the committed baseline
+ * in `scripts/knip-baseline.jsonc` (scripts/knip-baseline.ts). The baseline
+ * is the work queue: new findings fail the check, already-known findings are
+ * listed there and get cleaned up by the owning teams over time. The check
+ * runs through a scheduled nightly automation (not per-PR CI) — see
+ * docs/dead-code-check.md.
  *
  * Knip only parses JS/TS (and a few framework) files. The extension's real
  * entry points are referenced from HTML pages and extension manifests, which
