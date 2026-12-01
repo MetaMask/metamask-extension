@@ -155,6 +155,10 @@ import {
 import { SmartTransactionsControllerWipeSmartTransactionsAction } from '@metamask/smart-transactions-controller';
 import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-status-controller';
 import {
+  SeedlessOnboardingControllerClearStateAction,
+  SeedlessOnboardingControllerSubmitPasswordAction,
+} from '@metamask/seedless-onboarding-controller';
+import {
   CaveatSpecificationConstraint,
   ExtractPermission,
   MethodNames,
@@ -252,6 +256,7 @@ import {
 import { DelegationControllerSignDelegationAction } from '@metamask/delegation-controller';
 import type {
   PasskeyAuthenticationResponse,
+  PasskeyControllerChangePasswordWithPasskeyVerificationAction,
   PasskeyControllerClearStateAction,
   PasskeyControllerExportSeedPhraseWithPasskeyAction,
   PasskeyControllerUnlockWithPasskeyAction,
@@ -391,9 +396,7 @@ import { LegacyBackgroundApiServiceMethodActions } from './legacy-background-api
 import type {
   SeedlessOnboardingServiceAddNewPrivateKeyBackupAction,
   SeedlessOnboardingServiceAddNewSeedPhraseBackupAction,
-  SeedlessOnboardingServiceClearSeedlessStateAction,
   SeedlessOnboardingServiceSetLockedAction,
-  SeedlessOnboardingServiceSubmitPasswordAction,
   SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction,
 } from './seedless-onboarding/seedless-onboarding-service-method-action-types';
 
@@ -476,6 +479,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'attemptLedgerTransportCreation',
   'backupUserData',
   'captureTestError',
+  'changePasswordWithPasskeyVerification',
   'checkDelegationDisabled',
   'checkFirstTimeInteraction',
   'checkHardwareStatus',
@@ -667,6 +671,7 @@ type AllowedActions =
   | OnboardingControllerGetIsSocialLoginFlowAction
   | OnboardingControllerGetStateAction
   | OnboardingControllerResetOnboardingAction
+  | PasskeyControllerChangePasswordWithPasskeyVerificationAction
   | PasskeyControllerClearStateAction
   | PasskeyControllerExportSeedPhraseWithPasskeyAction
   | PasskeyControllerUnlockWithPasskeyAction
@@ -696,9 +701,9 @@ type AllowedActions =
   | RemoteFeatureFlagControllerGetStateAction
   | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
   | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
-  | SeedlessOnboardingServiceClearSeedlessStateAction
+  | SeedlessOnboardingControllerClearStateAction
   | SeedlessOnboardingServiceSetLockedAction
-  | SeedlessOnboardingServiceSubmitPasswordAction
+  | SeedlessOnboardingControllerSubmitPasswordAction
   | SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction
   | GetSignatureState
   | ShieldControllerClearStateAction
@@ -1484,7 +1489,7 @@ export class LegacyBackgroundApiService {
     // clear SeedlessOnboardingController state. `clearState` is async and waits
     // for any in-flight Seedless operation, so it must complete before the rest
     // of the reset continues.
-    await this.#messenger.call('SeedlessOnboardingService:clearSeedlessState');
+    await this.#messenger.call('SeedlessOnboardingController:clearState');
 
     // clear passkey early (vault-bound unlock material; runs for restoreOnly too)
     this.#messenger.call('PasskeyController:clearState');
@@ -2143,13 +2148,42 @@ export class LegacyBackgroundApiService {
       if (isSocialLoginFlow) {
         // unlock the seedless onboarding vault
         await this.#messenger.call(
-          'SeedlessOnboardingService:submitPassword',
+          'SeedlessOnboardingController:submitPassword',
           password,
         );
       }
     }
 
     await this.#initAccountsAfterUnlock();
+  }
+
+  /**
+   * Changes the wallet password using a verified passkey assertion.
+   *
+   * Delegates the actual password change and vault-key renewal to
+   * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
+   * in the vault mutex so it stays serialized against the other vault
+   * operations. The PasskeyController has its own internal mutex, which only
+   * serializes passkey operations against each other, so the extension-level
+   * lock is still required to avoid interleaving with those flows.
+   *
+   * @param params - Passkey password-change parameters.
+   * @param params.newPassword - The new wallet password.
+   * @param params.authenticationResponse - Result of `navigator.credentials.get()`.
+   * @param params.options - Optional flow controls.
+   * @param params.options.renewVaultKeyProtection - Re-wrap the vault key after the password change.
+   */
+  async changePasswordWithPasskeyVerification(params: {
+    newPassword: string;
+    authenticationResponse: PasskeyAuthenticationResponse;
+    options?: { renewVaultKeyProtection?: boolean };
+  }): Promise<void> {
+    await this.#createVaultMutex.runExclusive(() =>
+      this.#messenger.call(
+        'PasskeyController:changePasswordWithPasskeyVerification',
+        params,
+      ),
+    );
   }
 
   /**

@@ -19,7 +19,7 @@ export const PASSKEY_PASSWORD_CHANGE_ROUTE_CAPABILITIES =
   defineAllowedRouteCapabilities({
     actions: [
       'PasskeyController:generateAuthenticationOptions',
-      'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
+      'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
       'PasskeyController:removePasskeyWithPasswordVerification',
     ],
     events: [],
@@ -31,7 +31,7 @@ export const PASSKEY_SECURITY_ROUTE_CAPABILITIES =
       'PasskeyController:generateAuthenticationOptions',
       'PasskeyController:removePasskeyWithPasskeyVerification',
       'PasskeyController:removePasskeyWithPasswordVerification',
-      'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
+      'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
     ],
     events: [],
   });

@@ -46,6 +46,7 @@
     "attemptLedgerTransportCreation",
     "backupUserData",
     "captureTestError",
+    "changePasswordWithPasskeyVerification",
     "checkDelegationDisabled",
     "checkFirstTimeInteraction",
     "checkHardwareStatus",

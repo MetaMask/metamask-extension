@@ -1,3 +1,4 @@
+import { Mutex } from 'async-mutex';
 import nock from 'nock';
 import { it as jestIt } from '@jest/globals';
 import {
@@ -2505,7 +2506,7 @@ describe('LegacyBackgroundApiService', () => {
      *
      * @param rootMessenger - The root messenger to register the handlers on.
      * @param seedlessClearState - Optional handler for
-     * `SeedlessOnboardingService:clearSeedlessState`.
+     * `SeedlessOnboardingController:clearState`.
      */
     function registerResetWalletHandlers(
       rootMessenger: RootMessenger,
@@ -2518,7 +2519,7 @@ describe('LegacyBackgroundApiService', () => {
         jest.fn(),
       );
       rootMessenger.registerActionHandler(
-        'SeedlessOnboardingService:clearSeedlessState',
+        'SeedlessOnboardingController:clearState',
         seedlessClearState,
       );
       rootMessenger.registerActionHandler(
@@ -2576,7 +2577,7 @@ describe('LegacyBackgroundApiService', () => {
           'AuthenticationController:performSignOut',
         );
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingService:clearSeedlessState',
+          'SeedlessOnboardingController:clearState',
         );
         expect(callSpy).toHaveBeenCalledWith('PasskeyController:clearState');
         expect(callSpy).toHaveBeenCalledWith(
@@ -3984,7 +3985,7 @@ describe('LegacyBackgroundApiService', () => {
           expect.anything(),
         );
         expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingService:submitPassword',
+          'SeedlessOnboardingController:submitPassword',
           expect.anything(),
         );
       });
@@ -4001,7 +4002,7 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingService:submitPassword',
+          'SeedlessOnboardingController:submitPassword',
           jest.fn().mockResolvedValue(undefined),
         );
         registerUnlockSideEffectHandlers(rootMessenger);
@@ -4022,7 +4023,7 @@ describe('LegacyBackgroundApiService', () => {
           'password',
         );
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingService:submitPassword',
+          'SeedlessOnboardingController:submitPassword',
           'password',
         );
       });
@@ -4084,6 +4085,84 @@ describe('LegacyBackgroundApiService', () => {
           'AccountsController:updateAccounts',
         );
       });
+    });
+  });
+
+  describe('changePasswordWithPasskeyVerification', () => {
+    const params = {
+      newPassword: 'new-password',
+      authenticationResponse: 'authentication-response',
+      options: { renewVaultKeyProtection: true },
+    } as unknown as Parameters<
+      LegacyBackgroundApiService['changePasswordWithPasskeyVerification']
+    >[0];
+
+    it('delegates to the passkey controller with the params', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        const changePasswordHandler = jest.fn().mockResolvedValue(undefined);
+        rootMessenger.registerActionHandler(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          changePasswordHandler,
+        );
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+            params,
+          ),
+        ).resolves.toBeUndefined();
+
+        expect(changePasswordHandler).toHaveBeenCalledWith(params);
+        expect(callSpy).toHaveBeenCalledWith(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          params,
+        );
+      });
+    });
+
+    it('serializes the change through the vault mutex', async () => {
+      const runExclusiveSpy = jest.spyOn(Mutex.prototype, 'runExclusive');
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
+        await rootMessenger.call(
+          'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+          params,
+        );
+
+        expect(runExclusiveSpy).toHaveBeenCalledTimes(1);
+      });
+
+      runExclusiveSpy.mockRestore();
+    });
+
+    it('releases the mutex even when the passkey controller throws', async () => {
+      const runExclusiveSpy = jest.spyOn(Mutex.prototype, 'runExclusive');
+      const error = new Error('verification failed');
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          jest.fn().mockRejectedValue(error),
+        );
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+            params,
+          ),
+        ).rejects.toThrow(error);
+
+        expect(runExclusiveSpy).toHaveBeenCalledTimes(1);
+      });
+
+      runExclusiveSpy.mockRestore();
     });
   });
 
@@ -7865,6 +7944,7 @@ function getMessenger(
       'PreferencesController:setAccountsReferralApproved',
       'PreferencesController:setPasswordForgotten',
       'PasskeyController:unlockWithPasskey',
+      'PasskeyController:changePasswordWithPasskeyVerification',
       'PasskeyController:exportSeedPhraseWithPasskey',
       'OnboardingController:getState',
       'KeyringController:verifyPassword',
@@ -7873,7 +7953,7 @@ function getMessenger(
       'KeyringController:submitEncryptionKey',
       'KeyringController:submitPassword',
       'SeedlessOnboardingService:setLocked',
-      'SeedlessOnboardingService:submitPassword',
+      'SeedlessOnboardingController:submitPassword',
       'AccountsController:updateAccounts',
       'AccountsController:clearState',
       'AccountOrderController:updateHiddenAccountsList',
@@ -7935,7 +8015,7 @@ function getMessenger(
       'SubscriptionController:getSubscriptionByProduct',
       'AuthenticationController:getBearerToken',
       'ShieldController:clearState',
-      'SeedlessOnboardingService:clearSeedlessState',
+      'SeedlessOnboardingController:clearState',
       'PasskeyController:clearState',
       'SubscriptionController:clearState',
       'ClaimsController:clearState',

@@ -2,7 +2,6 @@ import log from 'loglevel';
 import { Mutex } from 'async-mutex';
 import { JsonRpcError } from '@metamask/rpc-errors';
 import { AccountImportStrategy } from '@metamask/keyring-controller';
-import type { PasskeyAuthenticationResponse } from '@metamask/passkey-controller';
 import {
   EncAccountDataType,
   InvalidPrimarySecretDataTypeError,
@@ -29,13 +28,10 @@ const MESSENGER_EXPOSED_METHODS = [
   'addNewPrivateKeyBackup',
   'addNewSeedPhraseBackup',
   'changePassword',
-  'changePasswordWithPasskeyVerification',
   'checkIsSeedlessPasswordOutdated',
-  'clearSeedlessState',
   'createSeedPhraseBackup',
   'restoreSocialBackupAndGetSeedPhrase',
   'setLocked',
-  'submitPassword',
   'syncPasswordAndUnlockWallet',
   'syncSeedPhrases',
   'updateRestoredSeedPhraseBackup',
@@ -275,37 +271,6 @@ export class SeedlessOnboardingService {
     } finally {
       releaseLock();
     }
-  }
-
-  /**
-   * Changes the wallet password using a verified passkey assertion.
-   *
-   * Delegates the actual password change and vault-key renewal to
-   * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
-   * in the shared `seedlessOperationMutex` so it stays serialized against the
-   * other keyring/seedless operations (password change, SRP backups, keyring
-   * encryption key sync) that mutate the same keyring encryption key and vault.
-   * The PasskeyController has its own internal mutex, which only serializes
-   * passkey operations against each other, so the extension-level lock is still
-   * required to avoid interleaving with those flows.
-   *
-   * @param params - Passkey password-change parameters.
-   * @param params.newPassword - The new wallet password.
-   * @param params.authenticationResponse - Result of `navigator.credentials.get()`.
-   * @param params.options - Optional flow controls.
-   * @param params.options.renewVaultKeyProtection - Re-wrap the vault key after the password change.
-   */
-  async changePasswordWithPasskeyVerification(params: {
-    newPassword: string;
-    authenticationResponse: PasskeyAuthenticationResponse;
-    options?: { renewVaultKeyProtection?: boolean };
-  }): Promise<void> {
-    await this.#seedlessOperationMutex.runExclusive(() =>
-      this.#messenger.call(
-        'PasskeyController:changePasswordWithPasskeyVerification',
-        params,
-      ),
-    );
   }
 
   /**
@@ -718,25 +683,6 @@ export class SeedlessOnboardingService {
         log.error('error while verifying keyring password', error.message);
         throw error;
       });
-  }
-
-  /**
-   * Submits the password to unlock the Seedless onboarding vault.
-   *
-   * @param password - The user's password.
-   */
-  async submitPassword(password: string): Promise<void> {
-    await this.#messenger.call(
-      'SeedlessOnboardingController:submitPassword',
-      password,
-    );
-  }
-
-  /**
-   * Clears the Seedless onboarding controller state.
-   */
-  async clearSeedlessState(): Promise<void> {
-    await this.#messenger.call('SeedlessOnboardingController:clearState');
   }
 
   /**

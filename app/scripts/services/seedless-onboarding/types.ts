@@ -5,11 +5,9 @@ import type {
   KeyringControllerGetStateAction,
   KeyringControllerVerifyPasswordAction,
 } from '@metamask/keyring-controller';
-import type { PasskeyControllerChangePasswordWithPasskeyVerificationAction } from '@metamask/passkey-controller';
 import type {
   SeedlessOnboardingControllerAddNewSecretDataAction,
   SeedlessOnboardingControllerChangePasswordAction,
-  SeedlessOnboardingControllerClearStateAction,
   SeedlessOnboardingControllerCompletePasswordChangeAction,
   SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
   SeedlessOnboardingControllerFetchAllSecretDataAction,
@@ -25,7 +23,6 @@ import type {
   SeedlessOnboardingControllerRunMigrationsAction,
   SeedlessOnboardingControllerSetLockedAction,
   SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction,
-  SeedlessOnboardingControllerSubmitPasswordAction,
   SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
 } from '@metamask/seedless-onboarding-controller';
 import type { OnboardingControllerGetIsSocialLoginFlowAction } from '../../controllers/onboarding-method-action-types';
@@ -61,12 +58,10 @@ export type AllowedActions =
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
   | OnboardingControllerGetIsSocialLoginFlowAction
   | OnboardingControllerGetStateAction
-  | PasskeyControllerChangePasswordWithPasskeyVerificationAction
   | SentryTracingServiceBufferedEndTraceAction
   | SentryTracingServiceBufferedTraceAction
   | SeedlessOnboardingControllerAddNewSecretDataAction
   | SeedlessOnboardingControllerChangePasswordAction
-  | SeedlessOnboardingControllerClearStateAction
   | SeedlessOnboardingControllerCompletePasswordChangeAction
   | SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction
   | SeedlessOnboardingControllerFetchAllSecretDataAction
@@ -82,7 +77,6 @@ export type AllowedActions =
   | SeedlessOnboardingControllerRunMigrationsAction
   | SeedlessOnboardingControllerSetLockedAction
   | SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction
-  | SeedlessOnboardingControllerSubmitPasswordAction
   | SeedlessOnboardingControllerUpdateBackupMetadataStateAction;
 
 /**

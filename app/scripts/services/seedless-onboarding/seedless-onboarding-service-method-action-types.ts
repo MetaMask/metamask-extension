@@ -60,30 +60,6 @@ export type SeedlessOnboardingServiceChangePasswordAction = {
 };
 
 /**
- * Changes the wallet password using a verified passkey assertion.
- *
- * Delegates the actual password change and vault-key renewal to
- * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
- * in the shared `seedlessOperationMutex` so it stays serialized against the
- * other keyring/seedless operations (password change, SRP backups, keyring
- * encryption key sync) that mutate the same keyring encryption key and vault.
- * The PasskeyController has its own internal mutex, which only serializes
- * passkey operations against each other, so the extension-level lock is still
- * required to avoid interleaving with those flows.
- *
- * @param params - Passkey password-change parameters.
- * @param params.newPassword - The new wallet password.
- * @param params.authenticationResponse - Result of `navigator.credentials.get()`.
- * @param params.options - Optional flow controls.
- * @param params.options.renewVaultKeyProtection - Re-wrap the vault key after the password change.
- */
-export type SeedlessOnboardingServiceChangePasswordWithPasskeyVerificationAction =
-  {
-    type: `SeedlessOnboardingService:changePasswordWithPasskeyVerification`;
-    handler: SeedlessOnboardingService['changePasswordWithPasskeyVerification'];
-  };
-
-/**
  * Adds a new private key backup for the user
  *
  * If `syncWithSocial` is false, it will only update the local state,
@@ -132,24 +108,6 @@ export type SeedlessOnboardingServiceCreateSeedPhraseBackupAction = {
 };
 
 /**
- * Submits the password to unlock the Seedless onboarding vault.
- *
- * @param password - The user's password.
- */
-export type SeedlessOnboardingServiceSubmitPasswordAction = {
-  type: `SeedlessOnboardingService:submitPassword`;
-  handler: SeedlessOnboardingService['submitPassword'];
-};
-
-/**
- * Clears the Seedless onboarding controller state.
- */
-export type SeedlessOnboardingServiceClearSeedlessStateAction = {
-  type: `SeedlessOnboardingService:clearSeedlessState`;
-  handler: SeedlessOnboardingService['clearSeedlessState'];
-};
-
-/**
  * Updates the local Seedless backup metadata for a seed phrase that was
  * restored into the vault, then syncs the Keyring encryption key.
  *
@@ -188,12 +146,9 @@ export type SeedlessOnboardingServiceMethodActions =
   | SeedlessOnboardingServiceCheckIsSeedlessPasswordOutdatedAction
   | SeedlessOnboardingServiceSyncPasswordAndUnlockWalletAction
   | SeedlessOnboardingServiceChangePasswordAction
-  | SeedlessOnboardingServiceChangePasswordWithPasskeyVerificationAction
   | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
   | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
   | SeedlessOnboardingServiceCreateSeedPhraseBackupAction
-  | SeedlessOnboardingServiceSubmitPasswordAction
-  | SeedlessOnboardingServiceClearSeedlessStateAction
   | SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction
   | SeedlessOnboardingServiceRestoreSocialBackupAndGetSeedPhraseAction
   | SeedlessOnboardingServiceSyncSeedPhrasesAction;
