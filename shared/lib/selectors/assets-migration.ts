@@ -45,12 +45,12 @@ import { createDeepEqualSelector } from './selector-creators';
 // Old state controllers and fields status
 //
 // AccountTrackerController
-// accountsByChainId: DONE
+// accountsByChainId: DONE (via AssetsController when unify enabled; controller removed)
 //
 // TokensController
-// allTokens: DONE
-// allIgnoredTokens: DONE
-// allDetectedTokens: DONE (Not being used)
+// allTokens: DONE (via AssetsController; controller removed)
+// allIgnoredTokens: DONE (via AssetsController; controller removed)
+// allDetectedTokens: DONE (Not being used; controller removed)
 //
 // TokenBalancesController
 // tokenBalances: DONE (via AssetsController when unify enabled; controller removed)
@@ -124,8 +124,10 @@ export const getAccountTrackerControllerAccountsByChainId =
     [
       getIsAssetsUnifyStateEnabled,
       (state: {
-        metamask: Pick<AccountTrackerControllerState, 'accountsByChainId'>;
-      }) => state.metamask?.accountsByChainId ?? {},
+        metamask: Partial<
+          Pick<AccountTrackerControllerState, 'accountsByChainId'>
+        >;
+      }) => state.metamask?.accountsByChainId,
       (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
         state.metamask?.assetsBalance ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
@@ -141,7 +143,17 @@ export const getAccountTrackerControllerAccountsByChainId =
       assetsInfo,
       internalAccountsById,
     ) => {
-      if (!isAssetsUnifyStateEnabled) {
+      // AccountTrackerController no longer exists, so a populated
+      // `accountsByChainId` is only present in legacy-shaped state. An empty
+      // object is leftover persisted state (the controller no longer fills
+      // it), so treat it as absent. AssetsController runs regardless of the
+      // unify flag (e.g. before remote flags are fetched, or when external
+      // services are disabled), so derive from it otherwise.
+      if (
+        !isAssetsUnifyStateEnabled &&
+        accountsByChainId &&
+        Object.keys(accountsByChainId).length > 0
+      ) {
         return accountsByChainId;
       }
 
@@ -186,17 +198,13 @@ export const getAccountTrackerControllerAccountsByChainId =
 
       return result;
     },
-  ) as unknown as ControllerStateSelector<
-    AccountTrackerControllerState,
-    'accountsByChainId'
+  ) as unknown as MigratingControllerStateSelector<
+    AccountTrackerControllerState['accountsByChainId']
   >;
 
 // ChainId (hex) -> AccountAddress (hex lowercase) -> Array of Tokens
 export const getTokensControllerAllTokens = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: Pick<TokensControllerState, 'allTokens'> }) =>
-      state.metamask?.allTokens ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
       state.metamask?.assetsInfo ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
@@ -206,18 +214,7 @@ export const getTokensControllerAllTokens = createDeepEqualSelector(
     (state: { metamask: Pick<AccountsControllerState, 'internalAccounts'> }) =>
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    allTokens,
-    assetsInfo,
-    assetsBalance,
-    customAssets,
-    internalAccountsById,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return allTokens;
-    }
-
+  (assetsInfo, assetsBalance, customAssets, internalAccountsById) => {
     const result: TokensControllerState['allTokens'] = {};
 
     // Merge assetsBalance and customAssets: accountId -> assetId[]
@@ -279,24 +276,12 @@ export const getTokensControllerAllTokens = createDeepEqualSelector(
 // ChainId (hex) -> AccountAddress (hex lowercase) -> Array of TokenAddress (hex lowercase)
 export const getTokensControllerAllIgnoredTokens = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: Pick<TokensControllerState, 'allIgnoredTokens'> }) =>
-      state.metamask?.allIgnoredTokens ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetPreferences'> }) =>
       state.metamask?.assetPreferences ?? {},
     (state: { metamask: Pick<AccountsControllerState, 'internalAccounts'> }) =>
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    allIgnoredTokens,
-    assetPreferences,
-    internalAccountsById,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return allIgnoredTokens;
-    }
-
+  (assetPreferences, internalAccountsById) => {
     const result: TokensControllerState['allIgnoredTokens'] = {};
 
     for (const [assetId, { hidden }] of Object.entries(assetPreferences)) {
