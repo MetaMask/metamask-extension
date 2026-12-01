@@ -102,7 +102,7 @@ import { ShieldRewardsModal } from './shield-rewards-modal';
 import { Plan } from './types';
 import { getProductPrice } from './utils';
 
-const PaymentMethodValue = ({
+export const PaymentMethodValue = ({
   selectedPaymentMethod,
   selectedToken,
 }: {
