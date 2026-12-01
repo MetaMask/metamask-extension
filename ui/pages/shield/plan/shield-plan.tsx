@@ -102,6 +102,53 @@ import { ShieldRewardsModal } from './shield-rewards-modal';
 import { Plan } from './types';
 import { getProductPrice } from './utils';
 
+const PaymentMethodValue = ({
+  selectedPaymentMethod,
+  selectedToken,
+}: {
+  selectedPaymentMethod: PaymentType;
+  selectedToken?: TokenWithApprovalAmount;
+}) => {
+  const t = useI18nContext();
+
+  return (
+    <Box className="flex items-center gap-2">
+      {selectedPaymentMethod === PAYMENT_TYPES.byCrypto && selectedToken ? (
+        <Box className="flex items-center gap-2">
+          <BadgeWrapper
+            badge={
+              <AvatarNetwork
+                size={AvatarNetworkSize.Xs}
+                name={
+                  NETWORK_TO_NAME_MAP[
+                    selectedToken.chainId as keyof typeof NETWORK_TO_NAME_MAP
+                  ]
+                }
+                src={CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[selectedToken.chainId]}
+                borderColor={BorderColor.borderMuted}
+              />
+            }
+          >
+            <AvatarToken
+              name={selectedToken?.symbol || ''}
+              src={selectedToken?.image || ''}
+              borderColor={BorderColor.borderMuted}
+            />
+          </BadgeWrapper>
+        </Box>
+      ) : (
+        <Icon size={IconSize.Xl} name={IconName.Card} />
+      )}
+      <Text variant={TextVariant.BodyLg} fontWeight={FontWeight.Medium}>
+        {selectedPaymentMethod === PAYMENT_TYPES.byCrypto
+          ? selectedToken?.symbol || ''
+          : t('shieldPlanCard')}
+      </Text>
+      <Icon size={IconSize.Md} name={IconName.ArrowDown} />
+    </Box>
+  );
+};
+
 export const ShieldPlan = () => {
   const navigate = useNavigate();
   const handleBack = useLeaveShieldPlan();
@@ -514,48 +561,10 @@ export const ShieldPlan = () => {
                       {t('shieldPlanPayWith')}
                     </Text>
 
-                    <Box className="flex items-center gap-2">
-                      {selectedPaymentMethod === PAYMENT_TYPES.byCrypto &&
-                      selectedToken ? (
-                        <Box className="flex items-center gap-2">
-                          <BadgeWrapper
-                            badge={
-                              <AvatarNetwork
-                                size={AvatarNetworkSize.Xs}
-                                name={
-                                  NETWORK_TO_NAME_MAP[
-                                    selectedToken.chainId as keyof typeof NETWORK_TO_NAME_MAP
-                                  ]
-                                }
-                                src={
-                                  CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[
-                                    selectedToken.chainId
-                                  ]
-                                }
-                                borderColor={BorderColor.borderMuted}
-                              />
-                            }
-                          >
-                            <AvatarToken
-                              name={selectedToken?.symbol || ''}
-                              src={selectedToken?.image || ''}
-                              borderColor={BorderColor.borderMuted}
-                            />
-                          </BadgeWrapper>
-                        </Box>
-                      ) : (
-                        <Icon size={IconSize.Xl} name={IconName.Card} />
-                      )}
-                      <Text
-                        variant={TextVariant.BodyLg}
-                        fontWeight={FontWeight.Medium}
-                      >
-                        {selectedPaymentMethod === PAYMENT_TYPES.byCrypto
-                          ? selectedToken?.symbol || ''
-                          : t('shieldPlanCard')}
-                      </Text>
-                      <Icon size={IconSize.Md} name={IconName.ArrowDown} />
-                    </Box>
+                    <PaymentMethodValue
+                      selectedPaymentMethod={selectedPaymentMethod}
+                      selectedToken={selectedToken}
+                    />
                   </button>
                 </Box>
               </Box>
