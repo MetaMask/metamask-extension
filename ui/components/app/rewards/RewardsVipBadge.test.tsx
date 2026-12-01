@@ -72,7 +72,7 @@ describe('RewardsVipBadge', () => {
       expect(container).toMatchInlineSnapshot(`
         <div>
           <div
-            class="w-max rounded-md bg-gradient-to-r from-[#ECB920] to-[65%] to-[#ECBC2D]/[11%] p-[1px] border-1"
+            class="w-max rounded-md bg-gradient-to-r from-[#ECB920] to-65% to-[#ECBC2D]/[11%] p-px border-1"
             data-testid="rewards-vip-badge"
           >
             <div

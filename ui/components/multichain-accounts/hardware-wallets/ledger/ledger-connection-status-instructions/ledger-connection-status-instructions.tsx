@@ -30,7 +30,7 @@ export const LedgerConnectionStatusInstructions = ({
       flexDirection={BoxFlexDirection.Column}
       paddingTop={2}
       paddingBottom={2}
-      className="rounded-xl w-full max-w-[20rem]"
+      className="rounded-xl w-full max-w-80"
       data-testid="ledger-connection-status-instructions"
     >
       {instructions?.map(({ iconName, messageKey }) => (

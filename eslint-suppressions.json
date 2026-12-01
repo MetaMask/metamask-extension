@@ -1106,9 +1106,6 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 1
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 1
     }
   },
   "ui/components/app/rewards/RewardsErrorBanner.tsx": {
@@ -1442,9 +1439,6 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 7
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 1
     }
   },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
@@ -1723,16 +1717,10 @@
   "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status-device-selector/ledger-connection-status-device-selector.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 1
     }
   },
   "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status-instructions/ledger-connection-status-instructions.tsx": {
     "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
       "count": 1
     }
   },
@@ -4433,9 +4421,6 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 1
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 2
     }
   },
   "ui/pages/shield/transaction-shield/claims-list/claims-list.tsx": {
