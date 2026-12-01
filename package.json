@@ -632,7 +632,7 @@
     "@metamask/eslint-config-mocha": "^14.0.1",
     "@metamask/eslint-config-nodejs": "^14.0.1",
     "@metamask/eslint-config-typescript": "^15.0.1",
-    "@metamask/eslint-plugin-design-tokens": "^1.1.1",
+    "@metamask/eslint-plugin-design-tokens": "^2.0.1",
     "@metamask/eth-json-rpc-provider": "^7.0.0",
     "@metamask/forwarder": "^1.1.0",
     "@metamask/foundryup": "^2.0.0",
