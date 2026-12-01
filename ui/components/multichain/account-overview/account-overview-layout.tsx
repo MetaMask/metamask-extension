@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { TraceName, TraceOperation } from '#shared/lib/trace';
 import { TraceCoordinator } from '#ui/hooks/useTraceCoordinator';
 import { getSelectedAccountGroupNetworkGenerationKey } from '#ui/selectors/assets';
+import { selectHomepageBalanceBreakdownEnabled } from '#ui/selectors/balance-breakdown';
 import { NetworkConnectionBanner } from '../../app/network-connection-banner';
 import { MoneyAccountBalance } from '../../app/money/money-account-balance';
 import { AssetsHaveLoadedProvider } from '../../app/assets/hooks/useAssetsHaveLoaded';
@@ -26,6 +27,9 @@ export const AccountOverviewLayout = ({
 }: AccountOverviewLayoutProps) => {
   const homepageTraceId = useSelector(
     getSelectedAccountGroupNetworkGenerationKey,
+  );
+  const isBalanceBreakdownEnabled = useSelector(
+    selectHomepageBalanceBreakdownEnabled,
   );
   const heroRef = useCallback((node: HTMLDivElement | null) => {
     if (node) {
@@ -57,9 +61,9 @@ export const AccountOverviewLayout = ({
           Renders nothing unless there is a Money Account with a balance to
           show, which is every user until the Money keyring is registered. Sits
           below the hero balance and above the carousel, mirroring where mobile
-          puts it on the wallet home.
+          puts it on the wallet home. The balance breakdown rows replace it.
         */}
-          <MoneyAccountBalance />
+          {isBalanceBreakdownEnabled ? null : <MoneyAccountBalance />}
 
           <Carousel />
         </div>
