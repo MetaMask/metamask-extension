@@ -73,21 +73,11 @@ function transferData(amount: number) {
   ]) as Hex;
 }
 
-function gasFeeToken(overrides: Partial<GasFeeToken> = {}): GasFeeToken {
-  return {
-    amount: `0x${FEE.toString(16)}`,
-    balance: `0x${BALANCE.toString(16)}`,
-    decimals: 6,
-    gas: '0x5208',
-    maxFeePerGas: '0x1',
-    maxPriorityFeePerGas: '0x1',
-    rateWei: '0x1',
-    recipient: '0x1234',
-    symbol: 'USDC',
-    tokenAddress: TOKEN_ADDRESS,
-    ...overrides,
-  } as GasFeeToken;
+function gasFeeToken(tokenAddress: Hex = TOKEN_ADDRESS): GasFeeToken {
+  return { amount: `0x${FEE.toString(16)}`, tokenAddress } as GasFeeToken;
 }
+
+const OTHER_TOKEN = '0x0000000000000000000000000000000000000001' as Hex;
 
 function transaction(
   overrides: Partial<TransactionMeta> & { data?: Hex } = {},
@@ -173,8 +163,37 @@ describe('useMaxTokenFeeRefresher', () => {
     forceUpdateMetamaskStateMock.mockResolvedValue(undefined);
   });
 
-  it('does nothing when the amount is not pending', async () => {
-    useIsMaxTokenFeePendingMock.mockReturnValue(false);
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each([
+    [
+      'the amount is not pending',
+      () => useIsMaxTokenFeePendingMock.mockReturnValue(false),
+    ],
+    [
+      'the simulation is pending',
+      () => {
+        currentTransaction = transaction({ gasFeeTokens: undefined });
+      },
+    ],
+    [
+      'gas is not estimated',
+      () => {
+        currentTransaction = transaction({
+          txParams: { ...transaction().txParams, gas: undefined },
+        });
+      },
+    ],
+    [
+      'gasless support is pending',
+      () =>
+        useIsGaslessSupportedMock.mockReturnValue({
+          isSupported: false,
+          isSmartTransaction: false,
+          pending: true,
+        }),
+    ],
+  ])('waits while %s', async (_: string, setup: () => void) => {
+    setup();
 
     render();
     await flush();
@@ -183,76 +202,41 @@ describe('useMaxTokenFeeRefresher', () => {
     expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
   });
 
-  it('waits while the simulation is pending', async () => {
-    currentTransaction = transaction({ gasFeeTokens: undefined });
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each([
+    [
+      'native balance covers gas',
+      () =>
+        useHasInsufficientBalanceMock.mockReturnValue({
+          hasInsufficientBalance: false,
+          isNativeBalanceKnown: true,
+          nativeCurrency: 'ETH',
+        }),
+    ],
+    [
+      'gas is sponsored',
+      () => {
+        currentTransaction = transaction({ isGasFeeSponsored: true });
+      },
+    ],
+    [
+      'the token is already a fee option',
+      () => {
+        currentTransaction = transaction({ gasFeeTokens: [gasFeeToken()] });
+      },
+    ],
+  ])(
+    'settles without probing when %s',
+    async (_: string, setup: () => void) => {
+      setup();
 
-    render();
-    await flush();
+      render();
+      await flush();
 
-    expect(getGasFeeTokensMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
-  });
-
-  it('waits while gas is not estimated', async () => {
-    const { txParams } = transaction();
-    currentTransaction = transaction({
-      txParams: { ...txParams, gas: undefined },
-    });
-
-    render();
-    await flush();
-
-    expect(getGasFeeTokensMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
-  });
-
-  it('waits while gasless support is pending', async () => {
-    useIsGaslessSupportedMock.mockReturnValue({
-      isSupported: false,
-      isSmartTransaction: false,
-      pending: true,
-    });
-
-    render();
-    await flush();
-
-    expect(getGasFeeTokensMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
-  });
-
-  it('settles without probing when native balance covers gas', async () => {
-    useHasInsufficientBalanceMock.mockReturnValue({
-      hasInsufficientBalance: false,
-      isNativeBalanceKnown: true,
-      nativeCurrency: 'ETH',
-    });
-
-    render();
-    await flush();
-
-    expect(getGasFeeTokensMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-  });
-
-  it('settles without probing when gas is sponsored', async () => {
-    currentTransaction = transaction({ isGasFeeSponsored: true });
-
-    render();
-    await flush();
-
-    expect(getGasFeeTokensMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-  });
-
-  it('settles without probing when the token is already a fee option', async () => {
-    currentTransaction = transaction({ gasFeeTokens: [gasFeeToken()] });
-
-    render();
-    await flush();
-
-    expect(getGasFeeTokensMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-  });
+      expect(getGasFeeTokensMock).not.toHaveBeenCalled();
+      expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
+    },
+  );
 
   it('reduces the amount by the probed fee plus buffer', async () => {
     render();
@@ -278,29 +262,28 @@ describe('useMaxTokenFeeRefresher', () => {
     expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
   });
 
-  it('settles without changing the amount when the probe offers no fee in the token', async () => {
-    getGasFeeTokensMock.mockResolvedValue([
-      gasFeeToken({
-        tokenAddress: '0x0000000000000000000000000000000000000001',
-      }),
-    ]);
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each([
+    [
+      'offers no fee in the token',
+      () => getGasFeeTokensMock.mockResolvedValue([gasFeeToken(OTHER_TOKEN)]),
+    ],
+    [
+      'fails',
+      () => getGasFeeTokensMock.mockRejectedValue(new Error('Sentinel')),
+    ],
+  ])(
+    'keeps the amount and settles when the probe %s',
+    async (_: string, setup: () => void) => {
+      setup();
 
-    render();
-    await flush();
+      render();
+      await flush();
 
-    expect(updateEditableParamsMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-  });
-
-  it('settles without changing the amount when the probe fails', async () => {
-    getGasFeeTokensMock.mockRejectedValue(new Error('Sentinel error'));
-
-    render();
-    await flush();
-
-    expect(updateEditableParamsMock).not.toHaveBeenCalled();
-    expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-  });
+      expect(updateEditableParamsMock).not.toHaveBeenCalled();
+      expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
+    },
+  );
 
   describe('after the amount is reduced', () => {
     async function reduceAmount() {
@@ -316,28 +299,20 @@ describe('useMaxTokenFeeRefresher', () => {
       return result;
     }
 
-    it('waits until the reduced amount reaches the transaction', async () => {
+    it('waits for the reduced amount and its resimulation, selects the token, then settles', async () => {
       const { rerender } = await reduceAmount();
 
+      // Reduced amount not in the transaction yet.
       rerender();
       await flush();
-
       expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
-    });
 
-    it('waits until the reduced amount is resimulated', async () => {
-      const { rerender } = await reduceAmount();
-
+      // Reduced amount in, simulation not refreshed yet.
       currentTransaction = transaction({ data: transferData(REDUCED_AMOUNT) });
       rerender();
       await flush();
-
       expect(updateSelectedGasFeeTokenMock).not.toHaveBeenCalled();
       expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
-    });
-
-    it('selects the token as gas fee token, then settles once selected', async () => {
-      const { rerender } = await reduceAmount();
 
       currentTransaction = transaction({
         data: transferData(REDUCED_AMOUNT),
@@ -366,36 +341,29 @@ describe('useMaxTokenFeeRefresher', () => {
       expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
     });
 
-    it('settles when the resimulation does not offer the token', async () => {
-      const { rerender } = await reduceAmount();
+    // @ts-expect-error This is missing from the Mocha type definitions
+    it.each([
+      [
+        'does not offer the token',
+        { gasFeeTokens: [gasFeeToken(OTHER_TOKEN)] },
+      ],
+      ['fails', { simulationFails: { reason: 'reverted', debug: {} } }],
+    ])(
+      'settles when the resimulation %s',
+      async (_: string, overrides: Partial<TransactionMeta>) => {
+        const { rerender } = await reduceAmount();
 
-      currentTransaction = transaction({
-        data: transferData(REDUCED_AMOUNT),
-        gasFeeTokens: [
-          gasFeeToken({
-            tokenAddress: '0x0000000000000000000000000000000000000001',
-          }),
-        ],
-      });
-      rerender();
-      await flush();
+        currentTransaction = transaction({
+          data: transferData(REDUCED_AMOUNT),
+          ...overrides,
+        });
+        rerender();
+        await flush();
 
-      expect(updateSelectedGasFeeTokenMock).not.toHaveBeenCalled();
-      expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-    });
-
-    it('settles when the resimulation fails', async () => {
-      const { rerender } = await reduceAmount();
-
-      currentTransaction = transaction({
-        data: transferData(REDUCED_AMOUNT),
-        simulationFails: { reason: 'reverted', debug: {} },
-      });
-      rerender();
-      await flush();
-
-      expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
-    });
+        expect(updateSelectedGasFeeTokenMock).not.toHaveBeenCalled();
+        expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
+      },
+    );
   });
 
   it('settles after the timeout if the adjustment never finishes', () => {

@@ -41,34 +41,32 @@ describe('useIsMaxTokenFeePending', () => {
     return renderHook(() => useIsMaxTokenFeePending()).result.current;
   }
 
-  it('returns true for a max token transfer that has not settled', () => {
-    expect(run()).toBe(true);
-  });
-
-  it('returns true while an adjustment is in progress', () => {
-    expect(
-      run({
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each([
+    ['an unsettled max token transfer', {}, true],
+    [
+      'an adjustment in progress',
+      {
         maxTokenFee: {
           transactionId: TRANSACTION_ID,
           adjustment: { data: '0x', simulationKey: '' },
         },
-      }),
-    ).toBe(true);
-  });
-
-  it('returns false once settled', () => {
-    expect(
-      run({
+      },
+      true,
+    ],
+    [
+      'a settled transfer',
+      {
         maxTokenFee: { transactionId: TRANSACTION_ID, isSettled: true },
-      }),
-    ).toBe(false);
-  });
-
-  it('returns false when not in max mode', () => {
-    expect(run({ isMaxValueMode: false })).toBe(false);
-  });
-
-  it('returns false for native sends', () => {
-    expect(run({ type: TransactionType.simpleSend })).toBe(false);
-  });
+      },
+      false,
+    ],
+    ['a non-max send', { isMaxValueMode: false }, false],
+    ['a native send', { type: TransactionType.simpleSend }, false],
+  ])(
+    'for %s returns %s',
+    (_: string, options: Parameters<typeof run>[0], expected: boolean) => {
+      expect(run(options)).toBe(expected);
+    },
+  );
 });

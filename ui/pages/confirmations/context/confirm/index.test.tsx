@@ -220,14 +220,10 @@ describe('ConfirmContextProvider', () => {
   describe('max token fee', () => {
     const adjustment = { data: '0x1234', simulationKey: 'key' };
 
-    it('is undefined until progress is recorded', () => {
+    it('records the adjustment and keeps it when the transaction settles', () => {
       const { result } = renderContextProvider(createStore());
 
       expect(result.current.maxTokenFee).toBeUndefined();
-    });
-
-    it('keeps the adjustment when the transaction settles', () => {
-      const { result } = renderContextProvider(createStore());
 
       act(() => {
         result.current.setMaxTokenFeeAdjustment('test-id', adjustment);
