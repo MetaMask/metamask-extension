@@ -10,6 +10,7 @@ import { useDispatch } from '../../../store/hooks';
 import { useIsGaslessSupported } from './gas/useIsGaslessSupported';
 import { useHasInsufficientBalance } from './useHasInsufficientBalance';
 import { useTransactionEventFragment } from './useTransactionEventFragment';
+import { useIsMaxTokenFeePending } from './send/useIsMaxTokenFeePending';
 
 export function useAutomaticGasFeeTokenSelect() {
   const dispatch = useDispatch();
@@ -26,6 +27,9 @@ export function useAutomaticGasFeeTokenSelect() {
   const { hasInsufficientBalance, isNativeBalanceKnown } =
     useHasInsufficientBalance();
   const { updateTransactionEventFragment } = useTransactionEventFragment();
+  // A max token send may still reduce its amount, which changes the
+  // gas fee tokens on offer, so wait for the final simulation.
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
 
   const {
     gasFeeTokens,
@@ -77,7 +81,12 @@ export function useAutomaticGasFeeTokenSelect() {
       hasSelectedGasFeeTokenNotInList);
 
   useAsyncResult(async () => {
-    if (!gasFeeTokens || !transactionId || !firstCheck) {
+    if (
+      !gasFeeTokens ||
+      !transactionId ||
+      !firstCheck ||
+      isMaxTokenFeePending
+    ) {
       return;
     }
 
@@ -110,6 +119,7 @@ export function useAutomaticGasFeeTokenSelect() {
     selectFirstToken,
     firstCheck,
     gasFeeTokens,
+    isMaxTokenFeePending,
     transactionId,
     updateTransactionEventFragment,
     firstGasFeeTokenAddress,

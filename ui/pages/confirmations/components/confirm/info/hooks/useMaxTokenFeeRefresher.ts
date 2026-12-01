@@ -1,0 +1,256 @@
+import { useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
+import {
+  type GasFeeToken,
+  type SimulationData,
+  type TransactionMeta,
+} from '@metamask/transaction-controller';
+import type { Hex } from '@metamask/utils';
+import { BigNumber } from 'bignumber.js';
+import { Interface } from '@ethersproject/abi';
+import {
+  selectMaxTokenFeeAdjustment,
+  setMaxTokenFeeAdjusted,
+  setMaxTokenFeeSettled,
+} from '../../../../../../ducks/send-max-value/send-max-value';
+import { parseStandardTokenTransactionData } from '../../../../../../../shared/lib/transaction.utils';
+import type { MetaMaskReduxState } from '../../../../../../store/store';
+import { updateEditableParams } from '../../../../../../store/actions';
+import { getGasFeeTokens } from '../../../../../../store/controller-actions/transaction-controller';
+import { getUseTransactionSimulations } from '../../../../../../selectors';
+import { useConfirmContext } from '../../../../context/confirm';
+import { useDispatch } from '../../../../../../store/hooks';
+import { useHasInsufficientBalance } from '../../../../hooks/useHasInsufficientBalance';
+import { useIsGaslessSupported } from '../../../../hooks/gas/useIsGaslessSupported';
+import { useIsMaxTokenFeePending } from '../../../../hooks/send/useIsMaxTokenFeePending';
+
+const ERC20_ABI = ['function transfer(address to, uint256 amount)'];
+const erc20Interface = new Interface(ERC20_ABI);
+
+// Share of the balance used for the fee probe. Small enough that the
+// transfer leaves room for the fee, so Sentinel returns the fee token.
+const PROBE_FRACTION = 0.1;
+
+// Headroom on the fee, since it can move between estimate and publish.
+const GAS_FEE_TOKEN_BUFFER = 1.1;
+
+// Stop hiding the amount if the adjustment never settles.
+const SETTLE_TIMEOUT_MS = 15_000;
+
+/**
+ * Reduces a max ERC-20 send by the gas fee when the user pays gas in that same
+ * token. At Max the transfer spends the whole balance, so Sentinel offers no
+ * fee option in that token and the user cannot select it. A probe transfer of
+ * a small share of the balance gives the fee, then the amount becomes
+ * `currentAmount - fee * buffer`.
+ *
+ * The confirmation hides the amount until this hook marks the transaction as
+ * settled (see `useIsMaxTokenFeePending`): either no adjustment is needed, or
+ * the reduced amount has been resimulated.
+ */
+export function useMaxTokenFeeRefresher() {
+  const dispatch = useDispatch();
+  const { currentConfirmation: transactionMeta } =
+    useConfirmContext<TransactionMeta>();
+  const isPending = useIsMaxTokenFeePending();
+  const { hasInsufficientBalance, isNativeBalanceKnown } =
+    useHasInsufficientBalance();
+  const { isSupported: isGaslessSupported, pending: isGaslessPending } =
+    useIsGaslessSupported();
+  const isSimulationEnabled = useSelector(getUseTransactionSimulations);
+  const adjustment = useSelector((state: MetaMaskReduxState) =>
+    selectMaxTokenFeeAdjustment(state, transactionMeta?.id),
+  );
+  const probeStartedRef = useRef<string>();
+
+  const {
+    chainId,
+    gasFeeTokens,
+    id: transactionId,
+    isGasFeeSponsored,
+    simulationData,
+    simulationFails,
+    txParams,
+  } = transactionMeta ?? {};
+  const { data, from, gas, gasPrice, maxFeePerGas, to, value } = txParams ?? {};
+  const isGasEstimated = Boolean(gas && (maxFeePerGas || gasPrice));
+  const simulationKey = getSimulationKey(gasFeeTokens, simulationData);
+
+  useEffect(() => {
+    if (!isPending || !transactionId) {
+      return undefined;
+    }
+
+    const timeout = setTimeout(() => {
+      dispatch(setMaxTokenFeeSettled({ transactionId }));
+    }, SETTLE_TIMEOUT_MS);
+
+    return () => clearTimeout(timeout);
+  }, [dispatch, isPending, transactionId]);
+
+  useEffect(() => {
+    if (!isPending || !transactionId) {
+      return;
+    }
+
+    const settle = () => dispatch(setMaxTokenFeeSettled({ transactionId }));
+
+    if (adjustment) {
+      // Wait for the reduced amount to reach state, then for its resimulation.
+      if (data !== adjustment.data) {
+        return;
+      }
+
+      if (simulationFails || simulationKey !== adjustment.gasFeeTokensKey) {
+        settle();
+      }
+
+      return;
+    }
+
+    if (probeStartedRef.current === transactionId) {
+      return;
+    }
+
+    if (!isSimulationEnabled || isGasFeeSponsored) {
+      settle();
+      return;
+    }
+
+    const isSimulationPending = !gasFeeTokens && !simulationFails;
+
+    if (
+      isSimulationPending ||
+      isGaslessPending ||
+      !isGasEstimated ||
+      !isNativeBalanceKnown
+    ) {
+      return;
+    }
+
+    if (
+      simulationFails ||
+      !isGaslessSupported ||
+      !hasInsufficientBalance ||
+      !data ||
+      !from ||
+      !to ||
+      !chainId ||
+      gasFeeTokens?.some(
+        (token) => token.tokenAddress.toLowerCase() === to.toLowerCase(),
+      )
+    ) {
+      settle();
+      return;
+    }
+
+    const parsed = parseStandardTokenTransactionData(data);
+    const recipient = parsed?.args?._to as string | undefined;
+    const rawAmount = parsed?.args?._value;
+
+    if (!recipient || rawAmount === undefined) {
+      settle();
+      return;
+    }
+
+    const currentAmount = new BigNumber(rawAmount.toString());
+    const probeAmount = currentAmount
+      .times(PROBE_FRACTION)
+      .round(0, BigNumber.ROUND_FLOOR);
+
+    if (!probeAmount.greaterThan(0)) {
+      settle();
+      return;
+    }
+
+    probeStartedRef.current = transactionId;
+
+    const refresh = async () => {
+      const probeData = erc20Interface.encodeFunctionData('transfer', [
+        recipient,
+        `0x${probeAmount.toString(16)}`,
+      ]) as Hex;
+
+      const probeGasFeeTokens = await getGasFeeTokens({
+        chainId,
+        data: probeData,
+        from: from as Hex,
+        to: to as Hex,
+        value: (value as Hex | undefined) ?? '0x0',
+      });
+
+      const feeToken = probeGasFeeTokens?.find(
+        (token) => token.tokenAddress.toLowerCase() === to.toLowerCase(),
+      );
+
+      if (!feeToken?.amount) {
+        settle();
+        return;
+      }
+
+      const fee = new BigNumber(feeToken.amount)
+        .times(GAS_FEE_TOKEN_BUFFER)
+        .round(0, BigNumber.ROUND_UP);
+      const newAmount = currentAmount.minus(fee).round(0, BigNumber.ROUND_DOWN);
+
+      if (!newAmount.greaterThan(0) || newAmount.eq(currentAmount)) {
+        settle();
+        return;
+      }
+
+      const newData = erc20Interface.encodeFunctionData('transfer', [
+        recipient,
+        `0x${newAmount.toString(16)}`,
+      ]) as Hex;
+
+      dispatch(
+        setMaxTokenFeeAdjusted({
+          transactionId,
+          adjustment: { data: newData, gasFeeTokensKey: simulationKey },
+        }),
+      );
+
+      await dispatch(
+        updateEditableParams(transactionId, {
+          data: newData,
+          updateType: false,
+        }),
+      );
+    };
+
+    refresh().catch(settle);
+  }, [
+    adjustment,
+    chainId,
+    data,
+    dispatch,
+    from,
+    gasFeeTokens,
+    hasInsufficientBalance,
+    isGasEstimated,
+    isGasFeeSponsored,
+    isGaslessPending,
+    isGaslessSupported,
+    isNativeBalanceKnown,
+    isPending,
+    isSimulationEnabled,
+    simulationFails,
+    simulationKey,
+    to,
+    transactionId,
+    value,
+  ]);
+}
+
+function getSimulationKey(
+  gasFeeTokens?: GasFeeToken[],
+  simulationData?: SimulationData,
+): string {
+  return JSON.stringify([
+    gasFeeTokens?.map(({ tokenAddress, amount }) => [tokenAddress, amount]),
+    simulationData?.tokenBalanceChanges?.map(({ address, difference }) => [
+      address,
+      difference,
+    ]),
+  ]);
+}
