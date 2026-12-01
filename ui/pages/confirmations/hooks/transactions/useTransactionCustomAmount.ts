@@ -189,6 +189,21 @@ export function useTransactionCustomAmount({
     isQuoteRequested: boolean;
     transactionId?: string;
   }>({ isQuoteRequested: false });
+  const recordQuoteMetric = useCallback(
+    (id: string | undefined, inputType?: string, requested = false) => {
+      if (id) {
+        setQuoteMetrics((prev) => ({
+          amountInputType:
+            inputType ??
+            (prev.transactionId === id ? prev.amountInputType : undefined),
+          isQuoteRequested:
+            requested || (prev.transactionId === id && prev.isQuoteRequested),
+          transactionId: id,
+        }));
+      }
+    },
+    [],
+  );
   // Full-precision human amount from payToken.balanceRaw for money-account
   // deposit Max and no-fee percentage chips. Bypasses the lossy fiat
   // roundtrip (ROUND_DOWN → ÷ rate → ROUND_UP) that can request more than the
@@ -253,28 +268,21 @@ export function useTransactionCustomAmount({
       // via updateEditableParams -> TransactionPayController:stateChange.
       const id = transactionIdRef.current;
       if (id) {
-        const timeToRequestQuoteMs =
+        const ms =
           amountChangeTimeRef.current > 0
             ? Math.round(Date.now() - amountChangeTimeRef.current)
             : undefined;
+        /* eslint-disable @typescript-eslint/naming-convention */
         upsertTransactionUIMetricsFragment(id, {
           properties: {
-            // eslint-disable-next-line @typescript-eslint/naming-convention
             mm_pay_quote_requested: true,
-            ...(timeToRequestQuoteMs === undefined
+            ...(ms === undefined
               ? {}
-              : {
-                  // eslint-disable-next-line @typescript-eslint/naming-convention
-                  mm_pay_time_to_request_quote_ms: timeToRequestQuoteMs,
-                }),
+              : { mm_pay_time_to_request_quote_ms: ms }),
           },
         });
-        setQuoteMetrics((prev) => ({
-          amountInputType:
-            prev.transactionId === id ? prev.amountInputType : undefined,
-          isQuoteRequested: true,
-          transactionId: id,
-        }));
+        /* eslint-enable @typescript-eslint/naming-convention */
+        recordQuoteMetric(id, undefined, true);
       }
     }, DEBOUNCE_DELAY);
 
@@ -283,7 +291,7 @@ export function useTransactionCustomAmount({
     return () => {
       debouncedFn.cancel();
     };
-  }, [transactionId]);
+  }, [recordQuoteMetric, transactionId]);
 
   const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
   const isInputBased = totals?.isInputBased === true;
@@ -550,19 +558,12 @@ export function useTransactionCustomAmount({
             mm_pay_amount_input_type: 'manual',
           },
         });
-        setQuoteMetrics((prev) => ({
-          amountInputType: 'manual',
-          isQuoteRequested:
-            prev.transactionId === transactionId
-              ? prev.isQuoteRequested
-              : false,
-          transactionId,
-        }));
+        recordQuoteMetric(transactionId, 'manual', false);
       }
 
       setAmountFiat(newAmount);
     },
-    [isMaxAmount, setIsMax, transactionId],
+    [isMaxAmount, recordQuoteMetric, setIsMax, transactionId],
   );
 
   const updatePendingAmountPercentage = useCallback(
@@ -687,7 +688,7 @@ export function useTransactionCustomAmount({
         );
       }
 
-      const metricsRequest = {
+      const req = {
         amountFiat: newAmountFiat,
         inputType,
         isPrefill,
@@ -697,14 +698,8 @@ export function useTransactionCustomAmount({
             ? Math.round(Date.now() - amountChangeTimeRef.current)
             : 0,
       };
-      trackPercentageAmount(metricsRequest);
-      if (transactionId) {
-        setQuoteMetrics({
-          amountInputType: getAmountInputType(metricsRequest),
-          isQuoteRequested: true,
-          transactionId,
-        });
-      }
+      trackPercentageAmount(req);
+      recordQuoteMetric(transactionId, getAmountInputType(req), true);
 
       setAmountFiat(newAmountFiat);
 
@@ -735,6 +730,7 @@ export function useTransactionCustomAmount({
       livePayTokenBalanceRaw,
       payToken?.balanceRaw,
       payToken?.decimals,
+      recordQuoteMetric,
       setIsMax,
       tokenFiatRate,
       trackPercentageAmount,
@@ -834,22 +830,14 @@ export function useTransactionCustomAmount({
         return;
       }
 
-      const changeTime = Date.now();
-      amountChangeTimeRef.current = changeTime;
-
-      const metricsRequest = {
+      amountChangeTimeRef.current = Date.now();
+      const req = {
         amountFiat: fiatAmount,
         isPrefill: true,
-        timeToRequestQuoteMs: Math.round(Date.now() - changeTime),
+        timeToRequestQuoteMs: 0,
       };
-      trackPercentageAmount(metricsRequest);
-      if (transactionId) {
-        setQuoteMetrics({
-          amountInputType: getAmountInputType(metricsRequest),
-          isQuoteRequested: true,
-          transactionId,
-        });
-      }
+      trackPercentageAmount(req);
+      recordQuoteMetric(transactionId, getAmountInputType(req), true);
 
       updateTokenAmountCallback(newAmountHuman);
     },
@@ -858,6 +846,7 @@ export function useTransactionCustomAmount({
       disableUpdate,
       hasBalanceUsdOverride,
       isMaxAmount,
+      recordQuoteMetric,
       setIsMax,
       tokenFiatRate,
       trackPercentageAmount,

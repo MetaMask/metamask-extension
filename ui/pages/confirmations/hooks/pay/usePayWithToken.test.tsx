@@ -394,33 +394,19 @@ describe('usePayWithToken', () => {
     expect(result.current.label).toBe('Convert');
   });
 
-  it('records mm_pay_token_list_opened when openModal is called', () => {
+  it('records mm_pay_token_list_opened when openModal is called with a transactionId', () => {
     const { result } = renderHook(() => usePayWithToken());
-
-    act(() => {
-      result.current.openModal();
-    });
-
+    act(() => result.current.openModal());
     expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith('tx-1', {
-      properties: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        mm_pay_token_list_opened: true,
-      },
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      properties: { mm_pay_token_list_opened: true },
     });
-    expect(result.current.modal).not.toBeNull();
-  });
-
-  it('does not record mm_pay_token_list_opened when transactionId is missing', () => {
+    jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
     useConfirmContextMock.mockReturnValue({
       currentConfirmation: undefined,
-    } as ReturnType<typeof useConfirmContext>);
-
-    const { result } = renderHook(() => usePayWithToken());
-
-    act(() => {
-      result.current.openModal();
-    });
-
+    } as never);
+    const h2 = renderHook(() => usePayWithToken());
+    act(() => h2.result.current.openModal());
     expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
   });
 });

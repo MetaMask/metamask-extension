@@ -1414,7 +1414,6 @@ describe('CustomAmountInfo', () => {
         isQuoteRequested: true,
       },
     });
-
     expect(
       useTransactionPayMetricsModule.useTransactionPayMetrics,
     ).toHaveBeenCalledWith({

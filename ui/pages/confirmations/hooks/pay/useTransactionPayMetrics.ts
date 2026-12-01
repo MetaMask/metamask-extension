@@ -53,6 +53,7 @@ export function useTransactionPayMetrics({
     useConfirmContext<TransactionMeta>();
   const { payToken } = useTransactionPayToken();
   const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
+  const [hasLoadedQuote, setHasLoadedQuote] = useState(false);
   const rawQuotes = useTransactionPayQuotes();
   const quotes = useMemo(
     () =>
@@ -66,37 +67,22 @@ export function useTransactionPayMetrics({
   const isQuoteLoading = useIsTransactionPayLoading();
   const quoteError = useTransactionPayQuoteError();
   const highestBalanceChainId = useHighestBalanceCaipChainId();
-
   const {
     presented: sourcePresented,
     selected: sourceSelected,
     switchCount: sourceSwitchCount,
   } = usePaySourceAccountMetrics(Boolean(payToken));
-
   const recipientSource = NON_CRYPTO_PAY_SOURCES.has(sourceSelected)
     ? sourceSelected
     : CRYPTO_PAY_SOURCE;
+  const recipient = usePayRecipientAccountMetrics(
+    recipientSource,
+    Boolean(payToken),
+  );
 
-  const {
-    presented: recipientPresented,
-    selected: recipientSelected,
-    switchCount: recipientSwitchCount,
-  } = usePayRecipientAccountMetrics(recipientSource, Boolean(payToken));
-
-  const transactionId = transactionMeta?.id ?? '';
-  const { chainId } = transactionMeta ?? {};
-  const sendingValue = Number(primaryRequiredToken?.amountHuman ?? '0');
-
-  const hasRawQuotes = Boolean(rawQuotes?.length);
   const hasQuotes = Boolean(quotes?.length);
-
-  const [loadedQuoteTransactionId, setLoadedQuoteTransactionId] = useState<
-    string | undefined
-  >();
-  const hasLoadedQuote =
-    Boolean(transactionId) && loadedQuoteTransactionId === transactionId;
-  if (hasQuotes && !hasLoadedQuote && transactionId) {
-    setLoadedQuoteTransactionId(transactionId);
+  if (hasQuotes && !hasLoadedQuote) {
+    setHasLoadedQuote(true);
   }
 
   const availableTokens = useMemo(
@@ -104,16 +90,15 @@ export function useTransactionPayMetrics({
     [tokens],
   );
 
-  const [presentedPayTokenState, setPresentedPayTokenState] = useState<{
-    token?: TransactionPaymentToken;
-    transactionId: string;
-  }>({ transactionId });
-  const presentedPayToken =
-    presentedPayTokenState.transactionId === transactionId
-      ? presentedPayTokenState.token
-      : undefined;
+  const transactionId = transactionMeta?.id ?? '';
+  const { chainId } = transactionMeta ?? {};
+  const sendingValue = Number(primaryRequiredToken?.amountHuman ?? '0');
+
+  const [presentedPayToken, setPresentedPayToken] = useState<
+    TransactionPaymentToken | undefined
+  >();
   if (!presentedPayToken && payToken) {
-    setPresentedPayTokenState({ token: payToken, transactionId });
+    setPresentedPayToken(payToken);
   }
 
   const payTokenAsset = decodePaymentTokenAssetId(payToken);
@@ -123,25 +108,20 @@ export function useTransactionPayMetrics({
     transactionId: string;
     wasLoading: boolean;
   }>({ errors: EMPTY_QUOTE_ERRORS, transactionId, wasLoading: false });
-
-  const wasQuoteLoading =
-    quoteErrorState.transactionId === transactionId
-      ? quoteErrorState.wasLoading
-      : false;
-  const quoteErrors =
-    quoteErrorState.transactionId === transactionId
-      ? quoteErrorState.errors
-      : EMPTY_QUOTE_ERRORS;
-
-  if (
-    quoteErrorState.transactionId !== transactionId ||
-    wasQuoteLoading !== isQuoteLoading
-  ) {
+  const isSameErrorTx = quoteErrorState.transactionId === transactionId;
+  const wasQuoteLoading = isSameErrorTx && quoteErrorState.wasLoading;
+  const quoteErrors = isSameErrorTx
+    ? quoteErrorState.errors
+    : EMPTY_QUOTE_ERRORS;
+  if (!isSameErrorTx || wasQuoteLoading !== isQuoteLoading) {
+    /* eslint-disable @typescript-eslint/naming-convention */
     const nextErrors =
-      wasQuoteLoading && !isQuoteLoading && !hasRawQuotes && sendingValue > 0
+      wasQuoteLoading &&
+      !isQuoteLoading &&
+      !rawQuotes?.length &&
+      sendingValue > 0
         ? [
             ...quoteErrors,
-            /* eslint-disable @typescript-eslint/naming-convention */
             {
               amount: sendingValue,
               amount_input_type: amountInputType ?? null,
@@ -154,10 +134,9 @@ export function useTransactionPayMetrics({
                 symbol: payToken?.symbol ?? null,
               },
             },
-            /* eslint-enable @typescript-eslint/naming-convention */
           ]
         : quoteErrors;
-
+    /* eslint-enable @typescript-eslint/naming-convention */
     setQuoteErrorState({
       errors: nextErrors,
       transactionId,
@@ -165,34 +144,27 @@ export function useTransactionPayMetrics({
     });
   }
 
-  const quoteRequestedAtMsRef = useRef<number>(0);
-  const didDispatchTimeToLoadQuoteRef = useRef(false);
-  const lastTransactionIdRef = useRef(transactionId);
-
+  const quoteTimingRef = useRef({
+    dispatched: false,
+    requestedAt: 0,
+    transactionId,
+  });
   useEffect(() => {
-    if (lastTransactionIdRef.current !== transactionId) {
-      lastTransactionIdRef.current = transactionId;
-      quoteRequestedAtMsRef.current = 0;
-      didDispatchTimeToLoadQuoteRef.current = false;
+    const t = quoteTimingRef.current;
+    if (t.transactionId !== transactionId) {
+      t.transactionId = transactionId;
+      t.requestedAt = 0;
+      t.dispatched = false;
     }
-
-    if (isQuoteRequested && quoteRequestedAtMsRef.current === 0) {
-      quoteRequestedAtMsRef.current = Date.now();
+    if (isQuoteRequested && t.requestedAt === 0) {
+      t.requestedAt = Date.now();
     }
-
-    if (
-      transactionId &&
-      hasQuotes &&
-      quoteRequestedAtMsRef.current > 0 &&
-      !didDispatchTimeToLoadQuoteRef.current
-    ) {
-      didDispatchTimeToLoadQuoteRef.current = true;
+    if (transactionId && hasQuotes && t.requestedAt > 0 && !t.dispatched) {
+      t.dispatched = true;
       upsertTransactionUIMetricsFragment(transactionId, {
         properties: {
           // eslint-disable-next-line @typescript-eslint/naming-convention
-          mm_pay_time_to_load_quote_ms: Math.round(
-            Date.now() - quoteRequestedAtMsRef.current,
-          ),
+          mm_pay_time_to_load_quote_ms: Math.round(Date.now() - t.requestedAt),
         },
       });
     }
@@ -225,9 +197,9 @@ export function useTransactionPayMetrics({
       props.mm_pay_account_type_source_selected = sourceSelected;
       props.mm_pay_source_mm_account_switch_count = sourceSwitchCount;
       props.mm_pay_account_type_recipient_presented =
-        recipientPresented ?? null;
-      props.mm_pay_account_type_recipient_selected = recipientSelected;
-      props.mm_pay_recipient_mm_account_switch_count = recipientSwitchCount;
+        recipient.presented ?? null;
+      props.mm_pay_account_type_recipient_selected = recipient.selected;
+      props.mm_pay_recipient_mm_account_switch_count = recipient.switchCount;
 
       if (
         hasTransactionType(transactionMeta, [
@@ -266,25 +238,25 @@ export function useTransactionPayMetrics({
     return props;
   }, [
     availableTokens.length,
-    hasLoadedQuote,
-    hasQuotes,
-    highestBalanceChainId,
     nonGasQuote,
     payToken,
-    payTokenAsset?.chainId,
-    presentedPayToken,
-    quoteErrors,
     quotes?.length,
-    recipientPresented,
-    recipientSelected,
-    recipientSwitchCount,
     sendingValue,
-    sourcePresented,
-    sourceSelected,
-    sourceSwitchCount,
     strategy,
     totals,
     transactionMeta,
+    hasQuotes,
+    hasLoadedQuote,
+    presentedPayToken,
+    sourcePresented,
+    sourceSelected,
+    sourceSwitchCount,
+    highestBalanceChainId,
+    payTokenAsset?.chainId,
+    quoteErrors,
+    recipient.presented,
+    recipient.selected,
+    recipient.switchCount,
   ]);
 
   useEffect(() => {
@@ -296,41 +268,25 @@ export function useTransactionPayMetrics({
 
 function useHighestBalanceCaipChainId(): string | null {
   const tokens = useSendTokens();
-
   return useMemo(() => {
-    const balanceByChain: Record<string, number> = {};
-
+    const totals: Record<string, number> = {};
+    let bestChain: string | undefined;
+    let bestBalance = 0;
     for (const { chainId, fiat } of tokens) {
-      if (!chainId || !fiat?.balance) {
-        continue;
-      }
-
-      const key = String(chainId);
-      balanceByChain[key] = (balanceByChain[key] ?? 0) + fiat.balance;
-    }
-
-    let highestChainId: string | undefined;
-    let highestBalance = 0;
-
-    for (const [chainId, balance] of Object.entries(balanceByChain)) {
-      if (balance > highestBalance) {
-        highestBalance = balance;
-        highestChainId = chainId;
+      if (chainId && fiat?.balance) {
+        const key = String(chainId);
+        totals[key] = (totals[key] ?? 0) + fiat.balance;
+        if (totals[key] > bestBalance) {
+          bestBalance = totals[key];
+          bestChain = key;
+        }
       }
     }
-
-    if (!highestChainId) {
+    if (!bestChain) {
       return null;
     }
-
-    if (isCaipChainId(highestChainId)) {
-      return highestChainId;
-    }
-
-    if (isHexString(highestChainId)) {
-      return toEvmCaipChainId(highestChainId as Hex);
-    }
-
-    return highestChainId;
+    return !isCaipChainId(bestChain) && isHexString(bestChain)
+      ? toEvmCaipChainId(bestChain as Hex)
+      : bestChain;
   }, [tokens]);
 }

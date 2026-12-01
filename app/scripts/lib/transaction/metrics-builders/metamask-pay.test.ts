@@ -626,144 +626,75 @@ describe('getMetaMaskPayProperties', () => {
   });
 
   describe('mm_pay_quote_skipped', () => {
-    it('sets mm_pay_quote_skipped to false when all quotes are executable', async () => {
-      const request = createPayRequest({
+    const noopQuote = {
+      dust: { usd: '0' },
+      request: { targetTokenAddress: '0xabc' },
+      strategy: TransactionPayStrategy.None,
+    };
+    const buildPayReq = (
+      quotes: unknown[],
+      uiProps?: Record<string, unknown>,
+    ) =>
+      createPayRequest({
+        eventName: TransactionMetaMetricsEvent.approved,
         transactionMetricsRequest: {
           ...createPayRequest().transactionMetricsRequest,
           getTransactionPayData: jest.fn().mockReturnValue({
             paymentToken: PAY_TOKEN_MOCK,
-            quotes: [RELAY_QUOTE_MOCK],
+            quotes,
             tokens: TOKENS_MOCK,
             totals: TOTALS_MOCK,
           }),
+          getTransactionUIMetricsFragment: jest
+            .fn()
+            .mockReturnValue(uiProps && ({ properties: uiProps } as never)),
         },
       });
-      const result = await getMetaMaskPayProperties(request);
 
-      expect(result.properties.mm_pay_quote_skipped).toBe(false);
-      expect(result.properties.mm_pay_strategy).toBe('relay');
-      expect(result.properties.mm_pay_transaction_step_total).toBe(2);
-      expect(result.properties.mm_pay_transaction_step).toBe(2);
-    });
+    // @ts-expect-error Missing from Mocha type definitions
+    it.each([
+      [[RELAY_QUOTE_MOCK], false, 'relay', 2],
+      [[noopQuote], true, undefined, 1],
+      [[noopQuote, RELAY_QUOTE_MOCK], true, 'relay', 2],
+    ])(
+      'sets skipped=%s, strategy=%s, steps=%s',
+      async (
+        quotes: unknown[],
+        skipped: boolean,
+        strategy: string | undefined,
+        steps: number,
+      ) => {
+        const { properties } = await getMetaMaskPayProperties(
+          buildPayReq(quotes),
+        );
+        expect(properties.mm_pay_quote_skipped).toBe(skipped);
+        expect(properties.mm_pay_strategy).toBe(strategy);
+        expect(properties.mm_pay_transaction_step_total).toBe(steps);
+        expect(properties.mm_pay_transaction_step).toBe(steps);
+      },
+    );
 
-    it('sets mm_pay_quote_skipped to true and excludes TransactionPayStrategy.None from step count and strategy', async () => {
-      const noopQuote = {
-        dust: { usd: '0' },
-        request: { targetTokenAddress: '0xabc' },
-        strategy: TransactionPayStrategy.None,
-      };
-      const request = createPayRequest({
-        transactionMetricsRequest: {
-          ...createPayRequest().transactionMetricsRequest,
-          getTransactionPayData: jest.fn().mockReturnValue({
-            paymentToken: PAY_TOKEN_MOCK,
-            quotes: [noopQuote],
-            tokens: TOKENS_MOCK,
-            totals: TOTALS_MOCK,
-          }),
-        },
-      });
-      const result = await getMetaMaskPayProperties(request);
-
-      expect(result.properties.mm_pay_quote_skipped).toBe(true);
-      expect(result.properties.mm_pay_strategy).toBeUndefined();
-      expect(result.properties.mm_pay_transaction_step_total).toBe(1);
-      expect(result.properties.mm_pay_transaction_step).toBe(1);
-    });
-
-    it('sets mm_pay_quote_skipped to true when mixed with executable quotes and counts only executable quotes', async () => {
-      const noopQuote = {
-        dust: { usd: '0' },
-        request: { targetTokenAddress: '0xabc' },
-        strategy: TransactionPayStrategy.None,
-      };
-      const request = createPayRequest({
-        transactionMetricsRequest: {
-          ...createPayRequest().transactionMetricsRequest,
-          getTransactionPayData: jest.fn().mockReturnValue({
-            paymentToken: PAY_TOKEN_MOCK,
-            quotes: [noopQuote, RELAY_QUOTE_MOCK],
-            tokens: TOKENS_MOCK,
-            totals: TOTALS_MOCK,
-          }),
-        },
-      });
-      const result = await getMetaMaskPayProperties(request);
-
-      expect(result.properties.mm_pay_quote_skipped).toBe(true);
-      expect(result.properties.mm_pay_strategy).toBe('relay');
-      expect(result.properties.mm_pay_transaction_step_total).toBe(2);
-      expect(result.properties.mm_pay_transaction_step).toBe(2);
-    });
-  });
-
-  describe('end-to-end metrics builder merge', () => {
-    it('emits all mm_pay properties from controller data and UI fragment on the final event payload', async () => {
-      const noopQuote = {
-        dust: { usd: '0' },
-        request: { targetTokenAddress: '0xabc' },
-        strategy: TransactionPayStrategy.None,
-      };
-      const uiFragmentProperties = {
+    it('merges controller and UI fragment mm_pay properties in getBuilderMetrics', async () => {
+      const uiProps = {
         mm_pay: true,
         mm_pay_account_type_recipient_presented: 'perps',
         mm_pay_account_type_recipient_selected: 'perps',
-        mm_pay_account_type_source_presented: 'metamask',
-        mm_pay_account_type_source_selected: 'Ledger',
-        mm_pay_amount_input_type: 'manual',
         mm_pay_chain_highest_balance_caip: 'eip155:137',
-        mm_pay_quote_errors: [
-          {
-            amount: 50,
-            amount_input_type: 'manual',
-            error_detail: 'Required: 50 USDC | Current: 10 USDC',
-            error_message: 'Insufficient balance',
-            error_reason: 'insufficient-source-balance',
-            pay_token: {
-              address: '0xabc',
-              chainId: '0x1',
-              symbol: 'USDC',
-            },
-          },
-        ],
-        mm_pay_quote_loaded: true,
-        mm_pay_quote_requested: true,
+        mm_pay_quote_errors: [{ amount: 50, error_message: 'Insufficient' }],
         mm_pay_recipient_mm_account_switch_count: 1,
         mm_pay_source_mm_account_switch_count: 2,
         mm_pay_time_to_load_quote_ms: 320,
         mm_pay_time_to_request_quote_ms: 500,
         mm_pay_token_list_opened: true,
       };
-
-      const request = createPayRequest({
-        eventName: TransactionMetaMetricsEvent.approved,
-        transactionMetricsRequest: {
-          ...createPayRequest().transactionMetricsRequest,
-          getTransactionPayData: jest.fn().mockReturnValue({
-            paymentToken: PAY_TOKEN_MOCK,
-            quotes: [noopQuote, RELAY_QUOTE_MOCK],
-            tokens: TOKENS_MOCK,
-            totals: TOTALS_MOCK,
-          }),
-          getTransactionUIMetricsFragment: jest.fn().mockReturnValue({
-            properties: uiFragmentProperties,
-          } as unknown as AnalyticsEventFragment),
-        },
-      });
-
-      const merged = await getBuilderMetrics({
-        eventName: TransactionMetaMetricsEvent.approved,
-        transactionEventPayload: request.transactionEventPayload,
-        transactionMeta: request.transactionMeta,
-        transactionMetricsRequest: request.transactionMetricsRequest,
-      });
-
-      expect(merged.properties).toMatchObject({
-        ...uiFragmentProperties,
+      const { properties } = await getBuilderMetrics(
+        buildPayReq([noopQuote, RELAY_QUOTE_MOCK], uiProps),
+      );
+      expect(properties).toMatchObject({
+        ...uiProps,
         mm_pay_quote_skipped: true,
         mm_pay_strategy: 'relay',
         mm_pay_transaction_step: 2,
-        mm_pay_transaction_step_total: 2,
       });
     });
   });

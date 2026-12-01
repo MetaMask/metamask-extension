@@ -69,6 +69,9 @@ function runHook({
       payerKeyringType,
     );
     accountIdByAddress[PAYER_ADDRESS] = PAYER_ACCOUNT_ID;
+    const secondAddr = '0x2222222222222222222222222222222222222222' as Hex;
+    accounts['payer-2'] = buildAccount('payer-2', secondAddr, payerKeyringType);
+    accountIdByAddress[secondAddr] = 'payer-2';
   }
 
   const transactionData: Record<string, unknown> = {};
@@ -88,10 +91,13 @@ function runHook({
     },
   });
 
-  return renderHookWithConfirmContextProvider(
-    () => usePaySourceAccountMetrics(hasPayToken),
-    state,
-  );
+  return {
+    ...renderHookWithConfirmContextProvider(
+      () => usePaySourceAccountMetrics(hasPayToken),
+      state,
+    ),
+    txId: transaction.id,
+  };
 }
 
 describe('usePaySourceAccountMetrics', () => {
@@ -217,103 +223,33 @@ describe('usePaySourceAccountMetrics', () => {
     });
   });
 
-  it('increments switchCount when switching between paying accounts of the same keyring type', async () => {
-    const secondPayerId = 'payer-account-id-2';
-    const secondPayerAddress =
-      '0x2222222222222222222222222222222222222222' as Hex;
-    const transaction = {
-      ...genUnapprovedContractInteractionConfirmation({
-        address: CONTRACT_INTERACTION_SENDER_ADDRESS as Hex,
-      }),
-      type: TransactionType.moneyAccountDeposit,
-    };
-
-    const state = getMockConfirmStateForTransaction(transaction, {
-      appState: {},
-      metamask: {
-        internalAccounts: {
-          accounts: {
-            [SENDER_ACCOUNT_ID]: buildAccount(
-              SENDER_ACCOUNT_ID,
-              CONTRACT_INTERACTION_SENDER_ADDRESS,
-              KeyringTypes.money,
-            ),
-            [PAYER_ACCOUNT_ID]: buildAccount(
-              PAYER_ACCOUNT_ID,
-              PAYER_ADDRESS,
-              KeyringTypes.hd,
-            ),
-            [secondPayerId]: buildAccount(
-              secondPayerId,
-              secondPayerAddress,
-              KeyringTypes.hd,
-            ),
-          },
-          selectedAccount: SENDER_ACCOUNT_ID,
-        },
-        accountIdByAddress: {
-          [CONTRACT_INTERACTION_SENDER_ADDRESS]: SENDER_ACCOUNT_ID,
-          [PAYER_ADDRESS]: PAYER_ACCOUNT_ID,
-          [secondPayerAddress]: secondPayerId,
-        },
-        transactionData: {
-          [transaction.id]: { accountOverride: PAYER_ACCOUNT_ID },
-        },
-      },
+  it('increments switchCount across paying accounts and payment overrides', async () => {
+    const { result, store, txId } = runHook({
+      transactionType: TransactionType.moneyAccountDeposit,
+      senderKeyringType: KeyringTypes.money,
+      payerKeyringType: KeyringTypes.hd,
     });
-
-    const { result, store } = renderHookWithConfirmContextProvider(
-      () => usePaySourceAccountMetrics(true),
-      state,
-    );
-
-    await waitFor(() => {
-      expect(result.current).toStrictEqual({
-        presented: 'metamask',
-        selected: 'metamask',
-        switchCount: 0,
+    const updateTx = (data: Record<string, unknown>) =>
+      act(() => {
+        store.dispatch({
+          type: 'UPDATE_METAMASK_STATE',
+          value: { transactionData: { [txId]: data } },
+        });
       });
-    });
 
-    act(() => {
-      store.dispatch({
-        type: 'UPDATE_METAMASK_STATE',
-        value: {
-          transactionData: {
-            [transaction.id]: { accountOverride: secondPayerId },
-          },
-        },
-      });
+    await waitFor(() => expect(result.current.switchCount).toBe(0));
+    updateTx({ accountOverride: 'payer-2' });
+    await waitFor(() => expect(result.current.switchCount).toBe(1));
+    updateTx({
+      accountOverride: 'payer-2',
+      paymentOverride: PaymentOverride.MoneyAccount,
     });
-
-    await waitFor(() => {
-      expect(result.current).toStrictEqual({
-        presented: 'metamask',
-        selected: 'metamask',
-        switchCount: 1,
-      });
-    });
-
-    act(() => {
-      store.dispatch({
-        type: 'UPDATE_METAMASK_STATE',
-        value: {
-          transactionData: {
-            [transaction.id]: {
-              accountOverride: secondPayerId,
-              paymentOverride: PaymentOverride.MoneyAccount,
-            },
-          },
-        },
-      });
-    });
-
-    await waitFor(() => {
+    await waitFor(() =>
       expect(result.current).toStrictEqual({
         presented: 'metamask',
         selected: 'money-account',
         switchCount: 2,
-      });
-    });
+      }),
+    );
   });
 });

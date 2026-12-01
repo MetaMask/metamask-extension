@@ -1173,21 +1173,15 @@ describe('useTransactionCustomAmount', () => {
       );
     });
 
-    it('dispatches mm_pay_quote_requested as true and mm_pay_time_to_request_quote_ms after debounce when manual input triggers a quote refresh', () => {
+    it('dispatches mm_pay_quote_requested and mm_pay_time_to_request_quote_ms on manual and percentage edits', () => {
       const { result } = runHook();
-
-      act(() => {
-        result.current.updatePendingAmount('50');
-      });
-
+      act(() => result.current.updatePendingAmount('5'));
       expect(result.current.amountInputType).toBe('manual');
       expect(result.current.isQuoteRequested).toBe(false);
-
+      act(() => jest.advanceTimersByTime(300));
+      act(() => result.current.updatePendingAmount('50'));
       jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
-
-      act(() => {
-        jest.advanceTimersByTime(500);
-      });
+      act(() => jest.advanceTimersByTime(500));
 
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         MOCK_TRANSACTION_META.id,
@@ -1199,47 +1193,9 @@ describe('useTransactionCustomAmount', () => {
         },
       );
       expect(result.current.isQuoteRequested).toBe(true);
-    });
-
-    it('measures mm_pay_time_to_request_quote_ms from the last manual amount change', () => {
-      const { result } = runHook();
-
-      act(() => {
-        result.current.updatePendingAmount('5');
-      });
-
-      act(() => {
-        jest.advanceTimersByTime(300);
-      });
-
-      act(() => {
-        result.current.updatePendingAmount('50');
-      });
 
       jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
-
-      act(() => {
-        jest.advanceTimersByTime(500);
-      });
-
-      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
-        MOCK_TRANSACTION_META.id,
-        {
-          properties: {
-            mm_pay_quote_requested: true,
-            mm_pay_time_to_request_quote_ms: 500,
-          },
-        },
-      );
-    });
-
-    it('records mm_pay_time_to_request_quote_ms and exposes amountInputType and isQuoteRequested on percentage selection', () => {
-      const { result } = runHook();
-
-      act(() => {
-        result.current.updatePendingAmountPercentage(50);
-      });
-
+      act(() => result.current.updatePendingAmountPercentage(50));
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         MOCK_TRANSACTION_META.id,
         {

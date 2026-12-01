@@ -1,6 +1,7 @@
-import type { TransactionMeta } from '@metamask/transaction-controller';
-import { TransactionType } from '@metamask/transaction-controller';
-
+import {
+  TransactionType,
+  type TransactionMeta,
+} from '@metamask/transaction-controller';
 import {
   hasTransactionType,
   isPostQuoteWithdrawTransaction,
@@ -12,106 +13,62 @@ import {
   type SectionTrackingResult,
 } from './useSectionTracking';
 
-const PERPS_DEPOSIT_TRANSACTION_TYPES = [
-  TransactionType.perpsDeposit,
-  TransactionType.perpsLighterDeposit,
-  TransactionType.perpsDepositAndOrder,
-  TransactionType.perpsLighterDepositAndOrder,
-];
-
-const PREDICT_DEPOSIT_TRANSACTION_TYPES = [
-  TransactionType.predictDeposit,
-  TransactionType.predictDepositAndOrder,
-];
-
-const MONEY_ACCOUNT_DEPOSIT_TRANSACTION_TYPES = [
-  TransactionType.moneyAccountDeposit,
-  TransactionType.membershipSubscription,
-];
-
-const RECIPIENT_SUB_ACCOUNT_TRANSACTION_TYPES = [
+const RECIPIENT_SECTIONS: Partial<Record<TransactionType, string>> = {
+  [TransactionType.perpsDeposit]: 'perps',
+  [TransactionType.perpsLighterDeposit]: 'perps',
+  [TransactionType.perpsDepositAndOrder]: 'perps',
+  [TransactionType.perpsLighterDepositAndOrder]: 'perps',
+  [TransactionType.predictDeposit]: 'predict',
+  [TransactionType.predictDepositAndOrder]: 'predict',
+  [TransactionType.moneyAccountDeposit]: 'money-account',
+  [TransactionType.membershipSubscription]: 'money-account',
+};
+const SUB_ACCOUNT_TYPES = [
   TransactionType.perpsDeposit,
   TransactionType.perpsLighterDeposit,
   TransactionType.predictDeposit,
-];
-
-const MONEY_ACCOUNT_WITHDRAW_TRANSACTION_TYPES = [
-  TransactionType.moneyAccountWithdraw,
 ];
 
 function getRecipientSectionId(
-  transactionMeta: TransactionMeta | undefined,
-  payWithSection: string,
+  tx: TransactionMeta | undefined,
+  payWith: string,
 ): string {
-  if (isPostQuoteWithdrawTransaction(transactionMeta)) {
-    return payWithSection;
+  if (isPostQuoteWithdrawTransaction(tx)) {
+    return payWith;
   }
-
-  if (hasTransactionType(transactionMeta, PERPS_DEPOSIT_TRANSACTION_TYPES)) {
-    return 'perps';
+  const direct = tx?.type && RECIPIENT_SECTIONS[tx.type];
+  if (direct) {
+    return direct;
   }
-
-  if (hasTransactionType(transactionMeta, PREDICT_DEPOSIT_TRANSACTION_TYPES)) {
-    return 'predict';
-  }
-
-  if (
-    hasTransactionType(transactionMeta, MONEY_ACCOUNT_DEPOSIT_TRANSACTION_TYPES)
-  ) {
-    return 'money-account';
-  }
-
-  return payWithSection;
+  const nested = tx?.nestedTransactions?.find(
+    (item) => item.type && RECIPIENT_SECTIONS[item.type],
+  );
+  return (nested?.type && RECIPIENT_SECTIONS[nested.type]) ?? payWith;
 }
 
-/**
- * Tracks the recipient payment section and recipient account switches for MM Pay
- * analytics.
- *
- * @param payWithSection - Normalized pay-with section identifier.
- * @param hasPayToken - Whether a pay token has been selected yet.
- * @returns The presented section, current section, and recipient switch count.
- */
 export function usePayRecipientAccountMetrics(
   payWithSection: string,
   hasPayToken: boolean,
 ): SectionTrackingResult<string> {
-  const { currentConfirmation } = useConfirmContext<TransactionMeta>();
-  const transactionId = currentConfirmation?.id ?? '';
+  const { currentConfirmation: tx } = useConfirmContext<TransactionMeta>();
   const accountOverride = useTransactionAccountOverride();
-
-  const currentSection = getRecipientSectionId(
-    currentConfirmation,
-    payWithSection,
-  );
-
-  const isMoneyAccountWithdraw = hasTransactionType(
-    currentConfirmation,
-    MONEY_ACCOUNT_WITHDRAW_TRANSACTION_TYPES,
-  );
-  const isRecipientSubAccountFlow = hasTransactionType(
-    currentConfirmation,
-    RECIPIENT_SUB_ACCOUNT_TRANSACTION_TYPES,
-  );
-
+  const currentSection = getRecipientSectionId(tx, payWithSection);
+  const isWithdraw = hasTransactionType(tx, [
+    TransactionType.moneyAccountWithdraw,
+  ]);
   let recipientAccount: string | undefined;
-  if (isMoneyAccountWithdraw) {
+  if (isWithdraw) {
     recipientAccount = accountOverride;
-  } else if (isRecipientSubAccountFlow) {
-    recipientAccount = currentConfirmation?.txParams?.from;
+  } else if (hasTransactionType(tx, SUB_ACCOUNT_TYPES)) {
+    recipientAccount = tx?.txParams?.from;
   }
-
-  const isRecipientAccountReady =
-    !isMoneyAccountWithdraw || Boolean(accountOverride);
-
   const switchKey = recipientAccount
     ? `${currentSection}:${recipientAccount.toLowerCase()}`
     : currentSection;
-
   return useSectionTracking(
     currentSection,
-    hasPayToken && isRecipientAccountReady,
+    hasPayToken && (!isWithdraw || Boolean(accountOverride)),
     switchKey,
-    transactionId,
+    tx?.id ?? '',
   );
 }

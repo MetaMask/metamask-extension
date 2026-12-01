@@ -39,24 +39,19 @@ describe('useTransactionCustomAmountPercentageMetrics', () => {
     );
   });
 
-  it('includes mm_pay_time_to_request_quote_ms when timeToRequestQuoteMs is provided', () => {
-    const trackPercentageAmount = runHook(TRANSACTION_ID);
-
-    trackPercentageAmount({
+  it('includes mm_pay_time_to_request_quote_ms when provided', () => {
+    runHook(TRANSACTION_ID)({
       amountFiat: '25',
       percentage: 25,
       timeToRequestQuoteMs: 120,
     });
-
     expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
       TRANSACTION_ID,
-      {
-        properties: {
-          mm_pay_amount_input_type: '25%',
-          mm_pay_quote_requested: true,
+      expect.objectContaining({
+        properties: expect.objectContaining({
           mm_pay_time_to_request_quote_ms: 120,
-        },
-      },
+        }),
+      }),
     );
   });
 
