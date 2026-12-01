@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useChartAnalytics } from './useChartAnalytics';
 import { CHART_TYPE_LINE } from './advanced-chart-interval-bar';
 import {
+  isLineRange,
+  type LineRange,
   mapCandleIntervalToLineRange,
   resolveCandleForLineRange,
 } from './chart-window-mapping';
@@ -13,8 +15,8 @@ type UseAdvancedChartInteractionsParams = {
   interval: string;
   /** Candle interval currently on screen (may be a toggle override). */
   displayInterval: string;
-  /** Active line time range, used to seed the candle window on line -> candle. */
-  lineTimeRange: string;
+  /** Active line time range, used to resolve the candle interval on line -> candle. */
+  lineTimeRange: LineRange;
   /** Currently active indicator names. */
   indicators: Set<string>;
   /** Whether the chart is in line mode. */
@@ -28,7 +30,7 @@ type UseAdvancedChartInteractionsParams = {
   /** Number of loaded candles. */
   ohlcvBarCount: number;
   setChartType: (type: number) => void;
-  setLineTimeRange: (range: string) => void;
+  setLineTimeRange: (range: LineRange) => void;
   setCandleInterval: (interval: string) => void;
   /** Seeds the candle interval from a toggle, without persisting. */
   applyToggleCandle: (interval: string) => void;
@@ -55,7 +57,7 @@ type UseAdvancedChartInteractionsParams = {
  * @param params.setChartType - Sets the active chart type.
  * @param params.setLineTimeRange - Sets the line-mode time range.
  * @param params.setCandleInterval - Sets the candle-mode interval.
- * @param params.applyToggleCandle - Seeds candle interval + window on toggle.
+ * @param params.applyToggleCandle - Seeds the candle interval on toggle (no persist).
  * @param params.toggleIndicator - Toggles an indicator on or off.
  * @returns The handlers the section wires into its toolbar, iframe, and bars.
  */
@@ -122,6 +124,11 @@ export function useAdvancedChartInteractions({
 
   const handleLineTimeRangeSelect = useCallback(
     (next: string) => {
+      // `IntervalBar` reports plain strings; it only ever offers `LINE_RANGES`
+      // in line mode, so anything else is ignored.
+      if (!isLineRange(next)) {
+        return;
+      }
       trackChartInteraction({
         interactionType: 'timeframe_changed',
         chartTimeframe: next,

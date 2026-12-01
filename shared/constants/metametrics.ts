@@ -1294,6 +1294,7 @@ export enum MetaMetricsEventAccountType {
 export enum MetaMetricsManageAccountsSource {
   AccountList = 'account_list',
   AccountMenu = 'account_menu',
+  SideNav = 'side_nav',
 }
 
 export enum QueueType {
