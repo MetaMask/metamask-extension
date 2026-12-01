@@ -10,6 +10,8 @@ import { TOKEN_VALUE_UNLIMITED_THRESHOLD } from '../../shared/constants';
 import { parseApprovalTransactionData } from '../../../../../../../../shared/lib/transaction.utils';
 import { useIsNFT } from './use-is-nft';
 
+const MAX_UINT256 = new BigNumber(2).pow(256).minus(1);
+
 export function isSpendingCapUnlimited(
   value: number | string | BigNumber,
   decimals: number = 0,
@@ -30,7 +32,7 @@ export const useApproveTokenSimulation = (
     parseApprovalTransactionData(transactionData ?? '0x') ?? {};
 
   const isNFT = isToNFT && !tokenAddress;
-  const value = parsedValue ?? new BigNumber(0);
+  const value = useMemo(() => parsedValue ?? new BigNumber(0), [parsedValue]);
 
   const decodedSpendingCap = calcTokenAmount(
     value,
@@ -46,14 +48,19 @@ export const useApproveTokenSimulation = (
   }, [decodedSpendingCap, isNFT, locale, tokenPrefix]);
 
   const { spendingCap, isUnlimitedSpendingCap } = useMemo(() => {
-    if (!isNFT && isSpendingCapUnlimited(parseInt(decodedSpendingCap, 10))) {
+    const isUnlimited =
+      !isNFT &&
+      (decimals
+        ? isSpendingCapUnlimited(parseInt(decodedSpendingCap, 10))
+        : value.gte(MAX_UINT256));
+    if (isUnlimited) {
       return { spendingCap: decodedSpendingCap, isUnlimitedSpendingCap: true };
     }
     return {
       spendingCap: `${tokenPrefix}${decodedSpendingCap}`,
       isUnlimitedSpendingCap: false,
     };
-  }, [decodedSpendingCap, isNFT, tokenPrefix]);
+  }, [decimals, decodedSpendingCap, isNFT, tokenPrefix, value]);
 
   return {
     isUnlimitedSpendingCap,

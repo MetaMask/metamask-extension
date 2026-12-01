@@ -122,6 +122,41 @@ describe('useApproveTokenSimulation', () => {
     `);
   });
 
+  it('does not report unlimited for a finite approval when decimals are unknown', async () => {
+    const useIsNFTMock = jest.fn().mockImplementation(() => ({ isNFT: false }));
+
+    (useIsNFT as jest.Mock).mockImplementation(useIsNFTMock);
+
+    const transactionMeta = genUnapprovedApproveConfirmation({
+      amountHex:
+        '00000000000000000000000000000000000000000000000000038D7EA4C68000',
+    }) as TransactionMeta;
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useApproveTokenSimulation(transactionMeta, undefined),
+      getMockConfirmStateForTransaction(transactionMeta),
+    );
+
+    expect(result.current.isUnlimitedSpendingCap).toBe(false);
+  });
+
+  it('reports unlimited for max uint256 approval when decimals are unknown', async () => {
+    const useIsNFTMock = jest.fn().mockImplementation(() => ({ isNFT: false }));
+
+    (useIsNFT as jest.Mock).mockImplementation(useIsNFTMock);
+
+    const transactionMeta = genUnapprovedApproveConfirmation({
+      amountHex: 'f'.repeat(64),
+    }) as TransactionMeta;
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useApproveTokenSimulation(transactionMeta, undefined),
+      getMockConfirmStateForTransaction(transactionMeta),
+    );
+
+    expect(result.current.isUnlimitedSpendingCap).toBe(true);
+  });
+
   it('returns token amount for permit2 approval', async () => {
     const useIsNFTMock = jest.fn().mockImplementation(() => ({ isNFT: true }));
 
