@@ -10,10 +10,11 @@ const ACCOUNT_LIST_ATTEMPT_TIMEOUT = 3000;
  * Opens the account list from the home screen in whichever layout is rendered.
  *
  * The entry point differs by layout: the narrow layout has a button in the app
- * header, the wide layout has one in the side nav's accounts section. Both
- * buttons share a test id, so the side nav is checked first. The layout is only
- * known once the page has rendered (it depends on the viewport and the A/B
- * variant), so this waits until one of the two entry points shows up.
+ * header. The wide layout's side nav gear opens the list in manage mode, which
+ * flows cannot use to select accounts, so there the plain list is opened by
+ * route instead. The layout is only known once the page has rendered (it
+ * depends on the viewport and the A/B variant), so this waits until the side
+ * nav or the header button shows up. The side nav is checked first.
  *
  * @param driver - The webdriver instance.
  */
@@ -28,7 +29,8 @@ export const openAccountMenu = async (driver: Driver): Promise<void> => {
       async () => {
         try {
           if (await sideNavAccounts.isPresentAndVisible(200)) {
-            await sideNavAccounts.clickManageAccounts();
+            // The side nav opens the list in manage mode, so open by route instead
+            await accountListPage.navigateTo();
           } else if (
             await headerNavbar.isAccountMenuButtonPresentAndVisible(200)
           ) {
