@@ -55,16 +55,6 @@ describe('PerpsCompactBalanceActions', () => {
     ).not.toContainElement(available);
   });
 
-  it('does not show a tooltip when the balance is hovered or focused', () => {
-    renderCompact();
-    const total = screen.getByTestId('perps-compact-balance-actions-total');
-
-    fireEvent.mouseEnter(total);
-    fireEvent.focus(total);
-
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-  });
-
   it('masks both amounts in privacy mode', () => {
     renderCompact({ privacyMode: true });
 

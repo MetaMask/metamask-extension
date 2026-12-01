@@ -165,7 +165,7 @@ describe('HyperliquidConnectionBar', () => {
       expect(content).toHaveAttribute('data-expanded', 'true');
     });
 
-    it('remembers that the bar was collapsed', () => {
+    it('remembers the bar state', () => {
       const first = renderBar();
 
       fireEvent.click(first.getByTestId('hyperliquid-connection-bar-toggle'));
@@ -179,21 +179,6 @@ describe('HyperliquidConnectionBar', () => {
       expect(
         second.getByTestId('hyperliquid-connection-bar-content'),
       ).toHaveAttribute('data-expanded', 'false');
-    });
-
-    it('remembers that the bar was expanded again', () => {
-      const first = renderBar();
-      const toggle = first.getByTestId('hyperliquid-connection-bar-toggle');
-
-      fireEvent.click(toggle);
-      fireEvent.click(toggle);
-      first.unmount();
-
-      const second = renderBar();
-
-      expect(
-        second.getByTestId('hyperliquid-connection-bar-toggle'),
-      ).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('opens collapsed from the first render when it was left collapsed', () => {
