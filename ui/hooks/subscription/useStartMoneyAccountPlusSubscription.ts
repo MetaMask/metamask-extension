@@ -14,10 +14,7 @@ import {
   selectMoneyAccountVaultConfig,
   selectProSubscriptionEnabled,
 } from '../../selectors/money/money-account-feature-flags';
-import {
-  findMoneyAccountPlusHubSubscription,
-  getMoneyAccountPlusHubSubscription,
-} from '../../selectors/subscription/subscription';
+import { findMoneyAccountPlusHubSubscription } from '../../selectors/subscription/subscription';
 import {
   forceUpdateMetamaskState,
   getSubscriptions,
@@ -33,7 +30,6 @@ export function useStartMoneyAccountPlusSubscription() {
   const dispatch = useDispatch();
   const payerAddress = useSelector(selectPrimaryMoneyAccount)?.address;
   const chainId = useSelector(selectMoneyAccountVaultConfig)?.chainId;
-  const existingSubscription = useSelector(getMoneyAccountPlusHubSubscription);
   const acquisitionEnabled = useSelector(selectProSubscriptionEnabled);
   const canUseTestClock = isDevOrUatBuild() || isDevOrTestEnvironment();
   const submissionInFlight = useRef(false);
@@ -99,16 +95,13 @@ export function useStartMoneyAccountPlusSubscription() {
       setError(undefined);
       try {
         const payment = getPayment(recurringInterval);
-        // The background only blocks active/trialing/provisional, so a new
-        // awaiting_funds subscription would not stop a second start.
-        if (existingSubscription) {
-          const subscriptions = await refreshSubscriptions();
-          if (
-            !Array.isArray(subscriptions) ||
-            findMoneyAccountPlusHubSubscription(subscriptions)
-          ) {
-            return 'alreadySubscribed';
-          }
+        // shortcut: core only blocks active statuses on start; drop this refresh once core blocks hub statuses.
+        const subscriptions = await refreshSubscriptions();
+        if (!Array.isArray(subscriptions)) {
+          throw new Error('Unable to load Money Account Plus subscriptions');
+        }
+        if (findMoneyAccountPlusHubSubscription(subscriptions)) {
+          return 'alreadySubscribed';
         }
         await startMoneyAccountPlusSubscription({
           ...payment,
@@ -132,13 +125,7 @@ export function useStartMoneyAccountPlusSubscription() {
         setIsSubmitting(false);
       }
     },
-    [
-      canUseTestClock,
-      existingSubscription,
-      flushSubscriptionState,
-      getPayment,
-      refreshSubscriptions,
-    ],
+    [canUseTestClock, flushSubscriptionState, getPayment, refreshSubscriptions],
   );
 
   return {
