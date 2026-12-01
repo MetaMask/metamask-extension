@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser';
+import { spanToStaticSpanJSON } from '@sentry/core';
 import { MESSAGE_TYPE } from '../../../shared/constants/app';
 import { getTraceContext, trace, TraceName } from '../../../shared/lib/trace';
 import createTracingMiddleware from './createTracingMiddleware';
@@ -94,13 +95,13 @@ describe('createTracingMiddleware trace roots (real SDK)', () => {
         },
       );
 
-      const json = Sentry.spanToJSON(req.traceContext as Sentry.Span);
+      const json = spanToStaticSpanJSON(req.traceContext as Sentry.Span);
       expect(json.description).toBe(traceName);
       expect(json.trace_id).not.toBe(activeTraceId);
       expect(json.parent_span_id).toBeUndefined();
 
       // The middleware span stays a child of the request's own root.
-      const middleware = Sentry.spanToJSON(
+      const middleware = spanToStaticSpanJSON(
         getTraceContext({
           name: TraceName.Middleware,
           id: req.id,

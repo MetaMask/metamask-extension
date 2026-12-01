@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/browser';
-import type { Envelope } from '@sentry/types';
+import type { Envelope } from '@sentry/core';
 import { trace, TraceName } from './trace';
 
 // Real SDK, not mocks: the SDK leaves the `trace` header off a standalone span
@@ -31,6 +31,7 @@ describe('standalone children of a root that ended first (real SDK)', () => {
       }),
       stackParser: Sentry.defaultStackParser,
       tracesSampleRate: 1,
+      traceLifecycle: 'static',
       integrations: [],
     });
     Sentry.getCurrentScope().setClient(client);

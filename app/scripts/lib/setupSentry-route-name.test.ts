@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser';
+import { spanToStaticSpanJSON } from '@sentry/core';
 import { nameRouteSpanAfterDocument } from './setupSentry';
 
 // Real SDK: `browserTracingIntegration` names a navigation from the
@@ -24,7 +25,7 @@ describe('nameRouteSpanAfterDocument', () => {
     });
     Sentry.getCurrentScope().setClient(client);
     client.on('spanStart', (span) => {
-      const { op, description } = Sentry.spanToJSON(span);
+      const { op, description } = spanToStaticSpanJSON(span);
       if (op === 'navigation') {
         navigationNames.push(description ?? '');
       }
@@ -49,11 +50,11 @@ describe('nameRouteSpanAfterDocument', () => {
     expect(navigationNames).toStrictEqual(['/home.html']);
   });
 
-  it('control: without it, the SDK names the navigation `/`', () => {
+  it('keeps the SDK default name when the override is absent', () => {
     startClient();
 
     window.history.pushState({}, '', '#/settings');
 
-    expect(navigationNames).toStrictEqual(['/']);
+    expect(navigationNames).toStrictEqual(['Navigation']);
   });
 });

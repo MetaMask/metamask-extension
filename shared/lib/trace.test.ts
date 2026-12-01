@@ -1,5 +1,9 @@
 import * as Sentry from '@sentry/browser';
-import { SPAN_STATUS_ERROR, SPAN_STATUS_OK } from '@sentry/core';
+import {
+  _INTERNAL_setSpanForScope as setSpanForScope,
+  SPAN_STATUS_ERROR,
+  SPAN_STATUS_OK,
+} from '@sentry/core';
 import { it as jestIt } from '@jest/globals';
 import {
   annotateTrace,
@@ -23,6 +27,13 @@ import {
 const TRACE_ID_MOCK = '4bf92f3577b34da6a3ce929d0e0e4736';
 const SPAN_ID_MOCK = '00f067aa0ba902b7';
 const TRACEPARENT_MOCK = `00-${TRACE_ID_MOCK}-${SPAN_ID_MOCK}-01`;
+
+function resetSentryScopes() {
+  for (const scope of [Sentry.getCurrentScope(), Sentry.getIsolationScope()]) {
+    setSpanForScope(scope, undefined);
+    scope.setPropagationContext(new Sentry.Scope().getPropagationContext());
+  }
+}
 
 jest.replaceProperty(global, 'sentry', {
   withIsolationScope: jest.fn(),
@@ -1628,10 +1639,7 @@ describe('concurrent trace() calls (MetaMask-planning#7523)', () => {
     initRealSentryClient();
   });
 
-  afterEach(() => {
-    Sentry.getCurrentScope().clear();
-    Sentry.getIsolationScope().clear();
-  });
+  afterEach(resetSentryScopes);
 
   describe('when two trace() calls run sequentially', () => {
     it('does not parent the second span under the first', async () => {
@@ -1765,16 +1773,14 @@ describe('children still running when their root ends', () => {
       stackParser: Sentry.defaultStackParser,
       integrations: [],
       tracesSampleRate: 1,
+      traceLifecycle: 'static',
     });
     Sentry.getCurrentScope().setClient(client);
     client.init();
     globalThis.sentry = { ...Sentry } as typeof globalThis.sentry;
   });
 
-  afterEach(() => {
-    Sentry.getCurrentScope().clear();
-    Sentry.getIsolationScope().clear();
-  });
+  afterEach(resetSentryScopes);
 
   async function flushItems(type: string) {
     await client.flush(1000);
@@ -1814,15 +1820,20 @@ describe('children still running when their root ends', () => {
     endTrace({ name: NAME_MOCK, id: 'child' });
 
     const spans = await flushItems('span');
-    expect(spans).toHaveLength(1);
-    expect(spans[0]).toMatchObject({
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      span_id: child.spanContext().spanId,
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      trace_id: root.spanContext().traceId,
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      parent_span_id: root.spanContext().spanId,
-    });
+    expect(spans).toMatchObject([
+      {
+        items: [
+          {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            span_id: child.spanContext().spanId,
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            trace_id: root.spanContext().traceId,
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            parent_span_id: root.spanContext().spanId,
+          },
+        ],
+      },
+    ]);
   });
 
   it('sends a child still running when a trace() callback root settles', async () => {
@@ -1839,8 +1850,11 @@ describe('children still running when their root ends', () => {
     child?.end();
 
     const spans = await flushItems('span');
-    expect(spans.map((span) => span.span_id)).toStrictEqual([
-      child?.spanContext().spanId,
+    expect(spans).toMatchObject([
+      {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        items: [{ span_id: child?.spanContext().spanId }],
+      },
     ]);
   });
 

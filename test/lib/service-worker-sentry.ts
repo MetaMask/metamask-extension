@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser';
+import { spanToStaticSpanJSON } from '@sentry/core';
 
 const globals = globalThis as Record<string, unknown>;
 
@@ -52,6 +53,6 @@ export function readActiveSpan():
   }
   return {
     traceId: span.spanContext().traceId,
-    rootName: Sentry.spanToJSON(Sentry.getRootSpan(span)).description,
+    rootName: spanToStaticSpanJSON(Sentry.getRootSpan(span)).description,
   };
 }

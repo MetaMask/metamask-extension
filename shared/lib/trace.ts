@@ -4,7 +4,7 @@ import {
   SPAN_STATUS_OK,
   getActiveSpan,
   getRootSpan,
-  spanToJSON,
+  spanToStaticSpanJSON,
 } from '@sentry/core';
 import type {
   Client,
@@ -12,7 +12,7 @@ import type {
   Span,
   StartSpanOptions,
   TraceparentData,
-} from '@sentry/types';
+} from '@sentry/core';
 import { createModuleLogger, hasProperty, isObject } from '@metamask/utils';
 import type {
   TraceCallback as ControllerTraceCallback,
@@ -640,7 +640,7 @@ export function trackBackgroundPageload(client?: Client): void {
   }
 
   const record = (span: Span) => {
-    if (spanToJSON(span).op === 'pageload') {
+    if (spanToStaticSpanJSON(span).op === 'pageload') {
       const { traceId, spanId } = span.spanContext();
       const state = getSharedState();
       state.backgroundPageloadTraceId = traceId;
@@ -687,7 +687,7 @@ export function trackDocumentRouteTrace(client?: Client): void {
     if (
       span &&
       getRootSpan(span) === span &&
-      ROUTE_OPS.has(spanToJSON(span).op ?? '')
+      ROUTE_OPS.has(spanToStaticSpanJSON(span).op ?? '')
     ) {
       getSharedState().documentRouteTraceId = span.spanContext().traceId;
     }

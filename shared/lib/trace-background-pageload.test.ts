@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser';
+import { spanToStaticSpanJSON } from '@sentry/core';
 import { Messenger } from '@metamask/messenger';
 import { getEnvironmentType } from './environment-type';
 import { wrapMessengerWithTracing } from './messenger-tracing';
@@ -106,7 +107,7 @@ describe('trace with no caller after the background pageload ends (real SDK)', (
     testGlobal.sentry = assigned;
 
     const pageload = Sentry.getActiveSpan() as Sentry.Span;
-    expect(Sentry.spanToJSON(pageload).op).toBe('pageload');
+    expect(spanToStaticSpanJSON(pageload).op).toBe('pageload');
     tracesSampler.mockClear();
     runningPageload = pageload;
     return pageload;
