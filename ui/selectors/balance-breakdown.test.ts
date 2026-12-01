@@ -1,16 +1,16 @@
+import type { Json } from '@metamask/utils';
 import {
   HOMEPAGE_BALANCE_BREAKDOWN_FLAG_NAME,
   selectHomepageBalanceBreakdownEnabled,
 } from './balance-breakdown';
 
-const createState = (flagValue?: unknown) => ({
-  metamask: {
-    remoteFeatureFlags:
-      flagValue === undefined
-        ? {}
-        : { [HOMEPAGE_BALANCE_BREAKDOWN_FLAG_NAME]: flagValue },
-  },
-});
+const createState = (flagValue?: Json) => {
+  const remoteFeatureFlags: Record<string, Json> =
+    flagValue === undefined
+      ? {}
+      : { [HOMEPAGE_BALANCE_BREAKDOWN_FLAG_NAME]: flagValue };
+  return { metamask: { remoteFeatureFlags } };
+};
 
 describe('selectHomepageBalanceBreakdownEnabled', () => {
   it('returns false when the flag is missing', () => {
