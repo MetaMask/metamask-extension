@@ -20,7 +20,7 @@ on:
         required: false
         type: string
       mode:
-        description: auto; aa to run the head against itself as a false-alarm canary; noop to measure a head whose build files equal its base's, built in separate Main runs, against that base (negative control)
+        description: auto; aa to run the head against itself as a false-alarm canary; noop to measure a head whose build files equal its base's, built in separate Main runs, against that base (negative control), or with pair_from_source the head built twice from source
         required: false
         type: choice
         options:
@@ -226,9 +226,11 @@ jobs:
             echo "::error::inject_head_ms must be a non-negative number"
             exit 1
           fi
+          # With pair_from_source, noop builds the head twice from source: two
+          # independent builds of one commit, measured against each other.
+          twice=false
           if [[ "$MODE" == noop && "$FROM_SOURCE" == true ]]; then
-            echo "::error::mode=noop compares two of Main's builds; leave pair_from_source off"
-            exit 1
+            twice=true
           fi
           if [[ "$MODE" == noop && ( -n "$INJECT" || -n "$KNOWN_ANSWER" ) ]]; then
             echo "::error::mode=noop measures an unmodified head; leave inject_head_ms and known_answer_delays empty"
@@ -238,8 +240,8 @@ jobs:
           node .github/scripts/main-detector/resolve-cli.mts \
             --head "$head" --out resolve.json > /dev/null
           status=$(jq -r .status resolve.json)
-          # An A/A canary never uses the base, so a missing one does not matter.
-          if [[ "$status" != measure && ! ( "$MODE" == aa && "$status" == no-base ) ]]; then
+          # An A/A canary, or a head built twice, never uses the base, so a missing one does not matter.
+          if [[ "$status" != measure && ! ( ( "$MODE" == aa || "$twice" == true ) && "$status" == no-base ) ]]; then
             summary "Head \`${head:0:10}\`: **could not measure** ($status). No build for the head, or none for any of its recent ancestors."
             printf '{"headSha":"%s","label":"could not measure (%s)"}\n' "$head" "$status" > unmeasured.json
             echo "proceed=false" >> "$GITHUB_OUTPUT"
@@ -253,7 +255,9 @@ jobs:
 
           base=$(jq -r '.base.sha // empty' resolve.json)
           identical=false
-          if [[ "$MODE" == noop ]]; then
+          if [[ "$twice" == true ]]; then
+            :
+          elif [[ "$MODE" == noop ]]; then
             # A negative control needs two builds that differ only in being built
             # separately: different Main runs, and the same files by name, size and CRC.
             if [[ "$(jq -r .base.run resolve.json)" == "$(jq -r .head.run resolve.json)" ]]; then
@@ -278,7 +282,7 @@ jobs:
           # Identical builds need no jobs; 1 in 10 of them run as a false-alarm canary.
           # An injection run must measure, since it slows the head on purpose.
           canary=false
-          if [[ "$MODE" == aa ]]; then
+          if [[ "$MODE" == aa || "$twice" == true ]]; then
             canary=true
           elif [[ "$identical" == true && -z "$INJECT" && -z "$KNOWN_ANSWER" ]]; then
             if (( 16#${head:0:8} % 10 == 0 )); then
@@ -291,12 +295,13 @@ jobs:
             fi
           fi
 
-          plan=$(jq -c --argjson canary "$canary" --arg inject "$INJECT" --arg mode "$MODE" '{
+          plan=$(jq -c --argjson canary "$canary" --argjson twice "$twice" --arg inject "$INJECT" --arg mode "$MODE" '{
             headSha: .head.sha,
             headSubject: .subjects[.head.sha],
             baseSha: (if $canary then .head.sha else .base.sha end),
             canary: $canary,
             noop: ($mode == "noop"),
+            buildTwice: $twice,
             injectMs: (if $inject == "" then null else ($inject | tonumber) end),
             rangeSize: (if $canary then 1 else (.range | length) end),
             headRun: .head.run,
@@ -340,7 +345,8 @@ jobs:
   # Dry run only (pair_from_source): build the CUF pair from source with the
   # in-page step timer's scuttling exemption, which main's test builds lack.
   # Same build command and environment as Main's build-test-webpack
-  # (.github/workflows/run-build.yml). An A/A canary builds the head once.
+  # (.github/workflows/run-build.yml). An A/A canary builds the head once; a
+  # noop run builds it twice, the base side checking out the same commit.
   build-pair:
     name: build-pair-${{ matrix.side }}
     needs: plan
@@ -400,7 +406,7 @@ jobs:
       VAPID_KEY: ${{ secrets.VAPID_KEY }}
     steps:
       - name: Checkout and setup environment
-        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary || fromJSON(needs.plan.outputs.plan).buildTwice }}
         uses: MetaMask/action-checkout-and-setup@v3
         with:
           is-high-risk-environment: false
@@ -408,7 +414,7 @@ jobs:
           ref: ${{ fromJSON(needs.plan.outputs.plan)[format('{0}Sha', matrix.side)] }}
 
       - name: Add the in-page step timer's scuttling exemption
-        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary || fromJSON(needs.plan.outputs.plan).buildTwice }}
         run: |
           set -euo pipefail
           f=development/webpack/utils/plugins/LavamoatPlugin/index.ts
@@ -424,15 +430,15 @@ jobs:
           grep -qF "'MutationObserver'" "$f"
 
       - name: Run tsc
-        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary || fromJSON(needs.plan.outputs.plan).buildTwice }}
         run: yarn webpack:tsc
 
       - name: Run build
-        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary || fromJSON(needs.plan.outputs.plan).buildTwice }}
         run: yarn build:test --zip
 
       - name: Upload the build
-        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary || fromJSON(needs.plan.outputs.plan).buildTwice }}
         uses: actions/upload-artifact@v7
         with:
           name: pair-build-${{ matrix.side }}
@@ -502,12 +508,12 @@ jobs:
       - name: Unpack the source-built base and head builds
         if: ${{ inputs.pair_from_source }}
         env:
-          CANARY: ${{ fromJSON(needs.plan.outputs.plan).canary }}
+          ONE_BUILD: ${{ fromJSON(needs.plan.outputs.plan).canary && !fromJSON(needs.plan.outputs.plan).buildTwice }}
         run: |
           set -euo pipefail
           for side in base head; do
             # An A/A canary built the head once and measures it against itself.
-            if [[ "$CANARY" == true ]]; then
+            if [[ "$ONE_BUILD" == true ]]; then
               zip=$(find pair-zips -name 'metamask-chrome-*.zip')
             else
               zip=$(find "pair-zips/pair-build-$side" -name 'metamask-chrome-*.zip')
