@@ -63,7 +63,7 @@ import { useAccountGroupBalanceDisplay } from '../assets/account-group-balance-c
 import { useDispatch } from '../../../store/hooks';
 import { useAppLayout } from '../../../contexts/app-layout';
 import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
-import { selectHomepageBalanceBreakdownEnabled } from '../../../selectors/balance-breakdown';
+import { selectCoreUxBalanceBreakdownEnabled } from '../../../selectors/balance-breakdown';
 import { useBalanceBreakdown } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
 import {
   hasBalanceSliceValue,
@@ -493,7 +493,7 @@ const CoinOverviewWithBalanceBreakdown = (props: CoinOverviewProps) => {
 
 export const CoinOverview = (props: CoinOverviewProps) => {
   const isBalanceBreakdownEnabled = useSelector(
-    selectHomepageBalanceBreakdownEnabled,
+    selectCoreUxBalanceBreakdownEnabled,
   );
   return isBalanceBreakdownEnabled ? (
     <CoinOverviewWithBalanceBreakdown {...props} />

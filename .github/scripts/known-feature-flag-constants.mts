@@ -59,9 +59,9 @@ const FILE_SOURCES: {
     exportName: 'ENABLE_DMK_FEATURE_FLAG',
   },
   {
-    key: 'HOMEPAGE_BALANCE_BREAKDOWN_FLAG_NAME',
+    key: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
     file: 'ui/selectors/balance-breakdown.ts',
-    exportName: 'HOMEPAGE_BALANCE_BREAKDOWN_FLAG_NAME',
+    exportName: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
   },
   {
     key: 'PAY_EXTENDED_FEATURE_FLAG',

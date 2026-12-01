@@ -2930,6 +2930,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  coreUxBalanceBreakdown: {
+    inProd: false,
+    name: 'coreUxBalanceBreakdown',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '0.0.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   coreUxHyperliquidConnectionBar: {
     inProd: true,
     name: 'coreUxHyperliquidConnectionBar',
@@ -3560,17 +3571,6 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
       '0x38': false,
       '0x531': true,
       '0x8f': true,
-    },
-    status: FeatureFlagStatus.Active,
-    type: FeatureFlagType.Remote,
-  },
-
-  homepageBalanceBreakdownEnabled: {
-    inProd: false,
-    name: 'homepageBalanceBreakdownEnabled',
-    productionDefault: {
-      enabled: false,
-      minimumVersion: '0.0.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

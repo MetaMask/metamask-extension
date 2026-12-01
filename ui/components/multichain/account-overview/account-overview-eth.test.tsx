@@ -147,7 +147,7 @@ describe('AccountOverviewEth', () => {
       {
         remoteFeatureFlags: {
           assetsDefiPositionsEnabled: true,
-          homepageBalanceBreakdownEnabled: true,
+          coreUxBalanceBreakdown: true,
         },
       },
     );

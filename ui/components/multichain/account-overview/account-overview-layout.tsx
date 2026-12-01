@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { TraceName, TraceOperation } from '#shared/lib/trace';
 import { TraceCoordinator } from '#ui/hooks/useTraceCoordinator';
 import { getSelectedAccountGroupNetworkGenerationKey } from '#ui/selectors/assets';
-import { selectHomepageBalanceBreakdownEnabled } from '#ui/selectors/balance-breakdown';
+import { selectCoreUxBalanceBreakdownEnabled } from '#ui/selectors/balance-breakdown';
 import { NetworkConnectionBanner } from '../../app/network-connection-banner';
 import { MoneyAccountBalance } from '../../app/money/money-account-balance';
 import { AssetsHaveLoadedProvider } from '../../app/assets/hooks/useAssetsHaveLoaded';
@@ -29,7 +29,7 @@ export const AccountOverviewLayout = ({
     getSelectedAccountGroupNetworkGenerationKey,
   );
   const isBalanceBreakdownEnabled = useSelector(
-    selectHomepageBalanceBreakdownEnabled,
+    selectCoreUxBalanceBreakdownEnabled,
   );
   const heroRef = useCallback((node: HTMLDivElement | null) => {
     if (node) {
