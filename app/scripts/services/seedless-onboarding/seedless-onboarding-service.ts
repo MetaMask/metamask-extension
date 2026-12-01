@@ -3,12 +3,17 @@ import { Mutex } from 'async-mutex';
 import { JsonRpcError } from '@metamask/rpc-errors';
 import type { PasskeyAuthenticationResponse } from '@metamask/passkey-controller';
 import {
+  EncAccountDataType,
   PasswordSyncInstruction,
   RecoveryError,
+  SecretType,
   SeedlessOnboardingControllerErrorMessage,
 } from '@metamask/seedless-onboarding-controller';
+import { add0x, hexToBytes } from '@metamask/utils';
 import { createSentryError } from '../../../../shared/lib/error';
 import { TraceName, TraceOperation } from '../../../../shared/lib/trace';
+import { runSeedlessOnboardingMigrations } from '../../lib/seedless-onboarding/run-migrations';
+import { convertMnemonicToWordlistIndices } from '../../lib/seedless-onboarding/mnemonic';
 import { SERVICE_NAME } from './constants';
 import type {
   SeedlessOnboardingServiceMessenger,
@@ -17,9 +22,13 @@ import type {
 } from './types';
 
 const MESSENGER_EXPOSED_METHODS = [
+  'addNewPrivateKeyBackup',
+  'addNewSeedPhraseBackup',
   'changePassword',
   'changePasswordWithPasskeyVerification',
   'checkIsSeedlessPasswordOutdated',
+  'createSeedPhraseBackup',
+  'syncKeyringEncryptionKey',
   'syncPasswordAndUnlockWallet',
 ] as const;
 
@@ -264,6 +273,192 @@ export class SeedlessOnboardingService {
   }
 
   /**
+   * Adds a new private key backup for the user
+   *
+   * If `syncWithSocial` is false, it will only update the local state,
+   * and not sync the private key to the server.
+   *
+   * @param privateKey - The privateKey from keyring.
+   * @param keyringId - The keyring id to add the private key backup to.
+   * @param syncWithSocial - whether to skip syncing with social login
+   */
+  async addNewPrivateKeyBackup(
+    privateKey: string,
+    keyringId: string,
+    syncWithSocial = true,
+  ): Promise<void> {
+    const privateKeyBytes = hexToBytes(add0x(privateKey));
+
+    if (syncWithSocial) {
+      await this.#seedlessOperationMutex.runExclusive(async () => {
+        try {
+          // Run data type migration before adding new secret data to ensure
+          // data consistency.
+          await runSeedlessOnboardingMigrations(this.#messenger);
+
+          await this.#messenger.call(
+            'SeedlessOnboardingController:addNewSecretData',
+            privateKeyBytes,
+            EncAccountDataType.ImportedPrivateKey,
+            { keyringId },
+          );
+        } catch (error) {
+          log.error('Error adding new private key backup', error);
+          throw error;
+        }
+      });
+    } else {
+      // Do not sync the seed phrase to the server, only update the local state
+      this.#messenger.call(
+        'SeedlessOnboardingController:updateBackupMetadataState',
+        {
+          keyringId,
+          data: privateKeyBytes,
+          type: SecretType.PrivateKey,
+        },
+      );
+    }
+  }
+
+  /**
+   * Adds a new seed phrase backup for the user.
+   *
+   * If `syncWithSocial` is false, it will only update the local state,
+   * and not sync the seed phrase to the server.
+   *
+   * @param mnemonic - The mnemonic to derive the seed phrase from.
+   * @param keyringId - The keyring id of the backup seed phrase.
+   * @param syncWithSocial - whether to skip syncing with social login
+   */
+  async addNewSeedPhraseBackup(
+    mnemonic: string,
+    keyringId: string,
+    syncWithSocial = true,
+  ): Promise<void> {
+    const seedPhraseAsBuffer = Buffer.from(mnemonic, 'utf8');
+    const seedPhraseAsUint8Array =
+      convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
+
+    if (syncWithSocial) {
+      await this.#seedlessOperationMutex.runExclusive(async () => {
+        let addNewSeedPhraseBackupSuccess = false;
+        try {
+          this.#messenger.call('SentryTracingService:bufferedTrace', {
+            name: TraceName.OnboardingAddSrp,
+            op: TraceOperation.OnboardingSecurityOp,
+          });
+
+          // Run data type migration before adding new SRP to ensure data consistency.
+          await runSeedlessOnboardingMigrations(this.#messenger);
+
+          await this.#messenger.call(
+            'SeedlessOnboardingController:addNewSecretData',
+            seedPhraseAsUint8Array,
+            EncAccountDataType.ImportedSrp,
+            {
+              keyringId,
+            },
+          );
+          addNewSeedPhraseBackupSuccess = true;
+        } catch (err) {
+          this.#messenger.captureException?.(
+            createSentryError(TraceName.OnboardingAddSrpError, err),
+          );
+
+          throw err;
+        } finally {
+          this.#messenger.call('SentryTracingService:bufferedEndTrace', {
+            name: TraceName.OnboardingAddSrp,
+            data: { success: addNewSeedPhraseBackupSuccess },
+          });
+        }
+      });
+    } else {
+      // Do not sync the seed phrase to the server, only update the local state
+      this.#messenger.call(
+        'SeedlessOnboardingController:updateBackupMetadataState',
+        {
+          keyringId,
+          data: seedPhraseAsUint8Array,
+          type: SecretType.Mnemonic,
+        },
+      );
+    }
+  }
+
+  /**
+   * Creates a PRIMARY seed phrase backup for the user.
+   *
+   * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
+   * Save the encrypted seed phrase in the metadata store.
+   *
+   * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
+   * backups, so a separate `setMigrationVersion` call is unnecessary.
+   *
+   * @param password - The user's password.
+   * @param encodedSeedPhrase - The seed phrase to backup.
+   * @param keyringId - The keyring id of the backup seed phrase.
+   */
+  async createSeedPhraseBackup(
+    password: string,
+    encodedSeedPhrase: number[],
+    keyringId: string,
+  ): Promise<void> {
+    let createSeedPhraseBackupSuccess = false;
+    try {
+      this.#messenger.call('SentryTracingService:bufferedTrace', {
+        name: TraceName.OnboardingCreateKeyAndBackupSrp,
+        op: TraceOperation.OnboardingSecurityOp,
+      });
+      const seedPhraseAsBuffer = Buffer.from(encodedSeedPhrase);
+      const seedPhrase = convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
+
+      await this.#messenger.call(
+        'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
+        password,
+        seedPhrase,
+        keyringId,
+      );
+      createSeedPhraseBackupSuccess = true;
+
+      await this.syncKeyringEncryptionKey();
+    } catch (error) {
+      this.#messenger.captureException?.(
+        createSentryError(
+          TraceName.OnboardingCreateKeyAndBackupSrpError,
+          error,
+        ),
+      );
+
+      log.error('[createSeedPhraseBackup] error', error);
+      throw error;
+    } finally {
+      this.#messenger.call('SentryTracingService:bufferedEndTrace', {
+        name: TraceName.OnboardingCreateKeyAndBackupSrp,
+        data: { success: createSeedPhraseBackupSuccess },
+      });
+    }
+  }
+
+  /**
+   * Stores the current keyring encryption key in the Seedless onboarding
+   * controller state.
+   *
+   * The recovery coordinator is responsible for lifecycle advancement and
+   * verifying any remote synchronization after this local state update.
+   */
+  async syncKeyringEncryptionKey(): Promise<void> {
+    // store the keyring encryption key in the seedless onboarding controller
+    const keyringEncryptionKey = await this.#messenger.call(
+      'KeyringController:exportEncryptionKey',
+    );
+    await this.#messenger.call(
+      'SeedlessOnboardingController:storeKeyringEncryptionKey',
+      keyringEncryptionKey,
+    );
+  }
+
+  /**
    * Changes the password for a Social Login wallet.
    *
    * The remote Seedless password is changed first. The local Keyring is then
@@ -494,9 +689,7 @@ export class SeedlessOnboardingService {
     await this.#messenger.call(
       'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
     );
-    await this.#messenger.call(
-      'LegacyBackgroundApiService:syncKeyringEncryptionKey',
-    );
+    await this.syncKeyringEncryptionKey();
 
     await this.#messenger.call(
       'SeedlessOnboardingController:completePasswordChange',

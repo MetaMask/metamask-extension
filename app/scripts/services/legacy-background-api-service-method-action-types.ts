@@ -531,20 +531,6 @@ export type LegacyBackgroundApiServiceSetLockedAction = {
 };
 
 /**
- * Stores the current keyring encryption key in the Seedless onboarding
- * controller state.
- *
- * The recovery coordinator is responsible for lifecycle advancement and
- * verifying any remote synchronization after this local state update.
- *
- * @returns
- */
-export type LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction = {
-  type: `LegacyBackgroundApiService:syncKeyringEncryptionKey`;
-  handler: LegacyBackgroundApiService['syncKeyringEncryptionKey'];
-};
-
-/**
  * Verifies the password and exports the private key for the given account.
  *
  * @param address - The address of the account to export.
@@ -820,24 +806,6 @@ export type LegacyBackgroundApiServiceCaptureTestErrorAction = {
 export type LegacyBackgroundApiServiceThrowTestErrorAction = {
   type: `LegacyBackgroundApiService:throwTestError`;
   handler: LegacyBackgroundApiService['throwTestError'];
-};
-
-/**
- * Creates a PRIMARY seed phrase backup for the user.
- *
- * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
- * Save the encrypted seed phrase in the metadata store.
- *
- * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
- * backups, so a separate `setMigrationVersion` call is unnecessary.
- *
- * @param password - The user's password.
- * @param encodedSeedPhrase - The seed phrase to backup.
- * @param keyringId - The keyring id of the backup seed phrase.
- */
-export type LegacyBackgroundApiServiceCreateSeedPhraseBackupAction = {
-  type: `LegacyBackgroundApiService:createSeedPhraseBackup`;
-  handler: LegacyBackgroundApiService['createSeedPhraseBackup'];
 };
 
 /**
@@ -1176,7 +1144,6 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceExportSeedPhraseWithPasskeyAction
   | LegacyBackgroundApiServiceUnlockWithPasskeyAction
   | LegacyBackgroundApiServiceSetLockedAction
-  | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | LegacyBackgroundApiServiceExportAccountAction
   | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
@@ -1199,7 +1166,6 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceUnlockHardwareWalletAccountAction
   | LegacyBackgroundApiServiceCaptureTestErrorAction
   | LegacyBackgroundApiServiceThrowTestErrorAction
-  | LegacyBackgroundApiServiceCreateSeedPhraseBackupAction
   | LegacyBackgroundApiServiceSyncSeedPhrasesAction
   | LegacyBackgroundApiServiceCreateNewVaultAndKeychainAction
   | LegacyBackgroundApiServiceCreateNewVaultAndGetSeedPhraseAction

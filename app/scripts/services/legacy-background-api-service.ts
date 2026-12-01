@@ -33,12 +33,10 @@ import {
   NetworkEnablementControllerStateChangeEvent,
 } from '@metamask/network-enablement-controller';
 import {
-  add0x,
   bytesToHex,
   CaipAccountId,
   CaipChainId,
   Hex,
-  hexToBytes,
   Json,
   NonEmptyArray,
   parseCaipAccountId,
@@ -46,7 +44,6 @@ import {
   toCaipAccountId,
 } from '@metamask/utils';
 import { Mutex } from 'async-mutex';
-import { wordlist } from '@metamask/scure-bip39/dist/wordlists/english';
 import {
   BtcAccountType,
   EthAccountType,
@@ -58,7 +55,6 @@ import {
   AccountImportStrategy,
   KeyringControllerAddNewKeyringAction,
   KeyringControllerExportAccountAction,
-  KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
@@ -160,21 +156,15 @@ import {
 import { SmartTransactionsControllerWipeSmartTransactionsAction } from '@metamask/smart-transactions-controller';
 import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-status-controller';
 import {
-  EncAccountDataType,
   InvalidPrimarySecretDataTypeError,
   RecoveryError,
   SecretMetadata,
   SecretType,
-  SeedlessOnboardingControllerAddNewSecretDataAction,
   SeedlessOnboardingControllerClearStateAction,
-  SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
   SeedlessOnboardingControllerFetchAllSecretDataAction,
   SeedlessOnboardingControllerRestoreVaultWithPasswordAction,
   SeedlessOnboardingControllerGetSecretDataBackupStateAction,
-  SeedlessOnboardingControllerGetStateAction,
-  SeedlessOnboardingControllerRunMigrationsAction,
   SeedlessOnboardingControllerSetLockedAction,
-  SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction,
   SeedlessOnboardingControllerSubmitPasswordAction,
   SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
 } from '@metamask/seedless-onboarding-controller';
@@ -362,7 +352,6 @@ import {
 import { checkGmxHasReferralCode } from '../lib/defi-referrals/referral-onchain-check';
 import { checkHyperliquidHasReferralCode } from '../lib/defi-referrals/referral-api-check';
 import { ReferralTriggerType } from '../lib/defi-referrals/createDefiReferralMiddleware';
-import { runSeedlessOnboardingMigrations } from '../lib/seedless-onboarding/run-migrations';
 import { createSentryError } from '../../../shared/lib/error';
 import {
   encodeDisabledDelegationsCheck,
@@ -405,6 +394,7 @@ import {
   LatticeCreateAccountOptions,
 } from '../lib/offscreen-bridge/lattice-keyring-v2';
 import { prependZero } from '../../../shared/lib/string-utils';
+import { convertMnemonicToWordlistIndices } from '../lib/seedless-onboarding/mnemonic';
 import type {
   SentryTracingServiceBufferedEndTraceAction,
   SentryTracingServiceBufferedTraceAction,
@@ -412,6 +402,11 @@ import type {
   SentryTracingServiceTrackTracesAfterMetricsOptInAction,
 } from './sentry/sentry-tracing-service-method-action-types';
 import { LegacyBackgroundApiServiceMethodActions } from './legacy-background-api-service-method-action-types';
+import type {
+  SeedlessOnboardingServiceAddNewPrivateKeyBackupAction,
+  SeedlessOnboardingServiceAddNewSeedPhraseBackupAction,
+  SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction,
+} from './seedless-onboarding/seedless-onboarding-service-method-action-types';
 
 const serviceName = 'LegacyBackgroundApiService';
 
@@ -499,7 +494,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'createNewVaultAndGetSeedPhrase',
   'createNewVaultAndKeychain',
   'createNewVaultAndRestore',
-  'createSeedPhraseBackup',
   'decodeTransactionData',
   'discoverAndCreateAccounts',
   'estimateGas',
@@ -562,7 +556,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'setPermittedChains',
   'setSelectedInternalAccount',
   'submitPasswordOrEncryptionKey',
-  'syncKeyringEncryptionKey',
   'syncSeedPhrases',
   'throwTestError',
   'toggleExternalServices',
@@ -638,7 +631,6 @@ type AllowedActions =
   | GasFeeControllerEnableNonRPCGasFeeApisAction
   | KeyringControllerAddNewKeyringAction
   | KeyringControllerExportAccountAction
-  | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
@@ -715,18 +707,16 @@ type AllowedActions =
   | PreferencesControllerSetPasswordForgottenAction
   | PreferencesControllerToggleExternalServicesAction
   | RemoteFeatureFlagControllerGetStateAction
-  | SeedlessOnboardingControllerAddNewSecretDataAction
   | SeedlessOnboardingControllerClearStateAction
-  | SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction
   | SeedlessOnboardingControllerFetchAllSecretDataAction
   | SeedlessOnboardingControllerRestoreVaultWithPasswordAction
   | SeedlessOnboardingControllerGetSecretDataBackupStateAction
-  | SeedlessOnboardingControllerGetStateAction
-  | SeedlessOnboardingControllerRunMigrationsAction
   | SeedlessOnboardingControllerSetLockedAction
-  | SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction
   | SeedlessOnboardingControllerSubmitPasswordAction
   | SeedlessOnboardingControllerUpdateBackupMetadataStateAction
+  | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
+  | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
+  | SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction
   | GetSignatureState
   | ShieldControllerClearStateAction
   | ShieldControllerStartAction
@@ -2067,7 +2057,8 @@ export class LegacyBackgroundApiService {
 
       try {
         // if social backup is requested, add the seed phrase backup
-        await this.#addNewPrivateKeyBackup(
+        await this.#messenger.call(
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
           privateKeyFromKeyring,
           keyringId,
           shouldCreateSocialBackup,
@@ -2098,54 +2089,6 @@ export class LegacyBackgroundApiService {
           `No account found for address: ${importedAccountAddress}`,
         );
       }
-    }
-  }
-
-  /**
-   * Adds a new private key backup for the user
-   *
-   * If `syncWithSocial` is false, it will only update the local state,
-   * and not sync the private key to the server.
-   *
-   * @param privateKey - The privateKey from keyring.
-   * @param keyringId - The keyring id to add the private key backup to.
-   * @param syncWithSocial - whether to skip syncing with social login
-   */
-  async #addNewPrivateKeyBackup(
-    privateKey: string,
-    keyringId: string,
-    syncWithSocial = true,
-  ): Promise<void> {
-    const privateKeyBytes = hexToBytes(add0x(privateKey));
-
-    if (syncWithSocial) {
-      await this.#seedlessOperationMutex.runExclusive(async () => {
-        try {
-          // Run data type migration before adding new secret data to ensure
-          // data consistency.
-          await runSeedlessOnboardingMigrations(this.#messenger);
-
-          await this.#messenger.call(
-            'SeedlessOnboardingController:addNewSecretData',
-            privateKeyBytes,
-            EncAccountDataType.ImportedPrivateKey,
-            { keyringId },
-          );
-        } catch (error) {
-          log.error('Error adding new private key backup', error);
-          throw error;
-        }
-      });
-    } else {
-      // Do not sync the seed phrase to the server, only update the local state
-      this.#messenger.call(
-        'SeedlessOnboardingController:updateBackupMetadataState',
-        {
-          keyringId,
-          data: privateKeyBytes,
-          type: SecretType.PrivateKey,
-        },
-      );
     }
   }
 
@@ -2380,26 +2323,6 @@ export class LegacyBackgroundApiService {
     } finally {
       releaseVaultMutex();
     }
-  }
-
-  /**
-   * Stores the current keyring encryption key in the Seedless onboarding
-   * controller state.
-   *
-   * The recovery coordinator is responsible for lifecycle advancement and
-   * verifying any remote synchronization after this local state update.
-   *
-   * @returns
-   */
-  async syncKeyringEncryptionKey(): Promise<void> {
-    // store the keyring encryption key in the seedless onboarding controller
-    const keyringEncryptionKey = await this.#messenger.call(
-      'KeyringController:exportEncryptionKey',
-    );
-    await this.#messenger.call(
-      'SeedlessOnboardingController:storeKeyringEncryptionKey',
-      keyringEncryptionKey,
-    );
   }
 
   /**
@@ -3473,61 +3396,6 @@ export class LegacyBackgroundApiService {
    * @returns `true` if the transaction relay supports the chain, `false` otherwise.
    */
   /**
-   * Creates a PRIMARY seed phrase backup for the user.
-   *
-   * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
-   * Save the encrypted seed phrase in the metadata store.
-   *
-   * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
-   * backups, so a separate `setMigrationVersion` call is unnecessary.
-   *
-   * @param password - The user's password.
-   * @param encodedSeedPhrase - The seed phrase to backup.
-   * @param keyringId - The keyring id of the backup seed phrase.
-   */
-  async createSeedPhraseBackup(
-    password: string,
-    encodedSeedPhrase: number[],
-    keyringId: string,
-  ): Promise<void> {
-    let createSeedPhraseBackupSuccess = false;
-    try {
-      this.#messenger.call('SentryTracingService:bufferedTrace', {
-        name: TraceName.OnboardingCreateKeyAndBackupSrp,
-        op: TraceOperation.OnboardingSecurityOp,
-      });
-      const seedPhraseAsBuffer = Buffer.from(encodedSeedPhrase);
-      const seedPhrase =
-        this.#convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
-
-      await this.#messenger.call(
-        'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
-        password,
-        seedPhrase,
-        keyringId,
-      );
-      createSeedPhraseBackupSuccess = true;
-
-      await this.syncKeyringEncryptionKey();
-    } catch (error) {
-      this.#messenger.captureException?.(
-        createSentryError(
-          TraceName.OnboardingCreateKeyAndBackupSrpError,
-          error,
-        ),
-      );
-
-      log.error('[createSeedPhraseBackup] error', error);
-      throw error;
-    } finally {
-      this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-        name: TraceName.OnboardingCreateKeyAndBackupSrp,
-        data: { success: createSeedPhraseBackupSuccess },
-      });
-    }
-  }
-
-  /**
    * Fetches all backed-up Secret Data (SRPs and Private keys) from the server.
    *
    * @param password - The user's password.
@@ -3624,72 +3492,6 @@ export class LegacyBackgroundApiService {
       );
 
       throw error;
-    }
-  }
-
-  /**
-   * Adds a new seed phrase backup for the user.
-   *
-   * If `syncWithSocial` is false, it will only update the local state,
-   * and not sync the seed phrase to the server.
-   *
-   * @param mnemonic - The mnemonic to derive the seed phrase from.
-   * @param keyringId - The keyring id of the backup seed phrase.
-   * @param syncWithSocial - whether to skip syncing with social login
-   */
-  async addNewSeedPhraseBackup(
-    mnemonic: string,
-    keyringId: string,
-    syncWithSocial = true,
-  ): Promise<void> {
-    const seedPhraseAsBuffer = Buffer.from(mnemonic, 'utf8');
-    const seedPhraseAsUint8Array =
-      this.#convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
-
-    if (syncWithSocial) {
-      await this.#seedlessOperationMutex.runExclusive(async () => {
-        let addNewSeedPhraseBackupSuccess = false;
-        try {
-          this.#messenger.call('SentryTracingService:bufferedTrace', {
-            name: TraceName.OnboardingAddSrp,
-            op: TraceOperation.OnboardingSecurityOp,
-          });
-
-          // Run data type migration before adding new SRP to ensure data consistency.
-          await runSeedlessOnboardingMigrations(this.#messenger);
-
-          await this.#messenger.call(
-            'SeedlessOnboardingController:addNewSecretData',
-            seedPhraseAsUint8Array,
-            EncAccountDataType.ImportedSrp,
-            {
-              keyringId,
-            },
-          );
-          addNewSeedPhraseBackupSuccess = true;
-        } catch (err) {
-          this.#messenger.captureException?.(
-            createSentryError(TraceName.OnboardingAddSrpError, err),
-          );
-
-          throw err;
-        } finally {
-          this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-            name: TraceName.OnboardingAddSrp,
-            data: { success: addNewSeedPhraseBackupSuccess },
-          });
-        }
-      });
-    } else {
-      // Do not sync the seed phrase to the server, only update the local state
-      this.#messenger.call(
-        'SeedlessOnboardingController:updateBackupMetadataState',
-        {
-          keyringId,
-          data: seedPhraseAsUint8Array,
-          type: SecretType.Mnemonic,
-        },
-      );
     }
   }
 
@@ -3952,7 +3754,7 @@ export class LegacyBackgroundApiService {
         'MultichainAccountService:createMultichainAccountWallet',
         {
           type: 'import',
-          mnemonic: this.#convertMnemonicToWordlistIndices(
+          mnemonic: convertMnemonicToWordlistIndices(
             Buffer.from(mnemonic, 'utf8'),
           ),
         },
@@ -3973,7 +3775,8 @@ export class LegacyBackgroundApiService {
       if (isSocialLoginFlow) {
         try {
           // if social backup is requested, add the seed phrase backup
-          await this.addNewSeedPhraseBackup(
+          await this.#messenger.call(
+            'SeedlessOnboardingService:addNewSeedPhraseBackup',
             mnemonic,
             id,
             shouldCreateSocialBackup,
@@ -4206,7 +4009,7 @@ export class LegacyBackgroundApiService {
 
       // create new vault
       const seedPhraseAsUint8Array =
-        this.#convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
+        convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
 
       const { entropySource: id } = await this.#messenger.call(
         'MultichainAccountService:createMultichainAccountWallet',
@@ -4272,26 +4075,14 @@ export class LegacyBackgroundApiService {
             },
           );
 
-          await this.syncKeyringEncryptionKey();
+          await this.#messenger.call(
+            'SeedlessOnboardingService:syncKeyringEncryptionKey',
+          );
         }
       }
     } finally {
       releaseLock();
     }
-  }
-
-  /**
-   * Encodes a BIP-39 mnemonic as the indices of words in the English BIP-39 wordlist.
-   *
-   * @param mnemonic - The BIP-39 mnemonic.
-   * @returns The Unicode code points for the seed phrase formed from the words in the wordlist.
-   */
-  #convertMnemonicToWordlistIndices(mnemonic: Buffer): Uint8Array {
-    const indices = mnemonic
-      .toString()
-      .split(' ')
-      .map((word) => wordlist.indexOf(word));
-    return new Uint8Array(new Uint16Array(indices).buffer);
   }
 
   async isRelaySupported(chainId: Hex): Promise<boolean> {

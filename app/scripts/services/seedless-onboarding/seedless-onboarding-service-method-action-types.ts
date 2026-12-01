@@ -68,10 +68,74 @@ export type SeedlessOnboardingServiceChangePasswordWithPasskeyVerificationAction
   };
 
 /**
+ * Adds a new private key backup for the user
+ *
+ * If `syncWithSocial` is false, it will only update the local state,
+ * and not sync the private key to the server.
+ *
+ * @param privateKey - The privateKey from keyring.
+ * @param keyringId - The keyring id to add the private key backup to.
+ * @param syncWithSocial - whether to skip syncing with social login
+ */
+export type SeedlessOnboardingServiceAddNewPrivateKeyBackupAction = {
+  type: `SeedlessOnboardingService:addNewPrivateKeyBackup`;
+  handler: SeedlessOnboardingService['addNewPrivateKeyBackup'];
+};
+
+/**
+ * Adds a new seed phrase backup for the user.
+ *
+ * If `syncWithSocial` is false, it will only update the local state,
+ * and not sync the seed phrase to the server.
+ *
+ * @param mnemonic - The mnemonic to derive the seed phrase from.
+ * @param keyringId - The keyring id of the backup seed phrase.
+ * @param syncWithSocial - whether to skip syncing with social login
+ */
+export type SeedlessOnboardingServiceAddNewSeedPhraseBackupAction = {
+  type: `SeedlessOnboardingService:addNewSeedPhraseBackup`;
+  handler: SeedlessOnboardingService['addNewSeedPhraseBackup'];
+};
+
+/**
+ * Creates a PRIMARY seed phrase backup for the user.
+ *
+ * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
+ * Save the encrypted seed phrase in the metadata store.
+ *
+ * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
+ * backups, so a separate `setMigrationVersion` call is unnecessary.
+ *
+ * @param password - The user's password.
+ * @param encodedSeedPhrase - The seed phrase to backup.
+ * @param keyringId - The keyring id of the backup seed phrase.
+ */
+export type SeedlessOnboardingServiceCreateSeedPhraseBackupAction = {
+  type: `SeedlessOnboardingService:createSeedPhraseBackup`;
+  handler: SeedlessOnboardingService['createSeedPhraseBackup'];
+};
+
+/**
+ * Stores the current keyring encryption key in the Seedless onboarding
+ * controller state.
+ *
+ * The recovery coordinator is responsible for lifecycle advancement and
+ * verifying any remote synchronization after this local state update.
+ */
+export type SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction = {
+  type: `SeedlessOnboardingService:syncKeyringEncryptionKey`;
+  handler: SeedlessOnboardingService['syncKeyringEncryptionKey'];
+};
+
+/**
  * Union of all SeedlessOnboardingService action types.
  */
 export type SeedlessOnboardingServiceMethodActions =
   | SeedlessOnboardingServiceCheckIsSeedlessPasswordOutdatedAction
   | SeedlessOnboardingServiceSyncPasswordAndUnlockWalletAction
   | SeedlessOnboardingServiceChangePasswordAction
-  | SeedlessOnboardingServiceChangePasswordWithPasskeyVerificationAction;
+  | SeedlessOnboardingServiceChangePasswordWithPasskeyVerificationAction
+  | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
+  | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
+  | SeedlessOnboardingServiceCreateSeedPhraseBackupAction
+  | SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction;

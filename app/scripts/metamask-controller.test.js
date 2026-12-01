@@ -1142,7 +1142,7 @@ describe('MetaMaskController', () => {
 
         const syncKeyringEncryptionKey = jest
           .spyOn(
-            metamaskController.legacyBackgroundApiService,
+            metamaskController.messengerClientsByName.SeedlessOnboardingService,
             'syncKeyringEncryptionKey',
           )
           .mockResolvedValue();
@@ -1152,7 +1152,7 @@ describe('MetaMaskController', () => {
             password,
           );
 
-        await metamaskController.legacyBackgroundApiService.createSeedPhraseBackup(
+        await metamaskController.messengerClientsByName.SeedlessOnboardingService.createSeedPhraseBackup(
           password,
           mockEncodedSeedPhrase,
           primaryKeyring.metadata.id,
@@ -4457,7 +4457,7 @@ describe('MetaMaskController', () => {
           'debris dizzy just program just float decrease vacant alarm reduce speak stadium';
         const mockKeyringId = 'test-keyring-id';
 
-        await metamaskController.legacyBackgroundApiService.addNewSeedPhraseBackup(
+        await metamaskController.messengerClientsByName.SeedlessOnboardingService.addNewSeedPhraseBackup(
           mockMnemonic,
           mockKeyringId,
           true,

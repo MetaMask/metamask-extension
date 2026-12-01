@@ -1,20 +1,27 @@
 import type { Messenger } from '@metamask/messenger';
 import type {
   KeyringControllerChangePasswordAction,
+  KeyringControllerExportEncryptionKeyAction,
   KeyringControllerGetStateAction,
   KeyringControllerVerifyPasswordAction,
 } from '@metamask/keyring-controller';
 import type { PasskeyControllerChangePasswordWithPasskeyVerificationAction } from '@metamask/passkey-controller';
 import type {
+  SeedlessOnboardingControllerAddNewSecretDataAction,
   SeedlessOnboardingControllerChangePasswordAction,
   SeedlessOnboardingControllerCompletePasswordChangeAction,
+  SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
+  SeedlessOnboardingControllerGetStateAction,
   SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction,
   SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction,
   SeedlessOnboardingControllerMarkPasswordChangeKeySyncPendingAction,
   SeedlessOnboardingControllerReconcilePasswordAction,
   SeedlessOnboardingControllerResolvePasswordSyncStateAction,
   SeedlessOnboardingControllerRevokePendingRefreshTokensAction,
+  SeedlessOnboardingControllerRunMigrationsAction,
   SeedlessOnboardingControllerSetLockedAction,
+  SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction,
+  SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
 } from '@metamask/seedless-onboarding-controller';
 import type { OnboardingControllerGetIsSocialLoginFlowAction } from '../../controllers/onboarding-method-action-types';
 import type { OnboardingControllerGetStateAction } from '../../controllers/onboarding';
@@ -25,7 +32,6 @@ import type {
 import type {
   LegacyBackgroundApiServiceSetLockedAction,
   LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction,
-  LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction,
 } from '../legacy-background-api-service-method-action-types';
 import type { SeedlessOnboardingServiceMethodActions } from './seedless-onboarding-service-method-action-types';
 import type { SERVICE_NAME } from './constants';
@@ -37,25 +43,31 @@ export type ServiceName = typeof SERVICE_NAME;
  */
 export type AllowedActions =
   | KeyringControllerChangePasswordAction
+  | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerGetStateAction
   | KeyringControllerVerifyPasswordAction
   | LegacyBackgroundApiServiceSetLockedAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
-  | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | OnboardingControllerGetIsSocialLoginFlowAction
   | OnboardingControllerGetStateAction
   | PasskeyControllerChangePasswordWithPasskeyVerificationAction
   | SentryTracingServiceBufferedEndTraceAction
   | SentryTracingServiceBufferedTraceAction
+  | SeedlessOnboardingControllerAddNewSecretDataAction
   | SeedlessOnboardingControllerChangePasswordAction
   | SeedlessOnboardingControllerCompletePasswordChangeAction
+  | SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction
+  | SeedlessOnboardingControllerGetStateAction
   | SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction
   | SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction
   | SeedlessOnboardingControllerMarkPasswordChangeKeySyncPendingAction
   | SeedlessOnboardingControllerReconcilePasswordAction
   | SeedlessOnboardingControllerResolvePasswordSyncStateAction
   | SeedlessOnboardingControllerRevokePendingRefreshTokensAction
-  | SeedlessOnboardingControllerSetLockedAction;
+  | SeedlessOnboardingControllerRunMigrationsAction
+  | SeedlessOnboardingControllerSetLockedAction
+  | SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction
+  | SeedlessOnboardingControllerUpdateBackupMetadataStateAction;
 
 /**
  * Events that this service is allowed to subscribe to.

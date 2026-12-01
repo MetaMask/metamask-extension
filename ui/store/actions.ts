@@ -1259,7 +1259,7 @@ export async function createSeedPhraseBackup(
 ): Promise<void> {
   const encodedSeedPhrase = encodeSeedPhraseForBackground(seedPhrase);
   await submitRequestToBackground(
-    'LegacyBackgroundApiService:createSeedPhraseBackup',
+    'SeedlessOnboardingService:createSeedPhraseBackup',
     [password, encodedSeedPhrase, keyringId],
   );
 }

@@ -34,7 +34,6 @@
   "legacyBackgroundApiServiceMethods": [
     "acceptPermissionsRequest",
     "addNetwork",
-    "addNewSeedPhraseBackup",
     "addPermittedAccount",
     "addPermittedAccounts",
     "addPermittedChain",
@@ -55,7 +54,6 @@
     "createNewVaultAndGetSeedPhrase",
     "createNewVaultAndKeychain",
     "createNewVaultAndRestore",
-    "createSeedPhraseBackup",
     "decodeTransactionData",
     "discoverAndCreateAccounts",
     "estimateGas",
@@ -117,7 +115,6 @@
     "setPermittedChains",
     "setSelectedInternalAccount",
     "submitPasswordOrEncryptionKey",
-    "syncKeyringEncryptionKey",
     "syncSeedPhrases",
     "throwTestError",
     "toggleExternalServices",

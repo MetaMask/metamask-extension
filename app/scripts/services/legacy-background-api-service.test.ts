@@ -22,8 +22,6 @@ import {
   TransactionMeta,
 } from '@metamask/transaction-controller';
 import {
-  add0x,
-  hexToBytes,
   parseCaipChainId,
   toCaipAccountId,
   type Hex,
@@ -33,10 +31,7 @@ import {
   NetworkConfiguration,
 } from '@metamask/network-controller';
 import { NetworkEnablementControllerState } from '@metamask/network-enablement-controller';
-import {
-  EncAccountDataType,
-  SecretType,
-} from '@metamask/seedless-onboarding-controller';
+import { SecretType } from '@metamask/seedless-onboarding-controller';
 import {
   BtcAccountType,
   EthAccountType,
@@ -62,7 +57,6 @@ import { Category, ErrorCode, Severity } from '@metamask/hw-wallet-sdk';
 import { SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES } from '../../../shared/constants/app';
 import { HardwareDeviceNames } from '../../../shared/constants/hardware-wallets';
 import { MetaMetricsEventCategory } from '../../../shared/constants/metametrics';
-import { createSentryError } from '../../../shared/lib/error';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
@@ -3156,27 +3150,13 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:addNewSecretData',
-          jest.fn(),
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
+          jest.fn().mockResolvedValue(undefined),
         );
 
         rootMessenger.registerActionHandler(
           'AccountsController:setSelectedAccount',
           jest.fn(),
-        );
-
-        const runMigrationsHandler = jest.fn().mockResolvedValue(false);
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:runMigrations',
-          runMigrationsHandler,
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:getState',
-          jest.fn().mockReturnValue({ migrationVersion: 0 }),
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -3195,18 +3175,11 @@ describe('LegacyBackgroundApiService', () => {
           expect.any(Function),
         );
 
-        // Migrations run before adding the new secret data.
-        expect(runMigrationsHandler).toHaveBeenCalledTimes(1);
-
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:addNewSecretData',
-          hexToBytes(
-            add0x(
-              '0000000000000000000000000000000000000000000000000000000000000001',
-            ),
-          ),
-          EncAccountDataType.ImportedPrivateKey,
-          { keyringId: 'foo' },
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
+          '0000000000000000000000000000000000000000000000000000000000000001',
+          'foo',
+          true,
         );
 
         expect(callSpy).toHaveBeenCalledWith(
@@ -3251,7 +3224,7 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
-    it('throws an error if it fails to add new secret data for a social login account', async () => {
+    it('throws an error if the private key backup fails for a social login account', async () => {
       const mockError = new Error('Failed to add new secret data');
 
       await withService(async ({ rootMessenger, serviceMessenger }) => {
@@ -3287,19 +3260,13 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:addNewSecretData',
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
           jest.fn().mockRejectedValue(mockError),
         );
 
         rootMessenger.registerActionHandler(
           'KeyringController:removeAccount',
           jest.fn(),
-        );
-
-        // Onboarding is not yet complete, so migrations are skipped.
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: false }),
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -3319,7 +3286,7 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
-    it('does not sync with server if shouldCreateSocialBackup is false', async () => {
+    it('passes shouldCreateSocialBackup to the private key backup', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
         rootMessenger.registerActionHandler(
           'KeyringController:importAccountWithStrategy',
@@ -3353,7 +3320,7 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:updateBackupMetadataState',
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
           jest.fn(),
         );
 
@@ -3374,27 +3341,10 @@ describe('LegacyBackgroundApiService', () => {
         ).resolves.toBeUndefined();
 
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:updateBackupMetadataState',
-          {
-            keyringId: 'foo',
-            data: hexToBytes(
-              add0x(
-                '0000000000000000000000000000000000000000000000000000000000000001',
-              ),
-            ),
-            type: SecretType.PrivateKey,
-          },
-        );
-
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingController:addNewSecretData',
-          hexToBytes(
-            add0x(
-              '0000000000000000000000000000000000000000000000000000000000000001',
-            ),
-          ),
-          SecretType.PrivateKey,
-          { keyringId: 'foo' },
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
+          '0000000000000000000000000000000000000000000000000000000000000001',
+          'foo',
+          false,
         );
       });
     });
@@ -4335,37 +4285,6 @@ describe('LegacyBackgroundApiService', () => {
         expect(callSpy).not.toHaveBeenCalledWith(
           'AppStateController:setPasskeyAutoUnlockSuppressed',
           true,
-        );
-      });
-    });
-  });
-
-  describe('syncKeyringEncryptionKey', () => {
-    it('stores the keyring encryption key in the seedless onboarding controller', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncKeyringEncryptionKey',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:exportEncryptionKey',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'encryption-key',
         );
       });
     });
@@ -5454,61 +5373,6 @@ describe('LegacyBackgroundApiService', () => {
     });
   });
 
-  describe('createSeedPhraseBackup', () => {
-    const mnemonic =
-      'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
-    const encodedSeedPhrase = Array.from(
-      Buffer.from(mnemonic, 'utf8').values(),
-    );
-
-    it('captures the error and rethrows when backup creation fails', async () => {
-      await withService(
-        async ({ rootMessenger, service, serviceMessenger }) => {
-          const error = new Error('backup failed');
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
-            jest.fn().mockRejectedValue(error),
-          );
-
-          const captureExceptionSpy = jest.spyOn(
-            serviceMessenger,
-            'captureException',
-          );
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await expect(
-            service.createSeedPhraseBackup(
-              'password',
-              encodedSeedPhrase,
-              'keyring-id',
-            ),
-          ).rejects.toThrow('backup failed');
-
-          expect(captureExceptionSpy).toHaveBeenCalledWith(
-            createSentryError(
-              TraceName.OnboardingCreateKeyAndBackupSrpError,
-              error,
-            ),
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            {
-              name: TraceName.OnboardingCreateKeyAndBackupSrp,
-              op: TraceOperation.OnboardingSecurityOp,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingCreateKeyAndBackupSrp,
-              data: { success: false },
-            },
-          );
-        },
-      );
-    });
-  });
-
   describe('createNewVaultAndKeychain', () => {
     it('clears wallet state when a wallet reset is in progress', async () => {
       await withService(async ({ rootMessenger, service }) => {
@@ -5642,55 +5506,6 @@ describe('LegacyBackgroundApiService', () => {
             {
               name: TraceName.OnboardingFetchSrps,
               data: { success: true },
-            },
-          );
-        },
-      );
-    });
-  });
-
-  describe('addNewSeedPhraseBackup', () => {
-    const mnemonic =
-      'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
-
-    it('captures the error and rethrows when adding secret data fails', async () => {
-      await withService(
-        async ({ rootMessenger, service, serviceMessenger }) => {
-          const error = new Error('add failed');
-          rootMessenger.registerActionHandler(
-            'OnboardingController:getState',
-            jest.fn().mockReturnValue({ completedOnboarding: false }),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:addNewSecretData',
-            jest.fn().mockRejectedValue(error),
-          );
-
-          const captureExceptionSpy = jest.spyOn(
-            serviceMessenger,
-            'captureException',
-          );
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await expect(
-            service.addNewSeedPhraseBackup(mnemonic, 'keyring-id', true),
-          ).rejects.toThrow('add failed');
-
-          expect(captureExceptionSpy).toHaveBeenCalledWith(
-            createSentryError(TraceName.OnboardingAddSrpError, error),
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            {
-              name: TraceName.OnboardingAddSrp,
-              op: TraceOperation.OnboardingSecurityOp,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingAddSrp,
-              data: { success: false },
             },
           );
         },
@@ -8111,8 +7926,9 @@ function getMessenger(
       'AccountsController:listAccounts',
       'AccountsController:setAccountName',
       'AccountsController:setSelectedAccount',
-      'SeedlessOnboardingController:addNewSecretData',
-      'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
+      'SeedlessOnboardingService:addNewPrivateKeyBackup',
+      'SeedlessOnboardingService:addNewSeedPhraseBackup',
+      'SeedlessOnboardingService:syncKeyringEncryptionKey',
       'SeedlessOnboardingController:fetchAllSecretData',
       'SeedlessOnboardingController:getSecretDataBackupState',
       'SeedlessOnboardingController:updateBackupMetadataState',
@@ -8137,16 +7953,12 @@ function getMessenger(
       'PasskeyController:unlockWithPasskey',
       'PasskeyController:exportSeedPhraseWithPasskey',
       'OnboardingController:getState',
-      'SeedlessOnboardingController:getState',
-      'SeedlessOnboardingController:runMigrations',
       'KeyringController:verifyPassword',
       'KeyringController:exportAccount',
-      'KeyringController:exportEncryptionKey',
       'KeyringController:setLocked',
       'KeyringController:submitEncryptionKey',
       'KeyringController:submitPassword',
       'SeedlessOnboardingController:setLocked',
-      'SeedlessOnboardingController:storeKeyringEncryptionKey',
       'SeedlessOnboardingController:submitPassword',
       'AccountsController:updateAccounts',
       'AccountsController:clearState',

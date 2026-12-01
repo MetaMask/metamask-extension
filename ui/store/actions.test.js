@@ -416,7 +416,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon.stub();
       messengerCallStub
         .withArgs(
-          'LegacyBackgroundApiService:createSeedPhraseBackup',
+          'SeedlessOnboardingService:createSeedPhraseBackup',
           sinon.match.array,
         )
         .resolves();
@@ -437,7 +437,7 @@ describe('Actions', () => {
       expect(createNewVaultAndGetSeedPhraseStub.callCount).toStrictEqual(1);
       expect(
         messengerCallStub.calledWithExactly(
-          'LegacyBackgroundApiService:createSeedPhraseBackup',
+          'SeedlessOnboardingService:createSeedPhraseBackup',
           ['password', mockSerializedSeedPhrase.data, mockUlid],
         ),
       ).toBe(true);
