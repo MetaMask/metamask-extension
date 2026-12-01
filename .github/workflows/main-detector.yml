@@ -36,6 +36,11 @@ on:
         description: 'Dry run only, extra ms on mocked responses in the head build''s CUF iterations, as JSON by flow, e.g. {"bridgeUserActions":{"TOKEN_SEARCH":72,"INPAGE":{"ms":100,"steps":["bridge_load_page"]}}}; INPAGE holds the page''s main thread at the trigger of the named in-page steps (test/e2e/benchmarks/mocks/known-answer.ts, test/e2e/benchmarks/utils/in-page-step-timer.ts)'
         required: false
         type: string
+      pair_from_source:
+        description: Dry run only, build the CUF jobs' base and head from source with the in-page step timer's scuttling exemption (development/webpack/utils/plugins/LavamoatPlugin/index.ts) instead of using Main's builds
+        required: false
+        type: boolean
+        default: false
       post_slack:
         description: Post a ping to Slack (workflow_run always does)
         required: false
@@ -209,6 +214,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
           KNOWN_ANSWER: ${{ inputs.known_answer_delays }}
+          FROM_SOURCE: ${{ inputs.pair_from_source }}
           MAIN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
@@ -218,6 +224,10 @@ jobs:
           summary() { printf '## Main performance detector\n\n%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; }
           if [[ -n "$INJECT" && ! "$INJECT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
             echo "::error::inject_head_ms must be a non-negative number"
+            exit 1
+          fi
+          if [[ "$MODE" == noop && "$FROM_SOURCE" == true ]]; then
+            echo "::error::mode=noop compares two of Main's builds; leave pair_from_source off"
             exit 1
           fi
           if [[ "$MODE" == noop && ( -n "$INJECT" || -n "$KNOWN_ANSWER" ) ]]; then
@@ -327,6 +337,109 @@ jobs:
       batch: 1
       inject_head_ms: ${{ inputs.inject_head_ms }}
 
+  # Dry run only (pair_from_source): build the CUF pair from source with the
+  # in-page step timer's scuttling exemption, which main's test builds lack.
+  # Same build command and environment as Main's build-test-webpack
+  # (.github/workflows/run-build.yml). An A/A canary builds the head once.
+  build-pair:
+    name: build-pair-${{ matrix.side }}
+    needs: plan
+    if: ${{ needs.plan.outputs.proceed == 'true' && inputs.pair_from_source }}
+    strategy:
+      fail-fast: true
+      matrix:
+        side: [base, head]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ENABLE_MV3: true
+      IS_FLASK_BUILD: false
+      IS_BETA_BUILD: false
+      IS_EXPERIMENTAL_BUILD: false
+      INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
+      SEGMENT_WRITE_KEY: ${{ secrets.SEGMENT_WRITE_KEY }}
+      CONTENTFUL_ACCESS_SPACE_ID: ${{ secrets.CONTENTFUL_ACCESS_SPACE_ID }}
+      CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+      ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+      FIREBASE_MEASUREMENT_ID: ${{ secrets.FIREBASE_MEASUREMENT_ID }}
+      FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+      INFURA_BETA_PROJECT_ID: ${{ secrets.INFURA_BETA_PROJECT_ID }}
+      INFURA_EXPERIMENTAL_PROJECT_ID: ${{ secrets.INFURA_EXPERIMENTAL_PROJECT_ID }}
+      INFURA_FLASK_PROJECT_ID: ${{ secrets.INFURA_FLASK_PROJECT_ID }}
+      INFURA_PROD_PROJECT_ID: ${{ secrets.INFURA_PROD_PROJECT_ID }}
+      QUICKNODE_ARBITRUM_URL: ${{ secrets.QUICKNODE_ARBITRUM_URL }}
+      QUICKNODE_AVALANCHE_URL: ${{ secrets.QUICKNODE_AVALANCHE_URL }}
+      QUICKNODE_BASE_URL: ${{ secrets.QUICKNODE_BASE_URL }}
+      QUICKNODE_LINEA_MAINNET_URL: ${{ secrets.QUICKNODE_LINEA_MAINNET_URL }}
+      QUICKNODE_MAINNET_URL: ${{ secrets.QUICKNODE_MAINNET_URL }}
+      QUICKNODE_OPTIMISM_URL: ${{ secrets.QUICKNODE_OPTIMISM_URL }}
+      QUICKNODE_POLYGON_URL: ${{ secrets.QUICKNODE_POLYGON_URL }}
+      QUICKNODE_SEI_URL: ${{ secrets.QUICKNODE_SEI_URL }}
+      QUICKNODE_MONAD_URL: ${{ secrets.QUICKNODE_MONAD_URL }}
+      QUICKNODE_HYPEREVM_URL: ${{ secrets.QUICKNODE_HYPEREVM_URL }}
+      QUICKNODE_ARC_URL: ${{ secrets.QUICKNODE_ARC_URL }}
+      QUICKNODE_ROBINHOOD_URL: ${{ secrets.QUICKNODE_ROBINHOOD_URL }}
+      QUICKNODE_BSC_URL: ${{ secrets.QUICKNODE_BSC_URL }}
+      QUICKNODE_ZKSYNC_URL: ${{ secrets.QUICKNODE_ZKSYNC_URL }}
+      QUICKNODE_MEGAETH_URL: ${{ secrets.QUICKNODE_MEGAETH_URL }}
+      SEGMENT_BETA_WRITE_KEY: ${{ secrets.SEGMENT_BETA_WRITE_KEY }}
+      SEGMENT_EXPERIMENTAL_WRITE_KEY: ${{ secrets.SEGMENT_EXPERIMENTAL_WRITE_KEY }}
+      SEGMENT_FLASK_WRITE_KEY: ${{ secrets.SEGMENT_FLASK_WRITE_KEY }}
+      SEGMENT_PROD_WRITE_KEY: ${{ secrets.SEGMENT_PROD_WRITE_KEY }}
+      ANALYTICS_DATA_DELETION_SOURCE_ID: ${{ secrets.ANALYTICS_DATA_DELETION_SOURCE_ID }}
+      ANALYTICS_DATA_DELETION_ENDPOINT: ${{ secrets.ANALYTICS_DATA_DELETION_ENDPOINT }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_DSN_DEV: ${{ secrets.SENTRY_DSN_DEV }}
+      SENTRY_DSN_PERFORMANCE: ${{ vars.SENTRY_DSN_PERFORMANCE }}
+      TZ: 'UTC' # Ensures the bundles are consistent across machine time zones
+      VAPID_KEY: ${{ secrets.VAPID_KEY }}
+    steps:
+      - name: Checkout and setup environment
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          is-high-risk-environment: false
+          skip-allow-scripts: true
+          ref: ${{ fromJSON(needs.plan.outputs.plan)[format('{0}Sha', matrix.side)] }}
+
+      - name: Add the in-page step timer's scuttling exemption
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        run: |
+          set -euo pipefail
+          f=development/webpack/utils/plugins/LavamoatPlugin/index.ts
+          if ! grep -qF "'MutationObserver'" "$f"; then
+            old="'ret_nodes', 'browser', 'chrome', 'indexedDB'] : [])"
+            if ! grep -qF "$old" "$f"; then
+              echo "::error::$f: the test-build exception list is not \"$old\", so the exemption cannot be added"
+              exit 1
+            fi
+            sed -i "s/'indexedDB'\] : \[\])/'indexedDB', 'MutationObserver'] : [])/" "$f"
+          fi
+          git diff -- "$f"
+          grep -qF "'MutationObserver'" "$f"
+
+      - name: Run tsc
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        run: yarn webpack:tsc
+
+      - name: Run build
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        run: yarn build:test --zip
+
+      - name: Upload the build
+        if: ${{ matrix.side == 'head' || !fromJSON(needs.plan.outputs.plan).canary }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pair-build-${{ matrix.side }}
+          path: builds/metamask-chrome-*.zip
+          if-no-files-found: error
+          retention-days: 7
+
   # origin: ai-synthesis
   # The critical user flows (CUFs) with an admitted series, on the plan's base
   # and head builds, so they share the startup check's trigger, skip and canary.
@@ -334,8 +447,9 @@ jobs:
   # job pairs consecutive iterations and scores them with the paired rule.
   cufs:
     name: cuf-${{ matrix.flow }}-s${{ matrix.shard }}
-    needs: plan
-    if: ${{ needs.plan.outputs.proceed == 'true' }}
+    needs: [plan, build-pair]
+    # build-pair is skipped unless pair_from_source is set.
+    if: ${{ !cancelled() && needs.plan.outputs.proceed == 'true' && (needs.build-pair.result == 'success' || needs.build-pair.result == 'skipped') }}
     # A failed job leaves its series unmeasured, which fails the report job.
     continue-on-error: true
     strategy:
@@ -378,7 +492,37 @@ jobs:
           retry_wait_seconds: 30
           command: yarn mm-foundryup
 
+      - name: Download the source-built base and head builds
+        if: ${{ inputs.pair_from_source }}
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pair-build-*
+          path: pair-zips
+
+      - name: Unpack the source-built base and head builds
+        if: ${{ inputs.pair_from_source }}
+        env:
+          CANARY: ${{ fromJSON(needs.plan.outputs.plan).canary }}
+        run: |
+          set -euo pipefail
+          for side in base head; do
+            # An A/A canary built the head once and measures it against itself.
+            if [[ "$CANARY" == true ]]; then
+              zip=$(find pair-zips -name 'metamask-chrome-*.zip')
+            else
+              zip=$(find "pair-zips/pair-build-$side" -name 'metamask-chrome-*.zip')
+            fi
+            if [[ ! -f "$zip" ]]; then
+              echo "::error::expected one source-built zip for $side, found: ${zip:-none}"
+              exit 1
+            fi
+            mkdir -p "pair/$side"
+            unzip -q "$zip" -d "pair/$side"
+          done
+          mkdir -p test-artifacts/benchmarks
+
       - name: Download the base and head builds
+        if: ${{ !inputs.pair_from_source }}
         env:
           PLAN: ${{ needs.plan.outputs.plan }}
         run: |
