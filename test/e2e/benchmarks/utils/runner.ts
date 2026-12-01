@@ -43,6 +43,7 @@ import type {
   UserActionMeasurement,
 } from './types';
 import { performanceTracker } from './performance-tracker';
+import { beginAbSession, endAbSession, isAbPilotEnabled } from './ab-pilot';
 
 /**
  * Promote web vitals aggregated stats into a TimerStatistics array.
@@ -335,6 +336,30 @@ export function convertSummaryToResults(
 }
 
 /**
+ * Samples of every `ALL_METRICS` key; a key no result defines is left out.
+ */
+export function collectPageLoadMetricSamples(measuredResults: Metrics[]): {
+  result: Record<string, number[]>;
+  samples: Record<string, number[]>;
+  trimmedCounts: StatisticalResult;
+} {
+  const result: Record<string, number[]> = {};
+  const samples: Record<string, number[]> = {};
+  const trimmedCounts: StatisticalResult = {};
+  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
+    const rawSamples = measuredResults.map((m) => get(m, tracePath) as number);
+    if (rawSamples.every((sample) => sample === undefined)) {
+      continue;
+    }
+    samples[key] = rawSamples;
+    const { filtered, outlierCount } = detectOutliersIQR(rawSamples);
+    result[key] = [...filtered].sort((a, b) => a - b);
+    trimmedCounts[key] = outlierCount;
+  }
+  return { result, samples, trimmedCounts };
+}
+
+/**
  * Run the dApp page-load benchmark and aggregate results.
  *
  * Uses IQR-only outlier trimming (`trimmedCount`). Z-score is intentionally
@@ -397,10 +422,12 @@ export async function runPageLoadBenchmark(
 
   for (let i = 0; i < browserLoads; i += 1) {
     console.log('Starting browser load', i + 1, 'of', browserLoads);
+    beginAbSession(i);
     const { metrics, title, persona, webVitalsRuns } = await retry(
       { retries },
       () => measurePageFn(pageName, pageLoads),
     );
+    endAbSession(i, { success: true, pageLoads: metrics.length });
     runResults = runResults.concat(metrics);
     if (webVitalsRuns) {
       const indexed = webVitalsRuns.map((wv: WebVitalsMetrics, j: number) => ({
@@ -415,7 +442,8 @@ export async function runPageLoadBenchmark(
 
   // Discard the first WARMUP_RUNS browser-load sessions before computing stats.
   // Each session contributes exactly pageLoads metric objects to runResults.
-  const warmupSize = WARMUP_RUNS * pageLoads;
+  // The A/B pilot keeps every session; its analysis decides what to drop.
+  const warmupSize = isAbPilotEnabled() ? 0 : WARMUP_RUNS * pageLoads;
   const measuredResults = runResults.slice(warmupSize);
   // Web vitals entries are sparse (collection can fail silently), so filter by
   // iteration index rather than slicing by position to avoid off-by-N errors.
@@ -435,14 +463,8 @@ export async function runPageLoadBenchmark(
     );
   }
 
-  const result: Record<string, number[]> = {};
-  const trimmedCounts: StatisticalResult = {};
-  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
-    const rawSamples = measuredResults.map((m) => get(m, tracePath) as number);
-    const { filtered, outlierCount } = detectOutliersIQR(rawSamples);
-    result[key] = [...filtered].sort((a, b) => a - b);
-    trimmedCounts[key] = outlierCount;
-  }
+  const { result, samples, trimmedCounts } =
+    collectPageLoadMetricSamples(measuredResults);
 
   let webVitals: WebVitalsSummary | undefined;
   if (measuredWebVitalsRuns.length > 0) {
@@ -484,6 +506,8 @@ export async function runPageLoadBenchmark(
     p95,
     trimmedCount: trimmedCounts,
     outliers: { ...trimmedCounts },
+    // Raw per-load values, which the main detector scores per job.
+    ...(isAbPilotEnabled() && { samples }),
     ...(webVitals && { webVitals }),
   };
 }
