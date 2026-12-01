@@ -21,7 +21,7 @@ describe('OfflineBanner', () => {
     mockNavigatorOnLine = false;
     const { container, getByText } = render(<OfflineBanner />);
 
-    const statusContainer = container.querySelector('[role="status"]');
+    const statusContainer = container.querySelector('output');
     expect(statusContainer).toBeInTheDocument();
     expect(getByText('offlineBanner')).toBeInTheDocument();
   });
@@ -30,7 +30,7 @@ describe('OfflineBanner', () => {
     mockNavigatorOnLine = true;
     const { container, queryByText } = render(<OfflineBanner />);
 
-    const statusContainer = container.querySelector('[role="status"]');
+    const statusContainer = container.querySelector('output');
     expect(statusContainer).toBeInTheDocument();
     expect(statusContainer).toBeEmptyDOMElement();
     expect(queryByText('offlineBanner')).not.toBeInTheDocument();

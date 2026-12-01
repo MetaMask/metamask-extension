@@ -22,12 +22,12 @@ export const OfflineBanner = () => {
   const isOnline = useSyncExternalStore(subscribeToOnlineStatus, getSnapshot);
 
   return (
-    <div role="status">
+    <output>
       {!isOnline && (
         <BannerAlert className="m-4" severity={BannerAlertSeverity.Warning}>
           {t('offlineBanner')}
         </BannerAlert>
       )}
-    </div>
+    </output>
   );
 };
