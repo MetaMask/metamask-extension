@@ -39,15 +39,11 @@ jest.mock('../../../../shared/lib/environment-type', () => ({
 
 jest.mock('../../../store/actions', () => ({
   openUpdateTabAndReload: jest.fn(),
-  rejectAllPendingApprovals: jest.fn(),
   setUpdateModalLastDismissedAt: jest.fn(),
 }));
 
-const {
-  openUpdateTabAndReload,
-  rejectAllPendingApprovals,
-  setUpdateModalLastDismissedAt,
-} = jest.requireMock('../../../store/actions');
+const { openUpdateTabAndReload, setUpdateModalLastDismissedAt } =
+  jest.requireMock('../../../store/actions');
 
 function eventNames(): string[] {
   return mockTrackEvent.mock.calls.map(([event]) => event.name);
@@ -58,7 +54,6 @@ describe('ExtensionUpdateTakeover', () => {
     jest.clearAllMocks();
     jest.mocked(getEnvironmentType).mockReturnValue('fullscreen');
     openUpdateTabAndReload.mockResolvedValue(undefined);
-    rejectAllPendingApprovals.mockResolvedValue(undefined);
     setUpdateModalLastDismissedAt.mockResolvedValue(undefined);
     // jsdom's window.close() deletes the document and stops every timer,
     // including Jest's own timeout, so the rest of the file never finishes.
@@ -273,20 +268,15 @@ describe('ExtensionUpdateTakeover', () => {
         'reload',
       ]);
     });
-    expect(rejectAllPendingApprovals).not.toHaveBeenCalled();
+    expect(openUpdateTabAndReload).toHaveBeenCalledWith({
+      rejectPendingApprovals: false,
+    });
   });
 
-  it('rejects pending approvals before reloading from a notification window', async () => {
-    const order: string[] = [];
+  it('asks the background to reject pending approvals in the reload request from a notification window', async () => {
     jest
       .mocked(getEnvironmentType)
       .mockReturnValue(ENVIRONMENT_TYPE_NOTIFICATION);
-    rejectAllPendingApprovals.mockImplementation(async () => {
-      order.push('reject');
-    });
-    openUpdateTabAndReload.mockImplementation(async () => {
-      order.push('reload');
-    });
 
     render(<ExtensionUpdateTakeover promptType="versionUpdate" />);
     fireEvent.click(
@@ -294,7 +284,10 @@ describe('ExtensionUpdateTakeover', () => {
     );
 
     await waitFor(() => {
-      expect(order).toStrictEqual(['reject', 'reload']);
+      expect(openUpdateTabAndReload).toHaveBeenCalledTimes(1);
+    });
+    expect(openUpdateTabAndReload).toHaveBeenCalledWith({
+      rejectPendingApprovals: true,
     });
   });
 
@@ -338,25 +331,32 @@ describe('ExtensionUpdateTakeover', () => {
     closeWindow.mockRestore();
   });
 
-  it('does not reload when rejecting the pending approval fails', async () => {
+  it('keeps a notification window open and re-enables Update when the update request fails', async () => {
     jest
       .mocked(getEnvironmentType)
       .mockReturnValue(ENVIRONMENT_TYPE_NOTIFICATION);
-    rejectAllPendingApprovals.mockRejectedValueOnce(new Error('reject failed'));
+    openUpdateTabAndReload.mockRejectedValueOnce(new Error('update failed'));
+    const closeWindow = jest
+      .spyOn(window, 'close')
+      .mockImplementation(() => undefined);
     const logError = jest
       .spyOn(log, 'error')
       .mockImplementation(() => undefined);
 
     render(<ExtensionUpdateTakeover promptType="versionUpdate" />);
-    fireEvent.click(
-      screen.getByTestId('extension-update-takeover-update-button'),
+    const updateButton = screen.getByTestId(
+      'extension-update-takeover-update-button',
     );
+    fireEvent.click(updateButton);
 
     await waitFor(() => {
-      expect(rejectAllPendingApprovals).toHaveBeenCalledTimes(1);
+      expect(logError).toHaveBeenCalled();
     });
-    expect(openUpdateTabAndReload).not.toHaveBeenCalled();
-    expect(logError).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(updateButton).toBeEnabled();
+    });
+    expect(closeWindow).not.toHaveBeenCalled();
+    closeWindow.mockRestore();
     logError.mockRestore();
   });
 });

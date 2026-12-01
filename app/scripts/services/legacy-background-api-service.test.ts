@@ -704,6 +704,10 @@ describe('LegacyBackgroundApiService', () => {
   });
 
   describe('openUpdateTabAndReload', () => {
+    beforeEach(() => {
+      jest.mocked(openUpdateTabAndReload).mockReset();
+    });
+
     it('opens the update tab and reloads with the injected requestSafeReload', async () => {
       const mockRequestSafeReload = jest.fn().mockResolvedValue(undefined);
       jest.mocked(openUpdateTabAndReload).mockResolvedValue(undefined);
@@ -724,6 +728,86 @@ describe('LegacyBackgroundApiService', () => {
           );
         },
       );
+    });
+
+    it('leaves pending approvals alone by default', async () => {
+      jest.mocked(openUpdateTabAndReload).mockResolvedValue(undefined);
+
+      await withService(async ({ rootMessenger }) => {
+        const getApprovalStateHandler = jest
+          .fn()
+          .mockReturnValue({ pendingApprovals: {} });
+        rootMessenger.registerActionHandler(
+          'ApprovalController:getState',
+          getApprovalStateHandler,
+        );
+
+        await rootMessenger.call(
+          'LegacyBackgroundApiService:openUpdateTabAndReload',
+        );
+
+        expect(getApprovalStateHandler).not.toHaveBeenCalled();
+        expect(openUpdateTabAndReload).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('rejects pending approvals before it opens the tab and reloads', async () => {
+      const calls: string[] = [];
+      jest.mocked(openUpdateTabAndReload).mockImplementation(async () => {
+        calls.push('openUpdateTabAndReload');
+      });
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'ApprovalController:getState',
+          jest.fn().mockReturnValue({
+            pendingApprovals: {
+              '1': {
+                id: '1',
+                origin: 'https://dapp.example',
+                type: ApprovalType.PersonalSign,
+              },
+            },
+          }),
+        );
+        rootMessenger.registerActionHandler(
+          'ApprovalController:rejectRequest',
+          jest.fn(() => {
+            calls.push('rejectRequest');
+          }),
+        );
+
+        await rootMessenger.call(
+          'LegacyBackgroundApiService:openUpdateTabAndReload',
+          { rejectPendingApprovals: true },
+        );
+
+        expect(calls).toStrictEqual([
+          'rejectRequest',
+          'openUpdateTabAndReload',
+        ]);
+      });
+    });
+
+    it('does not reload when rejecting pending approvals throws', async () => {
+      jest.mocked(openUpdateTabAndReload).mockResolvedValue(undefined);
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'ApprovalController:getState',
+          jest.fn(() => {
+            throw new Error('approval state unavailable');
+          }),
+        );
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:openUpdateTabAndReload',
+            { rejectPendingApprovals: true },
+          ),
+        ).rejects.toThrow('approval state unavailable');
+        expect(openUpdateTabAndReload).not.toHaveBeenCalled();
+      });
     });
   });
 

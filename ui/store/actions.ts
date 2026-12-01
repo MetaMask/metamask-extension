@@ -7919,21 +7919,18 @@ export async function requestSafeReload() {
  * Used when an update is available to reload the extension.
  *
  * If opening the tab fails, the error is logged, and the reload proceeds anyway.
+ *
+ * @param options - Options for the update.
+ * @param options.rejectPendingApprovals - Whether the background rejects every
+ * pending approval first, in the same request, so a dapp waiting on one gets a
+ * user-rejected response instead of losing it to the reload.
  */
-export async function openUpdateTabAndReload() {
+export async function openUpdateTabAndReload(
+  options: { rejectPendingApprovals?: boolean } = {},
+) {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:openUpdateTabAndReload',
-  );
-}
-
-/**
- * Rejects every pending approval so a dapp waiting on a confirmation receives
- * a user-rejected response. The extension reload that follows an update would
- * otherwise drop the request without an answer.
- */
-export async function rejectAllPendingApprovals() {
-  return await submitRequestToBackground(
-    'LegacyBackgroundApiService:rejectAllPendingApprovals',
+    [options],
   );
 }
 

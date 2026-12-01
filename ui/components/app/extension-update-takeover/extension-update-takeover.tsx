@@ -18,7 +18,6 @@ import { MarketingMoment } from '../../ui/marketing-moment';
 import { MarketingMomentTitle } from '../../ui/marketing-moment-title';
 import {
   openUpdateTabAndReload,
-  rejectAllPendingApprovals,
   setUpdateModalLastDismissedAt,
 } from '../../../store/actions';
 import type { ExtensionUpdatePromptType } from '../../../selectors/extension-update-prompt';
@@ -81,15 +80,13 @@ export function ExtensionUpdateTakeover({
           .addCategory(MetaMetricsEventCategory.App)
           .build(),
       );
-      // A notification window exists to show a confirmation. Reject it before
-      // the reload, which would otherwise drop the request with no answer.
-      // The rejection is sent while analytics flush, so it leaves first.
+      // A notification window exists to show a confirmation, and the reload
+      // would drop it with no answer, so the background rejects it first. It
+      // has to happen in the same request: once nothing is pending, Home can
+      // close this window before a second request is sent.
       const isNotification =
         getEnvironmentType() === ENVIRONMENT_TYPE_NOTIFICATION;
-      if (isNotification) {
-        await rejectAllPendingApprovals();
-      }
-      await openUpdateTabAndReload();
+      await openUpdateTabAndReload({ rejectPendingApprovals: isNotification });
       // The reload is scheduled a moment after the request returns. Close the
       // window first, or Chromium turns it into a stray New Tab window
       // (issue #29151). See `reloadExtensionFromUi`.
