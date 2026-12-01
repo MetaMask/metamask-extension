@@ -122,7 +122,11 @@ export const ConfirmContextProvider = ({
 
   const setMaxTokenFeeAdjustment = useCallback(
     (transactionId: string, adjustment: MaxTokenFeeAdjustment) => {
-      setMaxTokenFeeState({ transactionId, adjustment });
+      setMaxTokenFeeState((previous) =>
+        previous?.transactionId === transactionId && previous.isSettled
+          ? previous
+          : { transactionId, adjustment },
+      );
     },
     [],
   );

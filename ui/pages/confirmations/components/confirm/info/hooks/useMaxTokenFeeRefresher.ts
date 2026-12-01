@@ -66,6 +66,9 @@ export function useMaxTokenFeeRefresher() {
     useIsGaslessSupported();
   const isSimulationEnabled = useSelector(getUseTransactionSimulations);
   const probeStartedRef = useRef<string>();
+  // Read by the async probe so a timeout that settles first stops it.
+  const isPendingRef = useRef(isPending);
+  isPendingRef.current = isPending;
   const feeTokenSelectStartedRef = useRef<string>();
 
   const {
@@ -112,7 +115,14 @@ export function useMaxTokenFeeRefresher() {
         return;
       }
 
-      if (simulationKey === adjustment.simulationKey) {
+      // Fields cleared while the resimulation runs also change the key, so
+      // wait for both results before treating it as finished.
+      const isResimulated =
+        Boolean(gasFeeTokens) &&
+        Boolean(simulationData) &&
+        simulationKey !== adjustment.simulationKey;
+
+      if (!isResimulated) {
         return;
       }
 
@@ -210,6 +220,10 @@ export function useMaxTokenFeeRefresher() {
         to: to as Hex,
         value: (value as Hex | undefined) ?? '0x0',
       });
+
+      if (!isPendingRef.current) {
+        return;
+      }
 
       const feeToken = probeGasFeeTokens?.find(
         (token) => token.tokenAddress.toLowerCase() === to.toLowerCase(),

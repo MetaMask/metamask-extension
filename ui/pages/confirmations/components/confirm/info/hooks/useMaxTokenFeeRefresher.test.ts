@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import {
   GasFeeToken,
+  SimulationData,
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
@@ -78,6 +79,10 @@ function gasFeeToken(tokenAddress: Hex = TOKEN_ADDRESS): GasFeeToken {
 }
 
 const OTHER_TOKEN = '0x0000000000000000000000000000000000000001' as Hex;
+
+const RESIMULATED = {
+  tokenBalanceChanges: [{ address: TOKEN_ADDRESS, difference: '0xf3dfc' }],
+} as unknown as SimulationData;
 
 function transaction(
   overrides: Partial<TransactionMeta> & { data?: Hex } = {},
@@ -314,9 +319,19 @@ describe('useMaxTokenFeeRefresher', () => {
       expect(updateSelectedGasFeeTokenMock).not.toHaveBeenCalled();
       expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
 
+      // Resimulation running, with its fields cleared.
+      currentTransaction = transaction({
+        data: transferData(REDUCED_AMOUNT),
+        gasFeeTokens: undefined,
+      });
+      rerender();
+      await flush();
+      expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
+
       currentTransaction = transaction({
         data: transferData(REDUCED_AMOUNT),
         gasFeeTokens: [gasFeeToken()],
+        simulationData: RESIMULATED,
       });
       rerender();
       await flush();
@@ -332,6 +347,7 @@ describe('useMaxTokenFeeRefresher', () => {
       currentTransaction = transaction({
         data: transferData(REDUCED_AMOUNT),
         gasFeeTokens: [gasFeeToken()],
+        simulationData: RESIMULATED,
         selectedGasFeeToken: TOKEN_ADDRESS,
       });
       rerender();
@@ -345,7 +361,10 @@ describe('useMaxTokenFeeRefresher', () => {
     it.each([
       [
         'does not offer the token',
-        { gasFeeTokens: [gasFeeToken(OTHER_TOKEN)] },
+        {
+          gasFeeTokens: [gasFeeToken(OTHER_TOKEN)],
+          simulationData: RESIMULATED,
+        },
       ],
       ['fails', { simulationFails: { reason: 'reverted', debug: {} } }],
     ])(
@@ -364,6 +383,27 @@ describe('useMaxTokenFeeRefresher', () => {
         expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
       },
     );
+  });
+
+  it('ignores a probe that resolves after the timeout settled', async () => {
+    let resolveProbe: (tokens: GasFeeToken[]) => void = () => undefined;
+    getGasFeeTokensMock.mockReturnValue(
+      new Promise((resolve) => {
+        resolveProbe = resolve;
+      }),
+    );
+
+    const { rerender } = render();
+    await flush();
+
+    useIsMaxTokenFeePendingMock.mockReturnValue(false);
+    rerender();
+
+    resolveProbe([gasFeeToken()]);
+    await flush();
+
+    expect(setMaxTokenFeeAdjustmentMock).not.toHaveBeenCalled();
+    expect(updateEditableParamsMock).not.toHaveBeenCalled();
   });
 
   it('settles after the timeout if the adjustment never finishes', () => {

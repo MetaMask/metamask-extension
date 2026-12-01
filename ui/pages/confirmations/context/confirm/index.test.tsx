@@ -259,6 +259,20 @@ describe('ConfirmContextProvider', () => {
       });
     });
 
+    it('does not reopen a settled transaction with a late adjustment', () => {
+      const { result } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeSettled('test-id');
+        result.current.setMaxTokenFeeAdjustment('test-id', adjustment);
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        isSettled: true,
+      });
+    });
+
     it('ignores progress recorded for a previous confirmation', () => {
       const { result, rerender } = renderContextProvider(createStore());
 
