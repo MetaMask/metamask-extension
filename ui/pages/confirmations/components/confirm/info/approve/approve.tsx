@@ -33,10 +33,8 @@ const ApproveInfo = () => {
     transactionMeta.chainId,
   );
 
-  const { spendingCap, pending } = useApproveTokenSimulation(
-    transactionMeta,
-    decimals,
-  );
+  const { spendingCap, pending, isUnlimitedSpendingCap } =
+    useApproveTokenSimulation(transactionMeta, decimals);
 
   const showRevokeVariant =
     spendingCap === '0' &&
@@ -46,7 +44,7 @@ const ApproveInfo = () => {
     return null;
   }
 
-  if (pending || (!isNFT && !decimals)) {
+  if (pending || (!isNFT && !decimals && !isUnlimitedSpendingCap)) {
     return <ConfirmLoader />;
   }
 

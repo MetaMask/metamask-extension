@@ -138,6 +138,55 @@ describe('<ApproveInfo />', () => {
     expect(container).toMatchSnapshot();
   });
 
+  describe('failed token metadata lookup', () => {
+    const mockedIsNFT = jest.mocked(useIsNFT);
+    const mockedApproveTokenSimulation = jest.mocked(useApproveTokenSimulation);
+    const defaultIsNFT = mockedIsNFT.getMockImplementation();
+    const defaultApproveTokenSimulation =
+      mockedApproveTokenSimulation.getMockImplementation();
+
+    beforeEach(() => {
+      mockedIsNFT.mockImplementation(
+        jest.requireActual('./hooks/use-is-nft').useIsNFT,
+      );
+      mockedApproveTokenSimulation.mockImplementation(
+        jest.requireActual('./hooks/use-approve-token-simulation')
+          .useApproveTokenSimulation,
+      );
+      mockedAssetDetails.mockImplementation(() => ({}));
+      jest
+        .mocked(getTokenStandardAndDetailsByChain)
+        .mockImplementation(async () => ({}) as TokenStandAndDetails);
+    });
+
+    afterEach(() => {
+      mockedIsNFT.mockImplementation(defaultIsNFT);
+      mockedApproveTokenSimulation.mockImplementation(
+        defaultApproveTokenSimulation,
+      );
+    });
+
+    it('shows the unlimited spending cap instead of the loader when decimals are missing', async () => {
+      const state = getMockConfirmStateForTransaction(
+        genUnapprovedApproveConfirmation({
+          amountHex: 'f'.repeat(64),
+        }) as TransactionMeta,
+      );
+      const mockStore = configureMockStore(middleware)(state);
+
+      renderWithConfirmContextProvider(<ApproveInfo />, mockStore);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('simulation-token-value')).toHaveTextContent(
+          'Unlimited',
+        );
+      });
+      expect(
+        screen.queryByText(messages.simulationApproveHeading.message),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe('Permit2', () => {
     const mockedIsNFT = jest.mocked(useIsNFT);
     const mockedApproveTokenSimulation = jest.mocked(useApproveTokenSimulation);
