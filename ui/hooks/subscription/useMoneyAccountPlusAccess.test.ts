@@ -85,6 +85,20 @@ it('disables access for a non-member when acquisition is off', async () => {
   );
 });
 
+it('keeps access unknown, not disabled, until a non-member is verified when acquisition is off', async () => {
+  mockAccess({ enabled: false });
+  dispatch.mockRejectedValue(new Error('Offline'));
+  const { result } = renderHook(useMoneyAccountPlusAccessState);
+  expect(result.current.access).toBe(Access.Unknown);
+  await waitFor(() =>
+    expect(dispatch).toHaveBeenCalledWith(fetchSubscriptions),
+  );
+  expect(result.current).toStrictEqual({
+    access: Access.Unknown,
+    isSubscriptionsSettled: false,
+  });
+});
+
 it.each([{ member: true }, { entitlement: true }])(
   'keeps subscriber access while a fetch is pending or fails (%p)',
   async (cached) => {

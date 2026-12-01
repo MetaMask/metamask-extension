@@ -86,7 +86,9 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
       }
     }
 
-    refresh();
+    // refresh() handles its own errors.
+    // eslint-disable-next-line no-void
+    void refresh();
     return () => {
       cancelled = true;
     };
@@ -105,17 +107,16 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
       isSubscriptionsSettled,
     };
   }
-  if (!enabled) {
-    return { access: MoneyAccountPlusAccess.Disabled, isSubscriptionsSettled };
+  const isVerified = isSubscriptionsSettled && !result?.membershipAwaitingSync;
+  // Disabled, like Eligible, needs a verified non-member: a cross-client member
+  // must not look like a non-member while the fetch is pending or has failed.
+  let access = MoneyAccountPlusAccess.Unknown;
+  if (isVerified) {
+    access = enabled
+      ? MoneyAccountPlusAccess.Eligible
+      : MoneyAccountPlusAccess.Disabled;
   }
-  return {
-    access:
-      isSubscriptionsSettled && !result?.membershipAwaitingSync
-        ? MoneyAccountPlusAccess.Eligible
-        : MoneyAccountPlusAccess.Unknown,
-    isSubscriptionsSettled:
-      isSubscriptionsSettled && !result?.membershipAwaitingSync,
-  };
+  return { access, isSubscriptionsSettled: isVerified };
 }
 
 /**
