@@ -92,6 +92,11 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
     };
   }, [request]);
 
+  // Once Redux shows the membership the flag is stale; a later drop must be Eligible.
+  if (hasMembership && result?.membershipAwaitingSync) {
+    setResult({ ...result, membershipAwaitingSync: false });
+  }
+
   const isSubscriptionsSettled = result?.request === request;
   // The flag only stops acquisition; existing members keep access.
   if (hasMembership || hasEntitlement) {

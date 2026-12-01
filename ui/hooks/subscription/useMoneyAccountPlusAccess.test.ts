@@ -191,4 +191,12 @@ it('does not offer an upsell before a fetched membership reaches Redux', async (
     access: Access.Subscriber,
     isSubscriptionsSettled: true,
   });
+
+  // The membership later ends: access must not stay stuck on Unknown.
+  mockAccess({ member: false });
+  rerender();
+  expect(result.current).toStrictEqual({
+    access: Access.Eligible,
+    isSubscriptionsSettled: true,
+  });
 });
