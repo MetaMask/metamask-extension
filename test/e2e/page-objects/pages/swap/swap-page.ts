@@ -240,6 +240,25 @@ class SwapPage {
     });
   }
 
+  /**
+   * Asserts the prepare-page exchange-rate line, e.g. `1 XLM = 0.295 USDC`.
+   *
+   * @param options - Expected rate parts.
+   * @param options.swapFrom - Source token symbol.
+   * @param options.swapTo - Destination token symbol.
+   * @param options.exchangeRate - Destination amount per 1 source unit.
+   */
+  async checkExchangeRateIsDisplayed(options: {
+    swapFrom: string;
+    swapTo: string;
+    exchangeRate: string;
+  }): Promise<void> {
+    await this.driver.waitForSelector({
+      text: `1 ${options.swapFrom} = ${options.exchangeRate} ${options.swapTo}`,
+      tag: 'p',
+    });
+  }
+
   async checkExpectedNetworkFeeIsDisplayed(): Promise<void> {
     // The fee element renders empty until the quote's native exchange rate
     // lands, so wait for the formatted amount rather than for the element.

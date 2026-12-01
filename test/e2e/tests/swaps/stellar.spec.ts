@@ -54,15 +54,16 @@ describe('Swap on Stellar', function () {
         await swapPage.checkSourceToken('XLM');
         await swapPage.checkDestinationToken('USDC');
         await swapPage.checkSwapAmountsArePopulated();
-        await driver.waitForSelector({
-          text: '1 XLM = 0.295 USDC',
-          tag: 'p',
+        await swapPage.checkExchangeRateIsDisplayed({
+          swapFrom: 'XLM',
+          swapTo: 'USDC',
+          exchangeRate: '0.295',
         });
       },
     );
   });
 
-  it('Quote displayed when Stellar network fees cannot be estimated', async function () {
+  it('Quote still available when Horizon fee_stats fails', async function () {
     await withStellarFixtures(
       {
         horizonOptions: {
@@ -90,10 +91,12 @@ describe('Swap on Stellar', function () {
           network: 'Stellar',
         });
 
-        // Unlike Tron/BTC, Stellar is not gated by isNetworkFeeUnavailable, so
-        // a missing fee estimate still shows the quote (and does not flip CTA
-        // to "Insufficient funds").
-        await swapPage.checkQuoteIsDisplayedWithoutNetworkFee();
+        // Unlike Tron/BTC, Stellar is not gated by isNetworkFeeUnavailable.
+        // fee_stats 500 still yields a quote with a fallback network-fee row,
+        // and the CTA stays on enabled "Swap" (not "Insufficient funds").
+        await swapPage.checkQuoteIsDisplayed();
+        await swapPage.checkExpectedNetworkFeeIsDisplayed();
+        await swapPage.waitForSwapQuote();
       },
     );
   });
@@ -229,9 +232,10 @@ describe('Swap on Stellar', function () {
 
         await swapPage.waitForQuote();
         await swapPage.checkQuoteIsDisplayed();
-        await driver.waitForSelector({
-          text: '1 XLM = 0.295 USDC',
-          tag: 'p',
+        await swapPage.checkExchangeRateIsDisplayed({
+          swapFrom: 'XLM',
+          swapTo: 'USDC',
+          exchangeRate: '0.295',
         });
 
         await selectDestinationToken(driver, 'EURC');
@@ -240,9 +244,10 @@ describe('Swap on Stellar', function () {
         await swapPage.checkDestinationToken('EURC');
         await swapPage.checkSourceToken('XLM');
         // Distinct EURC fixture (0.27) proves getQuote routed by destTokenAddress.
-        await driver.waitForSelector({
-          text: '1 XLM = 0.27 EURC',
-          tag: 'p',
+        await swapPage.checkExchangeRateIsDisplayed({
+          swapFrom: 'XLM',
+          swapTo: 'EURC',
+          exchangeRate: '0.27',
         });
       },
     );
