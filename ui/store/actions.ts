@@ -1057,7 +1057,7 @@ export function tryUnlockMetamask(
     log.debug(`background.syncPasswordAndUnlockWallet`);
 
     return submitRequestToBackground(
-      'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+      'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
       [password],
     )
       .then(() => {
@@ -1124,7 +1124,7 @@ export function checkIsSeedlessPasswordOutdated(
     let isPasswordOutdated = false;
     try {
       isPasswordOutdated = await submitRequestToBackground(
-        'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+        'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
         [{ skipCache, captureSentryError }],
       );
       if (isPasswordOutdated) {

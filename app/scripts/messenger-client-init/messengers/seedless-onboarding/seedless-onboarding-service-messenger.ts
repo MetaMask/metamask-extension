@@ -24,5 +24,28 @@ export function getSeedlessOnboardingServiceMessenger(
     namespace: 'SeedlessOnboardingService',
     parent: messenger,
   });
+  messenger.delegate({
+    messenger: serviceMessenger,
+    actions: [
+      'KeyringController:changePassword',
+      'KeyringController:getState',
+      'KeyringController:verifyPassword',
+      'LegacyBackgroundApiService:setLocked',
+      'LegacyBackgroundApiService:submitPasswordOrEncryptionKey',
+      'LegacyBackgroundApiService:syncKeyringEncryptionKey',
+      'OnboardingController:getIsSocialLoginFlow',
+      'OnboardingController:getState',
+      'SentryTracingService:bufferedEndTrace',
+      'SentryTracingService:bufferedTrace',
+      'SeedlessOnboardingController:completePasswordChange',
+      'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
+      'SeedlessOnboardingController:loadKeyringEncryptionKey',
+      'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+      'SeedlessOnboardingController:reconcilePassword',
+      'SeedlessOnboardingController:resolvePasswordSyncState',
+      'SeedlessOnboardingController:revokePendingRefreshTokens',
+      'SeedlessOnboardingController:setLocked',
+    ],
+  });
   return serviceMessenger;
 }

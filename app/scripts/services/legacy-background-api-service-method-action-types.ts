@@ -486,31 +486,6 @@ export type LegacyBackgroundApiServiceChangePasswordAction = {
 };
 
 /**
- * Checks if the seedless password is outdated.
- *
- * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
- * @param args.skipCache - whether to skip the cache @default false
- * @param args.captureSentryError - whether to capture the sentry error. @default false
- * @returns true if the password is outdated, false otherwise, undefined if the flow is not seedless
- */
-export type LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction = {
-  type: `LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated`;
-  handler: LegacyBackgroundApiService['checkIsSeedlessPasswordOutdated'];
-};
-
-/**
- * Sync latest global seedless password and override the current device password with latest global password.
- * Unlock the vault with the latest global password.
- *
- * @param password - latest global seedless password
- * @returns
- */
-export type LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction = {
-  type: `LegacyBackgroundApiService:syncPasswordAndUnlockWallet`;
-  handler: LegacyBackgroundApiService['syncPasswordAndUnlockWallet'];
-};
-
-/**
  * Attempts to unlock the vault using either the user's password or encryption
  * key. Also synchronizes the preferencesController, to ensure its schema is
  * up to date with known accounts once the vault is decrypted.
@@ -1235,8 +1210,6 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
   | LegacyBackgroundApiServiceGetNextNonceAction
   | LegacyBackgroundApiServiceChangePasswordAction
-  | LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction
-  | LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
   | LegacyBackgroundApiServiceChangePasswordWithPasskeyVerificationAction
   | LegacyBackgroundApiServiceExportSeedPhraseWithPasskeyAction

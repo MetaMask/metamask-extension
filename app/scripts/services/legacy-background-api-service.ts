@@ -163,7 +163,6 @@ import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-s
 import {
   EncAccountDataType,
   InvalidPrimarySecretDataTypeError,
-  PasswordSyncInstruction,
   RecoveryError,
   SecretMetadata,
   SecretType,
@@ -172,22 +171,16 @@ import {
   SeedlessOnboardingControllerCompletePasswordChangeAction,
   SeedlessOnboardingControllerClearStateAction,
   SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
-  SeedlessOnboardingControllerErrorMessage,
   SeedlessOnboardingControllerFetchAllSecretDataAction,
   SeedlessOnboardingControllerRestoreVaultWithPasswordAction,
   SeedlessOnboardingControllerGetSecretDataBackupStateAction,
   SeedlessOnboardingControllerGetStateAction,
-  SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction,
   SeedlessOnboardingControllerMarkPasswordChangeKeySyncPendingAction,
-  SeedlessOnboardingControllerReconcilePasswordAction,
-  SeedlessOnboardingControllerRevokePendingRefreshTokensAction,
   SeedlessOnboardingControllerRunMigrationsAction,
-  SeedlessOnboardingControllerResolvePasswordSyncStateAction,
   SeedlessOnboardingControllerSetLockedAction,
   SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction,
   SeedlessOnboardingControllerSubmitPasswordAction,
   SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
-  SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction,
 } from '@metamask/seedless-onboarding-controller';
 import {
   CaveatSpecificationConstraint,
@@ -509,7 +502,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'checkDelegationDisabled',
   'checkFirstTimeInteraction',
   'checkHardwareStatus',
-  'checkIsSeedlessPasswordOutdated',
   'connectHardware',
   'createNewVaultAndGetSeedPhrase',
   'createNewVaultAndKeychain',
@@ -578,7 +570,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'setSelectedInternalAccount',
   'submitPasswordOrEncryptionKey',
   'syncKeyringEncryptionKey',
-  'syncPasswordAndUnlockWallet',
   'syncSeedPhrases',
   'throwTestError',
   'toggleExternalServices',
@@ -742,17 +733,12 @@ type AllowedActions =
   | SeedlessOnboardingControllerRestoreVaultWithPasswordAction
   | SeedlessOnboardingControllerGetSecretDataBackupStateAction
   | SeedlessOnboardingControllerGetStateAction
-  | SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction
   | SeedlessOnboardingControllerMarkPasswordChangeKeySyncPendingAction
-  | SeedlessOnboardingControllerReconcilePasswordAction
   | SeedlessOnboardingControllerRunMigrationsAction
-  | SeedlessOnboardingControllerRevokePendingRefreshTokensAction
   | SeedlessOnboardingControllerSetLockedAction
   | SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction
   | SeedlessOnboardingControllerSubmitPasswordAction
-  | SeedlessOnboardingControllerResolvePasswordSyncStateAction
   | SeedlessOnboardingControllerUpdateBackupMetadataStateAction
-  | SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction
   | GetSignatureState
   | ShieldControllerClearStateAction
   | ShieldControllerStartAction
@@ -2293,309 +2279,6 @@ export class LegacyBackgroundApiService {
       await this.setLocked({ skipSeedlessOperationLock: true });
       throw error;
     }
-  }
-
-  /**
-   * Resolves the current Seedless password synchronization state.
-   *
-   * Non-Seedless wallets and wallets that have not completed onboarding are
-   * already in sync from the perspective of Seedless password recovery.
-   *
-   * @param options - Options for resolving the password synchronization state.
-   * @param options.skipCache - Whether to bypass the controller's cached remote
-   * state. A pending Seedless password change always forces an authoritative
-   * remote check.
-   * @returns The current password synchronization and recovery status.
-   */
-  async #resolveSeedlessPasswordSyncInstruction({
-    skipCache = false,
-  }: { skipCache?: boolean } = {}): Promise<PasswordSyncInstruction> {
-    const isSocialLoginFlow = this.#messenger.call(
-      'OnboardingController:getIsSocialLoginFlow',
-    );
-    const { completedOnboarding } = this.#messenger.call(
-      'OnboardingController:getState',
-    );
-
-    if (!isSocialLoginFlow || !completedOnboarding) {
-      return PasswordSyncInstruction.InSync;
-    }
-
-    return this.#messenger.call(
-      'SeedlessOnboardingController:resolvePasswordSyncState',
-      { skipCache },
-    );
-  }
-
-  /**
-   * Checks if the seedless password is outdated.
-   *
-   * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
-   * @param args.skipCache - whether to skip the cache @default false
-   * @param args.captureSentryError - whether to capture the sentry error. @default false
-   * @returns true if the password is outdated, false otherwise, undefined if the flow is not seedless
-   */
-  async checkIsSeedlessPasswordOutdated({
-    skipCache = false,
-    captureSentryError = false,
-  } = {}): Promise<boolean | undefined> {
-    try {
-      const passwordSyncInstruction =
-        await this.#resolveSeedlessPasswordSyncInstruction({ skipCache });
-
-      return passwordSyncInstruction !== PasswordSyncInstruction.InSync;
-    } catch (error) {
-      if (captureSentryError) {
-        this.#messenger.captureException?.(
-          createSentryError(
-            'Failed to check if seedless password is outdated',
-            error,
-          ),
-        );
-      }
-
-      throw error;
-    }
-  }
-
-  /**
-   * Sync latest global seedless password and override the current device password with latest global password.
-   * Unlock the vault with the latest global password.
-   *
-   * @param password - latest global seedless password
-   * @returns
-   */
-  async syncPasswordAndUnlockWallet(password: string): Promise<void> {
-    const isSocialLoginFlow = this.#messenger.call(
-      'OnboardingController:getIsSocialLoginFlow',
-    );
-
-    if (!isSocialLoginFlow) {
-      await this.submitPasswordOrEncryptionKey({ password });
-      return;
-    }
-
-    await this.#seedlessOperationMutex.runExclusive(async () => {
-      let isRecovery = false;
-      try {
-        const passwordSyncInstruction =
-          await this.#resolveSeedlessPasswordSyncInstruction({
-            skipCache: true,
-          });
-
-        if (passwordSyncInstruction === PasswordSyncInstruction.InSync) {
-          await this.#unlockSeedlessWallet(password);
-          return;
-        }
-
-        isRecovery = true;
-        await this.#recoverSeedlessPassword(password);
-      } catch (error) {
-        log.error('error while syncing password and unlocking wallet', error);
-        // A wrong password is expected user input, so it is not reported.
-        if (isRecovery && !this.#isWrongPasswordError(error)) {
-          this.#messenger.captureException?.(
-            createSentryError(
-              TraceName.OnboardingSocialLoginPasswordSyncError,
-              error,
-            ),
-          );
-        }
-
-        // The Seedless operation mutex is already held. If the Keyring was
-        // already locked (for example, after an incorrect unlock password),
-        // preserve the original error instead of locking it again.
-        const { isUnlocked } = this.#messenger.call(
-          'KeyringController:getState',
-        );
-        if (isUnlocked) {
-          await this.setLocked({ skipSeedlessOperationLock: true });
-        } else {
-          // `reconcilePassword` can unlock Seedless before the Keyring unlock
-          // fails. Seedless does not expose its lock state, and locking an
-          // already locked controller is safe, so lock it here as well.
-          try {
-            await this.#messenger.call(
-              'SeedlessOnboardingController:setLocked',
-            );
-          } catch (lockError) {
-            log.error('error while locking seedless controller', lockError);
-          }
-        }
-        throw error;
-      }
-    });
-  }
-
-  /**
-   * Unlocks a Social Login wallet with the current password.
-   *
-   * @param password - The current global password.
-   */
-  async #unlockSeedlessWallet(password: string): Promise<void> {
-    await this.submitPasswordOrEncryptionKey({ password });
-
-    // Try to revoke pending refresh tokens asynchronously.
-    this.#messenger
-      .call('SeedlessOnboardingController:revokePendingRefreshTokens')
-      .catch((error: Error) => {
-        log.error('error while revoking pending refresh tokens', error);
-      });
-  }
-
-  /**
-   * Reconciles the Seedless and local Keyring password state after the
-   * controller reports that recovery is required.
-   *
-   * @param password - The submitted global password.
-   */
-  async #recoverSeedlessPassword(password: string): Promise<void> {
-    let passwordSyncSuccess = false;
-    const isKeyringPasswordValid = await this.#isKeyringPasswordValid(password);
-
-    // Start the trace after the check above, so a failed check cannot leave
-    // the trace open.
-    this.#messenger.call('SentryTracingService:bufferedTrace', {
-      name: TraceName.OnboardingSocialLoginPasswordSync,
-      op: TraceOperation.OnboardingSecurityOp,
-    });
-
-    const recoveryInstruction = await this.#messenger
-      .call('SeedlessOnboardingController:reconcilePassword', {
-        globalPassword: password,
-        maxKeyChainLength: 20,
-      })
-      .catch((error: Error) => {
-        this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-          name: TraceName.OnboardingSocialLoginPasswordSync,
-          data: { success: passwordSyncSuccess },
-        });
-        // A wrong password surfaces differently depending on the recovery
-        // path: as a `RecoveryError` when the TOPRF password-sync flow runs
-        // (`PasswordOutdated`), or as the encryptor's plain error when the
-        // already-rewritten local Seedless vault is decrypted
-        // (`ReconcileKeyring`, i.e. `LOCAL_PASSWORD_PENDING`).
-        const isIncorrectPasswordError =
-          error?.message === 'Incorrect password' ||
-          (error instanceof RecoveryError &&
-            error.message ===
-              SeedlessOnboardingControllerErrorMessage.IncorrectPassword);
-
-        // Keyring controller password verification succeeds and seedless
-        // controller failed, so the submitted password is the previous one.
-        if (isIncorrectPasswordError && isKeyringPasswordValid) {
-          throw new Error(
-            SeedlessOnboardingControllerErrorMessage.OutdatedPassword,
-          );
-        }
-
-        if (error instanceof RecoveryError) {
-          throw new JsonRpcError(-32603, error.message, error.data);
-        }
-        log.error('error while reconciling password', error);
-        throw error;
-      });
-
-    try {
-      switch (recoveryInstruction) {
-        case PasswordSyncInstruction.InSync:
-          await this.#unlockSeedlessWallet(password);
-          break;
-        case PasswordSyncInstruction.ReconcileKeyring: {
-          if (isKeyringPasswordValid) {
-            // The Keyring already uses the new password. The password change
-            // stopped after `KeyringController:changePassword` and before the
-            // checkpoint moved on, so the stored Keyring key is out of date
-            // and cannot unlock the vault. Unlock with the password instead.
-            await this.submitPasswordOrEncryptionKey({ password });
-          } else {
-            // `reconcilePassword` has already rewritten the Seedless vault and
-            // re-wrapped this stored key under the latest global password.
-            const keyringEncryptionKey = await this.#messenger.call(
-              'SeedlessOnboardingController:loadKeyringEncryptionKey',
-            );
-            await this.submitPasswordOrEncryptionKey({
-              encryptionKey: keyringEncryptionKey,
-            });
-            // sync latest password to the keyring
-            await this.#messenger.call(
-              'KeyringController:changePassword',
-              password,
-            );
-          }
-          await this.#syncAndCompleteKeyringEncryptionKey();
-          // The old-Keyring branch does not go through
-          // `#unlockSeedlessWallet`, so revoke refresh tokens here after
-          // recovery has completed successfully.
-          this.#messenger
-            .call('SeedlessOnboardingController:revokePendingRefreshTokens')
-            .catch((error: Error) => {
-              log.error('error while revoking pending refresh tokens', error);
-            });
-          // Asynchronously track incomplete metadata backup events
-          this.#messenger
-            .call(
-              'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
-              password,
-            )
-            .catch((err) => {
-              log.error('error while tracking incomplete metadata backup', err);
-            });
-          break;
-        }
-        case PasswordSyncInstruction.SyncKey:
-          // `reconcilePassword` unlocks the Seedless vault, but the Keyring
-          // remains locked until the submitted password is explicitly applied.
-          await this.submitPasswordOrEncryptionKey({ password });
-          await this.#syncAndCompleteKeyringEncryptionKey();
-          break;
-        default:
-          throw new Error(
-            SeedlessOnboardingControllerErrorMessage.CouldNotRecoverPassword,
-          );
-      }
-
-      passwordSyncSuccess = true;
-    } finally {
-      this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-        name: TraceName.OnboardingSocialLoginPasswordSync,
-        data: { success: passwordSyncSuccess },
-      });
-    }
-  }
-
-  /**
-   * Checks whether an error means the user typed the wrong password.
-   *
-   * @param error - The error to check.
-   * @returns Whether the error is a wrong-password error.
-   */
-  #isWrongPasswordError(error: unknown): boolean {
-    const message = error instanceof Error ? error.message : undefined;
-    return (
-      message === 'Incorrect password' ||
-      message === SeedlessOnboardingControllerErrorMessage.IncorrectPassword ||
-      message === SeedlessOnboardingControllerErrorMessage.OutdatedPassword
-    );
-  }
-
-  /**
-   * Checks whether the submitted password matches the local Keyring password.
-   *
-   * @param password - The password to verify.
-   * @returns Whether the password unlocks the local Keyring.
-   */
-  async #isKeyringPasswordValid(password: string): Promise<boolean> {
-    return await this.#messenger
-      .call('KeyringController:verifyPassword', password)
-      .then(() => true)
-      .catch((error: Error) => {
-        if (error.message.includes('Incorrect password')) {
-          return false;
-        }
-        log.error('error while verifying keyring password', error.message);
-        throw error;
-      });
   }
 
   /**
