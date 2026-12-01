@@ -16,6 +16,7 @@ import { getGasFeeTimeEstimate } from '../../../../../../../store/actions';
 import configureStore from '../../../../../../../store/store';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../../../test/data/confirmations/contract-interaction';
 import { enLocale as messages } from '../../../../../../../../test/lib/i18n-helpers';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { GasFeesDetails } from './gas-fees-details';
 
 const mockUpdateTransactionEventFragment = jest.fn();
@@ -25,6 +26,8 @@ jest.mock('../../../../../hooks/useTransactionEventFragment', () => ({
     updateTransactionEventFragment: mockUpdateTransactionEventFragment,
   }),
 }));
+
+jest.mock('../../../../../hooks/send/useIsMaxTokenFeePending');
 
 jest.mock('../../../../../../../store/actions', () => ({
   ...jest.requireActual('../../../../../../../store/actions'),
@@ -113,8 +116,11 @@ function getStore({
 }
 
 describe('<GasFeesDetails />', () => {
+  const useIsMaxTokenFeePendingMock = jest.mocked(useIsMaxTokenFeePending);
+
   beforeEach(() => {
     jest.clearAllMocks();
+    useIsMaxTokenFeePendingMock.mockReturnValue(false);
 
     (getGasFeeTimeEstimate as jest.Mock).mockImplementation(() =>
       Promise.resolve({ upperTimeBound: '1000' }),
@@ -196,6 +202,22 @@ describe('<GasFeesDetails />', () => {
       },
       expect.any(String),
     );
+  });
+
+  it('hides speed and max fee while a max token amount is being adjusted', async () => {
+    useIsMaxTokenFeePendingMock.mockReturnValue(true);
+
+    const { queryByTestId } = renderWithConfirmContextProvider(
+      <GasFeesDetails />,
+      getStore({ isAdvanced: true }),
+    );
+
+    await act(async () => {
+      // Intentionally empty
+    });
+
+    expect(queryByTestId('gas-fee-details-speed')).toBeNull();
+    expect(queryByTestId('gas-fee-details-max-fee')).toBeNull();
   });
 
   it('does not render gas timing if selected gas fee token', async () => {

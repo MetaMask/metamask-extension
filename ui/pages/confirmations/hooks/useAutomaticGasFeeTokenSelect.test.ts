@@ -15,11 +15,13 @@ import { GAS_FEE_TOKEN_MOCK } from '../../../../test/data/confirmations/gas';
 import { useAutomaticGasFeeTokenSelect } from './useAutomaticGasFeeTokenSelect';
 import { useIsGaslessSupported } from './gas/useIsGaslessSupported';
 import { useHasInsufficientBalance } from './useHasInsufficientBalance';
+import { useIsMaxTokenFeePending } from './send/useIsMaxTokenFeePending';
 
 jest.mock('../../../store/controller-actions/transaction-controller');
 jest.mock('./useHasInsufficientBalance');
 jest.mock('../../../../shared/lib/selectors');
 jest.mock('./gas/useIsGaslessSupported');
+jest.mock('./send/useIsMaxTokenFeePending');
 
 const mockUpdateTransactionEventFragment = jest.fn();
 jest.mock('./useTransactionEventFragment', () => ({
@@ -70,6 +72,7 @@ describe('useAutomaticGasFeeTokenSelect', () => {
   const useIsGaslessSupportedMock = jest.mocked(useIsGaslessSupported);
 
   const useHasInsufficientBalanceMock = jest.mocked(useHasInsufficientBalance);
+  const useIsMaxTokenFeePendingMock = jest.mocked(useIsMaxTokenFeePending);
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -80,6 +83,7 @@ describe('useAutomaticGasFeeTokenSelect', () => {
     });
     updateSelectedGasFeeTokenMock.mockResolvedValue();
     forceUpdateMetamaskStateMock.mockResolvedValue();
+    useIsMaxTokenFeePendingMock.mockReturnValue(false);
 
     useIsGaslessSupportedMock.mockReturnValue({
       isSupported: true,
@@ -115,6 +119,16 @@ describe('useAutomaticGasFeeTokenSelect', () => {
       },
       expect.any(String),
     );
+  });
+
+  it('does not select a gas fee token while a max token amount is being adjusted', async () => {
+    useIsMaxTokenFeePendingMock.mockReturnValue(true);
+
+    runHook();
+
+    await flushAsyncUpdates();
+
+    expect(updateSelectedGasFeeTokenMock).not.toHaveBeenCalled();
   });
 
   it('does not select first gas fee token if gas fee token already selected', async () => {

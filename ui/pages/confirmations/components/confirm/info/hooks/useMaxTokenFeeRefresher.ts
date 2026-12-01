@@ -8,15 +8,15 @@ import {
 import type { Hex } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
 import { Interface } from '@ethersproject/abi';
-import {
-  selectMaxTokenFeeAdjustment,
-  setMaxTokenFeeAdjusted,
-  setMaxTokenFeeSettled,
-} from '../../../../../../ducks/send-max-value/send-max-value';
 import { parseStandardTokenTransactionData } from '../../../../../../../shared/lib/transaction.utils';
-import type { MetaMaskReduxState } from '../../../../../../store/store';
-import { updateEditableParams } from '../../../../../../store/actions';
-import { getGasFeeTokens } from '../../../../../../store/controller-actions/transaction-controller';
+import {
+  forceUpdateMetamaskState,
+  updateEditableParams,
+} from '../../../../../../store/actions';
+import {
+  getGasFeeTokens,
+  updateSelectedGasFeeToken,
+} from '../../../../../../store/controller-actions/transaction-controller';
 import { getUseTransactionSimulations } from '../../../../../../selectors';
 import { useConfirmContext } from '../../../../context/confirm';
 import { useDispatch } from '../../../../../../store/hooks';
@@ -44,30 +44,36 @@ const SETTLE_TIMEOUT_MS = 15_000;
  * a small share of the balance gives the fee, then the amount becomes
  * `currentAmount - fee * buffer`.
  *
- * The confirmation hides the amount until this hook marks the transaction as
- * settled (see `useIsMaxTokenFeePending`): either no adjustment is needed, or
- * the reduced amount has been resimulated.
+ * Progress is kept in `ConfirmContext` so it survives remounts of the info
+ * section. The confirmation hides the amount until this hook marks the
+ * transaction as settled (see `useIsMaxTokenFeePending`): either no adjustment
+ * is needed, or the reduced amount has been resimulated and the token
+ * selected as the gas fee token.
  */
 export function useMaxTokenFeeRefresher() {
   const dispatch = useDispatch();
-  const { currentConfirmation: transactionMeta } =
-    useConfirmContext<TransactionMeta>();
+  const {
+    currentConfirmation: transactionMeta,
+    maxTokenFee,
+    setMaxTokenFeeAdjustment,
+    setMaxTokenFeeSettled,
+  } = useConfirmContext<TransactionMeta>();
+  const adjustment = maxTokenFee?.adjustment;
   const isPending = useIsMaxTokenFeePending();
   const { hasInsufficientBalance, isNativeBalanceKnown } =
     useHasInsufficientBalance();
   const { isSupported: isGaslessSupported, pending: isGaslessPending } =
     useIsGaslessSupported();
   const isSimulationEnabled = useSelector(getUseTransactionSimulations);
-  const adjustment = useSelector((state: MetaMaskReduxState) =>
-    selectMaxTokenFeeAdjustment(state, transactionMeta?.id),
-  );
   const probeStartedRef = useRef<string>();
+  const feeTokenSelectStartedRef = useRef<string>();
 
   const {
     chainId,
     gasFeeTokens,
     id: transactionId,
     isGasFeeSponsored,
+    selectedGasFeeToken,
     simulationData,
     simulationFails,
     txParams,
@@ -82,18 +88,18 @@ export function useMaxTokenFeeRefresher() {
     }
 
     const timeout = setTimeout(() => {
-      dispatch(setMaxTokenFeeSettled({ transactionId }));
+      setMaxTokenFeeSettled(transactionId);
     }, SETTLE_TIMEOUT_MS);
 
     return () => clearTimeout(timeout);
-  }, [dispatch, isPending, transactionId]);
+  }, [isPending, setMaxTokenFeeSettled, transactionId]);
 
   useEffect(() => {
     if (!isPending || !transactionId) {
       return;
     }
 
-    const settle = () => dispatch(setMaxTokenFeeSettled({ transactionId }));
+    const settle = () => setMaxTokenFeeSettled(transactionId);
 
     if (adjustment) {
       // Wait for the reduced amount to reach state, then for its resimulation.
@@ -101,8 +107,34 @@ export function useMaxTokenFeeRefresher() {
         return;
       }
 
-      if (simulationFails || simulationKey !== adjustment.gasFeeTokensKey) {
+      if (simulationFails) {
         settle();
+        return;
+      }
+
+      if (simulationKey === adjustment.simulationKey) {
+        return;
+      }
+
+      // Select the token as the fee token before settling, so the network
+      // fee row shows its final value instead of switching after reveal.
+      const isTokenOffered = gasFeeTokens?.some(
+        (token) => token.tokenAddress.toLowerCase() === to?.toLowerCase(),
+      );
+      const isTokenSelected =
+        selectedGasFeeToken?.toLowerCase() === to?.toLowerCase();
+
+      if (!to || !isTokenOffered || isTokenSelected) {
+        settle();
+        return;
+      }
+
+      if (feeTokenSelectStartedRef.current !== transactionId) {
+        feeTokenSelectStartedRef.current = transactionId;
+
+        updateSelectedGasFeeToken(transactionId, to as Hex)
+          .then(() => forceUpdateMetamaskState(dispatch))
+          .catch(settle);
       }
 
       return;
@@ -203,12 +235,10 @@ export function useMaxTokenFeeRefresher() {
         `0x${newAmount.toString(16)}`,
       ]) as Hex;
 
-      dispatch(
-        setMaxTokenFeeAdjusted({
-          transactionId,
-          adjustment: { data: newData, gasFeeTokensKey: simulationKey },
-        }),
-      );
+      setMaxTokenFeeAdjustment(transactionId, {
+        data: newData,
+        simulationKey,
+      });
 
       await dispatch(
         updateEditableParams(transactionId, {
@@ -234,6 +264,9 @@ export function useMaxTokenFeeRefresher() {
     isNativeBalanceKnown,
     isPending,
     isSimulationEnabled,
+    selectedGasFeeToken,
+    setMaxTokenFeeAdjustment,
+    setMaxTokenFeeSettled,
     simulationFails,
     simulationKey,
     to,

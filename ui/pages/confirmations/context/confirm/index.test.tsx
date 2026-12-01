@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
@@ -215,5 +215,65 @@ describe('ConfirmContextProvider', () => {
     window.history.replaceState({}, '', '/');
     rerender();
     expect(result.current.goBackTo).toBe('/asset/keep');
+  });
+
+  describe('max token fee', () => {
+    const adjustment = { data: '0x1234', simulationKey: 'key' };
+
+    it('is undefined until progress is recorded', () => {
+      const { result } = renderContextProvider(createStore());
+
+      expect(result.current.maxTokenFee).toBeUndefined();
+    });
+
+    it('keeps the adjustment when the transaction settles', () => {
+      const { result } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeAdjustment('test-id', adjustment);
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        adjustment,
+      });
+
+      act(() => {
+        result.current.setMaxTokenFeeSettled('test-id');
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        adjustment,
+        isSettled: true,
+      });
+    });
+
+    it('does not carry an adjustment over to another transaction', () => {
+      const { result } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeAdjustment('other-id', adjustment);
+        result.current.setMaxTokenFeeSettled('test-id');
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        isSettled: true,
+      });
+    });
+
+    it('ignores progress recorded for a previous confirmation', () => {
+      const { result, rerender } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeSettled('test-id');
+      });
+
+      mockCurrentConfirmation = { id: 'next-id', type: 'transaction' };
+      rerender();
+
+      expect(result.current.maxTokenFee).toBeUndefined();
+    });
   });
 });
