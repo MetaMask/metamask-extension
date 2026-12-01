@@ -39,6 +39,27 @@ describe('useTransactionCustomAmountPercentageMetrics', () => {
     );
   });
 
+  it('includes mm_pay_time_to_request_quote_ms when timeToRequestQuoteMs is provided', () => {
+    const trackPercentageAmount = runHook(TRANSACTION_ID);
+
+    trackPercentageAmount({
+      amountFiat: '25',
+      percentage: 25,
+      timeToRequestQuoteMs: 120,
+    });
+
+    expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+      TRANSACTION_ID,
+      {
+        properties: {
+          mm_pay_amount_input_type: '25%',
+          mm_pay_quote_requested: true,
+          mm_pay_time_to_request_quote_ms: 120,
+        },
+      },
+    );
+  });
+
   it('records the provided input type for a non-prefill amount', () => {
     const trackPercentageAmount = runHook(TRANSACTION_ID);
 

@@ -13,6 +13,7 @@ import { useConfirmContext } from '../../context/confirm';
 import { getInternalAccountByAddress } from '../../../../selectors/accounts';
 import { selectPaymentOverrideByTransactionId } from '../../../../selectors/transactionPayController';
 import { useMoneyAccountWithdrawableFiat } from '../../../../hooks/money/useMoneyAccountWithdrawableFiat';
+import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 import { useTransactionPayToken } from './useTransactionPayToken';
 import { useTransactionPayRequiredTokens } from './useTransactionPayData';
 import { useTransactionPayAvailableTokens } from './useTransactionPayAvailableTokens';
@@ -72,6 +73,9 @@ jest.mock('../../../../hooks/useFiatFormatter', () => ({
 jest.mock('../../components/modals/pay-with-modal', () => ({
   PayWithModal: ({ isOpen }: { isOpen: boolean }) =>
     isOpen ? <div data-testid="pay-with-modal" /> : null,
+}));
+jest.mock('../../../../store/actions', () => ({
+  upsertTransactionUIMetricsFragment: jest.fn(),
 }));
 
 const FROM_ADDRESS = '0xabcdef1234567890abcdef1234567890abcdef12';
@@ -388,5 +392,35 @@ describe('usePayWithToken', () => {
 
     expect(result.current.balanceUsdFormatted).toBe('$25,327.86');
     expect(result.current.label).toBe('Convert');
+  });
+
+  it('records mm_pay_token_list_opened when openModal is called', () => {
+    const { result } = renderHook(() => usePayWithToken());
+
+    act(() => {
+      result.current.openModal();
+    });
+
+    expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith('tx-1', {
+      properties: {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        mm_pay_token_list_opened: true,
+      },
+    });
+    expect(result.current.modal).not.toBeNull();
+  });
+
+  it('does not record mm_pay_token_list_opened when transactionId is missing', () => {
+    useConfirmContextMock.mockReturnValue({
+      currentConfirmation: undefined,
+    } as ReturnType<typeof useConfirmContext>);
+
+    const { result } = renderHook(() => usePayWithToken());
+
+    act(() => {
+      result.current.openModal();
+    });
+
+    expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
   });
 });

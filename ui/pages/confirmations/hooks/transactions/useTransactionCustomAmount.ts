@@ -52,7 +52,10 @@ import {
 import { useAccountTokensLoading } from '../send/useAccountTokensLoading';
 import { DepositPrefillStatus, useDepositPrefill } from './useDepositPrefill';
 import { useTransactionAccountOverride } from './useTransactionAccountOverride';
-import { useTransactionCustomAmountPercentageMetrics } from './useTransactionCustomAmountPercentageMetrics';
+import {
+  getAmountInputType,
+  useTransactionCustomAmountPercentageMetrics,
+} from './useTransactionCustomAmountPercentageMetrics';
 import {
   MM_PAY_AMOUNT_INPUT_TYPE_MANUAL_SNAPPED_MAX,
   useSnapAmountToMax,
@@ -180,6 +183,12 @@ export function useTransactionCustomAmount({
   }, [disableUpdate, transactionId, updateTokenAmountCallback]);
   const hasPrefilledMaxRef = useRef(false);
   const userEditedRef = useRef(false);
+  const amountChangeTimeRef = useRef(0);
+  const [quoteMetrics, setQuoteMetrics] = useState<{
+    amountInputType?: string;
+    isQuoteRequested: boolean;
+    transactionId?: string;
+  }>({ isQuoteRequested: false });
   // Full-precision human amount from payToken.balanceRaw for money-account
   // deposit Max and no-fee percentage chips. Bypasses the lossy fiat
   // roundtrip (ROUND_DOWN → ÷ rate → ROUND_UP) that can request more than the
@@ -244,12 +253,28 @@ export function useTransactionCustomAmount({
       // via updateEditableParams -> TransactionPayController:stateChange.
       const id = transactionIdRef.current;
       if (id) {
+        const timeToRequestQuoteMs =
+          amountChangeTimeRef.current > 0
+            ? Math.round(Date.now() - amountChangeTimeRef.current)
+            : undefined;
         upsertTransactionUIMetricsFragment(id, {
           properties: {
             // eslint-disable-next-line @typescript-eslint/naming-convention
             mm_pay_quote_requested: true,
+            ...(timeToRequestQuoteMs === undefined
+              ? {}
+              : {
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  mm_pay_time_to_request_quote_ms: timeToRequestQuoteMs,
+                }),
           },
         });
+        setQuoteMetrics((prev) => ({
+          amountInputType:
+            prev.transactionId === id ? prev.amountInputType : undefined,
+          isQuoteRequested: true,
+          transactionId: id,
+        }));
       }
     }, DEBOUNCE_DELAY);
 
@@ -516,6 +541,7 @@ export function useTransactionCustomAmount({
       pendingDepositMaxRef.current = null;
       hasPendingEditRef.current = true;
       isManualEntryRef.current = true;
+      amountChangeTimeRef.current = Date.now();
 
       if (transactionId) {
         upsertTransactionUIMetricsFragment(transactionId, {
@@ -524,6 +550,14 @@ export function useTransactionCustomAmount({
             mm_pay_amount_input_type: 'manual',
           },
         });
+        setQuoteMetrics((prev) => ({
+          amountInputType: 'manual',
+          isQuoteRequested:
+            prev.transactionId === transactionId
+              ? prev.isQuoteRequested
+              : false,
+          transactionId,
+        }));
       }
 
       setAmountFiat(newAmount);
@@ -537,14 +571,23 @@ export function useTransactionCustomAmount({
       {
         inputType,
         isPrefill = false,
+        preserveAmountChangeTime = false,
       }: {
         /** Overrides the `mm_pay_amount_input_type` metric value. */
         inputType?: string;
         isPrefill?: boolean;
+        preserveAmountChangeTime?: boolean;
       } = {},
     ) => {
       const isDepositMax = percentage === 100 && isMoneyAccountDeposit;
       isManualEntryRef.current = false;
+
+      if (
+        !preserveAmountChangeTime &&
+        inputType !== MM_PAY_AMOUNT_INPUT_TYPE_MANUAL_SNAPPED_MAX
+      ) {
+        amountChangeTimeRef.current = Date.now();
+      }
 
       // Hold Max until the override-account fetch completes, matching prefill.
       // Applying now would send a stale `balanceRaw` while TPC uses live raw.
@@ -644,12 +687,24 @@ export function useTransactionCustomAmount({
         );
       }
 
-      trackPercentageAmount({
+      const metricsRequest = {
         amountFiat: newAmountFiat,
         inputType,
         isPrefill,
         percentage,
-      });
+        timeToRequestQuoteMs:
+          amountChangeTimeRef.current > 0
+            ? Math.round(Date.now() - amountChangeTimeRef.current)
+            : 0,
+      };
+      trackPercentageAmount(metricsRequest);
+      if (transactionId) {
+        setQuoteMetrics({
+          amountInputType: getAmountInputType(metricsRequest),
+          isQuoteRequested: true,
+          transactionId,
+        });
+      }
 
       setAmountFiat(newAmountFiat);
 
@@ -708,6 +763,7 @@ export function useTransactionCustomAmount({
     userEditedRef.current = false;
     pendingDepositMaxRef.current = null;
     isManualEntryRef.current = false;
+    amountChangeTimeRef.current = 0;
   }, [transactionId]);
 
   // Apply a Max (clicked or prefilled) that was held while override assets
@@ -722,6 +778,7 @@ export function useTransactionCustomAmount({
     updatePendingAmountPercentage(100, {
       inputType: pendingDepositMax.inputType,
       isPrefill: pendingDepositMax.isPrefill,
+      preserveAmountChangeTime: true,
     });
 
     if (pendingDepositMax.isPrefill) {
@@ -777,7 +834,22 @@ export function useTransactionCustomAmount({
         return;
       }
 
-      trackPercentageAmount({ amountFiat: fiatAmount, isPrefill: true });
+      const changeTime = Date.now();
+      amountChangeTimeRef.current = changeTime;
+
+      const metricsRequest = {
+        amountFiat: fiatAmount,
+        isPrefill: true,
+        timeToRequestQuoteMs: Math.round(Date.now() - changeTime),
+      };
+      trackPercentageAmount(metricsRequest);
+      if (transactionId) {
+        setQuoteMetrics({
+          amountInputType: getAmountInputType(metricsRequest),
+          isQuoteRequested: true,
+          transactionId,
+        });
+      }
 
       updateTokenAmountCallback(newAmountHuman);
     },
@@ -789,6 +861,7 @@ export function useTransactionCustomAmount({
       setIsMax,
       tokenFiatRate,
       trackPercentageAmount,
+      transactionId,
       updateTokenAmountCallback,
     ],
   );
@@ -875,6 +948,10 @@ export function useTransactionCustomAmount({
     amountFiat,
     amountHuman,
     amountHumanDebounced,
+    amountInputType:
+      quoteMetrics.transactionId === transactionId
+        ? quoteMetrics.amountInputType
+        : undefined,
     hasAmount,
     hasInput,
     isDepositPrefillEnabled,
@@ -892,6 +969,10 @@ export function useTransactionCustomAmount({
     isDepositPrefillSkipped: isDepositPrefillEnabled && isDepositPrefillSkipped,
     isInputChanged,
     isQuoteDerivedAmountLoading: isQuoteDerivedAmount && isQuotesLoading,
+    isQuoteRequested:
+      Boolean(transactionId) &&
+      quoteMetrics.transactionId === transactionId &&
+      quoteMetrics.isQuoteRequested,
     resolveAmountFiat,
     updatePendingAmount,
     updatePendingAmountPercentage,

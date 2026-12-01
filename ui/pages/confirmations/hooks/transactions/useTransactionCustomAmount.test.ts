@@ -1173,8 +1173,44 @@ describe('useTransactionCustomAmount', () => {
       );
     });
 
-    it('dispatches mm_pay_quote_requested as true after debounce when manual input triggers a quote refresh', () => {
+    it('dispatches mm_pay_quote_requested as true and mm_pay_time_to_request_quote_ms after debounce when manual input triggers a quote refresh', () => {
       const { result } = runHook();
+
+      act(() => {
+        result.current.updatePendingAmount('50');
+      });
+
+      expect(result.current.amountInputType).toBe('manual');
+      expect(result.current.isQuoteRequested).toBe(false);
+
+      jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        MOCK_TRANSACTION_META.id,
+        {
+          properties: {
+            mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 500,
+          },
+        },
+      );
+      expect(result.current.isQuoteRequested).toBe(true);
+    });
+
+    it('measures mm_pay_time_to_request_quote_ms from the last manual amount change', () => {
+      const { result } = runHook();
+
+      act(() => {
+        result.current.updatePendingAmount('5');
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
 
       act(() => {
         result.current.updatePendingAmount('50');
@@ -1191,9 +1227,31 @@ describe('useTransactionCustomAmount', () => {
         {
           properties: {
             mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 500,
           },
         },
       );
+    });
+
+    it('records mm_pay_time_to_request_quote_ms and exposes amountInputType and isQuoteRequested on percentage selection', () => {
+      const { result } = runHook();
+
+      act(() => {
+        result.current.updatePendingAmountPercentage(50);
+      });
+
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        MOCK_TRANSACTION_META.id,
+        {
+          properties: {
+            mm_pay_amount_input_type: '50%',
+            mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 0,
+          },
+        },
+      );
+      expect(result.current.amountInputType).toBe('50%');
+      expect(result.current.isQuoteRequested).toBe(true);
     });
 
     it('does not dispatch mm_pay_quote_requested after debounce for a zero amount', () => {

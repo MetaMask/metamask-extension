@@ -2,7 +2,7 @@ import { Hex } from '@metamask/utils';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import { TransactionType } from '@metamask/transaction-controller';
 import { PaymentOverride } from '@metamask/transaction-pay-controller';
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { getMockConfirmStateForTransaction } from '../../../../../test/data/confirmations/helper';
 import {
   genUnapprovedContractInteractionConfirmation,
@@ -122,6 +122,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'Ledger',
         selected: 'Ledger',
+        switchCount: 0,
       });
     });
   });
@@ -136,6 +137,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'Ledger',
         selected: 'Ledger',
+        switchCount: 0,
       });
     });
   });
@@ -158,6 +160,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'money-account',
         selected: 'money-account',
+        switchCount: 0,
       });
     });
   });
@@ -209,6 +212,107 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'crypto',
         selected: 'crypto',
+        switchCount: 0,
+      });
+    });
+  });
+
+  it('increments switchCount when switching between paying accounts of the same keyring type', async () => {
+    const secondPayerId = 'payer-account-id-2';
+    const secondPayerAddress =
+      '0x2222222222222222222222222222222222222222' as Hex;
+    const transaction = {
+      ...genUnapprovedContractInteractionConfirmation({
+        address: CONTRACT_INTERACTION_SENDER_ADDRESS as Hex,
+      }),
+      type: TransactionType.moneyAccountDeposit,
+    };
+
+    const state = getMockConfirmStateForTransaction(transaction, {
+      appState: {},
+      metamask: {
+        internalAccounts: {
+          accounts: {
+            [SENDER_ACCOUNT_ID]: buildAccount(
+              SENDER_ACCOUNT_ID,
+              CONTRACT_INTERACTION_SENDER_ADDRESS,
+              KeyringTypes.money,
+            ),
+            [PAYER_ACCOUNT_ID]: buildAccount(
+              PAYER_ACCOUNT_ID,
+              PAYER_ADDRESS,
+              KeyringTypes.hd,
+            ),
+            [secondPayerId]: buildAccount(
+              secondPayerId,
+              secondPayerAddress,
+              KeyringTypes.hd,
+            ),
+          },
+          selectedAccount: SENDER_ACCOUNT_ID,
+        },
+        accountIdByAddress: {
+          [CONTRACT_INTERACTION_SENDER_ADDRESS]: SENDER_ACCOUNT_ID,
+          [PAYER_ADDRESS]: PAYER_ACCOUNT_ID,
+          [secondPayerAddress]: secondPayerId,
+        },
+        transactionData: {
+          [transaction.id]: { accountOverride: PAYER_ACCOUNT_ID },
+        },
+      },
+    });
+
+    const { result, store } = renderHookWithConfirmContextProvider(
+      () => usePaySourceAccountMetrics(true),
+      state,
+    );
+
+    await waitFor(() => {
+      expect(result.current).toStrictEqual({
+        presented: 'metamask',
+        selected: 'metamask',
+        switchCount: 0,
+      });
+    });
+
+    act(() => {
+      store.dispatch({
+        type: 'UPDATE_METAMASK_STATE',
+        value: {
+          transactionData: {
+            [transaction.id]: { accountOverride: secondPayerId },
+          },
+        },
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current).toStrictEqual({
+        presented: 'metamask',
+        selected: 'metamask',
+        switchCount: 1,
+      });
+    });
+
+    act(() => {
+      store.dispatch({
+        type: 'UPDATE_METAMASK_STATE',
+        value: {
+          transactionData: {
+            [transaction.id]: {
+              accountOverride: secondPayerId,
+              paymentOverride: PaymentOverride.MoneyAccount,
+            },
+          },
+        },
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current).toStrictEqual({
+        presented: 'metamask',
+        selected: 'money-account',
+        switchCount: 2,
       });
     });
   });
