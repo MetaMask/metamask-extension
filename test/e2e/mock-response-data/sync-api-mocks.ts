@@ -338,7 +338,7 @@ export type SyncRow = {
   mapPaths?: string[];
 };
 
-/** Concurrent fetches. With 3 attempts of 20s each, 43 rows stay under 10 minutes. */
+/** Concurrent fetches. With 3 attempts of 20s each, the 41 fetched rows stay under 10 minutes. */
 export const FETCH_CONCURRENCY = 6;
 const FETCH_ATTEMPTS = 3;
 const FETCH_TIMEOUT_MS = 20_000;
@@ -581,40 +581,39 @@ export type SyncEndpoint = {
 };
 
 /**
- * A definition's sync entry: what has to change at the base for the row to
- * count as changed by a pull request.
+ * The sync-relevant part of a definition, read from `api-responses/index.ts`
+ * text: its method, `syncUrl`, `syncSkip` and `syncMapPaths`, as written.
+ * Reading the text, not the loaded definitions, lets the same function read
+ * the file at the base revision. Changing any of the four changes the entry.
  *
- * @param endpoint - The definition.
- * @returns The entry text.
+ * @param indexText - `api-responses/index.ts`, or `undefined` when the file
+ * did not exist.
+ * @param id - The definition's id.
+ * @returns The entry, or `undefined` when the text has no such definition.
  */
-export function syncEntry(endpoint: SyncEndpoint): string {
-  return JSON.stringify([
-    endpoint.method,
-    endpoint.syncUrl,
-    endpoint.syncSkip ?? null,
-    endpoint.syncMapPaths,
-  ]);
-}
-
-/**
- * The entry a definition had at the base, read from the base `index.ts`
- * text. A definition whose id or sync URL is not there is new or moved.
- *
- * @param baseIndex - `api-responses/index.ts` at the base, if it existed.
- * @param endpoint - The definition at head.
- * @returns The entry at the base, or `undefined` when it did not have it.
- */
-export function baseSyncEntry(
-  baseIndex: string | undefined,
-  endpoint: SyncEndpoint,
+export function sourceSyncEntry(
+  indexText: string | undefined,
+  id: string,
 ): string | undefined {
-  if (
-    !baseIndex?.includes(`id: '${endpoint.id}'`) ||
-    !baseIndex.includes(endpoint.syncUrl)
-  ) {
+  const start = indexText?.indexOf(`id: '${id}'`) ?? -1;
+  if (!indexText || start === -1) {
     return undefined;
   }
-  return syncEntry(endpoint);
+  const end = indexText.indexOf('defineApiMock(', start);
+  const block = indexText.slice(start, end === -1 ? undefined : end);
+  const property = (name: string): string | null => {
+    const match = new RegExp(
+      `\\n  ${name}:([\\s\\S]*?)(?=\\n  [A-Za-z]+:|\\n\\}\\);)`,
+      'u',
+    ).exec(block);
+    return match ? match[1].replace(/\s+/gu, ' ').trim() : null;
+  };
+  return JSON.stringify([
+    property('method'),
+    property('syncUrl'),
+    property('syncSkip'),
+    property('syncMapPaths'),
+  ]);
 }
 
 /**
@@ -635,7 +634,7 @@ export function planSyncRows(
   errors: string[];
   warnings: string[];
   skipped: SyncReportRow[];
-  rows: (SyncRow & { entry: string })[];
+  rows: SyncRow[];
 } {
   const errors = findDuplicateEndpoints(entries);
   const defined = new Set(entries.map(([key]) => key));
@@ -649,7 +648,7 @@ export function planSyncRows(
   const files = new Set(fixtureIds);
   const warnings: string[] = [];
   const skipped: SyncReportRow[] = [];
-  const rows: (SyncRow & { entry: string })[] = [];
+  const rows: SyncRow[] = [];
   for (const [key, endpoint] of entries) {
     if (!files.has(key)) {
       errors.push(
@@ -677,7 +676,6 @@ export function planSyncRows(
       url: endpoint.syncUrl,
       file: `${API_RESPONSES_DIR_NAME}/${endpoint.id}.json`,
       mapPaths: [...endpoint.syncMapPaths],
-      entry: syncEntry(endpoint),
     });
   }
   return { errors, warnings, skipped, rows };
@@ -768,17 +766,15 @@ async function main(): Promise<number> {
   // request can apply all of it, but only rows that pull request changed are
   // blocking. Decided before any write.
   const changedSince = argValue('--changed-since');
-  let isBlocking = (_row: SyncRow & { entry: string }) => true;
+  let isBlocking = (_row: SyncRow) => true;
   if (changedSince) {
-    const baseIndex = readFixtureAtRef(
-      changedSince,
-      `${API_RESPONSES_DIR_NAME}/index.ts`,
-    );
-    const endpoints = API_ENDPOINTS as Record<string, SyncEndpoint>;
+    const indexPath = `${API_RESPONSES_DIR_NAME}/index.ts`;
+    const baseIndex = readFixtureAtRef(changedSince, indexPath);
+    const headIndex = readFileSync(path.join(__dirname, indexPath), 'utf8');
     isBlocking = (row) =>
       isRowChanged({
-        baseEntry: baseSyncEntry(baseIndex, endpoints[row.id]),
-        headEntry: row.entry,
+        baseEntry: sourceSyncEntry(baseIndex, row.id),
+        headEntry: sourceSyncEntry(headIndex, row.id) ?? '',
         baseValue: fixtureValue(readFixtureAtRef(changedSince, row.file)),
         headValue: fixtureValue(
           readFileSync(path.join(__dirname, row.file), 'utf8'),

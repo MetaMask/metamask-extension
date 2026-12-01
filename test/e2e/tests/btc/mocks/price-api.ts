@@ -1,6 +1,7 @@
 import { Mockttp } from 'mockttp';
 import { DEFAULT_BTC_CONVERSION_RATE } from '../../../constants';
 import {
+  priceV1Btc,
   priceV1ExchangeRates,
   priceV3Spot,
 } from '../../../mock-response-data/api-responses';
@@ -75,11 +76,12 @@ export const mockFiatExchangeRates = (mockServer: Mockttp) =>
   });
 
 export const mockExchangeRates = (mockServer: Mockttp) =>
-  mockServer
-    .forGet(`${PRICE_API_URL}/v1/spot-prices/bitcoin`)
+  priceV1Btc
+    .rule(mockServer)
     .withQuery({
       vsCurrency: 'usd',
     })
+    .always()
     .thenJson(200, {
       id: 'bitcoin',
       price: DEFAULT_BTC_CONVERSION_RATE,

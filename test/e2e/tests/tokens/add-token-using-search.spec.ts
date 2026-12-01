@@ -11,6 +11,8 @@ import { login } from '../../page-objects/flows/login.flow';
 import {
   priceV1ExchangeRates,
   priceV3Spot,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
 import { mockTokenMetadataApis } from './utils/mocks';
@@ -114,18 +116,8 @@ describe('Add existing token using search', function () {
     };
 
     return [
-      await mockServer
-        .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-        .thenCallback(() => ({
-          statusCode: 200,
-          json: supportedNetworks,
-        })),
-      await mockServer
-        .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-        .thenCallback(() => ({
-          statusCode: 200,
-          json: supportedNetworks,
-        })),
+      await tokenSupportedNetworks.mockRaw(mockServer, supportedNetworks),
+      await tokensSupportedNetworks.mockRaw(mockServer, supportedNetworks),
     ];
   }
 

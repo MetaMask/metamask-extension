@@ -241,7 +241,7 @@ async function mockTokensAndInfura(mockServer: MockttpServer) {
 }
 
 async function mockWethAndUsdcToken(mockServer: MockttpServer) {
-  return await tokenList.mockRaw(
+  return await tokenList.mock(
     mockServer,
     [
       {

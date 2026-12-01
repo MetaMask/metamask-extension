@@ -158,6 +158,32 @@ export function foreignAuthors(commits: Commit[]): string[] {
 }
 
 /**
+ * What the weekly job does with the review branch.
+ *
+ * A branch with commits the bot did not make is never overwritten. With an
+ * open pull request the job comments there. Without one (for example the
+ * pull request was closed unmerged, and branches are only deleted on merge)
+ * nobody would see a comment, so the job fails until someone deals with it.
+ *
+ * @param state - The branch state.
+ * @param state.foreignAuthors - Authors of commits the bot did not make.
+ * @param state.hasPullRequest - Whether the branch has an open pull request.
+ * @returns `push`, `comment` or `fail`.
+ */
+export function decideBranchAction({
+  foreignAuthors: others,
+  hasPullRequest,
+}: {
+  foreignAuthors: string[];
+  hasPullRequest: boolean;
+}): 'push' | 'comment' | 'fail' {
+  if (others.length === 0) {
+    return 'push';
+  }
+  return hasPullRequest ? 'comment' : 'fail';
+}
+
+/**
  * The weekly pull request description.
  *
  * @param summary - The `formatSummary` markdown.
@@ -343,17 +369,26 @@ export async function openWeeklyPullRequest({
       basehead: `main...${WEEKLY_BRANCH}`,
     });
     const others = foreignAuthors(data.commits);
-    if (others.length > 0) {
-      core.info(`${WEEKLY_BRANCH} has commits by ${others.join(', ')}`);
-      if (pullRequest) {
-        await upsertSkippedComment({
-          github,
-          owner,
-          repo,
-          number: pullRequest.number,
-          body: `${SKIPPED_MARKER}\nThe weekly sync found new drift but did not update this branch, because it has commits the bot did not make (${others.join(', ')}). Rebase or merge main yourself, run \`${SYNC_COMMAND}\`, or delete the branch to let the next run recreate it.\n\n${summary}`,
-        });
-      }
+    const action = decideBranchAction({
+      foreignAuthors: others,
+      hasPullRequest: pullRequest !== undefined,
+    });
+    if (action === 'comment' && pullRequest) {
+      await upsertSkippedComment({
+        github,
+        owner,
+        repo,
+        number: pullRequest.number,
+        body: `${SKIPPED_MARKER}\nThe weekly sync found new drift but did not update this branch, because it has commits the bot did not make (${others.join(', ')}). Rebase or merge main yourself, run \`${SYNC_COMMAND}\`, or delete the branch to let the next run recreate it.\n\n${summary}`,
+      });
+    }
+    if (action === 'fail') {
+      core.setFailed(
+        `${WEEKLY_BRANCH} has commits by ${others.join(', ')} and no open pull request, so the weekly sync cannot update it. Open a pull request for it, or delete the branch to let the next run recreate it.`,
+      );
+    }
+    if (action !== 'push') {
+      core.info(`${WEEKLY_BRANCH} was not updated (${action})`);
       return;
     }
   }

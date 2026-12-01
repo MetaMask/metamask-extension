@@ -1,7 +1,6 @@
 import { API_ENDPOINTS } from './api-responses';
 import {
   alignShape,
-  baseSyncEntry,
   fetchJsonWithRetry,
   fixtureGitPath,
   type Json,
@@ -13,7 +12,7 @@ import {
   readFixtureAtRef,
   refuseWriteReason,
   SyncFetchError,
-  syncEntry,
+  sourceSyncEntry,
   type SyncEndpoint,
 } from './sync-api-mocks';
 
@@ -350,7 +349,6 @@ describe('planSyncRows', () => {
         url: 'https://gas.example/p',
         file: 'api-responses/gas-prices.json',
         mapPaths: [''],
-        entry: syncEntry(endpoint({ syncMapPaths: [''] })),
       },
     ]);
   });
@@ -427,20 +425,90 @@ describe('planSyncRows', () => {
   });
 });
 
-describe('baseSyncEntry', () => {
-  it('is the head entry when the base index defines the id and sync URL', () => {
-    const baseIndex = "id: 'gas-prices',\n  syncUrl: 'https://gas.example/p',";
-    expect(baseSyncEntry(baseIndex, endpoint())).toBe(syncEntry(endpoint()));
+describe('sourceSyncEntry', () => {
+  const index = (extra = '') => `export const other = defineApiMock({
+  id: 'other',
+  method: 'GET',
+  syncUrl: 'https://other.example/x',
+});
+
+export const gasPrices = defineApiMock({
+  id: 'gas-prices',
+  method: 'GET',
+  syncUrl:
+    'https://gas.example/p',${extra}
+  body: gasPricesJson,
+});
+`;
+
+  it('is undefined for a missing file or definition', () => {
+    expect(sourceSyncEntry(undefined, 'gas-prices')).toBeUndefined();
+    expect(sourceSyncEntry(index(), 'unknown')).toBeUndefined();
   });
 
-  it('is undefined for a new definition or a changed sync URL', () => {
-    expect(baseSyncEntry(undefined, endpoint())).toBeUndefined();
-    expect(baseSyncEntry("id: 'other'", endpoint())).toBeUndefined();
+  it('reads the definition itself, not its neighbours', () => {
+    expect(sourceSyncEntry(index(), 'gas-prices')).not.toBe(
+      sourceSyncEntry(index(), 'other'),
+    );
+    expect(sourceSyncEntry(index(), 'gas-prices')).toContain(
+      "'https://gas.example/p'",
+    );
+  });
+
+  it('ignores whitespace and unrelated properties', () => {
+    const reflowed = index().replace('\n    ', ' ');
+    expect(sourceSyncEntry(reflowed, 'gas-prices')).toBe(
+      sourceSyncEntry(index(), 'gas-prices'),
+    );
     expect(
-      baseSyncEntry(
-        "id: 'gas-prices',\n  syncUrl: 'https://gas.example/old',",
-        endpoint(),
+      sourceSyncEntry(
+        index().replace('body: gasPricesJson', 'body: other'),
+        'gas-prices',
       ),
-    ).toBeUndefined();
+    ).toBe(sourceSyncEntry(index(), 'gas-prices'));
+  });
+
+  it('changes when a syncSkip is added or removed', () => {
+    const skipped = index("\n  syncSkip: 'needs a profile token',");
+
+    expect(sourceSyncEntry(skipped, 'gas-prices')).not.toBe(
+      sourceSyncEntry(index(), 'gas-prices'),
+    );
+  });
+
+  it('changes when syncMapPaths or the sync URL changes', () => {
+    const mapped = index("\n  syncMapPaths: [''],");
+
+    expect(sourceSyncEntry(mapped, 'gas-prices')).not.toBe(
+      sourceSyncEntry(index(), 'gas-prices'),
+    );
+    expect(
+      sourceSyncEntry(
+        index().replace('gas.example/p', 'gas.example/old'),
+        'gas-prices',
+      ),
+    ).not.toBe(sourceSyncEntry(index(), 'gas-prices'));
+  });
+
+  it('makes a row blocking through isRowChanged when the entry changed', () => {
+    const base = sourceSyncEntry(index("\n  syncSkip: 'dead',"), 'gas-prices');
+    const head = sourceSyncEntry(index(), 'gas-prices') as string;
+
+    expect(
+      isRowChanged({
+        baseEntry: base,
+        headEntry: head,
+        baseValue: {},
+        headValue: {},
+      }),
+    ).toBe(true);
+    expect(
+      isRowChanged({
+        baseEntry: head,
+        headEntry: head,
+        baseValue: {},
+        headValue: {},
+      }),
+    ).toBe(false);
   });
 });

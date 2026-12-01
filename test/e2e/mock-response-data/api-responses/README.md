@@ -86,10 +86,29 @@ into the definition without changing the handler. Moving them to `mock()` or
 `rule()` keeps mockttp's behaviour. A `rule()` override of an endpoint that has a
 default in `mock-e2e.js` answers only the first request unless it ends in
 `.always()`: after that, the default answers. Add `.always()` to any `rule()`
-override that has to answer every request. The overrides that lacked it now
-use `mock()`, `mockRaw()` or `.always()`, except the Ledger swap mocks in
-`hardware-wallets/ledger/mocks.ts` (planned for PR 3). A second
-`rule().always()` for the same matcher is still not detected.
+override that has to answer every request. A second `rule().always()` for the
+same matcher is still not detected.
+
+The `rule()` overrides and the specs this change touched that lacked
+`.always()` now use `mock()`, `mockRaw()` or `.always()`. Some mocks still
+hand-write the URL of an endpoint defined here, and where `mock-e2e.js` has a
+default for it they answer only the first request. They are planned for PR 3:
+
+- Files owned by another team, which this change does not edit:
+  `hardware-wallets/ledger/mocks.ts` (accounts-engineers),
+  `bridge/bridge-test-utils.ts` (swaps-engineers) and
+  `privacy/onboarding-basic-functionality-off.spec.ts`
+  (extension-privacy-reviewers).
+- About 15 more in files with no owner, such as
+  `smart-transactions/mocks.ts`, `network/network-manager.spec.ts`,
+  `network/conversion-rates-custom-networks.spec.ts`,
+  `network/custom-network-assets.spec.ts`,
+  `phishing-controller/phishing-detection.spec.ts`,
+  `tokens/spam-token-cleanup.spec.ts`, `tokens/add-hide-token.spec.ts`,
+  `send/send-erc20-max-balance-validation.spec.ts`,
+  `btc/mocks/tokens-api.ts`, the supported-networks mocks in
+  `gas-fee-tokens-eip-7702.spec.ts`, and the exchange rates in
+  `tron/mocks/common-tron.ts`.
 
 Overrides follow one rule: nested objects merge, arrays and scalars replace.
 Entries keyed by asset, token or account start from the fixture entry's shape

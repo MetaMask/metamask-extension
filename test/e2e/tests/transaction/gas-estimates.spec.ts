@@ -9,7 +9,10 @@ import { GAS_API_BASE_URL } from '../../../../shared/constants/swaps';
 import { mockSpotPrices } from '../tokens/utils/mocks';
 import { Driver } from '../../webdriver/driver';
 import TransactionConfirmation from '../../page-objects/pages/confirmations/transaction-confirmation';
-import { gasPrices } from '../../mock-response-data/api-responses';
+import {
+  gasPrices,
+  tokenBlocklist,
+} from '../../mock-response-data/api-responses';
 
 const PREFERENCES_STATE_MOCK = {
   preferences: {
@@ -80,14 +83,7 @@ async function mockBinanceRelatedRequests(
           },
         };
       }),
-    mockServer
-      .forGet('https://tokens.api.cx.metamask.io/blocklist')
-      .thenCallback(() => {
-        return {
-          statusCode: 200,
-          json: [],
-        };
-      }),
+    tokenBlocklist.mockRaw(mockServer, []),
     mockServer
       .forGet('https://bridge.api.cx.metamask.io/networks/56/tokens')
       .thenCallback(() => {

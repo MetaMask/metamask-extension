@@ -35,8 +35,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: sync-e2e-api-mocks-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
+  # Pull requests cancel their own earlier run. Scheduled and manual runs share
+  # one group and queue, because both rebuild sync/e2e-api-mocks.
+  group: sync-e2e-api-mocks-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'weekly' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pull-request:

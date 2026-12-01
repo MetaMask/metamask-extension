@@ -3,6 +3,7 @@ import type {
   SyncReportRow,
 } from '../../test/e2e/mock-response-data/sync-api-mocks.ts';
 import {
+  decideBranchAction,
   findFailures,
   foreignAuthors,
   formatSummary,
@@ -160,5 +161,34 @@ describe('weeklyPullRequestBody', () => {
     expect(
       weeklyPullRequestBody('summary', { tsc: 'success', unit: 'success' }),
     ).toContain('pass on this branch');
+  });
+});
+
+describe('decideBranchAction', () => {
+  it('pushes when only the bot committed, with or without a pull request', () => {
+    expect(
+      decideBranchAction({ foreignAuthors: [], hasPullRequest: true }),
+    ).toBe('push');
+    expect(
+      decideBranchAction({ foreignAuthors: [], hasPullRequest: false }),
+    ).toBe('push');
+  });
+
+  it('comments on the open pull request instead of overwriting human commits', () => {
+    expect(
+      decideBranchAction({
+        foreignAuthors: ['dev@example.com'],
+        hasPullRequest: true,
+      }),
+    ).toBe('comment');
+  });
+
+  it('fails when the branch has human commits and no open pull request', () => {
+    expect(
+      decideBranchAction({
+        foreignAuthors: ['dev@example.com'],
+        hasPullRequest: false,
+      }),
+    ).toBe('fail');
   });
 });
