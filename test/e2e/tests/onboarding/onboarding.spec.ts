@@ -106,11 +106,11 @@ async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
 }
 
 describe('MetaMask onboarding', function () {
+  // There are complex onboarding flows which may require more time than the default
+  this.timeout(120_000);
+
   it("Creates a new wallet, sets up a secure password, and doesn't complete the onboarding process and refreshes the page", async function () {
-    // This test runs two full onboarding flows (incomplete + refresh + complete)
-    this.timeout(120_000);
-    await withFixtures(
-      {
+    await withFixtures(      {
         fixtures: new FixtureBuilderV2({ onboarding: true })
           .withAssetsController({ assetsInfo: NATIVE_ASSETS_INFO })
           .build(),
