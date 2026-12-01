@@ -7,19 +7,26 @@ import { TextVariant } from '../../../../helpers/constants/design-system';
 import { useFormatters } from '../../../../hooks/useFormatters';
 import { getCurrentCurrency } from '../../../../ducks/metamask/metamask';
 import { SensitiveText } from '../../../component-library';
+import type { BalanceSliceDelta } from '../../../../../shared/lib/balance-breakdown';
 import { useAccountGroupBalanceDisplay } from './useAccountGroupBalanceDisplay';
 
 export type AccountGroupBalanceChangeProps = {
   period: BalanceChangePeriod;
+  /**
+   * Replaces the account group change with a change across products (the
+   * homepage balance breakdown). Formatting is unchanged.
+   */
+  deltaOverride?: BalanceSliceDelta;
 };
 
 const balanceAmountSpanStyle = { whiteSpace: 'pre' } as const;
 
 const AccountGroupBalanceChangeComponent = ({
   period,
+  deltaOverride,
 }: AccountGroupBalanceChangeProps) => {
   const { privacyMode, color, amountChange, percentChange, isLoading } =
-    useAccountGroupBalanceDisplay(period);
+    useAccountGroupBalanceDisplay(period, deltaOverride);
   const { formatCurrency, formatPercentWithMinThreshold } = useFormatters();
   const currency = useSelector(getCurrentCurrency);
 
