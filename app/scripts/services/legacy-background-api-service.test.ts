@@ -9666,6 +9666,7 @@ async function withService<ReturnValue>(
     requestSafeReload: jest.fn(),
     sendUpdate: jest.fn(),
     offscreenPromise: Promise.resolve(),
+    seedlessOperationMutex: new Mutex(),
     ...options,
   });
   return await testFunction({ service, rootMessenger, serviceMessenger });

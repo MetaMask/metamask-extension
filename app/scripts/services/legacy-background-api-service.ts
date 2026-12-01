@@ -818,6 +818,7 @@ type LegacyBackgroundApiServiceOptions = {
   requestSafeReload: () => Promise<void>;
   sendUpdate: () => void;
   offscreenPromise: Promise<void>;
+  seedlessOperationMutex: Mutex;
 };
 
 /**
@@ -889,6 +890,8 @@ export class LegacyBackgroundApiService {
    * @param options.requestSafeReload - A function that triggers a safe reload of the extension.
    * @param options.sendUpdate - A function that triggers an update to the UI.
    * @param options.offscreenPromise - A promise that resolves when the offscreen document is ready.
+   * @param options.seedlessOperationMutex - The Seedless operation lock owned by
+   * the `SeedlessOnboardingService`.
    */
   constructor({
     messenger,
@@ -907,6 +910,7 @@ export class LegacyBackgroundApiService {
     requestSafeReload,
     sendUpdate,
     offscreenPromise,
+    seedlessOperationMutex,
   }: LegacyBackgroundApiServiceOptions) {
     this.#messenger = messenger;
     this.#appBuildType = appBuildType;
@@ -925,7 +929,7 @@ export class LegacyBackgroundApiService {
       markNotificationPopupAsAutomaticallyClosed;
     this.#requestSafeReload = requestSafeReload;
     this.#sendUpdate = sendUpdate;
-    this.#seedlessOperationMutex = new Mutex();
+    this.#seedlessOperationMutex = seedlessOperationMutex;
     this.#createVaultMutex = new Mutex();
     this.#offscreenPromise = offscreenPromise;
 

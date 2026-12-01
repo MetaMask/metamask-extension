@@ -132,6 +132,7 @@ import { QrSyncController } from '../controllers/qr-sync/qr-sync-controller';
 import { DataDeletionService } from '../services/data-deletion-service';
 import { UserTraitsService } from '../services/user-traits-service';
 import { LegacyBackgroundApiService } from '../services/legacy-background-api-service';
+import { SeedlessOnboardingService } from '../services/seedless-onboarding/seedless-onboarding-service';
 import { SentryTracingService } from '../services/sentry/sentry-tracing-service';
 
 /**
@@ -213,6 +214,7 @@ export type MessengerClient =
   | RewardsMoneyController
   | RewardsMoneyDataService
   | SeedlessOnboardingController<EncryptionKey>
+  | SeedlessOnboardingService
   | SentryTracingService
   | SelectedNetworkController
   | SentinelApiService
