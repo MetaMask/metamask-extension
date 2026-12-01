@@ -27,7 +27,7 @@ const readIsExpanded = (): boolean => {
   } catch {
     return true;
   }
-}
+};
 
 const writeIsExpanded = (isExpanded: boolean): void => {
   try {
@@ -37,9 +37,9 @@ const writeIsExpanded = (isExpanded: boolean): void => {
       localStorage.setItem(COLLAPSED_STORAGE_KEY, 'true');
     }
   } catch {
-    // Storage unavailable: the choice just won't persist.
+    // Storage unavailable: the choice won't persist.
   }
-}
+};
 
 /**
  * Hyperliquid Connection Bar: the Perps balance with Add funds and Withdraw,
