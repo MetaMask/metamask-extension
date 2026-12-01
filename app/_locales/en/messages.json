@@ -8949,10 +8949,6 @@
     "message": "Losers",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
   },
-  "perpsTotalAndAvailableToTradeOrWithdraw": {
-    "message": "$1 total, $2 available to trade or withdraw",
-    "description": "Tooltip shown when hovering the Hyperliquid Connection Bar balance. $1 is the formatted total account balance and $2 is the formatted amount available to trade or withdraw."
-  },
   "perpsTpslUpdateFailed": {
     "message": "Unable to update take profit/stop loss. Try again.",
     "description": "Shown when updating take profit or stop loss on a position fails"
