@@ -36,6 +36,10 @@ jest.mock('../../../../../../store/actions', () => ({
   getContractMethodData: jest.fn(() => () => Promise.resolve()),
 }));
 
+jest.mock('../../../../../../store/background-connection', () => ({
+  submitRequestToBackground: jest.fn(() => Promise.resolve()),
+}));
+
 jest.mock('../../../../../../hooks/usePolling', () => jest.fn());
 
 jest.mock(
