@@ -12,12 +12,19 @@ import { MfaFlowError } from './errors';
 import { createMfaFlow } from './flow';
 import type {
   MfaControllerAdapter,
+  MfaFlowErrorCode,
   MfaFlow,
   MfaFlowOptions,
   MfaFlowRequest,
   MfaMethod,
   PasskeyAdapter,
 } from './types';
+
+// The sheet was closed, or the passkey refused.
+const PASSKEY_FAILURES: MfaFlowErrorCode[] = [
+  'passkey_ceremony_cancelled',
+  'invalid_assertion',
+];
 
 const DEAD_EMAIL_CODE_ERRORS: MfaErrorCode[] = [
   'flow_expired',
@@ -1003,13 +1010,30 @@ describe('createMfaFlow', () => {
       });
     });
 
-    it('shows the passkey screen only when the system sheet is dismissed', async () => {
+    it('ends the flow when the system sheet is cancelled before any kit screen', async () => {
       const fake = createFakeController([passkey]);
       passkeyAdapter.get.mockRejectedValueOnce(
         Object.assign(new Error('cancelled'), {
           mfaCode: 'passkey_ceremony_cancelled',
         }),
       );
+      const { flow, outcome } = await startFlow(
+        { kind: 'verifyOrEnroll', methods: ['passkey'], verifyWith: 'passkey' },
+        fake.controller,
+      );
+
+      expect(flow.getState().step).toStrictEqual({ name: 'idle' });
+      const result = await outcome;
+      expect(result.ok).toBe(false);
+      expect(result.ok ? undefined : result.error).toMatchObject({
+        mfaCode: 'flow_cancelled',
+      });
+    });
+
+    it('shows the passkey retry screen when the system sheet fails for a non-cancel reason', async () => {
+      const fake = createFakeController([passkey]);
+      passkeyAdapter.get.mockClear();
+      passkeyAdapter.get.mockRejectedValueOnce(new Error('hardware failed'));
       const { flow } = await startFlow(
         { kind: 'verifyOrEnroll', methods: ['passkey'], verifyWith: 'passkey' },
         fake.controller,
@@ -1017,7 +1041,7 @@ describe('createMfaFlow', () => {
 
       expect(flow.getState()).toMatchObject({
         step: { name: 'passkey', purpose: 'verify' },
-        error: 'passkey_ceremony_cancelled',
+        error: 'server_error',
       });
 
       await act(flow, { type: 'continue' });
@@ -1621,6 +1645,85 @@ describe('createMfaFlow analytics', () => {
         name: 'picker',
         purpose: 'verify',
         options: ['totp', 'email_otp'],
+      });
+    });
+
+    it('rejects with flow_cancelled and skips the passkey retry screen when the sheet is cancelled before any kit screen', async () => {
+      const fake = createFakeController([passkey]);
+      passkeyAdapter.get.mockRejectedValueOnce(
+        new MfaFlowError('passkey_ceremony_cancelled'),
+      );
+
+      const { flow, outcome } = await startFlow(
+        {
+          kind: 'verifyOrEnroll',
+          methods: ['passkey'],
+          verifyWith: ['passkey'],
+          verifyOnly: true,
+        },
+        fake.controller,
+      );
+
+      expect(flow.getState().step).toStrictEqual({ name: 'idle' });
+      const result = await outcome;
+      expect(result.ok).toBe(false);
+      expect(result.ok ? undefined : result.error).toMatchObject({
+        mfaCode: 'flow_cancelled',
+      });
+    });
+
+    it.each(PASSKEY_FAILURES)(
+      'returns to the picker when the passkey chosen there fails (%s), to try again or use another method',
+      async (code) => {
+        const fake = createFakeController([passkey, authenticatorApp]);
+        passkeyAdapter.get.mockClear();
+        passkeyAdapter.get.mockRejectedValueOnce(new MfaFlowError(code));
+
+        const { flow, outcome } = await startFlow(
+          {
+            kind: 'verifyOrEnroll',
+            methods: ['passkey', 'totp'],
+            verifyWith: ['passkey', 'totp'],
+            verifyOnly: true,
+          },
+          fake.controller,
+        );
+        expect(flow.getState().step).toMatchObject({ name: 'picker' });
+
+        await act(flow, { type: 'choose', method: 'passkey' });
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'picker', options: ['passkey', 'totp'] },
+          error: code,
+          busy: false,
+        });
+
+        await act(flow, { type: 'choose', method: 'passkey' });
+        expect(passkeyAdapter.get).toHaveBeenCalledTimes(2);
+        expect((await outcome).ok).toBe(true);
+      },
+    );
+
+    it('lets the user switch to another method after the passkey fails on the picker', async () => {
+      const fake = createFakeController([passkey, authenticatorApp]);
+      passkeyAdapter.get.mockRejectedValueOnce(
+        new MfaFlowError('passkey_ceremony_cancelled'),
+      );
+      const { flow } = await startFlow(
+        {
+          kind: 'verifyOrEnroll',
+          methods: ['passkey', 'totp'],
+          verifyWith: ['passkey', 'totp'],
+          verifyOnly: true,
+        },
+        fake.controller,
+      );
+
+      await act(flow, { type: 'choose', method: 'passkey' });
+      await act(flow, { type: 'choose', method: 'totp' });
+
+      expect(flow.getState()).toMatchObject({
+        step: { name: 'otp', method: 'totp' },
+        error: undefined,
       });
     });
 
