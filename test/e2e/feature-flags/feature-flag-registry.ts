@@ -3565,6 +3565,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  homepageBalanceBreakdownEnabled: {
+    inProd: false,
+    name: 'homepageBalanceBreakdownEnabled',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '0.0.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   isSolanaBuyable: {
     inProd: true,
     name: 'isSolanaBuyable',
