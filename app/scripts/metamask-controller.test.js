@@ -359,6 +359,7 @@ jest.mock('@metamask/core-backend', () => ({
     queryClient: { fetchQuery: jest.fn().mockResolvedValue({}) },
     setCachedData: jest.fn(),
     getCachedData: jest.fn().mockReturnValue({}),
+    accounts: { fetchV2SupportedNetworks: jest.fn().mockResolvedValue({}) },
   }),
 }));
 
@@ -715,10 +716,6 @@ describe('MetaMaskController', () => {
             .spyOn(metamaskController.assetsController, 'addCustomAsset')
             .mockResolvedValue(undefined);
 
-          jest
-            .spyOn(metamaskController.tokensController, 'watchAsset')
-            .mockResolvedValue(undefined);
-
           // Intercept only the watch-asset approval request; delegate every
           // other messenger call to the real implementation.
           const originalCall = metamaskController.controllerMessenger.call.bind(
@@ -786,12 +783,6 @@ describe('MetaMaskController', () => {
             unlisted: false,
             iconUrl: 'https://example.com/icon.svg',
           });
-
-          // The unified path must not route through the deprecated
-          // TokensController.watchAsset.
-          expect(
-            metamaskController.tokensController.watchAsset,
-          ).not.toHaveBeenCalled();
 
           const approvalOrder = addRequestSpy.mock.invocationCallOrder[0];
           const addOrder =
@@ -1257,12 +1248,14 @@ describe('MetaMaskController', () => {
           .spyOn(metamaskController.onboardingController, 'state', 'get')
           .mockReturnValue({ completedOnboarding: true });
 
-        // Give account 2 a token
+        // TokensController was removed; token membership is derived from AssetsController.
         jest
-          .spyOn(metamaskController.tokensController, 'state', 'get')
+          .spyOn(metamaskController.assetsController, 'state', 'get')
           .mockReturnValue({
-            allTokens: {},
-            allIgnoredTokens: {},
+            assetsInfo: {},
+            assetsBalance: {},
+            customAssets: {},
+            assetPreferences: {},
           });
 
         await metamaskController.legacyBackgroundApiService.createNewVaultAndRestore(
@@ -2628,7 +2621,7 @@ describe('MetaMaskController', () => {
       it('checks the sender hostname with the phishing controller', async () => {
         jest
           .spyOn(metamaskController.phishingController, 'maybeUpdateState')
-          .mockReturnValue();
+          .mockResolvedValue();
 
         jest
           .spyOn(metamaskController.phishingController, 'test')
@@ -4187,7 +4180,7 @@ describe('MetaMaskController', () => {
         Buffer.from(mockMnemonic, 'utf8').values(),
       );
 
-      let fetchAllSecretDataMock;
+      let restoreVaultWithPasswordMock;
 
       beforeEach(async () => {
         // Unlock the keyring controller first
@@ -4195,9 +4188,9 @@ describe('MetaMaskController', () => {
           'test-password',
         );
 
-        fetchAllSecretDataMock = mockMessengerControllerAction(
+        restoreVaultWithPasswordMock = mockMessengerControllerAction(
           metamaskController.seedlessOnboardingController,
-          'SeedlessOnboardingController:fetchAllSecretData',
+          'SeedlessOnboardingController:restoreVaultWithPassword',
         );
 
         jest.spyOn(utils, 'convertEnglishWordlistIndicesToCodepoints');
@@ -4236,7 +4229,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4250,7 +4243,9 @@ describe('MetaMaskController', () => {
             mockPassword,
           );
 
-        expect(fetchAllSecretDataMock).toHaveBeenCalledWith(mockPassword);
+        expect(restoreVaultWithPasswordMock).toHaveBeenCalledWith({
+          password: mockPassword,
+        });
         expect(
           utils.convertEnglishWordlistIndicesToCodepoints,
         ).toHaveBeenCalledWith(mockEncodedMnemonic);
@@ -4275,7 +4270,7 @@ describe('MetaMaskController', () => {
           dataType: 1, // PrimarySrp
         };
 
-        fetchAllSecretDataMock.mockResolvedValue([mockFirstSecretData]);
+        restoreVaultWithPasswordMock.mockResolvedValue([mockFirstSecretData]);
 
         utils.convertEnglishWordlistIndicesToCodepoints.mockReturnValue(
           Buffer.from(mockMnemonic, 'utf8'),
@@ -4333,7 +4328,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4354,9 +4349,9 @@ describe('MetaMaskController', () => {
         expect(result).toBe(mockMnemonic);
       });
 
-      it('should handle errors from fetchAllSecretData', async () => {
+      it('should handle errors from restoreVaultWithPassword', async () => {
         const mockError = new Error('Failed to fetch secret data');
-        fetchAllSecretDataMock.mockRejectedValue(mockError);
+        restoreVaultWithPasswordMock.mockRejectedValue(mockError);
 
         await expect(
           metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
@@ -4375,7 +4370,7 @@ describe('MetaMaskController', () => {
           dataType: 1, // PrimarySrp
         };
 
-        fetchAllSecretDataMock.mockResolvedValue([mockFirstSecretData]);
+        restoreVaultWithPasswordMock.mockResolvedValue([mockFirstSecretData]);
 
         utils.convertEnglishWordlistIndicesToCodepoints.mockReturnValue(
           Buffer.from(mockMnemonic, 'utf8'),
@@ -4413,7 +4408,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
