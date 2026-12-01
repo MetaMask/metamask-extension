@@ -16,6 +16,10 @@ import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
+import {
+  buildBalanceBreakdown,
+  createIneligibleBalanceSlice,
+} from '../../../../shared/lib/balance-breakdown';
 import EthOverview from './eth-overview';
 
 const mockTrackEvent = jest.fn();
@@ -32,6 +36,16 @@ jest.mock('../../../hooks/useAnalytics', () => {
     }),
   };
 });
+
+const mockUseBalanceBreakdown = jest.fn();
+
+jest.mock('../../../hooks/balance-breakdown/useBalanceBreakdown', () => ({
+  useBalanceBreakdown: () => mockUseBalanceBreakdown(),
+}));
+
+jest.mock('../balance-breakdown', () => ({
+  BalanceBreakdownRows: () => null,
+}));
 
 const mockOpenBatchSellExperience = jest.fn();
 
@@ -426,6 +440,141 @@ describe('EthOverview', () => {
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON),
       ).not.toBeInTheDocument();
+    });
+
+    describe('with the balance breakdown enabled', () => {
+      const createBreakdown = ({ tokens, money }) =>
+        buildBalanceBreakdown({
+          userCurrency: 'usd',
+          slices: {
+            money,
+            tokens,
+            perps: createIneligibleBalanceSlice('perps'),
+            predict: createIneligibleBalanceSlice('predict'),
+            defi: createIneligibleBalanceSlice('defi'),
+          },
+        });
+      const tokensSlice = (status, valueFiat) => ({
+        key: 'tokens',
+        isVisible: true,
+        status,
+        valueFiat,
+      });
+      const moneySlice = (status, valueFiat) => ({
+        key: 'money',
+        isVisible: true,
+        status,
+        valueFiat,
+      });
+      const createBreakdownStore = (assetsBalance) =>
+        configureMockStore([thunk])({
+          ...mockStore,
+          metamask: {
+            ...mockStore.metamask,
+            remoteFeatureFlags: {
+              ...mockStore.metamask.remoteFeatureFlags,
+              coreUxBalanceBreakdown: true,
+            },
+            preferences: {
+              ...mockStore.metamask.preferences,
+              showNativeTokenAsMainBalance: false,
+            },
+            assetsBalance,
+          },
+        });
+      const zeroAssetsBalance = {
+        [mockEvmAccount1.id]: {
+          'eip155:1/slip44:60': { amount: '0' },
+        },
+      };
+
+      it('shows the combined total once the tokens have loaded', () => {
+        mockUseBalanceBreakdown.mockReturnValue(
+          createBreakdown({
+            tokens: tokensSlice('ready', 100),
+            money: moneySlice('ready', 400),
+          }),
+        );
+
+        const { getByTestId } = renderWithProvider(
+          <EthOverview />,
+          createBreakdownStore(zeroAssetsBalance),
+        );
+
+        expect(getByTestId(ETH_OVERVIEW_PRIMARY_CURRENCY)).toHaveTextContent(
+          '$500.00',
+        );
+      });
+
+      it('does not show a total made of other products while the tokens are loading', () => {
+        mockUseBalanceBreakdown.mockReturnValue(
+          createBreakdown({
+            tokens: tokensSlice('loading', 0),
+            money: moneySlice('ready', 400),
+          }),
+        );
+
+        const { queryByText } = renderWithProvider(
+          <EthOverview />,
+          createBreakdownStore(zeroAssetsBalance),
+        );
+
+        expect(queryByText('$400.00')).not.toBeInTheDocument();
+      });
+
+      it('holds the skeleton instead of the empty state while another product is loading, then shows the empty state', () => {
+        jest.useFakeTimers();
+        mockUseBalanceBreakdown.mockReturnValue(
+          createBreakdown({
+            tokens: tokensSlice('ready', 0),
+            money: moneySlice('loading', 0),
+          }),
+        );
+
+        const { queryByTestId } = renderWithProvider(
+          <EthOverview />,
+          createBreakdownStore(zeroAssetsBalance),
+        );
+
+        expect(
+          queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON),
+        ).toBeInTheDocument();
+        expect(
+          queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
+        ).not.toBeInTheDocument();
+
+        act(() => {
+          jest.advanceTimersByTime(1500);
+        });
+
+        expect(
+          queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON),
+        ).not.toBeInTheDocument();
+        expect(
+          queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
+        ).toBeInTheDocument();
+      });
+
+      it('shows the empty state at once when every product has settled at zero', () => {
+        mockUseBalanceBreakdown.mockReturnValue(
+          createBreakdown({
+            tokens: tokensSlice('ready', 0),
+            money: moneySlice('ready', 0),
+          }),
+        );
+
+        const { queryByTestId } = renderWithProvider(
+          <EthOverview />,
+          createBreakdownStore(zeroAssetsBalance),
+        );
+
+        expect(
+          queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
+        ).toBeInTheDocument();
+        expect(
+          queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON),
+        ).not.toBeInTheDocument();
+      });
     });
 
     it('should show a balance skeleton before the first asset load starts', async () => {
