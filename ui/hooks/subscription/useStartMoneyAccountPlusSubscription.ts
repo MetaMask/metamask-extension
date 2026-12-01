@@ -11,10 +11,7 @@ import {
 } from '../../../shared/lib/shield/config';
 import { selectPrimaryMoneyAccount } from '../../selectors/money-account';
 import { selectMoneyAccountVaultConfig } from '../../selectors/money/money-account-feature-flags';
-import {
-  findMoneyAccountPlusHubSubscription,
-  getHasMoneyAccountPlusHubMembership,
-} from '../../selectors/subscription/subscription';
+import { findMoneyAccountPlusHubSubscription } from '../../selectors/subscription/subscription';
 import {
   forceUpdateMetamaskState,
   getSubscriptions,
@@ -35,7 +32,6 @@ export function useStartMoneyAccountPlusSubscription() {
   const dispatch = useDispatch();
   const payerAddress = useSelector(selectPrimaryMoneyAccount)?.address;
   const chainId = useSelector(selectMoneyAccountVaultConfig)?.chainId;
-  const hasHubMembership = useSelector(getHasMoneyAccountPlusHubMembership);
   const canUseTestClock = isDevOrUatBuild() || isDevOrTestEnvironment();
   const submissionInFlight = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,12 +47,9 @@ export function useStartMoneyAccountPlusSubscription() {
 
   const refreshSubscriptions = useCallback(async () => {
     try {
-      const subscriptions = await dispatch(getSubscriptions());
+      return await dispatch(getSubscriptions());
+    } finally {
       await flushSubscriptionState();
-      return subscriptions;
-    } catch {
-      await flushSubscriptionState();
-      return undefined;
     }
   }, [dispatch, flushSubscriptionState]);
 
@@ -100,16 +93,14 @@ export function useStartMoneyAccountPlusSubscription() {
       setError(undefined);
       try {
         const payment = getPayment(recurringInterval);
-        // The background only blocks active/trialing/provisional, so a new
-        // awaiting_funds subscription would not stop a second start.
-        if (hasHubMembership) {
-          const subscriptions = await refreshSubscriptions();
-          if (
-            !Array.isArray(subscriptions) ||
-            findMoneyAccountPlusHubSubscription(subscriptions)
-          ) {
-            return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
-          }
+        // Core only blocks active statuses on start, so check the hub statuses
+        // on the server before every start. A failed refresh throws, so we never start blind.
+        const subscriptions = await refreshSubscriptions();
+        if (!Array.isArray(subscriptions)) {
+          throw new Error('Unable to load Money Account Plus subscriptions');
+        }
+        if (findMoneyAccountPlusHubSubscription(subscriptions)) {
+          return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         await startMoneyAccountPlusSubscription({
           ...payment,
@@ -123,7 +114,8 @@ export function useStartMoneyAccountPlusSubscription() {
           startError.message ===
             SubscriptionControllerErrorMessage.UserAlreadySubscribed
         ) {
-          await refreshSubscriptions();
+          // The subscription exists either way, so a failed refresh should not hide that.
+          await refreshSubscriptions().catch(() => undefined);
           return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         setError(startError);
@@ -133,13 +125,7 @@ export function useStartMoneyAccountPlusSubscription() {
         setIsSubmitting(false);
       }
     },
-    [
-      canUseTestClock,
-      flushSubscriptionState,
-      getPayment,
-      hasHubMembership,
-      refreshSubscriptions,
-    ],
+    [canUseTestClock, flushSubscriptionState, getPayment, refreshSubscriptions],
   );
 
   return {
