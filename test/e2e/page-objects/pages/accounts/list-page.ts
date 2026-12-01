@@ -493,6 +493,16 @@ class AccountListPage {
   }
 
   /**
+   * Check the account list is open in manage accounts mode. The manage button
+   * is hidden while managing, so its absence tells the two modes apart.
+   */
+  async checkManageAccountsModeIsDisplayed(): Promise<void> {
+    console.log(`Check account list is in manage accounts mode`);
+    await this.checkPageIsDisplayed();
+    await this.driver.assertElementNotPresent(this.manageAccountsButton);
+  }
+
+  /**
    * Checks that the account balance is displayed on the multichain account list page
    * for a specific account, optionally scoped under a specific wallet.
    *
