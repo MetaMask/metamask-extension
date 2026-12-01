@@ -25,7 +25,7 @@ const removedControllerStateKeys = [
  * @param versionedData - The versioned data object to migrate.
  * @param changedControllers - A set used to record controllers that were modified.
  */
-export const migrate = (async (versionedData, changedControllers) => {
+export const migrate = ((versionedData, changedControllers) => {
   versionedData.meta.version = version;
 
   const state = versionedData.data;

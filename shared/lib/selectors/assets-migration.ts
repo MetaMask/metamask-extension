@@ -87,6 +87,128 @@ type ControllerStateSelector<
 type StateSelector<InputState, Result> = (state: {
   metamask: InputState;
 }) => Result;
+
+type TokenBalances = TokenBalancesControllerState['tokenBalances'];
+type AssetsInfo = AssetsControllerState['assetsInfo'];
+type InternalAccountsById =
+  AccountsControllerState['internalAccounts']['accounts'];
+
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+/**
+ * Returns the address of the given account if it is an EVM account.
+ *
+ * @param internalAccountsById - The internal accounts keyed by account ID.
+ * @param accountId - The ID of the account to look up.
+ * @returns The account address, or undefined if the account is missing or not EVM.
+ */
+function getEvmAccountAddress(
+  internalAccountsById: InternalAccountsById,
+  accountId: string,
+): Hex | undefined {
+  const internalAccount = internalAccountsById[accountId];
+  if (!internalAccount || !isEvmAccountType(internalAccount.type)) {
+    return undefined;
+  }
+  return internalAccount.address as Hex;
+}
+
+/**
+ * Resolves the TokenBalancesController keys (hex chain ID and checksummed
+ * token address) for an EVM asset.
+ *
+ * @param assetId - The CAIP asset ID.
+ * @param isNative - Whether the asset is the chain's native asset.
+ * @returns The hex chain ID and asset address, or undefined if not an EVM asset.
+ */
+function getEvmTokenBalanceKeys(
+  assetId: CaipAssetType,
+  isNative: boolean,
+): { hexChainId: Hex; assetAddress: Hex } | undefined {
+  const assetType = parseCaipAssetType(assetId);
+  if (assetType.chain.namespace !== KnownCaipNamespace.Eip155) {
+    return undefined;
+  }
+
+  return {
+    hexChainId: decimalToPrefixedHex(assetType.chain.reference),
+    assetAddress: toChecksumHexAddress(
+      // TokenBalancesController always uses zero address for native tokens
+      isNative ? ZERO_ADDRESS : assetType.assetReference,
+    ) as Hex,
+  };
+}
+
+/**
+ * Adds the balances of an account's known EVM assets to its token balances.
+ *
+ * @param accountTokenBalances - The token balances of the account, mutated in place.
+ * @param assetsInfo - The asset metadata keyed by asset ID.
+ * @param assetBalances - The account's balances keyed by asset ID.
+ */
+function addAccountAssetBalances(
+  accountTokenBalances: TokenBalances[Hex],
+  assetsInfo: AssetsInfo,
+  assetBalances: Record<string, AssetBalance>,
+): void {
+  for (const [assetId, assetBalance] of Object.entries(assetBalances) as [
+    CaipAssetType,
+    AssetBalance,
+  ][]) {
+    const metadata = assetsInfo[assetId];
+    if (!metadata) {
+      continue;
+    }
+
+    const keys = getEvmTokenBalanceKeys(assetId, metadata.type === 'native');
+    if (!keys) {
+      continue;
+    }
+
+    const { hexChainId, assetAddress } = keys;
+    accountTokenBalances[hexChainId] ??= {};
+    accountTokenBalances[hexChainId][assetAddress] =
+      // TODO: Use raw value from state when available
+      parseBalanceWithDecimals(assetBalance.amount, metadata.decimals);
+  }
+}
+
+/**
+ * Adds a zero-balance placeholder for each custom EVM token that has metadata
+ * but no balance (or existing token balance entry) yet.
+ *
+ * @param accountTokenBalances - The token balances of the account, mutated in place.
+ * @param assetsInfo - The asset metadata keyed by asset ID.
+ * @param accountBalances - The account's balances keyed by asset ID.
+ * @param customAssetIds - The IDs of the account's custom assets.
+ */
+function addCustomAssetPlaceholders(
+  accountTokenBalances: TokenBalances[Hex],
+  assetsInfo: AssetsInfo,
+  accountBalances: Record<string, AssetBalance>,
+  customAssetIds: CaipAssetType[],
+): void {
+  for (const assetId of customAssetIds) {
+    const metadata = assetsInfo[assetId];
+    if (accountBalances[assetId] || !metadata || metadata.type === 'native') {
+      continue;
+    }
+
+    const keys = getEvmTokenBalanceKeys(assetId, false);
+    if (!keys) {
+      continue;
+    }
+
+    const { hexChainId, assetAddress } = keys;
+    if (!accountTokenBalances[hexChainId]?.[assetAddress]) {
+      accountTokenBalances[hexChainId] ??= {};
+      accountTokenBalances[hexChainId][assetAddress] = parseBalanceWithDecimals(
+        '0',
+        metadata.decimals,
+      );
+    }
+  }
+}
 // ChainId (hex) -> AccountAddress (hex checksummed) -> Balance (hex)
 export const getAccountTrackerControllerAccountsByChainId =
   createDeepEqualSelector(
@@ -274,86 +396,44 @@ export const getTokenBalancesControllerTokenBalances = createDeepEqualSelector(
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
   (assetsInfo, assetsBalance, customAssets, internalAccountsById) => {
-    const result: TokenBalancesControllerState['tokenBalances'] = {};
+    const result: TokenBalances = {};
+
     for (const [accountId, chainIdBalances] of Object.entries(assetsBalance)) {
-      const internalAccount = internalAccountsById[accountId];
-      if (!internalAccount || !isEvmAccountType(internalAccount.type)) {
+      const accountAddress = getEvmAccountAddress(
+        internalAccountsById,
+        accountId,
+      );
+      if (!accountAddress) {
         continue;
       }
 
-      const accountAddress = internalAccount.address as Hex;
       result[accountAddress] ??= {};
-
-      for (const [assetId, assetBalance] of Object.entries(chainIdBalances) as [
-        CaipAssetType,
-        AssetBalance,
-      ][]) {
-        const metadata = assetsInfo[assetId];
-        if (!metadata) {
-          continue;
-        }
-
-        const assetType = parseCaipAssetType(assetId);
-
-        if (assetType.chain.namespace !== KnownCaipNamespace.Eip155) {
-          continue;
-        }
-
-        const hexChainId = decimalToPrefixedHex(assetType.chain.reference);
-        const assetAddress = toChecksumHexAddress(
-          metadata.type === 'native'
-            ? // TokenBalancesController always uses zero address for native tokens
-              '0x0000000000000000000000000000000000000000'
-            : assetType.assetReference,
-        ) as Hex;
-
-        result[accountAddress][hexChainId] ??= {};
-        result[accountAddress][hexChainId][assetAddress] =
-          // TODO: Use raw value from state when available
-          parseBalanceWithDecimals(assetBalance.amount, metadata.decimals);
-      }
+      addAccountAssetBalances(
+        result[accountAddress],
+        assetsInfo,
+        chainIdBalances,
+      );
     }
 
     // Custom EVM tokens may have metadata (assetsInfo) but no balance
     // in assetsBalance yet (the async fetch hasn't completed).  Add a
     // zero-balance placeholder so selectAllEvmAssets doesn't filter them out.
     for (const [accountId, assetIds] of Object.entries(customAssets)) {
-      const internalAccount = internalAccountsById[accountId];
-      if (!internalAccount || !isEvmAccountType(internalAccount.type)) {
+      const accountAddress = getEvmAccountAddress(
+        internalAccountsById,
+        accountId,
+      );
+      if (!accountAddress) {
         continue;
       }
 
-      const accountAddress = internalAccount.address as Hex;
       result[accountAddress] ??= {};
-      const accountBalances = assetsBalance[accountId] ?? {};
-
-      for (const assetId of assetIds) {
-        if (accountBalances[assetId]) {
-          continue;
-        }
-
-        const metadata = assetsInfo[assetId];
-        if (!metadata || metadata.type === 'native') {
-          continue;
-        }
-
-        const assetType = parseCaipAssetType(assetId);
-
-        if (assetType.chain.namespace !== KnownCaipNamespace.Eip155) {
-          continue;
-        }
-
-        const hexChainId = decimalToPrefixedHex(assetType.chain.reference);
-        const assetAddress = toChecksumHexAddress(
-          assetType.assetReference,
-        ) as Hex;
-
-        if (!result[accountAddress]?.[hexChainId]?.[assetAddress]) {
-          result[accountAddress][hexChainId] ??= {};
-          result[accountAddress][hexChainId][assetAddress] =
-            parseBalanceWithDecimals('0', metadata.decimals);
-        }
-      }
+      addCustomAssetPlaceholders(
+        result[accountAddress],
+        assetsInfo,
+        assetsBalance[accountId] ?? {},
+        assetIds,
+      );
     }
 
     return result;
