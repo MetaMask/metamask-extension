@@ -36,6 +36,7 @@ import { useTransactionCustomAmountAlerts } from '../../../hooks/transactions/us
 import { useAutomaticTransactionPayToken } from '../../../hooks/pay/useAutomaticTransactionPayToken';
 import { useDefaultPaySelectedSection } from '../../../hooks/pay/useDefaultPaySelectedSection';
 import { useIsMoneyAccountFlagDefault } from '../../../hooks/pay/useIsMoneyAccountFlagDefault';
+import { useIsPaidByMetaMask } from '../../../hooks/pay/useIsPaidByMetaMask';
 import { useTransactionPayPostQuote } from '../../../hooks/pay/useTransactionPayPostQuote';
 import { useTransactionPayWithdraw } from '../../../hooks/pay/useTransactionPayWithdraw';
 import type { SetPayTokenRequest } from '../../../hooks/pay/types';
@@ -115,6 +116,15 @@ export type CustomAmountInfoProps = {
    */
   prefillMaxOnLoad?: boolean;
   preferredToken?: SetPayTokenRequest;
+  /**
+   * Optional flow-specific rows rendered inside the result section before the
+   * standard fee, time, and total/receive rows.
+   */
+  resultRows?: ReactNode;
+  /**
+   * When false, hides the divider rendered below `FromAccountRow`.
+   */
+  showAccountDivider?: boolean;
 };
 
 export const CustomAmountInfo = React.memo(
@@ -135,6 +145,8 @@ export const CustomAmountInfo = React.memo(
     overrideCenterContent,
     prefillMaxOnLoad,
     preferredToken,
+    resultRows,
+    showAccountDivider = true,
   }: CustomAmountInfoProps) => {
     const isDefaultMoneyAccount = useIsMoneyAccountFlagDefault();
     useDefaultPaySelectedSection();
@@ -283,6 +295,8 @@ export const CustomAmountInfo = React.memo(
             displayAccountRow={displayAccountRow}
             hasAmount={hasAmount}
             hideResults={hideResults}
+            resultRows={resultRows}
+            showAccountDivider={showAccountDivider}
           />
         )}
       </Box>
@@ -409,23 +423,31 @@ function BottomContainer({
   displayAccountRow,
   hasAmount,
   hideResults,
+  resultRows,
+  showAccountDivider,
 }: {
   amountFiat: string;
   disablePay?: boolean;
   displayAccountRow?: boolean;
   hasAmount: boolean;
   hideResults: boolean;
+  resultRows?: ReactNode;
+  showAccountDivider: boolean;
 }) {
   const t = useI18nContext();
   const isResultReady = useIsResultReady(hasAmount, disablePay);
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
 
   const isPerpsWithdraw = isPerpsWithdrawTransaction(currentConfirmation);
-  // Withdrawals show Receive only when post-quote token selection is enabled;
-  // otherwise the direct transfer keeps its regular Total. Input-based quotes
-  // show Receive according to the controller-owned totals semantics.
+  // Show Receive for post-quote withdrawals, input-based quotes, and subsidized
+  // quotes; keep Total for unsubsidized target-based quotes and direct
+  // transfers.
   const { canSelectWithdrawToken } = useTransactionPayWithdraw();
   const isInputBased = useTransactionPayTotals()?.isInputBased === true;
+  const isPaidByMetaMask = useIsPaidByMetaMask();
+  const showReceiveRow =
+    (canSelectWithdrawToken || isInputBased || isPaidByMetaMask) &&
+    disablePay !== true;
 
   return (
     <Box
@@ -434,13 +456,14 @@ function BottomContainer({
       gap={2}
       paddingBottom={4}
     >
-      {displayAccountRow && <FromAccountRow showDivider />}
+      {displayAccountRow && <FromAccountRow showDivider={showAccountDivider} />}
       <PerpsAccountPickerRow />
       {/* Keep mounted while funding tokens load after account override so the
           selector does not unmount for the reselect wait, then remount. */}
       {disablePay !== true && <PayWithRow />}
       {isResultReady && !hideResults && (
         <>
+          {resultRows}
           {disablePay !== true && (
             <>
               <BridgeFeeRow
@@ -452,7 +475,7 @@ function BottomContainer({
               <BridgeTimeRow rowVariant={ConfirmInfoRowSize.Small} />
             </>
           )}
-          {(canSelectWithdrawToken || isInputBased) && disablePay !== true ? (
+          {showReceiveRow ? (
             <ReceiveRow
               inputAmountUsd={amountFiat}
               variant={ConfirmInfoRowSize.Small}

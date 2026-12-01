@@ -123,4 +123,27 @@ describe('useAdvancedChartInteractions', () => {
       );
     });
   });
+
+  describe('handleLineTimeRangeSelect', () => {
+    it('sets and tracks a known line range', () => {
+      const { result, setLineTimeRange } = setup();
+
+      act(() => result.current.handleLineTimeRangeSelect('1W'));
+
+      expect(setLineTimeRange).toHaveBeenCalledWith('1W');
+      expect(mockTrackChartInteraction).toHaveBeenCalledWith({
+        interactionType: 'timeframe_changed',
+        chartTimeframe: '1W',
+      });
+    });
+
+    it('ignores a value that is not a line range', () => {
+      const { result, setLineTimeRange } = setup();
+
+      act(() => result.current.handleLineTimeRangeSelect('15m'));
+
+      expect(setLineTimeRange).not.toHaveBeenCalled();
+      expect(mockTrackChartInteraction).not.toHaveBeenCalled();
+    });
+  });
 });
