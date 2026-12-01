@@ -21,6 +21,8 @@ import { GasFeesDetails } from './gas-fees-details';
 
 const mockUpdateTransactionEventFragment = jest.fn();
 
+jest.mock('../../../../../../../hooks/usePolling', () => jest.fn());
+
 jest.mock('../../../../../hooks/useTransactionEventFragment', () => ({
   useTransactionEventFragment: () => ({
     updateTransactionEventFragment: mockUpdateTransactionEventFragment,
