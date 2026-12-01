@@ -5397,6 +5397,7 @@
   "marketInsightsDisclaimerTitle": {
     "message": "AI-generated content",
     "description": "Title of the market insights disclaimer modal"
+  },
   "marketInsightsTimeAgoDays": {
     "message": "$1d ago",
     "description": "Relative age of a market insights report in days. $1 is the number of days"
