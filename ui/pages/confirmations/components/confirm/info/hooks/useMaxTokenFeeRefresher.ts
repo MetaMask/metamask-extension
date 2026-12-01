@@ -68,7 +68,6 @@ export function useMaxTokenFeeRefresher() {
   const probeStartedRef = useRef<string>();
   // Read by the async probe so a timeout that settles first stops it.
   const isPendingRef = useRef(isPending);
-  isPendingRef.current = isPending;
   const feeTokenSelectStartedRef = useRef<string>();
 
   const {
@@ -84,6 +83,10 @@ export function useMaxTokenFeeRefresher() {
   const { data, from, gas, gasPrice, maxFeePerGas, to, value } = txParams ?? {};
   const isGasEstimated = Boolean(gas && (maxFeePerGas || gasPrice));
   const simulationKey = getSimulationKey(gasFeeTokens, simulationData);
+
+  useEffect(() => {
+    isPendingRef.current = isPending;
+  }, [isPending]);
 
   useEffect(() => {
     if (!isPending || !transactionId) {
@@ -281,6 +284,7 @@ export function useMaxTokenFeeRefresher() {
     selectedGasFeeToken,
     setMaxTokenFeeAdjustment,
     setMaxTokenFeeSettled,
+    simulationData,
     simulationFails,
     simulationKey,
     to,
