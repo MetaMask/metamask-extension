@@ -46,6 +46,7 @@ import type {
   UserActionMeasurement,
 } from './types';
 import { performanceTracker } from './performance-tracker';
+import { beginAbSession, endAbSession, isAbPilotEnabled } from './ab-pilot';
 
 /**
  * Promote web vitals aggregated stats into a TimerStatistics array.
@@ -433,6 +434,62 @@ export function applyStartupPageSignals(
 }
 
 /**
+ * Samples of every `ALL_METRICS` key; a key no result defines is left out.
+ *
+ * `values` keeps what `result` cannot: `result` is filtered and sorted, so
+ * neither the discarded samples nor their order survives it. Its `iteration`
+ * numbering matches `WebVitalsRun`'s: warm-up sessions are dropped, and the
+ * remainder keep their original index, so `firstIteration` is the number of
+ * results dropped ahead of `measuredResults`.
+ *
+ * @param measuredResults - Page-load metrics after the warm-up sessions
+ * @param firstIteration - Original index of the first measured result
+ */
+export function collectPageLoadMetricSamples(
+  measuredResults: Metrics[],
+  firstIteration = 0,
+): {
+  result: Record<string, number[]>;
+  samples: Record<string, number[]>;
+  trimmedCounts: StatisticalResult;
+  missingCounts: StatisticalResult;
+  values: MetricSamples;
+} {
+  const result: Record<string, number[]> = {};
+  const samples: Record<string, number[]> = {};
+  const trimmedCounts: StatisticalResult = {};
+  const missingCounts: StatisticalResult = {};
+  const values: MetricSamples = {};
+  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
+    const rawSamples = measuredResults.map((m) => get(m, tracePath) as number);
+    // Counted before a key no result defines is skipped, so that a hero mark no
+    // page load set still shows as every load missing it.
+    missingCounts[key] = rawSamples.filter(
+      (value) => !Number.isFinite(value),
+    ).length;
+    if (rawSamples.every((sample) => sample === undefined)) {
+      continue;
+    }
+    samples[key] = rawSamples;
+    // A page load that set no hero mark has no `heroPainted` value: it stays in
+    // `values` and in `missingCount`, and is left out of the statistics. Any other
+    // metric that failed to read stays in them as NaN.
+    const { filtered, outlierCount } = detectOutliersIQR(
+      key === 'heroPainted'
+        ? rawSamples.filter((value) => Number.isFinite(value))
+        : rawSamples,
+    );
+    result[key] = [...filtered].sort((a, b) => a - b);
+    trimmedCounts[key] = outlierCount;
+    values[key] = rawSamples.map((value, index) => ({
+      iteration: firstIteration + index,
+      value,
+    }));
+  }
+  return { result, samples, trimmedCounts, missingCounts, values };
+}
+
+/**
  * Run the dApp page-load benchmark and aggregate results.
  *
  * Uses IQR-only outlier trimming (`trimmedCount`). Z-score is intentionally
@@ -495,10 +552,12 @@ export async function runPageLoadBenchmark(
 
   for (let i = 0; i < browserLoads; i += 1) {
     console.log('Starting browser load', i + 1, 'of', browserLoads);
+    beginAbSession(i);
     const { metrics, title, persona, webVitalsRuns } = await retry(
       { retries },
       () => measurePageFn(pageName, pageLoads),
     );
+    endAbSession(i, { success: true, pageLoads: metrics.length });
     runResults = runResults.concat(metrics);
     if (webVitalsRuns) {
       const indexed = webVitalsRuns.map((wv: WebVitalsMetrics, j: number) => ({
@@ -513,7 +572,8 @@ export async function runPageLoadBenchmark(
 
   // Discard the first WARMUP_RUNS browser-load sessions before computing stats.
   // Each session contributes exactly pageLoads metric objects to runResults.
-  const warmupSize = WARMUP_RUNS * pageLoads;
+  // The A/B pilot keeps every session; its analysis decides what to drop.
+  const warmupSize = isAbPilotEnabled() ? 0 : WARMUP_RUNS * pageLoads;
   const measuredResults = runResults.slice(warmupSize);
   // Web vitals entries are sparse (collection can fail silently), so filter by
   // iteration index rather than slicing by position to avoid off-by-N errors.
@@ -533,33 +593,8 @@ export async function runPageLoadBenchmark(
     );
   }
 
-  const result: Record<string, number[]> = {};
-  const trimmedCounts: StatisticalResult = {};
-  const missingCounts: StatisticalResult = {};
-  const values: MetricSamples = {};
-  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
-    const rawSamples = measuredResults.map((m) => get(m, tracePath) as number);
-    missingCounts[key] = rawSamples.filter(
-      (value) => !Number.isFinite(value),
-    ).length;
-    // A page load that set no hero mark has no `heroPainted` value: it stays in
-    // `values` and in `missingCount`, and is left out of the statistics. Any other
-    // metric that failed to read stays in them as NaN.
-    const { filtered, outlierCount } = detectOutliersIQR(
-      key === 'heroPainted'
-        ? rawSamples.filter((value) => Number.isFinite(value))
-        : rawSamples,
-    );
-    result[key] = [...filtered].sort((a, b) => a - b);
-    trimmedCounts[key] = outlierCount;
-    // `result[key]` is filtered and sorted, so neither the discarded samples nor
-    // the order survives it. The iteration numbering matches `WebVitalsRun`'s:
-    // warm-up sessions are dropped, and the remainder keep their original index.
-    values[key] = rawSamples.map((value, index) => ({
-      iteration: warmupSize + index,
-      value,
-    }));
-  }
+  const { result, samples, trimmedCounts, missingCounts, values } =
+    collectPageLoadMetricSamples(measuredResults, warmupSize);
 
   let webVitals: WebVitalsSummary | undefined;
   if (measuredWebVitalsRuns.length > 0) {
@@ -603,6 +638,8 @@ export async function runPageLoadBenchmark(
     outliers: { ...trimmedCounts },
     missingCount: missingCounts,
     values,
+    // Raw per-load values, which the main detector scores per job.
+    ...(isAbPilotEnabled() && { samples }),
     ...(webVitals && { webVitals }),
   };
 }
