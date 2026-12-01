@@ -5592,7 +5592,7 @@
     "message": "Confirm with your device or password manager"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Saved to this device"
+    "message": "Saved to your password manager."
   },
   "mfaIntroTitle": {
     "message": "Set up 2-step verification"
@@ -5724,6 +5724,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "These methods add protection to Money account transactions and to recovering your wallet."
+  },
+  "mfaSettingsOn": {
+    "message": "On"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Your other methods only work in the MetaMask mobile app. Remove your email from there."
