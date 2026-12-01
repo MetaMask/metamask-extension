@@ -584,7 +584,9 @@ export function useTransactionCustomAmount({
       const isDepositMax = percentage === 100 && isMoneyAccountDeposit;
       isManualEntryRef.current = false;
 
-      if (
+      if (isPrefill) {
+        amountChangeTimeRef.current = 0;
+      } else if (
         !preserveAmountChangeTime &&
         inputType !== MM_PAY_AMOUNT_INPUT_TYPE_MANUAL_SNAPPED_MAX
       ) {
@@ -689,18 +691,6 @@ export function useTransactionCustomAmount({
         );
       }
 
-      const req = {
-        amountFiat: newAmountFiat,
-        inputType,
-        isPrefill,
-        percentage,
-        timeToRequestQuoteMs: getTimeToRequestQuoteMs(
-          amountChangeTimeRef.current,
-        ),
-      };
-      trackPercentageAmount(req);
-      recordQuoteMetric(transactionId, getAmountInputType(req), true);
-
       setAmountFiat(newAmountFiat);
 
       const newAmountHuman =
@@ -716,6 +706,17 @@ export function useTransactionCustomAmount({
       debounceRef.current?.cancel();
       setAmountHumanDebounced(newAmountHuman);
       if (!disableUpdate && !isZeroHumanAmount(newAmountHuman)) {
+        const req = {
+          amountFiat: newAmountFiat,
+          inputType,
+          isPrefill,
+          percentage,
+          timeToRequestQuoteMs: getTimeToRequestQuoteMs(
+            amountChangeTimeRef.current,
+          ),
+        };
+        trackPercentageAmount(req);
+        recordQuoteMetric(transactionId, getAmountInputType(req), true);
         updateTokenAmountCallback(newAmountHuman);
       }
     },
