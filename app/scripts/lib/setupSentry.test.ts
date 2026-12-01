@@ -4,6 +4,10 @@ import {
   BROWSER_SHUTTING_DOWN_ERROR,
   MISSING_VAULT_ERROR,
 } from '../../../shared/constants/errors';
+import {
+  applySentryRemoteRates,
+  resetSentryRemoteRates,
+} from '../../../shared/lib/sentry-remote-rates';
 import { matchesBackendTarget } from './sentry-trace-propagation';
 import {
   IGNORED_ERROR_MESSAGES,
@@ -12,6 +16,7 @@ import {
   rewriteReport,
   rewriteTransactionReport,
   shouldCreateSpanForRequest,
+  tagErrorSampleRate,
 } from './setupSentry';
 
 type TestBreadcrumb = ReturnType<typeof removeUrlsFromBreadCrumb> & {
@@ -380,6 +385,78 @@ describe('Setup Sentry', () => {
       expect(liveError.message).toStrictEqual(
         'Failed for 0x790A8A9E9bc1C9dB991D8721a92e461Db4CfB235',
       );
+    });
+  });
+
+  describe('tagErrorSampleRate', () => {
+    const errorReport = (value: string): TestReport => ({
+      exception: { values: [{ value }] },
+    });
+
+    async function setRates(sentryFlag: Record<string, unknown>) {
+      globalThis.stateHooks = {
+        getPersistedState: async () => ({
+          data: {
+            RemoteFeatureFlagController: {
+              remoteFeatureFlags: { sentry: sentryFlag },
+            },
+          },
+        }),
+      } as unknown as typeof globalThis.stateHooks;
+      await applySentryRemoteRates();
+    }
+
+    afterEach(() => {
+      resetSentryRemoteRates();
+      // @ts-expect-error test cleanup of the global hook
+      delete globalThis.stateHooks;
+    });
+
+    it('tags rate 1 when no rate is set', () => {
+      expect(
+        tagErrorSampleRate(errorReport('boom')).tags?.['error.sample_rate'],
+      ).toBe('1');
+    });
+
+    it('tags the remote errorSampleRate', async () => {
+      await setRates({ errorSampleRate: 0.1 });
+
+      expect(
+        tagErrorSampleRate(errorReport('boom')).tags?.['error.sample_rate'],
+      ).toBe('0.1');
+    });
+
+    it('keeps existing tags', async () => {
+      await setRates({ errorSampleRate: 0.1 });
+
+      const report = tagErrorSampleRate({
+        ...errorReport('boom'),
+        tags: { foo: 'bar' },
+      });
+
+      expect(report.tags).toStrictEqual({
+        foo: 'bar',
+        'error.sample_rate': '0.1',
+      });
+    });
+
+    it('ignores an invalid rate', async () => {
+      await setRates({ errorSampleRate: 5 });
+
+      expect(
+        tagErrorSampleRate(errorReport('boom')).tags?.['error.sample_rate'],
+      ).toBe('1');
+    });
+
+    it('does not tag transactions', async () => {
+      await setRates({ errorSampleRate: 0 });
+
+      const transaction = rewriteTransactionReport({
+        type: 'transaction',
+        transaction: 'Some Transaction',
+      } as TestReport);
+
+      expect(transaction.tags?.['error.sample_rate']).toBeUndefined();
     });
   });
 

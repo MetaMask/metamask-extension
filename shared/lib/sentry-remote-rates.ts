@@ -28,6 +28,10 @@ export type SentryRemoteRates = {
   wrapperSampleRate?: number;
   transactionSampleRates?: Record<string, number>;
   /**
+   * Probability of sending an error event. Absent means 1 (send all).
+   */
+  errorSampleRate?: number;
+  /**
    * Sample rate for measuring split-state persistence write size/frequency
    * before emitting a Sentry `state.write` span. Gates the extra
    * `JSON.stringify` cost.
@@ -169,6 +173,15 @@ export function getRemoteTransactionSampleRates():
 }
 
 /**
+ * The rate errors are sent at: `sentry.errorSampleRate`, else 1.
+ *
+ * @returns A rate in [0, 1].
+ */
+export function getErrorSampleRate(): number {
+  return getRemoteRates().errorSampleRate ?? 1;
+}
+
+/**
  * The remote `tracesSampleRate` override, when a valid one was read at init.
  * Consumed by the `tracesSampler` as both the default rate and a hard ceiling
  * on per-name overrides; a span continuing a sampled parent is exempt, since
@@ -258,7 +271,7 @@ async function waitForPersistedStateHook(
  * @returns The rates that were applied.
  */
 export async function applySentryRemoteRates(client?: {
-  getOptions: () => { tracesSampleRate?: number };
+  getOptions: () => { tracesSampleRate?: number; sampleRate?: number };
 }): Promise<SentryRemoteRates> {
   let persistedSentry: Record<string, unknown> | undefined;
   try {
@@ -288,6 +301,7 @@ export async function applySentryRemoteRates(client?: {
     tracesSampleRate: asValidRate(sentryFlag?.tracesSampleRate),
     wrapperSampleRate: asValidRate(sentryFlag?.wrapperSampleRate),
     transactionSampleRates: asValidRateMap(sentryFlag?.transactionSampleRates),
+    errorSampleRate: asValidRate(sentryFlag?.errorSampleRate),
     persistenceWriteSampleRate: asValidRate(
       sentryFlag?.persistenceWriteSampleRate,
     ),
@@ -296,6 +310,9 @@ export async function applySentryRemoteRates(client?: {
 
   if (client && applied.tracesSampleRate !== undefined) {
     client.getOptions().tracesSampleRate = applied.tracesSampleRate;
+  }
+  if (client && applied.errorSampleRate !== undefined) {
+    client.getOptions().sampleRate = applied.errorSampleRate;
   }
   return applied;
 }

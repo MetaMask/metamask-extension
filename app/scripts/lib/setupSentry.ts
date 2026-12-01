@@ -14,7 +14,10 @@ import { sentryLogger as log } from '../../../shared/lib/sentry';
 import { isManifestV3 } from '../../../shared/lib/mv3.utils';
 import { getManifestFlags } from '../../../shared/lib/manifestFlags';
 import { getSentryRelease } from '../../../shared/lib/sentry-release';
-import { applySentryRemoteRates } from '../../../shared/lib/sentry-remote-rates';
+import {
+  applySentryRemoteRates,
+  getErrorSampleRate,
+} from '../../../shared/lib/sentry-remote-rates';
 import {
   trackDocumentRouteTrace,
   trackBackgroundPageload,
@@ -187,8 +190,8 @@ function getClientOptions(): SentryClientOptions {
     // which would otherwise make the next error look like a different stack (background timers
     // usually run after beforeSend finished; rapid UI captures often dedupe first).
     beforeSend: (report) =>
-      rewriteReport(
-        safeCloneReport(report as SentryReport),
+      tagErrorSampleRate(
+        rewriteReport(safeCloneReport(report as SentryReport)),
       ) as SentryErrorEvent,
     beforeSendTransaction: (report) => {
       const transaction = rewriteTransactionReport(
@@ -628,6 +631,22 @@ export function rewriteReport(report: SentryReport): SentryReport {
   } catch (err) {
     log('Error rewriting report', err);
   }
+  return report;
+}
+
+/**
+ * Tag the error with the rate errors are sampled at, so per-issue volume can
+ * be scaled back up as count / rate. The SDK applies the rate itself, from the
+ * client's `sampleRate`.
+ *
+ * @param report - The rewritten error event.
+ * @returns The report with an `error.sample_rate` tag.
+ */
+export function tagErrorSampleRate(report: SentryReport): SentryReport {
+  report.tags = {
+    ...report.tags,
+    'error.sample_rate': String(getErrorSampleRate()),
+  };
   return report;
 }
 
