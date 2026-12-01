@@ -218,12 +218,9 @@
     },
     "allDeFiPositionsCount": {},
     "allDeFiPositionsV2": {},
-    "allDetectedTokens": {},
     "allIgnoredAssets": {},
-    "allIgnoredTokens": {},
     "allNftContracts": {},
     "allNfts": {},
-    "allTokens": {},
     "analyticsId": "string",
     "announcements": {},
     "appActiveTab": {
@@ -749,6 +746,7 @@
     "lastWithdrawResult": "null",
     "manageInstitutionalWallets": "boolean",
     "marketingConsentDecisionMade": "boolean",
+    "marketingConsentSyncPending": "boolean",
     "marketFilterPreferences": {
       "optionId": "string",
       "direction": "string"
