@@ -14,9 +14,11 @@ import {
   SOLANA_PORTFOLIO_WITH_USDC_ACCOUNT,
   SOLANA_USDC_BALANCE,
 } from '../../solana/fixtures/environments';
-import { mockSolanaFixtureTokenApi } from '../../solana/fixtures/spl-token-mocks';
 import { SOLANA_USDC } from '../../solana/fixtures/spl-tokens';
-import { withSolanaFixtures } from '../../solana/fixtures/with-solana-fixtures';
+import {
+  mockSolanaFixtureTokenApi,
+  withSolanaFixtures,
+} from '../../solana/fixtures/with-solana-fixtures';
 
 describe('Solana Send', function (this: Suite) {
   this.timeout(180_000);
