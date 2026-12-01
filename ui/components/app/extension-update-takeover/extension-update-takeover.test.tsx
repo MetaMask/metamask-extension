@@ -4,7 +4,9 @@
 import React from 'react';
 import log from 'loglevel';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ENVIRONMENT_TYPE_NOTIFICATION } from '../../../../shared/constants/app';
 import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
+import { getEnvironmentType } from '../../../../shared/lib/environment-type';
 import { ExtensionUpdateTakeover } from './extension-update-takeover';
 
 const mockTrackEvent = jest.fn();
@@ -31,6 +33,10 @@ jest.mock('../../../hooks/useAnalytics', () => ({
   }),
 }));
 
+jest.mock('../../../../shared/lib/environment-type', () => ({
+  getEnvironmentType: jest.fn(() => 'fullscreen'),
+}));
+
 jest.mock('../../../store/actions', () => ({
   openUpdateTabAndReload: jest.fn(),
   setUpdateModalLastDismissedAt: jest.fn(),
@@ -46,8 +52,16 @@ function eventNames(): string[] {
 describe('ExtensionUpdateTakeover', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(getEnvironmentType).mockReturnValue('fullscreen');
     openUpdateTabAndReload.mockResolvedValue(undefined);
     setUpdateModalLastDismissedAt.mockResolvedValue(undefined);
+    // jsdom's window.close() deletes the document and stops every timer,
+    // including Jest's own timeout, so the rest of the file never finishes.
+    jest.spyOn(window, 'close').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('renders the version update without a close button', async () => {
@@ -254,5 +268,95 @@ describe('ExtensionUpdateTakeover', () => {
         'reload',
       ]);
     });
+    expect(openUpdateTabAndReload).toHaveBeenCalledWith({
+      rejectPendingApprovals: false,
+    });
+  });
+
+  it('asks the background to reject pending approvals in the reload request from a notification window', async () => {
+    jest
+      .mocked(getEnvironmentType)
+      .mockReturnValue(ENVIRONMENT_TYPE_NOTIFICATION);
+
+    render(<ExtensionUpdateTakeover promptType="versionUpdate" />);
+    fireEvent.click(
+      screen.getByTestId('extension-update-takeover-update-button'),
+    );
+
+    await waitFor(() => {
+      expect(openUpdateTabAndReload).toHaveBeenCalledTimes(1);
+    });
+    expect(openUpdateTabAndReload).toHaveBeenCalledWith({
+      rejectPendingApprovals: true,
+    });
+  });
+
+  it('closes a notification window after requesting the reload', async () => {
+    const order: string[] = [];
+    jest
+      .mocked(getEnvironmentType)
+      .mockReturnValue(ENVIRONMENT_TYPE_NOTIFICATION);
+    openUpdateTabAndReload.mockImplementation(async () => {
+      order.push('reload');
+    });
+    const closeWindow = jest.spyOn(window, 'close').mockImplementation(() => {
+      order.push('close');
+    });
+
+    render(<ExtensionUpdateTakeover promptType="versionUpdate" />);
+    fireEvent.click(
+      screen.getByTestId('extension-update-takeover-update-button'),
+    );
+
+    await waitFor(() => {
+      expect(order).toStrictEqual(['reload', 'close']);
+    });
+    closeWindow.mockRestore();
+  });
+
+  it('keeps a full-screen tab open after requesting the reload', async () => {
+    const closeWindow = jest
+      .spyOn(window, 'close')
+      .mockImplementation(() => undefined);
+
+    render(<ExtensionUpdateTakeover promptType="versionUpdate" />);
+    fireEvent.click(
+      screen.getByTestId('extension-update-takeover-update-button'),
+    );
+
+    await waitFor(() => {
+      expect(openUpdateTabAndReload).toHaveBeenCalledTimes(1);
+    });
+    expect(closeWindow).not.toHaveBeenCalled();
+    closeWindow.mockRestore();
+  });
+
+  it('keeps a notification window open and re-enables Update when the update request fails', async () => {
+    jest
+      .mocked(getEnvironmentType)
+      .mockReturnValue(ENVIRONMENT_TYPE_NOTIFICATION);
+    openUpdateTabAndReload.mockRejectedValueOnce(new Error('update failed'));
+    const closeWindow = jest
+      .spyOn(window, 'close')
+      .mockImplementation(() => undefined);
+    const logError = jest
+      .spyOn(log, 'error')
+      .mockImplementation(() => undefined);
+
+    render(<ExtensionUpdateTakeover promptType="versionUpdate" />);
+    const updateButton = screen.getByTestId(
+      'extension-update-takeover-update-button',
+    );
+    fireEvent.click(updateButton);
+
+    await waitFor(() => {
+      expect(logError).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(updateButton).toBeEnabled();
+    });
+    expect(closeWindow).not.toHaveBeenCalled();
+    closeWindow.mockRestore();
+    logError.mockRestore();
   });
 });

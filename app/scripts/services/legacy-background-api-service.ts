@@ -1061,8 +1061,20 @@ export class LegacyBackgroundApiService {
   /**
    * Opens the "Updating" page in a new tab and then triggers a safe extension
    * reload. Used when an update is available.
+   *
+   * @param options - Options for the update.
+   * @param options.rejectPendingApprovals - Whether to reject every pending
+   * approval first, so a dapp waiting on one gets a user-rejected response
+   * instead of losing it to the reload. Done in this call because the UI can
+   * close a notification window as soon as nothing is pending, before it could
+   * send a second request. If the rejection throws, nothing reloads.
    */
-  async openUpdateTabAndReload(): Promise<void> {
+  async openUpdateTabAndReload({
+    rejectPendingApprovals = false,
+  }: { rejectPendingApprovals?: boolean } = {}): Promise<void> {
+    if (rejectPendingApprovals) {
+      this.rejectAllPendingApprovals();
+    }
     return openUpdateTabAndReload(this.#requestSafeReload);
   }
 

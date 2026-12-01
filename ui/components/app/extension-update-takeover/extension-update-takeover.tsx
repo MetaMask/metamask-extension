@@ -10,6 +10,8 @@ import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
+import { ENVIRONMENT_TYPE_NOTIFICATION } from '../../../../shared/constants/app';
+import { getEnvironmentType } from '../../../../shared/lib/environment-type';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import { MarketingMoment } from '../../ui/marketing-moment';
@@ -78,7 +80,19 @@ export function ExtensionUpdateTakeover({
           .addCategory(MetaMetricsEventCategory.App)
           .build(),
       );
-      await openUpdateTabAndReload();
+      // A notification window exists to show a confirmation, and the reload
+      // would drop it with no answer, so the background rejects it first. It
+      // has to happen in the same request: once nothing is pending, Home can
+      // close this window before a second request is sent.
+      const isNotification =
+        getEnvironmentType() === ENVIRONMENT_TYPE_NOTIFICATION;
+      await openUpdateTabAndReload({ rejectPendingApprovals: isNotification });
+      // The reload is scheduled a moment after the request returns. Close the
+      // window first, or Chromium turns it into a stray New Tab window
+      // (issue #29151). See `reloadExtensionFromUi`.
+      if (isNotification) {
+        window.close();
+      }
     } catch (error) {
       log.error('[ExtensionUpdateTakeover] update failed', error);
       setIsBusy(false);
