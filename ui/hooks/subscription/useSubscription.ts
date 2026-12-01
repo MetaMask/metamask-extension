@@ -598,7 +598,7 @@ export const useHandleSubscription = ({
   const { search } = useLocation();
   const { execute: executeSubscriptionCryptoApprovalTransaction } =
     useSubscriptionCryptoApprovalTransaction(selectedToken);
-  const lastSubscription = useSelector(getLastShieldSubscription);
+  const lastShieldSubscription = useSelector(getLastShieldSubscription);
   const {
     captureShieldSubscriptionRequestEvent,
     setShieldSubscriptionMetricsPropsToBackground,
@@ -606,10 +606,10 @@ export const useHandleSubscription = ({
   const modalType: ModalType = useSelector(getModalTypeForShieldEntryModal);
 
   const latestSubscriptionStatus = useMemo(() => {
-    return lastSubscription
+    return lastShieldSubscription
       ? ShieldSubscriptionRequestSubscriptionStateEnum.Renew
       : ShieldSubscriptionRequestSubscriptionStateEnum.New;
-  }, [lastSubscription]);
+  }, [lastShieldSubscription]);
 
   const determineSubscriptionRequestSource =
     useCallback((): ShieldMetricsSourceEnum => {
@@ -812,15 +812,24 @@ export const useUpdateSubscriptionCryptoPaymentMethod = ({
     selectedChangePaymentToken,
   ]);
 
+  const isUpdatingPaymentMethodRef = useRef(false);
   const selectedPaymentTokenAddress = selectedChangePaymentToken?.address;
   // trigger update subscription crypto payment method when selected change payment token changes
   useEffect(() => {
-    if (selectedPaymentTokenAddress) {
-      handler().then(() => {
-        // reset selected change payment token after update subscription crypto payment method succeeded
-        setSelectedChangePaymentToken(undefined);
-      });
+    if (!selectedPaymentTokenAddress || isUpdatingPaymentMethodRef.current) {
+      return;
     }
+    isUpdatingPaymentMethodRef.current = true;
+    const updatePaymentMethod = async () => {
+      try {
+        await handler();
+      } finally {
+        isUpdatingPaymentMethodRef.current = false;
+        // reset selected change payment token after update subscription crypto payment method finished
+        setSelectedChangePaymentToken(undefined);
+      }
+    };
+    updatePaymentMethod().catch(() => undefined);
   }, [selectedPaymentTokenAddress, handler]);
 
   // execute update subscription crypto payment method with new token by settings state with useEffect above to workaround useAsyncCallback hook not accepting callback parameter
