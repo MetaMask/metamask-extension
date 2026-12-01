@@ -13,7 +13,7 @@ import {
   isDevOrUatBuild,
 } from '../../../shared/lib/shield/config';
 import { selectPrimaryMoneyAccount } from '../../selectors/money-account';
-import { getMoneyAccountPlusHubSubscription } from '../../selectors/subscription/subscription';
+import { getHasMoneyAccountPlusHubMembership } from '../../selectors/subscription/subscription';
 import {
   forceUpdateMetamaskState,
   getSubscriptions,
@@ -22,7 +22,10 @@ import {
   checkMoneyAccountPlusBalance,
   startMoneyAccountPlusSubscription,
 } from '../../store/controller-actions/subscription-delegation-service';
-import { useStartMoneyAccountPlusSubscription } from './useStartMoneyAccountPlusSubscription';
+import {
+  StartMoneyAccountPlusSubscriptionResult,
+  useStartMoneyAccountPlusSubscription,
+} from './useStartMoneyAccountPlusSubscription';
 
 jest.mock('react-redux', () => ({
   useDispatch: jest.fn(),
@@ -33,7 +36,7 @@ jest.mock('../../selectors/money-account');
 jest.mock('../../selectors/money/money-account-feature-flags');
 jest.mock('../../selectors/subscription/subscription', () => ({
   ...jest.requireActual('../../selectors/subscription/subscription'),
-  getMoneyAccountPlusHubSubscription: jest.fn(),
+  getHasMoneyAccountPlusHubMembership: jest.fn(),
 }));
 jest.mock('../../store/actions', () => ({
   forceUpdateMetamaskState: jest.fn(),
@@ -61,13 +64,13 @@ const mockGetSubscriptions = jest.mocked(getSubscriptions);
 const dispatch = jest.fn();
 const reloadThunk = jest.fn();
 
-function mockPayment(address?: string, chain?: string, subscription?: object) {
+function mockPayment(address?: string, chain?: string, hasMembership = false) {
   jest.mocked(useSelector).mockImplementation((selector) => {
     if (selector === selectPrimaryMoneyAccount) {
       return { address };
     }
-    return selector === getMoneyAccountPlusHubSubscription
-      ? subscription
+    return selector === getHasMoneyAccountPlusHubMembership
+      ? hasMembership
       : { chainId: chain };
   });
 }
@@ -138,7 +141,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
       await act(async () => {
         await expect(
           result.current.startSubscription(interval, { useTestClock: true }),
-        ).resolves.toBe('success');
+        ).resolves.toBe(StartMoneyAccountPlusSubscriptionResult.Success);
       });
       expect(mockStart).toHaveBeenCalledWith(
         devOrTest || devOrUat ? { ...request, useTestClock: true } : request,
@@ -172,7 +175,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
       const { result } = renderHook(useStartMoneyAccountPlusSubscription);
       await act(async () => {
         await expect(result.current.startSubscription(interval)).resolves.toBe(
-          'alreadySubscribed',
+          StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed,
         );
       });
       expect(dispatch).toHaveBeenCalledWith(reloadThunk);
@@ -184,14 +187,14 @@ describe('useStartMoneyAccountPlusSubscription', () => {
   it.each([true, false])(
     'refreshes and returns alreadySubscribed without starting when a hub subscription still exists (refresh ok: %s)',
     async (refreshSucceeds) => {
-      mockPayment(payerAddress, chainId, hubSubscription);
+      mockPayment(payerAddress, chainId, true);
       if (!refreshSucceeds) {
         dispatch.mockRejectedValue(new Error('Refresh failed'));
       }
       const { result } = renderHook(useStartMoneyAccountPlusSubscription);
       await act(async () => {
         await expect(result.current.startSubscription(interval)).resolves.toBe(
-          'alreadySubscribed',
+          StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed,
         );
       });
       expect(dispatch).toHaveBeenCalledWith(reloadThunk);
@@ -201,14 +204,14 @@ describe('useStartMoneyAccountPlusSubscription', () => {
   );
 
   it('starts a subscription when a stale hub subscription is no longer active after refresh', async () => {
-    mockPayment(payerAddress, chainId, hubSubscription);
+    mockPayment(payerAddress, chainId, true);
     dispatch.mockResolvedValue([
       { ...hubSubscription, status: SUBSCRIPTION_STATUSES.canceled },
     ]);
     const { result } = renderHook(useStartMoneyAccountPlusSubscription);
     await act(async () => {
       await expect(result.current.startSubscription(interval)).resolves.toBe(
-        'success',
+        StartMoneyAccountPlusSubscriptionResult.Success,
       );
     });
     expect(dispatch).toHaveBeenCalledWith(reloadThunk);

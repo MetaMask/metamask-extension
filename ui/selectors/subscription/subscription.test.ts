@@ -9,8 +9,8 @@ import {
 import {
   getHasAnyMoneyAccountPlusEntitlement,
   getHasMoneyAccountPremiumApyEntitlement,
+  findMoneyAccountPlusHubSubscription,
   getHasMoneyAccountPlusHubMembership,
-  getMoneyAccountPlusHubSubscription,
   getIsMoneyAccountPlusSubscriber,
   getLastSubscriptionByProduct,
   getLatestShieldSubscription,
@@ -105,7 +105,9 @@ describe('Money Plus hub selectors', () => {
     const subscription = { ...money, status };
     const state = makeState({ subscriptions: [subscription] });
 
-    expect(getMoneyAccountPlusHubSubscription(state)).toBe(subscription);
+    expect(
+      findMoneyAccountPlusHubSubscription(state.metamask.subscriptions),
+    ).toBe(subscription);
     expect(getHasMoneyAccountPlusHubMembership(state)).toBe(true);
   });
 
@@ -116,7 +118,9 @@ describe('Money Plus hub selectors', () => {
   ])('does not grant Money Plus membership for status %s', (status) => {
     const state = makeState({ subscriptions: [{ ...money, status }, shield] });
 
-    expect(getMoneyAccountPlusHubSubscription(state)).toBeUndefined();
+    expect(
+      findMoneyAccountPlusHubSubscription(state.metamask.subscriptions),
+    ).toBeUndefined();
     expect(getHasMoneyAccountPlusHubMembership(state)).toBe(false);
   });
 
@@ -130,7 +134,9 @@ describe('Money Plus hub selectors', () => {
       ],
     });
 
-    expect(getMoneyAccountPlusHubSubscription(state)).toBe(subscription);
+    expect(
+      findMoneyAccountPlusHubSubscription(state.metamask.subscriptions),
+    ).toBe(subscription);
     expect(getHasMoneyAccountPlusHubMembership(state)).toBe(true);
   });
 
@@ -144,7 +150,9 @@ describe('Money Plus hub selectors', () => {
       },
     });
 
-    expect(getMoneyAccountPlusHubSubscription(state)).toBeUndefined();
+    expect(
+      findMoneyAccountPlusHubSubscription(state.metamask.subscriptions),
+    ).toBeUndefined();
     expect(getHasMoneyAccountPlusHubMembership(state)).toBe(false);
   });
 });

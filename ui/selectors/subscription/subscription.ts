@@ -81,6 +81,8 @@ export const getLastSelectedPaymentMethodByProduct = (
 export const getIsMoneyAccountPlusSubscriber = (state: SubscriptionState) =>
   selectIsActiveSubscriber(state.metamask, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS);
 
+// Unlike paid access (getIsMoneyAccountPlusSubscriber), the hub also shows
+// unpaid states so the user can fund or fix the subscription.
 const MONEY_ACCOUNT_PLUS_HUB_STATUSES = new Set<SubscriptionStatus>([
   SUBSCRIPTION_STATUSES.active,
   SUBSCRIPTION_STATUSES.trialing,
@@ -91,45 +93,17 @@ const MONEY_ACCOUNT_PLUS_HUB_STATUSES = new Set<SubscriptionStatus>([
   SUBSCRIPTION_STATUSES.awaitingFunds,
 ]);
 
-/**
- * Finds the current subscription the Money Plus hub can render.
- *
- * @param subscriptions - The stored or freshly fetched subscriptions.
- * @returns The matching current subscription, if any.
- */
-export function findMoneyAccountPlusHubSubscription(
+export const findMoneyAccountPlusHubSubscription = (
   subscriptions?: Subscription[],
-): Subscription | undefined {
-  return subscriptions?.find(
+) =>
+  subscriptions?.find(
     (subscription) =>
       MONEY_ACCOUNT_PLUS_HUB_STATUSES.has(subscription.status) &&
       hasProduct(subscription, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
   );
-}
 
-/**
- * Selects the current subscription the Money Plus hub can render.
- *
- * @param state - The Redux state.
- * @returns The matching current subscription, if any.
- */
-export function getMoneyAccountPlusHubSubscription(
-  state: SubscriptionState,
-): Subscription | undefined {
-  return findMoneyAccountPlusHubSubscription(state.metamask.subscriptions);
-}
-
-/**
- * Checks for a stored Money Plus subscription the hub can render.
- *
- * @param state - The Redux state.
- * @returns Whether a matching current subscription exists.
- */
-export function getHasMoneyAccountPlusHubMembership(
-  state: SubscriptionState,
-): boolean {
-  return Boolean(getMoneyAccountPlusHubSubscription(state));
-}
+export const getHasMoneyAccountPlusHubMembership = (state: SubscriptionState) =>
+  Boolean(findMoneyAccountPlusHubSubscription(state.metamask.subscriptions));
 
 export const getHasAnyMoneyAccountPlusEntitlement = (
   state: SubscriptionState,

@@ -13,7 +13,7 @@ import { selectPrimaryMoneyAccount } from '../../selectors/money-account';
 import { selectMoneyAccountVaultConfig } from '../../selectors/money/money-account-feature-flags';
 import {
   findMoneyAccountPlusHubSubscription,
-  getMoneyAccountPlusHubSubscription,
+  getHasMoneyAccountPlusHubMembership,
 } from '../../selectors/subscription/subscription';
 import {
   forceUpdateMetamaskState,
@@ -25,12 +25,17 @@ import {
 } from '../../store/controller-actions/subscription-delegation-service';
 import { useDispatch } from '../../store/hooks';
 
+export enum StartMoneyAccountPlusSubscriptionResult {
+  Success = 'success',
+  AlreadySubscribed = 'alreadySubscribed',
+}
+
 /** Separates the read-only funding check from the consented subscription start. */
 export function useStartMoneyAccountPlusSubscription() {
   const dispatch = useDispatch();
   const payerAddress = useSelector(selectPrimaryMoneyAccount)?.address;
   const chainId = useSelector(selectMoneyAccountVaultConfig)?.chainId;
-  const existingSubscription = useSelector(getMoneyAccountPlusHubSubscription);
+  const hasHubMembership = useSelector(getHasMoneyAccountPlusHubMembership);
   const canUseTestClock = isDevOrUatBuild() || isDevOrTestEnvironment();
   const submissionInFlight = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -86,7 +91,7 @@ export function useStartMoneyAccountPlusSubscription() {
     async (
       recurringInterval: RecurringInterval,
       { useTestClock = false }: { useTestClock?: boolean } = {},
-    ): Promise<'success' | 'alreadySubscribed' | undefined> => {
+    ): Promise<StartMoneyAccountPlusSubscriptionResult | undefined> => {
       if (submissionInFlight.current) {
         return undefined;
       }
@@ -97,13 +102,13 @@ export function useStartMoneyAccountPlusSubscription() {
         const payment = getPayment(recurringInterval);
         // The background only blocks active/trialing/provisional, so a new
         // awaiting_funds subscription would not stop a second start.
-        if (existingSubscription) {
+        if (hasHubMembership) {
           const subscriptions = await refreshSubscriptions();
           if (
             !Array.isArray(subscriptions) ||
             findMoneyAccountPlusHubSubscription(subscriptions)
           ) {
-            return 'alreadySubscribed';
+            return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
           }
         }
         await startMoneyAccountPlusSubscription({
@@ -111,7 +116,7 @@ export function useStartMoneyAccountPlusSubscription() {
           ...(useTestClock && canUseTestClock ? { useTestClock: true } : {}),
         });
         await flushSubscriptionState();
-        return 'success';
+        return StartMoneyAccountPlusSubscriptionResult.Success;
       } catch (startError) {
         if (
           startError instanceof Error &&
@@ -119,7 +124,7 @@ export function useStartMoneyAccountPlusSubscription() {
             SubscriptionControllerErrorMessage.UserAlreadySubscribed
         ) {
           await refreshSubscriptions();
-          return 'alreadySubscribed';
+          return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         setError(startError);
         throw startError;
@@ -130,9 +135,9 @@ export function useStartMoneyAccountPlusSubscription() {
     },
     [
       canUseTestClock,
-      existingSubscription,
       flushSubscriptionState,
       getPayment,
+      hasHubMembership,
       refreshSubscriptions,
     ],
   );
