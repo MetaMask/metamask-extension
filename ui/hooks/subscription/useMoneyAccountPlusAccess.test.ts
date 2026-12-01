@@ -62,14 +62,27 @@ beforeEach(() => {
   mockAccess();
 });
 
-it('disables access without fetching when acquisition is off, even for a member', () => {
-  mockAccess({ enabled: false, member: true });
+it.each([{ member: true }, { entitlement: true }])(
+  'keeps subscriber access and refreshes when acquisition is off (%p)',
+  async (cached) => {
+    mockAccess({ enabled: false, ...cached });
+    const { result } = renderHook(useMoneyAccountPlusAccessState);
+    expect(result.current.access).toBe(Access.Subscriber);
+    await waitFor(() =>
+      expect(dispatch).toHaveBeenCalledWith(fetchSubscriptions),
+    );
+  },
+);
+
+it('disables access for a non-member when acquisition is off', async () => {
+  mockAccess({ enabled: false });
   const { result } = renderHook(useMoneyAccountPlusAccessState);
-  expect(result.current).toStrictEqual({
-    access: Access.Disabled,
-    isSubscriptionsSettled: false,
-  });
-  expect(dispatch).not.toHaveBeenCalled();
+  await waitFor(() =>
+    expect(result.current).toStrictEqual({
+      access: Access.Disabled,
+      isSubscriptionsSettled: true,
+    }),
+  );
 });
 
 it.each([{ member: true }, { entitlement: true }])(
@@ -104,8 +117,8 @@ it('keeps empty state unknown when subscriptions cannot be fetched', async () =>
   });
 });
 
-it('waits for a new successful fetch when the flag is enabled or re-enabled', async () => {
-  mockAccess({ enabled: false });
+it('waits for a new successful fetch when fetching is enabled or re-enabled', async () => {
+  mockAccess({ unlocked: false });
   const renders: Access[] = [];
   const { result, rerender } = renderHook(() => {
     const state = useMoneyAccountPlusAccessState();
@@ -125,7 +138,7 @@ it('waits for a new successful fetch when the flag is enabled or re-enabled', as
         isSubscriptionsSettled: true,
       }),
     );
-    mockAccess({ enabled: false });
+    mockAccess({ unlocked: false });
     rerender();
   }
 });

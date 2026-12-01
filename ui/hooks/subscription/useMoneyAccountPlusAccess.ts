@@ -41,7 +41,7 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   const hasEntitlement = useSelector(getHasAnyMoneyAccountPlusEntitlement);
   const dispatch = useDispatch();
   const canFetch = Boolean(
-    enabled && isBasicFunctionalityEnabled && isSignedIn && isUnlocked,
+    isBasicFunctionalityEnabled && isSignedIn && isUnlocked,
   );
   // A previous success must not count as settled when fetching is re-enabled.
   const request = useMemo(
@@ -93,14 +93,15 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   }, [request]);
 
   const isSubscriptionsSettled = result?.request === request;
-  if (!enabled) {
-    return { access: MoneyAccountPlusAccess.Disabled, isSubscriptionsSettled };
-  }
+  // The flag only stops acquisition; existing members keep access.
   if (hasMembership || hasEntitlement) {
     return {
       access: MoneyAccountPlusAccess.Subscriber,
       isSubscriptionsSettled,
     };
+  }
+  if (!enabled) {
+    return { access: MoneyAccountPlusAccess.Disabled, isSubscriptionsSettled };
   }
   return {
     access:
