@@ -6,6 +6,22 @@
 import type { SeedlessOnboardingService } from './seedless-onboarding-service';
 
 /**
+ * Locks the Seedless onboarding controller for Social Login wallets.
+ *
+ * Holds the Seedless operation lock while it locks the controller. It does
+ * not lock the Keyring. The caller locks the Keyring after this method
+ * returns.
+ *
+ * @param options - The options for setting the locked state.
+ * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+ * lock is not taken. Set this when the caller already holds that lock.
+ */
+export type SeedlessOnboardingServiceSetLockedAction = {
+  type: `SeedlessOnboardingService:setLocked`;
+  handler: SeedlessOnboardingService['setLocked'];
+};
+
+/**
  * Checks if the seedless password is outdated.
  *
  * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
@@ -116,15 +132,32 @@ export type SeedlessOnboardingServiceCreateSeedPhraseBackupAction = {
 };
 
 /**
- * Stores the current keyring encryption key in the Seedless onboarding
- * controller state.
+ * Submits the password to unlock the Seedless onboarding vault.
  *
- * The recovery coordinator is responsible for lifecycle advancement and
- * verifying any remote synchronization after this local state update.
+ * @param password - The user's password.
  */
-export type SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction = {
-  type: `SeedlessOnboardingService:syncKeyringEncryptionKey`;
-  handler: SeedlessOnboardingService['syncKeyringEncryptionKey'];
+export type SeedlessOnboardingServiceSubmitPasswordAction = {
+  type: `SeedlessOnboardingService:submitPassword`;
+  handler: SeedlessOnboardingService['submitPassword'];
+};
+
+/**
+ * Clears the Seedless onboarding controller state.
+ */
+export type SeedlessOnboardingServiceClearSeedlessStateAction = {
+  type: `SeedlessOnboardingService:clearSeedlessState`;
+  handler: SeedlessOnboardingService['clearSeedlessState'];
+};
+
+/**
+ * Updates the local Seedless backup metadata for a seed phrase that was
+ * restored into the vault, then syncs the Keyring encryption key.
+ *
+ * @param seedPhrase - The seed phrase, encoded as wordlist indices.
+ */
+export type SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction = {
+  type: `SeedlessOnboardingService:updateRestoredSeedPhraseBackup`;
+  handler: SeedlessOnboardingService['updateRestoredSeedPhraseBackup'];
 };
 
 /**
@@ -151,6 +184,7 @@ export type SeedlessOnboardingServiceSyncSeedPhrasesAction = {
  * Union of all SeedlessOnboardingService action types.
  */
 export type SeedlessOnboardingServiceMethodActions =
+  | SeedlessOnboardingServiceSetLockedAction
   | SeedlessOnboardingServiceCheckIsSeedlessPasswordOutdatedAction
   | SeedlessOnboardingServiceSyncPasswordAndUnlockWalletAction
   | SeedlessOnboardingServiceChangePasswordAction
@@ -158,6 +192,8 @@ export type SeedlessOnboardingServiceMethodActions =
   | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
   | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
   | SeedlessOnboardingServiceCreateSeedPhraseBackupAction
-  | SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction
+  | SeedlessOnboardingServiceSubmitPasswordAction
+  | SeedlessOnboardingServiceClearSeedlessStateAction
+  | SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction
   | SeedlessOnboardingServiceRestoreSocialBackupAndGetSeedPhraseAction
   | SeedlessOnboardingServiceSyncSeedPhrasesAction;

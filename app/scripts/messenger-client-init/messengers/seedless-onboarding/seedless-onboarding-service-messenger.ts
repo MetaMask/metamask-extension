@@ -42,6 +42,7 @@ export function getSeedlessOnboardingServiceMessenger(
       'SentryTracingService:bufferedEndTrace',
       'SentryTracingService:bufferedTrace',
       'SeedlessOnboardingController:addNewSecretData',
+      'SeedlessOnboardingController:clearState',
       'SeedlessOnboardingController:changePassword',
       'SeedlessOnboardingController:completePasswordChange',
       'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
@@ -58,6 +59,7 @@ export function getSeedlessOnboardingServiceMessenger(
       'SeedlessOnboardingController:runMigrations',
       'SeedlessOnboardingController:setLocked',
       'SeedlessOnboardingController:storeKeyringEncryptionKey',
+      'SeedlessOnboardingController:submitPassword',
       'SeedlessOnboardingController:updateBackupMetadataState',
     ],
   });

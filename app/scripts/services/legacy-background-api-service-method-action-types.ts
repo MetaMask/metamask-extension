@@ -517,13 +517,16 @@ export type LegacyBackgroundApiServiceUnlockWithPasskeyAction = {
 };
 
 /**
- * Locks MetaMask
+ * Locks MetaMask.
+ *
+ * The vault mutex is held for the whole call. For Social Login wallets, the
+ * Seedless onboarding service locks the Seedless controller while it holds
+ * the Seedless operation lock. The Keyring and session steps below do not
+ * use the Seedless operation lock.
  *
  * @param options - The options for setting the locked state.
- * @param options.skipSeedlessOperationLock - If true, the seedless operation
- * mutex will not be locked. Recovery callers must set this when they already
- * hold that mutex; the vault mutex is still acquired before locking either
- * controller.
+ * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+ * lock is not taken. Recovery callers must set this when they already hold it.
  */
 export type LegacyBackgroundApiServiceSetLockedAction = {
   type: `LegacyBackgroundApiService:setLocked`;

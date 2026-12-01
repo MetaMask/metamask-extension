@@ -1171,12 +1171,10 @@ describe('MetaMaskController', () => {
             'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
           ).mockResolvedValueOnce();
 
-        const syncKeyringEncryptionKey = jest
-          .spyOn(
-            metamaskController.messengerClientsByName.SeedlessOnboardingService,
-            'syncKeyringEncryptionKey',
-          )
-          .mockResolvedValue();
+        const storeKeyringEncryptionKeyMock = mockMessengerControllerAction(
+          metamaskController.seedlessOnboardingController,
+          'SeedlessOnboardingController:storeKeyringEncryptionKey',
+        );
 
         const primaryKeyring =
           await metamaskController.legacyBackgroundApiService.createNewVaultAndKeychain(
@@ -1190,7 +1188,7 @@ describe('MetaMaskController', () => {
         );
 
         expect(createToprfKeyAndBackupSeedPhraseSpy).toHaveBeenCalled();
-        expect(syncKeyringEncryptionKey).toHaveBeenCalled();
+        expect(storeKeyringEncryptionKeyMock).toHaveBeenCalled();
       });
     });
 

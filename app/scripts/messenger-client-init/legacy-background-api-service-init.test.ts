@@ -1,4 +1,3 @@
-import { Mutex } from 'async-mutex';
 import { getRootMessenger } from '../lib/messenger';
 import {
   LegacyBackgroundApiService,
@@ -11,8 +10,6 @@ import { getLegacyBackgroundApiServiceMessenger } from './messengers/legacy-back
 
 jest.mock('../services/legacy-background-api-service');
 
-const seedlessOperationMutex = new Mutex();
-
 function getInitRequestMock(): jest.Mocked<
   MessengerClientInitRequest<LegacyBackgroundApiServiceMessenger>
 > {
@@ -23,13 +20,6 @@ function getInitRequestMock(): jest.Mocked<
     controllerMessenger: getLegacyBackgroundApiServiceMessenger(baseMessenger),
     initMessenger: undefined,
   };
-
-  requestMock.getMessengerClient.mockImplementation(((name: string) => {
-    if (name === 'SeedlessOnboardingService') {
-      return { seedlessOperationMutex };
-    }
-    throw new Error(`Unexpected messenger client: ${name}`);
-  }) as typeof requestMock.getMessengerClient);
 
   return requestMock;
 }
@@ -59,7 +49,6 @@ describe('LegacyBackgroundApiServiceInit', () => {
       infuraProjectId: undefined,
       offscreenPromise: expect.any(Promise),
       sendUpdate: undefined,
-      seedlessOperationMutex,
     });
   });
 });

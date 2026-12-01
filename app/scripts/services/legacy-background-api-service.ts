@@ -155,11 +155,6 @@ import {
 import { SmartTransactionsControllerWipeSmartTransactionsAction } from '@metamask/smart-transactions-controller';
 import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-status-controller';
 import {
-  SecretType,
-  SeedlessOnboardingControllerClearStateAction,
-  SeedlessOnboardingControllerSetLockedAction,
-  SeedlessOnboardingControllerSubmitPasswordAction,
-  SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
 } from '@metamask/seedless-onboarding-controller';
 import {
   CaveatSpecificationConstraint,
@@ -398,7 +393,10 @@ import { LegacyBackgroundApiServiceMethodActions } from './legacy-background-api
 import type {
   SeedlessOnboardingServiceAddNewPrivateKeyBackupAction,
   SeedlessOnboardingServiceAddNewSeedPhraseBackupAction,
-  SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction,
+  SeedlessOnboardingServiceClearSeedlessStateAction,
+  SeedlessOnboardingServiceSetLockedAction,
+  SeedlessOnboardingServiceSubmitPasswordAction,
+  SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction,
 } from './seedless-onboarding/seedless-onboarding-service-method-action-types';
 
 const serviceName = 'LegacyBackgroundApiService';
@@ -698,13 +696,12 @@ type AllowedActions =
   | PreferencesControllerSetPasswordForgottenAction
   | PreferencesControllerToggleExternalServicesAction
   | RemoteFeatureFlagControllerGetStateAction
-  | SeedlessOnboardingControllerClearStateAction
-  | SeedlessOnboardingControllerSetLockedAction
-  | SeedlessOnboardingControllerSubmitPasswordAction
-  | SeedlessOnboardingControllerUpdateBackupMetadataStateAction
   | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
   | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
-  | SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction
+  | SeedlessOnboardingServiceClearSeedlessStateAction
+  | SeedlessOnboardingServiceSetLockedAction
+  | SeedlessOnboardingServiceSubmitPasswordAction
+  | SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction
   | GetSignatureState
   | ShieldControllerClearStateAction
   | ShieldControllerStartAction
@@ -770,7 +767,6 @@ type LegacyBackgroundApiServiceOptions = {
   requestSafeReload: () => Promise<void>;
   sendUpdate: () => void;
   offscreenPromise: Promise<void>;
-  seedlessOperationMutex: Mutex;
 };
 
 /**
@@ -815,8 +811,6 @@ export class LegacyBackgroundApiService {
 
   readonly #sendUpdate: () => void;
 
-  readonly #seedlessOperationMutex: Mutex;
-
   readonly #createVaultMutex: Mutex;
 
   readonly #offscreenPromise: Promise<void>;
@@ -842,8 +836,6 @@ export class LegacyBackgroundApiService {
    * @param options.requestSafeReload - A function that triggers a safe reload of the extension.
    * @param options.sendUpdate - A function that triggers an update to the UI.
    * @param options.offscreenPromise - A promise that resolves when the offscreen document is ready.
-   * @param options.seedlessOperationMutex - The Seedless operation lock owned by
-   * the `SeedlessOnboardingService`.
    */
   constructor({
     messenger,
@@ -862,7 +854,6 @@ export class LegacyBackgroundApiService {
     requestSafeReload,
     sendUpdate,
     offscreenPromise,
-    seedlessOperationMutex,
   }: LegacyBackgroundApiServiceOptions) {
     this.#messenger = messenger;
     this.#appBuildType = appBuildType;
@@ -881,7 +872,6 @@ export class LegacyBackgroundApiService {
       markNotificationPopupAsAutomaticallyClosed;
     this.#requestSafeReload = requestSafeReload;
     this.#sendUpdate = sendUpdate;
-    this.#seedlessOperationMutex = seedlessOperationMutex;
     this.#createVaultMutex = new Mutex();
     this.#offscreenPromise = offscreenPromise;
 
@@ -1496,7 +1486,7 @@ export class LegacyBackgroundApiService {
     // clear SeedlessOnboardingController state. `clearState` is async and waits
     // for any in-flight Seedless operation, so it must complete before the rest
     // of the reset continues.
-    await this.#messenger.call('SeedlessOnboardingController:clearState');
+    await this.#messenger.call('SeedlessOnboardingService:clearSeedlessState');
 
     // clear passkey early (vault-bound unlock material; runs for restoreOnly too)
     this.#messenger.call('PasskeyController:clearState');
@@ -2155,7 +2145,7 @@ export class LegacyBackgroundApiService {
       if (isSocialLoginFlow) {
         // unlock the seedless onboarding vault
         await this.#messenger.call(
-          'SeedlessOnboardingController:submitPassword',
+          'SeedlessOnboardingService:submitPassword',
           password,
         );
       }
@@ -2245,30 +2235,25 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * Locks MetaMask
+   * Locks MetaMask.
+   *
+   * The vault mutex is held for the whole call. For Social Login wallets, the
+   * Seedless onboarding service locks the Seedless controller while it holds
+   * the Seedless operation lock. The Keyring and session steps below do not
+   * use the Seedless operation lock.
    *
    * @param options - The options for setting the locked state.
-   * @param options.skipSeedlessOperationLock - If true, the seedless operation
-   * mutex will not be locked. Recovery callers must set this when they already
-   * hold that mutex; the vault mutex is still acquired before locking either
-   * controller.
+   * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+   * lock is not taken. Recovery callers must set this when they already hold it.
    */
   async setLocked({ skipSeedlessOperationLock = false } = {}): Promise<void> {
     const releaseVaultMutex = await this.#createVaultMutex.acquire();
     try {
-      const isSocialLoginFlow = this.#messenger.call(
-        'OnboardingController:getIsSocialLoginFlow',
-      );
-
-      let releaseLock;
-      if (isSocialLoginFlow && !skipSeedlessOperationLock) {
-        releaseLock = await this.#seedlessOperationMutex.acquire();
-      }
+      await this.#messenger.call('SeedlessOnboardingService:setLocked', {
+        skipSeedlessOperationLock,
+      });
 
       try {
-        if (isSocialLoginFlow) {
-          await this.#messenger.call('SeedlessOnboardingController:setLocked');
-        }
         await this.#messenger.call('KeyringController:setLocked');
 
         // stop polling for the subscriptions when the wallet is locked manually and window/side-panel is still open
@@ -2303,10 +2288,6 @@ export class LegacyBackgroundApiService {
       } catch (error) {
         log.error('Error setting locked state', error);
         throw error;
-      } finally {
-        if (releaseLock) {
-          releaseLock();
-        }
       }
     } finally {
       releaseVaultMutex();
@@ -3832,22 +3813,10 @@ export class LegacyBackgroundApiService {
           'OnboardingController:getIsSocialLoginFlow',
         );
         if (isSocialLoginFlow) {
-          const { keyrings } = this.#messenger.call(
-            'KeyringController:getState',
-          );
           // if it's social login flow, update the local backup metadata state of SeedlessOnboarding Controller
-          const primaryKeyringId = keyrings[0].metadata.id;
-          this.#messenger.call(
-            'SeedlessOnboardingController:updateBackupMetadataState',
-            {
-              keyringId: primaryKeyringId,
-              data: seedPhraseAsUint8Array,
-              type: SecretType.Mnemonic,
-            },
-          );
-
           await this.#messenger.call(
-            'SeedlessOnboardingService:syncKeyringEncryptionKey',
+            'SeedlessOnboardingService:updateRestoredSeedPhraseBackup',
+            seedPhraseAsUint8Array,
           );
         }
       }

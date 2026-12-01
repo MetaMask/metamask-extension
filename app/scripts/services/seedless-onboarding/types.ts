@@ -9,6 +9,7 @@ import type { PasskeyControllerChangePasswordWithPasskeyVerificationAction } fro
 import type {
   SeedlessOnboardingControllerAddNewSecretDataAction,
   SeedlessOnboardingControllerChangePasswordAction,
+  SeedlessOnboardingControllerClearStateAction,
   SeedlessOnboardingControllerCompletePasswordChangeAction,
   SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
   SeedlessOnboardingControllerFetchAllSecretDataAction,
@@ -24,6 +25,7 @@ import type {
   SeedlessOnboardingControllerRunMigrationsAction,
   SeedlessOnboardingControllerSetLockedAction,
   SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction,
+  SeedlessOnboardingControllerSubmitPasswordAction,
   SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
 } from '@metamask/seedless-onboarding-controller';
 import type { OnboardingControllerGetIsSocialLoginFlowAction } from '../../controllers/onboarding-method-action-types';
@@ -64,6 +66,7 @@ export type AllowedActions =
   | SentryTracingServiceBufferedTraceAction
   | SeedlessOnboardingControllerAddNewSecretDataAction
   | SeedlessOnboardingControllerChangePasswordAction
+  | SeedlessOnboardingControllerClearStateAction
   | SeedlessOnboardingControllerCompletePasswordChangeAction
   | SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction
   | SeedlessOnboardingControllerFetchAllSecretDataAction
@@ -79,6 +82,7 @@ export type AllowedActions =
   | SeedlessOnboardingControllerRunMigrationsAction
   | SeedlessOnboardingControllerSetLockedAction
   | SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction
+  | SeedlessOnboardingControllerSubmitPasswordAction
   | SeedlessOnboardingControllerUpdateBackupMetadataStateAction;
 
 /**

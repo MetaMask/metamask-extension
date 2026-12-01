@@ -31,11 +31,14 @@ const MESSENGER_EXPOSED_METHODS = [
   'changePassword',
   'changePasswordWithPasskeyVerification',
   'checkIsSeedlessPasswordOutdated',
+  'clearSeedlessState',
   'createSeedPhraseBackup',
   'restoreSocialBackupAndGetSeedPhrase',
-  'syncKeyringEncryptionKey',
+  'setLocked',
+  'submitPassword',
   'syncPasswordAndUnlockWallet',
   'syncSeedPhrases',
+  'updateRestoredSeedPhraseBackup',
 ] as const;
 
 /**
@@ -67,15 +70,39 @@ export class SeedlessOnboardingService {
   }
 
   /**
-   * The lock that serializes Seedless operations.
+   * Locks the Seedless onboarding controller for Social Login wallets.
    *
-   * @deprecated Only exposed while Seedless operations are moved out of the
-   * `LegacyBackgroundApiService`. Remove once that service no longer runs any
-   * Seedless operation.
-   * @returns The Seedless operation lock.
+   * Holds the Seedless operation lock while it locks the controller. It does
+   * not lock the Keyring. The caller locks the Keyring after this method
+   * returns.
+   *
+   * @param options - The options for setting the locked state.
+   * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+   * lock is not taken. Set this when the caller already holds that lock.
    */
-  get seedlessOperationMutex(): Mutex {
-    return this.#seedlessOperationMutex;
+  async setLocked({ skipSeedlessOperationLock = false } = {}): Promise<void> {
+    const isSocialLoginFlow = this.#messenger.call(
+      'OnboardingController:getIsSocialLoginFlow',
+    );
+    if (!isSocialLoginFlow) {
+      return;
+    }
+
+    let releaseLock: (() => void) | undefined;
+    if (!skipSeedlessOperationLock) {
+      releaseLock = await this.#seedlessOperationMutex.acquire();
+    }
+
+    try {
+      await this.#messenger.call('SeedlessOnboardingController:setLocked');
+    } catch (error) {
+      log.error('Error setting locked state', error);
+      throw error;
+    } finally {
+      if (releaseLock) {
+        releaseLock();
+      }
+    }
   }
 
   /**
@@ -427,7 +454,7 @@ export class SeedlessOnboardingService {
       );
       createSeedPhraseBackupSuccess = true;
 
-      await this.syncKeyringEncryptionKey();
+      await this.#syncKeyringEncryptionKey();
     } catch (error) {
       this.#messenger.captureException?.(
         createSentryError(
@@ -453,7 +480,7 @@ export class SeedlessOnboardingService {
    * The recovery coordinator is responsible for lifecycle advancement and
    * verifying any remote synchronization after this local state update.
    */
-  async syncKeyringEncryptionKey(): Promise<void> {
+  async #syncKeyringEncryptionKey(): Promise<void> {
     // store the keyring encryption key in the seedless onboarding controller
     const keyringEncryptionKey = await this.#messenger.call(
       'KeyringController:exportEncryptionKey',
@@ -685,6 +712,46 @@ export class SeedlessOnboardingService {
         log.error('error while verifying keyring password', error.message);
         throw error;
       });
+  }
+
+  /**
+   * Submits the password to unlock the Seedless onboarding vault.
+   *
+   * @param password - The user's password.
+   */
+  async submitPassword(password: string): Promise<void> {
+    await this.#messenger.call(
+      'SeedlessOnboardingController:submitPassword',
+      password,
+    );
+  }
+
+  /**
+   * Clears the Seedless onboarding controller state.
+   */
+  async clearSeedlessState(): Promise<void> {
+    await this.#messenger.call('SeedlessOnboardingController:clearState');
+  }
+
+  /**
+   * Updates the local Seedless backup metadata for a seed phrase that was
+   * restored into the vault, then syncs the Keyring encryption key.
+   *
+   * @param seedPhrase - The seed phrase, encoded as wordlist indices.
+   */
+  async updateRestoredSeedPhraseBackup(seedPhrase: Uint8Array): Promise<void> {
+    const { keyrings } = this.#messenger.call('KeyringController:getState');
+    const primaryKeyringId = keyrings[0].metadata.id;
+    this.#messenger.call(
+      'SeedlessOnboardingController:updateBackupMetadataState',
+      {
+        keyringId: primaryKeyringId,
+        data: seedPhrase,
+        type: SecretType.Mnemonic,
+      },
+    );
+
+    await this.#syncKeyringEncryptionKey();
   }
 
   /**
@@ -926,7 +993,7 @@ export class SeedlessOnboardingService {
     await this.#messenger.call(
       'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
     );
-    await this.syncKeyringEncryptionKey();
+    await this.#syncKeyringEncryptionKey();
 
     await this.#messenger.call(
       'SeedlessOnboardingController:completePasswordChange',

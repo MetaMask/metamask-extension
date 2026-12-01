@@ -1,4 +1,3 @@
-import { Mutex } from 'async-mutex';
 import nock from 'nock';
 import { it as jestIt } from '@jest/globals';
 import {
@@ -2510,7 +2509,7 @@ describe('LegacyBackgroundApiService', () => {
      *
      * @param rootMessenger - The root messenger to register the handlers on.
      * @param seedlessClearState - Optional handler for
-     * `SeedlessOnboardingController:clearState`.
+     * `SeedlessOnboardingService:clearSeedlessState`.
      */
     function registerResetWalletHandlers(
       rootMessenger: RootMessenger,
@@ -2523,7 +2522,7 @@ describe('LegacyBackgroundApiService', () => {
         jest.fn(),
       );
       rootMessenger.registerActionHandler(
-        'SeedlessOnboardingController:clearState',
+        'SeedlessOnboardingService:clearSeedlessState',
         seedlessClearState,
       );
       rootMessenger.registerActionHandler(
@@ -2581,7 +2580,7 @@ describe('LegacyBackgroundApiService', () => {
           'AuthenticationController:performSignOut',
         );
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:clearState',
+          'SeedlessOnboardingService:clearSeedlessState',
         );
         expect(callSpy).toHaveBeenCalledWith('PasskeyController:clearState');
         expect(callSpy).toHaveBeenCalledWith(
@@ -3989,7 +3988,7 @@ describe('LegacyBackgroundApiService', () => {
           expect.anything(),
         );
         expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingController:submitPassword',
+          'SeedlessOnboardingService:submitPassword',
           expect.anything(),
         );
       });
@@ -4006,7 +4005,7 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitPassword',
+          'SeedlessOnboardingService:submitPassword',
           jest.fn().mockResolvedValue(undefined),
         );
         registerUnlockSideEffectHandlers(rootMessenger);
@@ -4027,7 +4026,7 @@ describe('LegacyBackgroundApiService', () => {
           'password',
         );
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:submitPassword',
+          'SeedlessOnboardingService:submitPassword',
           'password',
         );
       });
@@ -4156,6 +4155,11 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn(),
         );
 
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
         const callSpy = jest.spyOn(serviceMessenger, 'call');
 
         await expect(
@@ -4214,6 +4218,11 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn(),
         );
 
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
         const callSpy = jest.spyOn(serviceMessenger, 'call');
 
         await rootMessenger.call('LegacyBackgroundApiService:setLocked');
@@ -4221,44 +4230,6 @@ describe('LegacyBackgroundApiService', () => {
         expect(callSpy).toHaveBeenCalledWith(
           'AuthenticationController:performSignOut',
         );
-      });
-    });
-
-    it('locks the seedless onboarding controller during a social login flow', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SubscriptionController:stopAllPolling',
-          jest.fn(),
-        );
-        rootMessenger.registerActionHandler(
-          'AuthenticationController:getState',
-          jest.fn().mockReturnValue({ isSignedIn: false }),
-        );
-        rootMessenger.registerActionHandler(
-          'AppStateController:setPasskeyAutoUnlockSuppressed',
-          jest.fn(),
-        );
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await rootMessenger.call('LegacyBackgroundApiService:setLocked');
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:setLocked',
-        );
-        expect(callSpy).toHaveBeenCalledWith('KeyringController:setLocked');
       });
     });
 
@@ -4273,6 +4244,11 @@ describe('LegacyBackgroundApiService', () => {
         rootMessenger.registerActionHandler(
           'KeyringController:setLocked',
           jest.fn().mockRejectedValue(error),
+        );
+
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -7873,8 +7849,7 @@ function getMessenger(
       'AccountsController:setSelectedAccount',
       'SeedlessOnboardingService:addNewPrivateKeyBackup',
       'SeedlessOnboardingService:addNewSeedPhraseBackup',
-      'SeedlessOnboardingService:syncKeyringEncryptionKey',
-      'SeedlessOnboardingController:updateBackupMetadataState',
+      'SeedlessOnboardingService:updateRestoredSeedPhraseBackup',
       'PermissionController:clearState',
       'PermissionController:rejectPermissionsRequest',
       'PermissionController:revokePermissions',
@@ -7901,8 +7876,8 @@ function getMessenger(
       'KeyringController:setLocked',
       'KeyringController:submitEncryptionKey',
       'KeyringController:submitPassword',
-      'SeedlessOnboardingController:setLocked',
-      'SeedlessOnboardingController:submitPassword',
+      'SeedlessOnboardingService:setLocked',
+      'SeedlessOnboardingService:submitPassword',
       'AccountsController:updateAccounts',
       'AccountsController:clearState',
       'AccountOrderController:updateHiddenAccountsList',
@@ -7964,7 +7939,7 @@ function getMessenger(
       'SubscriptionController:getSubscriptionByProduct',
       'AuthenticationController:getBearerToken',
       'ShieldController:clearState',
-      'SeedlessOnboardingController:clearState',
+      'SeedlessOnboardingService:clearSeedlessState',
       'PasskeyController:clearState',
       'SubscriptionController:clearState',
       'ClaimsController:clearState',
@@ -8019,7 +7994,6 @@ async function withService<ReturnValue>(
     requestSafeReload: jest.fn(),
     sendUpdate: jest.fn(),
     offscreenPromise: Promise.resolve(),
-    seedlessOperationMutex: new Mutex(),
     ...options,
   });
   return await testFunction({ service, rootMessenger, serviceMessenger });

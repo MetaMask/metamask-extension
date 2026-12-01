@@ -111,23 +111,6 @@ function registerSocialLoginState(
 }
 
 describe('SeedlessOnboardingService', () => {
-  describe('seedlessOperationMutex', () => {
-    it('returns the same lock on every read', () => {
-      const service = buildService();
-
-      expect(service.seedlessOperationMutex).toBeInstanceOf(Mutex);
-      expect(service.seedlessOperationMutex).toBe(
-        service.seedlessOperationMutex,
-      );
-    });
-
-    it('gives each service instance its own lock', () => {
-      expect(buildService().seedlessOperationMutex).not.toBe(
-        buildService().seedlessOperationMutex,
-      );
-    });
-  });
-
   describe('changePasswordWithPasskeyVerification', () => {
     const params = {
       newPassword: 'new-password',
@@ -1350,6 +1333,25 @@ describe('SeedlessOnboardingService', () => {
     });
   });
 
+  describe('setLocked', () => {
+    it('locks the seedless onboarding controller during a social login flow', async () => {
+      await withService(async ({ rootMessenger }) => {
+        registerSocialLoginState(rootMessenger);
+        const setLockedControllerMock = jest
+          .fn()
+          .mockResolvedValue(undefined);
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:setLocked',
+          setLockedControllerMock,
+        );
+
+        await rootMessenger.call('SeedlessOnboardingService:setLocked');
+
+        expect(setLockedControllerMock).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
   describe('addNewPrivateKeyBackup', () => {
     const privateKey =
       '0000000000000000000000000000000000000000000000000000000000000001';
@@ -1610,9 +1612,18 @@ describe('SeedlessOnboardingService', () => {
     });
   });
 
-  describe('syncKeyringEncryptionKey', () => {
-    it('stores the keyring encryption key in the seedless onboarding controller', async () => {
+  describe('updateRestoredSeedPhraseBackup', () => {
+    it('updates the backup metadata and stores the keyring encryption key', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          jest.fn().mockReturnValue({ keyrings: [{ metadata: { id: 'kr1' } }] }),
+        );
+        const updateBackupMetadataStateHandler = jest.fn();
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:updateBackupMetadataState',
+          updateBackupMetadataStateHandler,
+        );
         rootMessenger.registerActionHandler(
           'KeyringController:exportEncryptionKey',
           jest.fn().mockResolvedValue('encryption-key'),
@@ -1623,11 +1634,20 @@ describe('SeedlessOnboardingService', () => {
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
+        const seedPhrase = new Uint8Array([1, 2, 3]);
 
         await expect(
-          rootMessenger.call('SeedlessOnboardingService:syncKeyringEncryptionKey'),
+          rootMessenger.call(
+            'SeedlessOnboardingService:updateRestoredSeedPhraseBackup',
+            seedPhrase,
+          ),
         ).resolves.toBeUndefined();
 
+        expect(updateBackupMetadataStateHandler).toHaveBeenCalledWith({
+          keyringId: 'kr1',
+          data: seedPhrase,
+          type: SecretType.Mnemonic,
+        });
         expect(callSpy).toHaveBeenCalledWith(
           'KeyringController:exportEncryptionKey',
         );
