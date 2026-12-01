@@ -1,3 +1,4 @@
+import { ACCOUNT_LIST_PAGE_ROUTE } from '../../../../../ui/helpers/constants/routes';
 import { Driver } from '../../../webdriver/driver';
 import { largeDelayMs } from '../../../helpers';
 import { quoteXPathText } from '../../../../helpers/quoteXPathText';
@@ -876,6 +877,17 @@ class AccountListPage {
     console.log(`Hide account in account list`);
     await this.openAccountOptionsMenu();
     await this.driver.clickElement(this.hideAccountButton);
+  }
+
+  /**
+   * Open the plain account list through the app's hash router. The hash
+   * change is an in-app navigation, so the page keeps its history.
+   */
+  async navigateTo(): Promise<void> {
+    console.log(`Navigate to account list`);
+    await this.driver.executeScript(
+      `window.location.hash = '#${ACCOUNT_LIST_PAGE_ROUTE}';`,
+    );
   }
 
   /**
