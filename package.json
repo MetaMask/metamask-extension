@@ -173,6 +173,7 @@
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
   "resolutions": {
+    "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "@metamask/network-controller": "^38.0.1",
     "@metamask/transaction-controller": "^74.4.0",
     "reselect@npm:^5.1.1": "5.1.1",
