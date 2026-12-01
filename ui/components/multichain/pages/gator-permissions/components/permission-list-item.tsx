@@ -15,9 +15,9 @@ import {
 
 type PermissionListItemProps = {
   /**
-   * The total number of permissions
+   * The total number of permissions. Omitted when not known up front.
    */
-  total: number;
+  total?: number;
   /**
    * The name of the permission group
    */
@@ -55,13 +55,15 @@ export const PermissionListItem = ({
           alignItems={BoxAlignItems.Center}
           gap={2}
         >
-          <Text
-            color={TextColor.TextAlternative}
-            variant={TextVariant.BodyMd}
-            fontWeight={FontWeight.Medium}
-          >
-            {total}
-          </Text>
+          {total !== undefined && (
+            <Text
+              color={TextColor.TextAlternative}
+              variant={TextVariant.BodyMd}
+              fontWeight={FontWeight.Medium}
+            >
+              {total}
+            </Text>
+          )}
           <Icon
             name={IconName.ArrowRight}
             size={IconSize.Sm}

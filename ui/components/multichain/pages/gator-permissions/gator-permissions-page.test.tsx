@@ -42,6 +42,18 @@ const MOCK_SITE_PERMISSION = {
   },
 };
 
+const mockSitesCount = jest.fn<number | undefined, []>(() => undefined);
+jest.mock('../../../../selectors/gator-permissions/gator-permissions', () => {
+  const actual = jest.requireActual(
+    '../../../../selectors/gator-permissions/gator-permissions',
+  );
+  return {
+    ...actual,
+    getTotalUniqueSitesCount: (state: never) =>
+      mockSitesCount() ?? actual.getTotalUniqueSitesCount(state),
+  };
+});
+
 const mockUseGatorPermissions = jest.fn(() => ({ loading: false }));
 jest.mock('../../../../hooks/gator-permissions/useGatorPermissions', () => ({
   useGatorPermissions: () => mockUseGatorPermissions(),
@@ -50,12 +62,14 @@ jest.mock('../../../../hooks/gator-permissions/useGatorPermissions', () => ({
 const createStore = ({
   grantedPermissions = [] as PermissionInfoWithMetadata[],
   subjects = {} as Record<string, unknown>,
+  remoteFeatureFlags = {} as Record<string, unknown>,
 } = {}) => {
   return configureStore({
     ...mockState,
     metamask: {
       ...mockState.metamask,
       grantedPermissions,
+      remoteFeatureFlags,
       subjects: {
         ...mockState.metamask.subjects,
         ...subjects,
@@ -66,6 +80,7 @@ const createStore = ({
 
 describe('Gator Permissions Page', () => {
   beforeEach(() => {
+    mockSitesCount.mockReturnValue(undefined);
     mockUseGatorPermissions.mockReturnValue({ loading: false });
   });
 
@@ -131,6 +146,57 @@ describe('Gator Permissions Page', () => {
 
       expect(getByText(messages.dapps.message)).toBeInTheDocument();
       expect(getByText(messages.connections.message)).toBeInTheDocument();
+    });
+
+    describe('token approvals', () => {
+      const createEnabledStore = () =>
+        createStore({
+          remoteFeatureFlags: { tokenApprovalsDashboard: { enabled: true } },
+        });
+
+      it('lists token approvals in their own section when enabled, even with no other permissions', () => {
+        const store = createEnabledStore();
+        const { getByText, queryByTestId, queryByText } = renderWithProvider(
+          <GatorPermissionsPage />,
+          store,
+        );
+
+        expect(queryByTestId('no-connections')).not.toBeInTheDocument();
+        expect(
+          getByText(messages.tokenApprovalsHubSection.message),
+        ).toBeInTheDocument();
+        expect(getByText(messages.tokenApprovals.message)).toBeInTheDocument();
+        expect(queryByText(messages.assets.message)).not.toBeInTheDocument();
+        expect(
+          queryByText(messages.tokenTransfer.message),
+        ).not.toBeInTheDocument();
+      });
+
+      it('does not redirect to sites when only site connections exist', () => {
+        mockSitesCount.mockReturnValue(1);
+        const store = createEnabledStore();
+        const { getByText } = renderWithProvider(
+          <GatorPermissionsPage />,
+          store,
+        );
+
+        expect(getByText(messages.connections.message)).toBeInTheDocument();
+        expect(getByText(messages.tokenApprovals.message)).toBeInTheDocument();
+      });
+
+      it('is not listed when disabled', () => {
+        const store = createStore({
+          grantedPermissions: [MOCK_GATOR_PERMISSION],
+        });
+        const { queryByText } = renderWithProvider(
+          <GatorPermissionsPage />,
+          store,
+        );
+
+        expect(
+          queryByText(messages.tokenApprovals.message),
+        ).not.toBeInTheDocument();
+      });
     });
   });
 });

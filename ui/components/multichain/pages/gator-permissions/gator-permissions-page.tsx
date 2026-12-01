@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Fragment, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -22,6 +22,7 @@ import { useI18nContext } from '../../../../hooks/useI18nContext';
 import {
   DEFAULT_ROUTE,
   PERMISSIONS,
+  TOKEN_APPROVALS_ROUTE,
   TOKEN_TRANSFER_ROUTE,
 } from '../../../../helpers/constants/routes';
 import { useGatorPermissions } from '../../../../hooks/gator-permissions/useGatorPermissions';
@@ -30,9 +31,14 @@ import {
   getAggregatedGatorPermissionsCountAcrossAllChains,
   getTotalUniqueSitesCount,
 } from '../../../../selectors/gator-permissions/gator-permissions';
+import { getIsTokenApprovalsDashboardEnabled } from '../../../../selectors/token-approvals/feature-flags';
 import { useGlobalMenuRouteTransition } from '../../../../pages/routes/global-menu-route-transition';
 import { transitionForward } from '../../../ui/transition';
-import { PermissionListItem, PermissionsEmptyState } from './components';
+import {
+  PermissionsEmptyState,
+  PermissionsHubSection,
+  type HubSection,
+} from './components';
 
 export const GatorPermissionsPage = () => {
   const t = useI18nContext();
@@ -44,13 +50,53 @@ export const GatorPermissionsPage = () => {
     getAggregatedGatorPermissionsCountAcrossAllChains(state, 'token-transfer'),
   );
   const totalSitesConnections = useSelector(getTotalUniqueSitesCount);
+  const isTokenApprovalsEnabled = useSelector(
+    getIsTokenApprovalsDashboardEnabled,
+  );
   const { loading } = useGatorPermissions();
 
   const from = searchParams.get('from') ?? DEFAULT_ROUTE;
 
+  // Each hub section is a heading with its rows; only visible ones render.
+  // Token approvals are listed whenever enabled: their count is only known
+  // after loading them.
+  const allSections: HubSection[] = [
+    {
+      key: 'dapps',
+      title: t('dapps'),
+      visible: totalSitesConnections > 0,
+      rows: [
+        {
+          label: t('connections'),
+          total: totalSitesConnections,
+          route: PERMISSIONS,
+        },
+      ],
+    },
+    {
+      key: 'assets',
+      title: t('assets'),
+      visible: totalGatorPermissions > 0,
+      rows: [
+        {
+          label: t('tokenTransfer'),
+          total: totalGatorPermissions,
+          route: TOKEN_TRANSFER_ROUTE,
+        },
+      ],
+    },
+    {
+      key: 'approvals',
+      title: t('tokenApprovalsHubSection'),
+      visible: isTokenApprovalsEnabled,
+      rows: [{ label: t('tokenApprovals'), route: TOKEN_APPROVALS_ROUTE }],
+    },
+  ];
+  const sections = allSections.filter(({ visible }) => visible);
+
   // If only sites permissions exist, redirect to sites page directly
   const shouldRedirect =
-    !loading && totalSitesConnections > 0 && totalGatorPermissions === 0;
+    !loading && sections.length === 1 && sections[0].key === 'dapps';
 
   useEffect(() => {
     if (shouldRedirect) {
@@ -72,8 +118,7 @@ export const GatorPermissionsPage = () => {
     return null;
   }
 
-  const hasPermissions =
-    !loading && (totalGatorPermissions > 0 || totalSitesConnections > 0);
+  const hasPermissions = !loading && sections.length > 0;
 
   const renderContent = () => {
     if (loading) {
@@ -106,47 +151,20 @@ export const GatorPermissionsPage = () => {
           gap={4}
           className="w-full bg-background-default"
         >
-          {totalSitesConnections > 0 && (
-            <>
-              <Text
-                variant={TextVariant.BodyMd}
-                fontWeight={FontWeight.Medium}
-                color={TextColor.TextAlternative}
-                className="pl-4"
-              >
-                {t('dapps')}
-              </Text>
-              <PermissionListItem
-                total={totalSitesConnections}
-                permissionGroupName={t('connections')}
-                onClick={() => transitionForward(() => navigate(PERMISSIONS))}
+          {sections.map(({ key, title, rows }, index) => (
+            <Fragment key={key}>
+              {index > 0 && (
+                <Box className="w-full px-4">
+                  <hr className="m-0 w-full border-0 border-t border-muted" />
+                </Box>
+              )}
+              <PermissionsHubSection
+                title={title}
+                rows={rows}
+                onSelect={(route) => transitionForward(() => navigate(route))}
               />
-            </>
-          )}
-          {totalSitesConnections > 0 && totalGatorPermissions > 0 && (
-            <Box className="w-full px-4">
-              <hr className="m-0 w-full border-0 border-t border-muted" />
-            </Box>
-          )}
-          {totalGatorPermissions > 0 && (
-            <>
-              <Text
-                variant={TextVariant.BodyMd}
-                fontWeight={FontWeight.Medium}
-                color={TextColor.TextAlternative}
-                className="pl-4"
-              >
-                {t('assets')}
-              </Text>
-              <PermissionListItem
-                total={totalGatorPermissions}
-                permissionGroupName={t('tokenTransfer')}
-                onClick={() =>
-                  transitionForward(() => navigate(TOKEN_TRANSFER_ROUTE))
-                }
-              />
-            </>
-          )}
+            </Fragment>
+          ))}
         </Box>
       );
     }

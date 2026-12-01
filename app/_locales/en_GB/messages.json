@@ -12576,6 +12576,10 @@
     "message": "Warning ($1)",
     "description": "Heading for approvals with a risk warning. $1 is the count"
   },
+  "tokenApprovalsHubSection": {
+    "message": "Approvals",
+    "description": "Heading of the Token approvals section on the Permissions page"
+  },
   "tokenApprovalsLoading": {
     "message": "Loading token approvals",
     "description": "Accessible label for the Token Approvals loading spinner"
