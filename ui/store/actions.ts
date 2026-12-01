@@ -988,7 +988,7 @@ export function restoreSocialBackupAndGetSeedPhrase(
   return async (dispatch: MetaMaskReduxDispatch) => {
     // restore the vault using the seed phrase
     const mnemonic = await submitRequestToBackground(
-      'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+      'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
       [password],
     );
 
@@ -1006,7 +1006,7 @@ export function syncSeedPhrases(): ThunkAction<
   return async (dispatch: MetaMaskReduxDispatch) => {
     try {
       await submitRequestToBackground(
-        'LegacyBackgroundApiService:syncSeedPhrases',
+        'SeedlessOnboardingService:syncSeedPhrases',
       );
       await forceUpdateMetamaskState(dispatch);
     } catch (error) {

@@ -809,14 +809,6 @@ export type LegacyBackgroundApiServiceThrowTestErrorAction = {
 };
 
 /**
- * Syncs the seed phrases with the social login flow.
- */
-export type LegacyBackgroundApiServiceSyncSeedPhrasesAction = {
-  type: `LegacyBackgroundApiService:syncSeedPhrases`;
-  handler: LegacyBackgroundApiService['syncSeedPhrases'];
-};
-
-/**
  * Creates a new Vault and create a new keychain.
  *
  * @param password - The password used to encrypt the vault.
@@ -876,18 +868,6 @@ export type LegacyBackgroundApiServiceImportMnemonicToVaultAction = {
   type: `LegacyBackgroundApiService:importMnemonicToVault`;
   handler: LegacyBackgroundApiService['importMnemonicToVault'];
 };
-
-/**
- * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
- *
- * @param password - The password.
- * @returns The seed phrase.
- */
-export type LegacyBackgroundApiServiceRestoreSocialBackupAndGetSeedPhraseAction =
-  {
-    type: `LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase`;
-    handler: LegacyBackgroundApiService['restoreSocialBackupAndGetSeedPhrase'];
-  };
 
 /**
  * Create a new Vault and restore an existent keyring.
@@ -1166,13 +1146,11 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceUnlockHardwareWalletAccountAction
   | LegacyBackgroundApiServiceCaptureTestErrorAction
   | LegacyBackgroundApiServiceThrowTestErrorAction
-  | LegacyBackgroundApiServiceSyncSeedPhrasesAction
   | LegacyBackgroundApiServiceCreateNewVaultAndKeychainAction
   | LegacyBackgroundApiServiceCreateNewVaultAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceUnlockAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceDiscoverAndCreateAccountsAction
   | LegacyBackgroundApiServiceImportMnemonicToVaultAction
-  | LegacyBackgroundApiServiceRestoreSocialBackupAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceCreateNewVaultAndRestoreAction
   | LegacyBackgroundApiServiceIsRelaySupportedAction
   | LegacyBackgroundApiServiceGetSentinelNetworkFlagsAction

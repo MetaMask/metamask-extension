@@ -31,7 +31,6 @@ import {
   NetworkConfiguration,
 } from '@metamask/network-controller';
 import { NetworkEnablementControllerState } from '@metamask/network-enablement-controller';
-import { SecretType } from '@metamask/seedless-onboarding-controller';
 import {
   BtcAccountType,
   EthAccountType,
@@ -60,7 +59,7 @@ import { MetaMetricsEventCategory } from '../../../shared/constants/metametrics'
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
-import { trace, TraceName, TraceOperation } from '../../../shared/lib/trace';
+import { trace, TraceName } from '../../../shared/lib/trace';
 import { PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS } from '../../../shared/constants/passkey';
 import { DecodedTransactionDataSource } from '../../../shared/types/transaction-decode';
 import { enforceSimulations } from '../lib/transaction/containers/enforced-simulations';
@@ -5459,60 +5458,6 @@ describe('LegacyBackgroundApiService', () => {
     });
   });
 
-  describe('syncSeedPhrases', () => {
-    it('imports private key secrets that are not backed up locally', async () => {
-      await withService(
-        async ({ rootMessenger, service, serviceMessenger }) => {
-          const privateKeyData = new Uint8Array(32).fill(1);
-          rootMessenger.registerActionHandler(
-            'OnboardingController:getIsSocialLoginFlow',
-            jest.fn().mockReturnValue(true),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:fetchAllSecretData',
-            jest.fn().mockResolvedValue([
-              { data: new Uint8Array([1]), type: SecretType.Mnemonic },
-              { data: privateKeyData, type: SecretType.PrivateKey },
-            ]),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:getSecretDataBackupState',
-            jest.fn().mockReturnValue(null),
-          );
-          const importSpy = jest
-            .spyOn(service, 'importAccountWithStrategy')
-            .mockResolvedValue(undefined);
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await service.syncSeedPhrases();
-
-          expect(importSpy).toHaveBeenCalledWith(
-            AccountImportStrategy.privateKey,
-            [expect.any(String)],
-            {
-              shouldCreateSocialBackup: false,
-              shouldSelectAccount: false,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            {
-              name: TraceName.OnboardingFetchSrps,
-              op: TraceOperation.OnboardingSecurityOp,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingFetchSrps,
-              data: { success: true },
-            },
-          );
-        },
-      );
-    });
-  });
-
   describe('discoverAndCreateAccounts', () => {
     it('counts discovered accounts by provider', async () => {
       await withService(async ({ rootMessenger, service }) => {
@@ -7929,8 +7874,6 @@ function getMessenger(
       'SeedlessOnboardingService:addNewPrivateKeyBackup',
       'SeedlessOnboardingService:addNewSeedPhraseBackup',
       'SeedlessOnboardingService:syncKeyringEncryptionKey',
-      'SeedlessOnboardingController:fetchAllSecretData',
-      'SeedlessOnboardingController:getSecretDataBackupState',
       'SeedlessOnboardingController:updateBackupMetadataState',
       'PermissionController:clearState',
       'PermissionController:rejectPermissionsRequest',

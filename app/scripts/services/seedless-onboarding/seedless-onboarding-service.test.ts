@@ -6,6 +6,7 @@ import {
   type MockAnyNamespace,
 } from '@metamask/messenger';
 import { Mutex } from 'async-mutex';
+import { AccountImportStrategy } from '@metamask/keyring-controller';
 import {
   EncAccountDataType,
   PasswordSyncInstruction,
@@ -1634,6 +1635,183 @@ describe('SeedlessOnboardingService', () => {
           'SeedlessOnboardingController:storeKeyringEncryptionKey',
           'encryption-key',
         );
+      });
+    });
+  });
+
+  describe('syncSeedPhrases', () => {
+    it('imports private key and seed phrase secrets that are not backed up locally', async () => {
+      await withService(
+        async ({ rootMessenger, service, serviceMessenger }) => {
+          const privateKeyData = new Uint8Array(32).fill(1);
+          registerSocialLoginState(rootMessenger);
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:fetchAllSecretData',
+            jest.fn().mockResolvedValue([
+              { data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer), type: SecretType.Mnemonic },
+              { data: new Uint8Array(new Uint16Array([2]).buffer), type: SecretType.Mnemonic },
+              { data: privateKeyData, type: SecretType.PrivateKey },
+            ]),
+          );
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:getSecretDataBackupState',
+            jest.fn().mockReturnValue(null),
+          );
+          const importAccountHandler = jest.fn().mockResolvedValue(undefined);
+          const importMnemonicHandler = jest.fn().mockResolvedValue(undefined);
+          rootMessenger.registerActionHandler(
+            'LegacyBackgroundApiService:importAccountWithStrategy',
+            importAccountHandler,
+          );
+          rootMessenger.registerActionHandler(
+            'LegacyBackgroundApiService:importMnemonicToVault',
+            importMnemonicHandler,
+          );
+          const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+          await service.syncSeedPhrases();
+
+          expect(importMnemonicHandler).toHaveBeenCalledTimes(1);
+          expect(importMnemonicHandler).toHaveBeenCalledWith(
+            'able',
+            {
+              shouldCreateSocialBackup: false,
+              shouldSelectAccount: false,
+            },
+          );
+          expect(importAccountHandler).toHaveBeenCalledWith(
+            AccountImportStrategy.privateKey,
+            [expect.any(String)],
+            {
+              shouldCreateSocialBackup: false,
+              shouldSelectAccount: false,
+            },
+          );
+          expect(callSpy).toHaveBeenCalledWith(
+            'SentryTracingService:bufferedTrace',
+            {
+              name: TraceName.OnboardingFetchSrps,
+              op: TraceOperation.OnboardingSecurityOp,
+            },
+          );
+          expect(callSpy).toHaveBeenCalledWith(
+            'SentryTracingService:bufferedEndTrace',
+            {
+              name: TraceName.OnboardingFetchSrps,
+              data: { success: true },
+            },
+          );
+        },
+      );
+    });
+
+    it('skips secrets that are already backed up locally', async () => {
+      await withService(async ({ rootMessenger, service }) => {
+        registerSocialLoginState(rootMessenger);
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:fetchAllSecretData',
+          jest.fn().mockResolvedValue([
+            { data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer), type: SecretType.Mnemonic },
+            { data: new Uint8Array(new Uint16Array([2]).buffer), type: SecretType.Mnemonic },
+          ]),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:getSecretDataBackupState',
+          jest.fn().mockReturnValue('existing-hash'),
+        );
+        const importMnemonicHandler = jest.fn();
+        rootMessenger.registerActionHandler(
+          'LegacyBackgroundApiService:importMnemonicToVault',
+          importMnemonicHandler,
+        );
+
+        await service.syncSeedPhrases();
+
+        expect(importMnemonicHandler).not.toHaveBeenCalled();
+      });
+    });
+
+    it('throws and captures the error when no root SRP is found', async () => {
+      await withService(async ({ rootMessenger, service }) => {
+        registerSocialLoginState(rootMessenger);
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:fetchAllSecretData',
+          jest.fn().mockResolvedValue([]),
+        );
+
+        await expect(service.syncSeedPhrases()).rejects.toThrow(
+          'No root SRP found',
+        );
+      });
+    });
+  });
+
+  describe('restoreSocialBackupAndGetSeedPhrase', () => {
+    const seedPhrase = 'abandon ability zoo';
+
+    it('restores the root seed phrase and then the remaining secrets', async () => {
+      await withService(async ({ rootMessenger, service }) => {
+        const restoreVaultWithPasswordHandler = jest.fn().mockResolvedValue([
+          { data: new Uint8Array(new Uint16Array([0, 1, 2047]).buffer), type: SecretType.Mnemonic },
+          { data: new Uint8Array(32).fill(1), type: SecretType.PrivateKey },
+        ]);
+        const createNewVaultAndRestoreHandler = jest
+          .fn()
+          .mockResolvedValue(undefined);
+        const importAccountHandler = jest.fn().mockResolvedValue(undefined);
+        registerSocialLoginState(rootMessenger);
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:restoreVaultWithPassword',
+          restoreVaultWithPasswordHandler,
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:getSecretDataBackupState',
+          jest.fn().mockReturnValue(null),
+        );
+        rootMessenger.registerActionHandler(
+          'LegacyBackgroundApiService:createNewVaultAndRestore',
+          createNewVaultAndRestoreHandler,
+        );
+        rootMessenger.registerActionHandler(
+          'LegacyBackgroundApiService:importAccountWithStrategy',
+          importAccountHandler,
+        );
+
+        const result = await service.restoreSocialBackupAndGetSeedPhrase('pw');
+
+        expect(result).toBe(seedPhrase);
+        expect(restoreVaultWithPasswordHandler).toHaveBeenCalledWith({
+          password: 'pw',
+        });
+        expect(createNewVaultAndRestoreHandler).toHaveBeenCalledWith(
+          'pw',
+          Array.from(Buffer.from(seedPhrase, 'utf8').values()),
+        );
+        expect(importAccountHandler).toHaveBeenCalledWith(
+          AccountImportStrategy.privateKey,
+          [expect.any(String)],
+          {
+            shouldCreateSocialBackup: false,
+            shouldSelectAccount: false,
+          },
+        );
+        expect(
+          createNewVaultAndRestoreHandler.mock.invocationCallOrder[0],
+        ).toBeLessThan(importAccountHandler.mock.invocationCallOrder[0]);
+      });
+    });
+
+    it('rethrows errors from the social backup fetch', async () => {
+      await withService(async ({ rootMessenger, service }) => {
+        registerSocialLoginState(rootMessenger);
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:restoreVaultWithPassword',
+          jest.fn().mockRejectedValue(new Error('fetch failed')),
+        );
+
+        await expect(
+          service.restoreSocialBackupAndGetSeedPhrase('pw'),
+        ).rejects.toThrow('fetch failed');
       });
     });
   });

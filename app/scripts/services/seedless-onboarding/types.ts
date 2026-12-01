@@ -11,12 +11,15 @@ import type {
   SeedlessOnboardingControllerChangePasswordAction,
   SeedlessOnboardingControllerCompletePasswordChangeAction,
   SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
+  SeedlessOnboardingControllerFetchAllSecretDataAction,
+  SeedlessOnboardingControllerGetSecretDataBackupStateAction,
   SeedlessOnboardingControllerGetStateAction,
   SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction,
   SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction,
   SeedlessOnboardingControllerMarkPasswordChangeKeySyncPendingAction,
   SeedlessOnboardingControllerReconcilePasswordAction,
   SeedlessOnboardingControllerResolvePasswordSyncStateAction,
+  SeedlessOnboardingControllerRestoreVaultWithPasswordAction,
   SeedlessOnboardingControllerRevokePendingRefreshTokensAction,
   SeedlessOnboardingControllerRunMigrationsAction,
   SeedlessOnboardingControllerSetLockedAction,
@@ -30,6 +33,9 @@ import type {
   SentryTracingServiceBufferedTraceAction,
 } from '../sentry/sentry-tracing-service-method-action-types';
 import type {
+  LegacyBackgroundApiServiceCreateNewVaultAndRestoreAction,
+  LegacyBackgroundApiServiceImportAccountWithStrategyAction,
+  LegacyBackgroundApiServiceImportMnemonicToVaultAction,
   LegacyBackgroundApiServiceSetLockedAction,
   LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction,
 } from '../legacy-background-api-service-method-action-types';
@@ -46,6 +52,9 @@ export type AllowedActions =
   | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerGetStateAction
   | KeyringControllerVerifyPasswordAction
+  | LegacyBackgroundApiServiceCreateNewVaultAndRestoreAction
+  | LegacyBackgroundApiServiceImportAccountWithStrategyAction
+  | LegacyBackgroundApiServiceImportMnemonicToVaultAction
   | LegacyBackgroundApiServiceSetLockedAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
   | OnboardingControllerGetIsSocialLoginFlowAction
@@ -57,12 +66,15 @@ export type AllowedActions =
   | SeedlessOnboardingControllerChangePasswordAction
   | SeedlessOnboardingControllerCompletePasswordChangeAction
   | SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction
+  | SeedlessOnboardingControllerFetchAllSecretDataAction
+  | SeedlessOnboardingControllerGetSecretDataBackupStateAction
   | SeedlessOnboardingControllerGetStateAction
   | SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction
   | SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction
   | SeedlessOnboardingControllerMarkPasswordChangeKeySyncPendingAction
   | SeedlessOnboardingControllerReconcilePasswordAction
   | SeedlessOnboardingControllerResolvePasswordSyncStateAction
+  | SeedlessOnboardingControllerRestoreVaultWithPasswordAction
   | SeedlessOnboardingControllerRevokePendingRefreshTokensAction
   | SeedlessOnboardingControllerRunMigrationsAction
   | SeedlessOnboardingControllerSetLockedAction

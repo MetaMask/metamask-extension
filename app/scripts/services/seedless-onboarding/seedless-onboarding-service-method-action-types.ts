@@ -128,6 +128,26 @@ export type SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction = {
 };
 
 /**
+ * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
+ *
+ * @param password - The password.
+ * @returns The seed phrase.
+ */
+export type SeedlessOnboardingServiceRestoreSocialBackupAndGetSeedPhraseAction =
+  {
+    type: `SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase`;
+    handler: SeedlessOnboardingService['restoreSocialBackupAndGetSeedPhrase'];
+  };
+
+/**
+ * Syncs the seed phrases with the social login flow.
+ */
+export type SeedlessOnboardingServiceSyncSeedPhrasesAction = {
+  type: `SeedlessOnboardingService:syncSeedPhrases`;
+  handler: SeedlessOnboardingService['syncSeedPhrases'];
+};
+
+/**
  * Union of all SeedlessOnboardingService action types.
  */
 export type SeedlessOnboardingServiceMethodActions =
@@ -138,4 +158,6 @@ export type SeedlessOnboardingServiceMethodActions =
   | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
   | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
   | SeedlessOnboardingServiceCreateSeedPhraseBackupAction
-  | SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction;
+  | SeedlessOnboardingServiceSyncKeyringEncryptionKeyAction
+  | SeedlessOnboardingServiceRestoreSocialBackupAndGetSeedPhraseAction
+  | SeedlessOnboardingServiceSyncSeedPhrasesAction;

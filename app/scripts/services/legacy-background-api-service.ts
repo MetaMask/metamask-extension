@@ -33,7 +33,6 @@ import {
   NetworkEnablementControllerStateChangeEvent,
 } from '@metamask/network-enablement-controller';
 import {
-  bytesToHex,
   CaipAccountId,
   CaipChainId,
   Hex,
@@ -156,14 +155,8 @@ import {
 import { SmartTransactionsControllerWipeSmartTransactionsAction } from '@metamask/smart-transactions-controller';
 import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-status-controller';
 import {
-  InvalidPrimarySecretDataTypeError,
-  RecoveryError,
-  SecretMetadata,
   SecretType,
   SeedlessOnboardingControllerClearStateAction,
-  SeedlessOnboardingControllerFetchAllSecretDataAction,
-  SeedlessOnboardingControllerRestoreVaultWithPasswordAction,
-  SeedlessOnboardingControllerGetSecretDataBackupStateAction,
   SeedlessOnboardingControllerSetLockedAction,
   SeedlessOnboardingControllerSubmitPasswordAction,
   SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
@@ -394,7 +387,7 @@ import {
   LatticeCreateAccountOptions,
 } from '../lib/offscreen-bridge/lattice-keyring-v2';
 import { prependZero } from '../../../shared/lib/string-utils';
-import { convertMnemonicToWordlistIndices } from '../lib/seedless-onboarding/mnemonic';
+import { convertMnemonicToWordlistIndices } from '../lib/mnemonic';
 import type {
   SentryTracingServiceBufferedEndTraceAction,
   SentryTracingServiceBufferedTraceAction,
@@ -545,7 +538,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'requestSafeReload',
   'resetAccount',
   'resetWallet',
-  'restoreSocialBackupAndGetSeedPhrase',
   'setAccountLabel',
   'setCurrentCurrency',
   'setEnabledAllPopularNetworks',
@@ -556,7 +548,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'setPermittedChains',
   'setSelectedInternalAccount',
   'submitPasswordOrEncryptionKey',
-  'syncSeedPhrases',
   'throwTestError',
   'toggleExternalServices',
   'unlockWithPasskey',
@@ -708,9 +699,6 @@ type AllowedActions =
   | PreferencesControllerToggleExternalServicesAction
   | RemoteFeatureFlagControllerGetStateAction
   | SeedlessOnboardingControllerClearStateAction
-  | SeedlessOnboardingControllerFetchAllSecretDataAction
-  | SeedlessOnboardingControllerRestoreVaultWithPasswordAction
-  | SeedlessOnboardingControllerGetSecretDataBackupStateAction
   | SeedlessOnboardingControllerSetLockedAction
   | SeedlessOnboardingControllerSubmitPasswordAction
   | SeedlessOnboardingControllerUpdateBackupMetadataStateAction
@@ -3396,106 +3384,6 @@ export class LegacyBackgroundApiService {
    * @returns `true` if the transaction relay supports the chain, `false` otherwise.
    */
   /**
-   * Fetches all backed-up Secret Data (SRPs and Private keys) from the server.
-   *
-   * @param password - The user's password.
-   * @returns Array of secret metadata items.
-   */
-  async #fetchAllSecretData(password?: string): Promise<SecretMetadata[]> {
-    let fetchAllSeedPhrasesSuccess = false;
-    try {
-      this.#messenger.call('SentryTracingService:bufferedTrace', {
-        name: TraceName.OnboardingFetchSrps,
-        op: TraceOperation.OnboardingSecurityOp,
-      });
-      const allSeedPhrases =
-        password === undefined
-          ? await this.#messenger.call(
-              'SeedlessOnboardingController:fetchAllSecretData',
-            )
-          : await this.#messenger.call(
-              'SeedlessOnboardingController:restoreVaultWithPassword',
-              { password },
-            );
-      fetchAllSeedPhrasesSuccess = true;
-
-      return allSeedPhrases;
-    } finally {
-      this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-        name: TraceName.OnboardingFetchSrps,
-        data: { success: fetchAllSeedPhrasesSuccess },
-      });
-    }
-  }
-
-  /**
-   * Syncs the seed phrases with the social login flow.
-   */
-  async syncSeedPhrases(): Promise<void> {
-    try {
-      const isSocialLoginFlow = this.#messenger.call(
-        'OnboardingController:getIsSocialLoginFlow',
-      );
-
-      if (!isSocialLoginFlow) {
-        throw new Error(
-          'Syncing seed phrases is only available for social login flow',
-        );
-      }
-
-      // 1. fetch all seed phrases
-      const [rootSecret, ...otherSecrets] = await this.#fetchAllSecretData();
-      if (!rootSecret) {
-        throw new Error('No root SRP found');
-      }
-
-      for (const secret of otherSecrets) {
-        // import SRP secret
-        // Get the SRP hash, and find the hash in the local state
-        const srpHash = this.#messenger.call(
-          'SeedlessOnboardingController:getSecretDataBackupState',
-          secret.data,
-          secret.type,
-        );
-
-        if (!srpHash) {
-          // import private key secret
-          if (secret.type === SecretType.PrivateKey) {
-            await this.importAccountWithStrategy(
-              AccountImportStrategy.privateKey,
-              [bytesToHex(secret.data)],
-              {
-                shouldCreateSocialBackup: false,
-                shouldSelectAccount: false,
-              },
-            );
-            continue;
-          }
-
-          const encodedSrp = convertEnglishWordlistIndicesToCodepoints(
-            secret.data,
-          );
-          const mnemonicToRestore = Buffer.from(encodedSrp).toString('utf8');
-
-          // import the new mnemonic to the current vault
-          await this.importMnemonicToVault(mnemonicToRestore, {
-            shouldCreateSocialBackup: false,
-            shouldSelectAccount: false,
-          });
-        }
-      }
-    } catch (error) {
-      log.error('error while syncing seed phrases', error);
-
-      this.#messenger.captureException?.(
-        createSentryError('Error while syncing seed phrases', error),
-      );
-
-      throw error;
-    }
-  }
-
-  /**
    * Creates a new Vault and create a new keychain.
    *
    * @param password - The password used to encrypt the vault.
@@ -3845,123 +3733,6 @@ export class LegacyBackgroundApiService {
       }
     } finally {
       releaseLock();
-    }
-  }
-
-  /**
-   * Restores an array of seed phrases to the vault.
-   *
-   * @param secretDatas - The secret metadata items to restore.
-   */
-  async restoreSeedPhrasesToVault(
-    secretDatas: SecretMetadata[],
-  ): Promise<void> {
-    const isSocialLoginFlow = this.#messenger.call(
-      'OnboardingController:getIsSocialLoginFlow',
-    );
-
-    if (!isSocialLoginFlow) {
-      // import the restored seed phrase (mnemonics) to the vault
-      // this is only available for social login flow
-      return; // or throw error here?
-    }
-
-    // These mnemonics are restored from the Social Backup, so we don't need to do it again
-    const shouldCreateSocialBackup = false;
-    // This is used to select the new account in the wallet.
-    // During the restore seed phrases, we just do the import, but don't change the selected account.
-    // Just let the user select the account manually after the restore.
-    const shouldSetSelectedAccount = false;
-
-    for (const secret of secretDatas) {
-      // import SRP secret
-      // Get the SRP hash, and find the hash in the local state
-      const srpHash = this.#messenger.call(
-        'SeedlessOnboardingController:getSecretDataBackupState',
-        secret.data,
-        secret.type,
-      );
-      if (srpHash) {
-        // If SRP is in the local state, skip it
-        continue;
-      }
-
-      if (secret.type === SecretType.PrivateKey) {
-        await this.importAccountWithStrategy(
-          AccountImportStrategy.privateKey,
-          [bytesToHex(secret.data)],
-          {
-            shouldCreateSocialBackup,
-            shouldSelectAccount: shouldSetSelectedAccount,
-          },
-        );
-        continue;
-      }
-
-      // If SRP is not in the local state, import it to the vault
-      // convert the seed phrase to a mnemonic (string)
-      const encodedSrp = convertEnglishWordlistIndicesToCodepoints(secret.data);
-      const mnemonicToRestore = Buffer.from(encodedSrp).toString('utf8');
-
-      // import the new mnemonic to the vault
-      await this.importMnemonicToVault(mnemonicToRestore, {
-        shouldCreateSocialBackup,
-        shouldSelectAccount: shouldSetSelectedAccount,
-      });
-    }
-  }
-
-  /**
-   * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
-   *
-   * @param password - The password.
-   * @returns The seed phrase.
-   */
-  async restoreSocialBackupAndGetSeedPhrase(password: string): Promise<string> {
-    try {
-      // get the first seed phrase from the array, this is the oldest seed phrase
-      // and we will use it to create the initial vault
-      const [firstSecretData, ...remainingSecretData] =
-        await this.#fetchAllSecretData(password);
-
-      const firstSeedPhrase = convertEnglishWordlistIndicesToCodepoints(
-        firstSecretData.data,
-      );
-      const mnemonic = Buffer.from(firstSeedPhrase).toString('utf8');
-      const encodedSeedPhrase = Array.from(
-        Buffer.from(mnemonic, 'utf8').values(),
-      );
-      // restore the vault using the root seed phrase
-      await this.createNewVaultAndRestore(password, encodedSeedPhrase);
-
-      // restore the remaining Mnemonics/SeedPhrases/PrivateKeys to the vault
-      if (remainingSecretData.length > 0) {
-        await this.restoreSeedPhrasesToVault(remainingSecretData);
-      }
-
-      return mnemonic;
-    } catch (error) {
-      if (error instanceof RecoveryError) {
-        throw new JsonRpcError(-32603, error.message, error.data);
-      }
-
-      if (error instanceof InvalidPrimarySecretDataTypeError) {
-        const errorMessage = `${error.message} - ${JSON.stringify(error.data)}`;
-        log.error('restoreSocialBackupAndGetSeedPhrase::error', errorMessage);
-        this.#messenger.captureException?.(
-          createSentryError(errorMessage, error),
-        );
-        throw error;
-      }
-
-      this.#messenger.captureException?.(
-        createSentryError(
-          'Failed to restore social backup and get seed phrase',
-          error,
-        ),
-      );
-
-      throw error;
     }
   }
 

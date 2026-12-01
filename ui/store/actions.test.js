@@ -455,7 +455,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon.stub();
       messengerCallStub
         .withArgs(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         )
         .resolves(mnemonic);
@@ -472,7 +472,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(mnemonic);
       expect(
         messengerCallStub.firstCall.calledWithExactly(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         ),
       ).toBe(true);
@@ -494,7 +494,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon
         .stub()
         .withArgs(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         )
         .rejects(new Error('error'));
@@ -6260,7 +6260,7 @@ describe('Actions', () => {
       const store = mockStore();
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .resolves();
       setBackgroundConnection({
         messengerCall: messengerCallStub,
@@ -6277,7 +6277,7 @@ describe('Actions', () => {
       const errorMessage = 'Failed to sync seed phrases';
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .rejects(new Error(errorMessage));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -6293,7 +6293,7 @@ describe('Actions', () => {
       const errorMessage = 'Network error';
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .rejects(new Error(errorMessage));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
