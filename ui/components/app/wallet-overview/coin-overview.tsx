@@ -249,22 +249,14 @@ const CoinOverviewContent = ({
   const isEvm = isEvmChainId(chainId);
 
   // The hero keeps its native-token and testnet modes; only the fiat total
-  // takes the breakdown across products. The asset loading signals stay the
-  // only gate out of the skeleton, so the breakdown applies once the tokens
-  // slice has loaded and never shows a total made of other products alone.
-  const isBreakdownApplicable =
-    balanceBreakdown !== undefined &&
+  // takes the breakdown across products.
+  const breakdownHero =
+    balanceBreakdown &&
     !showNativeTokenAsMain &&
     !isTestnet &&
-    balanceBreakdown.slices.tokens.status === 'ready';
-  const breakdownHero =
-    isBreakdownApplicable && hasBalanceSliceValue[balanceBreakdown.hero.status]
+    hasBalanceSliceValue[balanceBreakdown.hero.status]
       ? balanceBreakdown.hero
       : undefined;
-  // Tokens loaded as empty while another product is still loading, which does
-  // not yet prove the wallet is empty.
-  const isBreakdownSettling =
-    isBreakdownApplicable && balanceBreakdown.hero.status === 'loading';
   const breakdownHasBalance =
     breakdownHero !== undefined && breakdownHero.totalFiat !== 0;
   const hasBalance = hasTokenBalance || breakdownHasBalance;
@@ -284,8 +276,9 @@ const CoinOverviewContent = ({
   const shouldDelayZeroFiatBalance =
     shouldCheckBalanceState &&
     !showNativeTokenAsMain &&
+    hasTokenBalance &&
     !breakdownHasBalance &&
-    ((hasTokenBalance && aggregateFiatBalanceIsZero) || isBreakdownSettling);
+    aggregateFiatBalanceIsZero;
 
   const enabledNetworksDelayKey = useMemo(
     () =>
