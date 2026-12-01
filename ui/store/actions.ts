@@ -1034,7 +1034,7 @@ export function changePassword(
 ): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
   return async (dispatch: MetaMaskReduxDispatch) => {
     await submitRequestToBackground(
-      'LegacyBackgroundApiService:changePassword',
+      'SeedlessOnboardingService:changePassword',
       [newPassword, oldPassword],
     );
   };

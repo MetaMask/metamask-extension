@@ -4,7 +4,7 @@ import type { RouteMessenger } from '../../messengers/route-messenger';
 import { useMessenger } from '../useMessenger';
 
 type PasskeyPasswordChangeMessenger = RouteMessenger<
-  'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+  'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
   never
 >;
 
@@ -20,7 +20,7 @@ export function usePasskeyPasswordChange() {
   return useCallback(
     (params: ChangePasswordWithPasskeyParams) =>
       messenger.call(
-        'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+        'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
         params,
       ),
     [messenger],

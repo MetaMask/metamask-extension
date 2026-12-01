@@ -4,7 +4,9 @@ import type {
   KeyringControllerGetStateAction,
   KeyringControllerVerifyPasswordAction,
 } from '@metamask/keyring-controller';
+import type { PasskeyControllerChangePasswordWithPasskeyVerificationAction } from '@metamask/passkey-controller';
 import type {
+  SeedlessOnboardingControllerChangePasswordAction,
   SeedlessOnboardingControllerCompletePasswordChangeAction,
   SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction,
   SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction,
@@ -42,8 +44,10 @@ export type AllowedActions =
   | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | OnboardingControllerGetIsSocialLoginFlowAction
   | OnboardingControllerGetStateAction
+  | PasskeyControllerChangePasswordWithPasskeyVerificationAction
   | SentryTracingServiceBufferedEndTraceAction
   | SentryTracingServiceBufferedTraceAction
+  | SeedlessOnboardingControllerChangePasswordAction
   | SeedlessOnboardingControllerCompletePasswordChangeAction
   | SeedlessOnboardingControllerIdentifyIncompleteMetadataBackupAction
   | SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction

@@ -124,6 +124,285 @@ describe('SeedlessOnboardingService', () => {
     });
   });
 
+  describe('changePasswordWithPasskeyVerification', () => {
+    const params = {
+      newPassword: 'new-password',
+      authenticationResponse: 'authentication-response',
+      options: { renewVaultKeyProtection: true },
+    } as unknown as Parameters<
+      SeedlessOnboardingService['changePasswordWithPasskeyVerification']
+    >[0];
+
+    it('delegates to the passkey controller with the params', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        const changePasswordHandler = jest.fn().mockResolvedValue(undefined);
+        rootMessenger.registerActionHandler(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          changePasswordHandler,
+        );
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
+            params,
+          ),
+        ).resolves.toBeUndefined();
+
+        expect(changePasswordHandler).toHaveBeenCalledWith(params);
+        expect(callSpy).toHaveBeenCalledWith(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          params,
+        );
+      });
+    });
+
+    it('serializes the change through the shared seedless operation mutex', async () => {
+      const runExclusiveSpy = jest.spyOn(Mutex.prototype, 'runExclusive');
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
+        await rootMessenger.call(
+          'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
+          params,
+        );
+
+        expect(runExclusiveSpy).toHaveBeenCalledTimes(1);
+      });
+
+      runExclusiveSpy.mockRestore();
+    });
+
+    it('releases the mutex even when the passkey controller throws', async () => {
+      const runExclusiveSpy = jest.spyOn(Mutex.prototype, 'runExclusive');
+      const error = new Error('verification failed');
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'PasskeyController:changePasswordWithPasskeyVerification',
+          jest.fn().mockRejectedValue(error),
+        );
+
+        await expect(
+          rootMessenger.call(
+            'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
+            params,
+          ),
+        ).rejects.toThrow(error);
+
+        expect(runExclusiveSpy).toHaveBeenCalledTimes(1);
+      });
+
+      runExclusiveSpy.mockRestore();
+    });
+  });
+
+  describe('changePassword', () => {
+    it('changes the keyring password and releases the lock for a non-social login flow', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(false),
+        );
+        const changePasswordHandler = jest.fn().mockResolvedValue(undefined);
+        rootMessenger.registerActionHandler(
+          'KeyringController:changePassword',
+          changePasswordHandler,
+        );
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'SeedlessOnboardingService:changePassword',
+            'new-password',
+            'old-password',
+          ),
+        ).resolves.toBeUndefined();
+
+        expect(changePasswordHandler).toHaveBeenCalledTimes(1);
+        expect(callSpy).toHaveBeenCalledWith(
+          'KeyringController:changePassword',
+          'new-password',
+        );
+        // No seedless onboarding controller calls for a non-social login flow.
+        expect(callSpy).not.toHaveBeenCalledWith(
+          'SeedlessOnboardingController:changePassword',
+          expect.anything(),
+          expect.anything(),
+        );
+      });
+    });
+
+    it('releases the seedless operation mutex after a successful change', async () => {
+      const releaseLock = jest.fn();
+      const acquireSpy = jest
+        .spyOn(Mutex.prototype, 'acquire')
+        .mockResolvedValue(releaseLock);
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(false),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:changePassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
+        await rootMessenger.call(
+          'SeedlessOnboardingService:changePassword',
+          'new-password',
+          'old-password',
+        );
+
+        expect(acquireSpy).toHaveBeenCalledTimes(1);
+        expect(releaseLock).toHaveBeenCalledTimes(1);
+      });
+
+      acquireSpy.mockRestore();
+    });
+
+    it('changes the seedless onboarding password and syncs the keyring encryption key for a social login flow', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:changePassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:changePassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'LegacyBackgroundApiService:syncKeyringEncryptionKey',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:completePasswordChange',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'SeedlessOnboardingService:changePassword',
+            'new-password',
+            'old-password',
+          ),
+        ).resolves.toBeUndefined();
+
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:changePassword',
+          'new-password',
+          'old-password',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'KeyringController:changePassword',
+          'new-password',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'LegacyBackgroundApiService:syncKeyringEncryptionKey',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:completePasswordChange',
+        );
+      });
+    });
+
+    it('should lock the wallet and captures the error when the seedless onboarding password change fails', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        const error = new Error('seedless change failed');
+
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:changePassword',
+          jest.fn().mockRejectedValue(error),
+        );
+        rootMessenger.registerActionHandler(
+          'LegacyBackgroundApiService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+        const captureExceptionSpy = jest.spyOn(
+          serviceMessenger,
+          'captureException',
+        );
+
+        await expect(
+          rootMessenger.call(
+            'SeedlessOnboardingService:changePassword',
+            'new-password',
+            'old-password',
+          ),
+        ).rejects.toThrow(error);
+
+        expect(callSpy).toHaveBeenCalledWith(
+          'LegacyBackgroundApiService:setLocked',
+          { skipSeedlessOperationLock: true },
+        );
+        expect(captureExceptionSpy).toHaveBeenCalledWith(
+          createSentryError(
+            'error while changing password for social login flow',
+            error,
+          ),
+        );
+      });
+    });
+
+    it('releases the lock and rethrows when the keyring password change fails', async () => {
+      const releaseLock = jest.fn();
+      const acquireSpy = jest
+        .spyOn(Mutex.prototype, 'acquire')
+        .mockResolvedValue(releaseLock);
+
+      await withService(async ({ rootMessenger }) => {
+        const error = new Error('keyring change failed');
+
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(false),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:changePassword',
+          jest.fn().mockRejectedValue(error),
+        );
+
+        await expect(
+          rootMessenger.call(
+            'SeedlessOnboardingService:changePassword',
+            'new-password',
+            'old-password',
+          ),
+        ).rejects.toThrow(error);
+
+        expect(releaseLock).toHaveBeenCalledTimes(1);
+      });
+
+      acquireSpy.mockRestore();
+    });
+  });
+
   describe('checkIsSeedlessPasswordOutdated', () => {
     it("returns false if it's a social login flow", async () => {
       await withService(async ({ rootMessenger }) => {

@@ -473,19 +473,6 @@ export type LegacyBackgroundApiServiceGetNextNonceAction = {
 };
 
 /**
- * Changes the password for the wallet.
- *
- * If the flow is social login flow, it will also change the password for the seedless onboarding controller.
- *
- * @param newPassword - The new password.
- * @param oldPassword - The old password.
- */
-export type LegacyBackgroundApiServiceChangePasswordAction = {
-  type: `LegacyBackgroundApiService:changePassword`;
-  handler: LegacyBackgroundApiService['changePassword'];
-};
-
-/**
  * Attempts to unlock the vault using either the user's password or encryption
  * key. Also synchronizes the preferencesController, to ensure its schema is
  * up to date with known accounts once the vault is decrypted.
@@ -498,30 +485,6 @@ export type LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction = {
   type: `LegacyBackgroundApiService:submitPasswordOrEncryptionKey`;
   handler: LegacyBackgroundApiService['submitPasswordOrEncryptionKey'];
 };
-
-/**
- * Changes the wallet password using a verified passkey assertion.
- *
- * Delegates the actual password change and vault-key renewal to
- * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
- * in the shared `seedlessOperationMutex` so it stays serialized against the
- * other keyring/seedless operations (password change, SRP backups, keyring
- * encryption key sync) that mutate the same keyring encryption key and vault.
- * The PasskeyController has its own internal mutex, which only serializes
- * passkey operations against each other, so the extension-level lock is still
- * required to avoid interleaving with those flows.
- *
- * @param params - Passkey password-change parameters.
- * @param params.newPassword - The new wallet password.
- * @param params.authenticationResponse - Result of `navigator.credentials.get()`.
- * @param params.options - Optional flow controls.
- * @param params.options.renewVaultKeyProtection - Re-wrap the vault key after the password change.
- */
-export type LegacyBackgroundApiServiceChangePasswordWithPasskeyVerificationAction =
-  {
-    type: `LegacyBackgroundApiService:changePasswordWithPasskeyVerification`;
-    handler: LegacyBackgroundApiService['changePasswordWithPasskeyVerification'];
-  };
 
 /**
  * Exports and JSON-encodes a seed phrase after passkey verification.
@@ -1209,9 +1172,7 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceGetAccountsBySnapIdAction
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
   | LegacyBackgroundApiServiceGetNextNonceAction
-  | LegacyBackgroundApiServiceChangePasswordAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
-  | LegacyBackgroundApiServiceChangePasswordWithPasskeyVerificationAction
   | LegacyBackgroundApiServiceExportSeedPhraseWithPasskeyAction
   | LegacyBackgroundApiServiceUnlockWithPasskeyAction
   | LegacyBackgroundApiServiceSetLockedAction

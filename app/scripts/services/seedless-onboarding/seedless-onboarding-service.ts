@@ -1,6 +1,7 @@
 import log from 'loglevel';
 import { Mutex } from 'async-mutex';
 import { JsonRpcError } from '@metamask/rpc-errors';
+import type { PasskeyAuthenticationResponse } from '@metamask/passkey-controller';
 import {
   PasswordSyncInstruction,
   RecoveryError,
@@ -16,6 +17,8 @@ import type {
 } from './types';
 
 const MESSENGER_EXPOSED_METHODS = [
+  'changePassword',
+  'changePasswordWithPasskeyVerification',
   'checkIsSeedlessPasswordOutdated',
   'syncPasswordAndUnlockWallet',
 ] as const;
@@ -195,6 +198,111 @@ export class SeedlessOnboardingService {
         throw error;
       }
     });
+  }
+
+  /**
+   * Changes the wallet password.
+   *
+   * If the flow is social login flow, it will also change the password for the seedless onboarding controller.
+   *
+   * @param newPassword - The new password.
+   * @param oldPassword - The old password.
+   */
+  async changePassword(newPassword: string, oldPassword: string): Promise<void> {
+    const releaseLock = await this.#seedlessOperationMutex.acquire();
+    let isSocialLoginFlow = false;
+    try {
+      isSocialLoginFlow = this.#messenger.call(
+        'OnboardingController:getIsSocialLoginFlow',
+      );
+
+      if (isSocialLoginFlow) {
+        await this.#socialLoginUserChangePassword(newPassword, oldPassword);
+      } else {
+        await this.#messenger.call(
+          'KeyringController:changePassword',
+          newPassword,
+        );
+      }
+    } catch (error) {
+      log.error('error while changing password', error);
+      throw error;
+    } finally {
+      releaseLock();
+    }
+  }
+
+  /**
+   * Changes the wallet password using a verified passkey assertion.
+   *
+   * Delegates the actual password change and vault-key renewal to
+   * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
+   * in the shared `seedlessOperationMutex` so it stays serialized against the
+   * other keyring/seedless operations (password change, SRP backups, keyring
+   * encryption key sync) that mutate the same keyring encryption key and vault.
+   * The PasskeyController has its own internal mutex, which only serializes
+   * passkey operations against each other, so the extension-level lock is still
+   * required to avoid interleaving with those flows.
+   *
+   * @param params - Passkey password-change parameters.
+   * @param params.newPassword - The new wallet password.
+   * @param params.authenticationResponse - Result of `navigator.credentials.get()`.
+   * @param params.options - Optional flow controls.
+   * @param params.options.renewVaultKeyProtection - Re-wrap the vault key after the password change.
+   */
+  async changePasswordWithPasskeyVerification(params: {
+    newPassword: string;
+    authenticationResponse: PasskeyAuthenticationResponse;
+    options?: { renewVaultKeyProtection?: boolean };
+  }): Promise<void> {
+    await this.#seedlessOperationMutex.runExclusive(() =>
+      this.#messenger.call(
+        'PasskeyController:changePasswordWithPasskeyVerification',
+        params,
+      ),
+    );
+  }
+
+  /**
+   * Changes the password for a Social Login wallet.
+   *
+   * The remote Seedless password is changed first. The local Keyring is then
+   * updated, followed by Keyring encryption-key synchronization and lifecycle
+   * completion. Failures preserve the lifecycle for recovery; there is no
+   * compensating local password change because a rejected remote Promise does
+   * not prove that the remote operation was not committed.
+   *
+   * @param newPassword - The new password.
+   * @param oldPassword - The old password.
+   */
+  async #socialLoginUserChangePassword(
+    newPassword: string,
+    oldPassword: string,
+  ): Promise<void> {
+    try {
+      await this.#messenger.call(
+        'SeedlessOnboardingController:changePassword',
+        newPassword,
+        oldPassword,
+      );
+
+      await this.#messenger.call('KeyringController:changePassword', newPassword);
+
+      await this.#syncAndCompleteKeyringEncryptionKey();
+    } catch (error) {
+      this.#messenger.captureException?.(
+        createSentryError(
+          'error while changing password for social login flow',
+          error,
+        ),
+      );
+      // The Seedless operation mutex is already held. Lock before exposing
+      // the error without trying to acquire the same mutex again.
+      await this.#messenger.call('LegacyBackgroundApiService:setLocked', {
+        skipSeedlessOperationLock: true,
+      });
+      throw error;
+    }
   }
 
   /**

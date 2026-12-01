@@ -526,7 +526,7 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:changePassword', [
+        .withArgs('SeedlessOnboardingService:changePassword', [
           newPassword,
           oldPassword,
         ])

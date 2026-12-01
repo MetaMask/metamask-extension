@@ -84,7 +84,7 @@ describe('settings-registry', () => {
           'PasskeyController:generateAuthenticationOptions',
           'PasskeyController:removePasskeyWithPasskeyVerification',
           'PasskeyController:removePasskeyWithPasswordVerification',
-          'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+          'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
         ],
         events: [],
       });
@@ -104,7 +104,7 @@ describe('settings-registry', () => {
       ).toStrictEqual({
         actions: [
           'PasskeyController:generateAuthenticationOptions',
-          'LegacyBackgroundApiService:changePasswordWithPasskeyVerification',
+          'SeedlessOnboardingService:changePasswordWithPasskeyVerification',
           'PasskeyController:removePasskeyWithPasswordVerification',
         ],
         events: [],

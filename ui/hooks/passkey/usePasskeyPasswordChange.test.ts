@@ -51,7 +51,7 @@ describe('usePasskeyPasswordChange', () => {
   it('changes the password through the mutex-protected legacy service', async () => {
     const { result } = renderHook({
       routeMessenger: createMockRouteMessenger({
-        'LegacyBackgroundApiService:changePasswordWithPasskeyVerification':
+        'SeedlessOnboardingService:changePasswordWithPasskeyVerification':
           changePasswordWithPasskeyVerification,
       }),
     });
@@ -71,7 +71,7 @@ describe('usePasskeyPasswordChange', () => {
     changePasswordWithPasskeyVerification.mockRejectedValue(error);
     const { result } = renderHook({
       routeMessenger: createMockRouteMessenger({
-        'LegacyBackgroundApiService:changePasswordWithPasskeyVerification':
+        'SeedlessOnboardingService:changePasswordWithPasskeyVerification':
           changePasswordWithPasskeyVerification,
       }),
     });
