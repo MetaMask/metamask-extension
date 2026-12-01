@@ -23,6 +23,7 @@ import { metaMetricsIntegration } from './sentry-metametrics';
 import {
   BACKEND_TRACE_PROPAGATION_TARGETS,
   consensysTracePropagationIntegration,
+  hasInFlightSpannedRequest,
   isClaimedRequest,
 } from './sentry-trace-propagation';
 import {
@@ -509,14 +510,17 @@ export function shouldCreateSpanForRequest(url: string): boolean {
 
 /**
  * {@link shouldCreateSpanForRequest}, and only under an active span, so
- * parentless fetches do not each become a one-span trace.
+ * parentless fetches do not each become a one-span trace. A request that
+ * started under one keeps its span when its response lands with none active:
+ * the SDK asks again at the end and ends the span only if the answer is yes.
  *
  * @param url - The request URL.
  * @returns Whether to create a span for the request.
  */
 export function shouldCreateSpanForRequestUnderParent(url: string): boolean {
   return (
-    Sentry.getActiveSpan() !== undefined && shouldCreateSpanForRequest(url)
+    (Sentry.getActiveSpan() !== undefined || hasInFlightSpannedRequest(url)) &&
+    shouldCreateSpanForRequest(url)
   );
 }
 

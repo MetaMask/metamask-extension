@@ -387,6 +387,39 @@ export function isClaimedRequest(url: string): boolean {
   return !unclaimedRequestsByUrl.has(url) && getClaimingSpan(url) !== undefined;
 }
 
+// The same applies to a request that started under an active span: the SDK
+// named its span in `traceparent`, and ends it only if the answer is still yes
+// when the response lands, which may be after the active span is gone.
+const spannedRequests = new WeakSet<object>();
+const spannedRequestsByUrl = new Map<string, number>();
+
+function trackSpannedRequest(fetchData: object, url: string): void {
+  spannedRequests.add(fetchData);
+  spannedRequestsByUrl.set(url, (spannedRequestsByUrl.get(url) ?? 0) + 1);
+}
+
+function releaseSpannedRequest(fetchData: object, url: string): void {
+  if (!spannedRequests.delete(fetchData)) {
+    return;
+  }
+  const count = (spannedRequestsByUrl.get(url) ?? 1) - 1;
+  if (count > 0) {
+    spannedRequestsByUrl.set(url, count);
+  } else {
+    spannedRequestsByUrl.delete(url);
+  }
+}
+
+/**
+ * Whether a request to `url` started with an `http.client` span still to end.
+ *
+ * @param url - The request URL.
+ * @returns True while such a request is in flight.
+ */
+export function hasInFlightSpannedRequest(url: string): boolean {
+  return spannedRequestsByUrl.has(url);
+}
+
 function setRequestIdForTraceId(traceId: string, requestId: string): void {
   if (requestIdByTraceId.has(traceId)) {
     // A trace can fan out to multiple outbound requests, each with its own id.
@@ -446,6 +479,7 @@ export function consensysTracePropagationIntegration({
         // It runs after the SDK's handler, which has ended the span by then.
         if (handlerData.endTimestamp !== undefined) {
           releaseUnclaimedRequest(fetchData, url);
+          releaseSpannedRequest(fetchData, url);
           return;
         }
         try {
@@ -455,6 +489,10 @@ export function consensysTracePropagationIntegration({
           // request is pointed at its claimant.
           const activeSpan = getActiveSpan();
           const claimingSpan = getClaimingSpan(url);
+          // Matches the SDK's start answer, taken in the same tick.
+          if (activeSpan && !isClaimedRequest(url)) {
+            trackSpannedRequest(fetchData, url);
+          }
           if (!claimingSpan) {
             trackUnclaimedRequest(fetchData, url);
           }
