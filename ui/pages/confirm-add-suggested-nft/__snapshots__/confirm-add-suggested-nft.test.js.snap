@@ -15,13 +15,13 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
           class="pb-2 confirm-add-suggested-nft__header"
         >
           <div
-            class="box network-account-balance-header box--padding-4 box--display-flex box--flex-direction-row box--justify-content-space-between box--align-items-center"
+            class="flex flex-row items-center justify-between border-t border-b border-muted p-4"
           >
             <div
-              class="box box--display-flex box--gap-2 box--flex-direction-row box--align-items-center"
+              class="flex flex-row items-center gap-2"
             >
               <div
-                class="box box--display-flex box--flex-direction-row box--align-items-center"
+                class="flex flex-row items-center"
               >
                 <div
                   class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-lg h-8 w-8"
@@ -78,7 +78,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
                 </div>
               </div>
               <div
-                class="box box--display-flex box--flex-direction-column box--align-items-flex-start"
+                class="flex flex-col items-start"
               >
                 <h6
                   class="mm-box mm-text mm-text--body-sm mm-box--color-text-alternative"
@@ -94,7 +94,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
               </div>
             </div>
             <div
-              class="box box--display-flex box--flex-direction-column box--align-items-flex-end"
+              class="flex flex-col items-end"
             >
               <h6
                 class="mm-box mm-text mm-text--body-sm mm-box--color-text-alternative"
@@ -229,13 +229,13 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
         class="pb-2 confirm-add-suggested-nft__header"
       >
         <div
-          class="box network-account-balance-header box--padding-4 box--display-flex box--flex-direction-row box--justify-content-space-between box--align-items-center"
+          class="flex flex-row items-center justify-between border-t border-b border-muted p-4"
         >
           <div
-            class="box box--display-flex box--gap-2 box--flex-direction-row box--align-items-center"
+            class="flex flex-row items-center gap-2"
           >
             <div
-              class="box box--display-flex box--flex-direction-row box--align-items-center"
+              class="flex flex-row items-center"
             >
               <div
                 class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-lg h-8 w-8"
@@ -292,7 +292,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
               </div>
             </div>
             <div
-              class="box box--display-flex box--flex-direction-column box--align-items-flex-start"
+              class="flex flex-col items-start"
             >
               <h6
                 class="mm-box mm-text mm-text--body-sm mm-box--color-text-alternative"
@@ -308,7 +308,7 @@ exports[`ConfirmAddSuggestedNFT Component should match snapshot 1`] = `
             </div>
           </div>
           <div
-            class="box box--display-flex box--flex-direction-column box--align-items-flex-end"
+            class="flex flex-col items-end"
           >
             <h6
               class="mm-box mm-text mm-text--body-sm mm-box--color-text-alternative"

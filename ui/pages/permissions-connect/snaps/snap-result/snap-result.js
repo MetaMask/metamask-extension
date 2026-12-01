@@ -5,23 +5,15 @@ import {
   AvatarIcon,
   AvatarIconSeverity,
   AvatarIconSize,
+  Box,
   IconName,
 } from '@metamask/design-system-react';
 import { PageContainerFooter } from '../../../../components/ui/page-container';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-
-import Box from '../../../../components/ui/box/box';
 import {
-  AlignItems,
-  BlockSize,
-  BorderStyle,
-  FlexDirection,
   FontWeight,
-  JustifyContent,
   TextVariant,
-  BackgroundColor,
   TextAlign,
-  Display,
 } from '../../../../helpers/constants/design-system';
 import { Text } from '../../../../components/component-library';
 import PulseLoader from '../../../../components/ui/pulse-loader/pulse-loader';
@@ -62,17 +54,8 @@ export default function SnapResult({
     }
 
     return (
-      <Box
-        flexDirection={FlexDirection.Column}
-        alignItems={AlignItems.center}
-        justifyContent={JustifyContent.center}
-        height={BlockSize.Full}
-        paddingTop={2}
-        paddingBottom={2}
-        backgroundColor={BackgroundColor.backgroundAlternative}
-      >
+      <Box className="flex h-full flex-col items-center justify-center bg-alternative pb-2 pt-2">
         <AvatarIcon
-          className="snap-result__header__icon"
           iconName={IconName.Confirmation}
           size={AvatarIconSize.Xl}
           severity={AvatarIconSeverity.Success}
@@ -133,37 +116,14 @@ export default function SnapResult({
   }
 
   return (
-    <Box
-      className="page-container snap-result"
-      justifyContent={JustifyContent.spaceBetween}
-      height={BlockSize.Full}
-      borderStyle={BorderStyle.none}
-      flexDirection={FlexDirection.Column}
-      backgroundColor={BackgroundColor.backgroundAlternative}
-    >
+    <Box className="page-container flex h-full flex-col justify-between rounded-sm border border-muted bg-alternative shadow-lg">
       <SnapAuthorshipHeader
         snapId={targetSubjectMetadata.origin}
         onCancel={onSubmit}
       />
-      <Box
-        className="snap-result__content"
-        paddingLeft={4}
-        paddingRight={4}
-        alignItems={AlignItems.center}
-        flexDirection={FlexDirection.Column}
-        backgroundColor={BackgroundColor.backgroundAlternative}
-        height={BlockSize.Full}
-        justifyContent={JustifyContent.center}
-      >
+      <Box className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-alternative px-4">
         {isLoading && (
-          <Box
-            className="snap-result__content__loader-container"
-            display={Display.Flex}
-            flexDirection={FlexDirection.Column}
-            alignItems={AlignItems.center}
-            justifyContent={JustifyContent.center}
-            height={BlockSize.Full}
-          >
+          <Box className="flex h-full flex-col items-center justify-center">
             <PulseLoader />
           </Box>
         )}
@@ -172,17 +132,13 @@ export default function SnapResult({
           getSuccessScreen(requestState.type, snapName)}
         {hasError && getFailedScreen(requestState.type, snapName)}
       </Box>
-      <Box
-        className="snap-result__footer"
-        alignItems={AlignItems.center}
-        flexDirection={FlexDirection.Column}
-        backgroundColor={BackgroundColor.backgroundAlternative}
-      >
+      <Box className="flex w-full flex-col items-center bg-alternative">
         <PageContainerFooter
           hideCancel
           disabled={isLoading}
           onSubmit={onSubmit}
           submitText={t('ok').toUpperCase()}
+          footerClassName="w-full !border-t-0"
         />
       </Box>
     </Box>

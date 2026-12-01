@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import PropTypes from 'prop-types';
-import Box from '../../ui/box';
+import { Box } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   IconName,
@@ -104,7 +104,7 @@ export const PermissionCellOptions = ({
         <ModalOverlay />
         <ModalContent>
           <ModalHeader onClose={handleDetailsClose}>{t('details')}</ModalHeader>
-          <Box paddingLeft={4} paddingRight={4}>
+          <Box className="px-4">
             <Text>{description}</Text>
           </Box>
         </ModalContent>

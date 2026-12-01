@@ -1,16 +1,10 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-
 import classnames from 'clsx';
+import { omit } from 'lodash';
 
-import {
-  BorderStyle,
-  BlockSize,
-  Size,
-  BorderColor,
-  BackgroundColor,
-} from '../../../helpers/constants/design-system';
-import Box from '../box';
+import { Box } from '@metamask/design-system-react';
+import { responsiveSpacingClass } from '../../../helpers/utils/responsive-spacing-class';
 import { RESIZE } from './textarea.constants';
 
 /**
@@ -29,7 +23,7 @@ const TextArea = ({
   resize = RESIZE.BOTH,
   scrollable = false,
   height,
-  boxProps,
+  boxProps = {},
   ...props
 }) => {
   const textAreaClassnames = classnames(
@@ -41,24 +35,35 @@ const TextArea = ({
       'textarea--not-scrollable': !scrollable,
     },
   );
+
+  // Strip legacy Box layout props; express styles via className. Convert
+  // responsive padding arrays (e.g. [2, 4] → `p-2 sm:p-4`).
+  const paddingClass = responsiveSpacingClass('p', boxProps.padding);
+  const restBoxProps = omit(boxProps, [
+    'className',
+    'padding',
+    'borderRadius',
+    'borderStyle',
+    'backgroundColor',
+    'width',
+  ]);
+
   return (
     <Box
-      backgroundColor={BackgroundColor.backgroundDefault}
-      borderColor={BorderColor.borderDefault}
-      borderRadius={Size.SM}
-      borderStyle={BorderStyle.solid}
-      padding={4}
-      width={BlockSize.Full}
-      {...boxProps}
-    >
-      {(boxClassName) => (
-        <textarea
-          required
-          style={{ height }}
-          className={classnames(boxClassName, textAreaClassnames)}
-          {...{ value, onChange, ...props }}
-        />
+      asChild
+      className={classnames(
+        'bg-default border border-solid border-default rounded-sm w-full',
+        paddingClass || 'p-4',
+        boxProps.className,
       )}
+      {...restBoxProps}
+    >
+      <textarea
+        required
+        style={{ height }}
+        className={textAreaClassnames}
+        {...{ value, onChange, ...props }}
+      />
     </Box>
   );
 };
@@ -91,11 +96,9 @@ TextArea.propTypes = {
    */
   scrollable: PropTypes.bool,
   /**
-   * The Textarea component accepts all Box component props inside the boxProps object
+   * The Textarea component accepts Box component props inside the boxProps object
    */
-  boxProps: PropTypes.shape({
-    ...Box.propTypes,
-  }),
+  boxProps: PropTypes.object,
 };
 
 export default TextArea;

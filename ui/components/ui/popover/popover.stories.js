@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { Box } from '@metamask/design-system-react';
 import Button from '../button';
-import Box from '../box';
 import Popover from './popover.component';
 
 export default {
@@ -69,7 +69,7 @@ DefaultStory.args = {
   footer: <button>Example Footer</button>,
   showArrow: false,
   children: (
-    <Box padding={4}>
+    <Box className="p-4">
       <p>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
         tempor incididunt ut labore et dolore magna aliqua. Semper eget duis at

@@ -2,9 +2,8 @@ import React from 'react';
 import classnames from 'clsx';
 import PropTypes from 'prop-types';
 import { capitalize } from 'lodash';
+import { Box } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import Box from '../../ui/box';
-import { BLOCK_SIZES } from '../../../helpers/constants/design-system';
 
 export const threeStepStages = {
   PASSWORD_CREATE: 1,
@@ -19,10 +18,10 @@ export const twoStepStages = {
   PASSWORD_CREATE: 2,
 };
 
-export function ThreeStepProgressBar({ stage, ...boxProps }) {
+export function ThreeStepProgressBar({ stage, className, ...props }) {
   const t = useI18nContext();
   return (
-    <Box {...boxProps}>
+    <Box className={className} {...props}>
       <ul className="progressbar">
         <li
           className={classnames({
@@ -53,10 +52,10 @@ export function ThreeStepProgressBar({ stage, ...boxProps }) {
   );
 }
 
-export function TwoStepProgressBar({ stage, ...boxProps }) {
+export function TwoStepProgressBar({ stage, className, ...props }) {
   const t = useI18nContext();
   return (
-    <Box width={BLOCK_SIZES.FULL} {...boxProps}>
+    <Box className={classnames('w-full', className)} {...props}>
       <ul className="progressbar two-steps">
         <li
           className={classnames({
@@ -81,10 +80,10 @@ export function TwoStepProgressBar({ stage, ...boxProps }) {
 
 ThreeStepProgressBar.propTypes = {
   stage: PropTypes.number,
-  ...Box.propTypes,
+  className: PropTypes.string,
 };
 
 TwoStepProgressBar.propTypes = {
   stage: PropTypes.number,
-  ...Box.propTypes,
+  className: PropTypes.string,
 };

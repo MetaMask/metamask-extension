@@ -3,10 +3,17 @@
 exports[`ViewOnBlockExplorer renders the component with initial props 1`] = `
 <div>
   <div
-    class="box view-on-block-explorer box--margin-top-6 box--flex-direction-row"
+    class="mt-6"
   >
-    <button>
-      View Swap at etherscan.io
+    <button
+      class="inline-flex items-center justify-center font-medium overflow-hidden relative duration-100 ease-linear active:ease-[cubic-bezier(0.3,0.8,0.3,1)] h-auto rounded-none bg-transparent px-0 transform-none transition-none active:scale-100 text-primary-default hover:text-primary-default-hover hover:underline hover:decoration-primary-default-hover hover:decoration-2 hover:underline-offset-4 active:text-primary-default-pressed active:decoration-primary-default-pressed"
+      role="button"
+    >
+      <span
+        class="text-inherit text-s-body-xs leading-s-body-xs tracking-s-body-xs md:text-l-body-xs md:leading-l-body-xs md:tracking-l-body-xs font-medium font-default"
+      >
+        View Swap at etherscan.io
+      </span>
     </button>
   </div>
 </div>

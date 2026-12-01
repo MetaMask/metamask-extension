@@ -57,7 +57,7 @@ describe('SnapUIRenderer', () => {
 
     expect(
       container.getElementsByClassName(
-        'mm-box--background-color-background-default',
+        'mm-box snap-ui-renderer__content mm-box--background-color-background-default',
       ),
     ).toHaveLength(1);
     expect(container).toMatchSnapshot();

@@ -1,13 +1,16 @@
+import React from 'react';
+import PropTypes from 'prop-types';
 import ConfirmationNetworkSwitch from '../../../pages/confirmations/confirmation/components/confirmation-network-switch';
 import {
   AvatarIcon,
   BannerAlert,
+  Box as ComponentLibraryBox,
   FormTextField,
   Text,
 } from '../../component-library';
+import { Display } from '../../../helpers/constants/design-system';
 import { AccountListItem } from '../../multichain/account-list-item';
 import ActionableMessage from '../../ui/actionable-message/actionable-message';
-import Box from '../../ui/box';
 import Button from '../../ui/button';
 import Chip from '../../ui/chip';
 import DefinitionList from '../../ui/definition-list';
@@ -63,6 +66,43 @@ import { Skeleton } from '../../component-library/skeleton';
 import { DefiReferralConsent } from '../../../pages/core/defi-referral-consent';
 import { HyperliquidDepositPrompt } from '../hyperliquid-deposit-prompt/hyperliquid-deposit-prompt';
 import { Delineator } from '../../ui/delineator';
+
+/**
+ * Template-renderer Box compatible with the removed legacy Box behavior:
+ * when justifyContent or alignItems is set without display, default to flex.
+ *
+ * @param {object} props - Component-library Box props
+ * @param {string} [props.display] - Explicit display value
+ * @param {string} [props.justifyContent] - Flex justify
+ * @param {string} [props.alignItems] - Flex align
+ * @param {string} [props.flexDirection] - Flex direction
+ * @param {React.Ref} ref - Forwarded ref
+ * @returns {React.ReactElement} Box with implicit flex when needed
+ */
+const Box = React.forwardRef(
+  ({ display, justifyContent, alignItems, flexDirection, ...props }, ref) => (
+    <ComponentLibraryBox
+      ref={ref}
+      display={
+        display ??
+        (justifyContent || alignItems || flexDirection
+          ? Display.Flex
+          : undefined)
+      }
+      justifyContent={justifyContent}
+      alignItems={alignItems}
+      flexDirection={flexDirection}
+      {...props}
+    />
+  ),
+);
+Box.displayName = 'TemplateBox';
+Box.propTypes = {
+  display: PropTypes.string,
+  justifyContent: PropTypes.string,
+  alignItems: PropTypes.string,
+  flexDirection: PropTypes.string,
+};
 
 export const safeComponentList = {
   a: 'a',

@@ -2,13 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'clsx';
 
-import {
-  Display,
-  FlexDirection,
-  Size,
-} from '../../../../helpers/constants/design-system';
+import { Box } from '@metamask/design-system-react';
 
-import Box from '../../../ui/box/box';
+import { Size } from '../../../../helpers/constants/design-system';
 
 import { TextField } from '../../text-field';
 import { HelpText, HelpTextSeverity } from '../../help-text';
@@ -53,11 +49,11 @@ export const FormTextField = ({
   <Box
     className={classnames(
       'mm-form-text-field',
+      'flex',
+      'flex-col',
       { 'mm-form-text-field--disabled': disabled },
       className,
     )}
-    display={Display.Flex}
-    flexDirection={FlexDirection.Column}
     {...props}
   >
     {label && (
