@@ -17,12 +17,12 @@ describe('useSectionTracking', () => {
     });
     rerender([true, 'tx-1', 'metamask', 'metamask:0x2222']);
     rerender([false, 'tx-1', 'money-account', 'money-account']);
-    expect(result.current.switchCount).toBe(1);
-    rerender([true, 'tx-1', 'money-account', 'money-account']);
+    expect(result.current.switchCount).toBe(2);
+    rerender([true, 'tx-1', 'metamask', 'metamask:0x2222']);
     expect(result.current).toStrictEqual({
       presented: 'metamask',
-      selected: 'money-account',
-      switchCount: 2,
+      selected: 'metamask',
+      switchCount: 3,
     });
     rerender([true, 'tx-2', 'Ledger', 'Ledger:0x3333']);
     expect(result.current).toStrictEqual({

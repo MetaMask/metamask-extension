@@ -138,13 +138,6 @@ describe('useTransactionPayMetrics', () => {
   const useTransactionPayAvailableTokensMock = jest.mocked(
     useTransactionPayAvailableTokens,
   );
-  const useIsTransactionPayLoadingMock = jest.mocked(
-    useIsTransactionPayLoading,
-  );
-  const useTransactionPayQuoteErrorMock = jest.mocked(
-    useTransactionPayQuoteError,
-  );
-  const useSendTokensMock = jest.mocked(useSendTokens);
   const usePaySourceAccountMetricsMock = jest.mocked(
     usePaySourceAccountMetrics,
   );
@@ -167,9 +160,9 @@ describe('useTransactionPayMetrics', () => {
     });
 
     useTransactionPayPrimaryRequiredTokenMock.mockReturnValue(undefined);
-    useIsTransactionPayLoadingMock.mockReturnValue(false);
-    useTransactionPayQuoteErrorMock.mockReturnValue(undefined);
-    useSendTokensMock.mockReturnValue([]);
+    jest.mocked(useIsTransactionPayLoading).mockReturnValue(false);
+    jest.mocked(useTransactionPayQuoteError).mockReturnValue(undefined);
+    jest.mocked(useSendTokens).mockReturnValue([]);
 
     useTransactionPayTokenMock.mockReturnValue({
       payToken: undefined,
@@ -589,64 +582,58 @@ describe('useTransactionPayMetrics', () => {
       'money-account',
       true,
     );
+    const t = (chainId: string, balance: number): Asset =>
+      ({ chainId, fiat: { balance } }) as Asset;
     const cases: [Asset[], string | null][] = [
-      [
-        [
-          { chainId: '0x1', fiat: { balance: 150 } },
-          { chainId: '0x89', fiat: { balance: 120 } },
-          { chainId: '0x89', fiat: { balance: 80 } },
-        ],
-        'eip155:137',
-      ],
-      [[{ chainId: sol, fiat: { balance: 250 } }], sol],
+      [[t('0x1', 150), t('0x89', 120), t('0x89', 80)], 'eip155:137'],
+      [[t(sol, 250)], sol],
       [[], null],
     ];
     for (const [tokens, expected] of cases) {
-      useSendTokensMock.mockReturnValue(tokens);
+      jest.mocked(useSendTokens).mockReturnValue(tokens);
       rerender();
       expect(lastProps()?.mm_pay_chain_highest_balance_caip).toBe(expected);
     }
   });
 
   it('ignores Strategy.None quotes and dispatches mm_pay_time_to_load_quote_ms once', () => {
+    const upsertMock = jest.mocked(upsertTransactionUIMetricsFragment);
     setPayToken(PAY_TOKEN_MOCK);
     useTransactionPayQuotesMock.mockReturnValue([noopQuote]);
     renderHook(() => useTransactionPayMetrics({ isQuoteRequested: true }), {
       wrapper: createWrapper(),
     });
-    expect(lastProps()).toMatchObject({
+    const p = lastProps();
+    expect(p).toMatchObject({
       mm_pay_quote_loaded: false,
       mm_pay_transaction_step_total: 1,
       mm_pay_transaction_step: 1,
     });
-    expect(lastProps()?.mm_pay_strategy).toBeUndefined();
-    expect(lastProps()?.mm_pay_dust_usd).toBeUndefined();
-    expect(lastProps()?.mm_pay_time_to_load_quote_ms).toBeUndefined();
+    expect(
+      p?.mm_pay_strategy ??
+        p?.mm_pay_dust_usd ??
+        p?.mm_pay_time_to_load_quote_ms,
+    ).toBeUndefined();
 
-    jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
+    upsertMock.mockClear();
     setPayToken(undefined);
     let now = 1000;
     jest.spyOn(Date, 'now').mockImplementation(() => now);
     useTransactionPayQuotesMock.mockReturnValue([QUOTE_MOCK]);
-    renderHook(() => useTransactionPayMetrics({ isQuoteRequested: false }), {
-      wrapper: createWrapper(),
-    });
-    expect(lastProps()?.mm_pay_time_to_load_quote_ms).toBeUndefined();
-
-    useTransactionPayQuotesMock.mockReturnValue([]);
     const { rerender } = renderHook(
       (req: boolean) => useTransactionPayMetrics({ isQuoteRequested: req }),
       { initialProps: false, wrapper: createWrapper() },
     );
+    expect(lastProps()?.mm_pay_time_to_load_quote_ms).toBeUndefined();
+    useTransactionPayQuotesMock.mockReturnValue([]);
     rerender(true);
     now = 1425;
     useTransactionPayQuotesMock.mockReturnValue([QUOTE_MOCK]);
     rerender(true);
-    expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
-      TRANSACTION_ID_MOCK,
-      { properties: { mm_pay_time_to_load_quote_ms: 425 } },
-    );
-    jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
+    expect(upsertMock).toHaveBeenCalledWith(TRANSACTION_ID_MOCK, {
+      properties: { mm_pay_time_to_load_quote_ms: 425 },
+    });
+    upsertMock.mockClear();
     now = 2500;
     useTransactionPayQuotesMock.mockReturnValue([QUOTE_MOCK, GAS_QUOTE_MOCK]);
     rerender(true);
@@ -665,11 +652,11 @@ describe('useTransactionPayMetrics', () => {
       err?: { detail?: string[]; message: string; reason: string },
       quotes: TransactionPayQuote<Json>[] = [],
     ) => {
-      useIsTransactionPayLoadingMock.mockReturnValue(true);
+      jest.mocked(useIsTransactionPayLoading).mockReturnValue(true);
       rr(input);
-      useIsTransactionPayLoadingMock.mockReturnValue(false);
+      jest.mocked(useIsTransactionPayLoading).mockReturnValue(false);
       useTransactionPayQuotesMock.mockReturnValue(quotes);
-      useTransactionPayQuoteErrorMock.mockReturnValue(err as never);
+      jest.mocked(useTransactionPayQuoteError).mockReturnValue(err as never);
       rr(input);
     };
 
@@ -678,41 +665,42 @@ describe('useTransactionPayMetrics', () => {
     const h1 = renderHook(
       (input?: string) => useTransactionPayMetrics({ amountInputType: input }),
       {
-        initialProps: 'manual' as string | undefined,
+        initialProps: 'prefilled_50' as string | undefined,
         wrapper: createWrapper(),
       },
     );
-    run(h1.rerender, 'manual', {
+    run(h1.rerender, 'prefilled_50', {
       detail: ['Req: 25', 'Cur: 10'],
       message: 'Insufficient balance',
       reason: 'insufficient-source-balance',
     });
-    run(h1.rerender, '50%');
-    const tok = {
-      address: TOKEN_ADDRESS_MOCK,
-      chainId: CHAIN_ID_MOCK,
-      symbol: 'TST',
+    run(h1.rerender, '25%');
+    run(h1.rerender, 'manual');
+    const unk = {
+      amount: 25,
+      error_detail: null,
+      error_message: 'unknown',
+      error_reason: null,
+      pay_token: {
+        address: TOKEN_ADDRESS_MOCK,
+        chainId: CHAIN_ID_MOCK,
+        symbol: 'TST',
+      },
     };
     expect(lastProps()?.mm_pay_quote_errors).toStrictEqual([
       {
-        amount: 25,
-        amount_input_type: 'manual',
+        ...unk,
+        amount_input_type: 'prefilled_50',
         error_detail: 'Req: 25 | Cur: 10',
         error_message: 'Insufficient balance',
         error_reason: 'insufficient-source-balance',
-        pay_token: tok,
       },
-      {
-        amount: 25,
-        amount_input_type: '50%',
-        error_detail: null,
-        error_message: 'unknown',
-        error_reason: null,
-        pay_token: tok,
-      },
+      { ...unk, amount_input_type: '25%' },
+      { ...unk, amount_input_type: 'manual' },
     ]);
 
-    jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
+    const upsertMock = jest.mocked(upsertTransactionUIMetricsFragment);
+    upsertMock.mockClear();
     setPayToken(undefined);
     setAmt('0');
     const h2 = renderHook(() => useTransactionPayMetrics(), {
@@ -721,7 +709,7 @@ describe('useTransactionPayMetrics', () => {
     run(h2.rerender);
     setAmt('10');
     run(h2.rerender, undefined, undefined, [noopQuote]);
-    expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
+    expect(upsertMock).not.toHaveBeenCalled();
     run(h2.rerender, undefined, { message: 'No quotes', reason: 'no-quotes' });
     expect(lastProps()?.mm_pay_quote_errors).toStrictEqual([
       {

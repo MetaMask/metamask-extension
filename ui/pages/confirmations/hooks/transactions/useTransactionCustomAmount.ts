@@ -268,10 +268,7 @@ export function useTransactionCustomAmount({
       // via updateEditableParams -> TransactionPayController:stateChange.
       const id = transactionIdRef.current;
       if (id) {
-        const ms =
-          amountChangeTimeRef.current > 0
-            ? Math.round(Date.now() - amountChangeTimeRef.current)
-            : undefined;
+        const ms = getTimeToRequestQuoteMs(amountChangeTimeRef.current);
         /* eslint-disable @typescript-eslint/naming-convention */
         upsertTransactionUIMetricsFragment(id, {
           properties: {
@@ -282,7 +279,11 @@ export function useTransactionCustomAmount({
           },
         });
         /* eslint-enable @typescript-eslint/naming-convention */
-        recordQuoteMetric(id, undefined, true);
+        recordQuoteMetric(
+          id,
+          isManualEntryRef.current ? 'manual' : undefined,
+          true,
+        );
       }
     }, DEBOUNCE_DELAY);
 
@@ -470,6 +471,7 @@ export function useTransactionCustomAmount({
     depositMaxHumanRef.current = null;
     pendingDepositMaxRef.current = null;
     isManualEntryRef.current = false;
+    amountChangeTimeRef.current = 0;
     userEditedRef.current = false;
     setEditedTransactionId(undefined);
     hasPendingEditRef.current = false;
@@ -558,12 +560,11 @@ export function useTransactionCustomAmount({
             mm_pay_amount_input_type: 'manual',
           },
         });
-        recordQuoteMetric(transactionId, 'manual', false);
       }
 
       setAmountFiat(newAmount);
     },
-    [isMaxAmount, recordQuoteMetric, setIsMax, transactionId],
+    [isMaxAmount, setIsMax, transactionId],
   );
 
   const updatePendingAmountPercentage = useCallback(
@@ -693,10 +694,9 @@ export function useTransactionCustomAmount({
         inputType,
         isPrefill,
         percentage,
-        timeToRequestQuoteMs:
-          amountChangeTimeRef.current > 0
-            ? Math.round(Date.now() - amountChangeTimeRef.current)
-            : 0,
+        timeToRequestQuoteMs: getTimeToRequestQuoteMs(
+          amountChangeTimeRef.current,
+        ),
       };
       trackPercentageAmount(req);
       recordQuoteMetric(transactionId, getAmountInputType(req), true);
@@ -830,11 +830,12 @@ export function useTransactionCustomAmount({
         return;
       }
 
-      amountChangeTimeRef.current = Date.now();
       const req = {
         amountFiat: fiatAmount,
         isPrefill: true,
-        timeToRequestQuoteMs: 0,
+        timeToRequestQuoteMs: getTimeToRequestQuoteMs(
+          amountChangeTimeRef.current,
+        ),
       };
       trackPercentageAmount(req);
       recordQuoteMetric(transactionId, getAmountInputType(req), true);
@@ -1111,4 +1112,8 @@ function getAmountHumanFromFiat(
   }
 
   return amountFiatValue.dividedBy(String(tokenFiatRate)).toString(10);
+}
+
+function getTimeToRequestQuoteMs(startMs: number): number | undefined {
+  return startMs > 0 ? Math.round(Date.now() - startMs) : undefined;
 }

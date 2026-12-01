@@ -91,11 +91,15 @@ function runHook({
     },
   });
 
+  let activePayToken = hasPayToken;
   return {
     ...renderHookWithConfirmContextProvider(
-      () => usePaySourceAccountMetrics(hasPayToken),
+      () => usePaySourceAccountMetrics(activePayToken),
       state,
     ),
+    setHasPayToken: (next: boolean) => {
+      activePayToken = next;
+    },
     txId: transaction.id,
   };
 }
@@ -223,8 +227,8 @@ describe('usePaySourceAccountMetrics', () => {
     });
   });
 
-  it('increments switchCount across paying accounts and payment overrides', async () => {
-    const { result, store, txId } = runHook({
+  it('increments switchCount across paying accounts, inactive switches, and payment overrides', async () => {
+    const { result, rerender, setHasPayToken, store, txId } = runHook({
       transactionType: TransactionType.moneyAccountDeposit,
       senderKeyringType: KeyringTypes.money,
       payerKeyringType: KeyringTypes.hd,
@@ -238,8 +242,13 @@ describe('usePaySourceAccountMetrics', () => {
       });
 
     await waitFor(() => expect(result.current.switchCount).toBe(0));
+    setHasPayToken(false);
     updateTx({ accountOverride: 'payer-2' });
     await waitFor(() => expect(result.current.switchCount).toBe(1));
+    setHasPayToken(true);
+    updateTx({ accountOverride: PAYER_ACCOUNT_ID });
+    rerender();
+    await waitFor(() => expect(result.current.switchCount).toBe(2));
     updateTx({
       accountOverride: 'payer-2',
       paymentOverride: PaymentOverride.MoneyAccount,
@@ -248,7 +257,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'metamask',
         selected: 'money-account',
-        switchCount: 2,
+        switchCount: 3,
       }),
     );
   });

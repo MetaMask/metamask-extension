@@ -1176,7 +1176,7 @@ describe('useTransactionCustomAmount', () => {
     it('dispatches mm_pay_quote_requested and mm_pay_time_to_request_quote_ms on manual and percentage edits', () => {
       const { result } = runHook();
       act(() => result.current.updatePendingAmount('5'));
-      expect(result.current.amountInputType).toBe('manual');
+      expect(result.current.amountInputType).toBeUndefined();
       expect(result.current.isQuoteRequested).toBe(false);
       act(() => jest.advanceTimersByTime(300));
       act(() => result.current.updatePendingAmount('50'));
@@ -1192,6 +1192,7 @@ describe('useTransactionCustomAmount', () => {
           },
         },
       );
+      expect(result.current.amountInputType).toBe('manual');
       expect(result.current.isQuoteRequested).toBe(true);
 
       jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
@@ -1731,10 +1732,11 @@ describe('useTransactionCustomAmount', () => {
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
         {
-          properties: expect.objectContaining({
+          properties: {
             mm_pay_amount_input_type: 'prefilled_max',
             mm_pay_prefilled_amount: 500,
-          }),
+            mm_pay_quote_requested: true,
+          },
         },
       );
     });
@@ -1798,6 +1800,7 @@ describe('useTransactionCustomAmount', () => {
 
       expect(result.current.amountFiat).toBe('500');
       expect(result.current.isDepositPrefilled).toBe(true);
+      expect(result.current.amountInputType).toBe('prefilled_50');
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         perpsDepositMeta.id,
         expect.objectContaining({
@@ -1806,6 +1809,12 @@ describe('useTransactionCustomAmount', () => {
           }),
         }),
       );
+      act(() => result.current.updatePendingAmountPercentage(25));
+      expect(result.current.amountInputType).toBe('25%');
+      act(() => result.current.updatePendingAmount('750'));
+      expect(result.current.amountInputType).toBe('25%');
+      act(() => jest.advanceTimersByTime(500));
+      expect(result.current.amountInputType).toBe('manual');
     });
 
     it('does not apply deposit prefill when the flag disables it', () => {

@@ -667,24 +667,19 @@ describe('getMetaMaskPayProperties', () => {
         const { properties } = await getMetaMaskPayProperties(
           buildPayReq(quotes),
         );
-        expect(properties.mm_pay_quote_skipped).toBe(skipped);
         expect(properties.mm_pay_strategy).toBe(strategy);
-        expect(properties.mm_pay_transaction_step_total).toBe(steps);
-        expect(properties.mm_pay_transaction_step).toBe(steps);
+        expect(properties).toMatchObject({
+          mm_pay_quote_skipped: skipped,
+          mm_pay_transaction_step_total: steps,
+          mm_pay_transaction_step: steps,
+        });
       },
     );
 
     it('merges controller and UI fragment mm_pay properties in getBuilderMetrics', async () => {
       const uiProps = {
         mm_pay: true,
-        mm_pay_account_type_recipient_presented: 'perps',
-        mm_pay_account_type_recipient_selected: 'perps',
-        mm_pay_chain_highest_balance_caip: 'eip155:137',
         mm_pay_quote_errors: [{ amount: 50, error_message: 'Insufficient' }],
-        mm_pay_recipient_mm_account_switch_count: 1,
-        mm_pay_source_mm_account_switch_count: 2,
-        mm_pay_time_to_load_quote_ms: 320,
-        mm_pay_time_to_request_quote_ms: 500,
         mm_pay_token_list_opened: true,
       };
       const { properties } = await getBuilderMetrics(

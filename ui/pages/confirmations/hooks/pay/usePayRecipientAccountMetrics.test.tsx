@@ -40,9 +40,11 @@ describe('usePayRecipientAccountMetrics', () => {
   ])('maps %s (%s) to %s', (type: TransactionType, s: string, exp: string) => {
     setTx(type);
     const { result } = renderHook(() => usePayRecipientAccountMetrics(s, true));
-    expect(result.current.presented).toBe(exp);
-    expect(result.current.selected).toBe(exp);
-    expect(result.current.switchCount).toBe(0);
+    expect(result.current).toStrictEqual({
+      presented: exp,
+      selected: exp,
+      switchCount: 0,
+    });
   });
 
   it('withholds presented when inactive or missing override, and counts switches', () => {
@@ -75,9 +77,10 @@ describe('usePayRecipientAccountMetrics', () => {
     expect(p.result.current.switchCount).toBe(1);
 
     setTx(TransactionType.moneyAccountWithdraw, ADDR_ONE, 'tx-3');
-    jest.mocked(useTransactionAccountOverride).mockReturnValue(ADDR_ONE);
+    const overrideMock = jest.mocked(useTransactionAccountOverride);
+    overrideMock.mockReturnValue(ADDR_ONE);
     const m = renderHook(() => usePayRecipientAccountMetrics('crypto', true));
-    jest.mocked(useTransactionAccountOverride).mockReturnValue(ADDR_TWO);
+    overrideMock.mockReturnValue(ADDR_TWO);
     m.rerender();
     expect(m.result.current.switchCount).toBe(1);
   });

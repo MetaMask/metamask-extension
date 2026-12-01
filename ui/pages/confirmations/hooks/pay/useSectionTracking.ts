@@ -26,7 +26,7 @@ export function useSectionTracking<SectionType extends string>(
       resetKey,
       switchCount: 0,
     });
-  } else if (isActive && state.previousKey && state.previousKey !== switchKey) {
+  } else if (state.previousKey && state.previousKey !== switchKey) {
     setState({
       ...state,
       previousKey: switchKey,
