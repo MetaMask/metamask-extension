@@ -20,6 +20,8 @@ type Hardfork =
   | 'GrayGlacier'
   | 'Paris'
   | 'Shanghai'
+  | 'Cancun'
+  | 'Prague'
   | 'Latest';
 
 type AnvilOptions = Omit<Instance.anvil.Parameters, 'hardfork'> & {
@@ -33,7 +35,7 @@ const defaultOptions: AnvilOptions = {
   chainId: 1337,
   gasLimit: 30000000,
   gasPrice: 2000000000,
-  hardfork: 'Prague' as Hardfork,
+  hardfork: 'Prague',
   host: '127.0.0.1',
   mnemonic:
     'spread raise short crane omit tent fringe mandate neglect detail suspect cradle',
@@ -81,7 +83,7 @@ export class Anvil {
     // so it is only imported once Anvil actually starts.
     const { Instance } = await import('prool');
     this.#options = options;
-    this.#server = Instance.anvil(options);
+    this.#server = Instance.anvil(options, { timeout: 10_000 });
     await this.#server.start();
   }
 
