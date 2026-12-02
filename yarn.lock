@@ -7126,12 +7126,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask-previews/design-system-react@npm:0.55.0-preview-14d7a6c, @metamask/design-system-react@npm:@metamask-previews/design-system-react@0.55.0-preview-14d7a6c":
-  version: 0.55.0-preview-14d7a6c
-  resolution: "@metamask-previews/design-system-react@npm:0.55.0-preview-14d7a6c"
+"@metamask-previews/design-system-react@npm:0.55.0-preview-9675392, @metamask/design-system-react@npm:@metamask-previews/design-system-react@0.55.0-preview-9675392":
+  version: 0.55.0-preview-9675392
+  resolution: "@metamask-previews/design-system-react@npm:0.55.0-preview-9675392"
   dependencies:
     "@floating-ui/react-dom": "npm:^2.1.2"
-    "@metamask-previews/design-system-shared": "npm:0.48.0-preview-14d7a6c"
+    "@metamask-previews/design-system-shared": "npm:0.48.0-preview-9675392"
     "@metamask/jazzicon": "npm:^2.0.0"
     "@radix-ui/react-slot": "npm:^1.1.0"
     blo: "npm:^2.0.0"
@@ -7143,44 +7143,44 @@ __metadata:
     "@metamask/utils": ^11.12.1
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/562b6b24d61012dca149a6a11043191575e42aeeaaca2b5a25be47c5c0a8bbbb039dc0ffa73e90fe8af8250a619740c993da8eb502ee92566394ce4a47c77e8b
+  checksum: 10/6362116dec25686ad606e174cfdcb7309be60255a8f9440e6cea6ba086274a6909a8720d32bc396dbd55da0c4aad4122834a916f2e3ba505db2d47f8d7188b30
   languageName: node
   linkType: hard
 
-"@metamask-previews/design-system-shared@npm:0.48.0-preview-14d7a6c, @metamask/design-system-shared@npm:@metamask-previews/design-system-shared@0.48.0-preview-14d7a6c":
-  version: 0.48.0-preview-14d7a6c
-  resolution: "@metamask-previews/design-system-shared@npm:0.48.0-preview-14d7a6c"
+"@metamask-previews/design-system-shared@npm:0.48.0-preview-9675392, @metamask/design-system-shared@npm:@metamask-previews/design-system-shared@0.48.0-preview-9675392":
+  version: 0.48.0-preview-9675392
+  resolution: "@metamask-previews/design-system-shared@npm:0.48.0-preview-9675392"
   dependencies:
     "@metamask/utils": "npm:^11.12.1"
   peerDependencies:
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/5f5cfd18ccbc7b5aab2bf95b159c48081106ea584a5d15b31fcfca15082cebc1689b99d8fdd986542bed2b6e332ba5cbf78fcc29581cc0e9145b8e9d752d7362
+  checksum: 10/7c7cb2938184dbe78aed66509e12808b17af912be511f4f2249ee7f366047905bf5726bfa2ed1087b1b6c4883cfd3338ac3660cc5529a00812e1499bc59d6f57
   languageName: node
   linkType: hard
 
-"@metamask-previews/design-system-tailwind-preset@npm:0.16.0-preview-14d7a6c, @metamask/design-system-tailwind-preset@npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-14d7a6c":
-  version: 0.16.0-preview-14d7a6c
-  resolution: "@metamask-previews/design-system-tailwind-preset@npm:0.16.0-preview-14d7a6c"
+"@metamask-previews/design-system-tailwind-preset@npm:0.16.0-preview-9675392, @metamask/design-system-tailwind-preset@npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-9675392":
+  version: 0.16.0-preview-9675392
+  resolution: "@metamask-previews/design-system-tailwind-preset@npm:0.16.0-preview-9675392"
   peerDependencies:
     "@metamask/design-tokens": ^13.0.0
     tailwindcss: ^3.0.0
-  checksum: 10/d43524cb2944ba8528b3f8fd2051c24dcec04d6aa75ab9e6bae6552c03caf8cc46b7d1ce85591bf30d831719c85b1dc4813e703677b28fc457378e8ce4b395c0
+  checksum: 10/5495e14c27b50799e8b1a639fae2a262f0cf3af223b0ae09a9cca5b437a42c56ecc4a019516a54d35c3c157ad7713e832490a646bd84dad4e1d2d5b49eee2e8e
   languageName: node
   linkType: hard
 
-"@metamask-previews/design-tokens@npm:13.0.0-preview-14d7a6c, @metamask/design-tokens@npm:@metamask-previews/design-tokens@13.0.0-preview-14d7a6c":
-  version: 13.0.0-preview-14d7a6c
-  resolution: "@metamask-previews/design-tokens@npm:13.0.0-preview-14d7a6c"
-  checksum: 10/c1ba00a8a52a0d6a2de38d8c6189d1e41a03a2139ffa5ca8c03d7f38d5696905efe3a1226c6ba55ddcb56cade15cd532318814d9f37bff2b9dab96fe06bcc7cf
+"@metamask-previews/design-tokens@npm:13.0.0-preview-9675392, @metamask/design-tokens@npm:@metamask-previews/design-tokens@13.0.0-preview-9675392":
+  version: 13.0.0-preview-9675392
+  resolution: "@metamask-previews/design-tokens@npm:13.0.0-preview-9675392"
+  checksum: 10/c63aed1e08ce81c306e5404b985466958dc36bb3b9674025451119c0d14e4b58c569a583f036e07babd96dab8410cab0d43ec522d646bfef38a648bf9e216f14
   languageName: node
   linkType: hard
 
-"@metamask-previews/eslint-plugin-design-tokens@npm:2.0.1-preview-14d7a6c, @metamask/eslint-plugin-design-tokens@npm:@metamask-previews/eslint-plugin-design-tokens@2.0.1-preview-14d7a6c":
-  version: 2.0.1-preview-14d7a6c
-  resolution: "@metamask-previews/eslint-plugin-design-tokens@npm:2.0.1-preview-14d7a6c"
+"@metamask-previews/eslint-plugin-design-tokens@npm:2.0.1-preview-9675392, @metamask/eslint-plugin-design-tokens@npm:@metamask-previews/eslint-plugin-design-tokens@2.0.1-preview-9675392":
+  version: 2.0.1-preview-9675392
+  resolution: "@metamask-previews/eslint-plugin-design-tokens@npm:2.0.1-preview-9675392"
   peerDependencies:
     eslint: ^9.1.0 || ^10.0.0
-  checksum: 10/17fe3748dfbdd8de2b4b9d8d626a667a48b1812818565177d0f2ae4f2177837fab3dbea6445451d0b14701498c1ceb775f3272797d9a884051630e3f91cf99b1
+  checksum: 10/c7c903e52b5227512238a20153b64d83ad4e6280eff8eb324f917c4423e8e0fd585d4eb3b396d930f890943832e6659bbb0306a4af7b6b52d3ec71f753893a29
   languageName: node
   linkType: hard
 
@@ -34760,11 +34760,11 @@ __metadata:
     "@ledgerhq/hw-transport": "npm:^6.31.0"
     "@ledgerhq/hw-transport-webhid": "npm:^6.31.0"
     "@lydell/node-pty": "npm:^1.1.0"
-    "@metamask-previews/design-system-react": "npm:0.55.0-preview-14d7a6c"
-    "@metamask-previews/design-system-shared": "npm:0.48.0-preview-14d7a6c"
-    "@metamask-previews/design-system-tailwind-preset": "npm:0.16.0-preview-14d7a6c"
-    "@metamask-previews/design-tokens": "npm:13.0.0-preview-14d7a6c"
-    "@metamask-previews/eslint-plugin-design-tokens": "npm:2.0.1-preview-14d7a6c"
+    "@metamask-previews/design-system-react": "npm:0.55.0-preview-9675392"
+    "@metamask-previews/design-system-shared": "npm:0.48.0-preview-9675392"
+    "@metamask-previews/design-system-tailwind-preset": "npm:0.16.0-preview-9675392"
+    "@metamask-previews/design-tokens": "npm:13.0.0-preview-9675392"
+    "@metamask-previews/eslint-plugin-design-tokens": "npm:2.0.1-preview-9675392"
     "@metamask/7715-permission-types": "npm:^1.0.0"
     "@metamask/abi-utils": "npm:^3.0.0"
     "@metamask/account-api": "npm:^2.0.0"
@@ -34806,10 +34806,10 @@ __metadata:
     "@metamask/delegation-controller": "npm:^4.0.0"
     "@metamask/delegation-core": "npm:^2.0.0"
     "@metamask/delegation-deployments": "npm:^2.1.0"
-    "@metamask/design-system-react": "npm:@metamask-previews/design-system-react@0.55.0-preview-14d7a6c"
-    "@metamask/design-system-shared": "npm:@metamask-previews/design-system-shared@0.48.0-preview-14d7a6c"
-    "@metamask/design-system-tailwind-preset": "npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-14d7a6c"
-    "@metamask/design-tokens": "npm:@metamask-previews/design-tokens@13.0.0-preview-14d7a6c"
+    "@metamask/design-system-react": "npm:@metamask-previews/design-system-react@0.55.0-preview-9675392"
+    "@metamask/design-system-shared": "npm:@metamask-previews/design-system-shared@0.48.0-preview-9675392"
+    "@metamask/design-system-tailwind-preset": "npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-9675392"
+    "@metamask/design-tokens": "npm:@metamask-previews/design-tokens@13.0.0-preview-9675392"
     "@metamask/dummy-package": "workspace:*"
     "@metamask/eip-5792-middleware": "npm:4.1.1"
     "@metamask/eip-7702-internal-rpc-middleware": "npm:^1.0.0"
@@ -34819,7 +34819,7 @@ __metadata:
     "@metamask/eslint-config-mocha": "npm:^14.0.1"
     "@metamask/eslint-config-nodejs": "npm:^14.0.1"
     "@metamask/eslint-config-typescript": "npm:^15.0.1"
-    "@metamask/eslint-plugin-design-tokens": "npm:@metamask-previews/eslint-plugin-design-tokens@2.0.1-preview-14d7a6c"
+    "@metamask/eslint-plugin-design-tokens": "npm:@metamask-previews/eslint-plugin-design-tokens@2.0.1-preview-9675392"
     "@metamask/eth-hd-keyring": "npm:^16.0.0"
     "@metamask/eth-json-rpc-filters": "npm:^9.0.0"
     "@metamask/eth-json-rpc-middleware": "npm:^26.0.1"
