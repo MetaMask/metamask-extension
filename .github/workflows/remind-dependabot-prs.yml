@@ -21,7 +21,7 @@ jobs:
       id-token: write
     uses: MetaMask/github-tools/.github/workflows/remind-dependabot-prs.yml@v1
     with:
-      fallback-team: extension-platform
+      maintainer-team: extension-platform
       reminder-note: ':wave: *Open Dependabot PRs.* Check the changelogs, fix CI if it fails, and get approval before merging.'
     secrets:
       slack-webhook-url: ${{ secrets.DEPENDENCY_UPDATES_SLACK_WEBHOOK_URL }}
