@@ -4,6 +4,7 @@ import { Alert } from '../../../../../ducks/confirm-alerts/confirm-alerts';
 import { Severity } from '../../../../../helpers/constants/design-system';
 import { RowAlertKey } from '../../../../../components/app/confirm/info/row/constants';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
+import { isQuotedMoneyAccountWithdraw } from '../../../../../../shared/lib/money/withdraw-amount-commit';
 import {
   hasTransactionType,
   isPerpsWithdrawTransaction,
@@ -45,6 +46,15 @@ export function useNoPayTokenQuotesAlert(): Alert[] {
     !isQuotePending &&
     (!payToken || !hasExecutableQuote);
 
+  const isMoneyAccountWithdrawNotReady =
+    isQuotedMoneyAccountWithdraw({
+      paymentToken: payToken,
+      transaction: transactionMeta,
+    }) &&
+    hasPositiveRequiredAmount &&
+    !isQuotePending &&
+    !hasExecutableQuote;
+
   const isOptionalOnly = (sourceAmounts ?? []).every(
     (sourceAmount) =>
       requiredTokens?.find(
@@ -66,6 +76,7 @@ export function useNoPayTokenQuotesAlert(): Alert[] {
 
   const showAlert =
     isPerpsWithdrawNotReady ||
+    isMoneyAccountWithdrawNotReady ||
     isDepositMissingSourceAmounts ||
     // A quote can be returned but fail validation (e.g. insufficient balance,
     // simulation revert). Prices and fees still render, but confirmation is

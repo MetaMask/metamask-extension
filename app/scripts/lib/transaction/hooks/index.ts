@@ -14,6 +14,14 @@ import {
 } from '@metamask/transaction-pay-controller';
 import { Hex } from '@metamask/utils';
 
+import {
+  getMoneyAccountFlow,
+  MoneyAccountFlow,
+} from '../../../../../shared/lib/money/money-account-flow';
+import {
+  isQuotedMoneyAccountWithdraw,
+  isSelfTransferMoneyAccountWithdraw,
+} from '../../../../../shared/lib/money/withdraw-amount-commit';
 import { getEip7702SupportedChains } from '../../../../../shared/lib/eip7702-support-utils';
 import {
   getInternalEvmAddresses,
@@ -151,6 +159,8 @@ function publishHook({
       return payResult;
     }
 
+    validateMoneyAccountWithdrawPublish(transactionMeta, messenger);
+
     const { isExternalSign } = transactionMeta;
 
     const keyringSupports7702 = await accountSupports7702ForRelay(
@@ -246,6 +256,42 @@ function publishHook({
 
     return { transactionHash: undefined };
   };
+}
+
+/**
+ * Blocks direct publication of a Money Account withdrawal when Pay did not
+ * publish it and the batch is a self-transfer or targets a quoted token.
+ *
+ * @param transactionMeta - Transaction about to fall through to direct publish.
+ * @param messenger - Messenger used to read Pay controller state.
+ */
+function validateMoneyAccountWithdrawPublish(
+  transactionMeta: TransactionMeta,
+  messenger: TransactionControllerInitMessenger,
+): void {
+  if (getMoneyAccountFlow(transactionMeta) !== MoneyAccountFlow.Withdraw) {
+    return;
+  }
+
+  if (isSelfTransferMoneyAccountWithdraw(transactionMeta)) {
+    throw new Error(
+      'MetaMask Pay: Cannot publish Money Account self-transfer withdrawal without an executable quote',
+    );
+  }
+
+  const paymentToken = messenger.call('TransactionPayController:getState')
+    ?.transactionData?.[transactionMeta.id]?.paymentToken;
+
+  if (
+    isQuotedMoneyAccountWithdraw({
+      paymentToken,
+      transaction: transactionMeta,
+    })
+  ) {
+    throw new Error(
+      'MetaMask Pay: Cannot publish quoted Money Account withdrawal without an executable quote',
+    );
+  }
 }
 
 function publishBatchHook({
