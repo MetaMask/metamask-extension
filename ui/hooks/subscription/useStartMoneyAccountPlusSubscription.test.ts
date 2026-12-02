@@ -14,7 +14,6 @@ import {
 } from '../../../shared/lib/shield/config';
 import { selectPrimaryMoneyAccount } from '../../selectors/money-account';
 import { selectProSubscriptionEnabled } from '../../selectors/money/money-account-feature-flags';
-import { getMoneyAccountPlusHubSubscription } from '../../selectors/subscription/subscription';
 import {
   forceUpdateMetamaskState,
   getSubscriptions,
@@ -23,7 +22,10 @@ import {
   checkMoneyAccountPlusBalance,
   startMoneyAccountPlusSubscription,
 } from '../../store/controller-actions/subscription-delegation-service';
-import { useStartMoneyAccountPlusSubscription } from './useStartMoneyAccountPlusSubscription';
+import {
+  StartMoneyAccountPlusSubscriptionResult,
+  useStartMoneyAccountPlusSubscription,
+} from './useStartMoneyAccountPlusSubscription';
 
 jest.mock('react-redux', () => ({
   useDispatch: jest.fn(),
@@ -32,10 +34,6 @@ jest.mock('react-redux', () => ({
 jest.mock('../../../shared/lib/shield/config');
 jest.mock('../../selectors/money-account');
 jest.mock('../../selectors/money/money-account-feature-flags');
-jest.mock('../../selectors/subscription/subscription', () => ({
-  ...jest.requireActual('../../selectors/subscription/subscription'),
-  getMoneyAccountPlusHubSubscription: jest.fn(),
-}));
 jest.mock('../../store/actions', () => ({
   forceUpdateMetamaskState: jest.fn(),
   getSubscriptions: jest.fn(),
@@ -65,7 +63,6 @@ const reloadThunk = jest.fn();
 function mockPayment(
   address?: string,
   chain?: string,
-  subscription?: object,
   acquisitionEnabled = true,
 ) {
   jest.mocked(useSelector).mockImplementation((selector) => {
@@ -75,9 +72,7 @@ function mockPayment(
     if (selector === selectPrimaryMoneyAccount) {
       return { address };
     }
-    return selector === getMoneyAccountPlusHubSubscription
-      ? subscription
-      : { chainId: chain };
+    return { chainId: chain };
   });
 }
 
@@ -86,7 +81,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
     jest.resetAllMocks();
     jest.mocked(useDispatch).mockReturnValue(dispatch);
     mockGetSubscriptions.mockReturnValue(reloadThunk);
-    dispatch.mockResolvedValue([hubSubscription]);
+    dispatch.mockResolvedValue([]);
     mockPayment(payerAddress, chainId);
   });
 
@@ -97,7 +92,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
   ])(
     'blocks checkout before calling the background when the %s',
     async (_condition, address, chain, acquisitionEnabled) => {
-      mockPayment(address, chain, undefined, acquisitionEnabled);
+      mockPayment(address, chain, acquisitionEnabled);
       const { result } = renderHook(useStartMoneyAccountPlusSubscription);
       await expect(result.current.checkBalance(interval)).rejects.toThrow(
         'payment is unavailable',
@@ -148,7 +143,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
       await act(async () => {
         await expect(
           result.current.startSubscription(interval, { useTestClock: true }),
-        ).resolves.toBe('success');
+        ).resolves.toBe(StartMoneyAccountPlusSubscriptionResult.Success);
       });
       expect(mockStart).toHaveBeenCalledWith(
         devOrTest || devOrUat ? { ...request, useTestClock: true } : request,
@@ -176,13 +171,15 @@ describe('useStartMoneyAccountPlusSubscription', () => {
       mockStart.mockRejectedValue(
         new Error(SubscriptionControllerErrorMessage.UserAlreadySubscribed),
       );
+      // The first refresh runs before the start; the second runs after the rejection.
+      dispatch.mockResolvedValueOnce([]);
       if (!refreshSucceeds) {
-        dispatch.mockRejectedValue(new Error('Refresh failed'));
+        dispatch.mockRejectedValueOnce(new Error('Refresh failed'));
       }
       const { result } = renderHook(useStartMoneyAccountPlusSubscription);
       await act(async () => {
         await expect(result.current.startSubscription(interval)).resolves.toBe(
-          'alreadySubscribed',
+          StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed,
         );
       });
       expect(dispatch).toHaveBeenCalledWith(reloadThunk);
@@ -191,34 +188,52 @@ describe('useStartMoneyAccountPlusSubscription', () => {
     },
   );
 
-  it.each([true, false])(
-    'refreshes and returns alreadySubscribed without starting when a hub subscription still exists (refresh ok: %s)',
-    async (refreshSucceeds) => {
-      mockPayment(payerAddress, chainId, hubSubscription);
-      if (!refreshSucceeds) {
-        dispatch.mockRejectedValue(new Error('Refresh failed'));
-      }
-      const { result } = renderHook(useStartMoneyAccountPlusSubscription);
-      await act(async () => {
-        await expect(result.current.startSubscription(interval)).resolves.toBe(
-          'alreadySubscribed',
-        );
-      });
-      expect(dispatch).toHaveBeenCalledWith(reloadThunk);
-      expect(mockForceUpdate).toHaveBeenCalledWith(dispatch);
-      expect(mockStart).not.toHaveBeenCalled();
-    },
-  );
+  it('returns alreadySubscribed without starting when the refreshed list has a hub subscription', async () => {
+    dispatch.mockResolvedValue([hubSubscription]);
+    const { result } = renderHook(useStartMoneyAccountPlusSubscription);
+    await act(async () => {
+      await expect(result.current.startSubscription(interval)).resolves.toBe(
+        StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed,
+      );
+    });
+    expect(dispatch).toHaveBeenCalledWith(reloadThunk);
+    expect(mockForceUpdate).toHaveBeenCalledWith(dispatch);
+    expect(mockStart).not.toHaveBeenCalled();
+  });
 
-  it('starts a subscription when a stale hub subscription is no longer active after refresh', async () => {
-    mockPayment(payerAddress, chainId, hubSubscription);
+  it('throws without starting when the refresh fails', async () => {
+    const error = new Error('Refresh failed');
+    dispatch.mockRejectedValue(error);
+    const { result } = renderHook(useStartMoneyAccountPlusSubscription);
+    await act(async () => {
+      await expect(result.current.startSubscription(interval)).rejects.toBe(
+        error,
+      );
+    });
+    expect(mockStart).not.toHaveBeenCalled();
+    expect(result.current.error).toBe(error);
+    expect(result.current.isSubmitting).toBe(false);
+  });
+
+  it('throws without starting when the refresh returns no list', async () => {
+    dispatch.mockResolvedValue(undefined);
+    const { result } = renderHook(useStartMoneyAccountPlusSubscription);
+    await act(async () => {
+      await expect(result.current.startSubscription(interval)).rejects.toThrow(
+        'Unable to load Money Account Plus subscriptions',
+      );
+    });
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it('refreshes before starting and starts when only a canceled Money Plus subscription remains', async () => {
     dispatch.mockResolvedValue([
       { ...hubSubscription, status: SUBSCRIPTION_STATUSES.canceled },
     ]);
     const { result } = renderHook(useStartMoneyAccountPlusSubscription);
     await act(async () => {
       await expect(result.current.startSubscription(interval)).resolves.toBe(
-        'success',
+        StartMoneyAccountPlusSubscriptionResult.Success,
       );
     });
     expect(dispatch).toHaveBeenCalledWith(reloadThunk);
