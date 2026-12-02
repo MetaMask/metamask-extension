@@ -393,7 +393,8 @@ export const bridgeAggregatorMetadataLinea = defineApiMock({
  * The bridge token list a chain's swaps page loads with
  * `includeBlockedTokens=true`. Without that query the request is `swapsTokens`,
  * which has the same URL, so these two come first in the registry and
- * `mock-e2e.js` registers their defaults in that order.
+ * `mock-e2e.js` registers their defaults in that order. Their defaults use
+ * `always`: without it a second request would fall through to `swapsTokens`.
  */
 const BLOCKED_TOKENS_QUERY = { includeBlockedTokens: 'true' };
 
@@ -405,7 +406,7 @@ export const bridgeTokens = defineApiMock({
   syncUrl:
     'https://bridge.api.cx.metamask.io/networks/1/tokens?includeBlockedTokens=true',
   body: bridgeTokensJson satisfies Wallet.SwapsToken[],
-  defaultMock: {},
+  defaultMock: { always: true },
 });
 
 export const bridgeTokensLinea = defineApiMock({
@@ -416,7 +417,7 @@ export const bridgeTokensLinea = defineApiMock({
   syncUrl:
     'https://bridge.api.cx.metamask.io/networks/59144/tokens?includeBlockedTokens=true',
   body: bridgeTokensLineaJson satisfies Wallet.SwapsToken[],
-  defaultMock: {},
+  defaultMock: { always: true },
 });
 
 export const bridgeTopAssets = defineApiMock({

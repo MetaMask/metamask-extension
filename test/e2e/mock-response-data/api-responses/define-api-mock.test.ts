@@ -9,6 +9,7 @@ import {
   placeholderOf,
   withOverrides,
 } from './define-api-mock';
+import { bridgeTokens, bridgeTokensLinea, swapsTokens } from '.';
 
 const BODY = { value: 'fixture', nested: { a: 1, b: 2 }, list: [1, 2] };
 
@@ -217,6 +218,37 @@ describe('defineApiMock', () => {
       expect(
         (await proxyGet(server, 'http://api.test/queried')).json,
       ).toStrictEqual({ value: 'other' });
+    });
+
+    it('keeps serving the bridge token lists with the query after the first request', async () => {
+      for (const [tokens, chainId] of [
+        [bridgeTokens, 1],
+        [bridgeTokensLinea, 59144],
+      ] as const) {
+        await tokens.mockDefault(server, { chainId });
+      }
+      await swapsTokens.mockDefault(server, { chainId: 1 });
+      const url = (chainId: number) =>
+        `https://bridge.api.cx.metamask.io/networks/${chainId}/tokens?includeBlockedTokens=true`;
+
+      for (const chainId of [1, 59144]) {
+        const first = await proxyGet(server, url(chainId));
+        const second = await proxyGet(server, url(chainId));
+
+        expect(first.status).toBe(200);
+        expect(second.json).toStrictEqual(first.json);
+      }
+      expect((await proxyGet(server, url(1))).json).toStrictEqual(
+        bridgeTokens.body,
+      );
+      expect(
+        (
+          await proxyGet(
+            server,
+            'https://bridge.api.cx.metamask.io/networks/1/tokens',
+          )
+        ).json,
+      ).toStrictEqual(swapsTokens.body);
     });
 
     it('does not warn when a queried and an unqueried override share a URL', async () => {
