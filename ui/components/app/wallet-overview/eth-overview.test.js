@@ -270,7 +270,9 @@ describe('EthOverview', () => {
   const ETH_OVERVIEW_SEND = 'eth-overview-send';
   const ETH_OVERVIEW_PRIMARY_CURRENCY = 'eth-overview__primary-currency';
   const ETH_OVERVIEW_BALANCE_EMPTY_STATE = 'coin-overview-balance-empty-state';
-  const ETH_OVERVIEW_BALANCE_SKELETON = 'coin-overview-balance-skeleton';
+  const ETH_OVERVIEW_BALANCE_LOADING = 'account-group-balance-loading';
+  const ETH_OVERVIEW_BALANCE_CHANGE_SKELETON =
+    'coin-overview-balance-change-skeleton';
 
   afterEach(() => {
     jest.useRealTimers();
@@ -322,7 +324,7 @@ describe('EthOverview', () => {
       expect(queryByText('*')).not.toBeInTheDocument();
     });
 
-    it('should show a balance skeleton instead of the empty state while balance records are loading', async () => {
+    it('should show a shimmering balance placeholder instead of the empty state while balance records are loading', async () => {
       const mockedStoreWithLoadingBalance = {
         ...mockStore,
         metamask: {
@@ -339,28 +341,18 @@ describe('EthOverview', () => {
         mockedStore,
       );
 
-      const balanceSkeleton = queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON);
-      const balanceSkeletonLines = balanceSkeleton?.querySelector(
-        '.wallet-overview__balance-skeleton-lines',
+      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toHaveClass(
+        'animated-balance-text--loading',
       );
-
-      expect(balanceSkeleton).toBeInTheDocument();
-      expect(balanceSkeleton).toHaveClass(
-        'self-start',
-        'min-[491px]:self-center',
-        'wide-layout:self-start',
-      );
-      expect(balanceSkeletonLines).toHaveClass(
-        'items-start',
-        'min-[491px]:items-center',
-        'wide-layout:items-start',
-      );
+      expect(
+        queryByTestId(ETH_OVERVIEW_BALANCE_CHANGE_SKELETON),
+      ).toBeInTheDocument();
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();
     });
 
-    it('should temporarily show a balance skeleton when funded account aggregate fiat balance is still zero', async () => {
+    it('should temporarily show a shimmering balance placeholder when funded account aggregate fiat balance is still zero', async () => {
       jest.useFakeTimers();
       const mockedStoreWithStartupZeroBalance = {
         ...mockStore,
@@ -382,7 +374,7 @@ describe('EthOverview', () => {
         mockedStore,
       );
 
-      expect(queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON)).toBeInTheDocument();
+      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toBeInTheDocument();
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();
@@ -392,7 +384,7 @@ describe('EthOverview', () => {
       });
 
       expect(
-        queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON),
+        queryByTestId(ETH_OVERVIEW_BALANCE_LOADING),
       ).not.toBeInTheDocument();
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
@@ -424,11 +416,11 @@ describe('EthOverview', () => {
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).toBeInTheDocument();
       expect(
-        queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON),
+        queryByTestId(ETH_OVERVIEW_BALANCE_LOADING),
       ).not.toBeInTheDocument();
     });
 
-    it('should show a balance skeleton before the first asset load starts', async () => {
+    it('should show a shimmering balance placeholder before the first asset load starts', async () => {
       const mockedStoreBeforeAssetsLoad = {
         ...mockStore,
         metamask: {
@@ -450,13 +442,13 @@ describe('EthOverview', () => {
         mockedStore,
       );
 
-      expect(queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON)).toBeInTheDocument();
+      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toBeInTheDocument();
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();
     });
 
-    it('should show a balance skeleton instead of the empty state while assets are first loading', async () => {
+    it('should show a shimmering balance placeholder instead of the empty state while assets are first loading', async () => {
       // Unify-on Jest derives balances from assetsBalance (not accountsByChainId).
       const mockedStoreWithAssetsLoading = {
         ...mockStore,
@@ -481,13 +473,13 @@ describe('EthOverview', () => {
         mockedStore,
       );
 
-      expect(queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON)).toBeInTheDocument();
+      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toBeInTheDocument();
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();
     });
 
-    it('should show a balance skeleton while background assets are loading', async () => {
+    it('should show a shimmering balance placeholder while background assets are loading', async () => {
       const mockedStoreWithBackgroundAssetsLoading = {
         ...mockStore,
         metamask: {
@@ -512,7 +504,7 @@ describe('EthOverview', () => {
         mockedStore,
       );
 
-      expect(queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON)).toBeInTheDocument();
+      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toBeInTheDocument();
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();

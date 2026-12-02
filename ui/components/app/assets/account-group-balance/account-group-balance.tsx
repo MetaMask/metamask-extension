@@ -9,8 +9,6 @@ import {
   BoxFlexDirection,
   BoxFlexWrap,
   FontFamily,
-  SensitiveText,
-  Skeleton,
   TextVariant,
 } from '@metamask/design-system-react';
 import { useAccountGroupLiveTotal } from '#ui/hooks/assets/use-account-group-live-total';
@@ -32,6 +30,7 @@ import { hexWEIToDecETH } from '../../../../../shared/lib/conversion.utils';
 import { TEST_CHAINS } from '../../../../../shared/constants/network';
 import { getNetworkConfigurationsByChainId } from '../../../../../shared/lib/selectors/networks';
 import { useAssetsHaveLoaded } from '../hooks/useAssetsHaveLoaded';
+import { AnimatedBalanceText } from '../../../ui/animated-balance-text';
 
 export type AccountGroupBalanceProps = {
   classPrefix: string;
@@ -39,6 +38,11 @@ export type AccountGroupBalanceProps = {
   handleSensitiveToggle: () => void;
   balance: string;
   chainId: CaipChainId | Hex;
+  /**
+   * Shows the loading placeholder even when a total is available, e.g. while
+   * the overview waits to confirm that a zero balance is real.
+   */
+  isLoading?: boolean;
 };
 
 export const AccountGroupBalance = ({
@@ -47,6 +51,7 @@ export const AccountGroupBalance = ({
   handleSensitiveToggle,
   balance,
   chainId,
+  isLoading: isLoadingProp = false,
 }: AccountGroupBalanceProps) => {
   const { privacyMode, showNativeTokenAsMainBalance } =
     useSelector(getPreferences);
@@ -165,43 +170,60 @@ export const AccountGroupBalance = ({
   ]);
 
   const totalIsUnresolved = isZeroAmount(total) || currency === undefined;
+  const isLoading =
+    isLoadingProp ||
+    (totalIsUnresolved &&
+      ((isEvm && !anyEnabledNetworksAreAvailable) || !assetsHaveLoaded));
+
+  // Placeholder that shimmers until the real balance is known, then rolls into it.
+  const showsNativeBalance =
+    showNativeTokenAsMain || (isTestnetSelected && !showConversionForTestnets);
+  const loadingValue = useMemo(
+    () =>
+      showsNativeBalance
+        ? formatTokenQuantity(0, nativeCurrencySymbol)
+        : formatCurrency(0, fallbackCurrency),
+    [
+      showsNativeBalance,
+      formatTokenQuantity,
+      nativeCurrencySymbol,
+      formatCurrency,
+      fallbackCurrency,
+    ],
+  );
 
   return (
-    <Skeleton
-      hideChildren={
-        totalIsUnresolved &&
-        ((isEvm && !anyEnabledNetworksAreAvailable) || !assetsHaveLoaded)
-      }
-      className="mb-1"
-      data-testid="account-group-balance-skeleton"
+    <Box
+      className={classnames(
+        'flex mb-1',
+        `${classPrefix}-overview__primary-balance`,
+        {
+          [`${classPrefix}-overview__cached-balance`]: balanceIsCached,
+        },
+      )}
+      data-testid={`${classPrefix}-overview__primary-currency`}
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={BoxAlignItems.Center}
+      flexWrap={BoxFlexWrap.Wrap}
+      onClick={handleSensitiveToggle}
     >
-      <Box
-        className={classnames(
-          'flex',
-          `${classPrefix}-overview__primary-balance`,
-          {
-            [`${classPrefix}-overview__cached-balance`]: balanceIsCached,
-          },
-        )}
-        data-testid={`${classPrefix}-overview__primary-currency`}
-        flexDirection={BoxFlexDirection.Row}
-        alignItems={BoxAlignItems.Center}
-        flexWrap={BoxFlexWrap.Wrap}
-        onClick={handleSensitiveToggle}
-      >
-        <SensitiveText
-          ellipsis
-          variant={TextVariant.AmountDisplayLg}
-          fontFamily={FontFamily.Hero}
-          isHidden={privacyMode}
-          data-testid="account-value-and-suffix"
-          className="cursor-pointer transition-colors duration-200 hover:text-text-alternative"
-        >
-          {/* We should always show something but the check is just to appease TypeScript */}
-          {formattedTotal}
-        </SensitiveText>
-      </Box>
-    </Skeleton>
+      <AnimatedBalanceText
+        ellipsis
+        variant={TextVariant.AmountDisplayLg}
+        fontFamily={FontFamily.Hero}
+        isHidden={privacyMode}
+        isLoading={isLoading}
+        loadingValue={loadingValue}
+        // We should always show something but the fallback is just to appease TypeScript
+        value={formattedTotal ?? ''}
+        data-testid={
+          isLoading
+            ? 'account-group-balance-loading'
+            : 'account-value-and-suffix'
+        }
+        className="cursor-pointer transition-colors duration-200 hover:text-text-alternative"
+      />
+    </Box>
   );
 };
 
