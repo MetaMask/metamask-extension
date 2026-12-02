@@ -3,17 +3,6 @@
 .unlock-page {
   max-width: 400px;
 
-  &__container {
-    &--light {
-      background-color: var(--welcome-bg-light);
-    }
-
-    &--dark {
-      background-color: var(--color-accent02-dark);
-    }
-  }
-
-
   &__mascot-container {
     position: relative;
 
@@ -36,14 +25,5 @@
         }
       }
     }
-
-    &__logo {
-      margin-bottom: 100px;
-
-      @include design-system.screen-md-max {
-        margin-bottom: 48px;
-      }
-    }
   }
 }
-

@@ -39,7 +39,6 @@
   //   margin-bottom: 32px;
   // }
 
-
   @include design-system.screen-sm-min {
     width: $width-screen-sm-min;
   }
@@ -66,19 +65,6 @@
     & > :last-child {
       margin-top: auto;
     }
-  }
-
-  &__navigation {
-    @include design-system.H7;
-
-    grid-area: navigation;
-    background-color: var(--color-background-alternative);
-    border-bottom: 1px solid var(--color-border-muted);
-    padding: 6px 16px 5px 16px;
-    color: var(--color-text-alternative);
-    display: grid;
-    grid-template-columns: 1fr minmax(0, auto) minmax(0, auto);
-    align-items: center;
   }
 
   &__navigation-button {

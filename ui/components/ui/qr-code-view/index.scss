@@ -60,12 +60,4 @@
   &__copy-button {
     cursor: pointer;
   }
-
-  &__error {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: var(--color-error-default);
-    margin-bottom: 9px;
-  }
 }

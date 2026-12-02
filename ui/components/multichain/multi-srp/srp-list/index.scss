@@ -6,11 +6,6 @@
     overflow-y: auto;
   }
 
-  &__divider {
-    height: 1px;
-    background-color: var(--color-border-muted);
-  }
-
   &__show-accounts {
     color: var(--color-primary-default);
     cursor: pointer;

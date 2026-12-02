@@ -24,25 +24,6 @@
     }
   }
 
-  &__typed-container {
-    padding: 17px;
-
-    h1 {
-      font-weight: 900;
-      margin-bottom: 5px;
-    }
-
-    * {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    > div {
-      margin-bottom: 10px;
-    }
-  }
-
   &__header {
     height: 64px;
     width: 100%;
@@ -140,10 +121,6 @@
   &__balance-value {
     text-align: right;
     margin-top: 2.5px;
-  }
-
-  &__request-icon {
-    margin-top: 25px;
   }
 
   &__body {

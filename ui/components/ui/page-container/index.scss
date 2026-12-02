@@ -156,26 +156,9 @@
     }
   }
 
-  &--full-width {
-    width: 100% !important;
-  }
-
-  &--full-height {
-    height: 100% !important;
-    max-height: initial !important;
-    min-height: initial !important;
-  }
-
   &__content {
     overflow-y: auto;
     flex: 1;
-  }
-
-  &__warning-container {
-    background: var(--color-error-muted);
-    padding: 20px;
-    display: flex;
-    align-items: flex-start;
   }
 
   &__warning-message {
@@ -184,11 +167,6 @@
 
   &__warning-title {
     font-weight: 500;
-  }
-
-  &__warning-icon {
-    padding-top: 5px;
-    color: var(--color-error-default);
   }
 }
 

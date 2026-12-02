@@ -61,32 +61,6 @@
   flex-flow: column;
   width: 100%;
 
-  &__title_wrapper {
-    display: flex;
-    flex-direction: row;
-    flex: 1;
-  }
-
-  &__title {
-    @include design-system.H5;
-
-    margin-bottom: 23px;
-    align-self: flex-start;
-    color: var(--color-text-muted);
-    font-weight: bold;
-    display: flex;
-    flex: 1;
-  }
-
-  &__device {
-    @include design-system.Paragraph;
-
-    margin-bottom: 23px;
-    align-self: flex-end;
-    color: var(--color-text-muted);
-    display: flex;
-  }
-
   &__item {
     @include design-system.Paragraph;
 
@@ -204,20 +178,5 @@
 
     color: var(--color-primary-default);
     cursor: pointer;
-  }
-}
-
-.switch-ledger-path-popover__content {
-  padding: 0 24px 48px 24px;
-}
-
-.switch-ledger-path-popover__footer {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  width: 100%;
-
-  button:first-of-type {
-    margin-right: 15px;
   }
 }
