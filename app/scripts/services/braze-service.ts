@@ -203,6 +203,15 @@ export class BrazeService {
     profileId: string,
     language: string | undefined,
   ): Promise<boolean> {
+    const snap = this.#messenger.call('SnapController:getSnap', BRAZE_SNAP_ID);
+    if (
+      !snap ||
+      snap.status === SnapStatus.Installing ||
+      snap.status === SnapStatus.Updating
+    ) {
+      return false;
+    }
+
     const result = (await this.#messenger.call('SnapController:handleRequest', {
       snapId: BRAZE_SNAP_ID,
       origin: ORIGIN_METAMASK,
@@ -226,7 +235,10 @@ export class BrazeService {
     if (!snap) {
       return true;
     }
-    if (snap.status === SnapStatus.Installing) {
+    if (
+      snap.status === SnapStatus.Installing ||
+      snap.status === SnapStatus.Updating
+    ) {
       return false;
     }
     this.#messenger.call('SnapController:clearSnapState', BRAZE_SNAP_ID, false);

@@ -372,25 +372,36 @@ describe('BrazeService', () => {
     expect(clearSnapState).toHaveBeenCalledTimes(2);
   });
 
-  it('defers clearing while snap is Installing and retries on snapUpdated', async () => {
-    const { clearSnapState, publishSnapEvent, setState } = setup({
+  it('defers identifying and clearing while snap is Installing or Updating and retries on snap event', async () => {
+    const installing = setup({
       ...eligibleState,
-      useExternalServices: false,
       snapStatus: SnapStatus.Installing,
     });
     await flush();
-    expect(clearSnapState).not.toHaveBeenCalled();
+    expect(installing.handleRequest).not.toHaveBeenCalled();
 
-    await publishSnapEvent(
+    installing.setState({ snapStatus: SnapStatus.Stopped });
+    await installing.publishSnapEvent('SnapController:snapInstalled');
+    expect(installing.handleRequest).toHaveBeenCalledTimes(1);
+
+    const updating = setup({
+      ...eligibleState,
+      useExternalServices: false,
+      snapStatus: SnapStatus.Updating,
+    });
+    await flush();
+    expect(updating.clearSnapState).not.toHaveBeenCalled();
+
+    await updating.publishSnapEvent(
       'SnapController:snapUpdated',
       'npm:@metamask/other-snap' as never,
-      SnapStatus.Installing,
+      SnapStatus.Updating,
     );
-    expect(clearSnapState).not.toHaveBeenCalled();
+    expect(updating.clearSnapState).not.toHaveBeenCalled();
 
-    setState({ snapStatus: SnapStatus.Stopped });
-    await publishSnapEvent('SnapController:snapUpdated');
-    expect(clearSnapState).toHaveBeenCalledTimes(1);
+    updating.setState({ snapStatus: SnapStatus.Stopped });
+    await updating.publishSnapEvent('SnapController:snapUpdated');
+    expect(updating.clearSnapState).toHaveBeenCalledTimes(1);
   });
 
   it('re-identifies on snapInstalled, profile changes, and locale changes', async () => {

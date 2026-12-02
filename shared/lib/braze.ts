@@ -57,9 +57,7 @@ export function getPrimaryCanonicalProfileId(
 /**
  * MetaMask locales whose language part is not their ISO 639-1 code.
  */
-const ISO_639_1_LANGUAGES: Record<string, string> = {
-  hn: 'hi',
-};
+const ISO_639_1_LANGUAGES = new Map<string, string>([['hn', 'hi']]);
 
 /**
  * The Braze user language for a MetaMask locale. Braze expects an ISO 639-1
@@ -70,7 +68,7 @@ const ISO_639_1_LANGUAGES: Record<string, string> = {
  */
 export function getBrazeLanguage(locale: string): string | undefined {
   const [language] = locale.split('_');
-  const code = ISO_639_1_LANGUAGES[language] ?? language;
+  const code = ISO_639_1_LANGUAGES.get(language) ?? language;
   return /^[a-z]{2}$/u.test(code) ? code : undefined;
 }
 
