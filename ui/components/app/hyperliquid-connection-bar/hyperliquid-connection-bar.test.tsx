@@ -14,6 +14,8 @@ import {
 import { mockAccountState } from '../perps/mocks';
 import HyperliquidConnectionBar from './hyperliquid-connection-bar';
 
+const COLLAPSED_STORAGE_KEY = 'metamask-hyperliquid-connection-bar-collapsed';
+
 const mockTrack = jest.fn();
 const mockTriggerDeposit = jest.fn();
 const mockUsePerpsDepositConfirmation = jest.fn((_options?: unknown) => ({
@@ -76,6 +78,7 @@ const renderBar = () => {
 describe('HyperliquidConnectionBar', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.removeItem(COLLAPSED_STORAGE_KEY);
   });
 
   it('shows the header and the Perps balance with both actions', () => {
@@ -84,6 +87,9 @@ describe('HyperliquidConnectionBar', () => {
     expect(getByTestId('hyperliquid-connection-bar-header')).toHaveTextContent(
       'Hyperliquid balance',
     );
+    expect(
+      getByTestId('perps-compact-balance-actions-total'),
+    ).toBeInTheDocument();
     expect(
       getByTestId('perps-compact-balance-actions-available'),
     ).toBeInTheDocument();
@@ -182,6 +188,59 @@ describe('HyperliquidConnectionBar', () => {
 
       expect(toggle).toHaveAttribute('aria-expanded', 'true');
       expect(content).toHaveAttribute('data-expanded', 'true');
+    });
+
+    it('remembers the bar state', () => {
+      const first = renderBar();
+
+      fireEvent.click(first.getByTestId('hyperliquid-connection-bar-toggle'));
+      first.unmount();
+
+      const second = renderBar();
+
+      expect(
+        second.getByTestId('hyperliquid-connection-bar-toggle'),
+      ).toHaveAttribute('aria-expanded', 'false');
+      expect(
+        second.getByTestId('hyperliquid-connection-bar-content'),
+      ).toHaveAttribute('data-expanded', 'false');
+    });
+
+    it('opens collapsed from the first render when it was left collapsed', () => {
+      localStorage.setItem(COLLAPSED_STORAGE_KEY, 'true');
+
+      const { getByTestId } = renderBar();
+
+      // Collapsed on mount, not collapsed by an effect after it, so the
+      // entrance animation is not followed by a collapse transition.
+      expect(getByTestId('hyperliquid-connection-bar-content')).toHaveAttribute(
+        'data-expanded',
+        'false',
+      );
+    });
+
+    it('still works when storage is unavailable', () => {
+      const getItem = jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation(() => {
+          throw new Error('denied');
+        });
+      const setItem = jest
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation(() => {
+          throw new Error('denied');
+        });
+
+      const { getByTestId } = renderBar();
+      fireEvent.click(getByTestId('hyperliquid-connection-bar-toggle'));
+
+      expect(getByTestId('hyperliquid-connection-bar-toggle')).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+
+      getItem.mockRestore();
+      setItem.mockRestore();
     });
   });
 });

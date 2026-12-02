@@ -21,6 +21,27 @@ import { usePerpsDepositConfirmation } from '../perps/hooks/usePerpsDepositConfi
 import { usePerpsWithdrawNavigation } from '../perps/hooks/usePerpsWithdrawNavigation';
 
 const GO_TO_AFTER_SUBMIT = `${PERPS_HOME_PAGE_ROUTE}?source=${PERPS_EVENT_VALUE.SOURCE.HYPERLIQUID_CONNECTION_BAR}`;
+const COLLAPSED_STORAGE_KEY = 'metamask-hyperliquid-connection-bar-collapsed';
+
+const readIsExpanded = (): boolean => {
+  try {
+    return localStorage.getItem(COLLAPSED_STORAGE_KEY) !== 'true';
+  } catch {
+    return true;
+  }
+};
+
+const writeIsExpanded = (isExpanded: boolean): void => {
+  try {
+    if (isExpanded) {
+      localStorage.removeItem(COLLAPSED_STORAGE_KEY);
+    } else {
+      localStorage.setItem(COLLAPSED_STORAGE_KEY, 'true');
+    }
+  } catch {
+    // Storage unavailable: the choice won't persist.
+  }
+};
 
 /**
  * Hyperliquid Connection Bar: the Perps balance with Add funds and Withdraw,
@@ -38,11 +59,13 @@ const HyperliquidConnectionBar = () => {
   const { trigger: triggerWithdraw } = usePerpsWithdrawNavigation({
     goToAfterSubmit: GO_TO_AFTER_SUBMIT,
   });
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(readIsExpanded);
 
   const handleToggle = useCallback(() => {
-    setIsExpanded((expanded) => !expanded);
-  }, []);
+    const nextIsExpanded = !isExpanded;
+    setIsExpanded(nextIsExpanded);
+    writeIsExpanded(nextIsExpanded);
+  }, [isExpanded]);
 
   return (
     <Box className="pointer-events-none -mt-6 overflow-hidden pt-6">
@@ -91,7 +114,7 @@ const HyperliquidConnectionBar = () => {
           data-expanded={isExpanded}
           data-testid="hyperliquid-connection-bar-content"
         >
-          <Box className="min-h-0 [overflow-clip-margin:4px] [overflow:clip]">
+          <Box className="min-h-0 min-w-0 [overflow-clip-margin:4px] [overflow:clip]">
             <Box paddingTop={2}>
               <PerpsMarketBalanceActions
                 variant="compact"
