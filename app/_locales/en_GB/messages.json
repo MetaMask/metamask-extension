@@ -5592,7 +5592,7 @@
     "message": "Confirm with your device or password manager"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Saved to this device"
+    "message": "Saved to your password manager."
   },
   "mfaIntroTitle": {
     "message": "Set up 2-step verification"
@@ -5724,6 +5724,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "These methods add protection to Money account transactions and to recovering your wallet."
+  },
+  "mfaSettingsOn": {
+    "message": "On"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Your other methods only work in the MetaMask mobile app. Remove your email from there."
@@ -6674,6 +6677,18 @@
   },
   "networkFeeExplanation": {
     "message": "Network fees depend on how busy the network is and how complex your transaction is."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "This fee is paid in $1 and taken from your swap, so you can swap without $2. Network fees depend on how busy the network is and how complex your transaction is.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "This fee is paid in $1 and taken from your swap, so you can swap without $2. It's $3% of what you'll receive. Swapping a larger amount lowers that share.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Network fees depend on how busy the network is and how complex your transaction is. This fee is $1% of what you'll receive. Swapping a larger amount lowers that share.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Network fee"
@@ -8936,10 +8951,6 @@
   "perpsTopMoversLosers": {
     "message": "Losers",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
-  },
-  "perpsTotalAndAvailableToTradeOrWithdraw": {
-    "message": "$1 total, $2 available to trade or withdraw",
-    "description": "Tooltip shown when hovering the Hyperliquid Connection Bar balance. $1 is the formatted total account balance and $2 is the formatted amount available to trade or withdraw."
   },
   "perpsTpslUpdateFailed": {
     "message": "Unable to update take profit/stop loss. Try again.",
