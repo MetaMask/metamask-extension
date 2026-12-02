@@ -25,6 +25,11 @@ import {
 } from '../../store/controller-actions/subscription-delegation-service';
 import { useDispatch } from '../../store/hooks';
 
+export enum StartMoneyAccountPlusSubscriptionResult {
+  Success = 'success',
+  AlreadySubscribed = 'alreadySubscribed',
+}
+
 /** Separates the read-only funding check from the consented subscription start. */
 export function useStartMoneyAccountPlusSubscription() {
   const dispatch = useDispatch();
@@ -46,12 +51,9 @@ export function useStartMoneyAccountPlusSubscription() {
 
   const refreshSubscriptions = useCallback(async () => {
     try {
-      const subscriptions = await dispatch(getSubscriptions());
+      return await dispatch(getSubscriptions());
+    } finally {
       await flushSubscriptionState();
-      return subscriptions;
-    } catch {
-      await flushSubscriptionState();
-      return undefined;
     }
   }, [dispatch, flushSubscriptionState]);
 
@@ -86,7 +88,7 @@ export function useStartMoneyAccountPlusSubscription() {
     async (
       recurringInterval: RecurringInterval,
       { useTestClock = false }: { useTestClock?: boolean } = {},
-    ): Promise<'success' | 'alreadySubscribed' | undefined> => {
+    ): Promise<StartMoneyAccountPlusSubscriptionResult | undefined> => {
       if (submissionInFlight.current) {
         return undefined;
       }
@@ -95,28 +97,30 @@ export function useStartMoneyAccountPlusSubscription() {
       setError(undefined);
       try {
         const payment = getPayment(recurringInterval);
-        // shortcut: core only blocks active statuses on start; drop this refresh once core blocks hub statuses.
+        // Core only blocks active statuses on start, so check the hub statuses
+        // on the server before every start. A failed refresh throws, so we never start blind.
         const subscriptions = await refreshSubscriptions();
         if (!Array.isArray(subscriptions)) {
           throw new Error('Unable to load Money Account Plus subscriptions');
         }
         if (findMoneyAccountPlusHubSubscription(subscriptions)) {
-          return 'alreadySubscribed';
+          return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         await startMoneyAccountPlusSubscription({
           ...payment,
           ...(useTestClock && canUseTestClock ? { useTestClock: true } : {}),
         });
         await flushSubscriptionState();
-        return 'success';
+        return StartMoneyAccountPlusSubscriptionResult.Success;
       } catch (startError) {
         if (
           startError instanceof Error &&
           startError.message ===
             SubscriptionControllerErrorMessage.UserAlreadySubscribed
         ) {
-          await refreshSubscriptions();
-          return 'alreadySubscribed';
+          // The subscription exists either way, so a failed refresh should not hide that.
+          await refreshSubscriptions().catch(() => undefined);
+          return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         setError(startError);
         throw startError;

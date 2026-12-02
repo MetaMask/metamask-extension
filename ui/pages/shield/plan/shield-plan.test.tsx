@@ -12,6 +12,7 @@ import {
 import * as environment from '../../../../shared/lib/environment';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../test/data/mock-state.json';
+import { tEn } from '../../../../test/lib/i18n-helpers';
 import { setPendingRedirectRoute } from '../../../store/actions';
 import type { TokenWithApprovalAmount } from '../../../hooks/subscription/useSubscriptionPricing';
 import ShieldPlan, { PaymentMethodValue } from './shield-plan';
@@ -117,7 +118,7 @@ describe('PaymentMethodValue', () => {
       configureMockStore([])(mockState),
     );
 
-    expect(getByText('Card')).toBeInTheDocument();
+    expect(getByText(tEn('shieldPlanCard'))).toBeInTheDocument();
   });
 
   it('shows the token symbol for crypto payments', () => {
