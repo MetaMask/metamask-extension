@@ -12,6 +12,7 @@ import type {
 } from '@metamask/controller-utils';
 import { type MessengerClientInitFunction } from '../types';
 import { type AssetsControllerInitMessenger } from '../messengers/assets/assets-controller-messenger';
+import type { OnboardingControllerState } from '../../controllers/onboarding';
 import {
   traceAsControllerCallback,
   TraceName,
@@ -134,8 +135,8 @@ function getIsOnboardingComplete(
 /**
  * Returns a getter for basic functionality (use external services) from preferences.
  * When true, token/price APIs are used; when false, only RPC is used.
- * Onboarding does not turn it off: it is true until the user disables
- * useExternalServices, which can only happen after onboarding.
+ * Also returns false during onboarding (before the user has completed setup),
+ * matching the behavior of the UI polling hooks (legacy assets polling).
  *
  * @param initMessenger - The initialization messenger.
  * @returns Getter that returns whether basic functionality is enabled (defaults to true on error).
@@ -145,6 +146,12 @@ function getIsBasicFunctionality(
 ): () => boolean {
   return (): boolean => {
     try {
+      const { completedOnboarding } = initMessenger.call(
+        'OnboardingController:getState',
+      );
+      if (!completedOnboarding) {
+        return false;
+      }
       const preferencesState = initMessenger.call(
         'PreferencesController:getState',
       ) as { useExternalServices?: boolean } | undefined;
@@ -281,9 +288,8 @@ export const AssetsControllerInit: MessengerClientInitFunction<
   // Detection polling starts only inside subscribe, so a live getter is not
   // enough to pick up a runtime toggle. The removed TokenDetectionController
   // restarted detection when this preference changed.
-  // Onboarding completion is deliberately not subscribed to: re-subscribing
-  // then makes AccountsApi poll immediately, before post-onboarding sync and
-  // discovery have settled, and the account refresh that follows fetches again.
+  // Also subscribe to OnboardingController:stateChange so that when onboarding
+  // completes, subscriptions are re-evaluated.
   // Mobile can pass a different implementation (e.g. Redux or app-specific listener).
   const subscribeToBasicFunctionalityChange = (
     onChange: (isBasic: boolean) => void,
@@ -294,6 +300,18 @@ export const AssetsControllerInit: MessengerClientInitFunction<
         onChange(isBasicFunctionality());
       },
       getAssetsSubscriptionPreferenceKey,
+    );
+    // When onboarding completes, re-evaluate basic functionality so price
+    // subscriptions start (or stay stopped) based on the current preference.
+    // This mirrors how legacy assets polling gates on completedOnboarding.
+    initMessenger.subscribe(
+      'OnboardingController:stateChange',
+      (completedOnboarding: boolean) => {
+        if (completedOnboarding) {
+          onChange(isBasicFunctionality());
+        }
+      },
+      (state: OnboardingControllerState) => state.completedOnboarding,
     );
   };
 
