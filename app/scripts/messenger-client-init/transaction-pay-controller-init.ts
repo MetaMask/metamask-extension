@@ -81,7 +81,6 @@ export const TransactionPayControllerInit: MessengerClientInitFunction<
         paymentOverrideRequest,
         initMessenger as PaymentOverrideMessenger,
       ),
-    infuraProjectId: request.infuraProjectId,
     messenger: controllerMessenger,
     state: persistedState.TransactionPayController,
   });
