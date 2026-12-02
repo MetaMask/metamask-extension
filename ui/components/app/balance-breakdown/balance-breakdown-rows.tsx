@@ -6,8 +6,10 @@ import {
 } from '@metamask/design-system-react';
 import {
   BALANCE_SLICE_ORDER,
-  getVisibleBalanceSliceKeys,
+  hasBalanceSliceValue,
   type BalanceBreakdown,
+  type BalanceSlice,
+  type BalanceSliceKey,
 } from '../../../../shared/lib/balance-breakdown';
 import { useMoneyAnalytics } from '../../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../../hooks/useTrackOnce';
@@ -17,6 +19,29 @@ import {
 } from '../../../pages/money/constants/money-events';
 import { BalanceBreakdownRow } from './balance-breakdown-row';
 import { useBalanceBreakdownNavigation } from './useBalanceBreakdownNavigation';
+
+/**
+ * Returns the slice keys that get a row under the hero, in display order. A
+ * row is shown when its slice is visible and it either has a non-zero value
+ * or failed to load. The Money row is always shown when Money is visible.
+ *
+ * @param slices - The slices keyed by slice key.
+ * @returns The visible slice keys in display order.
+ */
+export function getVisibleBalanceSliceKeys(
+  slices: Record<BalanceSliceKey, BalanceSlice>,
+): BalanceSliceKey[] {
+  return BALANCE_SLICE_ORDER.filter((key) => {
+    const slice = slices[key];
+    const hasBalance =
+      hasBalanceSliceValue[slice.status] && slice.valueFiat !== 0;
+
+    return (
+      slice.isVisible &&
+      (key === 'money' || hasBalance || slice.status === 'error')
+    );
+  });
+}
 
 export const BALANCE_BREAKDOWN_ROWS_TEST_ID = 'balance-breakdown-rows';
 

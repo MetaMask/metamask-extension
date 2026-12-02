@@ -1,12 +1,78 @@
 import { useMemo } from 'react';
-import {
-  getIsMoneySliceVisible,
-  getMoneySliceStatus,
-  type BalanceSlice,
-  type FiatConverter,
+import type {
+  BalanceSlice,
+  BalanceSliceStatus,
+  FiatConverter,
 } from '../../../shared/lib/balance-breakdown';
 import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
+
+/**
+ * Whether the Money slice is exposed. A user who cannot open a new Money
+ * account (for example a geo-blocked user) still sees an existing non-zero
+ * balance.
+ *
+ * @param params - The visibility inputs.
+ * @param params.isMoneyAccountAvailable - The Money feature flag is on and the
+ * user is eligible for Money.
+ * @param params.isMoneyAccountFeatureEnabled - The Money feature flag is on.
+ * @param params.hasMoneyAccount - The user has a Money account.
+ * @param params.hasNonZeroBalance - The Money account balance is known and
+ * non-zero.
+ * @returns Whether the Money slice is visible.
+ */
+export function getIsMoneySliceVisible({
+  isMoneyAccountAvailable,
+  isMoneyAccountFeatureEnabled,
+  hasMoneyAccount,
+  hasNonZeroBalance,
+}: {
+  isMoneyAccountAvailable: boolean;
+  isMoneyAccountFeatureEnabled: boolean;
+  hasMoneyAccount: boolean;
+  hasNonZeroBalance: boolean;
+}): boolean {
+  return (
+    isMoneyAccountAvailable ||
+    (isMoneyAccountFeatureEnabled && hasMoneyAccount && hasNonZeroBalance)
+  );
+}
+
+/**
+ * Status of the Money slice before currency conversion.
+ *
+ * @param params - The status inputs.
+ * @param params.isMoneyAccountVisible - Result of {@link getIsMoneySliceVisible}.
+ * @param params.hasMoneyAccount - The user has a Money account.
+ * @param params.isBalanceLoading - The Money balance is loading.
+ * @param params.isBalanceFetchError - The Money balance failed to load.
+ * @param params.hasTokenTotal - The Money balance is known.
+ * @returns The Money slice status.
+ */
+export function getMoneySliceStatus({
+  isMoneyAccountVisible,
+  hasMoneyAccount,
+  isBalanceLoading,
+  isBalanceFetchError,
+  hasTokenTotal,
+}: {
+  isMoneyAccountVisible: boolean;
+  hasMoneyAccount: boolean;
+  isBalanceLoading: boolean;
+  isBalanceFetchError: boolean;
+  hasTokenTotal: boolean;
+}): BalanceSliceStatus {
+  if (!isMoneyAccountVisible || !hasMoneyAccount) {
+    return 'ineligible';
+  }
+  if (isBalanceFetchError) {
+    return 'error';
+  }
+  if (isBalanceLoading || !hasTokenTotal) {
+    return 'loading';
+  }
+  return 'ready';
+}
 
 /**
  * The Money slice, with mobile's visibility and status rules.

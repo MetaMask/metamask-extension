@@ -2,7 +2,7 @@ import {
   createUsdToUserCurrencyConverter,
   getUsdToFiatConversionRate,
   resolveCurrencyRateEntry,
-} from './currency-conversion';
+} from './useUsdToUserCurrency';
 
 const mockRates = {
   ETH: { conversionRate: 2500, usdConversionRate: 2500 },

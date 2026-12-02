@@ -6,8 +6,9 @@ import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate
 import { tEn } from '../../../../test/lib/i18n-helpers';
 import {
   buildBalanceBreakdown,
-  createIneligibleBalanceSlice,
   type BalanceSlice,
+  type BalanceSliceKey,
+  type BalanceSliceStatus,
 } from '../../../../shared/lib/balance-breakdown';
 import {
   MetaMetricsEventCategory,
@@ -17,6 +18,7 @@ import {
   MONEY_HOME_ROUTE,
   PERPS_HOME_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
+import { createIneligibleBalanceSlice } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
 import { useMoneyAccountDeposit } from '../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAnalytics } from '../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../hooks/money/useMoneyAnalytics.mock';
@@ -41,6 +43,7 @@ import {
 import {
   BALANCE_BREAKDOWN_ROWS_TEST_ID,
   BalanceBreakdownRows,
+  getVisibleBalanceSliceKeys,
 } from './balance-breakdown-rows';
 
 const mockTrackEvent = jest.fn();
@@ -367,5 +370,71 @@ describe('BalanceBreakdownRows', () => {
     render();
 
     expect(mockMoneyAnalytics.trackComponentViewed).toHaveBeenCalledTimes(1);
+  });
+});
+
+function makeSlice(
+  key: BalanceSliceKey,
+  valueFiat: number,
+  status: BalanceSliceStatus = 'ready',
+  overrides: Partial<BalanceSlice> = {},
+): BalanceSlice {
+  return { key, isVisible: true, valueFiat, status, ...overrides };
+}
+
+function makeSlices(
+  overrides: Partial<Record<BalanceSliceKey, BalanceSlice>> = {},
+): Record<BalanceSliceKey, BalanceSlice> {
+  return {
+    tokens: makeSlice('tokens', 50_000),
+    money: makeSlice('money', 0),
+    perps: makeSlice('perps', 30_000),
+    predict: makeSlice('predict', 20_000),
+    defi: makeSlice('defi', 10_000),
+    ...overrides,
+  };
+}
+
+describe('getVisibleBalanceSliceKeys', () => {
+  it('returns visible slices with a value or an error, in display order', () => {
+    const keys = getVisibleBalanceSliceKeys(
+      makeSlices({
+        money: makeSlice('money', 0),
+        tokens: makeSlice('tokens', 10),
+        perps: makeSlice('perps', 0, 'error'),
+        predict: makeSlice('predict', 0),
+        defi: makeSlice('defi', 5, 'loading'),
+      }),
+    );
+
+    expect(keys).toStrictEqual(['money', 'tokens', 'perps']);
+  });
+
+  it('hides slices that are not visible, including Money', () => {
+    const keys = getVisibleBalanceSliceKeys(
+      makeSlices({
+        money: createIneligibleBalanceSlice('money'),
+        tokens: makeSlice('tokens', 10, 'ready', { isVisible: false }),
+        perps: createIneligibleBalanceSlice('perps'),
+        predict: createIneligibleBalanceSlice('predict'),
+        defi: createIneligibleBalanceSlice('defi'),
+      }),
+    );
+
+    expect(keys).toStrictEqual([]);
+  });
+
+  it('shows a partial slice with a value', () => {
+    const keys = getVisibleBalanceSliceKeys(
+      makeSlices({
+        money: createIneligibleBalanceSlice('money'),
+        tokens: makeSlice('tokens', 0),
+        perps: makeSlice('perps', 25, 'partial'),
+        predict: createIneligibleBalanceSlice('predict'),
+        defi: createIneligibleBalanceSlice('defi'),
+      }),
+    );
+
+    expect(keys).toStrictEqual(['perps']);
   });
 });

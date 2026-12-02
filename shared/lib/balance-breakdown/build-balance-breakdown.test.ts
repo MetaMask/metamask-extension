@@ -1,8 +1,4 @@
-import {
-  buildBalanceBreakdown,
-  createIneligibleBalanceSlice,
-  getVisibleBalanceSliceKeys,
-} from './build-balance-breakdown';
+import { buildBalanceBreakdown } from './build-balance-breakdown';
 import type {
   BalanceSlice,
   BalanceSliceKey,
@@ -16,6 +12,10 @@ function makeSlice(
   overrides: Partial<BalanceSlice> = {},
 ): BalanceSlice {
   return { key, isVisible: true, valueFiat, status, ...overrides };
+}
+
+function makeIneligibleSlice(key: BalanceSliceKey): BalanceSlice {
+  return makeSlice(key, 0, 'ineligible', { isVisible: false });
 }
 
 function makeSlices(
@@ -138,10 +138,10 @@ describe('buildBalanceBreakdown', () => {
   it('hero status is error when no slice has a value and one errored', () => {
     const { hero } = build({
       tokens: makeSlice('tokens', 0, 'error'),
-      money: createIneligibleBalanceSlice('money'),
-      perps: createIneligibleBalanceSlice('perps'),
-      predict: createIneligibleBalanceSlice('predict'),
-      defi: createIneligibleBalanceSlice('defi'),
+      money: makeIneligibleSlice('money'),
+      perps: makeIneligibleSlice('perps'),
+      predict: makeIneligibleSlice('predict'),
+      defi: makeIneligibleSlice('defi'),
     });
 
     expect(hero.status).toBe('error');
@@ -150,11 +150,11 @@ describe('buildBalanceBreakdown', () => {
 
   it('hero status is ineligible when every slice is ineligible', () => {
     const { hero } = build({
-      tokens: createIneligibleBalanceSlice('tokens'),
-      money: createIneligibleBalanceSlice('money'),
-      perps: createIneligibleBalanceSlice('perps'),
-      predict: createIneligibleBalanceSlice('predict'),
-      defi: createIneligibleBalanceSlice('defi'),
+      tokens: makeIneligibleSlice('tokens'),
+      money: makeIneligibleSlice('money'),
+      perps: makeIneligibleSlice('perps'),
+      predict: makeIneligibleSlice('predict'),
+      defi: makeIneligibleSlice('defi'),
     });
 
     expect(hero.status).toBe('ineligible');
@@ -213,60 +213,5 @@ describe('buildBalanceBreakdown', () => {
 
   it('returns no delta when neither tokens nor perps report a change', () => {
     expect(build().hero.delta).toBeUndefined();
-  });
-});
-
-describe('getVisibleBalanceSliceKeys', () => {
-  it('returns visible slices with a value or an error, in display order', () => {
-    const keys = getVisibleBalanceSliceKeys(
-      makeSlices({
-        money: makeSlice('money', 0),
-        tokens: makeSlice('tokens', 10),
-        perps: makeSlice('perps', 0, 'error'),
-        predict: makeSlice('predict', 0),
-        defi: makeSlice('defi', 5, 'loading'),
-      }),
-    );
-
-    expect(keys).toStrictEqual(['money', 'tokens', 'perps']);
-  });
-
-  it('hides slices that are not visible, including Money', () => {
-    const keys = getVisibleBalanceSliceKeys(
-      makeSlices({
-        money: createIneligibleBalanceSlice('money'),
-        tokens: makeSlice('tokens', 10, 'ready', { isVisible: false }),
-        perps: createIneligibleBalanceSlice('perps'),
-        predict: createIneligibleBalanceSlice('predict'),
-        defi: createIneligibleBalanceSlice('defi'),
-      }),
-    );
-
-    expect(keys).toStrictEqual([]);
-  });
-
-  it('shows a partial slice with a value', () => {
-    const keys = getVisibleBalanceSliceKeys(
-      makeSlices({
-        money: createIneligibleBalanceSlice('money'),
-        tokens: makeSlice('tokens', 0),
-        perps: makeSlice('perps', 25, 'partial'),
-        predict: createIneligibleBalanceSlice('predict'),
-        defi: createIneligibleBalanceSlice('defi'),
-      }),
-    );
-
-    expect(keys).toStrictEqual(['perps']);
-  });
-});
-
-describe('createIneligibleBalanceSlice', () => {
-  it('returns a hidden ineligible slice with no value', () => {
-    expect(createIneligibleBalanceSlice('predict')).toStrictEqual({
-      key: 'predict',
-      isVisible: false,
-      valueFiat: 0,
-      status: 'ineligible',
-    });
   });
 });

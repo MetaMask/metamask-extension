@@ -152,39 +152,3 @@ export function buildBalanceBreakdown({
     slices,
   };
 }
-
-/**
- * Returns the slice keys that get a row under the hero, in display order. A
- * row is shown when its slice is visible and it either has a non-zero value
- * or failed to load. The Money row is always shown when Money is visible.
- *
- * @param slices - The slices keyed by slice key.
- * @returns The visible slice keys in display order.
- */
-export function getVisibleBalanceSliceKeys(
-  slices: Record<BalanceSliceKey, BalanceSlice>,
-): BalanceSliceKey[] {
-  return BALANCE_SLICE_ORDER.filter((key) => {
-    const slice = slices[key];
-    const hasBalance =
-      hasBalanceSliceValue[slice.status] && slice.valueFiat !== 0;
-
-    return (
-      slice.isVisible &&
-      (key === 'money' || hasBalance || slice.status === 'error')
-    );
-  });
-}
-
-/**
- * Builds a slice that never contributes to the breakdown, for products a
- * client does not support.
- *
- * @param key - The slice key.
- * @returns An ineligible, hidden slice.
- */
-export function createIneligibleBalanceSlice(
-  key: BalanceSliceKey,
-): BalanceSlice {
-  return { key, isVisible: false, valueFiat: 0, status: 'ineligible' };
-}

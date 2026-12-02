@@ -9,7 +9,11 @@ import {
   selectPerpsInitializationState,
   selectPerpsPerpsBalances,
 } from '../../selectors/perps-controller';
-import { usePerpsSlice } from './usePerpsSlice';
+import {
+  getPerpsBaselineVenueIds,
+  getPerpsSliceStatus,
+  usePerpsSlice,
+} from './usePerpsSlice';
 
 jest.mock('react-redux', () => ({
   ...jest.requireActual('react-redux'),
@@ -158,5 +162,99 @@ describe('usePerpsSlice', () => {
     const { result } = renderHook(() => usePerpsSlice(identity));
 
     expect(result.current.value1dAgoFiat).toBe(700);
+  });
+});
+
+const PERPS_READY_INPUT = {
+  isEnabled: true,
+  hasAccount: true,
+  hasConnectionError: false,
+  isInitialLoading: false,
+  hasConvertedValue: true,
+  isPartial: false,
+};
+
+describe('getPerpsSliceStatus', () => {
+  it('is ineligible only when the feature flag is off', () => {
+    expect(
+      getPerpsSliceStatus({ ...PERPS_READY_INPUT, isEnabled: false }),
+    ).toBe('ineligible');
+  });
+
+  it('errors when there is no account and the connection failed', () => {
+    expect(
+      getPerpsSliceStatus({
+        ...PERPS_READY_INPUT,
+        hasAccount: false,
+        hasConnectionError: true,
+      }),
+    ).toBe('error');
+  });
+
+  it('keeps showing an existing account when the connection failed', () => {
+    expect(
+      getPerpsSliceStatus({ ...PERPS_READY_INPUT, hasConnectionError: true }),
+    ).toBe('ready');
+  });
+
+  it('is loading while the account is not available yet', () => {
+    expect(
+      getPerpsSliceStatus({ ...PERPS_READY_INPUT, isInitialLoading: true }),
+    ).toBe('loading');
+    expect(
+      getPerpsSliceStatus({ ...PERPS_READY_INPUT, hasAccount: false }),
+    ).toBe('loading');
+  });
+
+  it('errors when the total cannot be converted', () => {
+    expect(
+      getPerpsSliceStatus({ ...PERPS_READY_INPUT, hasConvertedValue: false }),
+    ).toBe('error');
+  });
+
+  it('is partial when a venue failed to report', () => {
+    expect(getPerpsSliceStatus({ ...PERPS_READY_INPUT, isPartial: true })).toBe(
+      'partial',
+    );
+  });
+
+  it('is ready otherwise', () => {
+    expect(getPerpsSliceStatus(PERPS_READY_INPUT)).toBe('ready');
+  });
+});
+
+describe('getPerpsBaselineVenueIds', () => {
+  it('returns no venues without an account', () => {
+    expect(getPerpsBaselineVenueIds(null, 'hyperliquid')).toStrictEqual([]);
+    expect(getPerpsBaselineVenueIds(undefined, 'hyperliquid')).toStrictEqual(
+      [],
+    );
+  });
+
+  it('returns only available venues in aggregated mode', () => {
+    expect(
+      getPerpsBaselineVenueIds(
+        {
+          providerStates: {
+            hyperliquid: { status: 'available' },
+            lighter: { status: 'unavailable' },
+            other: { status: 'pending' },
+          },
+        },
+        'hyperliquid',
+      ),
+    ).toStrictEqual(['hyperliquid']);
+  });
+
+  it('returns the account venue in direct mode', () => {
+    expect(
+      getPerpsBaselineVenueIds({ providerId: 'lighter' }, 'hyperliquid'),
+    ).toStrictEqual(['lighter']);
+  });
+
+  it('falls back to the provided venue when the account has none', () => {
+    expect(getPerpsBaselineVenueIds({}, 'hyperliquid')).toStrictEqual([
+      'hyperliquid',
+    ]);
   });
 });
