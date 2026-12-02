@@ -26,6 +26,7 @@ import {
   getAccountTree,
   getSelectedAccountGroup,
 } from '../../../selectors/multichain-accounts/account-tree';
+import type { AccountListLocationState } from '../../../pages/multichain-accounts/account-list/account-list.types';
 import { SideNavAccountCell } from './side-nav-account-cell';
 
 // The "Accounts" section of the side navigation: a header with search/manage/add
@@ -75,7 +76,8 @@ export const SideNavAccounts = () => {
   );
 
   const handleManageClick = useCallback(() => {
-    navigate(ACCOUNT_LIST_PAGE_ROUTE);
+    const state: AccountListLocationState = { editMode: true };
+    navigate(ACCOUNT_LIST_PAGE_ROUTE, { state });
   }, [navigate]);
 
   const handleAddClick = useCallback(() => {
