@@ -1,5 +1,4 @@
-import { MUSD_TOKEN_ADDRESS } from '@metamask/money-account-utils';
-import { CaipAssetType, Hex, Json } from '@metamask/utils';
+import { Hex, Json } from '@metamask/utils';
 import {
   TransactionMeta,
   TransactionType,
@@ -12,7 +11,6 @@ import {
   TransactionPayStrategy,
   TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
-import { CHAIN_IDS } from '../../../../../../shared/constants/network';
 import {
   getMockConfirmState,
   getMockConfirmStateForTransaction,
@@ -142,6 +140,16 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
+  it('returns no alerts if a dummy no-op quote is available', () => {
+    useTransactionPayQuotesMock.mockReturnValue([
+      { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
+    ]);
+
+    const { result } = runHook();
+
+    expect(result.current).toStrictEqual([]);
+  });
+
   it('returns no alerts if quotes loading', () => {
     useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
@@ -162,7 +170,8 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
-  it('returns no alerts if no source amounts', () => {
+  it('returns no alerts when required amount is not positive', () => {
+    useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(false);
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
 
     const { result } = runHook();
@@ -170,16 +179,11 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
-  it('returns alert for moneyAccountDeposit when source amounts are missing', () => {
+  it('returns alert when pay token selected, positive required amount, and quotes are missing without source amounts', () => {
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
     useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(true);
 
-    const transaction = {
-      ...genUnapprovedContractInteractionConfirmation(),
-      type: TransactionType.moneyAccountDeposit,
-    } as TransactionMeta;
-
-    const { result } = runHook(getMockConfirmStateForTransaction(transaction));
+    const { result } = runHook();
 
     expect(result.current).toStrictEqual([
       expect.objectContaining({
@@ -299,118 +303,6 @@ describe('useNoPayTokenQuotesAlert', () => {
 
     it('returns no alert when an executable quote is ready', () => {
       const { result } = runHook(getPerpsWithdrawState());
-
-      expect(result.current).toStrictEqual([]);
-    });
-  });
-
-  describe('Money Account withdrawal', () => {
-    const POLYGON_POL_TOKEN = {
-      assetId: 'eip155:137/slip44:966' as CaipAssetType,
-    } as TransactionPaymentToken;
-
-    const MONAD_MUSD_TOKEN = {
-      assetId: `eip155:143/erc20:${MUSD_TOKEN_ADDRESS}` as CaipAssetType,
-    } as TransactionPaymentToken;
-
-    function getMoneyAccountWithdrawState() {
-      const transaction = {
-        ...genUnapprovedContractInteractionConfirmation({
-          chainId: CHAIN_IDS.MONAD,
-        }),
-        type: TransactionType.batch,
-        nestedTransactions: [
-          { type: TransactionType.moneyAccountWithdraw },
-          {
-            to: MUSD_TOKEN_ADDRESS,
-            type: TransactionType.tokenMethodTransfer,
-          },
-        ],
-      } as unknown as TransactionMeta;
-
-      return getMockConfirmStateForTransaction(transaction);
-    }
-
-    it('returns an alert when withdrawing to another token or chain without an executable quote', () => {
-      useTransactionPayTokenMock.mockReturnValue({
-        payToken: POLYGON_POL_TOKEN,
-        isNative: false,
-        setPayToken: jest.fn(),
-      });
-      useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
-      useTransactionPayQuotesMock.mockReturnValue([
-        { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
-      ]);
-      useTransactionPayHasExecutableQuoteMock.mockReturnValue(false);
-
-      const { result } = runHook(getMoneyAccountWithdrawState());
-
-      expect(result.current).toStrictEqual([
-        expect.objectContaining({
-          key: AlertsName.NoPayTokenQuotes,
-          reason: 'No quotes',
-          isBlocking: true,
-        }),
-      ]);
-    });
-
-    it('returns no alert while quotes are pending for a quoted withdrawal', () => {
-      useTransactionPayTokenMock.mockReturnValue({
-        payToken: POLYGON_POL_TOKEN,
-        isNative: false,
-        setPayToken: jest.fn(),
-      });
-      useIsTransactionPayQuotePendingMock.mockReturnValue(true);
-      useTransactionPayHasExecutableQuoteMock.mockReturnValue(false);
-
-      const { result } = runHook(getMoneyAccountWithdrawState());
-
-      expect(result.current).toStrictEqual([]);
-    });
-
-    it('returns no alert when an executable quote is ready for a quoted withdrawal', () => {
-      useTransactionPayTokenMock.mockReturnValue({
-        payToken: POLYGON_POL_TOKEN,
-        isNative: false,
-        setPayToken: jest.fn(),
-      });
-      useTransactionPayQuotesMock.mockReturnValue([
-        { strategy: TransactionPayStrategy.Relay } as TransactionPayQuote<Json>,
-      ]);
-      useTransactionPayHasExecutableQuoteMock.mockReturnValue(true);
-
-      const { result } = runHook(getMoneyAccountWithdrawState());
-
-      expect(result.current).toStrictEqual([]);
-    });
-
-    it('returns no alert for a direct same-chain mUSD withdrawal without an executable quote', () => {
-      useTransactionPayTokenMock.mockReturnValue({
-        payToken: MONAD_MUSD_TOKEN,
-        isNative: false,
-        setPayToken: jest.fn(),
-      });
-      useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
-      useTransactionPayQuotesMock.mockReturnValue([
-        { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
-      ]);
-      useTransactionPayHasExecutableQuoteMock.mockReturnValue(false);
-
-      const { result } = runHook(getMoneyAccountWithdrawState());
-
-      expect(result.current).toStrictEqual([]);
-    });
-
-    it('returns no alert when no payment token is selected', () => {
-      useTransactionPayTokenMock.mockReturnValue({
-        payToken: undefined,
-        isNative: false,
-        setPayToken: jest.fn(),
-      });
-      useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
-      useTransactionPayHasExecutableQuoteMock.mockReturnValue(false);
-
-      const { result } = runHook(getMoneyAccountWithdrawState());
 
       expect(result.current).toStrictEqual([]);
     });

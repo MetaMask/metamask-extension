@@ -1,6 +1,3 @@
-import { Interface } from '@ethersproject/abi';
-import { abiERC20 } from '@metamask/metamask-eth-abis';
-import { MUSD_TOKEN_ADDRESS } from '@metamask/money-account-utils';
 import {
   TransactionMeta,
   TransactionType,
@@ -9,9 +6,11 @@ import {
   PublishBatchHookRequest,
   PublishBatchHookTransaction,
 } from '@metamask/transaction-controller';
-import { TransactionPayPublishHook } from '@metamask/transaction-pay-controller';
-import type { CaipAssetType, Hex } from '@metamask/utils';
-import { CHAIN_IDS } from '../../../../../shared/constants/network';
+import {
+  TransactionPayPublishHook,
+  TransactionPayStrategy,
+} from '@metamask/transaction-pay-controller';
+import type { Hex } from '@metamask/utils';
 import {
   createCacheKey,
   ResultType,
@@ -27,7 +26,13 @@ import {
 } from '.';
 
 jest.mock('@metamask/transaction-controller');
-jest.mock('@metamask/transaction-pay-controller');
+jest.mock('@metamask/transaction-pay-controller', () => ({
+  TransactionPayPublishHook: jest.fn(),
+  TransactionPayStrategy: {
+    None: 'none',
+    Relay: 'relay',
+  },
+}));
 jest.mock('../../smart-transaction/smart-transactions');
 jest.mock('../sentinel-api');
 jest.mock('./delegation-7702-publish');
@@ -657,69 +662,7 @@ describe('Transaction Controller Hooks', () => {
       expect(result).toBeDefined();
     });
 
-    it('throws and skips Delegation7702PublishHook for a Money Account self-transfer withdrawal without Pay publish', async () => {
-      const moneyAccountAddress =
-        '0x1111111111111111111111111111111111111111' as Hex;
-      const transferData = new Interface(abiERC20).encodeFunctionData(
-        'transfer',
-        [moneyAccountAddress, '1000000'],
-      ) as Hex;
-
-      const delegation7702HookFn: jest.MockedFn<PublishHook> = jest.fn();
-      jest.mocked(Delegation7702PublishHook).mockImplementation(
-        () =>
-          ({
-            getHook: () => delegation7702HookFn,
-          }) as unknown as Delegation7702PublishHook,
-      );
-
-      const messenger = buildMockMessenger();
-      (messenger.call as jest.Mock).mockImplementation((action: string) => {
-        if (action === 'KeyringController:getKeyringForAccount') {
-          return { type: 'HD Key Tree' };
-        }
-        return undefined;
-      });
-
-      const request = buildMockRequest({ messenger });
-      const { publish } = getTransactionControllerHooks(request);
-
-      const withdrawTx: TransactionMeta = {
-        ...mockTransactionMeta,
-        chainId: CHAIN_IDS.MONAD,
-        isExternalSign: true,
-        type: TransactionType.batch,
-        txParams: { from: moneyAccountAddress },
-        nestedTransactions: [
-          {
-            to: '0x3333333333333333333333333333333333333333',
-            data: '0xabcd1234',
-            type: TransactionType.moneyAccountWithdraw,
-          },
-          {
-            to: MUSD_TOKEN_ADDRESS,
-            data: transferData,
-            type: TransactionType.tokenMethodTransfer,
-          },
-        ],
-      };
-
-      await expect(publish?.(withdrawTx)).rejects.toThrow(
-        'MetaMask Pay: Cannot publish Money Account self-transfer withdrawal without an executable quote',
-      );
-      expect(delegation7702HookFn).not.toHaveBeenCalled();
-    });
-
-    it('throws and skips Delegation7702PublishHook for a quoted Money Account withdrawal without Pay publish', async () => {
-      const moneyAccountAddress =
-        '0x1111111111111111111111111111111111111111' as Hex;
-      const recipientAddress =
-        '0x2222222222222222222222222222222222222222' as Hex;
-      const transferData = new Interface(abiERC20).encodeFunctionData(
-        'transfer',
-        [recipientAddress, '1000000'],
-      ) as Hex;
-
+    it('throws and skips Delegation7702PublishHook when a payment token is selected without a quote', async () => {
       const delegation7702HookFn: jest.MockedFn<PublishHook> = jest.fn();
       jest.mocked(Delegation7702PublishHook).mockImplementation(
         () =>
@@ -734,9 +677,8 @@ describe('Transaction Controller Hooks', () => {
           return {
             transactionData: {
               [mockTransactionMeta.id]: {
-                paymentToken: {
-                  assetId: 'eip155:137/slip44:966' as CaipAssetType,
-                },
+                paymentToken: { assetId: 'eip155:1/erc20:0x1' },
+                quotes: [],
               },
             },
           };
@@ -750,42 +692,18 @@ describe('Transaction Controller Hooks', () => {
       const request = buildMockRequest({ messenger });
       const { publish } = getTransactionControllerHooks(request);
 
-      const withdrawTx: TransactionMeta = {
-        ...mockTransactionMeta,
-        chainId: CHAIN_IDS.MONAD,
-        isExternalSign: true,
-        type: TransactionType.batch,
-        txParams: { from: moneyAccountAddress },
-        nestedTransactions: [
-          {
-            to: '0x3333333333333333333333333333333333333333',
-            data: '0xabcd1234',
-            type: TransactionType.moneyAccountWithdraw,
-          },
-          {
-            to: MUSD_TOKEN_ADDRESS,
-            data: transferData,
-            type: TransactionType.tokenMethodTransfer,
-          },
-        ],
-      };
-
-      await expect(publish?.(withdrawTx)).rejects.toThrow(
-        'MetaMask Pay: Cannot publish quoted Money Account withdrawal without an executable quote',
+      await expect(
+        publish?.({
+          ...mockTransactionMeta,
+          isExternalSign: true,
+        } as TransactionMeta),
+      ).rejects.toThrow(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
       );
       expect(delegation7702HookFn).not.toHaveBeenCalled();
     });
 
-    it('allows a direct same-chain mUSD Money Account withdrawal to publish via Delegation7702PublishHook', async () => {
-      const moneyAccountAddress =
-        '0x1111111111111111111111111111111111111111' as Hex;
-      const recipientAddress =
-        '0x2222222222222222222222222222222222222222' as Hex;
-      const transferData = new Interface(abiERC20).encodeFunctionData(
-        'transfer',
-        [recipientAddress, '1000000'],
-      ) as Hex;
-
+    it('allows Delegation7702PublishHook when a dummy no-op quote is present', async () => {
       const delegation7702HookFn: jest.MockedFn<PublishHook> = jest
         .fn()
         .mockResolvedValue({ transactionHash: '0xdirectHash' });
@@ -802,10 +720,8 @@ describe('Transaction Controller Hooks', () => {
           return {
             transactionData: {
               [mockTransactionMeta.id]: {
-                paymentToken: {
-                  assetId:
-                    `eip155:143/erc20:${MUSD_TOKEN_ADDRESS}` as CaipAssetType,
-                },
+                paymentToken: { assetId: 'eip155:1/erc20:0x1' },
+                quotes: [{ strategy: TransactionPayStrategy.None }],
               },
             },
           };
@@ -819,68 +735,13 @@ describe('Transaction Controller Hooks', () => {
       const request = buildMockRequest({ messenger });
       const { publish } = getTransactionControllerHooks(request);
 
-      const withdrawTx: TransactionMeta = {
+      const result = await publish?.({
         ...mockTransactionMeta,
-        chainId: CHAIN_IDS.MONAD,
         isExternalSign: true,
-        type: TransactionType.batch,
-        txParams: { from: moneyAccountAddress },
-        nestedTransactions: [
-          {
-            to: '0x3333333333333333333333333333333333333333',
-            data: '0xabcd1234',
-            type: TransactionType.moneyAccountWithdraw,
-          },
-          {
-            to: MUSD_TOKEN_ADDRESS,
-            data: transferData,
-            type: TransactionType.tokenMethodTransfer,
-          },
-        ],
-      };
-
-      const result = await publish?.(withdrawTx);
+      } as TransactionMeta);
 
       expect(delegation7702HookFn).toHaveBeenCalledTimes(1);
       expect(result).toStrictEqual({ transactionHash: '0xdirectHash' });
-    });
-
-    it('returns Pay publish result for a self-transfer Money Account withdrawal when Pay succeeds', async () => {
-      const moneyAccountAddress =
-        '0x1111111111111111111111111111111111111111' as Hex;
-      const transferData = new Interface(abiERC20).encodeFunctionData(
-        'transfer',
-        [moneyAccountAddress, '1000000'],
-      ) as Hex;
-
-      payHookMock.mockResolvedValue({ transactionHash: '0xpayBridgeHash' });
-
-      const request = buildMockRequest();
-      const { publish } = getTransactionControllerHooks(request);
-
-      const withdrawTx: TransactionMeta = {
-        ...mockTransactionMeta,
-        chainId: CHAIN_IDS.MONAD,
-        isExternalSign: true,
-        type: TransactionType.batch,
-        txParams: { from: moneyAccountAddress },
-        nestedTransactions: [
-          {
-            to: '0x3333333333333333333333333333333333333333',
-            data: '0xabcd1234',
-            type: TransactionType.moneyAccountWithdraw,
-          },
-          {
-            to: MUSD_TOKEN_ADDRESS,
-            data: transferData,
-            type: TransactionType.tokenMethodTransfer,
-          },
-        ],
-      };
-
-      const result = await publish?.(withdrawTx);
-
-      expect(result).toStrictEqual({ transactionHash: '0xpayBridgeHash' });
     });
   });
 

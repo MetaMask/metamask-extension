@@ -1,13 +1,13 @@
 import React from 'react';
 import { act, fireEvent } from '@testing-library/react';
-import { MUSD_TOKEN_ADDRESS } from '@metamask/money-account-utils';
 import { TransactionType } from '@metamask/transaction-controller';
 import {
   PaymentOverride,
+  type TransactionPayQuote,
+  TransactionPayStrategy,
   type TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
-import type { CaipAssetType } from '@metamask/utils';
-import { CHAIN_IDS } from '../../../../../../shared/constants/network';
+import type { Json } from '@metamask/utils';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
@@ -21,6 +21,7 @@ import {
   useIsTransactionPayQuotePending,
   useTransactionPayHasExecutableQuote,
   useTransactionPayPrimaryRequiredToken,
+  useTransactionPayQuotes,
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
 import { useTransactionPayToken } from '../../../hooks/pay/useTransactionPayToken';
@@ -96,6 +97,7 @@ function render({
   }[],
   pathname,
   isMoneyAccountPayEnabled = false,
+  isPostQuoteWithdrawEnabled = false,
   quotes,
   isAmountPending = false,
   paymentOverride,
@@ -117,6 +119,7 @@ function render({
   }[];
   pathname?: string;
   isMoneyAccountPayEnabled?: boolean;
+  isPostQuoteWithdrawEnabled?: boolean;
   isAmountPending?: boolean;
   paymentOverride?: PaymentOverride;
   quotes?: {
@@ -142,6 +145,14 @@ function render({
             perpsDeposit: isMoneyAccountPayEnabled,
           },
         },
+        ...(isPostQuoteWithdrawEnabled
+          ? {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              confirmations_pay_post_quote: {
+                moneyAccountWithdraw: { enabled: true },
+              },
+            }
+          : {}),
       },
       ...(quotes || paymentOverride
         ? {
@@ -177,6 +188,11 @@ describe('<SingleActionFooter />', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(false);
+    jest
+      .mocked(useTransactionPayQuotes)
+      .mockReturnValue([
+        { strategy: TransactionPayStrategy.Relay } as TransactionPayQuote<Json>,
+      ]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(true);
     jest.mocked(useTransactionPayTotals).mockReturnValue(undefined);
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue(undefined);
@@ -644,119 +660,112 @@ describe('<SingleActionFooter />', () => {
     expect(button).not.toHaveAttribute('aria-busy', 'true');
   });
 
-  it('disables Send for a quoted Money Account withdraw without an executable quote', () => {
-    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
-    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
-    jest.mocked(useTransactionPayToken).mockReturnValue({
-      payToken: {
-        assetId: 'eip155:137/slip44:966' as CaipAssetType,
-        symbol: 'POL',
-      } as TransactionPaymentToken,
-      setPayToken: jest.fn(),
+  it('disables confirm when no quote is available', () => {
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+
+    const { getByTestId } = render({
+      confirmation: genPerpsDeposit(),
     });
-
-    const withdraw = {
-      ...genMoneyAccountWithdraw(),
-      chainId: CHAIN_IDS.MONAD,
-    };
-
-    const { getByTestId } = render({ confirmation: withdraw });
 
     expect(getByTestId('confirm-footer-button')).toBeDisabled();
   });
 
-  it('shows loading on Send for a quoted Money Account withdraw while quote is pending', () => {
+  it('enables confirm when a dummy no-op quote is available', () => {
+    jest
+      .mocked(useTransactionPayQuotes)
+      .mockReturnValue([
+        { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
+      ]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+
+    const { getByTestId } = render({
+      confirmation: genPerpsDeposit(),
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeEnabled();
+  });
+
+  it('disables Send for a post-quote withdraw without a quote', () => {
+    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeDisabled();
+  });
+
+  it('shows loading on Send for a post-quote withdraw while quote is pending', () => {
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
     jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(true);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
     jest
       .mocked(useTransactionPayPrimaryRequiredToken)
       .mockReturnValue(undefined);
-    jest.mocked(useTransactionPayToken).mockReturnValue({
-      payToken: {
-        assetId: 'eip155:137/slip44:966' as CaipAssetType,
-        symbol: 'POL',
-      } as TransactionPaymentToken,
-      setPayToken: jest.fn(),
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
     });
-
-    const withdraw = {
-      ...genMoneyAccountWithdraw(),
-      chainId: CHAIN_IDS.MONAD,
-    };
-
-    const { getByTestId } = render({ confirmation: withdraw });
 
     const button = getByTestId('confirm-footer-button');
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('does not show loading on Send for a quoted Money Account withdraw before an amount is entered', () => {
+  it('does not show loading on Send for a post-quote withdraw before an amount is entered', () => {
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('0');
     jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(true);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
     jest
       .mocked(useTransactionPayPrimaryRequiredToken)
       .mockReturnValue(undefined);
-    jest.mocked(useTransactionPayToken).mockReturnValue({
-      payToken: {
-        assetId: 'eip155:137/slip44:966' as CaipAssetType,
-        symbol: 'POL',
-      } as TransactionPaymentToken,
-      setPayToken: jest.fn(),
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
     });
-
-    const withdraw = {
-      ...genMoneyAccountWithdraw(),
-      chainId: CHAIN_IDS.MONAD,
-    };
-
-    const { getByTestId } = render({ confirmation: withdraw });
 
     const button = getByTestId('confirm-footer-button');
     expect(button).toBeDisabled();
     expect(button).not.toHaveAttribute('aria-busy', 'true');
   });
 
-  it('enables Send for a quoted Money Account withdraw once an executable quote is ready', () => {
+  it('enables Send for a post-quote withdraw with an executable quote', () => {
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest
+      .mocked(useTransactionPayQuotes)
+      .mockReturnValue([
+        { strategy: TransactionPayStrategy.Relay } as TransactionPayQuote<Json>,
+      ]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(true);
-    jest.mocked(useTransactionPayToken).mockReturnValue({
-      payToken: {
-        assetId: 'eip155:137/slip44:966' as CaipAssetType,
-        symbol: 'POL',
-      } as TransactionPaymentToken,
-      setPayToken: jest.fn(),
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
     });
-
-    const withdraw = {
-      ...genMoneyAccountWithdraw(),
-      chainId: CHAIN_IDS.MONAD,
-    };
-
-    const { getByTestId } = render({ confirmation: withdraw });
 
     expect(getByTestId('confirm-footer-button')).toBeEnabled();
   });
 
-  it('enables Send for a direct same-chain mUSD Money Account withdraw without an executable quote', () => {
+  it('enables Send for a post-quote withdraw with a dummy no-op quote', () => {
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest
+      .mocked(useTransactionPayQuotes)
+      .mockReturnValue([
+        { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
+      ]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
-    jest.mocked(useTransactionPayToken).mockReturnValue({
-      payToken: {
-        assetId: `eip155:143/erc20:${MUSD_TOKEN_ADDRESS}` as CaipAssetType,
-        symbol: 'mUSD',
-      } as TransactionPaymentToken,
-      setPayToken: jest.fn(),
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
     });
-
-    const withdraw = {
-      ...genMoneyAccountWithdraw(),
-      chainId: CHAIN_IDS.MONAD,
-    };
-
-    const { getByTestId } = render({ confirmation: withdraw });
 
     expect(getByTestId('confirm-footer-button')).toBeEnabled();
   });
