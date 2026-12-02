@@ -9,8 +9,8 @@ either side changes.
 
 The Segment `userId` is the MetaMetrics analytics ID. It is not Braze's
 `external_id`. Braze identifies users by the primary SRP's Profile Sync
-canonical profile ID, which is the same ID Mobile and the extension's Braze SDK
-use (see [`app/braze/braze.md`](../../../braze/braze.md)).
+canonical profile ID, which is the same ID Mobile and the extension's Braze
+service (`BrazeService`) use.
 
 The extension sends the canonical profile ID as follows:
 
@@ -45,14 +45,6 @@ merges, which this integration does not use, and page calls are not forwarded.
 The existence filters keep events without a Braze identity out of Braze.
 `Metrics Opt Out` still carries the canonical profile ID, because it is sent to
 Segment to record the decision, so it needs its own exclusion.
-
-## Braze SDK
-
-The Braze SDK runs in the offscreen document (MV3) or background page (MV2). It
-only calls `changeUser` with the same external ID, which starts Braze sessions.
-It sends no custom events or attributes, so Cloud Mode is the only path for
-both. If the SDK starts logging events, do not forward the
-same events through Cloud Mode, or Braze will ingest them twice.
 
 ## Data deletion
 
