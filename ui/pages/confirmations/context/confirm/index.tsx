@@ -9,7 +9,7 @@ import React, {
   useState,
 } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 
 import { usePrevious } from '../../../../hooks/usePrevious';
@@ -36,6 +36,11 @@ export type ConfirmContextType = {
    * the URL on mount, with `goBackTo`.
    */
   goBackAction?: ConfirmationGoBackAction;
+  /**
+   * In-app route to show on exit after a submit or removal. Back still uses
+   * `goBackTo`, as does the fallback when omitted.
+   */
+  goToAfterSubmit?: string;
   /**
    * Call before triggering a navigation elsewhere (e.g. navigating back to
    * the Send page) to prevent the auto-exit effect below from racing it with
@@ -68,10 +73,21 @@ export const ConfirmContextProvider = ({
   /** Test hook for a confirmation that opens with a typed amount still pending. */
   initialIsAmountPending?: boolean;
 }>) => {
-  const { goBackTo: goBackFromUrl, goBackAction: goBackActionFromUrl } =
-    useConfirmationNavigationOptions();
+  const {
+    goBackTo: goBackFromUrl,
+    goBackAction: goBackActionFromUrl,
+    goToAfterSubmit: goToAfterSubmitFromUrl,
+  } = useConfirmationNavigationOptions();
   const [goBackTo] = useState(goBackFromUrl);
   const [goBackAction] = useState(goBackActionFromUrl);
+  // `goToAfterSubmit` should only apply to the confirmation that this provider
+  // opened on. This is the same as the confirmationId provided to the provider.
+  const { id: routeConfirmationId } = useParams<{ id: string }>();
+  const [{ goToAfterSubmit, confirmationId: goToAfterSubmitOwnerId }] =
+    useState(() => ({
+      goToAfterSubmit: goToAfterSubmitFromUrl,
+      confirmationId: confirmationId ?? routeConfirmationId,
+    }));
   const { key: locationKey } = useLocation();
   const [isScrollToBottomCompleted, setIsScrollToBottomCompleted] =
     useState(true);
@@ -125,6 +141,10 @@ export const ConfirmContextProvider = ({
       navigateConfirmationExit(navigate, {
         goBackTo,
         goBackAction,
+        goToAfterSubmit:
+          previousConfirmation?.id === goToAfterSubmitOwnerId
+            ? goToAfterSubmit
+            : undefined,
         locationKey,
       });
     }
@@ -135,6 +155,8 @@ export const ConfirmContextProvider = ({
     navigate,
     goBackTo,
     goBackAction,
+    goToAfterSubmit,
+    goToAfterSubmitOwnerId,
     locationKey,
     isHardwareWalletErrorModalVisible,
   ]);
@@ -147,6 +169,7 @@ export const ConfirmContextProvider = ({
       setIsScrollToBottomCompleted,
       goBackTo,
       goBackAction,
+      goToAfterSubmit,
       suppressAutoExit,
       isAmountPending,
       setIsAmountPending,
@@ -158,6 +181,7 @@ export const ConfirmContextProvider = ({
       setIsScrollToBottomCompleted,
       goBackTo,
       goBackAction,
+      goToAfterSubmit,
       suppressAutoExit,
       isAmountPending,
       setIsAmountPending,
@@ -186,6 +210,7 @@ export const useConfirmContext = <CurrentConfirmation = Confirmation>() => {
     setIsScrollToBottomCompleted: (isScrollToBottomCompleted: boolean) => void;
     goBackTo: string | undefined;
     goBackAction?: ConfirmationGoBackAction;
+    goToAfterSubmit?: string;
     suppressAutoExit: () => void;
     isAmountPending: boolean;
     setIsAmountPending: (isAmountPending: boolean) => void;
