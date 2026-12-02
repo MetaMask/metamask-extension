@@ -16,7 +16,7 @@ export type SplitNumericString = {
  *   so `5METH` or `5 1INCH` keep their ticker in the suffix.
  */
 const NUMERIC_RUN_PATTERN =
-  /\d+(?:(?:[.,](?:\d|[\u2080-\u2089])*)|(?:[ '\u00A0\u2019\u202F]\d{3}))*(?:[KMBT](?![A-Za-z]))?/u;
+  /\d+(?:[.,][\d\u2080-\u2089]*|[ '\u00A0\u2019\u202F]\d{3})*(?:[KMBT](?![A-Za-z]))?/u;
 
 /**
  * Splits a formatted string into the text before the first numeric run, the

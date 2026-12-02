@@ -99,6 +99,11 @@ describe('splitNumericString', () => {
       value: '+182.00%',
     },
     {
+      description: 'a subscript digit run followed by a magnitude letter',
+      expected: { prefix: '', numeric: '0.0₅6K', suffix: '' },
+      value: '0.0₅6K',
+    },
+    {
       description: 'a magnitude letter followed by more letters',
       expected: { prefix: '', numeric: '5', suffix: 'METH' },
       value: '5METH',
