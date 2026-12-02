@@ -520,7 +520,14 @@ class HomePage {
       css: this.surveyToast,
       text: surveyName,
     });
+    await this.driver.waitForElementToStopMoving(
+      this.closeSurveyToastBannerButton,
+    );
     await this.driver.clickElement(this.closeSurveyToastBannerButton);
+    await this.driver.assertElementNotPresent(
+      { css: this.surveyToast, text: surveyName },
+      { waitAtLeastGuard: 500, timeout: 5000 },
+    );
   }
 
   async closeUseNetworkNotificationModal(): Promise<void> {

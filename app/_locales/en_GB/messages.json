@@ -5592,7 +5592,7 @@
     "message": "Confirm with your device or password manager"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Saved to this device"
+    "message": "Saved to your password manager."
   },
   "mfaIntroTitle": {
     "message": "Set up 2-step verification"
@@ -5724,6 +5724,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "These methods add protection to Money account transactions and to recovering your wallet."
+  },
+  "mfaSettingsOn": {
+    "message": "On"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Your other methods only work in the MetaMask mobile app. Remove your email from there."
@@ -8948,10 +8951,6 @@
   "perpsTopMoversLosers": {
     "message": "Losers",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
-  },
-  "perpsTotalAndAvailableToTradeOrWithdraw": {
-    "message": "$1 total, $2 available to trade or withdraw",
-    "description": "Tooltip shown when hovering the Hyperliquid Connection Bar balance. $1 is the formatted total account balance and $2 is the formatted amount available to trade or withdraw."
   },
   "perpsTpslUpdateFailed": {
     "message": "Unable to update take profit/stop loss. Try again.",
