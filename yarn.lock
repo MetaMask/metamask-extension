@@ -7590,12 +7590,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/braze-snap@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@metamask/braze-snap@npm:0.1.0"
-  checksum: 10/cbeead06249f67344526ce8de57081c725c56b2b1bdf724405c5896e0f73ed7d8bf4ff9e381998e66f957bccdafa2da09cc9715f0099e456cdd581cea79c2677
+"@metamask/braze-snap@portal:../internal-snaps/packages/braze-snap::locator=metamask-crx%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@metamask/braze-snap@portal:../internal-snaps/packages/braze-snap::locator=metamask-crx%40workspace%3A."
   languageName: node
-  linkType: hard
+  linkType: soft
 
 "@metamask/bridge-controller@npm:^83.4.0":
   version: 83.4.0
@@ -34795,7 +34794,7 @@ __metadata:
     "@metamask/bitcoin-regtest-up": "npm:^2.0.0"
     "@metamask/bitcoin-wallet-snap": "npm:^3.4.0"
     "@metamask/bitcoin-wallet-standard": "npm:^1.1.0"
-    "@metamask/braze-snap": "npm:^0.1.0"
+    "@metamask/braze-snap": "portal:../internal-snaps/packages/braze-snap"
     "@metamask/bridge-controller": "npm:^83.4.0"
     "@metamask/bridge-status-controller": "npm:^79.0.2"
     "@metamask/browser-passworder": "npm:^6.0.0"

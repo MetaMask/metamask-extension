@@ -5,7 +5,10 @@ import {
   getBrazeIdentityAction,
   getBrazeLanguage,
   getPrimaryCanonicalProfileId,
+  isAllowedBrazeBannerLink,
   isBrazeConfigured,
+  sanitizeBrazeBanner,
+  type BrazeBanner,
   type BrazeIdentityInputs,
 } from './braze';
 
@@ -137,6 +140,69 @@ describe('getBrazeIdentityAction', () => {
   ])('keeps current identity when %s', (_, override) => {
     expect(getBrazeIdentityAction({ ...eligible, ...override })).toStrictEqual({
       type: 'keep',
+    });
+  });
+});
+
+describe('isAllowedBrazeBannerLink', () => {
+  it.each([
+    ['https://link.metamask.io/swap', true],
+    ['https://link.metamask.com/buy', true],
+    ['http://link.metamask.io/swap', false],
+    ['https://evil.example/swap', false],
+    ['https://user:pass@link.metamask.io/swap', false],
+    ['https://link.metamask.io:8443/swap', false],
+    ['not a url', false],
+  ])('validates %s as %s', (href, expected) => {
+    expect(isAllowedBrazeBannerLink(href)).toBe(expected);
+  });
+});
+
+describe('sanitizeBrazeBanner', () => {
+  const validBanner: BrazeBanner = {
+    id: 'banner-1',
+    placementId: 'extension-wallet-home',
+    isControl: false,
+    title: 'Welcome',
+    body: 'Try swaps',
+    imageUrl: 'https://cdn.example/banner.png',
+    ctaLabel: 'Open',
+    deeplink: 'https://link.metamask.io/swap',
+  };
+
+  it('returns null for missing banners or non-control banners without a body', () => {
+    expect(sanitizeBrazeBanner(null)).toBeNull();
+    expect(sanitizeBrazeBanner(undefined)).toBeNull();
+    expect(sanitizeBrazeBanner({ ...validBanner, body: null })).toBeNull();
+    expect(sanitizeBrazeBanner({ ...validBanner, body: '   ' })).toBeNull();
+  });
+
+  it('strips content fields for control banners', () => {
+    expect(
+      sanitizeBrazeBanner({ ...validBanner, isControl: true }),
+    ).toStrictEqual({
+      id: 'banner-1',
+      placementId: 'extension-wallet-home',
+      isControl: true,
+      title: null,
+      body: null,
+      imageUrl: null,
+      ctaLabel: null,
+      deeplink: null,
+    });
+  });
+
+  it('drops unsafe image URLs and non-deep-link URLs while preserving the card', () => {
+    expect(
+      sanitizeBrazeBanner({
+        ...validBanner,
+        imageUrl: 'http://insecure.example/banner.png',
+        deeplink: 'https://phishing.example/',
+      }),
+    ).toStrictEqual({
+      ...validBanner,
+      imageUrl: null,
+      deeplink: null,
     });
   });
 });
