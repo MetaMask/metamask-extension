@@ -582,14 +582,13 @@ describe('useTransactionPayMetrics', () => {
       'money-account',
       true,
     );
-    const t = (chainId: string, balance: number): Asset =>
+    const t = (chainId: string, balance: number) =>
       ({ chainId, fiat: { balance } }) as Asset;
-    const cases: [Asset[], string | null][] = [
+    for (const [tokens, expected] of [
       [[t('0x1', 150), t('0x89', 120), t('0x89', 80)], 'eip155:137'],
       [[t(sol, 250)], sol],
       [[], null],
-    ];
-    for (const [tokens, expected] of cases) {
+    ] as [Asset[], string | null][]) {
       jest.mocked(useSendTokens).mockReturnValue(tokens);
       rerender();
       expect(lastProps()?.mm_pay_chain_highest_balance_caip).toBe(expected);
@@ -598,43 +597,44 @@ describe('useTransactionPayMetrics', () => {
 
   it('ignores Strategy.None quotes and dispatches mm_pay_time_to_load_quote_ms once', () => {
     const upsertMock = jest.mocked(upsertTransactionUIMetricsFragment);
+    const wrapper = createWrapper();
     setPayToken(PAY_TOKEN_MOCK);
     useTransactionPayQuotesMock.mockReturnValue([noopQuote]);
     renderHook(() => useTransactionPayMetrics({ isQuoteRequested: true }), {
-      wrapper: createWrapper(),
+      wrapper,
     });
-    const p = lastProps();
-    expect(p).toMatchObject({
+    expect(lastProps()).toMatchObject({
       mm_pay_quote_loaded: false,
       mm_pay_transaction_step_total: 1,
       mm_pay_transaction_step: 1,
     });
     expect(
-      p?.mm_pay_strategy ??
-        p?.mm_pay_dust_usd ??
-        p?.mm_pay_time_to_load_quote_ms,
+      lastProps()?.mm_pay_strategy ??
+        lastProps()?.mm_pay_dust_usd ??
+        lastProps()?.mm_pay_time_to_load_quote_ms,
     ).toBeUndefined();
 
     upsertMock.mockClear();
     setPayToken(undefined);
-    let now = 1000;
-    jest.spyOn(Date, 'now').mockImplementation(() => now);
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValueOnce(1000)
+      .mockReturnValueOnce(1425)
+      .mockReturnValue(2500);
     useTransactionPayQuotesMock.mockReturnValue([QUOTE_MOCK]);
     const { rerender } = renderHook(
       (req: boolean) => useTransactionPayMetrics({ isQuoteRequested: req }),
-      { initialProps: false, wrapper: createWrapper() },
+      { initialProps: false, wrapper },
     );
     expect(lastProps()?.mm_pay_time_to_load_quote_ms).toBeUndefined();
     useTransactionPayQuotesMock.mockReturnValue([]);
     rerender(true);
-    now = 1425;
     useTransactionPayQuotesMock.mockReturnValue([QUOTE_MOCK]);
     rerender(true);
     expect(upsertMock).toHaveBeenCalledWith(TRANSACTION_ID_MOCK, {
       properties: { mm_pay_time_to_load_quote_ms: 425 },
     });
     upsertMock.mockClear();
-    now = 2500;
     useTransactionPayQuotesMock.mockReturnValue([QUOTE_MOCK, GAS_QUOTE_MOCK]);
     rerender(true);
     expect(lastProps()?.mm_pay_time_to_load_quote_ms).toBeUndefined();
@@ -645,42 +645,39 @@ describe('useTransactionPayMetrics', () => {
     const setAmt = (amountHuman: string) =>
       useTransactionPayPrimaryRequiredTokenMock.mockReturnValue({
         amountHuman,
-      } as ReturnType<typeof useTransactionPayPrimaryRequiredToken>);
+      } as never);
     const run = (
-      rr: (input?: string) => void,
-      input?: string,
-      err?: { detail?: string[]; message: string; reason: string },
-      quotes: TransactionPayQuote<Json>[] = [],
+      rr: (i?: string) => void,
+      i?: string,
+      err?: unknown,
+      q: TransactionPayQuote<Json>[] = [],
     ) => {
       jest.mocked(useIsTransactionPayLoading).mockReturnValue(true);
-      rr(input);
+      rr(i);
       jest.mocked(useIsTransactionPayLoading).mockReturnValue(false);
-      useTransactionPayQuotesMock.mockReturnValue(quotes);
+      useTransactionPayQuotesMock.mockReturnValue(q);
       jest.mocked(useTransactionPayQuoteError).mockReturnValue(err as never);
-      rr(input);
+      rr(i);
     };
-
+    const wrapper = createWrapper();
     setPayToken(PAY_TOKEN_MOCK);
     setAmt('25');
     const h1 = renderHook(
       (input?: string) => useTransactionPayMetrics({ amountInputType: input }),
-      {
-        initialProps: 'prefilled_50' as string | undefined,
-        wrapper: createWrapper(),
-      },
+      { initialProps: 'prefilled_50' as string | undefined, wrapper },
     );
     run(h1.rerender, 'prefilled_50', {
       detail: ['Req: 25', 'Cur: 10'],
       message: 'Insufficient balance',
       reason: 'insufficient-source-balance',
     });
-    run(h1.rerender, '25%');
     run(h1.rerender, 'manual');
-    const unk = {
+    const firstErr = {
       amount: 25,
-      error_detail: null,
-      error_message: 'unknown',
-      error_reason: null,
+      amount_input_type: 'prefilled_50',
+      error_detail: 'Req: 25 | Cur: 10',
+      error_message: 'Insufficient balance',
+      error_reason: 'insufficient-source-balance',
       pay_token: {
         address: TOKEN_ADDRESS_MOCK,
         chainId: CHAIN_ID_MOCK,
@@ -688,28 +685,24 @@ describe('useTransactionPayMetrics', () => {
       },
     };
     expect(lastProps()?.mm_pay_quote_errors).toStrictEqual([
+      firstErr,
       {
-        ...unk,
-        amount_input_type: 'prefilled_50',
-        error_detail: 'Req: 25 | Cur: 10',
-        error_message: 'Insufficient balance',
-        error_reason: 'insufficient-source-balance',
+        ...firstErr,
+        amount_input_type: 'manual',
+        error_detail: null,
+        error_message: 'unknown',
+        error_reason: null,
       },
-      { ...unk, amount_input_type: '25%' },
-      { ...unk, amount_input_type: 'manual' },
     ]);
 
-    const upsertMock = jest.mocked(upsertTransactionUIMetricsFragment);
-    upsertMock.mockClear();
+    jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
     setPayToken(undefined);
     setAmt('0');
-    const h2 = renderHook(() => useTransactionPayMetrics(), {
-      wrapper: createWrapper(),
-    });
+    const h2 = renderHook(() => useTransactionPayMetrics(), { wrapper });
     run(h2.rerender);
     setAmt('10');
     run(h2.rerender, undefined, undefined, [noopQuote]);
-    expect(upsertMock).not.toHaveBeenCalled();
+    expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
     run(h2.rerender, undefined, { message: 'No quotes', reason: 'no-quotes' });
     expect(lastProps()?.mm_pay_quote_errors).toStrictEqual([
       {

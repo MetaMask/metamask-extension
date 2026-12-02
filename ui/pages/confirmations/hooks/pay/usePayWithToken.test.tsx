@@ -395,18 +395,19 @@ describe('usePayWithToken', () => {
   });
 
   it('records mm_pay_token_list_opened when openModal is called with a transactionId', () => {
-    const { result } = renderHook(() => usePayWithToken());
-    act(() => result.current.openModal());
-    expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith('tx-1', {
+    const upsert = jest.mocked(upsertTransactionUIMetricsFragment);
+    const h1 = renderHook(() => usePayWithToken());
+    act(() => h1.result.current.openModal());
+    expect(upsert).toHaveBeenCalledWith('tx-1', {
       // eslint-disable-next-line @typescript-eslint/naming-convention
       properties: { mm_pay_token_list_opened: true },
     });
-    jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
+    upsert.mockClear();
     useConfirmContextMock.mockReturnValue({
       currentConfirmation: undefined,
     } as never);
     const h2 = renderHook(() => usePayWithToken());
     act(() => h2.result.current.openModal());
-    expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
   });
 });

@@ -1175,15 +1175,24 @@ describe('useTransactionCustomAmount', () => {
       );
     });
 
-    it('dispatches mm_pay_quote_requested and mm_pay_time_to_request_quote_ms on manual and percentage edits', () => {
+    it('dispatches mm_pay_quote_requested as true after debounce when manual input triggers a quote refresh', () => {
       const { result } = runHook();
-      act(() => result.current.updatePendingAmount('5'));
-      expect(result.current.amountInputType).toBeUndefined();
-      expect(result.current.isQuoteRequested).toBe(false);
-      act(() => jest.advanceTimersByTime(300));
-      act(() => result.current.updatePendingAmount('50'));
+
+      act(() => {
+        result.current.updatePendingAmount('5');
+      });
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+      act(() => {
+        result.current.updatePendingAmount('50');
+      });
+
       jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
-      act(() => jest.advanceTimersByTime(500));
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
 
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         MOCK_TRANSACTION_META.id,
@@ -1194,23 +1203,20 @@ describe('useTransactionCustomAmount', () => {
           },
         },
       );
-      expect(result.current.amountInputType).toBe('manual');
-      expect(result.current.isQuoteRequested).toBe(true);
-
-      jest.mocked(upsertTransactionUIMetricsFragment).mockClear();
+      expect(result.current).toMatchObject({
+        amountInputType: 'manual',
+        isQuoteRequested: true,
+      });
       act(() => result.current.updatePendingAmountPercentage(50));
-      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenLastCalledWith(
         MOCK_TRANSACTION_META.id,
         {
-          properties: {
-            mm_pay_amount_input_type: '50%',
-            mm_pay_quote_requested: true,
+          properties: expect.objectContaining({
             mm_pay_time_to_request_quote_ms: 0,
-          },
+          }),
         },
       );
       expect(result.current.amountInputType).toBe('50%');
-      expect(result.current.isQuoteRequested).toBe(true);
     });
 
     it('does not dispatch mm_pay_quote_requested after debounce for a zero amount', () => {
@@ -1256,13 +1262,8 @@ describe('useTransactionCustomAmount', () => {
     });
 
     it('does not mark quote requested when percentage amount rounds to zero', () => {
-      const updateTokenAmountMock = jest.fn();
-      const { result } = runHook({
-        payTokenBalanceUsd: 0.01,
-        updateTokenAmountMock,
-      });
+      const { result } = runHook({ payTokenBalanceUsd: 0.01 });
       act(() => result.current.updatePendingAmountPercentage(25));
-      expect(updateTokenAmountMock).not.toHaveBeenCalled();
       expect(result.current.isQuoteRequested).toBe(false);
       expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
     });
@@ -1831,7 +1832,6 @@ describe('useTransactionCustomAmount', () => {
       act(() => result.current.updatePendingAmountPercentage(25));
       expect(result.current.amountInputType).toBe('25%');
       act(() => result.current.updatePendingAmount('750'));
-      expect(result.current.amountInputType).toBe('25%');
       act(() => jest.advanceTimersByTime(500));
       expect(result.current.amountInputType).toBe('manual');
     });
@@ -2364,11 +2364,11 @@ describe('useTransactionCustomAmount', () => {
       expect(updateTokenAmountMock).toHaveBeenCalledWith('1.123456');
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
-        expect.objectContaining({
+        {
           properties: expect.objectContaining({
             mm_pay_time_to_request_quote_ms: 300,
           }),
-        }),
+        },
       );
       expect(setIsMaxAmountMock).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,

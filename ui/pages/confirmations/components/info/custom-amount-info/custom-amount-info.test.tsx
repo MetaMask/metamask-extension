@@ -1407,19 +1407,16 @@ describe('CustomAmountInfo', () => {
   });
 
   it('forwards amountInputType and isQuoteRequested to useTransactionPayMetrics', () => {
+    const props = { amountInputType: 'manual', isQuoteRequested: true };
     render({
       customAmountHookReturn: {
         ...DEFAULT_CUSTOM_AMOUNT_HOOK_RETURN,
-        amountInputType: 'manual',
-        isQuoteRequested: true,
+        ...props,
       },
     });
     expect(
       useTransactionPayMetricsModule.useTransactionPayMetrics,
-    ).toHaveBeenCalledWith({
-      amountInputType: 'manual',
-      isQuoteRequested: true,
-    });
+    ).toHaveBeenCalledWith(props);
   });
 });
 

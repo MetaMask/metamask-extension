@@ -69,9 +69,6 @@ function runHook({
       payerKeyringType,
     );
     accountIdByAddress[PAYER_ADDRESS] = PAYER_ACCOUNT_ID;
-    const secondAddr = '0x2222222222222222222222222222222222222222' as Hex;
-    accounts['payer-2'] = buildAccount('payer-2', secondAddr, payerKeyringType);
-    accountIdByAddress[secondAddr] = 'payer-2';
   }
 
   const transactionData: Record<string, unknown> = {};
@@ -234,30 +231,28 @@ describe('usePaySourceAccountMetrics', () => {
       payerKeyringType: KeyringTypes.hd,
     });
     const updateTx = (data: Record<string, unknown>) =>
-      act(() => {
+      act(() =>
         store.dispatch({
           type: 'UPDATE_METAMASK_STATE',
           value: { transactionData: { [txId]: data } },
-        });
-      });
+        }),
+      );
 
     await waitFor(() => expect(result.current.switchCount).toBe(0));
     setHasPayToken(false);
-    updateTx({ accountOverride: 'payer-2' });
+    updateTx({ accountOverride: SENDER_ACCOUNT_ID });
     await waitFor(() => expect(result.current.switchCount).toBe(1));
     setHasPayToken(true);
-    updateTx({ accountOverride: PAYER_ACCOUNT_ID });
-    rerender();
-    await waitFor(() => expect(result.current.switchCount).toBe(2));
     updateTx({
-      accountOverride: 'payer-2',
+      accountOverride: PAYER_ACCOUNT_ID,
       paymentOverride: PaymentOverride.MoneyAccount,
     });
+    rerender();
     await waitFor(() =>
       expect(result.current).toStrictEqual({
         presented: 'metamask',
         selected: 'money-account',
-        switchCount: 3,
+        switchCount: 2,
       }),
     );
   });

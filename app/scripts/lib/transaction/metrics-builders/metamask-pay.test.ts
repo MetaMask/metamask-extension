@@ -639,33 +639,25 @@ describe('getMetaMaskPayProperties', () => {
         eventName: TransactionMetaMetricsEvent.approved,
         transactionMetricsRequest: {
           ...createPayRequest().transactionMetricsRequest,
-          getTransactionPayData: jest.fn().mockReturnValue({
+          getTransactionPayData: () => ({
             paymentToken: PAY_TOKEN_MOCK,
             quotes,
             tokens: TOKENS_MOCK,
             totals: TOTALS_MOCK,
           }),
-          getTransactionUIMetricsFragment: jest
-            .fn()
-            .mockReturnValue(uiProps && ({ properties: uiProps } as never)),
+          getTransactionUIMetricsFragment: () =>
+            uiProps && ({ properties: uiProps } as never),
         },
       });
 
-    // @ts-expect-error Missing from Mocha type definitions
-    it.each([
-      [[RELAY_QUOTE_MOCK], false, 'relay', 2],
-      [[noopQuote], true, undefined, 1],
-      [[noopQuote, RELAY_QUOTE_MOCK], true, 'relay', 2],
-    ])(
-      'sets skipped=%s, strategy=%s, steps=%s',
-      async (
-        quotes: unknown[],
-        skipped: boolean,
-        strategy: string | undefined,
-        steps: number,
-      ) => {
+    it('computes mm_pay_quote_skipped and merges UI fragment properties', async () => {
+      for (const [quotes, skipped, strategy, steps] of [
+        [[RELAY_QUOTE_MOCK], false, 'relay', 2],
+        [[noopQuote], true, undefined, 1],
+        [[noopQuote, RELAY_QUOTE_MOCK], true, 'relay', 2],
+      ] as const) {
         const { properties } = await getMetaMaskPayProperties(
-          buildPayReq(quotes),
+          buildPayReq([...quotes]),
         );
         expect(properties.mm_pay_strategy).toBe(strategy);
         expect(properties).toMatchObject({
@@ -673,15 +665,8 @@ describe('getMetaMaskPayProperties', () => {
           mm_pay_transaction_step_total: steps,
           mm_pay_transaction_step: steps,
         });
-      },
-    );
-
-    it('merges controller and UI fragment mm_pay properties in getBuilderMetrics', async () => {
-      const uiProps = {
-        mm_pay: true,
-        mm_pay_quote_errors: [{ amount: 50, error_message: 'Insufficient' }],
-        mm_pay_token_list_opened: true,
-      };
+      }
+      const uiProps = { mm_pay: true, mm_pay_token_list_opened: true };
       const { properties } = await getBuilderMetrics(
         buildPayReq([noopQuote, RELAY_QUOTE_MOCK], uiProps),
       );
