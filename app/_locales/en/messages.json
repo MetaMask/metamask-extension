@@ -4794,6 +4794,9 @@
   "honeypotTitle": {
     "message": "Honey pot"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid balance"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Deposit any token. We'll swap it and send it to your Hyperliquid account automatically—no MetaMask fee.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5387,6 +5390,22 @@
   "marketDetails": {
     "message": "Market details"
   },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1d ago",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1h ago",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1m ago",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "just now",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Market rate"
   },
@@ -5573,7 +5592,7 @@
     "message": "Confirm with your device or password manager"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Saved to this device"
+    "message": "Saved to your password manager."
   },
   "mfaIntroTitle": {
     "message": "Set up 2-step verification"
@@ -5664,6 +5683,9 @@
   "mfaPickerPasskey": {
     "message": "Verify with Passkey"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "Couldn't use your passkey. Try again or use another method."
+  },
   "mfaPickerTitle": {
     "message": "Confirm with 2-step verification"
   },
@@ -5702,6 +5724,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "These methods add protection to Money account transactions and to recovering your wallet."
+  },
+  "mfaSettingsOn": {
+    "message": "On"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Your other methods only work in the MetaMask mobile app. Remove your email from there."
@@ -6652,6 +6677,18 @@
   },
   "networkFeeExplanation": {
     "message": "Network fees depend on how busy the network is and how complex your transaction is."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "This fee is paid in $1 and taken from your swap, so you can swap without $2. Network fees depend on how busy the network is and how complex your transaction is.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "This fee is paid in $1 and taken from your swap, so you can swap without $2. It's $3% of what you'll receive. Swapping a larger amount lowers that share.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Network fees depend on how busy the network is and how complex your transaction is. This fee is $1% of what you'll receive. Swapping a larger amount lowers that share.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Network fee"
