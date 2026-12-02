@@ -14,7 +14,7 @@ const MEMBER_SURFACE_CLASS_NAME =
 
 const MEMBER_LABEL_CLASS_NAME =
   // eslint-disable-next-line @metamask/design-tokens/color-no-hex
-  '!text-[#D97326]';
+  '!text-[#B34D12] [[ln=dark]_&]:!text-[#D97326]';
 
 type MembershipVipBadgeProps = {
   /**
