@@ -673,7 +673,9 @@ function markSessionForDroppedError(report: SentryReport): void {
  * @returns The tagged report, or null when sampled out.
  */
 export function sampleErrorReport(report: SentryReport): SentryReport | null {
-  const rate = getErrorSampleRate();
+  const rate = getErrorSampleRate(
+    report.exception?.values?.[0]?.value ?? report.message,
+  );
   if (Math.random() >= rate) {
     markSessionForDroppedError(report);
     return null;
