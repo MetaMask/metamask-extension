@@ -911,5 +911,15 @@
       }
     },
     "version": "v0.3.0"
+  },
+  "previewBuilds": {
+    "@metamask/chain-agnostic-permission": {
+      "type": "non-breaking",
+      "previewVersion": "3.0.0-preview-4083a8d1c"
+    },
+    "@metamask/multichain-api-middleware": {
+      "type": "non-breaking",
+      "previewVersion": "5.1.2-preview-4083a8d1c"
+    }
   }
 }

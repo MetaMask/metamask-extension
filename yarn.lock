@@ -7732,9 +7732,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/chain-agnostic-permission@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "@metamask/chain-agnostic-permission@npm:3.0.0"
+"@metamask/chain-agnostic-permission@npm:@metamask-previews/chain-agnostic-permission@3.0.0-preview-4083a8d1c":
+  version: 3.0.0-preview-4083a8d1c
+  resolution: "@metamask-previews/chain-agnostic-permission@npm:3.0.0-preview-4083a8d1c"
   dependencies:
     "@metamask/api-specs": "npm:^0.15.0"
     "@metamask/controller-utils": "npm:^13.0.0"
@@ -7742,7 +7742,7 @@ __metadata:
     "@metamask/rpc-errors": "npm:^7.0.3"
     "@metamask/utils": "npm:^12.1.0"
     lodash-es: "npm:^4.18.1"
-  checksum: 10/de1fef14635acb8cf227d6ac4d6472dd80f58aca2e03935643ec1852ba46a8f4fddf498c19e01b82bc25b21ee0b6da9d2370d8045986763e0f5fe4b2a8c02fcd
+  checksum: 10/4776b5194f01f2c99552bf8fece43b43fa943e6d5a1378a2580f8de3fa8d482bcc1e0e01f8825c281bf5a4b5e4e123ecd207f888ee258171439ad70a48e5d6a9
   languageName: node
   linkType: hard
 
@@ -9284,9 +9284,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/multichain-api-middleware@npm:^5.1.2":
-  version: 5.1.2
-  resolution: "@metamask/multichain-api-middleware@npm:5.1.2"
+"@metamask/multichain-api-middleware@npm:@metamask-previews/multichain-api-middleware@5.1.2-preview-4083a8d1c":
+  version: 5.1.2-preview-4083a8d1c
+  resolution: "@metamask-previews/multichain-api-middleware@npm:5.1.2-preview-4083a8d1c"
   dependencies:
     "@metamask/accounts-controller": "npm:^40.2.0"
     "@metamask/api-specs": "npm:^0.15.0"
@@ -9301,7 +9301,7 @@ __metadata:
     "@open-rpc/meta-schema": "npm:^1.14.9"
     "@open-rpc/schema-utils-js": "npm:^2.2.1"
     jsonschema: "npm:^1.5.0"
-  checksum: 10/1dba0f75257c2178fd94fe3f5977e5dc3e32e36f73340b8cd1a2c25a6e0a4800d14e15a2eaca69cffd42d01cae09f9872d83fc12b24cabf0e9f84ce1cc1e7455
+  checksum: 10/c7a0a12d6b4ff7e4dd4fa9d7fcb7f484061db482a3da30a5de0332587a6efe48a464e965a16c65bd56c15fe974856a85a2ffe08d6d02ddc7a384596666a6993f
   languageName: node
   linkType: hard
 
