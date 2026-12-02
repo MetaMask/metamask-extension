@@ -167,15 +167,20 @@ describe('trace with no caller in a UI document (real SDK)', () => {
             opSpanId: (op as Sentry.Span).spanContext().spanId,
             opTraceId: (op as Sentry.Span).spanContext().traceId,
             traceId: (child as Sentry.Span).spanContext().traceId,
-            childJson: Sentry.spanToJSON(child as Sentry.Span),
-            opJson: Sentry.spanToJSON(op as Sentry.Span),
+            childSpan: child as Sentry.Span,
+            opSpan: op as Sentry.Span,
           }),
         ),
     );
 
     expect(result.traceId).toBe(result.opTraceId);
-    expect(result.childJson.parent_span_id).toBe(result.opSpanId);
-    expectNested(result.childJson as SpanWindow, result.opJson as SpanWindow);
+    // Serialized once both spans have ended, so their windows are bounded.
+    const childJson = Sentry.spanToJSON(result.childSpan);
+    expect(childJson.parent_span_id).toBe(result.opSpanId);
+    expectNested(
+      childJson as SpanWindow,
+      Sentry.spanToJSON(result.opSpan) as SpanWindow,
+    );
   });
 
   describe('with a declared parentContext', () => {

@@ -1,6 +1,11 @@
 import * as Sentry from '@sentry/browser';
 import { MESSAGE_TYPE } from '../../../shared/constants/app';
-import { getTraceContext, trace, TraceName } from '../../../shared/lib/trace';
+import {
+  endTrace,
+  getTraceContext,
+  trace,
+  TraceName,
+} from '../../../shared/lib/trace';
 import {
   expectNested,
   type SpanWindow,
@@ -98,18 +103,22 @@ describe('createTracingMiddleware trace roots (real SDK)', () => {
         },
       );
 
-      const json = Sentry.spanToJSON(req.traceContext as Sentry.Span);
+      const middlewareSpan = getTraceContext({
+        name: TraceName.Middleware,
+        id: req.id,
+      }) as Sentry.Span;
+      const rootSpan = req.traceContext as Sentry.Span;
+      // Ended spans carry the `timestamp` the nesting check bounds on.
+      endTrace({ name: TraceName.Middleware, id: req.id });
+      endTrace({ name: traceName, id: req.id });
+
+      const json = Sentry.spanToJSON(rootSpan);
       expect(json.description).toBe(traceName);
       expect(json.trace_id).not.toBe(activeTraceId);
       expect(json.parent_span_id).toBeUndefined();
 
       // The middleware span stays a child of the request's own root.
-      const middleware = Sentry.spanToJSON(
-        getTraceContext({
-          name: TraceName.Middleware,
-          id: req.id,
-        }) as Sentry.Span,
-      );
+      const middleware = Sentry.spanToJSON(middlewareSpan);
       expect(middleware.trace_id).toBe(json.trace_id);
       expect(middleware.parent_span_id).toBe(json.span_id);
       expectNested(middleware as SpanWindow, json as SpanWindow);
