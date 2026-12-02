@@ -18,7 +18,10 @@ import {
   type NotificationPreferences,
 } from '../../../hooks/metamask-notifications/useNotificationPreferences';
 import { useAccountSettingsProps } from '../../../hooks/metamask-notifications/useSwitchNotifications';
-import { saveMarketingConsent, setMarketingConsent } from '../../../store/actions';
+import {
+  saveMarketingConsent,
+  setMarketingConsent,
+} from '../../../store/actions';
 import { NotificationSectionSubPage } from './notification-section-sub-page';
 
 const mockTrackEvent = jest.fn();
