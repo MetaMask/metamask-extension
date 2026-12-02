@@ -13,10 +13,7 @@ import {
   SOLANA_USDC_BALANCE,
 } from '../../solana/fixtures/environments';
 import { SOLANA_USDC } from '../../solana/fixtures/spl-tokens';
-import {
-  mockSolanaFixtureTokenApi,
-  withSolanaFixtures,
-} from '../../solana/fixtures/with-solana-fixtures';
+import { withSolanaFixtures } from '../../solana/fixtures/with-solana-fixtures';
 
 describe('Solana Send', function (this: Suite) {
   this.timeout(180_000);
@@ -25,9 +22,6 @@ describe('Solana Send', function (this: Suite) {
     await withSolanaFixtures(
       {
         accounts: [SOLANA_LOW_SOL_WITH_USDC_ACCOUNT],
-        testSpecificMock: async (mockServer) => [
-          await mockSolanaFixtureTokenApi(mockServer, [SOLANA_USDC]),
-        ],
         title: this.test?.fullTitle(),
       },
       async ({ driver }) => {
