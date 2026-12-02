@@ -12,8 +12,7 @@ import { TraceName } from '../../../shared/lib/trace';
  * Perps preload and market-fetch transactions use a 0.1% starting rate,
  * including initial loads and periodic refreshes. Remote overrides can adjust it.
  *
- * `Swap Quote Fetch` carries a 0.5% rate (enough samples for the Swaps
- * performance budget) so it holds an explicit per-name budget instead of
+ * `Swap Quote Fetch` carries a 0.5% rate so it holds an explicit per-name budget instead of
  * inheriting the global rate. Its trigger is a debounced user edit rather than a discrete action, and `trace()` marks a span
  * started under an active parent as `forceTransaction`, which makes the sampler
  * re-consult this map. Without a pinned rate the `parentSampled` path would
