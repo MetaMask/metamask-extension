@@ -2,7 +2,7 @@ import { defineAllowedRouteCapabilities } from '../../../helpers/route-messenger
 import type { RouteMessengerFromCapabilities } from '../../../messengers/route-messenger';
 
 /**
- * Actions the Braze banner may call on BrazeService.
+ * Actions and events the Braze banner may use on BrazeService.
  */
 export const BRAZE_BANNER_ALLOWED_CAPABILITIES = defineAllowedRouteCapabilities(
   {
@@ -12,7 +12,7 @@ export const BRAZE_BANNER_ALLOWED_CAPABILITIES = defineAllowedRouteCapabilities(
       'BrazeService:logBannerClick',
       'BrazeService:dismissBanner',
     ],
-    events: [],
+    events: ['BrazeService:userIdentified'],
   },
 );
 

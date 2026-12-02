@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BrazeBanner } from '../../../../shared/lib/braze';
 import { captureException } from '../../../../shared/lib/sentry';
 import { useMessenger } from '../../../hooks/useMessenger';
@@ -12,11 +12,13 @@ export type UseBrazeBannerResult = {
 };
 
 /**
- * Load the banner for a placement once on mount.
+ * Load the banner for a placement on mount, and retry once `BrazeService`
+ * finishes identifying the user if Profile Sync sign-in or snap installation
+ * was still in progress when the page mounted (for example right after
+ * completing onboarding).
  *
  * The impression is logged as soon as the banner is received, including for
- * control banners, which render nothing. A banner that arrives after the
- * background gave up waiting for Braze is shown on the next mount instead.
+ * control banners, which render nothing.
  *
  * @param placementId - The placement ID.
  * @returns The banner and its interaction handlers.
@@ -24,19 +26,26 @@ export type UseBrazeBannerResult = {
 export function useBrazeBanner(placementId: string): UseBrazeBannerResult {
   const messenger = useMessenger<BrazeBannerMessenger>();
   const [banner, setBanner] = useState<BrazeBanner | null>(null);
+  const resolvedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
+    resolvedRef.current = false;
 
     const loadBanner = async () => {
+      if (resolvedRef.current) {
+        return;
+      }
+
       const result = await messenger.call(
         'BrazeService:getBanner',
         placementId,
       );
-      if (cancelled || !result) {
+      if (cancelled || resolvedRef.current || !result) {
         return;
       }
 
+      resolvedRef.current = true;
       if (!result.isControl) {
         setBanner(result);
       }
@@ -46,10 +55,20 @@ export function useBrazeBanner(placementId: string): UseBrazeBannerResult {
         result.id,
       );
     };
+
+    const handleUserIdentified = () => {
+      loadBanner().catch(captureException);
+    };
+
+    messenger.subscribe('BrazeService:userIdentified', handleUserIdentified);
     loadBanner().catch(captureException);
 
     return () => {
       cancelled = true;
+      messenger.unsubscribe(
+        'BrazeService:userIdentified',
+        handleUserIdentified,
+      );
     };
   }, [messenger, placementId]);
 
@@ -71,6 +90,7 @@ export function useBrazeBanner(placementId: string): UseBrazeBannerResult {
       return;
     }
 
+    resolvedRef.current = true;
     setBanner(null);
     messenger
       .call('BrazeService:dismissBanner', placementId, banner.id)

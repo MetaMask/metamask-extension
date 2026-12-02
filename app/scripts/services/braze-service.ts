@@ -74,6 +74,13 @@ export const BRAZE_BANNER_WAIT_TIMEOUT_MS = 5_000;
 
 export type BrazeServiceActions = BrazeServiceMethodActions;
 
+export type BrazeServiceUserIdentifiedEvent = {
+  type: 'BrazeService:userIdentified';
+  payload: [];
+};
+
+export type BrazeServiceEvents = BrazeServiceUserIdentifiedEvent;
+
 type AllowedActions =
   | AnalyticsControllerGetStateAction
   | AuthenticationControllerGetStateAction
@@ -98,7 +105,7 @@ type AllowedEvents =
 export type BrazeServiceMessenger = Messenger<
   typeof SERVICE_NAME,
   BrazeServiceActions | AllowedActions,
-  AllowedEvents
+  BrazeServiceEvents | AllowedEvents
 >;
 
 type AppliedBrazeIdentity = Exclude<BrazeIdentityAction, { type: 'keep' }>;
@@ -576,6 +583,8 @@ export class BrazeService {
 
         if (!applied) {
           this.#lastAppliedIdentity = undefined;
+        } else if (action.type === 'identify') {
+          this.#messenger.publish('BrazeService:userIdentified');
         }
       } catch (error) {
         // A failed sync must be retried on the next state change; otherwise a

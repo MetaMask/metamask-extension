@@ -6,7 +6,13 @@ import { captureException } from '../../../../shared/lib/sentry';
 import { BrazeBanner } from './braze-banner';
 
 const mockCall = jest.fn();
-const mockMessenger = { call: mockCall };
+const mockSubscribe = jest.fn();
+const mockUnsubscribe = jest.fn();
+const mockMessenger = {
+  call: mockCall,
+  subscribe: mockSubscribe,
+  unsubscribe: mockUnsubscribe,
+};
 jest.mock('../../../hooks/useMessenger', () => ({
   useMessenger: () => mockMessenger,
 }));
@@ -154,6 +160,49 @@ describe('BrazeBanner', () => {
     await act(flushPromises);
 
     expect(mockCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-fetches when BrazeService:userIdentified fires after an initial null banner', async () => {
+    let onUserIdentified: (() => void) | undefined;
+    mockSubscribe.mockImplementation((event: string, listener: () => void) => {
+      if (event === 'BrazeService:userIdentified') {
+        onUserIdentified = listener;
+      }
+    });
+    mockCall.mockResolvedValueOnce(null);
+
+    const { unmount } = render(<BrazeBanner />);
+    await act(flushPromises);
+    expect(screen.queryByTestId('braze-banner')).not.toBeInTheDocument();
+
+    mockCall.mockImplementation(async (action: string) =>
+      action === 'BrazeService:getBanner' ? banner : undefined,
+    );
+    await act(async () => {
+      onUserIdentified?.();
+      await flushPromises();
+    });
+
+    expect(screen.getByText('Explore your wallet')).toBeInTheDocument();
+    expect(mockCall).toHaveBeenCalledWith(
+      'BrazeService:logBannerImpression',
+      PLACEMENT_ID,
+      'banner-1',
+    );
+
+    // Later userIdentified events do not re-fetch or re-log once resolved.
+    mockCall.mockClear();
+    await act(async () => {
+      onUserIdentified?.();
+      await flushPromises();
+    });
+    expect(mockCall).not.toHaveBeenCalled();
+
+    unmount();
+    expect(mockUnsubscribe).toHaveBeenCalledWith(
+      'BrazeService:userIdentified',
+      onUserIdentified,
+    );
   });
 
   it('reports a failed request', async () => {

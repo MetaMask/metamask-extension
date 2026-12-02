@@ -181,6 +181,12 @@ function setup(initialState: WalletState = eligibleState) {
     ],
   });
 
+  const publishedUserIdentified = jest.fn();
+  rootMessenger.subscribe(
+    'BrazeService:userIdentified',
+    publishedUserIdentified,
+  );
+
   const service = new BrazeService({ messenger });
 
   const update = async (
@@ -237,6 +243,7 @@ function setup(initialState: WalletState = eligibleState) {
     service,
     handleRequest,
     clearSnapState,
+    publishedUserIdentified,
     update,
     lockWithLegacySignOut,
     publishSnapEvent,
@@ -727,6 +734,27 @@ describe('BrazeService', () => {
         await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
       ).toBeNull();
       expect(handleRequest).toHaveBeenCalledTimes(3);
+    });
+
+    it('publishes BrazeService:userIdentified only after a flushed identify', async () => {
+      const { handleRequest, publishedUserIdentified, update } =
+        setup(lockedState);
+      await flush();
+      expect(publishedUserIdentified).not.toHaveBeenCalled();
+
+      handleRequest.mockResolvedValueOnce({ flushed: false });
+      await update({
+        isUnlocked: true,
+        isSignedIn: true,
+        canonicalProfileId: 'canonical-123',
+      });
+      expect(publishedUserIdentified).not.toHaveBeenCalled();
+
+      await update({});
+      expect(publishedUserIdentified).toHaveBeenCalledTimes(1);
+
+      await update({ useExternalServices: false });
+      expect(publishedUserIdentified).toHaveBeenCalledTimes(1);
     });
 
     it('reports unexpected banner RPC errors through captureException', async () => {
