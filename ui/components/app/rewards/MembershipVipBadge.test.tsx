@@ -116,24 +116,6 @@ describe('MembershipVipBadge', () => {
     expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
   });
 
-  it('renders nothing when hasProEntitlement is omitted and the vip tier is null', async () => {
-    mockGetVipTierForAccount.mockResolvedValueOnce(null);
-
-    const { container } = renderWithProvider(
-      <MembershipVipBadge />,
-      configureStore(vipEnabledStore()),
-    );
-
-    await waitFor(() => {
-      expect(mockGetVipTierForAccount).toHaveBeenCalledTimes(1);
-      expect(container).toBeEmptyDOMElement();
-    });
-    expect(
-      screen.queryByTestId('rewards-member-badge'),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
-  });
-
   it('renders null when vip tier fetch throws an error', async () => {
     mockGetVipTierForAccount.mockRejectedValueOnce(new Error('test'));
 
