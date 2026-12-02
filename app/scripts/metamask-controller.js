@@ -70,6 +70,7 @@ import {
   MultichainSubscriptionManager,
   MultichainMiddlewareManager,
   MultichainApiNotifications,
+  createSessionCapabilitiesCache,
 } from '@metamask/multichain-api-middleware';
 
 import {
@@ -93,7 +94,6 @@ import {
   Caip25CaveatType,
   Caip25EndowmentPermissionName,
   getEthAccounts,
-  getPermittedEthChainIds,
   getSessionScopes,
   setPermittedEthChainIds,
   getPermittedAccountsForScopes,
@@ -192,7 +192,6 @@ import {
 import { isPerpsRemoteConfigSatisfied } from '../../shared/lib/perps-feature-flags';
 import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
 import { accountSupports7702 } from './lib/account-supports-7702';
-import { createSessionCapabilities } from './lib/session-capabilities/session-capabilities';
 import { keyringSnapPermissionsBuilder } from './lib/snap-keyring/keyring-snaps-permissions';
 
 import { AddressBookPetnamesBridge } from './lib/AddressBookPetnamesBridge';
@@ -1020,8 +1019,8 @@ export default class MetamaskController extends EventEmitter {
         chainIds,
       );
 
-    this.sessionCapabilities = createSessionCapabilities({
-      computeCapabilities: (address, chainIds) =>
+    this.sessionCapabilities = createSessionCapabilitiesCache({
+      computeCapabilities: ({ address, chainIds }) =>
         this.getEip5792Capabilities(address, chainIds),
     });
 
@@ -2889,29 +2888,6 @@ export default class MetamaskController extends EventEmitter {
   //=============================================================================
 
   /**
-   * Gets the EVM chain IDs granted by an origin's CAIP-25 permission.
-   *
-   * @param {string} origin - The origin that holds the permission.
-   * @returns {import('@metamask/utils').Hex[]} The permitted chain IDs, or an
-   * empty array when the origin holds no CAIP-25 permission.
-   */
-  #getPermittedEvmChainIds(origin) {
-    try {
-      const caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-      return getPermittedEthChainIds(caveat.value);
-    } catch (error) {
-      if (error instanceof PermissionDoesNotExistError) {
-        return [];
-      }
-      throw error;
-    }
-  }
-
-  /**
    * Validates ERC-20 `wallet_watchAsset` input that the unified path requires
    * before the EIP-747 confirmation flow. Does not persist; see
    * {@link #persistUnifiedWatchAsset}.
@@ -4524,16 +4500,9 @@ export default class MetamaskController extends EventEmitter {
         sortAccountIdsByLastSelected:
           this.sortAccountIdsByLastSelected.bind(this),
         // The session handlers hydrate `sessionProperties.eip155Capabilities`
-        // through this hook. The permission is already granted when
-        // `wallet_createSession` calls it, so the caveat is resolved at call
-        // time. Only the permitted EVM chains are computed, so RPC calls are
-        // not fanned out to, and capabilities are not disclosed for, networks
-        // the dapp was not granted.
-        getCapabilities: ({ address }) =>
-          this.sessionCapabilities.getSessionCapabilities(
-            address,
-            this.#getPermittedEvmChainIds(origin),
-          ),
+        // through this hook, which is backed by a cache that never waits on
+        // a cold entry and is scoped to the chains the dapp was granted.
+        getCapabilities: this.sessionCapabilities.getCapabilities,
       }),
     );
 
