@@ -2674,6 +2674,11 @@
         "URL": true,
         "console.error": true
       },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import."
+        ]
+      },
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
@@ -2683,6 +2688,7 @@
         "@metamask/superstruct": true,
         "@metamask/utils": true,
         "async-mutex": true,
+        "cockatiel": true,
         "@metamask/profile-metrics-controller>uuid": true
       }
     },
