@@ -58,7 +58,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyOnboardingStepAction,
   MoneyScreenName,
   MoneyTooltipName,
@@ -247,7 +246,6 @@ export function MoneyHomePage() {
       screenName: MoneyScreenName.MoneyHome,
       tokenRowComponentName:
         MoneyComponentName.PotentialEarningsSectionTokenRow,
-      ftueEntryPoint: MoneyFtueEntryPoint.MoneyHome,
     });
   const { initiateWithdrawal, isLoading: isWithdrawLoading } =
     useMoneyAccountWithdrawal();
@@ -338,7 +336,8 @@ export function MoneyHomePage() {
     });
     initiateDeposit({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.MoneyHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
         componentName: MoneyComponentName.ActionButtonRow,
       },
     });
@@ -357,7 +356,8 @@ export function MoneyHomePage() {
     });
     initiateDeposit({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.MoneyHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
         componentName: MoneyComponentName.OnboardingCard,
       },
     });
