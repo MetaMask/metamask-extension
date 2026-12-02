@@ -7762,9 +7762,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/client-mcp-core@npm:0.15.0":
-  version: 0.15.0
-  resolution: "@metamask/client-mcp-core@npm:0.15.0"
+"@metamask/client-mcp-core@npm:0.16.0":
+  version: 0.16.0
+  resolution: "@metamask/client-mcp-core@npm:0.16.0"
   dependencies:
     "@metamask/device-mcp": "npm:^0.9.0"
     cosmiconfig: "npm:^9.0.0"
@@ -7775,7 +7775,7 @@ __metadata:
     playwright: ^1.49.0
   bin:
     mm: ./dist/cli/mm.cjs
-  checksum: 10/d1200be23e574c98d75c5389336fbf0028f272a7aa18aad67eeaccc220375959587a827d5583c2b952dbb0a6044c2d17e81a41cd32c0563638a44410fe5210cd
+  checksum: 10/ab1d649d7c59588ca60f665a21b2dcf97338fabeb1ef06b253b07c6c0c6e0517706e7cf1bdd9d8b92b8ea1fb0d691e62af0e1a81f3cdc004239761f6e9365e39
   languageName: node
   linkType: hard
 
@@ -34797,7 +34797,7 @@ __metadata:
     "@metamask/chomp-api-service": "npm:^7.1.0"
     "@metamask/claims-controller": "npm:^1.1.0"
     "@metamask/client-controller": "npm:^2.0.0"
-    "@metamask/client-mcp-core": "npm:0.15.0"
+    "@metamask/client-mcp-core": "npm:0.16.0"
     "@metamask/client-utils": "npm:^3.4.1"
     "@metamask/compliance-controller": "npm:^3.0.0"
     "@metamask/config-registry-controller": "npm:^6.0.0"
