@@ -2517,8 +2517,9 @@ describe('MultichainAccountList', () => {
         isEditMode: true,
       });
 
-      const hardwareHeader = screen.getByText('Ledger').closest('button');
-      fireEvent.click(hardwareHeader as HTMLElement);
+      // The hardware wallet is listed after the two entropy wallets.
+      const [, , hardwareHeader] = screen.getAllByTestId(walletHeaderTestId);
+      fireEvent.click(hardwareHeader);
 
       expect(
         screen.queryByTestId(`multichain-account-cell-${hardwareGroupId}`),

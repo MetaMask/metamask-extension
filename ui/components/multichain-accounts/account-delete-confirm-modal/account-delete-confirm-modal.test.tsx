@@ -50,11 +50,13 @@ describe('AccountDeleteConfirmModal', () => {
   it('renders the title and description overrides when provided', () => {
     renderComponent({
       accountName: undefined,
-      title: 'Remove this wallet',
+      title: messages.removeWalletConfirmTitle.message,
       description: 'Wallet removal description',
     });
 
-    expect(screen.getByText('Remove this wallet')).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.removeWalletConfirmTitle.message),
+    ).toBeInTheDocument();
     expect(screen.getByText('Wallet removal description')).toBeInTheDocument();
     expect(
       screen.queryByText(messages.removeAccountConfirmDescription.message),
