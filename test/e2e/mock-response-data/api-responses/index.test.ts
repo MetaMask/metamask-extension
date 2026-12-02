@@ -31,17 +31,18 @@ const USDC_ASSET_ID =
   'eip155:1/erc20:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
 
 /**
- * Whether the endpoint matcher accepts a URL, following mockttp: a string
- * matches the URL without its query, a regex is tested against the full URL.
+ * Whether the endpoint matcher accepts a URL, following mockttp: the query is
+ * dropped before matching, for a string and for a regex alike.
  *
  * @param matcher - The endpoint matcher.
  * @param url - The URL to test.
  * @returns True when the matcher accepts the URL.
  */
 function matches(matcher: string | RegExp, url: string): boolean {
+  const [withoutQuery] = url.split('?');
   return typeof matcher === 'string'
-    ? url.split('?')[0] === matcher
-    : matcher.test(url);
+    ? withoutQuery === matcher
+    : matcher.test(withoutQuery);
 }
 
 describe('API endpoint definitions', () => {
@@ -63,6 +64,26 @@ describe('API endpoint definitions', () => {
         expect(matches(endpoint.url, endpoint.syncUrl)).toBe(true);
       });
     }
+
+    it('requires a query only through the query option, which the sync URL satisfies', () => {
+      const queried = endpoints.filter(([, endpoint]) => endpoint.query);
+
+      expect(queried.map(([key]) => key)).toStrictEqual([
+        'bridge-tokens',
+        'bridge-tokens-linea',
+      ]);
+      for (const [, endpoint] of queried) {
+        const syncQuery = new URL(endpoint.syncUrl).searchParams;
+        for (const [name, value] of Object.entries(endpoint.query ?? {})) {
+          expect(syncQuery.get(name)).toBe(value);
+        }
+      }
+      for (const [, endpoint] of endpoints) {
+        if (endpoint.url instanceof RegExp) {
+          expect(endpoint.url.source).not.toContain('\\?(?:.*&)?');
+        }
+      }
+    });
 
     it('has no duplicate ids or endpoints', () => {
       expect(findDuplicateEndpoints(endpoints)).toStrictEqual([]);

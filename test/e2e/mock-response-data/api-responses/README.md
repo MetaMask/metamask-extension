@@ -18,6 +18,11 @@ export const gasPrices = defineApiMock({
 - `id` is the name of the endpoint's JSON fixture, `<id>.json`.
 - `url` matches every request to the endpoint. `urlFor` matches one instance
   of it, such as one chain or one tx-sentinel host.
+- `query` lists query parameters a request must include. mockttp drops the
+  query before it tests a URL, so a regex cannot require one; every rule of the
+  endpoint gets `.withQuery(query)` instead. Two definitions can share a URL
+  when their queries differ, as `bridge-tokens` and `swaps-tokens` do; the one
+  with the query comes first in `API_ENDPOINTS`.
 - `syncUrl` is the live URL the fixture was taken from.
   `yarn test:e2e:sync-api-mocks` fetches it and aligns `<id>.json` to the
   live response's shape. `syncSkip` says why it is not fetched; POST

@@ -66,6 +66,25 @@ function proxyGet(
   });
 }
 
+const queried = defineApiMock({
+  id: 'queried-endpoint',
+  method: 'GET',
+  url: 'http://api.test/queried',
+  query: { flag: 'true' },
+  syncUrl: 'http://api.test/queried?flag=true',
+  body: BODY,
+  defaultMock: {},
+});
+
+const unqueried = defineApiMock({
+  id: 'unqueried-endpoint',
+  method: 'GET',
+  url: 'http://api.test/queried',
+  syncUrl: 'http://api.test/queried',
+  body: { value: 'other' },
+  defaultMock: {},
+});
+
 describe('defineApiMock', () => {
   let server: Mockttp;
 
@@ -155,6 +174,68 @@ describe('defineApiMock', () => {
         undefined,
       );
       expect((await proxyGet(server, 'http://api.test/none')).status).toBe(503);
+    });
+  });
+
+  describe('query', () => {
+    it('serves the rule only to requests that include the query', async () => {
+      await queried.mockDefault(server, { chainId: 1 });
+
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true')).json,
+      ).toStrictEqual(BODY);
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true&extra=1'))
+          .json,
+      ).toStrictEqual(BODY);
+      expect((await proxyGet(server, 'http://api.test/queried')).status).toBe(
+        503,
+      );
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=false')).status,
+      ).toBe(503);
+    });
+
+    it('applies the query to override rules too', async () => {
+      await queried.mock(server, { value: 'override' });
+
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true')).json,
+      ).toStrictEqual({ ...BODY, value: 'override' });
+      expect((await proxyGet(server, 'http://api.test/queried')).status).toBe(
+        503,
+      );
+    });
+
+    it('lets a queried and an unqueried definition share a URL, the queried one first', async () => {
+      await queried.mockDefault(server, { chainId: 1 });
+      await unqueried.mockDefault(server, { chainId: 1 });
+
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true')).json,
+      ).toStrictEqual(BODY);
+      expect(
+        (await proxyGet(server, 'http://api.test/queried')).json,
+      ).toStrictEqual({ value: 'other' });
+    });
+
+    it('does not warn when a queried and an unqueried override share a URL', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+        // Silences an unexpected warning.
+      });
+      await queried.mock(server);
+      await unqueried.mock(server);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('does not flag a queried and an unqueried definition with the same URL', () => {
+      expect(
+        findDuplicateEndpoints([
+          ['queried-endpoint', queried],
+          ['unqueried-endpoint', unqueried],
+        ]),
+      ).toStrictEqual([]);
     });
   });
 

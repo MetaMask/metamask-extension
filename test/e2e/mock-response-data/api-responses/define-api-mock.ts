@@ -106,6 +106,12 @@ export type ApiMockDefinition<
   /** Matches one instance of the endpoint, e.g. one chain or one host. */
   urlFor?: (params: Params) => string;
   /**
+   * Query parameters a request must include. mockttp drops the query before
+   * it tests a URL, so a regex cannot require one: use this instead. Applied
+   * to every rule of the endpoint with `.withQuery()`.
+   */
+  query?: Record<string, string>;
+  /**
    * The live URL the fixture was taken from. `$NAME` comes from the
    * environment when the sync fetches it.
    */
@@ -144,6 +150,7 @@ export type ApiMock<Body, Input, Response, Params, Variant extends string> = {
   readonly id: string;
   readonly method: 'GET' | 'POST';
   readonly url: string | RegExp;
+  readonly query: Readonly<Record<string, string>> | undefined;
   readonly syncUrl: string;
   readonly syncSkip: string | undefined;
   readonly syncMapPaths: readonly string[];
@@ -199,8 +206,25 @@ type EndpointIdentity = {
   id: string;
   method: string;
   url: string | RegExp;
+  query?: Record<string, string>;
   syncUrl: string;
 };
+
+/**
+ * The key two rules for one endpoint share: method, URL matcher and required
+ * query.
+ *
+ * @param method - The HTTP method.
+ * @param matcher - The URL matcher.
+ * @param query - The required query parameters, if any.
+ * @returns The key.
+ */
+const matcherKey = (
+  method: string,
+  matcher: string | RegExp,
+  query?: Record<string, string>,
+): string =>
+  `${method} ${String(matcher)}${query ? ` ?${JSON.stringify(query)}` : ''}`;
 
 /**
  * Registry errors: an entry keyed by another id, an id defined twice, or two
@@ -234,7 +258,7 @@ export function findDuplicateEndpoints(
     }
     ids.add(endpoint.id);
     claim(
-      `${endpoint.method} ${String(endpoint.url)}`,
+      matcherKey(endpoint.method, endpoint.url, endpoint.query),
       endpoint.id,
       'URL matcher',
     );
@@ -251,19 +275,12 @@ const registeredMatchers = new WeakMap<Mockttp, Map<string, string>>();
  * already has one: mockttp would never serve the second.
  *
  * @param server - The mock server.
- * @param method - The HTTP method.
- * @param matcher - The URL matcher the override uses.
+ * @param key - The method, URL matcher and query of the override.
  * @param id - The endpoint id, for the error message.
  */
-function claimMatcher(
-  server: Mockttp,
-  method: string,
-  matcher: string | RegExp,
-  id: string,
-): void {
+function claimMatcher(server: Mockttp, key: string, id: string): void {
   const claimed = registeredMatchers.get(server) ?? new Map<string, string>();
   registeredMatchers.set(server, claimed);
-  const key = `${method} ${String(matcher)}`;
   const previous = claimed.get(key);
   if (previous !== undefined) {
     console.warn(
@@ -290,7 +307,8 @@ export function defineApiMock<
 >(
   definition: ApiMockDefinition<Body, Input, Response, Params, Variant>,
 ): ApiMock<Body, Input, Response, Params, Variant> {
-  const { id, method, url, urlFor, syncUrl, build, defaultMock } = definition;
+  const { id, method, url, urlFor, query, syncUrl, build, defaultMock } =
+    definition;
   const body = deepFreeze(definition.body);
   const variants = deepFreeze(
     (definition.variants ?? {}) as Record<Variant, unknown>,
@@ -301,11 +319,13 @@ export function defineApiMock<
 
   const rule = (server: Mockttp, params?: Params) => {
     const matcher = matcherFor(params);
-    return method === 'GET' ? server.forGet(matcher) : server.forPost(matcher);
+    const builder =
+      method === 'GET' ? server.forGet(matcher) : server.forPost(matcher);
+    return query ? builder.withQuery(query) : builder;
   };
 
   const override = (server: Mockttp, params?: Params) => {
-    claimMatcher(server, method, matcherFor(params), id);
+    claimMatcher(server, matcherKey(method, matcherFor(params), query), id);
     return rule(server, params).always();
   };
 
@@ -326,6 +346,7 @@ export function defineApiMock<
     id,
     method,
     url,
+    query,
     syncUrl,
     syncSkip: definition.syncSkip,
     syncMapPaths: definition.syncMapPaths ?? [],
