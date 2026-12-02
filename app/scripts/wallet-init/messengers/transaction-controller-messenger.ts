@@ -4,7 +4,6 @@ import {
 } from '@metamask/accounts-controller';
 import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { ApprovalControllerActions } from '@metamask/approval-controller';
-import type { ConfigRegistryControllerGetNetworkConfigByCaip2ChainIdAction } from '@metamask/config-registry-controller';
 import {
   BridgeStatusControllerActions,
   BridgeStatusControllerStateChangeEvent,
@@ -28,6 +27,10 @@ import {
 import type { AuthenticationController } from '@metamask/profile-sync-controller';
 import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import type { SnapControllerHandleRequestAction } from '@metamask/snaps-controllers';
+import type {
+  MultichainTransactionsControllerGetStateAction,
+  MultichainTransactionsControllerStateChange,
+} from '@metamask/multichain-transactions-controller';
 import {
   SmartTransactionsControllerGetFeesAction,
   SmartTransactionsControllerSmartTransactionEvent,
@@ -78,13 +81,13 @@ export type TransactionControllerInitMessengerActions =
   | AssetsContractControllerGetTokenStandardAndDetailsAction
   | AuthenticationController.AuthenticationControllerGetBearerTokenAction
   | BridgeStatusControllerActions
-  | ConfigRegistryControllerGetNetworkConfigByCaip2ChainIdAction
   | DelegationControllerSignDelegationAction
   | GasFeeControllerFetchGasFeeEstimatesAction
   | InstitutionalSnapControllerPublishHookAction
   | InstitutionalSnapControllerBeforeCheckPendingTransactionHookAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetStateAction
+  | MultichainTransactionsControllerGetStateAction
   | KeyringControllerSignEip7702AuthorizationAction
   | KeyringControllerSignTransactionAction
   | KeyringControllerSignTypedMessageAction
@@ -110,6 +113,7 @@ export type TransactionControllerInitMessengerActions =
 
 export type TransactionControllerInitMessengerEvents =
   | BridgeStatusControllerStateChangeEvent
+  | MultichainTransactionsControllerStateChange
   | SmartTransactionsControllerSmartTransactionEvent
   | TransactionControllerPostTransactionBalanceUpdatedEvent
   | TransactionControllerStateChangeEvent
@@ -143,6 +147,7 @@ export function getTransactionControllerInitMessenger(
     messenger: controllerInitMessenger,
     events: [
       'BridgeStatusController:stateChange',
+      'MultichainTransactionsController:stateChange',
       'SmartTransactionsController:smartTransaction',
       'TransactionController:postTransactionBalanceUpdated',
       'TransactionController:stateChange',
@@ -168,12 +173,12 @@ export function getTransactionControllerInitMessenger(
       'AuthenticationController:getBearerToken',
       'BridgeStatusController:getState',
       'BridgeStatusController:submitTx',
-      'ConfigRegistryController:getNetworkConfigByCaip2ChainId',
       'DelegationController:signDelegation',
       'InstitutionalSnapController:beforeCheckPendingTransactionHook',
       'InstitutionalSnapController:publishHook',
       'KeyringController:getKeyringForAccount',
       'KeyringController:getState',
+      'MultichainTransactionsController:getState',
       'KeyringController:signEip7702Authorization',
       'KeyringController:signTypedMessage',
       'NetworkController:findNetworkClientIdByChainId',
@@ -195,7 +200,6 @@ export function getTransactionControllerInitMessenger(
       'TransactionController:isAtomicBatchSupported',
       'TransactionController:updateTransaction',
       'TransactionPayController:getDelegationTransaction',
-      'TransactionPayController:getInfuraProjectId',
       'TransactionPayController:getPaymentOverrideData',
       'TransactionPayController:getState',
       'TransactionPayController:getStrategy',

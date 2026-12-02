@@ -38,10 +38,12 @@ describe('getTransactionPayControllerMessenger', () => {
     expect(delegateSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         actions: expect.arrayContaining([
-          'ConfigRegistryController:getNetworkConfigByCaip2ChainId',
-          'ConfigRegistryController:getState',
+          'MultichainTransactionsController:getState',
           'SnapController:getState',
           'SnapController:handleRequest',
+        ]),
+        events: expect.arrayContaining([
+          'MultichainTransactionsController:stateChange',
         ]),
       }),
     );

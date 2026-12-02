@@ -37,9 +37,11 @@ describe('getTransactionControllerInitMessenger', () => {
     expect(delegateSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         actions: expect.arrayContaining([
-          'ConfigRegistryController:getNetworkConfigByCaip2ChainId',
+          'MultichainTransactionsController:getState',
           'SnapController:handleRequest',
-          'TransactionPayController:getInfuraProjectId',
+        ]),
+        events: expect.arrayContaining([
+          'MultichainTransactionsController:stateChange',
         ]),
       }),
     );

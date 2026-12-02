@@ -99,7 +99,6 @@ function getInitRequestMock(
   const requestMock = {
     ...buildControllerInitRequestMock(),
     controllerMessenger: getTransactionPayControllerMessenger(baseMessenger),
-    infuraProjectId: 'test-infura-project-id',
     initMessenger,
   };
 
@@ -140,7 +139,6 @@ describe('TransactionPayControllerInit', () => {
       getBalance: expect.any(Function),
       getDelegationTransaction: expect.any(Function),
       getPaymentOverrideData: expect.any(Function),
-      infuraProjectId: 'test-infura-project-id',
       messenger: expect.any(Object),
       state: undefined,
     });
