@@ -63,6 +63,13 @@ import { useAccountGroupBalanceDisplay } from '../assets/account-group-balance-c
 import { useDispatch } from '../../../store/hooks';
 import { useAppLayout } from '../../../contexts/app-layout';
 import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
+import { selectCoreUxBalanceBreakdownEnabled } from '../../../selectors/balance-breakdown';
+import { useBalanceBreakdown } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
+import {
+  hasBalanceSliceValue,
+  type BalanceBreakdown,
+} from '../../../../shared/lib/balance-breakdown';
+import { BalanceBreakdownRows } from '../balance-breakdown';
 import WalletOverview from './wallet-overview';
 import CoinButtons from './coin-buttons';
 
@@ -195,7 +202,11 @@ export const LegacyAggregatedBalance = ({
   );
 };
 
-export const CoinOverview = ({
+type CoinOverviewContentProps = CoinOverviewProps & {
+  balanceBreakdown?: BalanceBreakdown;
+};
+
+const CoinOverviewContent = ({
   account,
   balance,
   balanceIsCached,
@@ -205,7 +216,8 @@ export const CoinOverview = ({
   isBridgeChain,
   isSwapsChain,
   isSigningEnabled,
-}: CoinOverviewProps) => {
+  balanceBreakdown,
+}: CoinOverviewContentProps) => {
   const t: ReturnType<typeof useI18nContext> = useContext(I18nContext);
   const { isWideLayout } = useAppLayout();
 
@@ -227,8 +239,7 @@ export const CoinOverview = ({
   );
 
   const selectedAccountGroup = useSelector(getSelectedAccountGroup);
-
-  const hasBalance = useSelector(selectAccountGroupBalanceForEmptyState);
+  const hasTokenBalance = useSelector(selectAccountGroupBalanceForEmptyState);
   const balanceIsLoaded = useSelector(
     selectAccountGroupBalanceIsLoadedForEmptyState,
   );
@@ -236,6 +247,19 @@ export const CoinOverview = ({
   const selectedGroupBalance = useSelector(selectBalanceBySelectedAccountGroup);
   const isTestnet = useSelector(getMultichainIsTestnet);
   const isEvm = isEvmChainId(chainId);
+
+  // The hero keeps its native-token and testnet modes; only the fiat total
+  // takes the breakdown across products.
+  const breakdownHero =
+    balanceBreakdown &&
+    !showNativeTokenAsMain &&
+    !isTestnet &&
+    hasBalanceSliceValue[balanceBreakdown.hero.status]
+      ? balanceBreakdown.hero
+      : undefined;
+  const breakdownHasBalance =
+    breakdownHero !== undefined && breakdownHero.totalFiat !== 0;
+  const hasBalance = hasTokenBalance || breakdownHasBalance;
 
   const period = '1d';
   const { isLoading: balanceIsLoading } = useAccountGroupBalanceDisplay(period);
@@ -252,7 +276,8 @@ export const CoinOverview = ({
   const shouldDelayZeroFiatBalance =
     shouldCheckBalanceState &&
     !showNativeTokenAsMain &&
-    hasBalance &&
+    hasTokenBalance &&
+    !breakdownHasBalance &&
     aggregateFiatBalanceIsZero;
 
   const enabledNetworksDelayKey = useMemo(
@@ -379,7 +404,10 @@ export const CoinOverview = ({
   }, [selectedAccountGroup, navigate, trackEvent, chainId, createEventBuilder]);
 
   const renderPercentageAndAmountChange = () => (
-    <AccountGroupBalanceChange period={period} />
+    <AccountGroupBalanceChange
+      period={period}
+      deltaOverride={breakdownHero?.delta}
+    />
   );
 
   const balanceSection: React.ReactNode = (
@@ -389,6 +417,7 @@ export const CoinOverview = ({
       handleSensitiveToggle={handleSensitiveToggle}
       balance={balance}
       chainId={chainId}
+      totalOverride={breakdownHero?.totalFiat}
     />
   );
 
@@ -447,7 +476,28 @@ export const CoinOverview = ({
           showAsPills={isWideLayout}
         />
       }
+      footer={
+        balanceBreakdown ? (
+          <BalanceBreakdownRows breakdown={balanceBreakdown} />
+        ) : undefined
+      }
       className={className}
     />
+  );
+};
+
+const CoinOverviewWithBalanceBreakdown = (props: CoinOverviewProps) => {
+  const balanceBreakdown = useBalanceBreakdown();
+  return <CoinOverviewContent {...props} balanceBreakdown={balanceBreakdown} />;
+};
+
+export const CoinOverview = (props: CoinOverviewProps) => {
+  const isBalanceBreakdownEnabled = useSelector(
+    selectCoreUxBalanceBreakdownEnabled,
+  );
+  return isBalanceBreakdownEnabled ? (
+    <CoinOverviewWithBalanceBreakdown {...props} />
+  ) : (
+    <CoinOverviewContent {...props} />
   );
 };

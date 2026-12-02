@@ -86,4 +86,41 @@ describe('useAccountGroupBalanceDisplay', () => {
       isLoading: false,
     });
   });
+
+  it('uses deltaOverride in place of the account group change', () => {
+    const { result } = renderHook(() =>
+      useAccountGroupBalanceDisplay('1d', { amount: -20, percent: -0.01 }),
+    );
+
+    expect(result.current.amountChange).toBe(-20);
+    expect(result.current.percentChange).toBeCloseTo(-0.01);
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it('shows a zero percent change when deltaOverride has no percent', () => {
+    const { result } = renderHook(() =>
+      useAccountGroupBalanceDisplay('1d', { amount: 5 }),
+    );
+
+    expect(result.current.amountChange).toBe(5);
+    expect(result.current.percentChange).toBe(0);
+  });
+
+  it('is not loading with a deltaOverride while networks are unavailable', () => {
+    mockUseSelector.mockImplementation((selector) => {
+      if (selector === getPrivacyMode) {
+        return false;
+      }
+      if (selector === selectAnyEnabledNetworksAreAvailable) {
+        return false;
+      }
+      return undefined;
+    });
+
+    const { result } = renderHook(() =>
+      useAccountGroupBalanceDisplay('1d', { amount: 0, percent: 0 }),
+    );
+
+    expect(result.current.isLoading).toBe(false);
+  });
 });

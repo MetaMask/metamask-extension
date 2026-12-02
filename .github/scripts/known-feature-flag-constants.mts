@@ -59,6 +59,11 @@ const FILE_SOURCES: {
     exportName: 'ENABLE_DMK_FEATURE_FLAG',
   },
   {
+    key: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
+    file: 'ui/selectors/balance-breakdown.ts',
+    exportName: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
+  },
+  {
     key: 'PAY_EXTENDED_FEATURE_FLAG',
     file: 'shared/lib/transaction/pay-prefill.ts',
     exportName: 'PAY_EXTENDED_FEATURE_FLAG',

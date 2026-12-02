@@ -4,12 +4,15 @@ import classnames from 'clsx';
 type WalletOverviewProps = {
   balance: React.ReactNode;
   buttons: React.ReactNode;
+  /** Rendered under the buttons, at the same width. */
+  footer?: React.ReactNode;
   className?: string;
 };
 
 const WalletOverview = ({
   balance,
   buttons,
+  footer,
   className,
 }: WalletOverviewProps) => {
   return (
@@ -26,6 +29,11 @@ const WalletOverview = ({
       <div className="flex h-full w-full max-w-[458px] self-center wide-layout:max-w-none wide-layout:self-start">
         {buttons}
       </div>
+      {footer ? (
+        <div className="flex w-full max-w-[458px] self-center wide-layout:max-w-none wide-layout:self-start">
+          {footer}
+        </div>
+      ) : null}
     </div>
   );
 };

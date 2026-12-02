@@ -129,6 +129,7 @@ describe('AccountGroupBalance', () => {
         handleSensitiveToggle={props.handleSensitiveToggle || (() => undefined)}
         balance={props.balance || '1000000000000000000'}
         chainId={props.chainId || MAINNET_CHAIN_ID}
+        totalOverride={props.totalOverride}
       />,
       mockStore,
     );
@@ -301,6 +302,43 @@ describe('AccountGroupBalance', () => {
       balance: '0',
       chainId: SOLANA_CHAIN_ID,
     });
+  });
+
+  it('renders totalOverride in place of the account group total', () => {
+    arrange({ selectedGroupBalance: createMockBalance() });
+
+    const { getByText } = renderComponent({ totalOverride: 1500.25 });
+
+    expect(getByText('$1,500.25')).toBeInTheDocument();
+  });
+
+  it('renders totalOverride before the account group balance loads', () => {
+    arrange({ assetsHaveLoaded: false });
+
+    const { getByText, queryByTestId } = renderComponent({
+      totalOverride: 42,
+    });
+
+    expect(
+      queryByTestId('account-group-balance-skeleton'),
+    ).not.toBeInTheDocument();
+    expect(getByText('$42.00')).toBeInTheDocument();
+  });
+
+  it('keeps the native balance when showNativeTokenAsMainBalance is true and totalOverride is set', () => {
+    arrange({
+      selectedGroupBalance: createMockBalance(),
+      showNativeTokenAsMainBalance: true,
+    });
+
+    const { getByText } = renderComponent({
+      balance: '0x0217b4f7389e02',
+      totalOverride: 1500.25,
+    });
+
+    expect(
+      getByText((content) => content.includes('0.000589')),
+    ).toBeInTheDocument();
   });
 
   it('applies cached balance class when balanceIsCached is true', () => {
