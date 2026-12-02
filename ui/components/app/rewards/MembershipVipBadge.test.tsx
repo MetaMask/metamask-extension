@@ -116,6 +116,22 @@ describe('MembershipVipBadge', () => {
     expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
   });
 
+  it('renders the membership fox as a centred 14px decorative icon', async () => {
+    mockGetVipTierForAccount.mockResolvedValueOnce(null);
+
+    renderWithProvider(
+      <MembershipVipBadge hasProEntitlement />,
+      configureStore(vipEnabledStore()),
+    );
+
+    const badge = await screen.findByTestId('rewards-member-badge');
+    const icon = badge.querySelector('img');
+    expect(icon).toHaveAttribute('src', './images/membership-fox.png');
+    expect(icon).toHaveAttribute('alt', '');
+    expect(icon).toHaveStyle({ width: '14px', height: '14px' });
+    expect(icon).toHaveClass('self-center');
+  });
+
   it('renders null when vip tier fetch throws an error', async () => {
     mockGetVipTierForAccount.mockRejectedValueOnce(new Error('test'));
 

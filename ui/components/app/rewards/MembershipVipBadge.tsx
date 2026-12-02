@@ -38,10 +38,10 @@ export const MembershipVipBadge = ({
         testId="rewards-member-badge"
         startIcon={
           <img
-            src="./images/logo/metamask-fox.svg"
+            src="./images/membership-fox.png"
             alt=""
-            width={14}
-            height={14}
+            className="shrink-0 self-center object-contain"
+            style={{ width: 14, height: 14 }}
           />
         }
         label={t('membershipMemberBadge')}
