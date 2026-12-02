@@ -2447,6 +2447,17 @@ describe('MultichainAccountList', () => {
       expect(screen.getAllByTestId(walletRemoveButtonTestId)).toHaveLength(1);
     });
 
+    it('labels the remove button with the wallet name', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Ledger' }),
+      ).toBeInTheDocument();
+    });
+
     it('does not show a remove button outside edit mode', () => {
       renderComponent({ wallets: mockWalletsWithHardwareKeyring });
 

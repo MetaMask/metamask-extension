@@ -25,8 +25,9 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 export type AccountDeleteConfirmModalProps = {
   isOpen: boolean;
   /**
-   * Display name interpolated into the default title. Not needed when `title`
-   * is provided.
+   * Name of the private-key account being removed, interpolated into the
+   * default "Remove <account name>" title. Only used for account removal:
+   * wallet removal passes `title` instead and leaves this unset.
    */
   accountName?: string;
   /**

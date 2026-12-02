@@ -920,6 +920,13 @@ export const MultichainAccountList = ({
                     isDanger
                     startIconName={IconName.RemoveMinus}
                     onClick={() => setWalletToRemove(removableWallet)}
+                    // Names the wallet, as every hardware wallet header has
+                    // a button that otherwise reads as just "Remove".
+                    aria-label={
+                      item.text
+                        ? t('removeWalletAriaLabel', [item.text])
+                        : undefined
+                    }
                     data-testid="multichain-account-tree-wallet-remove-button"
                   >
                     {t('remove')}
