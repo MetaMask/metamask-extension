@@ -9733,7 +9733,7 @@
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
   "removeWalletConfirmDescription": {
-    "message": "Back up your Secret Recovery Phrase before removing this wallet. Without it, you won't be able to recover your assets.",
+    "message": "Your accounts and funds stay on your hardware wallet. To use them in MetaMask again, reconnect your device.",
     "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
   },
   "removeWalletConfirmTitle": {
