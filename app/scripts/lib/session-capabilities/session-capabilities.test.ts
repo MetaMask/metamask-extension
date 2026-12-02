@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import { createDeferredPromise, type Hex } from '@metamask/utils';
 import {
   createSessionCapabilities,
   type SessionCapabilities,
@@ -7,16 +7,6 @@ import {
 const ADDRESS = '0x5cfe73b6021e818b776b421b1c4db2474086a7e1';
 const CAPABILITIES_MOCK: SessionCapabilities = {
   '0x1': { atomic: { status: 'supported' } },
-};
-
-const deferred = <Type>() => {
-  let resolve: (value: Type) => void = () => undefined;
-  let reject: (error: Error) => void = () => undefined;
-  const promise = new Promise<Type>((promiseResolve, promiseReject) => {
-    resolve = promiseResolve;
-    reject = promiseReject;
-  });
-  return { promise, resolve, reject };
 };
 
 // A cold cache rejects and computes in the background, so warm it and let the
@@ -95,7 +85,7 @@ describe('createSessionCapabilities', () => {
     });
 
     it('does not compute again while the first computation is in flight', async () => {
-      const pending = deferred<SessionCapabilities>();
+      const pending = createDeferredPromise<SessionCapabilities>();
       const computeCapabilities = jest.fn().mockReturnValue(pending.promise);
       const { getSessionCapabilities } = createSessionCapabilities({
         computeCapabilities,
