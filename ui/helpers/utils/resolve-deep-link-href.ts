@@ -8,6 +8,8 @@ import { NavigationOrigin, parse } from '../../../shared/lib/deep-links/parse';
  */
 export function isInternalRouteHref(href: string): boolean {
   const [path] = href.split(/[?#]/u, 1);
+  // TODO: Narrow to `!path.startsWith('//')` when React Router is upgraded:
+  // https://github.com/MetaMask/metamask-extension/issues/48467
   return path.startsWith('/') && !path.includes('//');
 }
 

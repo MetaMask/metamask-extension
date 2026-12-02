@@ -1,3 +1,5 @@
+// TODO: Remove this helper and its call in `ui/pages/index.tsx` when React
+// Router is upgraded: https://github.com/MetaMask/metamask-extension/issues/48467
 /**
  * Collapses slash runs in the hash path. Call it before the hash router reads
  * the location: React Router 6 matches a slash run in quadratic time
