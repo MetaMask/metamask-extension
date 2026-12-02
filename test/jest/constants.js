@@ -6,7 +6,10 @@ export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   '@ethereumjs/util',
   '@noble/curves',
   '@noble/hashes',
+  '@open-rpc/spec',
+  '@open-rpc/spec-types',
   '@signinwithethereum',
   'lodash-es',
   'uuid',
+  'nanoid',
 ];

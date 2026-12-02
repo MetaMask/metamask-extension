@@ -18,7 +18,7 @@ import { isMoneyWithdrawTx } from '../../../../helpers/money/money-transaction-g
 import { useLocalTransactionMeta } from '../../../../hooks/activity/useLocalTransactionMeta';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
-import { MoneyFtueEntryPoint } from '../../../../helpers/money/money-ftue-entry-point';
+import { MoneyScreenName } from '../../../../helpers/money/money-event-names';
 import { useFormatters } from '../../../../hooks/useFormatters';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { BlockExplorerButton } from '../../components/block-explorer-button';
@@ -32,8 +32,11 @@ const MoneyAccountDetailsContent = ({ item }: Readonly<Props>) => {
   const t = useI18nContext();
   const { formatCurrencyWithMinThreshold } = useFormatters();
   const { hasMoneyAccount } = useMoneyAccountInfo();
-  const { initiateDeposit, isLoading: isDepositLoading } =
-    useMoneyAccountDeposit();
+  const {
+    initiateDeposit,
+    isDisabled: isDepositDisabled,
+    isLoading: isDepositLoading,
+  } = useMoneyAccountDeposit();
   const transactionMeta = useLocalTransactionMeta(item.hash);
   const explorerChainId =
     transactionMeta && isMoneyWithdrawTx(transactionMeta)
@@ -76,10 +79,12 @@ const MoneyAccountDetailsContent = ({ item }: Readonly<Props>) => {
             size={ButtonSize.Lg}
             variant={ButtonVariant.Primary}
             isLoading={isDepositLoading}
+            isDisabled={isDepositDisabled || isDepositLoading}
             onClick={() => {
               initiateDeposit({
                 ftueOrigin: {
-                  entryPoint: MoneyFtueEntryPoint.MoneyActivityDetails,
+                  kind: 'surface',
+                  screenName: MoneyScreenName.MoneyActivityDetails,
                 },
               });
             }}
