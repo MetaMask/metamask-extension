@@ -12,7 +12,7 @@ import {
   formatPerpsFiat,
   PRICE_RANGES_MINIMAL_VIEW,
 } from '../../../../../shared/lib/perps-formatters';
-import { RewardsVipBadge } from '../../rewards/RewardsVipBadge';
+import { MembershipVipBadge } from '../../rewards/MembershipVipBadge';
 
 export type PerpsFeesDisplayProps = {
   /**
@@ -109,7 +109,7 @@ export const PerpsFeesDisplay: React.FC<PerpsFeesDisplayProps> = ({
       alignItems={BoxAlignItems.Center}
       gap={1}
     >
-      {showVipBadge ? <RewardsVipBadge /> : null}
+      {showVipBadge ? <MembershipVipBadge /> : null}
       {originalFeeText === undefined ? (
         <Text
           variant={variant}

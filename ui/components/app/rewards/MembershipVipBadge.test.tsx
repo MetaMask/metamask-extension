@@ -4,7 +4,7 @@ import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate
 import configureStore from '../../../store/store';
 import { createBridgeMockStore } from '../../../../test/data/bridge/mock-bridge-store';
 import { setBackgroundConnection } from '../../../store/background-connection';
-import { RewardsVipBadge } from './RewardsVipBadge';
+import { MembershipVipBadge } from './MembershipVipBadge';
 
 const mockGetVipTierForAccount = jest.fn();
 setBackgroundConnection({
@@ -25,7 +25,7 @@ const vipEnabledStore = () => {
   return store;
 };
 
-describe('RewardsVipBadge', () => {
+describe('MembershipVipBadge', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -34,7 +34,7 @@ describe('RewardsVipBadge', () => {
     mockGetVipTierForAccount.mockResolvedValueOnce(0);
 
     const { container } = renderWithProvider(
-      <RewardsVipBadge />,
+      <MembershipVipBadge />,
       configureStore(vipEnabledStore()),
     );
 
@@ -48,7 +48,7 @@ describe('RewardsVipBadge', () => {
     mockGetVipTierForAccount.mockResolvedValueOnce(null);
 
     const { container } = renderWithProvider(
-      <RewardsVipBadge />,
+      <MembershipVipBadge />,
       configureStore(vipEnabledStore()),
     );
 
@@ -62,7 +62,7 @@ describe('RewardsVipBadge', () => {
     mockGetVipTierForAccount.mockResolvedValueOnce(5);
 
     const { container } = renderWithProvider(
-      <RewardsVipBadge />,
+      <MembershipVipBadge />,
       configureStore(vipEnabledStore()),
     );
 
@@ -100,11 +100,45 @@ describe('RewardsVipBadge', () => {
     });
   });
 
+  it('renders the member badge instead of the vip badge when hasProEntitlement is true', async () => {
+    mockGetVipTierForAccount.mockResolvedValueOnce(2);
+
+    renderWithProvider(
+      <MembershipVipBadge hasProEntitlement />,
+      configureStore(vipEnabledStore()),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('rewards-member-badge')).toHaveTextContent(
+        'Member',
+      );
+    });
+    expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing when hasProEntitlement is omitted and the vip tier is null', async () => {
+    mockGetVipTierForAccount.mockResolvedValueOnce(null);
+
+    const { container } = renderWithProvider(
+      <MembershipVipBadge />,
+      configureStore(vipEnabledStore()),
+    );
+
+    await waitFor(() => {
+      expect(mockGetVipTierForAccount).toHaveBeenCalledTimes(1);
+      expect(container).toBeEmptyDOMElement();
+    });
+    expect(
+      screen.queryByTestId('rewards-member-badge'),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
+  });
+
   it('renders null when vip tier fetch throws an error', async () => {
     mockGetVipTierForAccount.mockRejectedValueOnce(new Error('test'));
 
     const { container } = renderWithProvider(
-      <RewardsVipBadge />,
+      <MembershipVipBadge />,
       configureStore(vipEnabledStore()),
     );
 
@@ -118,7 +152,7 @@ describe('RewardsVipBadge', () => {
     mockGetVipTierForAccount.mockResolvedValueOnce(5);
 
     const { container } = renderWithProvider(
-      <RewardsVipBadge />,
+      <MembershipVipBadge />,
       configureStore(createBridgeMockStore()),
     );
 

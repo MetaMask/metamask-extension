@@ -142,8 +142,8 @@ jest.mock('../../../../store/background-connection', () => ({
     mockSubmitRequestToBackground(...args),
 }));
 
-jest.mock('../../rewards/RewardsVipBadge', () => ({
-  RewardsVipBadge: () => null,
+jest.mock('../../rewards/MembershipVipBadge', () => ({
+  MembershipVipBadge: () => null,
 }));
 
 const mockUseVipTier = jest.fn<number | null, []>(() => null);

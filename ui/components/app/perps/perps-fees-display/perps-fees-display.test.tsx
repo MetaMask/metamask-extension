@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { formatPerpsFiat } from '../../../../../shared/lib/perps-formatters';
 import { PerpsFeesDisplay } from './perps-fees-display';
 
-jest.mock('../../rewards/RewardsVipBadge', () => ({
-  RewardsVipBadge: () => <span data-testid="rewards-vip-badge" />,
+jest.mock('../../rewards/MembershipVipBadge', () => ({
+  MembershipVipBadge: () => <span data-testid="rewards-vip-badge" />,
 }));
 
 jest.mock('../../../../../shared/lib/perps-formatters', () => ({
