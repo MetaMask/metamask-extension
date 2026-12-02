@@ -140,7 +140,7 @@ describe('useApproveTokenSimulation', () => {
     expect(result.current.isUnlimitedSpendingCap).toBe(false);
   });
 
-  it('reports unlimited for max uint256 approval when decimals are unknown', async () => {
+  it('does not report unlimited for max uint256 approval when decimals are unknown', async () => {
     const useIsNFTMock = jest.fn().mockImplementation(() => ({ isNFT: false }));
 
     (useIsNFT as jest.Mock).mockImplementation(useIsNFTMock);
@@ -154,7 +154,7 @@ describe('useApproveTokenSimulation', () => {
       getMockConfirmStateForTransaction(transactionMeta),
     );
 
-    expect(result.current.isUnlimitedSpendingCap).toBe(true);
+    expect(result.current.isUnlimitedSpendingCap).toBe(false);
   });
 
   it('returns token amount for permit2 approval', async () => {

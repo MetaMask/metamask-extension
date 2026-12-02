@@ -171,7 +171,7 @@ describe('<ApproveInfo />', () => {
       );
     });
 
-    it('shows the unlimited spending cap instead of the loader when decimals are missing', async () => {
+    it('shows unavailable amount without the NFT label when decimals are missing', async () => {
       const state = getMockConfirmStateForTransaction(
         genUnapprovedApproveConfirmation({
           amountHex: 'f'.repeat(64),
@@ -183,11 +183,14 @@ describe('<ApproveInfo />', () => {
 
       await waitFor(() => {
         expect(screen.getByTestId('simulation-token-value')).toHaveTextContent(
-          'Unlimited',
+          messages.unavailable.message,
         );
       });
       expect(
         screen.queryByText(messages.simulationApproveHeading.message),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('edit-spending-cap-icon'),
       ).not.toBeInTheDocument();
     });
   });
