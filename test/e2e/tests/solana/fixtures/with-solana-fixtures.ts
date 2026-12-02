@@ -13,15 +13,28 @@ import {
 } from '../../../seeder/solana/node';
 import {
   mockClientSideDetectionApi,
+  mockGetMintAccountInfo,
   mockMultiCoinPrice,
   mockPhishingDetectionApi,
   mockPriceApiExchangeRates,
   mockPriceApiSpotPrice,
+  mockSolanaGetBalance,
+  mockSolanaGetFeeForMessage,
+  mockSolanaGetLatestBlockhash,
+  mockSolanaGetMinimumBalanceForRentExemption,
+  mockSolanaGetMultipleAccounts,
+  mockSolanaGetSignaturesForAddress,
+  mockSolanaGetTokenAccountBalance,
+  mockSolanaGetTokenAccountsByOwner,
+  mockSolanaSendTransaction,
+  mockSolanaSimulateTransaction,
+  type SolanaStaticTokenAccount,
 } from '../common-solana';
 import { proxySolanaBlockchainCalls } from '../mocks/local-solana-node-mocks';
 import { buildSolanaPositiveBalanceFixture } from '../unified-solana-assets';
 import {
   buildSplTokenGenesisAccounts,
+  getAssociatedTokenAddress,
   type SolanaFixtureToken,
   type SolanaFixtureTokenBalance,
 } from './spl-tokens';
@@ -63,6 +76,12 @@ export type WithSolanaFixturesOptions = Omit<
    */
   fixtures?: unknown;
   includeAnvil?: boolean;
+  /**
+   * When false, no local Solana node is started and the JSON-RPC calls are
+   * served as static mocks derived from `accounts`. Only suitable for
+   * read-only (no signing or broadcast) flows.
+   */
+  localNode?: boolean;
   testSpecificMock?: (
     mockServer: Mockttp,
     context: { localNodes: unknown[] },
@@ -133,6 +152,7 @@ export async function withSolanaFixtures(
     afterLocalNodesStart,
     fixtures = buildSolanaPositiveBalanceFixture(),
     includeAnvil = true,
+    localNode = true,
     testSpecificMock,
     ...withFixtureOptions
   } = options;
@@ -148,7 +168,14 @@ export async function withSolanaFixtures(
       fixtures,
       localNodeOptions: [
         ...(includeAnvil ? ['anvil'] : []),
-        { type: 'solana', options: await buildSolanaNodeOptions(accounts) },
+        ...(localNode
+          ? [
+              {
+                type: 'solana',
+                options: await buildSolanaNodeOptions(accounts),
+              },
+            ]
+          : []),
       ],
       afterLocalNodesStart: async (context: { localNodes: unknown[] }) => {
         capturedLocalNodes = context.localNodes;
@@ -163,6 +190,7 @@ export async function withSolanaFixtures(
           mockServer,
           capturedLocalNodes,
           accounts,
+          localNode,
         );
         return [...customEndpoints, ...solanaEndpoints];
       },
@@ -175,11 +203,12 @@ async function mockSolanaFixtureApis(
   mockServer: Mockttp,
   localNodes: unknown[],
   accounts: SolanaFixtureAccount[],
+  localNode: boolean,
 ): Promise<MockedEndpoint[]> {
   const solanaNode = localNodes.find(
     (node): node is SolanaNode => node instanceof SolanaNode,
   );
-  if (!solanaNode) {
+  if (localNode && !solanaNode) {
     throw new Error('Solana local node was not started');
   }
 
@@ -189,9 +218,10 @@ async function mockSolanaFixtureApis(
     // Registered before `mockPriceApiSpotPrice`: Mockttp serves the first
     // matching `.always()` rule, so the fixture's Solana-only spot-price rule
     // would otherwise be shadowed by the generic price mock.
-    // Accounts API balances are only served when SPL tokens are involved, so
-    // SOL-only specs keep reading balances from the local node via the Snap.
-    ...(fixtureTokens.length
+    // Accounts API balances are served when SPL tokens are involved, or when
+    // there is no local node to read balances from. SOL-only specs with a
+    // local node keep reading balances from it via the Snap.
+    ...(!localNode || fixtureTokens.length
       ? await mockSolanaFixtureAccountsApi(mockServer, accounts)
       : []),
     // Token metadata for every SPL token declared by an account, so specs
@@ -205,7 +235,56 @@ async function mockSolanaFixtureApis(
     await mockPriceApiExchangeRates(mockServer),
     await mockClientSideDetectionApi(mockServer),
     await mockPhishingDetectionApi(mockServer),
-    ...(await proxySolanaBlockchainCalls(mockServer, solanaNode)),
+    ...(solanaNode
+      ? await proxySolanaBlockchainCalls(mockServer, solanaNode)
+      : await mockStaticSolanaBlockchainCalls(mockServer, accounts)),
+  ];
+}
+
+/**
+ * Static blockchain-data mocks for nodeless (read-only) flows. Balances and
+ * token accounts come from `accounts`; the transaction-preparation responses
+ * are account-agnostic. Nothing is signed or broadcast. Mirrors
+ * `mockStaticTronBlockchainCalls`.
+ *
+ * @param mockServer - The mockttp server instance.
+ * @param accounts - Fixture accounts and their balances.
+ * @returns The registered mocked endpoints.
+ */
+async function mockStaticSolanaBlockchainCalls(
+  mockServer: Mockttp,
+  accounts: SolanaFixtureAccount[],
+): Promise<MockedEndpoint[]> {
+  const balanceByAddress = new Map(
+    accounts.map(({ address, balance }) => [address, balance]),
+  );
+  const tokenAccounts: SolanaStaticTokenAccount[] = await Promise.all(
+    accounts.flatMap(({ address, tokens = [] }) =>
+      tokens.map(async ({ amount, token }) => ({
+        amount,
+        decimals: token.decimals,
+        mint: token.mint,
+        owner: address,
+        pubkey: await getAssociatedTokenAddress(address, token.mint),
+      })),
+    ),
+  );
+
+  return [
+    await mockSolanaGetBalance(mockServer, balanceByAddress),
+    await mockSolanaGetTokenAccountsByOwner(mockServer, tokenAccounts),
+    await mockSolanaGetTokenAccountBalance(mockServer, tokenAccounts),
+    await mockSolanaGetSignaturesForAddress(mockServer),
+    await mockSolanaGetLatestBlockhash(mockServer),
+    await mockSolanaGetMinimumBalanceForRentExemption(mockServer),
+    await mockSolanaGetFeeForMessage(mockServer),
+    await mockSolanaSimulateTransaction(mockServer),
+    await mockSolanaGetMultipleAccounts(mockServer),
+    // Mint metadata for USDC and wrapped SOL, as the swap specs use.
+    await mockGetMintAccountInfo(mockServer),
+    // The swap review step signs and submits the quoted transaction. Nothing
+    // verifies the result, but an unanswered broadcast would error the UI.
+    await mockSolanaSendTransaction(mockServer),
   ];
 }
 
