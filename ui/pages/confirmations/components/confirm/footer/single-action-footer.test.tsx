@@ -3,9 +3,9 @@ import { act, fireEvent } from '@testing-library/react';
 import { TransactionType } from '@metamask/transaction-controller';
 import {
   PaymentOverride,
+  type TransactionPaymentToken,
   type TransactionPayQuote,
   TransactionPayStrategy,
-  type TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
 import type { Json } from '@metamask/utils';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
@@ -38,6 +38,14 @@ jest.mock('react-router-dom', () => ({
 }));
 
 const MOCK_ON_SUBMIT = jest.fn();
+
+const NO_OP_QUOTE_MOCK = {
+  strategy: TransactionPayStrategy.None,
+} as TransactionPayQuote<Json>;
+
+const RELAY_QUOTE_MOCK = {
+  strategy: TransactionPayStrategy.Relay,
+} as TransactionPayQuote<Json>;
 
 function genMusdConversion() {
   const base = genUnapprovedContractInteractionConfirmation({ chainId: '0x1' });
@@ -188,11 +196,7 @@ describe('<SingleActionFooter />', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(false);
-    jest
-      .mocked(useTransactionPayQuotes)
-      .mockReturnValue([
-        { strategy: TransactionPayStrategy.Relay } as TransactionPayQuote<Json>,
-      ]);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([RELAY_QUOTE_MOCK]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(true);
     jest.mocked(useTransactionPayTotals).mockReturnValue(undefined);
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue(undefined);
@@ -671,11 +675,7 @@ describe('<SingleActionFooter />', () => {
   });
 
   it('enables confirm when a dummy no-op quote is available', () => {
-    jest
-      .mocked(useTransactionPayQuotes)
-      .mockReturnValue([
-        { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
-      ]);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([NO_OP_QUOTE_MOCK]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
 
     const { getByTestId } = render({
@@ -738,11 +738,7 @@ describe('<SingleActionFooter />', () => {
 
   it('enables Send for a post-quote withdraw with an executable quote', () => {
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
-    jest
-      .mocked(useTransactionPayQuotes)
-      .mockReturnValue([
-        { strategy: TransactionPayStrategy.Relay } as TransactionPayQuote<Json>,
-      ]);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([RELAY_QUOTE_MOCK]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(true);
 
     const { getByTestId } = render({
@@ -755,11 +751,7 @@ describe('<SingleActionFooter />', () => {
 
   it('enables Send for a post-quote withdraw with a dummy no-op quote', () => {
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
-    jest
-      .mocked(useTransactionPayQuotes)
-      .mockReturnValue([
-        { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
-      ]);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([NO_OP_QUOTE_MOCK]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
 
     const { getByTestId } = render({

@@ -30,7 +30,6 @@ jest.mock('@metamask/transaction-pay-controller', () => ({
   TransactionPayPublishHook: jest.fn(),
   TransactionPayStrategy: {
     None: 'none',
-    Relay: 'relay',
   },
 }));
 jest.mock('../../smart-transaction/smart-transactions');
