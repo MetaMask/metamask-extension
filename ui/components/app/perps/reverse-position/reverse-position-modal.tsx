@@ -135,6 +135,7 @@ export const ReversePositionModal = ({
     isLoading: isFeeLoading,
     hasError: hasFeeError,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
   } = usePerpsOrderFees({
     symbol: position.symbol,
     orderType: 'market',
@@ -352,6 +353,9 @@ export const ReversePositionModal = ({
                     shouldShowFeePlaceholder
                       ? undefined
                       : metamaskFeeRateDiscountPercentage
+                  }
+                  feeSource={
+                    shouldShowFeePlaceholder ? undefined : feeResult?.feeSource
                   }
                   originalFee={originalEstimatedFees}
                   fee={shouldShowFeePlaceholder ? undefined : estimatedFees}

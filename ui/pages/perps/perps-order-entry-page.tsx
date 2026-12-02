@@ -1164,6 +1164,7 @@ const PerpsOrderEntryPage = () => {
     metamaskFeeRate,
     originalMetamaskFeeRate,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
   } = usePerpsOrderFees({
     symbol: decodedSymbol ?? '',
     orderType,
@@ -2803,6 +2804,7 @@ const PerpsOrderEntryPage = () => {
             metamaskFeeRateDiscountPercentage={
               metamaskFeeRateDiscountPercentage
             }
+            feeSource={feeResult?.feeSource}
             metamaskFeeRate={metamaskFeeRate}
             originalMetamaskFeeRate={originalMetamaskFeeRate}
             protocolFeeRate={protocolFeeRate}
