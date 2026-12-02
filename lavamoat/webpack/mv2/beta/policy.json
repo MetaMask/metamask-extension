@@ -167,25 +167,6 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
-    "@metamask/assets-controller>@ethereumjs/util": {
-      "globals": {
-        "TextDecoder": true
-      },
-      "packages": {
-        "@metamask/assets-controller>@ethereumjs/util>@ethereumjs/rlp": true,
-        "@metamask/assets-controller>@ethereumjs/util>@noble/curves": true,
-        "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": true
-      }
-    },
-    "@metamask/assets-controllers>@ethereumjs/util": {
-      "globals": {
-        "TextDecoder": true
-      },
-      "packages": {
-        "@metamask/assets-controllers>@ethereumjs/util>@ethereumjs/rlp": true,
-        "@metamask/assets-controllers>@ethereumjs/util>@noble/hashes": true
-      }
-    },
     "@metamask/eth-sig-util>@ethereumjs/util": {
       "globals": {
         "TextDecoder": true
@@ -219,23 +200,6 @@
         "@metamask/keyring-controller>@ethereumjs/util>@ethereumjs/rlp": true,
         "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": true,
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
-      }
-    },
-    "@metamask/multichain-account-service>@ethereumjs/util": {
-      "packages": {
-        "@metamask/multichain-account-service>@ethereumjs/util>@ethereumjs/rlp": true,
-        "@metamask/multichain-account-service>@ethereumjs/util>@noble/curves": true,
-        "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": true
-      }
-    },
-    "@metamask/transaction-controller>@ethereumjs/util": {
-      "globals": {
-        "TextDecoder": true
-      },
-      "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@ethereumjs/rlp": true,
-        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
-        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
     "eth-lattice-keyring>@ethereumjs/util": {
@@ -961,7 +925,7 @@
         ]
       },
       "packages": {
-        "@metamask/assets-controller>@ethereumjs/util": true,
+        "@ethereumjs/tx>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/providers": true,
         "@metamask/assets-controllers": true,
@@ -1000,7 +964,7 @@
         ]
       },
       "packages": {
-        "@metamask/assets-controllers>@ethereumjs/util": true,
+        "@ethereumjs/tx>@ethereumjs/util": true,
         "ethers>@ethersproject/address": true,
         "@ethersproject/contracts": true,
         "@ethersproject/providers": true,
@@ -2354,7 +2318,7 @@
         ]
       },
       "packages": {
-        "@metamask/multichain-account-service>@ethereumjs/util": true,
+        "@ethereumjs/tx>@ethereumjs/util": true,
         "@metamask/account-api": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/eth-snap-keyring": true,
@@ -3262,7 +3226,7 @@
         "@ethereumjs/tx>@ethereumjs/common": true,
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
-        "@metamask/transaction-controller>@ethereumjs/util": true,
+        "@ethereumjs/tx>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/contracts": true,
         "ethers>@ethersproject/wallet": true,
@@ -3626,16 +3590,6 @@
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
-    "@metamask/multichain-account-service>@ethereumjs/util>@noble/curves": {
-      "packages": {
-        "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": true
-      }
-    },
-    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
-      "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
-      }
-    },
     "ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3707,12 +3661,6 @@
         "crypto": true
       }
     },
-    "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
     "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -3720,18 +3668,6 @@
       }
     },
     "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
