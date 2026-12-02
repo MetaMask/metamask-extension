@@ -6,11 +6,11 @@ import {
 } from '@metamask/design-system-react';
 
 import {
-  TypographyVariant,
   Color,
   BorderColor,
   BackgroundColor,
   TextColor,
+  TextVariant,
   Severity,
 } from '../../../helpers/constants/design-system';
 
@@ -71,7 +71,7 @@ export default {
           control: {
             type: 'select',
           },
-          options: Object.values(TypographyVariant),
+          options: Object.values(TextVariant),
         },
       },
     },
@@ -123,6 +123,6 @@ DefaultStory.args = {
   backgroundColor: BackgroundColor.backgroundAlternative,
   labelProps: {
     color: TextColor.textDefault,
-    variant: TypographyVariant.H6,
+    variant: TextVariant.bodySm,
   },
 };
