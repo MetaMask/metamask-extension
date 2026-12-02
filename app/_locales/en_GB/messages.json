@@ -9694,6 +9694,14 @@
     "message": "This account will be removed from MetaMask.",
     "description": "Title of a banner alert used on account remove modal."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Back up your Secret Recovery Phrase before removing this wallet. Without it, you won't be able to recover your assets.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Remove this wallet",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "removeAll": {
     "message": "Remove all"
   },
