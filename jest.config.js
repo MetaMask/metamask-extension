@@ -9,6 +9,7 @@ module.exports = {
     '<rootDir>/ui/**/*.(js|ts|tsx)',
     '<rootDir>/development/build/transforms/**/*.js',
     '<rootDir>/development/eslint-rules/**/*.js',
+    '<rootDir>/development/fitness-functions/**/*.ts',
     '<rootDir>/test/e2e/mock-response-data/api-responses/define-api-mock.ts',
     '<rootDir>/test/e2e/mock-response-data/api-responses/index.ts',
     '<rootDir>/development/metamaskbot-build-announce/**/*.(js|ts|mts)',

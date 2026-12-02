@@ -209,7 +209,7 @@
       },
       "packages": {
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "ethers>@ethersproject/hash": true,
@@ -221,7 +221,7 @@
     },
     "ethers>@ethersproject/abstract-provider": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
         "ethers>@ethersproject/properties": true
@@ -235,7 +235,7 @@
     },
     "ethers>@ethersproject/address": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
         "ethers>@ethersproject/logger": true,
@@ -257,7 +257,7 @@
         "ethers>@ethersproject/properties": true
       }
     },
-    "@ethersproject/bignumber": {
+    "ethers>@ethersproject/bignumber": {
       "packages": {
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
@@ -271,7 +271,7 @@
     },
     "ethers>@ethersproject/constants": {
       "packages": {
-        "@ethersproject/bignumber": true
+        "ethers>@ethersproject/bignumber": true
       }
     },
     "@ethersproject/contracts": {
@@ -283,7 +283,7 @@
         "ethers>@ethersproject/abstract-provider": true,
         "ethers>@ethersproject/abstract-signer": true,
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
         "ethers>@ethersproject/properties": true,
@@ -294,7 +294,7 @@
       "packages": {
         "ethers>@ethersproject/address": true,
         "ethers>@ethersproject/base64": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
         "ethers>@ethersproject/logger": true,
@@ -305,7 +305,7 @@
     "@ethersproject/hdnode": {
       "packages": {
         "ethers>@ethersproject/basex": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
         "ethers>@ethersproject/pbkdf2": true,
@@ -376,7 +376,7 @@
         "ethers>@ethersproject/address": true,
         "ethers>@ethersproject/base64": true,
         "ethers>@ethersproject/basex": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "ethers>@ethersproject/hash": true,
@@ -421,7 +421,7 @@
     },
     "ethers>@ethersproject/solidity": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
         "ethers>@ethersproject/logger": true,
@@ -439,7 +439,7 @@
     "@ethersproject/transactions": {
       "packages": {
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "ethers>@ethersproject/keccak256": true,
@@ -451,7 +451,7 @@
     },
     "ethers>@ethersproject/units": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "ethers>@ethersproject/logger": true
       }
     },
@@ -1128,7 +1128,7 @@
         "@metamask/client-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/error-utils": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/phishing-controller": true,
         "@metamask/polling-controller": true,
         "@metamask/snaps-utils": true,
@@ -1141,7 +1141,6 @@
     },
     "@metamask/assets-controllers": {
       "globals": {
-        "AbortController": true,
         "URL": true,
         "URLSearchParams": true,
         "clearInterval": true,
@@ -1166,11 +1165,10 @@
         "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/contract-metadata": true,
         "@metamask/controller-utils": true,
         "@metamask/core-backend": true,
         "@metamask/keyring-api": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/metamask-eth-abis": true,
         "@metamask/phishing-controller": true,
         "@metamask/polling-controller": true,
@@ -1178,10 +1176,8 @@
         "@metamask/snaps-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@tanstack/react-query>@tanstack/query-core": true,
         "async-mutex": true,
         "ethereumjs-util>bn.js": true,
-        "@metamask/controller-utils>lodash-es": true,
         "@metamask/assets-controllers>multiformats": true,
         "@metamask/assets-controllers>reselect": true,
         "@metamask/assets-controllers>single-call-balance-checker-abi": true,
@@ -1253,7 +1249,7 @@
       },
       "packages": {
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "ethers>@ethersproject/constants": true,
         "@ethersproject/contracts": true,
         "@ethersproject/providers": true,
@@ -1272,10 +1268,38 @@
         "@metamask/bridge-controller>uuid": true
       }
     },
+    "@metamask/bridge-status-controller>@metamask/bridge-controller": {
+      "globals": {
+        "Buffer.from": true,
+        "URLSearchParams": true,
+        "console.warn": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "ethers>@ethersproject/address": true,
+        "ethers>@ethersproject/constants": true,
+        "@ethersproject/contracts": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/controller-utils": true,
+        "@metamask/keyring-api": true,
+        "@metamask/metamask-eth-abis": true,
+        "@metamask/multichain-network-controller": true,
+        "@metamask/superstruct": true,
+        "@metamask/utils": true,
+        "@metamask/bridge-status-controller>bignumber.js": true,
+        "buffer": true,
+        "@metamask/controller-utils>lodash-es": true
+      }
+    },
     "@metamask/bridge-status-controller": {
       "globals": {
         "URLSearchParams": true,
         "clearInterval": true,
+        "clearTimeout": true,
         "console.error": true,
         "console.warn": true,
         "fetch": true,
@@ -1288,13 +1312,16 @@
         ]
       },
       "packages": {
-        "@metamask/bridge-controller": true,
+        "@ethersproject/providers": true,
+        "@metamask/bridge-status-controller>@metamask/bridge-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
+        "@metamask/money-account-utils": true,
         "@metamask/polling-controller": true,
         "@metamask/superstruct": true,
         "@metamask/transaction-controller": true,
+        "@metamask/transaction-pay-controller": true,
         "@metamask/utils": true,
         "@metamask/bridge-status-controller>bignumber.js": true,
         "@metamask/bridge-status-controller>uuid": true
@@ -1519,6 +1546,7 @@
     "@metamask/core-backend": {
       "globals": {
         "AbortController": true,
+        "AggregateError": true,
         "URL": true,
         "WebSocket": true,
         "clearTimeout": true,
@@ -1535,6 +1563,7 @@
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@tanstack/react-query>@tanstack/query-core": true,
@@ -1599,7 +1628,7 @@
         "@metamask/design-system-react>@floating-ui/react-dom>@floating-ui/dom": true,
         "@metamask/design-system-react>@floating-ui/react-dom": true,
         "@metamask/design-system-shared": true,
-        "@metamask/jazzicon": true,
+        "@metamask/design-system-react>@metamask/jazzicon": true,
         "@metamask/design-system-react>@radix-ui/react-slot": true,
         "@metamask/design-system-react>blo": true,
         "react": true,
@@ -1961,7 +1990,7 @@
       },
       "packages": {
         "@babel/runtime": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/contracts": true,
         "@ethersproject/providers": true,
         "@metamask/eth-token-tracker>@metamask/eth-block-tracker": true,
@@ -2102,14 +2131,14 @@
         "@metamask/controller-utils": true
       }
     },
-    "@metamask/jazzicon": {
+    "@metamask/design-system-react>@metamask/jazzicon": {
       "globals": {
         "document.createElement": true,
         "document.createElementNS": true
       },
       "packages": {
-        "@metamask/jazzicon>color": true,
-        "@metamask/jazzicon>mersenne-twister": true
+        "@metamask/design-system-react>@metamask/jazzicon>color": true,
+        "@metamask/design-system-react>@metamask/jazzicon>mersenne-twister": true
       }
     },
     "@metamask/json-rpc-engine": {
@@ -2254,7 +2283,7 @@
       "packages": {
         "@metamask/keyring-api": true,
         "@metamask/keyring-internal-api": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/keyring-utils": true
       }
     },
@@ -2285,12 +2314,12 @@
         "@metamask/keyring-sdk>uuid": true
       }
     },
-    "@metamask/keyring-snap-client": {
+    "@metamask/assets-controller>@metamask/keyring-snap-client": {
       "packages": {
         "@metamask/keyring-api": true,
         "@metamask/keyring-utils": true,
         "@metamask/superstruct": true,
-        "@metamask/keyring-snap-client>uuid": true
+        "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": true
       }
     },
     "@metamask/eth-snap-keyring>@metamask/keyring-snap-sdk": {
@@ -2519,7 +2548,7 @@
         "@metamask/eth-snap-keyring": true,
         "@metamask/keyring-api": true,
         "@metamask/keyring-controller": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/snaps-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
@@ -2578,7 +2607,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/keyring-api": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/snaps-utils": true
       }
     },
@@ -2769,7 +2798,7 @@
         "deep-freeze-strict": true,
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
-        "nanoid": true
+        "@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -2980,6 +3009,16 @@
         "eslint>fast-deep-equal": true
       }
     },
+    "@metamask/transaction-pay-controller>@metamask/ramps-controller": {
+      "globals": {
+        "URL": true
+      },
+      "packages": {
+        "@metamask/base-data-service": true,
+        "@metamask/controller-utils": true,
+        "@metamask/superstruct": true
+      }
+    },
     "@metamask/rate-limit-controller": {
       "globals": {
         "setTimeout": true
@@ -3069,10 +3108,12 @@
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
+        "@metamask/superstruct": true,
         "@metamask/seedless-onboarding-controller>@metamask/toprf-secure-backup": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@noble/curves": true,
+        "@noble/hashes": true,
         "async-mutex": true
       }
     },
@@ -3359,8 +3400,10 @@
     "@metamask/subscription-controller": {
       "globals": {
         "URL": true,
+        "clearTimeout": true,
         "crypto.getRandomValues": true,
-        "fetch": true
+        "fetch": true,
+        "setTimeout": true
       },
       "meta": {
         "webpack-optimization": [
@@ -3470,7 +3513,7 @@
         "@metamask/keyring-controller": true,
         "@metamask/metamask-eth-abis": true,
         "@metamask/network-controller": true,
-        "@metamask/ramps-controller": true,
+        "@metamask/transaction-pay-controller>@metamask/ramps-controller": true,
         "@metamask/sentinel-api-service": true,
         "@metamask/transaction-controller": true,
         "@metamask/utils": true,
@@ -3532,6 +3575,7 @@
         "@metamask/config-registry-controller": true,
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
+        "@metamask/core-backend": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
         "@metamask/keyring-controller": true,
@@ -5130,7 +5174,7 @@
         "browserify>string_decoder": true
       }
     },
-    "@metamask/jazzicon>color>clone": {
+    "@metamask/design-system-react>@metamask/jazzicon>color>clone": {
       "globals": {
         "Buffer": true
       },
@@ -5163,21 +5207,21 @@
         "jest-canvas-mock>moo-color>color-name": true
       }
     },
-    "@metamask/jazzicon>color>color-convert": {
+    "@metamask/design-system-react>@metamask/jazzicon>color>color-convert": {
       "packages": {
-        "@metamask/jazzicon>color>color-convert>color-name": true
+        "@metamask/design-system-react>@metamask/jazzicon>color>color-convert>color-name": true
       }
     },
-    "@metamask/jazzicon>color>color-string": {
+    "@metamask/design-system-react>@metamask/jazzicon>color>color-string": {
       "packages": {
         "jest-canvas-mock>moo-color>color-name": true
       }
     },
-    "@metamask/jazzicon>color": {
+    "@metamask/design-system-react>@metamask/jazzicon>color": {
       "packages": {
-        "@metamask/jazzicon>color>clone": true,
-        "@metamask/jazzicon>color>color-convert": true,
-        "@metamask/jazzicon>color>color-string": true
+        "@metamask/design-system-react>@metamask/jazzicon>color>clone": true,
+        "@metamask/design-system-react>@metamask/jazzicon>color>color-convert": true,
+        "@metamask/design-system-react>@metamask/jazzicon>color>color-string": true
       }
     },
     "@metamask/snaps-controllers>concat-stream": {
@@ -5616,7 +5660,7 @@
         "ethers>@ethersproject/address": true,
         "ethers>@ethersproject/base64": true,
         "ethers>@ethersproject/basex": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "@ethersproject/contracts": true,
@@ -5950,6 +5994,22 @@
     "@metamask/permission-controller>immer": {
       "globals": {
         "Iterator": true
+      }
+    },
+    "interestfor": {
+      "globals": {
+        "Element": true,
+        "Event": true,
+        "HTMLButtonElement.prototype.hasOwnProperty": true,
+        "InterestEvent": "write",
+        "addEventListener": true,
+        "clearTimeout": true,
+        "console.log": true,
+        "document": true,
+        "getComputedStyle": true,
+        "interestForPolyfillInstalled": "write",
+        "interestForUsePolyfillAlways": true,
+        "setTimeout": true
       }
     },
     "string.prototype.matchall>internal-slot": {
@@ -6381,6 +6441,11 @@
       }
     },
     "nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/permission-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
@@ -7808,7 +7873,7 @@
         "crypto": true
       }
     },
-    "@metamask/keyring-snap-client>uuid": {
+    "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": {
       "globals": {
         "crypto": true
       }
