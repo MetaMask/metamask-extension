@@ -183,14 +183,22 @@ async function mockSolanaFixtureApis(
     throw new Error('Solana local node was not started');
   }
 
+  const fixtureTokens = getFixtureTokens(accounts);
+
   return [
     // Registered before `mockPriceApiSpotPrice`: Mockttp serves the first
     // matching `.always()` rule, so the fixture's Solana-only spot-price rule
     // would otherwise be shadowed by the generic price mock.
     // Accounts API balances are only served when SPL tokens are involved, so
     // SOL-only specs keep reading balances from the local node via the Snap.
-    ...(accounts.some(({ tokens }) => tokens?.length)
+    ...(fixtureTokens.length
       ? await mockSolanaFixtureAccountsApi(mockServer, accounts)
+      : []),
+    // Token metadata for every SPL token declared by an account, so specs
+    // don't have to add it themselves. Without it the Snap never saves the
+    // transaction and the send silently never shows up.
+    ...(fixtureTokens.length
+      ? [await mockSolanaFixtureTokenApi(mockServer, fixtureTokens)]
       : []),
     await mockMultiCoinPrice(mockServer),
     await mockPriceApiSpotPrice(mockServer),
@@ -208,6 +216,24 @@ const LAMPORTS_PER_SOL = 1_000_000_000;
 const SOL_SPOT_PRICE_USD = 112.87;
 const TOKEN_ICON_BASE_URL =
   'https://static.cx.metamask.io/api/v2/tokenIcons/assets/solana/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+
+/**
+ * Collects the distinct SPL tokens declared by the fixture accounts.
+ *
+ * @param accounts - Fixture accounts.
+ * @returns The tokens, deduplicated by CAIP asset ID.
+ */
+function getFixtureTokens(
+  accounts: SolanaFixtureAccount[],
+): SolanaFixtureToken[] {
+  const tokensByAssetId = new Map<string, SolanaFixtureToken>();
+  for (const { tokens = [] } of accounts) {
+    for (const { token } of tokens) {
+      tokensByAssetId.set(token.caipAssetId, token);
+    }
+  }
+  return [...tokensByAssetId.values()];
+}
 
 function getRequestedAssetIds(url: string): string[] {
   return new URL(url).searchParams
@@ -231,7 +257,7 @@ function getRequestedAssetIds(url: string): string[] {
  * @param tokens - SPL tokens to describe.
  * @returns The registered mocked endpoint.
  */
-export async function mockSolanaFixtureTokenApi(
+async function mockSolanaFixtureTokenApi(
   mockServer: Mockttp,
   tokens: SolanaFixtureToken[],
 ): Promise<MockedEndpoint> {
