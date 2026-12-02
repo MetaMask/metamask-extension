@@ -239,6 +239,8 @@ export const USD_BALANCE = SOL_BALANCE * SOL_TO_USD_RATE;
 
 export const LAMPORTS_PER_SOL = 1_000_000_000;
 
+export const SOL_SPOT_PRICE_USD = 112.87;
+
 export const commonSolanaAddress =
   '3xTPAZxmpwd8GrNEKApaTw6VH4jqJ31WFXUvQzgwhR7c'; // Disclaimer: This account is intended solely for testing purposes. Do not use or trade any tokens associated with this account in production or live environments.
 
@@ -396,7 +398,7 @@ export async function mockPriceApiSpotPrice(mockServer: Mockttp) {
         json: {
           'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501': {
             id: 'solana',
-            price: 112.87,
+            price: SOL_SPOT_PRICE_USD,
             marketCap: 58245152246,
             allTimeHigh: 293.31,
             allTimeLow: 0.500801,

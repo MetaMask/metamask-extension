@@ -14,9 +14,11 @@ import {
 import {
   mockClientSideDetectionApi,
   mockMultiCoinPrice,
+  LAMPORTS_PER_SOL,
   mockPhishingDetectionApi,
   mockPriceApiExchangeRates,
   mockPriceApiSpotPrice,
+  SOL_SPOT_PRICE_USD,
 } from '../common-solana';
 import { proxySolanaBlockchainCalls } from '../mocks/local-solana-node-mocks';
 import { buildSolanaPositiveBalanceFixture } from '../unified-solana-assets';
@@ -211,9 +213,6 @@ async function mockSolanaFixtureApis(
 
 const SOLANA_CHAIN_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
 const SOL_ASSET_ID = `${SOLANA_CHAIN_ID}/slip44:501`;
-const LAMPORTS_PER_SOL = 1_000_000_000;
-/** Matches `mockPriceApiSpotPrice` in common-solana. */
-const SOL_SPOT_PRICE_USD = 112.87;
 const TOKEN_ICON_BASE_URL =
   'https://static.cx.metamask.io/api/v2/tokenIcons/assets/solana/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
 
