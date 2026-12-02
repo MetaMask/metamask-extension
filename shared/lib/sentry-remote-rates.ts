@@ -271,7 +271,7 @@ async function waitForPersistedStateHook(
  * @returns The rates that were applied.
  */
 export async function applySentryRemoteRates(client?: {
-  getOptions: () => { tracesSampleRate?: number; sampleRate?: number };
+  getOptions: () => { tracesSampleRate?: number };
 }): Promise<SentryRemoteRates> {
   let persistedSentry: Record<string, unknown> | undefined;
   try {
@@ -310,9 +310,6 @@ export async function applySentryRemoteRates(client?: {
 
   if (client && applied.tracesSampleRate !== undefined) {
     client.getOptions().tracesSampleRate = applied.tracesSampleRate;
-  }
-  if (client && applied.errorSampleRate !== undefined) {
-    client.getOptions().sampleRate = applied.errorSampleRate;
   }
   return applied;
 }

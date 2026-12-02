@@ -436,23 +436,22 @@ describe('error sample rate', () => {
     delete globalThis.stateHooks;
   });
 
-  it('defaults to 1 and leaves the client sampleRate unset', async () => {
+  it('defaults to 1', async () => {
     mockPersistedState({ tracesSampleRate: 0.02 });
     const client = mockClient();
 
     await applySentryRemoteRates(client);
 
     expect(getErrorSampleRate()).toBe(1);
-    expect(client.options.sampleRate).toBeUndefined();
   });
 
-  it('applies errorSampleRate to the client sampleRate', async () => {
+  it('reads errorSampleRate without setting the client sampleRate', async () => {
     mockPersistedState({ errorSampleRate: 0.1 });
     const client = mockClient();
 
     await applySentryRemoteRates(client);
 
-    expect(client.options.sampleRate).toBe(0.1);
+    expect(client.options.sampleRate).toBeUndefined();
     expect(getErrorSampleRate()).toBe(0.1);
   });
 
@@ -462,7 +461,6 @@ describe('error sample rate', () => {
 
     await applySentryRemoteRates(client);
 
-    expect(client.options.sampleRate).toBe(0);
     expect(getErrorSampleRate()).toBe(0);
   });
 
@@ -475,7 +473,7 @@ describe('error sample rate', () => {
 
     await applySentryRemoteRates(client);
 
-    expect(client.options.sampleRate).toBe(0.25);
+    expect(getErrorSampleRate()).toBe(0.25);
   });
 
   for (const value of [1.5, -1, '0.5', Number.NaN]) {
@@ -486,7 +484,6 @@ describe('error sample rate', () => {
       await applySentryRemoteRates(client);
 
       expect(getErrorSampleRate()).toBe(1);
-      expect(client.options.sampleRate).toBeUndefined();
     });
   }
 });
