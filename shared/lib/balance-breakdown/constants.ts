@@ -5,8 +5,6 @@ export const BALANCE_SLICE_ORDER: readonly BalanceSliceKey[] = [
   'money',
   'tokens',
   'perps',
-  'predict',
-  'defi',
 ];
 
 /**

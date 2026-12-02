@@ -76,7 +76,7 @@ jest.mock('react-router-dom', () => ({
 
 const createSlices = (
   overrides: Partial<Record<'money' | 'tokens' | 'perps', BalanceSlice>> = {},
-): Record<'money' | 'tokens' | 'perps' | 'predict' | 'defi', BalanceSlice> => ({
+): Record<'money' | 'tokens' | 'perps', BalanceSlice> => ({
   money: {
     key: 'money',
     isVisible: true,
@@ -87,8 +87,6 @@ const createSlices = (
   },
   tokens: { key: 'tokens', isVisible: true, valueFiat: 750, status: 'ready' },
   perps: { key: 'perps', isVisible: true, valueFiat: 0, status: 'ready' },
-  predict: createIneligibleBalanceSlice('predict'),
-  defi: createIneligibleBalanceSlice('defi'),
   ...overrides,
 });
 
@@ -159,7 +157,12 @@ describe('BalanceBreakdownRows', () => {
   it('renders nothing when no row is visible', () => {
     render(
       createSlices({
-        money: createIneligibleBalanceSlice('money'),
+        money: {
+          key: 'money',
+          isVisible: false,
+          valueFiat: 0,
+          status: 'ineligible',
+        },
         tokens: {
           key: 'tokens',
           isVisible: true,

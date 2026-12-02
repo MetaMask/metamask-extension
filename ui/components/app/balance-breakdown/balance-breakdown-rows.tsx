@@ -81,7 +81,6 @@ export const BalanceBreakdownRows = ({
       className="w-full"
       data-testid={BALANCE_BREAKDOWN_ROWS_TEST_ID}
     >
-      <SectionDivider />
       {visibleSliceKeys.map((key) => (
         <BalanceBreakdownRow
           key={key}

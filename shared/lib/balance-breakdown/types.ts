@@ -1,4 +1,4 @@
-export type BalanceSliceKey = 'tokens' | 'money' | 'perps' | 'predict' | 'defi';
+export type BalanceSliceKey = 'tokens' | 'money' | 'perps';
 
 export type BalanceSliceStatus =
   | 'loading'

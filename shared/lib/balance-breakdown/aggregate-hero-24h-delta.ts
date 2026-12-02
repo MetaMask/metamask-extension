@@ -5,8 +5,8 @@ const PREV_TOTAL_EPS = 1e-9;
 /**
  * Combined hero line for Total Balance: tokens (assets controller 24h) + perps.
  * Perps uses account value − 24h snapshot only when the baseline is
- * trustworthy. Predict / DeFi / Money are included in total value but treated
- * as flat because they do not expose comparable 24h history.
+ * trustworthy. Money is included in total value but treated as flat because it
+ * does not expose comparable 24h history.
  *
  * @param params - The aggregation inputs.
  * @param params.totalFiat - The hero total in the user's currency.

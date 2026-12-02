@@ -24,8 +24,6 @@ export const BALANCE_BREAKDOWN_SECTION_NAMES: Record<BalanceSliceKey, string> =
     money: 'money',
     tokens: 'tokens',
     perps: 'perpetuals',
-    predict: 'predictions',
-    defi: 'defi',
   };
 
 /**

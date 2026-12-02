@@ -68,8 +68,6 @@ const SLICE_LABEL_KEYS: Record<BalanceSliceKey, string> = {
   money: 'money',
   tokens: 'tokens',
   perps: 'perps',
-  predict: 'predictions',
-  defi: 'defi',
 };
 
 const ALLOCATION_THRESHOLD = 0.01;
@@ -246,7 +244,7 @@ export const BalanceBreakdownRow = ({
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Between}
         gap={2}
-        className="min-h-10 w-full cursor-pointer rounded-lg hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="min-h-10 w-full cursor-pointer px-4 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         role="button"
         tabIndex={0}
         aria-label={rowAccessibilityLabel}

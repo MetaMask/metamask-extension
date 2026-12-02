@@ -58,7 +58,7 @@ describe('useBalanceBreakdown', () => {
     mockUsePerpsSlice.mockReturnValue(perps);
   });
 
-  it('sums the slices into the hero and keeps Predict and DeFi ineligible', () => {
+  it('sums the slices into the hero', () => {
     const { result } = renderHook(() => useBalanceBreakdown());
 
     expect(result.current.hero).toMatchObject({
@@ -69,8 +69,6 @@ describe('useBalanceBreakdown', () => {
     });
     expect(result.current.slices.money.percentOfTotal).toBeCloseTo(0.1);
     expect(result.current.slices.tokens.percentOfTotal).toBeCloseTo(0.9);
-    expect(result.current.slices.predict.status).toBe('ineligible');
-    expect(result.current.slices.defi.status).toBe('ineligible');
   });
 
   it('passes a USD converter using the ETH rates to the USD-valued slices', () => {
