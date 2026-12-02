@@ -478,9 +478,8 @@ describe('error sample rate', () => {
     expect(client.options.sampleRate).toBe(0.25);
   });
 
-  it.each([1.5, -1, '0.5', Number.NaN])(
-    'ignores the invalid value %p',
-    async (value) => {
+  for (const value of [1.5, -1, '0.5', Number.NaN]) {
+    it(`ignores the invalid value ${String(value)}`, async () => {
       mockPersistedState({ errorSampleRate: value });
       const client = mockClient();
 
@@ -488,6 +487,6 @@ describe('error sample rate', () => {
 
       expect(getErrorSampleRate()).toBe(1);
       expect(client.options.sampleRate).toBeUndefined();
-    },
-  );
+    });
+  }
 });
