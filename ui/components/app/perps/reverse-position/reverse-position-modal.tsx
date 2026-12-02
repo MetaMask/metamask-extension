@@ -354,9 +354,7 @@ export const ReversePositionModal = ({
                       ? undefined
                       : metamaskFeeRateDiscountPercentage
                   }
-                  feeSource={
-                    shouldShowFeePlaceholder ? undefined : feeResult?.feeSource
-                  }
+                  feeSource={feeResult?.feeSource}
                   originalFee={originalEstimatedFees}
                   fee={shouldShowFeePlaceholder ? undefined : estimatedFees}
                   placeholder="--"

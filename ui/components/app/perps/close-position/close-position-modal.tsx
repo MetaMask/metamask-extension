@@ -1087,9 +1087,7 @@ export const ClosePositionModal = ({
                         ? undefined
                         : metamaskFeeRateDiscountPercentage
                     }
-                    feeSource={
-                      feeRate === undefined ? undefined : feeResult?.feeSource
-                    }
+                    feeSource={feeResult?.feeSource}
                     originalFee={roundedOriginalFees}
                     fee={roundedFees}
                     placeholder={PERPS_CLOSE_UNAVAILABLE_DISPLAY}

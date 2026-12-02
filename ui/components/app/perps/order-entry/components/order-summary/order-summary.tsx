@@ -317,7 +317,7 @@ export const OrderSummary = ({
               ? undefined
               : metamaskFeeRateDiscountPercentage
           }
-          feeSource={estimatedFees === null ? undefined : feeSource}
+          feeSource={feeSource}
           originalFee={originalEstimatedFees ?? undefined}
           fee={estimatedFees ?? undefined}
           feeTextTestId="perps-order-summary-estimated-fees"
