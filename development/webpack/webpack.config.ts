@@ -708,7 +708,11 @@ const config = {
         vendor: {
           // js/mjs files in node_modules or subdirectories of node_modules
           test: /[\\/]node_modules[\\/].*?\.m?js$/u,
-          name: 'vendor',
+          name: (_module, chunks) =>
+            `vendor-${chunks
+              .map((chunk) => chunk.name ?? chunk.id)
+              .sort()
+              .join('~')}`,
           chunks: isChunkableInitial,
         },
         asyncJs: {

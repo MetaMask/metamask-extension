@@ -2,7 +2,6 @@
  * Shared Rive WASM initialization module
  * This module ensures WASM is loaded once and can be used by multiple animation components
  */
-import { RuntimeLoader } from '@rive-app/react-canvas';
 import React, {
   createContext,
   useCallback,
@@ -24,16 +23,17 @@ let riveWasmInitPromise: Promise<void> | null = null;
 function ensureRiveWasmLoaded(): Promise<void> {
   if (riveWasmInitPromise === null) {
     riveWasmInitPromise = (async () => {
-      if (typeof RuntimeLoader === 'undefined') {
-        return;
-      }
-      const response = await fetch(RIVE_WASM_URL);
-      if (!response.ok) {
-        throw new Error(
-          `HTTP error! status while fetching rive.wasm: ${response.status}`,
-        );
-      }
-      const arrayBuffer = await response.arrayBuffer();
+      const [{ RuntimeLoader }, arrayBuffer] = await Promise.all([
+        import('@rive-app/react-canvas'),
+        fetch(RIVE_WASM_URL).then((response) => {
+          if (!response.ok) {
+            throw new Error(
+              `HTTP error! status while fetching rive.wasm: ${response.status}`,
+            );
+          }
+          return response.arrayBuffer();
+        }),
+      ]);
       (RuntimeLoader as unknown as { wasmBinary: ArrayBuffer }).wasmBinary =
         arrayBuffer;
       // Easier to debug if something goes wrong and a fetch is attempted.
