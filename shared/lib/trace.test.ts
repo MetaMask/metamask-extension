@@ -18,6 +18,10 @@ import {
   traceBackgroundPoll,
   TraceName,
 } from './trace';
+import {
+  expectNested,
+  type SpanWindow,
+} from '../../test/e2e/helpers/span-nesting';
 
 // Canonical W3C traceparent fields (32-hex trace id, 16-hex span id, sampled).
 const TRACE_ID_MOCK = '4bf92f3577b34da6a3ce929d0e0e4736';
@@ -1823,6 +1827,18 @@ describe('children still running when their root ends', () => {
       // eslint-disable-next-line @typescript-eslint/naming-convention
       parent_span_id: root.spanContext().spanId,
     });
+    // Outliving the root is the point here; the start must still be inside it.
+    expectNested(
+      spans[0] as unknown as SpanWindow,
+      {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        span_id: root.spanContext().spanId,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        start_timestamp: transaction.start_timestamp as number,
+        timestamp: transaction.timestamp as number,
+      },
+      { childMayOutliveParent: true },
+    );
   });
 
   it('sends a child still running when a trace() callback root settles', async () => {
