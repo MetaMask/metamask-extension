@@ -186,6 +186,8 @@ function setup(initialState: WalletState = eligibleState) {
     'BrazeService:userIdentified',
     publishedUserIdentified,
   );
+  const publishedBannerUpdated = jest.fn();
+  rootMessenger.subscribe('BrazeService:bannerUpdated', publishedBannerUpdated);
 
   const service = new BrazeService({ messenger });
 
@@ -244,6 +246,7 @@ function setup(initialState: WalletState = eligibleState) {
     handleRequest,
     clearSnapState,
     publishedUserIdentified,
+    publishedBannerUpdated,
     update,
     lockWithLegacySignOut,
     publishSnapEvent,
@@ -544,9 +547,9 @@ describe('BrazeService', () => {
       jest.useRealTimers();
     });
 
-    it('returns sanitized banners and caches them for BRAZE_BANNER_REFRESH_COOLDOWN_MS', async () => {
+    it('returns sanitized banners, serves stale cache while revalidating, and publishes bannerUpdated only on change', async () => {
       const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
-      const { service, handleRequest } = setup();
+      const { service, handleRequest, publishedBannerUpdated } = setup();
       await flush();
       handleRequest.mockClear();
 
@@ -590,13 +593,78 @@ describe('BrazeService', () => {
       ).toStrictEqual(first);
       expect(handleRequest).toHaveBeenCalledTimes(1);
 
-      // Once cooldown elapses, refreshes from the snap.
+      // Once cooldown elapses, serves the stale banner immediately while
+      // refreshing in the background (deduplicated across concurrent mounts).
       nowSpy.mockReturnValue(1_000_000 + BRAZE_BANNER_REFRESH_COOLDOWN_MS);
-      handleRequest.mockResolvedValueOnce(rawBanner);
+      let resolveUnchanged!: (value: BrazeBanner) => void;
+      handleRequest.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveUnchanged = resolve;
+          }),
+      );
+
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(first);
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(first);
+      expect(handleRequest).toHaveBeenCalledTimes(2);
+
+      // Unchanged refresh updates the cache window without emitting bannerUpdated.
+      nowSpy.mockReturnValue(
+        1_000_000 + BRAZE_BANNER_REFRESH_COOLDOWN_MS + 100,
+      );
+      resolveUnchanged({
+        ...rawBanner,
+        imageUrl: 'http://insecure.example/img.png',
+        deeplink: 'http://insecure.example/phish',
+      });
+      await flush();
+      expect(publishedBannerUpdated).not.toHaveBeenCalled();
+
+      // Changed refresh publishes bannerUpdated with the sanitized banner.
+      nowSpy.mockReturnValue(
+        1_000_000 + BRAZE_BANNER_REFRESH_COOLDOWN_MS * 2 + 100,
+      );
+      let resolveUpdated!: (value: BrazeBanner) => void;
+      handleRequest.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveUpdated = resolve;
+          }),
+      );
+
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(first);
+      expect(handleRequest).toHaveBeenCalledTimes(3);
+
+      resolveUpdated(rawBanner);
+      await flush();
+      expect(publishedBannerUpdated).toHaveBeenCalledTimes(1);
+      expect(publishedBannerUpdated).toHaveBeenCalledWith({
+        placementId: BRAZE_BANNER_HOME_PLACEMENT_ID,
+        banner: rawBanner,
+      });
       expect(
         await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
       ).toStrictEqual(rawBanner);
-      expect(handleRequest).toHaveBeenCalledTimes(2);
+      expect(handleRequest).toHaveBeenCalledTimes(3);
+
+      // Background refresh failure is reported and keeps the stale cache for retry.
+      nowSpy.mockReturnValue(
+        1_000_000 + BRAZE_BANNER_REFRESH_COOLDOWN_MS * 3 + 100,
+      );
+      const refreshError = new Error('Background refresh failed');
+      handleRequest.mockRejectedValueOnce(refreshError);
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(rawBanner);
+      await flush();
+      expect(captureException).toHaveBeenCalledWith(refreshError);
+      expect(publishedBannerUpdated).toHaveBeenCalledTimes(1);
     });
 
     it('deduplicates concurrent in-flight getBanner calls for the same placement and profile', async () => {
@@ -1088,6 +1156,37 @@ describe('BrazeService', () => {
         await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
       ).toStrictEqual(nextBanner);
       expect(handleRequest).toHaveBeenCalledTimes(3);
+    });
+
+    // Also suppresses BrazeService:bannerUpdated when dismissed during a stale refresh.
+    it('does not emit bannerUpdated if dismissed while a stale refresh is in flight', async () => {
+      const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      const { service, handleRequest, publishedBannerUpdated } = setup();
+      await flush();
+      handleRequest.mockResolvedValueOnce(rawBanner);
+      await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      handleRequest.mockClear();
+
+      nowSpy.mockReturnValue(1_000_000 + BRAZE_BANNER_REFRESH_COOLDOWN_MS);
+      let resolveStaleRefresh!: (value: BrazeBanner | null) => void;
+      handleRequest
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveStaleRefresh = resolve;
+            }),
+        )
+        .mockResolvedValueOnce({ logged: true, flushed: true });
+
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(rawBanner);
+      await service.dismissBanner(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
+
+      resolveStaleRefresh({ ...rawBanner, body: 'Stale updated body' });
+      await flush();
+
+      expect(publishedBannerUpdated).not.toHaveBeenCalled();
     });
 
     it('publishes BrazeService:userIdentified only after a flushed identify', async () => {
