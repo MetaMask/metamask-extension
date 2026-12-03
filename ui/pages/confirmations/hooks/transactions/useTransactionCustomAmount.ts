@@ -189,6 +189,10 @@ export function useTransactionCustomAmount({
   // Set on the keystroke, including while Max is still armed. Cleared once
   // the committed Pay amount matches the field.
   const hasPendingEditRef = useRef(false);
+  // USD Pay is expected to commit when it differs from the field: raw-balance
+  // deposit presets submit the exact raw percentage while the field shows it
+  // rounded down to cents, so the two can land in different cents.
+  const expectedCommittedAmountUsdRef = useRef<string | null>(null);
   // Max held until override assets finish loading — `balanceRaw` can still be
   // the previous account's snapshot while TPC's isMaxAmount path uses live raw.
   // Records whether the hold came from prefill so applying it later keeps the
@@ -330,7 +334,10 @@ export function useTransactionCustomAmount({
     // display still matches the committed amount.
     const amountMatches =
       committedAmountUsd !== undefined &&
-      sameFiatCents(amountFiatState, committedAmountUsd);
+      sameFiatCents(
+        expectedCommittedAmountUsdRef.current ?? amountFiatState,
+        committedAmountUsd,
+      );
 
     if (hasPendingEditRef.current && amountMatches) {
       hasPendingEditRef.current = false;
@@ -440,6 +447,7 @@ export function useTransactionCustomAmount({
     userEditedRef.current = false;
     setEditedTransactionId(undefined);
     hasPendingEditRef.current = false;
+    expectedCommittedAmountUsdRef.current = null;
     // The flag is not derived during render. Clearing the ref alone leaves
     // the previous pending value in context.
     setIsAmountPending(false);
@@ -515,6 +523,7 @@ export function useTransactionCustomAmount({
       depositMaxHumanRef.current = null;
       pendingDepositMaxRef.current = null;
       hasPendingEditRef.current = true;
+      expectedCommittedAmountUsdRef.current = null;
       isManualEntryRef.current = true;
 
       if (transactionId) {
@@ -644,6 +653,12 @@ export function useTransactionCustomAmount({
         );
       }
 
+      expectedCommittedAmountUsdRef.current = depositMaxHumanRef.current
+        ? new BigNumber(depositMaxHumanRef.current)
+            .times(String(tokenFiatRate))
+            .toString(10)
+        : null;
+
       trackPercentageAmount({
         amountFiat: newAmountFiat,
         inputType,
@@ -748,6 +763,7 @@ export function useTransactionCustomAmount({
         }
         depositMaxHumanRef.current = null;
         hasPendingEditRef.current = true;
+        expectedCommittedAmountUsdRef.current = null;
         setAmountFiat(fiatAmount);
         debounceRef.current?.cancel();
         setAmountHumanDebounced('0');
@@ -762,6 +778,7 @@ export function useTransactionCustomAmount({
 
       depositMaxHumanRef.current = null;
       hasPendingEditRef.current = true;
+      expectedCommittedAmountUsdRef.current = null;
 
       setAmountFiat(fiatAmount);
 
