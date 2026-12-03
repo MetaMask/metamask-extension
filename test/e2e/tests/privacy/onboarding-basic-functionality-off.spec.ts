@@ -30,6 +30,10 @@ import {
 } from '../../page-objects/flows/onboarding.flow';
 import { METAMASK_STALELIST_URL } from '../phishing-controller/helpers';
 import {
+  chainidChains,
+  swapsFeatureFlags,
+} from '../../mock-response-data/api-responses';
+import {
   assertNoNewNonRpcRequests,
   assertOnlyOnboardingAllowlistedHosts,
   recordNonRpcRequests,
@@ -59,19 +63,9 @@ async function mockApis(mockServer: Mockttp): Promise<MockedEndpoint[]> {
         result: '0x1',
       },
     }));
-  await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/featureFlags')
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: FEATURE_FLAGS_API_MOCK_RESULT,
-    }));
+  await swapsFeatureFlags.mockRaw(mockServer, FEATURE_FLAGS_API_MOCK_RESULT);
   // Mock chainid.network used by NetworkEnablementController
-  await mockServer
-    .forGet(/https:\/\/chainid\.network\/.*/u)
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: [],
-    }));
+  await chainidChains.mockRaw(mockServer, []);
 
   return [
     await mockServer.forGet(METAMASK_STALELIST_URL).thenCallback(() => ({

@@ -16,12 +16,15 @@ import { emptyHtmlPage, MOCK_SUGGESTED_GAS_FEES } from '../../mock-e2e';
 import {
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
+  bridgeAggregatorMetadataLinea,
   bridgeGetTxStatus,
+  bridgeTokensLinea,
   gasPrices,
   priceV3Spot,
   txSentinelBatchStatus,
   txSentinelGetFees,
   txSentinelNetwork,
+  txSentinelNetworks,
   type SpotPriceInput,
 } from '../../mock-response-data/api-responses';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
@@ -1168,18 +1171,6 @@ async function mockPriceSpotPricesV3(
     });
 }
 
-async function mockSwapAggregatorLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('bridge.api.cx.metamask.io/networks/59144/aggregatorMetadata')
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_SWAP_API_AGGREGATOR_LINEA,
-      };
-    });
-}
-
 const BRIDGE_GAS_PRICES = {
   SafeGasPrice: '30',
   ProposeGasPrice: '30',
@@ -1205,30 +1196,14 @@ export async function mockGasPricesMonad(mockServer: Mockttp) {
 }
 
 export async function mockSwapAggregatorMetadataLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(
-      'https://bridge.api.cx.metamask.io/networks/59144/aggregatorMetadata',
-    )
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_SWAP_API_AGGREGATOR_LINEA,
-      };
-    });
+  return await bridgeAggregatorMetadataLinea.mockRaw(
+    mockServer,
+    MOCK_SWAP_API_AGGREGATOR_LINEA,
+  );
 }
 
 export async function mockSwapTokensLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/networks/59144/tokens')
-    .withQuery({ includeBlockedTokens: 'true' })
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_LINEA,
-      };
-    });
+  return await bridgeTokensLinea.mockRaw(mockServer, MOCK_TOKENS_LINEA);
 }
 
 export async function mockSwapTokensArbitrum(mockServer: Mockttp) {
@@ -1341,12 +1316,15 @@ const STX_LINEA_NETWORK_CONFIG = {
  * @param chainId
  * @param sentinelUrl
  * @param batchStatusOverride
+ * @param mockNetworks - Registers the sentinel `/networks` and `/network`
+ * mocks. Pass false when the test already registered them.
  */
 async function mockSmartTransactionsForBridge(
   mockServer: Mockttp,
   chainId: number = 1,
   sentinelUrl: string = STX_MAINNET_SENTINEL_URL,
   batchStatusOverride?: Record<string, unknown>,
+  mockNetworks: boolean = true,
 ) {
   const ANVIL_RPC_URL = 'http://localhost:8545';
 
@@ -1363,19 +1341,16 @@ async function mockSmartTransactionsForBridge(
 
   // Registry lookup. getNetworks always hits the ethereum-mainnet host, then
   // getNetwork follows `network` to this chain's sentinel URL.
-  await mockServer
-    .forGet(`${STX_MAINNET_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => ({
-      ok: true,
-      statusCode: 200,
-      json: { [String(chainId)]: sentinelNetwork },
-    }));
+  if (mockNetworks) {
+    await txSentinelNetworks.mockRaw(mockServer, {
+      [String(chainId)]: sentinelNetwork,
+    });
 
-  // Sentinel /network: called by fetchLiveness to set livenessByChainId
-  await txSentinelNetwork.mockRaw(mockServer, sentinelNetwork, {
-    baseUrl: sentinelUrl,
-  });
+    // Sentinel /network: called by fetchLiveness to set livenessByChainId
+    await txSentinelNetwork.mockRaw(mockServer, sentinelNetwork, {
+      baseUrl: sentinelUrl,
+    });
+  }
 
   // getFees: queried before submitting each STX
   await txSentinelGetFees.mock(
@@ -1506,7 +1481,6 @@ export const getBridgeFixtures = ({
         await mockTransactionDetails(mockServer),
         await mockAccountsBalances(mockServer),
         await mockPriceSpotPricesV3(mockServer),
-        await mockSwapAggregatorLinea(mockServer),
         await mockGasPricesArbitrum(mockServer),
         await mockGasPricesMainnet(mockServer),
         await mockSwapAggregatorMetadataLinea(mockServer),
@@ -1986,13 +1960,7 @@ async function mockSentinelNetworks(
     baseUrl: STX_MAINNET_SENTINEL_URL,
   });
 
-  return await mockServer
-    .forGet('https://tx-sentinel-ethereum-mainnet.api.cx.metamask.io/networks')
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: { '1': network },
-    }));
+  return await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 }
 
 async function mockGasIncludedSwapETHtoUSDC(mockServer: Mockttp) {
@@ -2067,7 +2035,13 @@ export const getGasIncludedSwapFixtures = (title?: string) => {
         ...(await mockSearchTokens(mockServer)),
       ];
 
-      await mockSmartTransactionsForBridge(mockServer);
+      await mockSmartTransactionsForBridge(
+        mockServer,
+        1,
+        STX_MAINNET_SENTINEL_URL,
+        undefined,
+        false,
+      );
 
       return mocks;
     },
@@ -2207,7 +2181,13 @@ export const getGasless7702SwapFixtures = (title?: string) => {
         ...(await mockSearchTokens(mockServer)),
       ];
 
-      await mockSmartTransactionsForBridge(mockServer);
+      await mockSmartTransactionsForBridge(
+        mockServer,
+        1,
+        STX_MAINNET_SENTINEL_URL,
+        undefined,
+        false,
+      );
 
       return mocks;
     },
