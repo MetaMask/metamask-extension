@@ -78,9 +78,7 @@ one for the same matcher on the same server would never be served, so it
 logs a warning. Put every
 entry the test needs in one call, or pass them to the helper that already
 registered the mock; for example, `mockPriceApi` takes `additionalSpotPrices`
-for this reason. The gasless swap fixtures in `bridge-test-utils.ts` still
-register the tx-sentinel `/network` mock twice; fixing them and turning the
-warning into an error is planned for PR 3.
+for this reason.
 
 ### When to use `rule()`
 
@@ -94,26 +92,15 @@ default in `mock-e2e.js` answers only the first request unless it ends in
 override that has to answer every request. A second `rule().always()` for the
 same matcher is still not detected.
 
-The `rule()` overrides and the specs this change touched that lacked
-`.always()` now use `mock()`, `mockRaw()` or `.always()`. Some mocks still
-hand-write the URL of an endpoint defined here, and where `mock-e2e.js` has a
-default for it they answer only the first request. They are planned for PR 3:
+Every mock of an endpoint defined here goes through its definition
+(`mock()`, `mockRaw()`, `mockVariant()` or `rule()`), not a URL written in the
+spec. Two things are left as they are: the proxy matchers in
+`benchmarks/mocks/` that test a URL with `includes()`, and
+`tron/mocks/common-tron.ts`'s `/v1/exchange-rates/fiat`, which is not
+`price-v1-exchange-rates` (`/v1/exchange-rates`).
 
-- Files owned by another team, which this change does not edit:
-  `hardware-wallets/ledger/mocks.ts` (accounts-engineers),
-  `bridge/bridge-test-utils.ts` (swaps-engineers) and
-  `privacy/onboarding-basic-functionality-off.spec.ts`
-  (extension-privacy-reviewers).
-- About 15 more in files with no owner, such as
-  `smart-transactions/mocks.ts`, `network/network-manager.spec.ts`,
-  `network/conversion-rates-custom-networks.spec.ts`,
-  `network/custom-network-assets.spec.ts`,
-  `phishing-controller/phishing-detection.spec.ts`,
-  `tokens/spam-token-cleanup.spec.ts`, `tokens/add-hide-token.spec.ts`,
-  `send/send-erc20-max-balance-validation.spec.ts`,
-  `btc/mocks/tokens-api.ts`, the supported-networks mocks in
-  `gas-fee-tokens-eip-7702.spec.ts`, and the exchange rates in
-  `tron/mocks/common-tron.ts`.
+A `rule()` override that has to answer once and then leave the rest to the
+default is deliberate: `gas-estimates.spec.ts` uses it for its error cases.
 
 Overrides follow one rule: nested objects merge, arrays and scalars replace.
 Entries keyed by asset, token or account start from the fixture entry's shape
