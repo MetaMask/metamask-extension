@@ -294,7 +294,6 @@ describe('AccountGroupBalance', () => {
 
     const placeholder = getByTestId('account-group-balance-loading');
     expect(placeholder).toHaveTextContent('$0.00');
-    expect(placeholder).toHaveClass('animated-balance-text--loading');
     expect(placeholder).toHaveAttribute('aria-hidden', 'true');
     expect(queryByTestId('account-value-and-suffix')).not.toBeInTheDocument();
   });
@@ -302,15 +301,12 @@ describe('AccountGroupBalance', () => {
   it('shows a known balance without a roll or shimmer', () => {
     arrange({ selectedGroupBalance: createMockBalance() });
 
-    const { container, getByTestId } = renderComponent();
+    const { getByTestId, queryByTestId } = renderComponent();
 
     const balance = getByTestId('account-value-and-suffix');
     expect(balance.textContent).toBe('$123.45');
-    expect(balance).not.toHaveClass('animated-balance-text--loading');
     expect(balance).not.toHaveAttribute('aria-hidden');
-    expect(
-      container.querySelector('.animated-slot-text__digit'),
-    ).not.toBeInTheDocument();
+    expect(queryByTestId('animated-slot-text-digit')).not.toBeInTheDocument();
   });
 
   it('renders loading placeholder when no networks available and no balance', () => {

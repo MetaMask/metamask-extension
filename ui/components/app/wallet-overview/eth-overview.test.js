@@ -341,8 +341,9 @@ describe('EthOverview', () => {
         mockedStore,
       );
 
-      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toHaveClass(
-        'animated-balance-text--loading',
+      expect(queryByTestId(ETH_OVERVIEW_BALANCE_LOADING)).toHaveAttribute(
+        'aria-hidden',
+        'true',
       );
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_CHANGE_SKELETON),

@@ -18,8 +18,6 @@ type Snapshot = {
 export type AnimatedSlotTextProps = {
   /** The full formatted value, e.g. `$1,234.56`. */
   value: string;
-  /** When `false` every change is applied immediately without rolling. */
-  animated?: boolean;
 };
 
 /**
@@ -32,15 +30,13 @@ export type AnimatedSlotTextProps = {
  *   CSS pseudo-element, so the DOM text, and therefore what screen readers and
  *   tests see, is always exactly `value` with no duplicated digits.
  * - Once the roll finishes the value goes back to a single text node.
+ * - Under `prefers-reduced-motion` the roll animations are disabled in CSS
+ *   (`motion-safe:`), so the new digit simply appears.
  *
  * @param props - The component props.
  * @param props.value - The full formatted value.
- * @param props.animated - Whether changes roll. Defaults to `true`.
  */
-export const AnimatedSlotText = ({
-  value,
-  animated = true,
-}: AnimatedSlotTextProps) => {
+export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
   const [snapshot, setSnapshot] = useState<Snapshot>({
     value,
     previousValue: null,
@@ -51,7 +47,7 @@ export const AnimatedSlotText = ({
   if (snapshot.value !== value) {
     setSnapshot({
       value,
-      previousValue: animated ? snapshot.value : null,
+      previousValue: snapshot.value,
     });
   }
 
@@ -70,9 +66,9 @@ export const AnimatedSlotText = ({
   }, [previousValue, snapshot.value]);
 
   const segments =
-    animated && previousValue !== null
-      ? getRollSegments(previousValue, snapshot.value)
-      : null;
+    previousValue === null
+      ? null
+      : getRollSegments(previousValue, snapshot.value);
 
   if (!segments) {
     return <>{value}</>;
@@ -86,8 +82,9 @@ export const AnimatedSlotText = ({
         ) : (
           <span
             key={segment.key}
+            data-testid="animated-slot-text-digit"
             className={classnames(
-              'animated-slot-text__digit group relative inline-block overflow-x-visible overflow-y-clip align-top text-center [font-family:inherit]',
+              'group relative inline-block overflow-x-visible overflow-y-clip align-top text-center [font-family:inherit]',
               // The outgoing digit is drawn by `::before` with empty alternative
               // text, so it is not part of the text content or the a11y tree.
               'motion-safe:before:absolute motion-safe:before:inset-x-0 motion-safe:before:top-0 motion-safe:before:[font-family:inherit]',
@@ -100,7 +97,7 @@ export const AnimatedSlotText = ({
           >
             <span
               className={classnames(
-                'animated-slot-text__current inline-block align-top [font-family:inherit]',
+                'inline-block align-top [font-family:inherit]',
                 'motion-safe:group-data-[roll=up]:[animation:animated-slot-text-enter-from-below_400ms_cubic-bezier(0.22,1,0.36,1)_both]',
                 'motion-safe:group-data-[roll=down]:[animation:animated-slot-text-enter-from-above_400ms_cubic-bezier(0.22,1,0.36,1)_both]',
               )}

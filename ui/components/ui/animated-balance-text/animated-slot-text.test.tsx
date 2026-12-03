@@ -1,9 +1,9 @@
 import React from 'react';
-import { act, render } from '@testing-library/react';
+import { act, render, within } from '@testing-library/react';
 import { AnimatedSlotText, ROLL_DURATION_MS } from './animated-slot-text';
 
 const getRollingDigits = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll('.animated-slot-text__digit'));
+  within(container).queryAllByTestId('animated-slot-text-digit');
 
 describe('AnimatedSlotText', () => {
   beforeEach(() => {
@@ -69,17 +69,6 @@ describe('AnimatedSlotText', () => {
     expect(getRollingDigits(container)).toHaveLength(0);
     expect(container.textContent).toBe('$1,234.99');
     expect(container.childNodes).toHaveLength(1);
-  });
-
-  it('does not roll when animated is false', () => {
-    const { container, rerender } = render(
-      <AnimatedSlotText value="$1,234.56" animated={false} />,
-    );
-
-    rerender(<AnimatedSlotText value="$1,234.99" animated={false} />);
-
-    expect(getRollingDigits(container)).toHaveLength(0);
-    expect(container.textContent).toBe('$1,234.99');
   });
 
   it('does not roll when only the currency symbol changes', () => {

@@ -148,11 +148,12 @@ export const AccountGroupBalance = ({
     ? (liveTotalCurrency ?? fallbackCurrency)
     : undefined;
 
+  // Shows the native token balance instead of the fiat total.
+  const showsNativeBalance =
+    showNativeTokenAsMain || (isTestnetSelected && !showConversionForTestnets);
+
   const formattedTotal = useMemo(() => {
-    if (
-      showNativeTokenAsMain ||
-      (isTestnetSelected && !showConversionForTestnets)
-    ) {
+    if (showsNativeBalance) {
       return formattedNativeBalance;
     }
     if (total === undefined) {
@@ -160,13 +161,11 @@ export const AccountGroupBalance = ({
     }
     return formatCurrency(total, currency);
   }, [
-    showNativeTokenAsMain,
-    isTestnetSelected,
+    showsNativeBalance,
     total,
     formatCurrency,
     currency,
     formattedNativeBalance,
-    showConversionForTestnets,
   ]);
 
   const totalIsUnresolved = isZeroAmount(total) || currency === undefined;
@@ -176,8 +175,6 @@ export const AccountGroupBalance = ({
       ((isEvm && !anyEnabledNetworksAreAvailable) || !assetsHaveLoaded));
 
   // Placeholder that shimmers until the real balance is known, then rolls into it.
-  const showsNativeBalance =
-    showNativeTokenAsMain || (isTestnetSelected && !showConversionForTestnets);
   const loadingValue = useMemo(
     () =>
       showsNativeBalance
