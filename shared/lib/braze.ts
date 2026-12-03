@@ -1,4 +1,42 @@
 import type { AuthenticationControllerState } from '@metamask/profile-sync-controller/auth';
+import { hasProperty } from '@metamask/utils';
+
+/**
+ * Banner placement on the wallet home. Mobile's equivalent is
+ * `mobile-wallet-home`.
+ */
+export const BRAZE_BANNER_HOME_PLACEMENT_ID = 'extension-wallet-home';
+
+/**
+ * Every banner placement the extension renders.
+ */
+export const BRAZE_BANNER_PLACEMENT_IDS: readonly string[] = [
+  BRAZE_BANNER_HOME_PLACEMENT_ID,
+];
+
+/**
+ * A Braze banner, reduced to plain fields the UI renders. Campaign HTML
+ * never leaves the Braze snap.
+ *
+ * Control banners (users held out of a campaign) carry no content. The UI
+ * renders nothing for them but still reports the impression, so the campaign
+ * can compare both groups.
+ */
+export type BrazeBanner = {
+  id: string;
+  placementId: string;
+  isControl: boolean;
+  title: string | null;
+  /** Always present for non-control banners. */
+  body: string | null;
+  /** An `https` URL. */
+  imageUrl: string | null;
+  ctaLabel: string | null;
+  /** An `https` link, or `null` for a non-interactive banner. */
+  deeplink: string | null;
+};
+
+export type BrazeBannerInteraction = 'impression' | 'click' | 'dismiss';
 
 /**
  * What to do with the Braze identity.
@@ -44,12 +82,16 @@ export function getPrimaryCanonicalProfileId(
   primaryEntropySourceId: string | undefined,
   srpSessionData: AuthenticationControllerState['srpSessionData'],
 ): string | undefined {
-  if (!primaryEntropySourceId) {
+  if (
+    !primaryEntropySourceId ||
+    !srpSessionData ||
+    !hasProperty(srpSessionData, primaryEntropySourceId)
+  ) {
     return undefined;
   }
 
   return (
-    srpSessionData?.[primaryEntropySourceId]?.profile?.canonicalProfileId ||
+    srpSessionData[primaryEntropySourceId]?.profile?.canonicalProfileId ||
     undefined
   );
 }
@@ -57,7 +99,9 @@ export function getPrimaryCanonicalProfileId(
 /**
  * MetaMask locales whose language part is not their ISO 639-1 code.
  */
-const ISO_639_1_LANGUAGES = new Map<string, string>([['hn', 'hi']]);
+const ISO_639_1_LANGUAGES: Record<string, string> = {
+  hn: 'hi',
+};
 
 /**
  * The Braze user language for a MetaMask locale. Braze expects an ISO 639-1
@@ -68,8 +112,84 @@ const ISO_639_1_LANGUAGES = new Map<string, string>([['hn', 'hi']]);
  */
 export function getBrazeLanguage(locale: string): string | undefined {
   const [language] = locale.split('_');
-  const code = ISO_639_1_LANGUAGES.get(language) ?? language;
+  const code = ISO_639_1_LANGUAGES[language] ?? language;
   return /^[a-z]{2}$/u.test(code) ? code : undefined;
+}
+
+function isHttpsUrl(href: string): boolean {
+  try {
+    return new URL(href).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a campaign link may be opened. Accepts `https` links without
+ * embedded credentials, matching Contentful banner link handling.
+ *
+ * @param href - The campaign link.
+ * @returns True for an `https` link without embedded credentials.
+ */
+export function isAllowedBrazeBannerLink(href: string): boolean {
+  try {
+    const url = new URL(href);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Enforce extension URL and content rules on a banner returned by the Braze
+ * snap.
+ *
+ * Unsupported URLs are dropped rather than rejecting the whole card: an image
+ * or link that is not `https` is omitted, making a banner without a valid link
+ * static.
+ *
+ * @param banner - The raw banner from the snap.
+ * @returns The sanitized banner, or `null` when missing or lacking a body.
+ */
+export function sanitizeBrazeBanner(
+  banner: BrazeBanner | null | undefined,
+): BrazeBanner | null {
+  if (!banner) {
+    return null;
+  }
+
+  const { id, placementId, isControl } = banner;
+  if (isControl) {
+    return {
+      id,
+      placementId,
+      isControl: true,
+      title: null,
+      body: null,
+      imageUrl: null,
+      ctaLabel: null,
+      deeplink: null,
+    };
+  }
+
+  const body = banner.body?.trim() || null;
+  if (!body) {
+    return null;
+  }
+
+  const imageUrl = banner.imageUrl?.trim() || null;
+  const deeplink = banner.deeplink?.trim() || null;
+
+  return {
+    id,
+    placementId,
+    isControl: false,
+    title: banner.title?.trim() || null,
+    body,
+    imageUrl: imageUrl && isHttpsUrl(imageUrl) ? imageUrl : null,
+    ctaLabel: banner.ctaLabel?.trim() || null,
+    deeplink: deeplink && isAllowedBrazeBannerLink(deeplink) ? deeplink : null,
+  };
 }
 
 export type BrazeIdentityInputs = {
