@@ -148,10 +148,11 @@ describe('isAllowedBrazeBannerLink', () => {
   it.each([
     ['https://link.metamask.io/swap', true],
     ['https://link.metamask.com/buy', true],
+    ['https://example.com/promo', true],
     ['http://link.metamask.io/swap', false],
-    ['https://evil.example/swap', false],
-    ['https://user:pass@link.metamask.io/swap', false],
-    ['https://link.metamask.io:8443/swap', false],
+    ['http://example.com/promo', false],
+    ['data:text/html,hi', false],
+    ['https://user:pass@example.com/swap', false],
     ['not a url', false],
   ])('validates %s as %s', (href, expected) => {
     expect(isAllowedBrazeBannerLink(href)).toBe(expected);
@@ -192,12 +193,24 @@ describe('sanitizeBrazeBanner', () => {
     });
   });
 
-  it('drops unsafe image URLs and non-deep-link URLs while preserving the card', () => {
+  it('preserves external https links', () => {
+    expect(
+      sanitizeBrazeBanner({
+        ...validBanner,
+        deeplink: 'https://example.com/promo',
+      }),
+    ).toStrictEqual({
+      ...validBanner,
+      deeplink: 'https://example.com/promo',
+    });
+  });
+
+  it('drops non-https image and link URLs while preserving the card', () => {
     expect(
       sanitizeBrazeBanner({
         ...validBanner,
         imageUrl: 'http://insecure.example/banner.png',
-        deeplink: 'https://phishing.example/',
+        deeplink: 'http://insecure.example/',
       }),
     ).toStrictEqual({
       ...validBanner,

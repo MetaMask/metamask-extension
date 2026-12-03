@@ -1,6 +1,5 @@
 import type { AuthenticationControllerState } from '@metamask/profile-sync-controller/auth';
 import { hasProperty } from '@metamask/utils';
-import { DEEP_LINK_HOSTS } from './deep-links/common';
 
 /**
  * Banner placement on the wallet home. Mobile's equivalent is
@@ -33,7 +32,7 @@ export type BrazeBanner = {
   /** An `https` URL. */
   imageUrl: string | null;
   ctaLabel: string | null;
-  /** A MetaMask universal link, or `null` for a non-interactive banner. */
+  /** An `https` link, or `null` for a non-interactive banner. */
   deeplink: string | null;
 };
 
@@ -126,34 +125,28 @@ function isHttpsUrl(href: string): boolean {
 }
 
 /**
- * Whether a campaign link may be opened. Only MetaMask universal links are
- * allowed, so every banner click goes through the deep-link router and its
- * interstitial instead of opening an arbitrary site.
+ * Whether a campaign link may be opened. Accepts `https` links without
+ * embedded credentials, matching Contentful banner link handling.
  *
  * @param href - The campaign link.
- * @returns True for an `https` link on a configured deep-link host.
+ * @returns True for an `https` link without embedded credentials.
  */
 export function isAllowedBrazeBannerLink(href: string): boolean {
   try {
     const url = new URL(href);
-    return (
-      url.protocol === 'https:' &&
-      !url.username &&
-      !url.password &&
-      !url.port &&
-      DEEP_LINK_HOSTS.includes(url.hostname)
-    );
+    return url.protocol === 'https:' && !url.username && !url.password;
   } catch {
     return false;
   }
 }
 
 /**
- * Enforce extension URL, deep-link, and content rules on a banner returned by
- * the Braze snap.
+ * Enforce extension URL and content rules on a banner returned by the Braze
+ * snap.
  *
  * Unsupported URLs are dropped rather than rejecting the whole card: an image
- * that is not `https` is omitted, and a non-deep-link makes the card static.
+ * or link that is not `https` is omitted, making a banner without a valid link
+ * static.
  *
  * @param banner - The raw banner from the snap.
  * @returns The sanitized banner, or `null` when missing or lacking a body.

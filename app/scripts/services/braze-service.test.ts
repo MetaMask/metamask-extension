@@ -553,7 +553,7 @@ describe('BrazeService', () => {
       handleRequest.mockResolvedValueOnce({
         ...rawBanner,
         imageUrl: 'http://insecure.example/img.png',
-        deeplink: 'https://evil.example/phish',
+        deeplink: 'http://insecure.example/phish',
       });
 
       const first = await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);

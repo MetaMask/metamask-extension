@@ -5,6 +5,12 @@ import type { BrazeBanner as BrazeBannerData } from '../../../../shared/lib/braz
 import { captureException } from '../../../../shared/lib/sentry';
 import { BrazeBanner } from './braze-banner';
 
+const mockUseNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockUseNavigate,
+}));
+
 const mockCall = jest.fn();
 const mockSubscribe = jest.fn();
 const mockUnsubscribe = jest.fn();
@@ -28,6 +34,9 @@ jest.mock('../../../hooks/useI18nContext', () => ({
 
 jest.mock('../../../../shared/lib/sentry', () => ({
   captureException: jest.fn(),
+  sentryLogger: {
+    extend: jest.fn(() => jest.fn()),
+  },
 }));
 
 const PLACEMENT_ID = 'extension-wallet-home';
@@ -105,27 +114,62 @@ describe('BrazeBanner', () => {
     );
   });
 
-  it('logs the click and opens the link', async () => {
-    await renderBanner(banner);
+  it.each([
+    {
+      name: 'resolves internal deep links in place',
+      deeplink: 'https://link.metamask.io/swap',
+      expected: { navigate: '/cross-chain/swaps/prepare-bridge-page' },
+    },
+    {
+      name: 'opens redirect deep links in a new tab',
+      deeplink: 'https://link.metamask.io/card-onboarding?amount=100',
+      expected: { openTab: 'https://metamask.com/card?amount=100' },
+    },
+    {
+      name: 'opens unsupported deep links in a new tab for the router',
+      deeplink: 'https://link.metamask.io/unknown-route',
+      expected: { openTab: 'https://link.metamask.io/unknown-route' },
+    },
+    {
+      name: 'opens external https links in a new tab',
+      deeplink: 'https://example.com/promo',
+      expected: { openTab: 'https://example.com/promo' },
+    },
+    {
+      name: 'does not resolve lookalike deep-link hosts internally',
+      deeplink: 'https://link.metamask.io.evil.com/home',
+      expected: { openTab: 'https://link.metamask.io.evil.com/home' },
+    },
+  ])('logs the click and $name', async ({ deeplink, expected }) => {
+    await renderBanner({ ...banner, deeplink });
 
     fireEvent.click(screen.getByTestId('braze-banner-action'));
+    await act(flushPromises);
 
     expect(mockCall).toHaveBeenCalledWith(
       'BrazeService:logBannerClick',
       PLACEMENT_ID,
       'banner-1',
     );
-    expect(global.platform.openTab).toHaveBeenCalledWith({
-      url: 'https://link.metamask.io/swap',
-    });
+    if ('navigate' in expected) {
+      expect(mockUseNavigate).toHaveBeenCalledWith(expected.navigate);
+      expect(global.platform.openTab).not.toHaveBeenCalled();
+    } else {
+      expect(global.platform.openTab).toHaveBeenCalledWith({
+        url: expected.openTab,
+      });
+      expect(mockUseNavigate).not.toHaveBeenCalled();
+    }
   });
 
   it('renders a passive banner without a link', async () => {
     await renderBanner({ ...banner, deeplink: null });
 
     fireEvent.click(screen.getByTestId('braze-banner-action'));
+    await act(flushPromises);
 
     expect(screen.getByTestId('braze-banner-action').tagName).toBe('DIV');
+    expect(mockUseNavigate).not.toHaveBeenCalled();
     expect(global.platform.openTab).not.toHaveBeenCalled();
   });
 

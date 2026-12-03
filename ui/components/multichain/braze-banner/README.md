@@ -29,17 +29,17 @@ reaches the UI.
 | `title`         | string          | Optional heading                                                  |
 | `cta_label`     | string          | Action text, shown only when there is no title                    |
 | `image_url`     | image or string | Optional `https` image, loaded without a referrer                 |
-| `deeplink`      | string          | Optional `https` link on a MetaMask universal-link host           |
+| `deeplink`      | string          | Optional `https` link (MetaMask deep link or external URL)        |
 | `campaign_name` | string          | Adds the `Banner Display`, `Banner Select` and `Banner Dismissed` |
 |                 |                 | custom events                                                     |
 | `variant_name`  | string          | Optional property of those custom events                          |
 
 Values that do not meet these rules are dropped by the snap or `BrazeService`:
-an image that is not `https` is not shown, and a link on another host makes the
-banner non-interactive. Unlike Mobile, external `https` links are not allowed. A
-universal link opens in a tab and goes through the deep-link router, including
-its interstitial, so a campaign cannot open an arbitrary site or skip the
-confirmation.
+an image or link that is not `https` (or embeds credentials) is dropped,
+making a banner without a valid link non-interactive. Valid links resolve
+through `resolveTrustedDeepLinkHref` so recognized MetaMask universal links
+navigate in place, while external `https` URLs, redirects, and unrecognized
+deep-link paths open in a new tab.
 
 ## Behavior
 

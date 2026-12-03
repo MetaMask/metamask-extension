@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { BrazeBanner } from '../../../../shared/lib/braze';
 import { captureException } from '../../../../shared/lib/sentry';
+import {
+  isInternalRouteHref,
+  resolveTrustedDeepLinkHref,
+} from '../../../helpers/utils/resolve-deep-link-href';
 import { useMessenger } from '../../../hooks/useMessenger';
 import type { BrazeBannerMessenger } from './braze-banner-messenger';
 
@@ -25,6 +30,7 @@ export type UseBrazeBannerResult = {
  */
 export function useBrazeBanner(placementId: string): UseBrazeBannerResult {
   const messenger = useMessenger<BrazeBannerMessenger>();
+  const navigate = useNavigate();
   const [banner, setBanner] = useState<BrazeBanner | null>(null);
   const resolvedRef = useRef(false);
 
@@ -77,13 +83,25 @@ export function useBrazeBanner(placementId: string): UseBrazeBannerResult {
       return;
     }
 
+    const { deeplink } = banner;
+
     messenger
       .call('BrazeService:logBannerClick', placementId, banner.id)
       .catch(captureException);
-    // Banner links are MetaMask universal links, so the deep-link router
-    // handles them, including its interstitial.
-    global.platform.openTab({ url: banner.deeplink });
-  }, [banner, messenger, placementId]);
+
+    // Resolve MetaMask universal links to internal wallet routes in place, and
+    // open external https links, redirects, or unrecognized deep-link paths in
+    // a new tab.
+    resolveTrustedDeepLinkHref(deeplink)
+      .then(async (href) => {
+        if (isInternalRouteHref(href)) {
+          navigate(href);
+        } else {
+          await global.platform.openTab({ url: href });
+        }
+      })
+      .catch(captureException);
+  }, [banner, messenger, navigate, placementId]);
 
   const onDismiss = useCallback(() => {
     if (!banner) {
