@@ -36,6 +36,7 @@ const ROWS: {
   route: string;
   operation: MfaReason['operation'];
   successMessage: string;
+  summary?: string;
   testId: string;
 }[] = [
   {
@@ -52,6 +53,7 @@ const ROWS: {
     route: MFA_SETTINGS_TOTP_ROUTE,
     operation: 'settings.addAuthenticatorApp',
     successMessage: 'mfaSettingsAuthenticatorAppAdded',
+    summary: 'mfaSettingsOn',
     testId: MfaSettingsTestIds.TOTP_ROW,
   },
 ];
@@ -118,52 +120,57 @@ const MfaSettings = () => {
         color={TextColor.TextAlternative}
         className="px-4 pt-4 pb-2"
       >
-        {t('mfaSettingsNotice')}
+        {t(
+          isSocialLogin ? 'mfaSettingsNoticeSocialLogin' : 'mfaSettingsNotice',
+        )}
       </Text>
-      {rows.map((row) => (
-        <Box
-          key={row.method}
-          asChild
-          flexDirection={BoxFlexDirection.Row}
-          justifyContent={BoxJustifyContent.Between}
-          alignItems={BoxAlignItems.Center}
-          paddingVertical={3}
-          paddingHorizontal={4}
-          className="w-full border-0 bg-transparent text-left text-inherit cursor-pointer hover:bg-background-default-hover disabled:cursor-default"
-        >
-          <button
-            type="button"
-            onClick={() => open(row)}
-            disabled={isEnrolling}
-            aria-busy={isEnrolling}
-            data-testid={row.testId}
+      {rows.map((row) => {
+        const value = row.isSetUp ? row.summary : 'mfaSettingsAdd';
+        return (
+          <Box
+            key={row.method}
+            asChild
+            flexDirection={BoxFlexDirection.Row}
+            justifyContent={BoxJustifyContent.Between}
+            alignItems={BoxAlignItems.Center}
+            paddingVertical={3}
+            paddingHorizontal={4}
+            className="w-full border-0 bg-transparent text-left text-inherit cursor-pointer hover:bg-background-default-hover disabled:cursor-default"
           >
-            <Text variant={TextVariant.BodyMd} fontWeight={FontWeight.Medium}>
-              {t(row.label)}
-            </Text>
-            <Box
-              flexDirection={BoxFlexDirection.Row}
-              alignItems={BoxAlignItems.Center}
-              gap={1}
+            <button
+              type="button"
+              onClick={() => open(row)}
+              disabled={isEnrolling}
+              aria-busy={isEnrolling}
+              data-testid={row.testId}
             >
-              {row.isSetUp ? null : (
-                <Text
-                  variant={TextVariant.BodyMd}
-                  fontWeight={FontWeight.Medium}
-                  color={TextColor.TextAlternative}
-                >
-                  {t('mfaSettingsAdd')}
-                </Text>
-              )}
-              <Icon
-                name={IconName.ArrowRight}
-                size={IconSize.Sm}
-                className="text-icon-alternative"
-              />
-            </Box>
-          </button>
-        </Box>
-      ))}
+              <Text variant={TextVariant.BodyMd} fontWeight={FontWeight.Medium}>
+                {t(row.label)}
+              </Text>
+              <Box
+                flexDirection={BoxFlexDirection.Row}
+                alignItems={BoxAlignItems.Center}
+                gap={1}
+              >
+                {value ? (
+                  <Text
+                    variant={TextVariant.BodyMd}
+                    fontWeight={FontWeight.Medium}
+                    color={TextColor.TextAlternative}
+                  >
+                    {t(value)}
+                  </Text>
+                ) : null}
+                <Icon
+                  name={IconName.ArrowRight}
+                  size={IconSize.Sm}
+                  className="text-icon-alternative"
+                />
+              </Box>
+            </button>
+          </Box>
+        );
+      })}
       {isMfaDevBuild() ? (
         <Box padding={4}>
           <MfaQaPresets />

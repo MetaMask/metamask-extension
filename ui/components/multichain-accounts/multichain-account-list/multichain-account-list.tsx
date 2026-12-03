@@ -31,6 +31,7 @@ import {
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { MultichainAccountCell } from '../multichain-account-cell';
+import type { MultichainAccountCellProps } from '../multichain-account-cell/multichain-account-cell';
 import {
   AccountTreeWallets,
   MultichainAccountsState,
@@ -68,6 +69,10 @@ import { getInternalAccountsObject } from '../../../selectors/accounts';
 import { getPreferences } from '../../../../shared/lib/selectors/preferences';
 import { MultichainAccountMenu } from '../multichain-account-menu';
 import { AddMultichainAccount } from '../add-multichain-account';
+import {
+  DEVICE_KEYRING_MAP,
+  HardwareDeviceNames,
+} from '../../../../shared/constants/hardware-wallets';
 import { MultichainAccountEditModal } from '../multichain-account-edit-modal';
 import { AccountDeleteConfirmModal } from '../account-delete-confirm-modal';
 import { getAccountGroupsByAddress } from '../../../selectors/multichain-accounts/account-tree';
@@ -85,6 +90,7 @@ import { useDispatch } from '../../../store/hooks';
 import { useDisconnectAccountGroup } from '../../../hooks/useDisconnectAccountGroup';
 import { useTrackAccountHidden } from '../hooks/useTrackAccountHidden';
 import { useTrackAccountRemoved } from '../hooks/useTrackAccountRemoved';
+import { useLiveAccountGroupFiatAdjustments } from './use-live-account-group-fiat-adjustments';
 
 export type MultichainAccountListProps = {
   wallets: AccountTreeWallets;
@@ -110,6 +116,10 @@ export type MultichainAccountListProps = {
    * @default true
    */
   shouldNavigateOnSelect?: boolean;
+  /**
+   * Cell component rendered per account. Defaults to {@link MultichainAccountCell}.
+   */
+  accountCellComponent?: React.ComponentType<MultichainAccountCellProps>;
 };
 
 type WalletData = AccountTreeWallets[AccountWalletId];
@@ -199,7 +209,19 @@ type ListItem =
       walletId: string;
       showWalletName: boolean;
     }
-  | { type: 'add-account'; key: string; walletId: string };
+  | {
+      type: 'add-account';
+      key: string;
+      walletId: string;
+      hardwareDevice?: HardwareDeviceNames;
+    };
+
+const KEYRING_TYPE_TO_HARDWARE_DEVICE = Object.fromEntries(
+  Object.entries(DEVICE_KEYRING_MAP).map(([device, keyringType]) => [
+    keyringType,
+    device as HardwareDeviceNames,
+  ]),
+) as Partial<Record<string, HardwareDeviceNames>>;
 
 export const MultichainAccountList = ({
   wallets,
@@ -212,6 +234,7 @@ export const MultichainAccountList = ({
   showDefaultAddress = false,
   isEditMode = false,
   shouldNavigateOnSelect = true,
+  accountCellComponent: AccountCell = MultichainAccountCell,
 }: MultichainAccountListProps) => {
   const showAccountMenu = !showAccountCheckbox && !isEditMode;
 
@@ -227,6 +250,7 @@ export const MultichainAccountList = ({
   );
   const { formatCurrencyWithMinThreshold } = useFormatters();
   const allBalances = useSelector(selectBalanceForAllWallets);
+  const liveAdjustments = useLiveAccountGroupFiatAdjustments();
   const hdEntropyIndex = useSelector(getHDEntropyIndex);
   const { privacyMode } = useSelector(getPreferences);
   const internalAccountsById = useSelector(getInternalAccountsObject);
@@ -506,7 +530,7 @@ export const MultichainAccountList = ({
       const balance =
         groupBalance &&
         formatCurrencyWithMinThreshold(
-          groupBalance.amount,
+          groupBalance.amount + (liveAdjustments.get(groupId) ?? 0),
           groupBalance.currency,
         );
 
@@ -514,21 +538,25 @@ export const MultichainAccountList = ({
       const isRemovable = false;
 
       const wallet = wallets[walletId as AccountWalletId];
+      const isEffectivelyHidden = getEffectiveIsHidden(
+        groupId,
+        groupData.metadata.hidden,
+        visibilityOverrides,
+      );
       // Only imported private-key accounts can be deleted, so they get delete
-      // mode while every other wallet gets visible/hidden mode. The two modes
-      // are mutually exclusive.
+      // mode while every other wallet gets visible/hidden mode. A hidden
+      // private-key account (hidden before hiding was removed for them) gets
+      // visibility mode instead, so it can be revealed first and only then
+      // deleted. The two modes are mutually exclusive.
       const isDeleteMode =
-        isEditMode && Boolean(wallet) && isPrivateKeyWallet(wallet);
+        isEditMode &&
+        Boolean(wallet) &&
+        isPrivateKeyWallet(wallet) &&
+        !isEffectivelyHidden;
       const isVisibilityMode = isEditMode && !isDeleteMode;
       // Hidden styling is an edit-mode affordance; outside edit mode the hidden
       // section renders these cells with their normal appearance.
-      const isHidden =
-        isVisibilityMode &&
-        getEffectiveIsHidden(
-          groupId,
-          groupData.metadata.hidden,
-          visibilityOverrides,
-        );
+      const isHidden = isVisibilityMode && isEffectivelyHidden;
 
       const isConnectedAccount = connectedAccountGroups.find(
         (accountGroup) => accountGroup.id === groupId,
@@ -550,7 +578,7 @@ export const MultichainAccountList = ({
 
       return (
         <Box className="multichain-account-menu-popover__list--menu-item">
-          <MultichainAccountCell
+          <AccountCell
             accountId={groupId as AccountGroupId}
             accountName={groupData.metadata.name}
             accountNameString={groupData.metadata.name}
@@ -625,6 +653,7 @@ export const MultichainAccountList = ({
     },
     [
       allBalances,
+      liveAdjustments,
       formatCurrencyWithMinThreshold,
       connectedAccountGroups,
       showConnectionStatus,
@@ -643,6 +672,7 @@ export const MultichainAccountList = ({
       internalAccountsById,
       visibilityOverrides,
       handleVisibilityToggle,
+      AccountCell,
     ],
   );
 
@@ -722,6 +752,19 @@ export const MultichainAccountList = ({
           type: 'add-account',
           key: `add-${walletId}`,
           walletId,
+        });
+      }
+
+      const hardwareDevice =
+        walletData.type === AccountWalletType.Keyring
+          ? KEYRING_TYPE_TO_HARDWARE_DEVICE[walletData.metadata.keyring.type]
+          : undefined;
+      if (!isInSearchMode && hardwareDevice) {
+        accounts.push({
+          type: 'add-account',
+          key: `add-${walletId}`,
+          walletId,
+          hardwareDevice,
         });
       }
 
@@ -825,6 +868,7 @@ export const MultichainAccountList = ({
             return (
               <AddMultichainAccount
                 walletId={item.walletId as AccountWalletId}
+                hardwareDevice={item.hardwareDevice}
               />
             );
           }

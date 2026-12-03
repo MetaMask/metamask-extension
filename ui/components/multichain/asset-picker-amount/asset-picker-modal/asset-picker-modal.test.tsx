@@ -25,6 +25,7 @@ import {
   getTokens,
 } from '../../../../ducks/metamask/metamask';
 import { getConversionRate } from '../../../../ducks/metamask/base-selectors';
+import { getChainIdToNativeTokenImageUrlMap } from '../../../../selectors/config-registry/config-registry';
 import {
   getMultichainNetworkConfigurationsByChainId,
   getMultichainCurrentChainId,
@@ -84,6 +85,22 @@ const mockUseMultichainBalances = jest.fn();
 jest.mock('../../../../hooks/useMultichainBalances', () => ({
   useMultichainBalances: () => mockUseMultichainBalances(),
 }));
+
+const networkPickerNetwork = {
+  nativeCurrency: 'ETH',
+  chainId: '0x1',
+  defaultBlockExplorerUrlIndex: 0,
+  blockExplorerUrls: ['https://explorerurl'],
+  defaultRpcEndpointIndex: 0,
+  rpcEndpoints: [
+    {
+      networkClientId: 'test1',
+      url: 'https://rpcurl',
+      type: RpcEndpointType.Custom,
+    },
+  ],
+  name: 'Network name',
+} as unknown as NetworkConfiguration;
 
 describe('AssetPickerModal', () => {
   const useSelectorMock = useSelector as jest.Mock;
@@ -149,6 +166,9 @@ describe('AssetPickerModal', () => {
       }
       if (selector === getTokens) {
         return [];
+      }
+      if (selector === getChainIdToNativeTokenImageUrlMap) {
+        return {};
       }
       return undefined;
     });
@@ -276,21 +296,7 @@ describe('AssetPickerModal', () => {
       <AssetPickerModal
         {...defaultProps}
         header="selectNetworkHeader"
-        network={{
-          nativeCurrency: 'ETH',
-          chainId: '0x1',
-          defaultBlockExplorerUrlIndex: 0,
-          blockExplorerUrls: ['https://explorerurl'],
-          defaultRpcEndpointIndex: 0,
-          rpcEndpoints: [
-            {
-              networkClientId: 'test1',
-              url: 'https://rpcurl',
-              type: RpcEndpointType.Custom,
-            },
-          ],
-          name: 'Network name',
-        }}
+        network={networkPickerNetwork}
       />,
       store,
     );
@@ -303,27 +309,34 @@ describe('AssetPickerModal', () => {
     expect(modalContent).toBeInTheDocument();
   });
 
+  it('renders the multiselect network avatar group with member logos', () => {
+    const { getByTestId } = renderWithProvider(
+      <AssetPickerModal
+        {...defaultProps}
+        header="selectNetworkHeader"
+        network={networkPickerNetwork}
+        isMultiselectEnabled
+        selectedChainIds={['0x1', '0xa']}
+        networks={
+          [
+            { chainId: '0x1', name: 'Ethereum Mainnet' },
+            { chainId: '0xa', name: 'Optimism' },
+          ] as unknown as NetworkConfiguration[]
+        }
+      />,
+      store,
+    );
+
+    expect(getByTestId('multichain-asset-picker__network')).toBeInTheDocument();
+  });
+
   it('should not render network picker when onNetworkPickerClick prop is not defined', () => {
     const { getByText, getAllByRole } = renderWithProvider(
       <AssetPickerModal
         {...defaultProps}
         onNetworkPickerClick={undefined}
         header="selectNetworkHeader"
-        network={{
-          nativeCurrency: 'ETH',
-          chainId: '0x1',
-          defaultBlockExplorerUrlIndex: 0,
-          blockExplorerUrls: ['https://explorerurl'],
-          defaultRpcEndpointIndex: 0,
-          rpcEndpoints: [
-            {
-              networkClientId: 'test1',
-              url: 'https://rpcurl',
-              type: RpcEndpointType.Custom,
-            },
-          ],
-          name: 'Network name',
-        }}
+        network={networkPickerNetwork}
       />,
       store,
     );

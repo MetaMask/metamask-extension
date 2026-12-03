@@ -9,23 +9,18 @@ import {
   PermissionSpecificationConstraint,
   SubjectMetadataController,
 } from '@metamask/permission-controller';
-import { PPOMController } from '@metamask/ppom-validator';
 import { SmartTransactionsController } from '@metamask/smart-transactions-controller';
 import { TransactionController } from '@metamask/transaction-controller';
 import { TransactionPayController } from '@metamask/transaction-pay-controller';
 import { AccountsController } from '@metamask/accounts-controller';
 import {
-  AccountTrackerController,
   AssetsContractController,
-  CurrencyRateController,
   DeFiPositionsController,
   DeFiPositionsControllerV2,
   MultichainAssetsController,
   NftController,
   NftDetectionController,
   RatesController,
-  TokenDetectionController,
-  TokensController,
 } from '@metamask/assets-controllers';
 import { AssetsController } from '@metamask/assets-controller';
 import { MultichainNetworkController } from '@metamask/multichain-network-controller';
@@ -74,7 +69,6 @@ import {
   EncryptionPublicKeyManager,
 } from '@metamask/message-manager';
 import { SignatureController } from '@metamask/signature-controller';
-import { UserOperationController } from '@metamask/user-operation-controller';
 import {
   AccountActivityService,
   BackendWebSocketService,
@@ -111,7 +105,9 @@ import { SentinelApiService } from '@metamask/sentinel-api-service';
 import { MoneyAccountApiDataService } from '@metamask/money-account-api-data-service';
 import { MoneyAccountBalanceService } from '@metamask/money-account-balance-service';
 import { MoneyAccountController } from '@metamask/money-account-controller';
+import { MoneyAccountLifecycleController } from '@metamask/money-account-lifecycle-controller';
 import { MoneyAccountUpgradeController } from '@metamask/money-account-upgrade-controller';
+import { AiDigestController } from '@metamask/ai-controllers';
 import { MoneyAccountAvailabilityService } from '../lib/money/money-account-availability';
 import { OnboardingController } from '../controllers/onboarding';
 import { PreferencesController } from '../controllers/preferences-controller';
@@ -134,6 +130,7 @@ import { RewardsController } from '../controllers/rewards/rewards-controller';
 import { StaticAssetsController } from '../controllers/static-assets-controller';
 import { QrSyncController } from '../controllers/qr-sync/qr-sync-controller';
 import { DataDeletionService } from '../services/data-deletion-service';
+import { BrazeService } from '../services/braze-service';
 import { UserTraitsService } from '../services/user-traits-service';
 import { LegacyBackgroundApiService } from '../services/legacy-background-api-service';
 import { SentryTracingService } from '../services/sentry/sentry-tracing-service';
@@ -143,7 +140,7 @@ import { SentryTracingService } from '../services/sentry/sentry-tracing-service'
  */
 export type MessengerClient =
   | AccountOrderController
-  | AccountTrackerController
+  | AiDigestController
   | AccountsController
   | AddressBookController
   | AlertController
@@ -155,12 +152,12 @@ export type MessengerClient =
   | AssetsController
   | AuthenticationController
   | AuthenticatedUserStorageService
+  | BrazeService
   | BridgeController
   | BridgeStatusController
   | ChompApiService
   | ClaimsController
   | CronjobController
-  | CurrencyRateController
   | DataDeletionService
   | UserTraitsService
   | DecryptMessageController
@@ -184,6 +181,8 @@ export type MessengerClient =
   | MoneyAccountAvailabilityService
   | MoneyAccountBalanceService
   | MoneyAccountController
+  // Not in MessengerClientFlatState: its `moneyAccounts` key collides with MoneyAccountController's.
+  | MoneyAccountLifecycleController
   | MoneyAccountUpgradeController
   | MultichainAssetsController
   | MultichainTransactionsController
@@ -204,7 +203,6 @@ export type MessengerClient =
   | PermissionLogController
   | PerpsController
   | PhishingController
-  | PPOMController
   | PreferencesController
   | QrSyncController
   | RampsController
@@ -231,12 +229,9 @@ export type MessengerClient =
   | SnapsNameProvider
   | SubjectMetadataController
   | ShieldSubscriptionService
-  | TokenDetectionController
-  | TokensController
   | TransactionController
   | TransactionPayController
   | InstitutionalSnapController
-  | UserOperationController
   | UserStorageController
   | NftController
   | NftDetectionController
@@ -285,7 +280,6 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   ComplianceController['state'] &
   ConfigRegistryController['state'] &
   CronjobController['state'] &
-  CurrencyRateController['state'] &
   DeFiPositionsController['state'] &
   DeFiPositionsControllerV2['state'] &
   DelegationController['state'] &
@@ -310,7 +304,6 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   PermissionLogController['state'] &
   PerpsController['state'] &
   PhishingController['state'] &
-  PPOMController['state'] &
   PreferencesController['state'] &
   QrSyncController['state'] &
   RampsController['state'] &
@@ -328,15 +321,12 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   SnapInterfaceController['state'] &
   SnapRegistryController['state'] &
   SubscriptionController['state'] &
-  TokenDetectionController['state'] &
-  TokensController['state'] &
   StaticAssetsController['state'] &
   TransactionController['state'] &
   TransactionPayController['state'] &
-  UserOperationController['state'] &
   UserStorageController['state'] &
   NftController['state'] &
   NftDetectionController['state'] &
   NetworkEnablementController['state'] &
-  AccountTrackerController['state'] &
+  AiDigestController['state'] &
   ProfileMetricsController['state'];

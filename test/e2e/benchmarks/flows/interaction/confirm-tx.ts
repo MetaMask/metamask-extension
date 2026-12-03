@@ -46,7 +46,7 @@ export async function run(): Promise<BenchmarkRunResult> {
         await driver.waitForSelector({ text: 'Confirm', tag: 'button' });
         await driver.clickElement({ text: 'Confirm', tag: 'button' });
 
-        await driver.clickElement('[data-testid="bottom-nav-activity"]');
+        await driver.clickElement('[data-testid="main-nav-activity"]');
         await driver.wait(async () => {
           const confirmedTxes = await driver.findElements(
             '[data-tx-status="confirmed"]',
@@ -66,6 +66,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         try {

@@ -14,6 +14,8 @@ import {
   toAccountWalletId,
 } from '@metamask/account-api';
 import { KeyringTypes } from '@metamask/keyring-controller';
+import { EthAccountType } from '@metamask/keyring-api';
+import type { Asset } from '@metamask/assets-controllers';
 import {
   MetaMetricsAccountHiddenLocation,
   MetaMetricsAccountRemovedLocation,
@@ -22,6 +24,9 @@ import {
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
 import { AccountTreeWallets } from '../../../selectors/multichain-accounts/account-tree.types';
+import * as accountTreeSelectors from '../../../selectors/multichain-accounts/account-tree';
+import * as assetsSelectors from '../../../selectors/assets';
+import * as marketStats from '../../../hooks/assets/market-stats';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../store/store';
 import mockDefaultState from '../../../../test/data/mock-state.json';
@@ -31,6 +36,7 @@ import {
 } from '../../../helpers/constants/routes';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { setBackgroundConnection } from '../../../store/background-connection';
+import type { MultichainAccountCellProps } from '../multichain-account-cell/multichain-account-cell';
 import {
   MultichainAccountList,
   MultichainAccountListProps,
@@ -424,6 +430,24 @@ describe('MultichainAccountList', () => {
     expect(screen.getByText('Account 1 from wallet 2')).toBeInTheDocument();
   });
 
+  it('renders a provided account cell instead of the default cell', () => {
+    const CustomAccountCell = ({
+      accountId,
+      accountName,
+    }: MultichainAccountCellProps) => (
+      <div data-testid={`custom-account-cell-${accountId}`}>{accountName}</div>
+    );
+
+    renderComponent({ accountCellComponent: CustomAccountCell });
+
+    expect(
+      screen.getByTestId(`custom-account-cell-${walletOneGroupId}`),
+    ).toHaveTextContent('Account 1 from wallet 1');
+    expect(
+      screen.queryByTestId(`multichain-account-cell-${walletOneGroupId}`),
+    ).not.toBeInTheDocument();
+  });
+
   it('renders no balance for account groups with no fetched balance', () => {
     renderComponent();
 
@@ -432,6 +456,100 @@ describe('MultichainAccountList', () => {
     // would read as "your funds are gone", so nothing is rendered instead.
     expect(screen.queryAllByTestId('balance-display')).toHaveLength(0);
     expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
+  });
+
+  it('updates the account balance with the streamed price', () => {
+    const assetId = 'eip155:1/slip44:60';
+    const asset: Asset = {
+      accountType: EthAccountType.Eoa,
+      accountId: 'account-1',
+      assetId: '0x0000000000000000000000000000000000000000',
+      balance: '1',
+      rawBalance: '0x0de0b6b3a7640000',
+      fiat: { balance: 38.02, currency: 'usd', conversionRate: 38.02 },
+      isNative: true,
+      chainId: '0x1',
+      image: '',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      address: '0x0000000000000000000000000000000000000000',
+      decimals: 18,
+    };
+    const balanceSpy = jest
+      .spyOn(assetsSelectors, 'selectBalanceForAllWallets')
+      .mockReturnValue({
+        wallets: {
+          [walletOneId]: {
+            walletId: walletOneId,
+            totalBalanceInUserCurrency: 38.02,
+            userCurrency: 'usd',
+            groups: {
+              [walletOneGroupId]: {
+                walletId: walletOneId,
+                groupId: walletOneGroupId,
+                totalBalanceInUserCurrency: 38.02,
+                userCurrency: 'usd',
+              },
+            },
+          },
+        },
+        totalBalanceInUserCurrency: 38.02,
+        userCurrency: 'usd',
+      });
+    const allAssetsByGroup: ReturnType<
+      typeof assetsSelectors.getAssetsByAllAccountGroups
+    > = {
+      [walletOneGroupId]: { '0x1': [asset] },
+    };
+    const allAssetsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsByAllAccountGroups')
+      .mockReturnValue(allAssetsByGroup);
+
+    const selectedGroupAssets: ReturnType<
+      typeof assetsSelectors.getAssetsBySelectedAccountGroup
+    > = {
+      '0x1': [asset],
+    };
+    const selectedAssetsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsBySelectedAccountGroup')
+      .mockReturnValue(selectedGroupAssets);
+
+    const selectedGroupSpy = jest
+      .spyOn(accountTreeSelectors, 'getSelectedAccountGroup')
+      .mockReturnValue(walletOneGroupId);
+
+    const assetsByGroupForLiveTotals: ReturnType<
+      typeof assetsSelectors.getAssetsByAccountGroupForLiveTotals
+    > = {
+      [walletOneGroupId]: { '0x1': [asset] },
+    };
+    const assetsByGroupForLiveTotalsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsByAccountGroupForLiveTotals')
+      .mockReturnValue(assetsByGroupForLiveTotals);
+    const livePricesSpy = jest
+      .spyOn(marketStats, 'useMarketStats')
+      .mockImplementation((select?: unknown) => {
+        const quotes = new Map([[assetId, { price: 38 }]]);
+        if (select && typeof select === 'function') {
+          return select(quotes);
+        }
+        return quotes;
+      });
+
+    try {
+      renderComponent();
+
+      // Polled total is $38.02. The streamed price is $38, so the cell matches
+      // the header total instead of staying on the last poll.
+      expect(screen.getByTestId('balance-display')).toHaveTextContent('$38.00');
+    } finally {
+      balanceSpy.mockRestore();
+      allAssetsSpy.mockRestore();
+      selectedAssetsSpy.mockRestore();
+      selectedGroupSpy.mockRestore();
+      assetsByGroupForLiveTotalsSpy.mockRestore();
+      livePricesSpy.mockRestore();
+    }
   });
 
   it('does not render wallet headers based on prop', () => {
@@ -757,6 +875,41 @@ describe('MultichainAccountList', () => {
       screen.queryByTestId(accountNameInputTestId),
     ).not.toBeInTheDocument();
     expect(mockSetAccountGroupName).not.toHaveBeenCalled();
+  });
+
+  describe('Add account button', () => {
+    it('renders an add account button for hardware wallets', () => {
+      renderComponent({ wallets: mockWalletsWithHardwareKeyring });
+
+      expect(
+        screen.getAllByTestId('add-multichain-account-button'),
+      ).toHaveLength(2);
+      expect(
+        screen.getByTestId('add-hardware-wallet-account-button'),
+      ).toBeInTheDocument();
+    });
+
+    it('does not render an add account button for private key wallets', () => {
+      renderComponent({ wallets: mockWalletsWithPrivateKey });
+
+      expect(
+        screen.queryByTestId('add-hardware-wallet-account-button'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not render add account buttons in search mode', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isInSearchMode: true,
+      });
+
+      expect(
+        screen.queryByTestId('add-multichain-account-button'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('add-hardware-wallet-account-button'),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe('Menu state management', () => {
@@ -1613,6 +1766,83 @@ describe('MultichainAccountList', () => {
           'multichain-account-cell-edit-mode-delete-icon',
         ),
       ).toHaveLength(0);
+    });
+
+    describe('hidden private-key accounts', () => {
+      const walletsWithHiddenPrivateKey = {
+        ...mockWalletsWithPrivateKey,
+        [privateKeyWalletId]: {
+          ...mockWalletsWithPrivateKey[privateKeyWalletId],
+          groups: {
+            [privateKeyGroupId]: {
+              ...mockWalletsWithPrivateKey[privateKeyWalletId].groups[
+                privateKeyGroupId
+              ],
+              metadata: {
+                ...mockWalletsWithPrivateKey[privateKeyWalletId].groups[
+                  privateKeyGroupId
+                ].metadata,
+                hidden: true,
+              },
+            },
+          },
+        },
+      } as AccountTreeWallets;
+
+      it('shows the unhide toggle instead of the delete icon', () => {
+        renderComponent(
+          { wallets: walletsWithHiddenPrivateKey, isEditMode: true },
+          stateWithPrivateKeyAccount,
+        );
+
+        const privateKeyCell = screen.getByTestId(
+          `multichain-account-cell-${privateKeyGroupId}`,
+        );
+
+        expect(privateKeyCell).not.toHaveAttribute('data-delete-mode');
+        expect(privateKeyCell).toHaveClass('multichain-account-cell--hidden');
+        expect(
+          within(privateKeyCell).getByTestId(
+            'multichain-account-cell-edit-mode-hidden-icon',
+          ),
+        ).toBeInTheDocument();
+        expect(
+          within(privateKeyCell).queryByTestId(
+            'multichain-account-cell-edit-mode-delete-icon',
+          ),
+        ).not.toBeInTheDocument();
+      });
+
+      it('switches to delete mode once the account is revealed', async () => {
+        renderComponent(
+          { wallets: walletsWithHiddenPrivateKey, isEditMode: true },
+          stateWithPrivateKeyAccount,
+        );
+
+        fireEvent.click(
+          within(
+            screen.getByTestId(`multichain-account-cell-${privateKeyGroupId}`),
+          ).getByTestId('multichain-account-cell-edit-mode-hidden-icon'),
+        );
+
+        expect(mockSetAccountGroupHidden).toHaveBeenCalledWith(
+          privateKeyGroupId,
+          false,
+        );
+
+        const revealedCell = screen.getByTestId(
+          `multichain-account-cell-${privateKeyGroupId}`,
+        );
+        expect(revealedCell).toHaveAttribute('data-delete-mode', 'true');
+        expect(
+          within(revealedCell).getByTestId(
+            'multichain-account-cell-edit-mode-delete-icon',
+          ),
+        ).toBeInTheDocument();
+        expect(mockRemoveAccount).not.toHaveBeenCalled();
+
+        await act(async () => undefined);
+      });
     });
 
     it('lists hidden accounts inline under their wallet', () => {

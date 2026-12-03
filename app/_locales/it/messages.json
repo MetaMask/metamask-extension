@@ -29,10 +29,6 @@
   "about": {
     "message": "Informazioni"
   },
-  "acceptTermsOfUse": {
-    "message": "Ho letto e accetto i $1",
-    "description": "$1 is the `terms` message"
-  },
   "accessingYourCamera": {
     "message": "Accesso alla fotocamera..."
   },
@@ -96,9 +92,6 @@
   },
   "advanced": {
     "message": "Avanzate"
-  },
-  "advancedGasPriceTitle": {
-    "message": "Prezzo gas"
   },
   "alertDisableTooltip": {
     "message": "Può essere cambiato in \"Impostazioni > Avvisi\""
@@ -187,9 +180,6 @@
   "blockExplorerUrl": {
     "message": "URL Block Explorer"
   },
-  "blockExplorerUrlDefinition": {
-    "message": "L'URL usato come Block Explorer per questa rete."
-  },
   "blockExplorerView": {
     "message": "Visualizza account su $1",
     "description": "$1 replaced by URL for custom block explorer"
@@ -212,18 +202,11 @@
   "cancelled": {
     "message": "Annullata"
   },
-  "chainIdDefinition": {
-    "message": "Il Chain ID utilizzato per firmare le transazioni per questa rete."
-  },
   "chainIdExistsErrorMsg": {
     "message": "Questo Chain ID al momento è usato dalla rete $1."
   },
   "chromeRequiredForHardwareWallets": {
     "message": "Devi usare MetaMask con Google Chrome per connettere il tuo Portafoglio Hardware"
-  },
-  "clickToConnectLedgerViaWebHID": {
-    "message": "Clicca qui per connettere il tuo Ledger tramite WebHID",
-    "description": "Text that can be clicked to open a browser popup for connecting the ledger device via webhid"
   },
   "close": {
     "message": "Chiudi"
@@ -344,9 +327,6 @@
   },
   "currencySymbol": {
     "message": "Simbolo moneta"
-  },
-  "currencySymbolDefinition": {
-    "message": "Il simbolo del ticker visualizzato per la valuta di questa rete."
   },
   "currentExtension": {
     "message": "Pagina estensione corrente"
@@ -533,9 +513,6 @@
   "gasLimit": {
     "message": "Gas Limite"
   },
-  "gasUsed": {
-    "message": "Gas Utilizzato"
-  },
   "general": {
     "message": "Generale"
   },
@@ -700,9 +677,6 @@
   "newContract": {
     "message": "Nuovo Contratto"
   },
-  "newPassword": {
-    "message": "Nuova Password (minimo 8 caratteri)"
-  },
   "next": {
     "message": "Avanti"
   },
@@ -769,9 +743,6 @@
   "privateKey": {
     "message": "Chiave Privata",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Rete Privata"
   },
   "provide": {
     "message": "Fornisci"
@@ -939,14 +910,8 @@
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Nessuna quotazione disponibile"
   },
-  "swapRate": {
-    "message": "Tariffa"
-  },
   "swapRequestForQuotation": {
     "message": "Richiedi quotazione"
-  },
-  "swapSelectAToken": {
-    "message": "Seleziona un token"
   },
   "swapUnknown": {
     "message": "Sconosciuto"
@@ -1008,9 +973,6 @@
   },
   "unapproved": {
     "message": "Non approvata"
-  },
-  "units": {
-    "message": "unità"
   },
   "unknown": {
     "message": "Sconosciuto"

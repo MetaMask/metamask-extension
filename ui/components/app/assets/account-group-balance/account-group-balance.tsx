@@ -13,11 +13,8 @@ import {
   Skeleton,
   TextVariant,
 } from '@metamask/design-system-react';
-import {
-  getMultichainNativeTokenBalance,
-  selectIsAssetsLoadingForSelectedAccountGroup,
-  selectUnifiedBalanceBySelectedAccountGroup,
-} from '../../../../selectors/assets';
+import { useAccountGroupLiveTotal } from '#ui/hooks/assets/use-account-group-live-total';
+import { getMultichainNativeTokenBalance } from '../../../../selectors/assets';
 
 import {
   getEnabledNetworksByNamespace,
@@ -34,6 +31,7 @@ import { isEvmChainId } from '../../../../../shared/lib/asset-utils';
 import { hexWEIToDecETH } from '../../../../../shared/lib/conversion.utils';
 import { TEST_CHAINS } from '../../../../../shared/constants/network';
 import { getNetworkConfigurationsByChainId } from '../../../../../shared/lib/selectors/networks';
+import { useAssetsHaveLoaded } from '../hooks/useAssetsHaveLoaded';
 
 export type AccountGroupBalanceProps = {
   classPrefix: string;
@@ -55,16 +53,16 @@ export const AccountGroupBalance = ({
   const enabledNetworks = useSelector(getEnabledNetworksByNamespace);
   const { formatCurrency, formatTokenQuantity } = useFormatters();
 
-  const selectedGroupBalance = useSelector(
-    selectUnifiedBalanceBySelectedAccountGroup,
-  );
+  const {
+    total,
+    currency: liveTotalCurrency,
+    hasBalance,
+  } = useAccountGroupLiveTotal();
   const fallbackCurrency = useSelector(getCurrentCurrency);
   const anyEnabledNetworksAreAvailable = useSelector(
     selectAnyEnabledNetworksAreAvailable,
   );
-  const isAssetsLoading = useSelector(
-    selectIsAssetsLoadingForSelectedAccountGroup,
-  );
+  const assetsHaveLoaded = useAssetsHaveLoaded();
 
   const caipChainId = useMemo(
     () => (isCaipChainId(chainId) ? chainId : formatChainIdToCaip(chainId)),
@@ -124,8 +122,6 @@ export const AccountGroupBalance = ({
     fallbackCurrency,
   ]);
 
-  const total = selectedGroupBalance?.totalBalanceInUserCurrency;
-
   let formattedNativeBalance = null;
   if (showNativeTokenAsMain || isTestnetSelected) {
     if (isEvm) {
@@ -143,8 +139,8 @@ export const AccountGroupBalance = ({
     }
   }
 
-  const currency = selectedGroupBalance
-    ? (selectedGroupBalance.userCurrency ?? fallbackCurrency)
+  const currency = hasBalance
+    ? (liveTotalCurrency ?? fallbackCurrency)
     : undefined;
 
   const formattedTotal = useMemo(() => {
@@ -174,7 +170,7 @@ export const AccountGroupBalance = ({
     <Skeleton
       hideChildren={
         totalIsUnresolved &&
-        ((isEvm && !anyEnabledNetworksAreAvailable) || isAssetsLoading)
+        ((isEvm && !anyEnabledNetworksAreAvailable) || !assetsHaveLoaded)
       }
       className="mb-1"
       data-testid="account-group-balance-skeleton"

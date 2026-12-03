@@ -78,17 +78,24 @@ describe('SideNavAccounts', () => {
     expect(screen.getAllByTestId(walletHeaderTestId).length).toBeGreaterThan(0);
     expect(screen.getByText('Account 1')).toBeInTheDocument();
     expect(screen.getByText('Account 2')).toBeInTheDocument();
+    expect(
+      screen.getByTestId(
+        'side-nav-account-cell-entropy:01JKAF3DSGM3AB87EM9N0K41AJ/0',
+      ),
+    ).toBeInTheDocument();
   });
 
   describe('manage button', () => {
-    it('navigates to the accounts page', () => {
+    it('opens the accounts page in manage mode', () => {
       renderSideNavAccounts();
 
       fireEvent.click(
         screen.getByRole('button', { name: messages.manageAccounts.message }),
       );
 
-      expect(mockNavigate).toHaveBeenCalledWith(ACCOUNT_LIST_PAGE_ROUTE);
+      expect(mockNavigate).toHaveBeenCalledWith(ACCOUNT_LIST_PAGE_ROUTE, {
+        state: { editMode: true },
+      });
     });
   });
 
@@ -205,7 +212,7 @@ describe('SideNavAccounts', () => {
     renderSideNavAccounts();
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Account 2'));
+      fireEvent.click(screen.getByRole('button', { name: 'Account 2' }));
     });
 
     expect(mockSetSelectedMultichainAccount).toHaveBeenCalledTimes(1);
