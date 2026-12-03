@@ -479,6 +479,7 @@ function finishInternalConnection(
       throw failure.error;
     }
 
+    // Send the raw-port signal before state sync so the UI can time the phases separately.
     if (session.recovery) {
       port.postMessage({
         data: {
@@ -840,6 +841,7 @@ export function setupController(
         remotePort.sender as SetupTrustedCommunicationSender,
         session.stopRecovery,
       );
+      // Decide whether to emit App Opened before this session contributes to UI presence.
       const isSidePanel = processName === ENVIRONMENT_TYPE_SIDEPANEL;
       const shouldTrackSidePanel =
         isSidePanel && shouldEmitAppOpened(processName);
@@ -848,6 +850,7 @@ export function setupController(
       }
       updateRemoteFeatureFlags(metamaskController);
 
+      // Scope UI presence and telemetry to the four wallet window types.
       if (
         !isSidePanel &&
         processName !== ENVIRONMENT_TYPE_POPUP &&
@@ -866,6 +869,7 @@ export function setupController(
         clearFailedTxBadge();
       }
       if (isSidePanel) {
+        // Refresh the active-tab domain before emitting the side panel's App Opened event.
         refreshAppActiveTab().then(() => {
           if (shouldTrackSidePanel) {
             emitAppOpenedMetricEvent(processName);
@@ -874,6 +878,7 @@ export function setupController(
       }
       session.onClose = () => {
         if (processName === ENVIRONMENT_TYPE_NOTIFICATION) {
+          // Show any failure badge that was suppressed while the notification was open.
           updateBadge();
         }
         const isClientOpen = uiPresence.isClientOpen();
@@ -882,6 +887,7 @@ export function setupController(
           recordUiClosed();
           metamaskController.onClientClosed();
         } else if (
+          // Fullscreen and side panel sessions share polling tokens by environment.
           (processName !== ENVIRONMENT_TYPE_FULLSCREEN &&
             processName !== ENVIRONMENT_TYPE_SIDEPANEL) ||
           !uiPresence.has(processName)

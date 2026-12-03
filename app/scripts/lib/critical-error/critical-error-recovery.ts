@@ -156,6 +156,7 @@ export class CriticalErrorHandler {
       return;
     }
     const criticalErrorType = getCriticalErrorType(params);
+    // Save the windows to reload and disable their recovery listeners before repair starts.
     const connectedPorts = new Set<chrome.runtime.Port>();
     for (const session of this.#sessions) {
       if (session.recovery) {
