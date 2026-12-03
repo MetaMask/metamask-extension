@@ -33,7 +33,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -284,7 +283,8 @@ export const MoneyAccountBalance = () => {
     });
     initiateDeposit({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.WalletHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
         componentName: MoneyComponentName.BalanceCard,
       },
     });
