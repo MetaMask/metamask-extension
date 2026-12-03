@@ -16,6 +16,7 @@ import { MOCK_ACCOUNT_SOLANA_MAINNET } from '../../test/data/mock-accounts';
 import type { MultichainAccountsState } from './multichain-accounts/account-tree.types';
 import {
   selectLocalTransactions,
+  selectLocalActivityItems,
   selectNonEvmActivityItems,
   selectNonEvmTransactionsForActivity,
   selectEvmAddress,
@@ -676,23 +677,30 @@ describe('selectLocalTransactions', () => {
         typedMockState.metamask.internalAccounts.selectedAccount
       ].address.toLowerCase();
 
-    const legacyTx = {
-      id: 'legacy-tx',
-      networkClientId: 'mainnet',
-      status: EvmTransactionStatus.confirmed,
-      time: 1,
-      type: EvmTransactionType.simpleSend,
-      txParams: {
-        from: selectedAddress,
-        to: selectedAddress,
-        nonce: '0x1',
-        value: '0x1',
+    function buildLegacyTransaction(): TransactionMeta {
+      const { chainId: _omitted, ...txWithoutChainId } = {
+        id: 'legacy-tx',
         chainId: '0x1',
-      },
-      metamaskNetworkId: '1',
-    } as unknown as TransactionMeta;
+        networkClientId: 'mainnet',
+        status: EvmTransactionStatus.failed,
+        time: 1,
+        type: EvmTransactionType.simpleSend,
+        txParams: {
+          from: selectedAddress,
+          to: selectedAddress,
+          nonce: '0x1',
+          value: '0x1',
+          chainId: '0x1',
+          gas: '0x5208',
+          gasPrice: '0x3b9aca00',
+        },
+        metamaskNetworkId: '1',
+      };
+      // @ts-expect-error Legacy transaction missing required chainId field
+      return txWithoutChainId;
+    }
 
-    const normalTx = {
+    const normalTx: TransactionMeta = {
       id: 'normal-tx',
       chainId: '0x1',
       networkClientId: 'mainnet',
@@ -706,17 +714,26 @@ describe('selectLocalTransactions', () => {
         value: '0x2',
         chainId: '0x1',
       },
-    } as TransactionMeta;
-
-    const state = structuredClone(typedMockState) as MultichainAccountsState & {
-      metamask: { transactions?: TransactionMeta[] };
     };
-    state.metamask.transactions = [legacyTx, normalTx];
 
-    const groups = selectLocalTransactions(
-      state as Parameters<typeof selectLocalTransactions>[0],
-    );
+    function buildStateWithTransactions(
+      transactions: TransactionMeta[],
+    ): Parameters<typeof selectLocalActivityItems>[0] {
+      const state = structuredClone(typedMockState);
+      // @ts-expect-error Adding transactions property to mock state for test
+      state.metamask.transactions = transactions;
+      // @ts-expect-error Mock state structure differs from full selector state
+      return state;
+    }
 
+    const state = buildStateWithTransactions([
+      buildLegacyTransaction(),
+      normalTx,
+    ]);
+
+    expect(() => selectLocalActivityItems(state)).not.toThrow();
+
+    const groups = selectLocalTransactions(state);
     expect(groups).toHaveLength(1);
     expect(groups[0].initialTransaction.id).toBe('normal-tx');
   });
