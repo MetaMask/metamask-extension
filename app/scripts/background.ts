@@ -390,6 +390,13 @@ const criticalErrorHandler = new CriticalErrorHandler();
 
 const handleOnConnect = async (port: Runtime.Port) => {
   const { isMetaMaskUIPort } = parsePortInfo(port);
+  // Ports can disconnect while we await initialization (short-lived contentscripts
+  // such as the phishing-warning preload iframe, tab closes, extension reloads).
+  // Track that so we do not call connectWindowPostMessage on a dead port.
+  let portDisconnected = false;
+  port.onDisconnect.addListener(() => {
+    portDisconnected = true;
+  });
   if (process.env.IN_TEST) {
     const simulatedDelay =
       getManifestFlags().testing?.simulateDelayedBackgroundResponse;
@@ -465,6 +472,13 @@ const handleOnConnect = async (port: Runtime.Port) => {
   try {
     await isInitialized;
 
+    // The port may have died while awaiting initialization. Continuing would
+    // throw when ExtensionPortStream (or remotePort.onMessage) reads onMessage.
+    if (portDisconnected) {
+      removeCriticalErrorListeners?.();
+      return;
+    }
+
     // Notify UI that background initialization is complete, before sending state.
     // This is sent on the raw port (like ALIVE) so the UI can distinguish between
     // "background still initializing" vs "background initialized but state sync failed".
@@ -477,6 +491,8 @@ const handleOnConnect = async (port: Runtime.Port) => {
           { initializedAt: backgroundInitializedAt },
         )
       ) {
+        // The UI port is gone, so the critical error listeners are useless.
+        removeCriticalErrorListeners?.();
         return;
       }
     }
