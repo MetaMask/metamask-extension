@@ -1160,30 +1160,10 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
         "@metamask/permission-controller": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@metamask/controller-utils>lodash-es": true
-      }
-    },
-    "@metamask/multichain-api-middleware>@metamask/chain-agnostic-permission": {
-      "globals": {
-        "console.error": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/multichain-api-middleware>@metamask/api-specs": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/multichain-api-middleware>@metamask/controller-utils": true,
-        "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "lodash": true
+        "@metamask/controller-utils>lodash-es": true
       }
     },
     "@metamask/chomp-api-service": {
@@ -1307,29 +1287,6 @@
         "eth-ens-namehash": true,
         "eslint>fast-deep-equal": true,
         "@metamask/controller-utils>lodash-es": true
-      }
-    },
-    "@metamask/multichain-api-middleware>@metamask/controller-utils": {
-      "globals": {
-        "Buffer.from": true,
-        "console.error": true,
-        "fetch": true,
-        "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/controller-utils>@metamask/ethjs-unit": true,
-        "@metamask/utils": true,
-        "ethereumjs-util>bn.js": true,
-        "buffer": true,
-        "eth-ens-namehash": true,
-        "eslint>fast-deep-equal": true,
-        "lodash": true
       }
     },
     "@metamask/core-backend": {
@@ -2368,10 +2325,10 @@
       "packages": {
         "@metamask/multichain-api-middleware>@metamask/api-specs": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/multichain-api-middleware>@metamask/chain-agnostic-permission": true,
-        "@metamask/multichain-api-middleware>@metamask/controller-utils": true,
+        "@metamask/chain-agnostic-permission": true,
+        "@metamask/controller-utils": true,
         "@metamask/eth-json-rpc-filters": true,
-        "@metamask/multichain-api-middleware>@metamask/json-rpc-engine": true,
+        "@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/safe-event-emitter": true,
@@ -3735,10 +3692,20 @@
         "@open-rpc/schema-utils-js>@json-schema-tools/dereferencer": true,
         "@open-rpc/schema-utils-js>@json-schema-tools/meta-schema": true,
         "@open-rpc/schema-utils-js>@json-schema-tools/reference-resolver": true,
-        "@open-rpc/meta-schema": true,
+        "@open-rpc/schema-utils-js>@open-rpc/spec-types": true,
+        "@open-rpc/schema-utils-js>@open-rpc/specification-extension-spec": true,
         "eslint>ajv": true,
         "@metamask/rpc-errors>fast-safe-stringify": true,
-        "@open-rpc/schema-utils-js>is-url": true
+        "@open-rpc/schema-utils-js>is-url": true,
+        "@open-rpc/test-coverage>isomorphic-fetch": true
+      }
+    },
+    "@open-rpc/schema-utils-js>@open-rpc/spec-types": {
+      "globals": {
+        "spec": true
+      },
+      "packages": {
+        "@open-rpc/schema-utils-js>@open-rpc/spec-types>@open-rpc/spec": true
       }
     },
     "@popperjs/core": {
@@ -5465,12 +5432,17 @@
     },
     "@metamask/snaps-utils>fast-xml-parser": {
       "globals": {
+        "Buffer": true,
+        "TextDecoder": true,
         "exports.isExist": true
       },
       "packages": {
         "@metamask/snaps-utils>fast-xml-parser>@nodable/entities": true,
+        "buffer": true,
+        "@metamask/snaps-utils>fast-xml-parser>is-unsafe": true,
         "@metamask/snaps-utils>fast-xml-parser>path-expression-matcher": true,
-        "@metamask/snaps-utils>fast-xml-parser>strnum": true
+        "@metamask/snaps-utils>fast-xml-parser>strnum": true,
+        "@metamask/snaps-utils>fast-xml-parser>xml-naming": true
       }
     },
     "@metamask/notification-services-controller>firebase": {
@@ -5881,8 +5853,8 @@
       }
     },
     "@metamask/message-manager>jsonschema": {
-      "packages": {
-        "browserify>url": true
+      "globals": {
+        "URL": true
       }
     },
     "ethereumjs-util>ethereum-cryptography>keccak": {
@@ -7278,6 +7250,11 @@
     "eth-method-registry>@metamask/ethjs-query>@metamask/ethjs-format>strip-hex-prefix": {
       "packages": {
         "eth-method-registry>@metamask/ethjs-query>@metamask/ethjs-format>is-hex-prefixed": true
+      }
+    },
+    "@metamask/snaps-utils>fast-xml-parser>strnum": {
+      "packages": {
+        "@metamask/snaps-utils>fast-xml-parser>strnum>anynum": true
       }
     },
     "react-markdown>style-to-object": {

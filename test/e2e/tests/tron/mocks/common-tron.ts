@@ -12,6 +12,7 @@ import {
   accountsSupportedNetworksV2,
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
+  priceSupportedNetworks,
   priceV1ExchangeRates,
   priceV3Spot,
   tokensV3Assets,
@@ -895,8 +896,8 @@ export async function mockFiatExchangeRates(
 export async function mockTronPriceSupportedNetworks(
   mockServer: Mockttp,
 ): Promise<MockedEndpoint> {
-  return mockServer
-    .forGet('https://price.api.cx.metamask.io/v2/supportedNetworks')
+  return priceSupportedNetworks
+    .rule(mockServer)
     .always()
     .thenJson(200, {
       fullSupport: [TRON_CHAIN_ID],
