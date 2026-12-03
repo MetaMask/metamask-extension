@@ -28,7 +28,7 @@ export type BalanceSliceDelta = {
 
 export type BalanceSlice = {
   key: BalanceSliceKey;
-  /** Whether the product should be exposed on the homepage. */
+  // Whether the product should be shown on the homepage
   isVisible: boolean;
   valueFiat: number;
   delta?: BalanceSliceDelta;

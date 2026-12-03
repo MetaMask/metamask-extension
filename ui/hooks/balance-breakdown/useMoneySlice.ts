@@ -8,41 +8,9 @@ import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
 
 /**
- * Whether the Money slice is exposed. A user who cannot open a new Money
- * account (for example a geo-blocked user) still sees an existing non-zero
- * balance.
- *
- * @param params - The visibility inputs.
- * @param params.isMoneyAccountAvailable - The Money feature flag is on and the
- * user is eligible for Money.
- * @param params.isMoneyAccountFeatureEnabled - The Money feature flag is on.
- * @param params.hasMoneyAccount - The user has a Money account.
- * @param params.hasNonZeroBalance - The Money account balance is known and
- * non-zero.
- * @returns Whether the Money slice is visible.
- */
-export function getIsMoneySliceVisible({
-  isMoneyAccountAvailable,
-  isMoneyAccountFeatureEnabled,
-  hasMoneyAccount,
-  hasNonZeroBalance,
-}: {
-  isMoneyAccountAvailable: boolean;
-  isMoneyAccountFeatureEnabled: boolean;
-  hasMoneyAccount: boolean;
-  hasNonZeroBalance: boolean;
-}): boolean {
-  return (
-    isMoneyAccountAvailable ||
-    (isMoneyAccountFeatureEnabled && hasMoneyAccount && hasNonZeroBalance)
-  );
-}
-
-/**
  * Status of the Money slice before currency conversion.
  *
  * @param params - The status inputs.
- * @param params.isMoneyAccountVisible - Result of {@link getIsMoneySliceVisible}.
  * @param params.hasMoneyAccount - The user has a Money account.
  * @param params.isBalanceLoading - The Money balance is loading.
  * @param params.isBalanceFetchError - The Money balance failed to load.
@@ -50,19 +18,17 @@ export function getIsMoneySliceVisible({
  * @returns The Money slice status.
  */
 export function getMoneySliceStatus({
-  isMoneyAccountVisible,
   hasMoneyAccount,
   isBalanceLoading,
   isBalanceFetchError,
   hasTokenTotal,
 }: {
-  isMoneyAccountVisible: boolean;
   hasMoneyAccount: boolean;
   isBalanceLoading: boolean;
   isBalanceFetchError: boolean;
   hasTokenTotal: boolean;
 }): BalanceSliceStatus {
-  if (!isMoneyAccountVisible || !hasMoneyAccount) {
+  if (!hasMoneyAccount) {
     return 'ineligible';
   }
   if (isBalanceFetchError) {
@@ -75,11 +41,11 @@ export function getMoneySliceStatus({
 }
 
 /**
- * The Money slice, with mobile's visibility and status rules.
+ * The Money slice, with mobile's status rules.
  *
  * The extension's availability gate folds the geo check into
- * `hasMoneyAccount` and returns no address for a blocked user, so an existing
- * balance cannot be shown to a geo-blocked user the way mobile does.
+ * `hasMoneyAccount`, so the slice is hidden for any user who should not see
+ * Money. Unlike mobile, that includes a geo-blocked user who still holds funds.
  *
  * @param toUserCurrency - Converts the USD-pegged Money balance into the
  * user's currency.
@@ -96,14 +62,7 @@ export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
     isApyLoading,
   } = useMoneyAccountBalance({ enabled: isMoneyAccountFeatureEnabled });
 
-  const isMoneyAccountVisible = getIsMoneySliceVisible({
-    isMoneyAccountAvailable: hasMoneyAccount,
-    isMoneyAccountFeatureEnabled,
-    hasMoneyAccount,
-    hasNonZeroBalance: tokenTotal?.isZero() === false,
-  });
   const moneyStatus = getMoneySliceStatus({
-    isMoneyAccountVisible,
     hasMoneyAccount,
     isBalanceLoading,
     isBalanceFetchError,
@@ -119,21 +78,21 @@ export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
       ? 'error'
       : moneyStatus;
   const valueFiat = status === 'ready' ? (convertedValue ?? 0) : 0;
-  const apyLoading = isMoneyAccountVisible && isApyLoading;
+  const apyLoading = hasMoneyAccount && isApyLoading;
   const visibleApyPercent =
-    isMoneyAccountVisible && !apyLoading && apyPercent !== undefined
+    hasMoneyAccount && !apyLoading && apyPercent !== undefined
       ? apyPercent
       : undefined;
 
   return useMemo(
     () => ({
       key: 'money' as const,
-      isVisible: isMoneyAccountVisible,
+      isVisible: hasMoneyAccount,
       valueFiat,
       status,
       apyPercent: visibleApyPercent,
       apyLoading,
     }),
-    [apyLoading, isMoneyAccountVisible, status, valueFiat, visibleApyPercent],
+    [apyLoading, hasMoneyAccount, status, valueFiat, visibleApyPercent],
   );
 }
