@@ -15,24 +15,7 @@ export function getPermissionControllerInstanceOptions(
   messenger: PermissionControllerInitMessenger,
 ): PermissionControllerInstanceOptions {
   return {
-    caveatSpecifications: getCaveatSpecifications({
-      listAccounts: () => {
-        const accounts = messenger.call('AccountsController:listAccounts');
-        return accounts.map((account) => ({
-          type: account.type,
-          address: account.address as `0x${string}`,
-        }));
-      },
-      findNetworkClientIdByChainId: (chainId) =>
-        messenger.call(
-          'NetworkController:findNetworkClientIdByChainId',
-          chainId,
-        ),
-      isNonEvmScopeSupported: (scope) =>
-        messenger.call('MultichainRoutingService:isSupportedScope', scope),
-      getNonEvmAccountAddresses: (scope) =>
-        messenger.call('MultichainRoutingService:getSupportedAccounts', scope),
-    }),
+    caveatSpecifications: getCaveatSpecifications(),
     permissionSpecifications: {
       ...getPermissionSpecifications(),
       ...getSnapPermissionSpecifications(messenger),
