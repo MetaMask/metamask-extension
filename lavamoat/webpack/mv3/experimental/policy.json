@@ -167,6 +167,15 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
+    "@metamask/assets-controllers>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/assets-controllers>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/assets-controllers>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>@ethereumjs/util": {
       "globals": {
         "Buffer.alloc": true,
@@ -1151,7 +1160,7 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/assets-controllers>@ethereumjs/util": true,
         "ethers>@ethersproject/address": true,
         "@ethersproject/contracts": true,
         "@ethersproject/providers": true,
@@ -1288,6 +1297,12 @@
         "@metamask/controller-utils>lodash-es": true
       }
     },
+    "@metamask/eip-5792-middleware>@metamask/bridge-controller": {
+      "packages": {
+        "ethers>@ethersproject/constants": true,
+        "@metamask/keyring-api": true
+      }
+    },
     "@metamask/bridge-status-controller": {
       "globals": {
         "URLSearchParams": true,
@@ -1363,7 +1378,7 @@
         "@metamask/chain-agnostic-permission>@metamask/api-specs": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
-        "@metamask/permission-controller": true,
+        "@metamask/chain-agnostic-permission>@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
@@ -1605,6 +1620,7 @@
         ]
       },
       "packages": {
+        "@metamask/eip-5792-middleware>@metamask/bridge-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/keyring-controller": true,
         "@metamask/rpc-errors": true,
@@ -2535,9 +2551,10 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/chain-agnostic-permission": true,
         "@metamask/controller-utils": true,
+        "@metamask/eip-5792-middleware": true,
         "@metamask/eth-json-rpc-filters": true,
         "@metamask/json-rpc-engine": true,
-        "@metamask/permission-controller": true,
+        "@metamask/multichain-api-middleware>@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/safe-event-emitter": true,
         "@metamask/utils>@metamask/type-utils": true,
@@ -2764,6 +2781,46 @@
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
         "@metamask/permission-controller>nanoid": true
+      }
+    },
+    "@metamask/chain-agnostic-permission>@metamask/permission-controller": {
+      "globals": {
+        "console.error": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/controller-utils": true,
+        "@metamask/rpc-errors": true,
+        "@metamask/utils>@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "deep-freeze-strict": true,
+        "@metamask/chain-agnostic-permission>@metamask/permission-controller>immer": true,
+        "@metamask/chain-agnostic-permission>@metamask/permission-controller>nanoid": true
+      }
+    },
+    "@metamask/multichain-api-middleware>@metamask/permission-controller": {
+      "globals": {
+        "console.error": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/controller-utils": true,
+        "@metamask/rpc-errors": true,
+        "@metamask/utils>@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "deep-freeze-strict": true,
+        "@metamask/multichain-api-middleware>@metamask/permission-controller>immer": true,
+        "@metamask/multichain-api-middleware>@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -5976,6 +6033,16 @@
         "Iterator": true
       }
     },
+    "@metamask/chain-agnostic-permission>@metamask/permission-controller>immer": {
+      "globals": {
+        "Iterator": true
+      }
+    },
+    "@metamask/multichain-api-middleware>@metamask/permission-controller>immer": {
+      "globals": {
+        "Iterator": true
+      }
+    },
     "interestfor": {
       "globals": {
         "Element": true,
@@ -6426,6 +6493,16 @@
       }
     },
     "@metamask/permission-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/chain-agnostic-permission>@metamask/permission-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/multichain-api-middleware>@metamask/permission-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
