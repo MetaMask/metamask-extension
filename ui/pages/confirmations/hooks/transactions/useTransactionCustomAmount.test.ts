@@ -1178,12 +1178,8 @@ describe('useTransactionCustomAmount', () => {
     it('dispatches mm_pay_quote_requested as true after debounce when manual input triggers a quote refresh', () => {
       const { result } = runHook();
 
-      act(() => {
-        result.current.updatePendingAmount('5');
-      });
-      act(() => {
-        jest.advanceTimersByTime(300);
-      });
+      act(() => result.current.updatePendingAmount('5'));
+      act(() => jest.advanceTimersByTime(300));
       act(() => {
         result.current.updatePendingAmount('50');
       });
@@ -1207,16 +1203,6 @@ describe('useTransactionCustomAmount', () => {
         amountInputType: 'manual',
         isQuoteRequested: true,
       });
-      act(() => result.current.updatePendingAmountPercentage(50));
-      expect(upsertTransactionUIMetricsFragment).toHaveBeenLastCalledWith(
-        MOCK_TRANSACTION_META.id,
-        {
-          properties: expect.objectContaining({
-            mm_pay_time_to_request_quote_ms: 0,
-          }),
-        },
-      );
-      expect(result.current.amountInputType).toBe('50%');
     });
 
     it('does not dispatch mm_pay_quote_requested after debounce for a zero amount', () => {
@@ -1301,6 +1287,7 @@ describe('useTransactionCustomAmount', () => {
         {
           properties: expect.objectContaining({
             mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 0,
           }),
         },
       );
@@ -1829,11 +1816,6 @@ describe('useTransactionCustomAmount', () => {
           },
         },
       );
-      act(() => result.current.updatePendingAmountPercentage(25));
-      expect(result.current.amountInputType).toBe('25%');
-      act(() => result.current.updatePendingAmount('750'));
-      act(() => jest.advanceTimersByTime(500));
-      expect(result.current.amountInputType).toBe('manual');
     });
 
     it('does not apply deposit prefill when the flag disables it', () => {

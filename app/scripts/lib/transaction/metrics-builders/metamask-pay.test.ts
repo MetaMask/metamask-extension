@@ -626,15 +626,12 @@ describe('getMetaMaskPayProperties', () => {
   });
 
   describe('mm_pay_quote_skipped', () => {
-    const noopQuote = {
+    const noop = {
       dust: { usd: '0' },
       request: { targetTokenAddress: '0xabc' },
       strategy: TransactionPayStrategy.None,
     };
-    const buildPayReq = (
-      quotes: unknown[],
-      uiProps?: Record<string, unknown>,
-    ) =>
+    const req = (quotes: unknown[], ui?: Record<string, unknown>) =>
       createPayRequest({
         eventName: TransactionMetaMetricsEvent.approved,
         transactionMetricsRequest: {
@@ -646,32 +643,28 @@ describe('getMetaMaskPayProperties', () => {
             totals: TOTALS_MOCK,
           }),
           getTransactionUIMetricsFragment: () =>
-            uiProps && ({ properties: uiProps } as never),
+            ui && ({ properties: ui } as never),
         },
       });
-
     it('computes mm_pay_quote_skipped and merges UI fragment properties', async () => {
-      for (const [quotes, skipped, strategy, steps] of [
-        [[RELAY_QUOTE_MOCK], false, 'relay', 2],
-        [[noopQuote], true, undefined, 1],
-        [[noopQuote, RELAY_QUOTE_MOCK], true, 'relay', 2],
-      ] as const) {
-        const { properties } = await getMetaMaskPayProperties(
-          buildPayReq([...quotes]),
-        );
-        expect(properties.mm_pay_strategy).toBe(strategy);
-        expect(properties).toMatchObject({
-          mm_pay_quote_skipped: skipped,
-          mm_pay_transaction_step_total: steps,
-          mm_pay_transaction_step: steps,
-        });
-      }
-      const uiProps = { mm_pay: true, mm_pay_token_list_opened: true };
-      const { properties } = await getBuilderMetrics(
-        buildPayReq([noopQuote, RELAY_QUOTE_MOCK], uiProps),
-      );
-      expect(properties).toMatchObject({
-        ...uiProps,
+      expect(
+        (await getMetaMaskPayProperties(req([RELAY_QUOTE_MOCK]))).properties,
+      ).toMatchObject({
+        mm_pay_quote_skipped: false,
+        mm_pay_strategy: 'relay',
+      });
+      const r2 = (await getMetaMaskPayProperties(req([noop]))).properties;
+      expect(r2).toMatchObject({
+        mm_pay_quote_skipped: true,
+        mm_pay_transaction_step: 1,
+        mm_pay_transaction_step_total: 1,
+      });
+      expect(r2).not.toHaveProperty('mm_pay_strategy');
+      const ui = { mm_pay: true, mm_pay_token_list_opened: true };
+      expect(
+        (await getBuilderMetrics(req([noop, RELAY_QUOTE_MOCK], ui))).properties,
+      ).toMatchObject({
+        ...ui,
         mm_pay_quote_skipped: true,
         mm_pay_strategy: 'relay',
         mm_pay_transaction_step: 2,

@@ -394,7 +394,7 @@ describe('usePayWithToken', () => {
     expect(result.current.label).toBe('Convert');
   });
 
-  it('records mm_pay_token_list_opened when openModal is called with a transactionId', () => {
+  it('records mm_pay_token_list_opened when openModal runs with txId', () => {
     const upsert = jest.mocked(upsertTransactionUIMetricsFragment);
     const h1 = renderHook(() => usePayWithToken());
     act(() => h1.result.current.openModal());
@@ -403,9 +403,7 @@ describe('usePayWithToken', () => {
       properties: { mm_pay_token_list_opened: true },
     });
     upsert.mockClear();
-    useConfirmContextMock.mockReturnValue({
-      currentConfirmation: undefined,
-    } as never);
+    useConfirmContextMock.mockReturnValue({} as never);
     const h2 = renderHook(() => usePayWithToken());
     act(() => h2.result.current.openModal());
     expect(upsert).not.toHaveBeenCalled();

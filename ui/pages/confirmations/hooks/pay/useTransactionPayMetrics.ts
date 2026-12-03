@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   isCaipChainId,
   isHexString,
@@ -19,7 +19,15 @@ import { hasTransactionType } from '../../../../../shared/lib/transactions.utils
 import { decodePaymentTokenAssetId } from '../../../../../shared/lib/transaction/pay-token';
 import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 import { useSendTokens } from '../send/useSendTokens';
-import { useTransactionPayToken } from './useTransactionPayToken';
+import { usePayRecipientAccountMetrics } from './usePayRecipientAccountMetrics';
+import {
+  CRYPTO_PAY_SOURCE,
+  PAYMENT_OVERRIDE_SOURCES,
+  usePaySourceAccountMetrics,
+} from './usePaySourceAccountMetrics';
+import { useQuoteErrorMetrics } from './useQuoteErrorMetrics';
+import { useQuoteTimingMetrics } from './useQuoteTimingMetrics';
+import { useTransactionPayAvailableTokens } from './useTransactionPayAvailableTokens';
 import {
   useIsTransactionPayLoading,
   useTransactionPayPrimaryRequiredToken,
@@ -27,18 +35,11 @@ import {
   useTransactionPayQuotes,
   useTransactionPayTotals,
 } from './useTransactionPayData';
-import { useTransactionPayAvailableTokens } from './useTransactionPayAvailableTokens';
-import {
-  CRYPTO_PAY_SOURCE,
-  PAYMENT_OVERRIDE_SOURCES,
-  usePaySourceAccountMetrics,
-} from './usePaySourceAccountMetrics';
-import { usePayRecipientAccountMetrics } from './usePayRecipientAccountMetrics';
+import { useTransactionPayToken } from './useTransactionPayToken';
 
 const NON_CRYPTO_PAY_SOURCES = new Set<string>(
   Object.values(PAYMENT_OVERRIDE_SOURCES),
 );
-const EMPTY_QUOTE_ERRORS: Json[] = [];
 
 export type UseTransactionPayMetricsOptions = {
   amountInputType?: string;
@@ -103,72 +104,21 @@ export function useTransactionPayMetrics({
 
   const payTokenAsset = decodePaymentTokenAssetId(payToken);
 
-  const [quoteErrorState, setQuoteErrorState] = useState<{
-    errors: Json[];
-    transactionId: string;
-    wasLoading: boolean;
-  }>({ errors: EMPTY_QUOTE_ERRORS, transactionId, wasLoading: false });
-  const isSameErrorTx = quoteErrorState.transactionId === transactionId;
-  const wasQuoteLoading = isSameErrorTx && quoteErrorState.wasLoading;
-  const quoteErrors = isSameErrorTx
-    ? quoteErrorState.errors
-    : EMPTY_QUOTE_ERRORS;
-  if (!isSameErrorTx || wasQuoteLoading !== isQuoteLoading) {
-    /* eslint-disable @typescript-eslint/naming-convention */
-    const nextErrors =
-      wasQuoteLoading &&
-      !isQuoteLoading &&
-      !rawQuotes?.length &&
-      sendingValue > 0
-        ? [
-            ...quoteErrors,
-            {
-              amount: sendingValue,
-              amount_input_type: amountInputType ?? null,
-              error_detail: quoteError?.detail?.join(' | ') ?? null,
-              error_message: quoteError?.message ?? 'unknown',
-              error_reason: quoteError?.reason ?? null,
-              pay_token: {
-                address: payTokenAsset?.address ?? null,
-                chainId: payTokenAsset?.chainId ?? null,
-                symbol: payToken?.symbol ?? null,
-              },
-            },
-          ]
-        : quoteErrors;
-    /* eslint-enable @typescript-eslint/naming-convention */
-    setQuoteErrorState({
-      errors: nextErrors,
-      transactionId,
-      wasLoading: isQuoteLoading,
-    });
-  }
-
-  const quoteTimingRef = useRef({
-    dispatched: false,
-    requestedAt: 0,
+  const quoteErrors = useQuoteErrorMetrics({
+    amountInputType,
+    isQuoteLoading,
+    payToken,
+    quoteError,
+    rawQuotes,
+    sendingValue,
     transactionId,
   });
-  useEffect(() => {
-    const t = quoteTimingRef.current;
-    if (t.transactionId !== transactionId) {
-      t.transactionId = transactionId;
-      t.requestedAt = 0;
-      t.dispatched = false;
-    }
-    if (isQuoteRequested && t.requestedAt === 0) {
-      t.requestedAt = Date.now();
-    }
-    if (transactionId && hasQuotes && t.requestedAt > 0 && !t.dispatched) {
-      t.dispatched = true;
-      upsertTransactionUIMetricsFragment(transactionId, {
-        properties: {
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          mm_pay_time_to_load_quote_ms: Math.round(Date.now() - t.requestedAt),
-        },
-      });
-    }
-  }, [hasQuotes, isQuoteRequested, transactionId]);
+
+  useQuoteTimingMetrics({
+    hasQuotes,
+    isQuoteRequested,
+    transactionId,
+  });
 
   const nativeTokenAddress = getNativeTokenAddress(chainId as Hex);
 
@@ -250,13 +200,13 @@ export function useTransactionPayMetrics({
     presentedPayToken,
     sourcePresented,
     sourceSelected,
-    sourceSwitchCount,
     highestBalanceChainId,
     payTokenAsset?.chainId,
     quoteErrors,
     recipient.presented,
     recipient.selected,
     recipient.switchCount,
+    sourceSwitchCount,
   ]);
 
   useEffect(() => {

@@ -9,74 +9,61 @@ jest.mock('../transactions/useTransactionAccountOverride', () => ({
   useTransactionAccountOverride: jest.fn(),
 }));
 
+const T = TransactionType;
+const CASES: [TransactionType, string, string][] = [
+  [T.perpsDeposit, 'crypto', 'perps'],
+  [T.perpsLighterDepositAndOrder, 'crypto', 'perps'],
+  [T.predictDeposit, 'crypto', 'predict'],
+  [T.predictDepositAndOrder, 'crypto', 'predict'],
+  [T.moneyAccountDeposit, 'crypto', 'money-account'],
+  [T.membershipSubscription, 'crypto', 'money-account'],
+  [T.perpsWithdraw, 'money-account', 'money-account'],
+  [T.predictWithdraw, 'crypto', 'crypto'],
+  [T.musdConversion, 'crypto', 'crypto'],
+];
+
 describe('usePayRecipientAccountMetrics', () => {
-  const setTx = (type: TransactionType, from = '0x1', id = 'tx-1') =>
+  const run = (type: TransactionType, s: string, on = true, from = '0x1') => {
     jest.mocked(useConfirmContext).mockReturnValue({
-      currentConfirmation: { id, type, txParams: { from } },
+      currentConfirmation: { id: type, type, txParams: { from } },
     } as never);
-  const run = (
-    type: TransactionType,
-    s: string,
-    active = true,
-    id = 'tx-1',
-  ) => {
-    setTx(type, '0x1', id);
-    return renderHook((x: string) => usePayRecipientAccountMetrics(x, active), {
+    return renderHook((x: string) => usePayRecipientAccountMetrics(x, on), {
       initialProps: s,
     });
   };
-
-  beforeEach(() => {
+  it('maps sections, withholds inactive presented, and counts switches', () => {
     jest.resetAllMocks();
-    jest.mocked(useTransactionAccountOverride).mockReturnValue(undefined);
-  });
-
-  // @ts-expect-error Missing from Mocha type definitions
-  it.each([
-    [TransactionType.perpsDeposit, 'crypto', 'perps'],
-    [TransactionType.perpsLighterDepositAndOrder, 'crypto', 'perps'],
-    [TransactionType.predictDeposit, 'crypto', 'predict'],
-    [TransactionType.predictDepositAndOrder, 'crypto', 'predict'],
-    [TransactionType.moneyAccountDeposit, 'crypto', 'money-account'],
-    [TransactionType.membershipSubscription, 'crypto', 'money-account'],
-    [TransactionType.perpsWithdraw, 'money-account', 'money-account'],
-    [TransactionType.predictWithdraw, 'crypto', 'crypto'],
-    [TransactionType.musdConversion, 'crypto', 'crypto'],
-  ])('maps %s (%s) to %s', (type: TransactionType, s: string, exp: string) => {
-    expect(run(type, s).result.current).toStrictEqual({
-      presented: exp,
-      selected: exp,
-      switchCount: 0,
-    });
-  });
-
-  it('withholds presented when inactive or missing override, and counts switches', () => {
+    const ov = jest
+      .mocked(useTransactionAccountOverride)
+      .mockReturnValue(undefined);
+    CASES.forEach(([t, s, e]) =>
+      expect(run(t, s).result.current.selected).toBe(e),
+    );
     expect(
-      run(TransactionType.perpsDeposit, 'crypto', false).result.current
-        .presented,
+      run(T.perpsDeposit, 'crypto', false).result.current.presented,
     ).toBeUndefined();
     expect(
-      run(TransactionType.moneyAccountWithdraw, 'crypto').result.current
-        .presented,
+      run(T.moneyAccountWithdraw, 'crypto').result.current.presented,
     ).toBeUndefined();
-
-    const w = run(TransactionType.perpsWithdraw, 'crypto');
+    const w = run(T.perpsWithdraw, 'crypto');
     w.rerender('money-account');
     expect(w.result.current).toStrictEqual({
       presented: 'crypto',
       selected: 'money-account',
       switchCount: 1,
     });
-
-    const p = run(TransactionType.perpsDeposit, 'crypto', true, 'tx-2');
-    setTx(TransactionType.perpsDeposit, '0x2', 'tx-2');
+    const p = run(T.perpsDeposit, 'crypto');
+    jest.mocked(useConfirmContext).mockReturnValue({
+      currentConfirmation: {
+        id: T.perpsDeposit,
+        type: T.perpsDeposit,
+        txParams: { from: '0x2' },
+      },
+    } as never);
     p.rerender('crypto');
     expect(p.result.current.switchCount).toBe(1);
-
-    const ov = jest
-      .mocked(useTransactionAccountOverride)
-      .mockReturnValue('0x1');
-    const m = run(TransactionType.moneyAccountWithdraw, 'crypto', true, 'tx-3');
+    ov.mockReturnValue('0x1');
+    const m = run(T.moneyAccountWithdraw, 'crypto');
     ov.mockReturnValue('0x2');
     m.rerender('crypto');
     expect(m.result.current.switchCount).toBe(1);

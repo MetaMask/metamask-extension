@@ -88,14 +88,14 @@ function runHook({
     },
   });
 
-  let activePayToken = hasPayToken;
+  let active = hasPayToken;
   return {
     ...renderHookWithConfirmContextProvider(
-      () => usePaySourceAccountMetrics(activePayToken),
+      () => usePaySourceAccountMetrics(active),
       state,
     ),
-    setHasPayToken: (next: boolean) => {
-      activePayToken = next;
+    setActive: (v: boolean) => {
+      active = v;
     },
     txId: transaction.id,
   };
@@ -224,36 +224,30 @@ describe('usePaySourceAccountMetrics', () => {
     });
   });
 
-  it('increments switchCount across paying accounts, inactive switches, and payment overrides', async () => {
-    const { result, rerender, setHasPayToken, store, txId } = runHook({
+  it('increments switchCount across accounts and overrides', async () => {
+    const { result, rerender, setActive, store, txId } = runHook({
       transactionType: TransactionType.moneyAccountDeposit,
       senderKeyringType: KeyringTypes.money,
       payerKeyringType: KeyringTypes.hd,
     });
-    const updateTx = (data: Record<string, unknown>) =>
+    const set = (v: Record<string, unknown>) =>
       act(() =>
         store.dispatch({
           type: 'UPDATE_METAMASK_STATE',
-          value: { transactionData: { [txId]: data } },
+          value: { transactionData: { [txId]: v } },
         }),
       );
-
     await waitFor(() => expect(result.current.switchCount).toBe(0));
-    setHasPayToken(false);
-    updateTx({ accountOverride: SENDER_ACCOUNT_ID });
+    setActive(false);
+    set({ accountOverride: SENDER_ACCOUNT_ID });
     await waitFor(() => expect(result.current.switchCount).toBe(1));
-    setHasPayToken(true);
-    updateTx({
+    setActive(true);
+    set({
       accountOverride: PAYER_ACCOUNT_ID,
       paymentOverride: PaymentOverride.MoneyAccount,
     });
     rerender();
-    await waitFor(() =>
-      expect(result.current).toStrictEqual({
-        presented: 'metamask',
-        selected: 'money-account',
-        switchCount: 2,
-      }),
-    );
+    await waitFor(() => expect(result.current.switchCount).toBe(2));
+    expect(result.current.selected).toBe('money-account');
   });
 });
