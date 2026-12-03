@@ -105,14 +105,14 @@ describe('critical user flows', () => {
   describe('scoreCufs', () => {
     it('blocks a long-task series whose base is 0 ms', () => {
       const result = scoreCufs({
-        loadNewAccount: [
+        bridgeUserActions: [
           job(
-            'load_new_account',
+            'bridge_load_page',
             () => 300,
             () => 300,
           ),
         ],
-        bridgeUserActions: [1, 2].map(() =>
+        assetDetails: [1, 2].map(() =>
           job(
             'longTaskTotalDuration',
             () => 0,
@@ -121,27 +121,26 @@ describe('critical user flows', () => {
         ),
       });
       const longTasks = result.outcomes.find(
-        (outcome) =>
-          outcome.series === 'bridgeUserActions.longTaskTotalDuration',
+        (outcome) => outcome.series === 'assetDetails.longTaskTotalDuration',
       );
 
       expect(longTasks).toMatchObject({ verdict: 'block', jobs: 2 });
       expect(longTasks?.decision?.n).toBe(10);
       expect(result.findings).toStrictEqual([
-        'bridgeUserActions.longTaskTotalDuration',
+        'assetDetails.longTaskTotalDuration',
       ]);
       expect(
         result.outcomes.find(
-          (outcome) => outcome.series === 'loadNewAccount.load_new_account',
+          (outcome) => outcome.series === 'bridgeUserActions.bridge_load_page',
         )?.verdict,
       ).toBe('no-block');
     });
 
     it('does not block a shift below δ_block', () => {
       const result = scoreCufs({
-        loadNewAccount: [
+        assetDetails: [
           job(
-            'load_new_account',
+            'assetClickToPriceChart',
             () => 300,
             (index) => 320 + (index % 3),
           ),
@@ -152,9 +151,9 @@ describe('critical user flows', () => {
 
     it('marks a series with too few pairs or none as could not measure', () => {
       const result = scoreCufs({
-        loadNewAccount: [
+        assetDetails: [
           job(
-            'load_new_account',
+            'assetClickToPriceChart',
             () => 300,
             () => 400,
             4,
@@ -162,17 +161,17 @@ describe('critical user flows', () => {
         ],
       });
       const outcome = result.outcomes.find(
-        (entry) => entry.series === 'loadNewAccount.load_new_account',
+        (entry) => entry.series === 'assetDetails.assetClickToPriceChart',
       );
 
       expect(outcome?.verdict).toBe('unable');
       expect(formatCufOutcome(outcome as never)).toBe(
         '2 pairs from 1 job are too few for a 95% bound',
       );
-      expect(result.unmeasured).toContain('loadNewAccount.load_new_account');
       expect(result.unmeasured).toContain(
         'assetDetails.assetClickToPriceChart',
       );
+      expect(result.unmeasured).toContain('bridgeUserActions.bridge_load_page');
       expect(result.unmeasured).toHaveLength(cufSeries().length);
     });
   });
@@ -181,21 +180,21 @@ describe('critical user flows', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'detector-cufs-'));
     try {
       const { sessions, samples } = job(
-        'load_new_account',
+        'assetClickToPriceChart',
         () => 300,
         () => 310,
       );
-      const folder = path.join(root, 'detector-cuf-loadNewAccount-s2');
+      const folder = path.join(root, 'detector-cuf-assetDetails-s2');
       fs.mkdirSync(folder, { recursive: true });
       fs.writeFileSync(
-        path.join(folder, 'benchmark-chrome-webpack-loadNewAccount-s2.json'),
-        JSON.stringify({ loadNewAccount: { abPilot: { sessions }, samples } }),
+        path.join(folder, 'benchmark-chrome-webpack-assetDetails-s2.json'),
+        JSON.stringify({ assetDetails: { abPilot: { sessions }, samples } }),
       );
 
       const jobs = loadCufJobs(root, 2);
 
-      expect(jobs.loadNewAccount).toStrictEqual([{ sessions, samples }]);
-      expect(jobs.assetDetails).toStrictEqual([]);
+      expect(jobs.assetDetails).toStrictEqual([{ sessions, samples }]);
+      expect(jobs.bridgeUserActions).toStrictEqual([]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
