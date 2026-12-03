@@ -115,6 +115,17 @@ type BannerCacheEntry = {
   fetchedAt: number;
 };
 
+type InFlightBannerRequest = {
+  token: symbol;
+  placementId: string;
+  promise: Promise<BrazeBanner | null>;
+};
+
+type ServedBannerProfile = {
+  bannerId: string;
+  profileId: string;
+};
+
 function isSameIdentity(
   identity: AppliedBrazeIdentity,
   other: AppliedBrazeIdentity | undefined,
@@ -160,11 +171,15 @@ export class BrazeService {
 
   #pendingSnapReset = false;
 
+  #lastSnapProfileId: string | undefined;
+
   #bannerCacheProfileId: string | undefined;
 
   #bannerCache = new Map<string, BannerCacheEntry>();
 
-  #inFlightBannerRequests = new Map<string, Promise<BrazeBanner | null>>();
+  #inFlightBannerRequests = new Map<string, InFlightBannerRequest>();
+
+  #servedBannerProfiles = new Map<string, ServedBannerProfile>();
 
   #pendingDismissals = new Map<string, Promise<void>>();
 
@@ -204,6 +219,8 @@ export class BrazeService {
         // SnapController:clearState() re-installs preinstalled snaps with empty
         // state, so clear cached identity to ensure re-identification.
         this.#pendingSnapReset = true;
+        this.#lastSnapProfileId = undefined;
+        this.#servedBannerProfiles.clear();
         this.#resetBannerCache();
         this.#sync();
       }
@@ -255,16 +272,22 @@ export class BrazeService {
       const inFlightKey = `${profileId}:${placementId}`;
       const existing = this.#inFlightBannerRequests.get(inFlightKey);
       if (existing) {
-        return await existing;
+        return await existing.promise;
       }
 
-      const fetchPromise = this.#fetchAndCacheBanner(
+      const token = Symbol('banner-request');
+      const promise = this.#fetchAndCacheBanner(
         placementId,
         profileId,
         inFlightKey,
+        token,
       );
-      this.#inFlightBannerRequests.set(inFlightKey, fetchPromise);
-      return await fetchPromise;
+      this.#inFlightBannerRequests.set(inFlightKey, {
+        token,
+        placementId,
+        promise,
+      });
+      return await promise;
     } catch (error) {
       captureException(error);
       return null;
@@ -275,6 +298,7 @@ export class BrazeService {
     placementId: string,
     profileId: string,
     inFlightKey: string,
+    token: symbol,
   ): Promise<BrazeBanner | null> {
     try {
       const rawBanner = (await this.#messenger.call(
@@ -297,7 +321,7 @@ export class BrazeService {
 
       if (
         this.#getEligibleSnapProfileId() !== profileId ||
-        !this.#inFlightBannerRequests.has(inFlightKey) ||
+        this.#inFlightBannerRequests.get(inFlightKey)?.token !== token ||
         this.#pendingDismissals.has(placementId)
       ) {
         return null;
@@ -305,10 +329,19 @@ export class BrazeService {
 
       const banner = sanitizeBrazeBanner(rawBanner);
       this.#ensureBannerCacheProfile(profileId);
+      this.#lastSnapProfileId = profileId;
       this.#bannerCache.set(placementId, { banner, fetchedAt: Date.now() });
+      if (banner) {
+        this.#servedBannerProfiles.set(placementId, {
+          bannerId: banner.id,
+          profileId,
+        });
+      }
       return banner;
     } finally {
-      this.#inFlightBannerRequests.delete(inFlightKey);
+      if (this.#inFlightBannerRequests.get(inFlightKey)?.token === token) {
+        this.#inFlightBannerRequests.delete(inFlightKey);
+      }
     }
   }
 
@@ -347,17 +380,38 @@ export class BrazeService {
       return;
     }
 
-    this.#bannerCache.delete(placementId);
-    if (this.#bannerCacheProfileId) {
-      this.#inFlightBannerRequests.delete(
-        `${this.#bannerCacheProfileId}:${placementId}`,
+    let targetProfileId: string | undefined;
+    try {
+      targetProfileId = this.#resolveInteractionTargetProfileId(
+        placementId,
+        bannerId,
       );
+    } catch (error) {
+      captureException(error);
+    }
+
+    this.#bannerCache.delete(placementId);
+    for (const [key, request] of this.#inFlightBannerRequests) {
+      if (request.placementId === placementId) {
+        this.#inFlightBannerRequests.delete(key);
+      }
+    }
+
+    if (!targetProfileId) {
+      return;
     }
 
     const previous =
       this.#pendingDismissals.get(placementId) ?? Promise.resolve();
     const pending = previous
-      .then(() => this.#logBannerInteraction(placementId, bannerId, 'dismiss'))
+      .then(() =>
+        this.#logBannerInteraction(
+          placementId,
+          bannerId,
+          'dismiss',
+          targetProfileId,
+        ),
+      )
       .finally(() => {
         if (this.#pendingDismissals.get(placementId) === pending) {
           this.#pendingDismissals.delete(placementId);
@@ -371,18 +425,25 @@ export class BrazeService {
     placementId: string,
     bannerId: string,
     interaction: BrazeBannerInteraction,
+    resolvedProfileId?: string,
   ): Promise<void> {
     if (!BRAZE_BANNER_PLACEMENT_IDS.includes(placementId)) {
       return;
     }
 
     try {
-      if (!(await this.#waitForQueue(BRAZE_BANNER_WAIT_TIMEOUT_MS))) {
+      const profileId =
+        resolvedProfileId ??
+        this.#resolveInteractionTargetProfileId(placementId, bannerId);
+      if (!profileId) {
         return;
       }
 
-      const profileId = this.#getEligibleSnapProfileId();
-      if (!profileId) {
+      // Wait for queued identity syncs without the UI fetch timeout so a slow
+      // offline `syncUser` does not drop user-initiated dismissals or clicks.
+      await this.#waitForQueue();
+
+      if (!this.#canLogInteractionForProfile(profileId)) {
         return;
       }
 
@@ -418,7 +479,7 @@ export class BrazeService {
       if (
         interaction === 'impression' &&
         result?.logged &&
-        this.#getEligibleSnapProfileId() === profileId
+        this.#canLogInteractionForProfile(profileId)
       ) {
         this.#ensureBannerCacheProfile(profileId);
         this.#loggedImpressionIds.add(impressionKey);
@@ -426,6 +487,47 @@ export class BrazeService {
     } catch (error) {
       captureException(error);
     }
+  }
+
+  #resolveInteractionTargetProfileId(
+    placementId: string,
+    bannerId: string,
+  ): string | undefined {
+    const action = this.#evaluateIdentity();
+    if (action.type === 'clear') {
+      return undefined;
+    }
+
+    const served = this.#servedBannerProfiles.get(placementId);
+    if (served?.bannerId === bannerId) {
+      return served.profileId;
+    }
+
+    if (action.type === 'identify') {
+      return action.profileId;
+    }
+
+    return this.#lastSnapProfileId ?? this.#bannerCacheProfileId;
+  }
+
+  #canLogInteractionForProfile(profileId: string): boolean {
+    const action = this.#evaluateIdentity();
+    if (action.type === 'clear') {
+      return false;
+    }
+    if (action.type === 'identify' && action.profileId !== profileId) {
+      return false;
+    }
+    if (action.type === 'keep' && this.#lastSnapProfileId !== profileId) {
+      return false;
+    }
+
+    const snap = this.#messenger.call('SnapController:getSnap', BRAZE_SNAP_ID);
+    return Boolean(
+      snap &&
+      snap.status !== SnapStatus.Installing &&
+      snap.status !== SnapStatus.Updating,
+    );
   }
 
   #ensureBannerCacheProfile(profileId: string): void {
@@ -459,7 +561,7 @@ export class BrazeService {
     return completed;
   }
 
-  async #waitForQueue(timeoutMs: number): Promise<boolean> {
+  async #waitForQueue(timeoutMs?: number): Promise<boolean> {
     const settled = (async () => {
       let queue: Promise<void>;
       do {
@@ -467,6 +569,10 @@ export class BrazeService {
         await queue;
       } while (queue !== this.#queue);
     })();
+    if (timeoutMs === undefined) {
+      await settled;
+      return true;
+    }
     return this.#waitAtMost(settled, timeoutMs);
   }
 
@@ -558,10 +664,13 @@ export class BrazeService {
       },
     })) as { flushed?: boolean } | null;
 
+    this.#lastSnapProfileId = profileId;
     return result?.flushed !== false;
   }
 
   #clear(): boolean {
+    this.#lastSnapProfileId = undefined;
+    this.#servedBannerProfiles.clear();
     this.#resetBannerCache();
     const snap = this.#messenger.call('SnapController:getSnap', BRAZE_SNAP_ID);
     if (!snap) {

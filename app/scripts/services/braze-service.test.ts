@@ -786,6 +786,229 @@ describe('BrazeService', () => {
       expect(handleRequest).toHaveBeenCalledTimes(2);
     });
 
+    it('does not drop dismissBanner when syncUser exceeds BRAZE_BANNER_WAIT_TIMEOUT_MS', async () => {
+      const { service, handleRequest, update } = setup();
+      await flush();
+      handleRequest.mockResolvedValueOnce(rawBanner);
+      await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      handleRequest.mockClear();
+
+      jest.useFakeTimers();
+
+      const closePromise = update(
+        { isUiOpen: false },
+        'ClientController:stateChange',
+      );
+      await jest.advanceTimersByTimeAsync(0);
+      await closePromise;
+
+      let resolveSync!: (value: { flushed: boolean }) => void;
+      handleRequest.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSync = resolve;
+          }),
+      );
+      const reopenPromise = update(
+        { isUiOpen: true },
+        'ClientController:stateChange',
+      );
+      await jest.advanceTimersByTimeAsync(0);
+
+      const dismissPromise = service.dismissBanner(
+        BRAZE_BANNER_HOME_PLACEMENT_ID,
+        'banner-1',
+      );
+      const getPromise = service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+
+      // Even after the UI wait timeout elapses, getBanner yields null without
+      // dropping the pending dismissal.
+      await jest.advanceTimersByTimeAsync(BRAZE_BANNER_WAIT_TIMEOUT_MS + 1_000);
+      expect(await getPromise).toBeNull();
+
+      handleRequest.mockResolvedValueOnce({ logged: true, flushed: false });
+      resolveSync({ flushed: false });
+      await jest.advanceTimersByTimeAsync(0);
+      await reopenPromise;
+      await dismissPromise;
+
+      expect(handleRequest).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          request: expect.objectContaining({
+            method: 'logBannerInteraction',
+            params: expect.objectContaining({
+              placementId: BRAZE_BANNER_HOME_PLACEMENT_ID,
+              bannerId: 'banner-1',
+              profileId: 'canonical-123',
+              interaction: 'dismiss',
+            }),
+          }),
+        }),
+      );
+
+      const nextBanner: BrazeBanner = {
+        ...rawBanner,
+        id: 'banner-2',
+        body: 'Second banner',
+      };
+      handleRequest.mockResolvedValueOnce(nextBanner);
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(nextBanner);
+    });
+
+    it('delivers dismissBanner and logBannerClick while kept, and skips after clear', async () => {
+      const { service, handleRequest, lockWithLegacySignOut, update } = setup();
+      await flush();
+      handleRequest.mockResolvedValueOnce(rawBanner);
+      await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      handleRequest.mockClear();
+      handleRequest.mockResolvedValue({ logged: true, flushed: true });
+
+      // Opening a banner deep link closes the popup (`isUiOpen: false` -> keep).
+      await update({ isUiOpen: false }, 'ClientController:stateChange');
+      await service.logBannerClick(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
+      expect(handleRequest).toHaveBeenCalledTimes(1);
+      expect(handleRequest).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          request: expect.objectContaining({
+            method: 'logBannerInteraction',
+            params: expect.objectContaining({
+              bannerId: 'banner-1',
+              profileId: 'canonical-123',
+              interaction: 'click',
+            }),
+          }),
+        }),
+      );
+
+      // Locking the wallet (`keep`) still preserves and forwards the dismissal.
+      await lockWithLegacySignOut();
+      await service.dismissBanner(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
+      expect(handleRequest).toHaveBeenCalledTimes(2);
+      expect(handleRequest).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          request: expect.objectContaining({
+            method: 'logBannerInteraction',
+            params: expect.objectContaining({
+              bannerId: 'banner-1',
+              profileId: 'canonical-123',
+              interaction: 'dismiss',
+            }),
+          }),
+        }),
+      );
+
+      // Turning off Basic Functionality (`clear`) must never log interactions.
+      await update({ useExternalServices: false });
+      await service.dismissBanner(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
+      expect(handleRequest).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not attach a dismiss from an earlier profile to a new profile', async () => {
+      const { service, handleRequest, update } = setup();
+      await flush();
+      handleRequest.mockResolvedValueOnce(rawBanner);
+      await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      handleRequest.mockClear();
+
+      let resolveProfileSync!: (value: { flushed: boolean }) => void;
+      handleRequest.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveProfileSync = resolve;
+          }),
+      );
+
+      const profileSwitchPromise = update({
+        canonicalProfileId: 'canonical-456',
+      });
+      await Promise.resolve();
+
+      const dismissPromise = service.dismissBanner(
+        BRAZE_BANNER_HOME_PLACEMENT_ID,
+        'banner-1',
+      );
+
+      resolveProfileSync({ flushed: true });
+      await profileSwitchPromise;
+      await dismissPromise;
+
+      // Only syncUser for canonical-456 ran; no logBannerInteraction for canonical-456.
+      expect(handleRequest).toHaveBeenCalledTimes(1);
+      expect(handleRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          request: expect.objectContaining({
+            method: 'syncUser',
+            params: expect.objectContaining({ profileId: 'canonical-456' }),
+          }),
+        }),
+      );
+
+      // Even after the switch completes, a stale UI dismiss for banner-1 is ignored.
+      await service.dismissBanner(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
+      expect(handleRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not let a pre-dismiss in-flight getBanner recache or evict a post-dismiss fetch', async () => {
+      let resolveFetch1!: (value: BrazeBanner | null) => void;
+      let resolveFetch2!: (value: BrazeBanner | null) => void;
+      const nextBanner: BrazeBanner = {
+        ...rawBanner,
+        id: 'banner-2',
+        body: 'Second banner',
+      };
+
+      const { service, handleRequest } = setup();
+      await flush();
+      handleRequest.mockClear();
+
+      handleRequest
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveFetch1 = resolve;
+            }),
+        )
+        .mockResolvedValueOnce({ logged: true, flushed: true })
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveFetch2 = resolve;
+            }),
+        );
+
+      const fetch1Promise = service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      await flush();
+
+      await service.dismissBanner(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
+
+      const fetch2Promise = service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      const fetch3Promise = service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      await flush();
+      expect(handleRequest).toHaveBeenCalledTimes(3);
+
+      // The stale pre-dismiss fetch resolves while fetch2 occupies the same key.
+      resolveFetch1(rawBanner);
+      expect(await fetch1Promise).toBeNull();
+
+      // A concurrent caller still joins fetch2 rather than starting a 4th RPC.
+      const fetch4Promise = service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      await flush();
+      expect(handleRequest).toHaveBeenCalledTimes(3);
+
+      resolveFetch2(nextBanner);
+      expect(await fetch2Promise).toStrictEqual(nextBanner);
+      expect(await fetch3Promise).toStrictEqual(nextBanner);
+      expect(await fetch4Promise).toStrictEqual(nextBanner);
+
+      // The post-dismiss banner stays cached, not overwritten by rawBanner.
+      expect(
+        await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toStrictEqual(nextBanner);
+      expect(handleRequest).toHaveBeenCalledTimes(3);
+    });
+
     it('publishes BrazeService:userIdentified only after a flushed identify', async () => {
       const { handleRequest, publishedUserIdentified, update } =
         setup(lockedState);
