@@ -1019,6 +1019,8 @@ describe('useTransactionCustomAmount', () => {
       });
 
       expect(updateTokenAmountMock).not.toHaveBeenCalled();
+      expect(result.current.isQuoteRequested).toBe(false);
+      expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
     });
 
     it('calls updateTokenAmount when disableUpdate is false and percentage button is clicked', () => {
@@ -1176,6 +1178,8 @@ describe('useTransactionCustomAmount', () => {
     it('dispatches mm_pay_quote_requested as true after debounce when manual input triggers a quote refresh', () => {
       const { result } = runHook();
 
+      act(() => result.current.updatePendingAmount('5'));
+      act(() => jest.advanceTimersByTime(300));
       act(() => {
         result.current.updatePendingAmount('50');
       });
@@ -1191,9 +1195,14 @@ describe('useTransactionCustomAmount', () => {
         {
           properties: {
             mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 500,
           },
         },
       );
+      expect(result.current).toMatchObject({
+        amountInputType: 'manual',
+        isQuoteRequested: true,
+      });
     });
 
     it('does not dispatch mm_pay_quote_requested after debounce for a zero amount', () => {
@@ -1238,6 +1247,13 @@ describe('useTransactionCustomAmount', () => {
       );
     });
 
+    it('does not mark quote requested when percentage amount rounds to zero', () => {
+      const { result } = runHook({ payTokenBalanceUsd: 0.01 });
+      act(() => result.current.updatePendingAmountPercentage(25));
+      expect(result.current.isQuoteRequested).toBe(false);
+      expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
+    });
+
     it('dispatches mm_pay_amount_input_type as percentage when updatePendingAmountPercentage is called', () => {
       const { result } = runHook({
         payTokenBalanceUsd: 100,
@@ -1271,6 +1287,7 @@ describe('useTransactionCustomAmount', () => {
         {
           properties: expect.objectContaining({
             mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 0,
           }),
         },
       );
@@ -1596,6 +1613,7 @@ describe('useTransactionCustomAmount', () => {
         }),
       });
 
+      jest.advanceTimersByTime(500);
       jest.mocked(useAccountTokensLoading).mockReturnValue(false);
       act(() => {
         rerender();
@@ -1604,11 +1622,13 @@ describe('useTransactionCustomAmount', () => {
       expect(result.current.amountFiat).toBe('55.7');
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
-        expect.objectContaining({
-          properties: expect.objectContaining({
+        {
+          properties: {
             mm_pay_amount_input_type: 'prefilled_max',
-          }),
-        }),
+            mm_pay_prefilled_amount: 55.7,
+            mm_pay_quote_requested: true,
+          },
+        },
       );
     });
 
@@ -1717,10 +1737,11 @@ describe('useTransactionCustomAmount', () => {
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
         {
-          properties: expect.objectContaining({
+          properties: {
             mm_pay_amount_input_type: 'prefilled_max',
             mm_pay_prefilled_amount: 500,
-          }),
+            mm_pay_quote_requested: true,
+          },
         },
       );
     });
@@ -1784,13 +1805,16 @@ describe('useTransactionCustomAmount', () => {
 
       expect(result.current.amountFiat).toBe('500');
       expect(result.current.isDepositPrefilled).toBe(true);
+      expect(result.current.amountInputType).toBe('prefilled_50');
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         perpsDepositMeta.id,
-        expect.objectContaining({
-          properties: expect.objectContaining({
+        {
+          properties: {
             mm_pay_amount_input_type: 'prefilled_50',
-          }),
-        }),
+            mm_pay_prefilled_amount: 500,
+            mm_pay_quote_requested: true,
+          },
+        },
       );
     });
 
@@ -2412,12 +2436,21 @@ describe('useTransactionCustomAmount', () => {
       expect(updateTokenAmountMock).not.toHaveBeenCalled();
       expect(setIsMaxAmountMock).not.toHaveBeenCalled();
 
+      jest.advanceTimersByTime(300);
       jest.mocked(useAccountTokensLoading).mockReturnValue(false);
       act(() => {
         rerender();
       });
 
       expect(updateTokenAmountMock).toHaveBeenCalledWith('1.123456');
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        moneyAccountDepositMeta.id,
+        {
+          properties: expect.objectContaining({
+            mm_pay_time_to_request_quote_ms: 300,
+          }),
+        },
+      );
       expect(setIsMaxAmountMock).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
         true,
