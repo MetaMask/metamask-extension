@@ -15,6 +15,7 @@ import mockState from '../../test/data/mock-state.json';
 import { MOCK_ACCOUNT_SOLANA_MAINNET } from '../../test/data/mock-accounts';
 import type { MultichainAccountsState } from './multichain-accounts/account-tree.types';
 import {
+  selectLocalActivityItems,
   selectLocalTransactions,
   selectNonEvmActivityItems,
   selectNonEvmTransactionsForActivity,
@@ -302,6 +303,126 @@ describe('selectEvmAddress', () => {
     ];
 
     expect(selectEvmAddress(state)).toBeUndefined();
+  });
+});
+
+describe('legacy transactions without a top-level chainId', () => {
+  const selectedAddress =
+    typedMockState.metamask.internalAccounts.accounts[
+      typedMockState.metamask.internalAccounts.selectedAccount
+    ].address;
+
+  // Shape persisted by MetaMask in 2018–2019: the network is identified by
+  // `metamaskNetworkId` and there is no top-level `chainId` or
+  // `networkClientId`. Users who installed MetaMask back then still have
+  // these entries in `TransactionController.transactions`.
+  const legacyTransaction = {
+    id: 'legacy-tx',
+    metamaskNetworkId: '1',
+    status: EvmTransactionStatus.confirmed,
+    time: 1517383828613,
+    hash: '0xa4a0ba62c487574f401bdb636a9e16533e5ec7d037f8f674bad5da7269c4e51e',
+    txParams: {
+      chainId: '0x1',
+      from: selectedAddress,
+      to: '0x8d12a197cb00d4747a1fe03395095ce2a5cc6819',
+      nonce: '0x33',
+      gas: '0x3d090',
+      gasPrice: '0xee6b2800',
+      value: '0x0',
+    },
+  } as unknown as TransactionMeta;
+
+  const validTransaction = {
+    id: 'valid-tx',
+    chainId: '0x1',
+    networkClientId: 'mainnet',
+    status: EvmTransactionStatus.confirmed,
+    time: 1700000000000,
+    type: EvmTransactionType.simpleSend,
+    hash: '0x1111111111111111111111111111111111111111111111111111111111111111',
+    txParams: {
+      from: selectedAddress,
+      to: selectedAddress,
+      nonce: '0x1',
+      value: '0x1',
+      gasPrice: '0x1',
+    },
+  } as TransactionMeta;
+
+  function buildStateWithTransactions(
+    transactions: TransactionMeta[],
+    smartTransactions: Record<string, unknown>[] = [],
+  ) {
+    const state = structuredClone(typedMockState) as MultichainAccountsState & {
+      metamask: {
+        transactions?: TransactionMeta[];
+        smartTransactionsState?: {
+          smartTransactions: Record<string, Record<string, unknown>[]>;
+        };
+      };
+    };
+
+    state.metamask.transactions = transactions;
+    state.metamask.smartTransactionsState = {
+      ...state.metamask.smartTransactionsState,
+      // Mock state is on Goerli; smart transactions are read for the current chain.
+      smartTransactions: { '0x5': smartTransactions },
+    };
+
+    return state as unknown as Parameters<typeof selectLocalActivityItems>[0];
+  }
+
+  it('does not throw when mapping activity items', () => {
+    const state = buildStateWithTransactions([
+      legacyTransaction,
+      validTransaction,
+    ]);
+
+    expect(() => selectLocalActivityItems(state)).not.toThrow();
+  });
+
+  it('excludes legacy transactions and keeps valid ones', () => {
+    const state = buildStateWithTransactions([
+      legacyTransaction,
+      validTransaction,
+    ]);
+
+    expect(
+      selectLocalTransactions(state).map(
+        (group) => group.initialTransaction.id,
+      ),
+    ).toStrictEqual(['valid-tx']);
+    expect(
+      selectLocalActivityItems(state).map((item) => item.hash),
+    ).toStrictEqual([validTransaction.hash]);
+  });
+
+  it('excludes smart transactions without a chainId', () => {
+    const state = buildStateWithTransactions(
+      [validTransaction],
+      [
+        {
+          uuid: 'stx-without-chain-id',
+          status: 'pending',
+          type: EvmTransactionType.swap,
+          time: 1700000000001,
+          txParams: {
+            from: selectedAddress,
+            to: selectedAddress,
+            value: '0x0',
+            gasPrice: '0x1',
+          },
+        },
+      ],
+    );
+
+    expect(() => selectLocalActivityItems(state)).not.toThrow();
+    expect(
+      selectLocalTransactions(state).map(
+        (group) => group.initialTransaction.id,
+      ),
+    ).toStrictEqual(['valid-tx']);
   });
 });
 

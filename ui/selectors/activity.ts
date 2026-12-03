@@ -8,6 +8,7 @@ import { isCrossChain, StatusTypes } from '@metamask/bridge-controller';
 import type { BridgeHistoryItem } from '@metamask/bridge-status-controller';
 import type { TransactionPayControllerState } from '@metamask/transaction-pay-controller';
 import type { InternalAccount } from '@metamask/keyring-internal-api';
+import { isStrictHexString } from '@metamask/utils';
 import {
   EthScope,
   isEvmAccountType,
@@ -220,6 +221,19 @@ function getMoneyAccountWithdrawRecipient(
     ?.address.toLowerCase();
 }
 
+/**
+ * Legacy transactions (persisted around 2018–2019) identify their network via
+ * `metamaskNetworkId` and have no top-level `chainId`. The activity mappers
+ * require a hex chain ID and throw without one, which crashes the whole
+ * activity list, so exclude these entries before mapping.
+ *
+ * @param tx - Local or smart transaction.
+ * @returns Whether the transaction has a hex chain ID.
+ */
+function hasHexChainId(tx: object): boolean {
+  return 'chainId' in tx && isStrictHexString(tx.chainId);
+}
+
 function isFromSelectedAccount(tx: TransactionMeta, selectedAddress: string) {
   // Ported from selectedAddressTxListSelector
   if (tx.txParams?.from?.toLowerCase() !== selectedAddress) {
@@ -330,6 +344,7 @@ export const selectLocalTransactions = createSelector(
 
     const filtered = (transactions ?? []).filter(
       (tx) =>
+        hasHexChainId(tx) &&
         (isFromSelectedAccount(tx, selectedAddress) ||
           isSelectedMoneyAccountTransaction(tx)) &&
         !isInternalRequiredTransaction(tx),
@@ -337,6 +352,7 @@ export const selectLocalTransactions = createSelector(
 
     const filteredSmartTransactions = smartTransactions.filter(
       (tx) =>
+        hasHexChainId(tx) &&
         !(tx.type && EXCLUDED_TRANSACTION_TYPES.has(tx.type)) &&
         !isInternalRequiredTransaction(tx),
     );
