@@ -17,7 +17,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -371,7 +370,8 @@ describe('MoneyAccountBalance', () => {
     expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.WalletHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
         componentName: MoneyComponentName.BalanceCard,
       },
     });
