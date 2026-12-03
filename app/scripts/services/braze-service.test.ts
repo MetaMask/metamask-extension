@@ -583,7 +583,7 @@ describe('BrazeService', () => {
         },
       });
 
-      // Within the 120s cooldown, cached banner returns without waking the snap.
+      // Within the 180s cooldown, cached banner returns without waking the snap.
       nowSpy.mockReturnValue(1_000_000 + BRAZE_BANNER_REFRESH_COOLDOWN_MS - 1);
       expect(
         await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),

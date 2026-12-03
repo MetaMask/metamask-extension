@@ -62,9 +62,9 @@ export const BRAZE_SNAP_ID = 'npm:@metamask/braze-snap' as SnapId;
  * In-memory banner cache duration in `BrazeService` so tab navigation inside
  * the popup does not burn Braze's `banners/sync` rate-limit bucket (capacity 5,
  * refills 1 every 180s) while still picking up user-triggered banner updates
- * within two minutes.
+ * within three minutes.
  */
-export const BRAZE_BANNER_REFRESH_COOLDOWN_MS = 120_000;
+export const BRAZE_BANNER_REFRESH_COOLDOWN_MS = 180_000;
 
 /**
  * Maximum time UI banner fetches wait on queued identity syncs so an offline

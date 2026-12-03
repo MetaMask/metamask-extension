@@ -44,7 +44,7 @@ deep-link paths open in a new tab.
 ## Behavior
 
 - The banner is requested once per mount. `BrazeService` caches banners in
-  memory for 120 seconds (avoiding tab-switch churn against Braze's 5-token /
+  memory for 180 seconds (avoiding tab-switch churn against Braze's 5-token /
   180s `banners/sync` bucket); `getBanner` caps queued sync waits at 5 seconds,
   while banner interactions wait for queued syncs so dismissals are not dropped.
 - The impression is logged once per session when the banner is received. Control
