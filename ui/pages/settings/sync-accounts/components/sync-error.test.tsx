@@ -49,6 +49,12 @@ describe('SyncError', () => {
     expect(screen.getByTestId('qr-sync-error-content')).toHaveClass(
       'flex-1',
       'justify-center',
+      'w-full',
+      'min-w-0',
+    );
+    expect(screen.getByTestId('qr-sync-error-icon')).toHaveClass(
+      'h-auto',
+      'max-w-full',
     );
     expect(
       screen.getByText(messages.add_device_try_again.message),

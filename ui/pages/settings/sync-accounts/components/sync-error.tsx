@@ -52,7 +52,10 @@ const SyncError = ({ onRetry, onCancel }: SyncErrorProps) => {
       className="flex-1"
     >
       <Box
-        className="text-center flex-1 justify-center"
+        // `w-full` gives the illustration a definite width to shrink within,
+        // so `max-w-full` on the 370px image doesn't depend on the parent
+        // layout when the popup or side panel is narrow.
+        className="text-center flex-1 justify-center w-full min-w-0"
         flexDirection={BoxFlexDirection.Column}
         alignItems={BoxAlignItems.Center}
         gap={6}
