@@ -1,15 +1,20 @@
 /* eslint-disable @typescript-eslint/naming-convention -- GitHub REST parameter names */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import type * as actionsCore from '@actions/core';
 import type * as actionsGithub from '@actions/github';
 import type { GitHub } from '@actions/github/lib/utils';
+import type {
+  SyncReport,
+  SyncReportRow,
+} from '../../test/e2e/mock-response-data/sync-api-mocks.ts';
 
 /**
  * Steps of the "Update E2E API mocks" workflow, which runs when a team member
  * comments `@metamaskbot update-api-mocks` on a pull request. The sync itself
  * runs without a token (`yarn test:e2e:sync-api-mocks`); the only step with a
- * write token is `commitUpdatedApiMocks`, and it commits nothing but the
- * fixtures in `api-responses/`.
+ * write token is `commitUpdatedApiMocks`, which runs from the default branch
+ * copy and commits nothing but the fixtures in `api-responses/`.
  */
 
 const FIXTURES_DIR = 'test/e2e/mock-response-data/api-responses';
@@ -24,6 +29,28 @@ type Octokit = InstanceType<typeof GitHub>;
 type Options = { core: Core; context: Context; github: Octokit };
 
 export type CommitDecision = 'moved' | 'unchanged' | 'unexpected' | 'commit';
+
+/**
+ * Whether a pull request should run the bot command: it must be open and its
+ * head branch must live in this repository (cross-repo fork PRs cannot push).
+ *
+ * @param pullRequest - Pull request metadata.
+ * @param pullRequest.headRepoFullName - `head.repo.full_name` of the PR.
+ * @param pullRequest.repoFullName - `owner/repo` of the base repository.
+ * @param pullRequest.state - `open` or `closed`.
+ * @returns True when the command should proceed.
+ */
+export function isEligiblePullRequest({
+  headRepoFullName,
+  repoFullName,
+  state,
+}: {
+  headRepoFullName: string | undefined;
+  repoFullName: string;
+  state: string;
+}): boolean {
+  return state === 'open' && headRepoFullName === repoFullName;
+}
 
 /**
  * What the commit step does with the downloaded fixtures.
@@ -58,12 +85,53 @@ export function decideCommit({
   return changedFiles.every(isFixture) ? 'commit' : 'unexpected';
 }
 
+/**
+ * Formats the PR comment describing what the command did, including any
+ * endpoints whose fetch failed or whose write was refused.
+ *
+ * @param decision - Commit decision.
+ * @param details - Changed files and any unapplied rows from the report.
+ * @param details.changedFiles - Paths changed by the sync.
+ * @param details.warnings - `fetch-failed` and `refused` rows from the report.
+ * @returns The markdown comment body.
+ */
+export function formatOutcomeComment(
+  decision: CommitDecision,
+  {
+    changedFiles,
+    warnings,
+  }: {
+    changedFiles: string[];
+    warnings: SyncReportRow[];
+  },
+): string {
+  let summary: string;
+  if (decision === 'moved') {
+    return 'The pull request branch changed while the API mocks were being synced, so nothing was committed. Comment `@metamaskbot update-api-mocks` again.';
+  }
+  if (decision === 'unexpected') {
+    return `The sync changed files outside \`${FIXTURES_DIR}/*.json\`, so nothing was committed: ${changedFiles.join(', ')}`;
+  }
+  if (decision === 'unchanged') {
+    summary = 'No E2E API mock changes detected.';
+  } else {
+    summary = `E2E API mocks updated (${changedFiles.length} fixture${changedFiles.length === 1 ? '' : 's'}). The sync changes shapes only; review the placeholder values.`;
+  }
+  if (warnings.length === 0) {
+    return summary;
+  }
+  const notes = warnings.map(
+    (row) => `- **${row.id}** (${row.status}): ${row.warning}`,
+  );
+  return `${summary}\n\nSome endpoints could not be aligned:\n\n${notes.join('\n')}`;
+}
+
 const git = (...args: string[]): string =>
   execFileSync('git', args, { encoding: 'utf8' });
 
 /**
- * Reads the pull request, tells the later jobs which branch and commit to use,
- * and reacts to the comment when the pull request is in this repository.
+ * Reads the pull request, tells the later jobs whether to run and which branch
+ * and commit to use, and reacts to the comment when eligible.
  *
  * @param options - The github-script objects.
  * @param options.core - Actions core.
@@ -81,11 +149,15 @@ export async function inspectPullRequest({
     repo,
     pull_number: context.issue.number,
   });
-  const sameRepo = pullRequest.head.repo?.full_name === `${owner}/${repo}`;
+  const eligible = isEligiblePullRequest({
+    headRepoFullName: pullRequest.head.repo?.full_name,
+    repoFullName: `${owner}/${repo}`,
+    state: pullRequest.state,
+  });
   core.setOutput('branch', pullRequest.head.ref);
   core.setOutput('sha', pullRequest.head.sha);
-  core.setOutput('same-repo', String(sameRepo));
-  if (sameRepo) {
+  core.setOutput('eligible', String(eligible));
+  if (eligible) {
     await github.rest.reactions.createForIssueComment({
       owner,
       repo,
@@ -130,25 +202,24 @@ export async function commitUpdatedApiMocks({
   });
   core.info(`Decision: ${decision}`);
 
-  if (decision === 'moved') {
-    await comment(
-      'The pull request branch changed while the API mocks were being synced, so nothing was committed. Comment `@metamaskbot update-api-mocks` again.',
-    );
-  } else if (decision === 'unexpected') {
-    await comment(
-      `The sync changed files outside \`${FIXTURES_DIR}/*.json\`, so nothing was committed: ${changedFiles.join(', ')}`,
-    );
-  } else if (decision === 'unchanged') {
-    await comment('No E2E API mock changes detected.');
-  } else {
+  const reportPath = process.env.SYNC_REPORT_PATH;
+  const warnings = reportPath
+    ? (JSON.parse(readFileSync(reportPath, 'utf8')) as SyncReport).rows.filter(
+        ({ status }) => status === 'fetch-failed' || status === 'refused',
+      )
+    : [];
+
+  if (decision === 'commit') {
+    const branch = process.env.PR_BRANCH;
+    if (!branch) {
+      throw new Error('PR_BRANCH is required');
+    }
     git('config', 'user.name', BOT_NAME);
     git('config', 'user.email', BOT_EMAIL);
     git('commit', '-m', COMMIT_MESSAGE);
-    git('push');
-    await comment(
-      `E2E API mocks updated (${changedFiles.length} fixture${changedFiles.length === 1 ? '' : 's'}). The sync changes shapes only; review the placeholder values.`,
-    );
+    git('push', 'origin', `HEAD:refs/heads/${branch}`);
   }
+  await comment(formatOutcomeComment(decision, { changedFiles, warnings }));
 }
 
 /**

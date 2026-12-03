@@ -1,6 +1,46 @@
-import { decideCommit } from './e2e-api-mock-update-command.mts';
+import {
+  decideCommit,
+  formatOutcomeComment,
+  isEligiblePullRequest,
+} from './e2e-api-mock-update-command.mts';
 
 const DIR = 'test/e2e/mock-response-data/api-responses';
+
+describe('isEligiblePullRequest', () => {
+  it('allows an open same-repo pull request', () => {
+    expect(
+      isEligiblePullRequest({
+        headRepoFullName: 'MetaMask/metamask-extension',
+        repoFullName: 'MetaMask/metamask-extension',
+        state: 'open',
+      }),
+    ).toBe(true);
+  });
+
+  it('rejects fork and closed pull requests', () => {
+    expect(
+      isEligiblePullRequest({
+        headRepoFullName: 'someone/metamask-extension',
+        repoFullName: 'MetaMask/metamask-extension',
+        state: 'open',
+      }),
+    ).toBe(false);
+    expect(
+      isEligiblePullRequest({
+        headRepoFullName: undefined,
+        repoFullName: 'MetaMask/metamask-extension',
+        state: 'open',
+      }),
+    ).toBe(false);
+    expect(
+      isEligiblePullRequest({
+        headRepoFullName: 'MetaMask/metamask-extension',
+        repoFullName: 'MetaMask/metamask-extension',
+        state: 'closed',
+      }),
+    ).toBe(false);
+  });
+});
 
 describe('decideCommit', () => {
   it('commits changed fixtures when the branch has not moved', () => {
@@ -44,5 +84,44 @@ describe('decideCommit', () => {
         }),
       ).toBe('unexpected');
     }
+  });
+});
+
+describe('formatOutcomeComment', () => {
+  it('reports the updated count and skips warnings when clean', () => {
+    expect(
+      formatOutcomeComment('commit', {
+        changedFiles: [`${DIR}/gas-prices.json`],
+        warnings: [],
+      }),
+    ).toBe(
+      'E2E API mocks updated (1 fixture). The sync changes shapes only; review the placeholder values.',
+    );
+  });
+
+  it('mentions failed fetches or refused writes alongside unchanged or committed results', () => {
+    const body = formatOutcomeComment('unchanged', {
+      changedFiles: [],
+      warnings: [
+        {
+          id: 'chomp',
+          url: 'https://chomp.api.cx.metamask.io/v1/chomp',
+          status: 'fetch-failed',
+          blocking: false,
+          warning: 'HTTP 503',
+        },
+        {
+          id: 'gas-prices',
+          url: 'https://gas.api.cx.metamask.io/networks/1/gasPrices',
+          status: 'refused',
+          blocking: true,
+          warning: '3 of 3 top-level fields would be removed',
+        },
+      ],
+    });
+
+    expect(body).toContain('No E2E API mock changes detected.');
+    expect(body).toContain('**chomp** (fetch-failed): HTTP 503');
+    expect(body).toContain('**gas-prices** (refused): 3 of 3');
   });
 });

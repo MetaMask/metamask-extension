@@ -5,8 +5,9 @@ name: Update E2E API mocks
 # the changed fixtures to it, like `@metamaskbot update-e2e-fixture`.
 #
 # The sync runs PR code, so it runs with a read-only token and no secrets, and
-# uploads only `api-responses/*.json`. The job with the write token downloads
-# that artifact and commits nothing else. See
+# uploads only `api-responses/*.json` and the sync report. The commit job
+# loads the default-branch script before checking out the PR branch, so PR code
+# never runs with a write token. See
 # .github/scripts/e2e-api-mock-update-command.mts.
 
 on:
@@ -42,10 +43,13 @@ jobs:
     outputs:
       BRANCH: ${{ steps.pr.outputs.branch }}
       SHA: ${{ steps.pr.outputs.sha }}
-      SAME_REPO: ${{ steps.pr.outputs.same-repo }}
+      ELIGIBLE: ${{ steps.pr.outputs.eligible }}
     steps:
-      - name: Checkout repository
+      - name: Checkout scripts
         uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
 
       - name: Get token
         id: token
@@ -53,7 +57,6 @@ jobs:
         with:
           token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
           permissions: |
-            contents: read
             pull_requests: write
 
       - name: Read the pull request and react to the comment
@@ -72,7 +75,7 @@ jobs:
   update:
     name: Sync the API mocks
     needs: inspect
-    if: ${{ needs.inspect.outputs.SAME_REPO == 'true' }}
+    if: ${{ needs.inspect.outputs.ELIGIBLE == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -86,10 +89,10 @@ jobs:
           ref: ${{ needs.inspect.outputs.SHA }}
 
       - name: Align fixtures
-        run: yarn test:e2e:sync-api-mocks
+        run: yarn test:e2e:sync-api-mocks --report sync-report.json
 
       - name: Upload the fixtures
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: api-mocks-${{ needs.inspect.outputs.SHA }}
           path: test/e2e/mock-response-data/api-responses/*.json
@@ -97,11 +100,20 @@ jobs:
           # Allow workflow re-runs to replace the artifact from a prior attempt.
           overwrite: true
 
+      - name: Upload the sync report
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-mocks-report-${{ needs.inspect.outputs.SHA }}
+          path: sync-report.json
+          if-no-files-found: error
+          overwrite: true
+
   commit:
     name: Commit the updated API mocks
     needs:
       - inspect
       - update
+    if: ${{ needs.inspect.outputs.ELIGIBLE == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: default-branch
@@ -115,14 +127,25 @@ jobs:
         with:
           token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
           permissions: |
-            actions: read
             contents: write
             pull_requests: write
+
+      - name: Checkout trusted script
+        uses: actions/checkout@v6
+        with:
+          path: .trusted
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Copy trusted script outside workspace
+        run: |
+          cp .trusted/.github/scripts/e2e-api-mock-update-command.mts "$RUNNER_TEMP/e2e-api-mock-update-command.mts"
+          rm -rf .trusted
 
       - name: Checkout the pull request branch
         uses: actions/checkout@v6
         with:
-          ref: ${{ needs.inspect.outputs.BRANCH }}
+          ref: refs/heads/${{ needs.inspect.outputs.BRANCH }}
           token: ${{ steps.token.outputs.token }}
 
       - name: Download the fixtures
@@ -131,16 +154,24 @@ jobs:
           name: api-mocks-${{ needs.inspect.outputs.SHA }}
           path: test/e2e/mock-response-data/api-responses
 
+      - name: Download the sync report
+        uses: actions/download-artifact@v7
+        with:
+          name: api-mocks-report-${{ needs.inspect.outputs.SHA }}
+          path: ${{ runner.temp }}/sync-report
+
       - name: Commit the fixtures
         uses: actions/github-script@v9
         env:
           PR_SHA: ${{ needs.inspect.outputs.SHA }}
+          PR_BRANCH: ${{ needs.inspect.outputs.BRANCH }}
+          SYNC_REPORT_PATH: ${{ runner.temp }}/sync-report/sync-report.json
         with:
           github-token: ${{ steps.token.outputs.token }}
           script: |
             const { join } = await import('node:path');
             const { pathToFileURL } = await import('node:url');
-            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-update-command.mts');
+            const scriptPath = join(process.env.RUNNER_TEMP, 'e2e-api-mock-update-command.mts');
             const { commitUpdatedApiMocks } = await import(pathToFileURL(scriptPath).href);
 
             await commitUpdatedApiMocks({ github, context, core });
@@ -151,7 +182,7 @@ jobs:
       - inspect
       - update
       - commit
-    if: ${{ failure() && needs.inspect.outputs.SAME_REPO == 'true' }}
+    if: ${{ failure() && needs.inspect.outputs.ELIGIBLE == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: default-branch
@@ -159,8 +190,11 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - name: Checkout repository
+      - name: Checkout scripts
         uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
 
       - name: Get token
         id: token
