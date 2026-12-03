@@ -186,7 +186,7 @@ describe('selectIsSolanaPayEnabled', () => {
   const getState = (server: Json) => ({
     metamask: {
       remoteFeatureFlags: {
-        confirmations_pay_extended: { payStrategies: { server } },
+        confirmations_pay_server: server,
       },
     },
   });
@@ -234,7 +234,24 @@ describe('selectIsSolanaPayEnabled', () => {
     );
   });
 
-  it('returns false when confirmations_pay_extended is missing', () => {
+  it('ignores the server gates in confirmations_pay_extended', () => {
+    expect(
+      selectIsSolanaPayEnabled(
+        {
+          metamask: {
+            remoteFeatureFlags: {
+              confirmations_pay_extended: {
+                payStrategies: { server: ENABLED_SERVER },
+              },
+            },
+          },
+        },
+        TRANSACTION_META,
+      ),
+    ).toBe(false);
+  });
+
+  it('returns false when confirmations_pay_server is missing', () => {
     expect(
       selectIsSolanaPayEnabled(
         { metamask: { remoteFeatureFlags: {} } },
