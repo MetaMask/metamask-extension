@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reduced wallet startup time (#48438)
 - Disabled Money Account deposits and withdrawals in the extension for users who are migrating or have migrated to MFA on MetaMask Mobile (#48014)
 - Updated the wide-screen layout with larger network icons, revised pill styling, and corrected logo visibility (#48227)
 - Moved the send currency toggle next to the fiat amount and hid it when the amount is invalid (#48150)
