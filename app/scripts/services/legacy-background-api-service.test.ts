@@ -1,4 +1,6 @@
 import { Mutex } from 'async-mutex';
+import nock from 'nock';
+import { it as jestIt } from '@jest/globals';
 import {
   AnalyticsController,
   type AnalyticsControllerInitialState,
@@ -36,6 +38,7 @@ import {
   SecretType,
   RecoveryError,
   SeedlessOnboardingControllerErrorMessage,
+  PasswordSyncInstruction,
 } from '@metamask/seedless-onboarding-controller';
 import {
   BtcAccountType,
@@ -66,7 +69,7 @@ import { createSentryError } from '../../../shared/lib/error';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
-import { TraceName, TraceOperation } from '../../../shared/lib/trace';
+import { trace, TraceName, TraceOperation } from '../../../shared/lib/trace';
 import { PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS } from '../../../shared/constants/passkey';
 import { DecodedTransactionDataSource } from '../../../shared/types/transaction-decode';
 import { enforceSimulations } from '../lib/transaction/containers/enforced-simulations';
@@ -164,15 +167,10 @@ describe('LegacyBackgroundApiService', () => {
   });
 
   describe('setCurrentCurrency', () => {
-    it('sets the currency in the AssetsController and CurrencyRateController', async () => {
+    it('sets the currency in the AssetsController', async () => {
       const currencyCode: SupportedCurrency = 'usd';
 
       await withService(async ({ serviceMessenger, rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'CurrencyRateController:setCurrentCurrency',
-          jest.fn(),
-        );
-
         rootMessenger.registerActionHandler(
           'AssetsController:setSelectedCurrency',
           jest.fn(),
@@ -186,11 +184,6 @@ describe('LegacyBackgroundApiService', () => {
             currencyCode,
           ),
         ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'CurrencyRateController:setCurrentCurrency',
-          currencyCode,
-        );
 
         expect(callSpy).toHaveBeenCalledWith(
           'AssetsController:setSelectedCurrency',
@@ -352,8 +345,6 @@ describe('LegacyBackgroundApiService', () => {
             },
           }),
         );
-        // Unify mode reads imported tokens from AssetsController, not
-        // TokensController.allTokens.
         rootMessenger.registerActionHandler(
           'AssetsController:getState',
           jest.fn().mockReturnValue({
@@ -363,6 +354,7 @@ describe('LegacyBackgroundApiService', () => {
                 symbol: 'DAI',
                 name: 'Dai Stablecoin',
                 decimals: 18,
+                image: '',
               },
             },
             assetsBalance: {
@@ -373,6 +365,7 @@ describe('LegacyBackgroundApiService', () => {
             customAssets: {
               [accountId]: [tokenAssetId],
             },
+            assetPreferences: {},
           }),
         );
         rootMessenger.registerActionHandler(
@@ -384,10 +377,6 @@ describe('LegacyBackgroundApiService', () => {
           jest
             .fn()
             .mockReturnValue({ configuration: { chainId: '0x5' }, provider }),
-        );
-        rootMessenger.registerActionHandler(
-          'TokensController:getState',
-          jest.fn().mockReturnValue({ allTokens: {} }),
         );
 
         const result = await rootMessenger.call(
@@ -428,10 +417,6 @@ describe('LegacyBackgroundApiService', () => {
         rootMessenger.registerActionHandler(
           'NetworkController:getNetworkClientById',
           jest.fn().mockReturnValue({ configuration: { chainId: '0x5' } }),
-        );
-        rootMessenger.registerActionHandler(
-          'TokensController:getState',
-          jest.fn().mockReturnValue({ allTokens: {} }),
         );
         const getTokenStandardAndDetails = jest.fn().mockResolvedValue({
           standard: 'ERC20',
@@ -482,10 +467,6 @@ describe('LegacyBackgroundApiService', () => {
         rootMessenger.registerActionHandler(
           'NetworkController:getNetworkClientById',
           jest.fn().mockReturnValue({ configuration: { chainId: '0x89' } }),
-        );
-        rootMessenger.registerActionHandler(
-          'TokensController:getState',
-          jest.fn().mockReturnValue({ allTokens: {} }),
         );
         const getTokenStandardAndDetails = jest.fn().mockResolvedValue({
           standard: 'ERC20',
@@ -558,10 +539,6 @@ describe('LegacyBackgroundApiService', () => {
         rootMessenger.registerActionHandler(
           'AccountsController:getSelectedAccount',
           jest.fn().mockReturnValue({ address: '0xabc' }),
-        );
-        rootMessenger.registerActionHandler(
-          'TokensController:getState',
-          jest.fn().mockReturnValue({ allTokens: {} }),
         );
         rootMessenger.registerActionHandler(
           'AssetsContractController:getTokenStandardAndDetails',
@@ -2542,15 +2519,22 @@ describe('LegacyBackgroundApiService', () => {
      * Registers no-op handlers for every action `resetWallet` invokes.
      *
      * @param rootMessenger - The root messenger to register the handlers on.
+     * @param seedlessClearState - Optional handler for
+     * `SeedlessOnboardingController:clearState`.
      */
-    function registerResetWalletHandlers(rootMessenger: RootMessenger): void {
+    function registerResetWalletHandlers(
+      rootMessenger: RootMessenger,
+      seedlessClearState: () => Promise<void> = jest
+        .fn()
+        .mockResolvedValue(undefined),
+    ): void {
       rootMessenger.registerActionHandler(
         'AuthenticationController:clearState',
         jest.fn(),
       );
       rootMessenger.registerActionHandler(
         'SeedlessOnboardingController:clearState',
-        jest.fn(),
+        seedlessClearState,
       );
       rootMessenger.registerActionHandler(
         'PasskeyController:clearState',
@@ -2621,6 +2605,56 @@ describe('LegacyBackgroundApiService', () => {
         expect(callSpy).toHaveBeenCalledWith('AddressBookController:clear');
         expect(callSpy).toHaveBeenCalledWith(
           'PreferencesController:resetState',
+        );
+      });
+    });
+
+    it('waits for the Seedless state to be cleared before clearing the rest of the state', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        let finishSeedlessClearState: () => void = () => undefined;
+        const seedlessClearState = jest.fn(
+          () =>
+            new Promise<void>((resolve) => {
+              finishSeedlessClearState = resolve;
+            }),
+        );
+        registerResetWalletHandlers(rootMessenger, seedlessClearState);
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        const resetPromise = rootMessenger.call(
+          'LegacyBackgroundApiService:resetWallet',
+          false,
+        );
+        await flushPromises();
+
+        expect(seedlessClearState).toHaveBeenCalledTimes(1);
+        expect(callSpy).not.toHaveBeenCalledWith(
+          'PasskeyController:clearState',
+        );
+
+        finishSeedlessClearState();
+        await resetPromise;
+
+        expect(callSpy).toHaveBeenCalledWith('PasskeyController:clearState');
+      });
+    });
+
+    it('rejects and skips the remaining reset when clearing the Seedless state fails', async () => {
+      const error = new Error('clearState failed');
+
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        registerResetWalletHandlers(
+          rootMessenger,
+          jest.fn().mockRejectedValue(error),
+        );
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call('LegacyBackgroundApiService:resetWallet', false),
+        ).rejects.toThrow(error);
+
+        expect(callSpy).not.toHaveBeenCalledWith(
+          'PasskeyController:clearState',
         );
       });
     });
@@ -3991,8 +4025,8 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(true),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
         );
 
         const result = await rootMessenger.call(
@@ -4016,8 +4050,8 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(false),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.InSync),
         );
 
         const result = await rootMessenger.call(
@@ -4043,8 +4077,8 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(false),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.InSync),
         );
 
         const result = await rootMessenger.call(
@@ -4055,7 +4089,7 @@ describe('LegacyBackgroundApiService', () => {
         expect(result).toStrictEqual(false);
 
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
+          'SeedlessOnboardingController:resolvePasswordSyncState',
           { skipCache: true },
         );
       });
@@ -4081,7 +4115,7 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
+          'SeedlessOnboardingController:resolvePasswordSyncState',
           jest.fn().mockRejectedValue(error),
         );
 
@@ -4470,6 +4504,18 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:completePasswordChange',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('new-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
           'KeyringController:exportEncryptionKey',
           jest.fn().mockResolvedValue('new-encryption-key'),
         );
@@ -4507,7 +4553,7 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
-    it('reverts the keyring password change and captures the error when the seedless onboarding password change fails', async () => {
+    it('should lock the wallet and captures the error when the seedless onboarding password change fails', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
         const error = new Error('seedless change failed');
 
@@ -4515,35 +4561,35 @@ describe('LegacyBackgroundApiService', () => {
           'OnboardingController:getIsSocialLoginFlow',
           jest.fn().mockReturnValue(true),
         );
-        const changePasswordHandler = jest.fn().mockResolvedValue(undefined);
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          changePasswordHandler,
-        );
         rootMessenger.registerActionHandler(
           'SeedlessOnboardingController:changePassword',
           jest.fn().mockRejectedValue(error),
         );
-        const exportEncryptionKeyHandler = jest
-          .fn()
-          .mockResolvedValue('reverted-encryption-key');
         rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          exportEncryptionKeyHandler,
+          'KeyringController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
         );
-        const storeKeyringEncryptionKeyHandler = jest
-          .fn()
-          .mockResolvedValue(undefined);
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          storeKeyringEncryptionKeyHandler,
+          'SeedlessOnboardingController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SubscriptionController:stopAllPolling',
+          jest.fn(),
+        );
+        rootMessenger.registerActionHandler(
+          'AuthenticationController:getState',
+          jest.fn().mockReturnValue({ isSignedIn: false }),
+        );
+        rootMessenger.registerActionHandler(
+          'AppStateController:setPasskeyAutoUnlockSuppressed',
+          jest.fn(),
         );
 
         const captureExceptionSpy = jest.spyOn(
           serviceMessenger,
           'captureException',
         );
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
 
         await expect(
           rootMessenger.call(
@@ -4552,21 +4598,6 @@ describe('LegacyBackgroundApiService', () => {
             'old-password',
           ),
         ).rejects.toThrow(error);
-
-        // The keyring password is first changed to the new password, then
-        // reverted to the old password.
-        expect(changePasswordHandler).toHaveBeenNthCalledWith(
-          1,
-          'new-password',
-        );
-        expect(changePasswordHandler).toHaveBeenNthCalledWith(
-          2,
-          'old-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'reverted-encryption-key',
-        );
         expect(captureExceptionSpy).toHaveBeenCalledWith(
           createSentryError(
             'error while changing password for social login flow',
@@ -4860,8 +4891,8 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockReturnValue({ completedOnboarding: true }),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(false),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.InSync),
         );
         rootMessenger.registerActionHandler(
           'KeyringController:submitPassword',
@@ -4906,6 +4937,8 @@ describe('LegacyBackgroundApiService', () => {
 
     it('syncs the global password and re-encrypts the vault when the password is outdated', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
+        // Messenger mocks
+        // registered in the correct order called by `syncPasswordAndUnlockWallet`
         rootMessenger.registerActionHandler(
           'OnboardingController:getIsSocialLoginFlow',
           jest.fn().mockReturnValue(true),
@@ -4915,31 +4948,34 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockReturnValue({ completedOnboarding: true }),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(true),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
         );
         rootMessenger.registerActionHandler(
           'KeyringController:verifyPassword',
-          jest.fn().mockResolvedValue(undefined),
+          jest.fn().mockRejectedValue(new Error('Incorrect password')),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitGlobalPassword',
-          jest.fn().mockResolvedValue(undefined),
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
         );
         rootMessenger.registerActionHandler(
           'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('keyring-encryption-key'),
+          jest
+            .fn()
+            .mockResolvedValueOnce('keyring-encryption-key')
+            .mockResolvedValueOnce('new-encryption-key'),
         );
         rootMessenger.registerActionHandler(
           'KeyringController:submitEncryptionKey',
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:syncLatestGlobalPassword',
+          'KeyringController:changePassword',
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
+          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
@@ -4948,6 +4984,10 @@ describe('LegacyBackgroundApiService', () => {
         );
         rootMessenger.registerActionHandler(
           'SeedlessOnboardingController:storeKeyringEncryptionKey',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:completePasswordChange',
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
@@ -4974,7 +5014,7 @@ describe('LegacyBackgroundApiService', () => {
           'global-password',
         );
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:submitGlobalPassword',
+          'SeedlessOnboardingController:reconcilePassword',
           {
             globalPassword: 'global-password',
             maxKeyChainLength: 20,
@@ -4988,13 +5028,9 @@ describe('LegacyBackgroundApiService', () => {
           'keyring-encryption-key',
         );
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:syncLatestGlobalPassword',
-          { globalPassword: 'global-password' },
-        );
-        expect(callSpy).toHaveBeenCalledWith(
           'SentryTracingService:bufferedTrace',
           {
-            name: TraceName.OnboardingResetPassword,
+            name: TraceName.OnboardingSocialLoginPasswordSync,
             op: TraceOperation.OnboardingSecurityOp,
           },
         );
@@ -5019,14 +5055,183 @@ describe('LegacyBackgroundApiService', () => {
         expect(callSpy).toHaveBeenCalledWith(
           'SentryTracingService:bufferedEndTrace',
           {
-            name: TraceName.OnboardingResetPassword,
+            name: TraceName.OnboardingSocialLoginPasswordSync,
             data: { success: true },
           },
         );
       });
     });
 
-    it('locks the wallet and rethrows when re-encryption fails', async () => {
+    it('unlocks the Keyring before syncing its encryption key for KEY_SYNC_PENDING recovery', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getState',
+          jest.fn().mockReturnValue({ completedOnboarding: true }),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:verifyPassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.SyncKey),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:submitPassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:submitPassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:exportEncryptionKey',
+          jest.fn().mockResolvedValue('current-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:storeKeyringEncryptionKey',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('current-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:completePasswordChange',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+            'global-password',
+          ),
+        ).resolves.toBeUndefined();
+
+        expect(callSpy).toHaveBeenCalledWith(
+          'KeyringController:submitPassword',
+          'global-password',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:submitPassword',
+          'global-password',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'KeyringController:exportEncryptionKey',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:completePasswordChange',
+        );
+      });
+    });
+
+    it('unlocks with the password and skips the stored key when the Keyring already uses the new password for LOCAL_PASSWORD_PENDING recovery', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getState',
+          jest.fn().mockReturnValue({ completedOnboarding: true }),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:verifyPassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:submitPassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:submitPassword',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:exportEncryptionKey',
+          jest.fn().mockResolvedValue('new-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:storeKeyringEncryptionKey',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('new-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:completePasswordChange',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:revokePendingRefreshTokens',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+            'global-password',
+          ),
+        ).resolves.toBeUndefined();
+
+        expect(callSpy).toHaveBeenCalledWith(
+          'KeyringController:submitPassword',
+          'global-password',
+        );
+        expect(callSpy).not.toHaveBeenCalledWith(
+          'KeyringController:submitEncryptionKey',
+          expect.anything(),
+        );
+        expect(callSpy).not.toHaveBeenCalledWith(
+          'KeyringController:changePassword',
+          expect.anything(),
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:storeKeyringEncryptionKey',
+          'new-encryption-key',
+        );
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:completePasswordChange',
+        );
+      });
+    });
+
+    it('locks the wallet and rethrows when KeyringController:changePassword fails', async () => {
       const error = new Error('Failed to change password');
 
       await withService(async ({ rootMessenger, serviceMessenger }) => {
@@ -5039,16 +5244,16 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockReturnValue({ completedOnboarding: true }),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(true),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
         );
         rootMessenger.registerActionHandler(
           'KeyringController:verifyPassword',
-          jest.fn().mockResolvedValue(undefined),
+          jest.fn().mockRejectedValue(new Error('Incorrect password')),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitGlobalPassword',
-          jest.fn().mockResolvedValue(undefined),
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
         );
         rootMessenger.registerActionHandler(
           'SeedlessOnboardingController:loadKeyringEncryptionKey',
@@ -5056,10 +5261,6 @@ describe('LegacyBackgroundApiService', () => {
         );
         rootMessenger.registerActionHandler(
           'KeyringController:submitEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:syncLatestGlobalPassword',
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
@@ -5087,6 +5288,12 @@ describe('LegacyBackgroundApiService', () => {
           'AppStateController:setPasskeyAutoUnlockSuppressed',
           jest.fn(),
         );
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          // we did the `KeyringController:submitEncryptionKey` in above,
+          // so the wallet is now unlocked
+          jest.fn().mockReturnValue({ isUnlocked: true }),
+        );
         registerUnlockSideEffectHandlers(rootMessenger);
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -5110,13 +5317,130 @@ describe('LegacyBackgroundApiService', () => {
         expect(callSpy).toHaveBeenCalledWith(
           'SentryTracingService:bufferedEndTrace',
           {
-            name: TraceName.OnboardingResetPassword,
+            name: TraceName.OnboardingSocialLoginPasswordSync,
             data: { success: false },
           },
         );
         expect(captureExceptionSpy).toHaveBeenCalledWith(
-          createSentryError(TraceName.OnboardingResetPasswordError, error),
+          createSentryError(
+            TraceName.OnboardingSocialLoginPasswordSyncError,
+            error,
+          ),
         );
+      });
+    });
+
+    it('locks the seedless controller and rethrows when the keyring is still locked after reconcilePassword', async () => {
+      const error = new Error('Failed to submit encryption key');
+
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getState',
+          jest.fn().mockReturnValue({ completedOnboarding: true }),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:verifyPassword',
+          jest.fn().mockRejectedValue(new Error('Incorrect password')),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('keyring-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:submitEncryptionKey',
+          jest.fn().mockRejectedValue(error),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          // The Keyring unlock failed, so the Keyring is still locked.
+          jest.fn().mockReturnValue({ isUnlocked: false }),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+            'global-password',
+          ),
+        ).rejects.toThrow(error);
+
+        expect(callSpy).toHaveBeenCalledWith(
+          'SeedlessOnboardingController:setLocked',
+        );
+        expect(callSpy).not.toHaveBeenCalledWith('KeyringController:setLocked');
+      });
+    });
+
+    it('rethrows the original error when locking the seedless controller fails', async () => {
+      const error = new Error('Failed to submit encryption key');
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(true),
+        );
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getState',
+          jest.fn().mockReturnValue({ completedOnboarding: true }),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:verifyPassword',
+          jest.fn().mockRejectedValue(new Error('Incorrect password')),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:reconcilePassword',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          jest.fn().mockResolvedValue('keyring-encryption-key'),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:submitEncryptionKey',
+          jest.fn().mockRejectedValue(error),
+        );
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingController:setLocked',
+          jest.fn().mockRejectedValue(new Error('Failed to lock')),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          jest.fn().mockReturnValue({ isUnlocked: false }),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
+
+        await expect(
+          rootMessenger.call(
+            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+            'global-password',
+          ),
+        ).rejects.toThrow(error);
       });
     });
 
@@ -5131,15 +5455,15 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockReturnValue({ completedOnboarding: true }),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:checkIsPasswordOutdated',
-          jest.fn().mockResolvedValue(true),
+          'SeedlessOnboardingController:resolvePasswordSyncState',
+          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
         );
         rootMessenger.registerActionHandler(
           'KeyringController:verifyPassword',
           jest.fn().mockResolvedValue(undefined),
         );
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitGlobalPassword',
+          'SeedlessOnboardingController:reconcilePassword',
           jest
             .fn()
             .mockRejectedValue(
@@ -5148,6 +5472,11 @@ describe('LegacyBackgroundApiService', () => {
               ),
             ),
         );
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          jest.fn().mockReturnValue({ isUnlocked: false }),
+        );
+        registerUnlockSideEffectHandlers(rootMessenger);
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
 
@@ -5164,6 +5493,272 @@ describe('LegacyBackgroundApiService', () => {
           'SeedlessOnboardingController:loadKeyringEncryptionKey',
         );
         expect(callSpy).not.toHaveBeenCalledWith('KeyringController:setLocked');
+      });
+    });
+
+    /**
+     * Registers the handlers for a recovery attempt where
+     * `SeedlessOnboardingController:reconcilePassword` rejects.
+     *
+     * @param options - The options.
+     * @param options.rootMessenger - The root messenger.
+     * @param options.instruction - The instruction reported by the controller.
+     * @param options.isKeyringPasswordValid - Whether the submitted password
+     * unlocks the Keyring.
+     * @param options.reconcilePasswordError - The error `reconcilePassword`
+     * rejects with.
+     */
+    const registerRecoveryHandlers = ({
+      rootMessenger,
+      instruction,
+      isKeyringPasswordValid,
+      reconcilePasswordError,
+    }: {
+      rootMessenger: RootMessenger;
+      instruction: PasswordSyncInstruction;
+      isKeyringPasswordValid: boolean;
+      reconcilePasswordError: Error;
+    }) => {
+      rootMessenger.registerActionHandler(
+        'OnboardingController:getIsSocialLoginFlow',
+        jest.fn().mockReturnValue(true),
+      );
+      rootMessenger.registerActionHandler(
+        'OnboardingController:getState',
+        jest.fn().mockReturnValue({ completedOnboarding: true }),
+      );
+      rootMessenger.registerActionHandler(
+        'SeedlessOnboardingController:resolvePasswordSyncState',
+        jest.fn().mockResolvedValue(instruction),
+      );
+      rootMessenger.registerActionHandler(
+        'KeyringController:verifyPassword',
+        isKeyringPasswordValid
+          ? jest.fn().mockResolvedValue(undefined)
+          : jest.fn().mockRejectedValue(new Error('Incorrect password')),
+      );
+      rootMessenger.registerActionHandler(
+        'SeedlessOnboardingController:reconcilePassword',
+        jest.fn().mockRejectedValue(reconcilePasswordError),
+      );
+      rootMessenger.registerActionHandler(
+        'KeyringController:getState',
+        jest.fn().mockReturnValue({ isUnlocked: false }),
+      );
+      registerUnlockSideEffectHandlers(rootMessenger);
+    };
+
+    // Scenario E of the Seedless password-change test cases: the password
+    // change was interrupted at `LOCAL_PASSWORD_PENDING`. The Seedless vault
+    // is already on the new global password, but the Keyring still uses the
+    // previous one.
+    describe('when the password change was interrupted at LOCAL_PASSWORD_PENDING', () => {
+      it('throws an outdated password error when the previous password is submitted', async () => {
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          // The previous password still unlocks the Keyring, but the Seedless
+          // vault (already on the new password) rejects it.
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: true,
+            reconcilePasswordError: new Error('Incorrect password'),
+          });
+
+          const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'previous-password',
+            ),
+          ).rejects.toThrow(
+            SeedlessOnboardingControllerErrorMessage.OutdatedPassword,
+          );
+
+          expect(callSpy).toHaveBeenCalledWith(
+            'SentryTracingService:bufferedEndTrace',
+            {
+              name: TraceName.OnboardingSocialLoginPasswordSync,
+              data: { success: false },
+            },
+          );
+          expect(callSpy).not.toHaveBeenCalledWith(
+            'SeedlessOnboardingController:loadKeyringEncryptionKey',
+          );
+        });
+      });
+
+      it('rethrows the incorrect password error when the submitted password does not unlock the Keyring either', async () => {
+        const error = new Error('Incorrect password');
+
+        await withService(async ({ rootMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: false,
+            reconcilePasswordError: error,
+          });
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'wrong-password',
+            ),
+          ).rejects.toBe(error);
+        });
+      });
+
+      it('does not report a wrong password to Sentry', async () => {
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: false,
+            reconcilePasswordError: new Error('Incorrect password'),
+          });
+
+          const captureExceptionSpy = jest.spyOn(
+            serviceMessenger,
+            'captureException',
+          );
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'wrong-password',
+            ),
+          ).rejects.toThrow('Incorrect password');
+
+          expect(captureExceptionSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      it('reports an unrelated recovery error to Sentry', async () => {
+        const error = new Error('Something else went wrong');
+
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: false,
+            reconcilePasswordError: error,
+          });
+
+          const captureExceptionSpy = jest.spyOn(
+            serviceMessenger,
+            'captureException',
+          );
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'global-password',
+            ),
+          ).rejects.toBe(error);
+
+          expect(captureExceptionSpy).toHaveBeenCalledWith(
+            createSentryError(
+              TraceName.OnboardingSocialLoginPasswordSyncError,
+              error,
+            ),
+          );
+        });
+      });
+
+      it('does not start the password sync trace when the keyring password check fails unexpectedly', async () => {
+        const error = new Error('Vault decryption failed');
+
+        await withService(async ({ rootMessenger, serviceMessenger }) => {
+          rootMessenger.registerActionHandler(
+            'OnboardingController:getIsSocialLoginFlow',
+            jest.fn().mockReturnValue(true),
+          );
+          rootMessenger.registerActionHandler(
+            'OnboardingController:getState',
+            jest.fn().mockReturnValue({ completedOnboarding: true }),
+          );
+          rootMessenger.registerActionHandler(
+            'SeedlessOnboardingController:resolvePasswordSyncState',
+            jest
+              .fn()
+              .mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
+          );
+          rootMessenger.registerActionHandler(
+            'KeyringController:verifyPassword',
+            jest.fn().mockRejectedValue(error),
+          );
+          rootMessenger.registerActionHandler(
+            'KeyringController:getState',
+            jest.fn().mockReturnValue({ isUnlocked: false }),
+          );
+          registerUnlockSideEffectHandlers(rootMessenger);
+
+          const callSpy = jest.spyOn(serviceMessenger, 'call');
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'global-password',
+            ),
+          ).rejects.toBe(error);
+
+          expect(callSpy).not.toHaveBeenCalledWith(
+            'SentryTracingService:bufferedTrace',
+            expect.objectContaining({
+              name: TraceName.OnboardingSocialLoginPasswordSync,
+            }),
+          );
+          expect(callSpy).not.toHaveBeenCalledWith(
+            'SentryTracingService:bufferedEndTrace',
+            expect.anything(),
+          );
+        });
+      });
+
+      it('rethrows unrelated errors without mapping them to an outdated password', async () => {
+        const error = new Error('Something else went wrong');
+
+        await withService(async ({ rootMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.ReconcileKeyring,
+            isKeyringPasswordValid: true,
+            reconcilePasswordError: error,
+          });
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'global-password',
+            ),
+          ).rejects.toBe(error);
+        });
+      });
+    });
+
+    // Scenario F of the Seedless password-change test cases: the password
+    // change was interrupted at `KEY_SYNC_PENDING`. The Seedless vault and the
+    // Keyring are both on the new global password, so the previous password is
+    // indistinguishable from a mistyped one.
+    describe('when the password change was interrupted at KEY_SYNC_PENDING', () => {
+      it('rethrows the incorrect password error instead of reporting an outdated password', async () => {
+        const error = new Error('Incorrect password');
+
+        await withService(async ({ rootMessenger }) => {
+          registerRecoveryHandlers({
+            rootMessenger,
+            instruction: PasswordSyncInstruction.SyncKey,
+            isKeyringPasswordValid: false,
+            reconcilePasswordError: error,
+          });
+
+          await expect(
+            rootMessenger.call(
+              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+              'previous-password',
+            ),
+          ).rejects.toBe(error);
+        });
       });
     });
   });
@@ -5262,6 +5857,62 @@ describe('LegacyBackgroundApiService', () => {
         expect(result).toStrictEqual({
           enforcedSimulationsSlippage: 2.5,
         });
+      });
+    });
+
+    it('persists the original parameters and gas when containers are removed', async () => {
+      await withService(async ({ rootMessenger }) => {
+        const transactionMeta = {
+          ...TRANSACTION_META_MOCK,
+          containerTypes: [TransactionContainerType.EnforcedSimulations],
+          txParams: {
+            data: NEW_DATA_MOCK,
+            gas: '0x30000',
+            to: '0x2',
+            value: '0x0',
+          },
+          txParamsOriginal: {
+            data: '0xabc',
+            gas: '0x20000',
+            to: '0x1',
+            value: '0x1',
+          },
+        } as TransactionMeta;
+
+        rootMessenger.registerActionHandler(
+          'TransactionController:getState',
+          jest.fn().mockReturnValue({ transactions: [transactionMeta] }),
+        );
+
+        const estimateGasMock = jest.fn();
+        rootMessenger.registerActionHandler(
+          'TransactionController:estimateGas',
+          estimateGasMock,
+        );
+
+        const updateEditableParamsMock = jest.fn();
+        rootMessenger.registerActionHandler(
+          'TransactionController:updateEditableParams',
+          updateEditableParamsMock,
+        );
+
+        await rootMessenger.call(
+          'LegacyBackgroundApiService:applyTransactionContainersExisting',
+          TRANSACTION_ID_MOCK,
+          [],
+        );
+
+        expect(estimateGasMock).not.toHaveBeenCalled();
+        expect(updateEditableParamsMock).toHaveBeenCalledWith(
+          TRANSACTION_ID_MOCK,
+          expect.objectContaining({
+            containerTypes: [],
+            data: '0xabc',
+            gas: '0x20000',
+            to: '0x1',
+            value: '0x1',
+          }),
+        );
       });
     });
 
@@ -6015,8 +6666,6 @@ describe('LegacyBackgroundApiService', () => {
       const handlers = {
         toggleExternalServices: jest.fn(),
         getState: jest.fn().mockReturnValue({ subscriptions: [] }),
-        enableTokenDetection: jest.fn(),
-        disableTokenDetection: jest.fn(),
         enableGasFeeApis: jest.fn(),
         disableGasFeeApis: jest.fn(),
         stopAllPolling: jest.fn(),
@@ -6030,14 +6679,6 @@ describe('LegacyBackgroundApiService', () => {
       rootMessenger.registerActionHandler(
         'SubscriptionController:getState',
         handlers.getState,
-      );
-      rootMessenger.registerActionHandler(
-        'TokenDetectionController:enable',
-        handlers.enableTokenDetection,
-      );
-      rootMessenger.registerActionHandler(
-        'TokenDetectionController:disable',
-        handlers.disableTokenDetection,
       );
       rootMessenger.registerActionHandler(
         'GasFeeController:enableNonRPCGasFeeApis',
@@ -6077,10 +6718,8 @@ describe('LegacyBackgroundApiService', () => {
           true,
           undefined,
         );
-        expect(handlers.enableTokenDetection).toHaveBeenCalledTimes(1);
         expect(handlers.enableGasFeeApis).toHaveBeenCalledTimes(1);
         expect(handlers.startShield).toHaveBeenCalledTimes(1);
-        expect(handlers.disableTokenDetection).not.toHaveBeenCalled();
         expect(handlers.stopAllPolling).not.toHaveBeenCalled();
         expect(handlers.stopShield).not.toHaveBeenCalled();
       });
@@ -6097,7 +6736,6 @@ describe('LegacyBackgroundApiService', () => {
           true,
         );
 
-        expect(handlers.enableTokenDetection).toHaveBeenCalledTimes(1);
         expect(handlers.enableGasFeeApis).toHaveBeenCalledTimes(1);
         expect(handlers.startShield).not.toHaveBeenCalled();
       });
@@ -6120,7 +6758,6 @@ describe('LegacyBackgroundApiService', () => {
           true,
           ownedPreferences,
         );
-        expect(handlers.enableTokenDetection).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -6139,11 +6776,9 @@ describe('LegacyBackgroundApiService', () => {
           false,
           undefined,
         );
-        expect(handlers.disableTokenDetection).toHaveBeenCalledTimes(1);
         expect(handlers.disableGasFeeApis).toHaveBeenCalledTimes(1);
         expect(handlers.stopAllPolling).toHaveBeenCalledTimes(1);
         expect(handlers.stopShield).toHaveBeenCalledTimes(1);
-        expect(handlers.enableTokenDetection).not.toHaveBeenCalled();
         expect(handlers.startShield).not.toHaveBeenCalled();
       });
     });
@@ -6159,7 +6794,6 @@ describe('LegacyBackgroundApiService', () => {
           false,
         );
 
-        expect(handlers.disableTokenDetection).toHaveBeenCalledTimes(1);
         expect(handlers.disableGasFeeApis).toHaveBeenCalledTimes(1);
         expect(handlers.stopAllPolling).toHaveBeenCalledTimes(1);
         expect(handlers.stopShield).not.toHaveBeenCalled();
@@ -6483,6 +7117,34 @@ describe('LegacyBackgroundApiService', () => {
         expect(counts).toStrictEqual({ Bitcoin: 1, Solana: 1, Tron: 1 });
       });
     });
+
+    it('roots the Discover Accounts trace when accounts are discovered', async () => {
+      await withService(async ({ rootMessenger, service }) => {
+        rootMessenger.registerActionHandler(
+          'KeyringController:getState',
+          jest.fn().mockReturnValue({
+            keyrings: [{ metadata: { id: 'kr1' } }],
+          }),
+        );
+        rootMessenger.registerActionHandler(
+          'MultichainAccountService:getMultichainAccountWallet',
+          jest.fn().mockReturnValue({
+            discoverAccounts: jest
+              .fn()
+              .mockResolvedValue([{ type: SolAccountType.DataAccount }]),
+          }),
+        );
+
+        await service.discoverAndCreateAccounts();
+
+        expect(jest.mocked(trace)).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: TraceName.DiscoverAccounts,
+            root: true,
+          }),
+        );
+      });
+    });
   });
 
   describe('isRelaySupported', () => {
@@ -6506,7 +7168,6 @@ describe('LegacyBackgroundApiService', () => {
   describe('DeFi referral', () => {
     const HYPERLIQUID = DEFI_REFERRAL_PARTNERS[DefiReferralPartner.Hyperliquid];
     const GMX = DEFI_REFERRAL_PARTNERS[DefiReferralPartner.GMX];
-    const VARIATIONAL = DEFI_REFERRAL_PARTNERS[DefiReferralPartner.Variational];
     const mockTabId = 140;
     const mockPermittedAccount = '0x123';
     const mockPermittedAccounts = [mockPermittedAccount, '0x456'];
@@ -6611,26 +7272,6 @@ describe('LegacyBackgroundApiService', () => {
       rootMessenger.registerActionHandler(
         'NetworkController:getNetworkClientById',
         jest.fn().mockReturnValue({ provider: { request: jest.fn() } }),
-      );
-    }
-
-    /**
-     * Registers the network handlers used by the requiredChainId gate.
-     *
-     * @param rootMessenger - The root messenger to register handlers on.
-     * @param chainId - The active chain ID for the partner's domain.
-     */
-    function registerPartnerNetwork(
-      rootMessenger: RootMessenger,
-      chainId: string,
-    ) {
-      rootMessenger.registerActionHandler(
-        'SelectedNetworkController:getNetworkClientIdForDomain',
-        jest.fn().mockReturnValue('network-client-id'),
-      );
-      rootMessenger.registerActionHandler(
-        'NetworkController:getNetworkConfigurationByNetworkClientId',
-        jest.fn().mockReturnValue({ chainId }),
       );
     }
 
@@ -7321,69 +7962,6 @@ describe('LegacyBackgroundApiService', () => {
               );
 
               expect(checkHyperliquidHasReferralCode).not.toHaveBeenCalled();
-            },
-          );
-        });
-      });
-
-      describe('requiredChainId gate', () => {
-        it('does not proceed when the active chain does not match requiredChainId', async () => {
-          const getPermittedAccounts = jest
-            .fn()
-            .mockResolvedValue(mockPermittedAccounts);
-          await withService(
-            { options: { getPermittedAccounts } },
-            async ({ rootMessenger }) => {
-              const handlers = registerReferralHandlers(rootMessenger, {
-                featureFlags: { [DefiReferralPartner.Variational]: true },
-                referrals: { [DefiReferralPartner.Variational]: {} },
-              });
-              registerPartnerNetwork(rootMessenger, '0x1');
-
-              await rootMessenger.call(
-                'LegacyBackgroundApiService:handleDefiReferral',
-                VARIATIONAL,
-                mockTabId,
-                ReferralTriggerType.NewConnection,
-              );
-
-              expect(handlers.add).not.toHaveBeenCalled();
-              expect(handlers.addReferralPassedAccount).not.toHaveBeenCalled();
-            },
-          );
-        });
-
-        it('proceeds when the active chain matches requiredChainId', async () => {
-          const getPermittedAccounts = jest
-            .fn()
-            .mockResolvedValue(mockPermittedAccounts);
-          await withService(
-            { options: { getPermittedAccounts } },
-            async ({ rootMessenger }) => {
-              const handlers = registerReferralHandlers(rootMessenger, {
-                featureFlags: { [DefiReferralPartner.Variational]: true },
-                referrals: { [DefiReferralPartner.Variational]: {} },
-              });
-              registerPartnerNetwork(rootMessenger, '0xa4b1');
-
-              await rootMessenger.call(
-                'LegacyBackgroundApiService:handleDefiReferral',
-                VARIATIONAL,
-                mockTabId,
-                ReferralTriggerType.NewConnection,
-              );
-
-              expect(handlers.add).toHaveBeenCalledWith({
-                origin: VARIATIONAL.origin,
-                type: VARIATIONAL.approvalType,
-                requestData: {
-                  learnMoreUrl: VARIATIONAL.learnMoreUrl,
-                  partnerId: DefiReferralPartner.Variational,
-                  partnerName: VARIATIONAL.name,
-                  selectedAddress: mockPermittedAccount,
-                },
-                shouldShowRequest: true,
-              });
             },
           );
         });
@@ -8618,7 +9196,7 @@ describe('LegacyBackgroundApiService', () => {
 
             expect(setUninstallURL).toHaveBeenCalledTimes(1);
             expect(setUninstallURL).toHaveBeenCalledWith(
-              `https://metamask.io/uninstalled?${new URLSearchParams({
+              `https://metamask.com/uninstalled?${new URLSearchParams({
                 av: '13.0.0',
                 mmi: Buffer.from('test-analytics-id').toString('base64'),
                 env: 'production',
@@ -8649,7 +9227,7 @@ describe('LegacyBackgroundApiService', () => {
 
             expect(setUninstallURL).toHaveBeenCalledTimes(1);
             expect(setUninstallURL).toHaveBeenCalledWith(
-              'https://metamask.io/uninstalled?av=13.0.0',
+              'https://metamask.com/uninstalled?av=13.0.0',
             );
           },
         );
@@ -8725,6 +9303,88 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
   });
+
+  describe('checkFirstTimeInteraction', () => {
+    jestIt.each([
+      [0, true],
+      [1, false],
+      [undefined, undefined],
+    ])('returns %s interactions as %s', async (count, expected) => {
+      await withService(async ({ rootMessenger }) => {
+        const scope = nock('https://accounts.api.cx.metamask.io')
+          .get('/v1/networks/1/accounts/0x123/relationships/0x456')
+          .reply(200, count === undefined ? {} : { count });
+
+        const result = await rootMessenger.call(
+          'LegacyBackgroundApiService:checkFirstTimeInteraction',
+          { chainId: 1, from: '0x123', to: '0x456' },
+        );
+
+        expect(result).toBe(expected);
+        expect(scope.isDone()).toBe(true);
+      });
+    });
+
+    it('returns undefined when the relationship request fails', async () => {
+      await withService(async ({ rootMessenger }) => {
+        const scope = nock('https://accounts.api.cx.metamask.io')
+          .get('/v1/networks/1/accounts/0x123/relationships/0x456')
+          .replyWithError('Request failed');
+
+        const result = await rootMessenger.call(
+          'LegacyBackgroundApiService:checkFirstTimeInteraction',
+          { chainId: 1, from: '0x123', to: '0x456' },
+        );
+
+        expect(result).toBeUndefined();
+        expect(scope.isDone()).toBe(true);
+      });
+    });
+  });
+
+  describe('backupUserData', () => {
+    it('returns a JSON backup of preferences, accounts, address book, and networks', async () => {
+      const preferences = { theme: 'dark' };
+      const internalAccounts = { accounts: {}, selectedAccount: 'account-1' };
+      const addressBook = { addressBook: { '0x1': {} } };
+      const networkConfigurationsByChainId = { '0x1': { chainId: '0x1' } };
+
+      await withService(async ({ rootMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'PreferencesController:getState',
+          jest.fn().mockReturnValue(preferences),
+        );
+        rootMessenger.registerActionHandler(
+          'AccountsController:getState',
+          jest.fn().mockReturnValue({ internalAccounts }),
+        );
+        rootMessenger.registerActionHandler(
+          'AddressBookController:getState',
+          jest.fn().mockReturnValue(addressBook),
+        );
+        rootMessenger.registerActionHandler(
+          'NetworkController:getState',
+          jest.fn().mockReturnValue({ networkConfigurationsByChainId }),
+        );
+
+        const backup = await rootMessenger.call(
+          'LegacyBackgroundApiService:backupUserData',
+        );
+
+        expect(backup).toMatchObject({
+          fileName: expect.stringMatching(
+            /^MetaMaskUserData\.\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}\.json$/u,
+          ),
+          data: JSON.stringify({
+            preferences,
+            internalAccounts: { internalAccounts },
+            addressBook,
+            network: { networkConfigurationsByChainId },
+          }),
+        });
+      });
+    });
+  });
 });
 
 /**
@@ -8797,7 +9457,7 @@ function getMessenger(
       'NetworkController:findNetworkClientIdByChainId',
       'NetworkController:getNetworkClientById',
       'NetworkController:getNetworkConfigurationByNetworkClientId',
-      'SelectedNetworkController:getNetworkClientIdForDomain',
+      'AddressBookController:getState',
       'NetworkController:getSelectedNetworkClient',
       'NetworkController:addNetwork',
       'NetworkController:setActiveNetwork',
@@ -8808,14 +9468,12 @@ function getMessenger(
       'NetworkEnablementController:isNetworkEnabled',
       'NetworkEnablementController:restoreEnabledNetworkMap',
       'RemoteFeatureFlagController:getState',
-      'CurrencyRateController:setCurrentCurrency',
       'AssetsContractController:getTokenStandardAndDetails',
       'AssetsController:addCustomAsset',
       'AssetsController:getAssets',
       'AssetsController:getState',
+      'AssetsController:hideAsset',
       'AssetsController:setSelectedCurrency',
-      'TokensController:addToken',
-      'TokensController:getState',
       'KeyringController:exportSeedPhrase',
       'KeyringController:getState',
       'AccountsController:getSelectedAccount',
@@ -8872,7 +9530,7 @@ function getMessenger(
       'PasskeyController:changePasswordWithPasskeyVerification',
       'PasskeyController:exportSeedPhraseWithPasskey',
       'OnboardingController:getState',
-      'SeedlessOnboardingController:checkIsPasswordOutdated',
+      'SeedlessOnboardingController:resolvePasswordSyncState',
       'SeedlessOnboardingController:getState',
       'SeedlessOnboardingController:runMigrations',
       'KeyringController:verifyPassword',
@@ -8888,9 +9546,10 @@ function getMessenger(
       'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
       'SeedlessOnboardingController:setLocked',
       'SeedlessOnboardingController:storeKeyringEncryptionKey',
-      'SeedlessOnboardingController:submitGlobalPassword',
+      'SeedlessOnboardingController:reconcilePassword',
       'SeedlessOnboardingController:submitPassword',
-      'SeedlessOnboardingController:syncLatestGlobalPassword',
+      'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
+      'SeedlessOnboardingController:completePasswordChange',
       'AccountsController:updateAccounts',
       'AccountsController:clearState',
       'AccountOrderController:updateHiddenAccountsList',
@@ -8935,8 +9594,6 @@ function getMessenger(
       'PhishingController:testOrigin',
       'PreferencesController:toggleExternalServices',
       'SubscriptionController:getState',
-      'TokenDetectionController:enable',
-      'TokenDetectionController:disable',
       'GasFeeController:enableNonRPCGasFeeApis',
       'GasFeeController:disableNonRPCGasFeeApis',
       'ShieldController:start',
@@ -8946,7 +9603,6 @@ function getMessenger(
       'TransactionController:updateSecurityAlertResponse',
       'UserOperationController:addUserOperationFromTransaction',
       'UserOperationController:startPollingByNetworkClientId',
-      'PPOMController:usePPOM',
       'KeyringController:getKeyringForAccount',
       'SignatureController:getState',
       'AppStateController:getAddressSecurityAlertResponse',

@@ -31,11 +31,6 @@ class SendPage {
   private readonly continueButtonEnabled =
     '[data-testid="send-continue-button"]:not([disabled])';
 
-  private readonly continueButtonError = (errorText: string) => ({
-    css: '[data-testid="send-continue-button"]',
-    text: errorText,
-  });
-
   private readonly driver: Driver;
 
   private readonly header = {
@@ -84,7 +79,9 @@ class SendPage {
     testId: 'send-network-filter-toggle',
   };
 
-  private readonly recipientClassRendered = '.break-all';
+  private readonly recipientFormatted = {
+    testId: 'clear-recipient-btn',
+  };
 
   private readonly recipientModalButton = {
     testId: 'open-recipient-modal-btn',
@@ -110,10 +107,6 @@ class SendPage {
     return {
       testId: `token-asset-${chainId}-${symbol}`,
     };
-  };
-
-  private readonly transactionError = {
-    text: 'Transaction error. Exception thrown in contract code.',
   };
 
   constructor(driver: Driver) {
@@ -294,18 +287,6 @@ class SendPage {
     await this.driver.findElement(this.solanaNetwork);
   }
 
-  /**
-   * Waits for a non-EVM submit validation error on the Continue button after
-   * Continue is pressed with an invalid amount (Tron shows transactionError
-   * copy on the button rather than inline "Required").
-   */
-  async checkTransactionError(): Promise<void> {
-    console.log('Checking for transaction error');
-    await this.driver.waitForSelector(
-      this.continueButtonError(this.transactionError.text),
-    );
-  }
-
   async checkWarningMessage(warningText: string): Promise<void> {
     console.log(`Checking if warning message "${warningText}" is displayed`);
     await this.driver.waitForSelector({
@@ -405,7 +386,7 @@ class SendPage {
     // We wait for that to happen before proceeding with the next step to prevent flakiness.
     // When the address is invalid the formatted element never renders, so we skip the wait.
     if (validAddress) {
-      await this.driver.waitForSelector(this.recipientClassRendered);
+      await this.driver.waitForSelector(this.recipientFormatted);
     }
   }
 

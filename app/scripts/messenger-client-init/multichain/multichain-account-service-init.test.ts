@@ -17,9 +17,14 @@ import {
   MultichainAccountServiceInitMessenger,
 } from '../messengers/accounts';
 import { PreferencesControllerGetStateAction } from '../../controllers/preferences-controller';
+import { trace } from '../../../../shared/lib/trace';
 import { MultichainAccountServiceInit } from './multichain-account-service-init';
 
 jest.mock('@metamask/multichain-account-service');
+jest.mock('../../../../shared/lib/trace', () => ({
+  ...jest.requireActual('../../../../shared/lib/trace'),
+  trace: jest.fn((_request, fn) => fn?.()),
+}));
 
 const PREFERENCES_STATE = { useExternalServices: false };
 
@@ -126,6 +131,65 @@ describe('MultichainAccountServiceInit', () => {
       expect(callArg.config).toBeDefined();
       expect(typeof (callArg.config as { trace: unknown }).trace).toBe(
         'function',
+      );
+    });
+    type ConfigTrace = (
+      request: { name: string; data?: Record<string, unknown> },
+      fn: () => void,
+    ) => void;
+
+    function getConfigTrace(): ConfigTrace {
+      MultichainAccountServiceInit(buildInitRequestMock());
+      return (
+        multichainAccountServiceClassMock.mock.calls[0][0].config as {
+          trace: ConfigTrace;
+        }
+      ).trace;
+    }
+
+    for (const request of [
+      { name: 'Provider Create Accounts (v2 - batched)' },
+      { name: 'Wallet Alignment', data: { post: true } },
+    ]) {
+      it(`lets ${request.name} ${JSON.stringify(request.data ?? {})} nest under the active span`, () => {
+        getConfigTrace()(request, () => undefined);
+
+        expect(trace).toHaveBeenCalledWith(
+          { ...request, allowActiveSpanFallback: true },
+          expect.any(Function),
+        );
+      });
+    }
+
+    // `alignAccounts()`, `discoverAccounts()` and `alignAccountsOf()` data.
+    for (const data of [{}, { discovery: true }, { groupIndex: 0 }]) {
+      it(`roots Wallet Alignment ${JSON.stringify(data)} started outside a group creation`, () => {
+        const request = { name: 'Wallet Alignment', data };
+
+        getConfigTrace()(request, () => undefined);
+
+        expect(trace).toHaveBeenCalledWith(
+          { ...request, root: true },
+          expect.any(Function),
+        );
+      });
+    }
+
+    it('roots other multichain account traces', () => {
+      MultichainAccountServiceInit(buildInitRequestMock());
+      const { trace: configTrace } = multichainAccountServiceClassMock.mock
+        .calls[0][0].config as {
+        trace: (request: { name: string }, fn: () => void) => void;
+      };
+
+      configTrace(
+        { name: 'Wallet Create Multichain Account Group' },
+        () => undefined,
+      );
+
+      expect(trace).toHaveBeenCalledWith(
+        { name: 'Wallet Create Multichain Account Group' },
+        expect.any(Function),
       );
     });
   });

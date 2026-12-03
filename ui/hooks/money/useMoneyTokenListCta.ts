@@ -20,6 +20,7 @@ const LABEL_KEY = 'moneyGetApy';
 
 export type MoneyTokenListCta = {
   label: string;
+  isDisabled: boolean;
   isLoading: boolean;
   shouldShow: (token: TokenWithFiatAmount) => boolean;
   onClick: (token: TokenWithFiatAmount) => void;
@@ -51,7 +52,7 @@ export function useMoneyTokenListCta(
     enabled: isActive,
   });
   const hasPositiveApy = apyPercent !== undefined && apyPercent > 0;
-  const { initiateDeposit, isLoading } = useMoneyAccountDeposit();
+  const { initiateDeposit, isDisabled, isLoading } = useMoneyAccountDeposit();
   const { trackTokenButtonClicked } = useMoneyAnalytics({
     screenName: MoneyScreenName.WalletHome,
     componentName: MoneyComponentName.TokenListItemCta,
@@ -59,7 +60,7 @@ export function useMoneyTokenListCta(
 
   const onClick = useCallback(
     (token: TokenWithFiatAmount) => {
-      if (!apyPercentFormatted || isLoading) {
+      if (!apyPercentFormatted || isLoading || isDisabled) {
         return;
       }
 
@@ -82,11 +83,17 @@ export function useMoneyTokenListCta(
           address: token.address as Hex,
           chainId: token.chainId as Hex,
         },
+        ftueOrigin: {
+          kind: 'surface',
+          screenName: MoneyScreenName.WalletHome,
+          componentName: MoneyComponentName.TokenListItemCta,
+        },
       });
     },
     [
       apyPercentFormatted,
       initiateDeposit,
+      isDisabled,
       isLoading,
       tokens,
       trackTokenButtonClicked,
@@ -98,6 +105,7 @@ export function useMoneyTokenListCta(
       isActive && hasPositiveApy && apyPercentFormatted
         ? {
             label: t(LABEL_KEY, [apyPercentFormatted]),
+            isDisabled,
             isLoading,
             shouldShow: isEligible,
             onClick,
@@ -107,6 +115,7 @@ export function useMoneyTokenListCta(
       apyPercentFormatted,
       hasPositiveApy,
       isActive,
+      isDisabled,
       isEligible,
       isLoading,
       onClick,

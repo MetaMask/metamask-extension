@@ -211,10 +211,6 @@
   "fast": {
     "message": "Gyors"
   },
-  "fileImportFail": {
-    "message": "Nem működik a fájl importálása? Kattintson ide!",
-    "description": "Helps user import their account from a JSON file"
-  },
   "forgetDevice": {
     "message": "Felejtse el ezt az eszközt"
   },
@@ -223,9 +219,6 @@
   },
   "gasLimit": {
     "message": "Gáz határértéke"
-  },
-  "gasUsed": {
-    "message": "Használt gáz"
   },
   "general": {
     "message": "Általános"
@@ -347,9 +340,6 @@
   "newContract": {
     "message": "Új szerződés"
   },
-  "newPassword": {
-    "message": "Új jelszó (minimum 8 karakter)"
-  },
   "next": {
     "message": "Következő"
   },
@@ -389,10 +379,6 @@
   "passwordsDontMatch": {
     "message": "A jelszavak nem egyeznek"
   },
-  "pastePrivateKey": {
-    "message": "Illessze be ide a privát kulcs karakterláncát:",
-    "description": "For importing an account from a private key"
-  },
   "pending": {
     "message": "folyamatban"
   },
@@ -408,9 +394,6 @@
   "privateKey": {
     "message": "Privát kulcs",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Magánhálózat"
   },
   "readdToken": {
     "message": "Ezt a tokent a jövőben is hozzáadhatja, ha a fiókbeállítások menü „Token hozzáadása” elemére lép."
@@ -563,9 +546,6 @@
   "unapproved": {
     "message": "Jóvá nem hagyott"
   },
-  "units": {
-    "message": "egységek"
-  },
   "unknown": {
     "message": "Ismeretlen"
   },
@@ -577,9 +557,6 @@
   },
   "urlErrorMsg": {
     "message": "Az URI-hez szükség van a megfelelő HTTP/HTTPS előtagra."
-  },
-  "usedByClients": {
-    "message": "Számos különböző ügyfél használja"
   },
   "visitWebSite": {
     "message": "Látogass el weboldalunkra"

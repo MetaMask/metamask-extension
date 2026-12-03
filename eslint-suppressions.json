@@ -67,7 +67,7 @@
   },
   ".github/scripts/collect-qa-stats.mts": {
     "@typescript-eslint/naming-convention": {
-      "count": 28
+      "count": 29
     },
     "no-plusplus": {
       "count": 3
@@ -292,19 +292,6 @@
       "count": 2
     }
   },
-  "ui/components/app/currency-input/currency-input.js": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "ui/components/app/modals/hold-to-reveal-modal/hold-to-reveal-modal.tsx": {
-    "react-hooks/static-components": {
-      "count": 1
-    }
-  },
   "ui/components/app/modals/multichain-accounts/intro-modal/multichain-account-intro-modal.container.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -323,6 +310,11 @@
   "ui/components/app/perps/hooks/usePerpsWithdrawNavigation.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-chart-content/build-perps-chart-price-lines.ts": {
+    "@metamask/design-tokens/color-no-hex": {
+      "count": 2
     }
   },
   "ui/components/app/product-safety/scam-questionnaire/useScamQuestionnaire.ts": {
@@ -352,11 +344,6 @@
   },
   "ui/components/app/toast-master/toast-master.js": {
     "react-hooks/purity": {
-      "count": 1
-    }
-  },
-  "ui/components/app/wallet-overview/aggregated-percentage-overview-cross-chains.tsx": {
-    "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
@@ -418,11 +405,6 @@
   "ui/components/ui/form-combo-field/form-combo-field.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 3
-    }
-  },
-  "ui/components/ui/jazzicon/jazzicon.component.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 2
     }
   },
   "ui/components/ui/popover/popover.component.js": {
@@ -522,16 +504,6 @@
   },
   "ui/hooks/perps/usePerpsMeasurement.ts": {
     "react-hooks/purity": {
-      "count": 1
-    }
-  },
-  "ui/hooks/rewards/useOptIn.ts": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 1
-    }
-  },
-  "ui/hooks/rewards/useVipTier.ts": {
-    "react-hooks/preserve-manual-memoization": {
       "count": 1
     }
   },
@@ -771,11 +743,6 @@
       "count": 1
     }
   },
-  "ui/pages/confirmations/hooks/send/useSnapAmountOnInput.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/hooks/transactions/dapp-swap-comparison/useDappSwapComparisonInfo.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 3
@@ -791,22 +758,12 @@
       "count": 1
     }
   },
-  "ui/pages/confirmations/hooks/useAddEthereumChain.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/hooks/useCancelSpeedupInitialGas.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
   "ui/pages/confirmations/hooks/useDecodedSignatureMetrics.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "ui/pages/confirmations/hooks/useLedgerConnection.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
@@ -849,6 +806,16 @@
   "ui/pages/custom-token-import/custom-token-import.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 2
+    }
+  },
+  "ui/pages/defi/components/defi-details-list.tsx": {
+    "@metamask/design-tokens/color-no-hex": {
+      "count": 1
+    }
+  },
+  "ui/pages/defi/components/defi-details-page.tsx": {
+    "@metamask/design-tokens/color-no-hex": {
+      "count": 1
     }
   },
   "ui/pages/details/templates/bridge/swap-again-button.tsx": {
@@ -904,11 +871,6 @@
   "ui/pages/shield/transaction-shield/shield-banner-animation.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
-    }
-  },
-  "ui/pages/swaps/awaiting-signatures/awaiting-signatures.js": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
     }
   }
 }

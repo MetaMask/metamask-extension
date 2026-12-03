@@ -7,9 +7,6 @@
         "scripts": {
           "required": ["webpack", "webpack:clearcache", "postinstall"],
           "properties": {
-            "start:dev": {
-              "description": "Runs `yarn start` with the addition of react/redux backend devtool servers enabled."
-            },
             "webpack": {
               "type": "string",
               "description": "Builds the extension in \"dev\" mode. Run `yarn webpack --help` for usage information."
@@ -39,6 +36,10 @@
         "devDependencies": {
           "required": ["lavamoat"],
           "properties": {
+            "@metamask/foundryup": {
+              "type": "string",
+              "description": "Patched to extract with the tar@8 web-stream API, because foundryup@2.0.0 still depends on tar@7. See the `tar` resolution. TAR8-WORKAROUND: remove the patch once foundryup releases tar@8 support."
+            },
             "autoprefixer": {
               "description": "Used by our build systems to automatically add prefixes to CSS rules based on our browserslist."
             },
@@ -121,6 +122,18 @@
             "ts-mixer@npm:^6.0.3": {
               "type": "string",
               "description": "ts-mixer exports a `browser` field that points to the ESM version, but our build system can't process it. This resolution and patch file forces the CommonJS version to be used instead."
+            },
+            "tar": {
+              "type": "string",
+              "description": "Forces tar@8 to clear the tar advisories in `yarn audit`. @metamask/foundryup and node-gyp still depend on tar@7 and use its Node stream API, which tar@8 removed, so both are patched (TAR8-WORKAROUND, see the patches in .yarn/patches). Remove when both release tar@8 support: bump them, delete the three patches, the node-gyp resolutions and the patch: on @metamask/foundryup, then re-run yarn audit and yarn lavamoat:auto."
+            },
+            "node-gyp@npm:latest": {
+              "type": "string",
+              "description": "Patched node-gyp 13.1.0 so its header download extracts with the tar@8 web-stream API. TAR8-WORKAROUND, see the `tar` resolution."
+            },
+            "node-gyp@npm:^12.1.0": {
+              "type": "string",
+              "description": "Patched node-gyp 12.4.0 so its header download extracts with the tar@8 web-stream API. TAR8-WORKAROUND, see the `tar` resolution."
             }
           }
         }

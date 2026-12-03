@@ -5,6 +5,11 @@ const { Builder } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const { ThenableWebDriver } = require('selenium-webdriver'); // eslint-disable-line no-unused-vars -- this is imported for JSDoc
 const { isHeadless } = require('../../helpers/env');
+const {
+  CONSTRAINED_WINDOW_SIZE,
+  DEFAULT_WINDOW_SIZE,
+} = require('./window-size');
+const { getExtensionDir } = require('./extension-dir');
 
 /**
  * Determine the appropriate proxy server value to use
@@ -31,7 +36,6 @@ class ChromeDriver {
     constrainWindowSize,
     port,
     proxyPort,
-    isBenchmark = false,
   }) {
     const args = [
       `--proxy-server=${getProxyServer(proxyPort)}`, // Set proxy in the way that doesn't interfere with Selenium Manager
@@ -43,16 +47,12 @@ class ChromeDriver {
       '--enable-unsafe-extension-debugging', // Allow reloading extensions at runtime without developer mode
     ];
 
-    if (isBenchmark) {
-      args.push('--js-flags=--expose-gc');
-    }
-
     if (process.env.MULTIPROVIDER) {
       args.push(
         `load-extension=${process.cwd()}/dist/chrome,${process.cwd()}/dist/chrome2`,
       );
     } else {
-      args.push(`load-extension=${process.cwd()}/dist/chrome`);
+      args.push(`load-extension=${getExtensionDir('chrome')}`);
     }
 
     // When "responsive" is enabled, open dev tools to force a smaller viewport
@@ -61,8 +61,11 @@ class ChromeDriver {
       args.push('--auto-open-devtools-for-tabs');
     }
 
-    if (constrainWindowSize && !isHeadless('SELENIUM')) {
-      args.push('--window-size=320,600');
+    if (!isHeadless('SELENIUM') && !responsive) {
+      const { width, height } = constrainWindowSize
+        ? CONSTRAINED_WINDOW_SIZE
+        : DEFAULT_WINDOW_SIZE;
+      args.push(`--window-size=${width},${height}`);
     }
 
     args.push('--log-level=3');
@@ -127,17 +130,26 @@ class ChromeDriver {
     // lookup, etc.).  Without this, a partial failure orphans the browser.
     try {
       // The default window size in headless mode is tiny.
-      // We increase it to reduce the chance of buttons being hidden behind toasts.
+      // We increase it to reduce the chance of buttons being hidden behind toasts,
+      // and so the viewport is wide enough for the wide screen design to apply
+      // whenever its feature flag is on.
       if (isHeadless('SELENIUM')) {
         await driver
           .manage()
           .window()
-          .setRect({ width: constrainWindowSize ? 320 : 800, height: 1080 });
+          .setRect({
+            width: constrainWindowSize
+              ? CONSTRAINED_WINDOW_SIZE.width
+              : DEFAULT_WINDOW_SIZE.width,
+            height: DEFAULT_WINDOW_SIZE.height,
+          });
       }
 
       // When the manifest has a `key`, the extension ID is deterministic and can
       // be computed locally — skipping the chrome://extensions round-trip (~880ms).
-      let extensionId = ChromeDriver._computeExtensionId('dist/chrome');
+      let extensionId = ChromeDriver._computeExtensionId(
+        getExtensionDir('chrome'),
+      );
       if (!extensionId) {
         const chromeDriver = new ChromeDriver(driver);
         extensionId = await chromeDriver.getExtensionIdByName('MetaMask');

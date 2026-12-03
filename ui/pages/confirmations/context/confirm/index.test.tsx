@@ -14,12 +14,13 @@ const mockNavigate = jest.fn();
 
 let mockWindowSearch = '';
 let mockLocationKey = 'test';
+let mockRouteParams: { id?: string } = {};
 
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
   useSearchParams: () => [new URLSearchParams(mockWindowSearch), jest.fn()],
-  useParams: () => ({}),
+  useParams: () => mockRouteParams,
   useLocation: () => ({
     pathname: '/confirm-transaction',
     search: mockWindowSearch,
@@ -78,6 +79,7 @@ describe('ConfirmContextProvider', () => {
     jest.clearAllMocks();
     mockWindowSearch = '';
     mockLocationKey = 'test';
+    mockRouteParams = {};
     window.history.replaceState({}, '', '/');
     mockCurrentConfirmation = { id: 'test-id', type: 'transaction' };
   });
@@ -150,6 +152,66 @@ describe('ConfirmContextProvider', () => {
 
     expect(mockNavigate).toHaveBeenCalledWith('/perps/trade/BTC', {
       replace: true,
+    });
+  });
+
+  describe('goToAfterSubmit', () => {
+    const GO_TO_AFTER_SUBMIT = '/perps/trade/BTC';
+
+    beforeEach(() => {
+      mockWindowSearch = `?goToAfterSubmit=${GO_TO_AFTER_SUBMIT}`;
+      window.history.replaceState({}, '', `/${mockWindowSearch}`);
+      mockRouteParams = { id: 'confirmation-a' };
+      mockCurrentConfirmation = { id: 'confirmation-a', type: 'transaction' };
+    });
+
+    it('navigates to goToAfterSubmit when the owning confirmation is removed', () => {
+      const store = createStore();
+      const { rerender } = renderContextProvider(store);
+
+      mockCurrentConfirmation = undefined;
+      rerender();
+
+      expect(mockNavigate).toHaveBeenCalledWith(GO_TO_AFTER_SUBMIT, {
+        replace: true,
+      });
+    });
+
+    it('navigates to goToAfterSubmit when the confirmation loads after the provider mounts', () => {
+      mockCurrentConfirmation = undefined;
+      const store = createStore();
+      const { rerender } = renderContextProvider(store);
+
+      mockCurrentConfirmation = { id: 'confirmation-a', type: 'transaction' };
+      rerender();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      mockCurrentConfirmation = undefined;
+      rerender();
+
+      expect(mockNavigate).toHaveBeenCalledWith(GO_TO_AFTER_SUBMIT, {
+        replace: true,
+      });
+    });
+
+    it('does not use goToAfterSubmit when a different confirmation is removed', () => {
+      const store = createStore();
+      const { rerender } = renderContextProvider(store);
+
+      mockRouteParams = { id: 'confirmation-b' };
+      mockCurrentConfirmation = { id: 'confirmation-b', type: 'transaction' };
+      mockWindowSearch = '';
+      window.history.replaceState({}, '', '/');
+      rerender();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      mockCurrentConfirmation = undefined;
+      rerender();
+
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+      expect(mockNavigate).toHaveBeenCalledWith(DEFAULT_ROUTE, {
+        replace: true,
+      });
     });
   });
 

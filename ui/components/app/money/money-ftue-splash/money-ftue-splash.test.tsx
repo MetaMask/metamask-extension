@@ -14,6 +14,12 @@ import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../../hooks/money/useMoneyAnalytics.mock';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyVaultApy } from '../../../../hooks/money/useMoneyVaultApy';
+import {
+  MoneyButtonIntent,
+  MoneyButtonType,
+  MoneyComponentName,
+  MoneyScreenName,
+} from '../../../../pages/money/constants/money-events';
 import { setMoneyFtueSeen } from '../../../../store/actions';
 import {
   MONEY_FTUE_SPLASH_CLOSE_BUTTON_TEST_ID,
@@ -79,6 +85,13 @@ const createState = (
   moneyFtue: {
     isOpen: true,
     source: pendingDeposit ? 'deposit' : 'moneyHome',
+    origin: pendingDeposit
+      ? {
+          kind: 'surface',
+          screenName: MoneyScreenName.WalletHome,
+          componentName: MoneyComponentName.TokenListItemCta,
+        }
+      : { kind: 'surface', screenName: MoneyScreenName.MoneyHome },
     pendingDeposit,
     acknowledged: false,
   },
@@ -109,6 +122,8 @@ describe('MoneyFtueSplash', () => {
     } as unknown as ReturnType<typeof useMoneyVaultApy>);
     mockUseMoneyAccountDeposit.mockReturnValue({
       initiateDeposit: mockInitiateDeposit,
+      isDisabled: false,
+      isLifecycleLoading: false,
       isLoading: false,
     });
     mockUseMoneyAnalytics.mockReturnValue(mockMoneyAnalytics);
@@ -257,7 +272,22 @@ describe('MoneyFtueSplash', () => {
     expect(headline).not.toHaveClass('text-s-display-md');
   });
 
-  it('marks the splash seen and continues the pending deposit from the CTA', () => {
+  it('tracks the splash view with its origin', () => {
+    renderSplash();
+
+    expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
+      screenName: MoneyScreenName.MoneyFtue,
+      componentName: MoneyComponentName.FtueSplash,
+      origin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
+        componentName: MoneyComponentName.TokenListItemCta,
+      },
+    });
+    expect(mockMoneyAnalytics.trackScreenViewed).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the splash seen, tracks the CTA and continues the pending deposit', () => {
     const { store } = renderSplash();
 
     fireEvent.click(
@@ -266,6 +296,13 @@ describe('MoneyFtueSplash', () => {
 
     expect(mockSetMoneyFtueSeen).toHaveBeenCalledWith(true);
     expect(store.getState().moneyFtue.isOpen).toBe(false);
+    expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
+      buttonType: MoneyButtonType.Text,
+      buttonIntent: MoneyButtonIntent.AddMoney,
+      componentName: MoneyComponentName.FtueSplash,
+      labelKey: 'moneyFtueStartEarning',
+      redirectTarget: MoneyScreenName.MoneyDeposit,
+    });
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       preferredPaymentToken: PREFERRED_PAYMENT_TOKEN,
       intent: 'addMusd',
@@ -273,18 +310,31 @@ describe('MoneyFtueSplash', () => {
     });
   });
 
-  it('marks the splash seen and continues the pending deposit from the close button', () => {
+  it('marks the splash seen, tracks the dismiss and cancels the pending deposit from the close button', () => {
     const { store } = renderSplash();
 
     fireEvent.click(screen.getByTestId(MONEY_FTUE_SPLASH_CLOSE_BUTTON_TEST_ID));
 
     expect(mockSetMoneyFtueSeen).toHaveBeenCalledWith(true);
     expect(store.getState().moneyFtue.isOpen).toBe(false);
-    expect(mockInitiateDeposit).toHaveBeenCalledWith({
-      preferredPaymentToken: PREFERRED_PAYMENT_TOKEN,
-      intent: 'addMusd',
-      skipFtue: true,
+    expect(mockInitiateDeposit).not.toHaveBeenCalled();
+    expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
+      buttonType: MoneyButtonType.Icon,
+      buttonIntent: MoneyButtonIntent.Dismiss,
+      componentName: MoneyComponentName.FtueSplash,
+      redirectTarget: MoneyScreenName.WalletHome,
     });
+  });
+
+  it('closes the Money-tab splash with the close button and navigates to Money home', () => {
+    const { store } = renderSplash(null);
+
+    fireEvent.click(screen.getByTestId(MONEY_FTUE_SPLASH_CLOSE_BUTTON_TEST_ID));
+
+    expect(mockSetMoneyFtueSeen).toHaveBeenCalledWith(true);
+    expect(store.getState().moneyFtue.isOpen).toBe(false);
+    expect(mockInitiateDeposit).not.toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith(MONEY_HOME_ROUTE);
   });
 
   it('continues an option-less deposit after acknowledgement', () => {
