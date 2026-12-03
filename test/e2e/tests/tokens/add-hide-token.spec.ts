@@ -47,8 +47,8 @@ function mockCommonApis(mockServer: Mockttp) {
         ],
         partialSupport: [],
       }),
-    tokenSupportedNetworks.mockRaw(mockServer, supportedNetworks),
-    tokensSupportedNetworks.mockRaw(mockServer, supportedNetworks),
+    tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensSupportedNetworks.mock(mockServer, supportedNetworks),
     tokensV3Assets
       .rule(mockServer)
       .always()

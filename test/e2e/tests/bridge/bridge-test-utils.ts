@@ -14,13 +14,14 @@ import {
 import { formatAmount } from '../../../../shared/lib/format-amount';
 import { emptyHtmlPage, MOCK_SUGGESTED_GAS_FEES } from '../../mock-e2e';
 import {
+  bridgeAggregatorMetadataLinea,
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
-  bridgeAggregatorMetadataLinea,
   bridgeGetTxStatus,
   bridgeTokensLinea,
   gasPrices,
   priceV3Spot,
+  tokenList,
   txSentinelBatchStatus,
   txSentinelGetFees,
   txSentinelNetwork,
@@ -211,59 +212,29 @@ async function mockTopAssetsBase(mockServer: Mockttp) {
 }
 
 async function mockTokensBase(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/8453(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_BASE,
-      };
-    });
+  return await tokenList.mock(mockServer, MOCK_TOKENS_BASE, { chainId: 8453 });
 }
 
 async function mockTokensMonad(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/143(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_MONAD,
-      };
-    });
+  return await tokenList.mock(mockServer, MOCK_TOKENS_MONAD, { chainId: 143 });
 }
 
 async function mockTokensEthereum(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/1(\?.*)?$/u)
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_ETHEREUM,
-      };
-    });
+  return await tokenList.mockRaw(mockServer, MOCK_TOKENS_ETHEREUM, {
+    chainId: 1,
+  });
 }
 
 async function mockTokensLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/59144(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_LINEA,
-      };
-    });
+  return await tokenList.mockRaw(mockServer, MOCK_TOKENS_LINEA, {
+    chainId: 59144,
+  });
 }
 
 async function mockTokensArbitrum(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/42161(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_ARBITRUM,
-      };
-    });
+  return await tokenList.mock(mockServer, MOCK_TOKENS_ARBITRUM, {
+    chainId: 42161,
+  });
 }
 
 async function mockGetTokenArbitrum(mockServer: Mockttp) {

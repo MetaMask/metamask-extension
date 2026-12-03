@@ -46,7 +46,7 @@ export const mockTokensV2SupportedNetworks = async (mockServer: Mockttp) => {
 
   return Promise.all(
     [tokenSupportedNetworks, tokensSupportedNetworks].map((endpoint) =>
-      endpoint.mockRaw(mockServer, supportedNetworks),
+      endpoint.mock(mockServer, supportedNetworks),
     ),
   );
 };

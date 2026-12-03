@@ -382,6 +382,6 @@ async function mockTokensSupportedNetworks(mockServer: MockttpServer) {
     partialSupport: [],
   };
 
-  await tokenSupportedNetworks.mockRaw(mockServer, supportedNetworks);
-  await tokensSupportedNetworks.mockRaw(mockServer, supportedNetworks);
+  await tokenSupportedNetworks.mock(mockServer, supportedNetworks);
+  await tokensSupportedNetworks.mock(mockServer, supportedNetworks);
 }

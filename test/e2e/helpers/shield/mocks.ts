@@ -1078,7 +1078,7 @@ export class ShieldMockttpService {
       .thenJson(200, ['0x1', '0x89', '0x38', '0xa', '0xa4b1']);
 
     // Mock gas prices endpoint for mainnet
-    await suggestedGasFees.mockRaw(
+    await suggestedGasFees.mock(
       server,
       {
         low: {

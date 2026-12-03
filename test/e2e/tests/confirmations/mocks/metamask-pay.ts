@@ -186,10 +186,9 @@ async function mockGasApis(server: Mockttp): Promise<void> {
     }));
 
   for (const chainIdDecimal of [1, MONAD_CHAIN_ID_DECIMAL]) {
-    await suggestedGasFees
-      .rule(server, { chainId: chainIdDecimal })
-      .always()
-      .thenCallback(() => ({ statusCode: 200, json: SUGGESTED_GAS_FEES }));
+    await suggestedGasFees.mock(server, SUGGESTED_GAS_FEES, {
+      chainId: chainIdDecimal,
+    });
   }
 }
 

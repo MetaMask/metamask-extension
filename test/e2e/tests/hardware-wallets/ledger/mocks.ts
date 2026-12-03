@@ -350,14 +350,14 @@ async function mockSwapAggregatorMetadata(mockServer: MockttpServer) {
 
 // Mock swap gas prices API
 async function mockSwapGasPrices(mockServer: MockttpServer) {
-  return await gasPrices.mockRaw(mockServer, GAS_PRICE_API_MOCK_RESULT, {
+  return await gasPrices.mock(mockServer, GAS_PRICE_API_MOCK_RESULT, {
     chainId: 1,
   });
 }
 
 // Mock suggested gas fees API for chainId 1337 (localhost)
 async function mockSuggestedGasFees(mockServer: MockttpServer) {
-  return await suggestedGasFees.mockRaw(
+  return await suggestedGasFees.mock(
     mockServer,
     {
       low: {
