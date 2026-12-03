@@ -4686,6 +4686,12 @@ describe('LegacyBackgroundApiService', () => {
           'AppStateController:setPasskeyAutoUnlockSuppressed',
           true,
         );
+        const calledActions = callSpy.mock.calls.map(([action]) => action);
+        expect(
+          calledActions.indexOf(
+            'AppStateController:setPasskeyAutoUnlockSuppressed',
+          ),
+        ).toBeLessThan(calledActions.indexOf('KeyringController:setLocked'));
         expect(callSpy).not.toHaveBeenCalledWith(
           'SeedlessOnboardingController:setLocked',
         );
@@ -4790,6 +4796,10 @@ describe('LegacyBackgroundApiService', () => {
           'KeyringController:setLocked',
           jest.fn().mockRejectedValue(error),
         );
+        rootMessenger.registerActionHandler(
+          'AppStateController:setPasskeyAutoUnlockSuppressed',
+          jest.fn(),
+        );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
 
@@ -4797,10 +4807,15 @@ describe('LegacyBackgroundApiService', () => {
           rootMessenger.call('LegacyBackgroundApiService:setLocked'),
         ).rejects.toThrow(error);
 
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'AppStateController:setPasskeyAutoUnlockSuppressed',
-          true,
+        // The suppression raised before locking is released when locking fails.
+        const suppressionCalls = callSpy.mock.calls.filter(
+          ([action]) =>
+            action === 'AppStateController:setPasskeyAutoUnlockSuppressed',
         );
+        expect(suppressionCalls).toStrictEqual([
+          ['AppStateController:setPasskeyAutoUnlockSuppressed', true],
+          ['AppStateController:setPasskeyAutoUnlockSuppressed', false],
+        ]);
       });
     });
   });

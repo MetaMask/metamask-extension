@@ -2762,6 +2762,13 @@ export class LegacyBackgroundApiService {
     await this.#messenger.call('MultichainAccountService:alignWallets');
   }
 
+  #clearPasskeyAutoUnlockSuppressedResetTimeout(): void {
+    if (this.#passkeyAutoUnlockSuppressedResetTimeoutId !== null) {
+      clearTimeout(this.#passkeyAutoUnlockSuppressedResetTimeoutId);
+      this.#passkeyAutoUnlockSuppressedResetTimeoutId = null;
+    }
+  }
+
   /**
    * Locks MetaMask
    *
@@ -2784,6 +2791,13 @@ export class LegacyBackgroundApiService {
       }
 
       try {
+        // Suppress auto passkey unlock (cross-surface) before locking.
+        this.#clearPasskeyAutoUnlockSuppressedResetTimeout();
+        this.#messenger.call(
+          'AppStateController:setPasskeyAutoUnlockSuppressed',
+          true,
+        );
+
         if (isSocialLoginFlow) {
           await this.#messenger.call('SeedlessOnboardingController:setLocked');
         }
@@ -2802,15 +2816,7 @@ export class LegacyBackgroundApiService {
           this.#messenger.call('AuthenticationController:performSignOut');
         }
 
-        // After lock, suppress auto passkey unlock briefly (cross-surface), then clear.
-        if (this.#passkeyAutoUnlockSuppressedResetTimeoutId !== null) {
-          clearTimeout(this.#passkeyAutoUnlockSuppressedResetTimeoutId);
-          this.#passkeyAutoUnlockSuppressedResetTimeoutId = null;
-        }
-        this.#messenger.call(
-          'AppStateController:setPasskeyAutoUnlockSuppressed',
-          true,
-        );
+        // After lock, keep the suppression briefly (cross-surface), then clear.
         this.#passkeyAutoUnlockSuppressedResetTimeoutId = setTimeout(() => {
           this.#passkeyAutoUnlockSuppressedResetTimeoutId = null;
           this.#messenger.call(
@@ -2820,6 +2826,11 @@ export class LegacyBackgroundApiService {
         }, PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS);
       } catch (error) {
         log.error('Error setting locked state', error);
+        this.#clearPasskeyAutoUnlockSuppressedResetTimeout();
+        this.#messenger.call(
+          'AppStateController:setPasskeyAutoUnlockSuppressed',
+          false,
+        );
         throw error;
       } finally {
         if (releaseLock) {
