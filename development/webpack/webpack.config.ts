@@ -406,6 +406,7 @@ const isChunkableInitial = (chunk: Chunk) =>
   manifestPlugin.canBeChunked(chunk) && chunk.canBeInitial();
 const isChunkableAsync = (chunk: Chunk) =>
   manifestPlugin.canBeChunked(chunk) && !chunk.canBeInitial();
+const vendorNames = new Map<string, string>();
 
 const threadLoader = getThreadLoader(args);
 const reactCompiler = getReactCompilerLoader({
@@ -708,11 +709,22 @@ const config = {
         vendor: {
           // js/mjs files in node_modules or subdirectories of node_modules
           test: /[\\/]node_modules[\\/].*?\.m?js$/u,
-          name: (_module, chunks) =>
-            `vendor-${chunks
-              .map((chunk) => chunk.name ?? chunk.id)
-              .sort()
-              .join('~')}`,
+          name: (_module, chunks) => {
+            const key = JSON.stringify(
+              chunks.map((chunk) => chunk.name ?? chunk.id).sort(),
+            );
+            let name = vendorNames.get(key);
+            if (name === undefined) {
+              const hash = webpackApi.util
+                .createHash('sha256')
+                .update(key)
+                .digest('hex')
+                .slice(0, 16);
+              name = `vendor-${hash}`;
+              vendorNames.set(key, name);
+            }
+            return name;
+          },
           chunks: isChunkableInitial,
         },
         asyncJs: {
