@@ -33,6 +33,7 @@ import {
 } from '@metamask/notification-services-controller/notification-services';
 import { MockttpNotificationTriggerServer } from '../../helpers/notifications/mock-notification-trigger-server';
 import { DEFAULT_FIXTURE_ACCOUNT } from '../../constants';
+import { contentfulBanners } from '../../mock-response-data/api-responses';
 
 type MockResponse = {
   url: string | RegExp;
@@ -136,7 +137,7 @@ if (firstFeatureAnnouncementItem) {
 
 const mockFeatureAnnouncementResponse = {
   ...getMockFeatureAnnouncementResponse(),
-  url: /^https:\/\/cdn\.contentful\.com\/.*$/u,
+  url: contentfulBanners.url,
   response: mockFeatureAnnouncementContent,
 };
 
