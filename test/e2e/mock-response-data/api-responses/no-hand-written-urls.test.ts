@@ -61,6 +61,12 @@ const DEFINED_ENDPOINT_EXCEPTIONS: DefinedEndpointException[] = [
       'Owned by @MetaMask/core-platform, which this migration does not involve; move it to tokensSupportedNetworks.rule() with that team.',
   },
   {
+    file: 'test/e2e/tests/notifications/mocks.ts',
+    endpoint: 'https://cdn.contentful.com/.*',
+    reason:
+      'Serves productAnnouncement from cdn only; contentfulBanners.url also matches preview.contentful.com, so the promotionalBanner request would get this body.',
+  },
+  {
     file: 'test/e2e/tests/solana/common-solana.ts',
     endpoint: 'https://price.api.cx.metamask.io/v[1-9]/spot-prices',
     reason:
