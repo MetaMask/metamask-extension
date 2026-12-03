@@ -333,6 +333,7 @@ Running the full workflow on GitHub Actions can take 30 minutes or more, but the
 
 Whenever you change dependencies (adding, removing, or updating, either in `package.json` or `yarn.lock`), there are various files that must be kept up-to-date.
 
+- Explain any non-obvious entry you add (a resolution, a patch, a pinned version) in `.vscode/package.json-schema.json`. `package.json` has no comments, so that schema is where entries are documented; VS Code shows each description on hover.
 - `yarn.lock`:
   - Run `yarn` again after your changes to ensure `yarn.lock` has been properly updated.
   - Run `yarn lint:lockfile:dedupe:fix` to remove duplicate dependencies from the lockfile.
