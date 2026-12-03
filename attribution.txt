@@ -19642,7 +19642,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ******************************
 
 @lavamoat/aa
-5.0.1 <>
+5.0.2 <https://github.com/LavaMoat/LavaMoat>
 The MIT License (MIT)
 
 Copyright (c) 2020 Consensys Software
@@ -19657,7 +19657,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ******************************
 
 lavamoat-core
-19.0.1 <https://github.com/LavaMoat/lavamoat>
+19.0.2 <https://github.com/LavaMoat/lavamoat>
 The MIT License (MIT)
 
 Copyright (c) 2020 Consensys Software
@@ -19716,7 +19716,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ******************************
 
 lavamoat-tofu
-9.1.0 <https://github.com/LavaMoat/lavamoat>
+9.1.1 <https://github.com/LavaMoat/lavamoat>
 The MIT License (MIT)
 
 Copyright (c) 2020 Consensys Software
@@ -19731,14 +19731,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ******************************
 
 @lavamoat/types
-2.0.0 <https://github.com/LavaMoat/lavamoat>
+2.0.1 <https://github.com/LavaMoat/lavamoat>
 license: MIT
 authors: boneskull
 
 ******************************
 
 @lavamoat/webpack
-3.0.1 <https://github.com/LavaMoat/lavamoat>
+3.0.2 <https://github.com/LavaMoat/lavamoat>
 The MIT License (MIT)
 
 Copyright (c) 2020 Consensys Software
