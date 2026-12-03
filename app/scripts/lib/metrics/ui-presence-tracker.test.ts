@@ -1,61 +1,49 @@
+import {
+  ENVIRONMENT_TYPE_FULLSCREEN,
+  ENVIRONMENT_TYPE_NOTIFICATION,
+  ENVIRONMENT_TYPE_POPUP,
+  ENVIRONMENT_TYPE_SIDEPANEL,
+} from '../../../../shared/constants/app';
+import type { PortSession } from '../startup/port-sessions';
 import { createUiPresenceTracker } from './ui-presence-tracker';
 
 describe('createUiPresenceTracker', () => {
-  it('isAnyUiOpen returns true when popup is open', () => {
-    const tracker = createUiPresenceTracker({
-      getOpenMetamaskTabsIDs: () => ({}),
-      getOpenPopupCount: () => 1,
-      getOpenSidePanelCount: () => 0,
-      getNotificationIsOpen: () => false,
-    });
+  it('ignores pending sessions and fullscreen connections without a tab', () => {
+    const tracker = createUiPresenceTracker([
+      {},
+      { ui: { environment: ENVIRONMENT_TYPE_FULLSCREEN } },
+    ]);
 
-    expect(tracker.isAnyUiOpen()).toBe(true);
-    expect(tracker.isClientOpen()).toBe(true);
+    expect(tracker.isClientOpen()).toBe(false);
   });
 
-  it('isAnyUiOpen uses fullscreen tab values, isClientOpen uses tab keys', () => {
-    const tracker = createUiPresenceTracker({
-      getOpenMetamaskTabsIDs: () => ({ 1: false }),
-      getOpenPopupCount: () => 0,
-      getOpenSidePanelCount: () => 0,
-      getNotificationIsOpen: () => false,
-    });
+  it('derives the counts from attached sessions', () => {
+    const tracker = createUiPresenceTracker([
+      { ui: { environment: ENVIRONMENT_TYPE_POPUP } },
+      { ui: { environment: ENVIRONMENT_TYPE_POPUP } },
+      { ui: { environment: ENVIRONMENT_TYPE_SIDEPANEL } },
+      { ui: { environment: ENVIRONMENT_TYPE_NOTIFICATION } },
+      { ui: { environment: ENVIRONMENT_TYPE_FULLSCREEN, tabId: 9 } },
+    ]);
 
-    expect(tracker.isAnyUiOpen()).toBe(false);
-    expect(tracker.isClientOpen()).toBe(true);
+    expect(tracker.getOpenUiCounts()).toStrictEqual({
+      popupCount: 2,
+      notificationIsOpen: true,
+      fullscreenCount: 1,
+      sidePanelCount: 1,
+    });
   });
 
-  describe('getOpenUiCounts', () => {
-    it('maps existing presence counters into per-type counts', () => {
-      const tracker = createUiPresenceTracker({
-        getOpenMetamaskTabsIDs: () => ({ 1: true, 2: true, 3: false }),
-        getOpenPopupCount: () => 2,
-        getOpenSidePanelCount: () => 1,
-        getNotificationIsOpen: () => true,
-      });
+  it('keeps a fullscreen tab open when a superseded connection closes', () => {
+    const first = {
+      ui: { environment: ENVIRONMENT_TYPE_FULLSCREEN, tabId: 9 },
+    } satisfies Pick<PortSession, 'ui'>;
+    const replacement = { ui: { ...first.ui } };
+    const sessions = new Set([first, replacement]);
+    const tracker = createUiPresenceTracker(sessions);
 
-      expect(tracker.getOpenUiCounts()).toStrictEqual({
-        popupCount: 2,
-        notificationIsOpen: true,
-        fullscreenCount: 2,
-        sidePanelCount: 1,
-      });
-    });
-
-    it('reports zeros when no UI is open', () => {
-      const tracker = createUiPresenceTracker({
-        getOpenMetamaskTabsIDs: () => ({}),
-        getOpenPopupCount: () => 0,
-        getOpenSidePanelCount: () => 0,
-        getNotificationIsOpen: () => false,
-      });
-
-      expect(tracker.getOpenUiCounts()).toStrictEqual({
-        popupCount: 0,
-        notificationIsOpen: false,
-        fullscreenCount: 0,
-        sidePanelCount: 0,
-      });
-    });
+    expect(tracker.getOpenUiCounts().fullscreenCount).toBe(1);
+    sessions.delete(first);
+    expect(tracker.getOpenMetamaskTabsIds()).toStrictEqual({ 9: true });
   });
 });

@@ -9,6 +9,7 @@ import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import type { Backup } from '../../../../shared/lib/stores/persistence-manager';
 import { captureException } from '../../../../shared/lib/sentry';
 import { flushPromises } from '../../../../test/lib/timer-helpers';
+import { createPortSessions } from '../startup/port-sessions';
 import { trackVaultCorruptionEvent } from '../state-corruption/track-vault-corruption';
 import {
   CriticalErrorHandler,
@@ -74,13 +75,19 @@ function createMockPort(): chrome.runtime.Port {
   } as unknown as chrome.runtime.Port;
 }
 
+let registry: ReturnType<typeof createPortSessions>;
+
 function createConfig(
   overrides: Partial<RegisterPortForCriticalErrorConfig> = {},
-): RegisterPortForCriticalErrorConfig {
+): RegisterPortForCriticalErrorConfig & { port: chrome.runtime.Port } {
   const port = createMockPort();
   const getBackup = jest.fn().mockResolvedValue(null);
   const repairCallback = jest.fn().mockResolvedValue(true);
-  return { getBackup, port, repairCallback, ...overrides };
+  const session = registry.accept(port);
+  if (!session) {
+    throw new Error('Expected a live session');
+  }
+  return { getBackup, port, session, repairCallback, ...overrides };
 }
 
 function createRepairMessage({
@@ -124,62 +131,31 @@ describe('CriticalErrorHandler', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    handler = new CriticalErrorHandler();
+    registry = createPortSessions(jest.fn());
+    handler = new CriticalErrorHandler(registry.sessions);
   });
 
   describe('registerPortForCriticalError', () => {
-    it('adds port to connectedPorts and attaches message and disconnect listeners', () => {
-      const config = createConfig();
+    it('keeps recovery attached until state sync or disconnect', () => {
+      const { port, session, ...config } = createConfig();
+      handler.registerPortForCriticalError({ session, ...config });
 
-      handler.registerPortForCriticalError(config);
-
-      expect(handler.connectedPorts.has(config.port)).toBe(true);
-      expect(handler.connectedPorts.size).toBe(1);
-      expect(config.port.onMessage.addListener).toHaveBeenCalledTimes(2);
-      expect(config.port.onDisconnect.addListener).toHaveBeenCalledTimes(1);
+      expect(port.onMessage.addListener).toHaveBeenCalledTimes(1);
+      expect(session.recovery).toBeDefined();
+      expect(port.onDisconnect.addListener).toHaveBeenCalledTimes(1);
     });
 
-    it('rolls back an incomplete listener registration', () => {
-      const config = createConfig();
-      jest
-        .mocked(config.port.onDisconnect.addListener)
-        .mockImplementationOnce(() => {
-          throw new Error('Extension context invalidated.');
-        });
-
-      expect(() => handler.registerPortForCriticalError(config)).toThrow(
-        'Extension context invalidated.',
-      );
-
-      expect(handler.connectedPorts.size).toBe(0);
-      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe('removeListenersForPort', () => {
-    it('removes message listeners and deletes port from connectedPorts', () => {
+    it('cleans up once when the port disconnects before state sync', () => {
       const config = createConfig();
       handler.registerPortForCriticalError(config);
-
-      handler.removeListenersForPort(config.port);
-
-      expect(handler.connectedPorts.has(config.port)).toBe(false);
-      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(2);
-      expect(config.port.onDisconnect.removeListener).toHaveBeenCalledTimes(1);
-    });
-
-    it('disposes once when the port disconnects before state sync', () => {
-      const config = createConfig();
-      const dispose = handler.registerPortForCriticalError(config);
       const disconnect = jest.mocked(config.port.onDisconnect.addListener).mock
         .calls[0][0];
 
       disconnect(config.port);
-      dispose();
+      config.session.stopRecovery();
 
-      expect(handler.connectedPorts.size).toBe(0);
-      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(2);
-      expect(config.port.onDisconnect.removeListener).toHaveBeenCalledTimes(1);
+      expect(registry.sessions.size).toBe(0);
+      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -216,7 +192,9 @@ describe('CriticalErrorHandler', () => {
           repair_action: CriticalErrorRepairAction.Recover,
         },
       );
-      expect(handler.connectedPorts.size).toBe(0);
+      expect([...registry.sessions].some(({ recovery }) => recovery)).toBe(
+        false,
+      );
     });
 
     it('returns without restoring when the background backup has no vault', async () => {
@@ -336,7 +314,9 @@ describe('CriticalErrorHandler', () => {
       expect(restoreCall.connectedPorts.has(config1.port)).toBe(true);
       expect(restoreCall.connectedPorts.has(config2.port)).toBe(true);
       expect(sharedRestore).toHaveBeenCalledTimes(1);
-      expect(handler.connectedPorts.size).toBe(0);
+      expect([...registry.sessions].some(({ recovery }) => recovery)).toBe(
+        false,
+      );
     });
 
     it('handles state corruption reset repair click through the shared repair callback', async () => {
@@ -402,7 +382,7 @@ describe('CriticalErrorHandler', () => {
       await flushPromises();
 
       expect(repairCallback).not.toHaveBeenCalled();
-      expect(handler.connectedPorts.has(config.port)).toBe(true);
+      expect(config.session.recovery).toBeDefined();
     });
   });
 

@@ -3,11 +3,7 @@
 import './scripts/load/bootstrap';
 import { APP_INIT_LIVENESS_METHOD } from '../shared/constants/ui-initialization';
 import { ExtensionLazyListener } from './scripts/lib/extension-lazy-listener/extension-lazy-listener';
-import {
-  createPortQueue,
-  isPortDisconnectedError,
-} from './scripts/lib/startup/port-queue';
-import type { StartupPortHandler } from './scripts/lib/startup/port-queue';
+import { createPortSessions } from './scripts/lib/startup/port-sessions';
 
 const { chrome } = globalThis;
 
@@ -33,8 +29,14 @@ const lazyListener = new ExtensionLazyListener(chrome, {
 // Set the lazy listener on globalThis.stateHooks so that other bundles can
 // access it.
 globalThis.stateHooks.lazyListener = lazyListener;
-const startupPorts = createPortQueue<StartupPortHandler>(console.error);
-globalThis.stateHooks.startupPorts = startupPorts;
+const portSessions = createPortSessions((error) => {
+  if (globalThis.sentry) {
+    globalThis.sentry.captureException(error);
+  } else {
+    console.error(error);
+  }
+});
+globalThis.stateHooks.portSessions = portSessions;
 
 let runImportScriptsInitiated = false;
 
@@ -69,22 +71,15 @@ chrome.runtime.onConnect.addListener((port) => {
     'MetaMask service worker: Received connection from port',
     port.name,
   );
-  try {
+  portSessions.accept(port, false, () =>
     port.postMessage({
-      data: {
-        method: APP_INIT_LIVENESS_METHOD,
-      },
+      data: { method: APP_INIT_LIVENESS_METHOD },
       name: 'app-init-liveness',
-    });
-    startupPorts.enqueue(port, (connect) => connect(port));
-  } catch (e) {
-    if (!isPortDisconnectedError(e)) {
-      console.error(e);
-    }
-  }
+    }),
+  );
 });
 chrome.runtime.onConnectExternal.addListener((port) => {
-  startupPorts.enqueue(port, (connect) => connect(port, true));
+  portSessions.accept(port, true);
 });
 
 /*

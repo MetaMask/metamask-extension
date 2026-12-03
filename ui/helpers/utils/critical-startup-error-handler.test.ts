@@ -263,6 +263,48 @@ describe('CriticalStartupErrorHandler', () => {
   });
 
   describe('Full successful flow', () => {
+    it('keeps the current deadline when a later milestone arrives early', async () => {
+      const handler = new CriticalStartupErrorHandler(port, container);
+      handler.install();
+      await advanceTimersAndFlush(14_000);
+
+      port.simulateMessage({ data: { method: BACKGROUND_INITIALIZED_METHOD } });
+      expect(jest.getTimerCount()).toBe(1);
+      await advanceTimersAndFlush(1_000);
+
+      expect(mockDisplayCriticalErrorMessage).toHaveBeenCalledWith(
+        container,
+        'troubleStarting',
+        expect.objectContaining({
+          message: 'Background connection unresponsive',
+        }),
+        {
+          port,
+          criticalErrorType: CriticalErrorType.BackgroundConnectionTimeout,
+        },
+      );
+    });
+
+    it('does not restart the initialization timer when liveness repeats', async () => {
+      const handler = new CriticalStartupErrorHandler(port, container);
+      handler.install();
+      port.simulateMessage({ data: { method: BACKGROUND_LIVENESS_METHOD } });
+      await advanceTimersAndFlush(15_000);
+
+      port.simulateMessage({ data: { method: BACKGROUND_LIVENESS_METHOD } });
+      expect(jest.getTimerCount()).toBe(1);
+      await advanceTimersAndFlush(1_000);
+
+      expect(mockDisplayCriticalErrorMessage).toHaveBeenCalledWith(
+        container,
+        'troubleStarting',
+        expect.objectContaining({
+          message: 'Background initialization timeout',
+        }),
+        { port, criticalErrorType: CriticalErrorType.BackgroundInitTimeout },
+      );
+    });
+
     it('completes all three phases without error when all messages arrive in time', async () => {
       const handler = new CriticalStartupErrorHandler(port, container);
       handler.install();

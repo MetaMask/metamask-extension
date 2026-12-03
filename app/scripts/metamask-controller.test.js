@@ -3113,7 +3113,12 @@ describe('MetaMaskController', () => {
           cb(chunk);
         });
 
-        metamaskController.setupTrustedCommunication(streamTest, {});
+        const stopRecovery = jest.fn();
+        metamaskController.setupTrustedCommunication(
+          streamTest,
+          {},
+          stopRecovery,
+        );
 
         expect(metamaskController.setupControllerConnection).toHaveBeenCalled();
         expect(
@@ -3123,7 +3128,19 @@ describe('MetaMaskController', () => {
             _name: 'controller',
             _parent: expect.any(ObjectMultiplex),
           }),
+          stopRecovery,
         );
+      });
+
+      it('ends startup recovery when the trusted connection closes', async () => {
+        const stopRecovery = jest.fn();
+        const stream = createThroughStream((chunk, _, cb) => cb(chunk));
+        metamaskController.setupTrustedCommunication(stream, {}, stopRecovery);
+
+        stream.destroy();
+        await waitForAllPromises();
+
+        expect(stopRecovery).toHaveBeenCalledTimes(1);
       });
 
       describe('perps stream bridge wiring', () => {
