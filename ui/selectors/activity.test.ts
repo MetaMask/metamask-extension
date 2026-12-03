@@ -669,4 +669,55 @@ describe('selectLocalTransactions', () => {
       });
     });
   });
+
+  it('filters out legacy transactions with no top-level chainId', () => {
+    const selectedAddress =
+      typedMockState.metamask.internalAccounts.accounts[
+        typedMockState.metamask.internalAccounts.selectedAccount
+      ].address.toLowerCase();
+
+    const legacyTx = {
+      id: 'legacy-tx',
+      networkClientId: 'mainnet',
+      status: EvmTransactionStatus.confirmed,
+      time: 1,
+      type: EvmTransactionType.simpleSend,
+      txParams: {
+        from: selectedAddress,
+        to: selectedAddress,
+        nonce: '0x1',
+        value: '0x1',
+        chainId: '0x1',
+      },
+      metamaskNetworkId: '1',
+    } as unknown as TransactionMeta;
+
+    const normalTx = {
+      id: 'normal-tx',
+      chainId: '0x1',
+      networkClientId: 'mainnet',
+      status: EvmTransactionStatus.confirmed,
+      time: 2,
+      type: EvmTransactionType.simpleSend,
+      txParams: {
+        from: selectedAddress,
+        to: selectedAddress,
+        nonce: '0x2',
+        value: '0x2',
+        chainId: '0x1',
+      },
+    } as TransactionMeta;
+
+    const state = structuredClone(typedMockState) as MultichainAccountsState & {
+      metamask: { transactions?: TransactionMeta[] };
+    };
+    state.metamask.transactions = [legacyTx, normalTx];
+
+    const groups = selectLocalTransactions(
+      state as Parameters<typeof selectLocalTransactions>[0],
+    );
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].initialTransaction.id).toBe('normal-tx');
+  });
 });
