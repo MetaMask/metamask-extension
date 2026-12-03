@@ -14,10 +14,9 @@ function isServiceWorker() {
  * Custom Sentry transport: skip network when MetaMetrics is off. Event bodies are already
  * processed in {@link rewriteReport} via `beforeSend`.
  *
- * In the service worker, requests are sent without `keepalive`: Chrome rejects a share of
- * the service worker's `keepalive` requests with `TypeError: Failed to fetch`, under the
- * 64 KiB in-flight limit, and the SDK does not retry them, so the spans they carry are lost.
- * Pages keep the SDK's default, so a request can outlive a closing popup or side panel.
+ * The service worker sends without `keepalive`: Chrome refuses one past 64 KiB of in-flight
+ * `keepalive` bodies, counted until each body finishes, but the SDK's guard stops counting at
+ * `fetch()` resolution, so the worker's volume gets requests refused and their spans lost.
  *
  * @param options - Sentry transport options passed to {@link Sentry.makeFetchTransport}.
  */
