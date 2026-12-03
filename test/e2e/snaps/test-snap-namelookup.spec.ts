@@ -10,11 +10,7 @@ import { openTestSnapClickButtonAndInstall } from '../page-objects/flows/install
 import { mockLookupSnap } from '../mock-response-data/snaps/snap-binary-mocks';
 import SendPage from '../page-objects/pages/send/send-page';
 import { mockSpotPrices } from '../tests/tokens/utils/mocks';
-import {
-  tokenSupportedNetworks,
-  tokensSupportedNetworks,
-  tokensV3Assets,
-} from '../mock-response-data/api-responses';
+import { tokensV3Assets } from '../mock-response-data/api-responses';
 
 async function mockTokensApiSupportedNetworks(mockServer: Mockttp) {
   const supportedNetworks = {
@@ -23,8 +19,11 @@ async function mockTokensApiSupportedNetworks(mockServer: Mockttp) {
   };
 
   return Promise.all(
-    [tokenSupportedNetworks, tokensSupportedNetworks].map((endpoint) =>
-      endpoint.mockRaw(mockServer, supportedNetworks),
+    [
+      'https://token.api.cx.metamask.io/v2/supportedNetworks',
+      'https://tokens.api.cx.metamask.io/v2/supportedNetworks',
+    ].map((url) =>
+      mockServer.forGet(url).always().thenJson(200, supportedNetworks),
     ),
   );
 }
