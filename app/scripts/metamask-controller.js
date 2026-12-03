@@ -2684,21 +2684,11 @@ export default class MetamaskController extends EventEmitter {
    * array.
    */
   getPermittedAccounts(origin, scope) {
-    let caveat;
-    try {
-      caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch (err) {
-      if (err instanceof PermissionDoesNotExistError) {
-        // suppress expected error in case that the origin
-        // does not have the target permission yet
-        return [];
-      }
-      throw err;
-    }
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
 
     const ethAccounts = scope
       ? getEthAccountsForScope(caveat.value, scope)
@@ -2815,16 +2805,11 @@ export default class MetamaskController extends EventEmitter {
    * @param {string} origin - The origin to notify with the current account
    */
   notifyNonEVMAccountChangedForCurrentAccount(origin) {
-    let caip25Caveat;
-    try {
-      caip25Caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch {
-      // noop
-    }
+    const caip25Caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
     if (!caip25Caveat) {
       return;
     }
@@ -3765,24 +3750,8 @@ export default class MetamaskController extends EventEmitter {
         this.approvalController.addAndShowApprovalRequest.bind(
           this.approvalController,
         ),
-      getCaveat: ({ target, caveatType }) => {
-        try {
-          return this.permissionController.getCaveat(
-            origin,
-            target,
-            caveatType,
-          );
-        } catch (e) {
-          if (e instanceof PermissionDoesNotExistError) {
-            // suppress expected error in case that the origin
-            // does not have the target permission yet
-          } else {
-            throw e;
-          }
-        }
-
-        return undefined;
-      },
+      getCaveat: ({ target, caveatType }) =>
+        this.permissionController.getCaveat(origin, target, caveatType),
       requestPermittedChainsPermissionIncrementalForOrigin: (options) =>
         requestPermittedChainsPermissionIncremental({
           ...options,
