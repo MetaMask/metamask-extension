@@ -345,7 +345,7 @@ describe('AssetsControllerInit', () => {
   });
 
   describe('isBasicFunctionality function', () => {
-    it('returns true during onboarding', () => {
+    it('returns false during onboarding', () => {
       const requestMock = getInitRequestMock({ completedOnboarding: false });
       AssetsControllerInit(requestMock);
 
@@ -353,7 +353,7 @@ describe('AssetsControllerInit', () => {
       const isBasicFunctionality =
         constructorCall.isBasicFunctionality as () => boolean;
 
-      expect(isBasicFunctionality()).toBe(true);
+      expect(isBasicFunctionality()).toBe(false);
     });
 
     it('returns useExternalServices value after onboarding completes', () => {
@@ -408,7 +408,7 @@ describe('AssetsControllerInit', () => {
       expect(isBasicFunctionality()).toBe(true);
     });
 
-    it('reads useExternalServices when OnboardingController call throws', () => {
+    it('defaults to true when OnboardingController call throws', () => {
       const requestMock = getInitRequestMock();
       requestMock.initMessenger.call = jest
         .fn()
@@ -431,7 +431,7 @@ describe('AssetsControllerInit', () => {
       const isBasicFunctionality =
         constructorCall.isBasicFunctionality as () => boolean;
 
-      expect(isBasicFunctionality()).toBe(false);
+      expect(isBasicFunctionality()).toBe(true);
     });
 
     it('defaults to true when useExternalServices is absent from preferences state', () => {
@@ -823,7 +823,7 @@ describe('AssetsControllerInit', () => {
       expect(onChange).toHaveBeenCalledWith(true);
     });
 
-    it('does not subscribe to OnboardingController state changes', () => {
+    it('calls onChange with isBasicFunctionality() when onboarding completes', () => {
       const { requestMock } = buildSubscribeTestSetup({
         completedOnboarding: true,
         useExternalServices: true,
@@ -838,9 +838,38 @@ describe('AssetsControllerInit', () => {
           onChange: (value: boolean) => void,
         ) => void;
 
-      subscribeToBasicFunctionalityChange(jest.fn());
+      const onChange = jest.fn();
+      subscribeToBasicFunctionalityChange(onChange);
 
-      expect(listeners['OnboardingController:stateChange']).toBeUndefined();
+      // Invoke the OnboardingController listener with completedOnboarding=true;
+      // the if-guard is satisfied so onChange receives isBasicFunctionality()=true.
+      listeners['OnboardingController:stateChange'](true);
+
+      expect(onChange).toHaveBeenCalledWith(true);
+    });
+
+    it('does not call onChange when OnboardingController stateChange fires with completedOnboarding=false', () => {
+      const { requestMock } = buildSubscribeTestSetup({
+        completedOnboarding: false,
+        useExternalServices: true,
+      });
+      const listeners = captureSubscribeListeners(requestMock);
+
+      AssetsControllerInit(requestMock);
+
+      const constructorCall = jest.mocked(AssetsController).mock.calls[0][0];
+      const subscribeToBasicFunctionalityChange =
+        constructorCall.subscribeToBasicFunctionalityChange as (
+          onChange: (value: boolean) => void,
+        ) => void;
+
+      const onChange = jest.fn();
+      subscribeToBasicFunctionalityChange(onChange);
+
+      // The if (completedOnboarding) guard prevents onChange from being called.
+      listeners['OnboardingController:stateChange'](false);
+
+      expect(onChange).not.toHaveBeenCalled();
     });
 
     it('refreshes subscriptions when useTokenDetection changes and ignores unrelated preference changes', () => {
