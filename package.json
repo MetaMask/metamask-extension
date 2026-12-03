@@ -398,7 +398,7 @@
     "@metamask/authenticated-user-storage": "^4.2.0",
     "@metamask/base-controller": "^10.1.0",
     "@metamask/base-data-service": "^2.1.0",
-    "@metamask/bitcoin-wallet-snap": "^3.4.0",
+    "@metamask/bitcoin-wallet-snap": "^3.5.0",
     "@metamask/bitcoin-wallet-standard": "^1.1.0",
     "@metamask/braze-snap": "^0.1.0",
     "@metamask/bridge-controller": "^83.4.0",
