@@ -312,6 +312,11 @@
       "count": 1
     }
   },
+  "ui/components/app/perps/perps-chart-content/build-perps-chart-price-lines.ts": {
+    "@metamask/design-tokens/color-no-hex": {
+      "count": 2
+    }
+  },
   "ui/components/app/product-safety/scam-questionnaire/useScamQuestionnaire.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -499,16 +504,6 @@
   },
   "ui/hooks/perps/usePerpsMeasurement.ts": {
     "react-hooks/purity": {
-      "count": 1
-    }
-  },
-  "ui/hooks/rewards/useOptIn.ts": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 1
-    }
-  },
-  "ui/hooks/rewards/useVipTier.ts": {
-    "react-hooks/preserve-manual-memoization": {
       "count": 1
     }
   },
@@ -811,6 +806,16 @@
   "ui/pages/custom-token-import/custom-token-import.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 2
+    }
+  },
+  "ui/pages/defi/components/defi-details-list.tsx": {
+    "@metamask/design-tokens/color-no-hex": {
+      "count": 1
+    }
+  },
+  "ui/pages/defi/components/defi-details-page.tsx": {
+    "@metamask/design-tokens/color-no-hex": {
+      "count": 1
     }
   },
   "ui/pages/details/templates/bridge/swap-again-button.tsx": {

@@ -5592,7 +5592,7 @@
     "message": "Confirm with your device or password manager"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Saved to this device"
+    "message": "Saved to your password manager."
   },
   "mfaIntroTitle": {
     "message": "Set up 2-step verification"
@@ -5724,6 +5724,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "These methods add protection to Money account transactions and to recovering your wallet."
+  },
+  "mfaSettingsOn": {
+    "message": "On"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Your other methods only work in the MetaMask mobile app. Remove your email from there."
@@ -8949,10 +8952,6 @@
     "message": "Losers",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
   },
-  "perpsTotalAndAvailableToTradeOrWithdraw": {
-    "message": "$1 total, $2 available to trade or withdraw",
-    "description": "Tooltip shown when hovering the Hyperliquid Connection Bar balance. $1 is the formatted total account balance and $2 is the formatted amount available to trade or withdraw."
-  },
   "perpsTpslUpdateFailed": {
     "message": "Unable to update take profit/stop loss. Try again.",
     "description": "Shown when updating take profit or stop loss on a position fails"
@@ -9820,7 +9819,7 @@
     "message": "A token here reuses a symbol from another token you watch, this can be confusing or deceptive."
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "This key grants full control of your account for the associated chain. $1",
+    "message": "This key grants full control of your account for the associated chain. No website needs your Private Key to sign you in. $1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -9847,7 +9846,7 @@
     "message": "Text"
   },
   "revealSeedWordsWarning": {
-    "message": "Make sure nobody is looking at your screen. MetaMask Support will never ask for this."
+    "message": "Make sure nobody is looking at your screen. MetaMask Support will never ask for this. No website needs your Secret Recovery Phrase to sign you in."
   },
   "revealSensitiveContent": {
     "message": "Reveal sensitive content"
