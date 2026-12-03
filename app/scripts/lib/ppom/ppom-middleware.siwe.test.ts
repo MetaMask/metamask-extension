@@ -14,8 +14,13 @@ type Encoding = 'hex' | 'plaintext';
 
 const buildSiwePersonalSignRequest = (
   address: string,
-  { encoding = 'hex', origin = 'https://metamask.github.io' } = {} as {
+  {
+    encoding = 'hex',
+    method = 'personal_sign',
+    origin = 'https://metamask.github.io',
+  } = {} as {
     encoding?: Encoding;
+    method?: string;
     origin?: string;
   },
 ) => {
@@ -33,7 +38,7 @@ const buildSiwePersonalSignRequest = (
   ].join('\n');
 
   return {
-    method: 'personal_sign',
+    method,
     params: [
       encoding === 'hex' ? bytesToHex(stringToBytes(message)) : message,
       address,
@@ -109,4 +114,17 @@ describe('PPOMMiddleware SIWE exemption (real parser)', () => {
 
     expect(validateRequestWithPPOM).toHaveBeenCalledTimes(1);
   });
+
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each(['hex', 'plaintext'])(
+    'runs PPOM validation for a %s SIWE message sent with a method other than personal_sign',
+    async (encoding: Encoding) => {
+      await runMiddleware(CHECKSUMMED_ADDRESS, {
+        encoding,
+        method: 'eth_signTypedData_v4',
+      });
+
+      expect(validateRequestWithPPOM).toHaveBeenCalledTimes(1);
+    },
+  );
 });
