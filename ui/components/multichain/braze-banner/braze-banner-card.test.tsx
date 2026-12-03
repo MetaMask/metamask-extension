@@ -11,7 +11,7 @@ describe('BrazeBannerCard', () => {
   const props = {
     title: 'Welcome',
     body: 'Explore your wallet',
-    ctaLabel: 'Learn more',
+    ctaLabel: 'View campaign',
     imageUrl: null,
     onClick: jest.fn(),
     onDismiss: jest.fn(),
@@ -24,13 +24,13 @@ describe('BrazeBannerCard', () => {
 
     expect(screen.getByText('Welcome')).toBeInTheDocument();
     expect(screen.getByText('Explore your wallet')).toBeInTheDocument();
-    expect(screen.queryByText('Learn more')).not.toBeInTheDocument();
+    expect(screen.queryByText('View campaign')).not.toBeInTheDocument();
   });
 
   it('renders the CTA variant when no title exists', () => {
     render(<BrazeBannerCard {...props} title={null} />);
 
-    expect(screen.getByText('Learn more')).toBeInTheDocument();
+    expect(screen.getByText('View campaign')).toBeInTheDocument();
   });
 
   it('dismisses without clicking the campaign', () => {
@@ -73,7 +73,7 @@ describe('BrazeBannerCard', () => {
     render(<BrazeBannerCard {...props} title={null} onClick={undefined} />);
 
     expect(screen.getByTestId('braze-banner-action').tagName).toBe('DIV');
-    expect(screen.queryByText('Learn more')).not.toBeInTheDocument();
+    expect(screen.queryByText('View campaign')).not.toBeInTheDocument();
     expect(screen.getByTestId('braze-banner-dismiss')).not.toBeDisabled();
   });
 
