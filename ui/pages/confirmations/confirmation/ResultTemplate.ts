@@ -4,6 +4,7 @@ import {
   ErrorOptions,
   SuccessOptions,
 } from '@metamask/approval-controller';
+import { TextVariant } from '@metamask/design-system-react';
 import { IconName, IconSize } from '../../../components/component-library';
 import {
   FontWeight,
@@ -11,7 +12,6 @@ import {
   AlignItems,
   FlexDirection,
   JustifyContent,
-  TypographyVariant,
   TextAlign,
   IconColor,
   BackgroundColor,
@@ -120,9 +120,9 @@ export class ResultTemplate {
                 ? undefined
                 : {
                     key: 'title',
-                    element: 'Typography',
+                    element: 'Text',
                     props: {
-                      variant: TypographyVariant.H3,
+                      variant: TextVariant.HeadingMd,
                       fontWeight: FontWeight.Bold,
                     },
                     children:

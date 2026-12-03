@@ -360,11 +360,6 @@ export const AssetsControllerInit: MessengerClientInitFunction<
       balanceInterval: 30_000,
       detectionInterval: 180_000,
     },
-    // Accounts API defaults this to () => true. When detection is off, it
-    // returns balances only for tokens already in state.
-    accountsApiDataSourceConfig: {
-      tokenDetectionEnabled: () => safeGetTokenDetectionEnabled(initMessenger),
-    },
     priceDataSourceConfig: {
       pollInterval: 180_000,
     },
@@ -382,11 +377,6 @@ export const AssetsControllerInit: MessengerClientInitFunction<
         return false;
       }
     },
-    // TEMPORARY (ASSETS-3346): legacy state slices used to heal wiped `assetsInfo` metadata.
-    tempMigrateAssetsInfoMetadataAssets3346: () => ({
-      TokensController: persistedState.TokensController,
-      AccountsController: persistedState.AccountsController,
-    }),
     trace: createAssetsControllerTrace(initMessenger),
   });
 

@@ -1,11 +1,37 @@
 import React from 'react';
 import { Box, BoxFlexDirection, Skeleton } from '@metamask/design-system-react';
 
+type PerpsBalanceActionsSkeletonProps = {
+  variant?: 'default' | 'compact';
+};
+
 /**
  * PerpsBalanceActionsSkeleton component displays a loading skeleton for the balance actions
  * Matches the layout of PerpsMarketBalanceActions
+ *
+ * @param props
+ * @param props.variant
  */
-export const PerpsBalanceActionsSkeleton = () => {
+export const PerpsBalanceActionsSkeleton = ({
+  variant = 'default',
+}: PerpsBalanceActionsSkeletonProps) => {
+  if (variant === 'compact') {
+    return (
+      <Box
+        flexDirection={BoxFlexDirection.Column}
+        gap={2}
+        className="sm:max-w-sm w-full"
+        data-testid="perps-balance-actions-skeleton"
+      >
+        <Skeleton className="h-10 w-40" />
+        <Box flexDirection={BoxFlexDirection.Row} gap={3} className="w-full">
+          <Skeleton className="h-8 flex-1 rounded-full sm:w-24 sm:flex-none" />
+          <Skeleton className="h-8 flex-1 rounded-full sm:w-24 sm:flex-none" />
+        </Box>
+      </Box>
+    );
+  }
+
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
