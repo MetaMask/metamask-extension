@@ -44,6 +44,7 @@ import {
 import {
   priceV1ExchangeRates,
   priceV3Spot,
+  suggestedGasFees,
   txSentinelNetwork,
 } from '../../../mock-response-data/api-responses';
 
@@ -185,8 +186,8 @@ async function mockGasApis(server: Mockttp): Promise<void> {
     }));
 
   for (const chainIdDecimal of [1, MONAD_CHAIN_ID_DECIMAL]) {
-    await server
-      .forGet(`${GAS_API_BASE_URL}/networks/${chainIdDecimal}/suggestedGasFees`)
+    await suggestedGasFees
+      .rule(server, { chainId: chainIdDecimal })
       .always()
       .thenCallback(() => ({ statusCode: 200, json: SUGGESTED_GAS_FEES }));
   }

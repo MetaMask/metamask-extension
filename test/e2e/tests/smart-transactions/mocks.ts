@@ -7,6 +7,7 @@ import { mockServerJsonRpc } from '../ppom/mocks/mock-server-json-rpc';
 import { SSE_RESPONSE_HEADER } from '../bridge/constants';
 import { TX_SENTINEL_URL } from '../../../../shared/constants/transaction';
 import {
+  accountsTransactions,
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
   txSentinelBatchStatus,
@@ -1149,8 +1150,8 @@ const MOCK_ACCOUNTS_API_SWAP_TX = {
 export async function mockAccountsApiSwapTransaction(
   mockServer: MockttpServer,
 ): Promise<void> {
-  await mockServer
-    .forGet('https://accounts.api.cx.metamask.io/v5/multiaccount/transactions')
+  await accountsTransactions
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,

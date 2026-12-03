@@ -16,8 +16,10 @@ import {
 import {
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
+  chainidChains,
   gasPrices,
   priceV1ExchangeRates,
+  suggestedGasFees,
 } from '../../mock-response-data/api-responses';
 import { POWER_USER_PRICES } from './price-data';
 import { buildSseResponseBody } from './swap-mocks';
@@ -362,8 +364,8 @@ export function benchmarkPassThroughInterceptor(req: {
  */
 export function getCommonMocks(server: Mockttp): Promise<MockedEndpoint>[] {
   return [
-    server
-      .forGet('https://chainid.network/chains.json')
+    chainidChains
+      .rule(server)
       .always()
       .thenCallback(() => {
         return { statusCode: 200, json: chainsList };
@@ -1280,8 +1282,8 @@ export async function mockBenchmarkEndpoints(
   );
 
   endpoints.push(
-    await server
-      .forGet(/gas\.api\.cx\.metamask\.io\/networks\/\d+\/suggestedGasFees/u)
+    await suggestedGasFees
+      .rule(server)
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
       .thenCallback(delayedResponse(500, SUGGESTED_GAS_FEES)),

@@ -28,7 +28,9 @@ import {
   bridgeGetTokensSearch,
   gasPrices,
   priceV3Spot,
+  suggestedGasFees,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../mock-response-data/api-responses';
 import {
   AMOUNT_TOLERANCE,
@@ -362,12 +364,9 @@ async function mockGasApi(
   mockServer: Mockttp,
   network: MaxAmountNetwork,
 ): Promise<void> {
-  await mockServer
-    .forGet(
-      `${GAS_API_BASE_URL}/networks/${network.chainIdDecimal}/suggestedGasFees`,
-    )
-    .always()
-    .thenJson(200, SUGGESTED_GAS_FEES);
+  await suggestedGasFees.mockRaw(mockServer, SUGGESTED_GAS_FEES, {
+    chainId: network.chainIdDecimal,
+  });
   await gasPrices
     .rule(mockServer, { chainId: network.chainIdDecimal })
     .always()
@@ -494,10 +493,9 @@ async function mockSentinelNetwork(
   };
 
   await txSentinelNetwork.rule(mockServer).always().thenJson(200, flags);
-  await mockServer
-    .forGet(/https:\/\/tx-sentinel-[\w-]+\.api\.cx\.metamask\.io\/networks$/u)
-    .always()
-    .thenJson(200, { [String(network.chainIdDecimal)]: flags });
+  await txSentinelNetworks.mockRaw(mockServer, {
+    [String(network.chainIdDecimal)]: flags,
+  });
 }
 
 function rpcResult(

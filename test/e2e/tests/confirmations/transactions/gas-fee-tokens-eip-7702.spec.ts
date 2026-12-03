@@ -18,6 +18,8 @@ import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
 import {
   swapsFeatureFlags,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
   tokensV3Assets,
   txSentinelNetwork,
 } from '../../../mock-response-data/api-responses';
@@ -380,12 +382,6 @@ async function mockTokensSupportedNetworks(mockServer: MockttpServer) {
     partialSupport: [],
   };
 
-  await mockServer
-    .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-    .always()
-    .thenJson(200, supportedNetworks);
-  await mockServer
-    .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-    .always()
-    .thenJson(200, supportedNetworks);
+  await tokenSupportedNetworks.mockRaw(mockServer, supportedNetworks);
+  await tokensSupportedNetworks.mockRaw(mockServer, supportedNetworks);
 }

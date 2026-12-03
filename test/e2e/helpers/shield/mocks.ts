@@ -1,6 +1,7 @@
 import { USER_STORAGE_FEATURE_NAMES } from '@metamask/profile-sync-controller/user-storage';
 import { Mockttp } from 'mockttp';
 import { UserStorageMockttpController } from '../identity/user-storage/userStorageMockttpController';
+import { suggestedGasFees } from '../../mock-response-data/api-responses';
 import {
   BASE_SHIELD_SUBSCRIPTION_CARD,
   BASE_SHIELD_SUBSCRIPTION_CRYPTO,
@@ -1077,10 +1078,9 @@ export class ShieldMockttpService {
       .thenJson(200, ['0x1', '0x89', '0x38', '0xa', '0xa4b1']);
 
     // Mock gas prices endpoint for mainnet
-    await server
-      .forGet('https://gas.api.cx.metamask.io/networks/1/suggestedGasFees')
-      .always()
-      .thenJson(200, {
+    await suggestedGasFees.mockRaw(
+      server,
+      {
         low: {
           suggestedMaxPriorityFeePerGas: '0.05',
           suggestedMaxFeePerGas: '10',
@@ -1106,7 +1106,9 @@ export class ShieldMockttpService {
         historicalBaseFeeRange: ['5', '15'],
         priorityFeeTrend: 'up',
         baseFeeTrend: 'down',
-      });
+      },
+      { chainId: 1 },
+    );
   }
 
   async #handleTxSentinelApi(server: Mockttp) {
