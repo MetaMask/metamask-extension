@@ -95,7 +95,8 @@ same matcher is still not detected.
 Every mock of an endpoint defined here goes through its definition
 (`mock()`, `mockRaw()`, `mockVariant()` or `rule()`), not a URL written in the
 spec, apart from `snaps/test-snap-namelookup.spec.ts` (owned by
-`@MetaMask/core-platform`). Left as they are because they are not defined
+`@MetaMask/core-platform`) and the broad `v[1-9]/spot-prices` regex of
+`solana/common-solana.ts`. Left as they are because they are not defined
 endpoints: the proxy matchers in `benchmarks/mocks/` that test a URL with
 `includes()`, `btc/mocks/ramps.ts` (multi-environment `on-ramp-content` with
 `context=browser`), and `/v1/exchange-rates/fiat` in `tron/mocks/common-tron.ts`
@@ -112,6 +113,30 @@ Their input types require the identity field (`id`, `assetId`, `address`,
 `accountId`, or the 4byte signature) and reject unknown keys. A spot price
 `id` is the Price API slug, such as `ethereum` or `usd-coin`, never the CAIP
 asset id. A balance row also requires its `balance`.
+
+## The guard against hand-written URLs
+
+`no-hand-written-urls.test.ts` runs with the unit tests and reads every `.ts`
+and `.js` file under `test/e2e` (not this folder, `*.test.*` files, or URLs
+built from a constant such as `${BASE_URL}/v1/flags`). It looks at the string,
+template and regex literals that are a URL, and drops the query before it
+compares, as mockttp does.
+
+- A literal that a definition matches fails with `file:line` and the
+  definition to use, such as `gasPrices.mock()`. Move it to the definition. If
+  that is not possible, add `{ file, endpoint, reason }` to
+  `DEFINED_ENDPOINT_EXCEPTIONS` in the test.
+- A literal that points to a MetaMask API host (`*.api.cx.metamask.io`, or a
+  host a definition mocks) and that no definition matches fails too. Add the
+  endpoint with `defineApiMock`, or add its key to a group of
+  `UNDEFINED_ENDPOINT_ALLOWLIST` with a one-line reason. The key is in the
+  failure message: the URL without its query, `*` for each `${...}`, or the
+  regex source for a regex literal.
+- An exception or allowlist entry that matches nothing fails, so remove it
+  when its URL goes away.
+
+`scan-hand-written-urls.ts` holds the scanner and the test checks it with
+sample code.
 
 ## Variants
 

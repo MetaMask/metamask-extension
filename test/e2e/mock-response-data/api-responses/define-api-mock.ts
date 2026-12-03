@@ -150,6 +150,8 @@ export type ApiMock<Body, Input, Response, Params, Variant extends string> = {
   readonly id: string;
   readonly method: 'GET' | 'POST';
   readonly url: string | RegExp;
+  /** The URL of one instance of the endpoint, e.g. one chain. */
+  readonly urlFor: ((params: Params) => string) | undefined;
   readonly query: Readonly<Record<string, string>> | undefined;
   readonly syncUrl: string;
   readonly syncSkip: string | undefined;
@@ -345,6 +347,7 @@ export function defineApiMock<
     id,
     method,
     url,
+    urlFor,
     query,
     syncUrl,
     syncSkip: definition.syncSkip,
