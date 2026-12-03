@@ -423,8 +423,10 @@ export const CancelSpeedup = ({
   const onClose = useCallback(() => {
     closeModal(['cancelSpeedUpTransaction']);
   }, [closeModal]);
-  const { error, clearError, submitTransaction } =
-    useCancelSpeedupActions(onClose);
+  const { error, clearError, submitTransaction } = useCancelSpeedupActions(
+    onClose,
+    transaction,
+  );
 
   if (currentModal !== 'cancelSpeedUpTransaction') {
     if (error) {

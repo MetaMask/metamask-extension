@@ -64,6 +64,22 @@ jest.mock('../context/gas-fee-modal', () => ({
   }),
 }));
 
+const mockEnsureDeviceReadyOrError = jest.fn();
+const mockShowErrorModal = jest.fn();
+let mockIsHardwareWalletAccount = false;
+
+jest.mock('../../../contexts/hardware-wallets', () => ({
+  useHardwareWalletActions: () => ({
+    ensureDeviceReadyOrError: mockEnsureDeviceReadyOrError,
+  }),
+  useHardwareWalletConfig: () => ({
+    isHardwareWalletAccount: mockIsHardwareWalletAccount,
+  }),
+  useHardwareWalletError: () => ({ showErrorModal: mockShowErrorModal }),
+  isHardwareWalletError: jest.fn(),
+  isUserRejectedHardwareWalletError: jest.fn(),
+}));
+
 const mockSelectedInternalAccount = getSelectedInternalAccountFromMockState(
   mockState as unknown as MetaMaskReduxState,
 );
@@ -118,6 +134,8 @@ describe('CancelSpeedup Component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsHardwareWalletAccount = false;
+    mockEnsureDeviceReadyOrError.mockResolvedValue(null);
 
     (useTransactionModalContext as jest.Mock).mockReturnValue({
       currentModal: 'cancelSpeedUpTransaction',
@@ -342,6 +360,29 @@ describe('CancelSpeedup Component', () => {
       expect(createCancelTransaction).toHaveBeenCalledTimes(1);
       expect(mockCloseModal).toHaveBeenCalledWith(['cancelSpeedUpTransaction']);
     });
+  });
+
+  it('shows the hardware wallet error modal instead of submitting when the device is not ready', async () => {
+    mockIsHardwareWalletAccount = true;
+    const deviceError = { code: 'DeviceDisconnected' };
+    mockEnsureDeviceReadyOrError.mockResolvedValue(deviceError);
+
+    render({ editGasMode: EditGasModes.cancel });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('cancel-speedup-confirm-button'),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('cancel-speedup-confirm-button'));
+
+    await waitFor(() => {
+      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError);
+    });
+
+    expect(createCancelTransaction).not.toHaveBeenCalled();
+    expect(mockCloseModal).not.toHaveBeenCalled();
   });
 
   it('renders error toast when cancelTransaction rejects', async () => {

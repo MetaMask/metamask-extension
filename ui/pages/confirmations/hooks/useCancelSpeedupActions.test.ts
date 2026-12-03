@@ -1,20 +1,59 @@
 import { renderHook, act } from '@testing-library/react';
+import { type TransactionMeta } from '@metamask/transaction-controller';
 import { useCancelSpeedupActions } from './useCancelSpeedupActions';
+
+const MOCK_TRANSACTION = {
+  txParams: { data: '0xa9059cbb' },
+} as unknown as TransactionMeta;
+
+const MOCK_PLAIN_TRANSFER = {
+  txParams: {},
+} as unknown as TransactionMeta;
+
+const mockEnsureDeviceReadyOrError = jest.fn();
+const mockShowErrorModal = jest.fn();
+const mockIsHardwareWalletError = jest.fn();
+const mockIsUserRejectedHardwareWalletError = jest.fn();
+
+let mockIsHardwareWalletAccount = false;
+
+jest.mock('../../../contexts/hardware-wallets', () => ({
+  useHardwareWalletActions: () => ({
+    ensureDeviceReadyOrError: (...args: unknown[]) =>
+      mockEnsureDeviceReadyOrError(...args),
+  }),
+  useHardwareWalletConfig: () => ({
+    isHardwareWalletAccount: mockIsHardwareWalletAccount,
+  }),
+  useHardwareWalletError: () => ({ showErrorModal: mockShowErrorModal }),
+  isHardwareWalletError: (...args: unknown[]) =>
+    mockIsHardwareWalletError(...args),
+  isUserRejectedHardwareWalletError: (...args: unknown[]) =>
+    mockIsUserRejectedHardwareWalletError(...args),
+}));
 
 describe('useCancelSpeedupActions', () => {
   const mockOnClose = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsHardwareWalletAccount = false;
+    mockIsHardwareWalletError.mockReturnValue(false);
+    mockIsUserRejectedHardwareWalletError.mockReturnValue(false);
+    mockEnsureDeviceReadyOrError.mockResolvedValue(null);
   });
 
   it('returns null error initially', () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
     expect(result.current.error).toBeNull();
   });
 
   it('calls onClose and resolves without setting error on success', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(() => Promise.resolve(), true);
@@ -25,7 +64,9 @@ describe('useCancelSpeedupActions', () => {
   });
 
   it('calls onClose and sets error state when action rejects', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(
@@ -42,7 +83,9 @@ describe('useCancelSpeedupActions', () => {
   });
 
   it('sets isCancel to false for speed-up errors', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(
@@ -58,7 +101,9 @@ describe('useCancelSpeedupActions', () => {
   });
 
   it('normalizes non-Error rejection values to a string message', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(
@@ -74,7 +119,9 @@ describe('useCancelSpeedupActions', () => {
   });
 
   it('uses String() for arbitrary rejection values', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(
@@ -90,7 +137,9 @@ describe('useCancelSpeedupActions', () => {
   });
 
   it('clears error when clearError is called', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(
@@ -109,7 +158,9 @@ describe('useCancelSpeedupActions', () => {
   });
 
   it('clears previous error when a subsequent submit succeeds', async () => {
-    const { result } = renderHook(() => useCancelSpeedupActions(mockOnClose));
+    const { result } = renderHook(() =>
+      useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+    );
 
     await act(async () => {
       await result.current.submitTransaction(
@@ -129,5 +180,140 @@ describe('useCancelSpeedupActions', () => {
 
     expect(result.current.error).toBeNull();
     expect(mockOnClose).toHaveBeenCalledTimes(2);
+  });
+
+  describe('hardware wallet', () => {
+    it('does not run the device preflight for non-hardware accounts', async () => {
+      const action = jest.fn(() => Promise.resolve());
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(action, true);
+      });
+
+      expect(mockEnsureDeviceReadyOrError).not.toHaveBeenCalled();
+      expect(action).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs the device preflight for hardware accounts before signing', async () => {
+      mockIsHardwareWalletAccount = true;
+      const action = jest.fn(() => Promise.resolve());
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(action, false);
+      });
+
+      expect(mockEnsureDeviceReadyOrError).toHaveBeenCalledTimes(1);
+      expect(action).toHaveBeenCalledTimes(1);
+    });
+
+    it('requires blind signing when speeding up a transaction with calldata', async () => {
+      mockIsHardwareWalletAccount = true;
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(() => Promise.resolve(), false);
+      });
+
+      expect(mockEnsureDeviceReadyOrError).toHaveBeenCalledWith({
+        requireBlindSigning: true,
+      });
+    });
+
+    it('does not require blind signing when cancelling', async () => {
+      mockIsHardwareWalletAccount = true;
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(() => Promise.resolve(), true);
+      });
+
+      expect(mockEnsureDeviceReadyOrError).toHaveBeenCalledWith({
+        requireBlindSigning: false,
+      });
+    });
+
+    it('does not require blind signing when speeding up a plain transfer', async () => {
+      mockIsHardwareWalletAccount = true;
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_PLAIN_TRANSFER),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(() => Promise.resolve(), false);
+      });
+
+      expect(mockEnsureDeviceReadyOrError).toHaveBeenCalledWith({
+        requireBlindSigning: false,
+      });
+    });
+
+    it('shows the hardware error modal and keeps the modal open when the device is not ready', async () => {
+      mockIsHardwareWalletAccount = true;
+      const deviceError = { code: 'DeviceDisconnected' };
+      mockEnsureDeviceReadyOrError.mockResolvedValue(deviceError);
+      const action = jest.fn(() => Promise.resolve());
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(action, true);
+      });
+
+      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError);
+      expect(mockOnClose).not.toHaveBeenCalled();
+      expect(action).not.toHaveBeenCalled();
+      expect(result.current.error).toBeNull();
+    });
+
+    it('shows the hardware error modal when signing throws a hardware wallet error', async () => {
+      const hwError = { code: 'DeviceStateEthAppClosed' };
+      mockIsHardwareWalletError.mockReturnValue(true);
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(
+          () => Promise.reject(hwError),
+          true,
+        );
+      });
+
+      expect(mockShowErrorModal).toHaveBeenCalledWith(hwError);
+      expect(result.current.error).toBeNull();
+    });
+
+    it('keeps the error toast when signing throws a user rejection', async () => {
+      const rejection = new Error('User rejected');
+      mockIsHardwareWalletError.mockReturnValue(true);
+      mockIsUserRejectedHardwareWalletError.mockReturnValue(true);
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(
+          () => Promise.reject(rejection),
+          true,
+        );
+      });
+
+      expect(mockShowErrorModal).not.toHaveBeenCalled();
+      expect(result.current.error).toStrictEqual({
+        message: 'User rejected',
+        isCancel: true,
+      });
+    });
   });
 });
