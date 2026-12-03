@@ -50,5 +50,5 @@ confirmation.
   banners (users held out of the campaign) render nothing but still log their
   impression without emitting a custom event.
 - Clicking the card logs the click and opens the link. The close button is a
-  separate target: it hides the banner immediately, clears the cached banner,
-  and dismisses it in Braze.
+  separate target: it hides the banner immediately, clears the cached banner so
+  the next mount checks for a follow-up campaign, and dismisses it in Braze.

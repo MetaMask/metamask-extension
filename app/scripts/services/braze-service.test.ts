@@ -729,11 +729,61 @@ describe('BrazeService', () => {
       await service.dismissBanner(BRAZE_BANNER_HOME_PLACEMENT_ID, 'banner-1');
       expect(handleRequest).toHaveBeenCalledTimes(3);
 
-      // Dismissed banner is removed from cache immediately.
+      // Next mount after dismissal refreshes immediately for any follow-up campaign.
+      const nextBanner: BrazeBanner = {
+        ...rawBanner,
+        id: 'banner-2',
+        body: 'Second banner',
+      };
+      handleRequest.mockResolvedValueOnce(nextBanner);
       expect(
         await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
-      ).toBeNull();
-      expect(handleRequest).toHaveBeenCalledTimes(3);
+      ).toStrictEqual(nextBanner);
+      expect(handleRequest).toHaveBeenCalledTimes(4);
+    });
+
+    it('waits for an in-flight dismissBanner before fetching the next banner', async () => {
+      let resolveDismiss!: (value: {
+        logged: boolean;
+        flushed: boolean;
+      }) => void;
+      const { service, handleRequest } = setup();
+      await flush();
+      handleRequest.mockResolvedValueOnce(rawBanner);
+      await service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      handleRequest.mockClear();
+
+      const nextBanner: BrazeBanner = {
+        ...rawBanner,
+        id: 'banner-2',
+        body: 'Second banner',
+      };
+      handleRequest
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveDismiss = resolve;
+            }),
+        )
+        .mockResolvedValueOnce(nextBanner);
+
+      const dismissPromise = service.dismissBanner(
+        BRAZE_BANNER_HOME_PLACEMENT_ID,
+        'banner-1',
+      );
+      await flush();
+
+      const getPromise = service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      await flush();
+
+      // Only the dismiss RPC has fired so far; getBanner waits for it.
+      expect(handleRequest).toHaveBeenCalledTimes(1);
+
+      resolveDismiss({ logged: true, flushed: true });
+      await dismissPromise;
+
+      expect(await getPromise).toStrictEqual(nextBanner);
+      expect(handleRequest).toHaveBeenCalledTimes(2);
     });
 
     it('publishes BrazeService:userIdentified only after a flushed identify', async () => {

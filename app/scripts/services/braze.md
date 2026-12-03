@@ -18,7 +18,7 @@ so no extension document or extension dependency includes Braze code.
 ## Banners
 
 - `BrazeService` exposes `getBanner`, `logBannerImpression`, `logBannerClick`, and `dismissBanner` to the UI via `RouteMessenger`, and emits `BrazeService:userIdentified` after `syncUser` flushes so mounts racing with onboarding sign-in or snap installation re-fetch automatically.
-- `getBanner` waits up to 5 seconds on queued identity syncs, caches banners per profile ID in memory for 120 seconds (avoiding tab-switch churn against Braze's 5-token / 180s `banners/sync` bucket), and sanitizes image (`https:` only) and deep-link (`DEEP_LINK_HOSTS` only) URLs.
+- `getBanner` waits up to 5 seconds on pending dismissals and queued identity syncs, caches banners per profile ID in memory for 120 seconds (avoiding tab-switch churn against Braze's 5-token / 180s `banners/sync` bucket; `dismissBanner` clears the cache immediately so the next mount checks for a replacement banner), and sanitizes image (`https:` only) and deep-link (`DEEP_LINK_HOSTS` only) URLs.
 - `logBannerImpression` deduplicates impressions per session in memory and in the snap so custom events (`Banner Display`, `Banner Select`, `Banner Dismissed`) only flush when newly accepted by Braze.
 - Builds without `BRAZE_WEB_API_KEY` and `BRAZE_SDK_ENDPOINT`, and test builds (`IN_TEST`), omit the preinstalled snap and skip registering `BrazeService`.
 

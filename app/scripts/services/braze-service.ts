@@ -166,6 +166,8 @@ export class BrazeService {
 
   #inFlightBannerRequests = new Map<string, Promise<BrazeBanner | null>>();
 
+  #pendingDismissals = new Map<string, Promise<void>>();
+
   #loggedImpressionIds = new Set<string>();
 
   #queue: Promise<void> = Promise.resolve();
@@ -224,7 +226,16 @@ export class BrazeService {
     }
 
     try {
-      if (!(await this.#waitForQueue(BRAZE_BANNER_WAIT_TIMEOUT_MS))) {
+      const deadline = Date.now() + BRAZE_BANNER_WAIT_TIMEOUT_MS;
+      const pendingDismiss = this.#pendingDismissals.get(placementId);
+      if (
+        pendingDismiss &&
+        !(await this.#waitAtMost(pendingDismiss, deadline - Date.now()))
+      ) {
+        return null;
+      }
+
+      if (!(await this.#waitForQueue(deadline - Date.now()))) {
         return null;
       }
 
@@ -286,7 +297,8 @@ export class BrazeService {
 
       if (
         this.#getEligibleSnapProfileId() !== profileId ||
-        !this.#inFlightBannerRequests.has(inFlightKey)
+        !this.#inFlightBannerRequests.has(inFlightKey) ||
+        this.#pendingDismissals.has(placementId)
       ) {
         return null;
       }
@@ -331,7 +343,28 @@ export class BrazeService {
    * @param bannerId - The banner ID.
    */
   async dismissBanner(placementId: string, bannerId: string): Promise<void> {
-    await this.#logBannerInteraction(placementId, bannerId, 'dismiss');
+    if (!BRAZE_BANNER_PLACEMENT_IDS.includes(placementId)) {
+      return;
+    }
+
+    this.#bannerCache.delete(placementId);
+    if (this.#bannerCacheProfileId) {
+      this.#inFlightBannerRequests.delete(
+        `${this.#bannerCacheProfileId}:${placementId}`,
+      );
+    }
+
+    const previous =
+      this.#pendingDismissals.get(placementId) ?? Promise.resolve();
+    const pending = previous
+      .then(() => this.#logBannerInteraction(placementId, bannerId, 'dismiss'))
+      .finally(() => {
+        if (this.#pendingDismissals.get(placementId) === pending) {
+          this.#pendingDismissals.delete(placementId);
+        }
+      });
+    this.#pendingDismissals.set(placementId, pending);
+    await pending;
   }
 
   async #logBannerInteraction(
@@ -360,16 +393,6 @@ export class BrazeService {
         this.#loggedImpressionIds.has(impressionKey)
       ) {
         return;
-      }
-
-      if (interaction === 'dismiss') {
-        this.#inFlightBannerRequests.delete(`${profileId}:${placementId}`);
-        if (this.#bannerCacheProfileId === profileId) {
-          this.#bannerCache.set(placementId, {
-            banner: null,
-            fetchedAt: Date.now(),
-          });
-        }
       }
 
       const result = (await this.#messenger.call(
@@ -415,26 +438,36 @@ export class BrazeService {
   #resetBannerCache(): void {
     this.#bannerCache.clear();
     this.#inFlightBannerRequests.clear();
+    this.#pendingDismissals.clear();
     this.#loggedImpressionIds.clear();
     this.#bannerCacheProfileId = undefined;
   }
 
-  async #waitForQueue(timeoutMs: number): Promise<boolean> {
+  async #waitAtMost(
+    promise: Promise<unknown>,
+    timeoutMs: number,
+  ): Promise<boolean> {
+    if (timeoutMs <= 0) {
+      return false;
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<boolean>((resolve) => {
       timer = setTimeout(() => resolve(false), timeoutMs);
     });
+    const completed = await Promise.race([promise.then(() => true), deadline]);
+    clearTimeout(timer);
+    return completed;
+  }
+
+  async #waitForQueue(timeoutMs: number): Promise<boolean> {
     const settled = (async () => {
       let queue: Promise<void>;
       do {
         queue = this.#queue;
         await queue;
       } while (queue !== this.#queue);
-      return true;
     })();
-    const completed = await Promise.race([settled, deadline]);
-    clearTimeout(timer);
-    return completed;
+    return this.#waitAtMost(settled, timeoutMs);
   }
 
   #getEligibleSnapProfileId(): string | undefined {
