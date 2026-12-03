@@ -142,7 +142,6 @@ import { ToastMaster } from '../../components/app/toast-master/toast-master';
 import { mmLazy } from '../../helpers/utils/mm-lazy';
 import { MultichainAccountAddressListPage } from '../multichain-accounts/multichain-account-address-list-page';
 import { MultichainAccountPrivateKeyListPage } from '../multichain-accounts/multichain-account-private-key-list-page';
-import MultichainAccountIntroModalContainer from '../../components/app/modals/multichain-accounts/intro-modal';
 import { useMultichainAccountsIntroModal } from '../../hooks/useMultichainAccountsIntroModal';
 import { useCloseSidePanelOnWalletReset } from '../../hooks/useCloseSidePanelOnWalletReset';
 import { useNavigateRouteListener } from '../../hooks/useNavigateRouteListener';
@@ -179,6 +178,10 @@ import { NetworkHandler } from './network-handler';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 
 // Begin Lazy Routes
+const MultichainAccountIntroModalContainer = mmLazy(
+  () =>
+    import('../../components/app/modals/multichain-accounts/intro-modal/multichain-account-intro-modal.container'),
+);
 const OnboardingFlow = mmLazy(() => import('../onboarding-flow/index.ts'));
 const Lock = mmLazy(() => import('../lock/index.ts'));
 const UnlockPage = mmLazy(() => import('../unlock-page/index.ts'));
@@ -999,9 +1002,11 @@ export default function Routes() {
       )}
 
       {showMultichainIntroModal ? (
-        <MultichainAccountIntroModalContainer
-          onClose={() => setShowMultichainIntroModal(false)}
-        />
+        <Suspense fallback={null}>
+          <MultichainAccountIntroModalContainer
+            onClose={() => setShowMultichainIntroModal(false)}
+          />
+        </Suspense>
       ) : null}
 
       {isLoadingShown ? <Loading loadingMessage={loadMessage} /> : null}
