@@ -915,11 +915,15 @@
   "previewBuilds": {
     "@metamask/chain-agnostic-permission": {
       "type": "non-breaking",
-      "previewVersion": "3.0.0-preview-4083a8d1c"
+      "previewVersion": "3.0.1-preview-d16a212f5"
+    },
+    "@metamask/eip-5792-middleware": {
+      "type": "non-breaking",
+      "previewVersion": "4.1.1-preview-d16a212f5"
     },
     "@metamask/multichain-api-middleware": {
       "type": "non-breaking",
-      "previewVersion": "5.1.2-preview-4083a8d1c"
+      "previewVersion": "5.1.3-preview-d16a212f5"
     }
   }
 }
