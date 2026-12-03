@@ -483,7 +483,6 @@ const handleOnConnect = async (port: Runtime.Port) => {
     // The port may have died while awaiting initialization. Continuing would
     // throw when ExtensionPortStream (or remotePort.onMessage) reads onMessage.
     if (portDisconnected) {
-      removeCriticalErrorListeners?.();
       return;
     }
 
@@ -499,8 +498,6 @@ const handleOnConnect = async (port: Runtime.Port) => {
           { initializedAt: backgroundInitializedAt },
         )
       ) {
-        // The UI port is gone, so the critical error listeners are useless.
-        removeCriticalErrorListeners?.();
         return;
       }
     }
