@@ -1,0 +1,183 @@
+name: Update E2E API mocks
+
+# `@metamaskbot update-api-mocks` on a pull request runs
+# `yarn test:e2e:sync-api-mocks` against the pull request branch and commits
+# the changed fixtures to it, like `@metamaskbot update-e2e-fixture`.
+#
+# The sync runs PR code, so it runs with a read-only token and no secrets, and
+# uploads only `api-responses/*.json`. The job with the write token downloads
+# that artifact and commits nothing else. See
+# .github/scripts/e2e-api-mock-update-command.mts.
+
+on:
+  issue_comment:
+    types:
+      - created
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-api-mocks-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Inspect the pull request
+    if: >-
+      ${{
+        github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, '@metamaskbot update-api-mocks') &&
+        (
+          github.event.comment.author_association == 'MEMBER' ||
+          github.event.comment.author_association == 'OWNER'
+        )
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: default-branch
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      BRANCH: ${{ steps.pr.outputs.branch }}
+      SHA: ${{ steps.pr.outputs.sha }}
+      SAME_REPO: ${{ steps.pr.outputs.same-repo }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Get token
+        id: token
+        uses: MetaMask/github-tools/.github/actions/get-token@v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          permissions: |
+            contents: read
+            pull_requests: write
+
+      - name: Read the pull request and react to the comment
+        id: pr
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-update-command.mts');
+            const { inspectPullRequest } = await import(pathToFileURL(scriptPath).href);
+
+            await inspectPullRequest({ github, context, core });
+
+  update:
+    name: Sync the API mocks
+    needs: inspect
+    if: ${{ needs.inspect.outputs.SAME_REPO == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout and setup environment
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          is-high-risk-environment: false
+          skip-allow-scripts: true
+          ref: ${{ needs.inspect.outputs.SHA }}
+
+      - name: Align fixtures
+        run: yarn test:e2e:sync-api-mocks
+
+      - name: Upload the fixtures
+        uses: actions/upload-artifact@v6
+        with:
+          name: api-mocks-${{ needs.inspect.outputs.SHA }}
+          path: test/e2e/mock-response-data/api-responses/*.json
+          if-no-files-found: error
+          # Allow workflow re-runs to replace the artifact from a prior attempt.
+          overwrite: true
+
+  commit:
+    name: Commit the updated API mocks
+    needs:
+      - inspect
+      - update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: default-branch
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Get token
+        id: token
+        uses: MetaMask/github-tools/.github/actions/get-token@v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          permissions: |
+            actions: read
+            contents: write
+            pull_requests: write
+
+      - name: Checkout the pull request branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.inspect.outputs.BRANCH }}
+          token: ${{ steps.token.outputs.token }}
+
+      - name: Download the fixtures
+        uses: actions/download-artifact@v7
+        with:
+          name: api-mocks-${{ needs.inspect.outputs.SHA }}
+          path: test/e2e/mock-response-data/api-responses
+
+      - name: Commit the fixtures
+        uses: actions/github-script@v9
+        env:
+          PR_SHA: ${{ needs.inspect.outputs.SHA }}
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-update-command.mts');
+            const { commitUpdatedApiMocks } = await import(pathToFileURL(scriptPath).href);
+
+            await commitUpdatedApiMocks({ github, context, core });
+
+  failure-comment:
+    name: Comment about the update failure
+    needs:
+      - inspect
+      - update
+      - commit
+    if: ${{ failure() && needs.inspect.outputs.SAME_REPO == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: default-branch
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Get token
+        id: token
+        uses: MetaMask/github-tools/.github/actions/get-token@v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          permissions: |
+            pull_requests: write
+
+      - name: Comment
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-update-command.mts');
+            const { commentFailure } = await import(pathToFileURL(scriptPath).href);
+
+            await commentFailure({ github, context });
