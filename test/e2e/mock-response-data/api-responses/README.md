@@ -75,7 +75,7 @@ later tests by editing them. `response()` returns a new object.
 the first matching rule that is not complete. A rule with `.always()` is never
 complete, so the first of them for a matcher answers every request. A second
 one for the same matcher on the same server would never be served, so it
-logs a warning. Put every
+throws. Put every
 entry the test needs in one call, or pass them to the helper that already
 registered the mock; for example, `mockPriceApi` takes `additionalSpotPrices`
 for this reason.
