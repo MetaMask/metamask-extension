@@ -25,6 +25,7 @@ import type {
 } from '@metamask/snaps-controllers';
 import type { SnapId } from '@metamask/snaps-sdk';
 import { HandlerType, SnapStatus } from '@metamask/snaps-utils';
+import { isEqual } from 'lodash';
 import { ORIGIN_METAMASK } from '../../../shared/constants/app';
 import {
   BRAZE_BANNER_PLACEMENT_IDS,
@@ -34,6 +35,7 @@ import {
   sanitizeBrazeBanner,
   type BrazeBanner,
   type BrazeBannerInteraction,
+  type BrazeBannerUpdatedPayload,
   type BrazeIdentityAction,
 } from '../../../shared/lib/braze';
 import { captureException } from '../../../shared/lib/sentry';
@@ -79,7 +81,14 @@ export type BrazeServiceUserIdentifiedEvent = {
   payload: [];
 };
 
-export type BrazeServiceEvents = BrazeServiceUserIdentifiedEvent;
+export type BrazeServiceBannerUpdatedEvent = {
+  type: 'BrazeService:bannerUpdated';
+  payload: [BrazeBannerUpdatedPayload];
+};
+
+export type BrazeServiceEvents =
+  | BrazeServiceUserIdentifiedEvent
+  | BrazeServiceBannerUpdatedEvent;
 
 type AllowedActions =
   | AnalyticsControllerGetStateAction
@@ -264,29 +273,48 @@ export class BrazeService {
 
       const now = Date.now();
       const cached = this.#bannerCache.get(placementId);
-      if (cached && now - cached.fetchedAt < BRAZE_BANNER_REFRESH_COOLDOWN_MS) {
+      if (cached) {
+        if (now - cached.fetchedAt >= BRAZE_BANNER_REFRESH_COOLDOWN_MS) {
+          this.#startBannerFetch(placementId, profileId, cached.banner).catch(
+            captureException,
+          );
+        }
         return cached.banner;
       }
 
-      const existing = this.#inFlightBannerRequests.get(placementId);
-      if (existing) {
-        return await existing.promise;
-      }
-
-      const token = Symbol('banner-request');
-      const promise = this.#fetchAndCacheBanner(placementId, profileId, token);
-      this.#inFlightBannerRequests.set(placementId, { token, promise });
-      return await promise;
+      return await this.#startBannerFetch(placementId, profileId, undefined);
     } catch (error) {
       captureException(error);
       return null;
     }
   }
 
+  #startBannerFetch(
+    placementId: string,
+    profileId: string,
+    staleBanner: BrazeBanner | null | undefined,
+  ): Promise<BrazeBanner | null> {
+    const existing = this.#inFlightBannerRequests.get(placementId);
+    if (existing) {
+      return existing.promise;
+    }
+
+    const token = Symbol('banner-request');
+    const promise = this.#fetchAndCacheBanner(
+      placementId,
+      profileId,
+      token,
+      staleBanner,
+    );
+    this.#inFlightBannerRequests.set(placementId, { token, promise });
+    return promise;
+  }
+
   async #fetchAndCacheBanner(
     placementId: string,
     profileId: string,
     token: symbol,
+    staleBanner: BrazeBanner | null | undefined,
   ): Promise<BrazeBanner | null> {
     try {
       const rawBanner = (await this.#messenger.call(
@@ -325,7 +353,16 @@ export class BrazeService {
           profileId,
         });
       }
+      if (staleBanner !== undefined && !isEqual(staleBanner, banner)) {
+        this.#messenger.publish('BrazeService:bannerUpdated', {
+          placementId,
+          banner,
+        });
+      }
       return banner;
+    } catch (error) {
+      captureException(error);
+      return null;
     } finally {
       if (this.#inFlightBannerRequests.get(placementId)?.token === token) {
         this.#inFlightBannerRequests.delete(placementId);

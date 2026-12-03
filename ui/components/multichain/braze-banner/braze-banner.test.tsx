@@ -255,6 +255,112 @@ describe('BrazeBanner', () => {
     );
   });
 
+  it('updates the banner on BrazeService:bannerUpdated and ignores other placements or dismissed IDs', async () => {
+    const listeners = new Map<string, (...args: unknown[]) => void>();
+    mockSubscribe.mockImplementation(
+      (event: string, listener: (...args: unknown[]) => void) => {
+        listeners.set(event, listener);
+      },
+    );
+    mockCall.mockResolvedValueOnce(null);
+
+    const { unmount } = render(<BrazeBanner />);
+    await act(flushPromises);
+
+    mockCall.mockImplementation(async (action: string) =>
+      action === 'BrazeService:getBanner' ? banner : undefined,
+    );
+    const updatedBanner: BrazeBannerData = {
+      ...banner,
+      id: 'banner-2',
+      body: 'New campaign',
+    };
+
+    // Unrelated placement is ignored (including background-connection array payloads).
+    await act(async () => {
+      listeners.get('BrazeService:bannerUpdated')?.([
+        { placementId: 'other-placement', banner: updatedBanner },
+      ]);
+      await flushPromises();
+    });
+    expect(screen.queryByTestId('braze-banner')).not.toBeInTheDocument();
+
+    // Matching placement updates banner and logs its impression (array-wrapped payload
+    // matching `MessengerSubscriptions` -> `background-connection.ts`).
+    await act(async () => {
+      listeners.get('BrazeService:bannerUpdated')?.([
+        { placementId: PLACEMENT_ID, banner: updatedBanner },
+      ]);
+      await flushPromises();
+    });
+    expect(screen.getByText('New campaign')).toBeInTheDocument();
+    expect(mockCall).toHaveBeenCalledWith(
+      'BrazeService:logBannerImpression',
+      PLACEMENT_ID,
+      'banner-2',
+    );
+
+    // Same banner ID with updated copy updates UI without re-logging impression.
+    mockCall.mockClear();
+    await act(async () => {
+      listeners.get('BrazeService:bannerUpdated')?.({
+        placementId: PLACEMENT_ID,
+        banner: {
+          ...updatedBanner,
+          body: 'Edited campaign',
+        },
+      });
+      await flushPromises();
+    });
+    expect(screen.getByText('Edited campaign')).toBeInTheDocument();
+    expect(mockCall).not.toHaveBeenCalled();
+
+    // Dismissing blocks stale bannerUpdated for the same banner ID.
+    fireEvent.click(screen.getByTestId('braze-banner-dismiss'));
+    await act(flushPromises);
+    await act(async () => {
+      listeners.get('BrazeService:bannerUpdated')?.([
+        {
+          placementId: PLACEMENT_ID,
+          banner: {
+            ...updatedBanner,
+            body: 'Should stay hidden',
+          },
+        },
+      ]);
+      await flushPromises();
+    });
+    expect(screen.queryByTestId('braze-banner')).not.toBeInTheDocument();
+
+    // Clearing via null hides an active banner.
+    const thirdBanner: BrazeBannerData = {
+      ...banner,
+      id: 'banner-3',
+      body: 'Third campaign',
+    };
+    await act(async () => {
+      listeners.get('BrazeService:bannerUpdated')?.([
+        { placementId: PLACEMENT_ID, banner: thirdBanner },
+      ]);
+      await flushPromises();
+    });
+    expect(screen.getByText('Third campaign')).toBeInTheDocument();
+
+    await act(async () => {
+      listeners.get('BrazeService:bannerUpdated')?.([
+        { placementId: PLACEMENT_ID, banner: null },
+      ]);
+      await flushPromises();
+    });
+    expect(screen.queryByTestId('braze-banner')).not.toBeInTheDocument();
+
+    unmount();
+    expect(mockUnsubscribe).toHaveBeenCalledWith(
+      'BrazeService:bannerUpdated',
+      listeners.get('BrazeService:bannerUpdated'),
+    );
+  });
+
   it('reports a failed request', async () => {
     const error = new Error('not registered');
     mockCall.mockRejectedValue(error);

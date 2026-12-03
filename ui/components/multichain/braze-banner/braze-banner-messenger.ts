@@ -12,7 +12,7 @@ export const BRAZE_BANNER_ALLOWED_CAPABILITIES = defineAllowedRouteCapabilities(
       'BrazeService:logBannerClick',
       'BrazeService:dismissBanner',
     ],
-    events: ['BrazeService:userIdentified'],
+    events: ['BrazeService:userIdentified', 'BrazeService:bannerUpdated'],
   },
 );
 
