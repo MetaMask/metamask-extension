@@ -2680,20 +2680,15 @@ export default class MetamaskController extends EventEmitter {
    * array.
    */
   getPermittedAccounts(origin, scope) {
-    let caveat;
-    try {
-      caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch (err) {
-      if (err instanceof PermissionDoesNotExistError) {
-        // suppress expected error in case that the origin
-        // does not have the target permission yet
-        return [];
-      }
-      throw err;
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+
+    // The origin does not have the target permission yet.
+    if (!caveat) {
+      return [];
     }
 
     const ethAccounts = scope
@@ -4500,8 +4495,8 @@ export default class MetamaskController extends EventEmitter {
         sortAccountIdsByLastSelected:
           this.sortAccountIdsByLastSelected.bind(this),
         // The session handlers hydrate `sessionProperties.eip155Capabilities`
-        // through this hook, which is backed by a cache that never waits on
-        // a cold entry and is scoped to the chains the dapp was granted.
+        // through this hook, which is backed by a cache scoped to the chains
+        // the dapp was granted.
         getCapabilities: this.sessionCapabilities.getCapabilities,
       }),
     );
