@@ -28,9 +28,9 @@ import {
   createNewWalletOnboardingFlow,
   handleSidepanelPostOnboarding,
 } from '../../page-objects/flows/onboarding.flow';
-import { METAMASK_STALELIST_URL } from '../phishing-controller/helpers';
 import {
   chainidChains,
+  phishingStalelist,
   swapsFeatureFlags,
 } from '../../mock-response-data/api-responses';
 import {
@@ -68,7 +68,7 @@ async function mockApis(mockServer: Mockttp): Promise<MockedEndpoint[]> {
   await chainidChains.mockRaw(mockServer, []);
 
   return [
-    await mockServer.forGet(METAMASK_STALELIST_URL).thenCallback(() => ({
+    await phishingStalelist.rule(mockServer).thenCallback(() => ({
       statusCode: 200,
       json: [{ fakedata: true }],
     })),

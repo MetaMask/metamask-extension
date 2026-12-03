@@ -20,6 +20,7 @@ import {
   gasPrices,
   priceV1ExchangeRates,
   suggestedGasFees,
+  swapsFeatureFlags,
 } from '../../mock-response-data/api-responses';
 import { POWER_USER_PRICES } from './price-data';
 import { buildSseResponseBody } from './swap-mocks';
@@ -642,8 +643,8 @@ export async function mockBenchmarkEndpoints(
   );
 
   endpoints.push(
-    await server
-      .forGet(/chainid\.network\/chains\.json/u)
+    await chainidChains
+      .rule(server)
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
       .thenCallback(
@@ -1258,8 +1259,8 @@ export async function mockBenchmarkEndpoints(
   );
 
   endpoints.push(
-    await server
-      .forGet(/bridge\.api\.cx\.metamask\.io\/featureFlags/u)
+    await swapsFeatureFlags
+      .rule(server)
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
       .thenCallback(delayedResponse(450, BRIDGE_FEATURE_FLAGS)),

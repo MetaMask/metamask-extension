@@ -13,6 +13,7 @@ import {
   txSentinelBatchStatus,
   txSentinelGetFees,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../mock-response-data/api-responses';
 
 const STX_UUID = '0d506aaa-5e38-4cab-ad09-2039cb7a0f33';
@@ -879,16 +880,7 @@ export async function mockSentinelNetworks(mockServer: MockttpServer) {
     smartTransactions: true,
   };
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: { '1': network },
-      };
-    });
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 
   await txSentinelNetwork
     .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
