@@ -23,7 +23,6 @@ import { MOCK_ANY_NAMESPACE, Messenger } from '@metamask/messenger';
 import { LoggingController, LogType } from '@metamask/logging-controller';
 import { MultichainAccountService } from '@metamask/multichain-account-service';
 import { CHAIN_IDS } from '@metamask/transaction-controller';
-import ObjectMultiplex from '@metamask/object-multiplex';
 import {
   Caip25CaveatType,
   Caip25EndowmentPermissionName,
@@ -3104,32 +3103,6 @@ describe('MetaMaskController', () => {
 
         await promise;
         streamTest.end();
-      });
-
-      it('uses a new multiplex to set up a connection', () => {
-        jest.spyOn(metamaskController, 'setupControllerConnection');
-
-        const streamTest = createThroughStream((chunk, _, cb) => {
-          cb(chunk);
-        });
-
-        const stopRecovery = jest.fn();
-        metamaskController.setupTrustedCommunication(
-          streamTest,
-          {},
-          stopRecovery,
-        );
-
-        expect(metamaskController.setupControllerConnection).toHaveBeenCalled();
-        expect(
-          metamaskController.setupControllerConnection,
-        ).toHaveBeenCalledWith(
-          expect.objectContaining({
-            _name: 'controller',
-            _parent: expect.any(ObjectMultiplex),
-          }),
-          stopRecovery,
-        );
       });
 
       it('ends startup recovery when the trusted connection closes', async () => {

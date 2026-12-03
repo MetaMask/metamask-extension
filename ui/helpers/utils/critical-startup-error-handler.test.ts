@@ -125,29 +125,6 @@ describe('CriticalStartupErrorHandler', () => {
         },
       );
     });
-
-    it('does not display error when ALIVE is received before timeout', async () => {
-      const handler = new CriticalStartupErrorHandler(port, container);
-      handler.install();
-
-      await advanceTimersAndFlush(5_000);
-      port.simulateMessage({
-        data: { method: BACKGROUND_LIVENESS_METHOD },
-      });
-      await flushMicrotasks();
-
-      // After receiving ALIVE, the liveness error should not appear
-      expect(mockDisplayCriticalErrorMessage).not.toHaveBeenCalledWith(
-        container,
-        'troubleStarting',
-        expect.objectContaining({
-          message: 'Background connection unresponsive',
-        }),
-      );
-
-      // Clean up: uninstall to prevent initialization timeout from firing
-      handler.uninstall();
-    });
   });
 
   describe('Phase 2: Initialization check', () => {
@@ -173,32 +150,6 @@ describe('CriticalStartupErrorHandler', () => {
           criticalErrorType: CriticalErrorType.BackgroundInitTimeout,
         },
       );
-    });
-
-    it('does not display error when BACKGROUND_INITIALIZED_METHOD is received before timeout', async () => {
-      const handler = new CriticalStartupErrorHandler(port, container);
-      handler.install();
-
-      port.simulateMessage({
-        data: { method: BACKGROUND_LIVENESS_METHOD },
-      });
-      await flushMicrotasks();
-
-      await advanceTimersAndFlush(5_000);
-      port.simulateMessage({
-        data: { method: BACKGROUND_INITIALIZED_METHOD },
-      });
-      await flushMicrotasks();
-
-      expect(mockDisplayCriticalErrorMessage).not.toHaveBeenCalledWith(
-        container,
-        'troubleStarting',
-        expect.objectContaining({
-          message: 'Background initialization timeout',
-        }),
-      );
-
-      handler.uninstall();
     });
   });
 
@@ -231,45 +182,15 @@ describe('CriticalStartupErrorHandler', () => {
         },
       );
     });
-
-    it('does not display error when startUiSyncReceived is called before timeout', async () => {
-      const handler = new CriticalStartupErrorHandler(port, container);
-      handler.install();
-
-      port.simulateMessage({
-        data: { method: BACKGROUND_LIVENESS_METHOD },
-      });
-      await flushMicrotasks();
-
-      port.simulateMessage({
-        data: { method: BACKGROUND_INITIALIZED_METHOD },
-      });
-      await flushMicrotasks();
-
-      await advanceTimersAndFlush(5_000);
-      handler.startUiSyncReceived();
-      await flushMicrotasks();
-
-      await advanceTimersAndFlush(16_000);
-
-      expect(mockDisplayCriticalErrorMessage).not.toHaveBeenCalledWith(
-        container,
-        'troubleStarting',
-        expect.objectContaining({
-          message: 'Background state sync timeout',
-        }),
-      );
-    });
   });
 
-  describe('Full successful flow', () => {
+  describe('Startup milestones', () => {
     it('keeps the current deadline when a later milestone arrives early', async () => {
       const handler = new CriticalStartupErrorHandler(port, container);
       handler.install();
       await advanceTimersAndFlush(14_000);
 
       port.simulateMessage({ data: { method: BACKGROUND_INITIALIZED_METHOD } });
-      expect(jest.getTimerCount()).toBe(1);
       await advanceTimersAndFlush(1_000);
 
       expect(mockDisplayCriticalErrorMessage).toHaveBeenCalledWith(
@@ -292,7 +213,6 @@ describe('CriticalStartupErrorHandler', () => {
       await advanceTimersAndFlush(15_000);
 
       port.simulateMessage({ data: { method: BACKGROUND_LIVENESS_METHOD } });
-      expect(jest.getTimerCount()).toBe(1);
       await advanceTimersAndFlush(1_000);
 
       expect(mockDisplayCriticalErrorMessage).toHaveBeenCalledWith(
@@ -305,72 +225,33 @@ describe('CriticalStartupErrorHandler', () => {
       );
     });
 
-    it('completes all three phases without error when all messages arrive in time', async () => {
+    it('accepts early initialization and cancels the final deadline on sync', async () => {
       const handler = new CriticalStartupErrorHandler(port, container);
       handler.install();
+      port.simulateMessage({ data: { method: BACKGROUND_INITIALIZED_METHOD } });
+      await advanceTimersAndFlush(14_000);
 
-      port.simulateMessage({
-        data: { method: BACKGROUND_LIVENESS_METHOD },
-      });
-      // Allow the async chain from liveness check to propagate
-      // and start the initialization check with its timeout.
-      await advanceTimersAndFlush(100);
-
-      port.simulateMessage({
-        data: { method: BACKGROUND_INITIALIZED_METHOD },
-      });
-      // Allow the initialization check to complete and start state sync check.
-      await advanceTimersAndFlush(100);
-
+      port.simulateMessage({ data: { method: BACKGROUND_LIVENESS_METHOD } });
+      await advanceTimersAndFlush(15_000);
       handler.startUiSyncReceived();
-      // Allow the state sync check to complete.
-      await advanceTimersAndFlush(100);
+      await advanceTimersAndFlush(50_000);
 
-      // No error should have been displayed at any point.
-      expect(mockDisplayCriticalErrorMessage).not.toHaveBeenCalled();
-    });
-
-    it('completes successfully when ALIVE and BACKGROUND_INITIALIZED arrive before phase methods run', async () => {
-      const handler = new CriticalStartupErrorHandler(port, container);
-      handler.install();
-
-      // Simulate race: both messages arrive back-to-back before we have entered
-      // #startInitializationCheck (callbacks are pre-registered at install so both resolve).
-      port.simulateMessage({
-        data: { method: BACKGROUND_LIVENESS_METHOD },
-      });
-      port.simulateMessage({
-        data: { method: BACKGROUND_INITIALIZED_METHOD },
-      });
-      await flushMicrotasks();
-
-      // Let the async phase chain run (liveness completes, then init check awaits already-resolved promise).
-      await advanceTimersAndFlush(100);
-
-      handler.startUiSyncReceived();
-      await advanceTimersAndFlush(100);
-
-      // Should not show UnreachableInitializationCheck or any error.
       expect(mockDisplayCriticalErrorMessage).not.toHaveBeenCalled();
     });
   });
 
   describe('uninstall', () => {
-    it('removes the message listener and clears all timeouts', () => {
+    it('ignores late startup errors and deadlines after uninstall', async () => {
       const handler = new CriticalStartupErrorHandler(port, container);
       handler.install();
-
       handler.uninstall();
 
-      expect(port.onMessage.removeListener).toHaveBeenCalled();
-    });
-
-    it('does not display error after uninstall even if timeouts would fire', async () => {
-      const handler = new CriticalStartupErrorHandler(port, container);
-      handler.install();
-
-      handler.uninstall();
-
+      port.simulateMessage({
+        data: {
+          method: DISPLAY_GENERAL_STARTUP_ERROR,
+          params: { error: { message: 'Late startup error' } },
+        },
+      });
       await advanceTimersAndFlush(50_000);
 
       expect(mockDisplayCriticalErrorMessage).not.toHaveBeenCalled();

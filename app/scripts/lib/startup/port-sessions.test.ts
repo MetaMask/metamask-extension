@@ -23,38 +23,38 @@ function createMockPort() {
 }
 
 describe('createPortSessions', () => {
-  it.each([false, true])(
-    'releases a disconnected port before startup finishes (external: %s)',
-    async (external) => {
-      const registry = createPortSessions(jest.fn());
-      const initialization = withResolvers<void>();
-      const closedBeforeBackground = createMockPort();
-      const closedBeforeReady = createMockPort();
-      const live = createMockPort();
-      const attach = jest.fn();
-      const prepare = jest.fn((session) => {
-        registry.whenReady(session, () =>
-          attach(session.port, session.external),
-        );
-      });
+  it('attaches only live ports after the background is ready', async () => {
+    const registry = createPortSessions(jest.fn());
+    const initialization = withResolvers<void>();
+    const closedBeforeBackground = createMockPort();
+    const closedBeforeReady = createMockPort();
+    const internal = createMockPort();
+    const external = createMockPort();
+    const prepare = jest.fn();
+    const attach = jest.fn();
+    registry.waitFor(initialization.promise);
 
-      registry.waitFor(initialization.promise);
-      registry.accept(closedBeforeBackground.port, external);
-      closedBeforeBackground.disconnect();
-      registry.accept(closedBeforeReady.port, external);
-      registry.accept(live.port, external);
-      registry.start(prepare);
-      closedBeforeReady.disconnect();
+    registry.accept(closedBeforeBackground.port);
+    closedBeforeBackground.disconnect();
+    registry.accept(closedBeforeReady.port, true);
+    registry.accept(internal.port);
+    registry.accept(external.port, true);
+    registry.start((session) => {
+      prepare(session.port);
+      registry.whenReady(session, () => attach(session.port, session.external));
+    });
+    closedBeforeReady.disconnect();
 
-      expect(registry.sessions.size).toBe(1);
-      expect(prepare).toHaveBeenCalledTimes(2);
-      expect(attach).not.toHaveBeenCalled();
-      initialization.resolve();
-      await initialization.promise;
-      expect(attach).toHaveBeenCalledTimes(1);
-      expect(attach).toHaveBeenCalledWith(live.port, external);
-    },
-  );
+    expect(registry.sessions.size).toBe(2);
+    expect(prepare).not.toHaveBeenCalledWith(closedBeforeBackground.port);
+    expect(attach).not.toHaveBeenCalled();
+    initialization.resolve();
+    await initialization.promise;
+
+    expect(attach).toHaveBeenCalledTimes(2);
+    expect(attach).toHaveBeenCalledWith(internal.port, false);
+    expect(attach).toHaveBeenCalledWith(external.port, true);
+  });
 
   it('runs recovery and presence cleanup once when two close signals arrive', () => {
     const registry = createPortSessions(jest.fn());
