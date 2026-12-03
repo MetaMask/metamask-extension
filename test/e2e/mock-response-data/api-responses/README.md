@@ -94,10 +94,13 @@ same matcher is still not detected.
 
 Every mock of an endpoint defined here goes through its definition
 (`mock()`, `mockRaw()`, `mockVariant()` or `rule()`), not a URL written in the
-spec. Two things are left as they are: the proxy matchers in
-`benchmarks/mocks/` that test a URL with `includes()`, and
-`tron/mocks/common-tron.ts`'s `/v1/exchange-rates/fiat`, which is not
-`price-v1-exchange-rates` (`/v1/exchange-rates`).
+spec, apart from `snaps/test-snap-namelookup.spec.ts` (owned by
+`@MetaMask/core-platform`). Left as they are because they are not defined
+endpoints: the proxy matchers in `benchmarks/mocks/` that test a URL with
+`includes()`, `btc/mocks/ramps.ts` (multi-environment `on-ramp-content` with
+`context=browser`), and `/v1/exchange-rates/fiat` in `tron/mocks/common-tron.ts`
+and `btc/mocks/price-api.ts` (different from `price-v1-exchange-rates`, which
+is `/v1/exchange-rates`).
 
 A `rule()` override that has to answer once and then leave the rest to the
 default is deliberate: `gas-estimates.spec.ts` uses it for its error cases.
