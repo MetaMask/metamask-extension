@@ -11,6 +11,7 @@ import {
 import {
   TransactionPayControllerMessenger,
   TransactionPayPublishHook,
+  TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
 import { Hex } from '@metamask/utils';
 
@@ -149,6 +150,19 @@ function publishHook({
 
     if (payResult?.transactionHash) {
       return payResult;
+    }
+
+    // Fail closed until TransactionPayPublishHook enforces this in core.
+    const payData = messenger.call('TransactionPayController:getState')
+      ?.transactionData?.[transactionMeta.id];
+    const hasNoOpQuote = payData?.quotes?.some(
+      (quote) => quote.strategy === TransactionPayStrategy.None,
+    );
+
+    if (payData?.paymentToken && !hasNoOpQuote) {
+      throw new Error(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
+      );
     }
 
     const { isExternalSign } = transactionMeta;

@@ -507,16 +507,6 @@
       "count": 1
     }
   },
-  "ui/hooks/rewards/useOptIn.ts": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 1
-    }
-  },
-  "ui/hooks/rewards/useVipTier.ts": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 1
-    }
-  },
   "ui/hooks/useAlerts.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 2

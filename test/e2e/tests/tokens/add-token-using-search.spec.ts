@@ -11,6 +11,8 @@ import { login } from '../../page-objects/flows/login.flow';
 import {
   priceV1ExchangeRates,
   priceV3Spot,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
 import { mockTokenMetadataApis } from './utils/mocks';
@@ -114,18 +116,8 @@ describe('Add existing token using search', function () {
     };
 
     return [
-      await mockServer
-        .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-        .thenCallback(() => ({
-          statusCode: 200,
-          json: supportedNetworks,
-        })),
-      await mockServer
-        .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-        .thenCallback(() => ({
-          statusCode: 200,
-          json: supportedNetworks,
-        })),
+      await tokenSupportedNetworks.mockRaw(mockServer, supportedNetworks),
+      await tokensSupportedNetworks.mockRaw(mockServer, supportedNetworks),
     ];
   }
 
@@ -133,25 +125,21 @@ describe('Add existing token using search', function () {
     mockServer: Mockttp,
   ): Promise<MockedEndpoint[]> {
     return [
-      await tokensV3Assets.rule(mockServer).thenCallback(() => ({
-        statusCode: 200,
-        json: [
-          {
-            assetId: 'eip155:56/slip44:714',
-            name: 'BNB',
-            symbol: 'BNB',
-            decimals: 18,
-          },
-          {
-            assetId:
-              'eip155:56/erc20:0x0d8775f648430679a709e98d2b0cb6250d2887ef',
-            name: 'Basic Attention Token',
-            symbol: 'BAT',
-            decimals: 18,
-            occurrences: 100,
-          },
-        ],
-      })),
+      await tokensV3Assets.mock(mockServer, [
+        {
+          assetId: 'eip155:56/slip44:714',
+          name: 'BNB',
+          symbol: 'BNB',
+          decimals: 18,
+        },
+        {
+          assetId: 'eip155:56/erc20:0x0d8775f648430679a709e98d2b0cb6250d2887ef',
+          name: 'Basic Attention Token',
+          symbol: 'BAT',
+          decimals: 18,
+          occurrences: 100,
+        },
+      ]),
     ];
   }
 

@@ -2,7 +2,7 @@ import { Hex } from '@metamask/utils';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import { TransactionType } from '@metamask/transaction-controller';
 import { PaymentOverride } from '@metamask/transaction-pay-controller';
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { getMockConfirmStateForTransaction } from '../../../../../test/data/confirmations/helper';
 import {
   genUnapprovedContractInteractionConfirmation,
@@ -88,10 +88,17 @@ function runHook({
     },
   });
 
-  return renderHookWithConfirmContextProvider(
-    () => usePaySourceAccountMetrics(hasPayToken),
-    state,
-  );
+  let active = hasPayToken;
+  return {
+    ...renderHookWithConfirmContextProvider(
+      () => usePaySourceAccountMetrics(active),
+      state,
+    ),
+    setActive: (v: boolean) => {
+      active = v;
+    },
+    txId: transaction.id,
+  };
 }
 
 describe('usePaySourceAccountMetrics', () => {
@@ -122,6 +129,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'Ledger',
         selected: 'Ledger',
+        switchCount: 0,
       });
     });
   });
@@ -136,6 +144,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'Ledger',
         selected: 'Ledger',
+        switchCount: 0,
       });
     });
   });
@@ -158,6 +167,7 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'money-account',
         selected: 'money-account',
+        switchCount: 0,
       });
     });
   });
@@ -209,7 +219,35 @@ describe('usePaySourceAccountMetrics', () => {
       expect(result.current).toStrictEqual({
         presented: 'crypto',
         selected: 'crypto',
+        switchCount: 0,
       });
     });
+  });
+
+  it('increments switchCount across accounts and overrides', async () => {
+    const { result, rerender, setActive, store, txId } = runHook({
+      transactionType: TransactionType.moneyAccountDeposit,
+      senderKeyringType: KeyringTypes.money,
+      payerKeyringType: KeyringTypes.hd,
+    });
+    const set = (v: Record<string, unknown>) =>
+      act(() =>
+        store.dispatch({
+          type: 'UPDATE_METAMASK_STATE',
+          value: { transactionData: { [txId]: v } },
+        }),
+      );
+    await waitFor(() => expect(result.current.switchCount).toBe(0));
+    setActive(false);
+    set({ accountOverride: SENDER_ACCOUNT_ID });
+    await waitFor(() => expect(result.current.switchCount).toBe(1));
+    setActive(true);
+    set({
+      accountOverride: PAYER_ACCOUNT_ID,
+      paymentOverride: PaymentOverride.MoneyAccount,
+    });
+    rerender();
+    await waitFor(() => expect(result.current.switchCount).toBe(2));
+    expect(result.current.selected).toBe('money-account');
   });
 });
