@@ -362,6 +362,34 @@ describe('CancelSpeedup Component', () => {
     });
   });
 
+  it('ignores a second confirm click while the submit is in flight', async () => {
+    let resolvePreflight: (value: unknown) => void = () => undefined;
+    mockIsHardwareWalletAccount = true;
+    mockEnsureDeviceReadyOrError.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePreflight = resolve;
+      }),
+    );
+
+    render({ editGasMode: EditGasModes.cancel });
+
+    const confirmButton = await screen.findByTestId(
+      'cancel-speedup-confirm-button',
+    );
+    fireEvent.click(confirmButton);
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(confirmButton).toBeDisabled();
+    });
+
+    resolvePreflight(null);
+
+    await waitFor(() => {
+      expect(createCancelTransaction).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('shows the hardware wallet error modal instead of submitting when the device is not ready', async () => {
     mockIsHardwareWalletAccount = true;
     const deviceError = { code: 'DeviceDisconnected' };

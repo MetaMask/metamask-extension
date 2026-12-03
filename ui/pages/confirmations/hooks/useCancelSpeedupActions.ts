@@ -1,5 +1,5 @@
 import { type TransactionMeta } from '@metamask/transaction-controller';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 
 import { getErrorMessage } from '../../../../shared/lib/error';
 import { isInE2eTest } from '../../../../shared/lib/environment';
@@ -26,12 +26,20 @@ type CancelSpeedupErrorState = {
  *
  * @param onClose - Callback that closes the cancel/speed-up modal.
  * @param transaction - Transaction being cancelled or sped up.
+ * @param isModalOpen - Whether the modal is still open. Dismissing it during
+ * the device preflight abandons the submit.
  */
 export function useCancelSpeedupActions(
   onClose: () => void,
   transaction: TransactionMeta,
+  isModalOpen = true,
 ) {
   const [error, setError] = useState<CancelSpeedupErrorState | null>(null);
+  const isModalOpenRef = useRef(isModalOpen);
+  useEffect(() => {
+    isModalOpenRef.current = isModalOpen;
+  }, [isModalOpen]);
+
   const { isHardwareWalletAccount } = useHardwareWalletConfig();
   const { ensureDeviceReadyOrError } = useHardwareWalletActions();
   const { showErrorModal } = useHardwareWalletError();
@@ -53,6 +61,9 @@ export function useCancelSpeedupActions(
         const deviceError = await ensureDeviceReadyOrError({
           requireBlindSigning: !isCancel && hasCalldata,
         });
+        if (!isModalOpenRef.current) {
+          return;
+        }
         if (deviceError) {
           showErrorModal(deviceError);
           return;

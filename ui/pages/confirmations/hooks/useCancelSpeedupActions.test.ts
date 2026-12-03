@@ -182,6 +182,39 @@ describe('useCancelSpeedupActions', () => {
     expect(mockOnClose).toHaveBeenCalledTimes(2);
   });
 
+  describe('dismissal during preflight', () => {
+    it('abandons the submit when the modal closes during the preflight', async () => {
+      mockIsHardwareWalletAccount = true;
+      let resolvePreflight: (value: unknown) => void = () => undefined;
+      mockEnsureDeviceReadyOrError.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePreflight = resolve;
+        }),
+      );
+      const action = jest.fn(() => Promise.resolve());
+      const { result, rerender } = renderHook(
+        ({ isModalOpen }) =>
+          useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION, isModalOpen),
+        { initialProps: { isModalOpen: true } },
+      );
+
+      let submit: Promise<void> = Promise.resolve();
+      act(() => {
+        submit = result.current.submitTransaction(action, true);
+      });
+
+      rerender({ isModalOpen: false });
+
+      await act(async () => {
+        resolvePreflight(null);
+        await submit;
+      });
+
+      expect(mockOnClose).not.toHaveBeenCalled();
+      expect(action).not.toHaveBeenCalled();
+    });
+  });
+
   describe('hardware wallet', () => {
     it('does not run the device preflight for non-hardware accounts', async () => {
       const action = jest.fn(() => Promise.resolve());
