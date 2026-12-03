@@ -950,6 +950,87 @@ describe('BrazeService', () => {
       expect(handleRequest).toHaveBeenCalledTimes(1);
     });
 
+    it('drops dismissBanner when consent is revoked or snap state resets mid-wait, and skips while Installing or Updating', async () => {
+      const first = setup();
+      await flush();
+      first.handleRequest.mockResolvedValueOnce(rawBanner);
+      await first.service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      first.handleRequest.mockClear();
+
+      // Snap Installing / Updating blocks getBanner and dismissBanner.
+      first.setState({ snapStatus: SnapStatus.Installing });
+      expect(
+        await first.service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID),
+      ).toBeNull();
+      first.setState({ snapStatus: SnapStatus.Updating });
+      await first.service.dismissBanner(
+        BRAZE_BANNER_HOME_PLACEMENT_ID,
+        'banner-1',
+      );
+      expect(first.handleRequest).not.toHaveBeenCalled();
+
+      // Consent revoked mid-wait while syncUser is pending cancels dismissBanner.
+      first.setState({ snapStatus: SnapStatus.Stopped });
+      let resolveSync!: (value: { flushed: boolean }) => void;
+      first.handleRequest.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSync = resolve;
+          }),
+      );
+      const localeSync = first.update(
+        { currentLocale: 'fr' },
+        'AuthenticationController:stateChange',
+      );
+      await Promise.resolve();
+
+      const revokeDismiss = first.service.dismissBanner(
+        BRAZE_BANNER_HOME_PLACEMENT_ID,
+        'banner-1',
+      );
+      const revokePromise = first.update(
+        { useExternalServices: false },
+        'AnalyticsController:stateChange',
+      );
+      resolveSync({ flushed: true });
+      await Promise.all([localeSync, revokePromise, revokeDismiss]);
+      expect(first.handleRequest).toHaveBeenCalledTimes(1);
+
+      // snapInstalled + keep mid-wait clears #lastSnapProfileId and cancels dismissBanner.
+      const second = setup();
+      await flush();
+      second.handleRequest.mockResolvedValueOnce(rawBanner);
+      await second.service.getBanner(BRAZE_BANNER_HOME_PLACEMENT_ID);
+      second.handleRequest.mockClear();
+
+      let resolveSecondSync!: (value: { flushed: boolean }) => void;
+      second.handleRequest.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecondSync = resolve;
+          }),
+      );
+      const secondLocaleSync = second.update(
+        { currentLocale: 'fr' },
+        'AuthenticationController:stateChange',
+      );
+      await Promise.resolve();
+
+      const resetDismiss = second.service.dismissBanner(
+        BRAZE_BANNER_HOME_PLACEMENT_ID,
+        'banner-1',
+      );
+      second.setState({ snapStatus: SnapStatus.Stopped });
+      const snapReset = second.publishSnapEvent('SnapController:snapInstalled');
+      const uiClose = second.update(
+        { isUiOpen: false },
+        'ClientController:stateChange',
+      );
+      resolveSecondSync({ flushed: true });
+      await Promise.all([secondLocaleSync, snapReset, uiClose, resetDismiss]);
+      expect(second.handleRequest).toHaveBeenCalledTimes(1);
+    });
+
     it('does not let a pre-dismiss in-flight getBanner recache or evict a post-dismiss fetch', async () => {
       let resolveFetch1!: (value: BrazeBanner | null) => void;
       let resolveFetch2!: (value: BrazeBanner | null) => void;

@@ -45,7 +45,8 @@ deep-link paths open in a new tab.
 
 - The banner is requested once per mount. `BrazeService` caches banners in
   memory for 120 seconds (avoiding tab-switch churn against Braze's 5-token /
-  180s `banners/sync` bucket) and caps queued sync waits at 5 seconds.
+  180s `banners/sync` bucket); `getBanner` caps queued sync waits at 5 seconds,
+  while banner interactions wait for queued syncs so dismissals are not dropped.
 - The impression is logged once per session when the banner is received. Control
   banners (users held out of the campaign) render nothing but still log their
   impression without emitting a custom event.

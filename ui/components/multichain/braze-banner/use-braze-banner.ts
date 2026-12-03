@@ -108,7 +108,6 @@ export function useBrazeBanner(placementId: string): UseBrazeBannerResult {
       return;
     }
 
-    resolvedRef.current = true;
     setBanner(null);
     messenger
       .call('BrazeService:dismissBanner', placementId, banner.id)

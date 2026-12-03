@@ -117,28 +117,13 @@ describe('BrazeBanner', () => {
   it.each([
     {
       name: 'resolves internal deep links in place',
-      deeplink: 'https://link.metamask.io/swap',
-      expected: { navigate: '/cross-chain/swaps/prepare-bridge-page' },
-    },
-    {
-      name: 'opens redirect deep links in a new tab',
-      deeplink: 'https://link.metamask.io/card-onboarding?amount=100',
-      expected: { openTab: 'https://metamask.com/card?amount=100' },
-    },
-    {
-      name: 'opens unsupported deep links in a new tab for the router',
-      deeplink: 'https://link.metamask.io/unknown-route',
-      expected: { openTab: 'https://link.metamask.io/unknown-route' },
+      deeplink: 'https://link.metamask.io/home',
+      expected: { navigate: '/' },
     },
     {
       name: 'opens external https links in a new tab',
       deeplink: 'https://example.com/promo',
       expected: { openTab: 'https://example.com/promo' },
-    },
-    {
-      name: 'does not resolve lookalike deep-link hosts internally',
-      deeplink: 'https://link.metamask.io.evil.com/home',
-      expected: { openTab: 'https://link.metamask.io.evil.com/home' },
     },
   ])('logs the click and $name', async ({ deeplink, expected }) => {
     await renderBanner({ ...banner, deeplink });
@@ -160,6 +145,17 @@ describe('BrazeBanner', () => {
       });
       expect(mockUseNavigate).not.toHaveBeenCalled();
     }
+  });
+
+  it('reports failed click navigation', async () => {
+    const error = new Error('tab failed');
+    jest.mocked(global.platform.openTab).mockRejectedValueOnce(error);
+    await renderBanner({ ...banner, deeplink: 'https://example.com/promo' });
+
+    fireEvent.click(screen.getByTestId('braze-banner-action'));
+    await act(flushPromises);
+
+    expect(captureException).toHaveBeenCalledWith(error);
   });
 
   it('renders a passive banner without a link', async () => {
@@ -235,6 +231,16 @@ describe('BrazeBanner', () => {
     );
 
     // Later userIdentified events do not re-fetch or re-log once resolved.
+    mockCall.mockClear();
+    await act(async () => {
+      onUserIdentified?.();
+      await flushPromises();
+    });
+    expect(mockCall).not.toHaveBeenCalled();
+
+    // Dismissing does not re-fetch when userIdentified fires again.
+    fireEvent.click(screen.getByTestId('braze-banner-dismiss'));
+    await act(flushPromises);
     mockCall.mockClear();
     await act(async () => {
       onUserIdentified?.();

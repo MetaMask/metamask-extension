@@ -117,7 +117,6 @@ type BannerCacheEntry = {
 
 type InFlightBannerRequest = {
   token: symbol;
-  placementId: string;
   promise: Promise<BrazeBanner | null>;
 };
 
@@ -269,24 +268,14 @@ export class BrazeService {
         return cached.banner;
       }
 
-      const inFlightKey = `${profileId}:${placementId}`;
-      const existing = this.#inFlightBannerRequests.get(inFlightKey);
+      const existing = this.#inFlightBannerRequests.get(placementId);
       if (existing) {
         return await existing.promise;
       }
 
       const token = Symbol('banner-request');
-      const promise = this.#fetchAndCacheBanner(
-        placementId,
-        profileId,
-        inFlightKey,
-        token,
-      );
-      this.#inFlightBannerRequests.set(inFlightKey, {
-        token,
-        placementId,
-        promise,
-      });
+      const promise = this.#fetchAndCacheBanner(placementId, profileId, token);
+      this.#inFlightBannerRequests.set(placementId, { token, promise });
       return await promise;
     } catch (error) {
       captureException(error);
@@ -297,7 +286,6 @@ export class BrazeService {
   async #fetchAndCacheBanner(
     placementId: string,
     profileId: string,
-    inFlightKey: string,
     token: symbol,
   ): Promise<BrazeBanner | null> {
     try {
@@ -321,7 +309,7 @@ export class BrazeService {
 
       if (
         this.#getEligibleSnapProfileId() !== profileId ||
-        this.#inFlightBannerRequests.get(inFlightKey)?.token !== token ||
+        this.#inFlightBannerRequests.get(placementId)?.token !== token ||
         this.#pendingDismissals.has(placementId)
       ) {
         return null;
@@ -339,8 +327,8 @@ export class BrazeService {
       }
       return banner;
     } finally {
-      if (this.#inFlightBannerRequests.get(inFlightKey)?.token === token) {
-        this.#inFlightBannerRequests.delete(inFlightKey);
+      if (this.#inFlightBannerRequests.get(placementId)?.token === token) {
+        this.#inFlightBannerRequests.delete(placementId);
       }
     }
   }
@@ -356,7 +344,16 @@ export class BrazeService {
     placementId: string,
     bannerId: string,
   ): Promise<void> {
-    await this.#logBannerInteraction(placementId, bannerId, 'impression');
+    const profileId = this.#prepareInteraction(placementId, bannerId);
+    if (!profileId) {
+      return;
+    }
+    await this.#logBannerInteraction(
+      placementId,
+      bannerId,
+      'impression',
+      profileId,
+    );
   }
 
   /**
@@ -366,7 +363,11 @@ export class BrazeService {
    * @param bannerId - The banner ID.
    */
   async logBannerClick(placementId: string, bannerId: string): Promise<void> {
-    await this.#logBannerInteraction(placementId, bannerId, 'click');
+    const profileId = this.#prepareInteraction(placementId, bannerId);
+    if (!profileId) {
+      return;
+    }
+    await this.#logBannerInteraction(placementId, bannerId, 'click', profileId);
   }
 
   /**
@@ -380,22 +381,10 @@ export class BrazeService {
       return;
     }
 
-    let targetProfileId: string | undefined;
-    try {
-      targetProfileId = this.#resolveInteractionTargetProfileId(
-        placementId,
-        bannerId,
-      );
-    } catch (error) {
-      captureException(error);
-    }
+    const targetProfileId = this.#prepareInteraction(placementId, bannerId);
 
     this.#bannerCache.delete(placementId);
-    for (const [key, request] of this.#inFlightBannerRequests) {
-      if (request.placementId === placementId) {
-        this.#inFlightBannerRequests.delete(key);
-      }
-    }
+    this.#inFlightBannerRequests.delete(placementId);
 
     if (!targetProfileId) {
       return;
@@ -425,20 +414,9 @@ export class BrazeService {
     placementId: string,
     bannerId: string,
     interaction: BrazeBannerInteraction,
-    resolvedProfileId?: string,
+    profileId: string,
   ): Promise<void> {
-    if (!BRAZE_BANNER_PLACEMENT_IDS.includes(placementId)) {
-      return;
-    }
-
     try {
-      const profileId =
-        resolvedProfileId ??
-        this.#resolveInteractionTargetProfileId(placementId, bannerId);
-      if (!profileId) {
-        return;
-      }
-
       // Wait for queued identity syncs without the UI fetch timeout so a slow
       // offline `syncUser` does not drop user-initiated dismissals or clicks.
       await this.#waitForQueue();
@@ -489,25 +467,34 @@ export class BrazeService {
     }
   }
 
-  #resolveInteractionTargetProfileId(
+  #prepareInteraction(
     placementId: string,
     bannerId: string,
   ): string | undefined {
-    const action = this.#evaluateIdentity();
-    if (action.type === 'clear') {
+    if (!BRAZE_BANNER_PLACEMENT_IDS.includes(placementId)) {
       return undefined;
     }
 
-    const served = this.#servedBannerProfiles.get(placementId);
-    if (served?.bannerId === bannerId) {
-      return served.profileId;
-    }
+    try {
+      const action = this.#evaluateIdentity();
+      if (action.type === 'clear') {
+        return undefined;
+      }
 
-    if (action.type === 'identify') {
-      return action.profileId;
-    }
+      const served = this.#servedBannerProfiles.get(placementId);
+      if (served?.bannerId === bannerId) {
+        return served.profileId;
+      }
 
-    return this.#lastSnapProfileId ?? this.#bannerCacheProfileId;
+      if (action.type === 'identify') {
+        return action.profileId;
+      }
+
+      return this.#lastSnapProfileId ?? this.#bannerCacheProfileId;
+    } catch (error) {
+      captureException(error);
+      return undefined;
+    }
   }
 
   #canLogInteractionForProfile(profileId: string): boolean {
@@ -664,6 +651,10 @@ export class BrazeService {
       },
     })) as { flushed?: boolean } | null;
 
+    if (this.#pendingSnapReset) {
+      return false;
+    }
+
     this.#lastSnapProfileId = profileId;
     return result?.flushed !== false;
   }
@@ -723,7 +714,7 @@ export class BrazeService {
             ? await this.#identify(action.profileId, action.language)
             : this.#clear();
 
-        if (!applied) {
+        if (!applied || this.#pendingSnapReset) {
           this.#lastAppliedIdentity = undefined;
         } else if (action.type === 'identify') {
           this.#messenger.publish('BrazeService:userIdentified');
