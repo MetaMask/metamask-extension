@@ -394,9 +394,17 @@ const handleOnConnect = async (port: Runtime.Port) => {
   // such as the phishing-warning preload iframe, tab closes, extension reloads).
   // Track that so we do not call connectWindowPostMessage on a dead port.
   let portDisconnected = false;
-  port.onDisconnect.addListener(() => {
-    portDisconnected = true;
-  });
+  try {
+    port.onDisconnect.addListener(() => {
+      portDisconnected = true;
+    });
+  } catch (e) {
+    log.error(
+      'MetaMask - handleOnConnect: Failed to register onDisconnect listener',
+      e,
+    );
+    return;
+  }
   if (process.env.IN_TEST) {
     const simulatedDelay =
       getManifestFlags().testing?.simulateDelayedBackgroundResponse;
