@@ -131,6 +131,10 @@ import {
   shouldUseSidepanel,
 } from './sidepanel/background';
 import { tryPostMessage } from './lib/start-up-errors/start-up-errors';
+import {
+  createPortQueue,
+  isPortDisconnectedError,
+} from './lib/startup/port-queue';
 import { CronjobControllerStorageManager } from './lib/CronjobControllerStorageManager';
 import { BLOCKED_HOSTNAMES, BLOCKED_PORTS } from './constants/background';
 import type { EthProvider } from './lib/ens-ipfs/resolver';
@@ -275,6 +279,9 @@ let isInitialized: Promise<void>;
 let backgroundInitializedAt: number | undefined;
 let resolveInitialization: () => void;
 let rejectInitialization: ReturnType<typeof withResolvers<void>>['reject'];
+const controllerPorts = createPortQueue<{ error: unknown } | undefined>(
+  (error) => sentry?.captureException(error),
+);
 
 /**
  * Creates a deferred Promise and sets the global variables to track the
@@ -283,6 +290,16 @@ let rejectInitialization: ReturnType<typeof withResolvers<void>>['reject'];
 function setGlobalInitializers() {
   const deferred = withResolvers<void>();
   isInitialized = deferred.promise;
+  controllerPorts.reset();
+  const releasePorts = (failure?: { error: unknown }) => {
+    if (isInitialized === deferred.promise) {
+      controllerPorts.open(failure);
+    }
+  };
+  deferred.promise.then(
+    () => releasePorts(),
+    (error) => releasePorts({ error }),
+  );
   backgroundInitializedAt = undefined;
   resolveInitialization = () => {
     backgroundInitializedAt = Date.now();
@@ -388,15 +405,24 @@ let connectCaipMultichain: ConnectUntrustedStreamHandler;
 
 const criticalErrorHandler = new CriticalErrorHandler();
 
-const handleOnConnect = async (port: Runtime.Port) => {
-  const { isMetaMaskUIPort } = parsePortInfo(port);
+const handleOnConnect = (port: Runtime.Port, external = false) => {
+  if (external) {
+    controllerPorts.enqueue(port, (failure) => {
+      if (!failure) {
+        connectExternallyConnectable(port);
+      }
+    });
+    return;
+  }
+
   if (process.env.IN_TEST) {
     const simulatedDelay =
       getManifestFlags().testing?.simulateDelayedBackgroundResponse;
     if (simulatedDelay === true) {
       return;
     } else if (typeof simulatedDelay === 'number') {
-      await new Promise((resolve) => setTimeout(resolve, simulatedDelay));
+      setTimeout(() => connectInternalPort(port), simulatedDelay);
+      return;
     } else if (simulatedDelay !== undefined) {
       log.error(
         `Unrecognized value for 'simulateDelayedBackgroundResponse': '${String(simulatedDelay)}'`,
@@ -404,81 +430,98 @@ const handleOnConnect = async (port: Runtime.Port) => {
     }
   }
 
+  connectInternalPort(port);
+};
+
+function connectInternalPort(port: Runtime.Port) {
+  let removeCriticalErrorListeners: (() => void) | undefined;
   try {
-    // `handleOnConnect` can be called asynchronously, well after the `onConnect`
-    // event was emitted, due to the lazy listener setup in `service-worker.ts`, so we
-    // might not be able to send this message if the window has already closed.
     port.postMessage({
       data: {
         method: BACKGROUND_LIVENESS_METHOD,
       },
       name: 'background-liveness',
     });
-  } catch (e) {
-    log.error(
-      'MetaMask - background-liveness check: Failed to message to port',
-      e,
-    );
-    // window already closed, no need to continue.
-    return;
-  }
 
-  let removeCriticalErrorListeners;
-  if (isMetaMaskUIPort) {
-    criticalErrorHandler.registerPortForCriticalError({
-      getBackup: async () =>
-        (await persistenceManager.getBackup().catch(() => null)) ?? null,
-      port: asChromeRuntimePort(port),
-      repairCallback: async ({
-        repairAction,
-        criticalErrorType,
-        backup,
-        connectedPorts,
-      }) =>
-        requestRepair(async () => {
-          if (isStateCorruptionErrorType(criticalErrorType)) {
-            await repairStateCorruptionInPlace({
-              repairAction,
-              backup,
-              connectedPorts,
-              initBackground,
-              backgroundIsInitialized: () => isInitialized,
-              persistenceManager,
-              setGlobalInitializers,
-              setRestoreFlowType: () => {
-                requireController().onboardingController.setFirstTimeFlowType(
-                  FirstTimeFlowType.restore,
+    if (parsePortInfo(port).isMetaMaskUIPort) {
+      removeCriticalErrorListeners =
+        criticalErrorHandler.registerPortForCriticalError({
+          getBackup: async () =>
+            (await persistenceManager.getBackup().catch(() => null)) ?? null,
+          port: asChromeRuntimePort(port),
+          repairCallback: async ({
+            repairAction,
+            criticalErrorType,
+            backup,
+            connectedPorts,
+          }) =>
+            requestRepair(async () => {
+              if (isStateCorruptionErrorType(criticalErrorType)) {
+                await repairStateCorruptionInPlace({
+                  repairAction,
+                  backup,
+                  connectedPorts,
+                  initBackground,
+                  backgroundIsInitialized: () => isInitialized,
+                  persistenceManager,
+                  setGlobalInitializers,
+                  setRestoreFlowType: () => {
+                    requireController().onboardingController.setFirstTimeFlowType(
+                      FirstTimeFlowType.restore,
+                    );
+                  },
+                  tryPostMessage,
+                });
+              } else {
+                await openRestoringTabAndReload(
+                  requestSafeReload,
+                  repairAction,
                 );
-              },
-              tryPostMessage,
-            });
-          } else {
-            await openRestoringTabAndReload(requestSafeReload, repairAction);
-          }
-        }),
-    });
-    removeCriticalErrorListeners = () =>
-      criticalErrorHandler.removeListenersForPort(asChromeRuntimePort(port));
-  }
+              }
+            }),
+        });
+    }
 
-  // Queue up connection attempts here, waiting until after initialization
+    if (
+      !controllerPorts.enqueue(port, (failure) => {
+        finishInternalConnection(port, removeCriticalErrorListeners, failure);
+      })
+    ) {
+      removeCriticalErrorListeners?.();
+    }
+  } catch (error) {
+    if (!isPortDisconnectedError(error)) {
+      sentry?.captureException(error);
+    }
+  }
+}
+
+function finishInternalConnection(
+  port: Runtime.Port,
+  removeCriticalErrorListeners: (() => void) | undefined,
+  failure: { error: unknown } | undefined,
+) {
   try {
-    await isInitialized;
+    if (failure) {
+      throw failure.error;
+    }
 
     // Notify UI that background initialization is complete, before sending state.
     // This is sent on the raw port (like ALIVE) so the UI can distinguish between
     // "background still initializing" vs "background initialized but state sync failed".
     // Only MetaMask UI ports listen for this message (contentscripts do not).
-    if (isMetaMaskUIPort) {
-      if (
-        !tryPostMessage(
-          asChromeRuntimePort(port),
-          BACKGROUND_INITIALIZED_METHOD,
-          { initializedAt: backgroundInitializedAt },
-        )
-      ) {
-        return;
-      }
+    if (
+      removeCriticalErrorListeners &&
+      !tryPostMessage(
+        asChromeRuntimePort(port),
+        BACKGROUND_INITIALIZED_METHOD,
+        {
+          initializedAt: backgroundInitializedAt,
+        },
+      )
+    ) {
+      removeCriticalErrorListeners();
+      return;
     }
 
     // For testing: skip connectWindowPostMessage to simulate state sync hang.
@@ -497,6 +540,10 @@ const handleOnConnect = async (port: Runtime.Port) => {
     // This is set in `setupController`, which is called as part of initialization
     connectWindowPostMessage(port, removeCriticalErrorListeners);
   } catch (error) {
+    if (!failure && isPortDisconnectedError(error)) {
+      removeCriticalErrorListeners?.();
+      return;
+    }
     let criticalErrorMessageSent = false;
     try {
       sentry?.captureException(error);
@@ -504,7 +551,7 @@ const handleOnConnect = async (port: Runtime.Port) => {
       // Only handle errors for MetaMask UI connections (popup, notification, fullscreen),
       // not for contentscripts injected into regular web pages.
       // Contentscripts can't display error screens and would create hanging promises.
-      if (isMetaMaskUIPort) {
+      if (removeCriticalErrorListeners) {
         const errorLike = getErrorLike(error);
         const stateCorruptionErrorType = getStateCorruptionErrorType(errorLike);
         const isStateCorruption = stateCorruptionErrorType !== undefined;
@@ -542,9 +589,17 @@ const handleOnConnect = async (port: Runtime.Port) => {
       }
     }
   }
-};
+}
 const installOnConnectListener = () => {
-  lazyListener.addListener('runtime', 'onConnect', handleOnConnect);
+  const { startupPorts } = globalThis.stateHooks;
+  if (startupPorts) {
+    startupPorts.open(handleOnConnect);
+  } else {
+    browser.runtime.onConnect.addListener((port) => handleOnConnect(port));
+    browser.runtime.onConnectExternal.addListener((port) =>
+      handleOnConnect(port, true),
+    );
+  }
 };
 const testingManifestFlags = getManifestFlags().testing;
 if (
@@ -558,11 +613,6 @@ if (
 } else {
   installOnConnectListener();
 }
-
-browser.runtime.onConnectExternal.addListener(async (port: Runtime.Port) => {
-  await isInitialized;
-  connectExternallyConnectable(port);
-});
 
 /**
  * Loads persisted state, constructs the controller, and wires platform listeners.
@@ -849,7 +899,7 @@ export function setupController(
             .build(),
         );
       };
-      remotePort.onDisconnect.addListener(() =>
+      portStream.once('close', () =>
         portStream.off('message-too-large', handleMessageTooLarge),
       );
       portStream.on('message-too-large', handleMessageTooLarge);
@@ -873,6 +923,9 @@ export function setupController(
         )
         .finally(() => {
           removeCriticalErrorListeners?.();
+        })
+        .catch((error) => {
+          sentry?.captureException(error);
         });
       // Snapshot the "track App Opened" decision synchronously here, before any
       // open-count is incremented below. The sidepanel path defers the actual
@@ -1293,6 +1346,7 @@ async function initOrRestoreBackground() {
 
 initOrRestoreBackground().catch((error) => {
   log.error('initOrRestoreBackground failed', error);
+  rejectInitialization(error);
 });
 
 if (process.env.IN_TEST) {

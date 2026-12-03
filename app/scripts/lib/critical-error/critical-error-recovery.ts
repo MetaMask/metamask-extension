@@ -12,6 +12,7 @@ import {
 } from '../../../../shared/constants/critical-error';
 import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import { captureException } from '../../../../shared/lib/sentry';
+import { isPortDisconnectedError } from '../startup/port-queue';
 import { trackVaultCorruptionEvent } from '../state-corruption/track-vault-corruption';
 import { trackCriticalErrorEvent } from './track-critical-error';
 
@@ -77,7 +78,7 @@ export class CriticalErrorHandler {
    */
   #cachedBackup: Backup | null = null;
 
-  #portDisconnectHandlers = new WeakMap<chrome.runtime.Port, () => void>();
+  #portCleanups = new WeakMap<chrome.runtime.Port, () => void>();
 
   #restoreListener = (message: Message): void => {
     this.#restoreVaultListener(message);
@@ -97,23 +98,33 @@ export class CriticalErrorHandler {
    * @param config.getBackup - Reads the backup in the background process.
    * @param config.port
    * @param config.repairCallback
+   * @returns A disposer for use once the UI starts syncing state.
    */
   registerPortForCriticalError({
     getBackup,
     port,
     repairCallback,
-  }: RegisterPortForCriticalErrorConfig): void {
+  }: RegisterPortForCriticalErrorConfig): () => void {
     this.#getBackup = getBackup;
     this.#repairCallback = repairCallback;
 
+    const { onMessage, onDisconnect } = port;
+    const dispose = () => this.removeListenersForPort(port);
+    this.#portCleanups.set(port, () => {
+      onMessage.removeListener(this.#restoreListener);
+      onMessage.removeListener(this.#handleMessageListener);
+      onDisconnect.removeListener(dispose);
+    });
     this.connectedPorts.add(port);
-    port.onMessage.addListener(this.#restoreListener);
-    port.onMessage.addListener(this.#handleMessageListener);
-    const disconnectHandler = (): void => {
-      this.removeListenersForPort(port);
-    };
-    this.#portDisconnectHandlers.set(port, disconnectHandler);
-    port.onDisconnect.addListener(disconnectHandler);
+    try {
+      onMessage.addListener(this.#restoreListener);
+      onMessage.addListener(this.#handleMessageListener);
+      onDisconnect.addListener(dispose);
+    } catch (error) {
+      dispose();
+      throw error;
+    }
+    return dispose;
   }
 
   /**
@@ -124,14 +135,16 @@ export class CriticalErrorHandler {
    * @param port - The port to detach.
    */
   removeListenersForPort(port: chrome.runtime.Port): void {
-    port.onMessage.removeListener(this.#restoreListener);
-    port.onMessage.removeListener(this.#handleMessageListener);
-    const disconnectHandler = this.#portDisconnectHandlers.get(port);
-    if (disconnectHandler) {
-      port.onDisconnect.removeListener(disconnectHandler);
-      this.#portDisconnectHandlers.delete(port);
-    }
+    const cleanup = this.#portCleanups.get(port);
+    this.#portCleanups.delete(port);
     this.connectedPorts.delete(port);
+    try {
+      cleanup?.();
+    } catch (error) {
+      if (!isPortDisconnectedError(error)) {
+        captureException(error);
+      }
+    }
   }
 
   /**

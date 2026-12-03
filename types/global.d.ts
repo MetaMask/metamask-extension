@@ -6,6 +6,7 @@ import type { Browser } from 'webextension-polyfill';
 import type { Preferences } from '../shared/types/preferences';
 import type ExtensionPlatform from '../app/scripts/platforms/extension';
 import type { ExtensionLazyListener } from '../app/scripts/lib/extension-lazy-listener/extension-lazy-listener';
+import type { StartupPortQueue } from '../app/scripts/lib/startup/port-queue';
 import type {
   LongTaskMetrics,
   LongTaskMetricsWithTBT,
@@ -83,6 +84,7 @@ type StateHooks = {
    * This is initialized by the service worker in MV3. It is handled in `background.ts`.
    */
   lazyListener?: ExtensionLazyListener<typeof chrome>;
+  startupPorts?: StartupPortQueue;
   /**
    * Reload the extension. This is used to trigger extension reload from a page context by E2E
    * tests.

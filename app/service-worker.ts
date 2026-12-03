@@ -3,6 +3,11 @@
 import './scripts/load/bootstrap';
 import { APP_INIT_LIVENESS_METHOD } from '../shared/constants/ui-initialization';
 import { ExtensionLazyListener } from './scripts/lib/extension-lazy-listener/extension-lazy-listener';
+import {
+  createPortQueue,
+  isPortDisconnectedError,
+} from './scripts/lib/startup/port-queue';
+import type { StartupPortHandler } from './scripts/lib/startup/port-queue';
 
 const { chrome } = globalThis;
 
@@ -22,12 +27,14 @@ setInterval(saveTimestamp, SAVE_TIMESTAMP_INTERVAL_MS);
 // this needs to be run early so we can begin listening to these browser events
 // as soon as possible
 const lazyListener = new ExtensionLazyListener(chrome, {
-  runtime: ['onInstalled', 'onConnect'],
+  runtime: ['onInstalled'],
 });
 
 // Set the lazy listener on globalThis.stateHooks so that other bundles can
 // access it.
 globalThis.stateHooks.lazyListener = lazyListener;
+const startupPorts = createPortQueue<StartupPortHandler>(console.error);
+globalThis.stateHooks.startupPorts = startupPorts;
 
 let runImportScriptsInitiated = false;
 
@@ -63,21 +70,21 @@ chrome.runtime.onConnect.addListener((port) => {
     port.name,
   );
   try {
-    // `handleOnConnect` can be called asynchronously, well after the `onConnect`
-    // event was emitted, due to the lazy listener setup in `service-worker.ts`, so we
-    // might not be able to send this message if the window has already closed.
     port.postMessage({
       data: {
         method: APP_INIT_LIVENESS_METHOD,
       },
       name: 'app-init-liveness',
     });
+    startupPorts.enqueue(port, (connect) => connect(port));
   } catch (e) {
-    console.error(
-      'MetaMask - app-init-liveness check: Failed to message to port',
-      e,
-    );
+    if (!isPortDisconnectedError(e)) {
+      console.error(e);
+    }
   }
+});
+chrome.runtime.onConnectExternal.addListener((port) => {
+  startupPorts.enqueue(port, (connect) => connect(port, true));
 });
 
 /*

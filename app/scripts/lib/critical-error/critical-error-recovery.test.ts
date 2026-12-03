@@ -138,6 +138,22 @@ describe('CriticalErrorHandler', () => {
       expect(config.port.onMessage.addListener).toHaveBeenCalledTimes(2);
       expect(config.port.onDisconnect.addListener).toHaveBeenCalledTimes(1);
     });
+
+    it('rolls back an incomplete listener registration', () => {
+      const config = createConfig();
+      jest
+        .mocked(config.port.onDisconnect.addListener)
+        .mockImplementationOnce(() => {
+          throw new Error('Extension context invalidated.');
+        });
+
+      expect(() => handler.registerPortForCriticalError(config)).toThrow(
+        'Extension context invalidated.',
+      );
+
+      expect(handler.connectedPorts.size).toBe(0);
+      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('removeListenersForPort', () => {
@@ -152,14 +168,18 @@ describe('CriticalErrorHandler', () => {
       expect(config.port.onDisconnect.removeListener).toHaveBeenCalledTimes(1);
     });
 
-    it('is idempotent when called twice', () => {
+    it('disposes once when the port disconnects before state sync', () => {
       const config = createConfig();
-      handler.registerPortForCriticalError(config);
+      const dispose = handler.registerPortForCriticalError(config);
+      const disconnect = jest.mocked(config.port.onDisconnect.addListener).mock
+        .calls[0][0];
 
-      handler.removeListenersForPort(config.port);
-      handler.removeListenersForPort(config.port);
+      disconnect(config.port);
+      dispose();
 
       expect(handler.connectedPorts.size).toBe(0);
+      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(2);
+      expect(config.port.onDisconnect.removeListener).toHaveBeenCalledTimes(1);
     });
   });
 
