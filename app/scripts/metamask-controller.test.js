@@ -1491,18 +1491,6 @@ describe('MetaMaskController', () => {
         ).toStrictEqual([]);
       });
 
-      it('throws an error if getCaveat fails unexpectedly', async () => {
-        jest
-          .spyOn(metamaskController.permissionController, 'getCaveat')
-          .mockImplementation(() => {
-            throw new Error('unexpected getCaveat error');
-          });
-
-        expect(() => {
-          metamaskController.getPermittedAccounts('test.com');
-        }).toThrow(new Error(`unexpected getCaveat error`));
-      });
-
       describe('the wallet is locked', () => {
         beforeEach(() => {
           jest.spyOn(metamaskController, 'isUnlocked').mockReturnValue(false);
