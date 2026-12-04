@@ -1,12 +1,10 @@
 import { SnapCaveatType } from '@metamask/snaps-rpc-methods';
 import {
   Caip25CaveatType,
-  Caip25EndowmentPermissionName,
   caip25CaveatBuilder,
 } from '@metamask/chain-agnostic-permission';
 import {
   getCaveatSpecifications,
-  getPermissionSpecifications,
   unrestrictedMethods,
 } from './specifications';
 
@@ -16,13 +14,8 @@ jest.useFakeTimers().setSystemTime(1);
 describe('PermissionController specifications', () => {
   describe('caveat specifications', () => {
     it('getCaveatSpecifications returns the expected specifications object', () => {
-      const caveatSpecifications = getCaveatSpecifications(
-        {} as Parameters<typeof caip25CaveatBuilder>[0],
-      );
-      expect(Object.keys(caveatSpecifications)).toHaveLength(15);
-      expect(caveatSpecifications[Caip25CaveatType].type).toStrictEqual(
-        Caip25CaveatType,
-      );
+      const caveatSpecifications = getCaveatSpecifications();
+      expect(Object.keys(caveatSpecifications)).toHaveLength(14);
 
       expect(caveatSpecifications.permittedDerivationPaths.type).toStrictEqual(
         SnapCaveatType.PermittedDerivationPaths,
