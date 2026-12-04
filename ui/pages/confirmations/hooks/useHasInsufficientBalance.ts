@@ -22,7 +22,6 @@ export function useHasInsufficientBalance(): {
   const {
     chainId,
     excludeNativeTokenForFee,
-    // txParams: { value = ZERO_HEX_FALLBACK, from: fromAddress = '' } = {},
     txParams: {
       value: wrappedValue = ZERO_HEX_FALLBACK,
       from: fromAddress = '',
