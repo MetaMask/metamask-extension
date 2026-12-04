@@ -17,10 +17,6 @@ jest.mock('../../../../selectors/assets', () => ({
   selectBalanceForAllWallets: () => mockStableWalletBalances,
 }));
 
-jest.mock('../../../../selectors', () => ({
-  getShowDefaultAddressPreference: () => false,
-}));
-
 jest.mock('../../../../hooks/useFormatters', () => ({
   useFormatters: () => ({
     formatCurrencyWithMinThreshold: (value: number, currency: string) =>
@@ -57,15 +53,18 @@ jest.mock(
       startAccessory,
       selected,
       onClick,
+      showDefaultAddress,
     }: {
       accountName: string;
       startAccessory?: React.ReactNode;
       selected?: boolean;
       onClick?: () => void;
+      showDefaultAddress?: boolean;
     }) => (
       <div
         data-testid="account-cell"
         data-selected={String(Boolean(selected))}
+        data-shows-address={String(Boolean(showDefaultAddress))}
         onClick={onClick}
       >
         <span>{accountName}</span>
@@ -158,6 +157,16 @@ describe('WalletSelectionList', () => {
     expect(screen.getByText('My Wallet')).toBeInTheDocument();
     expect(screen.getByText('Account 1')).toBeInTheDocument();
     expect(screen.getByText('Account 2')).toBeInTheDocument();
+  });
+
+  it('does not show the account address on any account row', () => {
+    render({ wallets: { ...mockWallets, ...importedWallets } });
+
+    const cells = screen.getAllByTestId('account-cell');
+    expect(cells).toHaveLength(5);
+    cells.forEach((cell) => {
+      expect(cell).toHaveAttribute('data-shows-address', 'false');
+    });
   });
 
   it('shows the account count next to each wallet name', () => {

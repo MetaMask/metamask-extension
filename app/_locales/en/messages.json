@@ -10217,7 +10217,7 @@
     "message": "Scan QR code"
   },
   "scan_qr_code_desc": {
-    "message": "Scan this QR code with MetaMask mobile."
+    "message": "Scan this QR code with MetaMask mobile. Don’t show it to anyone or share a screenshot of it."
   },
   "scrollDown": {
     "message": "Scroll down"
