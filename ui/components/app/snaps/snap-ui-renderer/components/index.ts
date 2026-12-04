@@ -13,6 +13,7 @@ import { form } from './form';
 import { input } from './input';
 import { bold } from './bold';
 import { italic } from './italic';
+import { strikethrough } from './strikethrough';
 import { link } from './link';
 import { field } from './field';
 import { dropdown } from './dropdown';
@@ -55,6 +56,7 @@ export const COMPONENT_MAPPING = {
   Input: input,
   Bold: bold,
   Italic: italic,
+  Strikethrough: strikethrough,
   Link: link,
   Field: field,
   Dropdown: dropdown,

@@ -246,7 +246,6 @@
     "@types/readable-stream-3@^4.0.4": "npm:@types/readable-stream@^4.0.4",
     "readable-stream-2@^2.3.3": "npm:readable-stream@^2.3.3",
     "readable-stream-3@^3.6.2": "npm:readable-stream@^3.6.2",
-    "@metamask/snaps-sdk": "^13.0.1",
     "@babel/core": "7.29.7",
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
     "ts-mixer@npm:^6.0.3": "patch:ts-mixer@npm%3A6.0.4#~/.yarn/patches/ts-mixer-npm-6.0.4-5d9747bdf5.patch",
@@ -356,7 +355,8 @@
     "@solana/buffer-layout-utils/bigint-buffer": "npm:@exodus/bigint-buffer@1.1.5-exodus.1",
     "ses": "2.2.0",
     "@metamask/utils": "^12.0.2",
-    "@metamask/seedless-onboarding-controller": "^13.0.0"
+    "@metamask/seedless-onboarding-controller": "^13.0.0",
+    "@metamask/solana-wallet-snap": "npm:@metamask-previews/solana-wallet-snap@7.5.0-preview-e65b9a6"
   },
   "dependencies": {
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
@@ -505,7 +505,7 @@
     "@metamask/snaps-controllers": "^24.0.0",
     "@metamask/snaps-execution-environments": "^11.3.4",
     "@metamask/snaps-rpc-methods": "^20.0.0",
-    "@metamask/snaps-sdk": "^13.0.1",
+    "@metamask/snaps-sdk": "^13.1.0",
     "@metamask/snaps-utils": "^12.6.4",
     "@metamask/solana-wallet-snap": "^7.3.0",
     "@metamask/solana-wallet-standard": "^1.0.0",

@@ -10231,9 +10231,38 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/snaps-sdk@npm:^13.0.1":
-  version: 13.0.1
-  resolution: "@metamask/snaps-sdk@npm:13.0.1"
+"@metamask/snaps-sdk@npm:11.1.0":
+  version: 11.1.0
+  resolution: "@metamask/snaps-sdk@npm:11.1.0"
+  dependencies:
+    "@metamask/key-tree": "npm:^10.1.1"
+    "@metamask/providers": "npm:^22.1.1"
+    "@metamask/rpc-errors": "npm:^7.0.3"
+    "@metamask/superstruct": "npm:^3.2.1"
+    "@metamask/utils": "npm:^11.11.0"
+    luxon: "npm:^3.5.0"
+  checksum: 10/138c616584d537b9976ae48123090ab5731848d79d5d1f4e979c797dfdfe061329cbf18a5e84d8bd068fe36d5b9d169337f6d74efab0736f30c31ddf4088f70b
+  languageName: node
+  linkType: hard
+
+"@metamask/snaps-sdk@npm:11.2.0, @metamask/snaps-sdk@npm:^11.0.0, @metamask/snaps-sdk@npm:^11.2.0":
+  version: 11.2.0
+  resolution: "@metamask/snaps-sdk@npm:11.2.0"
+  dependencies:
+    "@metamask/key-tree": "npm:^10.1.1"
+    "@metamask/messenger": "npm:^2.0.0"
+    "@metamask/providers": "npm:^22.1.1"
+    "@metamask/rpc-errors": "npm:^7.0.3"
+    "@metamask/superstruct": "npm:^3.3.0"
+    "@metamask/utils": "npm:^11.11.0"
+    luxon: "npm:^3.5.0"
+  checksum: 10/ce5bb2c6427283b14121996e4d32c4aa95a6a9372419bb0d77998f697f61c76c45aa165d5f949d40797a9dbfe65d8d5c9bb9deaad2a2d5c7ad33d5e6329f7473
+  languageName: node
+  linkType: hard
+
+"@metamask/snaps-sdk@npm:^13.0.0, @metamask/snaps-sdk@npm:^13.0.1, @metamask/snaps-sdk@npm:^13.1.0":
+  version: 13.1.0
+  resolution: "@metamask/snaps-sdk@npm:13.1.0"
   dependencies:
     "@metamask/key-tree": "npm:^11.0.0"
     "@metamask/messenger": "npm:^3.0.0"
@@ -10242,7 +10271,7 @@ __metadata:
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^12.0.2"
     luxon: "npm:^3.5.0"
-  checksum: 10/6d8d10c2a25fa13c7de3be44ae3375fd33297bfb44ee3833262df5c22ab8a1cfe2a356b3de5437bf10b0a191233c503cc81696ed00e943ec008f6ebf95859d84
+  checksum: 10/0e3a66b4d226592b0aa94d8431503871ff07ce65e1b24e790d512de88cb33beed79225b23035104e4a662b35705cd2410d901229f2ace6a997cf936d590d8d1e
   languageName: node
   linkType: hard
 
@@ -10289,10 +10318,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/solana-wallet-snap@npm:^7.3.0":
-  version: 7.3.0
-  resolution: "@metamask/solana-wallet-snap@npm:7.3.0"
-  checksum: 10/91306254161447d1661909966992f2268838c06d753fefa12ad5afb1c8292542c83c1a434f0c0f291df62fa077dcb6b52e47cb3bad9f3f0d8b66e2789175e401
+"@metamask/solana-wallet-snap@npm:@metamask-previews/solana-wallet-snap@7.5.0-preview-e65b9a6":
+  version: 7.5.0-preview-e65b9a6
+  resolution: "@metamask-previews/solana-wallet-snap@npm:7.5.0-preview-e65b9a6"
+  checksum: 10/08d29d1de57241b852df15a38d6fd2ca806c7dd5e7d032c76b8ed8ea9bfdf8d3dcf77b9da67df1c8007d3b0ea109ecbd9c1795c5a378c11b77480a0b44f0644a
   languageName: node
   linkType: hard
 
@@ -10360,7 +10389,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/superstruct@npm:^3.1.0, @metamask/superstruct@npm:^3.2.1, @metamask/superstruct@npm:^3.4.1":
+"@metamask/superstruct@npm:^3.1.0, @metamask/superstruct@npm:^3.2.1, @metamask/superstruct@npm:^3.3.0, @metamask/superstruct@npm:^3.4.1":
   version: 3.4.1
   resolution: "@metamask/superstruct@npm:3.4.1"
   checksum: 10/d37b5662dc9bbe0d99e06eb951167fa745829ae3abfa103423e9d8c05e8712f1451376f8479d484722e1e1c1d881732da1efddccaca8868b530a786264b903b5
@@ -34968,7 +34997,7 @@ __metadata:
     "@metamask/snaps-execution-environments": "npm:^11.3.4"
     "@metamask/snaps-registry": "npm:^4.0.0"
     "@metamask/snaps-rpc-methods": "npm:^20.0.0"
-    "@metamask/snaps-sdk": "npm:^13.0.1"
+    "@metamask/snaps-sdk": "npm:^13.1.0"
     "@metamask/snaps-utils": "npm:^12.6.4"
     "@metamask/solana-test-validator-up": "npm:^2.0.0"
     "@metamask/solana-wallet-snap": "npm:^7.3.0"
