@@ -10,8 +10,8 @@ import {
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { JustifyContent } from '../../../helpers/constants/design-system';
 import { Row } from '../layout';
+import { MembershipVipBadge } from '../../../components/app/rewards/MembershipVipBadge';
 import { RewardsDiscountBadge } from '../../../components/app/rewards/RewardsDiscountBadge';
-import { RewardsVipBadge } from '../../../components/app/rewards/RewardsVipBadge';
 import { readMmFee } from '../utils/quote';
 
 export const BridgeDiscountFeeMessage = () => {
@@ -39,10 +39,17 @@ export const BridgeDiscountFeeMessage = () => {
     return null;
   }
 
+  const isRewardsTierBadge =
+    discountType === DiscountType.VIP ||
+    discountType === DiscountType.SUBSCRIPTION;
+
   return (
     <Row gap={1} justifyContent={JustifyContent.center}>
-      {discountType === DiscountType.VIP ? <RewardsVipBadge /> : null}
-      {discountType && discountType !== DiscountType.VIP ? (
+      {isRewardsTierBadge ? (
+        <MembershipVipBadge
+          hasProEntitlement={discountType === DiscountType.SUBSCRIPTION}
+        />
+      ) : (
         <RewardsDiscountBadge
           label={
             discountType === DiscountType.DAO
@@ -50,7 +57,7 @@ export const BridgeDiscountFeeMessage = () => {
               : t('bridgeDiscountBadgePromo')
           }
         />
-      ) : null}
+      )}
       <Text
         variant={TextVariant.BodyXs}
         color={TextColor.TextAlternative}

@@ -5505,6 +5505,10 @@
     "message": "Use $1 for fast processing at current market price.",
     "description": "$1 is key 'medium' (text: 'Market') separated here so that it can be passed in with bold font-weight"
   },
+  "membershipMemberBadge": {
+    "message": "Member",
+    "description": "Label for an Orange membership fee discount."
+  },
   "memo": {
     "message": "memo"
   },

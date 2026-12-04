@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
+import type { FeeCalculationResult } from '@metamask/perps-controller';
 import {
   Box,
   BoxAlignItems,
@@ -12,15 +13,20 @@ import {
   formatPerpsFiat,
   PRICE_RANGES_MINIMAL_VIEW,
 } from '../../../../../shared/lib/perps-formatters';
-import { RewardsVipBadge } from '../../rewards/RewardsVipBadge';
+import { MembershipVipBadge } from '../../rewards/MembershipVipBadge';
 
 export type PerpsFeesDisplayProps = {
   /**
    * MetaMask fee discount in whole percentage points. When defined and
-   * positive, a VIP badge is rendered and (if `originalFee` is also provided)
-   * the pre-discount fee is shown struck-through.
+   * positive, a rewards badge is rendered and (if `originalFee` is also
+   * provided) the pre-discount fee is shown struck-through.
    */
   metamaskFeeRateDiscountPercentage?: number;
+  /**
+   * Source that priced this fee. `subscription` shows the orange Member
+   * badge. Any other discounted source keeps the VIP badge.
+   */
+  feeSource?: FeeCalculationResult['feeSource'];
   /**
    * Fee amount in USD **before** any VIP discount. Shown struck-through when
    * a discount is active. When `undefined` the struck-through row is omitted.
@@ -45,11 +51,12 @@ export type PerpsFeesDisplayProps = {
 
 /**
  * Renders the estimated fee text with an optional strikethrough original and
- * discounted fee when a MetaMask fee discount is active, plus an optional VIP
- * tier badge.
+ * discounted fee when a MetaMask fee discount is active, plus a Member or VIP
+ * badge.
  *
  * @param props - Component props.
- * @param props.metamaskFeeRateDiscountPercentage - MetaMask fee discount in whole percentage points. Controls VIP badge visibility and struck-through original fee display.
+ * @param props.metamaskFeeRateDiscountPercentage - MetaMask fee discount in whole percentage points. Controls badge visibility and struck-through original fee display.
+ * @param props.feeSource - Quote source. `subscription` selects the orange Member badge.
  * @param props.originalFee - Fee amount in USD before discount. Shown struck-through when a discount is active.
  * @param props.fee - Fee amount in USD after any VIP discount has been applied.
  * @param props.placeholder - Text shown when `fee` is `undefined` (defaults to `"-"`).
@@ -60,6 +67,7 @@ export type PerpsFeesDisplayProps = {
  */
 export const PerpsFeesDisplay: React.FC<PerpsFeesDisplayProps> = ({
   metamaskFeeRateDiscountPercentage,
+  feeSource,
   originalFee,
   fee,
   placeholder = '-',
@@ -99,7 +107,7 @@ export const PerpsFeesDisplay: React.FC<PerpsFeesDisplayProps> = ({
     formatFee,
   ]);
 
-  const showVipBadge =
+  const showDiscountBadge =
     metamaskFeeRateDiscountPercentage !== undefined &&
     metamaskFeeRateDiscountPercentage > 0;
 
@@ -109,7 +117,9 @@ export const PerpsFeesDisplay: React.FC<PerpsFeesDisplayProps> = ({
       alignItems={BoxAlignItems.Center}
       gap={1}
     >
-      {showVipBadge ? <RewardsVipBadge /> : null}
+      {showDiscountBadge ? (
+        <MembershipVipBadge hasProEntitlement={feeSource === 'subscription'} />
+      ) : null}
       {originalFeeText === undefined ? (
         <Text
           variant={variant}

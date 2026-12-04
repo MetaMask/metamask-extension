@@ -190,8 +190,8 @@ jest.mock('../../../../providers/perps', () => ({
   getPerpsStreamManager: () => ({ refreshPositions: mockRefreshPositions }),
 }));
 
-jest.mock('../../rewards/RewardsVipBadge', () => ({
-  RewardsVipBadge: () => null,
+jest.mock('../../rewards/MembershipVipBadge', () => ({
+  MembershipVipBadge: () => null,
 }));
 
 const mockUsePerpsEligibility = jest.fn(() => ({ isEligible: true }));

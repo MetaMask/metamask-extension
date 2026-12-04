@@ -3,8 +3,18 @@ import { render, screen } from '@testing-library/react';
 import { formatPerpsFiat } from '../../../../../shared/lib/perps-formatters';
 import { PerpsFeesDisplay } from './perps-fees-display';
 
-jest.mock('../../rewards/RewardsVipBadge', () => ({
-  RewardsVipBadge: () => <span data-testid="rewards-vip-badge" />,
+jest.mock('../../rewards/MembershipVipBadge', () => ({
+  MembershipVipBadge: ({
+    hasProEntitlement = false,
+  }: {
+    hasProEntitlement?: boolean;
+  }) => (
+    <span
+      data-testid={
+        hasProEntitlement ? 'rewards-member-badge' : 'rewards-vip-badge'
+      }
+    />
+  ),
 }));
 
 jest.mock('../../../../../shared/lib/perps-formatters', () => ({
@@ -185,6 +195,35 @@ describe('PerpsFeesDisplay', () => {
       expect(screen.getByTestId('rewards-vip-badge')).toBeInTheDocument();
       expect(screen.getByText('$10.00')).toBeInTheDocument();
       expect(screen.getByText('$8.50')).toBeInTheDocument();
+    });
+
+    it('renders the member badge when the discount source is a subscription', () => {
+      render(
+        <PerpsFeesDisplay
+          fee={8.5}
+          metamaskFeeRateDiscountPercentage={15}
+          originalFee={10}
+          feeSource="subscription"
+        />,
+      );
+
+      expect(screen.getByTestId('rewards-member-badge')).toBeInTheDocument();
+      expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
+    });
+
+    it('keeps the VIP badge when the discount source is rewards', () => {
+      render(
+        <PerpsFeesDisplay
+          fee={8.5}
+          metamaskFeeRateDiscountPercentage={15}
+          feeSource="rewards"
+        />,
+      );
+
+      expect(screen.getByTestId('rewards-vip-badge')).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('rewards-member-badge'),
+      ).not.toBeInTheDocument();
     });
   });
 });
