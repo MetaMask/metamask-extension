@@ -4432,6 +4432,7 @@ describe('LegacyBackgroundApiService', () => {
         );
         expect(result).toStrictEqual({
           enforcedSimulationsSlippage: 2.5,
+          revokeApprovalCount: undefined,
         });
       });
     });

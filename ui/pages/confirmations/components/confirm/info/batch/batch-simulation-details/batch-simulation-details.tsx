@@ -19,6 +19,7 @@ import { TokenStandard } from '../../../../../../../../shared/constants/transact
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { updateAtomicBatchData } from '../../../../../../../store/controller-actions/transaction-controller';
 import { useIsUpgradeTransaction } from '../../hooks/useIsUpgradeTransaction';
+import { useApprovalResets } from '../../../../../hooks/useApprovalResets';
 
 export function BatchSimulationDetails() {
   const t = useI18nContext();
@@ -29,8 +30,26 @@ export function BatchSimulationDetails() {
 
   const { id, nestedTransactions } = transactionMeta;
 
-  const { value: approveBalanceChanges, pending: approvePending } =
+  const { value: allApproveBalanceChanges, pending: approvePending } =
     useBatchApproveBalanceChanges() ?? {};
+
+  const {
+    isApplied: isRevokeApplied,
+    resets,
+    pending: resetsPending,
+  } = useApprovalResets();
+
+  const approveBalanceChanges = useMemo(() => {
+    if (!isRevokeApplied) {
+      return allApproveBalanceChanges;
+    }
+
+    const resetIndexes = new Set(resets.map((r) => r.nestedTransactionIndex));
+
+    return allApproveBalanceChanges?.filter(
+      (change) => !resetIndexes.has(change.nestedTransactionIndex),
+    );
+  }, [allApproveBalanceChanges, isRevokeApplied, resets]);
 
   const [isEditApproveModalOpen, setIsEditApproveModalOpen] = useState(false);
 
@@ -66,10 +85,14 @@ export function BatchSimulationDetails() {
           : undefined,
     }));
 
+    if (!finalBalanceChanges?.length) {
+      return [];
+    }
+
     return [
       {
         label: t('confirmSimulationApprove'),
-        balanceChanges: finalBalanceChanges ?? [],
+        balanceChanges: finalBalanceChanges,
       },
     ];
   }, [approveBalanceChanges, handleEdit, t]);
@@ -92,7 +115,7 @@ export function BatchSimulationDetails() {
 
   return (
     <>
-      {!approvePending && (
+      {!approvePending && !resetsPending && (
         <>
           {isEditApproveModalOpen && (
             <EditSpendingCapModal
