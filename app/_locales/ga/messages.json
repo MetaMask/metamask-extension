@@ -647,10 +647,6 @@
     "message": "Sócmhainn",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "Malartú",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "URL taiscéalaí blocála"
   },
@@ -1624,10 +1620,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Is féidir leat gnéithe cuntais chliste a chumasú ar líonraí a dtacaítear leo."
-  },
-  "enableToken": {
-    "message": "cumasaigh $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Cumasaithe"
@@ -4861,39 +4853,8 @@
   "swapDirectContract": {
     "message": "Conradh díreach"
   },
-  "swapEditLimit": {
-    "message": "Teorainn in eagar"
-  },
-  "swapEnableDescription": {
-    "message": "Tá sé seo riachtanach agus tugann sé cead do MetaMask do $1 a mhalartú.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Cosnóidh sé seo $1 le haghaidh malartú",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Earráid ag fáil luachana"
-  },
-  "swapGasFeesExplanation": {
-    "message": "Ní dhéanann MetaMask aon airgead ó tháillí gáis. Is meastacháin iad na táillí seo agus féadfaidh siad athrú bunaithe ar cé chomh gnóthach is atá an líonra agus cé chomh casta is atá idirbheart. Foghlaim tuilleadh $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "anseo",
-    "description": "Text for link in swapGasFeesExplanation"
-  },
-  "swapIncludesMMFee": {
-    "message": "Áirítear táille $1% le haghaidh MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Cuirtear an táille $1% san áireamh go huathoibríoch sa luachan seo. Íocann tú í mar mhalairt ar cheadúnas chun bogearraí comhiomlánaithe faisnéise soláthraí leachtachta MetaMask a úsáid.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "Sleachta $1.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Níl aon luachana ar fáil"
@@ -4973,9 +4934,6 @@
   },
   "terms": {
     "message": "Téarmaí úsáide"
-  },
-  "termsOfService": {
-    "message": "Téarmaí seirbhíse"
   },
   "termsOfUseAgree": {
     "message": "Aontaigh"
@@ -5072,9 +5030,6 @@
   },
   "transactionDataFunction": {
     "message": "Feidhm"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Táille gáis measta"
   },
   "transactionError": {
     "message": "Earráid idirbhirt. Caitheadh ​​eisceacht i gcód an chonartha."
@@ -5311,10 +5266,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Féach ar an iniúchóir bloc"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Féach ar $1 ag $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Féach ar $1 ar Etherscan",

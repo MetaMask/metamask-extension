@@ -2059,10 +2059,6 @@
     "message": "Varlık",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "Takas",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "Blok Gezgini URL adresi"
   },
@@ -3848,10 +3844,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Desteklenen ağlarda daha hızlı işlemler, daha düşük ağ ücretleri ve daha fazla güvenlik."
-  },
-  "enableToken": {
-    "message": "şunu etkinleştir: $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Etkinleştirildi"
@@ -11735,45 +11727,14 @@
   "swapDirectContract": {
     "message": "Doğrudan sözleşme"
   },
-  "swapEditLimit": {
-    "message": "Limiti düzenle"
-  },
-  "swapEnableDescription": {
-    "message": "Bu gereklidir ve MetaMask’e $1’inizi takas yapma izni verir.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Bu, takas için $1 kullanacak",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Teklifler alınırken hata"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask, ağ ücretlerinden kazanç sağlamaz. Bu ücretler tahmini değerlerdir ve ağın yoğunluğuna ve işlemin karmaşıklığına bağlı olarak değişiklik gösterebilir. Daha fazla bilgi edinin $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "Buradan",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "MetaMask tarafından ödenir"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "Bu ağ ücreti MetaMask tarafından ödenir, bu sayede hesabınızda $1 olmadan işlem yapabilirsiniz."
-  },
-  "swapIncludesMMFee": {
-    "message": "%$1 MetaMask ücreti dahildir.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "%$1 oranında bir ücret otomatik olarak bu teklife dahil edilmiştir. MetaMask'in likidite sağlayıcı bilgilerinin toplandığı yazılımı kullanma lisansı karşılığında ödersiniz.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 teklif.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Teklif mevcut değil"
@@ -11881,9 +11842,6 @@
   },
   "terms": {
     "message": "Kullanım Şartları"
-  },
-  "termsOfService": {
-    "message": "Hizmet şartları"
   },
   "termsOfUseAgree": {
     "message": "Kabul Ediyorum"
@@ -12033,9 +11991,6 @@
   },
   "transactionDataFunction": {
     "message": "Fonksiyon"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Tahmini ağ ücreti"
   },
   "transactionError": {
     "message": "İşlem Hatası. Sözleşme kodundan istisna atıldı."
@@ -12396,10 +12351,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Blok gezgininde görüntüle"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "$1 ögesini $2 üzerinde görüntüle",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Etherscan'de $1 görüntüle",
