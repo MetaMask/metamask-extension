@@ -19,6 +19,9 @@ describe('Solana Send', function (this: Suite) {
 
   // Solana currently allows a 0 SOL send, unlike Tron and Bitcoin, which reject
   // a zero amount. This may change to disallow it.
+  // TODO: The 0 SOL send is currently classified as a contract interaction, so its
+  // Activity row has no amount. Once the 0 SOL classification fix is released,
+  // confirm the send here and check the amount via the Activity page.
   it('allows 0 SOL send when amount is empty', async function () {
     await withSolanaFixtures(
       {

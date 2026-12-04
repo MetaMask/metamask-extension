@@ -59,6 +59,7 @@ describe('Solana Send', function (this: Suite) {
 
         await homePage.goToActivityList();
         const activityTab = new ActivityTab(driver);
+        await activityTab.checkWaitForTransactionStatus('pending');
         // Two confirmed entries: the send and the funding airdrop.
         await activityTab.checkConfirmedTxNumberDisplayedInActivity(2);
         await activityTab.checkTxAmountInActivity('-1 SOL', 1);

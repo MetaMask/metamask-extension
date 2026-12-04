@@ -20,6 +20,10 @@ import { withSolanaFixtures } from '../../solana/fixtures/with-solana-fixtures';
  * seeded 50 SOL balance. The Snap requires amount + fee (5,000 lamports) +
  * the wallet's rent exemption (890,880 lamports) <= balance, so the buffer
  * left behind is 0.001 SOL (1,000,000 lamports).
+ *
+ * The Max button is not shown for Solana: only Tron has a max-sendable getter
+ * (useNonEvmMaxAmount), so useMaxAmount reports Max as unsupported
+ * (isMaxAmountSupported is false), and the amount is typed manually.
  */
 const MAX_SENDABLE_SOL_WITH_FEE_BUFFER = '49.999';
 
@@ -67,8 +71,10 @@ describe('Solana Send', function (this: Suite) {
 
         await homePage.goToActivityList();
         const activityTab = new ActivityTab(driver);
+        await activityTab.checkWaitForTransactionStatus('pending');
         // Two confirmed entries: the send and the funding airdrop.
         await activityTab.checkConfirmedTxNumberDisplayedInActivity(2);
+        await activityTab.checkTxAmountInActivity('-49.999 SOL', 1);
         await activityTab.checkNoFailedTransactions();
       },
     );
