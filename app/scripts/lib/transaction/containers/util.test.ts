@@ -469,6 +469,51 @@ describe('Container Utils', () => {
         ]);
       });
 
+      it('returns the number of resets applied', async () => {
+        const result = await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [
+            TransactionContainerType.RevokeApproval,
+            TransactionContainerType.EnforcedSimulations,
+          ],
+        });
+
+        expect(result.revokeApprovalCount).toBe(1);
+      });
+
+      it('returns no revoke count when RevokeApproval is skipped', async () => {
+        const result = await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [TransactionContainerType.RevokeApproval],
+        });
+
+        expect(result.revokeApprovalCount).toBeUndefined();
+      });
+
+      it('returns a zero revoke count when the flag is disabled', async () => {
+        flagStateMock.mockReturnValue({
+          remoteFeatureFlags: {
+            confirmations_revoke_approvals: { enabled: false },
+          },
+        });
+
+        const result = await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [
+            TransactionContainerType.RevokeApproval,
+            TransactionContainerType.EnforcedSimulations,
+          ],
+        });
+
+        expect(result.revokeApprovalCount).toBe(0);
+      });
+
       it('does not add resets when the flag is disabled', async () => {
         flagStateMock.mockReturnValue({
           remoteFeatureFlags: {

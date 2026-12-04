@@ -65,6 +65,32 @@ export default Story;
 export const DefaultStory = () => <EnforcedSimulationsRow />;
 DefaultStory.storyName = 'Default';
 
+export const RevokeApprovalStory = () => {
+  const store = getStore({
+    containerTypes: [
+      TransactionContainerType.EnforcedSimulations,
+      TransactionContainerType.RevokeApproval,
+    ],
+  });
+  return (
+    <Provider store={store}>
+      <div
+        style={{
+          backgroundColor: 'var(--color-background-alternative)',
+          padding: 30,
+        }}
+      >
+        <ConfirmContextProvider>
+          <DappSwapContextProvider>
+            <EnforcedSimulationsRow />
+          </DappSwapContextProvider>
+        </ConfirmContextProvider>
+      </div>
+    </Provider>
+  );
+};
+RevokeApprovalStory.storyName = 'Revoke approval';
+
 export const DisabledStory = () => {
   const store = getStore({ containerTypes: [] });
   return (
