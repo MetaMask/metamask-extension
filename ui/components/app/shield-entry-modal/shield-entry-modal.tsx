@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { Suspense, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -8,6 +8,7 @@ import {
   SubscriptionUserEvent,
 } from '@metamask/subscription-controller';
 import {
+  Box,
   BoxJustifyContent,
   Modal,
   ModalBody,
@@ -22,6 +23,7 @@ import {
   type MarketingMomentAction,
 } from '../../ui/marketing-moment';
 import { useI18nContext } from '../../../hooks/useI18nContext';
+import { mmLazy } from '../../../helpers/utils/mm-lazy';
 import {
   setShowShieldEntryModalOnce,
   submitSubscriptionUserEvents,
@@ -47,7 +49,12 @@ import {
   getShieldMarketingUtmParamsForMetrics,
 } from '../../../../shared/lib/shield';
 import { useDispatch } from '../../../store/hooks';
-import ShieldIllustrationAnimation from './shield-illustration-animation';
+
+const ShieldIllustrationAnimation = mmLazy(
+  () => import('./shield-illustration-animation'),
+);
+
+const artworkClassName = 'aspect-[346/252] h-auto max-h-[252px] w-full min-w-0';
 
 const ShieldEntryModal = ({
   skipEventSubmission = false,
@@ -261,10 +268,12 @@ const ShieldEntryModal = ({
               className: 'min-h-0 min-w-0 w-full',
             }}
             artwork={
-              <ShieldIllustrationAnimation
-                containerClassName="aspect-[346/252] h-auto max-h-[252px] w-full min-w-0"
-                canvasClassName="h-full w-full"
-              />
+              <Suspense fallback={<Box className={artworkClassName} />}>
+                <ShieldIllustrationAnimation
+                  containerClassName={artworkClassName}
+                  canvasClassName="h-full w-full"
+                />
+              </Suspense>
             }
             primaryAction={
               {

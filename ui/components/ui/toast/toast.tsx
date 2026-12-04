@@ -1,4 +1,4 @@
-import React, { type CSSProperties } from 'react';
+import React, { Suspense, type CSSProperties } from 'react';
 import {
   type Toast,
   toast,
@@ -15,8 +15,8 @@ import {
   TextVariant,
 } from '@metamask/design-system-react';
 import { isInteractiveUI } from '../../../../shared/lib/environment-type';
+import { mmLazy } from '../../../helpers/utils/mm-lazy';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { StatusIcon } from '../status-icon/status-icon';
 
 export { toast } from 'react-hot-toast';
 
@@ -29,6 +29,8 @@ const statusMap = {
   success: 'success',
   error: 'fail',
 } as const;
+
+const StatusIcon = mmLazy(() => import('../status-icon/status-icon'));
 
 export function Toaster() {
   const t = useI18nContext();
@@ -62,13 +64,15 @@ export function Toaster() {
           {({ message }) => (
             <>
               {item.icon ?? (
-                <StatusIcon
-                  className="shrink-0"
-                  state={
-                    statusMap[item.type as keyof typeof statusMap] ??
-                    statusMap.loading
-                  }
-                />
+                <Suspense fallback={null}>
+                  <StatusIcon
+                    className="shrink-0"
+                    state={
+                      statusMap[item.type as keyof typeof statusMap] ??
+                      statusMap.loading
+                    }
+                  />
+                </Suspense>
               )}
 
               {message}

@@ -58,7 +58,7 @@ describe('Shield Entry Modal', () => {
     });
   });
 
-  it('renders modal type A copy', () => {
+  it('renders modal type A copy and illustration', async () => {
     const customStore = configureMockStore([thunk])({
       ...mockState,
       appState: {
@@ -69,7 +69,7 @@ describe('Shield Entry Modal', () => {
         },
       },
     });
-    const { getByRole, getByTestId } = renderWithProvider(
+    const { findByTestId, getByRole, getByTestId } = renderWithProvider(
       <ShieldEntryModal />,
       customStore,
     );
@@ -80,6 +80,9 @@ describe('Shield Entry Modal', () => {
     expect(getByTestId('shield-entry-modal')).toHaveTextContent(
       'Transaction Shield provides protection up to $10,000 and 24/7 priority support.',
     );
+    expect(
+      await findByTestId('shield-illustration-animation'),
+    ).toBeInTheDocument();
   });
 
   it('should render', () => {
