@@ -9708,13 +9708,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/post-message-stream@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "@metamask/post-message-stream@npm:10.0.0"
+"@metamask/post-message-stream@npm:^10.0.0, @metamask/post-message-stream@npm:^10.0.1":
+  version: 10.0.1
+  resolution: "@metamask/post-message-stream@npm:10.0.1"
   dependencies:
     "@metamask/utils": "npm:^11.4.0"
     readable-stream: "npm:3.6.2"
-  checksum: 10/7892b30e6107b662680dfba75c078ac925c9f45bf1f90a0c86035f206a6305ddf903086a02b08e6fe9aec9ec32a0fecd2ff31941d5961d45ee782c07993846c5
+  checksum: 10/f586eae5dfa3a2eeb0cee6dbfbce71f704ea9960c73b3bc159e42cd1d7825999f66530b8d8362ced8a9e7bfcbe7c3f396d53e6b72ed0d77c81e8b9187e0e9ea5
   languageName: node
   linkType: hard
 
@@ -34937,7 +34937,7 @@ __metadata:
     "@metamask/phishing-warning": "npm:^6.0.0"
     "@metamask/platform-api-docs": "npm:^0.2.1"
     "@metamask/polling-controller": "npm:^17.0.0"
-    "@metamask/post-message-stream": "npm:^10.0.0"
+    "@metamask/post-message-stream": "npm:^10.0.1"
     "@metamask/preferences-controller": "npm:^24.0.0"
     "@metamask/preinstalled-example-snap": "npm:^0.8.1"
     "@metamask/profile-metrics-controller": "npm:^5.2.2"

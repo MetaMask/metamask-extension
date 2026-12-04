@@ -483,7 +483,7 @@
     "@metamask/perps-controller": "^25.0.0",
     "@metamask/phishing-controller": "^18.3.1",
     "@metamask/polling-controller": "^17.0.0",
-    "@metamask/post-message-stream": "^10.0.0",
+    "@metamask/post-message-stream": "^10.0.1",
     "@metamask/preinstalled-example-snap": "^0.8.1",
     "@metamask/profile-metrics-controller": "^5.2.2",
     "@metamask/profile-sync-controller": "^36.1.2",
