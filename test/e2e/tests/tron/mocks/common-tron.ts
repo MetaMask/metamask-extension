@@ -1670,9 +1670,14 @@ export async function mockAccountsApiV5WithTron(
 export async function mockTronApis(
   mockServer: Mockttp,
   mockZeroBalance?: boolean,
+  {
+    includeSupportedNetworks = true,
+  }: { includeSupportedNetworks?: boolean } = {},
 ): Promise<MockedEndpoint[]> {
   return [
-    ...(await mockTokensV2SupportedNetworks(mockServer)),
+    ...(includeSupportedNetworks
+      ? await mockTokensV2SupportedNetworks(mockServer)
+      : []),
     await mockTokensV3Assets(mockServer),
     await mockAccountsApiV2WithTron(mockServer),
     await mockAccountsApiV5WithTron(mockServer, mockZeroBalance),
@@ -1699,7 +1704,10 @@ export async function mockTronSwapApis(
   mockZeroBalance?: boolean,
 ): Promise<MockedEndpoint[]> {
   return [
-    ...(await mockTronApis(mockServer, mockZeroBalance)),
+    // withTronFixtures already registers mockTokensV2SupportedNetworks.
+    ...(await mockTronApis(mockServer, mockZeroBalance, {
+      includeSupportedNetworks: false,
+    })),
     ...(await mockBridgeGetTronTokens(mockServer)),
     await mockBridgeGetTronQuote(mockServer),
     await mockTronGetChainParameters(mockServer),
@@ -1714,7 +1722,10 @@ export async function mockTronSwapApisNoQuotes(
   mockZeroBalance?: boolean,
 ): Promise<MockedEndpoint[]> {
   return [
-    ...(await mockTronApis(mockServer, mockZeroBalance)),
+    // withTronFixtures already registers mockTokensV2SupportedNetworks.
+    ...(await mockTronApis(mockServer, mockZeroBalance, {
+      includeSupportedNetworks: false,
+    })),
     ...(await mockBridgeGetTronTokens(mockServer)),
     await mockBridgeGetTronQuoteEmpty(mockServer),
   ];
@@ -1725,7 +1736,10 @@ export async function mockTronSwapApisWithoutFeeEstimation(
   mockZeroBalance?: boolean,
 ): Promise<MockedEndpoint[]> {
   return [
-    ...(await mockTronApis(mockServer, mockZeroBalance)),
+    // withTronFixtures already registers mockTokensV2SupportedNetworks.
+    ...(await mockTronApis(mockServer, mockZeroBalance, {
+      includeSupportedNetworks: false,
+    })),
     ...(await mockBridgeGetTronTokens(mockServer)),
     await mockBridgeGetTronQuote(mockServer),
     await mockServer

@@ -117,10 +117,7 @@ async function createMockSegmentEvent(mockServer: Mockttp, eventName: string) {
 }
 
 async function createMockSignatureDecodingEvent(mockServer: Mockttp) {
-  return await signatureInsightsSignature.rule(mockServer).thenCallback(() => ({
-    statusCode: 200,
-    json: signatureInsightsSignature.response(),
-  }));
+  return await signatureInsightsSignature.mock(mockServer);
 }
 
 export async function mockSignatureApproved(

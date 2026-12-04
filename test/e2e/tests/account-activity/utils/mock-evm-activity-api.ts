@@ -4,6 +4,7 @@ import {
   DEFAULT_FIXTURE_ACCOUNT_LOWERCASE,
   ACCOUNT_2,
 } from '../../../constants';
+import { accountsTransactions } from '../../../mock-response-data/api-responses';
 
 const BASE_TIMESTAMP = Date.now();
 
@@ -51,10 +52,8 @@ export async function mockEvmActivityApi(
   mockServer: Mockttp,
 ): Promise<MockedEndpoint[]> {
   return [
-    await mockServer
-      .forGet(
-        /https:\/\/accounts\.api\.cx\.metamask\.io\/v5\/multiaccount\/transactions/u,
-      )
+    await accountsTransactions
+      .rule(mockServer)
       .always()
       .thenCallback((request) => {
         const networks = new URL(request.url).searchParams
