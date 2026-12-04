@@ -21,7 +21,6 @@ import {
   NftController,
   NftDetectionController,
   RatesController,
-  TokensController,
 } from '@metamask/assets-controllers';
 import { AssetsController } from '@metamask/assets-controller';
 import { MultichainNetworkController } from '@metamask/multichain-network-controller';
@@ -131,6 +130,7 @@ import { RewardsController } from '../controllers/rewards/rewards-controller';
 import { StaticAssetsController } from '../controllers/static-assets-controller';
 import { QrSyncController } from '../controllers/qr-sync/qr-sync-controller';
 import { DataDeletionService } from '../services/data-deletion-service';
+import { BrazeService } from '../services/braze-service';
 import { UserTraitsService } from '../services/user-traits-service';
 import { LegacyBackgroundApiService } from '../services/legacy-background-api-service';
 import { SentryTracingService } from '../services/sentry/sentry-tracing-service';
@@ -152,6 +152,7 @@ export type MessengerClient =
   | AssetsController
   | AuthenticationController
   | AuthenticatedUserStorageService
+  | BrazeService
   | BridgeController
   | BridgeStatusController
   | ChompApiService
@@ -228,7 +229,6 @@ export type MessengerClient =
   | SnapsNameProvider
   | SubjectMetadataController
   | ShieldSubscriptionService
-  | TokensController
   | TransactionController
   | TransactionPayController
   | InstitutionalSnapController
@@ -321,7 +321,6 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   SnapInterfaceController['state'] &
   SnapRegistryController['state'] &
   SubscriptionController['state'] &
-  TokensController['state'] &
   StaticAssetsController['state'] &
   TransactionController['state'] &
   TransactionPayController['state'] &

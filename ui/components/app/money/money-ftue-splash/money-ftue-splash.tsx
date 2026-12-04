@@ -106,8 +106,7 @@ const MoneyFtueSplashContent = () => {
   const { trackButtonClicked, trackScreenViewed } = useMoneyAnalytics({
     screenName: MoneyScreenName.MoneyFtue,
     componentName: MoneyComponentName.FtueSplash,
-    entryPoint: origin?.entryPoint,
-    originatingComponentName: origin?.componentName,
+    origin,
   });
 
   useTrackOnce(true, trackScreenViewed);
