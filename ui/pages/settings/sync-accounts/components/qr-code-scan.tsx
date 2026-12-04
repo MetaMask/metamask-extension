@@ -22,6 +22,7 @@ import {
 } from '../../../../selectors/qr-sync/qr-sync';
 import { ENVIRONMENT } from '../../../../../shared/constants/build';
 import { QrSyncErrorCodes } from '../../../../../shared/constants/qr-sync';
+import { useAutoRefreshExpiredQr } from '../hooks/use-auto-refresh-expired-qr';
 
 const QR_CODE_SIZE = 184;
 const QR_CODE_INNER_SIZE = 152;
@@ -29,20 +30,37 @@ const QR_CODE_INNER_SIZE = 152;
 type QrCodeScanProps = {
   /** Starts a new session so the user can get a fresh QR code. */
   onRestart: () => void;
+  /**
+   * Creates a session without cancelling the current one. Used to replace an
+   * expired QR code automatically; the controller has already ended the
+   * expired session, so surfaces that share it cannot cancel each other's new
+   * session.
+   */
+  onRefreshExpired: () => void;
 };
 
-const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
+const QrCodeScan = ({ onRestart, onRefreshExpired }: QrCodeScanProps) => {
   const t = useI18nContext();
   const qrPayload = useSelector(selectQrSyncQrPayload);
   const qrSyncError = useSelector(selectQrSyncError);
   const isExpired = qrSyncError?.code === QrSyncErrorCodes.QR_EXPIRED;
-  // The controller clears the payload when the QR code expires. Keep showing
-  // the last one (dimmed) so the screen doesn't collapse to a skeleton.
+  // An expired code is replaced quietly: the skeleton shows while the new one
+  // is created. Only when automatic refresh gave up do we show the expired
+  // state with a manual "get new code" button.
+  const { hasGivenUp } = useAutoRefreshExpiredQr({
+    isExpired,
+    onRefresh: onRefreshExpired,
+  });
+  const showExpiredState = isExpired && hasGivenUp;
+  // The controller clears the payload when the QR code expires. In the expired
+  // state keep showing the last one (dimmed) so the screen doesn't collapse to
+  // a skeleton.
   const [lastQrPayload, setLastQrPayload] = useState<string | null>(null);
   if (qrPayload && qrPayload !== lastQrPayload) {
     setLastQrPayload(qrPayload);
   }
-  const displayedPayload = qrPayload ?? (isExpired ? lastQrPayload : null);
+  const displayedPayload =
+    qrPayload ?? (showExpiredState ? lastQrPayload : null);
   const [isPayloadVisible, setIsPayloadVisible] = useState(false);
   const canRevealQrPayload =
     process.env.METAMASK_ENVIRONMENT === ENVIRONMENT.DEVELOPMENT ||
@@ -75,8 +93,8 @@ const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
             displayedPayload ? 'qr-sync-qr-code' : 'qr-sync-qr-loading'
           }
           style={{
-            opacity: isExpired ? 0.3 : 1,
-            filter: isExpired ? 'blur(4px)' : 'none',
+            opacity: showExpiredState ? 0.3 : 1,
+            filter: showExpiredState ? 'blur(4px)' : 'none',
           }}
         >
           {displayedPayload ? (
@@ -129,7 +147,7 @@ const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
             ) : null}
           </Box>
         ) : null}
-        {isExpired ? (
+        {showExpiredState ? (
           <Text
             variant={TextVariant.BodyMd}
             color={TextColor.ErrorDefault}
@@ -139,7 +157,7 @@ const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
           </Text>
         ) : null}
       </Box>
-      {isExpired ? (
+      {showExpiredState ? (
         <Button
           size={ButtonSize.Lg}
           className="w-full mt-auto"
