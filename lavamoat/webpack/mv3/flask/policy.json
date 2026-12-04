@@ -1682,7 +1682,7 @@
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/eth-sig-util": true,
-        "@metamask/snaps-sdk>@metamask/key-tree": true,
+        "@metamask/eth-hd-keyring>@metamask/key-tree": true,
         "@metamask/keyring-api": true,
         "@metamask/keyring-sdk": true,
         "@metamask/scure-bip39": true,
@@ -2173,6 +2173,14 @@
         "@metamask/providers>readable-stream": true
       }
     },
+    "@metamask/eth-hd-keyring>@metamask/key-tree": {
+      "packages": {
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/snaps-utils>@metamask/cryptography": true,
+        "@metamask/scure-bip39": true,
+        "@metamask/utils>@metamask/type-utils": true
+      }
+    },
     "@metamask/profile-sync-controller>@metamask/key-tree": {
       "globals": {
         "crypto.subtle": true,
@@ -2196,13 +2204,22 @@
         "@scure/base": true
       }
     },
-    "@metamask/snaps-sdk>@metamask/key-tree": {
+    "@metamask/snaps-rpc-methods>@metamask/key-tree": {
       "packages": {
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/scure-bip39": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@noble/curves": true,
+        "@noble/hashes": true,
+        "@scure/base": true
+      }
+    },
+    "@metamask/snaps-utils>@metamask/key-tree": {
+      "packages": {
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/scure-bip39": true,
+        "@metamask/utils>@metamask/type-utils": true,
         "@noble/hashes": true,
         "@scure/base": true
       }
@@ -3283,7 +3300,7 @@
       "packages": {
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/json-rpc-engine": true,
-        "@metamask/snaps-sdk>@metamask/key-tree": true,
+        "@metamask/snaps-rpc-methods>@metamask/key-tree": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-sdk": true,
@@ -3336,7 +3353,7 @@
       "packages": {
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
-        "@metamask/snaps-sdk>@metamask/key-tree": true,
+        "@metamask/snaps-utils>@metamask/key-tree": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-utils>@metamask/slip44": true,
@@ -3785,6 +3802,14 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32>@noble/curves": {
+      "globals": {
+        "TextEncoder": true
+      },
+      "packages": {
+        "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32>@noble/hashes": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3807,14 +3832,6 @@
       },
       "packages": {
         "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true
-      }
-    },
-    "@metamask/eth-hd-keyring>ethereum-cryptography>@noble/curves": {
-      "globals": {
-        "TextEncoder": true
-      },
-      "packages": {
-        "@metamask/eth-hd-keyring>ethereum-cryptography>@noble/hashes": true
       }
     },
     "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/curves": {
@@ -3874,6 +3891,12 @@
         "crypto": true
       }
     },
+    "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@ethereumjs/tx>ethereum-cryptography>@noble/hashes": {
       "globals": {
         "TextEncoder": true
@@ -3899,8 +3922,7 @@
     },
     "@metamask/eth-hd-keyring>ethereum-cryptography>@noble/hashes": {
       "globals": {
-        "TextEncoder": true,
-        "crypto": true
+        "TextEncoder": true
       }
     },
     "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/hashes": {
@@ -4112,8 +4134,8 @@
     },
     "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32": {
       "packages": {
-        "@metamask/eth-hd-keyring>ethereum-cryptography>@noble/curves": true,
-        "@metamask/eth-hd-keyring>ethereum-cryptography>@noble/hashes": true,
+        "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32>@noble/curves": true,
+        "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32>@noble/hashes": true,
         "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32>@scure/base": true
       }
     },
