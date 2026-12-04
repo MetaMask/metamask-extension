@@ -482,13 +482,13 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Waits for `promise` to settle, but not longer than `timeoutMs`. Used for
- * flushes: a hung CDP capture must never block `stop()` or a screenshot.
+ * Waits for `promise` to settle, but not longer than `timeoutMs`. Used so a
+ * hung CDP capture or recorder stop cannot block cleanup or a screenshot.
  *
  * @param promise - Promise to wait for.
  * @param timeoutMs - Maximum time to wait.
  */
-async function settleWithin(
+export async function settleWithin(
   promise: Promise<unknown>,
   timeoutMs: number,
 ): Promise<void> {

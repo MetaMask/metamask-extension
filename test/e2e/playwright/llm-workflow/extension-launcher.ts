@@ -34,6 +34,7 @@ import {
   ScreencastRecorder,
   isOnboardingUrl,
   resolveScreencastDir,
+  settleWithin,
 } from './launcher/screencast-recorder';
 
 const DEFAULT_PASSWORD = 'correct horse battery staple';
@@ -704,24 +705,13 @@ export class MetaMaskExtensionLauncher {
     }
 
     // `cleanup()` must always reach `context.close()`, even if the recorder
-    // wedges. Race its stop against a hard timeout and clear the timer either
-    // way.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, SCREENCAST_STOP_TIMEOUT_MS);
-    });
-    try {
-      await Promise.race([
-        recorder.stop().catch((error) => {
-          console.warn('Failed to stop screencast recording:', error);
-        }),
-        timeout,
-      ]);
-    } finally {
-      if (timer) {
-        clearTimeout(timer);
-      }
-    }
+    // wedges.
+    await settleWithin(
+      recorder.stop().catch((error) => {
+        console.warn('Failed to stop screencast recording:', error);
+      }),
+      SCREENCAST_STOP_TIMEOUT_MS,
+    );
   }
 
   async cleanup(): Promise<void> {
