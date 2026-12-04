@@ -388,11 +388,21 @@ let connectCaipMultichain: ConnectUntrustedStreamHandler;
 
 const criticalErrorHandler = new CriticalErrorHandler();
 
-const handleOnConnect = async (port: Runtime.Port) => {
-  const { isMetaMaskUIPort } = parsePortInfo(port);
-  // Ports can disconnect while we await initialization (short-lived contentscripts
-  // such as the phishing-warning preload iframe, tab closes, extension reloads).
-  // Track that so we do not call connectWindowPostMessage on a dead port.
+/**
+ * Tracks a port that is read only after background initialization. Ports can
+ * disconnect while we await initialization (short-lived contentscripts such as
+ * the phishing-warning preload iframe, tab closes, extension reloads), and
+ * reading `onMessage` on a disconnected port throws.
+ *
+ * @param port - The port to track.
+ * @param caller - Name used in the log message.
+ * @returns A function that awaits initialization and resolves to whether the
+ * port is still connected, or `undefined` if the port is already unusable.
+ */
+const trackPortUntilInitialized = (
+  port: Runtime.Port,
+  caller: string,
+): (() => Promise<boolean>) | undefined => {
   let portDisconnected = false;
   try {
     port.onDisconnect.addListener(() => {
@@ -400,9 +410,24 @@ const handleOnConnect = async (port: Runtime.Port) => {
     });
   } catch (e) {
     log.error(
-      'MetaMask - handleOnConnect: Failed to register onDisconnect listener',
+      `MetaMask - ${caller}: Failed to register onDisconnect listener`,
       e,
     );
+    return undefined;
+  }
+  return async () => {
+    await isInitialized;
+    return !portDisconnected;
+  };
+};
+
+const handleOnConnect = async (port: Runtime.Port) => {
+  const { isMetaMaskUIPort } = parsePortInfo(port);
+  const isConnectedOnceInitialized = trackPortUntilInitialized(
+    port,
+    'handleOnConnect',
+  );
+  if (!isConnectedOnceInitialized) {
     return;
   }
   if (process.env.IN_TEST) {
@@ -478,11 +503,10 @@ const handleOnConnect = async (port: Runtime.Port) => {
 
   // Queue up connection attempts here, waiting until after initialization
   try {
-    await isInitialized;
-
-    // The port may have died while awaiting initialization. Continuing would
+    // Skip a port that died while awaiting initialization: continuing would
     // throw when ExtensionPortStream (or remotePort.onMessage) reads onMessage.
-    if (portDisconnected) {
+    const stillConnected = await isConnectedOnceInitialized();
+    if (!stillConnected) {
       return;
     }
 
@@ -581,7 +605,17 @@ if (
 }
 
 browser.runtime.onConnectExternal.addListener(async (port: Runtime.Port) => {
-  await isInitialized;
+  const isConnectedOnceInitialized = trackPortUntilInitialized(
+    port,
+    'onConnectExternal',
+  );
+  if (!isConnectedOnceInitialized) {
+    return;
+  }
+  const stillConnected = await isConnectedOnceInitialized();
+  if (!stillConnected) {
+    return;
+  }
   connectExternallyConnectable(port);
 });
 
