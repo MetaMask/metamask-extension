@@ -1008,18 +1008,6 @@ export async function mockBenchmarkEndpoints(
 
   endpoints.push(
     await server
-      .forGet(/price\.api\.cx\.metamask\.io\/v\d+\/spot-prices\?.*solana/u)
-      .asPriority(103)
-      .always()
-      .thenCallback(
-        delayedCallback(200, (req) =>
-          buildSpotPricesResponse(req.url, POWER_USER_PRICES),
-        ),
-      ),
-  );
-
-  endpoints.push(
-    await server
       .forGet(/price\.api\.cx\.metamask\.io\/v\d+\/spot-prices/u)
       .asPriority(101)
       .always()
