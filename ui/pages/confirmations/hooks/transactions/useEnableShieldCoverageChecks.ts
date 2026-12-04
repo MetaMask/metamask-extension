@@ -8,10 +8,7 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import {
-  ActiveSubscriptionStatuses,
-  PausedSubscriptionStatuses,
-} from '../../../../../shared/constants/subscriptions';
+import { ActiveSubscriptionStatuses } from '../../../../../shared/constants/subscriptions';
 import { getIsMetaMaskShieldFeatureEnabled } from '../../../../../shared/lib/environment';
 import {
   getIsShieldSubscriptionActive,
@@ -62,30 +59,27 @@ export const useEnableShieldCoverageChecks = () => {
     return getIsShieldSubscriptionPaused(subscriptions);
   }, [subscriptions]);
 
-  const plusCoverage = useMemo(() => {
+  // Only an active Plus subscription takes over coverage. A paused Plus
+  // subscription falls back to the Shield state, because the paused alert
+  // copy and route only exist for Shield.
+  const isPlusSubscriptionActive = useMemo(() => {
     if (!getIsMetaMaskShieldFeatureEnabled()) {
-      return null;
+      return false;
     }
     const plusSubscription = findMoneyAccountPlusSubscription(subscriptions);
-    if (!plusSubscription) {
-      return null;
-    }
-    if (ActiveSubscriptionStatuses.includes(plusSubscription.status)) {
-      return { isActive: true, isPaused: false };
-    }
-    if (PausedSubscriptionStatuses.includes(plusSubscription.status)) {
-      return { isActive: false, isPaused: true };
-    }
-    return null;
+    return Boolean(
+      plusSubscription &&
+      ActiveSubscriptionStatuses.includes(plusSubscription.status),
+    );
   }, [subscriptions]);
 
   const isEnabled =
     isBasicFunctionalityEnabled &&
-    (plusCoverage ? plusCoverage.isActive : isShieldSubscriptionActive);
-  const isPaused = plusCoverage
-    ? plusCoverage.isPaused && isBasicFunctionalityEnabled
+    (isPlusSubscriptionActive || isShieldSubscriptionActive);
+  const isPaused = isPlusSubscriptionActive
+    ? false
     : isShieldSubscriptionPaused;
-  const coverage: CoverageType = plusCoverage
+  const coverage: CoverageType = isPlusSubscriptionActive
     ? COVERAGE_TYPE.plus
     : COVERAGE_TYPE.shield;
 

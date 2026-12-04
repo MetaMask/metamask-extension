@@ -187,7 +187,31 @@ describe('useEnableShieldCoverageChecks', () => {
     expect(result.current.coverage).toBe(COVERAGE_TYPE.plus);
   });
 
-  it('returns paused Plus coverage when Plus is paused and Shield is active', () => {
+  it('hides the coverage indicator when Plus is paused and there is no Shield subscription', () => {
+    useUserSubscriptions.mockReturnValue({
+      subscriptions: [
+        {
+          products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+          status: SUBSCRIPTION_STATUSES.paused,
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useEnableShieldCoverageChecks(),
+      getMockContractInteractionConfirmState({
+        metamask: { useExternalServices: true },
+      }),
+    );
+
+    expect(result.current.isEnabled).toBe(false);
+    expect(result.current.isPaused).toBe(false);
+    expect(result.current.isShowCoverageIndicator).toBe(false);
+  });
+
+  it('falls back to Shield coverage when Plus is paused and Shield is active', () => {
     useUserSubscriptions.mockReturnValue({
       subscriptions: [
         {
@@ -210,10 +234,39 @@ describe('useEnableShieldCoverageChecks', () => {
       }),
     );
 
+    expect(result.current.isEnabled).toBe(true);
+    expect(result.current.isPaused).toBe(false);
+    expect(result.current.isShowCoverageIndicator).toBe(true);
+    expect(result.current.coverage).toBe(COVERAGE_TYPE.shield);
+  });
+
+  it('returns paused Shield state when Plus and Shield are both paused', () => {
+    useUserSubscriptions.mockReturnValue({
+      subscriptions: [
+        {
+          products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+          status: SUBSCRIPTION_STATUSES.paused,
+        },
+        {
+          products: [{ name: PRODUCT_TYPES.SHIELD }],
+          status: SUBSCRIPTION_STATUSES.paused,
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useEnableShieldCoverageChecks(),
+      getMockContractInteractionConfirmState({
+        metamask: { useExternalServices: true },
+      }),
+    );
+
     expect(result.current.isEnabled).toBe(false);
     expect(result.current.isPaused).toBe(true);
     expect(result.current.isShowCoverageIndicator).toBe(true);
-    expect(result.current.coverage).toBe(COVERAGE_TYPE.plus);
+    expect(result.current.coverage).toBe(COVERAGE_TYPE.shield);
   });
 
   it('hides Plus coverage when basic functionality is disabled', () => {
