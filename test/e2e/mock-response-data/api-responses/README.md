@@ -117,21 +117,25 @@ asset id. A balance row also requires its `balance`.
 ## The guard against hand-written URLs
 
 `no-hand-written-urls.test.ts` runs with the unit tests and reads every `.ts`
-and `.js` file under `test/e2e` (not this folder, `*.test.*` files, or URLs
-built from a constant such as `${BASE_URL}/v1/flags`). It looks at the string,
-template and regex literals that are a URL, and drops the query before it
-compares, as mockttp does.
+and `.js` file under `test/e2e` (not this folder, `*.test.*` files, URLs built
+from a constant such as `${BASE_URL}/v1/flags`, or regexes with no host such
+as `/\/topAssets/u`). It looks at the string, template and regex literals that
+are a URL, including regexes that start at a MetaMask host without the scheme
+(`/token\.api\.cx\.metamask\.io\/tokens/u`), and drops the query before it
+compares, as mockttp does. A regex that needs a query, such as
+`/spot-prices\?.*solana/u`, never matches in mockttp.
 
 - A literal that a definition matches fails with `file:line` and the
   definition to use, such as `gasPrices.mock()`. Move it to the definition. If
-  that is not possible, add `{ file, endpoint, reason }` to
-  `DEFINED_ENDPOINT_EXCEPTIONS` in the test.
+  that is not possible, add the endpoint to the file's entry in
+  `DEFINED_ENDPOINT_EXCEPTIONS` (`{ file, reason, endpoints }`) in the test.
 - A literal that points to a MetaMask API host (`*.api.cx.metamask.io`, or a
   host a definition mocks) and that no definition matches fails too. Add the
   endpoint with `defineApiMock`, or add its key to a group of
   `UNDEFINED_ENDPOINT_ALLOWLIST` with a one-line reason. The key is in the
   failure message: the URL without its query, `*` for each `${...}`, or the
-  regex source for a regex literal.
+  regex source for a regex literal, with `https://` in front when it starts at
+  the host.
 - An exception or allowlist entry that matches nothing fails, so remove it
   when its URL goes away.
 

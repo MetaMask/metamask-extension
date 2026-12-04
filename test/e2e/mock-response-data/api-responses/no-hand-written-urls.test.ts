@@ -15,7 +15,9 @@ import * as apiResponses from '.';
  * Guards the rule of this folder: an endpoint with a definition is mocked
  * through it, and an endpoint of a MetaMask API without one is a conscious
  * exception. The test reads every `.ts` and `.js` file under `test/e2e` and
- * looks at the string, template and regex literals that are a URL.
+ * looks at the string, template and regex literals that are a URL, including
+ * a regex that starts at a MetaMask host without the scheme, as in
+ * `/token\.api\.cx\.metamask\.io\/tokens/u`.
  *
  * - Layer 1: a literal that a definition's matcher accepts (`url`, `urlFor` or
  *   `syncUrl`, with the query dropped as mockttp does) must go through that
@@ -23,22 +25,25 @@ import * as apiResponses from '.';
  *   `.rule()`. Allowed only through `DEFINED_ENDPOINT_EXCEPTIONS`.
  * - Layer 2: a literal that points to a MetaMask API host, or a host a
  *   definition mocks, and has no definition must be in
- *   `UNDEFINED_ENDPOINT_ALLOWLIST`, or get a definition.
+ *   `UNDEFINED_ENDPOINT_ALLOWLIST`, or get a definition. A host written with
+ *   a group, as in `subscription\.(api|dev-api)`, counts as its first
+ *   alternative.
  *
  * Not scanned: this folder, `*.test.*` files (they send requests to the mock
  * helpers, they do not register mocks), literals that are only an origin
- * (`https://price.api.cx.metamask.io`), and URLs built from a constant, as in
- * `${BASE_URL}/v1/flags`. The `includes()` matchers of `benchmarks/mocks/` test
- * a fragment such as `api.cx.metamask.io`, never a whole URL, so they are not
- * literals the scanner reads.
+ * (`https://price.api.cx.metamask.io`), URLs built from a constant, as in
+ * `${BASE_URL}/v1/flags`, and regexes with no host, as in `/\/topAssets/u`.
+ * The `includes()` matchers of `benchmarks/mocks/` test a fragment such as
+ * `api.cx.metamask.io`, never a whole URL, so they are not literals the
+ * scanner reads.
  */
 
 type DefinedEndpointException = {
   /** Path from the repository root. */
   file: string;
-  /** The `endpointKey` of the literal. */
-  endpoint: string;
   reason: string;
+  /** The `endpointKey` of each literal. */
+  endpoints: string[];
 };
 
 type UndefinedEndpointGroup = {
@@ -50,27 +55,41 @@ type UndefinedEndpointGroup = {
 const DEFINED_ENDPOINT_EXCEPTIONS: DefinedEndpointException[] = [
   {
     file: 'test/e2e/snaps/test-snap-namelookup.spec.ts',
-    endpoint: 'https://token.api.cx.metamask.io/v2/supportedNetworks',
     reason:
-      'Owned by @MetaMask/core-platform, which this migration does not involve; move it to tokenSupportedNetworks.rule() with that team.',
-  },
-  {
-    file: 'test/e2e/snaps/test-snap-namelookup.spec.ts',
-    endpoint: 'https://tokens.api.cx.metamask.io/v2/supportedNetworks',
-    reason:
-      'Owned by @MetaMask/core-platform, which this migration does not involve; move it to tokensSupportedNetworks.rule() with that team.',
+      'Owned by @MetaMask/core-platform, which this migration does not involve; move them to tokenSupportedNetworks.rule() and tokensSupportedNetworks.rule() with that team.',
+    endpoints: [
+      'https://token.api.cx.metamask.io/v2/supportedNetworks',
+      'https://tokens.api.cx.metamask.io/v2/supportedNetworks',
+    ],
   },
   {
     file: 'test/e2e/tests/notifications/mocks.ts',
-    endpoint: 'https://cdn.contentful.com/.*',
     reason:
       'Serves productAnnouncement from cdn only; contentfulBanners.url also matches preview.contentful.com, so the promotionalBanner request would get this body.',
+    endpoints: ['https://cdn.contentful.com/.*'],
   },
   {
     file: 'test/e2e/tests/solana/common-solana.ts',
-    endpoint: 'https://price.api.cx.metamask.io/v[1-9]/spot-prices',
     reason:
       'Serves the Solana spot prices to every v1 to v9 request; narrowing it to priceV3Spot.rule() needs the Solana specs run first.',
+    endpoints: ['https://price.api.cx.metamask.io/v[1-9]/spot-prices'],
+  },
+  {
+    file: 'test/e2e/benchmarks/mocks/performance-mocks.ts',
+    reason:
+      'Benchmark mocks ranked by asPriority() that cover more than the definition (a whole host, any API version or any chain), so a definition would serve fewer requests.',
+    endpoints: [
+      'https://token.api.cx.metamask.io/tokens',
+      'https://on-ramp-content.api.cx.metamask.io',
+      'https://phishing-detection.api.cx.metamask.io',
+      'https://client-side-detection.api.cx.metamask.io',
+      'https://tx-sentinel.*.api.cx.metamask.io',
+      'https://price.api.cx.metamask.io/v\\d+/supportedNetworks',
+      'https://price.api.cx.metamask.io/v\\d+/spot-prices/bitcoin',
+      'https://price.api.cx.metamask.io/v\\d+/spot-prices',
+      'https://bridge.api.cx.metamask.io',
+      'https://bridge.api.cx.metamask.io/networks/\\d+/tokens',
+    ],
   },
 ];
 
@@ -87,15 +106,17 @@ const UNDEFINED_ENDPOINT_ALLOWLIST: UndefinedEndpointGroup[] = [
   },
   {
     reason:
-      'Other Accounts API routes (v1/v2 accounts, networks, active networks): handlers answer from the spec data.',
+      'Other Accounts API routes (v1/v2 accounts, surveys, networks, active networks): handlers answer from the spec data.',
     endpoints: [
       'https://account.api.cx.metamask.io/networks',
       'https://accounts.api.cx.metamask.io/v1/accounts/0x5cfe73b6021e818b776b421b1c4db2474086a7e1/',
       'https://accounts.api.cx.metamask.io/v1/accounts/0xF68464152d7289D7eA9a2bEC2E0035c45188223c/transactions',
+      'https://accounts.api.cx.metamask.io/v1/accounts/.*/balances',
       'https://accounts.api.cx.metamask.io/v1/accounts/.*/transactions',
       'https://accounts.api.cx.metamask.io/v1/networks/\\d+/transactions/0x[0-9a-fA-F]+',
       'https://accounts.api.cx.metamask.io/v2/accounts/0x5cfe73b6021e818b776b421b1c4db2474086a7e1/balances',
       'https://accounts.api.cx.metamask.io/v2/accounts/.*/balances',
+      'https://accounts.api.cx.metamask.io/v1/users/.*/surveys',
       'https://accounts.api.cx.metamask.io/v2/activeNetworks',
     ],
   },
@@ -123,12 +144,13 @@ const UNDEFINED_ENDPOINT_ALLOWLIST: UndefinedEndpointGroup[] = [
       'User storage and notifications: stateful mock controllers, not a fixed response.',
     endpoints: [
       'https://user-storage.api.cx.metamask.io',
+      'https://user-storage.(?:dev-api|uat-api|api).cx.metamask.io/api/v1/preferences/notifications',
       'https://notification.api.cx.metamask.io/api/v4/notifications',
     ],
   },
   {
     reason:
-      'Bridge routes per chain other than Ethereum and Linea (the defined ones), plus trades and quote streams, which are scenario-specific (see "Other layouts" in the README).',
+      'Bridge routes per chain other than Ethereum and Linea (the defined ones), plus trades, quotes and quote streams, which are scenario-specific (see "Other layouts" in the README).',
     endpoints: [
       'https://bridge.api.cx.metamask.io/networks/1',
       'https://bridge.api.cx.metamask.io/networks/1/trades',
@@ -141,13 +163,16 @@ const UNDEFINED_ENDPOINT_ALLOWLIST: UndefinedEndpointGroup[] = [
       'https://bridge.api.cx.metamask.io/networks/56/tokens',
       'https://bridge.api.cx.metamask.io/networks/56/topAssets',
       'https://bridge.dev-api.cx.metamask.io/getQuoteStream',
+      'https://bridge.(api|dev-api).cx.metamask.io/getQuote',
+      'https://bridge.(api|dev-api).cx.metamask.io/getQuote(?!Stream)',
+      'https://bridge.(api|dev-api).cx.metamask.io/getQuoteStream',
       'https://swap.api.cx.metamask.io/networks/1/aggregatorMetadata',
       'https://swap.api.cx.metamask.io/networks/1/topAssets',
     ],
   },
   {
     reason:
-      'Price API routes without a definition: historical prices, v2 chain spot prices and the legacy fiat exchange rates (not price-v1-exchange-rates, which is /v1/exchange-rates).',
+      'Price API routes without a definition: historical prices, v2 chain and Solana spot prices, supported currencies and the legacy fiat exchange rates (not price-v1-exchange-rates, which is /v1/exchange-rates).',
     endpoints: [
       'https://price.api.cx.metamask.io/v1/1/historical-prices/0x0000000000000000000000000000000000000000',
       'https://price.api.cx.metamask.io/v1/1/historical-prices/0x6B175474E89094C44Da98b954EedeAC495271d0F',
@@ -157,6 +182,8 @@ const UNDEFINED_ENDPOINT_ALLOWLIST: UndefinedEndpointGroup[] = [
       'https://price.api.cx.metamask.io/v[1-9]/networks/.*/historical-prices',
       'https://price.api.cx.metamask.io/v1/exchange-rates/fiat',
       'https://price.api.cx.metamask.io/v2/chains/\\d+/spot-prices',
+      'https://price.api.cx.metamask.io/v\\d+/spot-prices/solana',
+      'https://price.api.cx.metamask.io/v\\d+/supportedVsCurrencies',
     ],
   },
   {
@@ -192,23 +219,37 @@ const UNDEFINED_ENDPOINT_ALLOWLIST: UndefinedEndpointGroup[] = [
   },
   {
     reason:
-      'Shield subscription, ruleset and claims services: served by the shield mock helpers.',
+      'Shield subscription, ruleset and claims services: served by the shield and benchmark mock helpers.',
     endpoints: [
       'https://ruleset-engine.api.cx.metamask.io/v1',
       'https://subscription.api.cx.metamask.io/v1',
       'https://subscription.api.cx.metamask.io/v1/subscriptions',
       'https://subscription.api.cx.metamask.io/v1/subscriptions/eligibility',
+      'https://subscription.(api|dev-api).cx.metamask.io/v1/subscriptions',
+      'https://subscription.(api|dev-api).cx.metamask.io/v1/subscriptions/eligibility',
+      'https://subscription.(dev-)?api.cx.metamask.io/v1/subscriptions',
+      'https://subscription.(dev-)?api.cx.metamask.io/v1/subscriptions/eligibility',
     ],
   },
   {
     reason:
       'Other APIs with no definition: DeFi positions, gas networks, signature insights base URL, money vaults and the card eligibility check.',
     endpoints: [
+      'https://defiadapters.api.cx.metamask.io/positions',
       'https://defiadapters.api.cx.metamask.io/positions/0x5cfe73b6021e818b776b421b1c4db2474086a7e1',
       'https://gas.api.cx.metamask.io/v1/supportedNetworks',
       'https://money.api.cx.metamask.io/v1/vaults',
       'https://on-ramp.api.cx.metamask.io/eligibility/mm-card',
       'https://signature-insights.api.cx.metamask.io/v1',
+    ],
+  },
+  {
+    reason:
+      'MetaMask Pay intents relay (quote, execute, status): scenario-specific handlers in the metamask-pay mocks.',
+    endpoints: [
+      'https://intents.(uat-)?api.cx.metamask.io/relay/execute',
+      'https://intents.(uat-)?api.cx.metamask.io/relay/intents/status',
+      'https://intents.(uat-)?api.cx.metamask.io/relay/quote',
     ],
   },
   {
@@ -293,7 +334,7 @@ const findings = scan(repoFiles);
 const isException = ({ literal, endpoint }: Finding) =>
   DEFINED_ENDPOINT_EXCEPTIONS.some(
     (exception) =>
-      exception.file === literal.file && exception.endpoint === endpoint,
+      exception.file === literal.file && exception.endpoints.includes(endpoint),
   );
 
 describe('hand-written API URLs in the E2E suite', () => {
@@ -310,14 +351,17 @@ describe('hand-written API URLs in the E2E suite', () => {
     });
 
     it('has no exception that matches nothing', () => {
-      const stale = DEFINED_ENDPOINT_EXCEPTIONS.filter(
-        (exception) =>
-          !findings.defined.some(
-            ({ literal, endpoint }) =>
-              exception.file === literal.file &&
-              exception.endpoint === endpoint,
-          ),
-      ).map(({ file, endpoint }) => `${file}: ${endpoint}`);
+      const stale = DEFINED_ENDPOINT_EXCEPTIONS.flatMap(({ file, endpoints }) =>
+        endpoints
+          .filter(
+            (exception) =>
+              !findings.defined.some(
+                ({ literal, endpoint }) =>
+                  literal.file === file && endpoint === exception,
+              ),
+          )
+          .map((endpoint) => `${file}: ${endpoint}`),
+      );
 
       expect(stale).toStrictEqual([]);
     });
@@ -429,6 +473,25 @@ describe('hand-written API URLs in the E2E suite', () => {
         ).toStrictEqual([]);
       });
 
+      it('reads a regex that starts at a MetaMask host, in a file with no scheme', () => {
+        const literals = extractUrlLiterals(
+          [
+            String.raw`server.forGet(/token\.api\.cx\.metamask\.io\/tokens/u);`,
+            String.raw`server.forGet(/^subscription\.(api|dev-api)\.cx\.metamask\.io\/v1/u);`,
+            String.raw`server.forPost(/sentry\.io/u);`,
+            String.raw`server.forGet(/\/topAssets/u);`,
+          ].join('\n'),
+          'mocks.ts',
+        );
+
+        expect(
+          literals.map(({ kind, line }) => ({ kind, line })),
+        ).toStrictEqual([
+          { kind: 'regex', line: 1 },
+          { kind: 'regex', line: 2 },
+        ]);
+      });
+
       it('reads JavaScript files', () => {
         expect(
           extractUrlLiterals(
@@ -489,6 +552,22 @@ describe('hand-written API URLs in the E2E suite', () => {
             String.raw`/https:\/\/price\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u`,
           ),
         ).toBe('priceSupportedNetworks');
+      });
+
+      it('matches a regex literal that starts at the host', () => {
+        expect(
+          matchOf(
+            String.raw`/gas\.api\.cx\.metamask\.io\/networks\/\d+\/gasPrices/u`,
+          ),
+        ).toBe('gasPrices');
+        expect(
+          matchOf(
+            String.raw`/price\.api\.cx\.metamask\.io\/v\d+\/supportedNetworks/u`,
+          ),
+        ).toBe('priceSupportedNetworks');
+        expect(
+          matchOf(String.raw`/price\.api\.cx\.metamask\.io\/v2\/spot-prices/u`),
+        ).toBeUndefined();
       });
 
       it('does not match another path, host or version', () => {
@@ -568,6 +647,14 @@ describe('hand-written API URLs in the E2E suite', () => {
         );
       });
 
+      it('puts the scheme in front of a regex that starts at the host', () => {
+        expect(
+          endpointKey(
+            firstLiteral(String.raw`/^token\.api\.cx\.metamask\.io\/tokens$/u`),
+          ),
+        ).toBe('https://token.api.cx.metamask.io/tokens');
+      });
+
       it('has no endpoint for an origin', () => {
         expect(
           endpointKey(firstLiteral(`'https://price.api.cx.metamask.io'`)),
@@ -595,6 +682,38 @@ describe('hand-written API URLs in the E2E suite', () => {
             ),
           ),
         ).toBe('nft.api.cx.metamask.io');
+        expect(
+          hostOf(firstLiteral(String.raw`/nft\.api\.cx\.metamask\.io\/a/u`)),
+        ).toBe('nft.api.cx.metamask.io');
+      });
+
+      it('reads a host written with a group as its first alternative', () => {
+        expect(
+          hostOf(
+            firstLiteral(
+              String.raw`/subscription\.(api|dev-api)\.cx\.metamask\.io\/v1/u`,
+            ),
+          ),
+        ).toBe('subscription.api.cx.metamask.io');
+        expect(
+          hostOf(
+            firstLiteral(
+              String.raw`/^https:\/\/user-storage\.(?:dev-api|api)\.cx\.metamask\.io\/a/u`,
+            ),
+          ),
+        ).toBe('user-storage.dev-api.cx.metamask.io');
+        expect(
+          hostOf(
+            firstLiteral(
+              String.raw`/intents\.(uat-)?api\.cx\.metamask\.io\/relay/u`,
+            ),
+          ),
+        ).toBe('intents.api.cx.metamask.io');
+        expect(
+          hostOf(
+            firstLiteral(String.raw`/tx-sentinel.*\.api\.cx\.metamask\.io/u`),
+          ),
+        ).toBeUndefined();
       });
 
       it('accepts MetaMask API hosts and the hosts of the definitions', () => {

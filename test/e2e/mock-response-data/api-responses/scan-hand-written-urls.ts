@@ -30,6 +30,13 @@ const PLACEHOLDER = '\u0000';
 /** A regex that tests a URL names its host, e.g. `^https:\/\/gas\.api`. */
 const REGEX_HOST = /https?(?:\?|\(s\)\?)?:\/\/[A-Za-z0-9]/u;
 
+/**
+ * A regex that starts at a MetaMask host, without the scheme, e.g.
+ * `token\.api\.cx\.metamask\.io\/tokens`. mockttp tests it against the
+ * whole URL, so it matches anywhere in it.
+ */
+const REGEX_METAMASK_HOST = /^\^?[A-Za-z0-9][^/]*\.metamask\.io(?:\/|$)/u;
+
 /** Values tried in place of each `${...}` of a template literal. */
 const SUBSTITUTIONS = ['1', '59144', '0x1', 'x'];
 
@@ -44,6 +51,23 @@ const isUrl = (value: string): boolean => /^https?:\/\//u.test(value);
 const unescapeRegexSource = (source: string): string =>
   source.replace(/\\([^A-Za-z0-9])/gu, '$1');
 
+/** The unescaped source of a regex literal, without its slashes and flags. */
+const regexSourceOf = (text: string): string =>
+  unescapeRegexSource(text.slice(1, text.lastIndexOf('/')));
+
+/**
+ * Reads one host out of the groups of a regex host:
+ * `subscription.(api|dev-api).cx` is `subscription.api.cx`, and
+ * `intents.(uat-)?api` is `intents.api`.
+ *
+ * @param source - Unescaped regex source.
+ * @returns The source with each group of plain alternatives resolved.
+ */
+const resolveHostGroups = (source: string): string =>
+  source
+    .replace(/\((?:\?:)?[\w-]+(?:\|[\w-]+)*\)\?/gu, '')
+    .replace(/\((?:\?:)?([\w-]+)(?:\|[\w-]+)*\)/gu, '$1');
+
 /**
  * Collects the string, template and regex literals of a file that are a URL,
  * or a regex that tests one.
@@ -53,7 +77,7 @@ const unescapeRegexSource = (source: string): string =>
  * @returns The URL literals, in source order.
  */
 export function extractUrlLiterals(source: string, file: string): UrlLiteral[] {
-  if (!source.includes('http')) {
+  if (!source.includes('http') && !source.includes('metamask')) {
     return [];
   }
   const sourceFile = ts.createSourceFile(
@@ -92,7 +116,11 @@ export function extractUrlLiterals(source: string, file: string): UrlLiteral[] {
         add(node, 'template', node.getText(sourceFile).slice(1, -1), pattern);
       }
     } else if (ts.isRegularExpressionLiteral(node)) {
-      if (REGEX_HOST.test(unescapeRegexSource(node.text))) {
+      const regexSource = regexSourceOf(node.text);
+      if (
+        REGEX_HOST.test(regexSource) ||
+        REGEX_METAMASK_HOST.test(regexSource)
+      ) {
         add(node, 'regex', node.text, node.text);
       }
     }
@@ -176,18 +204,18 @@ export function findMatchingDefinition(
 
 /**
  * Identifies the endpoint a literal mocks: the URL without its query, with
- * `*` for each `${...}`, or the regex's source for a regex literal.
+ * `*` for each `${...}`, or the regex's source for a regex literal, with
+ * `https://` in front when the regex starts at the host.
  *
  * @param literal - The URL literal.
  * @returns The endpoint key, or undefined when the literal is only an origin.
  */
 export function endpointKey(literal: UrlLiteral): string | undefined {
   if (literal.kind === 'regex') {
-    return unescapeRegexSource(
-      literal.text.slice(1, literal.text.lastIndexOf('/')),
-    )
+    const key = regexSourceOf(literal.text)
       .replace(/^\^/u, '')
       .replace(/\$$/u, '');
+    return /^https?/u.test(key) ? key : `https://${key}`;
   }
   const key = dropQuery(literal.pattern).replaceAll(PLACEHOLDER, '*');
   return /^https?:\/\/[^/]+\/?$/u.test(key) ? undefined : key;
@@ -201,11 +229,18 @@ export function endpointKey(literal: UrlLiteral): string | undefined {
  * @returns The host, or undefined.
  */
 export function hostOf(literal: UrlLiteral): string | undefined {
-  const url =
-    literal.kind === 'regex'
-      ? unescapeRegexSource(literal.text).replace(/^\/\^?/u, '')
-      : literal.pattern;
-  const host = /^https?\??:\/\/([A-Za-z0-9.-]+)/u.exec(url)?.[1];
+  if (literal.kind === 'regex') {
+    const source = resolveHostGroups(
+      regexSourceOf(literal.text).replace(/^\^/u, ''),
+    );
+    const host = (
+      /^https?/u.test(source)
+        ? /^https?\??:\/\/([A-Za-z0-9.-]+)/u
+        : /^([A-Za-z0-9.-]+)/u
+    ).exec(source)?.[1];
+    return host && !host.endsWith('.') ? host : undefined;
+  }
+  const host = /^https?:\/\/([A-Za-z0-9.-]+)/u.exec(literal.pattern)?.[1];
   return host && !host.endsWith('.') ? host : undefined;
 }
 
