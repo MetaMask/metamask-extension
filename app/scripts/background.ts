@@ -20,8 +20,8 @@ import { ExtensionPortStream } from 'extension-port-stream';
 import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
 import {
-  type EnvironmentType,
   ENVIRONMENT_TYPE_POPUP,
+  type EnvironmentType,
   ENVIRONMENT_TYPE_NOTIFICATION,
   ENVIRONMENT_TYPE_FULLSCREEN,
   ENVIRONMENT_TYPE_SIDEPANEL,
@@ -131,13 +131,17 @@ import {
   shouldUseSidepanel,
 } from './sidepanel/background';
 import { tryPostMessage } from './lib/start-up-errors/start-up-errors';
+import {
+  createPortSessions,
+  isPortDisconnectedError,
+} from './lib/startup/port-sessions';
+import type { PortSession } from './lib/startup/port-sessions';
 import { CronjobControllerStorageManager } from './lib/CronjobControllerStorageManager';
 import { BLOCKED_HOSTNAMES, BLOCKED_PORTS } from './constants/background';
 import type { EthProvider } from './lib/ens-ipfs/resolver';
 import type {
   Backup,
   BackgroundInitializationState,
-  ConnectExternallyConnectableHandler,
   ConnectRemotePortHandler,
   ConnectUntrustedStreamHandler,
   MetaMaskControllerInstance,
@@ -208,11 +212,10 @@ const platform = new ExtensionPlatform();
 const notificationManager = new NotificationManager();
 const isFirefox = getPlatform() === PLATFORM_FIREFOX;
 
-let openPopupCount = 0;
-let notificationIsOpen = false;
+const portSessions =
+  globalThis.stateHooks.portSessions ??
+  createPortSessions((error) => sentry?.captureException(error));
 let uiIsTriggering = false;
-let openSidePanelCount = 0;
-const openMetamaskTabsIDs: Record<number, true> = {};
 const requestAccountTabIds: Record<string, number> = {};
 let controller: MetaMaskControllerInstance | undefined;
 
@@ -223,12 +226,7 @@ function requireController(): MetaMaskControllerInstance {
   return controller;
 }
 
-const uiPresence = createUiPresenceTracker({
-  getOpenMetamaskTabsIDs: () => openMetamaskTabsIDs,
-  getOpenPopupCount: () => openPopupCount,
-  getOpenSidePanelCount: () => openSidePanelCount,
-  getNotificationIsOpen: () => notificationIsOpen,
-});
+const uiPresence = createUiPresenceTracker(portSessions.sessions);
 
 persistenceManager.setCurrentActivityProvider(() => ({
   startupPhase: getStartupPhase(),
@@ -252,7 +250,7 @@ const {
   installOnNavigateToTabListener,
 } = createDappMetrics({
   getController: () => controller,
-  isAnyUiOpen: uiPresence.isAnyUiOpen,
+  isAnyUiOpen: uiPresence.isClientOpen,
 });
 
 const requestOpenSidepanel = createSidepanelOpener();
@@ -275,7 +273,6 @@ let isInitialized: Promise<void>;
 let backgroundInitializedAt: number | undefined;
 let resolveInitialization: () => void;
 let rejectInitialization: ReturnType<typeof withResolvers<void>>['reject'];
-
 /**
  * Creates a deferred Promise and sets the global variables to track the
  * state of application initialization (or re-initialization).
@@ -283,6 +280,7 @@ let rejectInitialization: ReturnType<typeof withResolvers<void>>['reject'];
 function setGlobalInitializers() {
   const deferred = withResolvers<void>();
   isInitialized = deferred.promise;
+  portSessions.waitFor(isInitialized);
   backgroundInitializedAt = undefined;
   resolveInitialization = () => {
     backgroundInitializedAt = Date.now();
@@ -382,54 +380,61 @@ const sendReadyMessageToTabs = async () => {
 
 // Assigned in setupController after the MetaMask controller exists.
 let connectWindowPostMessage: ConnectRemotePortHandler;
-let connectExternallyConnectable: ConnectExternallyConnectableHandler;
+let connectExternallyConnectable: ConnectRemotePortHandler;
 let connectEip1193: ConnectUntrustedStreamHandler;
 let connectCaipMultichain: ConnectUntrustedStreamHandler;
 
-const criticalErrorHandler = new CriticalErrorHandler();
+const criticalErrorHandler = new CriticalErrorHandler(portSessions.sessions);
 
-const handleOnConnect = async (port: Runtime.Port) => {
-  const { isMetaMaskUIPort } = parsePortInfo(port);
-  if (process.env.IN_TEST) {
-    const simulatedDelay =
-      getManifestFlags().testing?.simulateDelayedBackgroundResponse;
-    if (simulatedDelay === true) {
-      return;
-    } else if (typeof simulatedDelay === 'number') {
-      await new Promise((resolve) => setTimeout(resolve, simulatedDelay));
-    } else if (simulatedDelay !== undefined) {
-      log.error(
-        `Unrecognized value for 'simulateDelayedBackgroundResponse': '${String(simulatedDelay)}'`,
-      );
-    }
-  }
+function openPortStream(session: PortSession, chunkSize?: number) {
+  const stream = new ExtensionPortStream(session.port, { chunkSize });
+  onStreamFinished(stream, session.close);
+  return stream;
+}
 
-  try {
-    // `handleOnConnect` can be called asynchronously, well after the `onConnect`
-    // event was emitted, due to the lazy listener setup in `service-worker.ts`, so we
-    // might not be able to send this message if the window has already closed.
-    port.postMessage({
-      data: {
-        method: BACKGROUND_LIVENESS_METHOD,
-      },
-      name: 'background-liveness',
+function handleOnConnect(session: PortSession) {
+  if (session.external) {
+    portSessions.whenReady(session, (failure) => {
+      if (failure) {
+        session.close();
+      } else {
+        connectExternallyConnectable(session);
+      }
     });
-  } catch (e) {
-    log.error(
-      'MetaMask - background-liveness check: Failed to message to port',
-      e,
-    );
-    // window already closed, no need to continue.
     return;
   }
 
-  let removeCriticalErrorListeners;
-  if (isMetaMaskUIPort) {
+  if (process.env.IN_TEST) {
+    const delay = getManifestFlags().testing?.simulateDelayedBackgroundResponse;
+    if (delay === true) {
+      return;
+    }
+    if (typeof delay === 'number') {
+      setTimeout(() => session.run(() => connectInternalPort(session)), delay);
+      return;
+    }
+    if (delay !== undefined) {
+      log.error(
+        `Unrecognized value for 'simulateDelayedBackgroundResponse': '${String(delay)}'`,
+      );
+    }
+  }
+  connectInternalPort(session);
+}
+
+function connectInternalPort(session: PortSession) {
+  const { port } = session;
+  port.postMessage({
+    data: { method: BACKGROUND_LIVENESS_METHOD },
+    name: 'background-liveness',
+  });
+
+  if (parsePortInfo(port).isMetaMaskUIPort) {
     criticalErrorHandler.registerPortForCriticalError({
+      session,
       getBackup: async () =>
         (await persistenceManager.getBackup().catch(() => null)) ?? null,
-      port: asChromeRuntimePort(port),
-      repairCallback: async ({
+      repairCallback: ({
         repairAction,
         criticalErrorType,
         backup,
@@ -457,28 +462,31 @@ const handleOnConnect = async (port: Runtime.Port) => {
           }
         }),
     });
-    removeCriticalErrorListeners = () =>
-      criticalErrorHandler.removeListenersForPort(asChromeRuntimePort(port));
   }
 
-  // Queue up connection attempts here, waiting until after initialization
-  try {
-    await isInitialized;
+  portSessions.whenReady(session, (failure) =>
+    finishInternalConnection(session, failure),
+  );
+}
 
-    // Notify UI that background initialization is complete, before sending state.
-    // This is sent on the raw port (like ALIVE) so the UI can distinguish between
-    // "background still initializing" vs "background initialized but state sync failed".
-    // Only MetaMask UI ports listen for this message (contentscripts do not).
-    if (isMetaMaskUIPort) {
-      if (
-        !tryPostMessage(
-          asChromeRuntimePort(port),
-          BACKGROUND_INITIALIZED_METHOD,
-          { initializedAt: backgroundInitializedAt },
-        )
-      ) {
-        return;
-      }
+function finishInternalConnection(
+  session: PortSession,
+  failure?: { error: unknown },
+) {
+  const { port } = session;
+  try {
+    if (failure) {
+      throw failure.error;
+    }
+
+    // Send the raw-port signal before state sync so the UI can time the phases separately.
+    if (session.recovery) {
+      port.postMessage({
+        data: {
+          method: BACKGROUND_INITIALIZED_METHOD,
+          params: { initializedAt: backgroundInitializedAt },
+        },
+      });
     }
 
     // For testing: skip connectWindowPostMessage to simulate state sync hang.
@@ -495,8 +503,11 @@ const handleOnConnect = async (port: Runtime.Port) => {
     }
 
     // This is set in `setupController`, which is called as part of initialization
-    connectWindowPostMessage(port, removeCriticalErrorListeners);
+    connectWindowPostMessage(session);
   } catch (error) {
+    if (!failure && isPortDisconnectedError(error)) {
+      throw error;
+    }
     let criticalErrorMessageSent = false;
     try {
       sentry?.captureException(error);
@@ -504,7 +515,7 @@ const handleOnConnect = async (port: Runtime.Port) => {
       // Only handle errors for MetaMask UI connections (popup, notification, fullscreen),
       // not for contentscripts injected into regular web pages.
       // Contentscripts can't display error screens and would create hanging promises.
-      if (isMetaMaskUIPort) {
+      if (session.recovery) {
         const errorLike = getErrorLike(error);
         const stateCorruptionErrorType = getStateCorruptionErrorType(errorLike);
         const isStateCorruption = stateCorruptionErrorType !== undefined;
@@ -538,13 +549,19 @@ const handleOnConnect = async (port: Runtime.Port) => {
       }
     } finally {
       if (!criticalErrorMessageSent) {
-        removeCriticalErrorListeners?.();
+        session.close();
       }
     }
   }
-};
+}
 const installOnConnectListener = () => {
-  lazyListener.addListener('runtime', 'onConnect', handleOnConnect);
+  if (!globalThis.stateHooks.portSessions) {
+    browser.runtime.onConnect.addListener((port) => portSessions.accept(port));
+    browser.runtime.onConnectExternal.addListener((port) =>
+      portSessions.accept(port, true),
+    );
+  }
+  portSessions.start(handleOnConnect);
 };
 const testingManifestFlags = getManifestFlags().testing;
 if (
@@ -558,11 +575,6 @@ if (
 } else {
   installOnConnectListener();
 }
-
-browser.runtime.onConnectExternal.addListener(async (port: Runtime.Port) => {
-  await isInitialized;
-  connectExternallyConnectable(port);
-});
 
 /**
  * Loads persisted state, constructs the controller, and wires platform listeners.
@@ -729,9 +741,7 @@ export function setupController(
     getRequestAccountTabIds: () => {
       return requestAccountTabIds;
     },
-    getOpenMetamaskTabsIds: () => {
-      return openMetamaskTabsIDs;
-    },
+    getOpenMetamaskTabsIds: uiPresence.getOpenMetamaskTabsIds,
     isFirstMetaMaskControllerSetup,
     currentMigrationVersion: stateMetadata.version,
     featureFlags: {},
@@ -772,38 +782,9 @@ export function setupController(
 
   setupSentryGetStateGlobal(metamaskController);
 
-  const isClientOpenStatus = uiPresence.isClientOpen;
-
-  const hasPersistentUiOpen = () => {
-    return openPopupCount > 0 || openSidePanelCount > 0;
-  };
-
-  const isOnlyNotificationOpen = () => {
-    return notificationIsOpen && !hasPersistentUiOpen();
-  };
-
-  const onCloseEnvironmentInstances = (
-    isClientOpen: boolean,
-    environmentType: EnvironmentType,
-  ) => {
-    // if all instances of metamask are closed we call a method on the controller to stop gasFeeController polling
-    if (isClientOpen === false) {
-      metamaskController.onClientClosed();
-      // otherwise we want to only remove the polling tokens for the environment type that has closed
-    } else {
-      // In fullscreen and sidepanel environments, users can have multiple instances
-      // open at once, so we only disconnect tokens when the last instance closes.
-      if (
-        (environmentType === ENVIRONMENT_TYPE_FULLSCREEN &&
-          Boolean(Object.keys(openMetamaskTabsIDs).length)) ||
-        (environmentType === ENVIRONMENT_TYPE_SIDEPANEL &&
-          openSidePanelCount > 0)
-      ) {
-        return;
-      }
-      metamaskController.onEnvironmentTypeClosed(environmentType);
-    }
-  };
+  const hasPersistentUiOpen = () =>
+    uiPresence.has(ENVIRONMENT_TYPE_POPUP) ||
+    uiPresence.has(ENVIRONMENT_TYPE_SIDEPANEL);
 
   //
   // User Interface setup
@@ -814,14 +795,14 @@ export function setupController(
     notificationManager,
     triggerUi,
     hasPersistentUiOpen,
-    isOnlyNotificationOpen,
+    isOnlyNotificationOpen: () =>
+      uiPresence.has(ENVIRONMENT_TYPE_NOTIFICATION) && !hasPersistentUiOpen(),
   });
 
-  connectWindowPostMessage = (
-    remotePort: Runtime.Port,
-    removeCriticalErrorListeners?: () => void,
-  ) => {
+  connectWindowPostMessage = (session) => {
+    const { port: remotePort } = session;
     if (BLOCKED_PORTS.includes(remotePort.name)) {
+      session.close();
       return;
     }
 
@@ -829,7 +810,7 @@ export function setupController(
       parsePortInfo(remotePort);
 
     if (isMetaMaskUIPort) {
-      const portStream = new ExtensionPortStream(remotePort);
+      const portStream = openPortStream(session);
 
       /**
        * send event to sentry with details about the event
@@ -849,130 +830,74 @@ export function setupController(
             .build(),
         );
       };
-      remotePort.onDisconnect.addListener(() =>
+      portStream.once('close', () =>
         portStream.off('message-too-large', handleMessageTooLarge),
       );
       portStream.on('message-too-large', handleMessageTooLarge);
 
-      // communication with popup
       metamaskController.isClientOpen = true;
-      // Defensive: Chrome marks any extension-origin port as UI, but only the
-      // four types below record a close. Limit open stamps to those types.
-      if (
-        processName === ENVIRONMENT_TYPE_POPUP ||
-        processName === ENVIRONMENT_TYPE_SIDEPANEL ||
-        processName === ENVIRONMENT_TYPE_NOTIFICATION ||
-        processName === ENVIRONMENT_TYPE_FULLSCREEN
-      ) {
-        recordUiOpen();
-      }
-      metamaskController
-        .setupTrustedCommunication(
-          portStream,
-          remotePort.sender as SetupTrustedCommunicationSender,
-        )
-        .finally(() => {
-          removeCriticalErrorListeners?.();
-        });
-      // Snapshot the "track App Opened" decision synchronously here, before any
-      // open-count is incremented below. The sidepanel path defers the actual
-      // emission until refreshAppActiveTab() resolves.
-      const sidepanelShouldTrackAppOpened =
-        processName === ENVIRONMENT_TYPE_SIDEPANEL &&
-        shouldEmitAppOpened(ENVIRONMENT_TYPE_SIDEPANEL);
-
-      if (processName !== ENVIRONMENT_TYPE_SIDEPANEL) {
+      metamaskController.setupTrustedCommunication(
+        portStream,
+        remotePort.sender as SetupTrustedCommunicationSender,
+        session.stopRecovery,
+      );
+      // Decide whether to emit App Opened before this session contributes to UI presence.
+      const isSidePanel = processName === ENVIRONMENT_TYPE_SIDEPANEL;
+      const shouldTrackSidePanel =
+        isSidePanel && shouldEmitAppOpened(processName);
+      if (!isSidePanel) {
         trackAppOpened(processName as EnvironmentType);
       }
-
-      // lazily update the remote feature flags every time the UI is opened.
       updateRemoteFeatureFlags(metamaskController);
 
-      if (processName === ENVIRONMENT_TYPE_POPUP) {
-        clearFailedTxBadge();
-        openPopupCount += 1;
-        onStreamFinished(portStream, () => {
-          openPopupCount -= 1;
-          const isClientOpen = isClientOpenStatus();
-          metamaskController.isClientOpen = isClientOpen;
-          // Only when no MetaMask UI remains open.
-          if (!isClientOpen) {
-            recordUiClosed();
-          }
-          onCloseEnvironmentInstances(isClientOpen, ENVIRONMENT_TYPE_POPUP);
-        });
+      // Scope UI presence and telemetry to the four wallet window types.
+      if (
+        !isSidePanel &&
+        processName !== ENVIRONMENT_TYPE_POPUP &&
+        processName !== ENVIRONMENT_TYPE_FULLSCREEN &&
+        processName !== ENVIRONMENT_TYPE_NOTIFICATION
+      ) {
+        return;
       }
 
-      if (processName === ENVIRONMENT_TYPE_SIDEPANEL) {
+      recordUiOpen();
+      session.ui = {
+        environment: processName,
+        tabId: remotePort.sender?.tab?.id,
+      };
+      if (processName !== ENVIRONMENT_TYPE_NOTIFICATION) {
         clearFailedTxBadge();
-        openSidePanelCount += 1;
-        // Refresh appActiveTab when sidepanel opens to ensure it has the current
-        // tab info. This handles the case where the user connected to a dapp while
-        // the sidepanel was closed. The App Opened event is emitted only after the
-        // refresh so that active_tab_domain reflects the current tab, not stale state.
+      }
+      if (isSidePanel) {
+        // Refresh the active-tab domain before emitting the side panel's App Opened event.
         refreshAppActiveTab().then(() => {
-          if (sidepanelShouldTrackAppOpened) {
-            emitAppOpenedMetricEvent(ENVIRONMENT_TYPE_SIDEPANEL);
+          if (shouldTrackSidePanel) {
+            emitAppOpenedMetricEvent(processName);
           }
-        });
-        onStreamFinished(portStream, () => {
-          openSidePanelCount = Math.max(openSidePanelCount - 1, 0);
-          const isClientOpen = isClientOpenStatus();
-          metamaskController.isClientOpen = isClientOpen;
-          if (!isClientOpen) {
-            recordUiClosed();
-          }
-          onCloseEnvironmentInstances(isClientOpen, ENVIRONMENT_TYPE_SIDEPANEL);
         });
       }
-
-      if (processName === ENVIRONMENT_TYPE_NOTIFICATION) {
-        notificationIsOpen = true;
-
-        onStreamFinished(portStream, () => {
-          notificationIsOpen = false;
-          // Render any failure badge that was suppressed while the notification was open
+      session.onClose = () => {
+        if (processName === ENVIRONMENT_TYPE_NOTIFICATION) {
+          // Show any failure badge that was suppressed while the notification was open.
           updateBadge();
-          const isClientOpen = isClientOpenStatus();
-          metamaskController.isClientOpen = isClientOpen;
-          if (!isClientOpen) {
-            recordUiClosed();
-          }
-          onCloseEnvironmentInstances(
-            isClientOpen,
-            ENVIRONMENT_TYPE_NOTIFICATION,
-          );
-        });
-      }
-
-      if (processName === ENVIRONMENT_TYPE_FULLSCREEN) {
-        clearFailedTxBadge();
-        const tabId = remotePort.sender?.tab?.id;
-        if (tabId !== undefined) {
-          openMetamaskTabsIDs[tabId] = true;
         }
-
-        onStreamFinished(portStream, () => {
-          if (tabId !== undefined) {
-            delete openMetamaskTabsIDs[tabId];
-          }
-          const isClientOpen = isClientOpenStatus();
-          metamaskController.isClientOpen = isClientOpen;
-          if (!isClientOpen) {
-            recordUiClosed();
-          }
-          onCloseEnvironmentInstances(
-            isClientOpen,
-            ENVIRONMENT_TYPE_FULLSCREEN,
-          );
-        });
-      }
+        const isClientOpen = uiPresence.isClientOpen();
+        metamaskController.isClientOpen = isClientOpen;
+        if (!isClientOpen) {
+          recordUiClosed();
+          metamaskController.onClientClosed();
+        } else if (
+          // Fullscreen and side panel sessions share polling tokens by environment.
+          (processName !== ENVIRONMENT_TYPE_FULLSCREEN &&
+            processName !== ENVIRONMENT_TYPE_SIDEPANEL) ||
+          !uiPresence.has(processName)
+        ) {
+          metamaskController.onEnvironmentTypeClosed(processName);
+        }
+      };
     } else if (senderUrl && isPhishingWarningPageUrl(senderUrl)) {
-      const portStreamForPhishingPage = new ExtensionPortStream(remotePort, {
-        chunkSize: 0,
-      });
       metamaskController.setupPhishingCommunication({
-        connectionStream: portStreamForPhishingPage,
+        connectionStream: openPortStream(session, 0),
       });
     } else {
       // this is triggered when a new tab is opened, or origin(url) is changed
@@ -1009,7 +934,7 @@ export function setupController(
         });
       }
 
-      const portStream = new ExtensionPortStream(remotePort, { chunkSize: 0 });
+      const portStream = openPortStream(session, 0);
 
       connectEip1193(portStream, remotePort.sender);
 
@@ -1027,27 +952,29 @@ export function setupController(
     }
   };
 
-  connectExternallyConnectable = (remotePort: Runtime.Port) => {
+  connectExternallyConnectable = (session) => {
+    const { port: remotePort } = session;
     const senderUrl = remotePort.sender?.url;
     if (senderUrl) {
       const { hostname } = new URL(senderUrl);
       if (BLOCKED_HOSTNAMES.includes(hostname)) {
         remotePort.disconnect();
+        session.close();
         return;
       }
     }
-
-    const portStream = new ExtensionPortStream(remotePort, { chunkSize: 0 });
 
     // if the sender.id value is present it means the caller is an extension rather
     // than a site. When the caller is an extension we want to fallback to connecting
     // it with the 1193 provider
     const isDappConnecting = !remotePort.sender?.id;
-    if (isDappConnecting) {
-      if (BLOCKED_PORTS.includes(remotePort.name)) {
-        return;
-      }
+    if (isDappConnecting && BLOCKED_PORTS.includes(remotePort.name)) {
+      session.close();
+      return;
+    }
 
+    const portStream = openPortStream(session, 0);
+    if (isDappConnecting) {
       // this is triggered when a new tab is opened, or origin(url) is changed
       trackDappView(remotePort);
 
@@ -1093,12 +1020,11 @@ async function getCurrentTab() {
  */
 async function triggerUi() {
   const tabs = await platform.getActiveTabs();
-  const currentlyActiveMetamaskTab = Boolean(
-    tabs.find(
-      (tab) => tab.id !== undefined && openMetamaskTabsIDs[tab.id] === true,
-    ),
+  const openTabs = uiPresence.getOpenMetamaskTabsIds();
+  const currentlyActiveMetamaskTab = tabs.some(
+    (tab) => tab.id !== undefined && openTabs[tab.id],
   );
-  // Vivaldi is not closing port connection on popup close, so openPopupCount does not work correctly
+  // Vivaldi is not closing port connection on popup close, so popup presence can remain stale
   // To be reviewed in the future if this behaviour is fixed - also the way we determine isVivaldi variable might change at some point
   type TabWithExtData = Tabs.Tab & { extData?: string };
   const firstTab = tabs[0] as TabWithExtData | undefined;
@@ -1107,7 +1033,7 @@ async function triggerUi() {
     firstTab?.extData &&
     firstTab.extData.indexOf('vivaldi_tab') > -1;
 
-  if (openSidePanelCount > 0) {
+  if (uiPresence.has(ENVIRONMENT_TYPE_SIDEPANEL)) {
     return;
   }
 
@@ -1125,9 +1051,9 @@ async function triggerUi() {
 
   if (
     !uiIsTriggering &&
-    (isVivaldi || openPopupCount === 0) &&
+    (isVivaldi || !uiPresence.has(ENVIRONMENT_TYPE_POPUP)) &&
     !currentlyActiveMetamaskTab &&
-    openSidePanelCount === 0
+    !uiPresence.has(ENVIRONMENT_TYPE_SIDEPANEL)
   ) {
     uiIsTriggering = true;
     try {
@@ -1154,7 +1080,11 @@ setupSidePanelToolbarBehavior({
   waitUntilInitialized: async () => await isInitialized,
   onPreferSidePanelChange: (value) => {
     if (!value) {
-      openSidePanelCount = 0;
+      for (const session of portSessions.sessions) {
+        if (session.ui?.environment === ENVIRONMENT_TYPE_SIDEPANEL) {
+          delete session.ui;
+        }
+      }
     }
   },
 });
@@ -1293,6 +1223,7 @@ async function initOrRestoreBackground() {
 
 initOrRestoreBackground().catch((error) => {
   log.error('initOrRestoreBackground failed', error);
+  rejectInitialization(error);
 });
 
 if (process.env.IN_TEST) {

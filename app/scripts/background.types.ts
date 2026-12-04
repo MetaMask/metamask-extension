@@ -2,6 +2,7 @@
 import type { Duplex } from 'readable-stream';
 import type { Runtime } from 'webextension-polyfill';
 import type { PreinstalledSnap } from '@metamask/snaps-controllers';
+import type { PortSession } from './lib/startup/port-sessions';
 import type MetamaskController from './metamask-controller';
 
 export type MetaMaskControllerInstance = InstanceType<
@@ -17,14 +18,7 @@ export type StateMetadata = {
   version: number;
 };
 
-export type ConnectRemotePortHandler = (
-  remotePort: Runtime.Port,
-  removeCriticalErrorListeners?: () => void,
-) => void;
-
-export type ConnectExternallyConnectableHandler = (
-  remotePort: Runtime.Port,
-) => void;
+export type ConnectRemotePortHandler = (session: PortSession) => void;
 
 export type UntrustedCommunicationRequest = {
   connectionStream: Duplex;

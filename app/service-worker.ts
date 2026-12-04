@@ -3,6 +3,7 @@
 import './scripts/load/bootstrap';
 import { APP_INIT_LIVENESS_METHOD } from '../shared/constants/ui-initialization';
 import { ExtensionLazyListener } from './scripts/lib/extension-lazy-listener/extension-lazy-listener';
+import { createPortSessions } from './scripts/lib/startup/port-sessions';
 
 const { chrome } = globalThis;
 
@@ -22,12 +23,20 @@ setInterval(saveTimestamp, SAVE_TIMESTAMP_INTERVAL_MS);
 // this needs to be run early so we can begin listening to these browser events
 // as soon as possible
 const lazyListener = new ExtensionLazyListener(chrome, {
-  runtime: ['onInstalled', 'onConnect'],
+  runtime: ['onInstalled'],
 });
 
 // Set the lazy listener on globalThis.stateHooks so that other bundles can
 // access it.
 globalThis.stateHooks.lazyListener = lazyListener;
+const portSessions = createPortSessions((error) => {
+  if (globalThis.sentry) {
+    globalThis.sentry.captureException(error);
+  } else {
+    console.error(error);
+  }
+});
+globalThis.stateHooks.portSessions = portSessions;
 
 let runImportScriptsInitiated = false;
 
@@ -62,22 +71,15 @@ chrome.runtime.onConnect.addListener((port) => {
     'MetaMask service worker: Received connection from port',
     port.name,
   );
-  try {
-    // `handleOnConnect` can be called asynchronously, well after the `onConnect`
-    // event was emitted, due to the lazy listener setup in `service-worker.ts`, so we
-    // might not be able to send this message if the window has already closed.
+  portSessions.accept(port, false, () =>
     port.postMessage({
-      data: {
-        method: APP_INIT_LIVENESS_METHOD,
-      },
+      data: { method: APP_INIT_LIVENESS_METHOD },
       name: 'app-init-liveness',
-    });
-  } catch (e) {
-    console.error(
-      'MetaMask - app-init-liveness check: Failed to message to port',
-      e,
-    );
-  }
+    }),
+  );
+});
+chrome.runtime.onConnectExternal.addListener((port) => {
+  portSessions.accept(port, true);
 });
 
 /*

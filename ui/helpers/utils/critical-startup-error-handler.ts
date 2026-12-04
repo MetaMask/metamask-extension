@@ -1,5 +1,5 @@
 import type browser from 'webextension-polyfill';
-import { isObject, hasProperty, createDeferredPromise } from '@metamask/utils';
+import { isObject, hasProperty } from '@metamask/utils';
 import log from 'loglevel';
 import { type ErrorLike } from '../../../shared/constants/errors';
 import {
@@ -21,6 +21,7 @@ import { ThemeType } from '../../../shared/constants/preferences';
 import {
   displayCriticalErrorMessage,
   CriticalErrorTranslationKey,
+  type DisplayCriticalErrorMessageOptions,
 } from './display-critical-error';
 
 // This should be long enough that it doesn't trigger when the popup is opened soon after startup.
@@ -34,6 +35,29 @@ const BACKGROUND_INITIALIZATION_TIMEOUT = 16_000; // 16 seconds
 // Timeout for the background to serialize and send the full state to the UI.
 const STATE_SYNC_TIMEOUT = 16_000; // 16 seconds
 
+const STARTUP_CHECKS = [
+  {
+    signal: BACKGROUND_LIVENESS_METHOD,
+    delay: BACKGROUND_CONNECTION_TIMEOUT,
+    message: 'Background connection unresponsive',
+    type: CriticalErrorType.BackgroundConnectionTimeout,
+  },
+  {
+    signal: BACKGROUND_INITIALIZED_METHOD,
+    delay: BACKGROUND_INITIALIZATION_TIMEOUT,
+    message: 'Background initialization timeout',
+    type: CriticalErrorType.BackgroundInitTimeout,
+  },
+  {
+    signal: 'state-sync',
+    delay: STATE_SYNC_TIMEOUT,
+    message: 'Background state sync timeout',
+    type: CriticalErrorType.BackgroundStateSyncTimeout,
+  },
+] as const;
+
+type StartupCheck = (typeof STARTUP_CHECKS)[number];
+
 export class CriticalStartupErrorHandler {
   #port: browser.Runtime.Port;
 
@@ -41,33 +65,13 @@ export class CriticalStartupErrorHandler {
 
   #receivedAppInitPing = false;
 
-  #livenessCheckTimeoutId?: NodeJS.Timeout;
+  #reached = new Set<StartupCheck['signal']>();
 
-  #livenessPromise!: Promise<void>;
+  #waitingFor?: StartupCheck;
 
-  #onLivenessCheckCompleted?: () => void;
+  #timer?: ReturnType<typeof setTimeout>;
 
-  #initializationCheckTimeoutId?: NodeJS.Timeout;
-
-  #initializationPromise!: Promise<void>;
-
-  #onInitializationCheckCompleted?: () => void;
-
-  #initializationCompleted = false;
-
-  #startUiSyncTimeoutId?: NodeJS.Timeout;
-
-  #stateSyncPromise!: Promise<void>;
-
-  #onStartUiSyncCompleted?: () => void;
-
-  #startUiSyncCompleted = false;
-
-  // Guards against starting new phases after uninstall(). When uninstall()
-  // resolves pending promises to prevent memory leaks, those resolutions can
-  // trigger the next phase (e.g., liveness -> initialization). This flag
-  // ensures those transitions are suppressed once the handler is uninstalled.
-  #uninstalled = false;
+  #installed = false;
 
   // When true, a critical error has already been shown (e.g. via DISPLAY_GENERAL_STARTUP_ERROR
   // or a phase timeout). Prevents phase timeouts that fire later from calling
@@ -126,148 +130,51 @@ export class CriticalStartupErrorHandler {
    * Declare that the start UI sync message has been received.
    */
   startUiSyncReceived() {
-    this.#startUiSyncCompleted = true;
-    if (this.#onStartUiSyncCompleted) {
-      this.#onStartUiSyncCompleted();
-    }
+    this.#markReached('state-sync');
   }
 
-  /**
-   * Phase 1: Verify that the background connection is operational.
-   * Waits for the ALIVE message from the background.
-   */
-  async #startLivenessCheck() {
-    const livenessCheckTimeoutPromise = new Promise<void>(
-      (_resolve, reject) => {
-        this.#livenessCheckTimeoutId = setTimeout(
-          () => reject(new Error('Background connection unresponsive')),
-          BACKGROUND_CONNECTION_TIMEOUT,
-        );
-      },
+  #markReached(signal: StartupCheck['signal']) {
+    this.#reached.add(signal);
+    this.#scheduleCheck();
+  }
+
+  #scheduleCheck() {
+    if (!this.#installed || this.#criticalErrorAlreadyDisplayed) {
+      return;
+    }
+    const next = STARTUP_CHECKS.find(
+      ({ signal }) => !this.#reached.has(signal),
     );
-
-    let livenessError: Error | null = null;
-    try {
-      await Promise.race([this.#livenessPromise, livenessCheckTimeoutPromise]);
-    } catch (error) {
-      livenessError = error as Error;
+    // A duplicate or early signal must not extend the current deadline.
+    if (next === this.#waitingFor) {
+      return;
     }
-
-    clearTimeout(this.#livenessCheckTimeoutId);
-    this.#livenessCheckTimeoutId = undefined;
-    if (livenessError !== null) {
-      if (this.#criticalErrorAlreadyDisplayed) {
-        return;
-      }
-      this.#criticalErrorAlreadyDisplayed = true;
-      // add sentryTags to the error for better debugging in Sentry.
-      this.#attachAppInitPingSentryTag(livenessError as ErrorLike);
-
-      await displayCriticalErrorMessage(
-        this.#container,
-        CriticalErrorTranslationKey.TroubleStarting,
-        livenessError as ErrorLike,
-        {
-          port: this.#port,
-          criticalErrorType: CriticalErrorType.BackgroundConnectionTimeout,
-        },
-      );
-    } else if (!this.#uninstalled) {
-      if (!this.#initializationCompleted) {
-        await this.#startInitializationCheck();
-      } else if (!this.#startUiSyncCompleted) {
-        await this.#startStateSyncCheck();
-      }
+    clearTimeout(this.#timer);
+    this.#waitingFor = next;
+    if (next) {
+      this.#timer = setTimeout(async () => {
+        const error = new Error(next.message);
+        this.#attachAppInitPingSentryTag(error);
+        await this.#showError(error, { criticalErrorType: next.type });
+      }, next.delay);
     }
   }
 
-  /**
-   * Phase 2: Verify that background controller initialization completes.
-   * Waits for the BACKGROUND_INITIALIZED message from the background.
-   */
-  async #startInitializationCheck() {
-    const initializationTimeoutPromise = new Promise<void>(
-      (_resolve, reject) => {
-        this.#initializationCheckTimeoutId = setTimeout(
-          () => reject(new Error('Background initialization timeout')),
-          BACKGROUND_INITIALIZATION_TIMEOUT,
-        );
-      },
+  async #showError(
+    error: ErrorLike,
+    options: DisplayCriticalErrorMessageOptions,
+  ) {
+    if (this.#criticalErrorAlreadyDisplayed) {
+      return;
+    }
+    this.#criticalErrorAlreadyDisplayed = true;
+    clearTimeout(this.#timer);
+    await displayCriticalErrorMessage(
+      this.#container,
+      CriticalErrorTranslationKey.TroubleStarting,
+      error,
+      { ...options, port: this.#port },
     );
-
-    let initError: Error | null = null;
-    try {
-      await Promise.race([
-        this.#initializationPromise,
-        initializationTimeoutPromise,
-      ]);
-    } catch (error) {
-      initError = error as Error;
-    }
-
-    clearTimeout(this.#initializationCheckTimeoutId);
-    this.#initializationCheckTimeoutId = undefined;
-    if (initError !== null) {
-      if (this.#criticalErrorAlreadyDisplayed) {
-        return;
-      }
-      this.#criticalErrorAlreadyDisplayed = true;
-      // add sentryTags to the error for better debugging in Sentry.
-      this.#attachAppInitPingSentryTag(initError as ErrorLike);
-
-      await displayCriticalErrorMessage(
-        this.#container,
-        CriticalErrorTranslationKey.TroubleStarting,
-        initError as ErrorLike,
-        {
-          port: this.#port,
-          criticalErrorType: CriticalErrorType.BackgroundInitTimeout,
-        },
-      );
-    } else if (!this.#uninstalled && !this.#startUiSyncCompleted) {
-      await this.#startStateSyncCheck();
-    }
-  }
-
-  /**
-   * Phase 3: Verify that the background sends its state to the UI.
-   * Waits for the START_UI_SYNC message from the background.
-   */
-  async #startStateSyncCheck() {
-    const stateSyncTimeoutPromise = new Promise<void>((_resolve, reject) => {
-      this.#startUiSyncTimeoutId = setTimeout(
-        () => reject(new Error('Background state sync timeout')),
-        STATE_SYNC_TIMEOUT,
-      );
-    });
-
-    let stateSyncError: Error | null = null;
-    try {
-      await Promise.race([this.#stateSyncPromise, stateSyncTimeoutPromise]);
-    } catch (error) {
-      stateSyncError = error as Error;
-    }
-
-    clearTimeout(this.#startUiSyncTimeoutId);
-    this.#startUiSyncTimeoutId = undefined;
-    if (stateSyncError !== null) {
-      if (this.#criticalErrorAlreadyDisplayed) {
-        return;
-      }
-      this.#criticalErrorAlreadyDisplayed = true;
-      // add sentryTags to the error for better debugging in Sentry.
-      this.#attachAppInitPingSentryTag(stateSyncError as ErrorLike);
-
-      await displayCriticalErrorMessage(
-        this.#container,
-        CriticalErrorTranslationKey.TroubleStarting,
-        stateSyncError as ErrorLike,
-        {
-          port: this.#port,
-          criticalErrorType: CriticalErrorType.BackgroundStateSyncTimeout,
-        },
-      );
-    }
   }
 
   /**
@@ -293,39 +200,11 @@ export class CriticalStartupErrorHandler {
     // message, and the general startup error message.
     if (method === APP_INIT_LIVENESS_METHOD) {
       this.#receivedAppInitPing = true;
-    } else if (method === BACKGROUND_LIVENESS_METHOD) {
-      if (this.#onLivenessCheckCompleted) {
-        this.#onLivenessCheckCompleted();
-      } else if (!this.#criticalErrorAlreadyDisplayed) {
-        // Unreachable in normal flow (ALIVE received but liveness check not initialized).
-        this.#criticalErrorAlreadyDisplayed = true;
-        await displayCriticalErrorMessage(
-          this.#container,
-          CriticalErrorTranslationKey.TroubleStarting,
-          new Error('Unreachable error, liveness check not initialized'),
-          {
-            port: this.#port,
-            criticalErrorType: CriticalErrorType.UnreachableLivenessCheck,
-          },
-        );
-      }
-    } else if (method === BACKGROUND_INITIALIZED_METHOD) {
-      this.#initializationCompleted = true;
-      if (this.#onInitializationCheckCompleted) {
-        this.#onInitializationCheckCompleted();
-      } else if (!this.#criticalErrorAlreadyDisplayed) {
-        // Unreachable in normal flow (BACKGROUND_INITIALIZED received but init check not initialized).
-        this.#criticalErrorAlreadyDisplayed = true;
-        await displayCriticalErrorMessage(
-          this.#container,
-          CriticalErrorTranslationKey.TroubleStarting,
-          new Error('Unreachable error, initialization check not initialized'),
-          {
-            port: this.#port,
-            criticalErrorType: CriticalErrorType.UnreachableInitializationCheck,
-          },
-        );
-      }
+    } else if (
+      method === BACKGROUND_LIVENESS_METHOD ||
+      method === BACKGROUND_INITIALIZED_METHOD
+    ) {
+      this.#markReached(method);
     } else if (method === RELOAD_WINDOW) {
       // This is a special case where we want to reload the page
       window.location.reload();
@@ -365,23 +244,14 @@ export class CriticalStartupErrorHandler {
         );
         return;
       }
-      if (!this.#criticalErrorAlreadyDisplayed) {
-        this.#criticalErrorAlreadyDisplayed = true;
-        await displayCriticalErrorMessage(
-          this.#container,
-          CriticalErrorTranslationKey.TroubleStarting,
-          error,
-          {
-            currentLocale,
-            theme,
-            port: this.#port,
-            criticalErrorType,
-            repairActionFromBackground: repairAction,
-            analyticsConsentFromBackground: analyticsConsent,
-            backgroundCaptureAttempted: true,
-          },
-        );
-      }
+      await this.#showError(error, {
+        currentLocale,
+        theme,
+        criticalErrorType,
+        repairActionFromBackground: repairAction,
+        analyticsConsentFromBackground: analyticsConsent,
+        backgroundCaptureAttempted: true,
+      });
     } else if (method === DISPLAY_GENERAL_STARTUP_ERROR) {
       if (!hasProperty(data, 'params') || !isObject(data.params)) {
         log.error(
@@ -396,21 +266,12 @@ export class CriticalStartupErrorHandler {
         currentLocale?: string;
         theme?: ThemeType;
       };
-      if (!this.#criticalErrorAlreadyDisplayed) {
-        this.#criticalErrorAlreadyDisplayed = true;
-        await displayCriticalErrorMessage(
-          this.#container,
-          CriticalErrorTranslationKey.TroubleStarting,
-          error as ErrorLike,
-          {
-            currentLocale,
-            theme,
-            port: this.#port,
-            criticalErrorType: CriticalErrorType.GeneralStartupError,
-            backgroundCaptureAttempted: true,
-          },
-        );
-      }
+      await this.#showError(error, {
+        currentLocale,
+        theme,
+        criticalErrorType: CriticalErrorType.GeneralStartupError,
+        backgroundCaptureAttempted: true,
+      });
     }
   };
 
@@ -429,57 +290,18 @@ export class CriticalStartupErrorHandler {
    * it minimize abstractions that could cause further issues.
    */
   install() {
+    this.#installed = true;
     this.#port.onMessage.addListener(this.#handler);
-
-    // Pre-register all phase completion callbacks so messages can arrive before we enter
-    // the corresponding phase (avoids race where BACKGROUND_INITIALIZED or START_UI_SYNC
-    // arrives before we've set the callback).
-    const { promise: livenessPromise, resolve: onLivenessCheckCompleted } =
-      createDeferredPromise<void>();
-    const {
-      promise: initializationPromise,
-      resolve: onInitializationCheckCompleted,
-    } = createDeferredPromise<void>();
-    const { promise: stateSyncPromise, resolve: onStateSyncCompleted } =
-      createDeferredPromise<void>();
-
-    this.#livenessPromise = livenessPromise;
-    this.#initializationPromise = initializationPromise;
-    this.#stateSyncPromise = stateSyncPromise;
-    this.#onLivenessCheckCompleted = onLivenessCheckCompleted;
-    this.#onInitializationCheckCompleted = onInitializationCheckCompleted;
-    this.#onStartUiSyncCompleted = onStateSyncCompleted;
-
-    // Called without `await` intentionally to ensure listeners for other messages are added as
-    // quickly as possible.
-    this.#startLivenessCheck();
+    this.#scheduleCheck();
   }
 
   /**
    * Uninstall the error listeners from the port, and cancel any ongoing checks.
    */
   uninstall() {
-    this.#uninstalled = true;
+    this.#installed = false;
     this.#port.onMessage.removeListener(this.#handler);
-
-    clearTimeout(this.#livenessCheckTimeoutId);
-    clearTimeout(this.#initializationCheckTimeoutId);
-    clearTimeout(this.#startUiSyncTimeoutId);
-
-    // This may be called before the `START_UI_SYNC` message is received
-    // If so, we can resolve the promise here. This also ensures it doesn't leak memory.
-    if (this.#onStartUiSyncCompleted) {
-      this.#onStartUiSyncCompleted();
-      this.#onStartUiSyncCompleted = undefined;
-    }
-    // Resolve just to allow any unresolved Promise to be garbage collected.
-    if (this.#onInitializationCheckCompleted) {
-      this.#onInitializationCheckCompleted();
-      this.#onInitializationCheckCompleted = undefined;
-    }
-    if (this.#onLivenessCheckCompleted) {
-      this.#onLivenessCheckCompleted();
-      this.#onLivenessCheckCompleted = undefined;
-    }
+    clearTimeout(this.#timer);
+    this.#waitingFor = undefined;
   }
 }

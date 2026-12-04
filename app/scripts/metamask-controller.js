@@ -60,7 +60,6 @@ import {
   parseCaipAccountId,
   parseCaipAssetType,
   KnownCaipNamespace,
-  createDeferredPromise,
 } from '@metamask/utils';
 
 import { TRIGGER_TYPES } from '@metamask/notification-services-controller/notification-services';
@@ -3254,23 +3253,21 @@ export default class MetamaskController extends EventEmitter {
    *
    * @param {*} connectionStream - The duplex stream to connect to.
    * @param {MessageSender} sender - The sender of the messages on this stream
-   * @returns {Promise<void>} Resolves when the UI starts sending patches or
-   * when the patch-store substream closes first (so callers can run cleanup in
-   * `finally`).
+   * @param {() => void} [stopRecovery] - Ends startup recovery for the port.
    */
-  setupTrustedCommunication(connectionStream, sender) {
+  setupTrustedCommunication(connectionStream, sender, stopRecovery) {
     // setup multiplexing
     const mux = setupMultiplex(connectionStream);
     // connect features
-    const { patchesPromise } = this.setupControllerConnection(
+    this.setupControllerConnection(
       mux.createStream('controller'),
+      stopRecovery,
     );
     this.setupProviderConnectionEip1193(
       mux.createStream('provider'),
       sender,
       SubjectType.Internal,
     );
-    return patchesPromise;
   }
 
   /**
@@ -3352,24 +3349,11 @@ export default class MetamaskController extends EventEmitter {
    * A method for providing our API over a stream using JSON-RPC.
    *
    * @param {*} outStream - The stream to provide our API over.
-   * @returns {{ patchesPromise: Promise<void> }} `patchesPromise` settles when
-   * the UI starts sending patches or when this substream closes first.
+   * @param {() => void} [stopRecovery] - Ends startup recovery for the port.
    */
-  setupControllerConnection(outStream) {
+  setupControllerConnection(outStream, stopRecovery) {
     const patchStore = new PatchStore(this.memStore);
     let uiReady = false;
-
-    let isPromiseResolved = false;
-    const { promise: patchesPromise, resolve: resolvePromise } =
-      createDeferredPromise();
-
-    const onStartSendingPatchesOrStreamClosed = () => {
-      if (isPromiseResolved) {
-        return;
-      }
-      isPromiseResolved = true;
-      resolvePromise();
-    };
 
     const handleUpdate = () => {
       if (!isStreamWritable(outStream) || !uiReady) {
@@ -3490,7 +3474,7 @@ export default class MetamaskController extends EventEmitter {
       ...this.messengerClientApi,
       ...(perpsStream ? perpsStream.bridgeApi() : {}),
       startSendingPatches: () => {
-        onStartSendingPatchesOrStreamClosed();
+        stopRecovery?.();
         uiReady = true;
         handleUpdate();
       },
@@ -3545,7 +3529,7 @@ export default class MetamaskController extends EventEmitter {
           this.activeControllerConnections,
         );
         outStream.mmFinished = true;
-        onStartSendingPatchesOrStreamClosed();
+        stopRecovery?.();
         this.removeListener('update', handleUpdate);
         patchStore.destroy();
         messengerSubscriptions.clear();
@@ -3581,8 +3565,6 @@ export default class MetamaskController extends EventEmitter {
     finished(outStream, outstreamEndHandler);
     outStream.once('close', outstreamEndHandler);
     outStream.once('end', outstreamEndHandler);
-
-    return { patchesPromise };
   }
 
   /**

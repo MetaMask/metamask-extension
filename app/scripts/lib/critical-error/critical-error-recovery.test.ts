@@ -9,6 +9,7 @@ import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import type { Backup } from '../../../../shared/lib/stores/persistence-manager';
 import { captureException } from '../../../../shared/lib/sentry';
 import { flushPromises } from '../../../../test/lib/timer-helpers';
+import { createPortSessions } from '../startup/port-sessions';
 import { trackVaultCorruptionEvent } from '../state-corruption/track-vault-corruption';
 import {
   CriticalErrorHandler,
@@ -34,32 +35,28 @@ jest.mock('../../../../shared/lib/stores/persistence-manager', () => ({
     Boolean(state?.KeyringController?.vault),
 }));
 
-function createMockPort(): chrome.runtime.Port {
+type MockPort = chrome.runtime.Port & {
+  emitTestMessage: (message: unknown) => void;
+};
+
+function createMockPort(): MockPort {
   const messageListeners: ((message: unknown) => void)[] = [];
-  const disconnectListeners: (() => void)[] = [];
   return {
     name: 'test-port',
     onMessage: {
-      addListener: jest.fn((listener: (message: unknown) => void) => {
+      addListener(listener: (message: unknown) => void) {
         messageListeners.push(listener);
-      }),
-      removeListener: jest.fn((listener: (message: unknown) => void) => {
+      },
+      removeListener(listener: (message: unknown) => void) {
         const i = messageListeners.indexOf(listener);
         if (i !== -1) {
           messageListeners.splice(i, 1);
         }
-      }),
+      },
     },
     onDisconnect: {
-      addListener: jest.fn((listener: () => void) => {
-        disconnectListeners.push(listener);
-      }),
-      removeListener: jest.fn((listener: () => void) => {
-        const i = disconnectListeners.indexOf(listener);
-        if (i !== -1) {
-          disconnectListeners.splice(i, 1);
-        }
-      }),
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
     },
     postMessage: jest.fn(),
     disconnect: jest.fn(),
@@ -68,19 +65,22 @@ function createMockPort(): chrome.runtime.Port {
     emitTestMessage(message: unknown) {
       messageListeners.forEach((fn) => fn(message));
     },
-    emitTestDisconnect() {
-      disconnectListeners.forEach((fn) => fn());
-    },
-  } as unknown as chrome.runtime.Port;
+  } as unknown as MockPort;
 }
+
+let registry: ReturnType<typeof createPortSessions>;
 
 function createConfig(
   overrides: Partial<RegisterPortForCriticalErrorConfig> = {},
-): RegisterPortForCriticalErrorConfig {
+): RegisterPortForCriticalErrorConfig & { port: MockPort } {
   const port = createMockPort();
   const getBackup = jest.fn().mockResolvedValue(null);
   const repairCallback = jest.fn().mockResolvedValue(true);
-  return { getBackup, port, repairCallback, ...overrides };
+  const session = registry.accept(port);
+  if (!session) {
+    throw new Error('Expected a live session');
+  }
+  return { getBackup, port, session, repairCallback, ...overrides };
 }
 
 function createRepairMessage({
@@ -124,43 +124,25 @@ describe('CriticalErrorHandler', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    handler = new CriticalErrorHandler();
+    registry = createPortSessions(jest.fn());
+    handler = new CriticalErrorHandler(registry.sessions);
   });
 
-  describe('registerPortForCriticalError', () => {
-    it('adds port to connectedPorts and attaches message and disconnect listeners', () => {
-      const config = createConfig();
-
-      handler.registerPortForCriticalError(config);
-
-      expect(handler.connectedPorts.has(config.port)).toBe(true);
-      expect(handler.connectedPorts.size).toBe(1);
-      expect(config.port.onMessage.addListener).toHaveBeenCalledTimes(2);
-      expect(config.port.onDisconnect.addListener).toHaveBeenCalledTimes(1);
+  it('ignores repair requests from a port after it starts syncing state', async () => {
+    const repairCallback = jest.fn();
+    const config = createConfig({
+      getBackup: jest.fn().mockResolvedValue({
+        KeyringController: { vault: 'encrypted-vault' },
+      }),
+      repairCallback,
     });
-  });
+    handler.registerPortForCriticalError(config);
 
-  describe('removeListenersForPort', () => {
-    it('removes message listeners and deletes port from connectedPorts', () => {
-      const config = createConfig();
-      handler.registerPortForCriticalError(config);
+    config.session.stopRecovery();
+    config.port.emitTestMessage(createRepairMessage());
+    await flushPromises();
 
-      handler.removeListenersForPort(config.port);
-
-      expect(handler.connectedPorts.has(config.port)).toBe(false);
-      expect(config.port.onMessage.removeListener).toHaveBeenCalledTimes(2);
-      expect(config.port.onDisconnect.removeListener).toHaveBeenCalledTimes(1);
-    });
-
-    it('is idempotent when called twice', () => {
-      const config = createConfig();
-      handler.registerPortForCriticalError(config);
-
-      handler.removeListenersForPort(config.port);
-      handler.removeListenersForPort(config.port);
-
-      expect(handler.connectedPorts.size).toBe(0);
-    });
+    expect(repairCallback).not.toHaveBeenCalled();
   });
 
   describe('when port receives METHOD_REPAIR_DATABASE', () => {
@@ -174,10 +156,7 @@ describe('CriticalErrorHandler', () => {
 
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(createRepairMessage());
+      config.port.emitTestMessage(createRepairMessage());
 
       await flushPromises();
 
@@ -196,7 +175,6 @@ describe('CriticalErrorHandler', () => {
           repair_action: CriticalErrorRepairAction.Recover,
         },
       );
-      expect(handler.connectedPorts.size).toBe(0);
     });
 
     it('returns without restoring when the background backup has no vault', async () => {
@@ -207,10 +185,7 @@ describe('CriticalErrorHandler', () => {
       });
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(createRepairMessage());
+      config.port.emitTestMessage(createRepairMessage());
 
       await flushPromises();
 
@@ -229,10 +204,7 @@ describe('CriticalErrorHandler', () => {
       handler.cacheBackup(cachedBackup);
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(createRepairMessage());
+      config.port.emitTestMessage(createRepairMessage());
 
       await flushPromises();
 
@@ -259,10 +231,7 @@ describe('CriticalErrorHandler', () => {
       handler.cacheBackup(cachedBackup);
       handler.registerPortForCriticalError(firstConfig);
 
-      const firstPort = firstConfig.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      firstPort.emitTestMessage(createRepairMessage());
+      firstConfig.port.emitTestMessage(createRepairMessage());
       await flushPromises();
 
       expect(getBackup).not.toHaveBeenCalled();
@@ -273,10 +242,7 @@ describe('CriticalErrorHandler', () => {
 
       const secondConfig = createConfig({ getBackup, repairCallback });
       handler.registerPortForCriticalError(secondConfig);
-      const secondPort = secondConfig.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      secondPort.emitTestMessage(createRepairMessage());
+      secondConfig.port.emitTestMessage(createRepairMessage());
       await flushPromises();
 
       expect(getBackup).toHaveBeenCalledTimes(1);
@@ -286,37 +252,30 @@ describe('CriticalErrorHandler', () => {
       );
     });
 
-    it('removes listeners from all connected ports before restore', async () => {
+    it('reloads the recovery windows and ignores another repair while restoring', async () => {
       const backup: Backup = {
         KeyringController: { vault: 'encrypted-vault' },
       };
       const sharedRestore = jest.fn().mockResolvedValue(true);
       const getBackup = jest.fn().mockResolvedValue(backup);
-      const config1 = createConfig({
-        getBackup,
-        repairCallback: sharedRestore,
+      const first = createConfig({ getBackup, repairCallback: sharedRestore });
+      const second = createConfig({ getBackup, repairCallback: sharedRestore });
+      handler.registerPortForCriticalError(first);
+      handler.registerPortForCriticalError(second);
+      sharedRestore.mockImplementationOnce(async () => {
+        second.port.emitTestMessage(createRepairMessage());
+        return true;
       });
-      const config2 = createConfig({
-        getBackup,
-        repairCallback: sharedRestore,
-      });
-      handler.registerPortForCriticalError(config1);
-      handler.registerPortForCriticalError(config2);
 
-      const portWithEmit = config1.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(createRepairMessage());
-
+      first.port.emitTestMessage(createRepairMessage());
       await flushPromises();
 
-      expect(config1.port.onMessage.removeListener).toHaveBeenCalled();
-      expect(config2.port.onMessage.removeListener).toHaveBeenCalled();
-      const restoreCall = sharedRestore.mock.calls[0][0];
-      expect(restoreCall.connectedPorts.has(config1.port)).toBe(true);
-      expect(restoreCall.connectedPorts.has(config2.port)).toBe(true);
       expect(sharedRestore).toHaveBeenCalledTimes(1);
-      expect(handler.connectedPorts.size).toBe(0);
+      expect(sharedRestore).toHaveBeenCalledWith(
+        expect.objectContaining({
+          connectedPorts: new Set([first.port, second.port]),
+        }),
+      );
     });
 
     it('handles state corruption reset repair click through the shared repair callback', async () => {
@@ -324,10 +283,7 @@ describe('CriticalErrorHandler', () => {
       const config = createConfig({ repairCallback });
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(
+      config.port.emitTestMessage(
         createRepairMessage({
           repairAction: CriticalErrorRepairAction.Reset,
           criticalErrorType: CriticalErrorType.MissingVaultInDatabase,
@@ -369,10 +325,7 @@ describe('CriticalErrorHandler', () => {
       });
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(
+      config.port.emitTestMessage(
         createRepairMessage({
           repairAction: CriticalErrorRepairAction.Reset,
           criticalErrorType: CriticalErrorType.MissingVaultInDatabase,
@@ -382,7 +335,15 @@ describe('CriticalErrorHandler', () => {
       await flushPromises();
 
       expect(repairCallback).not.toHaveBeenCalled();
-      expect(handler.connectedPorts.has(config.port)).toBe(true);
+
+      config.port.emitTestMessage(createRepairMessage());
+      await flushPromises();
+
+      expect(repairCallback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repairAction: CriticalErrorRepairAction.Recover,
+        }),
+      );
     });
   });
 
@@ -395,10 +356,7 @@ describe('CriticalErrorHandler', () => {
 
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(createScreenViewedMessage());
+      config.port.emitTestMessage(createScreenViewedMessage());
 
       await flushPromises();
 
@@ -421,10 +379,7 @@ describe('CriticalErrorHandler', () => {
       handler.cacheBackup(cachedBackup);
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(
+      config.port.emitTestMessage(
         createScreenViewedMessage({
           repairAction: CriticalErrorRepairAction.Recover,
           criticalErrorType: CriticalErrorType.MissingVaultInDatabase,
@@ -453,10 +408,7 @@ describe('CriticalErrorHandler', () => {
 
       handler.registerPortForCriticalError(config);
 
-      const portWithEmit = config.port as chrome.runtime.Port & {
-        emitTestMessage: (message: unknown) => void;
-      };
-      portWithEmit.emitTestMessage(
+      config.port.emitTestMessage(
         createScreenViewedMessage({
           repairAction: CriticalErrorRepairAction.Reset,
           criticalErrorType: CriticalErrorType.InaccessibleDatabase,
