@@ -122,6 +122,8 @@ export class ScreencastRecorder {
 
   private readonly pending = new Set<Promise<void>>();
 
+  private readonly captureTimers = new Set<ReturnType<typeof setTimeout>>();
+
   private nextIndex = 0;
 
   private timer?: ReturnType<typeof setInterval>;
@@ -187,16 +189,25 @@ export class ScreencastRecorder {
 
     // Detach before flushing: a detached session rejects a hung
     // `Page.captureScreenshot` immediately instead of waiting for the
-    // per-capture timeout.
-    await Promise.all(
-      [...this.entries.values()].map((entry) =>
-        entry.session.detach().catch(() => undefined),
-      ),
-    );
+    // per-capture timeout. Bound both detach and flush together so a wedged
+    // CDP session cannot hang `stop()`.
+    const stopTimeoutMs =
+      this.options.stopFlushTimeoutMs ?? STOP_FLUSH_TIMEOUT_MS;
     await settleWithin(
-      this.flush(),
-      this.options.stopFlushTimeoutMs ?? STOP_FLUSH_TIMEOUT_MS,
+      (async () => {
+        await Promise.all(
+          [...this.entries.values()].map((entry) =>
+            entry.session.detach().catch(() => undefined),
+          ),
+        );
+        await this.flush();
+      })(),
+      stopTimeoutMs,
     );
+    for (const timer of this.captureTimers) {
+      clearTimeout(timer);
+    }
+    this.captureTimers.clear();
     this.entries.clear();
     await this.logEvent('stop');
   }
@@ -315,10 +326,14 @@ export class ScreencastRecorder {
     const timeoutMs = this.options.captureTimeoutMs ?? CAPTURE_TIMEOUT_MS;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_resolve, reject) => {
-      timer = setTimeout(
-        () => reject(new CaptureTimeoutError(timeoutMs)),
-        timeoutMs,
-      );
+      timer = setTimeout(() => {
+        if (timer !== undefined) {
+          this.captureTimers.delete(timer);
+        }
+        reject(new CaptureTimeoutError(timeoutMs));
+      }, timeoutMs);
+      unrefTimer(timer);
+      this.captureTimers.add(timer);
     });
     try {
       return await Promise.race([
@@ -326,8 +341,9 @@ export class ScreencastRecorder {
         timeout,
       ]);
     } finally {
-      if (timer) {
+      if (timer !== undefined) {
         clearTimeout(timer);
+        this.captureTimers.delete(timer);
       }
     }
   }
@@ -409,17 +425,25 @@ export class ScreencastRecorder {
     entry: PageEntry,
     error: CaptureTimeoutError,
   ): Promise<void> {
+    if (this.stopped) {
+      return;
+    }
+    const canReattach = !entry.closed && !entry.page.isClosed();
     if (!entry.failing) {
       entry.failing = true;
+      const suffix = canReattach ? '; re-attaching page' : '';
       await this.logError(
-        `Failed to capture frame: ${errorMessage(error)}; re-attaching page`,
+        `Failed to capture frame: ${errorMessage(error)}${suffix}`,
         entry.index,
       );
+    }
+    if (this.stopped) {
+      return;
     }
     entry.page.off('close', entry.onClose);
     this.entries.delete(entry.page);
     await entry.session.detach().catch(() => undefined);
-    if (!entry.page.isClosed() && !this.stopped) {
+    if (!this.stopped && !entry.closed && !entry.page.isClosed()) {
       await this.attach(entry.page);
     }
   }
@@ -481,6 +505,17 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function unrefTimer(timer: unknown): void {
+  if (
+    typeof timer === 'object' &&
+    timer !== null &&
+    'unref' in timer &&
+    typeof timer.unref === 'function'
+  ) {
+    timer.unref();
+  }
+}
+
 /**
  * Waits for `promise` to settle, but not longer than `timeoutMs`. Used so a
  * hung CDP capture or recorder stop cannot block cleanup or a screenshot.
@@ -495,11 +530,12 @@ export async function settleWithin(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<void>((resolve) => {
     timer = setTimeout(resolve, timeoutMs);
+    unrefTimer(timer);
   });
   try {
-    await Promise.race([promise, timeout]);
+    await Promise.race([promise.catch(() => undefined), timeout]);
   } finally {
-    if (timer) {
+    if (timer !== undefined) {
       clearTimeout(timer);
     }
   }
