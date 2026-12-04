@@ -12522,6 +12522,10 @@
   "transactionIncludesTypes": {
     "message": "This transaction includes: $1."
   },
+  "transactionProtection": {
+    "message": "Transaction protection",
+    "description": "Footer label when Money Account Plus covers the confirmation."
+  },
   "transactionSettings": {
     "message": "Transaction settings"
   },
