@@ -34,9 +34,10 @@ export type SlackInput = {
 // The most teams tagged in one message; the rest are counted, not named.
 const MAX_TEAMS = 3;
 
-const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
+export const pct = (value: number) =>
+  `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
 
-const browserName = (browser: Browser) =>
+export const browserName = (browser: Browser) =>
   browser === 'chrome' ? 'Chrome' : 'Firefox';
 
 // The detector runs a single benchmark preset, so every finding is about it.
@@ -57,7 +58,7 @@ const METRIC_MEANINGS: Record<string, string> = {
   load: 'browser load event of the home page',
 };
 
-const metricLabel = (metric: string) => METRIC_LABELS[metric] ?? metric;
+export const metricLabel = (metric: string) => METRIC_LABELS[metric] ?? metric;
 
 // Slack mrkdwn reads these three characters as markup, so commit text must not carry them raw.
 const escapeSlack = (text: string) =>
@@ -110,7 +111,7 @@ function formatBreakdown(browser: Browser, scores: BatchScores[]): string {
 }
 
 // The rule in ms, per browser and verdict metric, for example "Chrome page load 13.5 ms".
-function floorsText(key: 'floorMs' | 'loudMs'): string {
+export function floorsText(key: 'floorMs' | 'loudMs'): string {
   return BROWSERS.flatMap((browser) =>
     VERDICT_METRICS.map(
       (metric) =>
@@ -149,6 +150,98 @@ function policyText(
     return `${size}, all of it faster, and a second batch of runs agreed. Nothing needs fixing, but the commit below is worth a look to see what made it faster.`;
   }
   return `${size}, and a second batch of runs agreed. PRs and releases are not blocked, but the commit below is worth a look.`;
+}
+
+export type ResultSections = {
+  measured: string;
+  groups: { emoji: string; title: string; note: string; lines: string[] }[];
+  breakdown: string[];
+  notes: string[];
+};
+
+/**
+ * The parts of a result message that do not depend on where it is shown, as
+ * Slack mrkdwn lines. The Slack message and the pull request comment both
+ * start from these.
+ *
+ * @param input - The scored batches and the decision.
+ */
+export function resultSections(
+  input: Pick<SlackInput, 'plan' | 'first' | 'second' | 'decision'>,
+): ResultSections {
+  const { plan, first, second, decision } = input;
+  const scores = second ? [first, second] : [first];
+  const jobs = first.chrome.jobsTotal;
+  const measured = `:test_tube: *What was measured*\n• ${SCENARIO}\n• Benchmark \`startupStandardHome\` in Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser, base and head builds alternating on one runner`;
+
+  const slower = decision.findings.filter((f) => f.direction === 'slower');
+  const faster = decision.findings.filter((f) => f.direction === 'faster');
+  const groups = [
+    {
+      emoji: ':red_circle:',
+      title: 'Large change, slower',
+      note: `${floorsText('loudMs')} or more`,
+      findings: slower.filter((f) => f.level === 'loud'),
+    },
+    {
+      emoji: ':large_yellow_circle:',
+      title: 'Change, slower',
+      note: 'above the noise',
+      findings: slower.filter((f) => f.level === 'quiet'),
+    },
+    {
+      emoji: ':star2:',
+      title: 'Large change, faster',
+      note: `${floorsText('loudMs')} or more`,
+      findings: faster.filter((f) => f.level === 'loud'),
+    },
+    {
+      emoji: ':star:',
+      title: 'Change, faster',
+      note: 'above the noise',
+      findings: faster.filter((f) => f.level === 'quiet'),
+    },
+  ]
+    .map(({ findings, ...group }) => ({
+      ...group,
+      lines: findings.map((f) => formatFinding(f, scores)),
+    }))
+    .filter(({ lines }) => lines.length > 0);
+
+  // A result with no finding still shows where both browsers moved.
+  const browsers =
+    decision.findings.length > 0
+      ? [...new Set(decision.findings.map((f) => f.browser))]
+      : [...BROWSERS];
+  const breakdown = browsers.map((browser) => formatBreakdown(browser, scores));
+
+  const notes: string[] = [];
+  const huge = browsers.some((browser) =>
+    breakdownShifts(browser, scores).some(
+      ({ shiftPct }) => Math.abs(shiftPct) > HUGE_SHIFT_PCT,
+    ),
+  );
+  if (huge) {
+    notes.push(
+      `_${FLAG} Moved by more than ${HUGE_SHIFT_PCT}%. The commit probably changed what the metric measures, not how fast it is._`,
+    );
+  }
+  if (faster.length > 0) {
+    notes.push(
+      '_A speed-up can also mean the metric stopped timing what it should. Check that the metric still measures the same thing._',
+    );
+  }
+  if (plan.rangeSize > 1) {
+    notes.push(
+      `_The nearest earlier build is ${plan.rangeSize} commits back, so any of them could be the cause._`,
+    );
+  }
+  if (decision.unmeasured.length > 0) {
+    notes.push(
+      `_Could not measure: ${decision.unmeasured.map(browserName).join(', ')}._`,
+    );
+  }
+  return { measured, groups, breakdown, notes };
 }
 
 /**
@@ -210,88 +303,18 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
     );
   }
 
-  const jobs = first.chrome.jobsTotal;
+  const sections = resultSections({ plan, first, second, decision });
+  blocks.push(section(sections.measured));
+  for (const { emoji, title, note, lines } of sections.groups) {
+    blocks.push(section(`${emoji} *${title}* (${note})\n${lines.join('\n')}`));
+  }
   blocks.push(
     section(
-      `:test_tube: *What was measured*\n• ${SCENARIO}\n• Benchmark \`startupStandardHome\` in Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser, base and head builds alternating on one runner`,
+      `:large_blue_circle: *Breakdown* (pooled, for context)\n${sections.breakdown.join('\n')}`,
     ),
   );
-
-  const groups = [
-    {
-      emoji: ':red_circle:',
-      title: 'Large change, slower',
-      note: `${floorsText('loudMs')} or more`,
-      findings: slower.filter((f) => f.level === 'loud'),
-    },
-    {
-      emoji: ':large_yellow_circle:',
-      title: 'Change, slower',
-      note: 'above the noise',
-      findings: slower.filter((f) => f.level === 'quiet'),
-    },
-    {
-      emoji: ':star2:',
-      title: 'Large change, faster',
-      note: `${floorsText('loudMs')} or more`,
-      findings: faster.filter((f) => f.level === 'loud'),
-    },
-    {
-      emoji: ':star:',
-      title: 'Change, faster',
-      note: 'above the noise',
-      findings: faster.filter((f) => f.level === 'quiet'),
-    },
-  ];
-  for (const { emoji, title, note, findings } of groups) {
-    if (findings.length > 0) {
-      blocks.push(
-        section(
-          `${emoji} *${title}* (${note})\n${findings
-            .map((f) => formatFinding(f, scores))
-            .join('\n')}`,
-        ),
-      );
-    }
-  }
-
-  const browsers = [...new Set(decision.findings.map((f) => f.browser))];
-  blocks.push(
-    section(
-      `:large_blue_circle: *Breakdown* (pooled, for context)\n${browsers
-        .map((browser) => formatBreakdown(browser, scores))
-        .join('\n')}`,
-    ),
-  );
-
-  const notes: string[] = [];
-  const huge = browsers.some((browser) =>
-    breakdownShifts(browser, scores).some(
-      ({ shiftPct }) => Math.abs(shiftPct) > HUGE_SHIFT_PCT,
-    ),
-  );
-  if (huge) {
-    notes.push(
-      `_${FLAG} Moved by more than ${HUGE_SHIFT_PCT}%. The commit probably changed what the metric measures, not how fast it is._`,
-    );
-  }
-  if (decision.findings.some((finding) => finding.direction === 'faster')) {
-    notes.push(
-      '_A speed-up can also mean the metric stopped timing what it should. Check that the metric still measures the same thing._',
-    );
-  }
-  if (plan.rangeSize > 1) {
-    notes.push(
-      `_The nearest earlier build is ${plan.rangeSize} commits back, so any of them could be the cause._`,
-    );
-  }
-  if (decision.unmeasured.length > 0) {
-    notes.push(
-      `_Could not measure: ${decision.unmeasured.map(browserName).join(', ')}._`,
-    );
-  }
-  if (notes.length > 0) {
-    blocks.push(section(notes.join('\n')));
+  if (sections.notes.length > 0) {
+    blocks.push(section(sections.notes.join('\n')));
   }
 
   blocks.push({

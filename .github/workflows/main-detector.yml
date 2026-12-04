@@ -5,12 +5,33 @@ name: Main performance detector
 # its first-parent ancestor's in paired jobs on one runner, and confirms a
 # suspicious result with a second batch. Identical builds exit early. It is
 # not a merge gate. See .github/scripts/main-detector/README.md.
+#
+# It also measures a pull request on request (pr-performance-test.yml calls it
+# with pr_number): the head against the main commit the PR last merged, with the
+# result written on the PR instead of posted to Slack.
 
 on:
   workflow_run:
     workflows: [Main]
     types: [completed]
     branches: [main]
+  workflow_call:
+    secrets:
+      INFURA_PROJECT_ID:
+        required: false
+      # Declared so the job can read it; a pull request check passes none.
+      SLACK_BOT_TOKEN:
+        required: false
+    inputs:
+      head_sha:
+        required: true
+        type: string
+      base_sha:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       head_sha:
@@ -29,13 +50,21 @@ on:
         description: Dry run only, milliseconds of busy-wait added to the head build
         required: false
         type: string
+      base_sha:
+        description: Compare the head with the nearest build at or before this commit (a pull request against its merge base), not with its first-parent ancestor
+        required: false
+        type: string
+      pr_number:
+        description: Write the result on this pull request instead of posting to Slack (needs head_sha and base_sha)
+        required: false
+        type: string
       post_slack:
         description: Post a ping to Slack (workflow_run always does)
         required: false
         type: boolean
         default: false
 
-run-name: ${{ format('Main performance detector {0}{1}{2}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', inputs.mode == 'aa' && ' (aa)' || '', inputs.inject_head_ms && ' (inject)' || '') }}
+run-name: ${{ format('Main performance detector {0}{1}{2}{3}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', inputs.mode == 'aa' && ' (aa)' || '', inputs.inject_head_ms && ' (inject)' || '', inputs.pr_number && format(' (PR {0})', inputs.pr_number) || '') }}
 
 # One run per commit. Runs for different commits are independent and none is
 # cancelled: a later merge must not drop the check of an earlier one. A dispatch
@@ -72,6 +101,7 @@ jobs:
           HEAD_INPUT: ${{ inputs.head_sha || github.event.workflow_run.head_sha }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          BASE: ${{ inputs.base_sha }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -97,7 +127,7 @@ jobs:
               core.setOutput('done', 'true');
             };
 
-            if (process.env.MODE === 'aa' || process.env.INJECT) return;
+            if (process.env.MODE === 'aa' || process.env.INJECT || process.env.BASE) return;
 
             // Re-running Main fires this workflow again; do not measure a commit twice.
             if (Number(context.payload.workflow_run?.run_attempt) > 1) {
@@ -199,11 +229,12 @@ jobs:
           HEAD_SHA: ${{ steps.quick.outputs.head }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          BASE: ${{ inputs.base_sha }}
           MAIN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
           # Commits only: trees and blobs are fetched on demand, since the deep fetch took about a minute.
-          git fetch --no-tags --depth=150 --filter=tree:0 origin "$HEAD_SHA"
+          git fetch --no-tags --depth=150 --filter=tree:0 origin "$HEAD_SHA" ${BASE:+"$BASE"}
           head=$(git rev-parse "$HEAD_SHA")
           summary() { printf '## Main performance detector\n\n%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; }
           if [[ -n "$INJECT" && ! "$INJECT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
@@ -212,7 +243,7 @@ jobs:
           fi
 
           node .github/scripts/main-detector/resolve-cli.mts \
-            --head "$head" --out resolve.json > /dev/null
+            --head "$head" ${BASE:+--base "$BASE"} --out resolve.json > /dev/null
           status=$(jq -r .status resolve.json)
           # An A/A canary never uses the base, so a missing one does not matter.
           if [[ "$status" != measure && ! ( "$MODE" == aa && "$status" == no-base ) ]]; then
@@ -220,8 +251,9 @@ jobs:
             printf '{"headSha":"%s","label":"could not measure (%s)"}\n' "$head" "$status" > unmeasured.json
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             # A successful Main run always leaves a build, so a missing one
-            # means the lookup is broken; fail so the heartbeat reports it.
-            if [[ "$status" == no-base || "$MAIN_CONCLUSION" == success ]]; then
+            # means the lookup is broken; fail so the heartbeat reports it. A pull
+            # request head can simply have no build yet, which its comment explains.
+            if [[ -z "$BASE" && ( "$status" == no-base || "$MAIN_CONCLUSION" == success ) ]]; then
               exit 1
             fi
             exit 0
@@ -243,7 +275,8 @@ jobs:
           if [[ "$MODE" == aa ]]; then
             canary=true
           elif [[ "$identical" == true && -z "$INJECT" ]]; then
-            if (( 16#${head:0:8} % 10 == 0 )); then
+            # A pull request check is not a canary: identical builds are just no change.
+            if [[ -z "$BASE" ]] && (( 16#${head:0:8} % 10 == 0 )); then
               canary=true
             else
               summary "Head \`${head:0:10}\` builds the same as base \`${base:0:10}\`: **no change**, no jobs run."
@@ -396,7 +429,7 @@ jobs:
       # Only a large slowdown from a real commit tags teams, so look them up only then.
       - name: Check whether to tag teams
         id: tag
-        if: ${{ github.event_name == 'workflow_run' || inputs.post_slack }}
+        if: ${{ !inputs.pr_number && (github.event_name == 'workflow_run' || inputs.post_slack) }}
         run: |
           if jq -e '(.plan.canary | not) and (.plan.injectMs == null) and any(.decision.findings[]; .direction == "slower" and .level == "loud")' result.json > /dev/null; then
             echo "needed=true" >> "$GITHUB_OUTPUT"
@@ -428,7 +461,7 @@ jobs:
             --plan plan.json --github-output "$GITHUB_OUTPUT"
 
       - name: Post to Slack
-        if: ${{ github.event_name == 'workflow_run' || inputs.post_slack }}
+        if: ${{ !inputs.pr_number && (github.event_name == 'workflow_run' || inputs.post_slack) }}
         env:
           GH_TOKEN: ${{ github.token }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
@@ -446,3 +479,51 @@ jobs:
             echo "::error::Could not measure: $(jq -r '.decision.unmeasured | join(", ")' result.json)"
             exit 1
           fi
+
+  # Writes the result on the pull request, also when the run measured nothing
+  # (no build for the head yet, identical builds) or broke.
+  pr-comment:
+    needs: [plan, report]
+    if: ${{ always() && inputs.pr_number != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Checkout the scripts
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            .github
+            .nvmrc
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      # A run leaves one of these, or none when it broke; the batch artifacts are not needed.
+      - name: Download the verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for name in result skip unmeasured; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --name "detector-$name" --dir "verdict/$name" 2> /dev/null || true
+          done
+
+      - name: Write the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node .github/scripts/main-detector/comment-cli.mts --post \
+            --pr "$PR_NUMBER" --head "$HEAD_SHA" --base "$BASE_SHA" --run-url "$RUN_URL" \
+            --result verdict/result/result.json \
+            --skip verdict/skip/skip.json \
+            --unmeasured verdict/unmeasured/unmeasured.json
