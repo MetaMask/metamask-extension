@@ -920,5 +920,19 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/chain-agnostic-permission": {
+      "type": "non-breaking",
+      "previewVersion": "3.0.1-preview-b1d6ff292"
+    },
+    "@metamask/eip-5792-middleware": {
+      "type": "non-breaking",
+      "previewVersion": "4.1.1-preview-b1d6ff292"
+    },
+    "@metamask/multichain-api-middleware": {
+      "type": "non-breaking",
+      "previewVersion": "5.1.3-preview-b1d6ff292"
+    }
   }
 }
