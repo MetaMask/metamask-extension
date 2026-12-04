@@ -4,10 +4,7 @@ import {
 } from '@metamask/subscription-controller';
 import { getMockContractInteractionConfirmState } from '../../../../../test/data/confirmations/helper';
 import { renderHookWithConfirmContextProvider } from '../../../../../test/lib/confirmations/render-helpers';
-import {
-  COVERAGE_LABEL,
-  useEnableShieldCoverageChecks,
-} from './useEnableShieldCoverageChecks';
+import { useEnableShieldCoverageChecks } from './useEnableShieldCoverageChecks';
 
 jest.mock('../../../../hooks/subscription/useSubscription', () => ({
   useUserSubscriptions: jest.fn(() => ({
@@ -59,7 +56,7 @@ describe('useEnableShieldCoverageChecks', () => {
 
     expect(result.current.isEnabled).toBe(true);
     expect(result.current.isPaused).toBe(false);
-    expect(result.current.coverageLabel).toBe(COVERAGE_LABEL.shield);
+    expect(result.current.coverage).toBe('shield');
   });
 
   it('returns false when user has a SHIELD subscription but Basic Functionality is disabled', () => {
@@ -156,7 +153,7 @@ describe('useEnableShieldCoverageChecks', () => {
     expect(result.current.isEnabled).toBe(true);
     expect(result.current.isPaused).toBe(false);
     expect(result.current.isShowCoverageIndicator).toBe(true);
-    expect(result.current.coverageLabel).toBe(COVERAGE_LABEL.plus);
+    expect(result.current.coverage).toBe('plus');
   });
 
   it('returns the Plus label when the user has both Plus and Shield subscriptions', () => {
@@ -184,7 +181,7 @@ describe('useEnableShieldCoverageChecks', () => {
 
     expect(result.current.isEnabled).toBe(true);
     expect(result.current.isPaused).toBe(false);
-    expect(result.current.coverageLabel).toBe(COVERAGE_LABEL.plus);
+    expect(result.current.coverage).toBe('plus');
   });
 
   it('returns paused Plus coverage when Plus is paused and Shield is active', () => {
@@ -213,7 +210,7 @@ describe('useEnableShieldCoverageChecks', () => {
     expect(result.current.isEnabled).toBe(false);
     expect(result.current.isPaused).toBe(true);
     expect(result.current.isShowCoverageIndicator).toBe(true);
-    expect(result.current.coverageLabel).toBe(COVERAGE_LABEL.plus);
+    expect(result.current.coverage).toBe('plus');
   });
 
   it('hides Plus coverage when basic functionality is disabled', () => {

@@ -14,7 +14,7 @@ jest.mock(
       isEnabled: true,
       isPaused: false,
       isShowCoverageIndicator: true,
-      coverageLabel: 'transactionShield',
+      coverage: 'shield',
     })),
   }),
 );
@@ -58,7 +58,7 @@ describe('ShieldFooterCoverageIndicator', () => {
       isEnabled: true,
       isPaused: false,
       isShowCoverageIndicator: true,
-      coverageLabel: 'transactionProtection',
+      coverage: 'plus',
     });
 
     const transaction = genUnapprovedContractInteractionConfirmation();

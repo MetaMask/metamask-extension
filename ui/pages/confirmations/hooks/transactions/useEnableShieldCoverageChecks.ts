@@ -23,13 +23,7 @@ import { useConfirmContext } from '../../context/confirm';
 import { isSignatureTransactionType } from '../../utils';
 import { isCorrectDeveloperTransactionType } from '../../../../../shared/lib/confirmation.utils';
 
-export const COVERAGE_LABEL = {
-  plus: 'transactionProtection',
-  shield: 'transactionShield',
-} as const;
-
-export type CoverageLabel =
-  (typeof COVERAGE_LABEL)[keyof typeof COVERAGE_LABEL];
+export type CoverageKind = 'plus' | 'shield';
 
 function findMoneyAccountPlusSubscription(
   subscriptions: Subscription[] | undefined,
@@ -86,9 +80,7 @@ export const useEnableShieldCoverageChecks = () => {
   const isPaused = plusCoverage
     ? plusCoverage.isPaused && isBasicFunctionalityEnabled
     : isShieldSubscriptionPaused;
-  const coverageLabel = plusCoverage
-    ? COVERAGE_LABEL.plus
-    : COVERAGE_LABEL.shield;
+  const coverage: CoverageKind = plusCoverage ? 'plus' : 'shield';
 
   const isShowCoverageIndicator =
     (isEnabled || isPaused) &&
@@ -99,6 +91,6 @@ export const useEnableShieldCoverageChecks = () => {
     isEnabled,
     isPaused,
     isShowCoverageIndicator,
-    coverageLabel,
+    coverage,
   };
 };

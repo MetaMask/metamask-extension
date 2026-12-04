@@ -14,9 +14,25 @@ import { RowAlertKey } from '../../../../../../components/app/confirm/info/row/c
 import { Severity } from '../../../../../../helpers/constants/design-system';
 import { useI18nContext } from '../../../../../../hooks/useI18nContext';
 import { useConfirmContext } from '../../../../context/confirm';
-import { useEnableShieldCoverageChecks } from '../../../../hooks/transactions/useEnableShieldCoverageChecks';
+import {
+  useEnableShieldCoverageChecks,
+  type CoverageKind,
+} from '../../../../hooks/transactions/useEnableShieldCoverageChecks';
 import useAlerts from '../../../../../../hooks/useAlerts';
 import ShieldIconAnimation from './shield-icon-animation';
+
+function getCoverageLabel(coverage: CoverageKind) {
+  switch (coverage) {
+    case 'plus':
+      return 'transactionProtection';
+    case 'shield':
+      return 'transactionShield';
+    default: {
+      const unexpectedCoverage: never = coverage;
+      throw new Error(`Unexpected coverage: ${String(unexpectedCoverage)}`);
+    }
+  }
+}
 
 const ShieldFooterCoverageIndicator = () => {
   const t = useI18nContext();
@@ -26,7 +42,7 @@ const ShieldFooterCoverageIndicator = () => {
   const selectedAlert = fieldAlerts[0];
   const selectedAlertSeverity = selectedAlert?.severity;
 
-  const { isPaused, isShowCoverageIndicator, coverageLabel } =
+  const { isPaused, isShowCoverageIndicator, coverage } =
     useEnableShieldCoverageChecks();
 
   const animationSeverity = useMemo(() => {
@@ -67,7 +83,7 @@ const ShieldFooterCoverageIndicator = () => {
             fontWeight={FontWeight.Medium}
             color={TextColor.Inherit}
           >
-            {t(coverageLabel)}
+            {t(getCoverageLabel(coverage))}
           </Text>
         }
         style={{
