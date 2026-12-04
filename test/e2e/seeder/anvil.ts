@@ -3,39 +3,28 @@ import { delimiter, join } from 'path';
 import type { Instance } from 'prool';
 import { createAnvilClients } from './anvil-clients';
 
+// prool's types stop at Prague: https://github.com/wevm/prool/issues/133
 type Hardfork =
-  | 'Frontier'
-  | 'Homestead'
-  | 'Dao'
-  | 'Tangerine'
-  | 'SpuriousDragon'
-  | 'Byzantium'
-  | 'Constantinople'
-  | 'Petersburg'
-  | 'Istanbul'
-  | 'Muirglacier'
-  | 'Berlin'
-  | 'London'
-  | 'ArrowGlacier'
-  | 'GrayGlacier'
-  | 'Paris'
-  | 'Shanghai'
-  | 'Cancun'
-  | 'Prague'
-  | 'Latest';
+  | NonNullable<Instance.anvil.Parameters['hardfork']>
+  | 'Osaka'
+  | 'Amsterdam';
 
 type AnvilOptions = Omit<Instance.anvil.Parameters, 'hardfork'> & {
   hardfork?: Hardfork;
+  network?: 'ethereum';
 };
 
 type Hex = `0x${string}`;
+
+// Only Ethereum mainnet (and the local chains standing in for it) has
+// Amsterdam; other networks (e.g. L2s) stay on Prague until they upgrade.
+const AMSTERDAM_CHAIN_IDS = [1, 1337, 1338];
 
 const defaultOptions: AnvilOptions = {
   balance: 25,
   chainId: 1337,
   gasLimit: 30000000,
   gasPrice: 2000000000,
-  hardfork: 'Prague',
   host: '127.0.0.1',
   mnemonic:
     'spread raise short crane omit tent fringe mandate neglect detail suspect cradle',
@@ -48,12 +37,20 @@ export class Anvil {
   #options: AnvilOptions | undefined;
 
   async start(opts: AnvilOptions = {}): Promise<void> {
+    const chainId = Number(opts.chainId ?? defaultOptions.chainId);
+    const mergedOptions: AnvilOptions = {
+      ...defaultOptions,
+      hardfork: AMSTERDAM_CHAIN_IDS.includes(chainId) ? 'Amsterdam' : 'Prague',
+      // Anvil infers the network from the chain ID (e.g. 10 is Optimism) and
+      // rejects Ethereum hardforks for those chains, so it is pinned.
+      network: 'ethereum',
+      ...opts,
+    };
+
     // Anvil boolean flags take no value, but prool passes `false` as
     // `--flag false`, which Anvil rejects, so disabled flags are omitted.
     const options = Object.fromEntries(
-      Object.entries({ ...defaultOptions, ...opts }).filter(
-        ([, value]) => value !== false,
-      ),
+      Object.entries(mergedOptions).filter(([, value]) => value !== false),
     ) as AnvilOptions;
 
     // blockTime and noMining are incompatible.
@@ -83,7 +80,12 @@ export class Anvil {
     // so it is only imported once Anvil actually starts.
     const { Instance } = await import('prool');
     this.#options = options;
-    this.#server = Instance.anvil(options, { timeout: 10_000 });
+    // prool's types lag behind Anvil (no `Osaka`/`Amsterdam` or `network`,
+    // see https://github.com/wevm/prool/issues/133), but every option is
+    // still forwarded as a CLI flag.
+    this.#server = Instance.anvil(options as Instance.anvil.Parameters, {
+      timeout: 10_000,
+    });
     await this.#server.start();
   }
 

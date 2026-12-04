@@ -911,14 +911,14 @@
       "algorithm": "sha256",
       "binaries": {
         "anvil": {
-          "darwin-amd64": "8404e555223fe884557d5e22de494baf8b5f0b82c6f87a4c790c5150e546c9d0",
-          "darwin-arm64": "888500bc210752e71a355ed4d492ad6dcb4c0ef54d283c105a29a5ccc73d0dbd",
-          "linux-amd64": "6104069b183fa0f3cdcb692681da9dbd203a3c1bceb435853bbf7abd991c649e",
-          "linux-arm64": "d66ed8f848e829882ebb65d28aaac72aeab6a101655bb62147186040655928b5",
-          "win32-amd64": "6c71d9a7be39ed32b53c89bdbc83aa748f41587517212ffe2a8b955c3e9c2e9b"
+          "darwin-amd64": "af43d6a2feaefa3b177d5c924730011482b795e29652ff989925d1a3c6c872b6",
+          "darwin-arm64": "b4174d45a2726ed04e90043277581f02849758c502f447bffe60190e8b70a056",
+          "linux-amd64": "be552088ee93152e2d677bd3041218a3da3b966c6df0b9d77adc31e14b3996cf",
+          "linux-arm64": "b3abd391ce40c1cfef4a7558a5672dc18988e35ad555022fd41c7e95aa379453",
+          "win32-amd64": "dd5866e5293254aeabe9b0556f1052f84110dd362fb4e578e2529b7f8797302a"
         }
       }
     },
-    "version": "v0.3.0"
+    "version": "v1.10.1"
   }
 }
