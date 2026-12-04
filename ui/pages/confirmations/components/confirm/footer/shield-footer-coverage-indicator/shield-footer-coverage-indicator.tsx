@@ -16,12 +16,12 @@ import { useI18nContext } from '../../../../../../hooks/useI18nContext';
 import { useConfirmContext } from '../../../../context/confirm';
 import {
   useEnableShieldCoverageChecks,
-  type CoverageKind,
+  type CoverageType,
 } from '../../../../hooks/transactions/useEnableShieldCoverageChecks';
 import useAlerts from '../../../../../../hooks/useAlerts';
 import ShieldIconAnimation from './shield-icon-animation';
 
-function getCoverageLabel(coverage: CoverageKind) {
+function getCoverageLabel(coverage: CoverageType) {
   switch (coverage) {
     case 'plus':
       return 'transactionProtection';
