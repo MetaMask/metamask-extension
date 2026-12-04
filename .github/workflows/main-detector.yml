@@ -66,7 +66,7 @@ env:
   # Must equal the number of shards in main-detector-measure.yml.
   DETECTOR_SHARDS: 5
   # Must equal the number of shards of the cufs job below.
-  DETECTOR_CUF_SHARDS: 2
+  DETECTOR_CUF_SHARDS: 4
 
 jobs:
   plan:
@@ -468,7 +468,7 @@ jobs:
           - assetDetails
           - solanaAssetDetails
         # DETECTOR_CUF_SHARDS must equal the number of shards.
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
