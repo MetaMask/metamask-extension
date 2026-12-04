@@ -204,6 +204,16 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "eth-lattice-keyring>@ethereumjs/util": {
       "globals": {
         "Buffer.alloc": true,
@@ -1129,7 +1139,7 @@
         "@metamask/polling-controller": true,
         "@metamask/superstruct": true,
         "@metamask/transaction-controller": true,
-        "@metamask/transaction-pay-controller": true,
+        "@metamask/bridge-status-controller>@metamask/transaction-pay-controller": true,
         "@metamask/utils": true,
         "@metamask/bridge-status-controller>bignumber.js": true,
         "@metamask/bridge-status-controller>uuid": true
@@ -2921,6 +2931,7 @@
     },
     "@metamask/sentinel-api-service": {
       "globals": {
+        "AbortSignal.timeout": true,
         "URLSearchParams": true,
         "fetch": true
       },
@@ -3246,7 +3257,7 @@
         "@ethereumjs/tx>@ethereumjs/common": true,
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/contracts": true,
         "ethers>@ethersproject/wallet": true,
@@ -3282,7 +3293,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -3295,10 +3307,18 @@
         "@metamask/network-controller": true,
         "@metamask/transaction-pay-controller>@metamask/ramps-controller": true,
         "@metamask/sentinel-api-service": true,
+        "@metamask/snaps-utils": true,
         "@metamask/transaction-controller": true,
+        "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@metamask/transaction-pay-controller>bignumber.js": true,
-        "@metamask/controller-utils>lodash-es": true
+        "@metamask/controller-utils>lodash-es": true,
+        "@metamask/transaction-pay-controller>uuid": true
+      }
+    },
+    "@metamask/bridge-status-controller>@metamask/transaction-pay-controller": {
+      "packages": {
+        "@metamask/transaction-controller": true
       }
     },
     "@metamask/transaction-pay-middleware": {
@@ -3601,6 +3621,11 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3665,6 +3690,12 @@
       }
     },
     "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
@@ -7605,6 +7636,12 @@
       }
     },
     "@metamask/transaction-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/transaction-pay-controller>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true
