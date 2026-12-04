@@ -2690,6 +2690,10 @@ export default class MetamaskController extends EventEmitter {
       Caip25CaveatType,
     );
 
+    if (!caveat) {
+      return [];
+    }
+
     const ethAccounts = scope
       ? getEthAccountsForScope(caveat.value, scope)
       : getEthAccounts(caveat.value);
@@ -2884,19 +2888,12 @@ export default class MetamaskController extends EventEmitter {
    * empty array when the origin holds no CAIP-25 permission.
    */
   #getPermittedEvmChainIds(origin) {
-    try {
-      const caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-      return getPermittedEthChainIds(caveat.value);
-    } catch (error) {
-      if (error instanceof PermissionDoesNotExistError) {
-        return [];
-      }
-      throw error;
-    }
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+    return caveat ? getPermittedEthChainIds(caveat.value) : [];
   }
 
   /**
