@@ -16,6 +16,11 @@ import {
 } from '../../websocket/account-activity-mocks';
 import WebSocketRegistry from '../../websocket/registry';
 import { WEBSOCKET_SERVICES } from '../../websocket/constants';
+import {
+  accountsBalancesV5,
+  accountsSupportedNetworksV2,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 function mockCommonApis(mockServer: Mockttp) {
   const supportedNetworks = {
@@ -24,10 +29,8 @@ function mockCommonApis(mockServer: Mockttp) {
   };
 
   return Promise.all([
-    mockServer
-      .forGet(
-        /https:\/\/accounts\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u,
-      )
+    accountsSupportedNetworksV2
+      .rule(mockServer)
       .always()
       .thenJson(200, {
         fullSupport: [
@@ -50,8 +53,8 @@ function mockCommonApis(mockServer: Mockttp) {
       .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
       .always()
       .thenJson(200, supportedNetworks),
-    mockServer
-      .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+    tokensV3Assets
+      .rule(mockServer)
       .always()
       .thenCallback((request) => {
         const url = new URL(request.url);
@@ -88,10 +91,8 @@ function mockV5Balances(mockServer: Mockttp, tstBalance: { value: string }) {
   ];
 
   return Promise.all([
-    mockServer
-      .forGet(
-        /https:\/\/accounts\.api\.cx\.metamask\.io\/v5\/multiaccount\/balances/u,
-      )
+    accountsBalancesV5
+      .rule(mockServer)
       .always()
       .thenCallback(() => {
         const balances = rows();
@@ -124,21 +125,7 @@ describe('Add hide token', function () {
     const account = DEFAULT_FIXTURE_ACCOUNT_LOWERCASE;
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [chainIdHex]: true } })
-      .withTokensController({
-        allTokens: {
-          [chainIdHex]: {
-            [account]: [
-              {
-                address: tokenAddress,
-                decimals: 4,
-                image: undefined,
-                isERC721: false,
-                symbol: 'TST',
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
@@ -194,21 +181,7 @@ describe('Add hide token', function () {
     const tstBalanceHolder = { value: '10' };
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [chainIdHex]: true } })
-      .withTokensController({
-        allTokens: {
-          [chainIdHex]: {
-            [account]: [
-              {
-                address: tokenAddress,
-                decimals: 4,
-                image: undefined,
-                isERC721: false,
-                symbol: 'TST',
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
