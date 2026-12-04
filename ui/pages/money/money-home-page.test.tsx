@@ -20,7 +20,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyOnboardingStepAction,
   MoneyScreenName,
   MoneyTooltipName,
@@ -460,7 +459,8 @@ describe('MoneyHomePage', () => {
     expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.MoneyHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
         componentName: MoneyComponentName.ActionButtonRow,
       },
     });
@@ -492,7 +492,8 @@ describe('MoneyHomePage', () => {
     expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.MoneyHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
         componentName: MoneyComponentName.OnboardingCard,
       },
     });
@@ -556,7 +557,8 @@ describe('MoneyHomePage', () => {
         chainId: DEPOSIT_TOKEN.chainId,
       },
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.MoneyHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
         componentName: MoneyComponentName.PotentialEarningsSectionTokenRow,
       },
     });

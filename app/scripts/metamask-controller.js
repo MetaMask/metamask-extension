@@ -21,7 +21,6 @@ import { nanoid } from 'nanoid';
 import { Messenger } from '@metamask/messenger';
 import {
   MethodNames,
-  PermissionDoesNotExistError,
   PermissionsRequestNotFoundError,
   SubjectType,
   createPermissionMiddleware,
@@ -177,6 +176,7 @@ import { ALLOWED_BRIDGE_CHAIN_IDS } from '../../shared/constants/bridge';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
 import { updateCurrentLocale } from '../../shared/lib/translate';
 import { getIsPerpsIncludedInBuild } from '../../shared/lib/environment';
+import { isBrazeConfigured } from '../../shared/lib/braze';
 import { getEnabledAdvancedPermissions } from '../../shared/lib/gator-permissions/feature-flags';
 import { isSnapPreinstalled } from '../../shared/lib/snaps/snaps';
 import { toChecksumHexAddress } from '../../shared/lib/hexstring-utils';
@@ -377,6 +377,7 @@ import { ProfileMetricsServiceInit } from './messenger-client-init/profile-metri
 import { ProofOfOwnershipServiceInit } from './messenger-client-init/proof-of-ownership-service-init';
 import { getAddTransactionSendCallExtraOptions } from './lib/transaction/tempo-tx-utils';
 import { DataDeletionServiceInit } from './messenger-client-init/data-deletion-service-init';
+import { BrazeServiceInit } from './messenger-client-init/braze-service-init';
 import { UserTraitsServiceInit } from './messenger-client-init/user-traits-service-init';
 import { LegacyBackgroundApiServiceInit } from './messenger-client-init/legacy-background-api-service-init';
 import { SentryTracingServiceInit } from './messenger-client-init/sentry-tracing-service-init';
@@ -598,6 +599,7 @@ export default class MetamaskController extends EventEmitter {
       MultichainAccountService: MultichainAccountServiceInit,
       MultichainRoutingService: MultichainRoutingServiceInit,
       AuthenticationController: AuthenticationControllerInit,
+      ...(isBrazeConfigured() ? { BrazeService: BrazeServiceInit } : {}),
       UserStorageController: UserStorageControllerInit,
       AuthenticatedUserStorageService: AuthenticatedUserStorageServiceInit,
       NotificationServicesController: NotificationServicesControllerInit,
@@ -2681,20 +2683,14 @@ export default class MetamaskController extends EventEmitter {
    * array.
    */
   getPermittedAccounts(origin, scope) {
-    let caveat;
-    try {
-      caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch (err) {
-      if (err instanceof PermissionDoesNotExistError) {
-        // suppress expected error in case that the origin
-        // does not have the target permission yet
-        return [];
-      }
-      throw err;
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+
+    if (!caveat) {
+      return [];
     }
 
     const ethAccounts = scope
@@ -2812,16 +2808,11 @@ export default class MetamaskController extends EventEmitter {
    * @param {string} origin - The origin to notify with the current account
    */
   notifyNonEVMAccountChangedForCurrentAccount(origin) {
-    let caip25Caveat;
-    try {
-      caip25Caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch {
-      // noop
-    }
+    const caip25Caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
     if (!caip25Caveat) {
       return;
     }
@@ -2896,19 +2887,12 @@ export default class MetamaskController extends EventEmitter {
    * empty array when the origin holds no CAIP-25 permission.
    */
   #getPermittedEvmChainIds(origin) {
-    try {
-      const caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-      return getPermittedEthChainIds(caveat.value);
-    } catch (error) {
-      if (error instanceof PermissionDoesNotExistError) {
-        return [];
-      }
-      throw error;
-    }
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+    return caveat ? getPermittedEthChainIds(caveat.value) : [];
   }
 
   /**
@@ -3762,24 +3746,8 @@ export default class MetamaskController extends EventEmitter {
         this.approvalController.addAndShowApprovalRequest.bind(
           this.approvalController,
         ),
-      getCaveat: ({ target, caveatType }) => {
-        try {
-          return this.permissionController.getCaveat(
-            origin,
-            target,
-            caveatType,
-          );
-        } catch (e) {
-          if (e instanceof PermissionDoesNotExistError) {
-            // suppress expected error in case that the origin
-            // does not have the target permission yet
-          } else {
-            throw e;
-          }
-        }
-
-        return undefined;
-      },
+      getCaveat: ({ target, caveatType }) =>
+        this.permissionController.getCaveat(origin, target, caveatType),
       requestPermittedChainsPermissionIncrementalForOrigin: (options) =>
         requestPermittedChainsPermissionIncremental({
           ...options,
