@@ -26,7 +26,8 @@ const ShieldFooterCoverageIndicator = () => {
   const selectedAlert = fieldAlerts[0];
   const selectedAlertSeverity = selectedAlert?.severity;
 
-  const { isPaused, isShowCoverageIndicator } = useEnableShieldCoverageChecks();
+  const { isPaused, isShowCoverageIndicator, coverageLabel } =
+    useEnableShieldCoverageChecks();
 
   const animationSeverity = useMemo(() => {
     if (isPaused) {
@@ -66,7 +67,7 @@ const ShieldFooterCoverageIndicator = () => {
             fontWeight={FontWeight.Medium}
             color={TextColor.Inherit}
           >
-            {t('transactionShield')}
+            {t(coverageLabel)}
           </Text>
         }
         style={{
