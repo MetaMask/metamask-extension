@@ -920,5 +920,15 @@
       }
     },
     "version": "v0.3.0"
+  },
+  "previewBuilds": {
+    "@metamask/eth-sig-util": {
+      "type": "non-breaking",
+      "previewVersion": "10.0.1-preview-2789652e0"
+    },
+    "@metamask/keyring-controller": {
+      "type": "non-breaking",
+      "previewVersion": "28.2.2-preview-2789652e0"
+    }
   }
 }
