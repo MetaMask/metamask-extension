@@ -3,28 +3,11 @@ import { delimiter, join } from 'path';
 import type { Instance } from 'prool';
 import { createAnvilClients } from './anvil-clients';
 
+// prool's types stop at Prague: https://github.com/wevm/prool/issues/133
 type Hardfork =
-  | 'Frontier'
-  | 'Homestead'
-  | 'Dao'
-  | 'Tangerine'
-  | 'SpuriousDragon'
-  | 'Byzantium'
-  | 'Constantinople'
-  | 'Petersburg'
-  | 'Istanbul'
-  | 'Muirglacier'
-  | 'Berlin'
-  | 'London'
-  | 'ArrowGlacier'
-  | 'GrayGlacier'
-  | 'Paris'
-  | 'Shanghai'
-  | 'Cancun'
-  | 'Prague'
+  | NonNullable<Instance.anvil.Parameters['hardfork']>
   | 'Osaka'
-  | 'Amsterdam'
-  | 'Latest';
+  | 'Amsterdam';
 
 type AnvilOptions = Omit<Instance.anvil.Parameters, 'hardfork'> & {
   hardfork?: Hardfork;
