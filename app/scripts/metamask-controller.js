@@ -21,7 +21,6 @@ import { nanoid } from 'nanoid';
 import { Messenger } from '@metamask/messenger';
 import {
   MethodNames,
-  PermissionDoesNotExistError,
   PermissionsRequestNotFoundError,
   SubjectType,
   createPermissionMiddleware,
@@ -337,7 +336,10 @@ import { isRelaySupported } from './lib/transaction/transaction-relay';
 import { AccountTreeControllerInit } from './messenger-client-init/accounts/account-tree-controller-init';
 import { MultichainAccountServiceInit } from './messenger-client-init/multichain/multichain-account-service-init';
 import { SnapAccountServiceInit } from './messenger-client-init/accounts/snap-account-service-init';
-import { OAuthServiceInit } from './messenger-client-init/seedless-onboarding';
+import {
+  OAuthServiceInit,
+  SeedlessOnboardingServiceInit,
+} from './messenger-client-init/seedless-onboarding';
 import { getSendBundleSupportedChains } from './lib/transaction/sentinel-api';
 import { GatorPermissionsControllerInit } from './messenger-client-init/gator-permissions/gator-permissions-controller-init';
 import { registerLinkedSocialLoginProfileSync } from './lib/sync-linked-social-login-profile';
@@ -634,6 +636,9 @@ export default class MetamaskController extends EventEmitter {
       MoneyAccountLifecycleController: MoneyAccountLifecycleControllerInit,
       MoneyAccountUpgradeController: MoneyAccountUpgradeControllerInit,
       AssetsController: AssetsControllerInit,
+      // Must be init before `LegacyBackgroundApiService`, which shares its
+      // Seedless operation lock.
+      SeedlessOnboardingService: SeedlessOnboardingServiceInit,
       LegacyBackgroundApiService: LegacyBackgroundApiServiceInit,
     };
 
@@ -2684,20 +2689,14 @@ export default class MetamaskController extends EventEmitter {
    * array.
    */
   getPermittedAccounts(origin, scope) {
-    let caveat;
-    try {
-      caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch (err) {
-      if (err instanceof PermissionDoesNotExistError) {
-        // suppress expected error in case that the origin
-        // does not have the target permission yet
-        return [];
-      }
-      throw err;
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+
+    if (!caveat) {
+      return [];
     }
 
     const ethAccounts = scope
@@ -2815,16 +2814,11 @@ export default class MetamaskController extends EventEmitter {
    * @param {string} origin - The origin to notify with the current account
    */
   notifyNonEVMAccountChangedForCurrentAccount(origin) {
-    let caip25Caveat;
-    try {
-      caip25Caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch {
-      // noop
-    }
+    const caip25Caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
     if (!caip25Caveat) {
       return;
     }
@@ -2899,19 +2893,12 @@ export default class MetamaskController extends EventEmitter {
    * empty array when the origin holds no CAIP-25 permission.
    */
   #getPermittedEvmChainIds(origin) {
-    try {
-      const caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-      return getPermittedEthChainIds(caveat.value);
-    } catch (error) {
-      if (error instanceof PermissionDoesNotExistError) {
-        return [];
-      }
-      throw error;
-    }
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+    return caveat ? getPermittedEthChainIds(caveat.value) : [];
   }
 
   /**
@@ -3765,24 +3752,8 @@ export default class MetamaskController extends EventEmitter {
         this.approvalController.addAndShowApprovalRequest.bind(
           this.approvalController,
         ),
-      getCaveat: ({ target, caveatType }) => {
-        try {
-          return this.permissionController.getCaveat(
-            origin,
-            target,
-            caveatType,
-          );
-        } catch (e) {
-          if (e instanceof PermissionDoesNotExistError) {
-            // suppress expected error in case that the origin
-            // does not have the target permission yet
-          } else {
-            throw e;
-          }
-        }
-
-        return undefined;
-      },
+      getCaveat: ({ target, caveatType }) =>
+        this.permissionController.getCaveat(origin, target, caveatType),
       requestPermittedChainsPermissionIncrementalForOrigin: (options) =>
         requestPermittedChainsPermissionIncremental({
           ...options,
