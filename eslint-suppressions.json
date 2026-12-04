@@ -287,14 +287,344 @@
       "count": 1
     }
   },
+  "ui/components/app/account-list-item/account-list-item.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/activity-list-item-avatar/activity-list-item-avatar.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/app/alert-system/alert-modal/alert-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/alert-system/general-alert/general-alert.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/alert-system/inline-alert/inline-alert.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/app/alert-system/multiple-alert-modal/multiple-alert-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/alerts/invalid-custom-network-alert/invalid-custom-network-alert.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/api-error-handler/api-error-handler.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/app-loading-spinner/app-loading-spinner.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/assets/account-group-balance/account-group-balance.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/assets/asset-list/asset-list-control-bar/asset-controls.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/asset-list/asset-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/asset-list/cells/generic-asset-cell-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/asset-list/sort-control/sort-control.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/assets/nfts/nft-default-image/nft-default-image.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/assets/nfts/nft-default-image/toggle-ipfs-modal.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/assets/nfts/nft-details/nft-detail-information-row.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nft-details/nft-details.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/app/assets/nfts/nft-details/nft-full-image.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/assets/nfts/nft-grid/nft-grid.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nfts-detection-notice-nfts-tab/nfts-detection-notice-nfts-tab.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nfts-tab/nfts-tab.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/token-cell/cells/token-cell-title.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/token-list/token-list.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/token-table/token-table.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/components/app/balance-empty-state/balance-empty-state.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
     }
   },
+  "ui/components/app/bottom-nav-bar/bottom-nav-bar.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/chain-badge/chain-badge.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/change-password/change-password-warning.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/change-password/change-password.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/confirm/info/row/address-display.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/confirm/info/row/expandable-row.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/components/app/confirm/info/row/row.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/connected-accounts-list/connected-accounts-list-item/connected-accounts-list-item.component.js": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/connected-accounts-list/connected-accounts-list-options/connected-accounts-list-options.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/connected-accounts-list/connected-accounts-list.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/connected-accounts-permissions/connected-accounts-permissions.js": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/connected-sites-list/connected-sites-list.component.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/components/app/connected-sites-list/connected-snaps.js": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/deeplink-qr-code/deeplink-qr-code.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/download-mobile-modal/download-mobile-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/flask/experimental-area/experimental-area.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/home-notification/home-notification.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/app/hyperliquid-connection-bar/hyperliquid-connection-bar.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/identity/backup-and-sync-features-toggles/backup-and-sync-features-toggles.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/import-token/network-selector-custom-import/index.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/imported-tokens-notification/imported-tokens-notification-container.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/app/menu-droppo.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/metametrics-consent/metametrics-consent-container.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/metametrics-toggle/metametrics-toggle.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/modal/modal-content/modal-content.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/modal/modal.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/app/modals/add-funds-modal/add-funds-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/modals/convert-token-to-nft-modal/convert-token-to-nft-modal.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/modals/customize-nonce/customize-nonce.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/app/modals/fade-modal.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/modals/hardware-wallet-error-modal/hardware-wallet-error-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/modals/identity/turn-on-backup-and-sync-modal/turn-on-backup-and-sync-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/modals/multichain-accounts/intro-modal/multichain-account-intro-modal.component.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/components/app/modals/multichain-accounts/intro-modal/multichain-account-intro-modal.container.tsx": {
@@ -302,8 +632,123 @@
       "count": 1
     }
   },
+  "ui/components/app/modals/pna25-modal/pna25-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/components/app/modals/qr-scanner/qr-scanner.component.js": {
     "react-hooks/immutability": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/app/modals/visit-support-data-consent-modal/visit-support-data-consent-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/money/money-earn-banner/money-earn-banner.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/money/money-ftue-splash/money-ftue-splash.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/money/tooltip-text/tooltip-text.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/multiple-notifications/multiple-notifications.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/app/musd/musd-asset-cta.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/musd/musd-convert-link.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/name/name-details/formatted-value.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/name/name-details/name-details.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/name/name-details/name-display.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/name/name-details/shortened-name.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/network-account-balance-header/network-account-balance-header.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/network-connection-banner/network-connection-banner.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/page-not-found/page-not-found.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/passkey-troubleshoot-modal/passkey-troubleshoot-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/passkey-verification/passkey-verification.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/permission-cell/permission-cell-status.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/permission-cell/permission-cell.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/permission-page-container/permission-page-container-content/permission-page-container-content.component.js": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -312,13 +757,101 @@
       "count": 1
     }
   },
+  "ui/components/app/perps/dropdown/dropdown.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/edit-margin/edit-margin-expandable.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 6
+    }
+  },
+  "ui/components/app/perps/edit-margin/edit-margin-modal-content.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/components/app/perps/hooks/usePerpsWithdrawNavigation.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
     }
   },
+  "ui/components/app/perps/order-book/order-book-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/order-book/order-book.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 3
+    }
+  },
+  "ui/components/app/perps/order-card/order-card.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/order-entry/components/auto-close-section/auto-close-section.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/order-entry/components/direction-tabs/direction-tabs.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 5
+    }
+  },
+  "ui/components/app/perps/order-entry/components/leverage-slider/leverage-slider.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/order-entry/components/limit-price-input/limit-price-input.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/order-entry/components/order-entry-header/order-entry-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/order-entry/order-entry.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-candle-period-selector/perps-candle-period-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-candle-period-selector/perps-candle-period-selector.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
   "ui/components/app/perps/perps-candlestick-chart/perps-candlestick-chart.tsx": {
     "@metamask/design-tokens/spacing-grid": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -327,8 +860,233 @@
       "count": 2
     }
   },
+  "ui/components/app/perps/perps-chart-content/perps-expandable-chart-panel.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-empty-state/perps-empty-state.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-fill-tag/perps-fill-tag.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-market-about/perps-market-about.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-market-balance-actions/perps-compact-balance-actions.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-market-recent-activity/perps-market-recent-activity.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-positions-orders/perps-positions-orders.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-section-header/perps-section-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-skeletons/perps-balance-actions-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-skeletons/perps-card-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-skeletons/perps-detail-page-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 4
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-skeletons/perps-home-card-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-skeletons/perps-start-trade-cta-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-slider/perps-slider.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/components/app/perps/perps-support-learn/perps-support-learn.tsx": {
     "@metamask/design-tokens/spacing-grid": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-toast/perps-toast-provider.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-toast/perps-toast.presentation.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-top-movers/perps-top-movers.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-trade-buttons/perps-trade-buttons.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/PerpsTutorialModal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/ProgressIndicator.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/steps/ChooseLeverageStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/steps/CloseAnytimeStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/steps/GoLongShortStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 5
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/steps/ReadyToTradeStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/steps/WatchLiquidationStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-tutorial-modal/steps/WhatArePerpsStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/components/app/perps/perps-withdraw-toast.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/position-card/position-card.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/reverse-position/reverse-position-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/slippage-config/perps-slippage-config-modal.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/start-trade-cta/start-trade-cta.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/perps/transaction-card/transaction-card.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    }
+  },
+  "ui/components/app/perps/update-tpsl/update-tpsl-modal-content.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/components/app/product-safety/scam-questionnaire/question-screen.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 3
+    }
+  },
+  "ui/components/app/product-safety/scam-questionnaire/scam-warning.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/product-safety/scam-questionnaire/security-check-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
       "count": 1
     }
   },
@@ -337,9 +1095,199 @@
       "count": 1
     }
   },
+  "ui/components/app/qr-hardware-popover/base-qr-reader/base-qr-reader.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/app/qr-hardware-popover/enhanced-qr-reader/enhanced-qr-reader.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/qr-hardware-popover/qr-hardware-sign-request/qr-player/qr-player.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/reveal-srp-list/reveal-srp-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/rewards/RewardsBadge.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/components/app/rewards/RewardsDiscountBadge.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-contradicting-classname": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    },
+    "tailwindcss/no-unnecessary-arbitrary-value": {
+      "count": 1
+    }
+  },
+  "ui/components/app/rewards/RewardsErrorBanner.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/rewards/RewardsVipReferralTag/RewardsVipReferralTag.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/rewards/money-referral/ReferralDialog.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/rewards/onboarding/OnboardingMainStep.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 7
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/rewards/onboarding/RewardsModal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/selected-account/selected-account.component.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/shield-entry-modal/shield-entry-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/app/side-nav/side-nav-account-address.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/side-nav/side-nav-account-cell.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/app/side-nav/side-nav-accounts.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/side-nav/side-nav.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/snaps/copyable/copyable.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/snaps/show-more/show-more.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/snaps/snap-authorship-expanded/snap-authorship-expanded.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-authorship-header/snap-authorship-header.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/snaps/snap-authorship-pill/snap-authorship-pill.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-delineator/snap-delineator.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/app/snaps/snap-home-menu/snap-home-menu.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/snaps/snap-install-warning/snap-install-warning.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-list-item/snap-list-item.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/snaps/snap-metadata-modal/snap-metadata-modal.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-permissions-list/snap-permissions-list.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-privacy-warning/snap-privacy-warning.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/app/snaps/snap-ui-account-selector/snap-ui-account-selector.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-address-input/snap-ui-address-input.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/app/snaps/snap-ui-address/snap-ui-address.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-asset-selector/snap-ui-asset-selector.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
     }
   },
   "ui/components/app/snaps/snap-ui-asset-selector/useSnapAssetDisplay.tsx": {
@@ -347,8 +1295,111 @@
       "count": 1
     }
   },
+  "ui/components/app/snaps/snap-ui-button/snap-ui-button.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/snaps/snap-ui-card/snap-ui-card.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-checkbox/snap-ui-checkbox.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
   "ui/components/app/snaps/snap-ui-date-time-picker/snap-ui-date-time-picker.tsx": {
     "react-hooks/refs": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/app/snaps/snap-ui-dropdown/snap-ui-dropdown.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/snaps/snap-ui-file-input/snap-ui-file-input.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/app/snaps/snap-ui-footer-button/snap-ui-footer-button.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/app/snaps/snap-ui-form/snap-ui-form.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-icon/snap-ui-icon.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-image/snap-ui-image.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-input/snap-ui-input.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/snaps/snap-ui-link/snap-ui-link.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/snaps/snap-ui-markdown/snap-ui-markdown.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/snaps/snap-ui-radio-group/snap-ui-radio-group.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/snaps/snap-ui-renderer/snap-ui-renderer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-ui-selector/snap-ui-selector.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/app/snaps/snap-version/snap-external-pill.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/srp-details-modal/srp-details-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/srp-input-import/srp-input-import.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/app/srp-input/srp-input.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/components/app/srp-quiz-modal/QuizContent/QuizContent.tsx": {
+    "tailwindcss/classnames-order": {
       "count": 1
     }
   },
@@ -357,9 +1408,25 @@
       "count": 1
     }
   },
+  "ui/components/app/step-progress-bar/step-progress-bar.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/app/tab-bar/tab-bar.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
   "ui/components/app/terms-of-use-popup/terms-of-use-popup.js": {
     "react-hooks/exhaustive-deps": {
       "count": 2
+    },
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 9
     }
   },
   "ui/components/app/toast-master/toast-master.js": {
@@ -367,18 +1434,252 @@
       "count": 1
     }
   },
+  "ui/components/app/transaction-status-label/transaction-status-label.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/transaction/account-name.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/app/transaction/transaction-id.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/trust-signal-pill/trust-signal-pill.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/components/app/wallet-overview/coin-buttons.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 4
+    },
+    "tailwindcss/classnames-order": {
+      "count": 5
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/app/wallet-overview/coin-overview.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    },
+    "tailwindcss/no-unnecessary-arbitrary-value": {
+      "count": 1
+    }
+  },
+  "ui/components/app/wallet-overview/wallet-overview.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/avatar-base/avatar-base.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/avatar-favicon/avatar-favicon.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/avatar-icon/avatar-icon.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/avatar-network/avatar-network.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/avatar-token/avatar-token.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/badge-wrapper/badge-wrapper.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/component-library/banner-alert/banner-alert.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/banner-base/banner-base.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/banner-tip/banner-tip.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/box/box.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/button-base/button-base.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/component-library/button-icon/button-icon.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/button-link/button-link.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/component-library/button-primary/button-primary.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/button-secondary/button-secondary.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/container/container.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/file-uploader/file-uploader.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/form-text-field/deprecated/form-text-field.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/form-text-field/form-text-field.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/header-base/header-base.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/header-search/header-search.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/help-text/help-text.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/icon/icon.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/input/input.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/label/label.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/modal-body/modal-body.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/components/component-library/modal-content/deprecated/modal-content.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
     }
   },
   "ui/components/component-library/modal-content/modal-content.tsx": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/modal-footer/modal-footer.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/modal-header/deprecated/modal-header.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/modal-header/modal-header.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/modal-overlay/modal-overlay.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/modal/modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/picker-network/picker-network.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/popover-header/popover-header.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/popover/popover.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/component-library/select-button/select-button.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/component-library/select-option/select-option.tsx": {
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -387,14 +1688,232 @@
       "count": 1
     }
   },
+  "ui/components/component-library/select-wrapper/select-wrapper.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/component-library/skeleton/skeleton.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/tag/tag.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/component-library/text-field/text-field.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/component-library/text/text.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/component-library/textarea/textarea.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain-accounts/account-delete-confirm-modal/account-delete-confirm-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/account-details-row/account-details-row.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/multichain-accounts/account-remove-modal/account-remove-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/add-multichain-account/add-multichain-account.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/multichain-accounts/address-qr-code-modal/address-qr-code-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status-device-selector/ledger-connection-status-device-selector.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-unnecessary-arbitrary-value": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status-instructions/ledger-connection-status-instructions.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-unnecessary-arbitrary-value": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status/ledger-connection-status.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/multichain-account-cell-default-address/multichain-account-cell-default-address.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain-accounts/multichain-account-cell/multichain-account-cell.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 14
+    }
+  },
+  "ui/components/multichain-accounts/multichain-account-list/multichain-account-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/multichain-account-menu-items/multichain-account-menu-items.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
   "ui/components/multichain-accounts/multichain-account-menu/multichain-account-menu.tsx": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain-accounts/multichain-account-network-group-with-copy-icon/multichain-account-network-group-with-copy-icon.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/multichain-address-row/multichain-address-row.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/multichain-address-rows-triggered-list/multichain-aggregated-list-row.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/multichain-address-rows-triggered-list/multichain-triggered-address-rows-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/multichain-srp-backup/multichain-srp-backup.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/permissions/multichain-edit-accounts-page/multichain-edit-accounts-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/account-list-item-menu/account-list-item-menu.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/account-list-item/account-list-item.js": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 11
+    }
+  },
+  "ui/components/multichain/account-overview/account-overview-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/account-overview/account-overview-unknown.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/account-picker/account-picker.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/address-copy-button/address-copy-button.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/app-header/app-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/AssetList.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal-network.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal-search.tsx": {
+    "tailwindcss/classnames-order": {
       "count": 1
     }
   },
   "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
     }
   },
   "ui/components/multichain/asset-picker-amount/asset-picker-modal/hooks/useAssetMetadata.ts": {
@@ -402,43 +1921,673 @@
       "count": 1
     }
   },
+  "ui/components/multichain/avatar-group/avatar-group.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/badge-status/badge-status.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/braze-banner/braze-banner-card.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/carousel/carousel.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/multichain/carousel/stack-card-empty/stack-card-empty.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 12
+    }
+  },
+  "ui/components/multichain/carousel/stack-card/stack-card.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/components/multichain/dapp-connection-control-bar/dapp-bar-network-selector-popover.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/dapp-connection-control-bar/dapp-connection-control-bar.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 16
+    }
+  },
   "ui/components/multichain/domain-input-resolution-cell/domain-input-resolution-cell.tsx": {
     "react-hooks/static-components": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
     }
   },
   "ui/components/multichain/dropdown-editor/dropdown-editor.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/funding-method-modal/funding-method-item.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/global-menu-drawer/global-menu-drawer.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/global-menu/global-menu-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/import-nfts-modal/import-nfts-form.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/multi-srp/select-srp/select-srp.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/multi-srp/srp-list/srp-card.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/multi-srp/srp-list/srp-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/multi-srp/srp-list/srp-list.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/network-list-item-menu/network-list-item-menu.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/network-list-item/network-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/multichain/network-list-menu/add-block-explorer-modal/add-block-explorer-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/network-list-menu/add-rpc-url-modal/add-rpc-url-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/network-list-menu/network-list-menu.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
     }
   },
   "ui/components/multichain/network-list-menu/popular-network-list/popular-network-list.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/network-list-menu/rpc-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/network-list-menu/select-rpc-url-modal/select-rpc-url-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/network-manager/components/default-networks/default-networks.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/networks-form/networks-form.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/nft-item/nft-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 11
+    }
+  },
+  "ui/components/multichain/notification-detail-asset/notification-detail-asset.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/notification-detail-collection/notification-detail-collection.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/notification-detail-nft/notification-detail-nft.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/notification-detail/notification-detail.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/notification-list-item-icon/notification-list-item-icon.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
     }
   },
   "ui/components/multichain/notification-list-item-snap/notification-list-item-snap.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/multichain/notification-list-item/notification-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/multichain/notifications-settings-box/notifications-settings-box.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/notifications-tag-counter/notifications-tag-counter.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/pages/gator-permissions/components/permissions-cell-connection-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/gator-permissions/components/permissions-empty-state.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/gator-permissions/gator-permissions-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/gator-permissions/token-transfer/token-transfer-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/page/components/content/content.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/page/components/footer/footer.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/page/components/header/header.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/pages/page/page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/pages/permissions-page/connection-list-item.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/pages/permissions-page/permissions-page.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/product-tour-popover/product-tour-popover.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
     }
   },
   "ui/components/multichain/toast/toast.tsx": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/multichain/token-list-item/stakeable-link.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/token-list-item/token-list-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/multichain/token-management-cell/token-management-cell.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/account-mismatch-warning/account-mismatch-warning.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/actionable-message/actionable-message.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 14
+    }
+  },
+  "ui/components/ui/aggregated-balance/aggregated-balance.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/alert/index.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/box/box.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/ui/button-group/button-group.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/ui/button/button.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/callout/callout.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/ui/chip/chip-with-input.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/chip/chip.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 11
+    }
+  },
+  "ui/components/ui/color-indicator/color-indicator.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/ui/confusable/confusable.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/currency-display/currency-display.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/ui/definition-list/definition-list.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/ui/delineator/delineator.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/ui/disclosure/disclosure.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/ui/dropdown/dropdown.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/ui/editable-label/editable-label.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/components/ui/form-combo-field/form-combo-field.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/ui/form-field/form-field.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/ui/icon-button/icon-button.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/icon-with-fallback/icon-with-fallback.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/icon/info-icon-inverted.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/ui/icon/info-icon.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/ui/icon/preloader/preloader-icon.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/info-tooltip/info-tooltip.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/list-item/list-item.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/ui/loading-heartbeat/index.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/loading-indicator/loading-indicator.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/loading-screen/loading-screen.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/ui/marketing-moment-title/marketing-moment-title.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/marketing-moment/marketing-moment.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/menu/menu-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/menu/menu.js": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/metafox-logo/metafox-logo.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/components/ui/nickname-popover/nickname-popover.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/components/ui/numeric-input/numeric-input.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/origin-pill/origin-pill.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/page-container/page-container-content.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/page-container/page-container-footer/page-container-footer.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/ui/page-container/page-container-header/page-container-header.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/components/ui/page-container/page-container.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
     }
   },
   "ui/components/ui/popover/popover.component.js": {
     "react-hooks/static-components": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 11
+    }
+  },
+  "ui/components/ui/pulse-loader/pulse-loader.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/ui/qr-code-view/qr-code-view.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/components/ui/responsive-dialog/responsive-dialog.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/section-header/section-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/sender-to-recipient/sender-to-recipient.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 18
+    }
+  },
+  "ui/components/ui/show-hide-toggle/show-hide-toggle.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/ui/site-origin/site-origin.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/slider/slider.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/components/ui/snackbar/snackbar.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/spinner/spinner.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/tabs/tab/tab.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/ui/tabs/tabs.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/textarea/textarea.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/components/ui/toast/toast.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/toggle-button/toggle-button.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/components/ui/truncated-definition-list/truncated-definition-list.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/ui/update-nickname-popover/update-nickname-popover.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 12
+    }
+  },
+  "ui/components/ui/url-icon/url-icon.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/components/ui/virtualized-list/virtualized-list.tsx": {
     "react-hooks/incompatible-library": {
+      "count": 1
+    },
+    "tailwindcss/classnames-order": {
       "count": 1
     }
   },
@@ -602,6 +2751,52 @@
       "count": 1
     }
   },
+  "ui/layouts/legacy-layout.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/layouts/main-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/layouts/root-layout.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/activity/activity-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/activity/activity-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/activity/components/activity-list-skeleton.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/activity/rows/activity-row-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/pages/activity/rows/pending-activity-row.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
   "ui/pages/activity/rows/pending-transaction-actions.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
@@ -612,22 +2807,73 @@
       "count": 1
     }
   },
+  "ui/pages/asset/asset.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/asset/components/asset-page-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/pages/asset/components/asset-page.tsx": {
     "react-hooks/immutability": {
       "count": 1
     },
     "react-hooks/preserve-manual-memoization": {
       "count": 4
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/asset/components/asset-sticky-actions.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/asset/components/chart/advanced-chart-interval-bar.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/asset/components/chart/asset-chart-empty-state.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/asset/components/chart/asset-chart.tsx": {
     "react-hooks/purity": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/asset/components/security-trust/security-trust-entry-card.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/asset/components/token-buttons.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
     }
   },
   "ui/pages/asset/hooks/useHistoricalPrices.ts": {
@@ -635,8 +2881,24 @@
       "count": 2
     }
   },
+  "ui/pages/asset/security-trust/security-trust-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 6
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
   "ui/pages/asset/security-trust/useSecurityTrustPageData.ts": {
     "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "ui/pages/basic-functionality-required/basic-functionality-required.tsx": {
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -645,8 +2907,46 @@
       "count": 1
     }
   },
+  "ui/pages/batch-sell/pages/review/components/header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/batch-sell/pages/review/components/review-and-confirm-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/pages/batch-sell/pages/review/hooks/useBatchSellQuotesFetching.ts": {
     "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    }
+  },
+  "ui/pages/batch-sell/pages/select/components/asset-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/batch-sell/pages/select/components/batch-sell-empty-select-tokens.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/batch-sell/pages/select/components/network-chip.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/bridge/asset-picker/asset.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/bridge/asset-picker/index.tsx": {
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -658,11 +2958,23 @@
   "ui/pages/bridge/asset-picker/selected-asset-button.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/bridge/awaiting-signatures/awaiting-signatures.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/bridge/hooks/useExternalAccountResolution.ts": {
@@ -675,34 +2987,139 @@
       "count": 1
     }
   },
+  "ui/pages/bridge/index.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/bridge/prepare/components/bridge-alert-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/pages/bridge/prepare/components/destination-account-list-item.tsx": {
     "@metamask/design-tokens/spacing-grid": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 2
     }
   },
   "ui/pages/bridge/prepare/prepare-bridge-page.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
     }
   },
   "ui/pages/bridge/quotes/bridge-quotes-modal.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/bridge/quotes/multichain-bridge-quote-card.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/bridge/token-insights-modal/token-insights-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirm-add-suggested-nft/confirm-add-suggested-nft.js": {
+    "tailwindcss/classnames-order": {
+      "count": 5
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 23
+    }
+  },
+  "ui/pages/confirm-add-suggested-token/confirm-add-suggested-token.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 16
+    }
+  },
+  "ui/pages/confirm-decrypt-message/confirm-decrypt-message.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 35
+    }
+  },
+  "ui/pages/confirm-encryption-public-key/confirm-encryption-public-key.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 19
+    }
+  },
+  "ui/pages/confirmations/cancel-speedup/cancel-speedup.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/UI/asset/asset.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/UI/recipient/recipient.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/confirmations/components/confirm/dapp-swap-comparison-banner/dapp-swap-comparison-banner.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 6
     }
   },
   "ui/pages/confirmations/components/confirm/footer/footer.tsx": {
     "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/pages/confirmations/components/confirm/footer/shield-footer-coverage-indicator/shield-icon-animation.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/confirm/footer/single-action-footer.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/header/header-info.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/header/header.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/approve/edit-spending-cap-modal/edit-spending-cap-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/confirmations/components/confirm/info/approve/hooks/use-is-nft.ts": {
@@ -728,8 +3145,36 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/confirm/info/personal-sign/personal-sign.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/personal-sign/siwe-sign/siwe-sign.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/components/confirm/info/shared/batched-approval-function/batched-approval-function.tsx": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/shared/gas-fee-token-list-item/gas-fee-token-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/shared/gas-fee-token-modal/gas-fee-token-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/shared/gas-sponsorship-modal/gas-sponsorship-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
       "count": 1
     }
   },
@@ -753,8 +3198,83 @@
       "count": 2
     }
   },
+  "ui/pages/confirmations/components/confirm/nav/nav.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/confirm/scroll-to-bottom/scroll-to-bottom.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirmation-warning-modal/confirmation-warning-modal.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/developer/confirmations-developer-options/confirmations-developer-options.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
   "ui/pages/confirmations/components/developer/perps-withdraw-button/perps-withdraw-button.tsx": {
     "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/edit-gas-tooltip/edit-gas-tooltip.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/network-statistics.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/status-slider/status-slider.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/tooltips.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/gas-estimate-list-item/gas-estimate-list-item.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/gas-timing/gas-timing.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/modals/estimates-modal/estimates-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/modals/pay-info-dialogs/pay-checklist-dialog.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/revert-reason/revert-reason.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/rows/enforced-simulations-row/enforced-simulations-row.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/amount-recipient/amount-recipient.tsx": {
+    "tailwindcss/classnames-order": {
       "count": 1
     }
   },
@@ -769,11 +3289,50 @@
   "ui/pages/confirmations/components/send/asset-list/asset-list.tsx": {
     "react-hooks/incompatible-library": {
       "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/diff-highlighted-address/diff-highlighted-address.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/header/header.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/confirmations/components/send/hex-data/hex-data.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/network-filter/network-filter.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/recipient-input/confusable-recipient-name.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/send/send-alert-modal/send-alert-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/simulation-details/simulation-details.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/confirmations/components/simulation-details/useLoadingTime.ts": {
@@ -786,9 +3345,54 @@
       "count": 2
     }
   },
+  "ui/pages/confirmations/components/smart-transactions-banner-alert/smart-transactions-banner-alert.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/components/snap-account-error-message/SnapAccountErrorMessage.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/transaction-detail-item/transaction-detail-item.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/confirmations/components/transaction-detail/transaction-detail.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/confirmations/components/transactions/quote-swap-simulation-details/quote-swap-simulation-details.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/confirm/confirm.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/confirmation/components/confirmation-footer/confirmation-footer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/confirmation/components/confirmation-network-switch/confirmation-network-switch.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/confirmations/confirmation/confirmation.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/external/add-ethereum-chain/add-ethereum-chain.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
     }
   },
   "ui/pages/confirmations/hooks/alerts/transactions/useContractCode.ts": {
@@ -851,33 +3455,149 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/send/send-inner.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
   "ui/pages/connected-sites/connected-sites.component.js": {
     "react-hooks/preserve-manual-memoization": {
       "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/contacts/add-contact-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/contacts/components/add-contact-form.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/contacts/components/contact-list-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/contacts/components/edit-contact-form.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/contacts/components/view-contact-content.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
     }
   },
   "ui/pages/contacts/contact-details-page.tsx": {
     "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/contacts/contacts-list-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/core/defi-referral-consent/defi-referral-consent-control.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/core/defi-referral-consent/defi-referral-consent-treatment.tsx": {
+    "tailwindcss/classnames-order": {
       "count": 1
     }
   },
   "ui/pages/create-account/connect-hardware/account-list.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 23
     }
   },
   "ui/pages/create-account/connect-hardware/index.tsx": {
     "promise/no-nesting": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/pages/create-account/connect-hardware/select-hardware.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/create-account/create-account.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/create-password-form/create-password-form.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/create-snap-account/create-snap-account.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/custom-token-import/custom-token-import-form.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
     }
   },
   "ui/pages/custom-token-import/custom-token-import.tsx": {
     "react-hooks/preserve-manual-memoization": {
+      "count": 2
+    }
+  },
+  "ui/pages/deep-link/deep-link-mobile-share.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/deep-link/deep-link.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/defi/components/defi-details-list-v2.tsx": {
+    "tailwindcss/classnames-order": {
       "count": 2
     }
   },
@@ -888,6 +3608,43 @@
   },
   "ui/pages/defi/components/defi-details-page.tsx": {
     "@metamask/design-tokens/color-no-hex": {
+      "count": 1
+    },
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/defi/pages/defi-details-page-v2.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/details/components/sections.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/details/components/shared.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/details/templates/bridge/bridge-details.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/pages/details/templates/bridge/bridge-explorer-buttons.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -901,9 +3658,81 @@
       "count": 1
     }
   },
+  "ui/pages/details/transaction-details-route.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/discover-search/discover-asset-row.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
   "ui/pages/discover-search/discover-no-results-state.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 2
+    }
+  },
+  "ui/pages/discover-search/discover-search-section-header.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/discover-search/discover-search-section-skeleton.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/discover-search/discover-search.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/error-page/error-page.component.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/hardware-wallet-repair/hardware-wallet-repair.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/hardware-wallets/swap/components/signature-footer.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/hardware-wallets/swap/components/signature-step-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/hardware-wallets/swap/generic-hardware-wallet-animation.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/hardware-wallets/swap/hardware-wallet-signatures-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/hardware-wallets/swap/hardware-wallet-signatures.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
     }
   },
   "ui/pages/hardware-wallets/swap/hooks/useHardwareWalletSignatures.ts": {
@@ -916,8 +3745,243 @@
       "count": 2
     }
   },
+  "ui/pages/hardware-wallets/swap/qr-hardware-signing-page/qr-hardware-signing-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
   "ui/pages/hardware-wallets/swap/qr-signature-code/qr-signature-code.tsx": {
     "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "ui/pages/home/connected-status-popover-container.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/home/home-notifications-container.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/home/home.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/keychains/password-prompt.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/keychains/quiz-introduction.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/pages/keychains/quiz-question.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/keychains/restore-vault.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/keychains/reveal-seed-content.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/keychains/reveal-seed-malicious-block.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/keychains/reveal-seed.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/mfa/mfa-flow-host.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/mfa/steps/code-step.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/mfa/steps/failure-step.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/mfa/steps/step-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/money/components/money-api-activity-details.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/money/components/money-condensed-info-cards.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/money/components/money-more-menu.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/money/money-activity-page.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 3
+    }
+  },
+  "ui/pages/money/money-earn-page.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 3
+    }
+  },
+  "ui/pages/money/money-home-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    }
+  },
+  "ui/pages/money/money-how-it-works-page.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/money/money-transaction-details-page.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/multi-srp/import-srp/import-srp.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/multichain-accounts/account-list/account-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/multichain-accounts/choose-new-wallet-type/choose-new-wallet-type-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/multichain-accounts/multichain-account-details-page/multichain-account-details-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/multichain-accounts/multichain-accounts-connect-page/multichain-accounts-connect-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 5
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/multichain-accounts/wallet-details-page/wallet-details-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/musd/index.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/musd/screens/education.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/networks/add-rpc-url-page-form.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/networks/chainlist-network-picker.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/networks/networks-page-list.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/networks/networks-page.tsx": {
+    "tailwindcss/enforces-shorthand": {
       "count": 1
     }
   },
@@ -926,14 +3990,256 @@
       "count": 1
     }
   },
+  "ui/pages/notifications-settings/notification-settings-section.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/notifications/notifications-list-disabled-notifications.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/notifications/notifications-list-read-all-button.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/notifications/notifications-list.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/account-status-layout/account-status-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/pages/onboarding-flow/create-password/create-password.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/creation-successful/creation-successful.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/creation-successful/wallet-ready-animation.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/download-app/download-app.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/import-srp/import-srp.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/onboarding-flow/metametrics/metametrics.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/onboarding-app-header/onboarding-app-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/onboarding-flow/onboarding-flow.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/onboarding-flow/passkey-prf-migration/passkey-prf-migration.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/privacy-settings/privacy-settings.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 13
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/confirm-recovery-phrase.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/confirm-srp-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/recovery-phrase-chips.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 6
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/reveal-recovery-phrase.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/review-recovery-phrase.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/welcome/fox-appear-animation.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/pages/onboarding-flow/welcome/login-error-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/welcome/login-options.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/welcome/metamask-wordmark-animation.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/onboarding-flow/welcome/welcome-login.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
   "ui/pages/onboarding-flow/welcome/welcome.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/permissions-connect/permissions-connect.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 8
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/permissions-connect/redirect/permissions-redirect.component.js": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/permissions-connect/snaps/snap-install/snap-install.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/permissions-connect/snaps/snap-result/snap-result.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/permissions-connect/snaps/snap-update/snap-update.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/permissions-connect/snaps/snaps-connect/snaps-connect.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/perps/market-list/components/market-row-skeleton/market-row-skeleton.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/perps/market-list/components/sort-dropdown/sort-dropdown.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/perps/market-list/index.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    }
+  },
+  "ui/pages/perps/perps-market-detail-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 18
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/perps/perps-order-entry-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 9
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/perps/perps-withdraw-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/ramps/build-quote/components/ramps-payment-method-pill.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
     }
   },
   "ui/pages/ramps/build-quote/hooks/useBuildQuoteAmount.ts": {
@@ -941,14 +4247,462 @@
       "count": 1
     }
   },
+  "ui/pages/ramps/buy-interstitial/buy-interstitial.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/ramps/components/ramps-list-skeleton.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/ramps/components/ramps-selection-page.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/ramps/token-selection/components/ramps-token-selection-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/remove-snap-account/remove-snap-account.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/remove-snap-account/snap-account-card.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/rewards/index.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/routes/global-menu-route-transition.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/routes/routes.component.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/settings/about-tab/about-info.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/debug-tab/debug-content/backup-and-sync.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/settings/debug-tab/debug-content/debug-content.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 23
+    }
+  },
+  "ui/pages/settings/debug-tab/debug-content/sentry-test.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/settings/debug-tab/debug-content/toggle-row-component.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/settings/developer-tools-tab/delete-activity-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/mfa-settings/mfa-settings.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/preferences-and-display-tab/language-sub-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/privacy-tab/delete-metametrics-data-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/privacy-tab/download-state-logs-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/privacy-tab/export-your-data-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/privacy-tab/third-party-apis-sub-page.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/security-and-password-tab/manage-wallet-recovery-item.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
   "ui/pages/settings/settings.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 3
+    },
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/shared/divider.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/shared/settings-root.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/shared/settings-search-results.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/shared/settings-tab.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/add-wallets.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/enter-password.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/enter-verification-code.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/loading-fox-animation.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/loading-step.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/qr-code-scan.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/success-check-animation.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/success.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/components/sync-error.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/sync-accounts/sync-accounts-tab.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/settings/tab-bar.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/shield/plan/shield-payment-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 5
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/shield/plan/shield-plan.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 14
+    }
+  },
+  "ui/pages/shield/plan/shield-rewards-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/shield/transaction-shield/account-selector/account-selector.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/shield/transaction-shield/claims-form/claims-form.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    },
+    "tailwindcss/no-unnecessary-arbitrary-value": {
+      "count": 2
+    }
+  },
+  "ui/pages/shield/transaction-shield/claims-list/claims-list.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 5
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/shield/transaction-shield/components/button-row-container.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/shield/transaction-shield/components/button-row.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/shield/transaction-shield/components/cancel-membership-modal.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/shield/transaction-shield/components/crypto-account-display.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/shield/transaction-shield/components/membership-header.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/shield/transaction-shield/manage-shield-plan/manage-shield-plan.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 4
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/shield/transaction-shield/network-selector/network-selector.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/shield/transaction-shield/shield-banner-animation.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
+    }
+  },
+  "ui/pages/shield/transaction-shield/transaction-shield.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 12
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/snap-account-redirect/snap-account-redirect.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/snaps/snap-view/snap-settings.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/snaps/snap-view/snap-view.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/snaps/snaps-list/snap-list.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 10
+    }
+  },
+  "ui/pages/swaps/countdown-timer/countdown-timer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/swaps/create-new-swap/create-new-swap.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/swaps/fee-card/fee-card.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 12
+    }
+  },
+  "ui/pages/swaps/loading-swaps-quotes/background-animation.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/swaps/loading-swaps-quotes/loading-swaps-quotes.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/swaps/mascot-background-animation/mascot-background-animation.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/swaps/smart-transaction-status/smart-transaction-status.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 12
+    }
+  },
+  "ui/pages/swaps/swaps-footer/swaps-footer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/swaps/transaction-settings/transaction-settings.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/swaps/view-on-block-explorer/view-on-block-explorer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/token-management/token-management.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/unlock-page/metamask-wordmark-logo.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/unlock-page/passkey/unlock-passkey-icon-button.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/unlock-page/passkey/unlock-passkey-section.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/unlock-page/reset-password-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/unlock-page/unlock-page.component.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 4
     }
   }
 }
