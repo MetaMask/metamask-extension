@@ -11,6 +11,7 @@ import {
 } from './score.mts';
 import { summarizeShifts, toPercent } from './stats.mts';
 import type { PlanInfo } from './report.mts';
+import type { TeamMention } from './teams.mts';
 
 export type SlackPayload = {
   // Fallback for notifications and clients without block support.
@@ -26,7 +27,12 @@ export type SlackInput = {
   repository: string;
   runUrl: string;
   author: string;
+  // Owners of the commits in the range; tagged only for a large slowdown.
+  teams?: TeamMention[];
 };
+
+// The most teams tagged in one message; the rest are counted, not named.
+const MAX_TEAMS = 3;
 
 const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
 
@@ -113,7 +119,23 @@ function floorsText(key: 'floorMs' | 'loudMs'): string {
   ).join(', ');
 }
 
-function policyText(plan: PlanInfo, loud: boolean): string {
+function teamMention(team: TeamMention): string {
+  return team.groupId
+    ? `<!subteam^${team.groupId}>`
+    : `*${escapeSlack(team.name)}*`;
+}
+
+function teamsText(teams: TeamMention[]): string {
+  const named = teams.slice(0, MAX_TEAMS).map(teamMention).join(', ');
+  const more = teams.length - MAX_TEAMS;
+  return more > 0 ? `${named} and ${more} more` : named;
+}
+
+function policyText(
+  plan: PlanInfo,
+  loud: boolean,
+  improvementOnly: boolean,
+): string {
   if (typeof plan.injectMs === 'number') {
     return `The head build was slowed by ${plan.injectMs} ms on purpose to test the detector. This is not a real change.`;
   }
@@ -123,6 +145,9 @@ function policyText(plan: PlanInfo, loud: boolean): string {
   const size = loud
     ? `At least one metric moved by its large-change size or more (${floorsText('loudMs')})`
     : `At least one metric moved by more than the noise (${floorsText('floorMs')})`;
+  if (improvementOnly) {
+    return `${size}, all of it faster, and a second batch of runs agreed. Nothing needs fixing, but the commit below is worth a look to see what made it faster.`;
+  }
   return `${size}, and a second batch of runs agreed. PRs and releases are not blocked, but the commit below is worth a look.`;
 }
 
@@ -136,6 +161,10 @@ function policyText(plan: PlanInfo, loud: boolean): string {
 export function buildSlackMessage(input: SlackInput): SlackPayload {
   const { plan, first, second, decision, repository, runUrl, author } = input;
   const loud = decision.ping === 'loud';
+  const slower = decision.findings.filter((f) => f.direction === 'slower');
+  const faster = decision.findings.filter((f) => f.direction === 'faster');
+  const improvementOnly = slower.length === 0 && faster.length > 0;
+  const real = typeof plan.injectMs !== 'number' && !plan.canary;
   const scores = second ? [first, second] : [first];
   const short = plan.headSha.slice(0, 7);
   const commitUrl = `https://github.com/${repository}/commit/${plan.headSha}`;
@@ -147,9 +176,15 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
     headline = 'a dry-run change injected into the head build';
   } else if (plan.canary) {
     headline = 'a false alarm on the A/A canary';
-  } else if (loud) {
+  } else if (improvementOnly) {
+    headline = loud
+      ? 'a large performance improvement'
+      : 'a performance improvement';
+  } else if (slower.some((f) => f.level === 'loud')) {
     headline = 'a large performance change';
   }
+  const icon =
+    improvementOnly && real ? (loud ? ':star2:' : ':star:') : ':warning:';
 
   const section = (text: string): AnyBlock => ({
     type: 'section',
@@ -158,12 +193,22 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
 
   const blocks: AnyBlock[] = [
     section(
-      `:warning: *Performance detector: ${headline}* just hit branch \`main\` on \`${repository}\`\n\n${policyText(plan, loud)}`,
+      `${icon} *Performance detector: ${headline}* just hit branch \`main\` on \`${repository}\`\n\n${policyText(plan, loud, improvementOnly)}`,
     ),
     section(
       `:mag: *Commit*\n• <${commitUrl}|${short}> ${subject} — by ${escapeSlack(author)}`,
     ),
   ];
+
+  // Only a real, large slowdown tags anyone; improvements are for a human to celebrate.
+  const teams = input.teams ?? [];
+  if (real && teams.length > 0 && slower.some((f) => f.level === 'loud')) {
+    blocks.push(
+      section(
+        `:busts_in_silhouette: *Teams that own these changes*\n${teamsText(teams)}`,
+      ),
+    );
+  }
 
   const jobs = first.chrome.jobsTotal;
   blocks.push(
@@ -172,25 +217,42 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
     ),
   );
 
-  const large = decision.findings.filter((f) => f.level === 'loud');
-  const small = decision.findings.filter((f) => f.level === 'quiet');
-  if (large.length > 0) {
-    blocks.push(
-      section(
-        `:red_circle: *Large change* (${floorsText('loudMs')} or more)\n${large
-          .map((f) => formatFinding(f, scores))
-          .join('\n')}`,
-      ),
-    );
-  }
-  if (small.length > 0) {
-    blocks.push(
-      section(
-        `:large_yellow_circle: *Change* (above the noise)\n${small
-          .map((f) => formatFinding(f, scores))
-          .join('\n')}`,
-      ),
-    );
+  const groups = [
+    {
+      emoji: ':red_circle:',
+      title: 'Large change, slower',
+      note: `${floorsText('loudMs')} or more`,
+      findings: slower.filter((f) => f.level === 'loud'),
+    },
+    {
+      emoji: ':large_yellow_circle:',
+      title: 'Change, slower',
+      note: 'above the noise',
+      findings: slower.filter((f) => f.level === 'quiet'),
+    },
+    {
+      emoji: ':star2:',
+      title: 'Large change, faster',
+      note: `${floorsText('loudMs')} or more`,
+      findings: faster.filter((f) => f.level === 'loud'),
+    },
+    {
+      emoji: ':star:',
+      title: 'Change, faster',
+      note: 'above the noise',
+      findings: faster.filter((f) => f.level === 'quiet'),
+    },
+  ];
+  for (const { emoji, title, note, findings } of groups) {
+    if (findings.length > 0) {
+      blocks.push(
+        section(
+          `${emoji} *${title}* (${note})\n${findings
+            .map((f) => formatFinding(f, scores))
+            .join('\n')}`,
+        ),
+      );
+    }
   }
 
   const browsers = [...new Set(decision.findings.map((f) => f.browser))];

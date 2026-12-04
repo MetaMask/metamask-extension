@@ -3,6 +3,8 @@
  * Posts a Slack message when the detector result has a ping. With no
  * SLACK_BOT_TOKEN set it prints the payload instead, so the same
  * command doubles as a dry run; SLACK_CHANNEL names the channel to post to.
+ * DETECTOR_TEAMS (JSON from teams-cli.mts) names the teams to tag on a large
+ * slowdown.
  * Needs `gh` for the commit author.
  */
 import { execFileSync } from 'node:child_process';
@@ -11,6 +13,7 @@ import { parseArgs } from 'node:util';
 import { REPOSITORY } from './build-source.mts';
 import { postOrPrint, requireSlackInCi } from './post-slack.mts';
 import { buildSlackMessage } from './slack.mts';
+import { parseTeams } from './teams.mts';
 
 function authorOf(sha: string): string {
   try {
@@ -56,6 +59,7 @@ async function main(): Promise<void> {
     repository: REPOSITORY,
     runUrl: values['run-url'],
     author: authorOf(result.plan.headSha),
+    teams: parseTeams(process.env.DETECTOR_TEAMS),
   });
 
   await postOrPrint(payload);

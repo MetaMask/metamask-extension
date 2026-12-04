@@ -78,6 +78,20 @@ what it should, so check that first. A breakdown metric that moves by more than
   The bot must be a member of the channel. Without a token, `slack-cli.mts`
   prints the message instead of posting it, except on `workflow_run` and
   `schedule` runs, where a missing token or channel fails the run.
+- Message sections: a slowdown is `:red_circle:` (large) or
+  `:large_yellow_circle:` (medium); a speed-up is `:star2:` (large) or `:star:`
+  (medium). A commit can have both. A message with only speed-ups has a star
+  headline and never tags anyone.
+- Team tags: on a large slowdown from a real commit (not a canary or an
+  injected run), the message tags the teams that own the commits in the
+  range. The `report` job reads the `team-*` labels of their PRs
+  (`teams-cli.mts`), maps them through `topology.json` in `MetaMask-planning`,
+  and finds each team Slack group with `usergroups.list`. The Slack bot token
+  needs the `usergroups:read` scope; without it, or for a team with no Slack
+  group, the team is named in plain text. At most three teams are named. The
+  planning token comes from the token exchange, which only grants it to
+  `main-detector.yml` on `main`. On any other ref, or if a step fails, the steps
+  are allowed to fail and the message posts without team tags.
 - A dispatch without `head_sha` measures the tip of `main` and is titled
   `latest-main`; neither the heartbeat nor the re-run check counts it.
 - Manual runs: `workflow_dispatch` with `head_sha`, `mode=aa` for a canary, and

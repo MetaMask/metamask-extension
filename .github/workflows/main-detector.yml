@@ -349,6 +349,13 @@ jobs:
     needs: [plan, score-first, measure-confirm]
     if: ${{ !cancelled() && needs.plan.outputs.proceed == 'true' && needs.score-first.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+      pull-requests: read
+      # For the token exchange, which asks GitHub for an OIDC token.
+      id-token: write
     steps:
       - name: Checkout the scripts
         uses: actions/checkout@v6
@@ -386,12 +393,47 @@ jobs:
           overwrite: true
           retention-days: 30
 
+      # Only a large slowdown from a real commit tags teams, so look them up only then.
+      - name: Check whether to tag teams
+        id: tag
+        if: ${{ github.event_name == 'workflow_run' || inputs.post_slack }}
+        run: |
+          if jq -e '(.plan.canary | not) and (.plan.injectMs == null) and any(.decision.findings[]; .direction == "slower" and .level == "loud")' result.json > /dev/null; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The token exchange grants this only to main-detector.yml on main. A run
+      # from any other ref gets none, and the message posts without team tags.
+      - name: Get planning token
+        id: planning-token
+        if: ${{ steps.tag.outputs.needed == 'true' }}
+        continue-on-error: true
+        uses: MetaMask/github-tools/.github/actions/get-token@v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          target-repository: MetaMask/MetaMask-planning
+          permissions: |
+            contents: read
+
+      - name: Look up the teams
+        id: teams
+        if: ${{ steps.tag.outputs.needed == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLANNING_TOKEN: ${{ steps.planning-token.outputs.token }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: |
+          node .github/scripts/main-detector/teams-cli.mts \
+            --plan plan.json --github-output "$GITHUB_OUTPUT"
+
       - name: Post to Slack
         if: ${{ github.event_name == 'workflow_run' || inputs.post_slack }}
         env:
           GH_TOKEN: ${{ github.token }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL: ${{ vars.SLACK_MAIN_DETECTOR_CHANNEL }}
+          DETECTOR_TEAMS: ${{ steps.teams.outputs.teams }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node .github/scripts/main-detector/slack-cli.mts \
