@@ -7,7 +7,7 @@ const reply = (body: unknown, status = 200) =>
   ({ ok: status < 400, status, json: async () => body }) as Response;
 
 function setEnv(values: Record<string, string | undefined>) {
-  for (const key of ['GITHUB_EVENT_NAME', 'SLACK_BOT_TOKEN', 'SLACK_CHANNEL']) {
+  for (const key of ['GITHUB_EVENT_NAME', 'SLACK_BOT_TOKEN']) {
     delete process.env[key];
   }
   for (const [key, value] of Object.entries(values)) {
@@ -30,14 +30,14 @@ describe('requireSlackInCi', () => {
 
   it('fails on workflow_run and schedule without a token', () => {
     for (const event of ['workflow_run', 'schedule']) {
-      setEnv({ GITHUB_EVENT_NAME: event, SLACK_CHANNEL: '#c' });
+      setEnv({ GITHUB_EVENT_NAME: event });
       expect(() => requireSlackInCi()).toThrow('SLACK_BOT_TOKEN');
     }
   });
 
-  it('fails on workflow_run without a channel', () => {
+  it('allows workflow_run with a token', () => {
     setEnv({ GITHUB_EVENT_NAME: 'workflow_run', SLACK_BOT_TOKEN: 'xoxb-1' });
-    expect(() => requireSlackInCi()).toThrow('SLACK_CHANNEL');
+    expect(() => requireSlackInCi()).not.toThrow();
   });
 });
 
@@ -52,7 +52,7 @@ describe('postOrPrint', () => {
   });
 
   it('posts with the bot token to the channel', async () => {
-    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1', SLACK_CHANNEL: '#detector' });
+    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1' });
     jest.spyOn(console, 'log').mockImplementation(() => 0);
     const fetchSpy = jest
       .spyOn(globalThis, 'fetch')
@@ -64,7 +64,7 @@ describe('postOrPrint', () => {
       'Bearer xoxb-1',
     );
     expect(JSON.parse(init?.body as string)).toStrictEqual({
-      channel: '#detector',
+      channel: '#metamask-performance',
       blocks: [],
       text: 'hello',
       // Slack API field names.
@@ -75,13 +75,8 @@ describe('postOrPrint', () => {
     });
   });
 
-  it('throws when a token is set without a channel', async () => {
-    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1' });
-    await expect(postOrPrint(payload)).rejects.toThrow('SLACK_CHANNEL');
-  });
-
   it('throws the Slack error when the API answers ok: false', async () => {
-    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1', SLACK_CHANNEL: '#detector' });
+    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1' });
     jest
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(reply({ ok: false, error: 'not_in_channel' }));
@@ -89,7 +84,7 @@ describe('postOrPrint', () => {
   });
 
   it('throws on an HTTP error', async () => {
-    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1', SLACK_CHANNEL: '#detector' });
+    setEnv({ SLACK_BOT_TOKEN: 'xoxb-1' });
     jest.spyOn(globalThis, 'fetch').mockResolvedValue(reply({}, 500));
     await expect(postOrPrint(payload)).rejects.toThrow('500');
   });

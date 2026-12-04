@@ -2,7 +2,7 @@
  * Usage: node .github/scripts/main-detector/slack-cli.mts --result result.json [--run-url URL]
  * Posts a Slack message when the detector result has a ping. With no
  * SLACK_BOT_TOKEN set it prints the payload instead, so the same
- * command doubles as a dry run; SLACK_CHANNEL names the channel to post to.
+ * command doubles as a dry run.
  * DETECTOR_TEAMS (JSON from teams-cli.mts) names the teams to tag on a large
  * slowdown.
  * Needs `gh` for the commit author.

@@ -380,13 +380,14 @@ jobs:
 
   report:
     needs: [plan, score-first, measure-confirm]
-    if: ${{ !cancelled() && needs.plan.outputs.proceed == 'true' && needs.score-first.result == 'success' }}
+    # A pull request run reports even when nothing was measured (no build for the head, identical builds) or a job broke.
+    if: ${{ always() && (inputs.pr_number != '' || (!cancelled() && needs.plan.outputs.proceed == 'true' && needs.score-first.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
       statuses: read
-      pull-requests: read
+      pull-requests: write
       # For the token exchange, which asks GitHub for an OIDC token.
       id-token: write
     steps:
@@ -404,12 +405,14 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Download the batches
+        if: ${{ needs.score-first.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           pattern: detector-b*
           path: artifacts
 
       - name: Score and report
+        if: ${{ needs.score-first.result == 'success' }}
         env:
           PLAN: ${{ needs.plan.outputs.plan }}
         run: |
@@ -419,6 +422,7 @@ jobs:
             --summary "$GITHUB_STEP_SUMMARY" > /dev/null
 
       - name: Upload the result
+        if: ${{ needs.score-first.result == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: detector-result
@@ -465,7 +469,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-          SLACK_CHANNEL: ${{ vars.SLACK_MAIN_DETECTOR_CHANNEL }}
           DETECTOR_TEAMS: ${{ steps.teams.outputs.teams }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -474,38 +477,17 @@ jobs:
 
       # A result that measured nothing is green on its own, so fail the run for the heartbeat to see.
       - name: Fail when a batch could not be measured
+        if: ${{ needs.score-first.result == 'success' }}
         run: |
           if jq -e '.decision.unmeasured | length > 0' result.json > /dev/null; then
             echo "::error::Could not measure: $(jq -r '.decision.unmeasured | join(", ")' result.json)"
             exit 1
           fi
 
-  # Writes the result on the pull request, also when the run measured nothing
-  # (no build for the head yet, identical builds) or broke.
-  pr-comment:
-    needs: [plan, report]
-    if: ${{ always() && inputs.pr_number != '' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: write
-    steps:
-      - name: Checkout the scripts
-        uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            .github
-            .nvmrc
-          sparse-checkout-cone-mode: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-
+      # Last, so it also runs after a failure above.
       # A run leaves one of these, or none when it broke; the batch artifacts are not needed.
       - name: Download the verdict
+        if: ${{ always() && inputs.pr_number != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -515,6 +497,7 @@ jobs:
           done
 
       - name: Write the comment
+        if: ${{ always() && inputs.pr_number != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pr_number }}

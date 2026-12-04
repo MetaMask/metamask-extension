@@ -73,11 +73,11 @@ what it should, so check that first. A breakdown metric that moves by more than
 
 - Slack: posted with the bot token (`chat.postMessage`, as in
   `slack-rc-notification.mts`). The workflows pass the repository secret
-  `SLACK_BOT_TOKEN` as `SLACK_BOT_TOKEN` and the repository variable
-  `SLACK_MAIN_DETECTOR_CHANNEL` (for example `#my-channel`) as `SLACK_CHANNEL`.
-  The bot must be a member of the channel. Without a token, `slack-cli.mts`
-  prints the message instead of posting it, except on `workflow_run` and
-  `schedule` runs, where a missing token or channel fails the run.
+  `SLACK_BOT_TOKEN` as `SLACK_BOT_TOKEN`. Posts always go to
+  `#metamask-performance` (`post-slack.mts`), and the bot must be a member of
+  it. Without a token, `slack-cli.mts` prints the message instead of posting
+  it, except on `workflow_run` and `schedule` runs, where a missing token
+  fails the run.
 - Message sections: a slowdown is `:red_circle:` (large) or
   `:large_yellow_circle:` (medium); a speed-up is `:star2:` (large) or `:star:`
   (medium). A commit can have both. A message with only speed-ups has a star

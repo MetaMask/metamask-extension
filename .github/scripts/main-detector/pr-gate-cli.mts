@@ -67,7 +67,6 @@ async function main(): Promise<void> {
     stop();
     return;
   }
-  tryReact('eyes');
 
   const permission = gh([
     'api',
@@ -130,6 +129,7 @@ async function main(): Promise<void> {
       `Measuring head \`${pull.head.slice(0, 7)}\` against \`${mergeBase.slice(0, 7)}\`, the \`${pull.baseRef}\` commit this pull request last merged. [View CI run](${values['run-url']})`,
     ].join('\n'),
   );
+  tryReact('+1');
   setOutputs(values['github-output'], {
     run: 'true',
     // Workflow output names.
