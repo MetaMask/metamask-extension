@@ -110,18 +110,18 @@ describe('market-insights-formatting', () => {
       expect(
         getOpenableSourceUrl('https://twitter.com/user/status/1', 'tweet'),
       ).toBe('https://twitter.com/user/status/1');
-      expect(getOpenableSourceUrl('https://example.com/tweet', 'tweet')).toBe(
-        null,
-      );
-      expect(getOpenableSourceUrl('x', 'tweet')).toBe(null);
+      expect(
+        getOpenableSourceUrl('https://example.com/tweet', 'tweet'),
+      ).toBeNull();
+      expect(getOpenableSourceUrl('x', 'tweet')).toBeNull();
     });
 
     it('returns null for unsafe URLs of either kind', () => {
       const unsafeUrl = ['java', 'script:alert(1)'].join('');
-      expect(getOpenableSourceUrl(unsafeUrl, 'article')).toBe(null);
-      expect(getOpenableSourceUrl('http://example.com/a', 'article')).toBe(
-        null,
-      );
+      expect(getOpenableSourceUrl(unsafeUrl, 'article')).toBeNull();
+      expect(
+        getOpenableSourceUrl('http://example.com/a', 'article'),
+      ).toBeNull();
     });
   });
 

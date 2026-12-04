@@ -1,6 +1,6 @@
 import type { MarketInsightsSource } from '@metamask/ai-controllers';
 
-const SAFE_URL_SCHEMES = ['https:'];
+const SAFE_URL_SCHEMES = new Set(['https:']);
 
 /**
  * Builds a Google favicon service URL for a source domain.
@@ -83,7 +83,7 @@ export const isXSourceUrl = (source: string): boolean => {
 export const isSafeUrl = (url: string): boolean => {
   try {
     const parsed = new URL(url);
-    return SAFE_URL_SCHEMES.includes(parsed.protocol);
+    return SAFE_URL_SCHEMES.has(parsed.protocol);
   } catch {
     return false;
   }
