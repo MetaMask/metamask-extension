@@ -1,10 +1,6 @@
 import { execSync } from 'child_process';
 import { delimiter, join } from 'path';
-import {
-  Anvil as AnvilType,
-  createAnvil,
-  CreateAnvilOptions,
-} from '@viem/anvil';
+import type { Instance } from 'prool';
 import { createAnvilClients } from './anvil-clients';
 
 type Hardfork =
@@ -30,13 +26,18 @@ type Hardfork =
   | 'Amsterdam'
   | 'Latest';
 
+type AnvilOptions = Omit<Instance.anvil.Parameters, 'hardfork'> & {
+  hardfork?: Hardfork;
+  network?: 'ethereum';
+};
+
 type Hex = `0x${string}`;
 
 // Only Ethereum mainnet (and the local chains standing in for it) has
 // Amsterdam; other networks (e.g. L2s) stay on Prague until they upgrade.
 const AMSTERDAM_CHAIN_IDS = [1, 1337, 1338];
 
-const defaultOptions = {
+const defaultOptions: AnvilOptions = {
   balance: 25,
   chainId: 1337,
   gasLimit: 30000000,
@@ -45,31 +46,16 @@ const defaultOptions = {
   mnemonic:
     'spread raise short crane omit tent fringe mandate neglect detail suspect cradle',
   port: 8545,
-  noMining: false,
 };
 
 export class Anvil {
-  #server: AnvilType | undefined;
+  #server: ReturnType<typeof Instance.anvil> | undefined;
 
-  async start(
-    opts: {
-      balance?: number;
-      blockTime?: number;
-      chainId?: number;
-      gasLimit?: number;
-      gasPrice?: number;
-      hardfork?: Hardfork;
-      host?: string;
-      mnemonic?: string;
-      port?: number;
-      noMining?: boolean;
-    } = {},
-  ): Promise<void> {
+  #options: AnvilOptions | undefined;
+
+  async start(opts: AnvilOptions = {}): Promise<void> {
     const chainId = Number(opts.chainId ?? defaultOptions.chainId);
-    const options: Omit<CreateAnvilOptions, 'hardfork'> & {
-      hardfork: Hardfork;
-      network: 'ethereum';
-    } = {
+    const mergedOptions: AnvilOptions = {
       ...defaultOptions,
       hardfork: AMSTERDAM_CHAIN_IDS.includes(chainId) ? 'Amsterdam' : 'Prague',
       // Anvil infers the network from the chain ID (e.g. 10 is Optimism) and
@@ -78,9 +64,15 @@ export class Anvil {
       ...opts,
     };
 
-    // Set blockTime if noMining is disabled, as those 2 options are incompatible
-    if (!opts?.noMining && !opts?.blockTime) {
-      options.blockTime = 2;
+    // Anvil boolean flags take no value, but prool passes `false` as
+    // `--flag false`, which Anvil rejects, so disabled flags are omitted.
+    const options = Object.fromEntries(
+      Object.entries(mergedOptions).filter(([, value]) => value !== false),
+    ) as AnvilOptions;
+
+    // blockTime and noMining are incompatible.
+    if (!options.noMining) {
+      options.blockTime ??= 2;
     }
 
     // Determine the path to the anvil binary directory
@@ -101,20 +93,27 @@ export class Anvil {
       throw new Error('Anvil binary is not accessible.');
     }
 
-    // `@viem/anvil` types lag behind Anvil, but unknown/newer values are
-    // still forwarded as CLI flags.
-    this.#server = createAnvil(options as unknown as CreateAnvilOptions);
+    // prool is ESM-only and this module is also loaded by CommonJS Jest tests,
+    // so it is only imported once Anvil actually starts.
+    const { Instance } = await import('prool');
+    this.#options = options;
+    // prool's types lag behind Anvil (no `Osaka`/`Amsterdam` or `network`,
+    // see https://github.com/wevm/prool/issues/133), but every option is
+    // still forwarded as a CLI flag.
+    this.#server = Instance.anvil(options as Instance.anvil.Parameters, {
+      timeout: 10_000,
+    });
     await this.#server.start();
   }
 
   getProvider() {
-    if (!this.#server) {
+    if (!this.#server || !this.#options) {
       throw new Error('Server not running yet');
     }
     const { walletClient, publicClient, testClient } = createAnvilClients(
       this.#server,
-      this.#server.options.chainId ?? 1337,
-      this.#server.options.port ?? 8545,
+      this.#options.chainId ?? 1337,
+      this.#options.port ?? 8545,
     );
 
     return { walletClient, publicClient, testClient };
