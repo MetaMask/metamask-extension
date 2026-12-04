@@ -2778,6 +2778,63 @@ describe('MetaMaskController', () => {
         streamTest.end();
       });
 
+      it('normalizes typed data before other middleware reads it', async () => {
+        const messageSender = {
+          url: 'http://mycrypto.com',
+          tab: { id: 456 },
+        };
+        const streamTest = createThroughStream((chunk, _, cb) => {
+          if (chunk.data && chunk.data.method) {
+            cb(null, chunk);
+            return;
+          }
+          cb();
+        });
+
+        metamaskController.setupUntrustedCommunicationEip1193({
+          connectionStream: streamTest,
+          sender: messageSender,
+        });
+
+        const spender = '0xcccccccccccccccccccccccccccccccccccccccc';
+        const typedData = {
+          types: {
+            EIP712Domain: [{ name: 'chainId', type: 'uint256' }],
+            Permit: [{ name: 'spender', type: 'address' }],
+          },
+          primaryType: 'Permit',
+          domain: { chainId: 1 },
+          message: { spender: BigInt(spender).toString(10) },
+        };
+        const message = {
+          id: 1,
+          jsonrpc: '2.0',
+          method: 'eth_signTypedData_v4',
+          params: [
+            '0xbe93f9bacbcffc8ee6663f2647917ed7a20a57bb',
+            JSON.stringify(typedData),
+          ],
+        };
+        await new Promise((resolve) => {
+          streamTest.write(
+            {
+              name: 'metamask-provider',
+              data: message,
+            },
+            null,
+            () => {
+              setTimeout(() => {
+                expect(
+                  JSON.parse(loggerMiddlewareMock.requests[0].params[1]),
+                ).toStrictEqual({ ...typedData, message: { spender } });
+                resolve();
+              });
+            },
+          );
+        });
+        streamTest.end();
+      });
+
       it('should add only origin to request if tabId not provided', async () => {
         const messageSender = {
           url: 'http://mycrypto.com',
