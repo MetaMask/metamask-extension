@@ -18,6 +18,12 @@ import { SlidingTextCarousel } from './sliding-text-carousel';
 export const MARKET_INSIGHTS_ENTRY_CARD_TEST_ID = 'market-insights-entry-card';
 const MARKET_INSIGHTS_INFO_BUTTON_TEST_ID = 'market-insights-info-button';
 
+// AI-branding gradient chrome for the title text; the same stops are used by
+// the SVG gradient below. Not yet available as official design tokens.
+const CHROME_TEXT_CLASS_NAME =
+  // eslint-disable-next-line @metamask/design-tokens/color-no-hex
+  'bg-gradient-to-r from-[#ED666E] to-[#D86FCF] bg-clip-text text-transparent';
+
 type MarketInsightsEntryCardProps = {
   /** The market insights report to render. */
   report: MarketInsightsReport;
@@ -84,7 +90,7 @@ export const MarketInsightsEntryCard = ({
             strokeLinecap="round"
             width="calc(100% - 2.5px)"
             height="calc(100% - 2.5px)"
-            className="market-insights-border-sweep"
+            className="[animation:market-insights-border-sweep_1000ms_ease-in-out_forwards] [stroke-dasharray:50_50] motion-reduce:hidden motion-reduce:[animation:none]"
           />
         </svg>
       </Box>
@@ -108,7 +114,7 @@ export const MarketInsightsEntryCard = ({
           <Text
             variant={TextVariant.BodyMd}
             fontWeight={FontWeight.Medium}
-            className="market-insights-chrome-text"
+            className={CHROME_TEXT_CLASS_NAME}
           >
             {t('marketInsightsTitle')}
           </Text>
