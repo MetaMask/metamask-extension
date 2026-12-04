@@ -640,7 +640,7 @@
     "@metamask/eslint-config-mocha": "^14.0.1",
     "@metamask/eslint-config-nodejs": "^14.0.1",
     "@metamask/eslint-config-typescript": "^15.0.1",
-    "@metamask/eslint-plugin-design-tokens": "^2.0.1",
+    "@metamask/eslint-plugin-design-tokens": "^2.1.0",
     "@metamask/eth-json-rpc-provider": "^7.0.0",
     "@metamask/forwarder": "^1.1.0",
     "@metamask/foundryup": "patch:@metamask/foundryup@npm%3A2.0.0#~/.yarn/patches/@metamask-foundryup-npm-2.0.0-bab678b875.patch",

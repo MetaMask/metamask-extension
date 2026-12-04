@@ -8157,12 +8157,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eslint-plugin-design-tokens@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "@metamask/eslint-plugin-design-tokens@npm:2.0.1"
+"@metamask/eslint-plugin-design-tokens@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "@metamask/eslint-plugin-design-tokens@npm:2.1.0"
   peerDependencies:
-    eslint: ^9.0.0
-  checksum: 10/22066a9a087fb3e11cf4a21d0e89c70451acb8edacb9aaf68c64cc8d4c7fd460a95b009b123614bc5aaee41e0434ff8605bd1793c430ab96dce57877ca1031f1
+    eslint: ^9.1.0 || ^10.0.0
+  checksum: 10/8b9a9906ec272daa49dcfb5f75504199f77095a75d35e65f4869d1ba23a5501d289b4a7a4c97e7460cac7eb54ad520f0960b0fc7e4f6a9f7c53aacae6ab37aba
   languageName: node
   linkType: hard
 
@@ -34828,7 +34828,7 @@ __metadata:
     "@metamask/eslint-config-mocha": "npm:^14.0.1"
     "@metamask/eslint-config-nodejs": "npm:^14.0.1"
     "@metamask/eslint-config-typescript": "npm:^15.0.1"
-    "@metamask/eslint-plugin-design-tokens": "npm:^2.0.1"
+    "@metamask/eslint-plugin-design-tokens": "npm:^2.1.0"
     "@metamask/eth-hd-keyring": "npm:^16.0.0"
     "@metamask/eth-json-rpc-filters": "npm:^9.0.0"
     "@metamask/eth-json-rpc-middleware": "npm:^26.0.1"
