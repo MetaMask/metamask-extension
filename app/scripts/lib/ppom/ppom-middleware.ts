@@ -11,12 +11,12 @@ import {
   JsonRpcRequest,
   JsonRpcResponse,
 } from '@metamask/utils';
-import { detectSIWE } from '@metamask/controller-utils';
 
 import { MESSAGE_TYPE } from '../../../../shared/constants/app';
 import { SIGNING_METHODS } from '../../../../shared/constants/transaction';
 import { PreferencesController } from '../../controllers/preferences-controller';
 import { AppStateController } from '../../controllers/app-state-controller';
+import { detectPersonalMessageSIWE } from '../signature/personal-message';
 import { trace, TraceContext, TraceName } from '../../../../shared/lib/trace';
 import { LOADING_SECURITY_ALERT_RESPONSE } from '../../../../shared/constants/security-provider';
 import {
@@ -98,17 +98,23 @@ export function createPPOMMiddleware<
 
       const data = req.params[0];
       if (typeof data === 'string') {
-        const siwe = detectSIWE({ data });
-        // Only exempt SIWE messages whose address is already EIP-55
-        // checksummed. Comparing the address (rather than relying on parser
-        // warnings) keeps single-case addresses that equal their checksum
-        // exempt.
-        if (
-          siwe.isSIWEMessage &&
-          getChecksumAddress(siwe.parsedMessage.address as Hex) ===
-            siwe.parsedMessage.address
-        ) {
-          return;
+        // SIWE messages are only sent with `personal_sign`, so the exemption
+        // is not applied to the data of any other confirmation method.
+        if (req.method === MESSAGE_TYPE.PERSONAL_SIGN) {
+          // Normalize to hex first so a SIWE message sent as plain text is
+          // treated the same as its hex-encoded equivalent.
+          const siwe = detectPersonalMessageSIWE(data);
+          // Only exempt SIWE messages whose address is already EIP-55
+          // checksummed. Comparing the address (rather than relying on parser
+          // warnings) keeps single-case addresses that equal their checksum
+          // exempt.
+          if (
+            siwe.isSIWEMessage &&
+            getChecksumAddress(siwe.parsedMessage.address as Hex) ===
+              siwe.parsedMessage.address
+          ) {
+            return;
+          }
         }
       } else if (req.method === MESSAGE_TYPE.ETH_SEND_TRANSACTION) {
         const { to: toAddress } = data ?? {};

@@ -1,4 +1,3 @@
-import { detectSIWE } from '@metamask/controller-utils';
 import { errorCodes } from '@metamask/rpc-errors';
 import { isValidAddress } from 'ethereumjs-util';
 import { MESSAGE_TYPE, ORIGIN_METAMASK } from '../../../shared/constants/app';
@@ -37,6 +36,7 @@ import {
 } from '../controllers/analytics';
 import { getSnapAndHardwareInfoForMetrics } from './snap-keyring/metrics';
 import { getIframeProperties } from './getIframeProperties';
+import { detectPersonalMessageSIWE } from './signature/personal-message';
 
 /**
  * These types determine how the method tracking middleware handles incoming
@@ -407,8 +407,11 @@ export default function createRPCMethodTrackingMiddleware({
         Object.assign(eventProperties, snapAndHardwareInfo);
 
         try {
-          if (invokedMethod === MESSAGE_TYPE.PERSONAL_SIGN) {
-            const { isSIWEMessage } = detectSIWE({ data });
+          if (
+            invokedMethod === MESSAGE_TYPE.PERSONAL_SIGN &&
+            typeof data === 'string'
+          ) {
+            const { isSIWEMessage } = detectPersonalMessageSIWE(data);
             if (isSIWEMessage) {
               eventProperties.ui_customizations = [
                 ...(eventProperties.ui_customizations || []),
