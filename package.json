@@ -175,7 +175,7 @@
   },
   "resolutions": {
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
-    "@metamask/transaction-controller": "npm:@metamask-previews/transaction-controller@74.6.0-preview-e5d3a4e",
+    "@metamask/transaction-controller": "npm:@metamask-previews/transaction-controller@74.7.0-preview-81f3faa",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.2",
     "@fastify/otel@npm:0.16.0/minimatch": "^11.0.9",
     "@typescript-eslint/typescript-estree@npm:7.18.0/minimatch": "^11.0.9",
@@ -513,7 +513,7 @@
     "@metamask/storage-service": "^2.0.0",
     "@metamask/subscription-controller": "^16.0.0",
     "@metamask/transaction-controller": "^74.6.0",
-    "@metamask/transaction-pay-controller": "^33.5.0",
+    "@metamask/transaction-pay-controller": "^34.0.0",
     "@metamask/transaction-pay-middleware": "^2.0.4",
     "@metamask/tron-wallet-snap": "^4.6.0",
     "@metamask/user-operation-controller": "^42.1.2",
@@ -905,11 +905,11 @@
   "previewBuilds": {
     "@metamask/transaction-controller": {
       "type": "breaking",
-      "previewVersion": "74.6.0-preview-e5d3a4e"
+      "previewVersion": "74.7.0-preview-81f3faa"
     },
     "@metamask/transaction-pay-controller": {
       "type": "breaking",
-      "previewVersion": "33.5.0-preview-e5d3a4e"
+      "previewVersion": "34.0.0-preview-81f3faa"
     }
   },
   "packageManager": "yarn@4.14.1+sha256.5c7a0c5ea1c5b690df603c8e16b3742f87169b814d56bb5e63881145e8a84033",
