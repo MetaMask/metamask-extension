@@ -469,6 +469,35 @@ describe('Setup Sentry', () => {
       ).toBe('1');
     });
 
+    it('lets an override beat the base rate and tags the applied rate', async () => {
+      await setRates({
+        errorSampleRate: 0.5,
+        errorSampleRates: { noisy: 0.05 },
+      });
+      const random = jest.spyOn(Math, 'random');
+
+      random.mockReturnValue(0.04);
+      expect(sampleErrorReport(errorReport('noisy'))).toMatchObject({
+        tags: { 'error.sample_rate': '0.05' },
+      });
+      random.mockReturnValue(0.06);
+      expect(sampleErrorReport(errorReport('noisy'))).toBeNull();
+      expect(sampleErrorReport(errorReport('quiet'))).toMatchObject({
+        tags: { 'error.sample_rate': '0.5' },
+      });
+    });
+
+    it('lets an override above the base rate keep more than the base', async () => {
+      await setRates({
+        errorSampleRate: 0.1,
+        errorSampleRates: { important: 0.8 },
+      });
+      jest.spyOn(Math, 'random').mockReturnValue(0.5);
+
+      expect(sampleErrorReport(errorReport('important'))).not.toBeNull();
+      expect(sampleErrorReport(errorReport('other'))).toBeNull();
+    });
+
     describe('when the report is dropped', () => {
       const captureSession = jest.fn();
 

@@ -32,6 +32,11 @@ export type SentryRemoteRates = {
    */
   errorSampleRate?: number;
   /**
+   * Per-error-message rates that win over `errorSampleRate`. A key matches a
+   * message exactly, or as a prefix when it ends in `*`.
+   */
+  errorSampleRates?: Record<string, number>;
+  /**
    * Sample rate for measuring split-state persistence write size/frequency
    * before emitting a Sentry `state.write` span. Gates the extra
    * `JSON.stringify` cost.
@@ -173,12 +178,34 @@ export function getRemoteTransactionSampleRates():
 }
 
 /**
- * The rate errors are sent at: `sentry.errorSampleRate`, else 1.
- *
+ * The rate for an error message: the matching `sentry.errorSampleRates` entry
+ * (exact key, else the longest `prefix*` key), else `errorSampleRate`, else 1.
+ * @param message - The (rewritten) error message, if any.
  * @returns A rate in [0, 1].
  */
-export function getErrorSampleRate(): number {
-  return getRemoteRates().errorSampleRate ?? 1;
+export function getErrorSampleRate(message?: string): number {
+  const { errorSampleRate, errorSampleRates } = getRemoteRates();
+  if (message !== undefined && errorSampleRates) {
+    if (Object.prototype.hasOwnProperty.call(errorSampleRates, message)) {
+      return errorSampleRates[message];
+    }
+    let bestLength = -1;
+    let bestRate: number | undefined;
+    for (const [key, rate] of Object.entries(errorSampleRates)) {
+      if (
+        key.endsWith('*') &&
+        key.length - 1 > bestLength &&
+        message.startsWith(key.slice(0, -1))
+      ) {
+        bestLength = key.length - 1;
+        bestRate = rate;
+      }
+    }
+    if (bestRate !== undefined) {
+      return bestRate;
+    }
+  }
+  return errorSampleRate ?? 1;
 }
 
 /**
@@ -302,6 +329,7 @@ export async function applySentryRemoteRates(client?: {
     wrapperSampleRate: asValidRate(sentryFlag?.wrapperSampleRate),
     transactionSampleRates: asValidRateMap(sentryFlag?.transactionSampleRates),
     errorSampleRate: asValidRate(sentryFlag?.errorSampleRate),
+    errorSampleRates: asValidRateMap(sentryFlag?.errorSampleRates),
     persistenceWriteSampleRate: asValidRate(
       sentryFlag?.persistenceWriteSampleRate,
     ),
