@@ -159,6 +159,16 @@ You can run the linter by itself with `yarn lint`, and you can automatically fix
 
 For Jest debugging guide using Node.js, see [docs/tests/jest.md](docs/tests/jest.md).
 
+### Unused CSS check (PurgeCSS)
+
+`yarn unused-css:check` reports CSS selectors that are not referenced anywhere
+in the source tree. It runs in CI as part of the Repository health checks job
+and gates on the diff against the committed baseline in
+`scripts/unused-css-baseline.jsonc` — the baseline doubles as the cleanup
+queue for known unused CSS. `yarn unused-css:prune` deletes the
+confidently-unused rules from the source `.scss` files. See
+[docs/unused-css-check.md](docs/unused-css-check.md).
+
 ### Running E2E Tests
 
 Our e2e test suite can be run on either Firefox or Chrome. Here's how to get started with e2e testing:

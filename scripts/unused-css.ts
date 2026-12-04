@@ -4,19 +4,24 @@
  * The single global stylesheet (`ui/css/index.scss`) is compiled with the same
  * sass options the webpack build uses, then analyzed with PurgeCSS in
  * report-only mode (`rejected`) against every file that can reference class
- * names. Nothing is stripped: the check only reports selectors that could
- * be removed. A committed baseline makes CI fail on *new* unused CSS only.
+ * names. Nothing is stripped: the check only reports selectors that could be
+ * removed, and `prune` deletes the confidently-unused rules from the source
+ * `.scss` files. A committed baseline makes CI fail on *new* unused CSS only.
  *
  * Modes (see package.json):
  * - `check`  compare the current report against the baseline (CI)
  * - `update` regenerate the baseline (refuses to grow without `--allow-grow`)
  * - `report` print the detailed report (top offenders, skipped candidates)
+ * - `prune`  delete the confidently-unused rules from the source `.scss` files
+ *
+ * See docs/unused-css-check.md for the full methodology.
  */
 
 import {
   existsSync,
   readFileSync,
   readdirSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -24,6 +29,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileAsync } from 'sass-embedded';
 import postcss from 'postcss';
+import scssSyntax from 'postcss-scss';
 import { PurgeCSS } from 'purgecss';
 import chalk from 'chalk';
 import {
@@ -207,6 +213,10 @@ function listContentFiles(): string[] {
     files.push(...collectFiles(join(REPO_ROOT, dir), new Set(extensions)));
   }
   return files;
+}
+
+function listAllScssFiles(): string[] {
+  return collectFiles(REPO_ROOT, new Set(['.scss']));
 }
 
 function listTokenScanFiles(): string[] {
@@ -716,6 +726,670 @@ async function report(): Promise<void> {
 
 // --- prune -----------------------------------------------------------------
 
+function lineStartOffsets(text: string): number[] {
+  const offsets = [0];
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === '\n') {
+      offsets.push(index + 1);
+    }
+  }
+  return offsets;
+}
+
+function positionToOffset(
+  offsets: number[],
+  line: number,
+  column: number,
+): number {
+  const lineIndex = Math.min(Math.max(line, 1), offsets.length) - 1;
+  return offsets[lineIndex] + Math.max(column - 1, 0);
+}
+
+/**
+ * Locate the `.scss` rule node that produced a compiled rule. Matches by line
+ * first, then by the closest start column; the round-trip verification after
+ * editing is the authority on whether the right node was removed.
+ */
+function findRuleNodeAtPosition(
+  root: postcss.Root,
+  line: number,
+  column: number,
+): postcss.Rule | null {
+  const matches: { node: postcss.Rule; distance: number }[] = [];
+  root.walkRules((node) => {
+    const start = node.source?.start;
+    if (!start || start.line !== line) {
+      return;
+    }
+    matches.push({ node, distance: Math.abs(start.column - column) });
+  });
+  if (matches.length === 0) {
+    return null;
+  }
+  matches.sort((a, b) => a.distance - b.distance);
+  return matches[0].node;
+}
+
+/** At-rules whose children are plain CSS rules (deleting their last child is safe). */
+const TRANSPARENT_AT_RULES = new Set([
+  'media',
+  'supports',
+  'container',
+  'layer',
+  // `@include` content blocks: rules written inside map back to the call site
+  // itself, so the containment check covers them.
+  'include',
+]);
+
+/**
+ * Names of mixins whose bodies emit CSS rules (some compiled rule maps back
+ * into the mixin body), and the set of mixins whose body is nothing but
+ * `@content` (possibly inside media/supports wrappers) — an `@include` of the
+ * latter with an emptied content block emits nothing and can be removed.
+ */
+function collectMixinFacts(
+  files: string[],
+  rules: RuleRecord[],
+): { emittingNames: Set<string>; contentOnlyNames: Set<string> } {
+  const ruleOriginLinesByFile = new Map<string, Set<number>>();
+  for (const rule of rules) {
+    const lines = ruleOriginLinesByFile.get(rule.file) ?? new Set<number>();
+    lines.add(rule.line);
+    ruleOriginLinesByFile.set(rule.file, lines);
+  }
+  const emittingNames = new Set<string>();
+  const contentOnlyNames = new Set<string>();
+  for (const file of files) {
+    let root: postcss.Root;
+    try {
+      root = scssSyntax.parse(readFileSync(file, 'utf8'), { from: file });
+    } catch {
+      continue;
+    }
+    const originLines = ruleOriginLinesByFile.get(file);
+    root.walkAtRules('mixin', (atRule) => {
+      const start = atRule.source?.start;
+      const end = atRule.source?.end;
+      if (!start || !end) {
+        return;
+      }
+      const name = atRule.params.split('(')[0].trim();
+      if (originLines) {
+        const emits = [...originLines].some(
+          (line) => line >= start.line && line <= end.line,
+        );
+        if (emits) {
+          emittingNames.add(name);
+        }
+      }
+      const isContentOnly = (nodes: postcss.Node[] | undefined): boolean =>
+        (nodes ?? []).every((child) => {
+          if (child.type === 'comment') {
+            return true;
+          }
+          if (child.type === 'atrule') {
+            const childAtRule = child as postcss.AtRule;
+            if (childAtRule.name === 'content') {
+              return true;
+            }
+            if (TRANSPARENT_AT_RULES.has(childAtRule.name)) {
+              return isContentOnly(childAtRule.nodes);
+            }
+          }
+          return false;
+        });
+      if (isContentOnly(atRule.nodes)) {
+        contentOnlyNames.add(name);
+      }
+    });
+  }
+  return { emittingNames, contentOnlyNames };
+}
+
+/** Directive markers inside a node that make deletion unsafe. */
+const UNSAFE_NODE_DIRECTIVE = /@(?:keyframes|font-face|at-root)\b/u;
+
+/**
+ * Map of `@extend` targets (the selector being extended) to the files that
+ * extend them. Deleting a rule that something else `@extend`s would break the
+ * sass compilation, so such nodes are skipped.
+ */
+function collectExtendTargets(files: string[]): Map<string, Set<string>> {
+  const targets = new Map<string, Set<string>>();
+  const extendPattern = /@extend\s+([^;]+);/gu;
+  for (const file of files) {
+    let text: string;
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    for (const match of text.matchAll(extendPattern)) {
+      const target = match[1].trim();
+      if (!target.startsWith('%')) {
+        // Placeholder-only extends cannot keep a deleted class alive.
+        const list = targets.get(target) ?? new Set<string>();
+        list.add(file);
+        targets.set(target, list);
+      }
+    }
+  }
+  return targets;
+}
+
+/**
+ * Delete the confidently-unused rules from the source `.scss` files, then
+ * verify by recompiling: every previously kept selector must still exist in
+ * the recompiled stylesheet. Files that end up without any rules are removed
+ * together with the `@import`/`@use`/`@forward` lines that pull them in.
+ */
+async function prune(): Promise<void> {
+  const analysis = await analyze();
+  printSummary(analysis);
+  const confident = analysis.candidates.filter(
+    (candidate) => !candidate.skipped,
+  );
+  if (confident.length === 0) {
+    console.log(
+      chalk.green('\nNothing to prune — no confidently unused selectors.'),
+    );
+    return;
+  }
+
+  const candidatesByFile = new Map<string, Candidate[]>();
+  for (const candidate of confident) {
+    const list = candidatesByFile.get(candidate.file) ?? [];
+    list.push(candidate);
+    candidatesByFile.set(candidate.file, list);
+  }
+
+  const keptSelectorsBefore = new Set(
+    analysis.rules.flatMap((rule) =>
+      rule.selectorParts.filter((part) => !rule.rejectedParts.includes(part)),
+    ),
+  );
+  const { emittingNames, contentOnlyNames } = collectMixinFacts(
+    listAllScssFiles(),
+    analysis.rules,
+  );
+  const extendTargets = collectExtendTargets(listAllScssFiles());
+
+  const files = [...candidatesByFile.keys()].sort();
+  let deletedNodes = 0;
+  const touchedFiles = new Set<string>();
+  // Original contents of every file this prune touches, so a failed
+  // verification can put the tree back.
+  const originalFileTexts = new Map<string, string>();
+
+  for (const file of files) {
+    const fileCandidates = candidatesByFile.get(file) ?? [];
+    const sourceText = readFileSync(file, 'utf8');
+    let root: postcss.Root;
+    try {
+      root = scssSyntax.parse(sourceText, { from: file });
+    } catch (error) {
+      console.error(
+        chalk.yellow(
+          `Skipping ${relativeToRepo(file)}: cannot parse (${String(error)})`,
+        ),
+      );
+      continue;
+    }
+    const offsets = lineStartOffsets(sourceText);
+
+    // Candidate source nodes, de-duplicated by position.
+    const nodePositions = new Map<
+      string,
+      { line: number; column: number; selectors: Set<string> }
+    >();
+    for (const candidate of fileCandidates) {
+      const key = `${candidate.line}:${candidate.column}`;
+      const existing = nodePositions.get(key);
+      if (existing) {
+        existing.selectors.add(candidate.selector);
+      } else {
+        nodePositions.set(key, {
+          line: candidate.line,
+          column: candidate.column,
+          selectors: new Set([candidate.selector]),
+        });
+      }
+    }
+
+    const rulesInFile = analysis.rules.filter((rule) => rule.file === file);
+    type PlannedNode = { node: postcss.Rule | postcss.AtRule; label: string };
+    const plannedNodes: PlannedNode[] = [];
+    const plannedSet = new Set<postcss.Node>();
+    const skippedNodes: { line: number; reason: string }[] = [];
+
+    for (const { line, column, selectors } of nodePositions.values()) {
+      const node = findRuleNodeAtPosition(root, line, column);
+      const start = node?.source?.start;
+      const end = node?.source?.end;
+      if (!node || !start || !end) {
+        skippedNodes.push({ line, reason: 'source node not found' });
+        continue;
+      }
+      const nodeText = sourceText.slice(
+        positionToOffset(offsets, start.line, start.column),
+        positionToOffset(offsets, end.line, end.column) + 1,
+      );
+      if (nodeText.includes('#{')) {
+        skippedNodes.push({ line, reason: SKIP_REASONS.interpolated });
+        continue;
+      }
+      if (node.selector.trim().startsWith('%')) {
+        skippedNodes.push({ line, reason: 'placeholder selector' });
+        continue;
+      }
+      const { parent } = node;
+      if (
+        parent?.type === 'atrule' &&
+        !TRANSPARENT_AT_RULES.has(parent.name) &&
+        !parent.name.startsWith('mixin')
+      ) {
+        skippedNodes.push({ line, reason: `nested inside @${parent.name}` });
+        continue;
+      }
+      if (UNSAFE_NODE_DIRECTIVE.test(nodeText)) {
+        skippedNodes.push({
+          line,
+          reason: 'contains @keyframes/@font-face/@at-root',
+        });
+        continue;
+      }
+      // Deleting a rule that another rule still `@extend`s breaks compilation.
+      const selectorTexts = [
+        node.selector.trim(),
+        ...node.selector.split(',').map((part) => part.trim()),
+      ];
+      const extendedElsewhere = selectorTexts.some((selectorText) =>
+        [...(extendTargets.get(selectorText) ?? [])].some(
+          (extendingFile) => extendingFile !== file,
+        ),
+      );
+      if (extendedElsewhere) {
+        skippedNodes.push({ line, reason: 'selector is an @extend target' });
+        continue;
+      }
+      // Every compiled rule that maps into this node's line range must be
+      // unused as a whole (no kept selectors may live inside).
+      const innerRules = rulesInFile.filter(
+        (rule) => rule.line >= start.line && rule.line <= end.line,
+      );
+      const usedInnerRule = innerRules.find(
+        (rule) => rule.rejectedParts.length < rule.selectorParts.length,
+      );
+      if (usedInnerRule) {
+        const keptPart = usedInnerRule.selectorParts.find(
+          (part) => !usedInnerRule.rejectedParts.includes(part),
+        );
+        skippedNodes.push({
+          line,
+          reason: `contains kept selector ${keptPart}`,
+        });
+        continue;
+      }
+      // @include of a mixin that emits rules could be needed by other call sites.
+      const includeMatch = /@include\s+([\w.-]+)/u.exec(nodeText);
+      if (includeMatch) {
+        const mixinName = includeMatch[1].split('.').pop() ?? includeMatch[1];
+        if (emittingNames.has(mixinName)) {
+          skippedNodes.push({
+            line,
+            reason: `@include may emit CSS (${mixinName})`,
+          });
+          continue;
+        }
+      }
+      plannedNodes.push({
+        node,
+        label: [...selectors].join(', '),
+      });
+      plannedSet.add(node);
+    }
+
+    // Cascade: when a deletion leaves its parent with no declarations, no
+    // surviving child rules and no child at-rules with a block, the parent
+    // becomes an empty block and is removed as well (recursively). Such
+    // parents never emit CSS themselves, so this cannot remove kept styles.
+    const cascadeQueue: (postcss.Rule | postcss.AtRule)[] = [
+      ...plannedNodes.map(({ node }) => node),
+    ];
+    while (cascadeQueue.length > 0) {
+      const node = cascadeQueue.shift() as postcss.Rule | postcss.AtRule;
+      const { parent } = node;
+      if (
+        (parent?.type !== 'rule' && parent?.type !== 'atrule') ||
+        plannedSet.has(parent)
+      ) {
+        continue;
+      }
+      if (
+        parent.type === 'atrule' &&
+        parent.name === 'include' &&
+        !contentOnlyNames.has(
+          // Namespaced calls (`design-system.screen-lg-min`) resolve to the
+          // plain mixin name.
+          parent.params.split('(')[0].trim().split('.').pop() ?? '',
+        )
+      ) {
+        // A mixin that emits declarations or rules of its own keeps emitting
+        // even with an empty content block.
+        continue;
+      }
+      const hasSurvivingContent = (parent.nodes ?? []).some(
+        (child) =>
+          child !== node &&
+          (child.type === 'decl' ||
+            child.type === 'rule' ||
+            (child.type === 'atrule' &&
+              ((child as postcss.AtRule).nodes?.length ?? 0) > 0)) &&
+          !plannedSet.has(child),
+      );
+      if (!hasSurvivingContent) {
+        const parentLabel =
+          parent.type === 'atrule'
+            ? `@${parent.name} ${parent.params}`.trim()
+            : parent.selector.trim();
+        plannedNodes.push({
+          node: parent,
+          label: `[emptied] ${parentLabel}`,
+        });
+        plannedSet.add(parent);
+        cascadeQueue.push(parent);
+      }
+    }
+
+    // Compute text ranges (extending over whole lines where the node is the
+    // line's only content), then drop nodes nested inside another planned
+    // node: deleting the outermost node removes the nested ones as well, and
+    // the offsets of an outer node would be invalidated by an inner deletion.
+    type Plan = {
+      startOffset: number;
+      endOffset: number;
+      line: number;
+      label: string;
+    };
+    const planned: Plan[] = plannedNodes.map(({ node, label }) => {
+      const start = node.source?.start;
+      const end = node.source?.end;
+      if (!start || !end) {
+        throw new Error(`Missing source positions in ${file}`);
+      }
+      const startOffset = positionToOffset(offsets, start.line, start.column);
+      const endOffset = positionToOffset(offsets, end.line, end.column) + 1;
+      const lineStart = sourceText.lastIndexOf('\n', startOffset - 1) + 1;
+      const nextNewline = sourceText.indexOf('\n', endOffset);
+      const before = sourceText.slice(lineStart, startOffset);
+      const after =
+        nextNewline === -1
+          ? sourceText.slice(endOffset)
+          : sourceText.slice(endOffset, nextNewline);
+      let removalStart = startOffset;
+      let removalEnd = endOffset;
+      if (/^\s*$/u.test(before) && /^\s*$/u.test(after)) {
+        removalStart = lineStart > 0 ? lineStart - 1 : 0;
+        removalEnd = nextNewline === -1 ? sourceText.length : nextNewline + 1;
+      }
+      return {
+        startOffset: removalStart,
+        endOffset: removalEnd,
+        line: start.line,
+        label,
+      };
+    });
+    const contained = new Set<Plan>();
+    for (const outer of planned) {
+      for (const inner of planned) {
+        if (
+          inner !== outer &&
+          inner.startOffset >= outer.startOffset &&
+          inner.endOffset <= outer.endOffset
+        ) {
+          contained.add(inner);
+        }
+      }
+    }
+    const effectivePlans = planned.filter((plan) => !contained.has(plan));
+
+    if (effectivePlans.length === 0) {
+      for (const { line, reason } of skippedNodes) {
+        console.log(
+          chalk.dim(`  ${relativeToRepo(file)}:${line} skipped: ${reason}`),
+        );
+      }
+      continue;
+    }
+
+    // Apply deletions bottom-up so earlier offsets stay valid.
+    effectivePlans.sort((a, b) => b.startOffset - a.startOffset);
+    let edited = sourceText;
+    for (const edit of effectivePlans) {
+      edited = edited.slice(0, edit.startOffset) + edited.slice(edit.endOffset);
+    }
+    // Collapse blank-line runs left behind by the removals (stylelint allows
+    // at most one empty line).
+    edited = edited.replace(/\n{3,}/gu, '\n\n');
+    originalFileTexts.set(file, sourceText);
+    writeFileSync(file, edited);
+    touchedFiles.add(file);
+    deletedNodes += effectivePlans.length;
+
+    for (const { line, reason } of skippedNodes) {
+      console.log(
+        chalk.dim(`  ${relativeToRepo(file)}:${line} skipped: ${reason}`),
+      );
+    }
+    for (const edit of [...effectivePlans].sort((a, b) => a.line - b.line)) {
+      console.log(
+        chalk.green(
+          `  removed ${relativeToRepo(file)}:${edit.line}  ${edit.label}`,
+        ),
+      );
+    }
+  }
+
+  const deletedFiles = removeEmptiedFiles(
+    files,
+    touchedFiles,
+    originalFileTexts,
+  );
+
+  console.log(
+    chalk.green(
+      `\nPruned ${deletedNodes} rule(s) across ${touchedFiles.size} file(s)${
+        deletedFiles.length > 0
+          ? `, deleted ${deletedFiles.length} emptied file(s)`
+          : ''
+      }. Verifying…`,
+    ),
+  );
+
+  let verification: Analysis;
+  try {
+    verification = await analyze();
+  } catch (error) {
+    // The pruned stylesheet no longer compiles (e.g. a dangling import):
+    // put the tree back exactly as it was before pruning.
+    for (const [file, text] of originalFileTexts) {
+      writeFileSync(file, text);
+    }
+    console.error(
+      chalk.red(
+        'Prune verification FAILED: the pruned stylesheet no longer compiles. All changes were reverted.',
+      ),
+    );
+    console.error(
+      chalk.red(String(error instanceof Error ? error.message : error)),
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const selectorsAfter = new Set(
+    verification.rules.flatMap((rule) => rule.selectorParts),
+  );
+  const lostKept = [...keptSelectorsBefore].filter(
+    (selector) => !selectorsAfter.has(selector),
+  );
+  if (lostKept.length > 0) {
+    // Put the tree back exactly as it was before pruning.
+    for (const [file, text] of originalFileTexts) {
+      writeFileSync(file, text);
+    }
+    console.error(
+      chalk.red(
+        `Prune verification FAILED: ${lostKept.length} previously-kept selector(s) no longer exist. All changes were reverted.`,
+      ),
+    );
+    for (const selector of lostKept.slice(0, 20)) {
+      console.error(`  ${selector}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+  const stillConfident = verification.candidates.filter(
+    (candidate) => !candidate.skipped,
+  );
+  console.log(
+    chalk.green(
+      `Verification passed: all previously used selectors intact; ` +
+        `${stillConfident.length} unused selector(s) remain (they stay in the baseline).`,
+    ),
+  );
+  if (deletedFiles.length > 0) {
+    console.log(`Deleted emptied files: ${deletedFiles.join(', ')}`);
+  }
+
+  // Shrink the baseline so the check stays green after the deletion.
+  writeBaseline(currentConfidentKeys(verification));
+  console.log(chalk.green('Baseline regenerated.'));
+}
+
+/**
+ * After pruning, delete `.scss` files that no longer contain any rules and
+ * remove the `@import`/`@use`/`@forward` lines that reference them (including
+ * cascaded barrels that become empty). Returns the deleted files.
+ */
+function removeEmptiedFiles(
+  candidateFiles: string[],
+  touchedFiles: Set<string>,
+  originalFileTexts: Map<string, string>,
+): string[] {
+  const deleted: string[] = [];
+  const allScssFiles = listAllScssFiles().filter((file) => existsSync(file));
+  let queue = [...candidateFiles];
+  while (queue.length > 0) {
+    const nextQueue: string[] = [];
+    for (const file of queue) {
+      if (!existsSync(file)) {
+        continue;
+      }
+      const text = readFileSync(file, 'utf8');
+      let root: postcss.Root;
+      try {
+        root = scssSyntax.parse(text, { from: file });
+      } catch {
+        continue;
+      }
+      let hasContent = false;
+      root.walk((node) => {
+        if (
+          node.type === 'rule' ||
+          node.type === 'decl' ||
+          node.type === 'atrule'
+        ) {
+          hasContent = true;
+        }
+      });
+      if (hasContent) {
+        continue;
+      }
+      // The file is comments/whitespace only: find the imports that resolve
+      // to it while it still exists, delete it, then remove those imports.
+      const importerEdits: {
+        importer: string;
+        kept: string[];
+      }[] = [];
+      for (const importer of allScssFiles) {
+        if (importer === file || !existsSync(importer)) {
+          continue;
+        }
+        const lines = readFileSync(importer, 'utf8').split('\n');
+        const kept = lines.filter((line) => {
+          const importMatch =
+            /^\s*@(?:import|use|forward)\s+['"]([^'"]+)['"]/u.exec(line);
+          if (!importMatch) {
+            return true;
+          }
+          return resolveScssImport(importer, importMatch[1]) !== file;
+        });
+        if (kept.length !== lines.length) {
+          importerEdits.push({ importer, kept });
+        }
+      }
+      originalFileTexts.set(file, readFileSync(file, 'utf8'));
+      rmSync(file);
+      deleted.push(relativeToRepo(file));
+      for (const { importer, kept } of importerEdits) {
+        originalFileTexts.set(
+          importer,
+          originalFileTexts.get(importer) ?? readFileSync(importer, 'utf8'),
+        );
+        writeFileSync(importer, kept.join('\n'));
+        touchedFiles.add(importer);
+        if (
+          !queue.includes(importer) &&
+          !deleted.includes(relativeToRepo(importer))
+        ) {
+          nextQueue.push(importer);
+        }
+      }
+    }
+    queue = nextQueue;
+  }
+  return deleted;
+}
+
+/**
+ * Resolve a sass import/use/forward specifier the way sass-loader's loadPaths
+ * do, including the partial (`_name.scss`) and index conventions.
+ */
+function resolveScssImport(
+  importerPath: string,
+  specifier: string,
+): string | null {
+  const candidates: string[] = [];
+  // Sass resolves every non-URL specifier relative to the importing file
+  // first, then through the load paths.
+  const isUrl =
+    /^[a-z][a-z0-9+.-]*:/iu.test(specifier) || specifier.startsWith('/');
+  const baseDirs = isUrl ? [] : [dirname(importerPath)];
+  const searchDirs = [...baseDirs, ...SASS_OPTIONS.loadPaths];
+  for (const dir of searchDirs) {
+    const withoutExtension = join(dir, specifier);
+    candidates.push(
+      withoutExtension,
+      `${withoutExtension}.scss`,
+      `${withoutExtension}.css`,
+      withoutExtension.replace(/\.scss$/u, ''),
+      join(
+        dirname(withoutExtension),
+        `_${withoutExtension.split('/').pop()}.scss`,
+      ),
+      join(dirname(withoutExtension), `_${withoutExtension.split('/').pop()}`),
+      join(withoutExtension, 'index.scss'),
+      join(withoutExtension, '_index.scss'),
+    );
+  }
+  for (const candidate of candidates) {
+    if (existsSync(candidate) && statSync(candidate).isFile()) {
+      return resolve(candidate);
+    }
+  }
+  return null;
+}
+
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? 'check';
   switch (mode) {
@@ -728,9 +1402,12 @@ async function main(): Promise<void> {
     case 'report':
       await report();
       break;
+    case 'prune':
+      await prune();
+      break;
     default:
       console.error(
-        `Unknown mode: ${mode}. Use one of: check, update, report.`,
+        `Unknown mode: ${mode}. Use one of: check, update, report, prune.`,
       );
       process.exitCode = 1;
   }
