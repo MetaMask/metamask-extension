@@ -1,12 +1,5 @@
 import { SnapCaveatType } from '@metamask/snaps-rpc-methods';
-import {
-  Caip25CaveatType,
-  caip25CaveatBuilder,
-} from '@metamask/chain-agnostic-permission';
-import {
-  getCaveatSpecifications,
-  unrestrictedMethods,
-} from './specifications';
+import { getCaveatSpecifications, unrestrictedMethods } from './specifications';
 
 // Note: This causes Date.now() to return the number 1.
 jest.useFakeTimers().setSystemTime(1);
