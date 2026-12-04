@@ -4709,6 +4709,51 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
+    it('restarts the passkey suppression window when locking again before it elapses', async () => {
+      await withService(async ({ rootMessenger, serviceMessenger }) => {
+        rootMessenger.registerActionHandler(
+          'OnboardingController:getIsSocialLoginFlow',
+          jest.fn().mockReturnValue(false),
+        );
+        rootMessenger.registerActionHandler(
+          'KeyringController:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+        rootMessenger.registerActionHandler(
+          'SubscriptionController:stopAllPolling',
+          jest.fn(),
+        );
+        rootMessenger.registerActionHandler(
+          'AuthenticationController:getState',
+          jest.fn().mockReturnValue({ isSignedIn: false }),
+        );
+        rootMessenger.registerActionHandler(
+          'AppStateController:setPasskeyAutoUnlockSuppressed',
+          jest.fn(),
+        );
+
+        const callSpy = jest.spyOn(serviceMessenger, 'call');
+        const getResetCalls = () =>
+          callSpy.mock.calls.filter(
+            ([action, value]) =>
+              action === 'AppStateController:setPasskeyAutoUnlockSuppressed' &&
+              value === false,
+          );
+        const halfWindow = PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS / 2;
+
+        await rootMessenger.call('LegacyBackgroundApiService:setLocked');
+        jest.advanceTimersByTime(halfWindow);
+        await rootMessenger.call('LegacyBackgroundApiService:setLocked');
+
+        // The first lock's timer would have fired by now if it was not cleared.
+        jest.advanceTimersByTime(halfWindow);
+        expect(getResetCalls()).toHaveLength(0);
+
+        jest.advanceTimersByTime(halfWindow);
+        expect(getResetCalls()).toHaveLength(1);
+      });
+    });
+
     it('signs the user out when they are signed in', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
         rootMessenger.registerActionHandler(
