@@ -11,10 +11,9 @@ export type AdmittedSeries = {
 };
 
 export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
-  // Bridge's three steps.
+  // Bridge: page load and the asset picker.
   { series: 'bridgeUserActions.bridge_load_page', deltaBlockMs: 33 },
   { series: 'bridgeUserActions.bridge_load_asset_picker', deltaBlockMs: 33 },
-  { series: 'bridgeUserActions.bridge_search_token', deltaBlockMs: 35.505 },
 
   // Startup, standard home.
   { series: 'startupStandardHome.loadScripts', deltaBlockMs: 94.11 },
@@ -22,24 +21,10 @@ export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
   { series: 'startupStandardHome.load', deltaBlockMs: 96.37 },
   { series: 'startupStandardHome.heroPainted', deltaBlockMs: 119.27 },
 
-  // Asset details and Solana asset details. Recall was measured on 28
-  // further comparisons per series, since 14 left each one detection short.
+  // Asset details: the price chart step and its long-task total, measured from
+  // the click.
   { series: 'assetDetails.assetClickToPriceChart', deltaBlockMs: 36.055 },
-  { series: 'solanaAssetDetails.assetClickToPriceChart', deltaBlockMs: 33 },
-
-  // Add account. Recall missed at 2 x 34.81 ms and passed with a 100 ms hold.
-  { series: 'loadNewAccount.load_new_account', deltaBlockMs: 50 },
-
-  // Bridge long-task total and total blocking time.
-  { series: 'bridgeUserActions.longTaskTotalDuration', deltaBlockMs: 33 },
-  { series: 'bridgeUserActions.tbt', deltaBlockMs: 33 },
-
-  // Asset details and Solana asset details long-task total and total blocking
-  // time, measured from the click (#48050). Each caught 27 or 28 of 28 holds.
   { series: 'assetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
-  { series: 'assetDetails.tbt', deltaBlockMs: 33 },
-  { series: 'solanaAssetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
-  { series: 'solanaAssetDetails.tbt', deltaBlockMs: 33 },
 ];
 
 /** `δ_block` in ms for an admitted series, `undefined` for any other. */

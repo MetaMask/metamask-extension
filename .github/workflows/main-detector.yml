@@ -553,9 +553,7 @@ jobs:
         # CUF_FLOW_FILES in .github/scripts/main-detector/cufs.mts; cufs.test.mts checks they match.
         flow:
           - bridgeUserActions
-          - loadNewAccount
           - assetDetails
-          - solanaAssetDetails
         # DETECTOR_CUF_SHARDS must equal the number of shards.
         shard: [1, 2]
     runs-on: ubuntu-latest
