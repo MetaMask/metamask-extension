@@ -40,8 +40,7 @@ export const CaveatFactories = Object.freeze({
  *
  * @returns the caveat specifications to construct the PermissionController.
  */
-export const getCaveatSpecifications = ({
-}) => {
+export const getCaveatSpecifications = () => {
   return {
     ...snapsCaveatsSpecifications,
     ...snapsEndowmentCaveatSpecifications,

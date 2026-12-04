@@ -1,9 +1,5 @@
 import type { WalletOptions } from '@metamask/wallet';
-import {
-  getCaveatSpecifications,
-  getPermissionSpecifications,
-  unrestrictedMethods,
-} from '../../controllers/permissions';
+import { getCaveatSpecifications, unrestrictedMethods } from '../../controllers/permissions';
 import { getSnapPermissionSpecifications } from '../../controllers/permissions/snaps/specifications';
 import { PermissionControllerInitMessenger } from '../messengers/permission-controller-messenger';
 
@@ -16,10 +12,7 @@ export function getPermissionControllerInstanceOptions(
 ): PermissionControllerInstanceOptions {
   return {
     caveatSpecifications: getCaveatSpecifications(),
-    permissionSpecifications: {
-      ...getPermissionSpecifications(),
-      ...getSnapPermissionSpecifications(messenger),
-    },
+    permissionSpecifications: getSnapPermissionSpecifications(messenger),
     unrestrictedMethods,
   };
 }
