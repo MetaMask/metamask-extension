@@ -2129,6 +2129,105 @@ describe('useTransactionCustomAmount', () => {
       expect(result.current.isAmountPending).toBe(true);
     });
 
+    describe('raw percentage presets after a Max quote', () => {
+      const mockCommittedAmountUsd = (amountUsd: string) =>
+        jest
+          .mocked(
+            useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken,
+          )
+          .mockReturnValue({
+            amountUsd,
+            skipIfBalance: false,
+          } as ReturnType<
+            typeof useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken
+          >);
+
+      const runMaxQuotedDeposit = (balance: string, balanceRaw: string) =>
+        runHook({
+          isMaxAmount: true,
+          payTokenBalanceRaw: balanceRaw,
+          payTokenBalanceUsd: Number(balance),
+          payTokenDecimals: 6,
+          requiredTokens: [{ amountUsd: balance }],
+          tokenFiatRate: 1,
+          transactionMeta: moneyAccountDepositMeta,
+        });
+
+      // The field shows the preset rounded down to cents while the raw
+      // percentage is committed, so these land in different cents.
+      // @ts-expect-error This is missing from the Mocha type definitions
+      it.each([
+        ['1.234023', '1234023', 50, '0.61', '0.617011'],
+        ['1.11098', '1110980', 50, '0.55', '0.55549'],
+        ['1.256555', '1256555', 50, '0.62', '0.628277'],
+        ['1.234023', '1234023', 25, '0.3', '0.308505'],
+        ['1.234023', '1234023', 75, '0.92', '0.925517'],
+        ['1.234023', '1234023', 10, '0.12', '0.123402'],
+      ])(
+        'clears pending once the %s balance %i%% preset is committed',
+        (
+          balance: string,
+          balanceRaw: string,
+          percentage: number,
+          displayed: string,
+          committed: string,
+        ) => {
+          const { result, rerender } = runMaxQuotedDeposit(balance, balanceRaw);
+
+          act(() => {
+            result.current.updatePendingAmountPercentage(percentage);
+          });
+
+          expect(result.current.amountFiat).toBe(displayed);
+          expect(result.current.isAmountPending).toBe(true);
+
+          mockCommittedAmountUsd(committed);
+          rerender();
+
+          expect(result.current.isAmountPending).toBe(false);
+        },
+      );
+
+      it('keeps a raw preset pending while the Max quote is still committed', () => {
+        const { result, rerender } = runMaxQuotedDeposit('1.234023', '1234023');
+
+        act(() => {
+          result.current.updatePendingAmountPercentage(50);
+        });
+
+        mockCommittedAmountUsd('1.234023');
+        rerender();
+
+        expect(result.current.isAmountPending).toBe(true);
+      });
+
+      it('compares a typed amount after a raw preset against the field', () => {
+        const { result, rerender } = runMaxQuotedDeposit('1.234023', '1234023');
+
+        act(() => {
+          result.current.updatePendingAmountPercentage(50);
+        });
+        mockCommittedAmountUsd('0.617011');
+        rerender();
+
+        act(() => {
+          result.current.updatePendingAmount('0.5');
+        });
+
+        expect(result.current.isAmountPending).toBe(true);
+
+        mockCommittedAmountUsd('0.617011');
+        rerender();
+
+        expect(result.current.isAmountPending).toBe(true);
+
+        mockCommittedAmountUsd('0.5');
+        rerender();
+
+        expect(result.current.isAmountPending).toBe(false);
+      });
+    });
+
     it('prefers live funding-account balanceRaw over a stale payToken snapshot', () => {
       const updateTokenAmountMock = jest.fn();
       const { result } = runHook({
