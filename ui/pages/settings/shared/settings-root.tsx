@@ -15,43 +15,33 @@ import {
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { transitionForward } from '../../../components/ui/transition';
-import { SETTINGS_ROOT_SECTIONS, SETTINGS_TABS } from '../settings-registry';
-
-type RootListItem = {
-  id: string;
-  path: string;
-  iconName: IconName;
-  labelKey: string;
-};
+import {
+  SETTINGS_ROOT_SECTIONS,
+  type SETTINGS_TABS,
+} from '../settings-registry';
 
 type SettingsRootProps = {
+  tabs: typeof SETTINGS_TABS;
   /** Called before navigating. Return `true` to prevent navigation. */
   onBeforeNavigate?: (path: string) => boolean | void;
 };
 
-export const SettingsRoot = ({ onBeforeNavigate }: SettingsRootProps) => {
+export const SettingsRoot = ({ tabs, onBeforeNavigate }: SettingsRootProps) => {
   const t = useI18nContext();
   const navigate = useNavigate();
 
   const groupedItems = useMemo(() => {
-    const rootItems: RootListItem[] = SETTINGS_TABS.map((item) => ({
-      id: item.id,
-      path: item.path,
-      iconName: item.iconName,
-      labelKey: item.labelKey,
-    }));
-
     return SETTINGS_ROOT_SECTIONS.map(({ titleKeys, paths }) => ({
       titleKeys,
-      items: rootItems.filter((item) => paths.includes(item.path)),
+      items: tabs.filter((item) => paths.includes(item.path)),
     })).filter(({ items }) => items.length > 0);
-  }, []);
+  }, [tabs]);
 
-  const handleSelectItem = (item: RootListItem) => {
-    if (onBeforeNavigate?.(item.path) === true) {
+  const handleSelectItem = (path: string) => {
+    if (onBeforeNavigate?.(path) === true) {
       return;
     }
-    transitionForward(() => navigate(item.path));
+    transitionForward(() => navigate(path));
   };
 
   return (
@@ -80,7 +70,7 @@ export const SettingsRoot = ({ onBeforeNavigate }: SettingsRootProps) => {
                   key={item.id}
                   type="button"
                   className="w-full border-0 bg-transparent p-0 text-left text-inherit cursor-pointer hover:bg-background-default-hover"
-                  onClick={() => handleSelectItem(item)}
+                  onClick={() => handleSelectItem(item.path)}
                   data-testid={`settings-root-item-${item.id}`}
                 >
                   <Box
