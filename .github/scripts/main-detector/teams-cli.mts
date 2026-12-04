@@ -7,9 +7,9 @@
  * This is only a nicety on top of the ping, so it never fails: any problem
  * becomes a warning and fewer or no teams.
  */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
+import { ghApi } from '../shared/gh-api.mts';
 import { REPOSITORY } from './build-source.mts';
 import {
   parseSlackGroups,
@@ -22,20 +22,16 @@ import {
 const TOPOLOGY_URL =
   'https://api.github.com/repos/MetaMask/MetaMask-planning/contents/topology.json';
 
-function gh(path: string, jq: string): string[] {
-  const out = execFileSync('gh', ['api', path, '--jq', jq], {
-    encoding: 'utf8',
-  });
-  return JSON.parse(out) as string[];
-}
+const ghList = (path: string, jq: string) =>
+  JSON.parse(ghApi(path, { jq })) as string[];
 
 function labelsInRange(baseSha: string, headSha: string): string[] {
-  const shas = gh(
+  const shas = ghList(
     `repos/${REPOSITORY}/compare/${baseSha}...${headSha}?per_page=100`,
     '[.commits[].sha]',
   );
   return shas.flatMap((sha) =>
-    gh(`repos/${REPOSITORY}/commits/${sha}/pulls`, '[.[].labels[].name]'),
+    ghList(`repos/${REPOSITORY}/commits/${sha}/pulls`, '[.[].labels[].name]'),
   );
 }
 

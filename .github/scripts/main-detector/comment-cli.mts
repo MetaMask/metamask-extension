@@ -91,7 +91,6 @@ async function main(): Promise<void> {
       day: earlier?.day ?? new Date().toISOString().slice(0, 10),
       count: earlier?.count ?? 1,
     },
-    mergeBase: base,
     result,
     ...(result
       ? {}

@@ -2,17 +2,17 @@
  * Usage: COMMENT_BODY=... node .github/scripts/main-detector/pr-gate-cli.mts --pr N --comment-id ID --actor LOGIN
  *          --run-url URL [--github-output FILE]
  * Decides whether a `@metamaskbot performance-test` comment starts a run. It
- * reacts to the comment, checks the commenter's permission and the pull
- * request, finds the head and its merge base, and posts a "running" comment.
+ * checks the commenter's permission and the pull request, finds the head and
+ * its merge base, posts a "running" comment and reacts with a thumbs up.
  * Outputs: run, head_sha, base_sha. Needs `gh`, with GH_TOKEN allowed to
  * comment on pull requests.
  */
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
+import { ghApi } from '../shared/gh-api.mts';
 import { REPOSITORY } from './build-source.mts';
 import {
   findBotComment,
-  gh,
   postComment,
   react,
   upsertComment,
@@ -68,26 +68,23 @@ async function main(): Promise<void> {
     return;
   }
 
-  const permission = gh([
-    'api',
+  const permission = ghApi(
     `repos/${repository}/collaborators/${actor}/permission`,
-    '--jq',
-    '.permission',
-  ]);
+    {
+      jq: '.permission',
+    },
+  ).trim();
   const pull = JSON.parse(
-    gh([
-      'api',
-      `repos/${repository}/pulls/${pr}`,
-      '--jq',
-      '{state, head: .head.sha, headRepo: .head.repo.full_name, baseRef: .base.ref}',
-    ]),
+    ghApi(`repos/${repository}/pulls/${pr}`, {
+      jq: '{state, head: .head.sha, headRepo: .head.repo.full_name, baseRef: .base.ref}',
+    }),
   );
-  const mergeBase = gh([
-    'api',
+  const mergeBase = ghApi(
     `repos/${repository}/compare/${pull.baseRef}...${pull.head}`,
-    '--jq',
-    '.merge_base_commit.sha',
-  ]);
+    {
+      jq: '.merge_base_commit.sha',
+    },
+  ).trim();
 
   const existing = findBotComment(repository, pr);
   const today = new Date().toISOString().slice(0, 10);

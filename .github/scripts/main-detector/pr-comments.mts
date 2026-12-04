@@ -1,20 +1,12 @@
 /**
- * Reads and writes the performance test comment on a pull request through
- * the `gh` CLI. The comment is the bot's own, found by its marker.
+ * Reads and writes the performance test comment on a pull request. The
+ * comment is the bot's own, found by its marker.
  */
-import { execFileSync } from 'node:child_process';
+import { ghApi } from '../shared/gh-api.mts';
 
 // The author of comments made with the workflow's GITHUB_TOKEN. Only these are
 // updated, so a pasted marker in someone else's comment is never overwritten.
 const BOT = 'github-actions[bot]';
-
-function gh(args: string[], input?: unknown): string {
-  return execFileSync('gh', args, {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    input: input === undefined ? undefined : JSON.stringify(input),
-  }).trim();
-}
 
 export type BotComment = { id: number; body: string };
 
@@ -27,18 +19,26 @@ export function findBotComment(
   repository: string,
   pr: string,
 ): BotComment | undefined {
-  const text = gh([
-    'api',
-    '--paginate',
-    `repos/${repository}/issues/${pr}/comments?per_page=100`,
-    '--jq',
-    `.[] | select(.user.login == "${BOT}" and (.body | contains("<!-- performance-test "))) | {id, body}`,
-  ]);
+  const text = ghApi(`repos/${repository}/issues/${pr}/comments?per_page=100`, {
+    paginate: true,
+    jq: `.[] | select(.user.login == "${BOT}" and (.body | contains("<!-- performance-test "))) | {id, body}`,
+  });
   const comments = text
     .split('\n')
     .filter(Boolean)
     .map((line) => JSON.parse(line) as BotComment);
   return comments.at(-1);
+}
+
+export function postComment(
+  repository: string,
+  pr: string,
+  body: string,
+): void {
+  ghApi(`repos/${repository}/issues/${pr}/comments`, {
+    method: 'POST',
+    body: { body },
+  });
 }
 
 /**
@@ -55,38 +55,13 @@ export function upsertComment(
 ): void {
   const existing = findBotComment(repository, pr);
   if (existing) {
-    gh(
-      [
-        'api',
-        '--method',
-        'PATCH',
-        `repos/${repository}/issues/comments/${existing.id}`,
-        '--input',
-        '-',
-      ],
-      { body },
-    );
+    ghApi(`repos/${repository}/issues/comments/${existing.id}`, {
+      method: 'PATCH',
+      body: { body },
+    });
   } else {
     postComment(repository, pr, body);
   }
-}
-
-export function postComment(
-  repository: string,
-  pr: string,
-  body: string,
-): void {
-  gh(
-    [
-      'api',
-      '--method',
-      'POST',
-      `repos/${repository}/issues/${pr}/comments`,
-      '--input',
-      '-',
-    ],
-    { body },
-  );
 }
 
 export function react(
@@ -94,14 +69,8 @@ export function react(
   commentId: string,
   content: string,
 ): void {
-  gh([
-    'api',
-    '--method',
-    'POST',
-    `repos/${repository}/issues/comments/${commentId}/reactions`,
-    '-f',
-    `content=${content}`,
-  ]);
+  ghApi(`repos/${repository}/issues/comments/${commentId}/reactions`, {
+    method: 'POST',
+    body: { content },
+  });
 }
-
-export { gh };

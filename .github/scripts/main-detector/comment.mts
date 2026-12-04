@@ -20,8 +20,6 @@ export type CommentInput = {
   repository: string;
   runUrl: string;
   marker: Omit<Marker, 'status'>;
-  // The pull request's merge base with main; the base measured may be older.
-  mergeBase: string;
   // Present when the run produced a result; otherwise `outcome` and `note`
   // say why not. A final outcome (identical builds) is not retried.
   result?: ResultFile;
@@ -132,9 +130,9 @@ export function buildPullRequestComment(input: CommentInput): string {
   const { icon, text } = headlineOf(result);
   const sections = resultSections(result);
   const baseNote =
-    plan.baseSha === input.mergeBase
+    plan.baseSha === base
       ? 'the `main` commit this pull request last merged'
-      : `the nearest build before the \`main\` commit this pull request last merged (${shortSha(input.mergeBase)})`;
+      : `the nearest build before the \`main\` commit this pull request last merged (${shortSha(base)})`;
 
   const lines = [
     marker('done'),

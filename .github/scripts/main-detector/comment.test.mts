@@ -63,7 +63,6 @@ const build = (
     repository: 'MetaMask/metamask-extension',
     runUrl: 'https://github.com/MetaMask/metamask-extension/actions/runs/1',
     marker: { head, base, day: '2026-12-04', count: 1 },
-    mergeBase: base,
     result: {
       plan: {
         headSha: head,
@@ -145,8 +144,7 @@ describe('buildPullRequestComment', () => {
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
-      marker: { head, base, day: '2026-12-04', count: 1 },
-      mergeBase: 'c'.repeat(40),
+      marker: { head, base: 'c'.repeat(40), day: '2026-12-04', count: 1 },
       result: {
         plan: {
           headSha: head,
@@ -170,7 +168,6 @@ describe('buildPullRequestComment', () => {
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
       marker: { head, base, day: '2026-12-04', count: 1 },
-      mergeBase: base,
       note: 'No build for the head yet.',
     });
 
