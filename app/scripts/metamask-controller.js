@@ -21,7 +21,6 @@ import { nanoid } from 'nanoid';
 import { Messenger } from '@metamask/messenger';
 import {
   MethodNames,
-  PermissionDoesNotExistError,
   PermissionsRequestNotFoundError,
   SubjectType,
   createPermissionMiddleware,

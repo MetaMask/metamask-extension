@@ -203,7 +203,6 @@ import {
   PermissionControllerRevokePermissionsAction,
   PermissionControllerUpdateCaveatAction,
   PermissionControllerUpdatePermissionsByCaveatAction,
-  PermissionDoesNotExistError,
   PermissionSpecificationConstraint,
   PermissionsRequest,
   PermissionsRequestNotFoundError,
@@ -5141,21 +5140,12 @@ export class LegacyBackgroundApiService {
    * @returns The CAIP-25 caveat, or `undefined` if it does not exist.
    */
   #getCaip25Caveat(origin: string): { value: Caip25CaveatValue } | undefined {
-    try {
-      return this.#messenger.call(
-        'PermissionController:getCaveat',
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      ) as { value: Caip25CaveatValue } | undefined;
-    } catch (err) {
-      // suppress expected error in case that the origin
-      // does not have the target permission yet
-      if (err instanceof PermissionDoesNotExistError) {
-        return undefined;
-      }
-      throw err;
-    }
+    return this.#messenger.call(
+      'PermissionController:getCaveat',
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    ) as { value: Caip25CaveatValue } | undefined;
   }
 
   /**
