@@ -7791,11 +7791,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/client-mcp-core@npm:0.16.0":
-  version: 0.16.0
-  resolution: "@metamask/client-mcp-core@npm:0.16.0"
+"@metamask/client-mcp-core@npm:0.16.1":
+  version: 0.16.1
+  resolution: "@metamask/client-mcp-core@npm:0.16.1"
   dependencies:
-    "@metamask/device-mcp": "npm:^0.9.0"
+    "@metamask/device-mcp": "npm:^0.10.0"
     cosmiconfig: "npm:^9.0.0"
     express: "npm:^5.2.1"
     zod: "npm:^4.4.3"
@@ -7804,7 +7804,7 @@ __metadata:
     playwright: ^1.49.0
   bin:
     mm: ./dist/cli/mm.cjs
-  checksum: 10/ab1d649d7c59588ca60f665a21b2dcf97338fabeb1ef06b253b07c6c0c6e0517706e7cf1bdd9d8b92b8ea1fb0d691e62af0e1a81f3cdc004239761f6e9365e39
+  checksum: 10/ad45b9a696350fc0ec384ac42e6605403291d626474d0d51232e7b7e60b9ff898f8376ec2fc884e566de45fbffbe03596c2b71d77052b6adaf58c83fa227f37e
   languageName: node
   linkType: hard
 
@@ -8036,15 +8036,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/device-mcp@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@metamask/device-mcp@npm:0.9.0"
+"@metamask/device-mcp@npm:^0.10.0":
+  version: 0.10.0
+  resolution: "@metamask/device-mcp@npm:0.10.0"
   dependencies:
     "@modelcontextprotocol/sdk": "npm:^1.32.0"
     zod: "npm:^4.6.6"
   bin:
     device-mcp: ./dist/cli/device-mcp.mjs
-  checksum: 10/edffb339e331a1b2f7ad175ca24d277dfc08e75d4f7e7dcf14a1c72ab0abb659783e4025b72934386af135d0b9cbaabaa2ba2962336f0b646b29a29d51b5bdf5
+  checksum: 10/6e028567cb1d63d0777be410cf6f31838d5a645bf1c53d738ef895b105bd47abf361350625d7a93dba374c8a27b62546838e571d2a890ad1eb27a749d0bc015e
   languageName: node
   linkType: hard
 
@@ -34821,7 +34821,7 @@ __metadata:
     "@metamask/chomp-api-service": "npm:^7.1.0"
     "@metamask/claims-controller": "npm:^1.1.0"
     "@metamask/client-controller": "npm:^2.0.0"
-    "@metamask/client-mcp-core": "npm:0.16.0"
+    "@metamask/client-mcp-core": "npm:0.16.1"
     "@metamask/client-utils": "npm:^3.4.1"
     "@metamask/compliance-controller": "npm:^3.0.0"
     "@metamask/config-registry-controller": "npm:^6.0.0"
