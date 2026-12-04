@@ -2059,10 +2059,6 @@
     "message": "Actif",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "Swap",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "URL de l’explorateur de blocs"
   },
@@ -3848,10 +3844,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Bénéficiez de transactions plus rapides, de frais de réseau réduits et d’une sécurité renforcée sur les réseaux pris en charge."
-  },
-  "enableToken": {
-    "message": "activer $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Activé"
@@ -11721,45 +11713,14 @@
   "swapDirectContract": {
     "message": "Contrat direct"
   },
-  "swapEditLimit": {
-    "message": "Modifier la limite"
-  },
-  "swapEnableDescription": {
-    "message": "Cette information est nécessaire et autorise MetaMask à effectuer le swap de vos $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Ce sera $1 pour le swap",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Erreur lors de la récupération des cotations"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask ne tire aucun profit des frais de réseau. Ces frais sont des estimations et peuvent changer en fonction de l’activité du réseau et de la complexité de la transaction. En savoir plus $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "ici",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Payé par MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "Ces frais de réseau sont pris en charge par MetaMask, vous pouvez donc effectuer des transactions sans avoir de $1 sur votre compte."
-  },
-  "swapIncludesMMFee": {
-    "message": "Comprend des frais MetaMask à hauteur de $1 %.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Des frais de $1 % sont automatiquement ajoutés à ce devis. Ces frais vous sont facturés en échange d'une licence d'utilisation du logiciel d'agrégation d'informations sur les fournisseurs de liquidités de MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 cotations.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Aucune cotation disponible"
@@ -11867,9 +11828,6 @@
   },
   "terms": {
     "message": "Conditions d’utilisation"
-  },
-  "termsOfService": {
-    "message": "Conditions de service"
   },
   "termsOfUseAgree": {
     "message": "J’accepte"
@@ -12019,9 +11977,6 @@
   },
   "transactionDataFunction": {
     "message": "Fonction"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Frais de réseau estimés"
   },
   "transactionError": {
     "message": "Erreur de transaction. Une exception a été rencontrée dans l’exécution du code du contrat."
@@ -12382,10 +12337,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Afficher sur l’explorateur de blocs"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Afficher $1 à $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Afficher $1 sur Etherscan",

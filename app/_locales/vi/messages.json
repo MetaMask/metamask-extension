@@ -2059,10 +2059,6 @@
     "message": "Tài sản",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "Hoán đổi",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "URL của Trình khám phá khối"
   },
@@ -3848,10 +3844,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Mở khóa giao dịch nhanh hơn, phí mạng thấp hơn và bảo mật nâng cao trên các mạng được hỗ trợ."
-  },
-  "enableToken": {
-    "message": "bật $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Đã bật"
@@ -11735,45 +11727,14 @@
   "swapDirectContract": {
     "message": "Hợp đồng trực tiếp"
   },
-  "swapEditLimit": {
-    "message": "Sửa hạn mức"
-  },
-  "swapEnableDescription": {
-    "message": "Thao tác này là bắt buộc và cấp cho MetaMask quyền hoán đổi $1 của bạn.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Điều này sẽ $1 để hoán đổi",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Lỗi tìm nạp báo giá"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask không kiếm tiền từ phí mạng. Các khoản phí này là ước tính và có thể thay đổi dựa trên lưu lượng của mạng và độ phức tạp của giao dịch. Tìm hiểu thêm $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "tại đây",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Được thanh toán bởi MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "Phí mạng này do MetaMask chi trả, vì vậy bạn có thể giao dịch mà không cần có $1 trong tài khoản."
-  },
-  "swapIncludesMMFee": {
-    "message": "Bao gồm $1% phí của MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Khoản phí $1% sẽ tự động được tính vào báo giá này. Bạn trả tiền để đổi lấy giấy phép sử dụng phần mềm tổng hợp thông tin từ nhà cung cấp thanh khoản của MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 báo giá.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Không có báo giá"
@@ -11881,9 +11842,6 @@
   },
   "terms": {
     "message": "Điều khoản sử dụng"
-  },
-  "termsOfService": {
-    "message": "Điều khoản dịch vụ"
   },
   "termsOfUseAgree": {
     "message": "Đồng ý"
@@ -12033,9 +11991,6 @@
   },
   "transactionDataFunction": {
     "message": "Chức năng"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Phí mạng ước tính"
   },
   "transactionError": {
     "message": "Lỗi giao dịch. Đã xảy ra ngoại lệ trong mã hợp đồng."
@@ -12396,10 +12351,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Xem trên trình khám phá khối"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Xem $1 tại $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Xem $1 trên Etherscan",

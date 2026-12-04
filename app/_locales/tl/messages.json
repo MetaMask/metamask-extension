@@ -2059,10 +2059,6 @@
     "message": "Asset",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "Swap",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "URL ng block explorer"
   },
@@ -3848,10 +3844,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "I-unlock ang mas mabilis na transaksyon, mas mababang bayad sa network, at dagdag na seguridad sa mga suportadong network."
-  },
-  "enableToken": {
-    "message": "paganahin ang $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Pinagana"
@@ -11721,45 +11713,14 @@
   "swapDirectContract": {
     "message": "Direktang kontrata"
   },
-  "swapEditLimit": {
-    "message": "I-edit ang limitasyon"
-  },
-  "swapEnableDescription": {
-    "message": "Kinakailangan ito at nagbibigay ito ng pahintulot sa MetaMask na i-swap ang iyong $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Ito ay $1 para sa pag-swap",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Nagka-error sa pagkuha ng mga quote"
-  },
-  "swapGasFeesExplanation": {
-    "message": "Hindi kumikita ang MetaMask mula sa mga bayad sa network. Ang mga bayarin na ito ay pagtatantiya at maaaring mabago batay sa kung gaano kaabala ang network at kung gaano kakumplikado ang transaksyon. Alamin pa ang $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "dito",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Binayaran ng MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "MetaMask ang nagbabayad sa network na ito, kaya puwede kang makipagtransaksyon kahit wala kang $1 sa account mo."
-  },
-  "swapIncludesMMFee": {
-    "message": "Kabilang ang $1% na bayad sa MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Ang bayad na $1% ay awtomatikong isinasali sa quote na ito. Babayaran mo ito bilang kapalit ng isang lisensya para gamitin ang software ng pagsasama-sama ng impormasyon ng tagapagbigay ng liquidity ng MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 quote.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Walang available na quote"
@@ -11867,9 +11828,6 @@
   },
   "terms": {
     "message": "Mga Tuntunin ng Paggamit"
-  },
-  "termsOfService": {
-    "message": "Mga Tuntunin ng serbisyo"
   },
   "termsOfUseAgree": {
     "message": "Sumang-ayon"
@@ -12019,9 +11977,6 @@
   },
   "transactionDataFunction": {
     "message": "Tungkulin"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Tinatayang bayarin sa network"
   },
   "transactionError": {
     "message": "Error sa transaksyon. Nagkaroon ng exception sa code ng kontrata."
@@ -12382,10 +12337,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Tingnan sa block explorer"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Tingnan ang $1 sa $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Tingnan ang $1 sa Etherscan",
