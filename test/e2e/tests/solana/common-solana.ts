@@ -15,6 +15,12 @@ import {
   priceV3Spot,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
+import {
+  SOLANA_USDC,
+  TOKEN_ACCOUNT_LAMPORTS,
+  TOKEN_ACCOUNT_SIZE,
+  toRawTokenAmount,
+} from './fixtures/spl-tokens';
 /**
  * Holds the actual transaction signature captured from sendTransaction.
  * Shared between mock functions so that getSignaturesForAddress and
@@ -262,7 +268,7 @@ export const commonSolanaTxFailedDetailsFixture = {
     '3dcsK2iXLKHqb5v3bboQvvd7LScajnXENhhxeje2tn3cgQ9e4YJZc7h5QFRypTmYwccAzy4DUskt6R9mXib3Tu1D',
 };
 
-async function readResponseJsonFile(fileName: string): Promise<object> {
+export async function readResponseJsonFile(fileName: string): Promise<object> {
   try {
     const fileContents = await fs.readFile(
       `test/e2e/tests/solana/mocks/${fileName}`,
@@ -1691,21 +1697,28 @@ export async function mockGetAccountInfoDevnet(mockServer: Mockttp) {
  *
  * @param mockServer - Mockttp server.
  * @param quotes - Quote payloads returned by both endpoints.
+ * @param query - Optional query parameters a request must carry to be served,
+ * e.g. `{ destTokenAddress }`. Register narrower rules first: Mockttp serves
+ * the first matching `.always()` rule.
  */
-async function mockBridgeQuotes(
+export async function mockBridgeQuotes(
   mockServer: Mockttp,
   quotes: unknown[],
+  query: Record<string, string> = {},
 ): Promise<MockedEndpoint[]> {
+  const forQuoteRequest = (url: RegExp) => {
+    const rule = mockServer.forGet(url);
+    return Object.keys(query).length ? rule.withQuery(query) : rule;
+  };
+
   return [
-    await mockServer
-      .forGet(BRIDGE_GET_QUOTE_API)
+    await forQuoteRequest(BRIDGE_GET_QUOTE_API)
       .always()
       .thenCallback(() => ({
         statusCode: 200,
         json: quotes,
       })),
-    await mockServer
-      .forGet(BRIDGE_GET_QUOTE_STREAM_API)
+    await forQuoteRequest(BRIDGE_GET_QUOTE_STREAM_API)
       .always()
       .thenStream(
         200,
@@ -1728,11 +1741,13 @@ export async function mockNoQuotesAvailable(
  *
  * @param mockServer - Mockttp server used to register the quote endpoints.
  * @param amounts - Optional raw token amounts for a customized swap response.
+ * @param query - Optional query parameters a request must carry to be served.
  * @returns The mocked REST and streaming bridge quote endpoints.
  */
 export async function mockQuoteFromUSDCtoSOL(
   mockServer: Mockttp,
   amounts?: UsdcToSolSwapAmounts,
+  query: Record<string, string> = {},
 ): Promise<MockedEndpoint[]> {
   const quoteUsdcToSol = (await readResponseJsonFile(
     'quoteUsdcToSol.json',
@@ -1751,14 +1766,15 @@ export async function mockQuoteFromUSDCtoSOL(
     });
   }
 
-  return mockBridgeQuotes(mockServer, quoteUsdcToSol);
+  return mockBridgeQuotes(mockServer, quoteUsdcToSol, query);
 }
 
 export async function mockQuoteFromSoltoUSDC(
   mockServer: Mockttp,
+  query: Record<string, string> = {},
 ): Promise<MockedEndpoint[]> {
   const quoteSolToUsdc = await readResponseJsonFile('quoteSolToUsdc.json');
-  return mockBridgeQuotes(mockServer, quoteSolToUsdc as unknown[]);
+  return mockBridgeQuotes(mockServer, quoteSolToUsdc as unknown[], query);
 }
 
 export async function mockGetMultipleAccounts(mockServer: Mockttp) {
@@ -1865,7 +1881,7 @@ export async function mockPriceApiSpotPriceSwap(mockServer: Mockttp) {
     });
 }
 
-const SOLANA_BRIDGE_TOKENS = [
+export const SOLANA_BRIDGE_TOKENS = [
   {
     address: '0x0000000000000000000000000000000000000000',
     chainId: 1151111081099710,
@@ -2391,4 +2407,420 @@ export function buildSolanaTestSpecificMock(options: SolanaMockOptions = {}) {
     }
     return mockList;
   };
+}
+
+// Static Solana JSON-RPC builders for read-only flows that do not start a
+// local `solana-test-validator`. They are composed by
+// `mockStaticSolanaBlockchainCalls` in `fixtures/with-solana-fixtures.ts`.
+
+/** Token account as served by the static `getTokenAccountsByOwner` mock. */
+export type SolanaStaticTokenAccount = {
+  /** UI amount, e.g. `"12.5"`. */
+  amount: string;
+  decimals: number;
+  mint: string;
+  owner: string;
+  pubkey: string;
+};
+
+type SolanaRpcRequest = { id?: number | string; params?: unknown[] };
+
+const SOLANA_RPC_ANY_NETWORK_REGEX =
+  /^https:\/\/solana-(mainnet|devnet)\.infura\.io\/v3\/.*/u;
+const STATIC_RPC_CONTEXT = { apiVersion: '2.2.14', slot: 343229969 };
+const STATIC_BLOCKHASH = '6E9FiVcuvavWyKTfYC7N9ezJWkNgJVQsroDTHvqApncg';
+const STATIC_LAST_VALID_BLOCK_HEIGHT = 341034515;
+const STATIC_NETWORK_FEE_LAMPORTS = 5000;
+/**
+ * Swap transactions are versioned (V0) and reference address lookup tables
+ * with up to 247 entries. Any account lookup returns a table that large.
+ */
+const ADDRESS_LOOKUP_TABLE_SIZE = 247;
+/** Signature returned for any broadcast transaction. */
+const BROADCAST_SIGNATURE =
+  '3dcsK2iXLKHqb5v3bboQvvd7LScajnXENhhxeje2tn3cgQ9e4YJZc7h5QFRypTmYwccAzy4DUskt6R9mXib3Tu1D';
+
+/**
+ * Registers an `.always()` JSON-RPC rule on the Solana provider URLs, so it
+ * keeps answering the Snap's repeated polling.
+ *
+ * @param mockServer - The mockttp server instance.
+ * @param method - JSON-RPC method to answer.
+ * @param getResult - Builds the `result` payload from the request.
+ * @returns The registered mocked endpoint.
+ */
+async function mockSolanaRpcMethod(
+  mockServer: Mockttp,
+  method: string,
+  getResult: (body: SolanaRpcRequest, rawBody: string) => unknown,
+): Promise<MockedEndpoint> {
+  return await mockServer
+    .forPost(SOLANA_RPC_ANY_NETWORK_REGEX)
+    .withJsonBodyIncluding({ method })
+    .always()
+    .thenCallback(async (request) => {
+      const rawBody = (await request.body.getText()) ?? '{}';
+      const body = JSON.parse(rawBody) as SolanaRpcRequest;
+      return {
+        statusCode: 200,
+        json: {
+          id: body.id ?? '1337',
+          jsonrpc: '2.0',
+          result: getResult(body, rawBody),
+        },
+      };
+    });
+}
+
+function toTokenAmount({ amount, decimals }: SolanaStaticTokenAccount) {
+  return {
+    amount: toRawTokenAmount(amount, decimals).toString(),
+    decimals,
+    uiAmount: Number(amount),
+    uiAmountString: amount,
+  };
+}
+
+/** Builds an address lookup table account holding deterministic dummy addresses. */
+function buildAddressLookupTableAccount() {
+  const addresses = Array.from(
+    { length: ADDRESS_LOOKUP_TABLE_SIZE },
+    (_, i) => {
+      const buffer = Buffer.alloc(32);
+      buffer[0] = (i + 1) % 256;
+      buffer[1] = Math.floor((i + 1) / 256) % 256;
+      buffer[31] = 1;
+      return buffer.toString('base64');
+    },
+  );
+  const space = 56 + ADDRESS_LOOKUP_TABLE_SIZE * 32;
+
+  return {
+    data: {
+      parsed: {
+        info: {
+          addresses,
+          authority: '9RAufBfjGQjDfrwxeyKmZWPADHSb8HcoqCdrmpqvCr1g',
+          deactivationSlot: '18446744073709551615',
+          lastExtendedSlot: '330440295',
+          lastExtendedSlotStartIndex: 0,
+        },
+        type: 'lookupTable',
+      },
+      program: 'address-lookup-table',
+      space,
+    },
+    executable: false,
+    lamports: 58296960,
+    owner: 'AddressLookupTab1e1111111111111111111111111',
+    rentEpoch: 18446744073709551615,
+    space,
+  };
+}
+
+/** `getBalance`, answered from each fixture account's native SOL balance (lamports). */
+export async function mockSolanaGetBalance(
+  mockServer: Mockttp,
+  balanceByAddress: Map<string, number>,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(mockServer, 'getBalance', ({ params }) => ({
+    context: STATIC_RPC_CONTEXT,
+    value: balanceByAddress.get(String(params?.[0])) ?? 0,
+  }));
+}
+
+/** `getTokenAccountsByOwner`, answered from the fixture SPL token balances. */
+export async function mockSolanaGetTokenAccountsByOwner(
+  mockServer: Mockttp,
+  tokenAccounts: SolanaStaticTokenAccount[],
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(
+    mockServer,
+    'getTokenAccountsByOwner',
+    ({ params }, rawBody) => ({
+      context: STATIC_RPC_CONTEXT,
+      // Only the SPL Token program is populated; Token-2022 queries are empty.
+      value: rawBody.includes(SOLANA_TOKEN_PROGRAM)
+        ? tokenAccounts
+            .filter(({ owner }) => owner === params?.[0])
+            .map((account) => ({
+              pubkey: account.pubkey,
+              account: {
+                data: {
+                  parsed: {
+                    info: {
+                      isNative: false,
+                      mint: account.mint,
+                      owner: account.owner,
+                      state: 'initialized',
+                      tokenAmount: toTokenAmount(account),
+                    },
+                    type: 'account',
+                  },
+                  program: 'spl-token',
+                  space: TOKEN_ACCOUNT_SIZE,
+                },
+                executable: false,
+                lamports: TOKEN_ACCOUNT_LAMPORTS,
+                owner: SOLANA_TOKEN_PROGRAM,
+                rentEpoch: 18446744073709552000,
+                space: TOKEN_ACCOUNT_SIZE,
+              },
+            }))
+        : [],
+    }),
+  );
+}
+
+/** `getTokenAccountBalance`, answered for a fixture token account by pubkey. */
+export async function mockSolanaGetTokenAccountBalance(
+  mockServer: Mockttp,
+  tokenAccounts: SolanaStaticTokenAccount[],
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(
+    mockServer,
+    'getTokenAccountBalance',
+    ({ params }) => {
+      const account = tokenAccounts.find(
+        ({ pubkey }) => pubkey === params?.[0],
+      );
+      return {
+        context: STATIC_RPC_CONTEXT,
+        value: account ? toTokenAmount(account) : undefined,
+      };
+    },
+  );
+}
+
+/** `getSignaturesForAddress`, answered with no transaction history. */
+export async function mockSolanaGetSignaturesForAddress(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(
+    mockServer,
+    'getSignaturesForAddress',
+    () => [],
+  );
+}
+
+/** `getLatestBlockhash`, answered with a fixed blockhash. */
+export async function mockSolanaGetLatestBlockhash(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(mockServer, 'getLatestBlockhash', () => ({
+    context: STATIC_RPC_CONTEXT,
+    value: {
+      blockhash: STATIC_BLOCKHASH,
+      lastValidBlockHeight: STATIC_LAST_VALID_BLOCK_HEIGHT,
+    },
+  }));
+}
+
+/** `getMinimumBalanceForRentExemption`, answered with the rent-exempt minimum. */
+export async function mockSolanaGetMinimumBalanceForRentExemption(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(
+    mockServer,
+    'getMinimumBalanceForRentExemption',
+    () => MINIMUM_BALANCE_FOR_RENT_EXEMPTION,
+  );
+}
+
+/** `getFeeForMessage`, answered with a flat 5000-lamport fee. */
+export async function mockSolanaGetFeeForMessage(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(mockServer, 'getFeeForMessage', () => ({
+    context: STATIC_RPC_CONTEXT,
+    value: STATIC_NETWORK_FEE_LAMPORTS,
+  }));
+}
+
+/** `simulateTransaction`, answered with a successful simulation. */
+export async function mockSolanaSimulateTransaction(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(mockServer, 'simulateTransaction', () => ({
+    context: STATIC_RPC_CONTEXT,
+    value: {
+      accounts: null,
+      err: null,
+      innerInstructions: null,
+      logs: [],
+      replacementBlockhash: {
+        blockhash: STATIC_BLOCKHASH,
+        lastValidBlockHeight: STATIC_LAST_VALID_BLOCK_HEIGHT,
+      },
+      returnData: null,
+      unitsConsumed: 4794,
+    },
+  }));
+}
+
+/** `getMultipleAccounts`, answered with address lookup tables for each requested account. */
+export async function mockSolanaGetMultipleAccounts(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(
+    mockServer,
+    'getMultipleAccounts',
+    ({ params }) => ({
+      context: STATIC_RPC_CONTEXT,
+      value: ((params?.[0] as string[] | undefined) ?? []).map(() =>
+        buildAddressLookupTableAccount(),
+      ),
+    }),
+  );
+}
+
+/** `sendTransaction`, answered with a fixed signature so the swap UI submit does not error. */
+export async function mockSolanaSendTransaction(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockSolanaRpcMethod(
+    mockServer,
+    'sendTransaction',
+    () => BROADCAST_SIGNATURE,
+  );
+}
+
+// Solana swap bridge mocks. Used as `testSpecificMock` of
+// `withSolanaFixtures({ localNode: false })`, mirroring `mockTronSwapApis`.
+
+const SOLANA_BRIDGE_CHAIN_ID = 1151111081099710;
+const SWAP_SOLANA_CHAIN_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+
+/** Jupiter (JUP), a second SPL token to swap to. */
+const JUP_BRIDGE_TOKEN = {
+  address: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
+  chainId: SOLANA_BRIDGE_CHAIN_ID,
+  assetId: `${SWAP_SOLANA_CHAIN_ID}/token:JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`,
+  symbol: 'JUP',
+  decimals: 6,
+  name: 'Jupiter',
+  coingeckoId: 'jupiter-exchange-solana',
+  aggregators: ['orca', 'jupiter', 'coinGecko', 'lifi'],
+  occurrences: 4,
+  iconUrl: `https://static.cx.metamask.io/api/v2/tokenIcons/assets/solana/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN.png`,
+  metadata: {},
+};
+
+const SWAP_TOKENS = [...SOLANA_BRIDGE_TOKENS, JUP_BRIDGE_TOKEN];
+
+/** 1 SOL (net of the 0.875% fee) buys this much JUP, in raw base units. */
+const SOL_TO_JUP_DEST_AMOUNT = '556731211';
+const SOL_TO_JUP_MIN_DEST_AMOUNT = '553947555';
+
+type SwapQuote = {
+  quote: {
+    destAsset: unknown;
+    destTokenAmount: string;
+    minDestTokenAmount: string;
+    steps: { destAsset: unknown; destAmount: string }[];
+  };
+};
+
+/**
+ * Serves the Solana bridge token lists (popular and search), now including
+ * JUP. The shared `mockBridgeGetTokens` only answers once, which is not enough
+ * when the asset picker is opened more than once.
+ *
+ * @param mockServer - The mockttp server instance.
+ * @returns The registered mocked endpoints.
+ */
+async function mockSolanaSwapTokens(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint[]> {
+  return [
+    await bridgeGetTokensSearch
+      .rule(mockServer)
+      .always()
+      .thenCallback(() => ({
+        statusCode: 200,
+        json: {
+          data: SWAP_TOKENS,
+          pageInfo: { hasNextPage: false, endCursor: null },
+        },
+      })),
+    await bridgeGetTokensPopular
+      .rule(mockServer)
+      .always()
+      .thenCallback(() => ({ statusCode: 200, json: SWAP_TOKENS })),
+  ];
+}
+
+/**
+ * Serves a quote for each swap direction the specs use, picked by the
+ * request's token addresses. Narrower rules come first because Mockttp serves
+ * the first matching `.always()` rule.
+ *
+ * - USDC → SOL
+ * - SOL → JUP
+ * - SOL → USDC (default)
+ *
+ * @param mockServer - The mockttp server instance.
+ * @returns The registered mocked endpoints.
+ */
+async function mockSolanaSwapQuotes(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint[]> {
+  const quoteSolToUsdc = (await readResponseJsonFile(
+    'quoteSolToUsdc.json',
+  )) as SwapQuote[];
+
+  const quoteSolToJup = structuredClone(quoteSolToUsdc).map((entry) => {
+    entry.quote.destAsset = JUP_BRIDGE_TOKEN;
+    entry.quote.destTokenAmount = SOL_TO_JUP_DEST_AMOUNT;
+    entry.quote.minDestTokenAmount = SOL_TO_JUP_MIN_DEST_AMOUNT;
+    entry.quote.steps.forEach((step) => {
+      step.destAsset = JUP_BRIDGE_TOKEN;
+      step.destAmount = SOL_TO_JUP_DEST_AMOUNT;
+    });
+    return entry;
+  });
+
+  return [
+    ...(await mockQuoteFromUSDCtoSOL(mockServer, undefined, {
+      srcTokenAddress: SOLANA_USDC.mint,
+    })),
+    ...(await mockBridgeQuotes(mockServer, quoteSolToJup, {
+      destTokenAddress: JUP_BRIDGE_TOKEN.address,
+    })),
+    // Unfiltered, so it must be registered last.
+    ...(await mockQuoteFromSoltoUSDC(mockServer)),
+  ];
+}
+
+/**
+ * Bridge APIs for a Solana swap that returns quotes: the token lists and a
+ * quote per direction. Mirrors `mockTronSwapApis`. Use it as
+ * `testSpecificMock` of `withSolanaFixtures({ localNode: false })`.
+ *
+ * @param mockServer - The mockttp server instance.
+ * @returns The registered mocked endpoints.
+ */
+export async function mockSolanaSwapApis(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint[]> {
+  return [
+    ...(await mockSolanaSwapQuotes(mockServer)),
+    ...(await mockSolanaSwapTokens(mockServer)),
+  ];
+}
+
+/**
+ * Like {@link mockSolanaSwapApis}, but the bridge returns no quotes for any
+ * pair. Mirrors `mockTronSwapApisNoQuotes`.
+ *
+ * @param mockServer - The mockttp server instance.
+ * @returns The registered mocked endpoints.
+ */
+export async function mockSolanaSwapApisNoQuotes(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint[]> {
+  return [
+    ...(await mockBridgeQuotes(mockServer, [])),
+    ...(await mockSolanaSwapTokens(mockServer)),
+  ];
 }

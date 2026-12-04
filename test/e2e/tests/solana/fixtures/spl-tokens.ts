@@ -12,10 +12,10 @@ const ASSOCIATED_TOKEN_PROGRAM_ID =
 /** Rent-exempt minimum for an 82-byte SPL mint account. */
 const MINT_ACCOUNT_LAMPORTS = 1_461_600;
 /** Rent-exempt minimum for a 165-byte SPL token account. */
-const TOKEN_ACCOUNT_LAMPORTS = 2_039_280;
+export const TOKEN_ACCOUNT_LAMPORTS = 2_039_280;
 
 const MINT_ACCOUNT_SIZE = 82;
-const TOKEN_ACCOUNT_SIZE = 165;
+export const TOKEN_ACCOUNT_SIZE = 165;
 
 /** SPL token seeded on the local Solana node. */
 export type SolanaFixtureToken = {
