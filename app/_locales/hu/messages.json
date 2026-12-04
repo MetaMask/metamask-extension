@@ -337,9 +337,6 @@
     "message": "$1 fiók",
     "description": "Default name of next account to be created on create account screen"
   },
-  "newContract": {
-    "message": "Új szerződés"
-  },
   "next": {
     "message": "Következő"
   },
