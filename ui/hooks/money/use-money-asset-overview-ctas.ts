@@ -9,7 +9,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -92,7 +91,8 @@ function useMoneyAssetOverviewCta(
         chainId: token.chainId as Hex,
       },
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.AssetDetail,
+        kind: 'surface',
+        screenName: MoneyScreenName.AssetDetail,
         componentName,
       },
     });

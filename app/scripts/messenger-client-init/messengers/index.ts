@@ -66,7 +66,10 @@ import {
   getMultichainAccountServiceInitMessenger,
   getSnapAccountServiceMessenger,
 } from './accounts';
-import { getOAuthServiceMessenger } from './seedless-onboarding';
+import {
+  getOAuthServiceMessenger,
+  getSeedlessOnboardingServiceMessenger,
+} from './seedless-onboarding';
 import {
   getSmartTransactionsControllerInitMessenger,
   getSmartTransactionsControllerMessenger,
@@ -74,10 +77,6 @@ import {
 import { getNetworkConnectionBannerControllerMessenger } from './network-connection-banner';
 import { getGatorPermissionsControllerMessenger } from './gator-permissions/gator-permissions-controller-messenger';
 import { getUserStorageControllerInitMessenger } from './identity/user-storage-controller-messenger';
-import {
-  getTokensControllerInitMessenger,
-  getTokensControllerMessenger,
-} from './tokens-controller-messenger';
 import {
   getStaticAssetsControllerInitMessenger,
   getStaticAssetsControllerMessenger,
@@ -144,6 +143,7 @@ import { getComplianceControllerMessenger } from './compliance-controller-messen
 import { getComplianceServiceMessenger } from './compliance-service-messenger';
 import { getPerpsControllerMessenger } from './perps-controller-messenger';
 import { getDataDeletionServiceMessenger } from './data-deletion-service-messenger';
+import { getBrazeServiceMessenger } from './braze-service-messenger';
 import { getUserTraitsServiceMessenger } from './user-traits-service-messenger';
 import { getLegacyBackgroundApiServiceMessenger } from './legacy-background-api-service-messenger';
 import { getSentinelApiServiceMessenger } from './sentinel-api-service-messenger';
@@ -244,11 +244,6 @@ export {
   getStaticAssetsControllerMessenger,
   getStaticAssetsControllerInitMessenger,
 } from './static-assets-controller-messenger';
-export type { TokensControllerInitMessenger } from './tokens-controller-messenger';
-export {
-  getTokensControllerMessenger,
-  getTokensControllerInitMessenger,
-} from './tokens-controller-messenger';
 export type { TransactionPayControllerInitMessenger } from './transaction-pay-controller-messenger';
 export {
   getTransactionPayControllerMessenger,
@@ -293,6 +288,10 @@ export const MESSENGER_FACTORIES = {
   },
   AuthenticatedUserStorageService: {
     getMessenger: getAuthenticatedUserStorageServiceMessenger,
+    getInitMessenger: noop,
+  },
+  BrazeService: {
+    getMessenger: getBrazeServiceMessenger,
     getInitMessenger: noop,
   },
   BridgeController: {
@@ -431,6 +430,10 @@ export const MESSENGER_FACTORIES = {
     getMessenger: getOAuthServiceMessenger,
     getInitMessenger: noop,
   },
+  SeedlessOnboardingService: {
+    getMessenger: getSeedlessOnboardingServiceMessenger,
+    getInitMessenger: noop,
+  },
   OnboardingController: {
     getMessenger: getOnboardingControllerMessenger,
     getInitMessenger: noop,
@@ -530,10 +533,6 @@ export const MESSENGER_FACTORIES = {
   RampsController: {
     getMessenger: getRampsControllerMessenger,
     getInitMessenger: getRampsControllerInitMessenger,
-  },
-  TokensController: {
-    getMessenger: getTokensControllerMessenger,
-    getInitMessenger: getTokensControllerInitMessenger,
   },
   TransactionPayController: {
     getMessenger: getTransactionPayControllerMessenger,
