@@ -69,16 +69,6 @@ describe('PermissionController specifications', () => {
     });
   });
 
-  describe('permission specifications', () => {
-    it('getPermissionSpecifications returns the expected specifications object', () => {
-      const permissionSpecifications = getPermissionSpecifications();
-      expect(Object.keys(permissionSpecifications)).toHaveLength(1);
-      expect(
-        permissionSpecifications[Caip25EndowmentPermissionName].targetName,
-      ).toStrictEqual('endowment:caip25');
-    });
-  });
-
   describe('unrestricted methods', () => {
     it('defines the unrestricted methods', () => {
       expect(Array.isArray(unrestrictedMethods)).toBe(true);

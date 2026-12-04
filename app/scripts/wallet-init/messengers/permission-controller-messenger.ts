@@ -17,7 +17,9 @@ export type PermissionControllerInitMessengerActions =
   | NetworkControllerFindNetworkClientIdByChainIdAction
   | SnapPermissionSpecificationsActions
   | SnapAccountServiceHandleKeyringSnapMessageAction
-  | ApprovalControllerAddRequestAction;
+  | ApprovalControllerAddRequestAction
+  | MultichainRoutingServiceGetSupportedAccountsAction
+  | MultichainRoutingServiceIsSupportedScopeAction;
 
 export type PermissionControllerInitMessenger = ReturnType<
   typeof getPermissionControllerInitMessenger
@@ -67,6 +69,8 @@ export function getPermissionControllerInitMessenger(
       'SnapInterfaceController:setInterfaceDisplayed',
       'SnapAccountService:handleKeyringSnapMessage',
       'ApprovalController:addRequest',
+      'MultichainRoutingService:isSupportedScope',
+      'MultichainRoutingService:getSupportedAccounts',
     ],
   });
   return controllerInitMessenger;
