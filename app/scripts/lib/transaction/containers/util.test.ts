@@ -330,7 +330,12 @@ describe('Container Utils', () => {
       let flagStateMock: jest.Mock;
       let getTokenStandardAndDetailsMock: jest.Mock;
 
+      afterEach(() => {
+        delete process.env.REVOKE_APPROVALS;
+      });
+
       beforeEach(() => {
+        process.env.REVOKE_APPROVALS = 'true';
         flagStateMock = jest.fn().mockReturnValue({
           remoteFeatureFlags: {
             confirmations_revoke_approvals: { enabled: true },

@@ -914,6 +914,20 @@ describe('Confirmations Enforced Simulations Feature Flags', () => {
   });
 
   describe('selectIsRevokeApprovalsEnabled', () => {
+    beforeEach(() => {
+      process.env.REVOKE_APPROVALS = 'true';
+    });
+
+    afterEach(() => {
+      delete process.env.REVOKE_APPROVALS;
+    });
+
+    it('returns false when the build flag is off', () => {
+      delete process.env.REVOKE_APPROVALS;
+      const state = getMockRevokeApprovalsState({ enabled: true });
+      expect(selectIsRevokeApprovalsEnabled(state)).toBe(false);
+    });
+
     it('returns true when enabled is true', () => {
       const state = getMockRevokeApprovalsState({ enabled: true });
       expect(selectIsRevokeApprovalsEnabled(state)).toBe(true);

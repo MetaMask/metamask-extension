@@ -68,8 +68,21 @@ export type ApprovalReset = {
 };
 
 /**
- * Reads the `enabled` field from the `confirmations_revoke_approvals` remote
- * feature flag. Defaults to `false` when the flag or field is absent.
+ * Whether revoking in-batch approvals is enabled via the `REVOKE_APPROVALS`
+ * build flag. Intended for development until the user-facing option is
+ * designed.
+ *
+ * @returns Whether the build enables revoking in-batch approvals.
+ */
+export function isRevokeApprovalsBuildEnabled(): boolean {
+  return process.env.REVOKE_APPROVALS?.toString() === 'true';
+}
+
+/**
+ * Whether revoking in-batch approvals is enabled. Requires both the
+ * `REVOKE_APPROVALS` build flag and the `enabled` field of the
+ * `confirmations_revoke_approvals` remote feature flag, which defaults to
+ * `false` when the flag or field is absent.
  *
  * @param source - An object holding the remote feature flags.
  * @returns Whether revoking in-batch approvals is enabled.
@@ -77,7 +90,10 @@ export type ApprovalReset = {
 export function getIsRevokeApprovalsEnabled(
   source: FeatureFlagSource,
 ): boolean {
-  return getRevokeApprovalsFlag(source)?.enabled ?? false;
+  return (
+    isRevokeApprovalsBuildEnabled() &&
+    (getRevokeApprovalsFlag(source)?.enabled ?? false)
+  );
 }
 
 /**
