@@ -52,7 +52,6 @@ import {
 } from '@metamask/chain-agnostic-permission';
 import {
   MethodNames,
-  PermissionDoesNotExistError,
   PermissionsRequestNotFoundError,
 } from '@metamask/permission-controller';
 import { ApprovalRequestNotFoundError } from '@metamask/approval-controller';
@@ -8289,12 +8288,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8306,24 +8300,6 @@ describe('LegacyBackgroundApiService', () => {
           ).toThrow(
             'Cannot add account permissions for origin "foo.com": no permission currently exists for this origin.',
           );
-        });
-      });
-
-      it('re-throws if getCaveat fails unexpectedly', async () => {
-        await withService(async ({ rootMessenger }) => {
-          registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new Error('unexpected getCaveat error');
-            }),
-          });
-
-          expect(() =>
-            rootMessenger.call(
-              'LegacyBackgroundApiService:addPermittedAccount',
-              'foo.com',
-              '0x1',
-            ),
-          ).toThrow('unexpected getCaveat error');
         });
       });
 
@@ -8498,12 +8474,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8523,12 +8494,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8618,12 +8584,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8673,12 +8634,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8840,12 +8796,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>

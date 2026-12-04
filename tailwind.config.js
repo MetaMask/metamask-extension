@@ -94,6 +94,13 @@ module.exports = {
           from: { WebkitMaskPosition: '100% 0', maskPosition: '100% 0' },
           to: { WebkitMaskPosition: '0% 0', maskPosition: '0% 0' },
         },
+        // One-shot sweep of a dashed stroke around a `pathLength={100}` rect:
+        // moving the dash offset from 140 to 40 travels exactly one loop.
+        '@keyframes market-insights-border-sweep': {
+          '0%': { strokeDashoffset: '140', opacity: '0' },
+          '70%': { opacity: '1' },
+          '100%': { strokeDashoffset: '40', opacity: '0' },
+        },
       });
     }),
   ],

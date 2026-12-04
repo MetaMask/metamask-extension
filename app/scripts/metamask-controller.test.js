@@ -30,10 +30,7 @@ import {
   KnownSessionProperties,
   getEthAccounts,
 } from '@metamask/chain-agnostic-permission';
-import {
-  PermissionDoesNotExistError,
-  SubjectType,
-} from '@metamask/permission-controller';
+import { SubjectType } from '@metamask/permission-controller';
 import { createSnapsMethodMiddleware } from '@metamask/snaps-rpc-methods';
 import log from 'loglevel';
 import browser from 'webextension-polyfill';
@@ -1487,25 +1484,11 @@ describe('MetaMaskController', () => {
       it('returns empty array if there is no CAIP-25 permission for the origin', async () => {
         jest
           .spyOn(metamaskController.permissionController, 'getCaveat')
-          .mockImplementation(() => {
-            throw new PermissionDoesNotExistError();
-          });
+          .mockReturnValue(undefined);
 
         expect(
           metamaskController.getPermittedAccounts('test.com'),
         ).toStrictEqual([]);
-      });
-
-      it('throws an error if getCaveat fails unexpectedly', async () => {
-        jest
-          .spyOn(metamaskController.permissionController, 'getCaveat')
-          .mockImplementation(() => {
-            throw new Error('unexpected getCaveat error');
-          });
-
-        expect(() => {
-          metamaskController.getPermittedAccounts('test.com');
-        }).toThrow(new Error(`unexpected getCaveat error`));
       });
 
       describe('the wallet is locked', () => {

@@ -53,7 +53,7 @@
       "announcements": {}
     },
     "AppMetadataController": {
-      "currentMigrationVersion": 238,
+      "currentMigrationVersion": 240,
       "firstTimeInfo": {
         "date": 0,
         "version": "13.17.0"
@@ -2090,6 +2090,7 @@
         "https://v2.custody.zodia.io": "mainnet",
         "localhost:8000": "mainnet",
         "npm:@metamask/bitcoin-wallet-snap": "mainnet",
+        "npm:@metamask/braze-snap": "mainnet",
         "npm:@metamask/ens-resolver-snap": "mainnet",
         "npm:@metamask/gator-permissions-snap": "mainnet",
         "npm:@metamask/institutional-wallet-snap": "mainnet",
@@ -2211,6 +2212,6 @@
   },
   "meta": {
     "storageKind": "split",
-    "version": 238
+    "version": 240
   }
 }

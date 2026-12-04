@@ -24,24 +24,42 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 
 export type AccountDeleteConfirmModalProps = {
   isOpen: boolean;
-  accountName: string;
+  /**
+   * Name of the private-key account being removed, interpolated into the
+   * default "Remove <account name>" title. Only used for account removal:
+   * wallet removal passes `title` instead and leaves this unset.
+   */
+  accountName?: string;
+  /**
+   * Overrides the default "Remove <account name>" title.
+   */
+  title?: string;
+  /**
+   * Overrides the default private-key account description.
+   */
+  description?: string;
   onClose: () => void;
   onConfirm: () => void;
 };
 
 /**
  * Confirmation modal shown before removing an imported private-key account
- * from the multichain account list edit mode.
+ * from the multichain account list edit mode. The copy can be overridden to
+ * confirm other removals, such as a hardware wallet.
  *
  * @param props - Component props.
  * @param props.isOpen - Whether the modal is visible.
  * @param props.accountName - Display name interpolated into the modal title.
+ * @param props.title - Overrides the default title.
+ * @param props.description - Overrides the default description.
  * @param props.onClose - Called when the modal is dismissed (cancel / overlay).
  * @param props.onConfirm - Called when the user confirms removal.
  */
 export const AccountDeleteConfirmModal = ({
   isOpen,
   accountName,
+  title,
+  description,
   onClose,
   onConfirm,
 }: AccountDeleteConfirmModalProps) => {
@@ -76,13 +94,13 @@ export const AccountDeleteConfirmModal = ({
               variant={TextVariant.HeadingSm}
               textAlign={TextAlign.Center}
             >
-              <h2>{t('removeAccountConfirmTitle', [accountName])}</h2>
+              <h2>{title ?? t('removeAccountConfirmTitle', [accountName])}</h2>
             </Text>
           </Box>
         </ModalHeader>
         <ModalBody>
           <Text variant={TextVariant.BodyMd}>
-            {t('removeAccountConfirmDescription')}
+            {description ?? t('removeAccountConfirmDescription')}
           </Text>
         </ModalBody>
         <ModalFooter>
