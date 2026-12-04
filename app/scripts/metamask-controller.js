@@ -969,21 +969,6 @@ export default class MetamaskController extends EventEmitter {
 
           this.postOnboardingInitialization();
           this.triggerNetworkrequests();
-
-          // Re-resolve after sync and discovery. The account captured above
-          // can be missing until those steps create one. getSelectedAccount
-          // returns the last selected EVM account.
-          const accountToRefresh = this.accountsController.getSelectedAccount();
-          if (accountToRefresh?.address && this.assetsController) {
-            await this.assetsController
-              .getAssets([accountToRefresh], {
-                assetTypes: ['token', 'metadata'],
-                forceUpdate: true,
-              })
-              .catch((err) => {
-                log.error('Error refreshing assets after onboarding', { err });
-              });
-          }
         }
       }, this.onboardingController.state),
     );

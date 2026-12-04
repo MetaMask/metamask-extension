@@ -3248,19 +3248,6 @@ export function removeAndIgnoreNft(
   };
 }
 
-export function getAssets(
-  accounts: InternalAccount[],
-  options: GetAssetsOptions,
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('LegacyBackgroundApiService:getAssets', [
-      accounts,
-      options,
-    ]);
-    await forceUpdateMetamaskState(dispatch);
-  };
-}
-
 export function removeNft(
   address: string,
   tokenID: string,
