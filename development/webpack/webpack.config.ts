@@ -3,7 +3,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { argv, exit } from 'node:process';
 import webpackApi from 'webpack';
 import type {
@@ -255,7 +255,24 @@ const basePlugins: WebpackPluginInstance[] = [
   }),
   new CopyPlugin({
     patterns: [
-      { from: join(context, '_locales'), to: '_locales' }, // translations
+      {
+        from: join(context, '_locales'),
+        to: '_locales',
+        transform: (content, absoluteFrom) => {
+          if (basename(absoluteFrom) !== 'messages.json') {
+            return content;
+          }
+
+          const messages = JSON.parse(content.toString('utf8')) as Record<
+            string,
+            { description?: string }
+          >;
+          for (const entry of Object.values(messages)) {
+            delete entry.description;
+          }
+          return `${JSON.stringify(messages, null, 2)}\n`;
+        },
+      },
       // misc images
       // TODO: fix overlap between this folder and automatically bundled assets
       { from: join(context, 'images'), to: 'images' },
