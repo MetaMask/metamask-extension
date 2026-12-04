@@ -54,7 +54,9 @@ run-name: ${{ format('Main performance detector {0}{1}{2}', inputs.head_sha || g
 # with no head_sha measures the tip of main, which a title cannot name, so it
 # is called latest-main and no commit's heartbeat or re-run check counts it.
 concurrency:
-  group: main-detector-${{ inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main' }}
+  # Its own group, so a run here never queues behind, or cancels a pending run of,
+  # the same head on another branch.
+  group: main-detector-throttled-${{ inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main' }}
   cancel-in-progress: false
 
 permissions:
