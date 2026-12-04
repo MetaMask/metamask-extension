@@ -2654,6 +2654,7 @@
         "addEventListener": true,
         "browser": true,
         "chrome": true,
+        "console.error": true,
         "location.origin": true,
         "postMessage": true,
         "removeEventListener": true
