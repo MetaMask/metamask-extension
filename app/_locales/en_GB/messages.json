@@ -7211,6 +7211,9 @@
   "off": {
     "message": "Off"
   },
+  "offlineBanner": {
+    "message": "You're offline. Check your internet connection."
+  },
   "offlineForMaintenance": {
     "message": "Offline for maintenance"
   },
