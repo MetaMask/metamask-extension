@@ -2685,7 +2685,6 @@ export default class MetamaskController extends EventEmitter {
       Caip25CaveatType,
     );
 
-    // The origin does not have the target permission yet.
     if (!caveat) {
       return [];
     }
@@ -2875,6 +2874,22 @@ export default class MetamaskController extends EventEmitter {
   //=============================================================================
   // END (VAULT / KEYRING RELATED METHODS)
   //=============================================================================
+
+  /**
+   * Gets the EVM chain IDs granted by an origin's CAIP-25 permission.
+   *
+   * @param {string} origin - The origin that holds the permission.
+   * @returns {import('@metamask/utils').Hex[]} The permitted chain IDs, or an
+   * empty array when the origin holds no CAIP-25 permission.
+   */
+  #getPermittedEvmChainIds(origin) {
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+    return caveat ? getPermittedEthChainIds(caveat.value) : [];
+  }
 
   /**
    * Validates ERC-20 `wallet_watchAsset` input that the unified path requires
