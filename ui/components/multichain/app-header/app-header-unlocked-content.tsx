@@ -44,7 +44,7 @@ import {
   getSelectedAccountGroup,
 } from '../../../selectors/multichain-accounts/account-tree';
 import { trace, TraceName, TraceOperation } from '../../../../shared/lib/trace';
-import { MultichainAccountNetworkGroupWithCopyIcon } from '../../multichain-accounts/multichain-account-network-group-with-copy-icon';
+import { MultichainAccountNetworkGroupWithCopyIcon } from '../../multichain-accounts/multichain-account-network-group-with-copy-icon/multichain-account-network-group-with-copy-icon';
 import { useDispatch } from '../../../store/hooks';
 import { getIsDiscoverSearchEnabled } from '../../../selectors/multichain/feature-flags';
 import { AccountName } from './account-name';
@@ -192,9 +192,12 @@ export const AppHeaderUnlockedContent = ({
                 });
               }}
             >
-              <MultichainAccountNetworkGroupWithCopyIcon
-                groupId={selectedMultichainAccountId}
-              />
+              {(triggerProps) => (
+                <MultichainAccountNetworkGroupWithCopyIcon
+                  groupId={selectedMultichainAccountId}
+                  {...triggerProps}
+                />
+              )}
             </MultichainTriggeredAddressRowsList>
           </Box>
         )}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import {
@@ -348,7 +348,11 @@ const renderComponent = (
       showDefaultAddressSection={showDefaultAddressSection}
       triggerMode={triggerMode}
     >
-      <div data-testid="hover-trigger">Hover Me</div>
+      {(triggerProps) => (
+        <button type="button" data-testid="hover-trigger" {...triggerProps}>
+          Hover Me
+        </button>
+      )}
     </MultichainTriggeredAddressRowsList>,
     store,
   );
@@ -460,31 +464,15 @@ describe('MultichainTriggeredAddressRowsList', () => {
     ]);
   });
 
-  it('renders the component with aggregated rows', async () => {
+  it('renders the component with aggregated rows', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const addressRows = screen.getAllByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROW);
     expect(addressRows.length).toBeGreaterThan(0);
   });
 
-  it('groups all eip155 scopes together', async () => {
+  it('groups all eip155 scopes together', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const evmRow = screen
       .getByText(TEST_STRINGS.EVM_NETWORKS)
@@ -496,32 +484,16 @@ describe('MultichainTriggeredAddressRowsList', () => {
     expect(avatarGroup).toBeInTheDocument();
   });
 
-  it('displays separate rows for non-eip155 accounts', async () => {
+  it('displays separate rows for non-eip155 accounts', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     expect(screen.getByText(TEST_STRINGS.BITCOIN_NETWORK)).toBeInTheDocument();
     expect(screen.getByText(TEST_STRINGS.SOLANA_NETWORK)).toBeInTheDocument();
     expect(screen.getByText(TEST_STRINGS.TRON_NETWORK)).toBeInTheDocument();
   });
 
-  it('applies priority sorting with grouped eip155 first', async () => {
+  it('applies priority sorting with grouped eip155 first', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const addressRows = screen.getAllByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROW);
     const rowTexts = addressRows.map((row) => row.textContent);
@@ -532,16 +504,8 @@ describe('MultichainTriggeredAddressRowsList', () => {
     expect(rowTexts[3]).toContain(TEST_STRINGS.TRON_NETWORK);
   });
 
-  it('handles copy functionality for aggregated rows', async () => {
+  it('handles copy functionality for aggregated rows', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const evmRow = screen
       .getByText(TEST_STRINGS.EVM_NETWORKS)
@@ -558,48 +522,24 @@ describe('MultichainTriggeredAddressRowsList', () => {
     }
   });
 
-  it('displays truncated addresses', async () => {
+  it('displays truncated addresses', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const addressElements = screen.getAllByText(/0x\w+\.\.\.\w+/u);
     expect(addressElements.length).toBeGreaterThan(0);
   });
 
-  it('handles invalid group id gracefully', async () => {
+  it('handles invalid group id gracefully', () => {
     mockedGetInternalAccountListSpreadByScopesByGroupId.mockReturnValue([]);
     renderComponent('invalid-group-id' as AccountGroupId);
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     expect(
       screen.queryAllByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROW),
     ).toHaveLength(0);
   });
 
-  it('groups eip155 scopes together for each account', async () => {
+  it('groups eip155 scopes together for each account', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const evmRow = screen
       .getByText(TEST_STRINGS.EVM_NETWORKS)
@@ -615,16 +555,8 @@ describe('MultichainTriggeredAddressRowsList', () => {
     expect(screen.getByText(TEST_STRINGS.TRON_NETWORK)).toBeInTheDocument();
   });
 
-  it('respects priority order when multiple accounts have priority chains', async () => {
+  it('respects priority order when multiple accounts have priority chains', () => {
     renderComponent();
-
-    const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-    fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-    await waitFor(() => {
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-    });
 
     const addressRows = screen.getAllByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROW);
 
@@ -663,23 +595,19 @@ describe('MultichainTriggeredAddressRowsList', () => {
       mockHandleCopy.mockClear();
     });
 
-    it('copies address when clicking copy button', async () => {
+    it('copies address when clicking copy button', () => {
       renderComponent();
 
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
+      const copyButtons = screen.getAllByLabelText(/copy/iu);
+      const copyButton = copyButtons.find((button) => {
+        const row = button.closest(
+          `[data-testid="${TEST_IDS.MULTICHAIN_ADDRESS_ROW}"]`,
+        );
+        return row && row.textContent?.includes(TEST_STRINGS.EVM_NETWORKS);
       });
-
-      const evmRow = screen
-        .getByText(TEST_STRINGS.EVM_NETWORKS)
-        .closest(`[data-testid="${TEST_IDS.MULTICHAIN_ADDRESS_ROW}"]`);
-      const copyButton = evmRow?.querySelector(
-        '[aria-label*="copy"]',
-      ) as HTMLElement;
+      if (!copyButton) {
+        throw new Error('Copy button not found');
+      }
 
       fireEvent.click(copyButton);
 
@@ -689,16 +617,8 @@ describe('MultichainTriggeredAddressRowsList', () => {
       );
     });
 
-    it('copies address when clicking on the row (not button)', async () => {
+    it('copies address when clicking on the row (not button)', () => {
       renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       const networkNameElement = screen.getByText(TEST_STRINGS.EVM_NETWORKS);
 
@@ -712,16 +632,8 @@ describe('MultichainTriggeredAddressRowsList', () => {
   });
 
   describe('View All Button', () => {
-    it('renders the View All button', async () => {
+    it('renders the View All button', () => {
       renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       const viewAllButton = screen.getByTestId(
         'multichain-address-rows-view-all-button',
@@ -729,16 +641,8 @@ describe('MultichainTriggeredAddressRowsList', () => {
       expect(viewAllButton).toBeInTheDocument();
     });
 
-    it('navigates to the correct route when clicked', async () => {
+    it('navigates to the correct route when clicked', () => {
       renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       const viewAllButton = screen.getByTestId(
         'multichain-address-rows-view-all-button',
@@ -751,7 +655,7 @@ describe('MultichainTriggeredAddressRowsList', () => {
       );
     });
 
-    it('navigates with properly encoded group ID', async () => {
+    it('navigates with properly encoded group ID', () => {
       mockedGetAllAccountGroups.mockReturnValue([
         createMockAccountGroup(
           SPECIAL_GROUP_ID,
@@ -773,14 +677,6 @@ describe('MultichainTriggeredAddressRowsList', () => {
 
       renderComponent(SPECIAL_GROUP_ID);
 
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-
       const viewAllButton = screen.getByTestId(
         'multichain-address-rows-view-all-button',
       );
@@ -792,17 +688,9 @@ describe('MultichainTriggeredAddressRowsList', () => {
       );
     });
 
-    it('calls onViewAllClick callback before navigation', async () => {
+    it('calls onViewAllClick callback before navigation', () => {
       const mockOnViewAllClick = jest.fn();
       renderComponent(GROUP_ID_MOCK, mockOnViewAllClick);
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       const viewAllButton = screen.getByTestId(
         'multichain-address-rows-view-all-button',
@@ -816,16 +704,8 @@ describe('MultichainTriggeredAddressRowsList', () => {
       );
     });
 
-    it('does not render the button when showViewAllButton is false', async () => {
+    it('does not render the button when showViewAllButton is false', () => {
       renderComponent(GROUP_ID_MOCK, undefined, false);
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       expect(
         screen.queryByTestId(TEST_IDS.VIEW_ALL_BUTTON),
@@ -834,205 +714,35 @@ describe('MultichainTriggeredAddressRowsList', () => {
   });
 
   describe('Hover Functionality', () => {
-    it('renders children element correctly', () => {
+    it('makes the child button the interestfor invoker without wrapping it', () => {
       renderComponent();
 
-      expect(screen.getByTestId(TEST_IDS.HOVER_TRIGGER)).toBeInTheDocument();
-      expect(screen.getByText('Hover Me')).toBeInTheDocument();
-    });
-
-    it('shows address list on hover', async () => {
-      renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-
-      // Initially, the address list should not be visible
-      expect(
-        screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).not.toBeInTheDocument();
-
-      // Hover over the trigger element
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-
-      // Wait for the popover to appear
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-
-      // Verify content is displayed
-      expect(screen.getByText(TEST_STRINGS.EVM_NETWORKS)).toBeInTheDocument();
-      expect(
-        screen.getByText(TEST_STRINGS.BITCOIN_NETWORK),
-      ).toBeInTheDocument();
-    });
-
-    it('hides address list on mouse leave with delay', async () => {
-      jest.useFakeTimers();
-      renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-
-      // Show the popover
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-
-      // Leave hover
-      fireEvent.mouseLeave(triggerElement.parentElement as HTMLElement);
-
-      // Popover should still be visible immediately after mouse leave
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-
-      // Fast forward timers to trigger the hide
-      await act(async () => {
-        jest.advanceTimersByTime(300);
-      });
-
-      await waitFor(() => {
-        expect(
-          screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).not.toBeInTheDocument();
-      });
-
-      jest.useRealTimers();
-    });
-
-    it('keeps popover open when hovering over it', async () => {
-      jest.useFakeTimers();
-      renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-
-      // Show the popover
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-
-      // Leave trigger element
-      fireEvent.mouseLeave(triggerElement.parentElement as HTMLElement);
-
-      // Immediately hover over the popover
-      const popoverContent = screen.getByTestId(
-        TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST,
-      );
-      fireEvent.mouseEnter(popoverContent);
-
-      // Fast forward timers
-      await act(async () => {
-        jest.advanceTimersByTime(300);
-      });
-
-      // Popover should still be visible
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-
-      jest.useRealTimers();
-    });
-
-    it('applies hover styles to trigger element', async () => {
-      jest.useFakeTimers();
-      renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      const containerElement = triggerElement.parentElement as HTMLElement;
-
-      // Initially the popover should not be visible
-      expect(
-        screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).not.toBeInTheDocument();
-
-      // Hover over the trigger
-      fireEvent.mouseEnter(containerElement);
-
-      // Wait for popover to appear, which indicates hover state is active
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-
-      // The component should have the hover state active
-      // Since we can't directly check the inline styles in test environment,
-      // we verify the behavior by checking that the popover is visible
-
-      // Leave hover
-      fireEvent.mouseLeave(containerElement);
-
-      // Popover should still be visible immediately after mouse leave
-      expect(
-        screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).toBeInTheDocument();
-
-      // Fast forward time to trigger the hide
-      await act(async () => {
-        jest.advanceTimersByTime(300);
-      });
-
-      // Popover should be hidden after delay
-      expect(
-        screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).not.toBeInTheDocument();
-
-      jest.useRealTimers();
+      const trigger = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
+      const popover = screen.getByTestId('multichain-address-rows-popover');
+      expect(trigger).toHaveAttribute('interestfor', popover.id);
+      expect(trigger.parentElement?.closest('button')).toBeNull();
     });
   });
 
   describe('Default address section', () => {
-    it('renders the change-in-settings link when popover is open', async () => {
+    it('renders the change-in-settings link', () => {
       renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       expect(
         screen.getByTestId(TEST_IDS.CHANGE_IN_SETTINGS_LINK),
       ).toBeInTheDocument();
     });
 
-    it('renders the show-default-address toggle when popover is open', async () => {
+    it('renders the show-default-address toggle', () => {
       renderComponent();
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       expect(
         screen.getByTestId(TEST_IDS.SHOW_DEFAULT_ADDRESS_TOGGLE),
       ).toBeInTheDocument();
     });
 
-    it('does not render the default address section when showDefaultAddressSection is false', async () => {
+    it('does not render the default address section when showDefaultAddressSection is false', () => {
       renderComponent(GROUP_ID_MOCK, undefined, undefined, false);
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
 
       expect(
         screen.queryByTestId(TEST_IDS.CHANGE_IN_SETTINGS_LINK),
@@ -1044,63 +754,13 @@ describe('MultichainTriggeredAddressRowsList', () => {
   });
 
   describe('Click Trigger Mode', () => {
-    it('shows address list on click when triggerMode is click', async () => {
+    it('makes the child button the popovertarget invoker', () => {
       renderComponent(GROUP_ID_MOCK, undefined, undefined, undefined, 'click');
 
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-
-      expect(
-        screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).not.toBeInTheDocument();
-
-      fireEvent.click(triggerElement.parentElement as HTMLElement);
-
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-    });
-
-    it('does not show address list on hover when triggerMode is click', async () => {
-      jest.useFakeTimers();
-      renderComponent(GROUP_ID_MOCK, undefined, undefined, undefined, 'click');
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-
-      fireEvent.mouseEnter(triggerElement.parentElement as HTMLElement);
-
-      await act(async () => {
-        jest.advanceTimersByTime(100);
-      });
-
-      expect(
-        screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-      ).not.toBeInTheDocument();
-
-      jest.useRealTimers();
-    });
-
-    it('toggles address list visibility on subsequent clicks', async () => {
-      renderComponent(GROUP_ID_MOCK, undefined, undefined, undefined, 'click');
-
-      const triggerElement = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
-
-      fireEvent.click(triggerElement.parentElement as HTMLElement);
-
-      await waitFor(() => {
-        expect(
-          screen.getByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).toBeInTheDocument();
-      });
-
-      fireEvent.click(triggerElement.parentElement as HTMLElement);
-
-      await waitFor(() => {
-        expect(
-          screen.queryByTestId(TEST_IDS.MULTICHAIN_ADDRESS_ROWS_LIST),
-        ).not.toBeInTheDocument();
-      });
+      const trigger = screen.getByTestId(TEST_IDS.HOVER_TRIGGER);
+      const popover = screen.getByTestId('multichain-address-rows-popover');
+      expect(trigger).toHaveAttribute('popovertarget', popover.id);
+      expect(trigger).not.toHaveAttribute('interestfor');
     });
   });
 });
