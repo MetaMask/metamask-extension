@@ -10,10 +10,17 @@ import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { applyTransactionContainersExisting } from '../../../../../store/actions';
 import { useEnforcedSimulationsEligibility } from '../../../hooks/useEnforcedSimulationsEligibility';
 import { useTransactionEventFragment } from '../../../hooks/useTransactionEventFragment';
+import { useApprovalResets } from '../../../hooks/useApprovalResets';
+import { selectIsRevokeApprovalsEnabled } from '../../../selectors/feature-flags';
 import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
 import { EnforcedSimulationsRow } from './enforced-simulations-row';
 
 jest.mock('../../../../../hooks/useI18nContext');
+jest.mock('../../../hooks/useApprovalResets');
+jest.mock('../../../selectors/feature-flags', () => ({
+  ...jest.requireActual('../../../selectors/feature-flags'),
+  selectIsRevokeApprovalsEnabled: jest.fn(),
+}));
 jest.mock('../../../../../store/actions', () => ({
   ...jest.requireActual('../../../../../store/actions'),
   applyTransactionContainersExisting: jest.fn().mockResolvedValue({}),
@@ -28,14 +35,17 @@ jest.mock('../../../../../components/ui/tooltip', () => {
     default: ({
       children,
       onShown,
+      title,
     }: {
       children: React.ReactNode;
       onShown?: () => void;
+      title?: string;
     }) =>
       react.createElement(
         'span',
         {
           'data-testid': 'enforced-simulations-tooltip',
+          'data-title': title,
           onMouseEnter: onShown,
         },
         children,
@@ -52,6 +62,7 @@ const useI18nContextMock = jest.mocked(useI18nContext);
 const useTransactionEventFragmentMock = jest.mocked(
   useTransactionEventFragment,
 );
+const useApprovalResetsMock = jest.mocked(useApprovalResets);
 const updateTransactionEventFragmentMock = jest.fn();
 
 function render({
@@ -62,6 +73,8 @@ function render({
   origin,
   delegationAddress,
   component = <EnforcedSimulationsRow />,
+  isRevokeApprovalsEnabled = false,
+  isRevokeApplied = false,
 }: {
   isEligible?: boolean;
   isDefaultEnabled?: boolean;
@@ -70,7 +83,17 @@ function render({
   origin?: string;
   delegationAddress?: string;
   component?: React.ReactElement;
+  isRevokeApprovalsEnabled?: boolean;
+  isRevokeApplied?: boolean;
 } = {}) {
+  useApprovalResetsMock.mockReturnValue({
+    isApplied: isRevokeApplied,
+    resets: [],
+    pending: false,
+  });
+  jest
+    .mocked(selectIsRevokeApprovalsEnabled)
+    .mockReturnValue(isRevokeApprovalsEnabled);
   useEnforcedSimulationsEligibilityMock.mockReturnValue({
     isEligible,
     isDefaultEnabled,
@@ -83,8 +106,12 @@ function render({
         messages.addedProtectionOptionalBadge.message,
       addedProtectionTitle: messages.addedProtectionTitle.message,
       addedProtectionDescription: messages.addedProtectionDescription.message,
+      addedProtectionDescriptionRevoke:
+        messages.addedProtectionDescriptionRevoke.message,
       addedProtectionTooltip:
         "If the final transaction doesn't match this preview, it won't go through. You only pay the network fee.",
+      addedProtectionTooltipRevoke:
+        messages.addedProtectionTooltipRevoke.message,
       learnMore: 'Learn more',
     };
     return translations[key] ?? key;
@@ -284,6 +311,7 @@ describe('EnforcedSimulationsRow', () => {
           properties: {
             enforced_simulations_default_enabled: true,
             enforced_simulation_slippage_bps: 250,
+            revoke_approval_count: null,
           },
         },
         expect.any(String),
@@ -304,6 +332,7 @@ describe('EnforcedSimulationsRow', () => {
           properties: {
             enforced_simulations_default_enabled: false,
             enforced_simulation_slippage_bps: null,
+            revoke_approval_count: null,
           },
         },
         expect.any(String),
@@ -423,6 +452,7 @@ describe('EnforcedSimulationsRow', () => {
       {
         properties: {
           enforced_simulation_slippage_bps: null,
+          revoke_approval_count: null,
         },
       },
       expect.any(String),
@@ -490,6 +520,243 @@ describe('EnforcedSimulationsRow', () => {
           "Because you're interacting with an unknown address, protection can prevent some malicious transactions.",
         ),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('with RevokeApproval', () => {
+    it('adds RevokeApproval on init when the flag is on', async () => {
+      render({
+        isDefaultEnabled: true,
+        isRevokeApprovalsEnabled: true,
+        containerTypes: undefined,
+      });
+
+      await waitFor(() => {
+        expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+          expect.any(String),
+          [
+            TransactionContainerType.EnforcedSimulations,
+            TransactionContainerType.RevokeApproval,
+          ],
+        );
+      });
+    });
+
+    it('does not add RevokeApproval on init when the flag is off', async () => {
+      render({
+        isDefaultEnabled: true,
+        isRevokeApprovalsEnabled: false,
+        containerTypes: undefined,
+      });
+
+      await waitFor(() => {
+        expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+          expect.any(String),
+          [TransactionContainerType.EnforcedSimulations],
+        );
+      });
+    });
+
+    it('does not add RevokeApproval on init when enforced simulations is opted out', async () => {
+      render({
+        isDefaultEnabled: false,
+        isRevokeApprovalsEnabled: true,
+        containerTypes: undefined,
+      });
+
+      await waitFor(() => {
+        expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+          expect.any(String),
+          [],
+        );
+      });
+    });
+
+    it('writes the revoke approval count on init', async () => {
+      jest.mocked(applyTransactionContainersExisting).mockResolvedValueOnce({
+        enforcedSimulationsSlippage: 2.5,
+        revokeApprovalCount: 2,
+      });
+
+      render({
+        isDefaultEnabled: true,
+        isRevokeApprovalsEnabled: true,
+        containerTypes: undefined,
+      });
+
+      await waitFor(() => {
+        expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
+          {
+            properties: {
+              enforced_simulations_default_enabled: true,
+              enforced_simulation_slippage_bps: 250,
+              revoke_approval_count: 2,
+            },
+          },
+          expect.any(String),
+        );
+      });
+    });
+
+    it('adds EnforcedSimulations and RevokeApproval when turned on with the flag on', async () => {
+      const { getByTestId } = render({
+        containerTypes: [],
+        isRevokeApprovalsEnabled: true,
+      });
+
+      const input = await waitFor(() =>
+        getByTestId('enforced-simulations-toggle-input'),
+      );
+
+      await act(async () => {
+        input.click();
+      });
+
+      expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+        expect.any(String),
+        [
+          TransactionContainerType.EnforcedSimulations,
+          TransactionContainerType.RevokeApproval,
+        ],
+        true,
+      );
+    });
+
+    it('adds only EnforcedSimulations when turned on with the flag off', async () => {
+      const { getByTestId } = render({
+        containerTypes: [],
+        isRevokeApprovalsEnabled: false,
+      });
+
+      const input = await waitFor(() =>
+        getByTestId('enforced-simulations-toggle-input'),
+      );
+
+      await act(async () => {
+        input.click();
+      });
+
+      expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+        expect.any(String),
+        [TransactionContainerType.EnforcedSimulations],
+        true,
+      );
+    });
+
+    it('removes both EnforcedSimulations and RevokeApproval when turned off', async () => {
+      const { getByTestId } = render({
+        containerTypes: [
+          TransactionContainerType.EnforcedSimulations,
+          TransactionContainerType.RevokeApproval,
+        ],
+        isRevokeApprovalsEnabled: true,
+      });
+
+      const input = await waitFor(() =>
+        getByTestId('enforced-simulations-toggle-input'),
+      );
+
+      await act(async () => {
+        input.click();
+      });
+
+      expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+        expect.any(String),
+        [],
+        true,
+      );
+    });
+
+    it('removes RevokeApproval when turned off with the flag off', async () => {
+      const { getByTestId } = render({
+        containerTypes: [
+          TransactionContainerType.EnforcedSimulations,
+          TransactionContainerType.RevokeApproval,
+        ],
+        isRevokeApprovalsEnabled: false,
+      });
+
+      const input = await waitFor(() =>
+        getByTestId('enforced-simulations-toggle-input'),
+      );
+
+      await act(async () => {
+        input.click();
+      });
+
+      expect(applyTransactionContainersExisting).toHaveBeenCalledWith(
+        expect.any(String),
+        [],
+        true,
+      );
+    });
+
+    it('writes the revoke approval count after a toggle', async () => {
+      jest.mocked(applyTransactionContainersExisting).mockResolvedValueOnce({
+        enforcedSimulationsSlippage: 1,
+        revokeApprovalCount: 1,
+      });
+
+      const { getByTestId } = render({
+        containerTypes: [],
+        isRevokeApprovalsEnabled: true,
+      });
+
+      const input = await waitFor(() =>
+        getByTestId('enforced-simulations-toggle-input'),
+      );
+
+      await act(async () => {
+        input.click();
+      });
+
+      await waitFor(() => {
+        expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
+          {
+            properties: {
+              enforced_simulation_slippage_bps: 100,
+              revoke_approval_count: 1,
+            },
+          },
+          expect.any(String),
+        );
+      });
+    });
+
+    it('shows the revoke description and tooltip while RevokeApproval is applied', async () => {
+      const { getByText, getByTestId } = render({
+        containerTypes: [
+          TransactionContainerType.EnforcedSimulations,
+          TransactionContainerType.RevokeApproval,
+        ],
+        isRevokeApplied: true,
+      });
+
+      await waitFor(() => {
+        expect(
+          getByText(messages.addedProtectionDescriptionRevoke.message),
+        ).toBeInTheDocument();
+      });
+      expect(getByTestId('enforced-simulations-tooltip')).toHaveAttribute(
+        'data-title',
+        messages.addedProtectionTooltipRevoke.message,
+      );
+    });
+
+    it("keeps today's copy when RevokeApproval is not applied", async () => {
+      const { getByText, queryByText } = render({
+        containerTypes: [TransactionContainerType.EnforcedSimulations],
+        isRevokeApplied: false,
+      });
+
+      await waitFor(() => {
+        expect(
+          getByText(messages.addedProtectionDescription.message),
+        ).toBeInTheDocument();
+      });
+      expect(
+        queryByText(messages.addedProtectionDescriptionRevoke.message),
+      ).not.toBeInTheDocument();
     });
   });
 });

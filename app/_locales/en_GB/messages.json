@@ -1356,6 +1356,9 @@
   "addedProtectionDescription": {
     "message": "Because you're interacting with an unknown address, protection can prevent some malicious transactions."
   },
+  "addedProtectionDescriptionRevoke": {
+    "message": "Added protection makes malicious contracts fail if they try to change your estimated balance. Any approval granted in this transaction to spend your balance later is also revoked."
+  },
   "addedProtectionIncludesNetworkFee": {
     "message": "Includes $1 for added protection",
     "description": "$1 is the added-protection fee amount in the user's selected fiat currency."
@@ -1368,6 +1371,9 @@
   },
   "addedProtectionTooltip": {
     "message": "If the final transaction doesn't match this preview, it won't go through. You only pay the network fee."
+  },
+  "addedProtectionTooltipRevoke": {
+    "message": "If the final transaction doesn't match this preview, it won't go through. Approvals this transaction grants and uses are reset to zero at the end. You only pay the network fee."
   },
   "additionalNetworks": {
     "message": "Additional networks"
@@ -1733,6 +1739,13 @@
   },
   "apply": {
     "message": "Apply"
+  },
+  "approvalResetAll": {
+    "message": "Revoke all"
+  },
+  "approvalResetTitle": {
+    "message": "Revoke $1",
+    "description": "$1 is the token symbol whose approval is reset to zero."
   },
   "approve": {
     "message": "Approve spend limit"

@@ -29,6 +29,7 @@ export async function applyTransactionContainers({
   types: TransactionContainerType[];
 }): Promise<{
   enforcedSimulationsSlippage?: number;
+  revokeApprovalCount?: number;
   updateTransaction: (transaction: TransactionMeta) => void;
 }> {
   const { txParamsOriginal } = transactionMeta;
@@ -37,6 +38,7 @@ export async function applyTransactionContainers({
   );
   const finalMetadata = cloneDeep(transactionMeta);
   let enforcedSimulationsSlippage: number | undefined;
+  let revokeApprovalCount: number | undefined;
 
   if (txParamsOriginal) {
     finalMetadata.txParams = cloneDeep(txParamsOriginal);
@@ -51,11 +53,12 @@ export async function applyTransactionContainers({
         continue;
       }
 
-      const { updateTransaction } = await revokeApprovals({
+      const { resets, updateTransaction } = await revokeApprovals({
         messenger,
         transactionMeta: finalMetadata,
       });
 
+      revokeApprovalCount = resets.length;
       updateTransaction(finalMetadata);
     }
   }
@@ -87,6 +90,7 @@ export async function applyTransactionContainers({
 
   return {
     enforcedSimulationsSlippage,
+    revokeApprovalCount,
     updateTransaction: (transaction: TransactionMeta) => {
       transaction.containerTypes = types;
 

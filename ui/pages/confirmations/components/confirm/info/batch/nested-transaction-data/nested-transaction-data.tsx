@@ -17,11 +17,14 @@ import { ConfirmInfoRowCurrency } from '../../../../../../../components/app/conf
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useDappSwapContext } from '../../../../../context/dapp-swap';
 import { useNestedTransactionLabels } from '../../hooks/useNestedTransactionLabels';
+import { useApprovalResets } from '../../../../../hooks/useApprovalResets';
+import { ApprovalResetRow } from '../approval-reset-row';
 
 export function NestedTransactionData() {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { chainId, nestedTransactions } = currentConfirmation ?? {};
   const { isQuotedSwapDisplayedInInfo } = useDappSwapContext();
+  const { isApplied, resets } = useApprovalResets();
 
   if (!nestedTransactions?.length || isQuotedSwapDisplayedInInfo) {
     return null;
@@ -37,6 +40,14 @@ export function NestedTransactionData() {
           chainId={chainId}
         />
       ))}
+      {isApplied &&
+        resets.map((reset) => (
+          <ApprovalResetRow
+            key={`${reset.nestedTransactionIndex}-${reset.kind}-${reset.tokenAddress}-${reset.spender}`}
+            chainId={chainId}
+            reset={reset}
+          />
+        ))}
     </Box>
   );
 }
