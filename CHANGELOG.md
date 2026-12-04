@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.61.0]
+
+### Added
+
+- Allowed hardware wallet users to remove a hardware wallet from the manage accounts screen via the accounts list (#48441)
+- Allowed adding a hardware wallet account from the accounts list (#47093)
+- Added a note to the Secret Recovery Phrase and Private Key reveal warnings that no website needs your secrets to sign you in (#48286)
+- Added balance refreshes after swap or bridge transactions (#48300)
+- Added real-time token prices, 24-hour changes and balances to the token list, asset page and account balance (#47604)
+- Added automatic retries for eligible Money Account Plus subscription payments after the account is funded (#48343)
+- Added a Hyperliquid bar on the home page with Add funds and Withdraw actions when connected to Hyperliquid (#48284)
+
+### Changed
+
+- Updated the Hyperliquid connection bar layout and made it remember whether it was collapsed or expanded (#48423)
+- Automatically focused the recipient address field when the Send screen opens (#48117)
+- Updated Hyperliquid connection bar actions to navigate to Perps Home after a transaction is submitted (#48398)
+- Updated 2-step verification passkey copy and displayed "On" status for configured authenticator apps (#48400)
+- Updated the swap Network fee tooltip to explain gasless fees and when the fee is a large share of what you receive (#48392)
+- Updated the account cell layout and copy button in the wide-screen view (#48308)
+
+### Fixed
+
+- Hid irrelevant non-EVM testnets when importing an account using a private key (#48457)
+- Prevented MetaMask Pay confirmations from submitting without an available quote (#48456)
+- Fixed MetaMask Pay confirmations to show "You'll receive" for input-based and subsidized quotes (#48338)
+- Fixed a bug where unlimited token approvals could show as an NFT withdrawal with a raw number when token details failed to load (#48421)
+- Fixed the time shown next to the price on the token chart's line view so it shows the current time instead of the start of a candle (#48484)
+- Fixed a crash when opening a token or the Activity tab for wallets that still had transactions from 2018–2019 saved (#48471)
+- Fixed referral links with hyphenated codes, like DATA-NERD, being ignored (#48312)
+- Fixed tokenized stock assets not showing the perps Long / Short actions (#48023)
+- Fixed gas estimation for transactions that remove or replace an account's smart account delegation on networks without EIP-2780 (#48340)
+- Fixed a confusing error message shown when reconnecting a Ledger device while the Ethereum app is closed (#48277)
+- Fixed a bug that could show a second "Confirm plan" screen after changing the crypto payment method for Shield (#48307)
+
 ## [13.60.0]
 
 ### Added
@@ -3822,7 +3857,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This changelog was split off with 12.22.0
 - All older changes can be found in [docs/CHANGELOG_older.md](https://github.com/MetaMask/metamask-extension/blob/main/docs/CHANGELOG_older.md)
 
-[Unreleased]: https://github.com/MetaMask/metamask-extension/compare/v13.60.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-extension/compare/v13.61.0...HEAD
+[13.61.0]: https://github.com/MetaMask/metamask-extension/compare/v13.60.0...v13.61.0
 [13.60.0]: https://github.com/MetaMask/metamask-extension/compare/v13.59.0...v13.60.0
 [13.59.0]: https://github.com/MetaMask/metamask-extension/compare/v13.58.0...v13.59.0
 [13.58.0]: https://github.com/MetaMask/metamask-extension/compare/v13.57.0...v13.58.0
