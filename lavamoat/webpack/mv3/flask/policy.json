@@ -5379,7 +5379,7 @@
     },
     "dompurify": {
       "globals": {
-        "console.warn": true
+        "console": true
       }
     },
     "eslint-plugin-react>es-iterator-helpers>has-proto>dunder-proto": {
