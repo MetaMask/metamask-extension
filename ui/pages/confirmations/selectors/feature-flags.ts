@@ -9,6 +9,7 @@ import {
   getEnforcedSimulationsSlippage,
   getIsEnforcedSimulationsEnabled,
 } from '../../../../shared/lib/transaction/enforced-simulations';
+import { getIsRevokeApprovalsEnabled } from '../../../../shared/lib/transaction/revoke-approvals';
 import { getIsPayAmountPrefillEnabled } from '../../../../shared/lib/transaction/pay-prefill';
 import { getRemoteFeatureFlags } from '../../../../shared/lib/selectors/remote-feature-flags';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
@@ -360,6 +361,12 @@ export const selectEnforcedSimulationsSlippage = createSelector(
   getRemoteFeatureFlags,
   (remoteFeatureFlags): number =>
     getEnforcedSimulationsSlippage({ remoteFeatureFlags }),
+);
+
+export const selectIsRevokeApprovalsEnabled = createSelector(
+  getRemoteFeatureFlags,
+  (remoteFeatureFlags): boolean =>
+    getIsRevokeApprovalsEnabled({ remoteFeatureFlags }),
 );
 
 /**
