@@ -204,6 +204,16 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "eth-lattice-keyring>@ethereumjs/util": {
       "globals": {
         "Buffer.alloc": true,
@@ -2898,6 +2908,7 @@
     },
     "@metamask/sentinel-api-service": {
       "globals": {
+        "AbortSignal.timeout": true,
         "URLSearchParams": true,
         "fetch": true
       },
@@ -3223,7 +3234,7 @@
         "@ethereumjs/tx>@ethereumjs/common": true,
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/contracts": true,
         "ethers>@ethersproject/wallet": true,
@@ -3578,6 +3589,11 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3642,6 +3658,12 @@
       }
     },
     "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
