@@ -39,6 +39,9 @@ jest.mock('../../../../../hooks/money/useMoneyAccountWithdrawableFiat', () => ({
     withdrawableFiatFormatted: '$12.34',
   })),
 }));
+jest.mock('../../../../../store/actions', () => ({
+  upsertTransactionUIMetricsFragment: jest.fn(),
+}));
 
 jest.mock(
   '../../../../../components/app/alert-system/contexts/alertMetricsContext',

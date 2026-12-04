@@ -1928,7 +1928,7 @@
         "mockttp>body-parser>unpipe": true
       }
     },
-    "@viem/anvil>http-proxy>follow-redirects": {
+    "prool>http-proxy>follow-redirects": {
       "builtin": {
         "assert": true,
         "http": true,
@@ -2121,13 +2121,13 @@
       },
       "packages": {
         "nock>debug": true,
-        "@viem/anvil>http-proxy": true,
+        "prool>http-proxy": true,
         "eslint>is-glob": true,
         "webpack-dev-server>http-proxy-middleware>is-plain-object": true,
         "micromatch": true
       }
     },
-    "@viem/anvil>http-proxy": {
+    "prool>http-proxy": {
       "builtin": {
         "http": true,
         "https": true,
@@ -2139,9 +2139,9 @@
         "Buffer": true
       },
       "packages": {
-        "@viem/anvil>http-proxy>eventemitter3": true,
-        "@viem/anvil>http-proxy>follow-redirects": true,
-        "@viem/anvil>http-proxy>requires-port": true
+        "prool>http-proxy>eventemitter3": true,
+        "prool>http-proxy>follow-redirects": true,
+        "prool>http-proxy>requires-port": true
       }
     },
     "jsdom>whatwg-encoding>iconv-lite": {
@@ -2230,7 +2230,7 @@
         "setTimeout": true
       },
       "packages": {
-        "@viem/anvil>execa>merge-stream": true,
+        "terser-webpack-plugin>jest-worker>merge-stream": true,
         "mocha>supports-color": true
       }
     },
@@ -2249,7 +2249,7 @@
         "setTimeout": true
       },
       "packages": {
-        "@viem/anvil>execa>merge-stream": true,
+        "terser-webpack-plugin>jest-worker>merge-stream": true,
         "mocha>supports-color": true,
         "terser-webpack-plugin": true
       }
@@ -2425,7 +2425,7 @@
         "webpack-dev-server>webpack-dev-middleware>memfs>@jsonjoy.com/fs-node": true
       }
     },
-    "@viem/anvil>execa>merge-stream": {
+    "terser-webpack-plugin>jest-worker>merge-stream": {
       "builtin": {
         "stream.PassThrough": true
       }

@@ -78,6 +78,7 @@ ui/pages/notifications/**                                         @MetaMask/enga
 ui/pages/notification-details/**                                  @MetaMask/engagement
 ui/pages/notifications-settings/**                                @MetaMask/engagement
 ui/helpers/utils/notification.util.ts                             @MetaMask/engagement
+app/scripts/lib/segment/braze.md                                  @MetaMask/engagement
 
 # Braze - identity and in-product messaging
 app/scripts/messenger-client-init/braze-service*                  @MetaMask/engagement
