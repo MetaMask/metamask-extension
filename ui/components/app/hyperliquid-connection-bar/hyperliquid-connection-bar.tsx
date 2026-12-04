@@ -14,11 +14,13 @@ import {
 } from '@metamask/design-system-react';
 import { HYPERLIQUID_DEPOSIT_PROMPT } from '../../../../shared/constants/hyperliquid-deposit-prompt';
 import { PERPS_EVENT_VALUE } from '../../../../shared/constants/perps-events';
+import { PERPS_HOME_PAGE_ROUTE } from '../../../helpers/constants/routes';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { PerpsMarketBalanceActions } from '../perps/perps-market-balance-actions';
 import { usePerpsDepositConfirmation } from '../perps/hooks/usePerpsDepositConfirmation';
 import { usePerpsWithdrawNavigation } from '../perps/hooks/usePerpsWithdrawNavigation';
 
+const GO_TO_AFTER_SUBMIT = `${PERPS_HOME_PAGE_ROUTE}?source=${PERPS_EVENT_VALUE.SOURCE.HYPERLIQUID_CONNECTION_BAR}`;
 const COLLAPSED_STORAGE_KEY = 'metamask-hyperliquid-connection-bar-collapsed';
 
 const readIsExpanded = (): boolean => {
@@ -52,8 +54,11 @@ const HyperliquidConnectionBar = () => {
   const contentId = useId();
   const { trigger: triggerDeposit } = usePerpsDepositConfirmation({
     entryPoint: HYPERLIQUID_DEPOSIT_PROMPT,
+    goToAfterSubmit: GO_TO_AFTER_SUBMIT,
   });
-  const { trigger: triggerWithdraw } = usePerpsWithdrawNavigation();
+  const { trigger: triggerWithdraw } = usePerpsWithdrawNavigation({
+    goToAfterSubmit: GO_TO_AFTER_SUBMIT,
+  });
   const [isExpanded, setIsExpanded] = useState(readIsExpanded);
 
   const handleToggle = useCallback(() => {

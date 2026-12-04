@@ -17,6 +17,7 @@ import { mockEip7702FeatureFlag } from '../helpers';
 import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
 import {
+  swapsFeatureFlags,
   tokensV3Assets,
   txSentinelNetwork,
 } from '../../../mock-response-data/api-responses';
@@ -328,15 +329,7 @@ async function mockTransactionRelayStatus(
 }
 
 async function mockSmartTransactionFeatureFlags(mockServer: MockttpServer) {
-  await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/featureFlags')
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: {},
-      };
-    });
+  await swapsFeatureFlags.mockRaw(mockServer, {});
 }
 
 // Test-only DAI/USDC token addresses are not in any real registry, so the

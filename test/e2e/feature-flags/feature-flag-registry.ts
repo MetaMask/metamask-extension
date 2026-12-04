@@ -341,6 +341,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  brazeBannerHomeMinVersion: {
+    inProd: false,
+    name: 'brazeBannerHomeMinVersion',
+    productionDefault: false,
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   bridgeConfig: {
     inProd: true,
     name: 'bridgeConfig',
