@@ -28,6 +28,11 @@ export async function revokeApprovals({
     return { resets: [], updateTransaction: () => undefined };
   }
 
+  if (!isRevokeApprovalAllowed(transactionMeta)) {
+    log('Skipping - not allowed for transaction');
+    return { resets: [], updateTransaction: () => undefined };
+  }
+
   const resets = await getApprovalResets({
     nestedTransactions: transactionMeta.nestedTransactions ?? [],
     simulationData: transactionMeta.simulationData,
@@ -54,4 +59,18 @@ export async function revokeApprovals({
       ];
     },
   };
+}
+
+/**
+ * Whether approvals may be revoked for the transaction.
+ *
+ * Every transaction is allowed for now. Some dapps legitimately keep an
+ * approval after spending part of it, so this is where a dapp allowlist or a
+ * trust signal check will go once one is chosen.
+ *
+ * @param _transactionMeta - The transaction metadata.
+ * @returns Whether approvals may be revoked.
+ */
+function isRevokeApprovalAllowed(_transactionMeta: TransactionMeta): boolean {
+  return true;
 }

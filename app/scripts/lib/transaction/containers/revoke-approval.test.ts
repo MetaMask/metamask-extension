@@ -53,8 +53,13 @@ describe('revokeApprovals', () => {
   let getTokenStandardAndDetailsMock: jest.Mock;
   let messenger: TransactionControllerInitMessenger;
 
+  afterEach(() => {
+    delete process.env.REVOKE_APPROVALS;
+  });
+
   beforeEach(() => {
     jest.resetAllMocks();
+    process.env.REVOKE_APPROVALS = 'true';
 
     getRemoteFeatureFlagStateMock = jest.fn().mockReturnValue({
       remoteFeatureFlags: { confirmations_revoke_approvals: { enabled: true } },
@@ -174,6 +179,18 @@ describe('revokeApprovals', () => {
     expect(transactionToUpdate.nestedTransactions).toStrictEqual([
       NESTED_APPROVE_MOCK,
     ]);
+    expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it('returns no resets when the build flag is disabled', async () => {
+    delete process.env.REVOKE_APPROVALS;
+
+    const { resets } = await revokeApprovals({
+      messenger,
+      transactionMeta: TRANSACTION_META_MOCK,
+    });
+
+    expect(resets).toStrictEqual([]);
     expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
   });
 

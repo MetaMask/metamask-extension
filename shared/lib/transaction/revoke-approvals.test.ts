@@ -8,6 +8,7 @@ import { Hex } from '@metamask/utils';
 import {
   getApprovalResets,
   getIsRevokeApprovalsEnabled,
+  isRevokeApprovalsBuildEnabled,
 } from './revoke-approvals';
 
 const TOKEN_MOCK = '0x1111111111111111111111111111111111111111' as Hex;
@@ -81,7 +82,47 @@ const decreaseSimulation = (address: Hex): SimulationData => ({
 const getTokenStandardMock = (standard: string | undefined) =>
   jest.fn().mockResolvedValue(standard);
 
+describe('isRevokeApprovalsBuildEnabled', () => {
+  afterEach(() => {
+    delete process.env.REVOKE_APPROVALS;
+  });
+
+  it('returns true when REVOKE_APPROVALS is true', () => {
+    process.env.REVOKE_APPROVALS = 'true';
+    expect(isRevokeApprovalsBuildEnabled()).toBe(true);
+  });
+
+  it('returns false when REVOKE_APPROVALS is false', () => {
+    process.env.REVOKE_APPROVALS = 'false';
+    expect(isRevokeApprovalsBuildEnabled()).toBe(false);
+  });
+
+  it('returns false when REVOKE_APPROVALS is not set', () => {
+    expect(isRevokeApprovalsBuildEnabled()).toBe(false);
+  });
+});
+
 describe('getIsRevokeApprovalsEnabled', () => {
+  beforeEach(() => {
+    process.env.REVOKE_APPROVALS = 'true';
+  });
+
+  afterEach(() => {
+    delete process.env.REVOKE_APPROVALS;
+  });
+
+  it('returns false when the build flag is off even if the remote flag is enabled', () => {
+    delete process.env.REVOKE_APPROVALS;
+
+    expect(
+      getIsRevokeApprovalsEnabled({
+        remoteFeatureFlags: {
+          confirmations_revoke_approvals: { enabled: true },
+        },
+      } as never),
+    ).toBe(false);
+  });
+
   it('returns true when enabled is true', () => {
     expect(
       getIsRevokeApprovalsEnabled({
