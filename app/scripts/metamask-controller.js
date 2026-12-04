@@ -3149,29 +3149,18 @@ export default class MetamaskController extends EventEmitter {
     sender,
     subjectType,
   }) {
-    if (sender.url) {
-      if (this.onboardingController.state.completedOnboarding) {
-        if (this.preferencesController.state.usePhishDetect) {
-          const { hostname } = new URL(sender.url);
-          updatePhishingLists(this.phishingController).catch((error) => {
-            log.error('Failed to update phishing lists', error);
-          });
-          // Check if new connection is blocked if phishing detection is on
-          const phishingTestResponse = this.phishingController.test(sender.url);
-          if (phishingTestResponse?.result) {
-            this.sendPhishingWarning(connectionStream, hostname);
-            trackEvent(
-              createEventBuilder(MetaMetricsEventName.PhishingPageDisplayed)
-                .addCategory(MetaMetricsEventCategory.Phishing)
-                .addProperties({
-                  url: hostname,
-                })
-                .build(),
-            );
-            return;
-          }
-        }
-      }
+    if (this.#isBlockedByPhishingDetection(sender)) {
+      const { hostname } = new URL(sender.url);
+      this.sendPhishingWarning(connectionStream, hostname);
+      trackEvent(
+        createEventBuilder(MetaMetricsEventName.PhishingPageDisplayed)
+          .addCategory(MetaMetricsEventCategory.Phishing)
+          .addProperties({
+            url: hostname,
+          })
+          .build(),
+      );
+      return;
     }
 
     let inputSubjectType;
@@ -3210,6 +3199,11 @@ export default class MetamaskController extends EventEmitter {
    * @param {string} [options.subjectType] - The type of the sender, i.e. subject.
    */
   setupUntrustedCommunicationCaip({ connectionStream, sender, subjectType }) {
+    // CAIP streams have no phishing substream, so there is no warning to send.
+    if (this.#isBlockedByPhishingDetection(sender)) {
+      return;
+    }
+
     let inputSubjectType;
     if (subjectType) {
       inputSubjectType = subjectType;
@@ -3225,6 +3219,28 @@ export default class MetamaskController extends EventEmitter {
       sender,
       inputSubjectType,
     );
+  }
+
+  /**
+   * Checks the sender against the phishing lists when phishing detection is
+   * on, and starts a refresh of the lists for later connections. Senders
+   * without a URL, like Snaps, are never blocked.
+   *
+   * @param {MessageSender | SnapSender} sender - The sender of the connection.
+   * @returns {boolean} Whether the sender's URL is on a phishing list.
+   */
+  #isBlockedByPhishingDetection(sender) {
+    if (
+      !sender.url ||
+      !this.onboardingController.state.completedOnboarding ||
+      !this.preferencesController.state.usePhishDetect
+    ) {
+      return false;
+    }
+    updatePhishingLists(this.phishingController).catch((error) => {
+      log.error('Failed to update phishing lists', error);
+    });
+    return Boolean(this.phishingController.test(sender.url)?.result);
   }
 
   /**
