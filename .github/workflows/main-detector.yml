@@ -470,9 +470,11 @@ jobs:
         # DETECTOR_CUF_SHARDS must equal the number of shards.
         shard: [1, 2]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The nightly's throttled CUF jobs (main-detector-batch.yml): 2x CPU, 20 iterations.
+    timeout-minutes: 90
     env:
       SELENIUM_BROWSER: chrome
+      BENCHMARK_CPU_THROTTLE_RATE: '2'
       SELENIUM_HEADLESS: true
       INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
       BENCHMARK_RUNNER_LABEL: ubuntu-latest
@@ -596,7 +598,7 @@ jobs:
           fi
 
       - name: Run the A/B benchmark
-        timeout-minutes: 35
+        timeout-minutes: 80
         env:
           FLOW: ${{ matrix.flow }}
           RESULT: test-artifacts/benchmarks/benchmark-chrome-webpack-${{ matrix.flow }}-s${{ matrix.shard }}.json
@@ -610,7 +612,7 @@ jobs:
             echo "::error::No file for flow $FLOW in CUF_FLOW_FILES"
             exit 1
           fi
-          yarn test:e2e:benchmark "$file" --iterations 10 --retries 2 --out "$RESULT"
+          yarn test:e2e:benchmark "$file" --iterations 20 --retries 2 --out "$RESULT"
 
       - name: Upload the result
         if: ${{ always() }}
