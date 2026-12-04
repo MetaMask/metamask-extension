@@ -7,6 +7,7 @@ import {
   isOnboardingUrl,
   isSensitiveUrl,
   resolveScreencastDir,
+  type ScreencastRecorderOptions,
 } from './screencast-recorder';
 
 jest.mock('fs', () => {
@@ -31,7 +32,6 @@ const EVENTS_JSONL = path.join(DIR, 'events.jsonl');
 const CAPTURE = {
   format: 'jpeg',
   quality: 60,
-  clip: { x: 0, y: 0, width: 1280, height: 800, scale: 1 },
 };
 
 const fsMock = fs as unknown as {
@@ -103,12 +103,20 @@ function fakeContext(pages: FakePage[]) {
 type FakePage = ReturnType<typeof fakePage>;
 type FakeSession = ReturnType<typeof fakeSession>;
 
-function setup(pages: FakePage[] = [fakePage()], extensionPage?: FakePage) {
+function setup(
+  pages: FakePage[] = [fakePage()],
+  extensionPage?: FakePage,
+  options: Pick<
+    ScreencastRecorderOptions,
+    'captureTimeoutMs' | 'stopFlushTimeoutMs'
+  > = {},
+) {
   const context = fakeContext(pages);
   const recorder = new ScreencastRecorder({
     dir: DIR,
     context: context as unknown as BrowserContext,
     extensionPage: extensionPage as Page | undefined,
+    ...options,
   });
   return { page: pages[0], context, recorder };
 }
@@ -263,6 +271,17 @@ describe('ScreencastRecorder', () => {
     );
   });
 
+  it('captures the viewport without a clip, so it never resizes the shared view', async () => {
+    const { page, context, recorder } = setup();
+    await recorder.start();
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS);
+    await recorder.stop();
+
+    const [params] = context.session(page).calls('Page.captureScreenshot');
+    expect(params).toStrictEqual({ format: 'jpeg', quality: 60 });
+    expect(params).not.toHaveProperty('clip');
+  });
+
   it('skips byte-identical consecutive frames of a page', async () => {
     const { page, context, recorder } = setup();
     await recorder.start();
@@ -298,6 +317,58 @@ describe('ScreencastRecorder', () => {
     await jest.advanceTimersByTimeAsync(0);
     await jest.advanceTimersByTimeAsync(INTERVAL_MS);
     expect(session.calls('Page.captureScreenshot')).toHaveLength(2);
+    await recorder.stop();
+  });
+
+  it('suppresses ticks while paused for an explicit screenshot and resumes after', async () => {
+    const { page, context, recorder } = setup();
+    await recorder.start();
+    const session = context.session(page);
+
+    let releaseScreenshot: () => void = () => undefined;
+    const paused = recorder.withPaused(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseScreenshot = resolve;
+        }),
+    );
+    await jest.advanceTimersByTimeAsync(0);
+
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS * 4);
+    expect(session.calls('Page.captureScreenshot')).toHaveLength(0);
+
+    releaseScreenshot();
+    await paused;
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS);
+    expect(session.calls('Page.captureScreenshot')).toHaveLength(1);
+
+    await recorder.stop();
+  });
+
+  it('waits for an in-flight capture before running the paused work', async () => {
+    let resolveCapture: (value: { data: string }) => void = () => undefined;
+    const { page, context, recorder } = setup();
+    await recorder.start();
+    const session = context.session(page);
+    session.send.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveCapture = resolve;
+        }),
+    );
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS);
+
+    const order: string[] = [];
+    const paused = recorder.withPaused(async () => {
+      order.push('screenshot');
+    });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(order).toStrictEqual([]);
+
+    resolveCapture({ data: 'YQ==' });
+    await paused;
+    expect(order).toStrictEqual(['screenshot']);
+
     await recorder.stop();
   });
 
@@ -341,6 +412,62 @@ describe('ScreencastRecorder', () => {
       'Failed to capture frame: Unable to capture',
     ]);
     expect(frameLines()).toHaveLength(1);
+  });
+
+  it('detaches a stalled CDP session and re-attaches so later ticks recover', async () => {
+    const { page, context, recorder } = setup(undefined, undefined, {
+      captureTimeoutMs: 100,
+    });
+    await recorder.start();
+    const stalledSession = context.session(page);
+    stalledSession.send.mockImplementationOnce(
+      () => new Promise(() => undefined),
+    );
+
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS);
+    await jest.advanceTimersByTimeAsync(100);
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(stalledSession.detach).toHaveBeenCalledTimes(1);
+    expect(context.newCDPSession).toHaveBeenCalledTimes(2);
+    expect(
+      eventsOf(eventLines(), 'error').map((event) => event.message),
+    ).toStrictEqual([
+      'Failed to capture frame: Page.captureScreenshot timed out after 100ms; re-attaching page',
+    ]);
+    expect(eventsOf(eventLines(), 'page-attach')).toHaveLength(2);
+
+    const recoveredSession = context.session(page);
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS);
+    expect(recoveredSession.calls('Page.captureScreenshot')).toHaveLength(1);
+    expect(frameLines()).toHaveLength(1);
+
+    await recorder.stop();
+  });
+
+  it('detaches sessions and stops within the flush timeout when a capture never settles', async () => {
+    const { page, context, recorder } = setup(undefined, undefined, {
+      captureTimeoutMs: 60_000,
+      stopFlushTimeoutMs: 100,
+    });
+    await recorder.start();
+    const session = context.session(page);
+    session.send.mockImplementationOnce(() => new Promise(() => undefined));
+
+    await jest.advanceTimersByTimeAsync(INTERVAL_MS);
+    expect(session.calls('Page.captureScreenshot')).toHaveLength(1);
+
+    let stopped = false;
+    const stopPromise = recorder.stop().then(() => {
+      stopped = true;
+    });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(session.detach).toHaveBeenCalledTimes(1);
+    expect(stopped).toBe(false);
+
+    await jest.advanceTimersByTimeAsync(100);
+    await stopPromise;
+    expect(stopped).toBe(true);
   });
 
   it('never captures a sensitive screen and resumes after it is left', async () => {

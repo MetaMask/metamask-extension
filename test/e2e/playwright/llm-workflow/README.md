@@ -227,11 +227,11 @@ contains `frames/<page>-<epochMs>.jpg` (`page` is the 0-based attach index),
 (`start`, `page-attach`, `page-close`, `skip-sensitive`, `error` and `stop`).
 
 Screenshots use the page's emulated viewport (1280x800 by default) and JPEG
-quality 60. The capture is clipped to that viewport, so the browser window or
-an open side panel cannot crop the frame: frames are always the viewport size.
-When the browser window is smaller than the viewport (headless window chrome,
-or the side panel opening), the area outside the window is white in the frame,
-because that part is not on screen. Only byte-identical consecutive
+quality 60. The recorder does not pass a clip: Chromium resizes the shared view
+to honor one, which races Playwright's own screenshots and clobbers its device
+metrics. The capture is the current viewport, so it never changes the page
+size. Headless runs keep the page area at the viewport size, so frames are that
+size. Only byte-identical consecutive
 frames of a page are dropped, so unchanged pages produce no new frames, and
 states shorter than 250 ms can be missed. Frames contain whatever is on screen,
 so treat them as sensitive as screenshots; no network or console data is
