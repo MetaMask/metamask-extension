@@ -92,10 +92,10 @@ describe('Swap on Stellar', function () {
         });
 
         // Unlike Tron/BTC, Stellar is not gated by isNetworkFeeUnavailable.
-        // fee_stats 500 still yields a quote with a fallback network-fee row,
-        // and the CTA stays on enabled "Swap" (not "Insufficient funds").
-        await swapPage.checkQuoteIsDisplayed();
-        await swapPage.checkExpectedNetworkFeeIsDisplayed();
+        // fee_stats 500 still yields a quote, but the network-fee row is
+        // omitted (no nonEvmFeesInNative / fiat fee), and the CTA stays on
+        // "Swap" (not "Insufficient funds").
+        await swapPage.checkQuoteIsDisplayedWithoutNetworkFee();
         await swapPage.waitForSwapQuote();
       },
     );
