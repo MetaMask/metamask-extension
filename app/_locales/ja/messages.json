@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "ウォレットを追加"
   },
-  "add_device_error_connection": {
-    "message": "お使いのスマートフォンとの安全な接続を維持できませんでした。インターネット接続を確認して、もう一度お試しください。"
-  },
-  "add_device_error_expired": {
-    "message": "この同期セッションは期限切れになりました。もう一度やり直して、新しいQRコードを生成してください。"
-  },
-  "add_device_error_generic": {
-    "message": "スマートフォンとの同期中に問題が発生しました。再試行してください。"
-  },
   "add_device_error_invalid_code": {
-    "message": "確認コードが正しくありませんでした。もう一度やり直して、スマートフォンを同期してみてください。"
-  },
-  "add_device_error_rejected": {
-    "message": "お使いのスマートフォンで同期がキャンセルされました。もう一度同期してみてください。"
-  },
-  "add_device_error_sync_failed": {
-    "message": "アカウントとスマートフォンの同期を完了できませんでした。再試行してください。"
-  },
-  "add_device_error_title": {
-    "message": "同期を完了できませんでした"
-  },
-  "add_device_success_title": {
-    "message": "デバイスがペアリングされました"
-  },
-  "add_device_syncing_desc": {
-    "message": "選択したアカウントを携帯電話に送信します。"
+    "message": "コードが正しくありません。もう一度お試しください。"
   },
   "add_device_syncing_title": {
     "message": "アカウントのインポート"
   },
   "add_device_try_again": {
-    "message": "もう一度お試しください"
-  },
-  "add_wallets": {
-    "message": "同期する項目を選択"
-  },
-  "add_wallets_desc": {
-    "message": "携帯電話にインポートするウォレットとアカウントを選択します。これは後で変更できます。"
+    "message": "新しいコードを取得"
   },
   "added": {
     "message": "追加されました"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "コントラクトインタラクション"
   },
+  "convert": {
+    "message": "変換",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "このアセットはNFTであることが検出されました。MetaMaskでは現在、NFTが完全にネイティブでサポートされています。トークンリストから削除して、NFTとして追加しますか？"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "確認コードを入力"
   },
-  "enter_verification_code_desc": {
-    "message": "セキュリティ確保のため、デバイスのMetaMaskアプリ内に表示されているコードを入力してください。"
-  },
   "enter_verification_code_error": {
     "message": "コードが正しくありません。もう一度お試しください。"
   },
-  "enter_verification_code_expired": {
-    "message": "認証コードの有効期限が切れました"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "間違った試行が多すぎます。新しいQRコードを使ってやり直してください。"
+  "enter_verification_code_try_again": {
+    "message": "もう一度お試しください"
   },
   "enter_your_password": {
     "message": "パスワードを入力"
-  },
-  "enter_your_password_desc": {
-    "message": "アカウントのセキュリティ確保のため、QRコードを表示するにはパスワードを入力してください。"
   },
   "enteredMalicious": {
     "message": "入力したアドレス"
@@ -5301,6 +5266,10 @@
   "marketDetails": {
     "message": "マーケットの詳細"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "たった今",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "市場レート"
   },
@@ -5485,9 +5454,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "デバイスまたはパスワードマネージャーを使って確認します"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "このデバイスに保存されました"
   },
   "mfaIntroTitle": {
     "message": "2段階認証の設定"
@@ -5732,9 +5698,15 @@
     "message": "$1を交換",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "推定所要時間"
+  },
   "moneyAccountDepositHeader": {
     "message": "MetaMask Moneyに追加",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "ロックアップなし"
   },
   "moneyAccountProjectedBalance": {
     "message": "1年後の予想残高:"
@@ -5950,9 +5922,6 @@
   "moneyExploreBenefits": {
     "message": "特典を確認"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "追加した資金は1対1の比率でMetaMask USDに交換され、手数料はかかりません。"
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "1対1の比率でMetaMask USDに交換"
   },
@@ -5961,9 +5930,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "自動で報酬がもらえる"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "お好きなウォレットや銀行に送金できるほか、MetaMask Cardで支払いに利用すれば、最大3%の還元を受けられます。"
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "どこでも送金や支払いが可能"
@@ -5974,11 +5940,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "同じ残高を多様な取引に使える"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "ロックアップ、通知期間、ペナルティは一切なし。自分のお金をいつでも自由に取り出せます。"
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "いつでも出金可能"
+    "message": "ロックアップなし"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Moneyは最大$1のAPYを獲得できるステーブルコインアカウントで、取引・送金・支払いの機能が組み込まれています。",
@@ -8051,6 +8014,10 @@
   "perpsIncludesPnl": {
     "message": "損益込み $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "この操作を完了するには残高が不足しています。利用可能な資金を確認してください。",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "この注文に十分な証拠金がありません。"
   },
@@ -8072,6 +8039,10 @@
   },
   "perpsLeverage": {
     "message": "レバレッジ"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "レバレッジを下げることはできません.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "リミット"
@@ -8107,6 +8078,10 @@
   },
   "perpsMargin": {
     "message": "証拠金"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "証拠金を調整できませんでした。もう一度お試しください。",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "証拠金を減額すると、清算価格が近づきます。十分な余裕を確保するようにしてください。"
@@ -8313,8 +8288,24 @@
   "perpsPosition": {
     "message": "ポジション"
   },
+  "perpsPositionNotFound": {
+    "message": "ポジションが見つかりません.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "この注文をするとポジションの方向が逆になります。まずは既存のポジションをクローズしてください。",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "ポジション"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "ネットワークのアップグレード後、取引が一時的に制限されており、まもなく再開される予定です。数分後に再度お試しください。",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "この価格はスプレッドを超えるため、Post-only注文を出すことはできませんでした。価格を調整するか、Post-only以外の注文を使用してください。",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "価格が$1%変動し、$2%のスリッページ許容範囲を超過しました。更新された価格を確認し、もう一度お試しください。",
@@ -8348,6 +8339,10 @@
   },
   "perpsReduceOnly": {
     "message": "リデュースオンリー"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "この注文をするとポジションが拡大します。ポジション縮小の注文のみが許可されています。",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "お気に入りから削除"
@@ -8678,6 +8673,10 @@
   "perpsTopMoversLosers": {
     "message": "下落銘柄",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "利益確定/ストップロスを更新できませんでした。もう一度お試しください。",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "取引"
@@ -9037,6 +9036,14 @@
     "message": "次のQRコードをスキャン",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1件のアカウント",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1件のアカウント",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "キュー待ち"
   },
@@ -9341,6 +9348,12 @@
   "relayerFee": {
     "message": "リレイヤー手数料"
   },
+  "rememberSupportPreference": {
+    "message": "サポートに関する設定を保存"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "有効にした場合、MetaMaskはユーザーIDとアプリのバージョンをサポートセンターと共有するかどうかを記憶します。この情報を共有することで、問題をよりスムーズに解決できます。"
+  },
   "remindMeLater": {
     "message": "了解",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9495,10 +9508,6 @@
   "reusedTokenNameWarning": {
     "message": "ここのトークンは、監視する別のトークンのシンボルを再使用します。これは混乱を招いたり紛らわしい場合があります。"
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "この鍵を使用すると、関連付けられたチェーンのアカウントを完全にコントロールできるようになります。$1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "秘密鍵は誰にも教えないでください",
     "description": "Title for the banner warning users not to share their private key"
@@ -9521,9 +9530,6 @@
   },
   "revealSeedWordsText": {
     "message": "テキスト"
-  },
-  "revealSeedWordsWarning": {
-    "message": "誰にも画面を見られていないことを確認してください。MetaMaskサポートがフレーズをお尋ねすることはありません。"
   },
   "revealSensitiveContent": {
     "message": "機密コンテンツを確認"
@@ -9812,9 +9818,6 @@
   },
   "scanQrCode": {
     "message": "QRコードをスキャン"
-  },
-  "scan_qr_code_desc": {
-    "message": "追加したいデバイス上でMetaMaskアプリを使ってこのコードをスキャンします。"
   },
   "scrollDown": {
     "message": "下にスクロール"
@@ -11977,9 +11980,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "シンボルは11文字以下でなければなりません."
   },
-  "syncAccounts": {
-    "message": "モバイルと同期"
-  },
   "syncing": {
     "message": "同期中..."
   },
@@ -12543,16 +12543,19 @@
     "message": "サイトにアクセス"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "確定"
+    "message": "続行"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "MetaMaskの識別子とアプリのバージョンをサポートセンターと共有しますか？これにより問題を解決しやすくなりますが、あくまでもオプションです。"
+    "message": "続行した場合、ユーザーIDおよびアプリのバージョンをサポートセンターと共有することに同意したものとみなされます。よりスムーズな問題解決につながります。"
   },
   "visitSupportDataConsentModalReject": {
     "message": "共有しない"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "設定を保存"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "デバイス情報をサポートと共有する"
+    "message": "ユーザーIDをサポートと共有する"
   },
   "visitWebSite": {
     "message": "弊社Webサイトにアクセス"

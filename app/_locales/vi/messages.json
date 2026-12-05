@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Thêm ví"
   },
-  "add_device_error_connection": {
-    "message": "Chúng tôi không thể duy trì kết nối an toàn với điện thoại của bạn. Hãy kiểm tra kết nối Internet và thử lại."
-  },
-  "add_device_error_expired": {
-    "message": "Phiên đồng bộ này đã hết hạn. Hãy bắt đầu lại để tạo mã QR mới."
-  },
-  "add_device_error_generic": {
-    "message": "Đã xảy ra lỗi khi đồng bộ với điện thoại của bạn. Hãy thử lại."
-  },
   "add_device_error_invalid_code": {
-    "message": "Mã xác minh không chính xác. Hãy bắt đầu lại để thử đồng bộ điện thoại của bạn."
-  },
-  "add_device_error_rejected": {
-    "message": "Quá trình đồng bộ đã bị hủy trên điện thoại của bạn. Hãy bắt đầu lại để thử đồng bộ."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Chúng tôi không thể hoàn tất quá trình đồng bộ tài khoản với điện thoại của bạn. Hãy thử lại."
-  },
-  "add_device_error_title": {
-    "message": "Không thể hoàn tất quá trình đồng bộ"
-  },
-  "add_device_success_title": {
-    "message": "Đã ghép nối thiết bị"
-  },
-  "add_device_syncing_desc": {
-    "message": "Đang gửi các tài khoản đã chọn đến điện thoại của bạn."
+    "message": "Mã đó không đúng. Hãy thử lại."
   },
   "add_device_syncing_title": {
     "message": "Đang nhập tài khoản"
   },
   "add_device_try_again": {
-    "message": "Thử lại"
-  },
-  "add_wallets": {
-    "message": "Chọn những gì cần đồng bộ"
-  },
-  "add_wallets_desc": {
-    "message": "Chọn các ví và tài khoản để nhập vào điện thoại của bạn. Bạn có thể thay đổi sau."
+    "message": "Lấy mã mới"
   },
   "added": {
     "message": "Đã thêm"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Tương tác với hợp đồng"
   },
+  "convert": {
+    "message": "Chuyển đổi",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Chúng tôi phát hiện tài sản này là một NFT. MetaMask hiện đã hỗ trợ toàn diện và đầy đủ cho NFT. Bạn có muốn xóa tài sản khỏi danh sách token và thêm tài sản dưới dạng NFT không?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Nhập mã xác minh"
   },
-  "enter_verification_code_desc": {
-    "message": "Để bảo mật, hãy nhập mã được hiển thị trong ứng dụng MetaMask trên thiết bị của bạn."
-  },
   "enter_verification_code_error": {
-    "message": "Mã không đúng. Hãy thử lại."
+    "message": "Mã đó không đúng. Hãy thử lại."
   },
-  "enter_verification_code_expired": {
-    "message": "Mã xác minh đã hết hạn"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Đã nhập sai quá nhiều lần. Hãy bắt đầu với mã QR mới."
+  "enter_verification_code_try_again": {
+    "message": "Thử lại"
   },
   "enter_your_password": {
     "message": "Nhập mật khẩu"
-  },
-  "enter_your_password_desc": {
-    "message": "Để bảo mật tài khoản, hãy nhập mật khẩu để xem mã QR."
   },
   "enteredMalicious": {
     "message": "Địa chỉ bạn đã nhập"
@@ -5301,6 +5266,10 @@
   "marketDetails": {
     "message": "Chi tiết thị trường"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "vừa xong",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Tỷ giá thị trường"
   },
@@ -5485,9 +5454,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Xác nhận bằng thiết bị hoặc trình quản lý mật khẩu của bạn"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Đã lưu vào thiết bị này"
   },
   "mfaIntroTitle": {
     "message": "Thiết lập xác minh 2 bước"
@@ -5732,9 +5698,15 @@
     "message": "Chuyển đổi $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Thời gian ước tính"
+  },
   "moneyAccountDepositHeader": {
     "message": "Nạp tiền vào MetaMask Tài chính",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Không bị khóa vốn"
   },
   "moneyAccountProjectedBalance": {
     "message": "Số dư dự kiến sau 1 năm:"
@@ -5950,9 +5922,6 @@
   "moneyExploreBenefits": {
     "message": "Khám phá các quyền lợi của bạn"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Số tiền bạn nạp được chuyển đổi sang MetaMask USD theo tỷ lệ 1:1, hoàn toàn miễn phí."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Chuyển đổi sang MetaMask USD theo tỷ lệ 1:1"
   },
@@ -5961,9 +5930,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Tự động sinh lời"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Gửi tiền đến bất kỳ ví hoặc ngân hàng nào, hoặc chi tiêu bằng MetaMask Card để được hoàn tiền đến 3%."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Gửi tiền hoặc chi tiêu ở bất cứ đâu"
@@ -5974,11 +5940,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Giao dịch từ cùng một số dư"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Tiền không bị khóa. Bạn không cần báo trước hay chịu phạt. Bạn luôn có thể rút tiền của mình."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Rút tiền bất cứ lúc nào"
+    "message": "Không bị khóa vốn"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Tài chính là tài khoản đồng ổn định có thể sinh lời với APY lên đến $1, tích hợp tính năng giao dịch, gửi tiền và chi tiêu.",
@@ -8057,6 +8020,10 @@
   "perpsIncludesPnl": {
     "message": "bao gồm Lãi/Lỗ $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Số dư không đủ để hoàn tất thao tác này. Hãy kiểm tra số tiền khả dụng của bạn.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Không đủ ký quỹ để đặt lệnh này."
   },
@@ -8078,6 +8045,10 @@
   },
   "perpsLeverage": {
     "message": "Đòn bẩy"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Bạn không thể giảm đòn bẩy.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Giới hạn"
@@ -8113,6 +8084,10 @@
   },
   "perpsMargin": {
     "message": "Ký quỹ"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Không thể điều chỉnh ký quỹ. Hãy thử lại.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Việc rút bớt tiền ký quỹ sẽ làm tiến gần hơn đến giá thanh lý của bạn. Hãy đảm bảo bạn có đủ vùng đệm (khoản dự trữ)."
@@ -8319,8 +8294,24 @@
   "perpsPosition": {
     "message": "Vị thế"
   },
+  "perpsPositionNotFound": {
+    "message": "Không tìm thấy vị thế.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Lệnh này sẽ đảo ngược hướng vị thế của bạn. Vui lòng đóng vị thế hiện tại trước.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Vị thế"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Giao dịch tạm thời bị hạn chế sau khi nâng cấp mạng và sẽ sớm được khôi phục. Hãy thử lại sau vài phút.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Mức giá này sẽ khiến lệnh khớp ngay lập tức nên lệnh chỉ đăng không được đặt. Hãy điều chỉnh giá hoặc sử dụng lệnh không bật chế độ chỉ đăng.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Giá đã biến động $1%, vượt mức trượt giá cho phép là $2%. Hãy xem lại giá đã cập nhật rồi thử lại.",
@@ -8354,6 +8345,10 @@
   },
   "perpsReduceOnly": {
     "message": "Chỉ giảm"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Lệnh này sẽ làm tăng vị thế của bạn. Chỉ được phép đặt lệnh chỉ giảm.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Xóa khỏi mục yêu thích"
@@ -8688,6 +8683,10 @@
   "perpsTopMoversLosers": {
     "message": "Giảm giá",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Không thể cập nhật chốt lời/cắt lỗ. Hãy thử lại.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Giao dịch"
@@ -9047,6 +9046,14 @@
     "message": "Quét mã QR tiếp theo",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 tài khoản",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 tài khoản",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "Đã đưa vào hàng đợi"
   },
@@ -9351,6 +9358,12 @@
   "relayerFee": {
     "message": "Phí sàn chuyển tiếp"
   },
+  "rememberSupportPreference": {
+    "message": "Ghi nhớ tùy chọn hỗ trợ của tôi"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Khi bật, MetaMask sẽ ghi nhớ việc bạn có muốn chia sẻ ID người dùng và phiên bản ứng dụng với Trung tâm hỗ trợ hay không. Việc chia sẻ thông tin này sẽ giúp chúng tôi giải quyết vấn đề của bạn tốt hơn."
+  },
   "remindMeLater": {
     "message": "Nhắc tôi sau",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9505,10 +9518,6 @@
   "reusedTokenNameWarning": {
     "message": "Một token trong đây sử dụng lại ký hiệu của một token khác mà bạn thấy, điều này có thể gây nhầm lẫn hoặc mang tính lừa dối."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Khóa này cấp toàn quyền kiểm soát tài khoản của bạn trên chuỗi được liên kết. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Không chia sẻ khóa riêng tư của bạn",
     "description": "Title for the banner warning users not to share their private key"
@@ -9531,9 +9540,6 @@
   },
   "revealSeedWordsText": {
     "message": "Văn bản"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Đảm bảo không có ai đang nhìn vào màn hình của bạn. Bộ phận Hỗ trợ MetaMask sẽ không bao giờ yêu cầu thông tin này."
   },
   "revealSensitiveContent": {
     "message": "Hiển thị nội dung nhạy cảm"
@@ -9822,9 +9828,6 @@
   },
   "scanQrCode": {
     "message": "Quét mã QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Quét mã này bằng ứng dụng MetaMask trên thiết bị mà bạn muốn thêm."
   },
   "scrollDown": {
     "message": "Cuộn xuống"
@@ -11987,9 +11990,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Ký hiệu không được dài quá 11 ký tự."
   },
-  "syncAccounts": {
-    "message": "Đồng bộ với thiết bị di động"
-  },
   "syncing": {
     "message": "Đang đồng bộ..."
   },
@@ -12553,16 +12553,19 @@
     "message": "Truy cập trang web"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Xác nhận"
+    "message": "Tiếp tục"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Bạn có muốn chia sẻ Mã định danh MetaMask và phiên bản ứng dụng của mình với Trung tâm hỗ trợ không? Điều này có thể giúp chúng tôi giải quyết vấn đề của bạn tốt hơn, nhưng không bắt buộc."
+    "message": "Khi tiếp tục, bạn đồng ý chia sẻ ID người dùng và phiên bản ứng dụng với Trung tâm hỗ trợ. Thông tin này sẽ giúp chúng tôi giải quyết vấn đề của bạn tốt hơn."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Không chia sẻ"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Lưu tùy chọn của tôi"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Chia sẻ thông tin thiết bị với bộ phận hỗ trợ"
+    "message": "Chia sẻ ID người dùng của bạn với bộ phận Hỗ trợ"
   },
   "visitWebSite": {
     "message": "Truy cập trang web của chúng tôi"

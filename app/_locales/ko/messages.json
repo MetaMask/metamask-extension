@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "지갑 추가"
   },
-  "add_device_error_connection": {
-    "message": "휴대전화와의 안전한 연결을 유지할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요."
-  },
-  "add_device_error_expired": {
-    "message": "동기화 세션이 만료되었습니다. 새 QR 코드를 생성하려면 다시 시작하세요."
-  },
-  "add_device_error_generic": {
-    "message": "휴대폰과 동기화하는 중 문제가 발생했습니다. 다시 시도하세요."
-  },
   "add_device_error_invalid_code": {
-    "message": "인증 코드가 정확하지 않습니다. 휴대전화를 동기화하려면 다시 시작하세요."
-  },
-  "add_device_error_rejected": {
-    "message": "휴대전화에서 동기화가 취소되었습니다. 동기화하려면 다시 시작하세요."
-  },
-  "add_device_error_sync_failed": {
-    "message": "계정을 휴대폰과 동기화할 수 없습니다. 다시 시도하세요."
-  },
-  "add_device_error_title": {
-    "message": "동기화를 완료할 수 없습니다"
-  },
-  "add_device_success_title": {
-    "message": "장치 페어링됨"
-  },
-  "add_device_syncing_desc": {
-    "message": "선택한 계정을 휴대전화로 전송하고 있습니다."
+    "message": "코드가 잘못되었습니다. 다시 시도하세요."
   },
   "add_device_syncing_title": {
     "message": "계정 가져오기"
   },
   "add_device_try_again": {
-    "message": "다시 시도"
-  },
-  "add_wallets": {
-    "message": "동기화할 항목 선택"
-  },
-  "add_wallets_desc": {
-    "message": "휴대전화에 가져올 지갑과 계정을 선택하세요. 이후에 선택한 항목을 변경할 수 있습니다."
+    "message": "새 코드 받기"
   },
   "added": {
     "message": "추가함"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "계약 인터렉션"
   },
+  "convert": {
+    "message": "전환",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "이 자산은 NFT입니다. Metamask는 이제 NFT의 본래 기능에 따라 완전히 지원합니다. 이를 토큰 목록에서 제거하고 NFT로 추가하시겠습니까?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "인증 코드 입력"
   },
-  "enter_verification_code_desc": {
-    "message": "보안을 위해 기기의 MetaMask 앱에 표시된 코드를 입력하세요."
-  },
   "enter_verification_code_error": {
-    "message": "잘못된 코드입니다. 다시 시도하세요."
+    "message": "코드가 잘못되었습니다. 다시 시도하세요."
   },
-  "enter_verification_code_expired": {
-    "message": "인증 코드 만료됨"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "입력 가능 횟수를 초과했습니다. 새 QR 코드로 다시 시작하세요."
+  "enter_verification_code_try_again": {
+    "message": "다시 시도"
   },
   "enter_your_password": {
     "message": "비밀번호 입력"
-  },
-  "enter_your_password_desc": {
-    "message": "계정 보안을 위해 비밀번호를 입력하여 QR 코드를 확인하세요."
   },
   "enteredMalicious": {
     "message": "입력하신 주소"
@@ -5301,6 +5266,10 @@
   "marketDetails": {
     "message": "시장 상세 정보"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "지금",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "시장 환율"
   },
@@ -5485,9 +5454,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "장치 또는 비밀번호 매니저를 통해 확인하기"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "이 장치에 저장됨"
   },
   "mfaIntroTitle": {
     "message": "2단계 인증 설정"
@@ -5732,9 +5698,15 @@
     "message": "$1 전환",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "예상 시간"
+  },
   "moneyAccountDepositHeader": {
     "message": "MetaMask Money에 추가",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "예치 기간 없음"
   },
   "moneyAccountProjectedBalance": {
     "message": "1년 후 예상 잔액:"
@@ -5950,9 +5922,6 @@
   "moneyExploreBenefits": {
     "message": "혜택 살펴보기"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "입금한 자금은 수수료 없이 MetaMask USD로 1:1 전환됩니다."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "MetaMask USD로 1:1 전환"
   },
@@ -5961,9 +5930,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "자동으로 수익 얻기"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "모든 지갑이나 은행으로 송금하거나, MetaMask Card로 결제하고 최대 3% 캐시백을 받으세요."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "어디서나 송금 및 결제"
@@ -5974,11 +5940,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "동일한 잔고로 바로 거래"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "락업이나 사전 신청 기간, 위약금이 없습니다. 자금을 언제든 자유롭게 출금할 수 있습니다."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "언제든지 출금 가능"
+    "message": "예치 기간 없음"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money는 거래, 송금, 결제 기능이 기본 내장되어 있으며 최대 $1 APY의 수익을 제공하는 스테이블코인 계정입니다.",
@@ -8051,6 +8014,10 @@
   "perpsIncludesPnl": {
     "message": "손익 $1 포함"
   },
+  "perpsInsufficientBalance": {
+    "message": "잔액이 부족해 이 작업을 완료할 수 없습니다. 사용 가능한 자금을 확인하세요.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "이 주문을 제출하기에 마진이 부족합니다."
   },
@@ -8072,6 +8039,10 @@
   },
   "perpsLeverage": {
     "message": "레버리지"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "레버리지를 줄일 수 없습니다.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "한도"
@@ -8107,6 +8078,10 @@
   },
   "perpsMargin": {
     "message": "증거금"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "마진을 조정할 수 없습니다. 다시 시도해 주세요.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "마진을 줄이면 청산가가 더 가까워집니다. 충분한 여유가 있는지 확인하세요."
@@ -8313,8 +8288,24 @@
   "perpsPosition": {
     "message": "포지션"
   },
+  "perpsPositionNotFound": {
+    "message": "포지션을 찾을 수 없음.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "이 주문으로 인해 포지션 방향이 반대로 바뀝니다. 먼저 기존 포지션을 종료하세요.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "포지션"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "네트워크 업그레이드 후 거래가 일시적으로 제한되었으며 곧 재개됩니다. 몇 분 후에 다시 시도하세요.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "이 가격은 스프레드를 교차하므로 포스트 온리 주문이 접수되지 않았습니다. 가격을 조정하거나 포스트 온리 옵션을 해제하고 주문하세요.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "가격이 $1% 변동하여 설정한 슬리피지 허용 범위인 $2%를 초과했습니다. 변경된 가격을 확인하고 다시 시도하세요.",
@@ -8348,6 +8339,10 @@
   },
   "perpsReduceOnly": {
     "message": "청산 전용"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "이 주문은 포지션을 증가시킵니다. 감소 주문만 허용됩니다.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "즐겨찾기에서 제거"
@@ -8682,6 +8677,10 @@
   "perpsTopMoversLosers": {
     "message": "하락",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "익절/손절을 업데이트할 수 없습니다. 다시 시도해 주세요.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "거래하기"
@@ -9041,6 +9040,14 @@
     "message": "다음 QR 코드 스캔",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "계정 $1개",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "계정 $1개",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "대기열에 지정됨"
   },
@@ -9345,6 +9352,12 @@
   "relayerFee": {
     "message": "릴레이어 수수료"
   },
+  "rememberSupportPreference": {
+    "message": "지원 설정 기억"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "활성화하면 사용자 ID와 앱 버전을 지원 센터와 공유할지 여부를 MetaMask가 기억합니다. 이 정보를 공유하면 문제를 더 효과적으로 해결하는 데 도움이 됩니다."
+  },
   "remindMeLater": {
     "message": "확인",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9499,10 +9512,6 @@
   "reusedTokenNameWarning": {
     "message": "여기에 있는 토큰은 사용자가 주시 중인 다른 토큰의 기호를 재사용하기 때문에 혼동되거나 속기 쉽습니다."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "이 키는 연결된 체인에 대한 계정의 전체 제어 권한을 부여합니다. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "개인 키를 공유하지 마세요",
     "description": "Title for the banner warning users not to share their private key"
@@ -9525,9 +9534,6 @@
   },
   "revealSeedWordsText": {
     "message": "텍스트"
-  },
-  "revealSeedWordsWarning": {
-    "message": "다른 사람에게 화면을 보여주지 마세요. MetaMask 지원팀은 해당 정보를 절대 요구하지 않습니다."
   },
   "revealSensitiveContent": {
     "message": "민감한 내용 표시"
@@ -9816,9 +9822,6 @@
   },
   "scanQrCode": {
     "message": "QR 코드 스캔"
-  },
-  "scan_qr_code_desc": {
-    "message": "추가하려는 기기의 MetaMask 앱으로 이 코드를 스캔하세요."
   },
   "scrollDown": {
     "message": "화면을 아래로 내리세요"
@@ -11981,9 +11984,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "기호는 11자 이하여야 합니다."
   },
-  "syncAccounts": {
-    "message": "모바일과 동기화"
-  },
   "syncing": {
     "message": "동기화 중..."
   },
@@ -12547,16 +12547,19 @@
     "message": "사이트 방문"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "컨펌"
+    "message": "계속"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "MetaMask 식별자와 앱 버전을 지원 센터에 공유하시겠습니까? 문제 해결에 도움이 될 수 있으며, 선택 사항입니다."
+    "message": "계속하면 사용자 ID와 앱 버전을 지원 센터와 공유하는 데 동의하게 됩니다. 이 정보는 문제를 더 효과적으로 해결하는 데 도움이 됩니다."
   },
   "visitSupportDataConsentModalReject": {
     "message": "공유하지 않기"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "내 설정 저장"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "지원팀과 장치 세부정보 공유"
+    "message": "지원팀과 사용자 ID 공유"
   },
   "visitWebSite": {
     "message": "웹사이트를 방문하세요"

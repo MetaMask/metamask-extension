@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Ajouter un portefeuille"
   },
-  "add_device_error_connection": {
-    "message": "Nous n’avons pas pu établir une connexion sécurisée avec votre téléphone. Vérifiez votre connexion Internet et réessayez."
-  },
-  "add_device_error_expired": {
-    "message": "Cette session de synchronisation a expiré. Recommencez pour générer un nouveau code QR."
-  },
-  "add_device_error_generic": {
-    "message": "Une erreur s’est produite lors de la synchronisation avec votre téléphone. Réessayez."
-  },
   "add_device_error_invalid_code": {
-    "message": "Le code de vérification était incorrect. Recommencez pour relancer le processus de synchronisation de votre téléphone."
-  },
-  "add_device_error_rejected": {
-    "message": "La synchronisation a été annulée sur votre téléphone. Recommencez pour relancer le processus de synchronisation."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Impossible de terminer la synchronisation de vos comptes avec votre téléphone. Ressayez."
-  },
-  "add_device_error_title": {
-    "message": "La synchronisation n’a pas être terminée"
-  },
-  "add_device_success_title": {
-    "message": "Appareil appairé"
-  },
-  "add_device_syncing_desc": {
-    "message": "Envoi des comptes sélectionnés vers votre téléphone."
+    "message": "Ce code est incorrect. Veuillez réessayer."
   },
   "add_device_syncing_title": {
     "message": "Importation des comptes"
   },
   "add_device_try_again": {
-    "message": "Réessayer"
-  },
-  "add_wallets": {
-    "message": "Choisissez ce que vous souhaitez synchroniser"
-  },
-  "add_wallets_desc": {
-    "message": "Sélectionnez les portefeuilles et les comptes à importer sur votre téléphone. Vous pourrez modifier ce choix ultérieurement."
+    "message": "Obtenir un nouveau code"
   },
   "added": {
     "message": "Ajoutée"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Interaction avec un contrat"
   },
+  "convert": {
+    "message": "Convertir",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Nous avons détecté que cet actif est un NFT. MetaMask prend désormais nativement en charge les NFT. Voulez-vous le retirer de votre liste de jetons et l’ajouter en tant que NFT ?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Saisissez le code de vérification"
   },
-  "enter_verification_code_desc": {
-    "message": "Pour des raisons de sécurité, saisissez le code affiché dans l’application MetaMask sur votre appareil."
-  },
   "enter_verification_code_error": {
-    "message": "Code erroné. Réessayez."
+    "message": "Ce code est incorrect. Veuillez réessayer."
   },
-  "enter_verification_code_expired": {
-    "message": "Le code de vérification a expiré"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Trop de tentatives infructueuses. Commencez avec un nouveau code QR."
+  "enter_verification_code_try_again": {
+    "message": "Réessayer"
   },
   "enter_your_password": {
     "message": "Saisissez votre mot de passe"
-  },
-  "enter_your_password_desc": {
-    "message": "Pour assurer la sécurité de votre compte, saisissez votre mot de passe pour afficher le code QR."
   },
   "enteredMalicious": {
     "message": "L’adresse que vous avez saisie"
@@ -5141,7 +5106,7 @@
     "message": "Ledger Live met trop de temps à répondre ou la connexion est interrompue. Assurez-vous que l’application Ledger Live est bien ouverte et que votre appareil est déverrouillé."
   },
   "ledgerWebHIDNotConnectedErrorMessage": {
-    "message": "L’appareil Ledger n’est pas connecté. Si vous souhaitez le connecter, cliquez à nouveau sur « Continuer » et approuvez la connexion au HID",
+    "message": "L’appareil Ledger n’est pas connecté. Si vous souhaitez le connecter, cliquez à nouveau sur « Continuer » et approuvez la connexion HID",
     "description": "An error message shown to the user during the hardware connect flow."
   },
   "lightTheme": {
@@ -5297,6 +5262,10 @@
   "marketDetails": {
     "message": "Détails du marché"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "à l'instant",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Taux du marché"
   },
@@ -5435,7 +5404,7 @@
     "message": "Connectez-vous pour continuer."
   },
   "mfaErrorTooManyAttempts": {
-    "message": "Trop de codes erronés. Saisissez un nouveau code."
+    "message": "Trop de codes erronés. Obtenez un nouveau code."
   },
   "mfaErrorTotpExpired": {
     "message": "Cela a pris trop de temps. Saisissez le code actuel affiché dans votre application."
@@ -5481,9 +5450,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Confirmez à l'aide de votre appareil ou de votre gestionnaire de mots de passe"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Enregistré sur cet appareil"
   },
   "mfaIntroTitle": {
     "message": "Configurer la vérification en deux étapes"
@@ -5728,9 +5694,15 @@
     "message": "Convertir en $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Délai estimé"
+  },
   "moneyAccountDepositHeader": {
     "message": "Ajouter à MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Pas de blocage de fonds"
   },
   "moneyAccountProjectedBalance": {
     "message": "Solde prévu au bout de 1 ans :"
@@ -5946,9 +5918,6 @@
   "moneyExploreBenefits": {
     "message": "Découvrez vos avantages"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Les fonds que vous ajoutez sont convertis à parité 1:1 en MetaMask USD, sans frais."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Convertit en MetaMask USD, à parité 1:1"
   },
@@ -5957,9 +5926,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Générez des revenus automatiquement"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Envoyez vos fonds vers un portefeuille ou compte bancaire, ou utilisez votre MetaMask Card pour récupérer jusqu’à 3 %."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Envoyer ou dépenser partout"
@@ -5970,14 +5936,11 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Trader avec le même solde"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Aucun blocage, ni préavis, ni pénalité : vous pouvez retirer votre argent à tout moment."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Retirer à tout moment"
+    "message": "Pas de blocage de fonds"
   },
   "moneyFtueDescription": {
-    "message": "MetaMask Money est un compte de stablecoinss offrant jusqu’à $1 de TRA (APY) et des fonctionnalités de trading, d’envoi et de dépense.",
+    "message": "MetaMask Money est un compte de stablecoins offrant jusqu’à $1 de TRA (APY) et des fonctionnalités de trading, d’envoi et de dépense.",
     "description": "$1 is the current mUSD APY, including the percent sign."
   },
   "moneyFtueHeadline": {
@@ -8047,6 +8010,10 @@
   "perpsIncludesPnl": {
     "message": "comprend les profits et pertes $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Solde insuffisant pour effectuer cette opération. Veuillez vérifier vos fonds disponibles.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Marge insuffisante pour passer cet ordre."
   },
@@ -8068,6 +8035,10 @@
   },
   "perpsLeverage": {
     "message": "Effet de levier"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Vous ne pouvez pas réduire votre effet de levier.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Limite"
@@ -8103,6 +8074,10 @@
   },
   "perpsMargin": {
     "message": "Marge"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Impossible d’ajuster la marge. Veuillez réessayer.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "La suppression de la marge rapproche votre position du prix de liquidation. Veillez à maintenir une marge de sécurité suffisante."
@@ -8309,8 +8284,24 @@
   "perpsPosition": {
     "message": "Position"
   },
+  "perpsPositionNotFound": {
+    "message": "Position introuvable.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Cet ordre inverserait la direction de votre position. Veuillez d’abord clôturer votre position existante.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Positions"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Le trading a été temporairement suspendu suite à une mise à jour du réseau et il reprendra sous peu. Réessayez dans quelques minutes.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Ce prix dépasserait le spread, l’ordre « post-only » n’a donc pas été passé. Ajustez le prix ou utilisez un ordre autre qu’un ordre « post-only ».",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Le cours a évolué de $1 %, dépassant votre tolérance au slippage qui est de $2 %. Vérifiez le cours actualisé et réessayez.",
@@ -8344,6 +8335,10 @@
   },
   "perpsReduceOnly": {
     "message": "Réduire uniquement"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Cette ordre augmenterait votre position. Seuls les ordres de réduction sont autorisés.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Supprimer des favoris"
@@ -8674,6 +8669,10 @@
   "perpsTopMoversLosers": {
     "message": "Actifs en baisse",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Impossible de mettre à jour le take profit/stop loss. Veuillez réessayer.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Trades"
@@ -9033,6 +9032,14 @@
     "message": "Scannez le code QR suivant",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 comptes",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 compte",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "En attente"
   },
@@ -9337,6 +9344,12 @@
   "relayerFee": {
     "message": "Frais de relayeur"
   },
+  "rememberSupportPreference": {
+    "message": "Se souvenir de mes préférences en matière d'assistance"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Lorsque cette option est activée, MetaMask se souvient si vous souhaitez partager votre identifiant utilisateur et la version de l'application que vous utilisez avec notre centre d'assistance. Le partage de ces informations nous aidera à mieux résoudre votre problème."
+  },
   "remindMeLater": {
     "message": "C’est compris !",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9491,10 +9504,6 @@
   "reusedTokenNameWarning": {
     "message": "L’un de ces jetons réutilise le symbole d’un autre jeton que vous surveillez, ce qui peut être déroutant ou trompeur."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Cette clé vous donne le contrôle total de votre compte pour la chaîne associée. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Ne communiquez votre clé privée à personne",
     "description": "Title for the banner warning users not to share their private key"
@@ -9517,9 +9526,6 @@
   },
   "revealSeedWordsText": {
     "message": "Texte"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Assurez-vous que personne ne regarde votre écran. Le service d’assistance de MetaMask ne vous demandera jamais de fournir ce type d’information."
   },
   "revealSensitiveContent": {
     "message": "Révéler un contenu sensible"
@@ -9808,9 +9814,6 @@
   },
   "scanQrCode": {
     "message": "Scannez le code QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Scannez ce code à l’aide de l’application MetaMask sur l’appareil que vous souhaitez ajouter."
   },
   "scrollDown": {
     "message": "Faites défiler vers le bas"
@@ -11973,9 +11976,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Le symbole doit comporter 11 caractères ou moins."
   },
-  "syncAccounts": {
-    "message": "Synchroniser avec le mobile"
-  },
   "syncing": {
     "message": "Synchronisation..."
   },
@@ -12539,16 +12539,19 @@
     "message": "Visiter le site"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Confirmer"
+    "message": "Continuer"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Voulez-vous partager votre identifiant MetaMask et la version de l’application que vous utilisez actuellement avec notre centre d’assistance ? Cela peut nous aider à résoudre le problème, mais vous n’êtes pas obligé à le faire."
+    "message": "En continuant, vous acceptez de partager votre identifiant utilisateur et la version de l'application que vous utilisez avec notre centre d'assistance. Cela nous aidera à mieux résoudre votre problème."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Ne pas partager"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Enregistrer mes préférences"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Partager les détails de l’appareil avec le centre d’assistance"
+    "message": "Communiquez votre identifiant utilisateur au service d'assistance"
   },
   "visitWebSite": {
     "message": "Visitez notre site web"
