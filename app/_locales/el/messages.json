@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Προσθήκη πορτοφολιού"
   },
-  "add_device_error_connection": {
-    "message": "Δεν ήταν δυνατή η διατήρηση ασφαλούς σύνδεσης με το τηλέφωνό σας. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και προσπαθήστε ξανά."
-  },
-  "add_device_error_expired": {
-    "message": "Η συνεδρία συγχρονισμού έληξε. Ξεκινήστε ξανά για να δημιουργήσετε έναν νέο κωδικό QR."
-  },
-  "add_device_error_generic": {
-    "message": "Παρουσιάστηκε κάποιο πρόβλημα κατά τον συγχρονισμό με το τηλέφωνό σας. Προσπαθήστε ξανά."
-  },
   "add_device_error_invalid_code": {
-    "message": "Ο κωδικός επαλήθευσης ήταν λανθασμένος. Ξεκινήστε ξανά για να προσπαθήσετε να συγχρονίσετε το τηλέφωνό σας."
-  },
-  "add_device_error_rejected": {
-    "message": "Ο συγχρονισμός ακυρώθηκε στο τηλέφωνό σας. Ξεκινήστε ξανά για να προσπαθήσετε να συγχρονίσετε."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Δεν μπορέσαμε να ολοκληρώσουμε τον συγχρονισμό των λογαριασμών σας με το τηλέφωνό σας. Προσπαθήστε ξανά."
-  },
-  "add_device_error_title": {
-    "message": "Ο συγχρονισμός δεν ολοκληρώθηκε"
-  },
-  "add_device_success_title": {
-    "message": "Η συσκευή συνδέθηκε"
-  },
-  "add_device_syncing_desc": {
-    "message": "Αποστολή των επιλεγμένων λογαριασμών στο τηλέφωνό σας."
+    "message": "Ο κωδικός είναι λανθασμένος. Προσπαθήστε ξανά."
   },
   "add_device_syncing_title": {
     "message": "Εισαγωγή λογαριασμών"
   },
   "add_device_try_again": {
-    "message": "Προσπαθήστε ξανά"
-  },
-  "add_wallets": {
-    "message": "Επιλέξτε τι θέλετε να συγχρονίσετε"
-  },
-  "add_wallets_desc": {
-    "message": "Επιλέξτε ποια πορτοφόλια και λογαριασμούς θέλετε να εισαγάγετε στο τηλέφωνό σας. Μπορείτε να το αλλάξετε αργότερα."
+    "message": "Αποστολή νέου κωδικού"
   },
   "added": {
     "message": "Προστέθηκε"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Αλληλεπίδραση συμβολαίου"
   },
+  "convert": {
+    "message": "Μετατροπή",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Εντοπίσαμε ότι αυτό το περιουσιακό στοιχείο είναι NFT. Το MetaMask υποστηρίζει πλέον εξ'ορισμού πλήρως τα NFT. Θέλετε να το αφαιρέσετε από τη λίστα των token σας και να το προσθέσετε ως NFT;"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Εισάγετε τον κωδικό επαλήθευσης"
   },
-  "enter_verification_code_desc": {
-    "message": "Για λόγους ασφαλείας, εισάγετε τον κωδικό που εμφανίζεται στην εφαρμογή MetaMask στη συσκευή σας."
-  },
   "enter_verification_code_error": {
-    "message": "Λανθασμένος κωδικός. Προσπαθήστε ξανά."
+    "message": "Ο κωδικός είναι λανθασμένος. Προσπαθήστε ξανά."
   },
-  "enter_verification_code_expired": {
-    "message": "Ο κωδικός επαλήθευσης έληξε"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Πάρα πολλές λανθασμένες προσπάθειες. Ξεκινήστε με νέο κωδικό QR."
+  "enter_verification_code_try_again": {
+    "message": "Προσπαθήστε ξανά"
   },
   "enter_your_password": {
     "message": "Εισάγετε τον κωδικό πρόσβασης"
-  },
-  "enter_your_password_desc": {
-    "message": "Για την ασφάλεια του λογαριασμού σας, εισάγετε τον κωδικό πρόσβασής σας για να δείτε τον κωδικό QR."
   },
   "enteredMalicious": {
     "message": "Η διεύθυνση που πληκτρολογήσατε"
@@ -5297,6 +5262,10 @@
   "marketDetails": {
     "message": "Λεπτομέρειες της αγοράς"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "μόλις τώρα",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Τιμή αγοράς"
   },
@@ -5481,9 +5450,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Επιβεβαιώστε με τη συσκευή σας ή τον διαχειριστή κωδικών πρόσβασης"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Αποθηκεύτηκε σε αυτήν τη συσκευή"
   },
   "mfaIntroTitle": {
     "message": "Ρυθμίστε την διαδικασία επαλήθευσης σε 2 βήματα"
@@ -5728,9 +5694,15 @@
     "message": "Μετατροπή του $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Εκτ. χρόνος"
+  },
   "moneyAccountDepositHeader": {
     "message": "Προσθήκη στο MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Χωρίς δεσμεύσεις"
   },
   "moneyAccountProjectedBalance": {
     "message": "Προβλεπόμενο υπόλοιπο 1ετίας:"
@@ -5946,9 +5918,6 @@
   "moneyExploreBenefits": {
     "message": "Εξερευνήστε τα οφέλη σας"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Τα κεφάλαια που προσθέτετε μετατρέπονται σε MetaMask USD με αναλογία 1:1, χωρίς χρεώσεις."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Μετατρέπεται σε MetaMask USD, αναλογία 1:1"
   },
@@ -5957,9 +5926,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Κερδίζετε αυτόματα"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Στείλετε σε οποιοδήποτε πορτοφόλι ή τράπεζα, ή πραγματοποιήστε πληρωμές με την κάρτα MetaMask κερδίζοντας έως και 3% επιστροφή."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Στείλε ή ξόδεψε οπουδήποτε"
@@ -5970,11 +5936,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Πραγματοποιήστε συναλλαγές από το ίδιο υπόλοιπο"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Χωρίς δεσμεύσεις, περιόδους προειδοποίησης ή ποινές. Τα χρήματά σας είναι πάντα δικά σας για να τα αποσύρετε."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Κάντε ανάληψη ανά πάσα στιγμή"
+    "message": "Χωρίς δεσμεύσεις"
   },
   "moneyFtueDescription": {
     "message": "Το MetaMask Money είναι ένας λογαριασμός stablecoin που αποφέρει ετήσια απόδοση (APY) έως και $1 – με ενσωματωμένες δυνατότητες συναλλαγών, αποστολής και δαπανών.",
@@ -8047,6 +8010,10 @@
   "perpsIncludesPnl": {
     "message": "περιλαμβάνει Κ&Ζ $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Το υπόλοιπό σας δεν επαρκεί για την ολοκλήρωση αυτής της ενέργειας. Ελέγξτε τα διαθέσιμα κεφάλαιά σας.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Μη επαρκές περιθώριο για την εκτέλεση αυτής της εντολής."
   },
@@ -8068,6 +8035,10 @@
   },
   "perpsLeverage": {
     "message": "Μόχλευση"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Δεν μπορείτε να μειώσετε τη μόχλευση.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Όριο"
@@ -8103,6 +8074,10 @@
   },
   "perpsMargin": {
     "message": "Περιθώριο (margin)"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Δεν ήταν δυνατή η προσαρμογή του περιθωρίου. Προσπαθήστε ξανά.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Η αφαίρεση του περιθωρίου φέρνει την τιμή εκκαθάρισης πιο κοντά. Βεβαιωθείτε ότι έχετε επαρκές περιθώριο ασφαλείας."
@@ -8309,8 +8284,24 @@
   "perpsPosition": {
     "message": "Θέση"
   },
+  "perpsPositionNotFound": {
+    "message": "Η θέση δεν βρέθηκε.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Αυτή η εντολή θα αλλάξει την κατεύθυνση της θέσης σας. Παρακαλούμε κλείστε πρώτα την υπάρχουσα θέση σας.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Θέσεις"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Οι συναλλαγές έχουν προσωρινά περιοριστεί λόγω αναβάθμισης του δικτύου και θα επανέλθουν σύντομα. Προσπαθήστε ξανά σε λίγα λεπτά.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Η τιμή αυτή θα ξεπερνούσε το spread, γι’ αυτό η εντολή μόνο για δημιουργία προσφοράς δεν καταχωρίστηκε. Προσαρμόστε την τιμή ή χρησιμοποιήστε εντολή μόνο για δημιουργία προσφοράς.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Η τιμή μεταβλήθηκε κατά $1%, ξεπερνώντας το όριο απόκλισης ολίσθησης κατά $2%. Ελέγξτε την ενημερωμένη τιμή και προσπαθήστε ξανά.",
@@ -8344,6 +8335,10 @@
   },
   "perpsReduceOnly": {
     "message": "Μόνο μείωση"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Αυτή η εντολή θα αυξήσει τη θέση σας. Επιτρέπονται μόνο εντολές μείωσης θέσης.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Αφαίρεση από τα αγαπημένα"
@@ -8674,6 +8669,10 @@
   "perpsTopMoversLosers": {
     "message": "Πτωτικές μετοχές",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Δεν ήταν δυνατή η ενημέρωση της κατοχύρωσης κερδών/περιορισμός ζημιών. Προσπαθήστε ξανά.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Συναλλαγές"
@@ -9033,6 +9032,14 @@
     "message": "Σαρώστε τον επόμενο κωδικό QR",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 λογαριασμοί",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 λογαριασμός",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "Σε Αναμονή"
   },
@@ -9337,6 +9344,12 @@
   "relayerFee": {
     "message": "Χρέωση αποδέκτη"
   },
+  "rememberSupportPreference": {
+    "message": "Να θυμάσαι τις προτιμήσεις μου για την υποστήριξη"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Όταν είναι ενεργοποιημένη, το MetaMask θυμάται αν θέλετε να κοινοποιείτε το αναγνωριστικό χρήστη σας και την έκδοση της εφαρμογής στο Κέντρο Υποστήριξης. Η κοινοποίηση αυτών των πληροφοριών θα μας βοηθήσει να επιλύσουμε το πρόβλημά σας πιο αποτελεσματικά."
+  },
   "remindMeLater": {
     "message": "Υπενθυμίστε μου αργότερα",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9491,10 +9504,6 @@
   "reusedTokenNameWarning": {
     "message": "Ένα token εδώ επαναχρησιμοποιεί ένα σύμβολο από ένα άλλο token που παρακολουθείτε, αυτό μπορεί να προκαλέσει σύγχυση ή να είναι παραπλανητικό."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Αυτό το κλειδί παρέχει πλήρη έλεγχο του λογαριασμού σας για την αντίστοιχη αλυσίδα. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Μην κοινοποιείτε το ιδιωτικό σας κλειδί.",
     "description": "Title for the banner warning users not to share their private key"
@@ -9517,9 +9526,6 @@
   },
   "revealSeedWordsText": {
     "message": "Κείμενο"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Βεβαιωθείτε ότι κανείς δεν κοιτάζει την οθόνη σας. Η υποστήριξη του MetaMask δεν θα σας ζητήσει ποτέ κάτι τέτοιο."
   },
   "revealSensitiveContent": {
     "message": "Αποκάλυψη ευαίσθητου περιεχομένου"
@@ -9808,9 +9814,6 @@
   },
   "scanQrCode": {
     "message": "Σάρωση κωδικού QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Σαρώστε το με την εφαρμογή MetaMask στη συσκευή που θέλετε να προσθέσετε."
   },
   "scrollDown": {
     "message": "Κύλιση προς τα κάτω"
@@ -11973,9 +11976,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Το σύμβολο πρέπει να αποτελείται από 11 ή λιγότερους χαρακτήρες."
   },
-  "syncAccounts": {
-    "message": "Συγχρονισμός με κινητό"
-  },
   "syncing": {
     "message": "Γίνεται συγχρονισμός..."
   },
@@ -12539,16 +12539,19 @@
     "message": "Επισκεφθείτε τον ιστότοπο"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Επιβεβαίωση"
+    "message": "Συνεχίστε"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Μπορείτε να μας δώσετε το MetaMask Identifier καθώς και την έκδοση της εφαρμογής σας στο Κέντρο Υποστήριξης; Αυτό θα μας βοηθήσει να κατανοήσουμε καλύτερα το πρόβλημά σας, αλλά είναι προαιρετικό."
+    "message": "Συνεχίζοντας, συμφωνείτε να κοινοποιήσετε το αναγνωριστικό χρήστη σας και την έκδοση της εφαρμογής στο Κέντρο Υποστήριξης. Αυτό θα μας βοηθήσει να επιλύσουμε το πρόβλημά σας πιο αποτελεσματικά."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Δεν θέλω"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Αποθήκευση των προτιμήσεων μου"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Παρέχετε τα στοιχεία της συσκευής στην υποστήριξη"
+    "message": "Κοινοποιήστε το αναγνωριστικό χρήστη σας στην Υποστήριξη"
   },
   "visitWebSite": {
     "message": "Επισκεφθείτε τον ιστότοπό μας"

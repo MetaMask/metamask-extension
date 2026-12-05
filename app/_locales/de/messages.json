@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Wallet hinzufügen"
   },
-  "add_device_error_connection": {
-    "message": "Wir konnten keine sichere Verbindung zu Ihrem Smartphone herstellen. Überprüfen Sie bitte Ihre Internetverbindung und versuchen Sie es erneut."
-  },
-  "add_device_error_expired": {
-    "message": "Diese Synchronisierungssitzung ist abgelaufen. Zur Generierung eines neuen QR-Codes starten Sie bitte erneut."
-  },
-  "add_device_error_generic": {
-    "message": "Bei der Synchronisierung mit Ihrem Smartphone ist etwas schiefgelaufen. Versuchen Sie es erneut."
-  },
   "add_device_error_invalid_code": {
-    "message": "Der Verifizierungscode war falsch. Bitte versuchen Sie erneut, Ihr Smartphone zu synchronisieren."
-  },
-  "add_device_error_rejected": {
-    "message": "Die Synchronisierung wurde auf Ihrem Smartphone abgebrochen. Versuchen Sie die Synchronisierung erneut."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Das Synchronisieren Ihrer Konten mit Ihrem Smartphone konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
-  },
-  "add_device_error_title": {
-    "message": "Synchronisierung konnte nicht abgeschlossen werden"
-  },
-  "add_device_success_title": {
-    "message": "Gerät gekoppelt"
-  },
-  "add_device_syncing_desc": {
-    "message": "Übermittlung Ihrer ausgewählten Konten an Ihr Smartphone."
+    "message": "Dieser Code ist falsch. Bitte versuchen Sie es erneut."
   },
   "add_device_syncing_title": {
     "message": "Import von Konten"
   },
   "add_device_try_again": {
-    "message": "Erneut versuchen"
-  },
-  "add_wallets": {
-    "message": "Wählen Sie aus, was synchronisiert werden soll."
-  },
-  "add_wallets_desc": {
-    "message": "Wählen Sie die Wallets und Konten aus, die auf Ihr Smartphone importiert werden sollen. Sie können dies später ändern."
+    "message": "Neuen Code abrufen"
   },
   "added": {
     "message": "Hinzugefügt"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Contract-Interaktion"
   },
+  "convert": {
+    "message": "Konvertieren",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Wir haben festgestellt, dass dieses Asset eine NFT ist. MetaMask hat jetzt volle native Unterstützung für NFTs. Möchten Sie es aus Ihrer Tokenliste entfernen und als NFT hinzufügen?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Verifizierungscode eingeben"
   },
-  "enter_verification_code_desc": {
-    "message": "Geben Sie aus Sicherheitsgründen den Code ein, der in der MetaMask-App auf Ihrem Gerät angezeigt wird."
-  },
   "enter_verification_code_error": {
-    "message": "Falscher Code. Versuchen Sie es erneut."
+    "message": "Dieser Code ist falsch. Bitte versuchen Sie es erneut."
   },
-  "enter_verification_code_expired": {
-    "message": "Verifizierungscode abgelaufen"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Zu viele Fehlversuche. Bitte versuchen Sie es mit einem neuen QR-Code."
+  "enter_verification_code_try_again": {
+    "message": "Erneut versuchen"
   },
   "enter_your_password": {
     "message": "Geben Sie Ihr Passwort ein"
-  },
-  "enter_your_password_desc": {
-    "message": "Geben Sie aus Sicherheitsgründen Ihr Passwort ein, um den QR-Code anzuzeigen."
   },
   "enteredMalicious": {
     "message": "Die Adresse, die Sie eingegeben haben"
@@ -5297,6 +5262,10 @@
   "marketDetails": {
     "message": "Marktdetails"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "gerade eben",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Marktkurs"
   },
@@ -5481,9 +5450,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Bestätigen Sie dies über Ihr Gerät oder Ihren Passwortmanager"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Auf diesem Gerät gespeichert"
   },
   "mfaIntroTitle": {
     "message": "Richten Sie die 2-Stufen-Verifizierung ein"
@@ -5728,9 +5694,15 @@
     "message": "$1 konvertieren",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Geschätzte Zeit"
+  },
   "moneyAccountDepositHeader": {
     "message": "Zu MetaMask Money hinzufügen",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Ohne Sperrfristen"
   },
   "moneyAccountProjectedBalance": {
     "message": "Prognostizierter 1-Jahres-Saldo:"
@@ -5946,9 +5918,6 @@
   "moneyExploreBenefits": {
     "message": "Erkunden Sie Ihre Vorteile"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Die von Ihnen hinzugefügten Gelder werden gebührenfrei 1:1 in MetaMask USD konvertiert."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Wird in MetaMask USD zu 1:1 konvertiert"
   },
@@ -5957,9 +5926,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Automatisch verdienen"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "An jede Wallet oder Bank senden oder mit der MetaMask Card ausgeben und bis zu 3 % zurückerhalten."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Überall überweisen oder ausgeben"
@@ -5970,11 +5936,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Mit demselben Guthaben handeln"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Keine Sperrfristen, Kündigungsfristen oder Strafgebühren. Sie können jederzeit über Ihr Geld verfügen."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Jederzeit auszahlen"
+    "message": "Ohne Sperrfristen"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money ist ein Stablecoin-Konto, mit dem Sie bis zu $1 APY erzielen können – inklusive integrierter Funktionen für Handel, Überweisungen und Ausgaben.",
@@ -8047,6 +8010,10 @@
   "perpsIncludesPnl": {
     "message": "beinhaltet GuV $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Unzureichendes Guthaben, um diesen Vorgang abzuschließen. Überprüfen Sie Ihr verfügbares Guthaben.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Margin nicht ausreichend, um diese Order zu erteilen."
   },
@@ -8068,6 +8035,10 @@
   },
   "perpsLeverage": {
     "message": "Hebel"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Sie können Ihren Hebel nicht reduzieren.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Limit"
@@ -8103,6 +8074,10 @@
   },
   "perpsMargin": {
     "message": "Margin"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Margin kann nicht angepasst werden. Versuchen Sie es erneut.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Durch Entfernen der Margin rückt Ihr Liquidationspreis näher. Stellen Sie sicher, dass Sie über ausreichend Puffer verfügen."
@@ -8309,8 +8284,24 @@
   "perpsPosition": {
     "message": "Position"
   },
+  "perpsPositionNotFound": {
+    "message": "Position nicht gefunden.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Diese Order würde die Richtung Ihrer Position umkehren. Bitte schließen Sie zuerst Ihre bestehende Position.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Positionen"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Der Handel ist aufgrund eines Netzwerk-Upgrades vorübergehend eingeschränkt und wird in Kürze wieder aufgenommen. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Dieser Preis würde den Spread überqueren, daher wurde die Post-only-Order nicht platziert. Passen Sie den Preis an oder platzieren Sie eine Nicht-Post-only-Order.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Der Kurs hat sich um $1 % bewegt und damit Ihre Slippage-Toleranz von $2 % überschritten. Überprüfen Sie den aktuellen Kurs und versuchen Sie es erneut.",
@@ -8344,6 +8335,10 @@
   },
   "perpsReduceOnly": {
     "message": "Nur reduzieren"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Diese Order würde Ihre Position erhöhen. Nur reduzierende Aufträge sind erlaubt.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Aus Favoriten entfernen"
@@ -8674,6 +8669,10 @@
   "perpsTopMoversLosers": {
     "message": "Verlierer",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Take-Profit/Stop-Loss kann nicht aktualisiert werden. Versuchen Sie es erneut.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Trades"
@@ -9033,6 +9032,14 @@
     "message": "Nächsten QR-Code scannen",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 Konten",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 Konto",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "In Warteschlange"
   },
@@ -9337,6 +9344,12 @@
   "relayerFee": {
     "message": "Relayer-Gebühr"
   },
+  "rememberSupportPreference": {
+    "message": "Meine Support-Präferenz speichern"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Wenn diese Option aktiviert ist, speichert MetaMask, ob Sie Ihre Benutzer-ID und Ihre App-Version an unseren Support weitergeben möchten. Die Weitergabe dieser Informationen hilft uns dabei, Ihr Problem besser zu lösen."
+  },
   "remindMeLater": {
     "message": "Später erinnern",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9491,10 +9504,6 @@
   "reusedTokenNameWarning": {
     "message": "Ein Token hier verwendet ein Symbol von einem anderen Token, das Sie beobachten. Dies kann verwirrend oder trügerisch sein."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Dieser Schlüssel gewährt die volle Kontrolle über Ihr Konto für die zugehörige Chain. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Ihren privaten Schlüssel nicht mit anderen teilen",
     "description": "Title for the banner warning users not to share their private key"
@@ -9517,9 +9526,6 @@
   },
   "revealSeedWordsText": {
     "message": "Text"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Stellen Sie sicher, dass niemand auf Ihren Bildschirm schaut. Der MetaMask-Support wird Sie nie danach fragen."
   },
   "revealSensitiveContent": {
     "message": "Sensible Inhalte anzeigen"
@@ -9808,9 +9814,6 @@
   },
   "scanQrCode": {
     "message": "QR-Code scannen"
-  },
-  "scan_qr_code_desc": {
-    "message": "Scannen Sie dies mit der MetaMask-App auf dem Gerät, das Sie hinzufügen möchten."
   },
   "scrollDown": {
     "message": "Herunterscrollen"
@@ -11973,9 +11976,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Das Symbol darf maximal 11 Zeichen lang sein."
   },
-  "syncAccounts": {
-    "message": "Mit Mobilgerät synchronisieren"
-  },
   "syncing": {
     "message": "Synchronisierung ..."
   },
@@ -12539,16 +12539,19 @@
     "message": "Seite besuchen"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Bestätigen"
+    "message": "Fortfahren"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Möchten Sie Ihre MetaMask-Kennung und Ihre App-Version mit unserem Support Center teilen? Dies kann uns bei der Lösung Ihres Problems helfen, ist aber optional."
+    "message": "Wenn Sie fortfahren, erklären Sie sich damit einverstanden, Ihre Benutzer-ID und die App-Version an unseren Support weiterzugeben. Dies hilft uns, Ihr Problem besser zu lösen."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Nicht teilen"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Meine Präferenz speichern"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Gerätedetails mit dem Support teilen"
+    "message": "Teilen Sie dem Support Ihre Benutzer-ID mit"
   },
   "visitWebSite": {
     "message": "Besuchen Sie unsere Webseite."

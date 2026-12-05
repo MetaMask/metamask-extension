@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Добавить кошелек"
   },
-  "add_device_error_connection": {
-    "message": "Не удалось сохранить безопасное соединение с вашим телефоном. Проверьте подключение к интернету и повторите попытку."
-  },
-  "add_device_error_expired": {
-    "message": "Срок сеанса синхронизации истек. Начните заново, чтобы сгенерировать новый QR-код."
-  },
-  "add_device_error_generic": {
-    "message": "Что-то пошло не так при синхронизации с вашим телефоном. Повторите попытку."
-  },
   "add_device_error_invalid_code": {
-    "message": "Неверный код подтверждения. Начните заново, чтобы попытаться синхронизировать телефон."
-  },
-  "add_device_error_rejected": {
-    "message": "Синхронизация отменена на вашем телефоне. Начните заново, чтобы попытаться синхронизировать."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Не удалось завершить синхронизацию ваших счетов с телефоном. Повторите попытку."
-  },
-  "add_device_error_title": {
-    "message": "Не удалось завершить синхронизацию"
-  },
-  "add_device_success_title": {
-    "message": "Устройство сопряжено"
-  },
-  "add_device_syncing_desc": {
-    "message": "Отправка выбранных счетов на ваш телефон."
+    "message": "Неверный код. Попробуйте еще раз."
   },
   "add_device_syncing_title": {
     "message": "Выполняется импорт счетов"
   },
   "add_device_try_again": {
-    "message": "Повторить попытку"
-  },
-  "add_wallets": {
-    "message": "Выберите, что синхронизировать"
-  },
-  "add_wallets_desc": {
-    "message": "Выберите кошельки и счета для импорта на ваш телефон. Вы сможете изменить это позже."
+    "message": "Получить новый код"
   },
   "added": {
     "message": "Добавлено"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Взаимодействие по контракту"
   },
+  "convert": {
+    "message": "Конвертировать",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Мы обнаружили, что этот актив является NFT. MetaMask теперь имеет полную встроенную поддержку NFT. Хотите удалить его из списка токенов и добавить в качестве NFT?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Введите код подтверждения"
   },
-  "enter_verification_code_desc": {
-    "message": "В целях безопасности введите код, отображаемый в приложении MetaMask на вашем устройстве."
-  },
   "enter_verification_code_error": {
-    "message": "Неверный код. Повторите попытку."
+    "message": "Неверный код. Попробуйте еще раз."
   },
-  "enter_verification_code_expired": {
-    "message": "Срок действия проверочного кода истек"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Слишком много неверных попыток. Начните с новым QR-кодом."
+  "enter_verification_code_try_again": {
+    "message": "Повторить попытку"
   },
   "enter_your_password": {
     "message": "Введите свой пароль"
-  },
-  "enter_your_password_desc": {
-    "message": "В целях безопасности аккаунта введите пароль для просмотра QR-кода."
   },
   "enteredMalicious": {
     "message": "Введенный вами адрес"
@@ -5297,6 +5262,10 @@
   "marketDetails": {
     "message": "Сведения о рынке"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "только что",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Рыночный курс"
   },
@@ -5481,9 +5450,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Подтвердить с помощью вашего устройства или менеджера паролей"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Сохранено на этом устройстве"
   },
   "mfaIntroTitle": {
     "message": "Настроить двухэтапную проверку"
@@ -5728,9 +5694,15 @@
     "message": "Конвертировать $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Прим. время"
+  },
   "moneyAccountDepositHeader": {
     "message": "Пополнить MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Без блокировки"
   },
   "moneyAccountProjectedBalance": {
     "message": "Прогнозируемый баланс через 1 лет:"
@@ -5946,9 +5918,6 @@
   "moneyExploreBenefits": {
     "message": "Изучите свои преимущества"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Внесенные средства конвертируются в MetaMask USD по курсу 1:1 без комиссий."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Конвертация в MetaMask USD по курсу 1:1"
   },
@@ -5957,9 +5926,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Зарабатывайте автоматически"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Переводите средства на любой кошелек или банковский счет либо оплачивайте покупки картой MetaMask Card и получайте до 3% кешбэка."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Переводите средства и оплачивайте покупки где угодно"
@@ -5970,11 +5936,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Торгуйте с того же баланса"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Без блокировок, предварительного уведомления и штрафов. Вы можете вывести свои деньги в любой момент."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Выводите средства в любое время"
+    "message": "Без блокировки"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money — это счет в стейблкоинах с годовой процентной доходностью до $1 и встроенными возможностями торговли, переводов и оплаты покупок.",
@@ -8047,6 +8010,10 @@
   "perpsIncludesPnl": {
     "message": "включая П/У $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Недостаточно средств на балансе для выполнения этой операции. Проверьте доступные средства.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Недостаточно маржи для размещения этого ордера."
   },
@@ -8068,6 +8035,10 @@
   },
   "perpsLeverage": {
     "message": "Кредитное плечо"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Вы не можете уменьшить свое кредитное плечо.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Лимит"
@@ -8103,6 +8074,10 @@
   },
   "perpsMargin": {
     "message": "Маржа"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Не удалось изменить маржу. Повторите попытку.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Удаление маржи приближает цену ликвидации. Убедитесь, что у вас есть достаточный буфер."
@@ -8309,8 +8284,24 @@
   "perpsPosition": {
     "message": "Позиция"
   },
+  "perpsPositionNotFound": {
+    "message": "Позиция не найдена.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Этот ордер изменит направление вашей позиции. Сначала закройте существующую позицию.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Позиции"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "После обновления сети торговля временно ограничена и вскоре возобновится. Повторите попытку через несколько минут.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "По этой цене ордер пересек бы спред, поэтому пассивный ордер не размещен. Измените цену или разместите ордер в обычном режиме.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Цена изменилась на $1%, что превышает ваш допуск на проскальзывание в $2%. Проверьте обновленную цену и повторите попытку.",
@@ -8344,6 +8335,10 @@
   },
   "perpsReduceOnly": {
     "message": "Только уменьшить"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Этот ордер увеличит вашу позицию. Разрешены только ордера на снижение позиции.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Удалить из избранного"
@@ -8674,6 +8669,10 @@
   "perpsTopMoversLosers": {
     "message": "Лидеры падения",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Не удалось обновить тейк-профит/стоп-лосс. Повторите попытку.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Сделки"
@@ -9033,6 +9032,14 @@
     "message": "Отсканировать следующий QR-код",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 счета(-ов)",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 счет(-ов)",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "В очереди"
   },
@@ -9337,6 +9344,12 @@
   "relayerFee": {
     "message": "Комиссия ретранслятора"
   },
+  "rememberSupportPreference": {
+    "message": "Запоминать выбор для обращений в поддержку"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Если параметр включен, MetaMask запоминает, хотите ли вы передавать ID пользователя и версию приложения в наш Центр поддержки. Передача этих данных поможет нам эффективнее решить вашу проблему."
+  },
   "remindMeLater": {
     "message": "Понятно",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9491,10 +9504,6 @@
   "reusedTokenNameWarning": {
     "message": "В токене здесь используется символ другого токена, который вы отслеживаете. Это может запутать или ввести в заблуждение."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Этот ключ предоставляет полный контроль над вашим счетом соответствующего блокчейна. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Не передавайте никому свой закрытый ключ",
     "description": "Title for the banner warning users not to share their private key"
@@ -9517,9 +9526,6 @@
   },
   "revealSeedWordsText": {
     "message": "Текст"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Убедитесь, что никто не смотрит на ваш экран. Служба поддержки MetaMask никогда не будет задавать этот вопрос."
   },
   "revealSensitiveContent": {
     "message": "Показать чувствительный контент"
@@ -9808,9 +9814,6 @@
   },
   "scanQrCode": {
     "message": "Сканировать QR-код"
-  },
-  "scan_qr_code_desc": {
-    "message": "Отсканируйте это с помощью приложения MetaMask на устройстве, которое хотите добавить."
   },
   "scrollDown": {
     "message": "Прокрутить вниз"
@@ -11973,9 +11976,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Символ должен состоять из 11 или менее знаков."
   },
-  "syncAccounts": {
-    "message": "Синхронизировать с мобильным устройством"
-  },
   "syncing": {
     "message": "Синхронизируется..."
   },
@@ -12539,16 +12539,19 @@
     "message": "Посетить сайт"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Подтвердить"
+    "message": "Продолжить"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Хотите сообщить свой идентификатор MetaMask и версию приложения в наш Центр поддержки? Возможно, это поможет нам лучше решить вашу проблему, хотя это не гарантируется."
+    "message": "Продолжая, вы соглашаетесь передать ID пользователя и версию приложения в наш Центр поддержки. Это поможет нам эффективнее решить вашу проблему."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Не сообщать"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Сохранить мой выбор"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Передать сведения об устройстве в службу поддержки"
+    "message": "Поделитесь ID пользователя со службой поддержки"
   },
   "visitWebSite": {
     "message": "Посетите наш веб-сайт"

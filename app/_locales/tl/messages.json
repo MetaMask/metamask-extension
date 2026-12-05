@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Magdagdag ng wallet"
   },
-  "add_device_error_connection": {
-    "message": "Hindi namin mapanatili ang maayos na koneksyon sa iyong telepono. Suriin ang iyong koneksyon sa internet at subukan muli."
-  },
-  "add_device_error_expired": {
-    "message": "Nag-expire ang sync session na ito. Magsimula muli para makalikha ng bagong QR code."
-  },
-  "add_device_error_generic": {
-    "message": "Nagkaproblema habang sini-sync sa iyong telepono. Subukan muli."
-  },
   "add_device_error_invalid_code": {
-    "message": "Mali ang verification code. Magsimula muli para subukang i-sync ang iyong telepono."
-  },
-  "add_device_error_rejected": {
-    "message": "Kinansela ang sync sa iyong telepono. Simulan muli para subukang i-sync."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Hindi namin matapos ang pag-sync ng iyong mga account sa iyong telepono. Subukan muli."
-  },
-  "add_device_error_title": {
-    "message": "Hindi makumpleto ang pag-sync"
-  },
-  "add_device_success_title": {
-    "message": "Naka-pair ang device"
-  },
-  "add_device_syncing_desc": {
-    "message": "Ipinapadala ang napili mong mga account sa telepono mo."
+    "message": "Mali ang code na iyan. Subukan ulit."
   },
   "add_device_syncing_title": {
     "message": "Ini-import ang mga account"
   },
   "add_device_try_again": {
-    "message": "Subukang muli"
-  },
-  "add_wallets": {
-    "message": "Piliin kung ano ang isi-sync"
-  },
-  "add_wallets_desc": {
-    "message": "Piliin ang mga wallet at account para ma-import sa telepono mo. Maaari mo itong palitan mamaya."
+    "message": "Kumuha ng bagong code"
   },
   "added": {
     "message": "Naidagdag"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Interaksyon ng kontrata"
   },
+  "convert": {
+    "message": "I-convert",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Natukoy namin na ang asset na ito ay isang NFT. Ang MetaMask ay mayroon na ngayong ganap na native support para sa mga NFT. Gusto mo bang alisin ito sa iyong listahan ng token at idagdag ito bilang isang NFT?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Ilagay ang code ng pag-verify"
   },
-  "enter_verification_code_desc": {
-    "message": "Para sa seguridad, ilagay ang code na ipinapakita ng MetaMask app sa iyong device."
-  },
   "enter_verification_code_error": {
-    "message": "Maling code. Subukan muli."
+    "message": "Mali ang code na iyan. Subukan ulit."
   },
-  "enter_verification_code_expired": {
-    "message": "Nag-expire ang code sa pag-verify"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Masyado ng maraming maling pagtatangka. Magsimula gamit ang bagong QR code."
+  "enter_verification_code_try_again": {
+    "message": "Subukang muli"
   },
   "enter_your_password": {
     "message": "Ilagay ang password mo"
-  },
-  "enter_your_password_desc": {
-    "message": "Para sa seguridad ng account, ilagay ang iyong password para makita ang QR code."
   },
   "enteredMalicious": {
     "message": "Ang Address Na Inilagay Mo"
@@ -5297,6 +5262,10 @@
   "marketDetails": {
     "message": "Mga detalye ng market"
   },
+  "marketInsightsTimeAgoNow": {
+    "message": "ngayon lang",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
   "marketRate": {
     "message": "Rate ng market"
   },
@@ -5481,9 +5450,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Kumpirmahin ang iyong device o password manager"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Naka-save sa device na ito"
   },
   "mfaIntroTitle": {
     "message": "Magtakda ng 2-step verification"
@@ -5728,9 +5694,15 @@
     "message": "I-convert ang $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Tinatayang tagal"
+  },
   "moneyAccountDepositHeader": {
     "message": "Idagdag sa MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Walang mga lockup"
   },
   "moneyAccountProjectedBalance": {
     "message": "Tinatayang balanse sa 1 taon:"
@@ -5946,9 +5918,6 @@
   "moneyExploreBenefits": {
     "message": "Alamin ang mga benepisyo mo"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Ang mga pondo na idinadagdag mo ay nako-convert ng 1:1 sa MetaMask USD, nang walang bayarin."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Nako-convert sa MetaMask USD, 1:1"
   },
@@ -5957,9 +5926,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Kumita nang awtomatiko"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Ipadala sa anumang wallet o bangko, o gastusin gamit ang MetaMask Card para sa hanggang 3% na balik."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Ipadala o gastusin kahit saan"
@@ -5970,11 +5936,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "I-trade mula sa parehong balanse"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Walang mga lockup, abiso sa panahon, o mga penalty. Pwede mong ilabas ang pera mo anumang oras."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "I-withdraw anumang oras"
+    "message": "Walang mga lockup"
   },
   "moneyFtueDescription": {
     "message": "Ang MetaMask Money ay isang stablecoin account na kumikita nang hanggang $1 APY - sa pamamagitan ng pagti-trade, pagpapadala, at paggastos na naka-built in.",
@@ -8047,6 +8010,10 @@
   "perpsIncludesPnl": {
     "message": "kasama ang P&L $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Hindi sapat ang balanse para kumpletuhin ang operasyong ito. Suriin ang mga available mo na pondo.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Hindi sapat ang margin para mailagay ang order na ito."
   },
@@ -8068,6 +8035,10 @@
   },
   "perpsLeverage": {
     "message": "Leverage"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Hindi mo mababawasan ang iyong leverage.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Limit"
@@ -8103,6 +8074,10 @@
   },
   "perpsMargin": {
     "message": "Margin"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Hindi maisaayos ang margin. Subukan muli.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Kapag inalis mo ang margin, mas mapapalapit ka sa liquidation price. Tiyaking may sapat kang buffer."
@@ -8309,8 +8284,24 @@
   "perpsPosition": {
     "message": "Posisyon"
   },
+  "perpsPositionNotFound": {
+    "message": "Hindi nahanap ang posisyon.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Ipi-flip ng order na ito ang direksyon ng posisyon mo. Isara muna ang umiiral mo na posisyon.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Mga Posisyon"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Pansamantalang ipinagbabawal ang pagti-trade pagkatapos mag-upgrade ng network at magbabalik sa ilang sandali. Subukan muli pagkalipas ng ilang minuto.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Magko-cross ang presyo sa spread, kaya hindi nai-place ang order na post-only. Ayusin ang presyo o gumamit ng order na non-post-only.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Gumalaw ang presyo ng $1%, na lumampas sa iyong $2% slippage tolerance. Suriin ang na-update na presyo at subukan muli.",
@@ -8344,6 +8335,10 @@
   },
   "perpsReduceOnly": {
     "message": "Reduce only"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Dadagdagan ng order na ito ang posisyon mo. Tanging mga order na reduce-only ang pinapayagan.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Alisin sa mga paborito"
@@ -8674,6 +8669,10 @@
   "perpsTopMoversLosers": {
     "message": "Mga Loser",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Hindi ma-update ang take profit/stop loss. Subukan muli.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Mga Trade"
@@ -9033,6 +9032,14 @@
     "message": "I-scan ang susunod na QR code",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 (na) account",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 account",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "Naka-queue"
   },
@@ -9337,6 +9344,12 @@
   "relayerFee": {
     "message": "Bayad sa relayer"
   },
+  "rememberSupportPreference": {
+    "message": "Tandaan ang aking kagustuhan sa support"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Kapag pinapagana, natatandaan ng MetaMask kung gusto mong ibahagi ang iyong User ID at app version sa aming Support Center. Ang pagbabahagi ng impormasyong ito ay makakatulong sa amin na malutas nang mas maayos ang iyong problema."
+  },
   "remindMeLater": {
     "message": "Nakuha ko",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9491,10 +9504,6 @@
   "reusedTokenNameWarning": {
     "message": "Ang isang token dito ay muling ginagamit ang isang simbolo mula sa ibang token na tinitingnan mo, maaari itong maging nakakalito."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Nagbibigay sa iyo ang key na ito ng kumpletong kontrol sa iyong account para sa nauugnay na chain. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Huwag ibahagi ang iyong pribadong key",
     "description": "Title for the banner warning users not to share their private key"
@@ -9517,9 +9526,6 @@
   },
   "revealSeedWordsText": {
     "message": "Text"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Siguraduhing walang nakatingin sa screen mo. Hindi ito kailanman hihingin ng Suporta ng MetaMask."
   },
   "revealSensitiveContent": {
     "message": "Ipakita ang sensitibong nilalaman"
@@ -9808,9 +9814,6 @@
   },
   "scanQrCode": {
     "message": "Mag-scan ng QR code"
-  },
-  "scan_qr_code_desc": {
-    "message": "I-scan ito gamit ang MetaMask app sa device na gusto mong idagdag."
   },
   "scrollDown": {
     "message": "Mag-scroll pababa"
@@ -11973,9 +11976,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Dapat ay 11 character o mas kaunti ang simbolo."
   },
-  "syncAccounts": {
-    "message": "I-sync sa mobile"
-  },
   "syncing": {
     "message": "Sini-sync..."
   },
@@ -12539,16 +12539,19 @@
     "message": "Bisitahin ang site"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Kumpirmahin"
+    "message": "Magpatuloy"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Gusto mo bang ibahagi ang Identifier at bersyon ng app ng MetaMask sa aming Sentro ng Suporta? Makakatulong ito sa amin na malutas ang problema mo, pero opsyonal ito."
+    "message": "Sa pagpapatuloy, sumasang-ayon ka na ibahagi ang iyong User ID at app version sa aming Support Center. Makatutulong ito sa amin na malutas nang mas maayos ang iyong problema."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Huwag ibahagi"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "I-save ang aking kagustuahan"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Magbahagi ng mga detalye ng device sa suporta"
+    "message": "Ibahagi ang iyong User ID sa Support"
   },
   "visitWebSite": {
     "message": "Bisitahin ang aming website"
