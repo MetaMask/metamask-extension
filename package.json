@@ -918,5 +918,15 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/eth-sig-util": {
+      "type": "non-breaking",
+      "previewVersion": "10.0.1-preview-488a76239"
+    },
+    "@metamask/transaction-controller": {
+      "type": "non-breaking",
+      "previewVersion": "74.6.0-preview-488a76239"
+    }
   }
 }
