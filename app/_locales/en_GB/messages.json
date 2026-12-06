@@ -9792,6 +9792,18 @@
   "removeSnapDescription": {
     "message": "This action will delete the snap, its data and revoke your given permissions."
   },
+  "removeWalletAriaLabel": {
+    "message": "Remove $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "Your accounts and funds stay on your hardware wallet. To use them in MetaMask again, reconnect your device.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Remove this wallet",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Rename",
     "description": "Multichain account menu item for triggering account rename action modal"

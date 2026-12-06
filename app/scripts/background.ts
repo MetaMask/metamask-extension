@@ -59,6 +59,10 @@ import {
   METHOD_DISPLAY_STATE_CORRUPTION_ERROR,
   isStateCorruptionErrorType,
 } from '../../shared/constants/critical-error';
+import {
+  FILE_ERROR_NO_SPACE,
+  StorageWriteErrorType,
+} from '../../shared/constants/errors';
 import { hasAnalyticsConsent } from '../../shared/lib/analytics';
 import {
   createEvent,
@@ -798,9 +802,18 @@ export function setupController(
 
   const metamaskController = controller;
 
-  // Wire up the callback to notify the UI when set operations fail
+  // Wire up the callback to notify the UI when set operations fail.
+  // Missing disk space is expected and is not reported to Sentry, so track
+  // it as an analytics error instead.
   persistenceManager.setOnSetFailed((errorType) => {
     metamaskController.appStateController.setStorageWriteErrorType(errorType);
+
+    if (errorType === StorageWriteErrorType.FileErrorNoSpace) {
+      metamaskController.analyticsController.trackErrorAsAnalytics(
+        FILE_ERROR_NO_SPACE,
+        { source: 'persistence-write-failed' },
+      );
+    }
   });
 
   wireStatePersistence({
