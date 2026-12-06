@@ -17,6 +17,7 @@ import {
   NETWORKS_BYPASSING_VALIDATION,
 } from '@metamask/controller-utils';
 import { DIALOG_APPROVAL_TYPES } from '@metamask/snaps-rpc-methods';
+import { BannerAlert } from '@metamask/design-system-react';
 import {
   CHAIN_SPEC_URL,
   BUILT_IN_NETWORKS,
@@ -49,8 +50,8 @@ import {
   getIsHardwareWalletErrorModalVisible,
 } from '../../../selectors';
 import { getNetworkConfigurationsByChainId } from '../../../../shared/lib/selectors/networks';
-import Callout from '../../../components/ui/callout';
 import { Box } from '../../../components/component-library';
+import { getBannerAlertSeverity } from '../../../components/app/alert-system/utils';
 import Loading from '../../../components/ui/loading-screen';
 import SnapAuthorshipHeader from '../../../components/app/snaps/snap-authorship-header';
 import { SnapUIRenderer } from '../../../components/app/snaps/snap-ui-renderer';
@@ -617,17 +618,14 @@ export default function ConfirmationPage({
                 alertState[pendingConfirmation.id] &&
                 Object.values(alertState[pendingConfirmation.id])
                   .filter((alert) => alert.dismissed === false)
-                  .map((alert, idx, filtered) => (
-                    <Callout
+                  .map((alert) => (
+                    <BannerAlert
                       key={alert.id}
-                      severity={alert.severity}
-                      dismiss={() => dismissAlert(alert.id)}
-                      isFirst={idx === 0}
-                      isLast={idx === filtered.length - 1}
-                      isMultiple={filtered.length > 1}
+                      severity={getBannerAlertSeverity(alert.severity)}
+                      onClose={() => dismissAlert(alert.id)}
                     >
                       <MetaMaskTemplateRenderer sections={alert.content} />
-                    </Callout>
+                    </BannerAlert>
                   ))
               }
               style={
@@ -650,14 +648,13 @@ export default function ConfirmationPage({
               submitText={templatedValues.submitText}
               cancelText={templatedValues.cancelText}
               loading={loading}
-              submitAlerts={submitAlerts.map((alert, idx) => (
-                <Callout
+              submitAlerts={submitAlerts.map((alert) => (
+                <BannerAlert
                   key={alert.id}
-                  severity={alert.severity}
-                  isFirst={idx === 0}
+                  severity={getBannerAlertSeverity(alert.severity)}
                 >
                   <MetaMaskTemplateRenderer sections={alert.content} />
-                </Callout>
+                </BannerAlert>
               ))}
             />
           )}
