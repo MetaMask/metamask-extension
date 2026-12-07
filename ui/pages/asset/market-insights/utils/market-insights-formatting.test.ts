@@ -6,6 +6,7 @@ import {
   getOpenableSourceUrl,
   getUniqueSourcesByFavicon,
   isSafeUrl,
+  isXHostname,
   isXHostUrl,
   isXSourceUrl,
 } from './market-insights-formatting';
@@ -38,6 +39,37 @@ describe('market-insights-formatting', () => {
 
     it('collapses leading @s into a single prefix', () => {
       expect(getNormalizedHandle('@@ethanalyst')).toBe('@ethanalyst');
+    });
+  });
+
+  describe('isXHostname', () => {
+    it('matches the apex hostnames', () => {
+      expect(isXHostname('x.com')).toBe(true);
+      expect(isXHostname('twitter.com')).toBe(true);
+    });
+
+    it('matches subdomains', () => {
+      expect(isXHostname('api.x.com')).toBe(true);
+      expect(isXHostname('mobile.twitter.com')).toBe(true);
+      expect(isXHostname('a.b.x.com')).toBe(true);
+    });
+
+    it('ignores a leading www and letter case', () => {
+      expect(isXHostname('www.x.com')).toBe(true);
+      expect(isXHostname('WWW.Twitter.COM')).toBe(true);
+    });
+
+    it('does not match look-alike hostnames', () => {
+      expect(isXHostname('evilx.com')).toBe(false);
+      expect(isXHostname('notx.com')).toBe(false);
+      expect(isXHostname('x.com.evil.com')).toBe(false);
+      expect(isXHostname('twitter.evil.com')).toBe(false);
+      expect(isXHostname('eviltwitter.com')).toBe(false);
+    });
+
+    it('does not match unrelated or empty hostnames', () => {
+      expect(isXHostname('example.com')).toBe(false);
+      expect(isXHostname('')).toBe(false);
     });
   });
 
@@ -91,6 +123,7 @@ describe('market-insights-formatting', () => {
       expect(isXHostUrl('x')).toBe(false);
       expect(isXHostUrl('twitter')).toBe(false);
       expect(isXHostUrl('https://example.com/tweet')).toBe(false);
+      expect(isXHostUrl('https://evilx.com/user/status/1')).toBe(false);
       expect(isXHostUrl('http://x.com/user/status/1')).toBe(false);
       expect(isXHostUrl('not a url')).toBe(false);
     });
