@@ -1,1 +1,4 @@
-export { BalanceBreakdownRows } from './balance-breakdown-rows';
+export {
+  BalanceBreakdownRows,
+  getVisibleBalanceSliceKeys,
+} from './balance-breakdown-rows';

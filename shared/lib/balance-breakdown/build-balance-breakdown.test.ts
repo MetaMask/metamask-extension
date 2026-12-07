@@ -25,8 +25,6 @@ function makeSlices(
     tokens: makeSlice('tokens', 50_000),
     money: makeSlice('money', 0),
     perps: makeSlice('perps', 30_000),
-    predict: makeSlice('predict', 20_000),
-    defi: makeSlice('defi', 10_000),
     ...overrides,
   };
 }
@@ -44,7 +42,7 @@ describe('buildBalanceBreakdown', () => {
   it('computes totalFiat as sum of all eligible slice values', () => {
     const { hero } = build();
 
-    expect(hero.totalFiat).toBe(110_000);
+    expect(hero.totalFiat).toBe(80_000);
     expect(hero.isPartiallyLoaded).toBe(false);
   });
 
@@ -52,7 +50,7 @@ describe('buildBalanceBreakdown', () => {
     const { hero } = build({ perps: makeSlice('perps', 1500, 'partial') });
 
     expect(hero).toMatchObject({
-      totalFiat: 81_500,
+      totalFiat: 51_500,
       status: 'partial',
       isPartiallyLoaded: false,
     });
@@ -61,20 +59,19 @@ describe('buildBalanceBreakdown', () => {
   it('computes percentOfTotal for each slice', () => {
     const { slices } = build();
 
-    expect(slices.tokens.percentOfTotal).toBeCloseTo(50_000 / 110_000);
+    expect(slices.tokens.percentOfTotal).toBeCloseTo(50_000 / 80_000);
   });
 
   it('excludes debt from the allocation denominator', () => {
     const { hero, slices } = build({
       tokens: makeSlice('tokens', 100),
       perps: makeSlice('perps', 0),
-      predict: makeSlice('predict', 0),
-      defi: makeSlice('defi', -25),
+      money: makeSlice('money', -25),
     });
 
     expect(hero.totalFiat).toBe(75);
     expect(slices.tokens.percentOfTotal).toBe(1);
-    expect(slices.defi.percentOfTotal).toBe(0);
+    expect(slices.money.percentOfTotal).toBe(0);
   });
 
   it('excludes ineligible slices from total', () => {
@@ -82,7 +79,7 @@ describe('buildBalanceBreakdown', () => {
       perps: makeSlice('perps', 30_000, 'ineligible'),
     });
 
-    expect(hero.totalFiat).toBe(80_000);
+    expect(hero.totalFiat).toBe(50_000);
   });
 
   it('aggregates only ready values', () => {
@@ -90,7 +87,7 @@ describe('buildBalanceBreakdown', () => {
       perps: makeSlice('perps', 30_000, 'loading'),
     });
 
-    expect(hero.totalFiat).toBe(80_000);
+    expect(hero.totalFiat).toBe(50_000);
     expect(slices.perps.percentOfTotal).toBe(0);
   });
 
@@ -107,7 +104,7 @@ describe('buildBalanceBreakdown', () => {
     expect(hero.status).toBe('ready');
     expect(hero.isPartiallyLoaded).toBe(false);
     expect(hero.hasErroredSlice).toBe(true);
-    expect(hero.totalFiat).toBe(80_000);
+    expect(hero.totalFiat).toBe(50_000);
   });
 
   it('keeps a zero-value hero loading while an eligible slice is unresolved', () => {
@@ -115,8 +112,6 @@ describe('buildBalanceBreakdown', () => {
       tokens: makeSlice('tokens', 0),
       money: makeSlice('money', 0, 'ineligible'),
       perps: makeSlice('perps', 0, 'loading'),
-      predict: makeSlice('predict', 0, 'ineligible'),
-      defi: makeSlice('defi', 0, 'ineligible'),
     });
 
     expect(hero.totalFiat).toBe(0);
@@ -128,8 +123,6 @@ describe('buildBalanceBreakdown', () => {
       tokens: makeSlice('tokens', 0, 'loading'),
       money: makeSlice('money', 0, 'loading'),
       perps: makeSlice('perps', 0, 'loading'),
-      predict: makeSlice('predict', 0, 'loading'),
-      defi: makeSlice('defi', 0, 'loading'),
     });
 
     expect(hero.status).toBe('loading');
@@ -140,8 +133,6 @@ describe('buildBalanceBreakdown', () => {
       tokens: makeSlice('tokens', 0, 'error'),
       money: makeIneligibleSlice('money'),
       perps: makeIneligibleSlice('perps'),
-      predict: makeIneligibleSlice('predict'),
-      defi: makeIneligibleSlice('defi'),
     });
 
     expect(hero.status).toBe('error');
@@ -153,8 +144,6 @@ describe('buildBalanceBreakdown', () => {
       tokens: makeIneligibleSlice('tokens'),
       money: makeIneligibleSlice('money'),
       perps: makeIneligibleSlice('perps'),
-      predict: makeIneligibleSlice('predict'),
-      defi: makeIneligibleSlice('defi'),
     });
 
     expect(hero.status).toBe('ineligible');
@@ -174,7 +163,7 @@ describe('buildBalanceBreakdown', () => {
     });
 
     expect(hero.delta?.amount).toBeCloseTo(600);
-    expect(hero.delta?.percent).toBeCloseTo(600 / (110_000 - 600));
+    expect(hero.delta?.percent).toBeCloseTo(600 / (80_000 - 600));
   });
 
   it('does not mix perps session PnL into the 24h delta when the baseline is missing', () => {
@@ -186,7 +175,7 @@ describe('buildBalanceBreakdown', () => {
     });
 
     expect(hero.delta?.amount).toBe(100);
-    expect(hero.delta?.percent).toBeCloseTo(100 / (110_000 - 100));
+    expect(hero.delta?.percent).toBeCloseTo(100 / (80_000 - 100));
   });
 
   it('does not add perps when the perps total is partial', () => {

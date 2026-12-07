@@ -66,11 +66,13 @@ import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
 import { selectCoreUxBalanceBreakdownEnabled } from '../../../selectors/balance-breakdown';
 import { useBalanceBreakdown } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
 import {
-  getVisibleBalanceSliceKeys,
   hasBalanceSliceValue,
   type BalanceBreakdown,
 } from '../../../../shared/lib/balance-breakdown';
-import { BalanceBreakdownRows } from '../balance-breakdown';
+import {
+  BalanceBreakdownRows,
+  getVisibleBalanceSliceKeys,
+} from '../balance-breakdown';
 import WalletOverview from './wallet-overview';
 import CoinButtons from './coin-buttons';
 

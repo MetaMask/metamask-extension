@@ -19,7 +19,6 @@ import {
   MONEY_HOME_ROUTE,
   PERPS_HOME_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
-import { createIneligibleBalanceSlice } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
 import { useMoneyAccountDeposit } from '../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAnalytics } from '../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../hooks/money/useMoneyAnalytics.mock';
@@ -47,6 +46,13 @@ import {
   BalanceBreakdownRows,
   getVisibleBalanceSliceKeys,
 } from './balance-breakdown-rows';
+
+const createIneligibleBalanceSlice = (key: BalanceSliceKey): BalanceSlice => ({
+  key,
+  isVisible: false,
+  valueFiat: 0,
+  status: 'ineligible',
+});
 
 const mockTrackEvent = jest.fn();
 const mockNavigate = jest.fn();
@@ -397,8 +403,6 @@ function makeSlices(
     tokens: makeSlice('tokens', 50_000),
     money: makeSlice('money', 0),
     perps: makeSlice('perps', 30_000),
-    predict: makeSlice('predict', 20_000),
-    defi: makeSlice('defi', 10_000),
     ...overrides,
   };
 }
@@ -410,8 +414,6 @@ describe('getVisibleBalanceSliceKeys', () => {
         money: makeSlice('money', 0),
         tokens: makeSlice('tokens', 10),
         perps: makeSlice('perps', 0, 'error'),
-        predict: makeSlice('predict', 0),
-        defi: makeSlice('defi', 5, 'loading'),
       }),
     );
 
@@ -424,8 +426,6 @@ describe('getVisibleBalanceSliceKeys', () => {
         money: createIneligibleBalanceSlice('money'),
         tokens: makeSlice('tokens', 10, 'ready', { isVisible: false }),
         perps: createIneligibleBalanceSlice('perps'),
-        predict: createIneligibleBalanceSlice('predict'),
-        defi: createIneligibleBalanceSlice('defi'),
       }),
     );
 
@@ -438,8 +438,6 @@ describe('getVisibleBalanceSliceKeys', () => {
         money: createIneligibleBalanceSlice('money'),
         tokens: makeSlice('tokens', 0),
         perps: makeSlice('perps', 25, 'partial'),
-        predict: createIneligibleBalanceSlice('predict'),
-        defi: createIneligibleBalanceSlice('defi'),
       }),
     );
 

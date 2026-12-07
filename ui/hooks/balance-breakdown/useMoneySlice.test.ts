@@ -2,11 +2,7 @@ import { renderHook } from '@testing-library/react';
 import BigNumber from 'bignumber.js';
 import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
-import {
-  getIsMoneySliceVisible,
-  getMoneySliceStatus,
-  useMoneySlice,
-} from './useMoneySlice';
+import { getMoneySliceStatus, useMoneySlice } from './useMoneySlice';
 
 jest.mock('../money/useMoneyAccountBalance');
 jest.mock('../money/useMoneyAccountInfo');
@@ -116,69 +112,16 @@ describe('useMoneySlice', () => {
 });
 
 const MONEY_READY_INPUT = {
-  isMoneyAccountVisible: true,
   hasMoneyAccount: true,
   isBalanceLoading: false,
   isBalanceFetchError: false,
   hasTokenTotal: true,
 };
 
-describe('getIsMoneySliceVisible', () => {
-  it('is visible when Money is available', () => {
-    expect(
-      getIsMoneySliceVisible({
-        isMoneyAccountAvailable: true,
-        isMoneyAccountFeatureEnabled: false,
-        hasMoneyAccount: false,
-        hasNonZeroBalance: false,
-      }),
-    ).toBe(true);
-  });
-
-  it('keeps an existing non-zero balance visible when Money is unavailable', () => {
-    expect(
-      getIsMoneySliceVisible({
-        isMoneyAccountAvailable: false,
-        isMoneyAccountFeatureEnabled: true,
-        hasMoneyAccount: true,
-        hasNonZeroBalance: true,
-      }),
-    ).toBe(true);
-  });
-
-  it('is hidden when Money is unavailable and the balance is zero', () => {
-    expect(
-      getIsMoneySliceVisible({
-        isMoneyAccountAvailable: false,
-        isMoneyAccountFeatureEnabled: true,
-        hasMoneyAccount: true,
-        hasNonZeroBalance: false,
-      }),
-    ).toBe(false);
-  });
-
-  it('is hidden when the feature is off even with a balance', () => {
-    expect(
-      getIsMoneySliceVisible({
-        isMoneyAccountAvailable: false,
-        isMoneyAccountFeatureEnabled: false,
-        hasMoneyAccount: true,
-        hasNonZeroBalance: true,
-      }),
-    ).toBe(false);
-  });
-});
-
 describe('getMoneySliceStatus', () => {
-  it('requires Money visibility and an existing account', () => {
+  it('is ineligible without a Money account', () => {
     expect(
       getMoneySliceStatus({ ...MONEY_READY_INPUT, hasMoneyAccount: false }),
-    ).toBe('ineligible');
-    expect(
-      getMoneySliceStatus({
-        ...MONEY_READY_INPUT,
-        isMoneyAccountVisible: false,
-      }),
     ).toBe('ineligible');
   });
 

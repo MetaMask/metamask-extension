@@ -5,10 +5,7 @@ import { getCurrentCurrency } from '../../ducks/metamask/metamask';
 import { useMoneySlice } from './useMoneySlice';
 import { usePerpsSlice } from './usePerpsSlice';
 import { useTokensSlice } from './useTokensSlice';
-import {
-  createIneligibleBalanceSlice,
-  useBalanceBreakdown,
-} from './useBalanceBreakdown';
+import { useBalanceBreakdown } from './useBalanceBreakdown';
 
 jest.mock('react-redux', () => ({
   ...jest.requireActual('react-redux'),
@@ -77,16 +74,5 @@ describe('useBalanceBreakdown', () => {
     const toUserCurrency = mockUseMoneySlice.mock.calls[0][0];
     expect(toUserCurrency(100)).toBeCloseTo(90);
     expect(mockUsePerpsSlice.mock.calls[0][0]).toBe(toUserCurrency);
-  });
-});
-
-describe('createIneligibleBalanceSlice', () => {
-  it('returns a hidden ineligible slice with no value', () => {
-    expect(createIneligibleBalanceSlice('predict')).toStrictEqual({
-      key: 'predict',
-      isVisible: false,
-      valueFiat: 0,
-      status: 'ineligible',
-    });
   });
 });
