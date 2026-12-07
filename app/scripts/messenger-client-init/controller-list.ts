@@ -41,7 +41,10 @@ import {
 } from '@metamask/rate-limit-controller';
 import { Controller as AuthenticationController } from '@metamask/profile-sync-controller/auth';
 import { Controller as UserStorageController } from '@metamask/profile-sync-controller/user-storage';
-import { Controller as NotificationServicesController } from '@metamask/notification-services-controller/notification-services';
+import {
+  Controller as NotificationServicesController,
+  PerpNotificationsService,
+} from '@metamask/notification-services-controller/notification-services';
 import { Controller as NotificationServicesPushController } from '@metamask/notification-services-controller/push-services';
 import { DelegationController } from '@metamask/delegation-controller';
 
@@ -194,6 +197,7 @@ export type MessengerClient =
   | NetworkOrderController
   | NotificationServicesController
   | NotificationServicesPushController
+  | PerpNotificationsService
   | OAuthService
   | OnboardingController
   | PasskeyController

@@ -29,6 +29,10 @@ export function getNotificationServicesControllerMessenger(
       // Authenticated User Storage Actions
       'AuthenticatedUserStorageService:getNotificationPreferences',
       'AuthenticatedUserStorageService:putNotificationPreferences',
+      // Analytics Actions (marketing consent for notification preferences)
+      'AnalyticsController:getState',
+      // Perp order notifications
+      'PerpNotificationsService:createPerpOrderNotification',
       // Push Actions
       'NotificationServicesPushController:addPushNotificationLinks',
       'NotificationServicesPushController:enablePushNotifications',

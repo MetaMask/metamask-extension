@@ -129,6 +129,7 @@ import {
 import { getEncryptionPublicKeyManagerMessenger } from './encryption-public-key-manager-messenger';
 import { getRewardsDataServiceMessenger } from './reward-data-service-messenger';
 import { getAuthenticatedUserStorageServiceMessenger } from './authenticated-user-storage-service-messenger';
+import { getPerpNotificationsServiceMessenger } from './perp-notifications-service-messenger';
 import {
   getChompApiServiceInitMessenger,
   getChompApiServiceMessenger,
@@ -288,6 +289,10 @@ export const MESSENGER_FACTORIES = {
   },
   AuthenticatedUserStorageService: {
     getMessenger: getAuthenticatedUserStorageServiceMessenger,
+    getInitMessenger: noop,
+  },
+  PerpNotificationsService: {
+    getMessenger: getPerpNotificationsServiceMessenger,
     getInitMessenger: noop,
   },
   BrazeService: {
