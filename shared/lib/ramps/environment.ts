@@ -39,11 +39,13 @@ export function getRampsEnvironment(): RampsEnvironment {
 /**
  * Determines the client build channel sent to the ramps API, so it can tell
  * release-candidate builds apart from every other build of the same version.
+ * Other builds send none, so the API uses the flags of whichever environment
+ * it serves.
  *
- * @returns `rc` for release-candidate builds, `prod` otherwise.
+ * @returns `rc` for release-candidate builds, `undefined` otherwise.
  */
-export function getRampsClientBuild(): RampsClientBuild {
+export function getRampsClientBuild(): RampsClientBuild | undefined {
   return process.env.METAMASK_ENVIRONMENT === ENVIRONMENT.RELEASE_CANDIDATE
     ? RampsClientBuild.ReleaseCandidate
-    : RampsClientBuild.Production;
+    : undefined;
 }

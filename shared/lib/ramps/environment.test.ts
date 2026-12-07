@@ -84,16 +84,16 @@ describe('getRampsClientBuild', () => {
     ENVIRONMENT.TESTING,
     ...ENVIRONMENT_ALIASES,
   ].forEach((metamaskEnvironment) => {
-    it(`returns prod when METAMASK_ENVIRONMENT is ${metamaskEnvironment}`, () => {
+    it(`returns undefined when METAMASK_ENVIRONMENT is ${metamaskEnvironment}`, () => {
       process.env.METAMASK_ENVIRONMENT = metamaskEnvironment;
 
-      expect(getRampsClientBuild()).toBe(RampsClientBuild.Production);
+      expect(getRampsClientBuild()).toBeUndefined();
     });
   });
 
-  it('returns prod when METAMASK_ENVIRONMENT is unset', () => {
+  it('returns undefined when METAMASK_ENVIRONMENT is unset', () => {
     delete process.env.METAMASK_ENVIRONMENT;
 
-    expect(getRampsClientBuild()).toBe(RampsClientBuild.Production);
+    expect(getRampsClientBuild()).toBeUndefined();
   });
 });
