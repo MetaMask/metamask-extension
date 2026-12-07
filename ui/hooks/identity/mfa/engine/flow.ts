@@ -798,16 +798,11 @@ export const createMfaFlow = ({
         if (!hasScreenBehind(step)) {
           return;
         }
-        // A dead email or verification code can't be entered again:
-        // continuing or choosing it again starts a new one. An expired
-        // authenticator setup restarts itself, so its challenge is kept.
+        // A dead email code can't be entered again: continuing or choosing
+        // it again sends a new one. An expired authenticator challenge has
+        // already restarted itself, so it is kept.
         if (
-          current &&
-          !(
-            step.name === 'otp' &&
-            step.purpose === 'setup' &&
-            step.method === 'totp'
-          ) &&
+          current?.method === 'email_otp' &&
           state.error &&
           getErrorHandling(state.error) === 'restart'
         ) {

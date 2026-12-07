@@ -1834,6 +1834,35 @@ describe('createMfaFlow analytics', () => {
         });
       });
 
+      it('keeps the authenticator challenge that restarted after expiring', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        fake.controller.completeCredentialVerification.mockRejectedValueOnce(
+          new MfaError('flow_expired', 'expired'),
+        );
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'totp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(flow.getState().error).toBe('flow_expired');
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'totp' });
+        await act(flow, { type: 'submitCode', code: '654321' });
+
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+        expect(
+          fake.controller.completeCredentialVerification,
+        ).toHaveBeenLastCalledWith(
+          expect.objectContaining({ flowId: 'verify-2' }),
+        );
+        expect((await outcome).ok).toBe(true);
+      });
+
       it('returns to the "confirm it\'s you" picker the same way', async () => {
         const fake = createFakeController([activeEmail, passkey]);
         const { flow } = await startFlow(
