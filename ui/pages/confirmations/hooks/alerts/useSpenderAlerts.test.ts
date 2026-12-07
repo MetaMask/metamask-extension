@@ -659,7 +659,7 @@ describe('useSpenderAlerts', () => {
     });
   });
 
-  describe('zero-value skip is limited to the EIP-2612 Permit type', () => {
+  describe('zero-value skip is limited to the Permit primary type', () => {
     const TOKEN_ADDRESS = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
     const TOKEN_AMOUNT = { token: TOKEN_ADDRESS, amount: '1000' };
     const DETAILS_TYPE = [
