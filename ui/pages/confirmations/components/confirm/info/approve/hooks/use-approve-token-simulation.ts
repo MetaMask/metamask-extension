@@ -30,7 +30,7 @@ export const useApproveTokenSimulation = (
     parseApprovalTransactionData(transactionData ?? '0x') ?? {};
 
   const isNFT = isToNFT && !tokenAddress;
-  const value = parsedValue ?? new BigNumber(0);
+  const value = useMemo(() => parsedValue ?? new BigNumber(0), [parsedValue]);
 
   const decodedSpendingCap = calcTokenAmount(
     value,
@@ -46,14 +46,18 @@ export const useApproveTokenSimulation = (
   }, [decodedSpendingCap, isNFT, locale, tokenPrefix]);
 
   const { spendingCap, isUnlimitedSpendingCap } = useMemo(() => {
-    if (!isNFT && isSpendingCapUnlimited(parseInt(decodedSpendingCap, 10))) {
+    if (
+      !isNFT &&
+      decimals !== undefined &&
+      isSpendingCapUnlimited(Number.parseInt(decodedSpendingCap, 10))
+    ) {
       return { spendingCap: decodedSpendingCap, isUnlimitedSpendingCap: true };
     }
     return {
       spendingCap: `${tokenPrefix}${decodedSpendingCap}`,
       isUnlimitedSpendingCap: false,
     };
-  }, [decodedSpendingCap, isNFT, tokenPrefix]);
+  }, [decimals, decodedSpendingCap, isNFT, tokenPrefix]);
 
   return {
     isUnlimitedSpendingCap,

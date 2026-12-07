@@ -76,7 +76,7 @@ export type FeatureFlagRegistryEntry = {
  * Remote flag values are stored in the exact format returned by the production
  * client-config API, so they can be served directly by mock-e2e.js.
  *
- * Production defaults last synced: 2026-11-24
+ * Production defaults last synced: 2026-12-01
  * Source: https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod
  */
 /* eslint-disable @typescript-eslint/naming-convention -- production API flag names */
@@ -336,6 +336,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   bitcoinTestnetsEnabled: {
     inProd: true,
     name: 'bitcoinTestnetsEnabled',
+    productionDefault: false,
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  brazeBannerHomeMinVersion: {
+    inProd: false,
+    name: 'brazeBannerHomeMinVersion',
     productionDefault: false,
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -1345,7 +1353,7 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
             enabled: true,
           },
           perpsDeposit: {
-            enabled: true,
+            enabled: false,
           },
         },
       },
@@ -2855,7 +2863,7 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   coreCEUX1492AbtestWideScreenRedesign: {
     inProd: true,
     name: 'coreCEUX1492AbtestWideScreenRedesign',
-    productionDefault: [],
+    productionDefault: {},
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -2935,7 +2943,7 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'coreUxHyperliquidConnectionBar',
     productionDefault: {
       enabled: false,
-      minimumVersion: '13.50.0',
+      minimumVersion: '13.60.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

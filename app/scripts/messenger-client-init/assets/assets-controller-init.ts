@@ -27,7 +27,6 @@ import {
 } from '../../../../shared/lib/core-backend-api-urls';
 import {
   ASSETS_UNIFY_STATE_FLAG,
-  ASSETS_UNIFY_STATE_VERSION_1,
   isAssetsUnifyStateTracesEnabled,
   type AssetsUnifyStateFeatureFlag,
 } from '../../../../shared/lib/assets-unify-state/remote-feature-flag';
@@ -160,7 +159,6 @@ function isAssetsControllerTracesEnabled(
       remoteFeatureFlags?.[ASSETS_UNIFY_STATE_FLAG] as
         | AssetsUnifyStateFeatureFlag
         | undefined,
-      ASSETS_UNIFY_STATE_VERSION_1,
     );
   } catch {
     return false;
@@ -359,11 +357,6 @@ export const AssetsControllerInit: MessengerClientInitFunction<
       tokenDetectionEnabled: () => safeGetTokenDetectionEnabled(initMessenger),
       balanceInterval: 30_000,
       detectionInterval: 180_000,
-    },
-    // Accounts API defaults this to () => true. When detection is off, it
-    // returns balances only for tokens already in state.
-    accountsApiDataSourceConfig: {
-      tokenDetectionEnabled: () => safeGetTokenDetectionEnabled(initMessenger),
     },
     priceDataSourceConfig: {
       pollInterval: 180_000,
