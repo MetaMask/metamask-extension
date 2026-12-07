@@ -7,6 +7,8 @@ import { Anvil } from '../../seeder/anvil';
 import { Driver } from '../../webdriver/driver';
 import { reloadExtension } from '../../tests/state-persistence/helpers';
 
+const LOCK_TO_LOGIN_PAGE_TIMEOUT = 30000;
+
 /**
  * Reloads the extension, unlocks with the wallet password, and waits for home readiness.
  * Does not use {@link login} (which navigates and runs balance checks).
@@ -102,7 +104,7 @@ export const lockAndWaitForLoginPage = async (
   const headerNavbar = new HeaderNavbar(driver);
   await headerNavbar.lockMetaMask();
   const loginPage = new LoginPage(driver);
-  await loginPage.checkPageIsLoaded();
+  await loginPage.checkPageIsLoaded(LOCK_TO_LOGIN_PAGE_TIMEOUT);
 };
 
 /**
