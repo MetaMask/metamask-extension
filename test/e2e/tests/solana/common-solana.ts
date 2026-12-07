@@ -2,7 +2,7 @@ import { ReadableStream as ReadableStreamWeb } from 'stream/web';
 import { Readable } from 'stream';
 import * as fs from 'fs/promises';
 import { Mockttp, MockedEndpoint } from 'mockttp';
-import { DAPP_PATH } from '../../constants';
+import { DAPP_PATH, SOLANA_MAINNET_SCOPE } from '../../constants';
 import { mockProtocolSnap } from '../../mock-response-data/snaps/snap-binary-mocks';
 import {
   mockTokensV2SupportedNetworks,
@@ -2691,13 +2691,12 @@ export async function mockSolanaSendTransaction(
 // `withSolanaFixtures({ localNode: false })`, mirroring `mockTronSwapApis`.
 
 const SOLANA_BRIDGE_CHAIN_ID = 1151111081099710;
-const SWAP_SOLANA_CHAIN_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
 
 /** Jupiter (JUP), a second SPL token to swap to. */
 const JUP_BRIDGE_TOKEN = {
   address: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
   chainId: SOLANA_BRIDGE_CHAIN_ID,
-  assetId: `${SWAP_SOLANA_CHAIN_ID}/token:JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`,
+  assetId: `${SOLANA_MAINNET_SCOPE}/token:JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`,
   symbol: 'JUP',
   decimals: 6,
   name: 'Jupiter',

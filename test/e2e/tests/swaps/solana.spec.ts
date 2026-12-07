@@ -1,14 +1,11 @@
 import { Suite } from 'mocha';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { Driver } from '../../webdriver/driver';
-import { waitUntilAccountTreeSyncIdle } from '../../page-objects/flows/add-account.flow';
 import {
   createSwap,
   selectDestinationToken,
 } from '../../page-objects/flows/bridge.flow';
-import { login } from '../../page-objects/flows/login.flow';
-import { switchToNetworkFromNetworkSelect } from '../../page-objects/flows/network.flow';
-import HomePage from '../../page-objects/pages/home/homepage';
+import { loginAndSwitchToNetwork } from '../../page-objects/flows/login.flow';
 import SwapPage from '../../page-objects/pages/swap/swap-page';
 import {
   SOLANA_LOW_SOL_WITH_USDC_ACCOUNT,
@@ -25,22 +22,6 @@ import {
 describe('Swap on Solana', function (this: Suite) {
   this.timeout(180_000);
 
-  /**
-   * Opens the Solana swap form on the home page of a funded wallet.
-   *
-   * @param driver - The webdriver instance.
-   * @returns The swap page and the home page.
-   */
-  async function openSwapForm(driver: Driver) {
-    await login(driver, { validateBalance: false });
-    await waitUntilAccountTreeSyncIdle(driver);
-    await switchToNetworkFromNetworkSelect(driver, 'Solana');
-
-    const homePage = new HomePage(driver);
-    await homePage.checkPageIsLoaded();
-    return { homePage, swapPage: new SwapPage(driver) };
-  }
-
   it('quote displayed between SOL and SPL token', async function () {
     await withSolanaFixtures(
       {
@@ -51,7 +32,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApis,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
 
         await createSwap(driver, {
@@ -83,7 +65,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApisNoQuotes,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
           amount: 1,
@@ -107,7 +90,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApis,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
           amount: 1,
@@ -135,7 +119,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApis,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
           amount: 999999,
@@ -155,6 +140,9 @@ describe('Swap on Solana', function (this: Suite) {
         accounts: [
           {
             ...SOLANA_LOW_SOL_WITH_USDC_ACCOUNT,
+            // Above the rent-exempt minimum but below minimum + fee, so only
+            // the fee is short. The preset's 0.0005 SOL (500,000 lamports) is
+            // already below the minimum, so it would not isolate the fee.
             balance: MINIMUM_BALANCE_FOR_RENT_EXEMPTION + 1_000,
           },
         ],
@@ -164,7 +152,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApis,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
           amount: 1,
@@ -173,6 +162,7 @@ describe('Swap on Solana', function (this: Suite) {
           network: 'Solana',
         });
 
+        await swapPage.checkMoreETHneededIsDisplayed();
         await swapPage.checkInsufficientFundsButtonIsDisplayed();
       },
     );
@@ -188,7 +178,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApis,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
           amount: 1,
@@ -203,6 +194,7 @@ describe('Swap on Solana', function (this: Suite) {
         await selectDestinationToken(driver, 'JUP');
         await swapPage.waitForSwapQuote();
         await swapPage.checkQuoteIsDisplayed();
+        await swapPage.checkDestAmount('556.7');
         await swapPage.checkDestinationToken('JUP');
         await swapPage.checkSourceToken('SOL');
       },
@@ -219,7 +211,8 @@ describe('Swap on Solana', function (this: Suite) {
         testSpecificMock: mockSolanaSwapApis,
       },
       async ({ driver }: { driver: Driver }) => {
-        const { homePage, swapPage } = await openSwapForm(driver);
+        const homePage = await loginAndSwitchToNetwork(driver, 'Solana');
+        const swapPage = new SwapPage(driver);
         await homePage.checkExpectedBalanceIsDisplayed(
           String(SOLANA_PORTFOLIO_SOL_BALANCE),
         );

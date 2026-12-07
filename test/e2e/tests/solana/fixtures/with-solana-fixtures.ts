@@ -1,4 +1,5 @@
 import { MockedEndpoint, Mockttp } from 'mockttp';
+import { SOLANA_MAINNET_SCOPE } from '../../../constants';
 import { withFixtures } from '../../../helpers';
 import { v6AccountsApiBalancesJson } from '../../../helpers/accounts-api-v6-balances';
 import {
@@ -82,8 +83,9 @@ export type WithSolanaFixturesOptions = Omit<
   includeAnvil?: boolean;
   /**
    * When false, no local Solana node is started and the JSON-RPC calls are
-   * served as static mocks derived from `accounts`. Only suitable for
-   * read-only (no signing or broadcast) flows.
+   * served as static mocks derived from `accounts`. A submitted transaction
+   * goes to a static `sendTransaction` mock and its result is not checked, so
+   * this is only suitable for flows that do not assert on the outcome.
    */
   localNode?: boolean;
   testSpecificMock?: (
@@ -246,9 +248,10 @@ async function mockSolanaFixtureApis(
 }
 
 /**
- * Static blockchain-data mocks for nodeless (read-only) flows. Balances and
- * token accounts come from `accounts`; the transaction-preparation responses
- * are account-agnostic. Nothing is signed or broadcast. Mirrors
+ * Static blockchain-data mocks for nodeless flows. Balances and token
+ * accounts come from `accounts`; the transaction-preparation responses are
+ * account-agnostic. A submitted transaction is accepted by a static
+ * `sendTransaction` mock and its result is not checked. Mirrors
  * `mockStaticTronBlockchainCalls`.
  *
  * @param mockServer - The mockttp server instance.
@@ -292,8 +295,7 @@ async function mockStaticSolanaBlockchainCalls(
   ];
 }
 
-const SOLANA_CHAIN_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
-const SOL_ASSET_ID = `${SOLANA_CHAIN_ID}/slip44:501`;
+const SOL_ASSET_ID = `${SOLANA_MAINNET_SCOPE}/slip44:501`;
 const TOKEN_ICON_BASE_URL =
   'https://static.cx.metamask.io/api/v2/tokenIcons/assets/solana/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
 
@@ -351,7 +353,7 @@ async function mockSolanaFixtureTokenApi(
       symbol: string;
     }
   > = {
-    [`${SOLANA_CHAIN_ID}/slip44:501`]: {
+    [`${SOLANA_MAINNET_SCOPE}/slip44:501`]: {
       coingeckoId: 'solana',
       decimals: 9,
       iconUrl: `${TOKEN_ICON_BASE_URL}/slip44/501.png`,
@@ -433,7 +435,7 @@ export async function mockSolanaFixtureAccountsApi(
   accounts: AccountsApiFixtureAccount[],
 ): Promise<MockedEndpoint[]> {
   const balances = accounts.flatMap(({ address, balance, tokens = [] }) => {
-    const accountId = `${SOLANA_CHAIN_ID}:${address}`;
+    const accountId = `${SOLANA_MAINNET_SCOPE}:${address}`;
     return [
       {
         accountId,
@@ -467,10 +469,10 @@ export async function mockSolanaFixtureAccountsApi(
       .forGet('https://price.api.cx.metamask.io/v2/supportedNetworks')
       .always()
       .thenJson(200, {
-        fullSupport: [SOLANA_CHAIN_ID],
+        fullSupport: [SOLANA_MAINNET_SCOPE],
         partialSupport: {
-          spotPricesV2: [SOLANA_CHAIN_ID],
-          spotPricesV3: [SOLANA_CHAIN_ID],
+          spotPricesV2: [SOLANA_MAINNET_SCOPE],
+          spotPricesV3: [SOLANA_MAINNET_SCOPE],
         },
       }),
     await accountsSupportedNetworksV2
@@ -480,7 +482,7 @@ export async function mockSolanaFixtureAccountsApi(
         fullSupport: [
           ...accountsSupportedNetworksV2.body.fullSupport,
           'eip155:1337',
-          SOLANA_CHAIN_ID,
+          SOLANA_MAINNET_SCOPE,
         ],
         partialSupport: accountsSupportedNetworksV2.body.partialSupport,
       }),
