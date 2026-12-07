@@ -485,13 +485,13 @@ jobs:
           fi
 
       # Last, so it also runs after a failure above.
-      # A run leaves one of these, or none when it broke; the batch artifacts are not needed.
+      # The earlier jobs leave one of these, or none when they broke. The result is read from this job's own file: an artifact uploaded seconds ago may not be listed yet.
       - name: Download the verdict
         if: ${{ always() && inputs.pr_number != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for name in result skip unmeasured; do
+          for name in skip unmeasured; do
             gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
               --name "detector-$name" --dir "verdict/$name" 2> /dev/null || true
           done
@@ -507,6 +507,6 @@ jobs:
         run: |
           node .github/scripts/main-detector/comment-cli.mts --post \
             --pr "$PR_NUMBER" --head "$HEAD_SHA" --base "$BASE_SHA" --run-url "$RUN_URL" \
-            --result verdict/result/result.json \
+            --result result.json \
             --skip verdict/skip/skip.json \
             --unmeasured verdict/unmeasured/unmeasured.json
