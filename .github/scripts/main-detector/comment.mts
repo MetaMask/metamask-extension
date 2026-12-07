@@ -7,7 +7,7 @@ import {
   type BatchScores,
   type Decision,
 } from './score.mts';
-import { floorsText, pct, resultSections } from './slack.mts';
+import { browserName, floorsText, pct, resultSections } from './slack.mts';
 
 export type ResultFile = {
   plan: PlanInfo;
@@ -71,8 +71,22 @@ function headlineOf(result: ResultFile): { icon: string; text: string } {
   return { icon: ':white_check_mark:', text: 'no change above the noise' };
 }
 
+// The first batch decides whether a browser can be measured; the confirmation batch only when the first looked suspicious.
+function unmeasuredLine(result: ResultFile): string {
+  const counts = result.decision.unmeasured.map((browser) => {
+    const score = result.first[browser].measurable
+      ? result.second?.[browser]
+      : result.first[browser];
+    return `${browserName(browser)} ${score?.jobsUsable ?? 0} of ${score?.jobsTotal ?? 0}`;
+  });
+  return `Could not measure: too few benchmark jobs gave usable results (${counts.join(', ')}), so there is nothing to compare. The benchmark runs the harness from \`main\`, so a pull request that has not merged a recent \`main\` can fail it. Merge \`main\` and ask again.`;
+}
+
 function policyLine(result: ResultFile): string {
   const { decision } = result;
+  if (decision.unmeasured.length > 0 && decision.findings.length === 0) {
+    return unmeasuredLine(result);
+  }
   if (decision.findings.length > 0) {
     return `At least one metric moved by more than the noise (${floorsText('floorMs')}), and a second batch of runs agreed.`;
   }
@@ -129,13 +143,17 @@ export function buildPullRequestComment(input: CommentInput): string {
   const { plan } = result;
   const { icon, text } = headlineOf(result);
   const sections = resultSections(result);
+  const { unmeasured } = result.decision;
+  const nothingMeasured = unmeasured.length === BROWSERS.length;
+  // A result with an unmeasured browser can be asked for again.
+  const status = unmeasured.length > 0 ? 'failed' : 'done';
   const baseNote =
     plan.baseSha === base
       ? 'the `main` commit this pull request last merged'
       : `the nearest build before the \`main\` commit this pull request last merged (${shortSha(base)})`;
 
   const lines = [
-    marker('done'),
+    marker(status),
     `## ${icon} Performance test: ${text}`,
     '',
     policyLine(result),
@@ -147,7 +165,7 @@ export function buildPullRequestComment(input: CommentInput): string {
     toMarkdown(sections.measured),
     '',
   ];
-  if (result.decision.findings.length === 0) {
+  if (result.decision.findings.length === 0 && !nothingMeasured) {
     lines.push(verdictTable(result), '');
   }
   for (const { emoji, title, note, lines: findings } of sections.groups) {
@@ -157,11 +175,13 @@ export function buildPullRequestComment(input: CommentInput): string {
       '',
     );
   }
-  lines.push(
-    toMarkdown(':large_blue_circle: *Breakdown* (pooled, for context)'),
-    toMarkdown(sections.breakdown.join('\n')),
-    '',
-  );
+  if (!nothingMeasured) {
+    lines.push(
+      toMarkdown(':large_blue_circle: *Breakdown* (pooled, for context)'),
+      toMarkdown(sections.breakdown.join('\n')),
+      '',
+    );
+  }
   if (sections.notes.length > 0) {
     lines.push(toMarkdown(sections.notes.join('\n')), '');
   }

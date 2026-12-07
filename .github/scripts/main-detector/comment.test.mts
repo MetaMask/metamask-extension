@@ -163,6 +163,38 @@ describe('buildPullRequestComment', () => {
     expect(text).toContain('(ccccccc)');
   });
 
+  it('explains a result with nothing measured and allows a retry', () => {
+    const empty = { ...batch(0).chrome, jobsUsable: 0, measurable: false };
+    const text = buildPullRequestComment({
+      repository: 'MetaMask/metamask-extension',
+      runUrl: 'https://example.test/run',
+      marker: { head, base, day: '2026-12-04', count: 1 },
+      result: {
+        plan: {
+          headSha: head,
+          headSubject: 'feat: x',
+          baseSha: base,
+          canary: false,
+          rangeSize: 1,
+        },
+        first: { chrome: empty, firefox: empty },
+        decision: {
+          ping: 'none',
+          findings: [],
+          unmeasured: ['chrome', 'firefox'],
+        },
+      },
+    });
+
+    expect(text).toContain('Performance test: could not measure');
+    expect(text).toContain('(Chrome 0 of 5, Firefox 0 of 5)');
+    expect(text).toContain('Merge `main` and ask again');
+    expect(text).not.toContain('No metric moved');
+    expect(text).not.toContain('| n/a |');
+    expect(text).not.toContain('Breakdown');
+    expect(parseMarker(text)?.status).toBe('failed');
+  });
+
   it('reports the reason when there is no result, so a retry is allowed', () => {
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
