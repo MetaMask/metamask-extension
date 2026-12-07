@@ -204,6 +204,16 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "eth-lattice-keyring>@ethereumjs/util": {
       "globals": {
         "Buffer.alloc": true,
@@ -1984,29 +1994,6 @@
         "@metamask/providers>readable-stream": true
       }
     },
-    "@metamask/profile-sync-controller>@metamask/key-tree": {
-      "globals": {
-        "crypto.subtle": true,
-        "ed25519": true,
-        "ed25519Bip32": true,
-        "secp256k1": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/scure-bip39": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@noble/curves": true,
-        "@noble/hashes": true,
-        "@scure/base": true
-      }
-    },
     "@metamask/snaps-sdk>@metamask/key-tree": {
       "packages": {
         "@metamask/utils>@metamask/byte-utils": true,
@@ -2576,24 +2563,12 @@
         "@metamask/permission-controller>nanoid": true
       }
     },
-    "@metamask/snaps-controllers>@metamask/permission-controller": {
-      "packages": {
-        "@metamask/base-controller": true,
-        "eslint>fast-deep-equal": true
-      }
-    },
     "@metamask/snaps-rpc-methods>@metamask/permission-controller": {
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/messenger": true,
         "eslint>fast-deep-equal": true,
         "@metamask/snaps-rpc-methods>@metamask/permission-controller>nanoid": true
-      }
-    },
-    "@metamask/snaps-utils>@metamask/permission-controller": {
-      "packages": {
-        "@metamask/base-controller": true,
-        "eslint>fast-deep-equal": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -2755,7 +2730,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/utils>@metamask/error-utils": true,
-        "@metamask/profile-sync-controller>@metamask/key-tree": true,
+        "@metamask/snaps-sdk>@metamask/key-tree": true,
         "@metamask/keyring-controller": true,
         "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
@@ -2921,6 +2896,7 @@
     },
     "@metamask/sentinel-api-service": {
       "globals": {
+        "AbortSignal.timeout": true,
         "URLSearchParams": true,
         "fetch": true
       },
@@ -3052,7 +3028,7 @@
         "@metamask/json-rpc-engine": true,
         "@metamask/json-rpc-middleware-stream": true,
         "@metamask/object-multiplex": true,
-        "@metamask/snaps-controllers>@metamask/permission-controller": true,
+        "@metamask/permission-controller": true,
         "@metamask/post-message-stream": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-registry": true,
@@ -3152,7 +3128,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/snaps-sdk>@metamask/key-tree": true,
-        "@metamask/snaps-utils>@metamask/permission-controller": true,
+        "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-utils>@metamask/slip44": true,
         "@metamask/snaps-sdk": true,
@@ -3162,6 +3138,7 @@
         "@scure/base": true,
         "chalk": true,
         "cron-parser": true,
+        "@metamask/snaps-utils>entities": true,
         "fast-json-stable-stringify": true,
         "@metamask/snaps-utils>fast-xml-parser": true,
         "luxon": true,
@@ -3246,7 +3223,7 @@
         "@ethereumjs/tx>@ethereumjs/common": true,
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/contracts": true,
         "ethers>@ethersproject/wallet": true,
@@ -3601,6 +3578,11 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3665,6 +3647,12 @@
       }
     },
     "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
