@@ -5,7 +5,7 @@ import {
   matchRoutes,
   RouterProvider,
 } from 'react-router-dom';
-import { render as rtlRender, screen } from '@testing-library/react';
+import { act, render as rtlRender, screen } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import {
@@ -94,8 +94,6 @@ jest.mock('../token-management/index.ts', () => ({
 
 // React 18 can defer React.lazy resolution in CI; resolve token-management synchronously.
 jest.mock('../../helpers/utils/mm-lazy', () => {
-  // eslint-disable-next-line n/global-require
-  const reactModule = require('react');
   const actualMmLazy = jest.requireActual('../../helpers/utils/mm-lazy');
 
   return {
@@ -110,9 +108,7 @@ jest.mock('../../helpers/utils/mm-lazy', () => {
         });
       }
 
-      return Object.assign(reactModule.lazy(importFn), {
-        [actualMmLazy.mmLazyBrand]: true,
-      });
+      return actualMmLazy.mmLazy(importFn);
     },
   };
 });
@@ -208,6 +204,13 @@ const render = (pathname, state) => {
   return renderWithProvider(<Routes />, store, pathname);
 };
 
+// Root-mounted overlays are lazy-loaded, so let their chunks resolve inside act.
+const renderSettled = async (pathname, state) => {
+  const result = render(pathname, state);
+  await act(async () => undefined);
+  return result;
+};
+
 describe('Routes Component', () => {
   useIsOriginalNativeTokenSymbol.mockImplementation(() => true);
 
@@ -294,7 +297,7 @@ describe('Routes Component', () => {
   });
 
   describe('render during send flow', () => {
-    it('should render when send transaction is not active', () => {
+    it('should render when send transaction is not active', async () => {
       const state = {
         ...mockSendState,
         metamask: {
@@ -344,7 +347,7 @@ describe('Routes Component', () => {
           currentLocale: 'en',
         },
       };
-      const { container } = render(undefined, state);
+      const { container } = await renderSettled(undefined, state);
       expect(container.querySelector('.app')).toBeInTheDocument();
     });
   });
@@ -426,8 +429,11 @@ describe('toast display', () => {
     },
   });
 
-  it('renders toastContainer on default route', () => {
-    render(DEFAULT_ROUTE, getToastDisplayTestState(new Date('9999')));
+  it('renders toastContainer on default route', async () => {
+    await renderSettled(
+      DEFAULT_ROUTE,
+      getToastDisplayTestState(new Date('9999')),
+    );
     const toastContainer = document.querySelector('.toasts-container');
     expect(toastContainer).toBeInTheDocument();
   });
@@ -435,8 +441,11 @@ describe('toast display', () => {
   // The container is always mounted outside the home/perps/settings screens so
   // the Basic Functionality migration toast can surface on confirmation routes,
   // but it stays empty while no toast is scheduled.
-  it('renders an bft toastContainer on confirmation route', () => {
-    render(CONFIRMATION_V_NEXT_ROUTE, getToastDisplayTestState(new Date(0)));
+  it('renders an bft toastContainer on confirmation route', async () => {
+    await renderSettled(
+      CONFIRMATION_V_NEXT_ROUTE,
+      getToastDisplayTestState(new Date(0)),
+    );
     const toastContainer = document.querySelector('.toasts-container');
 
     expect(toastContainer).toBeInTheDocument();

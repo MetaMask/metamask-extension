@@ -12,9 +12,6 @@ import { ContentLayout } from '#ui/layouts/content-layout';
 import { usePerpsPreload } from '../../hooks/perps/usePerpsPreload';
 import { useAppSelector, useDispatch } from '../../store/hooks';
 import Loading from '../../components/ui/loading-screen';
-import { Modal } from '../../components/app/modals';
-import Alert from '../../components/ui/alert';
-import Alerts from '../../components/app/alerts';
 
 import {
   ASSET_ACTIVATION_LOADER_ROUTE,
@@ -128,23 +125,13 @@ import {
   SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES,
 } from '../../../shared/constants/app';
 import { getEnvironmentType } from '../../../shared/lib/environment-type';
-import QRHardwarePopover from '../../components/app/qr-hardware-popover';
-import { ToggleIpfsModal } from '../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal';
-import { BasicConfigurationModal } from '../../components/app/basic-configuration-modal';
-import { BasicFunctionalityMigrationModal } from '../../components/app/basic-functionality-migration-modal';
-import KeyringSnapRemovalResult from '../../components/app/modals/keyring-snap-removal-modal';
 
-import { DeprecatedNetworkModal } from '../../components/app/deprecated-network-modal/DeprecatedNetworkModal';
-import { MoneyFtueSplash } from '../../components/app/money/money-ftue-splash';
-import NetworkConfirmationPopover from '../../components/multichain/network-list-menu/network-confirmation-popover/network-confirmation-popover';
-import { ToastMaster } from '../../components/app/toast-master/toast-master';
 import {
   eagerRoute,
   mmLazy,
   type EagerRoute,
   type MMLazyComponent,
 } from '../../helpers/utils/mm-lazy';
-import MultichainAccountIntroModalContainer from '../../components/app/modals/multichain-accounts/intro-modal';
 import { useMultichainAccountsIntroModal } from '../../hooks/useMultichainAccountsIntroModal';
 import { useCloseSidePanelOnWalletReset } from '../../hooks/useCloseSidePanelOnWalletReset';
 import { useNavigateRouteListener } from '../../hooks/useNavigateRouteListener';
@@ -170,7 +157,6 @@ import { PRIVATE_KEY_LIST_ROUTE_CAPABILITIES } from '../multichain-accounts/mult
 import { RampsFlowLayout } from '../ramps/context/ramps-flow-context';
 import { getConnectingLabel, setTheme } from './utils';
 import { ConfirmationRouter } from './confirmation-router';
-import { Modals } from './modals';
 import { NetworkHandler } from './network-handler';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 
@@ -406,6 +392,72 @@ const ROUTE_PAGES = {
     SettingsV2LegacyRedirect,
     'Redirect only; it renders no page.',
   ),
+} satisfies Record<string, MMLazyComponent | EagerRoute>;
+
+const ROOT_COMPONENTS = {
+  ConfirmationRouter: eagerRoute(
+    ConfirmationRouter,
+    'Renders nothing; its effect redirects pending approvals from the first render.',
+  ),
+  NetworkHandler: eagerRoute(
+    NetworkHandler,
+    'Renders nothing; its effect reacts to the unlock and confirmation-count transition, which a late mount would miss.',
+  ),
+  ToastListener: eagerRoute(
+    ToastListener,
+    'Renders no UI of its own; it mounts the listeners that react to transaction, Perps, Ramps and Money events.',
+  ),
+  MfaFlowLauncher: eagerRoute(
+    MfaFlowLauncher,
+    'Renders nothing; its effect opens the MFA page when a flow starts.',
+  ),
+  Toaster: eagerRoute(
+    Toaster,
+    'Its module also exports `toast` and `ToastContent`, so `mmLazy` cannot load the component alone.',
+  ),
+  QRHardwarePopover: mmLazy(
+    () => import('../../components/app/qr-hardware-popover'),
+  ),
+  Modal: mmLazy(() => import('../../components/app/modals')),
+  Alert: mmLazy(() => import('../../components/ui/alert')),
+  NetworkConfirmationPopover: mmLazy(
+    () =>
+      import(
+        '../../components/multichain/network-list-menu/network-confirmation-popover/network-confirmation-popover'
+      ),
+  ),
+  ToggleIpfsModal: mmLazy(
+    () =>
+      import(
+        '../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal'
+      ),
+  ),
+  BasicConfigurationModal: mmLazy(
+    () => import('../../components/app/basic-configuration-modal'),
+  ),
+  BasicFunctionalityMigrationModal: mmLazy(
+    () => import('../../components/app/basic-functionality-migration-modal'),
+  ),
+  DeprecatedNetworkModal: mmLazy(
+    () =>
+      import(
+        '../../components/app/deprecated-network-modal/DeprecatedNetworkModal'
+      ),
+  ),
+  KeyringSnapRemovalResult: mmLazy(
+    () => import('../../components/app/modals/keyring-snap-removal-modal'),
+  ),
+  MultichainAccountIntroModalContainer: mmLazy(
+    () => import('../../components/app/modals/multichain-accounts/intro-modal'),
+  ),
+  MoneyFtueSplash: mmLazy(
+    () => import('../../components/app/money/money-ftue-splash'),
+  ),
+  Alerts: mmLazy(() => import('../../components/app/alerts')),
+  ToastMaster: mmLazy(
+    () => import('../../components/app/toast-master/toast-master'),
+  ),
+  Modals: mmLazy(() => import('./modals')),
 } satisfies Record<string, MMLazyComponent | EagerRoute>;
 // End Lazy Routes
 
@@ -1017,50 +1069,92 @@ export default function Routes() {
       })}
       dir={textDirection}
     >
-      <ConfirmationRouter />
-      <NetworkHandler />
-      <ToastListener />
-      <MfaFlowLauncher />
+      <ROOT_COMPONENTS.ConfirmationRouter />
+      <ROOT_COMPONENTS.NetworkHandler />
+      <ROOT_COMPONENTS.ToastListener />
+      <ROOT_COMPONENTS.MfaFlowLauncher />
 
-      <QRHardwarePopover />
-      {isUnlocked ? <Modal /> : null}
-      <Alert visible={alertOpen} msg={alertMessage} />
-
-      <NetworkConfirmationPopover />
-      {isIpfsModalOpen ? (
-        <ToggleIpfsModal onClose={() => dispatch(hideIpfsModal())} />
+      <Suspense fallback={null}>
+        <ROOT_COMPONENTS.QRHardwarePopover />
+      </Suspense>
+      {isUnlocked ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.Modal />
+        </Suspense>
       ) : null}
-      {isBasicConfigurationModalOpen ? <BasicConfigurationModal /> : null}
-      {isUnlocked ? <BasicFunctionalityMigrationModal /> : null}
+      <Suspense fallback={null}>
+        <ROOT_COMPONENTS.Alert visible={alertOpen} msg={alertMessage} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <ROOT_COMPONENTS.NetworkConfirmationPopover />
+      </Suspense>
+      {isIpfsModalOpen ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.ToggleIpfsModal
+            onClose={() => dispatch(hideIpfsModal())}
+          />
+        </Suspense>
+      ) : null}
+      {isBasicConfigurationModalOpen ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.BasicConfigurationModal />
+        </Suspense>
+      ) : null}
+      {isUnlocked ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.BasicFunctionalityMigrationModal />
+        </Suspense>
+      ) : null}
       {isDeprecatedNetworkModalOpen ? (
-        <DeprecatedNetworkModal
-          onClose={() => dispatch(hideDeprecatedNetworkModal())}
-        />
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.DeprecatedNetworkModal
+            onClose={() => dispatch(hideDeprecatedNetworkModal())}
+          />
+        </Suspense>
       ) : null}
       {isShowKeyringSnapRemovalResultModal && (
-        <KeyringSnapRemovalResult
-          isOpen={isShowKeyringSnapRemovalResultModal}
-          onClose={hideShowKeyringSnapRemovalResultModal}
-        />
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.KeyringSnapRemovalResult
+            isOpen={isShowKeyringSnapRemovalResultModal}
+            onClose={hideShowKeyringSnapRemovalResultModal}
+          />
+        </Suspense>
       )}
 
       {showMultichainIntroModal ? (
-        <MultichainAccountIntroModalContainer
-          onClose={() => setShowMultichainIntroModal(false)}
-        />
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.MultichainAccountIntroModalContainer
+            onClose={() => setShowMultichainIntroModal(false)}
+          />
+        </Suspense>
       ) : null}
 
       {isLoadingShown ? <Loading loadingMessage={loadMessage} /> : null}
 
       {renderRoutes()}
 
-      {isUnlocked ? <MoneyFtueSplash /> : null}
+      {isUnlocked ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.MoneyFtueSplash />
+        </Suspense>
+      ) : null}
 
-      {isUnlocked ? <Alerts /> : null}
-      <ToastMaster />
+      {isUnlocked ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.Alerts />
+        </Suspense>
+      ) : null}
+      <Suspense fallback={null}>
+        <ROOT_COMPONENTS.ToastMaster />
+      </Suspense>
 
-      {isUnlocked ? <Toaster /> : null}
-      {isUnlocked ? <Modals /> : null}
+      {isUnlocked ? <ROOT_COMPONENTS.Toaster /> : null}
+      {isUnlocked ? (
+        <Suspense fallback={null}>
+          <ROOT_COMPONENTS.Modals />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
