@@ -1,14 +1,17 @@
 import { PrimaryTypePermit } from '../../../../shared/constants/signatures';
 import {
   permitBatchSignatureMsg,
+  permitNFTSignatureMsg,
   permitSignatureMsg,
   permitSingleSignatureMsg,
   permitWitnessTransferFromSignatureMsg,
+  permitWitnessTransferFromWithTokenIdSignatureMsg,
   orderSignatureMsg,
 } from '../../../../test/data/confirmations/typed_sign';
 import { DAI_CONTRACT_ADDRESS } from '../components/confirm/info/shared/constants';
 import {
   extractTokenDetails,
+  getPermitTokenId,
   isZeroValuePermit,
   narrowPermitTypedData,
   parsePermitTypedData,
@@ -191,6 +194,56 @@ describe('permit-typed-data', () => {
         expect(permit).toBeDefined();
         expect(permit && isZeroValuePermit(permit)).toBe(false);
       });
+    });
+  });
+
+  describe('getPermitTokenId', () => {
+    it('reads the tokenId of a Permit that declares one', () => {
+      const permit = parsePermitTypedData(dataOf(permitNFTSignatureMsg));
+
+      expect(permit && getPermitTokenId(permit)).toBe('3606393');
+    });
+
+    it('is undefined for a Permit without a tokenId', () => {
+      const permit = parsePermitTypedData(dataOf(permitSignatureMsg));
+
+      expect(permit && getPermitTokenId(permit)).toBeUndefined();
+    });
+
+    [
+      PrimaryTypePermit.PermitSingle,
+      PrimaryTypePermit.PermitBatch,
+      PrimaryTypePermit.PermitTransferFrom,
+      PrimaryTypePermit.PermitBatchTransferFrom,
+      PrimaryTypePermit.PermitWitnessTransferFrom,
+    ].forEach((kind) => {
+      it(`is undefined for ${kind} that declares a tokenId`, () => {
+        const nested = { token: TOKEN, amount: '1' };
+        const permit = narrowed({
+          primaryType: kind,
+          types: { [kind]: [{ name: 'tokenId', type: 'uint256' }] },
+          message: {
+            spender: SPENDER,
+            tokenId: '7',
+            details: nested,
+            permitted: nested,
+          },
+        });
+
+        expect(permit).toBeDefined();
+        expect(permit && getPermitTokenId(permit)).toBeUndefined();
+      });
+    });
+
+    it('is undefined for the fixture that adds a tokenId to a witness transfer', () => {
+      const permit = parsePermitTypedData(
+        dataOf(permitWitnessTransferFromWithTokenIdSignatureMsg),
+      );
+
+      expect(permit?.primaryType).toBe(
+        PrimaryTypePermit.PermitWitnessTransferFrom,
+      );
+      expect(permit && getPermitTokenId(permit)).toBeUndefined();
     });
   });
 });

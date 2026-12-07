@@ -511,3 +511,28 @@ export const permitWitnessTransferFromSignatureMsg = {
     }),
   },
 } as SignatureRequestType;
+
+// Permit2 lets the witness type string add fields to the primary type, so a
+// `tokenId` can sit next to `permitted` without making this an NFT permit.
+const permitWitnessTransferFromData = JSON.parse(
+  permitWitnessTransferFromSignatureMsg.msgParams?.data as string,
+);
+
+export const permitWitnessTransferFromWithTokenIdSignatureMsg = {
+  ...permitWitnessTransferFromSignatureMsg,
+  id: 'permit-witness-transfer-from-token-id',
+  msgParams: {
+    ...permitWitnessTransferFromSignatureMsg.msgParams,
+    data: JSON.stringify({
+      ...permitWitnessTransferFromData,
+      types: {
+        ...permitWitnessTransferFromData.types,
+        PermitWitnessTransferFrom: [
+          ...permitWitnessTransferFromData.types.PermitWitnessTransferFrom,
+          { name: 'tokenId', type: 'uint256' },
+        ],
+      },
+      message: { ...permitWitnessTransferFromData.message, tokenId: '3606393' },
+    }),
+  },
+} as SignatureRequestType;

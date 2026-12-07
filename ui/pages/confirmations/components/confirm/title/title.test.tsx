@@ -18,6 +18,7 @@ import {
   permitNFTSignatureMsg,
   permitSignatureMsg,
   permitSignatureMsgWithUnsignedFields,
+  permitWitnessTransferFromWithTokenIdSignatureMsg,
 } from '../../../../../../test/data/confirmations/typed_sign';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
@@ -165,6 +166,29 @@ describe('ConfirmTitle', () => {
     expect(
       getByText(tEn('confirmTitleDescApproveTransaction')),
     ).toBeInTheDocument();
+  });
+
+  it('does not title a Permit2 transfer with a tokenId field as an NFT withdrawal', () => {
+    const mockStore = configureMockStore([])(
+      getMockTypedSignConfirmStateForRequest(
+        permitWitnessTransferFromWithTokenIdSignatureMsg,
+      ),
+    );
+    const { getByText, queryByText } = renderWithConfirmContextProvider(
+      <ConfirmTitle />,
+      mockStore,
+    );
+
+    expect(getByText(tEn('confirmTitlePermitTokens'))).toBeInTheDocument();
+    expect(
+      getByText(tEn('confirmTitleDescPermitSignature')),
+    ).toBeInTheDocument();
+    expect(
+      queryByText(tEn('confirmTitleApproveTransactionNFT')),
+    ).not.toBeInTheDocument();
+    expect(
+      queryByText(tEn('confirmTitleDescApproveTransaction')),
+    ).not.toBeInTheDocument();
   });
 
   it('should render the title and description for smart account upgrade correctly', () => {

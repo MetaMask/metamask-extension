@@ -9,6 +9,7 @@ import {
   permitSignatureMsg,
   permitSignatureMsgWithUnsignedFields,
   permitWitnessTransferFromSignatureMsg,
+  permitWitnessTransferFromWithTokenIdSignatureMsg,
 } from '../../../../../../../../../test/data/confirmations/typed_sign';
 import { memoizedGetTokenStandardAndDetails } from '../../../../../../utils/token';
 import { enLocale as messages } from '../../../../../../../../../test/lib/i18n-helpers';
@@ -103,5 +104,25 @@ describe('PermitSimulation', () => {
     await waitFor(() => {
       expect(screen.getByText('30')).toBeInTheDocument();
     });
+  });
+
+  it('labels a Permit2 transfer with a tokenId field as a spending cap, not an NFT approval', async () => {
+    const state = getMockTypedSignConfirmStateForRequest(
+      permitWitnessTransferFromWithTokenIdSignatureMsg,
+    );
+    const mockStore = configureMockStore([])(state);
+
+    renderWithConfirmContextProvider(<PermitSimulation />, mockStore);
+
+    await waitFor(() => {
+      expect(screen.getByText('30')).toBeInTheDocument();
+    });
+    expect(screen.getByText(messages.spendingCap.message)).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.permitSimulationDetailInfo.message),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages.simulationApproveHeading.message),
+    ).not.toBeInTheDocument();
   });
 });

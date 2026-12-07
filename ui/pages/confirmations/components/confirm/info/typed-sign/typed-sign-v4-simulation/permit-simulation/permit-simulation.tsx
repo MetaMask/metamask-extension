@@ -1,11 +1,9 @@
 import { Hex } from '@metamask/utils';
 import React from 'react';
-import {
-  getEip712TokenId,
-  parseSanitizeTypedDataMessage,
-} from '../../../../../../utils';
+import { parseSanitizeTypedDataMessage } from '../../../../../../utils';
 import {
   extractTokenDetails,
+  getPermitTokenId,
   narrowPermitTypedData,
 } from '../../../../../../utils/permit-typed-data';
 import { ConfirmInfoRow } from '../../../../../../../../components/app/confirm/info/row';
@@ -31,12 +29,10 @@ const PermitSimulation = () => {
     domain: { verifyingContract },
     message,
     primaryType,
-    types,
   } = typedData;
-  const tokenId = getEip712TokenId(message, types, primaryType);
-  const isNFT = tokenId !== undefined;
-
   const permit = narrowPermitTypedData(typedData);
+  const tokenId = permit ? getPermitTokenId(permit) : undefined;
+  const isNFT = tokenId !== undefined;
   const tokenDetails = permit ? extractTokenDetails(permit) : undefined;
 
   const TokenDetail = ({

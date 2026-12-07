@@ -19,6 +19,7 @@ import { assertExhaustive } from '../../../../shared/lib/assert-exhaustive';
 import { parseTypedDataMessage } from '../../../../shared/lib/transaction.utils';
 import { DAI_CONTRACT_ADDRESS } from '../components/confirm/info/shared/constants';
 import {
+  getEip712TokenId,
   isEip712PrimaryTypeField,
   parseSanitizeTypedDataMessage,
 } from './confirm';
@@ -229,5 +230,26 @@ export function isZeroValuePermit(permit: PermitTypedData): boolean {
     default:
       assertExhaustive(permit);
       return false;
+  }
+}
+
+/**
+ * Only `Permit` can be an NFT permit: a Permit2 `tokenId` field is extra data.
+ * @param permit - The narrowed permit.
+ * @returns The token ID, or undefined when the permit is not an NFT permit.
+ */
+export function getPermitTokenId(permit: PermitTypedData): string | undefined {
+  switch (permit.primaryType) {
+    case PrimaryTypePermit.Permit:
+      return getEip712TokenId(permit.message, permit.types, permit.primaryType);
+    case PrimaryTypePermit.PermitBatch:
+    case PrimaryTypePermit.PermitBatchTransferFrom:
+    case PrimaryTypePermit.PermitSingle:
+    case PrimaryTypePermit.PermitTransferFrom:
+    case PrimaryTypePermit.PermitWitnessTransferFrom:
+      return undefined;
+    default:
+      assertExhaustive(permit);
+      return undefined;
   }
 }
