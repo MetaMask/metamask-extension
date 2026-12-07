@@ -146,14 +146,17 @@ export function useInsufficientBalanceAlerts({
 
 // A selected token that is missing from the loaded gasFeeTokens list is stale
 // and is not used for the fee, so the native balance check still applies.
+// With `excludeNativeTokenForFee` (Tempo) the fee falls back to the first
+// available token instead, so the selection is kept.
 function getActiveSelectedGasFeeToken(
   transactionMeta: TransactionMeta | undefined,
 ): string | undefined {
   const selectedGasFeeToken = transactionMeta?.selectedGasFeeToken;
-  const { gasFeeTokens } = transactionMeta ?? {};
+  const { gasFeeTokens, excludeNativeTokenForFee } = transactionMeta ?? {};
 
   const isStale =
     Boolean(selectedGasFeeToken) &&
+    !excludeNativeTokenForFee &&
     Array.isArray(gasFeeTokens) &&
     !gasFeeTokens.some(
       ({ tokenAddress }) =>
