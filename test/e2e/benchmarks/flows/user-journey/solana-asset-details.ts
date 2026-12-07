@@ -31,6 +31,7 @@ import {
 } from '../../../../../shared/constants/benchmarks';
 import { WITH_STATE_POWER_USER } from '../../utils/constants';
 import { collectWebVitals } from '../../utils';
+import { PRICES } from '../../mocks/price-data';
 import type {
   BenchmarkRunResult,
   LongTaskStepResult,
@@ -39,6 +40,46 @@ import type {
 
 export const testTitle = 'benchmark-solana-asset-details-power-user';
 export const persona = BENCHMARK_PERSONA.POWER_USER;
+
+const SOL_ASSET_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501';
+
+/**
+ * The power user wallet with the SOL rate already in state, so the asset page's
+ * header price does not wait on the mocked spot-price request.
+ */
+async function buildFixtures() {
+  const builder = (
+    await generateWalletState(WITH_STATE_POWER_USER, true)
+  ).withEnabledNetworks(ALL_POPULAR_NETWORKS);
+  const lastUpdated = Date.now();
+  builder.withAssetsController({
+    assetsPrice: {
+      [SOL_ASSET_ID]: {
+        assetPriceType: 'fungible',
+        id: SOL_ASSET_ID,
+        price: PRICES.SOL,
+        lastUpdated,
+        marketCap: 70_000_000_000,
+        pricePercentChange1d: 2.5,
+      },
+    },
+  } as never);
+  (builder.fixture.data as Record<string, unknown>).MultichainAssetsRatesController =
+    {
+      conversionRates: {
+        [SOL_ASSET_ID]: {
+          rate: String(PRICES.SOL),
+          conversionTime: lastUpdated,
+          marketData: {
+            fungible: true,
+            marketCap: '70000000000',
+            pricePercentChange: { P1D: 2.5 },
+          },
+        },
+      },
+    };
+  return builder.build();
+}
 
 export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
   const steps: LongTaskStepResult[] = [];
@@ -49,9 +90,7 @@ export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResu
     await withFixtures(
       {
         title: testTitle,
-        fixtures: (await generateWalletState(WITH_STATE_POWER_USER, true))
-          .withEnabledNetworks(ALL_POPULAR_NETWORKS)
-          .build(),
+        fixtures: await buildFixtures(),
         manifestFlags: {
           testing: {
             infuraProjectId: process.env.INFURA_PROJECT_ID,
