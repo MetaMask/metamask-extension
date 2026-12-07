@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { Interface } from '@ethersproject/abi';
 import type {
   NestedTransactionMetadata,
@@ -7,8 +6,7 @@ import type {
 import { Hex } from '@metamask/utils';
 import {
   getApprovalResets,
-  getIsRevokeApprovalsEnabled,
-  isRevokeApprovalsBuildEnabled,
+  isRevokeApprovalsEnabled,
 } from './revoke-approvals';
 
 const TOKEN_MOCK = '0x1111111111111111111111111111111111111111' as Hex;
@@ -82,79 +80,23 @@ const decreaseSimulation = (address: Hex): SimulationData => ({
 const getTokenStandardMock = (standard: string | undefined) =>
   jest.fn().mockResolvedValue(standard);
 
-describe('isRevokeApprovalsBuildEnabled', () => {
+describe('isRevokeApprovalsEnabled', () => {
   afterEach(() => {
     delete process.env.REVOKE_APPROVALS;
   });
 
   it('returns true when REVOKE_APPROVALS is true', () => {
     process.env.REVOKE_APPROVALS = 'true';
-    expect(isRevokeApprovalsBuildEnabled()).toBe(true);
+    expect(isRevokeApprovalsEnabled()).toBe(true);
   });
 
   it('returns false when REVOKE_APPROVALS is false', () => {
     process.env.REVOKE_APPROVALS = 'false';
-    expect(isRevokeApprovalsBuildEnabled()).toBe(false);
+    expect(isRevokeApprovalsEnabled()).toBe(false);
   });
 
   it('returns false when REVOKE_APPROVALS is not set', () => {
-    expect(isRevokeApprovalsBuildEnabled()).toBe(false);
-  });
-});
-
-describe('getIsRevokeApprovalsEnabled', () => {
-  beforeEach(() => {
-    process.env.REVOKE_APPROVALS = 'true';
-  });
-
-  afterEach(() => {
-    delete process.env.REVOKE_APPROVALS;
-  });
-
-  it('returns false when the build flag is off even if the remote flag is enabled', () => {
-    delete process.env.REVOKE_APPROVALS;
-
-    expect(
-      getIsRevokeApprovalsEnabled({
-        remoteFeatureFlags: {
-          confirmations_revoke_approvals: { enabled: true },
-        },
-      } as never),
-    ).toBe(false);
-  });
-
-  it('returns true when enabled is true', () => {
-    expect(
-      getIsRevokeApprovalsEnabled({
-        remoteFeatureFlags: {
-          confirmations_revoke_approvals: { enabled: true },
-        },
-      } as never),
-    ).toBe(true);
-  });
-
-  it('returns false when enabled is false', () => {
-    expect(
-      getIsRevokeApprovalsEnabled({
-        remoteFeatureFlags: {
-          confirmations_revoke_approvals: { enabled: false },
-        },
-      } as never),
-    ).toBe(false);
-  });
-
-  it('defaults to false when the flag is not set', () => {
-    expect(
-      getIsRevokeApprovalsEnabled({ remoteFeatureFlags: {} } as never),
-    ).toBe(false);
-  });
-
-  it('defaults to false when the flag is an empty object', () => {
-    expect(
-      getIsRevokeApprovalsEnabled({
-        remoteFeatureFlags: { confirmations_revoke_approvals: {} },
-      } as never),
-    ).toBe(false);
+    expect(isRevokeApprovalsEnabled()).toBe(false);
   });
 });
 

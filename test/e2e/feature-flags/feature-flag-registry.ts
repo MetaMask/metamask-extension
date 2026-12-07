@@ -1873,16 +1873,6 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
-  confirmations_revoke_approvals: {
-    inProd: false,
-    name: 'confirmations_revoke_approvals',
-    productionDefault: {
-      enabled: false,
-    },
-    status: FeatureFlagStatus.Active,
-    type: FeatureFlagType.Remote,
-  },
-
   confirmations_transactions: {
     // Contains acceleratedPolling per-chain configs, batchSizeLimit, etc.
     // Storing simplified version; full value has ~100 chain entries.

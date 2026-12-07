@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { Interface } from '@ethersproject/abi';
 import {
@@ -10,7 +9,6 @@ import {
   Messenger,
   MockAnyNamespace,
 } from '@metamask/messenger';
-import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import { Hex } from '@metamask/utils';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import { revokeApprovals } from './revoke-approval';
@@ -49,7 +47,6 @@ const TRANSACTION_META_MOCK = {
 } as unknown as TransactionMeta;
 
 describe('revokeApprovals', () => {
-  let getRemoteFeatureFlagStateMock: jest.Mock;
   let getTokenStandardAndDetailsMock: jest.Mock;
   let messenger: TransactionControllerInitMessenger;
 
@@ -61,26 +58,18 @@ describe('revokeApprovals', () => {
     jest.resetAllMocks();
     process.env.REVOKE_APPROVALS = 'true';
 
-    getRemoteFeatureFlagStateMock = jest.fn().mockReturnValue({
-      remoteFeatureFlags: { confirmations_revoke_approvals: { enabled: true } },
-    });
     getTokenStandardAndDetailsMock = jest
       .fn()
       .mockResolvedValue({ standard: 'ERC20' });
 
     const baseMessenger = new Messenger<
       MockAnyNamespace,
-      | AssetsContractControllerGetTokenStandardAndDetailsAction
-      | RemoteFeatureFlagControllerGetStateAction,
+      AssetsContractControllerGetTokenStandardAndDetailsAction,
       never
     >({
       namespace: MOCK_ANY_NAMESPACE,
     });
 
-    baseMessenger.registerActionHandler(
-      'RemoteFeatureFlagController:getState',
-      getRemoteFeatureFlagStateMock,
-    );
     baseMessenger.registerActionHandler(
       'AssetsContractController:getTokenStandardAndDetails',
       getTokenStandardAndDetailsMock,
@@ -88,8 +77,7 @@ describe('revokeApprovals', () => {
 
     messenger = new Messenger<
       'TransactionControllerInitMessenger',
-      | AssetsContractControllerGetTokenStandardAndDetailsAction
-      | RemoteFeatureFlagControllerGetStateAction,
+      AssetsContractControllerGetTokenStandardAndDetailsAction,
       never,
       typeof baseMessenger
     >({
@@ -98,10 +86,7 @@ describe('revokeApprovals', () => {
     }) as unknown as TransactionControllerInitMessenger;
     baseMessenger.delegate({
       messenger,
-      actions: [
-        'AssetsContractController:getTokenStandardAndDetails',
-        'RemoteFeatureFlagController:getState',
-      ],
+      actions: ['AssetsContractController:getTokenStandardAndDetails'],
     });
   });
 
@@ -157,12 +142,8 @@ describe('revokeApprovals', () => {
     ]);
   });
 
-  it('returns no resets and a no-op update when the flag is disabled', async () => {
-    getRemoteFeatureFlagStateMock.mockReturnValue({
-      remoteFeatureFlags: {
-        confirmations_revoke_approvals: { enabled: false },
-      },
-    });
+  it('returns no resets and a no-op update when REVOKE_APPROVALS is not true', async () => {
+    delete process.env.REVOKE_APPROVALS;
 
     const { resets, updateTransaction } = await revokeApprovals({
       messenger,
@@ -179,18 +160,6 @@ describe('revokeApprovals', () => {
     expect(transactionToUpdate.nestedTransactions).toStrictEqual([
       NESTED_APPROVE_MOCK,
     ]);
-    expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
-  });
-
-  it('returns no resets when the build flag is disabled', async () => {
-    delete process.env.REVOKE_APPROVALS;
-
-    const { resets } = await revokeApprovals({
-      messenger,
-      transactionMeta: TRANSACTION_META_MOCK,
-    });
-
-    expect(resets).toStrictEqual([]);
     expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
   });
 

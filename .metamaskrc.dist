@@ -149,10 +149,8 @@ MM_MONEY_MPC_KEYRING_ENABLED='false'
 ; Intended for local development and QA only.
 ;FORCE_ENFORCED_SIMULATIONS='true'
 
-; Set this to `true` to allow resetting approvals that a batch protected by
-; enforced simulations grants and spends. Also requires the
-; `confirmations_revoke_approvals` remote feature flag.
-; Intended for local development only.
+; Set this to `true` to reset approvals that a batch protected by enforced
+; simulations grants and spends. Intended for local development only.
 ;REVOKE_APPROVALS='true'
 
 ; Set to `true` to inject curated Money Home activity rows (deposits,

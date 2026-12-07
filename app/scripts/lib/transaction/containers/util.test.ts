@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import {
   TransactionContainerType,
   TransactionControllerEstimateGasAction,
@@ -12,7 +11,6 @@ import {
   Messenger,
   MockAnyNamespace,
 } from '@metamask/messenger';
-import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import { applyTransactionContainers } from './util';
 import { enforceSimulations } from './enforced-simulations';
@@ -327,7 +325,6 @@ describe('Container Utils', () => {
       } as unknown as TransactionMeta;
 
       let revokeMessenger: TransactionControllerInitMessenger;
-      let flagStateMock: jest.Mock;
       let getTokenStandardAndDetailsMock: jest.Mock;
 
       afterEach(() => {
@@ -336,11 +333,6 @@ describe('Container Utils', () => {
 
       beforeEach(() => {
         process.env.REVOKE_APPROVALS = 'true';
-        flagStateMock = jest.fn().mockReturnValue({
-          remoteFeatureFlags: {
-            confirmations_revoke_approvals: { enabled: true },
-          },
-        });
         getTokenStandardAndDetailsMock = jest
           .fn()
           .mockResolvedValue({ standard: 'ERC20' });
@@ -349,8 +341,7 @@ describe('Container Utils', () => {
           MockAnyNamespace,
           | TransactionControllerEstimateGasAction
           | TransactionControllerGetStateAction
-          | AssetsContractControllerGetTokenStandardAndDetailsAction
-          | RemoteFeatureFlagControllerGetStateAction,
+          | AssetsContractControllerGetTokenStandardAndDetailsAction,
           never
         >({
           namespace: MOCK_ANY_NAMESPACE,
@@ -361,10 +352,6 @@ describe('Container Utils', () => {
           estimateGasMock,
         );
         rootMessenger.registerActionHandler(
-          'RemoteFeatureFlagController:getState',
-          flagStateMock,
-        );
-        rootMessenger.registerActionHandler(
           'AssetsContractController:getTokenStandardAndDetails',
           getTokenStandardAndDetailsMock,
         );
@@ -372,8 +359,7 @@ describe('Container Utils', () => {
         revokeMessenger = new Messenger<
           'TransactionControllerInitMessenger',
           | TransactionControllerEstimateGasAction
-          | AssetsContractControllerGetTokenStandardAndDetailsAction
-          | RemoteFeatureFlagControllerGetStateAction,
+          | AssetsContractControllerGetTokenStandardAndDetailsAction,
           never,
           typeof rootMessenger
         >({
@@ -384,7 +370,6 @@ describe('Container Utils', () => {
           messenger: revokeMessenger,
           actions: [
             'AssetsContractController:getTokenStandardAndDetails',
-            'RemoteFeatureFlagController:getState',
             'TransactionController:estimateGas',
           ],
         });
@@ -469,12 +454,8 @@ describe('Container Utils', () => {
         ]);
       });
 
-      it('does not add resets when the flag is disabled', async () => {
-        flagStateMock.mockReturnValue({
-          remoteFeatureFlags: {
-            confirmations_revoke_approvals: { enabled: false },
-          },
-        });
+      it('does not add resets when REVOKE_APPROVALS is not true', async () => {
+        delete process.env.REVOKE_APPROVALS;
 
         await applyTransactionContainers({
           isApproved: false,
