@@ -96,17 +96,23 @@ jest.mock('../token-management/index.ts', () => ({
 jest.mock('../../helpers/utils/mm-lazy', () => {
   // eslint-disable-next-line n/global-require
   const reactModule = require('react');
+  const actualMmLazy = jest.requireActual('../../helpers/utils/mm-lazy');
 
   return {
+    ...actualMmLazy,
     mmLazy: (importFn) => {
       if (importFn.toString().includes('token-management')) {
         const { default: TokenManagementMock } = jest.requireMock(
           '../token-management/index.ts',
         );
-        return TokenManagementMock;
+        return Object.assign(TokenManagementMock, {
+          [actualMmLazy.mmLazyBrand]: true,
+        });
       }
 
-      return reactModule.lazy(importFn);
+      return Object.assign(reactModule.lazy(importFn), {
+        [actualMmLazy.mmLazyBrand]: true,
+      });
     },
   };
 });
