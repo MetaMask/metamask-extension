@@ -42,6 +42,7 @@ jest.mock('../hooks/use-auto-refresh-expired-qr', () => ({
 
 const mockSelectQrSyncQrPayload = jest.mocked(selectQrSyncQrPayload);
 const mockUseAutoRefreshExpiredQr = jest.mocked(useAutoRefreshExpiredQr);
+const mockResetAutomaticRefreshes = jest.fn();
 
 const createMockStore = (metamaskOverrides = {}) =>
   configureMockStore([thunk])({
@@ -72,7 +73,10 @@ describe('QrCodeScan', () => {
     mockSelectQrSyncQrPayload.mockImplementation(
       (state) => state.metamask.qrSyncQrPayload,
     );
-    mockUseAutoRefreshExpiredQr.mockReturnValue({ hasGivenUp: false });
+    mockUseAutoRefreshExpiredQr.mockReturnValue({
+      hasGivenUp: false,
+      resetAutomaticRefreshes: jest.fn(),
+    });
   });
 
   it('renders the heading, description and QR code image', () => {
@@ -240,7 +244,10 @@ describe('QrCodeScan', () => {
 
     describe('when automatic refresh gave up', () => {
       beforeEach(() => {
-        mockUseAutoRefreshExpiredQr.mockReturnValue({ hasGivenUp: true });
+        mockUseAutoRefreshExpiredQr.mockReturnValue({
+          hasGivenUp: true,
+          resetAutomaticRefreshes: mockResetAutomaticRefreshes,
+        });
       });
 
       it('shows the expired message and a button to get a new code', () => {
@@ -278,6 +285,14 @@ describe('QrCodeScan', () => {
         expect(screen.getByTestId('qr-sync-qr-code')).toHaveStyle({
           opacity: '0.3',
         });
+      });
+
+      it('restores the automatic refresh budget when the button is clicked', () => {
+        renderQrCodeScan(createMockStore({ qrSyncError: expiredError }));
+
+        fireEvent.click(screen.getByTestId('qr-sync-generate-new-qr-code'));
+
+        expect(mockResetAutomaticRefreshes).toHaveBeenCalledTimes(1);
       });
 
       it('calls onRestart when the button is clicked', () => {

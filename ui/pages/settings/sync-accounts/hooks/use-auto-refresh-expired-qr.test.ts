@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import {
+  MAX_AUTOMATIC_REFRESHES,
   MIN_AUTO_REFRESH_INTERVAL_MS,
   useAutoRefreshExpiredQr,
 } from './use-auto-refresh-expired-qr';
@@ -103,6 +104,61 @@ describe('useAutoRefreshExpiredQr', () => {
       rerender({ isExpired: true });
 
       expect(onRefresh).toHaveBeenCalledTimes(2);
+      expect(result.current.hasGivenUp).toBe(false);
+    });
+  });
+
+  describe('when codes keep expiring on an open screen', () => {
+    // Each code lasts about a minute before it expires again. The first
+    // expiry is the mount itself, so one fewer expiry is needed to reach the cap.
+    const expireAgain = (rerender: (props: { isExpired: boolean }) => void) => {
+      rerender({ isExpired: false });
+      act(() => {
+        jest.advanceTimersByTime(60_000);
+      });
+      rerender({ isExpired: true });
+    };
+
+    it('stops after the maximum number of automatic refreshes', () => {
+      const { result, rerender } = renderHook(
+        ({ isExpired }) => useAutoRefreshExpiredQr({ isExpired, onRefresh }),
+        { initialProps: { isExpired: true } },
+      );
+
+      for (let i = 1; i < MAX_AUTOMATIC_REFRESHES; i++) {
+        expireAgain(rerender);
+      }
+
+      expect(onRefresh).toHaveBeenCalledTimes(MAX_AUTOMATIC_REFRESHES);
+      expect(result.current.hasGivenUp).toBe(false);
+
+      expireAgain(rerender);
+
+      expect(onRefresh).toHaveBeenCalledTimes(MAX_AUTOMATIC_REFRESHES);
+      expect(result.current.hasGivenUp).toBe(true);
+    });
+
+    it('restores the automatic refresh budget when reset', () => {
+      const { result, rerender } = renderHook(
+        ({ isExpired }) => useAutoRefreshExpiredQr({ isExpired, onRefresh }),
+        { initialProps: { isExpired: true } },
+      );
+      for (let i = 1; i < MAX_AUTOMATIC_REFRESHES; i++) {
+        expireAgain(rerender);
+      }
+      expireAgain(rerender);
+      expect(result.current.hasGivenUp).toBe(true);
+
+      act(() => {
+        result.current.resetAutomaticRefreshes();
+      });
+      rerender({ isExpired: false });
+      act(() => {
+        jest.advanceTimersByTime(60_000);
+      });
+      rerender({ isExpired: true });
+
+      expect(onRefresh).toHaveBeenCalledTimes(MAX_AUTOMATIC_REFRESHES + 1);
       expect(result.current.hasGivenUp).toBe(false);
     });
   });

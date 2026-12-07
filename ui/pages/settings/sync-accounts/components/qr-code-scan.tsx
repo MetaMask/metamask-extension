@@ -47,11 +47,16 @@ const QrCodeScan = ({ onRestart, onRefreshExpired }: QrCodeScanProps) => {
   // An expired code is replaced quietly: the skeleton shows while the new one
   // is created. Only when automatic refresh gave up do we show the expired
   // state with a manual "get new code" button.
-  const { hasGivenUp } = useAutoRefreshExpiredQr({
+  const { hasGivenUp, resetAutomaticRefreshes } = useAutoRefreshExpiredQr({
     isExpired,
     onRefresh: onRefreshExpired,
   });
   const showExpiredState = isExpired && hasGivenUp;
+  // A manual request gets the full automatic refresh budget back.
+  const handleGetNewCode = () => {
+    resetAutomaticRefreshes();
+    onRestart();
+  };
   // The controller clears the payload when the QR code expires. In the expired
   // state keep showing the last one (dimmed) so the screen doesn't collapse to
   // a skeleton.
@@ -161,7 +166,7 @@ const QrCodeScan = ({ onRestart, onRefreshExpired }: QrCodeScanProps) => {
         <Button
           size={ButtonSize.Lg}
           className="w-full mt-auto"
-          onClick={onRestart}
+          onClick={handleGetNewCode}
           data-testid="qr-sync-generate-new-qr-code"
         >
           {t('add_device_try_again')}
