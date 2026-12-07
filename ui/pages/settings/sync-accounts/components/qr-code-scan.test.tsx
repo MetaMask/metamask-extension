@@ -9,6 +9,7 @@ import messages from '../../../../../app/_locales/en/messages.json';
 import { ENVIRONMENT } from '../../../../../shared/constants/build';
 import { QrSyncErrorCodes } from '../../../../../shared/constants/qr-sync';
 import { selectQrSyncQrPayload } from '../../../../selectors/qr-sync/qr-sync';
+import { useAutoRefreshExpiredQr } from '../hooks/use-auto-refresh-expired-qr';
 import QrCodeScan from './qr-code-scan';
 
 jest.mock('qrcode.react', () => ({
@@ -35,7 +36,13 @@ jest.mock('../../../../selectors/qr-sync/qr-sync', () => ({
   selectQrSyncQrPayload: jest.fn(),
 }));
 
+jest.mock('../hooks/use-auto-refresh-expired-qr', () => ({
+  useAutoRefreshExpiredQr: jest.fn(),
+}));
+
 const mockSelectQrSyncQrPayload = jest.mocked(selectQrSyncQrPayload);
+const mockUseAutoRefreshExpiredQr = jest.mocked(useAutoRefreshExpiredQr);
+const mockResetAutomaticRefreshes = jest.fn();
 
 const createMockStore = (metamaskOverrides = {}) =>
   configureMockStore([thunk])({
@@ -49,9 +56,16 @@ const createMockStore = (metamaskOverrides = {}) =>
   });
 
 const mockOnRestart = jest.fn();
+const mockOnRefreshExpired = jest.fn();
 
 const renderQrCodeScan = (mockStore = createMockStore()) =>
-  renderWithProvider(<QrCodeScan onRestart={mockOnRestart} />, mockStore);
+  renderWithProvider(
+    <QrCodeScan
+      onRestart={mockOnRestart}
+      onRefreshExpired={mockOnRefreshExpired}
+    />,
+    mockStore,
+  );
 
 describe('QrCodeScan', () => {
   beforeEach(() => {
@@ -59,6 +73,10 @@ describe('QrCodeScan', () => {
     mockSelectQrSyncQrPayload.mockImplementation(
       (state) => state.metamask.qrSyncQrPayload,
     );
+    mockUseAutoRefreshExpiredQr.mockReturnValue({
+      hasGivenUp: false,
+      resetAutomaticRefreshes: jest.fn(),
+    });
   });
 
   it('renders the heading, description and QR code image', () => {
@@ -176,49 +194,114 @@ describe('QrCodeScan', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('shows the expired message and a button to get a new code', () => {
-      renderQrCodeScan(createMockStore({ qrSyncError: expiredError }));
+    it('asks the auto refresh to replace the code only when it expired', () => {
+      renderQrCodeScan();
 
-      expect(screen.getByTestId('qr-sync-qr-expired')).toHaveTextContent(
-        messages.enter_verification_code_expired.message,
-      );
-      expect(
-        screen.getByTestId('qr-sync-generate-new-qr-code'),
-      ).toHaveTextContent(messages.add_device_try_again.message);
-    });
-
-    it('keeps showing the previous QR code, dimmed, after the controller clears the payload', () => {
-      let currentState = createMockStore().getState();
-      const store = configureMockStore([thunk])(() => currentState);
-      renderQrCodeScan(store);
-      expect(screen.getByTestId('qr-code-image')).toHaveAttribute(
-        'data-value',
-        'metamask://connect/mwp?p=test',
-      );
-
-      currentState = createMockStore({
-        qrSyncQrPayload: null,
-        qrSyncError: expiredError,
-      }).getState();
-      act(() => {
-        store.dispatch({ type: 'QR_SYNC_TEST_EXPIRED' });
-      });
-
-      expect(screen.getByTestId('qr-code-image')).toHaveAttribute(
-        'data-value',
-        'metamask://connect/mwp?p=test',
-      );
-      expect(screen.getByTestId('qr-sync-qr-code')).toHaveStyle({
-        opacity: '0.3',
+      expect(mockUseAutoRefreshExpiredQr).toHaveBeenLastCalledWith({
+        isExpired: false,
+        onRefresh: mockOnRefreshExpired,
       });
     });
 
-    it('calls onRestart when the button is clicked', () => {
-      renderQrCodeScan(createMockStore({ qrSyncError: expiredError }));
+    describe('while the code is being replaced automatically', () => {
+      it('quietly shows the loading state without an expired message or button', () => {
+        renderQrCodeScan(
+          createMockStore({ qrSyncQrPayload: null, qrSyncError: expiredError }),
+        );
 
-      fireEvent.click(screen.getByTestId('qr-sync-generate-new-qr-code'));
+        expect(mockUseAutoRefreshExpiredQr).toHaveBeenLastCalledWith({
+          isExpired: true,
+          onRefresh: mockOnRefreshExpired,
+        });
+        expect(screen.getByTestId('qr-sync-qr-loading')).toBeInTheDocument();
+        expect(screen.queryByTestId('qr-code-image')).not.toBeInTheDocument();
+        expect(
+          screen.queryByTestId('qr-sync-qr-expired'),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.queryByTestId('qr-sync-generate-new-qr-code'),
+        ).not.toBeInTheDocument();
+      });
 
-      expect(mockOnRestart).toHaveBeenCalledTimes(1);
+      it('does not keep showing the previous QR code after the controller clears the payload', () => {
+        let currentState = createMockStore().getState();
+        const store = configureMockStore([thunk])(() => currentState);
+        renderQrCodeScan(store);
+        expect(screen.getByTestId('qr-code-image')).toBeInTheDocument();
+
+        currentState = createMockStore({
+          qrSyncQrPayload: null,
+          qrSyncError: expiredError,
+        }).getState();
+        act(() => {
+          store.dispatch({ type: 'QR_SYNC_TEST_EXPIRED' });
+        });
+
+        expect(screen.queryByTestId('qr-code-image')).not.toBeInTheDocument();
+        expect(screen.getByTestId('qr-sync-qr-loading')).toBeInTheDocument();
+      });
+    });
+
+    describe('when automatic refresh gave up', () => {
+      beforeEach(() => {
+        mockUseAutoRefreshExpiredQr.mockReturnValue({
+          hasGivenUp: true,
+          resetAutomaticRefreshes: mockResetAutomaticRefreshes,
+        });
+      });
+
+      it('shows the expired message and a button to get a new code', () => {
+        renderQrCodeScan(createMockStore({ qrSyncError: expiredError }));
+
+        expect(screen.getByTestId('qr-sync-qr-expired')).toHaveTextContent(
+          messages.enter_verification_code_expired.message,
+        );
+        expect(
+          screen.getByTestId('qr-sync-generate-new-qr-code'),
+        ).toHaveTextContent(messages.add_device_try_again.message);
+      });
+
+      it('keeps showing the previous QR code, dimmed, after the controller clears the payload', () => {
+        let currentState = createMockStore().getState();
+        const store = configureMockStore([thunk])(() => currentState);
+        renderQrCodeScan(store);
+        expect(screen.getByTestId('qr-code-image')).toHaveAttribute(
+          'data-value',
+          'metamask://connect/mwp?p=test',
+        );
+
+        currentState = createMockStore({
+          qrSyncQrPayload: null,
+          qrSyncError: expiredError,
+        }).getState();
+        act(() => {
+          store.dispatch({ type: 'QR_SYNC_TEST_EXPIRED' });
+        });
+
+        expect(screen.getByTestId('qr-code-image')).toHaveAttribute(
+          'data-value',
+          'metamask://connect/mwp?p=test',
+        );
+        expect(screen.getByTestId('qr-sync-qr-code')).toHaveStyle({
+          opacity: '0.3',
+        });
+      });
+
+      it('restores the automatic refresh budget when the button is clicked', () => {
+        renderQrCodeScan(createMockStore({ qrSyncError: expiredError }));
+
+        fireEvent.click(screen.getByTestId('qr-sync-generate-new-qr-code'));
+
+        expect(mockResetAutomaticRefreshes).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls onRestart when the button is clicked', () => {
+        renderQrCodeScan(createMockStore({ qrSyncError: expiredError }));
+
+        fireEvent.click(screen.getByTestId('qr-sync-generate-new-qr-code'));
+
+        expect(mockOnRestart).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

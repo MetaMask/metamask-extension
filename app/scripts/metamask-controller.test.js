@@ -30,10 +30,7 @@ import {
   KnownSessionProperties,
   getEthAccounts,
 } from '@metamask/chain-agnostic-permission';
-import {
-  PermissionDoesNotExistError,
-  SubjectType,
-} from '@metamask/permission-controller';
+import { SubjectType } from '@metamask/permission-controller';
 import { createSnapsMethodMiddleware } from '@metamask/snaps-rpc-methods';
 import log from 'loglevel';
 import browser from 'webextension-polyfill';
@@ -61,6 +58,7 @@ import { FirstTimeFlowType } from '../../shared/constants/onboarding';
 import { MultichainNetworks } from '../../shared/constants/multichain/networks';
 import { toAssetId } from '../../shared/lib/asset-utils';
 import * as gatorPermissionFeatureFlags from '../../shared/lib/gator-permissions/feature-flags';
+import * as brazeLib from '../../shared/lib/braze';
 import * as environment from '../../shared/lib/environment';
 import * as metamaskControllerUtils from '../../shared/lib/metamask-controller-utils';
 import { trace, endTrace, TraceName } from '../../shared/lib/trace';
@@ -336,6 +334,11 @@ jest.mock('../../shared/lib/mv3.utils', () => ({
   },
 }));
 
+jest.mock('../../shared/lib/braze', () => ({
+  ...jest.requireActual('../../shared/lib/braze'),
+  isBrazeConfigured: jest.fn(() => false),
+}));
+
 jest.mock('./controllers/permissions', () => ({
   ...jest.requireActual('./controllers/permissions'),
   getAuthorizedScopesByOrigin: jest.fn(() => new Map()),
@@ -359,6 +362,7 @@ jest.mock('@metamask/core-backend', () => ({
     queryClient: { fetchQuery: jest.fn().mockResolvedValue({}) },
     setCachedData: jest.fn(),
     getCachedData: jest.fn().mockReturnValue({}),
+    accounts: { fetchV2SupportedNetworks: jest.fn().mockResolvedValue({}) },
   }),
 }));
 
@@ -489,6 +493,37 @@ function mockMessengerControllerAction(controller, actionType, implementation) {
     impl,
   );
   return impl;
+}
+
+/**
+ * Replace a handler that the root messenger resolves for a delegated service
+ * action, such as `LegacyBackgroundApiService`. Instance method spies do not
+ * affect calls that other services make through the messenger.
+ *
+ * @param {object} rootMessenger - The root messenger.
+ * @param {string} actionType - Full action type.
+ * @returns {jest.Mock} The mock that replaces the handler.
+ */
+function mockRootMessengerAction(rootMessenger, actionType) {
+  const impl = jest.fn();
+  rootMessenger._internalUnregisterDelegatedActionHandler(actionType);
+  rootMessenger._internalRegisterDelegatedActionHandler(actionType, impl);
+  return impl;
+}
+
+/**
+ * Like `mockRootMessengerAction`, but the spy calls the original handler.
+ *
+ * @param {object} rootMessenger - The root messenger.
+ * @param {string} actionType - Full action type.
+ * @returns {jest.Mock} The spy that wraps the handler.
+ */
+function spyOnRootMessengerAction(rootMessenger, actionType) {
+  const original = rootMessenger.getAction(actionType);
+  const spy = jest.fn((...args) => original(...args));
+  rootMessenger._internalUnregisterDelegatedActionHandler(actionType);
+  rootMessenger._internalRegisterDelegatedActionHandler(actionType, spy);
+  return spy;
 }
 
 describe('MetaMaskController', () => {
@@ -625,6 +660,47 @@ describe('MetaMaskController', () => {
     });
   });
 
+  describe('BrazeService registration', () => {
+    it('omits BrazeService when Braze is not configured and registers it when configured', () => {
+      const controllerWithoutBraze = new MetaMaskController({
+        initLangCode: 'en_US',
+        browser: browserPolyfillMock,
+        getRequestAccountTabIds: () => ({}),
+        getOpenMetamaskTabsIds: () => ({}),
+        notificationManager: {
+          closePopup: jest.fn(),
+          markAsAutomaticallyClosed: jest.fn(),
+        },
+        infuraProjectId: 'foo',
+        platform: { _showNotification: jest.fn() },
+        cronjobControllerStorageManager:
+          createMockCronjobControllerStorageManager(),
+      });
+      expect(
+        controllerWithoutBraze.messengerClientsByName.BrazeService,
+      ).toBeUndefined();
+
+      jest.spyOn(brazeLib, 'isBrazeConfigured').mockReturnValueOnce(true);
+      const controllerWithBraze = new MetaMaskController({
+        initLangCode: 'en_US',
+        browser: browserPolyfillMock,
+        getRequestAccountTabIds: () => ({}),
+        getOpenMetamaskTabsIds: () => ({}),
+        notificationManager: {
+          closePopup: jest.fn(),
+          markAsAutomaticallyClosed: jest.fn(),
+        },
+        infuraProjectId: 'foo',
+        platform: { _showNotification: jest.fn() },
+        cronjobControllerStorageManager:
+          createMockCronjobControllerStorageManager(),
+      });
+      expect(
+        controllerWithBraze.messengerClientsByName.BrazeService,
+      ).toBeDefined();
+    });
+  });
+
   describe('MetaMaskController Behaviour', () => {
     let metamaskController;
 
@@ -715,10 +791,6 @@ describe('MetaMaskController', () => {
             .spyOn(metamaskController.assetsController, 'addCustomAsset')
             .mockResolvedValue(undefined);
 
-          jest
-            .spyOn(metamaskController.tokensController, 'watchAsset')
-            .mockResolvedValue(undefined);
-
           // Intercept only the watch-asset approval request; delegate every
           // other messenger call to the real implementation.
           const originalCall = metamaskController.controllerMessenger.call.bind(
@@ -786,12 +858,6 @@ describe('MetaMaskController', () => {
             unlisted: false,
             iconUrl: 'https://example.com/icon.svg',
           });
-
-          // The unified path must not route through the deprecated
-          // TokensController.watchAsset.
-          expect(
-            metamaskController.tokensController.watchAsset,
-          ).not.toHaveBeenCalled();
 
           const approvalOrder = addRequestSpy.mock.invocationCallOrder[0];
           const addOrder =
@@ -1149,26 +1215,24 @@ describe('MetaMaskController', () => {
             'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
           ).mockResolvedValueOnce();
 
-        const syncKeyringEncryptionKey = jest
-          .spyOn(
-            metamaskController.legacyBackgroundApiService,
-            'syncKeyringEncryptionKey',
-          )
-          .mockResolvedValue();
+        const storeKeyringEncryptionKeyMock = mockMessengerControllerAction(
+          metamaskController.seedlessOnboardingController,
+          'SeedlessOnboardingController:storeKeyringEncryptionKey',
+        );
 
         const primaryKeyring =
           await metamaskController.legacyBackgroundApiService.createNewVaultAndKeychain(
             password,
           );
 
-        await metamaskController.legacyBackgroundApiService.createSeedPhraseBackup(
+        await metamaskController.messengerClientsByName.SeedlessOnboardingService.createSeedPhraseBackup(
           password,
           mockEncodedSeedPhrase,
           primaryKeyring.metadata.id,
         );
 
         expect(createToprfKeyAndBackupSeedPhraseSpy).toHaveBeenCalled();
-        expect(syncKeyringEncryptionKey).toHaveBeenCalled();
+        expect(storeKeyringEncryptionKeyMock).toHaveBeenCalled();
       });
     });
 
@@ -1257,12 +1321,14 @@ describe('MetaMaskController', () => {
           .spyOn(metamaskController.onboardingController, 'state', 'get')
           .mockReturnValue({ completedOnboarding: true });
 
-        // Give account 2 a token
+        // TokensController was removed; token membership is derived from AssetsController.
         jest
-          .spyOn(metamaskController.tokensController, 'state', 'get')
+          .spyOn(metamaskController.assetsController, 'state', 'get')
           .mockReturnValue({
-            allTokens: {},
-            allIgnoredTokens: {},
+            assetsInfo: {},
+            assetsBalance: {},
+            customAssets: {},
+            assetPreferences: {},
           });
 
         await metamaskController.legacyBackgroundApiService.createNewVaultAndRestore(
@@ -1447,25 +1513,11 @@ describe('MetaMaskController', () => {
       it('returns empty array if there is no CAIP-25 permission for the origin', async () => {
         jest
           .spyOn(metamaskController.permissionController, 'getCaveat')
-          .mockImplementation(() => {
-            throw new PermissionDoesNotExistError();
-          });
+          .mockReturnValue(undefined);
 
         expect(
           metamaskController.getPermittedAccounts('test.com'),
         ).toStrictEqual([]);
-      });
-
-      it('throws an error if getCaveat fails unexpectedly', async () => {
-        jest
-          .spyOn(metamaskController.permissionController, 'getCaveat')
-          .mockImplementation(() => {
-            throw new Error('unexpected getCaveat error');
-          });
-
-        expect(() => {
-          metamaskController.getPermittedAccounts('test.com');
-        }).toThrow(new Error(`unexpected getCaveat error`));
       });
 
       describe('the wallet is locked', () => {
@@ -2628,7 +2680,7 @@ describe('MetaMaskController', () => {
       it('checks the sender hostname with the phishing controller', async () => {
         jest
           .spyOn(metamaskController.phishingController, 'maybeUpdateState')
-          .mockReturnValue();
+          .mockResolvedValue();
 
         jest
           .spyOn(metamaskController.phishingController, 'test')
@@ -3997,6 +4049,8 @@ describe('MetaMaskController', () => {
       let fetchAllSecretDataMock;
       let getSecretDataBackupStateMock;
       let getIsSocialLoginFlowMock;
+      let importMnemonicToVaultMock;
+      let seedlessOnboardingService;
 
       beforeEach(async () => {
         // Unlock the keyring controller first
@@ -4020,12 +4074,13 @@ describe('MetaMaskController', () => {
           metamaskController.seedlessOnboardingController,
           'SeedlessOnboardingController:updateBackupMetadataState',
         );
-        jest
-          .spyOn(
-            metamaskController.legacyBackgroundApiService,
-            'importMnemonicToVault',
-          )
-          .mockResolvedValue();
+        importMnemonicToVaultMock = mockRootMessengerAction(
+          metamaskController.controllerMessenger,
+          'LegacyBackgroundApiService:importMnemonicToVault',
+        );
+        importMnemonicToVaultMock.mockResolvedValue();
+        seedlessOnboardingService =
+          metamaskController.messengerClientsByName.SeedlessOnboardingService;
         jest.spyOn(utils, 'convertEnglishWordlistIndicesToCodepoints');
       });
 
@@ -4037,7 +4092,7 @@ describe('MetaMaskController', () => {
         getIsSocialLoginFlowMock.mockReturnValue(false);
 
         await expect(
-          metamaskController.legacyBackgroundApiService.syncSeedPhrases(),
+          seedlessOnboardingService.syncSeedPhrases(),
         ).rejects.toThrow(
           'Syncing seed phrases is only available for social login flow',
         );
@@ -4048,7 +4103,7 @@ describe('MetaMaskController', () => {
         fetchAllSecretDataMock.mockResolvedValue([]); // Empty array means no root SRP
 
         await expect(
-          metamaskController.legacyBackgroundApiService.syncSeedPhrases(),
+          seedlessOnboardingService.syncSeedPhrases(),
         ).rejects.toThrow('No root SRP found');
       });
 
@@ -4079,15 +4134,11 @@ describe('MetaMaskController', () => {
           Buffer.from(mockMnemonic, 'utf8'),
         );
 
-        await metamaskController.legacyBackgroundApiService.syncSeedPhrases();
+        await seedlessOnboardingService.syncSeedPhrases();
 
         // Should only import the second SRP (the one that doesn't exist locally)
-        expect(
-          metamaskController.legacyBackgroundApiService.importMnemonicToVault,
-        ).toHaveBeenCalledTimes(1);
-        expect(
-          metamaskController.legacyBackgroundApiService.importMnemonicToVault,
-        ).toHaveBeenCalledWith(mockMnemonic, {
+        expect(importMnemonicToVaultMock).toHaveBeenCalledTimes(1);
+        expect(importMnemonicToVaultMock).toHaveBeenCalledWith(mockMnemonic, {
           shouldCreateSocialBackup: false,
           shouldSelectAccount: false,
         });
@@ -4111,12 +4162,10 @@ describe('MetaMaskController', () => {
           type: 'mnemonic',
         });
 
-        await metamaskController.legacyBackgroundApiService.syncSeedPhrases();
+        await seedlessOnboardingService.syncSeedPhrases();
 
         // Should not import any SRPs since they all exist locally
-        expect(
-          metamaskController.legacyBackgroundApiService.importMnemonicToVault,
-        ).not.toHaveBeenCalled();
+        expect(importMnemonicToVaultMock).not.toHaveBeenCalled();
       });
 
       it('should handle multiple seed phrases that need to be imported', async () => {
@@ -4161,18 +4210,18 @@ describe('MetaMaskController', () => {
           },
         );
 
-        await metamaskController.legacyBackgroundApiService.syncSeedPhrases();
+        await seedlessOnboardingService.syncSeedPhrases();
 
         // Should import both SRPs that don't exist locally
-        expect(
-          metamaskController.legacyBackgroundApiService.importMnemonicToVault,
-        ).toHaveBeenCalledTimes(2);
-        expect(
-          metamaskController.legacyBackgroundApiService.importMnemonicToVault,
-        ).toHaveBeenNthCalledWith(1, mockMnemonic1, {
-          shouldCreateSocialBackup: false,
-          shouldSelectAccount: false,
-        });
+        expect(importMnemonicToVaultMock).toHaveBeenCalledTimes(2);
+        expect(importMnemonicToVaultMock).toHaveBeenNthCalledWith(
+          1,
+          mockMnemonic1,
+          {
+            shouldCreateSocialBackup: false,
+            shouldSelectAccount: false,
+          },
+        );
       });
     });
 
@@ -4187,7 +4236,9 @@ describe('MetaMaskController', () => {
         Buffer.from(mockMnemonic, 'utf8').values(),
       );
 
-      let fetchAllSecretDataMock;
+      let restoreVaultWithPasswordMock;
+      let createNewVaultAndRestoreMock;
+      let seedlessOnboardingService;
 
       beforeEach(async () => {
         // Unlock the keyring controller first
@@ -4195,21 +4246,20 @@ describe('MetaMaskController', () => {
           'test-password',
         );
 
-        fetchAllSecretDataMock = mockMessengerControllerAction(
+        restoreVaultWithPasswordMock = mockMessengerControllerAction(
           metamaskController.seedlessOnboardingController,
-          'SeedlessOnboardingController:fetchAllSecretData',
+          'SeedlessOnboardingController:restoreVaultWithPassword',
         );
 
         jest.spyOn(utils, 'convertEnglishWordlistIndicesToCodepoints');
 
-        jest.spyOn(
-          metamaskController.legacyBackgroundApiService,
-          'createNewVaultAndRestore',
+        seedlessOnboardingService =
+          metamaskController.messengerClientsByName.SeedlessOnboardingService;
+        createNewVaultAndRestoreMock = spyOnRootMessengerAction(
+          metamaskController.controllerMessenger,
+          'LegacyBackgroundApiService:createNewVaultAndRestore',
         );
-        jest.spyOn(
-          metamaskController.legacyBackgroundApiService,
-          'restoreSeedPhrasesToVault',
-        );
+        jest.spyOn(seedlessOnboardingService, 'restoreSeedPhrasesToVault');
       });
 
       afterEach(() => {
@@ -4236,7 +4286,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4246,21 +4296,22 @@ describe('MetaMaskController', () => {
         );
 
         const result =
-          await metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
+          await seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
             mockPassword,
           );
 
-        expect(fetchAllSecretDataMock).toHaveBeenCalledWith(mockPassword);
+        expect(restoreVaultWithPasswordMock).toHaveBeenCalledWith({
+          password: mockPassword,
+        });
         expect(
           utils.convertEnglishWordlistIndicesToCodepoints,
         ).toHaveBeenCalledWith(mockEncodedMnemonic);
+        expect(createNewVaultAndRestoreMock).toHaveBeenCalledWith(
+          mockPassword,
+          mockEncodedSeedPhrase,
+        );
         expect(
-          metamaskController.legacyBackgroundApiService
-            .createNewVaultAndRestore,
-        ).toHaveBeenCalledWith(mockPassword, mockEncodedSeedPhrase);
-        expect(
-          metamaskController.legacyBackgroundApiService
-            .restoreSeedPhrasesToVault,
+          seedlessOnboardingService.restoreSeedPhrasesToVault,
         ).toHaveBeenCalledWith(mockRemainingSecretData);
         expect(result).toBe(mockMnemonic);
       });
@@ -4275,24 +4326,23 @@ describe('MetaMaskController', () => {
           dataType: 1, // PrimarySrp
         };
 
-        fetchAllSecretDataMock.mockResolvedValue([mockFirstSecretData]);
+        restoreVaultWithPasswordMock.mockResolvedValue([mockFirstSecretData]);
 
         utils.convertEnglishWordlistIndicesToCodepoints.mockReturnValue(
           Buffer.from(mockMnemonic, 'utf8'),
         );
 
         const result =
-          await metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
+          await seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
             mockPassword,
           );
 
+        expect(createNewVaultAndRestoreMock).toHaveBeenCalledWith(
+          mockPassword,
+          mockEncodedSeedPhrase,
+        );
         expect(
-          metamaskController.legacyBackgroundApiService
-            .createNewVaultAndRestore,
-        ).toHaveBeenCalledWith(mockPassword, mockEncodedSeedPhrase);
-        expect(
-          metamaskController.legacyBackgroundApiService
-            .restoreSeedPhrasesToVault,
+          seedlessOnboardingService.restoreSeedPhrasesToVault,
         ).not.toHaveBeenCalled();
         expect(result).toBe(mockMnemonic);
       });
@@ -4333,7 +4383,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4343,23 +4393,22 @@ describe('MetaMaskController', () => {
         );
 
         const result =
-          await metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
+          await seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
             mockPassword,
           );
 
         expect(
-          metamaskController.legacyBackgroundApiService
-            .restoreSeedPhrasesToVault,
+          seedlessOnboardingService.restoreSeedPhrasesToVault,
         ).toHaveBeenCalledWith(mockRemainingSecretData);
         expect(result).toBe(mockMnemonic);
       });
 
-      it('should handle errors from fetchAllSecretData', async () => {
+      it('should handle errors from restoreVaultWithPassword', async () => {
         const mockError = new Error('Failed to fetch secret data');
-        fetchAllSecretDataMock.mockRejectedValue(mockError);
+        restoreVaultWithPasswordMock.mockRejectedValue(mockError);
 
         await expect(
-          metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
+          seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
             mockPassword,
           ),
         ).rejects.toThrow('Failed to fetch secret data');
@@ -4375,19 +4424,17 @@ describe('MetaMaskController', () => {
           dataType: 1, // PrimarySrp
         };
 
-        fetchAllSecretDataMock.mockResolvedValue([mockFirstSecretData]);
+        restoreVaultWithPasswordMock.mockResolvedValue([mockFirstSecretData]);
 
         utils.convertEnglishWordlistIndicesToCodepoints.mockReturnValue(
           Buffer.from(mockMnemonic, 'utf8'),
         );
 
         const mockError = new Error('Failed to create vault');
-        metamaskController.legacyBackgroundApiService.createNewVaultAndRestore.mockRejectedValue(
-          mockError,
-        );
+        createNewVaultAndRestoreMock.mockRejectedValue(mockError);
 
         await expect(
-          metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
+          seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
             mockPassword,
           ),
         ).rejects.toThrow('Failed to create vault');
@@ -4413,7 +4460,7 @@ describe('MetaMaskController', () => {
           },
         ];
 
-        fetchAllSecretDataMock.mockResolvedValue([
+        restoreVaultWithPasswordMock.mockResolvedValue([
           mockFirstSecretData,
           ...mockRemainingSecretData,
         ]);
@@ -4423,12 +4470,12 @@ describe('MetaMaskController', () => {
         );
 
         const mockError = new Error('Failed to restore seed phrases');
-        metamaskController.legacyBackgroundApiService.restoreSeedPhrasesToVault.mockRejectedValue(
+        seedlessOnboardingService.restoreSeedPhrasesToVault.mockRejectedValue(
           mockError,
         );
 
         await expect(
-          metamaskController.legacyBackgroundApiService.restoreSocialBackupAndGetSeedPhrase(
+          seedlessOnboardingService.restoreSocialBackupAndGetSeedPhrase(
             mockPassword,
           ),
         ).rejects.toThrow('Failed to restore seed phrases');
@@ -4462,7 +4509,7 @@ describe('MetaMaskController', () => {
           'debris dizzy just program just float decrease vacant alarm reduce speak stadium';
         const mockKeyringId = 'test-keyring-id';
 
-        await metamaskController.legacyBackgroundApiService.addNewSeedPhraseBackup(
+        await metamaskController.messengerClientsByName.SeedlessOnboardingService.addNewSeedPhraseBackup(
           mockMnemonic,
           mockKeyringId,
           true,

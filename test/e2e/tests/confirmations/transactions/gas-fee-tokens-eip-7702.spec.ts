@@ -1,6 +1,6 @@
-import { Anvil } from '@viem/anvil';
 import { Suite } from 'mocha';
 import { MockttpServer } from 'mockttp';
+import { Anvil } from '../../../seeder/anvil';
 import { RelayStatus } from '../../../../../app/scripts/lib/transaction/transaction-relay';
 import { TX_SENTINEL_URL } from '../../../../../shared/constants/transaction';
 import { decimalToHex } from '../../../../../shared/lib/conversion.utils';
@@ -16,6 +16,11 @@ import { Driver } from '../../../webdriver/driver';
 import { mockEip7702FeatureFlag } from '../helpers';
 import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
+import {
+  swapsFeatureFlags,
+  tokensV3Assets,
+  txSentinelNetwork,
+} from '../../../mock-response-data/api-responses';
 import {
   GAS_FEE_DAI_ADDRESS,
   GAS_FEE_DAI_ASSET_ID,
@@ -270,8 +275,8 @@ async function mockTransactionRelayNetworks(mockServer: MockttpServer) {
       };
     });
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/network`)
+  await txSentinelNetwork
+    .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
     .always()
     .thenCallback(() => {
       return {
@@ -324,23 +329,15 @@ async function mockTransactionRelayStatus(
 }
 
 async function mockSmartTransactionFeatureFlags(mockServer: MockttpServer) {
-  await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/featureFlags')
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: {},
-      };
-    });
+  await swapsFeatureFlags.mockRaw(mockServer, {});
 }
 
 // Test-only DAI/USDC token addresses are not in any real registry, so the
 // global `/v3/assets` mock returns nothing for them. Provide metadata here so
 // the AssetsController can resolve symbols/decimals for the gas-fee tokens.
 async function mockTokenAssets(mockServer: MockttpServer) {
-  await mockServer
-    .forGet('https://tokens.api.cx.metamask.io/v3/assets')
+  await tokensV3Assets
+    .rule(mockServer)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);

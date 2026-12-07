@@ -7,6 +7,8 @@
       "storage": {}
     }
   },
+  "best_block_number": null,
+  "block": null,
   "blocks": [
     {
       "header": {
@@ -34,33 +36,34 @@
       },
       "transactions": [
         {
+          "impersonated_sender": null,
           "transaction": {
-            "EIP1559": {
-              "chainId": "0x539",
-              "nonce": "0x1",
-              "gas": "0x5acf3c",
-              "maxFeePerGas": "0x77359401",
-              "maxPriorityFeePerGas": "0x1",
-              "to": null,
-              "value": "0x0",
-              "accessList": [],
-              "input": "0x",
-              "r": "0x7ea6dafd6ca367c7adaabb4cdf92306ef034b3586a5ffbfb8c4cea202ee02371",
-              "s": "0x6d2ed0062c1c05afbabdd20bbdbbce52284753731b7fb4804228829d8619f260",
-              "yParity": "0x0",
-              "v": "0x0",
-              "hash": "0xf25183af3bf64af01e9210201a2ede3c1dcd6d16091283152d13265242939fc4"
-            }
-          },
-          "impersonated_sender": null
+            "type": "0x2",
+            "chainId": "0x539",
+            "nonce": "0x1",
+            "gas": "0x5acf3c",
+            "maxFeePerGas": "0x77359401",
+            "maxPriorityFeePerGas": "0x1",
+            "to": null,
+            "value": "0x0",
+            "accessList": [],
+            "input": "0x",
+            "r": "0x7ea6dafd6ca367c7adaabb4cdf92306ef034b3586a5ffbfb8c4cea202ee02371",
+            "s": "0x6d2ed0062c1c05afbabdd20bbdbbce52284753731b7fb4804228829d8619f260",
+            "yParity": "0x0",
+            "v": "0x0",
+            "hash": "0xf25183af3bf64af01e9210201a2ede3c1dcd6d16091283152d13265242939fc4"
+          }
         }
       ],
-      "ommers": []
+      "ommers": [],
+      "withdrawals": []
     }
   ],
   "transactions": [
     {
       "info": {
+        "out": null,
         "transaction_hash": "0xf25183af3bf64af01e9210201a2ede3c1dcd6d16091283152d13265242939fc4",
         "transaction_index": 0,
         "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",

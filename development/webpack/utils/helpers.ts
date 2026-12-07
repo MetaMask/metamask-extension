@@ -1,4 +1,4 @@
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import type { EntryObject, Stats } from 'webpack';
 import webpackApi from 'webpack';
 import { projectRoot } from '../../lib/build-paths.ts';
@@ -98,6 +98,38 @@ export function ignoreCacheShutdownSignal(process: NodeJS.Process) {
 }
 
 /**
+ * The name a source file gets inside a source map, in the same form webpack
+ * itself uses: `webpack://` followed by the path relative to the build context
+ * (`webpack://./scripts/x.ts`, `webpack://../ui/x.tsx`).
+ *
+ * Loaders that generate source maps (SWC, Babel) name the input file by its
+ * absolute path by default. webpack hashes a module's source map into the
+ * module's hash, so an absolute path there makes every module hash depend on
+ * where the project lives on disk, which in turn makes the chunk hashes
+ * embedded in the runtime chunk differ between two checkouts of the same
+ * code. Naming the file relative to the context keeps the build reproducible.
+ *
+ * @param rootContext - The build context (`loaderContext.rootContext`).
+ * @param resourcePath - The absolute path of the file being compiled.
+ * @returns The context-relative source name, with `/` separators on every OS.
+ */
+export function toWebpackSourceName(
+  rootContext: string | undefined,
+  resourcePath: string,
+): string {
+  if (!rootContext) {
+    return resourcePath;
+  }
+  let request = relative(rootContext, resourcePath);
+
+  if (sep !== '/') {
+    request = request.replaceAll(sep, '/');
+  }
+
+  return `webpack://${request.startsWith('../') ? '' : './'}${request}`;
+}
+
+/**
  * @param filename
  * @returns filename with .js extension (.ts | .tsx | .mjs -> .js)
  */
@@ -106,17 +138,9 @@ export const extensionToJs = (filename: string) =>
 
 /**
  * It gets minimizers for the webpack build.
- *
- * SWC mangling can still produce different `runtime.[contenthash].js` output
- * across Linux rebuilds (short-name swaps such as `c`/`l`), even with
- * TerserPlugin `parallel: false`. That breaks Firefox AMO reviewer `mtree`
- * comparisons. Disabling mangling for the runtime chunk keeps it
- * content-stable while leaving mangling ON for all other chunks.
  */
 export async function getMinimizers() {
   const { default: TerserPlugin } = await import('terser-webpack-plugin');
-  // Match webpack asset names like `chrome/runtime.<hash>.js` or `runtime.<hash>.js`.
-  const runtimeChunkRe = /(?:^|[/\\])runtime\./u;
   return [
     new TerserPlugin({
       // use SWC to minify (about 7x faster than Terser)
@@ -127,24 +151,7 @@ export async function getMinimizers() {
       // comments were ever extracted here; `false` keeps that behavior.
       extractComments: false,
       parallel: false,
-      terserOptions: {
-        mangle: true,
-      },
-      // do not minify snow or the runtime chunk (handled below).
-      exclude: [/snow\.prod/u, runtimeChunkRe],
-    }),
-    new TerserPlugin({
-      // use SWC to minify (about 7x faster than Terser)
-      minify: TerserPlugin.swcMinify,
-      // see the note on the minimizer above
-      extractComments: false,
-      parallel: false,
-      terserOptions: {
-        // Disable mangling for the runtime chunk so AMO Linux rebuilds stay
-        // content-stable.
-        mangle: false,
-      },
-      include: runtimeChunkRe,
+      // do not minify snow.
       exclude: /snow\.prod/u,
     }),
   ];

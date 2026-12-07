@@ -387,7 +387,8 @@ const reactRefreshJsxLoader = getSwcLoader(
 );
 
 // Inline public flags in .js/.mjs dependencies: IN_TEST controls E2E polling,
-// and NODE_ENV removes runtime reads before policy generation.
+// NODE_ENV removes runtime reads before policy generation, and DEBUG sets the
+// `debug` namespaces. DEBUG is only defined in dev and test builds.
 const npmEnvs = {
   // TODO: Remove vendor IN_TEST inlining once the Core changes are released and
   // adopted in Extension (explicit test polling and gas-estimation mocks):
@@ -395,6 +396,8 @@ const npmEnvs = {
   // https://github.com/MetaMask/metamask-extension/pull/47090
   IN_TEST: safeVariables.IN_TEST,
   NODE_ENV: safeVariables.NODE_ENV,
+  // DEBUG is undefined in production builds, and SWC rejects undefined values.
+  ...(safeVariables.DEBUG === undefined ? {} : { DEBUG: safeVariables.DEBUG }),
 };
 const npmLoader = getSwcLoader('ecmascript', false, npmEnvs, swcConfig);
 const cjsLoader = getSwcLoader('ecmascript', false, {}, swcConfig, 'commonjs');
@@ -403,13 +406,13 @@ const isChunkableInitial = (chunk: Chunk) =>
   manifestPlugin.canBeChunked(chunk) && chunk.canBeInitial();
 const isChunkableAsync = (chunk: Chunk) =>
   manifestPlugin.canBeChunked(chunk) && !chunk.canBeInitial();
+const vendorNames = new Map<string, string>();
 
 const threadLoader = getThreadLoader(args);
 const reactCompiler = getReactCompilerLoader({
   target: '18',
   verbose: args.reactCompilerVerbose,
   debug: args.reactCompilerDebug,
-  threadLoaderEnabled: threadLoader !== null,
 });
 
 const config = {
@@ -706,7 +709,22 @@ const config = {
         vendor: {
           // js/mjs files in node_modules or subdirectories of node_modules
           test: /[\\/]node_modules[\\/].*?\.m?js$/u,
-          name: 'vendor',
+          name: (_module, chunks) => {
+            const key = JSON.stringify(
+              chunks.map((chunk) => chunk.name ?? chunk.id).sort(),
+            );
+            let name = vendorNames.get(key);
+            if (name === undefined) {
+              const hash = webpackApi.util
+                .createHash('sha256')
+                .update(key)
+                .digest('hex')
+                .slice(0, 16);
+              name = `vendor-${hash}`;
+              vendorNames.set(key, name);
+            }
+            return name;
+          },
           chunks: isChunkableInitial,
         },
         asyncJs: {
