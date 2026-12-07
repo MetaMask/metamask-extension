@@ -17,6 +17,7 @@ import { renderHookWithConfirmContextProvider } from '../../../../../../../test/
 import { BalanceChange } from '../../../simulation-details/types';
 import {
   buildApproveTransactionData,
+  buildIncreaseApprovalTransactionData,
   buildPermit2ApproveTransactionData,
 } from '../../../../../../../test/data/confirmations/token-approve';
 import { TOKEN_VALUE_UNLIMITED_THRESHOLD } from '../shared/constants';
@@ -120,6 +121,37 @@ describe('useBatchApproveBalanceChanges', () => {
       nestedTransactions: [
         {
           data: DATA_MOCK,
+          to: TO_MOCK,
+        },
+      ],
+    });
+
+    expect(useBalanceChangesMock).toHaveBeenLastCalledWith({
+      chainId: CHAIN_ID,
+      simulationData: {
+        tokenBalanceChanges: [
+          {
+            address: TO_MOCK,
+            difference: AMOUNT_HEX_MOCK,
+            id: undefined,
+            isAll: false,
+            isDecrease: true,
+            isUnlimited: false,
+            nestedTransactionIndex: 0,
+            newBalance: '0x0',
+            previousBalance: '0x0',
+            standard: SimulationTokenStandard.erc20,
+          },
+        ],
+      },
+    });
+  });
+
+  it('generates ERC-20 token balance changes from a legacy increaseApproval', async () => {
+    await runHook({
+      nestedTransactions: [
+        {
+          data: buildIncreaseApprovalTransactionData(TO_MOCK, AMOUNT_MOCK),
           to: TO_MOCK,
         },
       ],

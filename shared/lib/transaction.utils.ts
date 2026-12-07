@@ -497,6 +497,16 @@ export function hasTransactionData(transactionData?: Hex): boolean {
   );
 }
 
+// The amount argument per approval method. Keyed on `ApprovalMethodName`, so a
+// new method fails to compile until it has an entry.
+const APPROVAL_AMOUNT_ARGUMENTS: Record<ApprovalMethodName, readonly string[]> =
+  {
+    approve: ['_value', 'amount'], // ERC-20 approve, Permit2 approve
+    increaseAllowance: ['increment'], // Fiat Token V2
+    increaseApproval: ['_addedValue'], // Legacy OpenZeppelin pre-2.0
+    setApprovalForAll: [], // No amount
+  };
+
 export function parseApprovalTransactionData(data: Hex):
   | {
       amountOrTokenId?: BigNumber;
@@ -514,11 +524,10 @@ export function parseApprovalTransactionData(data: Hex):
     return undefined;
   }
 
-  const rawAmountOrTokenId =
-    args?._value ?? // ERC-20 - approve
-    args?.increment ?? // Fiat Token V2 - increaseAllowance
-    args?._addedValue ?? // Legacy OpenZeppelin pre-2.0 - increaseApproval
-    args?.amount; // Permit2 - approve
+  const rawAmountOrTokenId = APPROVAL_AMOUNT_ARGUMENTS[name].reduce<unknown>(
+    (found, argument) => found ?? args?.[argument],
+    undefined,
+  );
 
   const amountOrTokenId = rawAmountOrTokenId
     ? new BigNumber(rawAmountOrTokenId?.toString())
