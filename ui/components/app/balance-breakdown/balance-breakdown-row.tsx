@@ -13,6 +13,11 @@ import {
   FontWeight,
   IconColor,
   IconName,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeader,
+  ModalOverlay,
   SensitiveText,
   SensitiveTextLength,
   Skeleton,
@@ -38,13 +43,6 @@ import {
   MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../../../pages/money/constants/money-events';
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  ModalOverlay,
-} from '../../component-library';
 
 export const BALANCE_BREAKDOWN_ROW_TEST_ID = (key: BalanceSliceKey) =>
   `balance-breakdown-row-${key}`;
@@ -52,6 +50,8 @@ export const BALANCE_BREAKDOWN_PERCENTAGE_TEST_ID = (key: BalanceSliceKey) =>
   `balance-breakdown-percentage-${key}`;
 export const BALANCE_BREAKDOWN_VALUE_TEST_ID = (key: BalanceSliceKey) =>
   `balance-breakdown-value-${key}`;
+export const BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID = (key: BalanceSliceKey) =>
+  `balance-breakdown-row-button-${key}`;
 export const BALANCE_BREAKDOWN_SKELETON_TEST_ID = (key: BalanceSliceKey) =>
   `balance-breakdown-skeleton-${key}`;
 export const BALANCE_BREAKDOWN_ERROR_TEST_ID = (key: BalanceSliceKey) =>
@@ -88,8 +88,7 @@ const MoneyAddButton = () => {
     componentName: MoneyComponentName.MoneyRowBalanceBreakdown,
   });
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
+  const handleClick = () => {
     if (isDepositLoading || isDepositDisabled) {
       return;
     }
@@ -119,6 +118,189 @@ const MoneyAddButton = () => {
     >
       {t('moneyAdd')}
     </Button>
+  );
+};
+
+type FormatNumber = ReturnType<typeof useFormatters>['formatNumber'];
+
+/**
+ * The share of the total a ready slice represents.
+ *
+ * @param slice - The slice.
+ * @param formatNumber - The number formatter.
+ * @returns The label, or `null` when the slice has no complete share (for
+ * example a partial subtotal).
+ */
+const getPercentageLabel = (
+  slice: BalanceSliceData,
+  formatNumber: FormatNumber,
+): string | null => {
+  if (slice.status !== 'ready') {
+    return null;
+  }
+  if (
+    slice.percentOfTotal === 0 ||
+    slice.percentOfTotal >= ALLOCATION_THRESHOLD
+  ) {
+    return formatNumber(slice.percentOfTotal, ALLOCATION_FORMAT);
+  }
+  return `<${formatNumber(ALLOCATION_THRESHOLD, ALLOCATION_FORMAT)}`;
+};
+
+/**
+ * The balance text for a slice: a dash when there is none, and a threshold
+ * for amounts that round to zero.
+ *
+ * @param slice - The slice.
+ * @param formattedValue - The slice value in the user's currency.
+ * @param zeroValue - Zero in the user's currency.
+ * @returns The text to show.
+ */
+const getDisplayValue = (
+  slice: BalanceSliceData,
+  formattedValue: string,
+  zeroValue: string,
+): string => {
+  if (slice.status === 'error' || slice.status === 'ineligible') {
+    return '—';
+  }
+  if (slice.valueFiat > 0 && formattedValue === zeroValue) {
+    return `<${formattedValue}`;
+  }
+  return formattedValue;
+};
+
+type BalanceBreakdownErrorModalProps = {
+  sliceKey: BalanceSliceKey;
+  label: string;
+  onClose: () => void;
+};
+
+const BalanceBreakdownErrorModal = ({
+  sliceKey,
+  label,
+  onClose,
+}: BalanceBreakdownErrorModalProps) => {
+  const t = useI18nContext();
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      data-testid={BALANCE_BREAKDOWN_ERROR_MODAL_TEST_ID(sliceKey)}
+    >
+      <ModalOverlay />
+      <ModalContent>
+        <ModalHeader
+          onClose={onClose}
+          closeButtonProps={{ ariaLabel: t('close') }}
+        >
+          {t('balanceBreakdownErrorTitle')}
+        </ModalHeader>
+        <ModalBody>
+          <Text variant={TextVariant.BodyMd} color={TextColor.TextAlternative}>
+            {t('balanceBreakdownErrorDescription', [label])}
+          </Text>
+        </ModalBody>
+      </ModalContent>
+    </Modal>
+  );
+};
+
+type BalanceBreakdownRowLabelProps = {
+  slice: BalanceSliceData;
+  label: string;
+  percentageLabel: string | null;
+  apyLabel: string | undefined;
+  privacyMode: boolean;
+};
+
+/**
+ * The product name, its share of the total and, for Money, the APY.
+ *
+ * @param props - The component props.
+ * @param props.slice - The product slice.
+ * @param props.label - The product name.
+ * @param props.percentageLabel - The share of the total, if there is one.
+ * @param props.apyLabel - The APY text, if there is one.
+ * @param props.privacyMode - Whether balances are hidden.
+ * @returns The label area.
+ */
+const BalanceBreakdownRowLabel = ({
+  slice,
+  label,
+  percentageLabel,
+  apyLabel,
+  privacyMode,
+}: BalanceBreakdownRowLabelProps) => {
+  const isMoneyRow = slice.key === 'money';
+
+  return (
+    <Box
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={BoxAlignItems.Center}
+      gap={2}
+      className="min-w-0 flex-1"
+      aria-hidden="true"
+    >
+      <Box
+        flexDirection={BoxFlexDirection.Row}
+        alignItems={BoxAlignItems.Center}
+        gap={1}
+        className="min-w-0 shrink"
+      >
+        <Text
+          variant={TextVariant.BodyMd}
+          fontWeight={FontWeight.Medium}
+          color={TextColor.TextDefault}
+          className="shrink-0"
+        >
+          {label}
+        </Text>
+        {percentageLabel ? (
+          <>
+            <Text
+              variant={TextVariant.BodyMd}
+              color={TextColor.TextAlternative}
+            >
+              •
+            </Text>
+            <SensitiveText
+              variant={TextVariant.BodyMd}
+              color={TextColor.TextAlternative}
+              isHidden={privacyMode}
+              length={SensitiveTextLength.Short}
+              className="shrink truncate"
+              data-testid={BALANCE_BREAKDOWN_PERCENTAGE_TEST_ID(slice.key)}
+            >
+              {percentageLabel}
+            </SensitiveText>
+          </>
+        ) : null}
+      </Box>
+      {isMoneyRow && slice.apyLoading ? (
+        <Skeleton
+          height={20}
+          width={60}
+          className="shrink-0"
+          data-testid={BALANCE_BREAKDOWN_APY_SKELETON_TEST_ID}
+        />
+      ) : null}
+      {isMoneyRow && !slice.apyLoading && apyLabel ? (
+        <Tag
+          className="shrink-0 self-center py-0.5"
+          data-testid={BALANCE_BREAKDOWN_APY_TEST_ID}
+        >
+          <Text
+            variant={TextVariant.BodySm}
+            fontWeight={FontWeight.Medium}
+            color={TextColor.SuccessDefault}
+          >
+            {apyLabel}
+          </Text>
+        </Tag>
+      ) : null}
+    </Box>
   );
 };
 
@@ -154,26 +336,13 @@ export const BalanceBreakdownRow = ({
   const hasError = slice.status === 'error';
   const isMoneyRow = slice.key === 'money';
 
-  let percentageLabel: string | null = null;
   // A subtotal is displayable, but not a complete allocation percentage.
-  if (slice.status === 'ready') {
-    if (slice.percentOfTotal === 0) {
-      percentageLabel = formatNumber(0, ALLOCATION_FORMAT);
-    } else if (slice.percentOfTotal < ALLOCATION_THRESHOLD) {
-      percentageLabel = `<${formatNumber(ALLOCATION_THRESHOLD, ALLOCATION_FORMAT)}`;
-    } else {
-      percentageLabel = formatNumber(slice.percentOfTotal, ALLOCATION_FORMAT);
-    }
-  }
-
-  const formattedValue = formatCurrency(slice.valueFiat, userCurrency);
-  const zeroValue = formatCurrency(0, userCurrency);
-  let displayValue = formattedValue;
-  if (slice.status === 'error' || slice.status === 'ineligible') {
-    displayValue = '—';
-  } else if (slice.valueFiat > 0 && formattedValue === zeroValue) {
-    displayValue = `<${formattedValue}`;
-  }
+  const percentageLabel = getPercentageLabel(slice, formatNumber);
+  const displayValue = getDisplayValue(
+    slice,
+    formatCurrency(slice.valueFiat, userCurrency),
+    formatCurrency(0, userCurrency),
+  );
   const valueColor =
     hasBalanceSliceValue[slice.status] && slice.valueFiat === 0
       ? TextColor.TextAlternative
@@ -199,43 +368,12 @@ export const BalanceBreakdownRow = ({
     .filter(Boolean)
     .join(', ');
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) {
-      return;
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onClick();
-    }
-  };
-
-  const handleErrorClick = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation();
-      setIsErrorModalOpen(true);
-    },
-    [],
-  );
+  const handleErrorClick = useCallback(() => {
+    setIsErrorModalOpen(true);
+  }, []);
   const handleErrorModalClose = useCallback(() => {
     setIsErrorModalOpen(false);
   }, []);
-
-  const balanceText = (
-    <SensitiveText
-      variant={TextVariant.BodyMd}
-      color={valueColor}
-      isHidden={privacyMode}
-      length={SensitiveTextLength.Medium}
-      className={
-        hasError
-          ? undefined
-          : 'underline decoration-dotted decoration-[8%] underline-offset-[32%]'
-      }
-      data-testid={BALANCE_BREAKDOWN_VALUE_TEST_ID(slice.key)}
-    >
-      {displayValue}
-    </SensitiveText>
-  );
 
   return (
     <>
@@ -244,123 +382,78 @@ export const BalanceBreakdownRow = ({
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Between}
         gap={2}
-        className="min-h-10 w-full cursor-pointer px-4 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-        role="button"
-        tabIndex={0}
-        aria-label={rowAccessibilityLabel}
-        onClick={onClick}
-        onKeyDown={handleKeyDown}
+        className="relative min-h-10 w-full px-4 hover:bg-hover"
         data-testid={BALANCE_BREAKDOWN_ROW_TEST_ID(slice.key)}
       >
+        <button
+          type="button"
+          className="absolute inset-0 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          aria-label={rowAccessibilityLabel}
+          onClick={onClick}
+          data-testid={BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID(slice.key)}
+        />
+        <BalanceBreakdownRowLabel
+          slice={slice}
+          label={label}
+          percentageLabel={percentageLabel}
+          apyLabel={apyLabel}
+          privacyMode={privacyMode}
+        />
         <Box
           flexDirection={BoxFlexDirection.Row}
           alignItems={BoxAlignItems.Center}
           gap={2}
-          className="min-w-0 flex-1"
         >
-          <Box
-            flexDirection={BoxFlexDirection.Row}
-            alignItems={BoxAlignItems.Center}
-            gap={1}
-            className="min-w-0 shrink"
-          >
-            <Text
-              variant={TextVariant.BodyMd}
-              fontWeight={FontWeight.Medium}
-              color={TextColor.TextDefault}
-              className="shrink-0"
+          {isMoneyRow || hasError ? (
+            // Positioned so the controls sit above the row button.
+            <Box
+              flexDirection={BoxFlexDirection.Row}
+              alignItems={BoxAlignItems.Center}
+              gap={2}
+              className="relative"
             >
-              {label}
-            </Text>
-            {percentageLabel ? (
-              <>
-                <Text
-                  variant={TextVariant.BodyMd}
-                  color={TextColor.TextAlternative}
-                >
-                  •
-                </Text>
-                <SensitiveText
-                  variant={TextVariant.BodyMd}
-                  color={TextColor.TextAlternative}
-                  isHidden={privacyMode}
-                  length={SensitiveTextLength.Short}
-                  className="shrink truncate"
-                  data-testid={BALANCE_BREAKDOWN_PERCENTAGE_TEST_ID(slice.key)}
-                >
-                  {percentageLabel}
-                </SensitiveText>
-              </>
-            ) : null}
-          </Box>
-          {isMoneyRow && slice.apyLoading ? (
+              {isMoneyRow ? <MoneyAddButton /> : null}
+              {hasError ? (
+                <ButtonIcon
+                  iconName={IconName.Danger}
+                  iconProps={{ color: IconColor.IconAlternative }}
+                  size={ButtonIconSize.Sm}
+                  ariaLabel={errorAccessibilityLabel}
+                  onClick={handleErrorClick}
+                  data-testid={BALANCE_BREAKDOWN_ERROR_TEST_ID(slice.key)}
+                />
+              ) : null}
+            </Box>
+          ) : null}
+          <Box aria-hidden="true">
             <Skeleton
-              height={20}
-              width={60}
-              className="shrink-0"
-              data-testid={BALANCE_BREAKDOWN_APY_SKELETON_TEST_ID}
-            />
-          ) : null}
-          {isMoneyRow && !slice.apyLoading && apyLabel ? (
-            <Tag
-              className="shrink-0 self-center py-0.5"
-              data-testid={BALANCE_BREAKDOWN_APY_TEST_ID}
+              hideChildren={isLoading}
+              data-testid={BALANCE_BREAKDOWN_SKELETON_TEST_ID(slice.key)}
             >
-              <Text
-                variant={TextVariant.BodySm}
-                fontWeight={FontWeight.Medium}
-                color={TextColor.SuccessDefault}
+              <SensitiveText
+                variant={TextVariant.BodyMd}
+                color={valueColor}
+                isHidden={privacyMode}
+                length={SensitiveTextLength.Medium}
+                className={
+                  hasError
+                    ? undefined
+                    : 'underline decoration-dotted decoration-[8%] underline-offset-[32%]'
+                }
+                data-testid={BALANCE_BREAKDOWN_VALUE_TEST_ID(slice.key)}
               >
-                {apyLabel}
-              </Text>
-            </Tag>
-          ) : null}
-        </Box>
-        <Box
-          flexDirection={BoxFlexDirection.Row}
-          alignItems={BoxAlignItems.Center}
-          gap={2}
-        >
-          {isMoneyRow ? <MoneyAddButton /> : null}
-          {hasError ? (
-            <ButtonIcon
-              iconName={IconName.Danger}
-              iconProps={{ color: IconColor.IconAlternative }}
-              size={ButtonIconSize.Sm}
-              ariaLabel={errorAccessibilityLabel}
-              onClick={handleErrorClick}
-              data-testid={BALANCE_BREAKDOWN_ERROR_TEST_ID(slice.key)}
-            />
-          ) : null}
-          <Skeleton
-            hideChildren={isLoading}
-            data-testid={BALANCE_BREAKDOWN_SKELETON_TEST_ID(slice.key)}
-          >
-            {balanceText}
-          </Skeleton>
+                {displayValue}
+              </SensitiveText>
+            </Skeleton>
+          </Box>
         </Box>
       </Box>
       {hasError && isErrorModalOpen ? (
-        <Modal
-          isOpen
+        <BalanceBreakdownErrorModal
+          sliceKey={slice.key}
+          label={label}
           onClose={handleErrorModalClose}
-          data-testid={BALANCE_BREAKDOWN_ERROR_MODAL_TEST_ID(slice.key)}
-        >
-          <ModalOverlay />
-          <ModalContent>
-            <ModalHeader onClose={handleErrorModalClose}>
-              {t('balanceBreakdownErrorTitle')}
-            </ModalHeader>
-            <ModalBody>
-              <Text
-                variant={TextVariant.BodyMd}
-                color={TextColor.TextAlternative}
-              >
-                {t('balanceBreakdownErrorDescription', [label])}
-              </Text>
-            </ModalBody>
-          </ModalContent>
-        </Modal>
+        />
       ) : null}
     </>
   );

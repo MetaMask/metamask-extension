@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import configureMockStore from 'redux-mock-store';
 import mockState from '../../../../test/data/mock-state.json';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
@@ -36,6 +37,7 @@ import {
   BALANCE_BREAKDOWN_ERROR_TEST_ID,
   BALANCE_BREAKDOWN_MONEY_ADD_TEST_ID,
   BALANCE_BREAKDOWN_PERCENTAGE_TEST_ID,
+  BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID,
   BALANCE_BREAKDOWN_ROW_TEST_ID,
   BALANCE_BREAKDOWN_SKELETON_TEST_ID,
   BALANCE_BREAKDOWN_VALUE_TEST_ID,
@@ -110,6 +112,7 @@ const render = (
 describe('BalanceBreakdownRows', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockTrackEvent.mockResolvedValue(undefined);
     jest.mocked(useMoneyAnalytics).mockReturnValue(mockMoneyAnalytics);
     jest.mocked(useMoneyAccountDeposit).mockReturnValue({
       initiateDeposit: mockInitiateDeposit,
@@ -285,7 +288,9 @@ describe('BalanceBreakdownRows', () => {
   it('opens Money Home and records the tap when the Money row is clicked', () => {
     render();
 
-    fireEvent.click(screen.getByTestId(BALANCE_BREAKDOWN_ROW_TEST_ID('money')));
+    fireEvent.click(
+      screen.getByTestId(BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID('money')),
+    );
 
     expect(mockNavigate).toHaveBeenCalledWith(MONEY_HOME_ROUTE);
     expect(mockMoneyAnalytics.trackSurfaceClicked).toHaveBeenCalledWith({
@@ -311,14 +316,14 @@ describe('BalanceBreakdownRows', () => {
     render();
 
     fireEvent.click(
-      screen.getByTestId(BALANCE_BREAKDOWN_ROW_TEST_ID('tokens')),
+      screen.getByTestId(BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID('tokens')),
     );
 
     expect(mockSetActiveTab).toHaveBeenCalledWith('tokens');
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('opens Perps home when the Perps row is activated from the keyboard', () => {
+  it('opens Perps home when the Perps row is activated from the keyboard', async () => {
     render(
       createSlices({
         perps: {
@@ -330,12 +335,12 @@ describe('BalanceBreakdownRows', () => {
       }),
     );
 
-    fireEvent.keyDown(
-      screen.getByTestId(BALANCE_BREAKDOWN_ROW_TEST_ID('perps')),
-      {
-        key: 'Enter',
-      },
+    const user = userEvent.setup();
+    const rowButton = screen.getByTestId(
+      BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID('perps'),
     );
+    rowButton.focus();
+    await user.keyboard('{Enter}');
 
     expect(mockNavigate).toHaveBeenCalledWith(PERPS_HOME_PAGE_ROUTE);
     expect(mockTrackEvent).toHaveBeenCalledWith(

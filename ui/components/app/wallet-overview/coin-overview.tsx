@@ -66,6 +66,7 @@ import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
 import { selectCoreUxBalanceBreakdownEnabled } from '../../../selectors/balance-breakdown';
 import { useBalanceBreakdown } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
 import {
+  getVisibleBalanceSliceKeys,
   hasBalanceSliceValue,
   type BalanceBreakdown,
 } from '../../../../shared/lib/balance-breakdown';
@@ -260,6 +261,10 @@ const CoinOverviewContent = ({
   const breakdownHasBalance =
     breakdownHero !== undefined && breakdownHero.totalFiat !== 0;
   const hasBalance = hasTokenBalance || breakdownHasBalance;
+  // An empty footer would still take a gap in the overview column.
+  const hasBreakdownRows =
+    balanceBreakdown !== undefined &&
+    getVisibleBalanceSliceKeys(balanceBreakdown.slices).length > 0;
 
   const period = '1d';
   const { isLoading: balanceIsLoading } = useAccountGroupBalanceDisplay(period);
@@ -477,7 +482,7 @@ const CoinOverviewContent = ({
         />
       }
       footer={
-        balanceBreakdown ? (
+        hasBreakdownRows ? (
           <BalanceBreakdownRows breakdown={balanceBreakdown} />
         ) : undefined
       }

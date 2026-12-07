@@ -121,7 +121,7 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
   const initializationState = useSelector(selectPerpsInitializationState);
   const { account, isInitialLoading } = usePerpsLiveAccount();
 
-  const totalBalanceUsd = parseFloat(account?.totalBalance ?? '0') || 0;
+  const totalBalanceUsd = Number.parseFloat(account?.totalBalance ?? '0') || 0;
   const convertedValue = toUserCurrency(totalBalanceUsd);
 
   const totalBalance1dAgoFiat = useMemo(() => {
