@@ -181,4 +181,78 @@ describe('useTokenSearchResults', () => {
 
     unmount();
   });
+
+  describe('request cancellation', () => {
+    const flushRejections = async () => {
+      // Unhandled rejections are reported after the microtask queue drains
+      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => setImmediate(resolve));
+    };
+
+    const rejectWhenAborted = (signal: AbortSignal) =>
+      new Promise<never>((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason));
+      });
+
+    // Jest fails a test when a promise rejection goes unhandled while it runs,
+    // so these tests only need to trigger the abort and let rejections flush
+    it('handles the rejection when a new query aborts the in-flight request', async () => {
+      mockFetchTokensBySearchQuery.mockImplementation(({ signal }) =>
+        rejectWhenAborted(signal),
+      );
+      let searchQuery = 'usd';
+
+      const { result, rerender, unmount } = renderHook(() =>
+        useTokenSearchResults({
+          searchQuery,
+          assetsToInclude: [],
+          chainIds: mainnetChainIds,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(mockFetchTokensBySearchQuery).toHaveBeenCalledTimes(1);
+      });
+      const firstSignal = mockFetchTokensBySearchQuery.mock.calls[0][0].signal;
+
+      searchQuery = 'usdc';
+      rerender();
+
+      await waitFor(() => {
+        expect(mockFetchTokensBySearchQuery).toHaveBeenCalledTimes(2);
+      });
+      await flushRejections();
+
+      expect(firstSignal.aborted).toBe(true);
+      expect(firstSignal.reason).toBe('Search reset key changed');
+      expect(result.current?.isSearchResultsLoading).toBe(true);
+
+      unmount();
+    });
+
+    it('handles the rejection when unmounting aborts the in-flight request', async () => {
+      mockFetchTokensBySearchQuery.mockImplementation(({ signal }) =>
+        rejectWhenAborted(signal),
+      );
+
+      const { unmount } = renderHook(() =>
+        useTokenSearchResults({
+          searchQuery: 'usdc',
+          assetsToInclude: [],
+          chainIds: mainnetChainIds,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(mockFetchTokensBySearchQuery).toHaveBeenCalledTimes(1);
+      });
+      const { signal } = mockFetchTokensBySearchQuery.mock.calls[0][0];
+
+      unmount();
+      await flushRejections();
+
+      expect(signal.aborted).toBe(true);
+      expect(signal.reason).toBe('Page unmounted');
+    });
+  });
 });

@@ -45,9 +45,9 @@ INFURA_STORYBOOK_PROJECT_ID=
 
 ;PASSWORD=METAMASK PASSWORD
 ;SEGMENT_WRITE_KEY=
-; Braze Web SDK. Leave unset to disable Braze.
-; From Braze dashboard → Settings → App Settings for the Extension app.
-; Endpoint looks like sdk.iad-07.braze.com (no https://).
+; Braze Web SDK. Defaults are set in builds.yml (dev key for local/non-prod
+; builds, prod key for main production/RC releases, disabled in test builds).
+; Set BRAZE_WEB_API_KEY= (empty) to disable Braze locally, or override either value.
 ;BRAZE_WEB_API_KEY=
 ;BRAZE_SDK_ENDPOINT=
 ; Override the Bridge API base URL (e.g. to point at a local server or a
