@@ -147,7 +147,14 @@ export default function Index({
     <Provider store={store}>
       <RootErrorBoundary fallback={renderRootError}>
         <UIMessengerProvider value={uiMessenger}>
-          {withStrictMode(<RouterProvider router={router} />)}
+          {withStrictMode(
+            // React Router 7 wraps router state updates in
+            // `React.startTransition` by default. Keep the synchronous updates
+            // the UI was built on: with transitions, a navigation can render
+            // after other state updates from the same event, and effects that
+            // sync state to the URL (e.g. the Send flow) then overwrite it.
+            <RouterProvider router={router} useTransitions={false} />,
+          )}
         </UIMessengerProvider>
       </RootErrorBoundary>
     </Provider>
