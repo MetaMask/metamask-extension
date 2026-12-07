@@ -3,6 +3,7 @@ import { join } from 'path';
 import {
   CHAIN_IDS,
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
+  CHAIN_ID_TOKEN_IMAGE_MAP,
   FEATURED_RPCS,
   NETWORK_TO_NAME_MAP,
 } from './network';
@@ -18,6 +19,12 @@ describe('NetworkConstants', () => {
     expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x1863d']).toBe(
       './images/elysium-network.png',
     );
+  });
+
+  it('uses the Popcateum logo for both the network and native POP asset', () => {
+    const logo = './images/popcateum.png';
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x4bd']).toBe(logo);
+    expect(CHAIN_ID_TOKEN_IMAGE_MAP['0x4bd']).toBe(logo);
   });
 
   it('returns network name for chain ids', () => {
