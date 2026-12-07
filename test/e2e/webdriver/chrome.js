@@ -151,8 +151,11 @@ class ChromeDriver {
 
       const cpuThrottleRate = getCpuThrottleRate();
       if (cpuThrottleRate) {
-        await throttleCpu(driver, cpuThrottleRate);
-        console.log(`[benchmark] CPU throttle rate ${cpuThrottleRate} applied`);
+        await throttleCpu(driver, cpuThrottleRate, (where) =>
+          console.log(
+            `[benchmark] CPU throttle rate ${cpuThrottleRate} applied to ${where}`,
+          ),
+        );
       }
 
       // When the manifest has a `key`, the extension ID is deterministic and can

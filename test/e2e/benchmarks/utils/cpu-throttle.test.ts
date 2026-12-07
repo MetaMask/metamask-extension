@@ -14,13 +14,15 @@ function createDriver() {
   const toNewWindow = jest.fn(async (_typeHint: string) => ({
     handle: 'new',
   }));
+  const get = jest.fn(async (_url: string) => undefined);
   const driver: ThrottleableDriver = {
+    get,
     sendDevToolsCommand: jest.fn(async (command: string, params: object) => {
       commands.push([command, params]);
     }),
     switchTo: () => ({ window: toWindow, newWindow: toNewWindow }),
   };
-  return { driver, commands, toWindow };
+  return { driver, commands, toWindow, get };
 }
 
 describe('getCpuThrottleRate', () => {
@@ -80,6 +82,41 @@ describe('throttleCpu', () => {
     expect(commands).toStrictEqual([
       [THROTTLE, { rate: 4 }],
       [THROTTLE, { rate: 4 }],
+    ]);
+  });
+
+  it('throttles again after each navigation', async () => {
+    const { driver, commands, get } = createDriver();
+    await throttleCpu(driver, 2);
+
+    await driver.get('chrome-extension://id/home.html');
+    await driver.get('chrome-extension://id/home.html#unlock');
+
+    expect(get.mock.calls).toStrictEqual([
+      ['chrome-extension://id/home.html'],
+      ['chrome-extension://id/home.html#unlock'],
+    ]);
+    expect(commands).toStrictEqual([
+      [THROTTLE, { rate: 2 }],
+      [THROTTLE, { rate: 2 }],
+      [THROTTLE, { rate: 2 }],
+    ]);
+  });
+
+  it('reports where each throttle was set', async () => {
+    const { driver } = createDriver();
+    const applied: string[] = [];
+    await throttleCpu(driver, 2, (where) => applied.push(where));
+
+    await driver.get('chrome-extension://id/home.html');
+    await driver.switchTo().window('other');
+    await driver.switchTo().newWindow('tab');
+
+    expect(applied).toStrictEqual([
+      'the first window',
+      'chrome-extension://id/home.html',
+      'window other',
+      'a new tab',
     ]);
   });
 });
