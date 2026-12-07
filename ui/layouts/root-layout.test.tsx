@@ -25,15 +25,7 @@ const renderRootLayout = () => {
     },
   ]);
 
-  render(
-    <RouterProvider
-      router={router}
-      future={{
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        v7_startTransition: true,
-      }}
-    />,
-  );
+  render(<RouterProvider router={router} />);
 
   return screen.getByTestId('child').parentElement as HTMLElement;
 };

@@ -2,15 +2,12 @@ import { isDeepLinkHost } from '../../../shared/lib/deep-links/common';
 import { NavigationOrigin, parse } from '../../../shared/lib/deep-links/parse';
 
 /**
- * Refuses `//`: no route has it, and React Router 6 is quadratic on slash runs.
+ * Accepts root-relative route paths and refuses protocol-relative URLs (`//`).
  *
  * @param href - The href to check.
  */
 export function isInternalRouteHref(href: string): boolean {
-  const [path] = href.split(/[?#]/u, 1);
-  // TODO: Narrow to `!path.startsWith('//')` when React Router is upgraded:
-  // https://github.com/MetaMask/metamask-extension/issues/48467
-  return path.startsWith('/') && !path.includes('//');
+  return href.startsWith('/') && !href.startsWith('//');
 }
 
 function toInternalHref(path: string, query: URLSearchParams): string {

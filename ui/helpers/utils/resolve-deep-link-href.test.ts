@@ -14,18 +14,12 @@ describe('isInternalRouteHref', () => {
     expect(isInternalRouteHref(href)).toBe(true);
   });
 
-  jestIt.each([
-    'https://metamask.io',
-    '//example.com',
-    'settings',
-    '/settings//privacy',
-  ])('refuses %s', (href) => {
-    expect(isInternalRouteHref(href)).toBe(false);
-  });
-
-  it('refuses a path with a long run of slashes, which stalls React Router matching', () => {
-    expect(isInternalRouteHref(`/x${'/'.repeat(40_000)}y`)).toBe(false);
-  });
+  jestIt.each(['https://metamask.io', '//example.com', 'settings'])(
+    'refuses %s',
+    (href) => {
+      expect(isInternalRouteHref(href)).toBe(false);
+    },
+  );
 });
 
 describe('resolveTrustedDeepLinkHref', () => {

@@ -52,15 +52,7 @@ const mockUseDispatch = jest.mocked(useDispatch);
 
 const renderBatchSellPage = (pathname: string = BATCH_SELL_SELECT_ROUTE) =>
   render(
-    <MemoryRouter
-      initialEntries={[pathname]}
-      future={{
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        v7_startTransition: true,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        v7_relativeSplatPath: true,
-      }}
-    >
+    <MemoryRouter initialEntries={[pathname]}>
       <Routes>
         <Route
           path={`${BATCH_SELL_ROOT_ROUTE}/*`}

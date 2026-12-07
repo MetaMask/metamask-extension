@@ -21,7 +21,6 @@ import { queryClient } from '../contexts/query-client';
 import RampsBootstrap from '../hooks/ramps/RampsBootstrap';
 import { HardwareWalletErrorProvider } from '../contexts/hardware-wallets';
 import { UIMessengerProvider } from '../contexts/ui-messenger';
-import { collapseHashPathSlashes } from '../helpers/utils/collapse-hash-path-slashes';
 import type { UIMessenger } from '../messengers/ui-messenger';
 import ErrorPageBase from './error-page/error-page.component';
 
@@ -83,8 +82,6 @@ const RouteErrorBoundary = () => {
   const error = useRouteError();
   return <ErrorPage error={error as Error} />;
 };
-
-collapseHashPathSlashes();
 
 export const router = createHashRouter([
   {

@@ -59,11 +59,7 @@ function renderInvite({
   );
   render(
     <Provider store={store}>
-      <RouterProvider
-        router={router}
-        // eslint-disable-next-line @typescript-eslint/naming-convention -- React Router API
-        future={{ v7_startTransition: true }}
-      />
+      <RouterProvider router={router} />
     </Provider>,
   );
   return store;

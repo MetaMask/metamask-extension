@@ -1,22 +1,13 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, type MemoryRouterProps } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import configureStore from '../../store/store';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { HardwareWalletErrorProvider } from '../../contexts/hardware-wallets';
 import { HardwareWalletType } from '../../contexts/hardware-wallets/types';
 import { HardwareWalletRepair } from './hardware-wallet-repair';
-
-const memoryRouterFuture = {
-  // MemoryRouterProps only exposes this flag after React Router's types split it
-  // by router component, but the runtime supports it and it keeps tests quiet.
-  ['v7_startTransition' as keyof NonNullable<MemoryRouterProps['future']>]:
-    true,
-  ['v7_relativeSplatPath' as keyof NonNullable<MemoryRouterProps['future']>]:
-    true,
-} as NonNullable<MemoryRouterProps['future']>;
 
 jest.mock('../../hooks/useI18nContext', () => ({
   useI18nContext: jest.fn(),
@@ -118,7 +109,7 @@ function renderRepairPageWithProvider(
 
   return render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={initialEntries} future={memoryRouterFuture}>
+      <MemoryRouter initialEntries={initialEntries}>
         <HardwareWalletErrorProvider>
           <HardwareWalletRepair />
         </HardwareWalletErrorProvider>
