@@ -89,8 +89,8 @@ export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
               // text, so it is not part of the text content or the a11y tree.
               'motion-safe:before:absolute motion-safe:before:inset-x-0 motion-safe:before:top-0 motion-safe:before:[font-family:inherit]',
               "motion-safe:before:content-[attr(data-previous)_/_'']",
-              'motion-safe:data-[roll=up]:before:[animation:animated-slot-text-leave-up_400ms_cubic-bezier(0.22,1,0.36,1)_both]',
-              'motion-safe:data-[roll=down]:before:[animation:animated-slot-text-leave-down_400ms_cubic-bezier(0.22,1,0.36,1)_both]',
+              'motion-safe:data-[roll=up]:before:[animation:animated-slot-text-leave-up_400ms_both]',
+              'motion-safe:data-[roll=down]:before:[animation:animated-slot-text-leave-down_400ms_both]',
             )}
             data-roll={segment.direction}
             data-previous={segment.previousCharacter}
@@ -98,8 +98,8 @@ export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
             <span
               className={classnames(
                 'inline-block align-top [font-family:inherit]',
-                'motion-safe:group-data-[roll=up]:[animation:animated-slot-text-enter-from-below_400ms_cubic-bezier(0.22,1,0.36,1)_both]',
-                'motion-safe:group-data-[roll=down]:[animation:animated-slot-text-enter-from-above_400ms_cubic-bezier(0.22,1,0.36,1)_both]',
+                'motion-safe:group-data-[roll=up]:[animation:animated-slot-text-enter-from-below_400ms_both]',
+                'motion-safe:group-data-[roll=down]:[animation:animated-slot-text-enter-from-above_400ms_both]',
               )}
             >
               {segment.character}

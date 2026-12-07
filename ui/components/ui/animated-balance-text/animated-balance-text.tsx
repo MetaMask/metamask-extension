@@ -1,7 +1,13 @@
-import React, { ComponentProps } from 'react';
+import React, { ComponentProps, useEffect, useState } from 'react';
 import classnames from 'clsx';
 import { SensitiveText } from '@metamask/design-system-react';
 import { AnimatedSlotText } from './animated-slot-text';
+
+/**
+ * How long the shimmer takes to dissolve into the loaded value. Keep in sync
+ * with the `400ms` transition of `--balance-shimmer-edge` in tailwind.config.js.
+ */
+export const SHIMMER_SETTLE_MS = 400;
 
 export type AnimatedBalanceTextProps = Omit<
   ComponentProps<typeof SensitiveText>,
@@ -21,6 +27,8 @@ export type AnimatedBalanceTextProps = Omit<
  *
  * - A balance that is already known when the component mounts is shown without
  *   a roll.
+ * - When loading ends the shimmer dissolves over the same 400ms as the digit
+ *   roll, so the two read as one motion rather than a cut.
  * - Privacy mode shows the masked value. `SensitiveText` does not render its
  *   children while hidden, so nothing rolls.
  * - `prefers-reduced-motion` is handled in CSS with `motion-safe:` and
@@ -44,13 +52,41 @@ export const AnimatedBalanceText = ({
   className,
   ...textProps
 }: AnimatedBalanceTextProps) => {
+  const [wasLoading, setWasLoading] = useState(isLoading);
+  const [isSettling, setIsSettling] = useState(false);
+
+  // Derive the transition during render so the shimmer is still in the DOM on
+  // the first render after loading ends. Removing it there would be the cut.
+  if (wasLoading !== isLoading) {
+    setWasLoading(isLoading);
+    if (wasLoading && !isLoading) {
+      setIsSettling(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!isSettling) {
+      return undefined;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setIsSettling(false);
+    }, SHIMMER_SETTLE_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [isSettling]);
+
+  const isShimmering = isLoading || isSettling;
+
   return (
     <SensitiveText
       {...textProps}
       aria-hidden={isLoading ? true : undefined}
       className={classnames('tabular-nums', className, {
         // Tabular figures keep the balance the same width as digits change.
-        'opacity-40 motion-safe:opacity-100 balance-shimmer': isLoading,
+        'opacity-40 motion-safe:opacity-100': isLoading,
+        'balance-shimmer': isShimmering,
+        'balance-shimmer-settled': isSettling && !isLoading,
       })}
     >
       <AnimatedSlotText value={isLoading ? loadingValue : value} />

@@ -1,6 +1,9 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { AnimatedBalanceText } from './animated-balance-text';
+import { act, render, screen } from '@testing-library/react';
+import {
+  AnimatedBalanceText,
+  SHIMMER_SETTLE_MS,
+} from './animated-balance-text';
 
 const getRollingDigits = () =>
   screen.queryAllByTestId('animated-slot-text-digit');
@@ -40,6 +43,36 @@ describe('AnimatedBalanceText', () => {
     const balance = screen.getByTestId('balance');
     expect(balance).toHaveTextContent('$0.00');
     expect(balance).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('keeps the shimmer while the loaded balance settles, then removes it', () => {
+    const { rerender } = render(
+      <AnimatedBalanceText
+        data-testid="balance"
+        isLoading
+        loadingValue="$0.00"
+        value="$1,234.56"
+      />,
+    );
+
+    rerender(
+      <AnimatedBalanceText
+        data-testid="balance"
+        loadingValue="$0.00"
+        value="$1,234.56"
+      />,
+    );
+
+    const balance = screen.getByTestId('balance');
+    expect(balance).toHaveClass('balance-shimmer', 'balance-shimmer-settled');
+    expect(balance).not.toHaveAttribute('aria-hidden');
+
+    act(() => {
+      jest.advanceTimersByTime(SHIMMER_SETTLE_MS);
+    });
+
+    expect(balance).not.toHaveClass('balance-shimmer');
+    expect(balance).not.toHaveClass('balance-shimmer-settled');
   });
 
   it('rolls into the loaded balance and exposes only the full value', () => {

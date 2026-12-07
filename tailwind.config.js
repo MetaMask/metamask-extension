@@ -3,8 +3,11 @@ const plugin = require('tailwindcss/plugin');
 const containerQueries = require('@tailwindcss/container-queries');
 
 // Fades the edges of a loading balance so a highlight sweeps across the text.
+// The edge opacity is a registered custom property (see `@property` below), so
+// it can be transitioned to 1 when loading ends, which makes the mask fully
+// opaque before it is removed. That removes the cut between shimmer and roll.
 const BALANCE_SHIMMER_MASK =
-  'linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.35) 35%, rgb(0, 0, 0) 50%, rgba(0, 0, 0, 0.35) 65%, rgba(0, 0, 0, 0.35) 100%)';
+  'linear-gradient(90deg, rgba(0, 0, 0, var(--balance-shimmer-edge)) 0%, rgba(0, 0, 0, var(--balance-shimmer-edge)) 35%, rgb(0, 0, 0) 50%, rgba(0, 0, 0, var(--balance-shimmer-edge)) 65%, rgba(0, 0, 0, var(--balance-shimmer-edge)) 100%)';
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -54,15 +57,33 @@ module.exports = {
         // text keeps its normal rendering while it shimmers.
         '.balance-shimmer': {
           '@media (prefers-reduced-motion: no-preference)': {
+            '--balance-shimmer-edge': '0.35',
             WebkitMaskImage: BALANCE_SHIMMER_MASK,
             maskImage: BALANCE_SHIMMER_MASK,
             WebkitMaskSize: '250% 100%',
             maskSize: '250% 100%',
             animation: 'animated-balance-text-shimmer 1500ms linear infinite',
+            transitionProperty: '--balance-shimmer-edge',
+            transitionDuration: '400ms',
+            transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+        },
+        // Set while the balance is settling into its loaded value: the edges of
+        // the mask ease to fully opaque, so the shimmer dissolves into the text.
+        '.balance-shimmer-settled': {
+          '@media (prefers-reduced-motion: no-preference)': {
+            '--balance-shimmer-edge': '1',
           },
         },
       });
       addBase({
+        // Registering the property lets the browser interpolate it in the
+        // transition above. Without this the value would jump.
+        '@property --balance-shimmer-edge': {
+          syntax: '"<number>"',
+          inherits: 'false',
+          'initial-value': '0.35',
+        },
         '@keyframes slide-in-from-right': {
           from: { translate: '100% 0' },
           to: { translate: '0 0' },
@@ -74,21 +95,54 @@ module.exports = {
           from: { opacity: '0' },
         },
         // Rolling digits in the account balance (see animated-slot-text.tsx).
+        // Each roll is 400ms in two halves. The first half is a snappy start
+        // that overshoots slightly, the second half is a soft settle. The
+        // easing is set per keyframe, so it applies to each half.
         '@keyframes animated-slot-text-enter-from-below': {
-          from: { transform: 'translateY(100%)' },
-          to: { transform: 'translateY(0)' },
+          '0%': {
+            transform: 'translateY(100%)',
+            animationTimingFunction: 'cubic-bezier(0.33, 0.6, 0.3, 1)',
+          },
+          '50%': {
+            transform: 'translateY(-6%)',
+            animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+          '100%': { transform: 'translateY(0)' },
         },
         '@keyframes animated-slot-text-enter-from-above': {
-          from: { transform: 'translateY(-100%)' },
-          to: { transform: 'translateY(0)' },
+          '0%': {
+            transform: 'translateY(-100%)',
+            animationTimingFunction: 'cubic-bezier(0.33, 0.6, 0.3, 1)',
+          },
+          '50%': {
+            transform: 'translateY(6%)',
+            animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+          '100%': { transform: 'translateY(0)' },
         },
+        // The outgoing digit overshoots past its own height, then settles at
+        // the edge of the box, where the parent clips it.
         '@keyframes animated-slot-text-leave-up': {
-          from: { transform: 'translateY(0)' },
-          to: { transform: 'translateY(-100%)' },
+          '0%': {
+            transform: 'translateY(0)',
+            animationTimingFunction: 'cubic-bezier(0.33, 0.6, 0.3, 1)',
+          },
+          '50%': {
+            transform: 'translateY(-106%)',
+            animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+          '100%': { transform: 'translateY(-100%)' },
         },
         '@keyframes animated-slot-text-leave-down': {
-          from: { transform: 'translateY(0)' },
-          to: { transform: 'translateY(100%)' },
+          '0%': {
+            transform: 'translateY(0)',
+            animationTimingFunction: 'cubic-bezier(0.33, 0.6, 0.3, 1)',
+          },
+          '50%': {
+            transform: 'translateY(106%)',
+            animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+          '100%': { transform: 'translateY(100%)' },
         },
         '@keyframes animated-balance-text-shimmer': {
           from: { WebkitMaskPosition: '100% 0', maskPosition: '100% 0' },
