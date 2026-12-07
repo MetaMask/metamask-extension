@@ -168,7 +168,7 @@ export function anyHoleVersusUnknown(
   anyValue: any,
   unknownValue: unknown,
 ): void {
-  const takesEnum = (_value: PrimaryTypePermitEnum): void => undefined;
+  const takesEnum: (value: PrimaryTypePermitEnum) => void = () => undefined;
   takesEnum(anyValue);
   // @ts-expect-error `unknown` is not assignable to the enum
   takesEnum(unknownValue);
