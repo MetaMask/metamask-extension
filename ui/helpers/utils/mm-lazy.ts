@@ -12,6 +12,44 @@ import type { IsNever, IsUnion } from '../../../shared/types/type-level-utils';
 export type AnyComponent = React.ComponentType<React.PropsWithChildren<any>>;
 
 /**
+ * Runtime and type-level brand carried only by components `mmLazy` returns.
+ * It tells an `mmLazy` component apart from a plain `React.lazy` one.
+ */
+export const mmLazyBrand = Symbol('mmLazy');
+
+/**
+ * A lazy-loaded component created by `mmLazy`.
+ *
+ * @template Component - The component type, inferred from the imported module.
+ */
+export type MMLazyComponent<Component extends AnyComponent = AnyComponent> =
+  React.LazyExoticComponent<Component> & { readonly [mmLazyBrand]: true };
+
+/**
+ * Brand carried by components that a route keeps eagerly imported on purpose.
+ * Its value is the written reason.
+ */
+export const eagerRouteBrand = Symbol('eagerRoute');
+
+/**
+ * A component a route keeps in the main bundle, marked by {@link eagerRoute}.
+ *
+ * @template Component - The component type.
+ */
+export type EagerRoute<Component extends AnyComponent = AnyComponent> =
+  Component & { readonly [eagerRouteBrand]: string };
+
+/**
+ * Marks a route component as deliberately eager, recording why in `reason`.
+ */
+export function eagerRoute<Component extends AnyComponent>(
+  component: Component,
+  reason: string,
+): EagerRoute<Component> {
+  return Object.assign(component, { [eagerRouteBrand]: reason });
+}
+
+/**
  * Structural type for a module with a default export.
  * This enables the output to be used with `React.lazy` which requires a default export
  * and also allows for named exports to be used as the component.
@@ -141,14 +179,14 @@ const lazyLoadSubSampleRate = getManifestFlags().sentry?.lazyLoadSubSampleRate;
  * ```
  * @template Module - The module object type, typically inferred from `() => import('...')`.
  * @param fn - an import of the form `() => import('AAA')`
- * @returns A lazy-loaded component.
+ * @returns A lazy-loaded component, branded so that route tables can require it.
  * @throws An error if the module has no default export or more than one named export.
  */
 export function mmLazy<
   Module extends Record<PropertyKey, unknown>,
   Component extends AnyComponent = InferComponent<Module, true>,
->(fn: () => Promise<Module>): React.LazyExoticComponent<Component> {
-  return React.lazy(async () => {
+>(fn: () => Promise<Module>): MMLazyComponent<Component> {
+  const lazyComponent = React.lazy(async () => {
     // We can't start the trace here because we don't have the componentName yet, so we just hold the startTime.
     const startTime = getPerformanceTimestamp();
 
@@ -169,6 +207,8 @@ export function mmLazy<
 
     return component;
   });
+
+  return Object.assign(lazyComponent, { [mmLazyBrand]: true } as const);
 }
 
 /**

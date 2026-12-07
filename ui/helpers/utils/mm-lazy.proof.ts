@@ -1,8 +1,14 @@
 import type React from 'react';
 import type { IsEquivalent } from '../../../shared/types/type-level-utils';
 import type { Expect } from '../../../shared/types/type-test-utils';
-import type { AnyComponent, AssertComponent, InferComponent } from './mm-lazy';
-import { mmLazy } from './mm-lazy';
+import type {
+  AnyComponent,
+  AssertComponent,
+  EagerRoute,
+  InferComponent,
+  MMLazyComponent,
+} from './mm-lazy';
+import { eagerRoute, mmLazy } from './mm-lazy';
 
 /**
  * Fixtures
@@ -209,11 +215,60 @@ type Describe_GenericTypeParameter = [
    */
   Expect<
     ReturnType<typeof mmLazy<{ default: ButtonComponent }>>,
-    React.LazyExoticComponent<ButtonComponent>
+    MMLazyComponent<ButtonComponent>
   >,
 
   /**
    * Uninstantiated generic degrades to `AnyComponent`
    */
-  Expect<ReturnType<typeof mmLazy>, React.LazyExoticComponent<AnyComponent>>,
+  Expect<ReturnType<typeof mmLazy>, MMLazyComponent<AnyComponent>>,
+];
+
+/**
+ * Brands: only `mmLazy` and `eagerRoute` produce a branded component.
+ */
+type Describe_Brands = [
+  /**
+   * A branded lazy component is still a lazy component
+   */
+  Expect<
+    MMLazyComponent<ButtonComponent> extends React.LazyExoticComponent<ButtonComponent>
+      ? true
+      : false
+  >,
+
+  /**
+   * A plain `React.lazy` component does not carry the brand
+   */
+  Expect<
+    React.LazyExoticComponent<ButtonComponent> extends MMLazyComponent
+      ? true
+      : false,
+    false
+  >,
+
+  /**
+   * A statically imported component does not carry the eager brand
+   */
+  Expect<ButtonComponent extends EagerRoute ? true : false, false>,
+
+  /**
+   * `eagerRoute` preserves the component type
+   */
+  Expect<
+    ReturnType<typeof eagerRoute<ButtonComponent>>,
+    EagerRoute<ButtonComponent>
+  >,
+
+  /**
+   * An eager component is not a lazy one, and the reverse
+   */
+  Expect<
+    EagerRoute<ButtonComponent> extends MMLazyComponent ? true : false,
+    false
+  >,
+  Expect<
+    MMLazyComponent<ButtonComponent> extends EagerRoute ? true : false,
+    false
+  >,
 ];
