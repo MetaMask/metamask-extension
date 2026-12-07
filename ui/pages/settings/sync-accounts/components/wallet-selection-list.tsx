@@ -19,7 +19,6 @@ import {
 import { MultichainAccountCell } from '../../../../components/multichain-accounts/multichain-account-cell';
 import { AccountTreeWallets } from '../../../../selectors/multichain-accounts/account-tree.types';
 import { selectBalanceForAllWallets } from '../../../../selectors/assets';
-import { getShowDefaultAddressPreference } from '../../../../selectors';
 import { useFormatters } from '../../../../hooks/useFormatters';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { getAccountGroupDisplayBalance } from '../../../../helpers/utils/account-group-balance';
@@ -70,7 +69,6 @@ export const WalletSelectionList = ({
   const t = useI18nContext();
   const allBalances = useSelector(selectBalanceForAllWallets);
   const { formatCurrencyWithMinThreshold } = useFormatters();
-  const showDefaultAddress = useSelector(getShowDefaultAddressPreference);
 
   const [collapsedWallets, setCollapsedWallets] = useState<Set<string>>(
     () => new Set(),
@@ -277,7 +275,6 @@ export const WalletSelectionList = ({
               accountName={item.groupData.metadata.name}
               accountNameString={item.groupData.metadata.name}
               balance={balance}
-              showDefaultAddress={showDefaultAddress}
             />
           </Box>
         );
@@ -297,7 +294,6 @@ export const WalletSelectionList = ({
             balance={balance}
             selected={isSelected}
             onClick={() => toggleAccount(item.groupId)}
-            showDefaultAddress={showDefaultAddress}
             startAccessory={
               <Box
                 flexDirection={BoxFlexDirection.Row}
@@ -318,7 +314,6 @@ export const WalletSelectionList = ({
     [
       allBalances,
       formatCurrencyWithMinThreshold,
-      showDefaultAddress,
       selectedSet,
       t,
       toggleAccount,
