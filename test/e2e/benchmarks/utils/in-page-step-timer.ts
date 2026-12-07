@@ -1,6 +1,51 @@
 import type { Driver } from '../../webdriver/driver';
 import { getKnownAnswerDelayMs } from '../mocks/known-answer';
 import type { TimerResult } from './types';
+import { getCpuThrottleRate } from './cpu-throttle';
+
+// DIAGNOSTIC (copy branch only): is the page the step runs in throttled?
+function cpuCalibrationLoop(): number {
+  const start = performance.now();
+  let x = 0;
+  for (let i = 0; i < 2e7; i++) {
+    x += Math.sqrt(i);
+  }
+  return x > 0 ? performance.now() - start : -1;
+}
+
+async function probeCpuThrottle(driver: Driver, stepId: string) {
+  const rate = getCpuThrottleRate();
+  if (!rate) {
+    return;
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const inner = (driver as any).driver;
+  const time = async () => {
+    const runs: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      runs.push((await driver.executeScript(cpuCalibrationLoop)) as number);
+    }
+    return Math.min(...runs).toFixed(1);
+  };
+  try {
+    const handle = await inner.getWindowHandle();
+    const url = await inner.getCurrentUrl();
+    const asIs = await time();
+    await inner.sendDevToolsCommand('Emulation.setCPUThrottlingRate', {
+      rate: 1,
+    });
+    const full = await time();
+    await inner.sendDevToolsCommand('Emulation.setCPUThrottlingRate', { rate });
+    const again = await time();
+    console.log(
+      `[benchmark] cpu probe ${stepId}: as-is ${asIs} ms, rate 1 ${full} ms, rate ${rate} re-sent ${again} ms, window ${handle}, ${url.split('#')[0]}`,
+    );
+  } catch (error) {
+    console.log(
+      `[benchmark] cpu probe ${stepId} failed: ${(error as Error).message}`,
+    );
+  }
+}
 
 /**
  * Times a step inside the page, from the trusted input that triggers it to the
@@ -436,6 +481,7 @@ export async function startInPageStep(
     holdMs: getInPageKnownAnswerMs(stepId),
     resetLongTasks: options.resetLongTasksAtStart ?? false,
   };
+  await probeCpuThrottle(driver, stepId);
   if (config.holdMs > 0) {
     console.log(
       `[benchmark] ${stepId}: known-answer hold of ${config.holdMs} ms at the trigger`,
