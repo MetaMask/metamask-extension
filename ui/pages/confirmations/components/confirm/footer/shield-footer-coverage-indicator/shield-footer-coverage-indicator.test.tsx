@@ -14,6 +14,7 @@ jest.mock(
       isEnabled: true,
       isPaused: false,
       isShowCoverageIndicator: true,
+      coverage: 'shield',
     })),
   }),
 );
@@ -47,5 +48,28 @@ describe('ShieldFooterCoverageIndicator', () => {
     );
 
     expect(getByText(tEn('transactionShield'))).toBeInTheDocument();
+  });
+
+  it('renders transaction protection label when Plus coverage is selected', () => {
+    const { useEnableShieldCoverageChecks } = jest.requireMock(
+      '../../../../hooks/transactions/useEnableShieldCoverageChecks',
+    ) as { useEnableShieldCoverageChecks: jest.Mock };
+    useEnableShieldCoverageChecks.mockReturnValue({
+      isEnabled: true,
+      isPaused: false,
+      isShowCoverageIndicator: true,
+      coverage: 'plus',
+    });
+
+    const transaction = genUnapprovedContractInteractionConfirmation();
+    const state = getMockConfirmStateForTransaction(transaction);
+    const store = configureMockStore([])(state);
+
+    const { getByText } = renderWithConfirmContextProvider(
+      <ShieldFooterCoverageIndicator />,
+      store,
+    );
+
+    expect(getByText(tEn('transactionProtection'))).toBeInTheDocument();
   });
 });
