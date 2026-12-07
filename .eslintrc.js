@@ -542,7 +542,8 @@ module.exports = defineConfig([
         // `@metamask/design-system-react`.
         callees: ['classnames', 'classNames', 'clsx', 'cn', 'twMerge'],
         config: 'tailwind.config.js',
-        classRegex: ['^(class(Name)?)$'],
+        // Also lint the `*ClassName` props (e.g. `wrapperClassName`) so new class strings in them are checked.
+        classRegex: ['^(class(Name)?|[a-zA-Z]+ClassName)$'],
       },
     },
   },

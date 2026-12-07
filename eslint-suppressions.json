@@ -319,7 +319,7 @@
   },
   "ui/components/app/alerts/invalid-custom-network-alert/invalid-custom-network-alert.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 5
+      "count": 7
     }
   },
   "ui/components/app/api-error-handler/api-error-handler.tsx": {
@@ -538,7 +538,7 @@
   },
   "ui/components/app/home-notification/home-notification.component.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 8
+      "count": 10
     }
   },
   "ui/components/app/hyperliquid-connection-bar/hyperliquid-connection-bar.tsx": {
@@ -748,6 +748,11 @@
     "tailwindcss/classnames-order": {
       "count": 1
     },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/permission-page-container/permission-page-container-footer.component.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -1142,6 +1147,14 @@
       "count": 1
     }
   },
+  "ui/components/app/rewards/RewardsPointsBalance.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 6
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/components/app/rewards/RewardsVipReferralTag/RewardsVipReferralTag.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -1170,7 +1183,7 @@
   },
   "ui/components/app/selected-account/selected-account.component.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 3
+      "count": 4
     }
   },
   "ui/components/app/shield-entry-modal/shield-entry-modal.tsx": {
@@ -1178,7 +1191,7 @@
       "count": 1
     },
     "tailwindcss/enforces-shorthand": {
-      "count": 1
+      "count": 2
     }
   },
   "ui/components/app/side-nav/side-nav-account-address.tsx": {
@@ -1206,7 +1219,7 @@
   },
   "ui/components/app/snaps/copyable/copyable.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 5
+      "count": 7
     }
   },
   "ui/components/app/snaps/show-more/show-more.js": {
@@ -1456,7 +1469,7 @@
       "count": 5
     },
     "tailwindcss/no-custom-classname": {
-      "count": 6
+      "count": 7
     }
   },
   "ui/components/app/wallet-overview/coin-overview.tsx": {
@@ -1844,10 +1857,18 @@
       "count": 3
     },
     "tailwindcss/no-custom-classname": {
-      "count": 11
+      "count": 12
     }
   },
   "ui/components/multichain/account-overview/account-overview-layout.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/account-overview/account-overview-tabs.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
     },
@@ -1957,7 +1978,7 @@
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
-      "count": 5
+      "count": 7
     }
   },
   "ui/components/multichain/dropdown-editor/dropdown-editor.tsx": {
@@ -2030,7 +2051,7 @@
   },
   "ui/components/multichain/network-list-item/network-list-item.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 6
+      "count": 7
     }
   },
   "ui/components/multichain/network-list-menu/add-block-explorer-modal/add-block-explorer-modal.tsx": {
@@ -2231,7 +2252,7 @@
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
-      "count": 7
+      "count": 8
     }
   },
   "ui/components/multichain/token-management-cell/token-management-cell.tsx": {
@@ -2241,12 +2262,12 @@
   },
   "ui/components/ui/account-mismatch-warning/account-mismatch-warning.component.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 1
+      "count": 3
     }
   },
   "ui/components/ui/actionable-message/actionable-message.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 14
+      "count": 15
     }
   },
   "ui/components/ui/aggregated-balance/aggregated-balance.tsx": {
@@ -2306,7 +2327,7 @@
   },
   "ui/components/ui/definition-list/definition-list.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 3
+      "count": 4
     }
   },
   "ui/components/ui/delineator/delineator.tsx": {
@@ -2372,7 +2393,7 @@
   },
   "ui/components/ui/info-tooltip/info-tooltip.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 2
+      "count": 3
     }
   },
   "ui/components/ui/list-item/list-item.component.js": {
@@ -2545,7 +2566,7 @@
   },
   "ui/components/ui/toast/toast.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 1
+      "count": 2
     }
   },
   "ui/components/ui/toggle-button/toggle-button.component.js": {
@@ -3034,7 +3055,10 @@
   },
   "ui/pages/bridge/quotes/multichain-bridge-quote-card.tsx": {
     "tailwindcss/classnames-order": {
-      "count": 1
+      "count": 3
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/bridge/token-insights-modal/token-insights-modal.tsx": {
@@ -3060,7 +3084,7 @@
   },
   "ui/pages/confirm-decrypt-message/confirm-decrypt-message.component.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 35
+      "count": 36
     }
   },
   "ui/pages/confirm-encryption-public-key/confirm-encryption-public-key.component.js": {
@@ -3155,10 +3179,15 @@
   },
   "ui/pages/confirmations/components/confirm/info/personal-sign/personal-sign.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 1
+      "count": 4
     }
   },
   "ui/pages/confirmations/components/confirm/info/personal-sign/siwe-sign/siwe-sign.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/shared/advanced-details/advanced-details.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -3340,7 +3369,7 @@
   },
   "ui/pages/confirmations/components/simulation-details/simulation-details.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 2
+      "count": 5
     }
   },
   "ui/pages/confirmations/components/simulation-details/useLoadingTime.ts": {
@@ -3468,12 +3497,17 @@
       "count": 5
     }
   },
+  "ui/pages/connected-accounts/connected-accounts.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/pages/connected-sites/connected-sites.component.js": {
     "react-hooks/preserve-manual-memoization": {
       "count": 2
     },
     "tailwindcss/no-custom-classname": {
-      "count": 6
+      "count": 8
     }
   },
   "ui/pages/contacts/add-contact-page.tsx": {
@@ -3812,6 +3846,9 @@
       "count": 3
     },
     "tailwindcss/enforces-shorthand": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -4360,6 +4397,9 @@
   "ui/pages/settings/privacy-tab/download-state-logs-item.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/settings/privacy-tab/export-your-data-item.tsx": {
@@ -4488,13 +4528,16 @@
   },
   "ui/pages/shield/plan/shield-plan.tsx": {
     "tailwindcss/classnames-order": {
-      "count": 1
+      "count": 2
     },
     "tailwindcss/no-custom-classname": {
       "count": 14
     }
   },
   "ui/pages/shield/plan/shield-rewards-modal.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -4560,7 +4603,7 @@
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
-      "count": 9
+      "count": 11
     }
   },
   "ui/pages/shield/transaction-shield/manage-shield-plan/manage-shield-plan.tsx": {
@@ -4627,7 +4670,7 @@
   },
   "ui/pages/swaps/fee-card/fee-card.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 12
+      "count": 17
     }
   },
   "ui/pages/swaps/loading-swaps-quotes/background-animation.js": {
@@ -4647,7 +4690,7 @@
   },
   "ui/pages/swaps/smart-transaction-status/smart-transaction-status.js": {
     "tailwindcss/no-custom-classname": {
-      "count": 12
+      "count": 14
     }
   },
   "ui/pages/swaps/swaps-footer/swaps-footer.js": {
