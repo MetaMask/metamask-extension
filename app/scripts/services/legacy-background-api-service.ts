@@ -321,6 +321,7 @@ import { SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES } from '../../../shared/constan
 import { LedgerHandlerMode } from '../../../shared/constants/offscreen-communication';
 import { MINUTE } from '../../../shared/constants/time';
 import { KeyringType as KeyringTypes } from '../../../shared/constants/keyring';
+import { getPQKeyringRoot } from '../lib/pq-keyring/pq-keyring';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventFragmentPayload,
@@ -2059,9 +2060,24 @@ export class LegacyBackgroundApiService {
       ).length > 0;
 
     if (!hasKeyring) {
+      const root = await this.#messenger.call(
+        'KeyringController:withKeyring',
+        { type: KeyringTypes.hdKeyTree },
+        async ({ keyring }) => {
+          const { seed } = keyring as unknown as { seed?: Uint8Array };
+
+          if (!seed) {
+            throw new Error('Primary SRP keyring has no seed');
+          }
+
+          return getPQKeyringRoot(seed);
+        },
+      );
+
       await this.#messenger.call(
         'KeyringController:addNewKeyring',
         PQ_KEYRING_TYPE,
+        { indices: [], root },
       );
     }
 
