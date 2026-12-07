@@ -155,6 +155,12 @@ import { RESTORE_VAULT_ROUTE_CAPABILITIES } from '../keychains/restore-vault-mes
 import { REVEAL_SEED_ROUTE_CAPABILITIES } from '../keychains/reveal-seed-messenger';
 import { PRIVATE_KEY_LIST_ROUTE_CAPABILITIES } from '../multichain-accounts/multichain-account-private-key-list-page/messenger';
 import { RampsFlowLayout } from '../ramps/context/ramps-flow-context';
+import ConfirmEncryptionPublicKey from '../confirm-encryption-public-key/index.js';
+import ConfirmDecryptMessage from '../confirm-decrypt-message/index.js';
+import Confirm from '../confirmations/confirm/confirm.tsx';
+import ConfirmAddSuggestedTokenPage from '../confirm-add-suggested-token/index.js';
+import ConfirmAddSuggestedNftPage from '../confirm-add-suggested-nft/index.js';
+import ConfirmationPage from '../confirmations/confirmation/index.js';
 import { getConnectingLabel, setTheme } from './utils';
 import { ConfirmationRouter } from './confirmation-router';
 import { NetworkHandler } from './network-handler';
@@ -207,6 +213,8 @@ export const ImportNftsFeatureRoute = () => {
   return <ImportNftsPage />;
 };
 
+const CONFIRMATION_EAGER_REASON = 'Confirmations need eager loading.';
+
 const ROUTE_PAGES = {
   OnboardingFlow: mmLazy(() => import('../onboarding-flow/index.ts')),
   Lock: mmLazy(() => import('../lock/index.ts')),
@@ -226,13 +234,15 @@ const ROUTE_PAGES = {
   Notifications: mmLazy(() => import('../notifications/index.js')),
   SnapList: mmLazy(() => import('../snaps/snaps-list/index.js')),
   SnapView: mmLazy(() => import('../snaps/snap-view/index.js')),
-  ConfirmEncryptionPublicKey: mmLazy(
-    () => import('../confirm-encryption-public-key/index.js'),
+  ConfirmEncryptionPublicKey: eagerRoute(
+    ConfirmEncryptionPublicKey,
+    CONFIRMATION_EAGER_REASON,
   ),
-  ConfirmDecryptMessage: mmLazy(
-    () => import('../confirm-decrypt-message/index.js'),
+  ConfirmDecryptMessage: eagerRoute(
+    ConfirmDecryptMessage,
+    CONFIRMATION_EAGER_REASON,
   ),
-  Confirm: mmLazy(() => import('../confirmations/confirm/confirm.tsx')),
+  Confirm: eagerRoute(Confirm, CONFIRMATION_EAGER_REASON),
   SendPage: mmLazy(() => import('../confirmations/send/index.ts')),
   CrossChainSwap: mmLazy(() => import('../bridge/index.tsx')),
   HardwareWalletSignaturesPage: mmLazy(
@@ -240,15 +250,15 @@ const ROUTE_PAGES = {
       import('../hardware-wallets/swap/hardware-wallet-signatures-page.tsx'),
   ),
   PermissionsConnect: mmLazy(() => import('../permissions-connect/index.js')),
-  ConfirmAddSuggestedTokenPage: mmLazy(
-    () => import('../confirm-add-suggested-token/index.js'),
+  ConfirmAddSuggestedTokenPage: eagerRoute(
+    ConfirmAddSuggestedTokenPage,
+    CONFIRMATION_EAGER_REASON,
   ),
-  ConfirmAddSuggestedNftPage: mmLazy(
-    () => import('../confirm-add-suggested-nft/index.js'),
+  ConfirmAddSuggestedNftPage: eagerRoute(
+    ConfirmAddSuggestedNftPage,
+    CONFIRMATION_EAGER_REASON,
   ),
-  ConfirmationPage: mmLazy(
-    () => import('../confirmations/confirmation/index.js'),
-  ),
+  ConfirmationPage: eagerRoute(ConfirmationPage, CONFIRMATION_EAGER_REASON),
   CreateAccountPage: mmLazy(
     () => import('../create-account/create-account.component.js'),
   ),
