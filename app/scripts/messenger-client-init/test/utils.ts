@@ -33,7 +33,7 @@ export function buildControllerInitRequestMock(): jest.Mocked<
     getUIState: jest.fn(),
     offscreenPromise: Promise.resolve(),
     persistedState: {},
-    setupUntrustedCommunicationEip1193: jest.fn(),
+    setupUntrustedCommunication: jest.fn(),
     showNotification: jest.fn(),
     showUserConfirmation: jest.fn(),
     preinstalledSnaps: [],
