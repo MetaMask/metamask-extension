@@ -74,6 +74,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <a
+        data-discover="true"
         href="/settings/privacy/third-party-apis"
       >
         <div

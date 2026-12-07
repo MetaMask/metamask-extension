@@ -27,6 +27,12 @@ import * as bridgeSelectors from '../../../../ducks/bridge/selectors';
 import PrepareBridgePage from '../prepare-bridge-page';
 
 // Mock the bridge hooks
+// React Router 7 exports are non-configurable, so copy them onto a plain
+// object to let `jest.spyOn(reactRouterUtils, 'useSearchParams')` replace them.
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+}));
+
 jest.mock('../../hooks/useGasIncludedSupport', () => ({
   useGasIncludedSupport: jest.fn().mockReturnValue({
     gasIncluded: false,

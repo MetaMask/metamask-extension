@@ -30,6 +30,12 @@ import {
 import * as tokenSecurityUtils from '../utils/token-security';
 import PrepareBridgePage from './prepare-bridge-page';
 
+// React Router 7 exports are non-configurable, so copy them onto a plain
+// object to let `jest.spyOn(reactRouterUtils, 'useSearchParams')` replace them.
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+}));
+
 const mockQuoteTraceStart = jest.fn();
 
 jest.mock('../utils/swap-quote-fetch-trace', () => ({
