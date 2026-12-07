@@ -503,6 +503,15 @@ const config = {
         dependency: 'url',
         type: 'asset/resource',
       },
+      // The build probe is named after the build version instead of its content
+      // hash, so that every build has its own probe file even though its
+      // content never changes. See `app/scripts/constants/build-probe.ts`.
+      {
+        test: /build-probe\.json$/u,
+        dependency: 'url',
+        type: 'asset/resource',
+        generator: { filename: `build-probe.${version.versionName}.json` },
+      },
       // Source preprocessing (enforce: 'pre' ensures these run before normal
       // loaders; options must be JSON-serializable for thread-loader compatibility)
       args.validateEnv && {

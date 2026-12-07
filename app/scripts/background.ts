@@ -117,6 +117,7 @@ import {
 import { ExtensionLazyListener } from './lib/extension-lazy-listener/extension-lazy-listener';
 import { DeepLinkRouter } from './lib/deep-links/deep-link-router';
 import { getRequestSafeReload } from './lib/safe-reload';
+import { reloadOnMissingBuildFile } from './lib/reload-on-missing-build-file';
 import {
   readCriticalErrorRepairSession,
   clearCriticalErrorRepairSession,
@@ -1218,6 +1219,13 @@ async function initBackground(backup: Backup | null) {
  */
 async function initOrRestoreBackground() {
   if (process.env.SKIP_BACKGROUND_INITIALIZATION) {
+    return;
+  }
+
+  // Stale code (from a previous build) must not initialize against the
+  // installed extension files. This runs before anything else so that the
+  // repair session, if any, is left untouched for the reloaded background.
+  if (await reloadOnMissingBuildFile(requestSafeReload)) {
     return;
   }
 
