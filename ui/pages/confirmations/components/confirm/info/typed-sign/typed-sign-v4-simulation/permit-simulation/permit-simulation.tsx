@@ -1,10 +1,13 @@
 import { Hex } from '@metamask/utils';
 import React from 'react';
-import { PrimaryType } from '../../../../../../../../../shared/constants/signatures';
 import {
   getEip712TokenId,
   parseSanitizeTypedDataMessage,
 } from '../../../../../../utils';
+import {
+  extractTokenDetails,
+  narrowPermitTypedData,
+} from '../../../../../../utils/permit-typed-data';
 import { ConfirmInfoRow } from '../../../../../../../../components/app/confirm/info/row';
 import { Box } from '../../../../../../../../components/component-library';
 import {
@@ -18,50 +21,23 @@ import { getIsRevokeDAIPermit } from '../../../../utils';
 import StaticSimulation from '../../../shared/static-simulation/static-simulation';
 import PermitSimulationValueDisplay from '../value-display/value-display';
 
-type TokenDetail = {
-  token: string;
-  amount: string;
-};
-
-function extractTokenDetailsByPrimaryType(
-  message: Record<string, unknown>,
-  primaryType: PrimaryType,
-): TokenDetail[] | unknown {
-  let tokenDetails;
-
-  switch (primaryType) {
-    case PrimaryType.PermitBatch:
-    case PrimaryType.PermitSingle:
-      tokenDetails = message?.details;
-      break;
-    case PrimaryType.PermitBatchTransferFrom:
-    case PrimaryType.PermitTransferFrom:
-      tokenDetails = message?.permitted;
-      break;
-    default:
-      break;
-  }
-
-  const isNonArrayObject = tokenDetails && !Array.isArray(tokenDetails);
-
-  return isNonArrayObject ? [tokenDetails] : tokenDetails;
-}
-
 const PermitSimulation = () => {
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext<SignatureRequestType>();
   const msgData = currentConfirmation.msgParams?.data;
   const chainId = currentConfirmation.chainId as Hex;
+  const typedData = parseSanitizeTypedDataMessage(msgData as string);
   const {
     domain: { verifyingContract },
     message,
     primaryType,
     types,
-  } = parseSanitizeTypedDataMessage(msgData as string);
+  } = typedData;
   const tokenId = getEip712TokenId(message, types, primaryType);
   const isNFT = tokenId !== undefined;
 
-  const tokenDetails = extractTokenDetailsByPrimaryType(message, primaryType);
+  const permit = narrowPermitTypedData(typedData);
+  const tokenDetails = permit ? extractTokenDetails(permit) : undefined;
 
   const TokenDetail = ({
     token,

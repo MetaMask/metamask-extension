@@ -8,6 +8,7 @@ import {
   permitNFTSignatureMsg,
   permitSignatureMsg,
   permitSignatureMsgWithUnsignedFields,
+  permitWitnessTransferFromSignatureMsg,
 } from '../../../../../../../../../test/data/confirmations/typed_sign';
 import { memoizedGetTokenStandardAndDetails } from '../../../../../../utils/token';
 import { enLocale as messages } from '../../../../../../../../../test/lib/i18n-helpers';
@@ -87,5 +88,20 @@ describe('PermitSimulation', () => {
       expect(screen.getByText('#3606393')).toBeInTheDocument();
     });
     expect(container).toMatchSnapshot();
+  });
+
+  it('renders the permitted token amount for a PermitWitnessTransferFrom', async () => {
+    const state = getMockTypedSignConfirmStateForRequest(
+      permitWitnessTransferFromSignatureMsg,
+    );
+    const mockStore = configureMockStore([])(state);
+
+    renderWithConfirmContextProvider(<PermitSimulation />, mockStore);
+
+    // `permitted.amount` is 3000 raw units, shown with the 2 decimals the
+    // mocked token lookup returns. The message has no top-level `value`.
+    await waitFor(() => {
+      expect(screen.getByText('30')).toBeInTheDocument();
+    });
   });
 });
