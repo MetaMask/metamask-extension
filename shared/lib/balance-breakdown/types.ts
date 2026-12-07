@@ -3,21 +3,13 @@ export type BalanceSliceKey = 'tokens' | 'money' | 'perps';
 export type BalanceSliceStatus =
   | 'loading'
   | 'ready'
-  /**
-   * The slice reports a value, but an underlying source is missing (for
-   * example an aggregated Perps total where at least one venue failed to
-   * report), so the figure is a subtotal rather than the complete balance.
-   * Renders like `ready` — the money is real — but consumers can flag the
-   * incompleteness.
-   */
+  // The slice reports a value, but an underlying source is missing (for
+  // example an aggregated Perps total where at least one venue failed to
+  // report), so the figure is a subtotal rather than the complete balance.
   | 'partial'
   | 'error'
   | 'ineligible';
 
-/**
- * Converts a USD amount into the user's display currency. Returns `undefined`
- * when no conversion rate is available.
- */
 export type FiatConverter = (usdAmount: number) => number | undefined;
 
 export type BalanceSliceDelta = {
