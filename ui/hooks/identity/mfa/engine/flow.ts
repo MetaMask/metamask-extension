@@ -68,10 +68,32 @@ export const createMfaFlow = ({
   let lastOperation: (() => Promise<void>) | undefined;
   /** The authenticator setup on screen before its code, so back can return. */
   let totpSetup: Extract<MfaFlowStep, { name: 'totpSetup' }> | undefined;
+  /** The picker a verification code was chosen from, so back can return. */
+  let picker: Extract<MfaFlowStep, { name: 'picker' }> | undefined;
   let state: MfaFlowState = {
     step: { name: 'idle' },
     busy: false,
     progress: { current: 1, total: 1 },
+    canGoBack: false,
+  };
+
+  /**
+   * Whether `back` has a screen to return to from `step`: a setup code's
+   * setup, or the picker its verification code was chosen from.
+   *
+   * @param step - The step on screen.
+   * @returns Whether a screen of this flow is behind it.
+   */
+  const hasScreenBehind = (step: MfaFlowStep): boolean => {
+    if (step.name !== 'otp') {
+      return false;
+    }
+    if (step.purpose === 'setup') {
+      return step.method === 'totp'
+        ? totpSetup !== undefined
+        : current?.email !== undefined;
+    }
+    return picker?.purpose === step.purpose;
   };
 
   let resolveResult: (value: MfaFlowResult) => void = () => undefined;
@@ -87,6 +109,7 @@ export const createMfaFlow = ({
     }
     const previous = state;
     state = { ...state, ...next };
+    state.canGoBack = hasScreenBehind(state.step);
     // Analytics follow what the user sees: a new screen, a new error on it.
     if (next.step) {
       tracker.stepViewed(state.step);
@@ -338,6 +361,8 @@ export const createMfaFlow = ({
     if (settled) {
       return;
     }
+    // A new plan: no earlier picker is behind what comes next.
+    picker = undefined;
     if (request.kind === 'enroll' && completed.length > 0) {
       finish(null);
       return;
@@ -382,7 +407,8 @@ export const createMfaFlow = ({
           return;
         }
         if (options.length > 1) {
-          show({ name: 'picker', purpose: step.kind, options }, { progress });
+          picker = { name: 'picker', purpose: step.kind, options };
+          show(picker, { progress });
           return;
         }
         setState({ progress });
@@ -701,6 +727,22 @@ export const createMfaFlow = ({
         if (step.name === 'picker' && step.options.includes(action.method)) {
           const { purpose } = step;
           tracker.methodSelected(action.method, step);
+          // Back from this method's code and chosen again: its challenge is
+          // still open, so return to it instead of sending another email.
+          if (
+            current?.method === action.method &&
+            current.purpose === purpose &&
+            current.flowId
+          ) {
+            show({
+              name: 'otp',
+              purpose,
+              method: action.method === 'totp' ? 'totp' : 'email_otp',
+              email: action.method === 'totp' ? undefined : getEmailAddress(),
+              codeSent: true,
+            });
+            return;
+          }
           await run(() => startVerification(action.method, purpose));
         }
         return;
@@ -751,8 +793,29 @@ export const createMfaFlow = ({
       }
       case 'back':
         // Setup codes return to the setup behind them without replacing the
-        // authenticator secret or sending another email code.
+        // authenticator secret or sending another email code. Verification
+        // codes return to the picker they were chosen from.
+        if (!hasScreenBehind(step)) {
+          return;
+        }
+        // A dead email or verification code can't be entered again:
+        // continuing or choosing it again starts a new one. An expired
+        // authenticator setup restarts itself, so its challenge is kept.
         if (
+          current &&
+          !(
+            step.name === 'otp' &&
+            step.purpose === 'setup' &&
+            step.method === 'totp'
+          ) &&
+          state.error &&
+          getErrorHandling(state.error) === 'restart'
+        ) {
+          current = { ...current, flowId: undefined };
+        }
+        if (step.name === 'otp' && step.purpose !== 'setup' && picker) {
+          show(picker);
+        } else if (
           step.name === 'otp' &&
           step.purpose === 'setup' &&
           step.method === 'totp' &&
@@ -765,10 +828,6 @@ export const createMfaFlow = ({
           step.method === 'email_otp' &&
           current?.email
         ) {
-          // A dead code can't be entered again: continuing sends a new one.
-          if (state.error && getErrorHandling(state.error) === 'restart') {
-            current = { ...current, flowId: undefined };
-          }
           show({ name: 'emailEntry', prefillEmail: current.email });
         }
         return;

@@ -1727,6 +1727,173 @@ describe('createMfaFlow analytics', () => {
       });
     });
 
+    describe('back from a code chosen on the picker', () => {
+      const CODE_METHODS: ('totp' | 'email_otp')[] = ['totp', 'email_otp'];
+
+      it.each(CODE_METHODS)(
+        'returns to the picker from the %s code, without ending the flow',
+        async (method) => {
+          const fake = createFakeController([activeEmail, authenticatorApp]);
+          const { flow, outcome } = await startFlow(
+            VERIFY_ONLY,
+            fake.controller,
+          );
+          const settled = jest.fn();
+          outcome.then(settled, settled);
+
+          await act(flow, { type: 'choose', method });
+          expect(flow.getState()).toMatchObject({
+            step: { name: 'otp', purpose: 'verify', method },
+            canGoBack: true,
+          });
+
+          await act(flow, { type: 'back' });
+          expect(flow.getState()).toMatchObject({
+            step: {
+              name: 'picker',
+              purpose: 'verify',
+              options: ['totp', 'email_otp'],
+            },
+            canGoBack: false,
+            busy: false,
+          });
+          await flush();
+          expect(settled).not.toHaveBeenCalled();
+        },
+      );
+
+      it('lets the user choose another method after going back', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'totp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+
+        expect(
+          fake.controller.completeCredentialVerification,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            flowId: 'verify-2',
+            proof: { type: 'totp', code: '123456' },
+          }),
+        );
+        expect((await outcome).ok).toBe(true);
+      });
+
+      it('returns to the code already sent when the same method is chosen again, without sending another email', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'email_otp' });
+
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(1);
+        expect(flow.getState()).toMatchObject({
+          step: {
+            name: 'otp',
+            purpose: 'verify',
+            method: 'email_otp',
+            email: activeEmail.email,
+            codeSent: true,
+          },
+          canGoBack: true,
+        });
+
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(
+          fake.controller.completeCredentialVerification,
+        ).toHaveBeenCalledWith(expect.objectContaining({ flowId: 'verify-1' }));
+        expect((await outcome).ok).toBe(true);
+      });
+
+      it('sends a new code when the one left behind had expired', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        fake.controller.completeCredentialVerification.mockRejectedValueOnce(
+          new MfaError('flow_expired', 'expired'),
+        );
+        const { flow } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(flow.getState().error).toBe('flow_expired');
+
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'email_otp' });
+
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', method: 'email_otp', codeSent: true },
+          error: undefined,
+        });
+      });
+
+      it('returns to the "confirm it\'s you" picker the same way', async () => {
+        const fake = createFakeController([activeEmail, passkey]);
+        const { flow } = await startFlow(
+          { kind: 'enroll', method: 'totp' },
+          fake.controller,
+        );
+        expect(flow.getState().step).toMatchObject({
+          name: 'picker',
+          purpose: 'confirm',
+        });
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'back' });
+
+        expect(flow.getState().step).toMatchObject({
+          name: 'picker',
+          purpose: 'confirm',
+          options: ['passkey', 'email_otp'],
+        });
+      });
+
+      it('cannot go back from the code of the only method: leaving it cancels', async () => {
+        const fake = createFakeController([providerEmail]);
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', purpose: 'verify' },
+          canGoBack: false,
+        });
+
+        await act(flow, { type: 'back' });
+        expect(flow.getState().step).toMatchObject({ name: 'otp' });
+
+        await act(flow, { type: 'cancel' });
+        const result = await outcome;
+        expect(result.ok || getMfaErrorCode(result.error)).toBe(
+          'flow_cancelled',
+        );
+      });
+
+      it('goes back from a setup code to its setup, not to an earlier picker', async () => {
+        const fake = createFakeController([activeEmail, passkey]);
+        const { flow } = await startFlow(
+          { kind: 'enroll', method: 'totp' },
+          fake.controller,
+        );
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(flow.getState().step).toMatchObject({ name: 'totpSetup' });
+
+        await act(flow, { type: 'continue' });
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', purpose: 'setup', method: 'totp' },
+          canGoBack: true,
+        });
+        await act(flow, { type: 'back' });
+        expect(flow.getState().step).toMatchObject({ name: 'totpSetup' });
+      });
+    });
+
     it('fails instead of setting up when the profile loses its method mid-flow', async () => {
       const fake = createFakeController([providerEmail]);
       fake.controller.completeCredentialVerification.mockImplementationOnce(
