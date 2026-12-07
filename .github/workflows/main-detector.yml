@@ -5,12 +5,41 @@ name: Main performance detector
 # its first-parent ancestor's in paired jobs on one runner, and confirms a
 # suspicious result with a second batch. Identical builds exit early. It is
 # not a merge gate. See .github/scripts/main-detector/README.md.
+#
+# It also measures a pull request on request (performance-test.yml calls it
+# with pr_number): the head against the main commit the PR last merged, with the
+# result written on the PR instead of posted to Slack.
 
 on:
+  # Whenever the "Main" workflow finishes after a push to the "main" branch,
+  # the commit is compared with its first-parent ancestor, and a ping goes to Slack.
   workflow_run:
     workflows: [Main]
     types: [completed]
     branches: [main]
+  # Called by performance-test.yml for `@metamaskbot performance-test` on a
+  # pull request. It writes the result on the pull request and never posts to
+  # Slack.
+  workflow_call:
+    secrets:
+      INFURA_PROJECT_ID:
+        required: false
+      # Declared so the job can read it; a pull request check passes none.
+      SLACK_BOT_TOKEN:
+        required: false
+    inputs:
+      head_sha:
+        required: true
+        type: string
+      base_sha:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+  # By hand: re-check a commit on main (head_sha), run an A/A canary or an
+  # injection dry run, or measure a pull request without the comment trigger
+  # (head_sha, base_sha and pr_number). It posts to Slack only with post_slack.
   workflow_dispatch:
     inputs:
       head_sha:
@@ -29,13 +58,21 @@ on:
         description: Dry run only, milliseconds of busy-wait added to the head build
         required: false
         type: string
+      base_sha:
+        description: Compare the head with the nearest build at or before this commit (a pull request against its merge base), not with its first-parent ancestor
+        required: false
+        type: string
+      pr_number:
+        description: Write the result on this pull request instead of posting to Slack (needs head_sha and base_sha)
+        required: false
+        type: string
       post_slack:
         description: Post a ping to Slack (workflow_run always does)
         required: false
         type: boolean
         default: false
 
-run-name: ${{ format('Main performance detector {0}{1}{2}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', inputs.mode == 'aa' && ' (aa)' || '', inputs.inject_head_ms && ' (inject)' || '') }}
+run-name: ${{ format('Main performance detector {0}{1}{2}{3}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', inputs.mode == 'aa' && ' (aa)' || '', inputs.inject_head_ms && ' (inject)' || '', inputs.pr_number && format(' (PR {0})', inputs.pr_number) || '') }}
 
 # One run per commit. Runs for different commits are independent and none is
 # cancelled: a later merge must not drop the check of an earlier one. A dispatch
@@ -62,6 +99,8 @@ jobs:
     outputs:
       proceed: ${{ steps.quick.outputs.proceed || steps.plan.outputs.proceed }}
       plan: ${{ steps.plan.outputs.plan }}
+      # Why nothing was measured, for the pull request comment: identical, no-build or no-base.
+      verdict: ${{ steps.plan.outputs.verdict }}
     steps:
       # Needs no checkout, so an unchanged commit finishes before any setup.
       # Canary and aa runs skip it and take the full path below.
@@ -72,12 +111,20 @@ jobs:
           HEAD_INPUT: ${{ inputs.head_sha || github.event.workflow_run.head_sha }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          BASE: ${{ inputs.base_sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         with:
           script: |
             const { owner, repo } = context.repo;
             const input = process.env.HEAD_INPUT;
-            if (input && !/^[0-9a-f]{40}$/u.test(input)) {
-              core.setFailed('head_sha must be a full 40-character commit SHA');
+            for (const [name, value] of [['head_sha', input], ['base_sha', process.env.BASE]]) {
+              if (value && !/^[0-9a-f]{40}$/u.test(value)) {
+                core.setFailed(`${name} must be a full 40-character commit SHA`);
+                return;
+              }
+            }
+            if (process.env.PR_NUMBER && !(input && process.env.BASE)) {
+              core.setFailed('pr_number needs head_sha and base_sha');
               return;
             }
             const { data: commit } = await github.rest.repos.getCommit({
@@ -97,7 +144,7 @@ jobs:
               core.setOutput('done', 'true');
             };
 
-            if (process.env.MODE === 'aa' || process.env.INJECT) return;
+            if (process.env.MODE === 'aa' || process.env.INJECT || process.env.BASE) return;
 
             // Re-running Main fires this workflow again; do not measure a commit twice.
             if (Number(context.payload.workflow_run?.run_attempt) > 1) {
@@ -199,11 +246,12 @@ jobs:
           HEAD_SHA: ${{ steps.quick.outputs.head }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          BASE: ${{ inputs.base_sha }}
           MAIN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
           # Commits only: trees and blobs are fetched on demand, since the deep fetch took about a minute.
-          git fetch --no-tags --depth=150 --filter=tree:0 origin "$HEAD_SHA"
+          git fetch --no-tags --depth=150 --filter=tree:0 origin "$HEAD_SHA" ${BASE:+"$BASE"}
           head=$(git rev-parse "$HEAD_SHA")
           summary() { printf '## Main performance detector\n\n%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; }
           if [[ -n "$INJECT" && ! "$INJECT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
@@ -212,16 +260,18 @@ jobs:
           fi
 
           node .github/scripts/main-detector/resolve-cli.mts \
-            --head "$head" --out resolve.json > /dev/null
+            --head "$head" ${BASE:+--base "$BASE"} --out resolve.json > /dev/null
           status=$(jq -r .status resolve.json)
           # An A/A canary never uses the base, so a missing one does not matter.
           if [[ "$status" != measure && ! ( "$MODE" == aa && "$status" == no-base ) ]]; then
             summary "Head \`${head:0:10}\`: **could not measure** ($status). No build for the head, or none for any of its recent ancestors."
             printf '{"headSha":"%s","label":"could not measure (%s)"}\n' "$head" "$status" > unmeasured.json
             echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "verdict=$status" >> "$GITHUB_OUTPUT"
             # A successful Main run always leaves a build, so a missing one
-            # means the lookup is broken; fail so the heartbeat reports it.
-            if [[ "$status" == no-base || "$MAIN_CONCLUSION" == success ]]; then
+            # means the lookup is broken; fail so the heartbeat reports it. A pull
+            # request head can simply have no build yet, which its comment explains.
+            if [[ -z "$BASE" && ( "$status" == no-base || "$MAIN_CONCLUSION" == success ) ]]; then
               exit 1
             fi
             exit 0
@@ -243,12 +293,14 @@ jobs:
           if [[ "$MODE" == aa ]]; then
             canary=true
           elif [[ "$identical" == true && -z "$INJECT" ]]; then
-            if (( 16#${head:0:8} % 10 == 0 )); then
+            # A pull request check is not a canary: identical builds are just no change.
+            if [[ -z "$BASE" ]] && (( 16#${head:0:8} % 10 == 0 )); then
               canary=true
             else
               summary "Head \`${head:0:10}\` builds the same as base \`${base:0:10}\`: **no change**, no jobs run."
               printf '{"headSha":"%s","label":"no change (identical builds)"}\n' "$head" > skip.json
               echo "proceed=false" >> "$GITHUB_OUTPUT"
+              echo "verdict=identical" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
@@ -347,8 +399,16 @@ jobs:
 
   report:
     needs: [plan, score-first, measure-confirm]
-    if: ${{ !cancelled() && needs.plan.outputs.proceed == 'true' && needs.score-first.result == 'success' }}
+    # A pull request run reports even when nothing was measured (no build for the head, identical builds) or a job broke.
+    if: ${{ always() && (inputs.pr_number != '' || (!cancelled() && needs.plan.outputs.proceed == 'true' && needs.score-first.result == 'success')) }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+      pull-requests: write
+      # For the token exchange, which asks GitHub for an OIDC token.
+      id-token: write
     steps:
       - name: Checkout the scripts
         uses: actions/checkout@v6
@@ -364,12 +424,14 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Download the batches
+        if: ${{ needs.score-first.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           pattern: detector-b*
           path: artifacts
 
       - name: Score and report
+        if: ${{ needs.score-first.result == 'success' }}
         env:
           PLAN: ${{ needs.plan.outputs.plan }}
         run: |
@@ -379,6 +441,7 @@ jobs:
             --summary "$GITHUB_STEP_SUMMARY" > /dev/null
 
       - name: Upload the result
+        if: ${{ needs.score-first.result == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: detector-result
@@ -386,12 +449,48 @@ jobs:
           overwrite: true
           retention-days: 30
 
+      # Only a large slowdown from a real commit tags teams, so look them up only then.
+      - name: Check whether to tag teams
+        id: tag
+        if: ${{ !inputs.pr_number && (github.event_name == 'workflow_run' || inputs.post_slack) }}
+        run: |
+          if jq -e '(.plan.canary | not) and (.plan.injectMs == null) and any(.decision.findings[]; .direction == "slower" and .level == "loud")' result.json > /dev/null; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The token exchange grants this only to main-detector.yml on main. A run
+      # from any other ref gets none, and the message posts without team tags.
+      - name: Get planning token
+        id: planning-token
+        if: ${{ steps.tag.outputs.needed == 'true' }}
+        continue-on-error: true
+        uses: MetaMask/github-tools/.github/actions/get-token@v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          target-repository: MetaMask/MetaMask-planning
+          permissions: |
+            contents: read
+
+      - name: Look up the teams
+        id: teams
+        if: ${{ steps.tag.outputs.needed == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLANNING_TOKEN: ${{ steps.planning-token.outputs.token }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: |
+          node .github/scripts/main-detector/teams-cli.mts \
+            --plan plan.json --github-output "$GITHUB_OUTPUT"
+
       - name: Post to Slack
-        if: ${{ github.event_name == 'workflow_run' || inputs.post_slack }}
+        if: ${{ !inputs.pr_number && (github.event_name == 'workflow_run' || inputs.post_slack) }}
         env:
           GH_TOKEN: ${{ github.token }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          # Unset means #metamask-performance on the real repository and no post on a fork.
           SLACK_CHANNEL: ${{ vars.SLACK_MAIN_DETECTOR_CHANNEL }}
+          DETECTOR_TEAMS: ${{ steps.teams.outputs.teams }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node .github/scripts/main-detector/slack-cli.mts \
@@ -399,8 +498,25 @@ jobs:
 
       # A result that measured nothing is green on its own, so fail the run for the heartbeat to see.
       - name: Fail when a batch could not be measured
+        if: ${{ needs.score-first.result == 'success' }}
         run: |
           if jq -e '.decision.unmeasured | length > 0' result.json > /dev/null; then
             echo "::error::Could not measure: $(jq -r '.decision.unmeasured | join(", ")' result.json)"
             exit 1
           fi
+
+      # Last, so it also runs after a failure above. With no result.json, the
+      # verdict from the plan job says why; with neither, the run failed.
+      - name: Write the comment
+        if: ${{ always() && inputs.pr_number != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          VERDICT: ${{ needs.plan.outputs.verdict }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node .github/scripts/main-detector/comment-cli.mts --post \
+            --pr "$PR_NUMBER" --head "$HEAD_SHA" --base "$BASE_SHA" --run-url "$RUN_URL" \
+            --result result.json --verdict "$VERDICT"

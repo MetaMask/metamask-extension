@@ -73,11 +73,26 @@ what it should, so check that first. A breakdown metric that moves by more than
 
 - Slack: posted with the bot token (`chat.postMessage`, as in
   `slack-rc-notification.mts`). The workflows pass the repository secret
-  `SLACK_BOT_TOKEN` as `SLACK_BOT_TOKEN` and the repository variable
-  `SLACK_MAIN_DETECTOR_CHANNEL` (for example `#my-channel`) as `SLACK_CHANNEL`.
-  The bot must be a member of the channel. Without a token, `slack-cli.mts`
-  prints the message instead of posting it, except on `workflow_run` and
-  `schedule` runs, where a missing token or channel fails the run.
+  `SLACK_BOT_TOKEN` as `SLACK_BOT_TOKEN`. The channel is the repository
+  variable `SLACK_MAIN_DETECTOR_CHANNEL`. `MetaMask/metamask-extension` falls
+  back to `#metamask-performance` (`post-slack.mts`) when it is unset; a fork
+  posts nowhere without it. The bot must be a member of the channel. Without a token, `slack-cli.mts` prints the message instead of posting
+  it, except on `workflow_run` and `schedule` runs, where a missing token
+  fails the run.
+- Message sections: a slowdown is `:red_circle:` (large) or
+  `:large_yellow_circle:` (medium); a speed-up is `:star2:` (large) or `:star:`
+  (medium). A commit can have both. A message with only speed-ups has a star
+  headline and never tags anyone.
+- Team tags: on a large slowdown from a real commit (not a canary or an
+  injected run), the message tags the teams that own the commits in the
+  range. The `report` job reads the `team-*` labels of their PRs
+  (`teams-cli.mts`), maps them through `topology.json` in `MetaMask-planning`,
+  and finds each team Slack group with `usergroups.list`. The Slack bot token
+  needs the `usergroups:read` scope; without it, or for a team with no Slack
+  group, the team is named in plain text. At most three teams are named. The
+  planning token comes from the token exchange, which only grants it to
+  `main-detector.yml` on `main`. On any other ref, or if a step fails, the steps
+  are allowed to fail and the message posts without team tags.
 - A dispatch without `head_sha` measures the tip of `main` and is titled
   `latest-main`; neither the heartbeat nor the re-run check counts it.
 - Manual runs: `workflow_dispatch` with `head_sha`, `mode=aa` for a canary, and
@@ -94,6 +109,46 @@ what it should, so check that first. A breakdown metric that moves by more than
 - Local checks: `slack-cli.mts --result result.json` prints the message
   (a dry run); `resolve-cli.mts`, `compare-builds-cli.mts` and `score-cli.mts` are
   the same steps the workflow runs.
+
+## PR check on request
+
+Comment `@metamaskbot performance-test` on a pull request to measure it.
+`performance-test.yml` (an `issue_comment` workflow, so it runs from the
+default branch and never checks out PR source) checks that the commenter has
+write access, that the pull request is open and from this repository, and that
+it has not been measured at this head and base already. It then calls
+`main-detector.yml` with `head_sha`, `base_sha` (the base branch commit the PR
+last merged) and `pr_number`.
+
+Trust boundary: the PR's built extension does run, in a browser on the runner
+that has `INFURA_PROJECT_ID`. The build comes from the PR's own `Main` run, so
+the protection is who can start it: a commenter with write access, on a branch
+of this repository. Comments from other people never get a runner, because
+the job only starts for `OWNER`, `MEMBER` and `COLLABORATOR` comments, and the
+script then checks the repository permission. A refused stranger gets a
+reaction, not a reply.
+
+- It uses the same paired jobs, scoring and thresholds as the main detector, but
+  compares the PR head with its merge base. It does not run an A/A of the base.
+- Each accepted request posts a new comment at the bottom of the pull request,
+  which the run edits into the result, and collapses the previous result as
+  outdated (it stays as a one-line summary). A hidden marker in the comment
+  ties it to its commits. It looks like the Slack message. It never posts to
+  Slack, never looks up teams, and is not a merge gate.
+- Repeats: a request for the same head and base, finished or still running
+  (for up to two hours), gets a thumbs-up and its request comment is
+  collapsed. Different heads run in parallel; the same head runs one at a
+  time. A result that is still running is never collapsed by a later request.
+  Requests are checked one at a time per pull request, so two comments posted
+  together cannot both start the same measurement.
+- A manual dispatch with `pr_number` needs `head_sha` and `base_sha`, both full
+  SHAs.
+- The reason for measuring nothing (identical builds, no build for the head,
+  no base build) travels as the `verdict` output of the `plan` job, not as an
+  artifact.
+- `gh` reactions are a courtesy: a failure to react only logs a warning.
+- Only `issue_comment` events from the default branch's workflow file count, so
+  changes to these workflows take effect after they merge.
 
 ## Heartbeat
 

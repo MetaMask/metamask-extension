@@ -69,3 +69,30 @@ export function parseStatusLines(text: string): Record<string, string> {
   }
   return result;
 }
+
+/**
+ * Pairs a head that is not on main (a pull request) with a chosen base: the
+ * nearest first-parent ancestor of that base, itself included, that has a
+ * build. The head is one unit, so the range is the head alone.
+ *
+ * @param headSha - The commit to measure.
+ * @param baseChain - First-parent history from the chosen base, newest first.
+ * @param lookup - Finds the build of one commit, if any.
+ */
+export async function resolveAgainst(
+  headSha: string,
+  baseChain: string[],
+  lookup: BuildLookup,
+): Promise<ResolveResult> {
+  const head = await lookup(headSha);
+  if (!head) {
+    return { status: 'no-build', headSha };
+  }
+  for (const sha of baseChain) {
+    const base = await lookup(sha);
+    if (base) {
+      return { status: 'measure', head, base, range: [headSha] };
+    }
+  }
+  return { status: 'no-base', head, checked: baseChain.length };
+}
