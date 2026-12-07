@@ -20,7 +20,8 @@ import { Hex, JsonRpcParams } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
 import { ERC20 } from '@metamask/controller-utils';
 import {
-  APPROVAL_METHOD_NAMES,
+  ApprovalMethodName,
+  isApprovalMethodName,
   AssetType,
   TokenStandard,
 } from '../constants/transaction';
@@ -501,7 +502,7 @@ export function parseApprovalTransactionData(data: Hex):
       amountOrTokenId?: BigNumber;
       isApproveAll?: boolean;
       isRevokeAll?: boolean;
-      name: string;
+      name: ApprovalMethodName;
       tokenAddress?: Hex;
       spender?: Hex;
     }
@@ -509,13 +510,14 @@ export function parseApprovalTransactionData(data: Hex):
   const transactionDescription = parseStandardTokenTransactionData(data);
   const { args, name } = transactionDescription ?? {};
 
-  if (!APPROVAL_METHOD_NAMES.includes(name ?? '') || !name) {
+  if (!isApprovalMethodName(name)) {
     return undefined;
   }
 
   const rawAmountOrTokenId =
     args?._value ?? // ERC-20 - approve
     args?.increment ?? // Fiat Token V2 - increaseAllowance
+    args?._addedValue ?? // Legacy OpenZeppelin pre-2.0 - increaseApproval
     args?.amount; // Permit2 - approve
 
   const amountOrTokenId = rawAmountOrTokenId

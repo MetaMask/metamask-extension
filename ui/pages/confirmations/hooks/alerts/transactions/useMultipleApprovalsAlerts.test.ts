@@ -410,6 +410,33 @@ describe('useMultipleApprovalsAlerts', () => {
       expect(alerts).toHaveLength(1);
     });
 
+    it('handles legacy increaseApproval', () => {
+      const nestedTransactions = [
+        createMockNestedTransaction('0x123', TOKEN_ADDRESS_1),
+      ];
+
+      mockParseApprovalTransactionData.mockReturnValue({
+        name: 'increaseApproval',
+        amountOrTokenId: new BigNumber('500'),
+        tokenAddress: undefined,
+        isRevokeAll: false,
+      });
+
+      const alerts = runHook({
+        currentConfirmation: {
+          txParams: { from: ACCOUNT_ADDRESS },
+          chainId: '0x5',
+        },
+        nestedTransactions,
+        simulationData: {
+          tokenBalanceChanges: [],
+        },
+        approveBalanceChanges: [MOCK_APPROVAL_BALANCE_CHANGE],
+      });
+
+      expect(alerts).toHaveLength(1);
+    });
+
     it('handles setApprovalForAll', () => {
       const nestedTransactions = [
         createMockNestedTransaction('0x123', TOKEN_ADDRESS_1),
@@ -572,7 +599,8 @@ describe('useMultipleApprovalsAlerts', () => {
       ];
 
       mockParseApprovalTransactionData.mockReturnValue({
-        name: 'unsupportedMethod', // unsupported
+        // Not a member of `ApprovalMethodName`: only reachable by bypassing the type.
+        name: 'unsupportedMethod' as never,
         amountOrTokenId: new BigNumber('1000'),
         tokenAddress: undefined,
         isRevokeAll: false,
@@ -766,7 +794,7 @@ describe('useMultipleApprovalsAlerts', () => {
 
   describe('simulation error', () => {
     const MOCK_APPROVAL_PARSE_RESULT = {
-      name: 'approve',
+      name: 'approve' as const,
       amountOrTokenId: new BigNumber('1000'),
       tokenAddress: undefined,
       isRevokeAll: false,

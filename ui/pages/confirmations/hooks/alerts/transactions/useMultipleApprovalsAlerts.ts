@@ -9,6 +9,7 @@ import { BigNumber } from 'bignumber.js';
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { TokenStandard } from '../../../../../../shared/constants/transaction';
+import { assertExhaustive } from '../../../../../../shared/lib/assert-exhaustive';
 import { parseApprovalTransactionData } from '../../../../../../shared/lib/transaction.utils';
 import { hasTransactionType } from '../../../../../../shared/lib/transactions.utils';
 import { RowAlertKey } from '../../../../../components/app/confirm/info/row/constants';
@@ -61,10 +62,12 @@ function getUniqueTokenAddresses(
         actualTokenAddress = tokenAddress || to;
         break;
       case 'increaseAllowance':
+      case 'increaseApproval':
       case 'setApprovalForAll':
         actualTokenAddress = to;
         break;
       default:
+        assertExhaustive(name);
         return;
     }
 
@@ -137,10 +140,12 @@ function extractApprovals(
         }
         break;
       case 'increaseAllowance':
+      case 'increaseApproval':
       case 'setApprovalForAll':
         actualTokenAddress = to;
         break;
       default:
+        assertExhaustive(name);
         return;
     }
 
