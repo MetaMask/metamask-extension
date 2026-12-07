@@ -434,6 +434,11 @@ export type LegacyBackgroundApiServiceRemovePermissionsForAction = {
   handler: LegacyBackgroundApiService['removePermissionsFor'];
 };
 
+export type LegacyBackgroundApiServiceAddPQAccountAction = {
+  type: `LegacyBackgroundApiService:addPQAccount`;
+  handler: LegacyBackgroundApiService['addPQAccount'];
+};
+
 export type LegacyBackgroundApiServiceImportAccountWithStrategyAction = {
   type: `LegacyBackgroundApiService:importAccountWithStrategy`;
   handler: LegacyBackgroundApiService['importAccountWithStrategy'];
@@ -1230,6 +1235,7 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceOnAccountRemovedAction
   | LegacyBackgroundApiServiceRejectPermissionsRequestAction
   | LegacyBackgroundApiServiceRemovePermissionsForAction
+  | LegacyBackgroundApiServiceAddPQAccountAction
   | LegacyBackgroundApiServiceImportAccountWithStrategyAction
   | LegacyBackgroundApiServiceGetAccountsBySnapIdAction
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction

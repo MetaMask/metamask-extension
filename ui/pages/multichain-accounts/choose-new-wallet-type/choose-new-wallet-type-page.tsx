@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   AvatarIcon,
   AvatarIconSeverity,
@@ -58,11 +58,14 @@ import {
   // eslint-disable-next-line import-x/no-restricted-paths
 } from '../../../../app/scripts/lib/snap-keyring/account-watcher-snap';
 import { getSnapRoute } from '../../../helpers/utils/util';
+import { addPQAccount } from '../../../store/actions';
+import type { MetaMaskReduxDispatch } from '../../../store/store';
 import type { WalletTypeOption } from './choose-new-wallet-type-page.types';
 
 export const ChooseNewWalletTypePage = () => {
   const t = useI18nContext();
   const navigate = useNavigate();
+  const dispatch = useDispatch<MetaMaskReduxDispatch>();
   const location = useLocation();
   const { trackEvent, createEventBuilder } = useAnalytics();
 
@@ -189,6 +192,11 @@ export const ChooseNewWalletTypePage = () => {
     navigate(getSnapRoute(ACCOUNT_WATCHER_SNAP_ID));
   }, [trackEvent, createEventBuilder, navigate]);
 
+  const handleAddPQAccount = useCallback(async () => {
+    await dispatch(addPQAccount());
+    navigate(DEFAULT_ROUTE);
+  }, [dispatch, navigate]);
+
   const walletOptions: WalletTypeOption[] = useMemo(
     () => [
       {
@@ -211,6 +219,13 @@ export const ChooseNewWalletTypePage = () => {
         descriptionKey: 'connectAHardwareWalletDescription',
         iconName: IconName.Hardware,
         onClick: handleConnectHardwareWallet,
+      },
+      {
+        id: 'pq-account',
+        titleKey: 'addPQAccount',
+        descriptionKey: 'addPQAccountDescription',
+        iconName: IconName.SecurityKey,
+        onClick: handleAddPQAccount,
       },
       ...(institutionalWalletsEnabled
         ? [
@@ -250,6 +265,7 @@ export const ChooseNewWalletTypePage = () => {
       handleImportWallet,
       handleImportAccount,
       handleConnectHardwareWallet,
+      handleAddPQAccount,
       handleManageInstitutionalWallets,
       handleAddSnapAccount,
       handleAddWatchAccount,

@@ -1373,6 +1373,27 @@ export function importNewAccount(
   };
 }
 
+export function addPQAccount(): ThunkAction<
+  Promise<MetaMaskReduxState['metamask']>,
+  MetaMaskReduxState,
+  unknown,
+  AnyAction
+> {
+  return async (dispatch: MetaMaskReduxDispatch) => {
+    dispatch(showLoadingIndication());
+
+    try {
+      await submitRequestToBackground(
+        'LegacyBackgroundApiService:addPQAccount',
+      );
+    } finally {
+      dispatch(hideLoadingIndication());
+    }
+
+    return await forceUpdateMetamaskState(dispatch);
+  };
+}
+
 export function checkHardwareStatus(
   deviceName: HardwareDeviceNames,
   hdPath: string,

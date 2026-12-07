@@ -1287,6 +1287,12 @@
   "addNfts": {
     "message": "Add NFTs"
   },
+  "addPQAccount": {
+    "message": "Create post-quantum account"
+  },
+  "addPQAccountDescription": {
+    "message": "Experimental ML-DSA smart account (EIP-8141)"
+  },
   "addRpcUrl": {
     "message": "Add RPC URL"
   },

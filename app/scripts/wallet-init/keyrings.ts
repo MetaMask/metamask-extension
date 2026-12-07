@@ -34,6 +34,7 @@ import { LatticeKeyringOffscreen } from '../lib/offscreen-bridge/lattice-offscre
 import { LatticeKeyringV2 } from '../lib/offscreen-bridge/lattice-keyring-v2';
 import { hardwareKeyringBuilderFactory } from '../lib/hardware-keyring-builder-factory';
 import { snapKeyringBuilder } from '../lib/snap-keyring';
+import { PQKeyring } from '../lib/pq-keyring/pq-keyring';
 import {
   RootMessenger,
   RootMessengerActions,
@@ -206,6 +207,8 @@ export function getKeyringBuilders(
   keyrings.push(
     buildMoneyKeyringBuilder(getMoneyKeyringBuilderMessenger(messenger)),
   );
+
+  keyrings.push(keyringBuilderFactory(PQKeyring as unknown as KeyringClass));
 
   // @ts-expect-error: `addAccounts` is missing in `SnapKeyring` type.
   keyrings.push(snapKeyringBuilder(getSnapKeyringBuilderMessenger(messenger)));

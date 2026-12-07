@@ -68,6 +68,7 @@ export function getLegacyBackgroundApiServiceMessenger(
       'KeyringController:importAccountWithStrategy',
       'OnboardingController:getIsSocialLoginFlow',
       'KeyringController:withController',
+      'KeyringController:withKeyring',
       'KeyringController:withKeyringV2',
       'KeyringController:withKeyringV2Unsafe',
       'KeyringController:removeAccount',

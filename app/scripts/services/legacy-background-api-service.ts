@@ -118,6 +118,7 @@ import {
   TransactionControllerWipeTransactionsAction,
   type TransactionMeta,
   type TransactionParams,
+  PQ_KEYRING_TYPE,
 } from '@metamask/transaction-controller';
 import {
   UserOperationControllerAddUserOperationFromTransactionAction,
@@ -542,6 +543,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'getTrezorFeatures',
   'handleDefiReferral',
   'handleDefiReferralOnPermittedAccountsAdded',
+  'addPQAccount',
   'importAccountWithStrategy',
   'importMnemonicToVault',
   'isPublicEndpointUrl',
@@ -2042,6 +2044,43 @@ export class LegacyBackgroundApiService {
         throw error;
       }
     }
+  }
+
+  /**
+   * Create an experimental post-quantum (EIP-8141 frame) account and select it.
+   *
+   * @returns The new account address.
+   */
+  async addPQAccount(): Promise<Hex> {
+    const hasKeyring =
+      this.#messenger.call(
+        'KeyringController:getKeyringsByType',
+        PQ_KEYRING_TYPE,
+      ).length > 0;
+
+    if (!hasKeyring) {
+      await this.#messenger.call(
+        'KeyringController:addNewKeyring',
+        PQ_KEYRING_TYPE,
+      );
+    }
+
+    const [address] = (await this.#messenger.call(
+      'KeyringController:withKeyring',
+      { type: PQ_KEYRING_TYPE },
+      async ({ keyring }) => await keyring.addAccounts(1),
+    )) as Hex[];
+
+    const account = this.#messenger.call(
+      'AccountsController:getAccountByAddress',
+      address,
+    );
+
+    if (account) {
+      this.#messenger.call('AccountsController:setSelectedAccount', account.id);
+    }
+
+    return address;
   }
 
   async importAccountWithStrategy(
