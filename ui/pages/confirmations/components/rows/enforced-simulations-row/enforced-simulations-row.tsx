@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useSelector } from 'react-redux';
 import {
   TransactionContainerType,
   TransactionMeta,
@@ -34,7 +35,7 @@ import { useEnforcedSimulationsEligibility } from '../../../hooks/useEnforcedSim
 import { useTransactionEventFragment } from '../../../hooks/useTransactionEventFragment';
 import { useApprovalResets } from '../../../hooks/useApprovalResets';
 import { getEnforcedSimulationsSlippageBasisPoints } from '../../../../../../shared/lib/transaction/enforced-simulations';
-import { isRevokeApprovalsEnabled as getIsRevokeApprovalsEnabled } from '../../../../../../shared/lib/transaction/revoke-approvals';
+import { selectIsRevokeApprovalsEnabled } from '../../../selectors/feature-flags';
 
 const ADDED_PROTECTION_LEARN_MORE_URL =
   'https://support.metamask.com/manage-crypto/transactions/simulations/';
@@ -47,8 +48,9 @@ export function EnforcedSimulationsRow() {
   const { isEligible, isDefaultEnabled, hasPendingTrustSignals } =
     useEnforcedSimulationsEligibility();
   const { updateTransactionEventFragment } = useTransactionEventFragment();
-  // Dev-only until design defines the user-facing revoke checkbox (CONF-820).
-  const isRevokeApprovalsEnabled = getIsRevokeApprovalsEnabled();
+  // Until design defines the user-facing revoke checkbox (CONF-820), the
+  // revoke is applied whenever the remote flag is on.
+  const isRevokeApprovalsEnabled = useSelector(selectIsRevokeApprovalsEnabled);
   const [isUnavailable, setIsUnavailable] = useState(false);
   const initializationRequestId = useRef(0);
   const currentTransactionIdRef = useRef(transactionId);

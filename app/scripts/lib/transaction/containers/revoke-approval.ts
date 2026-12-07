@@ -4,7 +4,7 @@ import { TransactionControllerInitMessenger } from '../../../wallet-init/messeng
 import {
   ApprovalReset,
   getApprovalResets,
-  isRevokeApprovalsEnabled,
+  getIsRevokeApprovalsEnabled,
 } from '../../../../../shared/lib/transaction/revoke-approvals';
 
 const log = createProjectLogger('revoke-approval');
@@ -19,8 +19,12 @@ export async function revokeApprovals({
   resets: ApprovalReset[];
   updateTransaction: (transaction: TransactionMeta) => void;
 }> {
-  if (!isRevokeApprovalsEnabled()) {
-    log('Skipping - disabled');
+  const remoteFeatureFlagState = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+
+  if (!getIsRevokeApprovalsEnabled(remoteFeatureFlagState)) {
+    log('Skipping - feature flag disabled');
     return { resets: [], updateTransaction: () => undefined };
   }
 
