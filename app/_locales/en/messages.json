@@ -4262,6 +4262,12 @@
   "forbiddenIpfsGateway": {
     "message": "Forbidden IPFS Gateway: Specify a CID gateway"
   },
+  "forceECDSADescription": {
+    "message": "Experimental. Sends a standard transaction signed with this account's original key instead of a post-quantum transaction. The network rejects it if the original key is disabled."
+  },
+  "forceECDSATitle": {
+    "message": "Sign with original key"
+  },
   "forgetDevice": {
     "message": "Forget this device"
   },

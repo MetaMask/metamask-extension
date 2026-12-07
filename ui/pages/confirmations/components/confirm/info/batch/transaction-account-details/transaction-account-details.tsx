@@ -147,7 +147,7 @@ function PostQuantumRows({
   );
 }
 
-function OptionRow({
+export function OptionRow({
   description,
   iconName,
   isSelected,

@@ -178,6 +178,7 @@ export function getLegacyBackgroundApiServiceMessenger(
       'TransactionController:addTransaction',
       'TransactionController:addTransactionBatch',
       'TransactionController:updateSecurityAlertResponse',
+      'TransactionController:updateTransaction',
       'UserOperationController:addUserOperationFromTransaction',
       'UserOperationController:startPollingByNetworkClientId',
       'KeyringController:getKeyringForAccount',

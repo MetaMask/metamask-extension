@@ -635,6 +635,11 @@ export type LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction = {
   handler: LegacyBackgroundApiService['setPQ7702KeyRegistration'];
 };
 
+export type LegacyBackgroundApiServiceSetECDSAForcedAction = {
+  type: `LegacyBackgroundApiService:setECDSAForced`;
+  handler: LegacyBackgroundApiService['setECDSAForced'];
+};
+
 export type LegacyBackgroundApiServiceApplyTransactionContainersExistingAction =
   {
     type: `LegacyBackgroundApiService:applyTransactionContainersExisting`;
@@ -1257,6 +1262,7 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceExportAccountAction
   | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
   | LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction
+  | LegacyBackgroundApiServiceSetECDSAForcedAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
   | LegacyBackgroundApiServiceRejectPendingApprovalAction
   | LegacyBackgroundApiServiceResolvePendingApprovalAction

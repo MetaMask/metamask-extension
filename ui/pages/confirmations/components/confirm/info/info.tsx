@@ -32,6 +32,7 @@ import NFTTokenTransferInfo from './nft-token-transfer/nft-token-transfer';
 import PersonalSignInfo from './personal-sign/personal-sign';
 import SetApprovalForAllInfo from './set-approval-for-all-info/set-approval-for-all-info';
 import ShieldSubscriptionApproveInfo from './shield-subscription-approve/shield-subscription-approve';
+import { ForceECDSARow } from './shared/force-ecdsa-row/force-ecdsa-row';
 import TokenTransferInfo from './token-transfer/token-transfer';
 import TypedSignV1Info from './typed-sign-v1/typed-sign-v1';
 import TypedSignInfo from './typed-sign/typed-sign';
@@ -201,7 +202,12 @@ const Info = () => {
       confirmationType as keyof typeof ConfirmationInfoComponentMap
     ]();
 
-  return <InfoComponent />;
+  return (
+    <>
+      <InfoComponent />
+      <ForceECDSARow />
+    </>
+  );
 };
 
 export default Info;

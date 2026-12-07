@@ -122,6 +122,7 @@ import {
   TransactionControllerUnapprovedTransactionAddedEvent,
   TransactionControllerUpdateEditableParamsAction,
   TransactionControllerUpdateSecurityAlertResponseAction,
+  TransactionControllerUpdateTransactionAction,
   TransactionControllerWipeTransactionsAction,
   type TransactionMeta,
   type TransactionParams,
@@ -509,6 +510,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'addTransactionAndWaitForPublish',
   'applyTransactionContainersExisting',
   'setPQ7702KeyRegistration',
+  'setECDSAForced',
   'attemptLedgerTransportCreation',
   'backupUserData',
   'captureTestError',
@@ -785,6 +787,7 @@ type AllowedActions =
   | TransactionControllerIsAtomicBatchSupportedAction
   | TransactionControllerUpdateEditableParamsAction
   | TransactionControllerUpdateSecurityAlertResponseAction
+  | TransactionControllerUpdateTransactionAction
   | TransactionControllerWipeTransactionsAction
   | UserOperationControllerAddUserOperationFromTransactionAction
   | UserOperationControllerStartPollingByNetworkClientIdAction;
@@ -2931,6 +2934,32 @@ export class LegacyBackgroundApiService {
   }
 
   /**
+   * EXPERIMENTAL. Sets whether an unapproved transaction is signed with the
+   * account's ECDSA key as a standard transaction, even if the account would
+   * otherwise send a post-quantum frame transaction.
+   *
+   * @param transactionId - The ID of the transaction.
+   * @param enabled - Whether to force ECDSA signing.
+   */
+  async setECDSAForced(transactionId: string, enabled: boolean): Promise<void> {
+    const { transactions } = this.#messenger.call(
+      'TransactionController:getState',
+    );
+
+    const transactionMeta = transactions.find((tx) => tx.id === transactionId);
+
+    if (!transactionMeta) {
+      throw new Error(`Transaction with ID ${transactionId} not found.`);
+    }
+
+    this.#messenger.call(
+      'TransactionController:updateTransaction',
+      { ...transactionMeta, isECDSAForced: enabled },
+      'LegacyBackgroundApiService#setECDSAForced',
+    );
+  }
+
+  /**
    * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
    * DeleGator also registers the account's post-quantum key, derived from the
    * SRP, so that later transactions are sent as post-quantum frame
@@ -3022,8 +3051,8 @@ export class LegacyBackgroundApiService {
     const { enforcedSimulationsSlippage, updateTransaction } =
       await applyTransactionContainers({
         isApproved: false,
-        messenger: this
-          .#messenger as unknown as TransactionControllerInitMessenger,
+        messenger:
+          this.#messenger as unknown as TransactionControllerInitMessenger,
         transactionMeta,
         types: containerTypes,
       });

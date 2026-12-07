@@ -2286,7 +2286,7 @@ export function deleteExpiredNotifications(): ThunkAction<
 
         return Boolean(
           notification.readDate &&
-            new Date(notification.readDate) < expirationTime,
+          new Date(notification.readDate) < expirationTime,
         );
       })
       .map(({ id }) => id);
@@ -7911,6 +7911,21 @@ export async function setPQ7702KeyRegistration(
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:setPQ7702KeyRegistration',
     [transactionId, enabled, disableECDSA],
+  );
+}
+
+/**
+ * EXPERIMENTAL. Sets whether a transaction is signed with the account's ECDSA
+ * key, even if the account would otherwise send a post-quantum frame
+ * transaction.
+ *
+ * @param transactionId - The ID of the transaction.
+ * @param enabled - Whether to force ECDSA signing.
+ */
+export async function setECDSAForced(transactionId: string, enabled: boolean) {
+  return await submitRequestToBackground(
+    'LegacyBackgroundApiService:setECDSAForced',
+    [transactionId, enabled],
   );
 }
 
