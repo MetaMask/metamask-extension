@@ -3180,33 +3180,29 @@ export default class MetamaskController extends EventEmitter {
       });
     }
 
-    const tabId = sender.tab?.id;
-    const { frameId } = sender;
+    const { frameId, tab } = sender;
+    const tabId = tab?.id;
 
-    let mainFrameOrigin = origin;
-    if (sender.tab?.url) {
-      // If sender origin is an iframe, then get the top-level frame's origin
-      mainFrameOrigin = new URL(sender.tab.url).origin;
-    }
+    // If sender origin is an iframe, then get the top-level frame's origin
+    const mainFrameOrigin = tab?.url ? new URL(tab.url).origin : origin;
 
-    const { eip1193: eip1193Engine, caip: caipEngine } =
-      this.wallet.connectProviderRpc({
-        origin,
-        subjectType: inputSubjectType,
-        stream: connectionStream,
-        rpcOptions: {
-          createEngines: ({ api }) =>
-            this.createEngines({
-              api,
-              origin,
-              sender,
-              subjectType: inputSubjectType,
-              tabId,
-              frameId,
-              mainFrameOrigin,
-            }),
-        },
-      });
+    const { eip1193Engine, caipEngine } = this.wallet.connectProviderRpc({
+      origin,
+      subjectType: inputSubjectType,
+      stream: connectionStream,
+      rpcOptions: {
+        createEngines: ({ api }) =>
+          this.createEngines({
+            api,
+            origin,
+            sender,
+            subjectType: inputSubjectType,
+            tabId,
+            frameId,
+            mainFrameOrigin,
+          }),
+      },
+    });
 
     const eip1193ConnectionId = this.addConnection(origin, {
       tabId,
