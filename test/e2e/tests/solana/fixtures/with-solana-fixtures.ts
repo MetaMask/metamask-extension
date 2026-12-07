@@ -22,10 +22,10 @@ import {
 } from '../common-solana';
 import { proxySolanaBlockchainCalls } from '../mocks/local-solana-node-mocks';
 import { buildSolanaPositiveBalanceFixture } from '../unified-solana-assets';
-import {
-  buildSplTokenGenesisAccounts,
-  type SolanaFixtureToken,
-  type SolanaFixtureTokenBalance,
+import { buildSplTokenGenesisAccounts } from './spl-token-genesis';
+import type {
+  SolanaFixtureToken,
+  SolanaFixtureTokenBalance,
 } from './spl-tokens';
 
 type WithFixturesOptions = Parameters<typeof withFixtures>[0];
