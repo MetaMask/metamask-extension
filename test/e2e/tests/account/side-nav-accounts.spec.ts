@@ -19,7 +19,7 @@ const WIDE_LAYOUT_MANIFEST_FLAGS = {
 };
 
 describe('Side nav accounts - wide layout', function (this: Suite) {
-  it('opens the account list from the manage button', async function () {
+  it('opens the account list in manage mode from the manage button', async function () {
     await withFixtures(
       {
         fixtures: new FixtureBuilderV2().build(),
@@ -32,7 +32,7 @@ describe('Side nav accounts - wide layout', function (this: Suite) {
 
         await new SideNavAccounts(driver).clickManageAccounts();
 
-        await new AccountListPage(driver).checkPageIsLoaded();
+        await new AccountListPage(driver).checkManageAccountsModeIsDisplayed();
       },
     );
   });
