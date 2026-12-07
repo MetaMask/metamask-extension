@@ -106,13 +106,15 @@ describe('NestedTransaction', () => {
     expect(getByText('GoerliETH')).toBeInTheDocument();
   });
 
-  it('does not render amount when value is zero', () => {
-    const { queryByText } = render({
-      nestedTransactions: [{ ...BATCH_TRANSACTION_PARAMS_MOCK, value: '0x0' }],
-    });
+  for (const value of ['0x0', '0x00', '0x'] as const) {
+    it(`does not render amount when value is ${value}`, () => {
+      const { queryByText } = render({
+        nestedTransactions: [{ ...BATCH_TRANSACTION_PARAMS_MOCK, value }],
+      });
 
-    expect(queryByText(messages.amount.message)).not.toBeInTheDocument();
-  });
+      expect(queryByText(messages.amount.message)).not.toBeInTheDocument();
+    });
+  }
 
   it('renders transaction data', () => {
     const { getByText } = render({
