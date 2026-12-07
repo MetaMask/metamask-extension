@@ -72,9 +72,6 @@
   "autoLockTimeLimit": {
     "message": "Brojač za automatsko odjavljivanje (minute)"
   },
-  "average": {
-    "message": "Prosječno"
-  },
   "back": {
     "message": "Natrag"
   },

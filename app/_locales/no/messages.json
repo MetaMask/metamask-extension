@@ -72,9 +72,6 @@
   "autoLockTimeLimit": {
     "message": "Timer for automatisk utlogging (minutter) "
   },
-  "average": {
-    "message": "Gjennomsnitt"
-  },
   "back": {
     "message": "Tilbake"
   },

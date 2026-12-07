@@ -72,9 +72,6 @@
   "autoLockTimeLimit": {
     "message": "Automatikus kijelentkezés időzítő (perc)"
   },
-  "average": {
-    "message": "Átlag"
-  },
   "back": {
     "message": "Vissza"
   },

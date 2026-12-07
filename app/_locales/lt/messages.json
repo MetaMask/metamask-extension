@@ -72,9 +72,6 @@
   "autoLockTimeLimit": {
     "message": "Automatinio atjungimo laikmatis (minutės)"
   },
-  "average": {
-    "message": "Vidurkis"
-  },
   "back": {
     "message": "Grįžti"
   },

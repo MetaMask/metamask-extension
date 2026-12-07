@@ -72,9 +72,6 @@
   "autoLockTimeLimit": {
     "message": "Czas automatycznego wylogowania (w minutach)"
   },
-  "average": {
-    "message": "Średnia"
-  },
   "back": {
     "message": "Wstecz"
   },
