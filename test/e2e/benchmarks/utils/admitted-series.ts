@@ -22,10 +22,12 @@ export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
   { series: 'startupStandardHome.load', deltaBlockMs: 96.37 },
   { series: 'startupStandardHome.heroPainted', deltaBlockMs: 119.27 },
 
-  // Asset details: the price chart step and its long-task total, measured from
-  // the click.
+  // Asset details: the price chart step, its long-task total and its total
+  // blocking time, measured from the click. Total blocking time caught 7 of 7
+  // holds at 20 pairs per outcome with an 86 ms hold.
   { series: 'assetDetails.assetClickToPriceChart', deltaBlockMs: 36.055 },
   { series: 'assetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
+  { series: 'assetDetails.tbt', deltaBlockMs: 33 },
 
   // Bridge total blocking time and add account. Each caught 7 of 7 holds at 20
   // pairs per outcome (add account at a 100 ms hold) and missed at 10.
