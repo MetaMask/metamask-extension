@@ -5,11 +5,13 @@ name: Performance test on PR comment
 # build with the build of the main commit the PR last merged, using the same
 # paired jobs and thresholds as the main performance detector, and writes the
 # result on the PR in a new comment at the bottom, collapsing the earlier ones.
-# It is not a merge gate and never posts to Slack. Only built zips are run,
-# never PR code. See .github/scripts/main-detector/README.md.
+# It is not a merge gate and never posts to Slack. It never checks out PR
+# source, but the PR's built extension does run in a browser on the runner, so
+# only a commenter with write access, on a branch of this repository, can
+# start it. See .github/scripts/main-detector/README.md.
 
 on:
-  issue_comment: # zizmor: ignore[dangerous-triggers] Reads PR metadata through the API and runs built zips; never checks out or runs PR code.
+  issue_comment: # zizmor: ignore[dangerous-triggers] Never checks out PR source; only a writer on a same-repo branch can run its built zips in a browser (see header).
     types: [created]
 
 run-name: ${{ format('PR performance test (#{0})', github.event.issue.number) }}
@@ -18,11 +20,13 @@ permissions: {}
 
 jobs:
   gate:
-    # Only a pull request comment that starts with the command gets a runner.
+    # Only a pull request comment that starts with the command, from someone
+    # in the organization, gets a runner. The script checks write access.
     if: >-
       ${{
         github.event.issue.pull_request &&
-        startsWith(github.event.comment.body, '@metamaskbot performance-test')
+        startsWith(github.event.comment.body, '@metamaskbot performance-test') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

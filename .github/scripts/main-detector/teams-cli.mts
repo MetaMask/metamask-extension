@@ -26,10 +26,13 @@ const ghList = (path: string, jq: string) =>
   JSON.parse(ghApi(path, { jq })) as string[];
 
 function labelsInRange(baseSha: string, headSha: string): string[] {
-  const shas = ghList(
+  // Paginated, so a range of more than 100 commits is not cut short.
+  const shas = ghApi(
     `repos/${REPOSITORY}/compare/${baseSha}...${headSha}?per_page=100`,
-    '[.commits[].sha]',
-  );
+    { paginate: true, jq: '.commits[].sha' },
+  )
+    .split('\n')
+    .filter(Boolean);
   return shas.flatMap((sha) =>
     ghList(`repos/${REPOSITORY}/commits/${sha}/pulls`, '[.[].labels[].name]'),
   );

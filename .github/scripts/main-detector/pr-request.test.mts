@@ -1,5 +1,5 @@
 import {
-  DAILY_LIMIT,
+  RUNNING_STALE_MINUTES,
   canRun,
   decideRequest,
   formatMarker,
@@ -15,8 +15,6 @@ const marker = (overrides: Partial<Marker> = {}): Marker => ({
   head,
   base,
   status: 'done',
-  day: '2026-12-04',
-  count: 1,
   ...overrides,
 });
 
@@ -26,7 +24,6 @@ const facts = (overrides: Partial<RequestFacts> = {}): RequestFacts => ({
   open: true,
   head,
   base,
-  today: '2026-12-04',
   ...overrides,
 });
 
@@ -64,70 +61,87 @@ describe('marker', () => {
 
   it('ignores a marker with a bad SHA', () => {
     expect(
-      parseMarker(
-        '<!-- performance-test head=abc base=abc status=done day=2026-12-04 count=1 -->',
-      ),
+      parseMarker('<!-- performance-test head=abc base=abc status=done -->'),
     ).toBeUndefined();
   });
 });
 
 describe('decideRequest', () => {
-  it('runs a first request and counts it', () => {
-    expect(decideRequest(facts())).toStrictEqual({ run: true, count: 1 });
+  it('runs a first request', () => {
+    expect(decideRequest(facts())).toStrictEqual({ run: true });
   });
 
-  it('refuses without write access, with a reply', () => {
-    expect(decideRequest(facts({ permission: 'read' }))).toMatchObject({
+  it('refuses without write access, and does not reply', () => {
+    expect(decideRequest(facts({ permission: 'read' }))).toStrictEqual({
       run: false,
-      reply: expect.stringContaining('write access'),
+      kind: 'refused',
     });
   });
 
-  it('refuses a pull request from a fork', () => {
+  it('refuses a pull request from a fork, with a reply', () => {
     expect(decideRequest(facts({ sameRepo: false }))).toMatchObject({
       run: false,
+      kind: 'refused',
       reply: expect.stringContaining('forks'),
     });
   });
 
-  it('refuses a closed pull request', () => {
+  it('refuses a closed pull request, with a reply', () => {
     expect(decideRequest(facts({ open: false }))).toMatchObject({
       run: false,
+      kind: 'refused',
+      reply: expect.stringContaining('not open'),
     });
   });
 
-  it('skips silently when the same head and base were already measured', () => {
+  it('treats the same head and base that were already measured as a duplicate', () => {
     expect(decideRequest(facts({ existing: marker() }))).toStrictEqual({
       run: false,
+      kind: 'duplicate',
     });
   });
 
-  it('runs again for a new head and keeps counting today', () => {
+  it('runs again for a new head', () => {
     expect(
       decideRequest(facts({ existing: marker({ head: 'c'.repeat(40) }) })),
-    ).toStrictEqual({ run: true, count: 2 });
+    ).toStrictEqual({ run: true });
   });
 
-  it('measures the same head again while the first run is not done', () => {
+  it('treats the same head as a duplicate while its run is still going', () => {
     expect(
-      decideRequest(facts({ existing: marker({ status: 'running' }) })),
-    ).toStrictEqual({ run: true, count: 2 });
+      decideRequest(
+        facts({
+          existing: marker({ status: 'running' }),
+          existingAgeMinutes: RUNNING_STALE_MINUTES - 1,
+        }),
+      ),
+    ).toStrictEqual({ run: false, kind: 'duplicate' });
+  });
+
+  it('measures again when the running comment is stale or its age is unknown', () => {
+    const existing = marker({ status: 'running' });
+    expect(
+      decideRequest(
+        facts({ existing, existingAgeMinutes: RUNNING_STALE_MINUTES }),
+      ),
+    ).toStrictEqual({ run: true });
+    expect(decideRequest(facts({ existing }))).toStrictEqual({ run: true });
+  });
+
+  it('measures a new head while another head is running', () => {
+    expect(
+      decideRequest(
+        facts({
+          existing: marker({ status: 'running', head: 'c'.repeat(40) }),
+          existingAgeMinutes: 1,
+        }),
+      ),
+    ).toStrictEqual({ run: true });
   });
 
   it('measures again after a request that had no result', () => {
     expect(
       decideRequest(facts({ existing: marker({ status: 'failed' }) })),
-    ).toStrictEqual({ run: true, count: 2 });
-  });
-
-  it('stops at the daily limit and starts over the next day', () => {
-    const full = marker({ head: 'c'.repeat(40), count: DAILY_LIMIT });
-    expect(decideRequest(facts({ existing: full }))).toMatchObject({
-      run: false,
-      reply: expect.stringContaining('Try again tomorrow'),
-    });
-    expect(
-      decideRequest(facts({ existing: full, today: '2026-12-05' })),
-    ).toStrictEqual({ run: true, count: 1 });
+    ).toStrictEqual({ run: true });
   });
 });

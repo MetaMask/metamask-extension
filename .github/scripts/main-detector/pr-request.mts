@@ -6,8 +6,9 @@
 
 export const COMMAND = '@metamaskbot performance-test';
 
-// Requests per pull request per day; each one is about 20 measurement jobs.
-export const DAILY_LIMIT = 5;
+// A run that has not reported after this long is taken to be dead (cancelled
+// or lost), so asking again starts a new one instead of repeating the old one.
+export const RUNNING_STALE_MINUTES = 120;
 
 const MARKER_START = '<!-- performance-test ';
 
@@ -16,9 +17,6 @@ export type Marker = {
   base: string;
   // failed: no result (no build yet, or the run broke), so asking again is fine.
   status: 'running' | 'done' | 'failed';
-  // UTC date of the first request counted in `count`.
-  day: string;
-  count: number;
 };
 
 export const isCommand = (body: string): boolean =>
@@ -29,12 +27,12 @@ export const canRun = (permission: string): boolean =>
   ['admin', 'maintain', 'write'].includes(permission);
 
 export function formatMarker(marker: Marker): string {
-  return `${MARKER_START}head=${marker.head} base=${marker.base} status=${marker.status} day=${marker.day} count=${marker.count} -->`;
+  return `${MARKER_START}head=${marker.head} base=${marker.base} status=${marker.status} -->`;
 }
 
 export function parseMarker(body: string): Marker | undefined {
   const match =
-    /<!-- performance-test head=([0-9a-f]{40}) base=([0-9a-f]{40}) status=(running|done|failed) day=(\d{4}-\d{2}-\d{2}) count=(\d+) -->/u.exec(
+    /<!-- performance-test head=([0-9a-f]{40}) base=([0-9a-f]{40}) status=(running|done|failed) -->/u.exec(
       body,
     );
   if (!match) {
@@ -44,8 +42,6 @@ export function parseMarker(body: string): Marker | undefined {
     head: match[1],
     base: match[2],
     status: match[3] as Marker['status'],
-    day: match[4],
-    count: Number(match[5]),
   };
 }
 
@@ -58,46 +54,45 @@ export type RequestFacts = {
   base: string;
   // The marker of the bot's earlier comment on this pull request, if any.
   existing?: Marker;
-  today: string;
+  // Minutes since that comment was created.
+  existingAgeMinutes?: number;
 };
 
 export type RequestDecision =
-  | { run: true; count: number }
-  | { run: false; reply?: string };
+  | { run: true }
+  // The result is, or soon will be, in the comment above.
+  | { run: false; kind: 'duplicate' }
+  // A reply is only for someone who may run the test, so a stranger gets none.
+  | { run: false; kind: 'refused'; reply?: string };
 
 export function decideRequest(facts: RequestFacts): RequestDecision {
   const { existing } = facts;
   if (!canRun(facts.permission)) {
-    return {
-      run: false,
-      reply:
-        'Only people with write access to this repository can run the performance test.',
-    };
+    return { run: false, kind: 'refused' };
   }
   if (!facts.sameRepo) {
     return {
       run: false,
+      kind: 'refused',
       reply:
         'The performance test only runs for pull requests from branches of this repository, not from forks.',
     };
   }
   if (!facts.open) {
-    return { run: false, reply: 'This pull request is not open.' };
-  }
-  // The result is already in the comment above; a second run would repeat it.
-  if (
-    existing?.status === 'done' &&
-    existing.head === facts.head &&
-    existing.base === facts.base
-  ) {
-    return { run: false };
-  }
-  const countedToday = existing?.day === facts.today ? existing.count : 0;
-  if (countedToday >= DAILY_LIMIT) {
     return {
       run: false,
-      reply: `This pull request already had ${DAILY_LIMIT} performance tests today (UTC). Try again tomorrow.`,
+      kind: 'refused',
+      reply: 'This pull request is not open.',
     };
   }
-  return { run: true, count: countedToday + 1 };
+  // A second run of the same commits would repeat the first, finished or not.
+  const sameCommits =
+    existing?.head === facts.head && existing.base === facts.base;
+  const stillRunning =
+    existing?.status === 'running' &&
+    (facts.existingAgeMinutes ?? Infinity) < RUNNING_STALE_MINUTES;
+  if (sameCommits && (existing?.status === 'done' || stillRunning)) {
+    return { run: false, kind: 'duplicate' };
+  }
+  return { run: true };
 }

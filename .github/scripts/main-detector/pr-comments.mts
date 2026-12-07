@@ -9,7 +9,12 @@ import { COMMAND, isCommand } from './pr-request.mts';
 // updated, so a pasted marker in someone else's comment is never overwritten.
 const BOT = 'github-actions[bot]';
 
-export type PrComment = { id: number; nodeId: string; body: string };
+export type PrComment = {
+  id: number;
+  nodeId: string;
+  body: string;
+  createdAt: string;
+};
 
 function listComments(
   repository: string,
@@ -18,7 +23,7 @@ function listComments(
 ): PrComment[] {
   const text = ghApi(`repos/${repository}/issues/${pr}/comments?per_page=100`, {
     paginate: true,
-    jq: `.[] | select(${select}) | {id, nodeId: .node_id, body}`,
+    jq: `.[] | select(${select}) | {id, nodeId: .node_id, body, createdAt: .created_at}`,
   });
   return text
     .split('\n')
@@ -50,20 +55,24 @@ export function findBotComment(
  * @param repository - owner/name.
  * @param pr - Pull request number.
  * @param beforeId - Only comments with a smaller id, so the current request is left alone.
+ * @param afterId - Only comments with a larger id; the earlier ones were collapsed by an earlier request.
  * @returns Earlier comments, by anyone, whose whole text is the command.
  */
 export function findRequestComments(
   repository: string,
   pr: string,
   beforeId: number,
+  afterId = 0,
 ): PrComment[] {
-  if (!Number.isSafeInteger(beforeId)) {
-    throw new Error(`Invalid comment id: ${beforeId}`);
+  for (const id of [beforeId, afterId]) {
+    if (!Number.isSafeInteger(id)) {
+      throw new Error(`Invalid comment id: ${id}`);
+    }
   }
   return listComments(
     repository,
     pr,
-    `.id < ${beforeId} and (.body | startswith("${COMMAND}"))`,
+    `.id < ${beforeId} and .id > ${afterId} and (.body | startswith("${COMMAND}"))`,
   ).filter(({ body }) => isCommand(body));
 }
 

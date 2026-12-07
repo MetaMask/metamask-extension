@@ -1,4 +1,4 @@
-import { buildPullRequestComment, toMarkdown } from './comment.mts';
+import { buildPullRequestComment, explain, toMarkdown } from './comment.mts';
 import { parseMarker } from './pr-request.mts';
 import {
   BREAKDOWN_METRICS,
@@ -62,7 +62,7 @@ const build = (
   buildPullRequestComment({
     repository: 'MetaMask/metamask-extension',
     runUrl: 'https://github.com/MetaMask/metamask-extension/actions/runs/1',
-    marker: { head, base, day: '2026-12-04', count: 1 },
+    marker: { head, base },
     result: {
       plan: {
         headSha: head,
@@ -97,8 +97,6 @@ describe('buildPullRequestComment', () => {
       head,
       base,
       status: 'done',
-      day: '2026-12-04',
-      count: 1,
     });
   });
 
@@ -125,11 +123,10 @@ describe('buildPullRequestComment', () => {
     expect(faster).toContain('still measures the same thing');
   });
 
-  it('tags no team and posts no Slack link', () => {
+  it('tags no team', () => {
     const text = build([finding({ level: 'loud' })]);
 
     expect(text).not.toContain('subteam');
-    expect(text).not.toContain('slack');
   });
 
   it('keeps the commit subject out of the Markdown', () => {
@@ -140,11 +137,32 @@ describe('buildPullRequestComment', () => {
     expect(text).toContain("`fix: 'x' @org/team [a](https://evil.test)`");
   });
 
+  it('does not let a subject that looks like the result line leak into the details', () => {
+    const text = build([], {
+      subject: 'wip **Result: @org/team [a](https://evil.test)',
+    });
+    const outsideCodeSpan = text.replace(/`[^`\n]*`/gu, '');
+
+    expect(outsideCodeSpan).not.toContain('evil.test');
+    expect(outsideCodeSpan).not.toContain('@org/team');
+    const details = text.slice(text.indexOf('<details>'));
+    expect(details).toContain('**Result:');
+    expect(details).not.toContain('evil.test');
+  });
+
+  it('names the base branch, not main, so a pull request into another branch reads right', () => {
+    const text = build([]);
+
+    expect(text).toContain(
+      'the base branch commit this pull request last merged',
+    );
+  });
+
   it('explains a base that is older than the merge base', () => {
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
-      marker: { head, base: 'c'.repeat(40), day: '2026-12-04', count: 1 },
+      marker: { head, base: 'c'.repeat(40) },
       result: {
         plan: {
           headSha: head,
@@ -168,7 +186,7 @@ describe('buildPullRequestComment', () => {
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
-      marker: { head, base, day: '2026-12-04', count: 1 },
+      marker: { head, base },
       result: {
         plan: {
           headSha: head,
@@ -199,11 +217,40 @@ describe('buildPullRequestComment', () => {
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
-      marker: { head, base, day: '2026-12-04', count: 1 },
+      marker: { head, base },
       note: 'No build for the head yet.',
     });
 
     expect(text).toContain('No build for the head yet.');
     expect(parseMarker(text)?.status).toBe('failed');
+  });
+});
+
+describe('explain', () => {
+  it('treats identical builds as a final answer', () => {
+    expect(explain('identical').outcome).toMatchObject({
+      title: 'no change (identical builds)',
+      final: true,
+    });
+  });
+
+  it('lets a missing build or base be asked for again', () => {
+    expect(explain('no-build').outcome).toMatchObject({
+      title: 'no build yet',
+      final: false,
+    });
+    expect(explain('no-base').outcome).toMatchObject({
+      title: 'no base build',
+      final: false,
+    });
+  });
+
+  it('reports a failed run when the plan gave no reason', () => {
+    for (const verdict of [undefined, '']) {
+      expect(explain(verdict).outcome).toMatchObject({
+        title: 'the run failed',
+        final: false,
+      });
+    }
   });
 });

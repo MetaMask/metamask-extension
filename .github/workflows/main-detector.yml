@@ -99,6 +99,8 @@ jobs:
     outputs:
       proceed: ${{ steps.quick.outputs.proceed || steps.plan.outputs.proceed }}
       plan: ${{ steps.plan.outputs.plan }}
+      # Why nothing was measured, for the pull request comment: identical, no-build or no-base.
+      verdict: ${{ steps.plan.outputs.verdict }}
     steps:
       # Needs no checkout, so an unchanged commit finishes before any setup.
       # Canary and aa runs skip it and take the full path below.
@@ -110,12 +112,19 @@ jobs:
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
           BASE: ${{ inputs.base_sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         with:
           script: |
             const { owner, repo } = context.repo;
             const input = process.env.HEAD_INPUT;
-            if (input && !/^[0-9a-f]{40}$/u.test(input)) {
-              core.setFailed('head_sha must be a full 40-character commit SHA');
+            for (const [name, value] of [['head_sha', input], ['base_sha', process.env.BASE]]) {
+              if (value && !/^[0-9a-f]{40}$/u.test(value)) {
+                core.setFailed(`${name} must be a full 40-character commit SHA`);
+                return;
+              }
+            }
+            if (process.env.PR_NUMBER && !(input && process.env.BASE)) {
+              core.setFailed('pr_number needs head_sha and base_sha');
               return;
             }
             const { data: commit } = await github.rest.repos.getCommit({
@@ -258,6 +267,7 @@ jobs:
             summary "Head \`${head:0:10}\`: **could not measure** ($status). No build for the head, or none for any of its recent ancestors."
             printf '{"headSha":"%s","label":"could not measure (%s)"}\n' "$head" "$status" > unmeasured.json
             echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "verdict=$status" >> "$GITHUB_OUTPUT"
             # A successful Main run always leaves a build, so a missing one
             # means the lookup is broken; fail so the heartbeat reports it. A pull
             # request head can simply have no build yet, which its comment explains.
@@ -290,6 +300,7 @@ jobs:
               summary "Head \`${head:0:10}\` builds the same as base \`${base:0:10}\`: **no change**, no jobs run."
               printf '{"headSha":"%s","label":"no change (identical builds)"}\n' "$head" > skip.json
               echo "proceed=false" >> "$GITHUB_OUTPUT"
+              echo "verdict=identical" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
@@ -477,6 +488,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          # Unset means #metamask-performance on the real repository and no post on a fork.
+          SLACK_CHANNEL: ${{ vars.SLACK_MAIN_DETECTOR_CHANNEL }}
           DETECTOR_TEAMS: ${{ steps.teams.outputs.teams }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -492,18 +505,8 @@ jobs:
             exit 1
           fi
 
-      # Last, so it also runs after a failure above.
-      # The earlier jobs leave one of these, or none when they broke. The result is read from this job's own file: an artifact uploaded seconds ago may not be listed yet.
-      - name: Download the verdict
-        if: ${{ always() && inputs.pr_number != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for name in skip unmeasured; do
-            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-              --name "detector-$name" --dir "verdict/$name" 2> /dev/null || true
-          done
-
+      # Last, so it also runs after a failure above. With no result.json, the
+      # verdict from the plan job says why; with neither, the run failed.
       - name: Write the comment
         if: ${{ always() && inputs.pr_number != '' }}
         env:
@@ -511,10 +514,9 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number }}
           HEAD_SHA: ${{ inputs.head_sha }}
           BASE_SHA: ${{ inputs.base_sha }}
+          VERDICT: ${{ needs.plan.outputs.verdict }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node .github/scripts/main-detector/comment-cli.mts --post \
             --pr "$PR_NUMBER" --head "$HEAD_SHA" --base "$BASE_SHA" --run-url "$RUN_URL" \
-            --result result.json \
-            --skip verdict/skip/skip.json \
-            --unmeasured verdict/unmeasured/unmeasured.json
+            --result result.json --verdict "$VERDICT"

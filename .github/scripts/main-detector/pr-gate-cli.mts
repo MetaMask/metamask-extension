@@ -17,8 +17,10 @@ import {
   findRequestComments,
   postComment,
   react,
+  type PrComment,
 } from './pr-comments.mts';
 import {
+  RUNNING_STALE_MINUTES,
   decideRequest,
   formatMarker,
   isCommand,
@@ -77,35 +79,38 @@ async function main(): Promise<void> {
   ).trim();
   const pull = JSON.parse(
     ghApi(`repos/${repository}/pulls/${pr}`, {
-      jq: '{state, head: .head.sha, headRepo: .head.repo.full_name, baseRef: .base.ref}',
+      jq: '{state, head: .head.sha, headRepo: .head.repo.full_name, baseRef: .base.ref, baseSha: .base.sha}',
     }),
   );
   const mergeBase = ghApi(
-    `repos/${repository}/compare/${pull.baseRef}...${pull.head}`,
+    `repos/${repository}/compare/${pull.baseSha}...${pull.head}`,
     {
       jq: '.merge_base_commit.sha',
     },
   ).trim();
 
   const existing = findBotComment(repository, pr);
-  const today = new Date().toISOString().slice(0, 10);
+  const existingMarker = existing ? parseMarker(existing.body) : undefined;
+  const existingAgeMinutes = existing
+    ? (Date.now() - Date.parse(existing.createdAt)) / 60000
+    : undefined;
   const decision = decideRequest({
     permission,
     sameRepo: pull.headRepo === repository,
     open: pull.state === 'open',
     head: pull.head,
     base: mergeBase,
-    existing: existing ? parseMarker(existing.body) : undefined,
-    today,
+    existing: existingMarker,
+    existingAgeMinutes,
   });
 
   if (!decision.run) {
-    if (decision.reply) {
+    if (decision.kind === 'refused' && decision.reply) {
       postComment(repository, pr, decision.reply);
-      tryReact('confused');
-    } else {
-      // Already measured: the result is in the comment above, so hide this request.
-      tryReact('+1');
+    }
+    tryReact(decision.kind === 'refused' ? 'confused' : '+1');
+    if (decision.kind === 'duplicate') {
+      // The result is, or soon will be, in the comment above, so hide this request.
       try {
         collapseComment(
           ghApi(`repos/${repository}/issues/comments/${commentId}`, {
@@ -120,6 +125,28 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Found before the new comment is posted, so a failed lookup cannot leave a
+  // "running" comment with no run behind it. Requests before the previous
+  // comment were collapsed when it was posted. A comment whose run is still
+  // going stays visible, because that run is about to write its result there.
+  const runStillGoing =
+    existingMarker?.status === 'running' &&
+    (existingAgeMinutes ?? Infinity) < RUNNING_STALE_MINUTES;
+  let earlier: PrComment[] = [];
+  try {
+    earlier = [
+      ...(existing && !runStillGoing ? [existing] : []),
+      ...findRequestComments(
+        repository,
+        pr,
+        Number(commentId),
+        existing?.id ?? 0,
+      ),
+    ];
+  } catch (error) {
+    console.log(`::warning::Could not list the earlier comments: ${error}`);
+  }
+
   // A new comment at the bottom, so it is seen; the report job edits it into the result.
   postComment(
     repository,
@@ -129,19 +156,12 @@ async function main(): Promise<void> {
         head: pull.head,
         base: mergeBase,
         status: 'running',
-        day: today,
-        count: decision.count,
       }),
       '## :hourglass_flowing_sand: Performance test running',
       '',
       `Measuring head \`${pull.head.slice(0, 7)}\` against \`${mergeBase.slice(0, 7)}\`, the \`${pull.baseRef}\` commit this pull request last merged. [View CI run](${values['run-url']})`,
     ].join('\n'),
   );
-  // The previous result and the earlier requests, so only the newest pair shows.
-  const earlier = [
-    ...(existing ? [existing] : []),
-    ...findRequestComments(repository, pr, Number(commentId)),
-  ];
   for (const comment of earlier) {
     try {
       collapseComment(comment.nodeId);

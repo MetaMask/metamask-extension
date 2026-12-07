@@ -111,6 +111,45 @@ function verdictTable(result: ResultFile): string {
 }
 
 /**
+ * @param verdict - The plan job's reason for measuring nothing; empty when it
+ * decided nothing, which means the run failed.
+ */
+export function explain(
+  verdict: string | undefined,
+): Pick<CommentInput, 'outcome' | 'note'> {
+  if (verdict === 'identical') {
+    return {
+      outcome: {
+        icon: ':white_check_mark:',
+        title: 'no change (identical builds)',
+        final: true,
+      },
+      note: 'The head builds the same as the base, so no jobs ran and there is nothing to compare.',
+    };
+  }
+  if (verdict === 'no-base') {
+    return {
+      outcome: {
+        icon: ':grey_question:',
+        title: 'no base build',
+        final: false,
+      },
+      note: 'No build was found for the base commit or any recent commit before it, so there is nothing to compare with.',
+    };
+  }
+  if (verdict === 'no-build') {
+    return {
+      outcome: { icon: ':grey_question:', title: 'no build yet', final: false },
+      note: 'No build was found for the pull request head. The `Main` workflow has to finish building this commit first; ask again after its run has finished.',
+    };
+  }
+  return {
+    outcome: { icon: ':x:', title: 'the run failed', final: false },
+    note: 'The run did not produce a result. The CI run below has the details.',
+  };
+}
+
+/**
  * The Markdown of the pull request comment, in the shape of the Slack message.
  * Everything between the marker and the footer is replaced on each request.
  *
@@ -149,8 +188,8 @@ export function buildPullRequestComment(input: CommentInput): string {
   const status = unmeasured.length > 0 ? 'failed' : 'done';
   const baseNote =
     plan.baseSha === base
-      ? 'the `main` commit this pull request last merged'
-      : `the nearest build before the \`main\` commit this pull request last merged (${shortSha(base)})`;
+      ? 'the base branch commit this pull request last merged'
+      : `the nearest build before the base branch commit this pull request last merged (${shortSha(base)})`;
 
   const lines = [
     marker(status),
@@ -186,12 +225,17 @@ export function buildPullRequestComment(input: CommentInput): string {
     lines.push(toMarkdown(sections.notes.join('\n')), '');
   }
 
+  // The subject is left out: the author typed it, and it is shown above in a code span.
   const summary = renderSummary({
     ...result,
+    plan: { ...result.plan, headSubject: '' },
     config: DEFAULT_CONFIG,
   });
-  // The summary opens with the commit subject; the details start at its result line.
-  const details = summary.slice(summary.indexOf('**Result:'));
+  const resultAt = summary.indexOf('**Result:');
+  if (resultAt < 0) {
+    throw new Error('The summary has no result line to start the details at');
+  }
+  const details = summary.slice(resultAt);
   lines.push(
     '<details><summary>Batch tables</summary>',
     '',
