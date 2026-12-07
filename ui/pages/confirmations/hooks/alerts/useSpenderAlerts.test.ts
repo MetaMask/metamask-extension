@@ -15,6 +15,7 @@ import { useAsyncResult } from '../../../../hooks/useAsync';
 import { DAI_CONTRACT_ADDRESS } from '../../components/confirm/info/shared/constants';
 import {
   buildApproveTransactionData,
+  buildIncreaseApprovalTransactionData,
   buildPermit2ApproveTransactionData,
 } from '../../../../../test/data/confirmations/token-approve';
 import { buildSetApproveForAllTransactionData } from '../../../../../test/data/confirmations/set-approval-for-all';
@@ -417,6 +418,32 @@ describe('useSpenderAlerts', () => {
         to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
       });
       setupConfirmContext(mockTransaction);
+      mockUseAsyncResult.mockReturnValue({
+        value: { standard: 'ERC20' },
+        pending: false,
+        error: undefined,
+      } as ReturnType<typeof useAsyncResult>);
+      setupTrustSignal(
+        TrustSignalDisplayState.Malicious,
+        'Known malicious address',
+      );
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(0);
+    });
+
+    it('returns empty array for a legacy increaseApproval of zero on an ERC20 token with malicious spender', () => {
+      setupDefaultMocks();
+      setupConfirmContext({
+        id: MOCK_TRANSACTION_ID,
+        type: TransactionType.tokenMethodIncreaseAllowance,
+        chainId: '0x1',
+        txParams: {
+          to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
+          data: buildIncreaseApprovalTransactionData(MOCK_SPENDER_ADDRESS, 0),
+        },
+      });
       mockUseAsyncResult.mockReturnValue({
         value: { standard: 'ERC20' },
         pending: false,
