@@ -155,7 +155,7 @@ overlay section "Extension accessibility mechanics".
 - FLAG actions wired to `onClick` on a `div` or `span`. SUGGEST a native
   `<button type="button">` for actions and `<a>` for navigation (for example through
   `Box`'s `asChild`), with preset state classes such as `hover:bg-hover
-  active:bg-pressed`.
+active:bg-pressed`.
 - FLAG changed UI that misses WCAG AA contrast (normal text 4.5:1, large text and UI
   graphics 3:1) in light or dark mode, ignores `prefers-reduced-motion` for new
   animation, or changes keyboard behavior (focus order, how popovers and modals
