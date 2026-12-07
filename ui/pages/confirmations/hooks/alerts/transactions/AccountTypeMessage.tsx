@@ -7,7 +7,9 @@ import {
 import ZENDESK_URLS from '../../../../../helpers/constants/zendesk-url';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 
-export function AccountTypeMessage() {
+export function AccountTypeMessage({
+  isPostQuantum = false,
+}: Readonly<{ isPostQuantum?: boolean }>) {
   const t = useI18nContext();
 
   return (
@@ -23,6 +25,13 @@ export function AccountTypeMessage() {
           {t('learnMoreUpperCase')}
         </ButtonLink>,
       ])}
+      {isPostQuantum && (
+        <>
+          <br />
+          <br />
+          {t('alertAccountTypeUpgradeMessagePostQuantum')}
+        </>
+      )}
     </Text>
   );
 }

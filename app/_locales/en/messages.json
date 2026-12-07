@@ -1473,6 +1473,9 @@
   "alertAccountTypeUpgradeMessage": {
     "message": "You're updating your account to a smart account. You'll keep the same account address while unlocking faster transactions and lower network fees. $1"
   },
+  "alertAccountTypeUpgradeMessagePostQuantum": {
+    "message": "This smart account can also sign with a post-quantum key derived from your Secret Recovery Phrase, to protect against future quantum computers."
+  },
   "alertAccountTypeUpgradeTitle": {
     "message": "Account type"
   },
@@ -2819,6 +2822,9 @@
   "confirmAccountTypeSmartContract": {
     "message": "Smart account"
   },
+  "confirmAccountTypeSmartContractPostQuantum": {
+    "message": "Smart account with post-quantum signing"
+  },
   "confirmAccountTypeStandard": {
     "message": "Standard account"
   },
@@ -2957,6 +2963,9 @@
   },
   "confirmTitleDescDelegationUpgrade": {
     "message": "You're switching to a smart account."
+  },
+  "confirmTitleDescDelegationUpgradePostQuantum": {
+    "message": "You're switching to a smart account that can sign with a post-quantum key."
   },
   "confirmTitleDescDeployContract": {
     "message": "This site wants you to deploy a contract"
@@ -3923,7 +3932,7 @@
     "message": "Use smart account"
   },
   "enableSmartContractAccountDescription": {
-    "message": "Unlock faster transactions, lower network fees, and added security on supported networks."
+    "message": "Unlock faster transactions, lower network fees, added security, and post-quantum signing on supported networks."
   },
   "enableToken": {
     "message": "enable $1",
@@ -9165,6 +9174,12 @@
   },
   "popularNetworks": {
     "message": "Popular networks"
+  },
+  "postQuantumSigningDescription": {
+    "message": "Experimental. Register a post-quantum key derived from your Secret Recovery Phrase, so this account's transactions are signed with ML-DSA instead of ECDSA."
+  },
+  "postQuantumSigningTitle": {
+    "message": "Post-quantum signing"
   },
   "preferencesAndDisplay": {
     "message": "Preferences and display"

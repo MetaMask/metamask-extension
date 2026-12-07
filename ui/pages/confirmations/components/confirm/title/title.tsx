@@ -34,7 +34,10 @@ import { getIsRevokeDAIPermit } from '../utils';
 import { useSignatureEventFragment } from '../../../hooks/useSignatureEventFragment';
 import { useTransactionEventFragment } from '../../../hooks/useTransactionEventFragment';
 import { NestedTransactionTag } from '../../transactions/nested-transaction-tag';
-import { useIsUpgradeTransaction } from '../info/hooks/useIsUpgradeTransaction';
+import {
+  useIsUpgradeTransaction,
+  usePQUpgradeTransaction,
+} from '../info/hooks/useIsUpgradeTransaction';
 import { getPermissionDescription } from '../info/typed-sign/typed-sign-permission/typed-sign-permission-util';
 import {
   ConfirmationLoader,
@@ -190,6 +193,7 @@ const getDescription = (
   primaryType?: keyof typeof TypedSignSignaturePrimaryTypes,
   tokenStandard?: string,
   isUpgradeOnly?: boolean,
+  isPQUpgrade?: boolean,
 ) => {
   if (pending) {
     return '';
@@ -200,7 +204,9 @@ const getDescription = (
       return '';
     case TransactionType.batch:
       if (isUpgradeOnly) {
-        return t('confirmTitleDescDelegationUpgrade');
+        return isPQUpgrade
+          ? t('confirmTitleDescDelegationUpgradePostQuantum')
+          : t('confirmTitleDescDelegationUpgrade');
       }
       return '';
     case TransactionType.deployContract:
@@ -281,6 +287,7 @@ const ConfirmTitle = memo(() => {
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext();
   const { isUpgradeOnly } = useIsUpgradeTransaction();
+  const { isPQUpgrade } = usePQUpgradeTransaction();
   const { loader } = useConfirmationNavigationOptions();
   const isMoneyAccountTransaction = Boolean(
     getMoneyAccountTransactionType(currentConfirmation as TransactionMeta),
@@ -340,6 +347,7 @@ const ConfirmTitle = memo(() => {
         primaryType,
         tokenStandard,
         isUpgradeOnly,
+        isPQUpgrade,
       ),
     [
       currentConfirmation,
@@ -351,6 +359,7 @@ const ConfirmTitle = memo(() => {
       t,
       tokenStandard,
       isUpgradeOnly,
+      isPQUpgrade,
     ],
   );
 

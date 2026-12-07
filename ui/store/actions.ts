@@ -2286,7 +2286,7 @@ export function deleteExpiredNotifications(): ThunkAction<
 
         return Boolean(
           notification.readDate &&
-          new Date(notification.readDate) < expirationTime,
+            new Date(notification.readDate) < expirationTime,
         );
       })
       .map(({ id }) => id);
@@ -7891,6 +7891,23 @@ export async function applyTransactionContainersExisting(
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:applyTransactionContainersExisting',
     [transactionId, containerTypes, incrementToggleCount],
+  );
+}
+
+/**
+ * EXPERIMENTAL. Sets whether an EIP-7702 upgrade transaction also registers
+ * the account's post-quantum key.
+ *
+ * @param transactionId - The ID of the upgrade transaction.
+ * @param enabled - Whether to register the post-quantum key.
+ */
+export async function setPQ7702KeyRegistration(
+  transactionId: string,
+  enabled: boolean,
+) {
+  return await submitRequestToBackground(
+    'LegacyBackgroundApiService:setPQ7702KeyRegistration',
+    [transactionId, enabled],
   );
 }
 

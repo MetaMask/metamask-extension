@@ -61,6 +61,7 @@ import {
   KeyringControllerExportAccountAction,
   KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
+  KeyringControllerGetFramePublicKeyAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
   KeyringControllerGetStateAction,
@@ -106,11 +107,14 @@ import { KeyringType } from '@metamask/keyring-api/v2';
 import { normalize } from '@metamask/eth-sig-util';
 import {
   getAccountAddressRelationship,
+  getPQ7702RegisterKeyData,
+  isPQ7702RegisterKeyData,
   TransactionContainerType,
   TransactionControllerAddTransactionAction,
   TransactionControllerAddTransactionBatchAction,
   TransactionControllerClearUnapprovedTransactionsAction,
   TransactionControllerEstimateGasAction,
+  TransactionControllerEstimateGasBufferedAction,
   TransactionControllerGetNonceLockAction,
   TransactionControllerGetStateAction,
   TransactionControllerIsAtomicBatchSupportedAction,
@@ -503,6 +507,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'addTransaction',
   'addTransactionAndWaitForPublish',
   'applyTransactionContainersExisting',
+  'setPQ7702KeyRegistration',
   'attemptLedgerTransportCreation',
   'backupUserData',
   'captureTestError',
@@ -660,6 +665,7 @@ type AllowedActions =
   | KeyringControllerExportAccountAction
   | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
+  | KeyringControllerGetFramePublicKeyAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
   | KeyringControllerGetStateAction
@@ -772,6 +778,7 @@ type AllowedActions =
   | TransactionControllerAddTransactionBatchAction
   | TransactionControllerClearUnapprovedTransactionsAction
   | TransactionControllerEstimateGasAction
+  | TransactionControllerEstimateGasBufferedAction
   | TransactionControllerGetNonceLockAction
   | TransactionControllerGetStateAction
   | TransactionControllerIsAtomicBatchSupportedAction
@@ -2923,6 +2930,60 @@ export class LegacyBackgroundApiService {
   }
 
   /**
+   * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
+   * DeleGator also registers the account's post-quantum key, derived from the
+   * SRP, so that later transactions are sent as post-quantum frame
+   * transactions.
+   *
+   * @param transactionId - The ID of the upgrade transaction.
+   * @param enabled - Whether to register the post-quantum key.
+   */
+  async setPQ7702KeyRegistration(
+    transactionId: string,
+    enabled: boolean,
+  ): Promise<void> {
+    const { transactions } = this.#messenger.call(
+      'TransactionController:getState',
+    );
+
+    const transactionMeta = transactions.find((tx) => tx.id === transactionId);
+
+    if (!transactionMeta) {
+      throw new Error(`Transaction with ID ${transactionId} not found.`);
+    }
+
+    const { txParams } = transactionMeta;
+    const isEnabled = isPQ7702RegisterKeyData(txParams.data);
+
+    if (enabled === isEnabled) {
+      return;
+    }
+
+    const data = enabled
+      ? getPQ7702RegisterKeyData(
+          await this.#messenger.call('KeyringController:getFramePublicKey', {
+            from: txParams.from,
+          }),
+        )
+      : '0x';
+
+    const { gas: _gas, ...estimateParams } = txParams;
+
+    const { gas } = await this.#messenger.call(
+      'TransactionController:estimateGasBuffered',
+      { ...estimateParams, data },
+      undefined,
+      transactionMeta.networkClientId,
+    );
+
+    await this.#messenger.call(
+      'TransactionController:updateEditableParams',
+      transactionId,
+      { data, gas, updateType: false },
+    );
+  }
+
+  /**
    * Applies the given transaction container types to an existing transaction.
    *
    * @param transactionId - The ID of the transaction to update.
@@ -2954,8 +3015,8 @@ export class LegacyBackgroundApiService {
     const { enforcedSimulationsSlippage, updateTransaction } =
       await applyTransactionContainers({
         isApproved: false,
-        messenger:
-          this.#messenger as unknown as TransactionControllerInitMessenger,
+        messenger: this
+          .#messenger as unknown as TransactionControllerInitMessenger,
         transactionMeta,
         types: containerTypes,
       });

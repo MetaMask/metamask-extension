@@ -630,6 +630,11 @@ export type LegacyBackgroundApiServiceExportAccountAction = {
  * @param containerTypes - The container types to apply to the transaction.
  * @param incrementToggleCount - Whether to increment the toggle interaction metric.
  */
+export type LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction = {
+  type: `LegacyBackgroundApiService:setPQ7702KeyRegistration`;
+  handler: LegacyBackgroundApiService['setPQ7702KeyRegistration'];
+};
+
 export type LegacyBackgroundApiServiceApplyTransactionContainersExistingAction =
   {
     type: `LegacyBackgroundApiService:applyTransactionContainersExisting`;
@@ -1251,6 +1256,7 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | LegacyBackgroundApiServiceExportAccountAction
   | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
+  | LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
   | LegacyBackgroundApiServiceRejectPendingApprovalAction
   | LegacyBackgroundApiServiceResolvePendingApprovalAction

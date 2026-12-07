@@ -234,11 +234,13 @@ export const SmartContractAccountToggle = ({
       >
         {name}
       </Text>
-      <ToggleButton
-        value={toggleValue}
-        onToggle={onSwitch}
-        disabled={isToggleDisabled}
-      />
+      <Box data-testid={`smart-account-toggle-${chainIdHex}`}>
+        <ToggleButton
+          value={toggleValue}
+          onToggle={onSwitch}
+          disabled={isToggleDisabled}
+        />
+      </Box>
     </Box>
   );
 };
