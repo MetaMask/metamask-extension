@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   PAYMENT_TYPES,
   PaymentType,
@@ -74,7 +80,10 @@ import {
   useUserSubscriptions,
 } from '../../../hooks/subscription/useSubscription';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { getLastUsedShieldSubscriptionPaymentDetails } from '../../../selectors/subscription';
+import {
+  getHasSubscribedToShield,
+  getLastUsedShieldSubscriptionPaymentDetails,
+} from '../../../selectors/subscription';
 import {
   ShieldMetricsSourceEnum,
   ShieldUnexpectedErrorEventLocationEnum,
@@ -690,15 +699,30 @@ function useLeaveShieldPlan() {
   const navigate = useNavigate();
   const { search } = useLocation();
   const dispatch = useDispatch();
+  const hasSubscribedToShield = useSelector(getHasSubscribedToShield);
   const pendingRedirectRoute = useSelector(
     getPendingRedirectRoute,
   ) as PendingRedirectRoute | null;
-  const hasPendingPlanRedirect = Boolean(
-    pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
+  const hasPendingPlanRedirectRef = useRef(
+    Boolean(pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE)),
   );
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    hasPendingPlanRedirectRef.current = Boolean(
+      pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
+    );
+  }, [pendingRedirectRoute]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   return useCallback(async () => {
-    if (hasPendingPlanRedirect) {
+    if (hasPendingPlanRedirectRef.current) {
       try {
         await dispatch(setPendingRedirectRoute(null));
       } catch (error) {
@@ -706,15 +730,25 @@ function useLeaveShieldPlan() {
       }
     }
 
+    if (!isMountedRef.current) {
+      return;
+    }
+
     const source = new URLSearchParams(search).get('source');
-    if (source === ShieldMetricsSourceEnum.Settings) {
-      navigate(SETTINGS_ROUTE, { replace: true });
-    } else if (source === ShieldMetricsSourceEnum.ShieldSettings) {
+    if (
+      source === ShieldMetricsSourceEnum.ShieldSettings &&
+      hasSubscribedToShield
+    ) {
       navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
+    } else if (
+      source === ShieldMetricsSourceEnum.Settings ||
+      source === ShieldMetricsSourceEnum.ShieldSettings
+    ) {
+      navigate(SETTINGS_ROUTE, { replace: true });
     } else {
       navigate(DEFAULT_ROUTE, { replace: true });
     }
-  }, [dispatch, hasPendingPlanRedirect, navigate, search]);
+  }, [dispatch, hasSubscribedToShield, navigate, search]);
 }
 
 const DisabledShieldPlan = () => {

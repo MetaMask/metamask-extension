@@ -41,6 +41,7 @@ import {
 } from '../../../hooks/subscription/useSubscription';
 import {
   DEFAULT_ROUTE,
+  SETTINGS_ROUTE,
   SHIELD_PLAN_ROUTE,
   TRANSACTION_SHIELD_CLAIM_ROUTES,
   TRANSACTION_SHIELD_MANAGE_PAST_PLAN_ROUTE,
@@ -73,6 +74,7 @@ import { useDispatch } from '../../../store/hooks';
 import { setRewardsModalOpen } from '../../../ducks/rewards';
 import { getIntlLocale } from '../../../ducks/locale/locale';
 import { linkRewardToShieldSubscription } from '../../../store/actions';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../shared/lib/environment';
 import { isCardPaymentMethod, isCryptoPaymentMethod } from './types';
 import { formatOptionalDate } from './utils';
 import {
@@ -212,10 +214,14 @@ const TransactionShield = () => {
   // redirect to shield plan page if user doesn't have a subscription
   useEffect(() => {
     if (!shouldWaitForSubscriptionCreation && !displayedShieldSubscription) {
-      navigate({
-        pathname: SHIELD_PLAN_ROUTE,
-        search: `?source=${ShieldMetricsSourceEnum.Settings}`,
-      });
+      if (getIsMetaMaskShieldFeatureEnabled()) {
+        navigate({
+          pathname: SHIELD_PLAN_ROUTE,
+          search: `?source=${ShieldMetricsSourceEnum.Settings}`,
+        });
+      } else {
+        navigate(SETTINGS_ROUTE, { replace: true });
+      }
     }
   }, [
     shouldWaitForSubscriptionCreation,
@@ -637,7 +643,7 @@ const TransactionShield = () => {
             )}
           </Box>
         )}
-        {isCancelled && (
+        {isCancelled && getIsMetaMaskShieldFeatureEnabled() && (
           <Box className="px-4 mt-4">
             {showSkeletonLoader ? (
               <Skeleton width="100%" height={40} />

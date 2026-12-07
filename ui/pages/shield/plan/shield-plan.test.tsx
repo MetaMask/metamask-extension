@@ -3,7 +3,10 @@ import { waitFor } from '@testing-library/react';
 import { it } from '@jest/globals';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
-import { PAYMENT_TYPES } from '@metamask/subscription-controller';
+import {
+  PAYMENT_TYPES,
+  PRODUCT_TYPES,
+} from '@metamask/subscription-controller';
 import {
   DEFAULT_ROUTE,
   SETTINGS_ROUTE,
@@ -56,17 +59,27 @@ describe('ShieldPlan', () => {
   });
 
   it.each([
-    ['?source=settings', SETTINGS_ROUTE],
-    ['?source=shield_settings', TRANSACTION_SHIELD_ROUTE],
-    ['', DEFAULT_ROUTE],
+    ['?source=settings', false, SETTINGS_ROUTE],
+    ['?source=shield_settings', false, SETTINGS_ROUTE],
+    ['?source=shield_settings', true, TRANSACTION_SHIELD_ROUTE],
+    ['', false, DEFAULT_ROUTE],
   ])(
-    'redirects from the plan page with query %j when Shield is off',
-    (search, route) => {
+    'redirects from the plan page with query %j (subscriber: %s) when Shield is off',
+    (search, hasSubscribed, route) => {
       jest
         .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
         .mockReturnValue(false);
       mockUseLocation.mockReturnValue({ pathname: '/shield-plan', search });
-      const mockStore = configureMockStore([])(mockState);
+      const mockStore = configureMockStore([])({
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          subscriptions: hasSubscribed
+            ? [{ products: [{ name: PRODUCT_TYPES.SHIELD }] }]
+            : [],
+          lastSubscription: undefined,
+        },
+      });
       const { queryByTestId } = renderWithProvider(<ShieldPlan />, mockStore);
 
       expect(mockUseNavigate).toHaveBeenCalledWith(route, { replace: true });
@@ -75,6 +88,74 @@ describe('ShieldPlan', () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  it('does not navigate if unmounted while clearing a pending redirect', async () => {
+    jest
+      .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+      .mockReturnValue(false);
+    let resolveClear!: () => void;
+    jest.mocked(setPendingRedirectRoute).mockReturnValue(
+      (() =>
+        new Promise<void>((resolve) => {
+          resolveClear = resolve;
+        })) as never,
+    );
+    const mockStore = configureMockStore([thunk])({
+      ...mockState,
+      metamask: {
+        ...mockState.metamask,
+        pendingRedirectRoute: { path: '/shield-plan' },
+      },
+    });
+    const { unmount } = renderWithProvider(<ShieldPlan />, mockStore);
+    unmount();
+    resolveClear();
+    await Promise.resolve();
+
+    expect(mockUseNavigate).not.toHaveBeenCalled();
+  });
+
+  it('navigates only once when clearing pendingRedirectRoute updates state before resolving', async () => {
+    jest
+      .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+      .mockReturnValue(false);
+    const state = {
+      ...mockState,
+      metamask: {
+        ...mockState.metamask,
+        pendingRedirectRoute: { path: '/shield-plan' } as {
+          path: string;
+        } | null,
+      },
+    };
+    const listeners = new Set<() => void>();
+    const store = {
+      getState: () => state,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      dispatch: (action: unknown) => {
+        if (typeof action === 'function') {
+          return action(store.dispatch, store.getState);
+        }
+        return action;
+      },
+    };
+    jest.mocked(setPendingRedirectRoute).mockReturnValue((() => async () => {
+      state.metamask = { ...state.metamask, pendingRedirectRoute: null };
+      listeners.forEach((listener) => listener());
+    }) as never);
+
+    renderWithProvider(<ShieldPlan />, store as never);
+
+    await waitFor(() =>
+      expect(mockUseNavigate).toHaveBeenCalledWith(DEFAULT_ROUTE, {
+        replace: true,
+      }),
+    );
+    expect(mockUseNavigate).toHaveBeenCalledTimes(1);
+  });
 
   it.each([
     ['clears', undefined],

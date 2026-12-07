@@ -89,7 +89,7 @@ describe('product subscription selectors', () => {
       },
     });
 
-    expect(getMoneyAccountPlusHubSubscription(state)).toBeDefined();
+    expect(getHasMoneyAccountPlusHubMembership(state)).toBe(true);
     expect(getIsMoneyAccountPlusSubscriber(state)).toBe(true);
     expect(getHasAnyMoneyAccountPlusEntitlement(state)).toBe(true);
     expect(getHasMoneyAccountPremiumApyEntitlement(state)).toBe(true);
