@@ -28,16 +28,8 @@ import {
 } from '@metamask/assets-controllers';
 import { AccountsControllerState } from '@metamask/accounts-controller';
 import { isEvmAccountType } from '@metamask/keyring-api';
-import { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
 import { NetworkState } from '@metamask/network-controller';
 import { decimalToPrefixedHex } from '../conversion.utils';
-import {
-  ASSETS_UNIFY_STATE_FLAG,
-  ASSETS_UNIFY_STATE_VERSION_1,
-  isAssetsUnifyStateFeatureEnabled,
-  type AssetsUnifyStateFeatureFlag,
-} from '../assets-unify-state/remote-feature-flag';
-import { getIsAssetsUnifiedStateIncludedInBuild } from '../environment';
 import { AssetType } from '../../constants/transaction';
 import { augmentTempoCurrencyRates } from '../assets/enablement/tempo';
 import { createDeepEqualSelector } from './selector-creators';
@@ -45,12 +37,12 @@ import { createDeepEqualSelector } from './selector-creators';
 // Old state controllers and fields status
 //
 // AccountTrackerController
-// accountsByChainId: DONE
+// accountsByChainId: DONE (via AssetsController when unify enabled; controller removed)
 //
 // TokensController
-// allTokens: DONE
-// allIgnoredTokens: DONE
-// allDetectedTokens: DONE (Not being used)
+// allTokens: DONE (via AssetsController; controller removed)
+// allIgnoredTokens: DONE (via AssetsController; controller removed)
+// allDetectedTokens: DONE (Not being used; controller removed)
 //
 // TokenBalancesController
 // tokenBalances: DONE (via AssetsController when unify enabled; controller removed)
@@ -92,40 +84,135 @@ type ControllerStateSelector<
   metamask: Pick<InputState, ResultField>;
 }) => InputState[ResultField];
 
-// Dual-path selectors that also read AssetsController fields. Input is intentionally
-// loose so migrated fixtures (which omit legacy controller slices) type-check.
-type MigratingControllerStateSelector<Result> = (state: {
-  metamask: Record<string, unknown>;
+type StateSelector<InputState, Result> = (state: {
+  metamask: InputState;
 }) => Result;
 
-export const getIsAssetsUnifyStateEnabled = createDeepEqualSelector(
-  [
-    (state: { metamask: RemoteFeatureFlagControllerState }) =>
-      state.metamask?.remoteFeatureFlags ?? {},
-  ],
-  (remoteFeatureFlags) => {
-    if (!getIsAssetsUnifiedStateIncludedInBuild()) {
-      return false;
+type TokenBalances = TokenBalancesControllerState['tokenBalances'];
+type AssetsInfo = AssetsControllerState['assetsInfo'];
+type InternalAccountsById =
+  AccountsControllerState['internalAccounts']['accounts'];
+
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+/**
+ * Returns the address of the given account if it is an EVM account.
+ *
+ * @param internalAccountsById - The internal accounts keyed by account ID.
+ * @param accountId - The ID of the account to look up.
+ * @returns The account address, or undefined if the account is missing or not EVM.
+ */
+function getEvmAccountAddress(
+  internalAccountsById: InternalAccountsById,
+  accountId: string,
+): Hex | undefined {
+  const internalAccount = internalAccountsById[accountId];
+  if (!internalAccount || !isEvmAccountType(internalAccount.type)) {
+    return undefined;
+  }
+  return internalAccount.address as Hex;
+}
+
+/**
+ * Resolves the TokenBalancesController keys (hex chain ID and checksummed
+ * token address) for an EVM asset.
+ *
+ * @param assetId - The CAIP asset ID.
+ * @param isNative - Whether the asset is the chain's native asset.
+ * @returns The hex chain ID and asset address, or undefined if not an EVM asset.
+ */
+function getEvmTokenBalanceKeys(
+  assetId: CaipAssetType,
+  isNative: boolean,
+): { hexChainId: Hex; assetAddress: Hex } | undefined {
+  const assetType = parseCaipAssetType(assetId);
+  if (assetType.chain.namespace !== KnownCaipNamespace.Eip155) {
+    return undefined;
+  }
+
+  return {
+    hexChainId: decimalToPrefixedHex(assetType.chain.reference),
+    assetAddress: toChecksumHexAddress(
+      // TokenBalancesController always uses zero address for native tokens
+      isNative ? ZERO_ADDRESS : assetType.assetReference,
+    ) as Hex,
+  };
+}
+
+/**
+ * Adds the balances of an account's known EVM assets to its token balances.
+ *
+ * @param accountTokenBalances - The token balances of the account, mutated in place.
+ * @param assetsInfo - The asset metadata keyed by asset ID.
+ * @param assetBalances - The account's balances keyed by asset ID.
+ */
+function addAccountAssetBalances(
+  accountTokenBalances: TokenBalances[Hex],
+  assetsInfo: AssetsInfo,
+  assetBalances: Record<string, AssetBalance>,
+): void {
+  for (const [assetId, assetBalance] of Object.entries(assetBalances) as [
+    CaipAssetType,
+    AssetBalance,
+  ][]) {
+    const metadata = assetsInfo[assetId];
+    if (!metadata) {
+      continue;
     }
-    const featureFlag = remoteFeatureFlags[ASSETS_UNIFY_STATE_FLAG] as
-      | AssetsUnifyStateFeatureFlag
-      | undefined;
 
-    return isAssetsUnifyStateFeatureEnabled(
-      featureFlag,
-      ASSETS_UNIFY_STATE_VERSION_1,
-    );
-  },
-);
+    const keys = getEvmTokenBalanceKeys(assetId, metadata.type === 'native');
+    if (!keys) {
+      continue;
+    }
 
+    const { hexChainId, assetAddress } = keys;
+    accountTokenBalances[hexChainId] ??= {};
+    accountTokenBalances[hexChainId][assetAddress] =
+      // TODO: Use raw value from state when available
+      parseBalanceWithDecimals(assetBalance.amount, metadata.decimals);
+  }
+}
+
+/**
+ * Adds a zero-balance placeholder for each custom EVM token that has metadata
+ * but no balance (or existing token balance entry) yet.
+ *
+ * @param accountTokenBalances - The token balances of the account, mutated in place.
+ * @param assetsInfo - The asset metadata keyed by asset ID.
+ * @param accountBalances - The account's balances keyed by asset ID.
+ * @param customAssetIds - The IDs of the account's custom assets.
+ */
+function addCustomAssetPlaceholders(
+  accountTokenBalances: TokenBalances[Hex],
+  assetsInfo: AssetsInfo,
+  accountBalances: Record<string, AssetBalance>,
+  customAssetIds: CaipAssetType[],
+): void {
+  for (const assetId of customAssetIds) {
+    const metadata = assetsInfo[assetId];
+    if (accountBalances[assetId] || !metadata || metadata.type === 'native') {
+      continue;
+    }
+
+    const keys = getEvmTokenBalanceKeys(assetId, false);
+    if (!keys) {
+      continue;
+    }
+
+    const { hexChainId, assetAddress } = keys;
+    if (!accountTokenBalances[hexChainId]?.[assetAddress]) {
+      accountTokenBalances[hexChainId] ??= {};
+      accountTokenBalances[hexChainId][assetAddress] = parseBalanceWithDecimals(
+        '0',
+        metadata.decimals,
+      );
+    }
+  }
+}
 // ChainId (hex) -> AccountAddress (hex checksummed) -> Balance (hex)
 export const getAccountTrackerControllerAccountsByChainId =
   createDeepEqualSelector(
     [
-      getIsAssetsUnifyStateEnabled,
-      (state: {
-        metamask: Pick<AccountTrackerControllerState, 'accountsByChainId'>;
-      }) => state.metamask?.accountsByChainId ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
         state.metamask?.assetsBalance ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
@@ -134,17 +221,7 @@ export const getAccountTrackerControllerAccountsByChainId =
         metamask: Pick<AccountsControllerState, 'internalAccounts'>;
       }) => state.metamask?.internalAccounts?.accounts ?? {},
     ],
-    (
-      isAssetsUnifyStateEnabled,
-      accountsByChainId,
-      assetsBalance,
-      assetsInfo,
-      internalAccountsById,
-    ) => {
-      if (!isAssetsUnifyStateEnabled) {
-        return accountsByChainId;
-      }
-
+    (assetsBalance, assetsInfo, internalAccountsById) => {
       const result: AccountTrackerControllerState['accountsByChainId'] = {};
 
       for (const [accountId, accountBalances] of Object.entries(
@@ -194,9 +271,6 @@ export const getAccountTrackerControllerAccountsByChainId =
 // ChainId (hex) -> AccountAddress (hex lowercase) -> Array of Tokens
 export const getTokensControllerAllTokens = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: Pick<TokensControllerState, 'allTokens'> }) =>
-      state.metamask?.allTokens ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
       state.metamask?.assetsInfo ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
@@ -206,18 +280,7 @@ export const getTokensControllerAllTokens = createDeepEqualSelector(
     (state: { metamask: Pick<AccountsControllerState, 'internalAccounts'> }) =>
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    allTokens,
-    assetsInfo,
-    assetsBalance,
-    customAssets,
-    internalAccountsById,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return allTokens;
-    }
-
+  (assetsInfo, assetsBalance, customAssets, internalAccountsById) => {
     const result: TokensControllerState['allTokens'] = {};
 
     // Merge assetsBalance and customAssets: accountId -> assetId[]
@@ -279,24 +342,12 @@ export const getTokensControllerAllTokens = createDeepEqualSelector(
 // ChainId (hex) -> AccountAddress (hex lowercase) -> Array of TokenAddress (hex lowercase)
 export const getTokensControllerAllIgnoredTokens = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: Pick<TokensControllerState, 'allIgnoredTokens'> }) =>
-      state.metamask?.allIgnoredTokens ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetPreferences'> }) =>
       state.metamask?.assetPreferences ?? {},
     (state: { metamask: Pick<AccountsControllerState, 'internalAccounts'> }) =>
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    allIgnoredTokens,
-    assetPreferences,
-    internalAccountsById,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return allIgnoredTokens;
-    }
-
+  (assetPreferences, internalAccountsById) => {
     const result: TokensControllerState['allIgnoredTokens'] = {};
 
     for (const [assetId, { hidden }] of Object.entries(assetPreferences)) {
@@ -335,10 +386,6 @@ export const getTokensControllerAllIgnoredTokens = createDeepEqualSelector(
 // AcountAddress (hex lowercase) -> ChainId (hex) -> TokenAddress (hex checksummed) -> Balance (hex)
 export const getTokenBalancesControllerTokenBalances = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: {
-      metamask: Pick<TokenBalancesControllerState, 'tokenBalances'>;
-    }) => state.metamask?.tokenBalances ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
       state.metamask?.assetsInfo ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
@@ -348,98 +395,45 @@ export const getTokenBalancesControllerTokenBalances = createDeepEqualSelector(
     (state: { metamask: Pick<AccountsControllerState, 'internalAccounts'> }) =>
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    tokenBalances,
-    assetsInfo,
-    assetsBalance,
-    customAssets,
-    internalAccountsById,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return tokenBalances;
-    }
+  (assetsInfo, assetsBalance, customAssets, internalAccountsById) => {
+    const result: TokenBalances = {};
 
-    const result: TokenBalancesControllerState['tokenBalances'] = {};
     for (const [accountId, chainIdBalances] of Object.entries(assetsBalance)) {
-      const internalAccount = internalAccountsById[accountId];
-      if (!internalAccount || !isEvmAccountType(internalAccount.type)) {
+      const accountAddress = getEvmAccountAddress(
+        internalAccountsById,
+        accountId,
+      );
+      if (!accountAddress) {
         continue;
       }
 
-      const accountAddress = internalAccount.address as Hex;
       result[accountAddress] ??= {};
-
-      for (const [assetId, assetBalance] of Object.entries(chainIdBalances) as [
-        CaipAssetType,
-        AssetBalance,
-      ][]) {
-        const metadata = assetsInfo[assetId];
-        if (!metadata) {
-          continue;
-        }
-
-        const assetType = parseCaipAssetType(assetId);
-
-        if (assetType.chain.namespace !== KnownCaipNamespace.Eip155) {
-          continue;
-        }
-
-        const hexChainId = decimalToPrefixedHex(assetType.chain.reference);
-        const assetAddress = toChecksumHexAddress(
-          metadata.type === 'native'
-            ? // TokenBalancesController always uses zero address for native tokens
-              '0x0000000000000000000000000000000000000000'
-            : assetType.assetReference,
-        ) as Hex;
-
-        result[accountAddress][hexChainId] ??= {};
-        result[accountAddress][hexChainId][assetAddress] =
-          // TODO: Use raw value from state when available
-          parseBalanceWithDecimals(assetBalance.amount, metadata.decimals);
-      }
+      addAccountAssetBalances(
+        result[accountAddress],
+        assetsInfo,
+        chainIdBalances,
+      );
     }
 
     // Custom EVM tokens may have metadata (assetsInfo) but no balance
     // in assetsBalance yet (the async fetch hasn't completed).  Add a
     // zero-balance placeholder so selectAllEvmAssets doesn't filter them out.
     for (const [accountId, assetIds] of Object.entries(customAssets)) {
-      const internalAccount = internalAccountsById[accountId];
-      if (!internalAccount || !isEvmAccountType(internalAccount.type)) {
+      const accountAddress = getEvmAccountAddress(
+        internalAccountsById,
+        accountId,
+      );
+      if (!accountAddress) {
         continue;
       }
 
-      const accountAddress = internalAccount.address as Hex;
       result[accountAddress] ??= {};
-      const accountBalances = assetsBalance[accountId] ?? {};
-
-      for (const assetId of assetIds) {
-        if (accountBalances[assetId]) {
-          continue;
-        }
-
-        const metadata = assetsInfo[assetId];
-        if (!metadata || metadata.type === 'native') {
-          continue;
-        }
-
-        const assetType = parseCaipAssetType(assetId);
-
-        if (assetType.chain.namespace !== KnownCaipNamespace.Eip155) {
-          continue;
-        }
-
-        const hexChainId = decimalToPrefixedHex(assetType.chain.reference);
-        const assetAddress = toChecksumHexAddress(
-          assetType.assetReference,
-        ) as Hex;
-
-        if (!result[accountAddress]?.[hexChainId]?.[assetAddress]) {
-          result[accountAddress][hexChainId] ??= {};
-          result[accountAddress][hexChainId][assetAddress] =
-            parseBalanceWithDecimals('0', metadata.decimals);
-        }
-      }
+      addCustomAssetPlaceholders(
+        result[accountAddress],
+        assetsInfo,
+        assetsBalance[accountId] ?? {},
+        assetIds,
+      );
     }
 
     return result;
@@ -453,10 +447,6 @@ export const getTokenBalancesControllerTokenBalances = createDeepEqualSelector(
 export const getMultiChainAssetsControllerAccountsAssets =
   createDeepEqualSelector(
     [
-      getIsAssetsUnifyStateEnabled,
-      (state: {
-        metamask: Pick<MultichainAssetsControllerState, 'accountsAssets'>;
-      }) => state.metamask?.accountsAssets ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
         state.metamask?.assetsBalance ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'customAssets'> }) =>
@@ -465,17 +455,7 @@ export const getMultiChainAssetsControllerAccountsAssets =
         metamask: Pick<AccountsControllerState, 'internalAccounts'>;
       }) => state.metamask?.internalAccounts?.accounts ?? {},
     ],
-    (
-      isAssetsUnifyStateEnabled,
-      accountsAssets,
-      assetsBalance,
-      customAssets,
-      internalAccountsById,
-    ) => {
-      if (!isAssetsUnifyStateEnabled) {
-        return accountsAssets;
-      }
-
+    (assetsBalance, customAssets, internalAccountsById) => {
       const result: MultichainAssetsControllerState['accountsAssets'] = {};
 
       // Merge assetsBalance and customAssets: accountId -> assetId[]
@@ -525,18 +505,10 @@ export const getMultiChainAssetsControllerAccountsAssets =
 export const getMultiChainAssetsControllerAssetsMetadata =
   createDeepEqualSelector(
     [
-      getIsAssetsUnifyStateEnabled,
-      (state: {
-        metamask: Pick<MultichainAssetsControllerState, 'assetsMetadata'>;
-      }) => state.metamask?.assetsMetadata ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
         state.metamask?.assetsInfo ?? {},
     ],
-    (isAssetsUnifyStateEnabled, assetsMetadata, assetsInfo) => {
-      if (!isAssetsUnifyStateEnabled) {
-        return assetsMetadata;
-      }
-
+    (assetsInfo) => {
       const result: MultichainAssetsControllerState['assetsMetadata'] = {};
 
       for (const [assetId, metadata] of Object.entries(assetsInfo)) {
@@ -562,34 +534,22 @@ export const getMultiChainAssetsControllerAssetsMetadata =
 
       return result;
     },
-  ) as unknown as MigratingControllerStateSelector<
-    MultichainAssetsControllerState['assetsMetadata']
+  ) as unknown as ControllerStateSelector<
+    MultichainAssetsControllerState,
+    'assetsMetadata'
   >;
 
 // AccountId -> Array of AssetIds
 export const getMultiChainAssetsControllerAllIgnoredAssets =
   createDeepEqualSelector(
     [
-      getIsAssetsUnifyStateEnabled,
-      (state: {
-        metamask: Pick<MultichainAssetsControllerState, 'allIgnoredAssets'>;
-      }) => state.metamask?.allIgnoredAssets ?? {},
       (state: { metamask: Pick<AssetsControllerState, 'assetPreferences'> }) =>
         state.metamask?.assetPreferences ?? {},
       (state: {
         metamask: Pick<AccountsControllerState, 'internalAccounts'>;
       }) => state.metamask?.internalAccounts?.accounts ?? {},
     ],
-    (
-      isAssetsUnifyStateEnabled,
-      allIgnoredAssets,
-      assetPreferences,
-      internalAccountsById,
-    ) => {
-      if (!isAssetsUnifyStateEnabled) {
-        return allIgnoredAssets;
-      }
-
+    (assetPreferences, internalAccountsById) => {
       const result: MultichainAssetsControllerState['allIgnoredAssets'] = {};
 
       for (const accountId of Object.keys(internalAccountsById)) {
@@ -624,10 +584,6 @@ export const getMultiChainAssetsControllerAllIgnoredAssets =
 // AccountId -> AssetId -> Balance (amount + unit)
 export const getMultiChainBalancesControllerBalances = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: {
-      metamask: Pick<MultichainBalancesControllerState, 'balances'>;
-    }) => state.metamask?.balances ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsBalance'> }) =>
       state.metamask?.assetsBalance ?? {},
     (state: { metamask: Pick<AssetsControllerState, 'assetsInfo'> }) =>
@@ -635,17 +591,7 @@ export const getMultiChainBalancesControllerBalances = createDeepEqualSelector(
     (state: { metamask: Pick<AccountsControllerState, 'internalAccounts'> }) =>
       state.metamask?.internalAccounts?.accounts ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    balances,
-    assetsBalance,
-    assetsInfo,
-    internalAccountsById,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return balances;
-    }
-
+  (assetsBalance, assetsInfo, internalAccountsById) => {
     const result: MultichainBalancesControllerState['balances'] = {};
 
     for (const [accountId, chainIdBalances] of Object.entries(assetsBalance)) {
@@ -684,42 +630,25 @@ export const getMultiChainBalancesControllerBalances = createDeepEqualSelector(
   'balances'
 >;
 
-export const getCurrencyRateControllerCurrentCurrency = createDeepEqualSelector(
-  [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: CurrencyRateState }) => state.metamask?.currentCurrency,
-    (state: { metamask: AssetsControllerState }) =>
-      state.metamask?.selectedCurrency,
-  ],
-  (isAssetsUnifyStateEnabled, currentCurrency, selectedCurrency) => {
-    // CurrencyRateController no longer seeds currentCurrency. Callers such as
-    // Settings assume this is a string.
-    const currency = isAssetsUnifyStateEnabled
-      ? selectedCurrency
-      : currentCurrency;
-
-    return currency ?? 'usd';
-  },
-) as unknown as MigratingControllerStateSelector<
+export const getCurrencyRateControllerCurrentCurrency = ((state: {
+  metamask: AssetsControllerState;
+}) =>
+  // CurrencyRateController no longer seeds currentCurrency. Callers such as
+  // Settings assume this is a string.
+  state.metamask?.selectedCurrency ?? 'usd') as unknown as StateSelector<
+  Pick<AssetsControllerState, 'selectedCurrency'>,
   CurrencyRateState['currentCurrency']
 >;
 
 // Native Symbol -> Rates (conversionRate, usdConversionRate, conversionDate)
 export const getCurrencyRateControllerCurrencyRates = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: CurrencyRateState }) =>
-      state.metamask?.currencyRates ?? {},
     (state: { metamask: AssetsControllerState }) =>
       state.metamask?.assetsInfo ?? {},
     (state: { metamask: AssetsControllerState }) =>
       state.metamask?.assetsPrice ?? {},
   ],
-  (isAssetsUnifyStateEnabled, currencyRates, assetsInfo, assetsPrice) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return currencyRates;
-    }
-
+  (assetsInfo, assetsPrice) => {
     const result: CurrencyRateState['currencyRates'] = {};
 
     // Sorting just to ensure that we process mainnet (eip155:1) first
@@ -761,9 +690,6 @@ export const getCurrencyRateControllerCurrencyRates = createDeepEqualSelector(
 // ChainId (hex) -> TokenAddress (hex checksummed) -> MarketData
 export const getTokenRatesControllerMarketData = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: TokenRatesControllerState }) =>
-      state.metamask?.marketData ?? {},
     (state: { metamask: AssetsControllerState }) =>
       state.metamask?.assetsPrice ?? {},
     (state: { metamask: AssetsControllerState }) =>
@@ -772,18 +698,7 @@ export const getTokenRatesControllerMarketData = createDeepEqualSelector(
     (state: { metamask: NetworkState }) =>
       state.metamask?.networkConfigurationsByChainId ?? {},
   ],
-  (
-    isAssetsUnifyStateEnabled,
-    marketData,
-    assetsPrice,
-    assetsInfo,
-    currencyRates,
-    networkConfigurationsByChainId,
-  ) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return marketData;
-    }
-
+  (assetsPrice, assetsInfo, currencyRates, networkConfigurationsByChainId) => {
     const result: TokenRatesControllerState['marketData'] = {};
 
     for (const [assetId, price] of Object.entries(assetsPrice) as [
@@ -852,24 +767,18 @@ export const getTokenRatesControllerMarketData = createDeepEqualSelector(
 
     return result;
   },
-) as unknown as MigratingControllerStateSelector<
-  TokenRatesControllerState['marketData']
+) as unknown as ControllerStateSelector<
+  TokenRatesControllerState,
+  'marketData'
 >;
 
 export const getMultichainAssetsRatesControllerConversionRates =
   createDeepEqualSelector(
     [
-      getIsAssetsUnifyStateEnabled,
-      (state: { metamask: MultichainAssetsRatesControllerState }) =>
-        state.metamask.conversionRates ?? {},
       (state: { metamask: AssetsControllerState }) =>
         state.metamask.assetsPrice ?? {},
     ],
-    (isAssetsUnifyStateEnabled, conversionRates, assetsPrice) => {
-      if (!isAssetsUnifyStateEnabled) {
-        return conversionRates;
-      }
-
+    (assetsPrice) => {
       const result: MultichainAssetsRatesControllerState['conversionRates'] =
         {};
 
@@ -918,24 +827,19 @@ export const getMultichainAssetsRatesControllerConversionRates =
 
       return result;
     },
-  ) as unknown as MigratingControllerStateSelector<
+  ) as unknown as StateSelector<
+    Pick<AssetsControllerState, 'assetsPrice'>,
     MultichainAssetsRatesControllerState['conversionRates']
   >;
 
 export const getRatesControllerRates = createDeepEqualSelector(
   [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: RatesControllerState }) => state.metamask.rates ?? {},
     (state: { metamask: AssetsControllerState }) =>
       state.metamask?.assetsInfo ?? {},
     (state: { metamask: AssetsControllerState }) =>
       state.metamask?.assetsPrice ?? {},
   ],
-  (isAssetsUnifyStateEnabled, rates, assetsInfo, assetsPrice) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return rates;
-    }
-
+  (assetsInfo, assetsPrice) => {
     const result: RatesControllerState['rates'] = {};
 
     for (const [assetId, metadata] of Object.entries(assetsInfo) as [
@@ -972,21 +876,12 @@ export const getRatesControllerRates = createDeepEqualSelector(
   },
 ) as unknown as ControllerStateSelector<RatesControllerState, 'rates'>;
 
-export const getRatesControllerFiatCurrency = createDeepEqualSelector(
-  [
-    getIsAssetsUnifyStateEnabled,
-    (state: { metamask: RatesControllerState }) => state.metamask.fiatCurrency,
-    (state: { metamask: AssetsControllerState }) =>
-      state.metamask.selectedCurrency,
-  ],
-  (isAssetsUnifyStateEnabled, fiatCurrency, selectedCurrency) => {
-    if (!isAssetsUnifyStateEnabled) {
-      return fiatCurrency;
-    }
-
-    return selectedCurrency;
-  },
-) as unknown as ControllerStateSelector<RatesControllerState, 'fiatCurrency'>;
+export const getRatesControllerFiatCurrency = ((state: {
+  metamask: AssetsControllerState;
+}) => state.metamask.selectedCurrency) as unknown as StateSelector<
+  Pick<AssetsControllerState, 'selectedCurrency'>,
+  RatesControllerState['fiatCurrency']
+>;
 
 /**
  * Converts a scientific notation balance string (e.g. "1e-18") to its raw

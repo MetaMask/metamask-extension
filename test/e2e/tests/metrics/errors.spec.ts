@@ -15,6 +15,7 @@ import LoginPage from '../../page-objects/pages/onboarding/login-page';
 import { login } from '../../page-objects/flows/login.flow';
 import { waitForStorage } from '../state-persistence/helpers';
 import { mockSpotPrices } from '../tokens/utils/mocks';
+import { priceV1ExchangeRates } from '../../mock-response-data/api-responses';
 
 const FEATURE_FLAGS_RESPONSE = [
   { feature1: true },
@@ -116,8 +117,6 @@ const removedBackgroundFields = [
   'AppStateController.lastUpdatedFromVersion',
   'BridgeController.quoteRequest.walletAddress',
   'BridgeController.quoteRequest.slippage',
-  'PPOMController.chainStatus.0x539.lastVisited',
-  'PPOMController.versionInfo',
   // Populated asynchronously during sign-in (the shield cohort-eligibility
   // evaluation round-trips to the subscription backend), so captured as
   // `null` or a string depending on whether that settles before the error.
@@ -324,13 +323,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -394,13 +394,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -474,13 +475,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -559,13 +561,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -660,13 +663,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -748,13 +752,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -832,13 +837,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -953,13 +959,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -1027,13 +1034,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -1101,13 +1109,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -1190,13 +1199,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -1293,13 +1303,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {
@@ -1377,13 +1388,14 @@ describe('Sentry errors', function () {
             await mockRemoteFeatureFlags(mockServer);
             await mockSpotPrices(mockServer, {
               'eip155:1/slip44:60': {
+                id: 'ethereum',
                 price: 1700,
                 marketCap: 382623505141,
                 pricePercentChange1d: 0,
               },
             });
-            await mockServer
-              .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+            await priceV1ExchangeRates
+              .rule(mockServer)
               .withQuery({ baseCurrency: 'usd' })
               .thenCallback(() => {
                 return {

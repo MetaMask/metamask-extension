@@ -59,6 +59,10 @@ import {
   METHOD_DISPLAY_STATE_CORRUPTION_ERROR,
   isStateCorruptionErrorType,
 } from '../../shared/constants/critical-error';
+import {
+  FILE_ERROR_NO_SPACE,
+  StorageWriteErrorType,
+} from '../../shared/constants/errors';
 import { hasAnalyticsConsent } from '../../shared/lib/analytics';
 import {
   createEvent,
@@ -388,8 +392,48 @@ let connectCaipMultichain: ConnectUntrustedStreamHandler;
 
 const criticalErrorHandler = new CriticalErrorHandler();
 
+/**
+ * Tracks a port that is read only after background initialization. Ports can
+ * disconnect while we await initialization (short-lived contentscripts such as
+ * the phishing-warning preload iframe, tab closes, extension reloads), and
+ * reading `onMessage` on a disconnected port throws.
+ *
+ * @param port - The port to track.
+ * @param caller - Name used in the log message.
+ * @returns A function that awaits initialization and resolves to whether the
+ * port is still connected, or `undefined` if the port is already unusable.
+ */
+const trackPortUntilInitialized = (
+  port: Runtime.Port,
+  caller: string,
+): (() => Promise<boolean>) | undefined => {
+  let portDisconnected = false;
+  try {
+    port.onDisconnect.addListener(() => {
+      portDisconnected = true;
+    });
+  } catch (e) {
+    log.error(
+      `MetaMask - ${caller}: Failed to register onDisconnect listener`,
+      e,
+    );
+    return undefined;
+  }
+  return async () => {
+    await isInitialized;
+    return !portDisconnected;
+  };
+};
+
 const handleOnConnect = async (port: Runtime.Port) => {
   const { isMetaMaskUIPort } = parsePortInfo(port);
+  const isConnectedOnceInitialized = trackPortUntilInitialized(
+    port,
+    'handleOnConnect',
+  );
+  if (!isConnectedOnceInitialized) {
+    return;
+  }
   if (process.env.IN_TEST) {
     const simulatedDelay =
       getManifestFlags().testing?.simulateDelayedBackgroundResponse;
@@ -463,7 +507,12 @@ const handleOnConnect = async (port: Runtime.Port) => {
 
   // Queue up connection attempts here, waiting until after initialization
   try {
-    await isInitialized;
+    // Skip a port that died while awaiting initialization: continuing would
+    // throw when ExtensionPortStream (or remotePort.onMessage) reads onMessage.
+    const stillConnected = await isConnectedOnceInitialized();
+    if (!stillConnected) {
+      return;
+    }
 
     // Notify UI that background initialization is complete, before sending state.
     // This is sent on the raw port (like ALIVE) so the UI can distinguish between
@@ -560,7 +609,17 @@ if (
 }
 
 browser.runtime.onConnectExternal.addListener(async (port: Runtime.Port) => {
-  await isInitialized;
+  const isConnectedOnceInitialized = trackPortUntilInitialized(
+    port,
+    'onConnectExternal',
+  );
+  if (!isConnectedOnceInitialized) {
+    return;
+  }
+  const stillConnected = await isConnectedOnceInitialized();
+  if (!stillConnected) {
+    return;
+  }
   connectExternallyConnectable(port);
 });
 
@@ -743,9 +802,18 @@ export function setupController(
 
   const metamaskController = controller;
 
-  // Wire up the callback to notify the UI when set operations fail
+  // Wire up the callback to notify the UI when set operations fail.
+  // Missing disk space is expected and is not reported to Sentry, so track
+  // it as an analytics error instead.
   persistenceManager.setOnSetFailed((errorType) => {
     metamaskController.appStateController.setStorageWriteErrorType(errorType);
+
+    if (errorType === StorageWriteErrorType.FileErrorNoSpace) {
+      metamaskController.analyticsController.trackErrorAsAnalytics(
+        FILE_ERROR_NO_SPACE,
+        { source: 'persistence-write-failed' },
+      );
+    }
   });
 
   wireStatePersistence({
