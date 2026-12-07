@@ -11,7 +11,6 @@ import type {
 } from '@metamask/json-rpc-engine/v2';
 import { endTrace, TraceName } from '../../../../shared/lib/trace';
 import { MESSAGE_TYPE } from '../../../../shared/constants/app';
-import { normalizePersonalMessageParams } from './personal-message';
 
 export type SignatureParams = [
   MessageParamsTyped | MessageParamsPersonal,
@@ -82,19 +81,8 @@ export async function addPersonalMessage({
   signatureParams,
   signatureController,
 }: AddSignatureMessageRequest) {
-  const [messageParams, ...rest] = signatureParams;
-
-  // `SignatureController` detects SIWE on the raw data but signs the
-  // hex-normalized data, so a SIWE message sent as plain text would skip the
-  // SIWE checks. Normalizing to hex here keeps the signed bytes the same and
-  // lets the controller detect SIWE.
-  // TODO: Remove once `@metamask/signature-controller` detects SIWE on the
-  // normalized data.
   return handleSignature(
-    [
-      normalizePersonalMessageParams(messageParams as MessageParamsPersonal),
-      ...rest,
-    ],
+    signatureParams,
     signatureController,
     'newUnsignedPersonalMessage',
   );

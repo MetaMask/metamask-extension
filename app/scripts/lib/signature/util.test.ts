@@ -158,36 +158,6 @@ describe('addSignatureMessage', () => {
       ];
     };
 
-    it('passes plain text personal message data to the controller as hex', async () => {
-      await addPersonalMessage({
-        signatureParams: makePersonalSignatureParams(SIWE_MESSAGE),
-        signatureController: signatureControllerMock,
-      });
-
-      expect(
-        signatureControllerMock.newUnsignedPersonalMessage,
-      ).toHaveBeenCalledWith(
-        { from: ADDRESS_MOCK, data: SIWE_MESSAGE_HEX },
-        expect.objectContaining({ origin: MISMATCHED_ORIGIN_MOCK }),
-        expect.any(Object),
-      );
-    });
-
-    it('passes hex personal message data to the controller unchanged', async () => {
-      await addPersonalMessage({
-        signatureParams: makePersonalSignatureParams(SIWE_MESSAGE_HEX),
-        signatureController: signatureControllerMock,
-      });
-
-      expect(
-        signatureControllerMock.newUnsignedPersonalMessage,
-      ).toHaveBeenCalledWith(
-        { from: ADDRESS_MOCK, data: SIWE_MESSAGE_HEX },
-        expect.any(Object),
-        expect.any(Object),
-      );
-    });
-
     describe('with a real SignatureController', () => {
       const signPersonalMessageMock = jest.fn();
 
