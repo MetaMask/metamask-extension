@@ -74,6 +74,33 @@ describe('QR Sync Phases', function () {
     );
   });
 
+  it('should display the SYNC_OFFER_TIMED_OUT error when Sync offer is not accepted within the timeout', async function () {
+    await withFixtures(
+      {
+        fixtures: new FixtureBuilderV2().build(),
+        title: this.test?.fullTitle(),
+      },
+      async ({ driver }: { driver: Driver }) => {
+        await login(driver);
+
+        const syncAccountsPage = await navigateToSyncAccountsSettings(driver);
+
+        qrSyncSimulate('mobileScanned');
+        await syncAccountsPage.waitForOtpScreen();
+        await syncAccountsPage.enterOtp(QR_SYNC_E2E_OTP);
+        await syncAccountsPage.waitForOtpVerifying();
+
+        // Do not accept the mobile sync offer. Wait out the sync-offer timeout
+        // so the session-expired error is shown.
+        await driver.delay(
+          QR_SYNC_TIMEOUT_MS_E2E.SYNC_OFFER_TIMEOUT +
+            TIMEOUT_ASSERTION_BUFFER_MS,
+        );
+        await syncAccountsPage.waitForSessionExpiredError();
+      },
+    );
+  });
+
   it('should restart the QR sync session from the expired verification code step', async function () {
     await withFixtures(
       {
