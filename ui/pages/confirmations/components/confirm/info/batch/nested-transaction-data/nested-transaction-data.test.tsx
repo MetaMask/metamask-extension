@@ -8,7 +8,7 @@ import {
   DecodedTransactionDataSource,
 } from '../../../../../../../../shared/types';
 import { renderWithConfirmContextProvider } from '../../../../../../../../test/lib/confirmations/render-helpers';
-import { getTokenStandardAndDetails } from '../../../../../../../store/actions';
+import { getTokenStandardAndDetailsByChain } from '../../../../../../../store/actions';
 import configureStore from '../../../../../../../store/store';
 import { getMockConfirmStateForTransaction } from '../../../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../../../test/data/confirmations/contract-interaction';
@@ -20,7 +20,7 @@ import { enLocale as messages } from '../../../../../../../../test/lib/i18n-help
 import { NestedTransactionData } from './nested-transaction-data';
 
 jest.mock('../../../../../../../store/actions', () => ({
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
 }));
 
 jest.mock('../../hooks/useFourByte', () => ({
@@ -106,6 +106,14 @@ describe('NestedTransaction', () => {
     expect(getByText('GoerliETH')).toBeInTheDocument();
   });
 
+  it('does not render amount when value is zero', () => {
+    const { queryByText } = render({
+      nestedTransactions: [{ ...BATCH_TRANSACTION_PARAMS_MOCK, value: '0x0' }],
+    });
+
+    expect(queryByText(messages.amount.message)).not.toBeInTheDocument();
+  });
+
   it('renders transaction data', () => {
     const { getByText } = render({
       nestedTransactions: [BATCH_TRANSACTION_PARAMS_MOCK],
@@ -129,7 +137,7 @@ describe('NestedTransaction', () => {
   });
 
   it('renders nested approvals', async () => {
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',

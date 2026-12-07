@@ -54,6 +54,7 @@ function NestedTransaction({
 }) {
   const t = useI18nContext();
   const { data, to, value } = nestedTransaction;
+  const hasValue = typeof value === 'string' && !/^(0x)?0*$/iu.test(value);
 
   const label = useNestedTransactionLabels({
     nestedTransactions: [nestedTransaction],
@@ -69,7 +70,7 @@ function NestedTransaction({
             {to && (
               <RecipientRow recipient={to} nestedTransactionIndex={index} />
             )}
-            {value && (
+            {hasValue && (
               <ConfirmInfoRow label={t('amount')}>
                 <ConfirmInfoRowCurrency value={value} chainId={chainId} />
               </ConfirmInfoRow>
