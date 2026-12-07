@@ -173,6 +173,52 @@
     "yarn-binary:download": "corepack pack -o .yarn/yarn-corepack.tgz",
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
+  "previewBuilds": {
+    "@metamask/eth-hd-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "16.0.0-preview-e948f8a"
+    },
+    "@metamask/eth-ledger-bridge-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "13.2.0-preview-e948f8a"
+    },
+    "@metamask/eth-qr-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "3.0.2-preview-e948f8a"
+    },
+    "@metamask/eth-simple-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "13.0.3-preview-e948f8a"
+    },
+    "@metamask/eth-snap-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "24.1.2-preview-e948f8a"
+    },
+    "@metamask/eth-trezor-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "11.0.2-preview-e948f8a"
+    },
+    "@metamask/keyring-sdk": {
+      "type": "non-breaking",
+      "previewVersion": "4.3.0-preview-e948f8a"
+    },
+    "@metamask/keyring-utils": {
+      "type": "non-breaking",
+      "previewVersion": "5.0.0-preview-e948f8a"
+    },
+    "@metamask/keyring-controller": {
+      "type": "non-breaking",
+      "previewVersion": "28.2.2-preview-2b84daec4"
+    },
+    "@metamask/transaction-controller": {
+      "type": "non-breaking",
+      "previewVersion": "74.7.0-preview-2b84daec4"
+    },
+    "@metamask/utils": {
+      "type": "non-breaking",
+      "previewVersion": "12.1.0-preview-2b84daec4"
+    }
+  },
   "resolutions": {
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.2",
@@ -273,7 +319,7 @@
     "tslib@npm:^2.8.0": "~2.6.0",
     "tslib@npm:^2.8.1": "~2.6.0",
     "elliptic": "^6.6.1",
-    "@ethereumjs/tx": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
+    "@ethereumjs/tx": "^10.1.3",
     "@ledgerhq/errors": "^6.21.0",
     "@trezor/connect-web": "~9.6.0",
     "lodash": "patch:lodash@npm%3A4.18.1#~/.yarn/patches/lodash-npm-4.18.1-a64c3070ac.patch",
@@ -361,7 +407,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@ensdomains/content-hash": "^2.5.7",
-    "@ethereumjs/tx": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
+    "@ethereumjs/tx": "^10.1.3",
     "@ethersproject/abi": "^5.6.4",
     "@ethersproject/bytes": "^5.7.0",
     "@ethersproject/contracts": "^5.7.0",
