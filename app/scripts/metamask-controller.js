@@ -3204,7 +3204,7 @@ export default class MetamaskController extends EventEmitter {
       mainFrameOrigin = new URL(sender.tab.url).origin;
     }
 
-    this.wallet.connectProviderRpc({
+    const engine = this.wallet.connectProviderRpc({
       origin,
       subjectType: inputSubjectType,
       stream: connectionStream,
@@ -3225,6 +3225,16 @@ export default class MetamaskController extends EventEmitter {
       },
     });
 
+    const connectionId = this.addConnection(origin, {
+      tabId,
+      apiType: API_TYPE.EIP1193,
+      engine,
+    });
+
+    finished(connectionStream, () => {
+      connectionId && this.removeConnection(origin, connectionId);
+    });
+
     // TODO:LegacyProvider: Delete
     if (sender.url) {
       // legacy streams
@@ -3232,6 +3242,7 @@ export default class MetamaskController extends EventEmitter {
       this.setupPublicConfig(mux.createStream('publicConfig'));
     }
 
+    // Used to show wallet liveliness to the provider
     if (inputSubjectType !== SubjectType.Internal) {
       this._notifyChainChangeForConnection({ engine }, origin);
     }
