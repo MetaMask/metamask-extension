@@ -2697,6 +2697,10 @@ export default class MetamaskController extends EventEmitter {
       throw err;
     }
 
+    if (!caveat) {
+      return [];
+    }
+
     const ethAccounts = scope
       ? getEthAccountsForScope(caveat.value, scope)
       : getEthAccounts(caveat.value);
