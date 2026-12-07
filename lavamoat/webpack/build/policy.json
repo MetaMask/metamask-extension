@@ -978,7 +978,7 @@
         "koa>cookies>depd": true,
         "koa>destroy": true,
         "koa>http-errors": true,
-        "mockttp>body-parser>iconv-lite": true,
+        "jsdom>whatwg-encoding>iconv-lite": true,
         "koa>on-finished": true,
         "mockttp>express>qs": true,
         "mockttp>body-parser>raw-body": true,
@@ -1594,7 +1594,7 @@
     "addons-linter>cheerio>dom-serializer": {
       "packages": {
         "addons-linter>cheerio>domutils>domelementtype": true,
-        "html-bundler-webpack-plugin>html-minifier-terser>entities": true
+        "@metamask/snaps-utils>entities": true
       }
     },
     "addons-linter>cheerio>domhandler": {
@@ -1914,7 +1914,7 @@
         "mockttp>body-parser>unpipe": true
       }
     },
-    "wait-on>axios>follow-redirects": {
+    "prool>http-proxy>follow-redirects": {
       "builtin": {
         "assert": true,
         "http": true,
@@ -2063,7 +2063,7 @@
     "html-bundler-webpack-plugin>html-minifier-terser": {
       "packages": {
         "html-bundler-webpack-plugin>html-minifier-terser>clean-css": true,
-        "html-bundler-webpack-plugin>html-minifier-terser>entities": true,
+        "@metamask/snaps-utils>entities": true,
         "html-bundler-webpack-plugin>html-minifier-terser>relateurl": true,
         "terser-webpack-plugin>terser": true
       }
@@ -2107,13 +2107,13 @@
       },
       "packages": {
         "nock>debug": true,
-        "@viem/anvil>http-proxy": true,
+        "prool>http-proxy": true,
         "eslint>is-glob": true,
         "webpack-dev-server>http-proxy-middleware>is-plain-object": true,
         "micromatch": true
       }
     },
-    "@viem/anvil>http-proxy": {
+    "prool>http-proxy": {
       "builtin": {
         "http": true,
         "https": true,
@@ -2125,12 +2125,12 @@
         "Buffer": true
       },
       "packages": {
-        "@viem/anvil>http-proxy>eventemitter3": true,
-        "wait-on>axios>follow-redirects": true,
-        "@viem/anvil>http-proxy>requires-port": true
+        "prool>http-proxy>eventemitter3": true,
+        "prool>http-proxy>follow-redirects": true,
+        "prool>http-proxy>requires-port": true
       }
     },
-    "mockttp>body-parser>iconv-lite": {
+    "jsdom>whatwg-encoding>iconv-lite": {
       "builtin": {
         "buffer.Buffer": true,
         "buffer.SlowBuffer.byteLength": true,
@@ -2216,7 +2216,7 @@
         "setTimeout": true
       },
       "packages": {
-        "@viem/anvil>execa>merge-stream": true,
+        "terser-webpack-plugin>jest-worker>merge-stream": true,
         "mocha>supports-color": true
       }
     },
@@ -2235,7 +2235,7 @@
         "setTimeout": true
       },
       "packages": {
-        "@viem/anvil>execa>merge-stream": true,
+        "terser-webpack-plugin>jest-worker>merge-stream": true,
         "mocha>supports-color": true,
         "terser-webpack-plugin": true
       }
@@ -2411,7 +2411,7 @@
         "webpack-dev-server>webpack-dev-middleware>memfs>@jsonjoy.com/fs-node": true
       }
     },
-    "@viem/anvil>execa>merge-stream": {
+    "terser-webpack-plugin>jest-worker>merge-stream": {
       "builtin": {
         "stream.PassThrough": true
       }
@@ -3056,7 +3056,7 @@
       "packages": {
         "mockttp>body-parser>bytes": true,
         "koa>http-errors": true,
-        "mockttp>body-parser>iconv-lite": true,
+        "jsdom>whatwg-encoding>iconv-lite": true,
         "mockttp>body-parser>unpipe": true
       }
     },
@@ -4160,6 +4160,7 @@
         "util.inherits": true
       },
       "globals": {
+        "URL": true,
         "process.version": true
       },
       "packages": {
@@ -4185,14 +4186,18 @@
         "http.STATUS_CODES": true,
         "http.createServer": true,
         "http.request": true,
+        "http.websocketMask": true,
+        "http.websocketUnmask": true,
         "https.request": true,
         "net.connect": true,
         "net.isIP": true,
+        "querystring.unescape": true,
         "stream.Duplex": true,
         "stream.Readable": true,
         "stream.Writable": true,
         "tls.connect": true,
         "url.URL": true,
+        "util.types.isAnyArrayBuffer": true,
         "util.types.isUint8Array": true,
         "zlib.Z_DEFAULT_WINDOWBITS": true,
         "zlib.Z_SYNC_FLUSH": true,

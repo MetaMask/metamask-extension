@@ -31,7 +31,6 @@ describe('Switch Ethereum Chain for two dapps', function () {
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -119,7 +118,6 @@ describe('Switch Ethereum Chain for two dapps', function () {
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -235,7 +233,6 @@ describe('Switch Ethereum Chain for two dapps', function () {
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,

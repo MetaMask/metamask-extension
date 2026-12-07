@@ -4,7 +4,6 @@
       "hiddenAccountList": "object",
       "pinnedAccountList": "object"
     },
-    "AccountTracker": {},
     "AccountTreeController": {
       "accountGroupsMetadata": "object",
       "accountTree": "object",
@@ -37,6 +36,7 @@
       "eventsConfig": "object",
       "marketingCampaignCookieId": null,
       "marketingConsentDecisionMade": "boolean",
+      "marketingConsentSyncPending": "boolean",
       "optedIn": true,
       "optedInToMarketing": "boolean"
     },
@@ -200,9 +200,6 @@
       "onboardingJourneyEnded": true,
       "seedPhraseBackedUp": null
     },
-    "PPOMController": {
-      "storageMetadata": "object"
-    },
     "PasskeyController": {
       "passkeyRecord": null
     },
@@ -348,7 +345,6 @@
       "subjectMetadata": "object"
     },
     "SubscriptionController": "object",
-    "TokensController": {},
     "TransactionController": {
       "lastFetchedBlockNumbers": "object",
       "methodData": "object",
@@ -366,6 +362,6 @@
   },
   "meta": {
     "storageKind": "split",
-    "version": 235
+    "version": 240
   }
 }

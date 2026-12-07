@@ -8,10 +8,8 @@ import type { AnnouncementControllerState } from '@metamask/announcement-control
 import type { BridgeStatusControllerState } from '@metamask/bridge-status-controller';
 import type { MultichainTransactionsControllerState } from '@metamask/multichain-transactions-controller';
 import type {
-  AccountTrackerControllerState,
   NftControllerState,
   RatesControllerState,
-  TokensControllerState,
 } from '@metamask/assets-controllers';
 import type { KeyringControllerState } from '@metamask/keyring-controller';
 import { type NameControllerState, NameType } from '@metamask/name-controller';
@@ -19,6 +17,7 @@ import type { PersistedSnapControllerState } from '@metamask/snaps-controllers';
 import type { NetworkEnablementControllerState } from '@metamask/network-enablement-controller';
 import type { NotificationServicesController } from '@metamask/notification-services-controller';
 import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
+import type { SeedlessOnboardingControllerState } from '@metamask/seedless-onboarding-controller';
 import type { SelectedNetworkControllerState } from '@metamask/selected-network-controller';
 import type {
   PermissionConstraint,
@@ -177,15 +176,6 @@ class FixtureBuilderV2 {
 
   withAccountTreeController(data: Partial<AccountTreeControllerState>): this {
     merge(this.fixture.data.AccountTreeController, data);
-    return this;
-  }
-
-  withAccountTracker(data: Partial<AccountTrackerControllerState>): this {
-    const fixtureData = this.fixture.data as Record<string, unknown>;
-    if (!fixtureData.AccountTracker) {
-      fixtureData.AccountTracker = { accountsByChainId: {} };
-    }
-    merge(fixtureData.AccountTracker as AccountTrackerControllerState, data);
     return this;
   }
 
@@ -375,6 +365,13 @@ class FixtureBuilderV2 {
     return this;
   }
 
+  withSeedlessOnboardingController(
+    data: Partial<SeedlessOnboardingControllerState>,
+  ): this {
+    merge(this.fixture.data.SeedlessOnboardingController, data);
+    return this;
+  }
+
   withPasskeyController(data: Partial<PasskeyControllerState>): this {
     merge(this.fixture.data.PasskeyController, data);
     return this;
@@ -434,11 +431,6 @@ class FixtureBuilderV2 {
   withSnapController(data: Partial<PersistedSnapControllerState>): this {
     (this.fixture.data as Record<string, unknown>).SnapController ??= {};
     merge(this.fixture.data.SnapController, data);
-    return this;
-  }
-
-  withTokensController(data: Partial<TokensControllerState>): this {
-    merge(this.fixture.data.TokensController, data);
     return this;
   }
 
