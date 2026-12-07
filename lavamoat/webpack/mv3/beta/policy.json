@@ -3550,6 +3550,12 @@
       }
     },
     "@metamask/wallet": {
+      "globals": {
+        "clearInterval": true,
+        "console.debug": true,
+        "console.error": true,
+        "setInterval": true
+      },
       "meta": {
         "webpack-optimization": [
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
@@ -3569,16 +3575,22 @@
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/core-backend": true,
+        "@metamask/eth-json-rpc-filters": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
+        "@metamask/json-rpc-engine": true,
+        "@metamask/json-rpc-middleware-stream": true,
         "@metamask/keyring-controller": true,
         "@metamask/logging-controller": true,
         "@metamask/messenger": true,
+        "@metamask/multichain-api-middleware": true,
         "@metamask/network-controller": true,
         "@metamask/network-enablement-controller": true,
+        "@metamask/object-multiplex": true,
         "@metamask/passkey-controller": true,
         "@metamask/permission-controller": true,
         "@metamask/remote-feature-flag-controller": true,
+        "@metamask/rpc-errors": true,
         "@metamask/seedless-onboarding-controller": true,
         "@metamask/selected-network-controller": true,
         "@metamask/shield-controller": true,
@@ -3587,7 +3599,8 @@
         "@metamask/subscription-controller": true,
         "@metamask/transaction-controller": true,
         "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true
+        "@metamask/utils": true,
+        "readable-stream": true
       }
     },
     "@mui/material": {
