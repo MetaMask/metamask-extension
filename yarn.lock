@@ -10591,9 +10591,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/wallet@npm:@metamask-previews/wallet@24.1.0-preview-44d81cd6c":
-  version: 24.1.0-preview-44d81cd6c
-  resolution: "@metamask-previews/wallet@npm:24.1.0-preview-44d81cd6c"
+"@metamask/wallet@npm:@metamask-previews/wallet@24.1.0-preview-e1bd88cf9":
+  version: 24.1.0-preview-e1bd88cf9
+  resolution: "@metamask-previews/wallet@npm:24.1.0-preview-e1bd88cf9"
   dependencies:
     "@metamask/accounts-controller": "npm:^40.2.0"
     "@metamask/address-book-controller": "npm:^8.0.0"
@@ -10634,7 +10634,7 @@ __metadata:
     "@metamask/transaction-controller": "npm:^74.6.0"
     "@metamask/utils": "npm:^12.1.0"
     readable-stream: "npm:^4.8.0"
-  checksum: 10/3b6bfc6cae161c3dee1496f4cab5ed4b9b4f82610e61be4aa18e6f138b468d36e97e9f9f6c55565a209d469b39e41509a887ab1a40c4fa941a61021a0a96fb81
+  checksum: 10/715a38373f75ed55b2f12659dfc18b055bbeb8351a4b9f8f046e45b6885ba5870fe92653a3cf42ff7cdbf48d79e86c55d6b555bf1f44257648008c351d3e1659
   languageName: node
   linkType: hard
 

@@ -922,7 +922,7 @@
   "previewBuilds": {
     "@metamask/wallet": {
       "type": "non-breaking",
-      "previewVersion": "24.1.0-preview-44d81cd6c"
+      "previewVersion": "24.1.0-preview-e1bd88cf9"
     }
   }
 }
