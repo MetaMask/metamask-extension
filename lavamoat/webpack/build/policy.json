@@ -1594,7 +1594,7 @@
     "addons-linter>cheerio>dom-serializer": {
       "packages": {
         "addons-linter>cheerio>domutils>domelementtype": true,
-        "html-bundler-webpack-plugin>html-minifier-terser>entities": true
+        "@metamask/snaps-utils>entities": true
       }
     },
     "addons-linter>cheerio>domhandler": {
@@ -2063,7 +2063,7 @@
     "html-bundler-webpack-plugin>html-minifier-terser": {
       "packages": {
         "html-bundler-webpack-plugin>html-minifier-terser>clean-css": true,
-        "html-bundler-webpack-plugin>html-minifier-terser>entities": true,
+        "@metamask/snaps-utils>entities": true,
         "html-bundler-webpack-plugin>html-minifier-terser>relateurl": true,
         "terser-webpack-plugin>terser": true
       }
