@@ -270,9 +270,10 @@ export interface MfaFlowState {
   /**
    * A screen of this flow is behind the current one, so `back` returns to it:
    * a setup code's setup, or the picker a verification code was chosen from.
-   * Otherwise leaving the screen cancels the flow.
+   * Otherwise, or when absent as in a state built outside the engine,
+   * leaving the screen cancels the flow.
    */
-  canGoBack: boolean;
+  canGoBack?: boolean;
 }
 
 export type MfaFlowAction =
