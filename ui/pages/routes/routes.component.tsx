@@ -213,9 +213,15 @@ export const ImportNftsFeatureRoute = () => {
   return <ImportNftsPage />;
 };
 
+/**
+ * Components a route may render: each is lazy-loaded through `mmLazy`, or kept
+ * in the main bundle on purpose through `eagerRoute`.
+ */
+export type RoutePages = Record<string, MMLazyComponent | EagerRoute>;
+
 const CONFIRMATION_EAGER_REASON = 'Confirmations need eager loading.';
 
-const ROUTE_PAGES = {
+export const ROUTE_PAGES = {
   OnboardingFlow: mmLazy(() => import('../onboarding-flow/index.ts')),
   Lock: mmLazy(() => import('../lock/index.ts')),
   UnlockPage: mmLazy(() => import('../unlock-page/index.ts')),
@@ -402,7 +408,7 @@ const ROUTE_PAGES = {
     SettingsV2LegacyRedirect,
     'Redirect only; it renders no page.',
   ),
-} satisfies Record<string, MMLazyComponent | EagerRoute>;
+} satisfies RoutePages;
 
 const ROOT_COMPONENTS = {
   ConfirmationRouter: eagerRoute(
@@ -468,7 +474,7 @@ const ROOT_COMPONENTS = {
     () => import('../../components/app/toast-master/toast-master'),
   ),
   Modals: mmLazy(() => import('./modals')),
-} satisfies Record<string, MMLazyComponent | EagerRoute>;
+} satisfies RoutePages;
 // End Lazy Routes
 
 export const routeConfig = [

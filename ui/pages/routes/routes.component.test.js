@@ -3,6 +3,7 @@ import { Provider } from 'react-redux';
 import {
   createMemoryRouter,
   matchRoutes,
+  Navigate,
   RouterProvider,
 } from 'react-router-dom';
 import { act, render as rtlRender, screen } from '@testing-library/react';
@@ -28,6 +29,11 @@ import useMultiPolling from '../../hooks/useMultiPolling';
 import { LegacyLayout } from '../../layouts/legacy-layout';
 import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
+import { RouteMessengerProvider } from '../../contexts/route-messenger';
+import { eagerRouteBrand, mmLazyBrand } from '../../helpers/utils/mm-lazy';
+import { contactsRoutes } from '../contacts';
+import { GlobalMenuRouteTransition } from './global-menu-route-transition';
+import { ROUTE_PAGES } from './routes.component';
 import Routes, {
   routeConfig,
   TokenManagementFeatureRoute,
@@ -387,6 +393,50 @@ describe('Routes Component', () => {
     expect(
       await screen.findByTestId('token-management-route'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('page routes', () => {
+  const WRAPPERS = [RouteMessengerProvider, GlobalMenuRouteTransition];
+
+  // Wrappers add context or animation around a page; the page is their child.
+  const unwrap = (element) =>
+    WRAPPERS.includes(element.type) ? unwrap(element.props.children) : element;
+
+  const collectPageLeaves = (routes) =>
+    routes.flatMap((route) => {
+      if (!route.children) {
+        return [unwrap(route.element)];
+      }
+      // The contacts pages are declared in their own module, outside `ROUTE_PAGES`.
+      return route.children === contactsRoutes
+        ? []
+        : collectPageLeaves(route.children);
+    });
+
+  it('renders a component from `ROUTE_PAGES` in every page leaf', () => {
+    const pages = new Set(Object.values(ROUTE_PAGES));
+    const leaves = collectPageLeaves(routeConfig).filter(
+      ({ type }) => type !== Navigate,
+    );
+
+    expect(leaves.length).toBeGreaterThan(50);
+    expect(leaves.filter(({ type }) => !pages.has(type))).toStrictEqual([]);
+  });
+
+  it('brands every `ROUTE_PAGES` entry as lazy or as eager with a reason', () => {
+    const unbranded = Object.entries(ROUTE_PAGES)
+      .filter(
+        ([, page]) =>
+          page[mmLazyBrand] !== true &&
+          !(
+            typeof page[eagerRouteBrand] === 'string' &&
+            page[eagerRouteBrand].length > 0
+          ),
+      )
+      .map(([name]) => name);
+
+    expect(unbranded).toStrictEqual([]);
   });
 });
 
