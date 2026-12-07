@@ -112,7 +112,7 @@ what it should, so check that first. A breakdown metric that moves by more than
 ## PR check on request
 
 Comment `@metamaskbot performance-test` on a pull request to measure it.
-`pr-performance-test.yml` (an `issue_comment` workflow, so it runs from the
+`performance-test.yml` (an `issue_comment` workflow, so it runs from the
 default branch and never runs PR code) checks that the commenter has write
 access, that the pull request is open and from this repository, and that it
 has not been measured at this head and base already. It then calls
@@ -121,12 +121,14 @@ last merged) and `pr_number`.
 
 - It uses the same paired jobs, scoring and thresholds as the main detector, but
   compares the PR head with its merge base. It does not run an A/A of the base.
-- The result is one comment on the pull request, marked with a hidden marker so
-  that later requests update it. It looks like the Slack message. It never
-  posts to Slack, never looks up teams, and is not a merge gate.
+- Each accepted request posts a new comment at the bottom of the pull request,
+  which the run edits into the result, and collapses the previous result as
+  outdated (it stays as a one-line summary). A hidden marker in the comment
+  ties it to its commits. It looks like the Slack message. It never posts to
+  Slack, never looks up teams, and is not a merge gate.
 - Limits: 5 runs per pull request per day; a repeat request for the same head
-  and base gets a thumbs-up and points at the earlier result; one run per pull
-  request at a time.
+  and base gets a thumbs-up and its request comment is collapsed; one run per
+  pull request head at a time.
 - `gh` reactions are a courtesy: a failure to react only logs a warning.
 - Only `issue_comment` events from the default branch's workflow file count, so
   changes to these workflows take effect after they merge.

@@ -78,8 +78,13 @@ async function main(): Promise<void> {
   }
   const repository = process.env.GITHUB_REPOSITORY ?? REPOSITORY;
 
+  // A later request may have posted a newer comment; this run edits the one for its own commits.
+  const ownRun = (text: string) => {
+    const marker = parseMarker(text);
+    return marker?.head === head && marker?.base === base;
+  };
   // The request already counted itself in the running comment.
-  const existing = findBotComment(repository, pr);
+  const existing = findBotComment(repository, pr, ownRun);
   const earlier = existing ? parseMarker(existing.body) : undefined;
   const result: ResultFile | undefined = readJson(values.result);
   const body = buildPullRequestComment({
@@ -98,7 +103,7 @@ async function main(): Promise<void> {
   });
 
   if (values.post) {
-    upsertComment(repository, pr, body);
+    upsertComment(repository, pr, body, ownRun);
     console.log(`Updated the performance test comment on #${pr}.`);
   } else {
     console.log(body);

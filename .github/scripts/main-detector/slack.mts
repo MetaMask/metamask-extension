@@ -179,25 +179,25 @@ export function resultSections(
   const groups = [
     {
       emoji: ':red_circle:',
-      title: 'Large change, slower',
+      title: 'Large regression',
       note: `${floorsText('loudMs')} or more`,
       findings: slower.filter((f) => f.level === 'loud'),
     },
     {
       emoji: ':large_yellow_circle:',
-      title: 'Change, slower',
+      title: 'Measurable slowdown',
       note: 'above the noise',
       findings: slower.filter((f) => f.level === 'quiet'),
     },
     {
       emoji: ':star2:',
-      title: 'Large change, faster',
+      title: 'Large improvement',
       note: `${floorsText('loudMs')} or more`,
       findings: faster.filter((f) => f.level === 'loud'),
     },
     {
       emoji: ':star:',
-      title: 'Change, faster',
+      title: 'Measurable speed-up',
       note: 'above the noise',
       findings: faster.filter((f) => f.level === 'quiet'),
     },

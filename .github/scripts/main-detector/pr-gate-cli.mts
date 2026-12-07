@@ -12,10 +12,11 @@ import { parseArgs } from 'node:util';
 import { ghApi } from '../shared/gh-api.mts';
 import { REPOSITORY } from './build-source.mts';
 import {
+  collapseComment,
   findBotComment,
+  findRequestComments,
   postComment,
   react,
-  upsertComment,
 } from './pr-comments.mts';
 import {
   decideRequest,
@@ -103,14 +104,24 @@ async function main(): Promise<void> {
       postComment(repository, pr, decision.reply);
       tryReact('confused');
     } else {
-      // Already measured: the result is in the comment above.
+      // Already measured: the result is in the comment above, so hide this request.
       tryReact('+1');
+      try {
+        collapseComment(
+          ghApi(`repos/${repository}/issues/comments/${commentId}`, {
+            jq: '.node_id',
+          }).trim(),
+        );
+      } catch (error) {
+        console.log(`::warning::Could not collapse the request: ${error}`);
+      }
     }
     stop();
     return;
   }
 
-  upsertComment(
+  // A new comment at the bottom, so it is seen; the report job edits it into the result.
+  postComment(
     repository,
     pr,
     [
@@ -126,6 +137,18 @@ async function main(): Promise<void> {
       `Measuring head \`${pull.head.slice(0, 7)}\` against \`${mergeBase.slice(0, 7)}\`, the \`${pull.baseRef}\` commit this pull request last merged. [View CI run](${values['run-url']})`,
     ].join('\n'),
   );
+  // The previous result and the earlier requests, so only the newest pair shows.
+  const earlier = [
+    ...(existing ? [existing] : []),
+    ...findRequestComments(repository, pr, Number(commentId)),
+  ];
+  for (const comment of earlier) {
+    try {
+      collapseComment(comment.nodeId);
+    } catch (error) {
+      console.log(`::warning::Could not collapse an earlier comment: ${error}`);
+    }
+  }
   tryReact('+1');
   setOutputs(values['github-output'], {
     run: 'true',

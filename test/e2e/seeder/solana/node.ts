@@ -6,7 +6,7 @@
  * Solana/Agave release and exposes the validator binary spawned here.
  */
 import { spawn, type ChildProcess } from 'child_process';
-import { mkdtemp, rm } from 'fs/promises';
+import { mkdtemp, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { installSolanaTestValidator } from '@metamask/solana-test-validator-up';
@@ -24,8 +24,22 @@ export const SOLANA_LOCAL_NODE_URL = `http://${SOLANA_LOCAL_NODE_HOST}:${SOLANA_
 
 export type SolanaLocalNodeOptions = {
   faucetPort?: number;
+  /**
+   * Accounts created at genesis, before the first slot, via `--account`.
+   * They are spendable immediately, but have no airdrop transaction in their
+   * activity history.
+   */
+  genesisBalances?: Record<string, number>;
+  /** Accounts funded after startup with `requestAirdrop`. */
   initialBalances?: Record<string, number>;
   rpcPort?: number;
+  /**
+   * Overrides the validator's ticks per slot (default 64, ~400ms per slot).
+   * Fewer ticks shorten slots, which speeds up commitment `finalized` (about
+   * 32 slots) and thereby the startup funding wait, but also shortens the
+   * blockhash validity window (150 slots).
+   */
+  ticksPerSlot?: number;
 };
 
 type SolanaRpcResponse<Result> = {
@@ -52,6 +66,8 @@ const DYNAMIC_PORT_RANGE_MAX_START = 60_000;
 const DYNAMIC_PORT_RANGE_ATTEMPTS = 20;
 
 export class SolanaNode {
+  #genesisDirectory: string | undefined;
+
   #ledgerDirectory: string | undefined;
 
   #nodeProcess: ChildProcess | undefined;
@@ -106,6 +122,12 @@ export class SolanaNode {
         recursive: true,
         retryDelay: 200,
       });
+    }
+
+    const genesisDirectory = this.#genesisDirectory;
+    this.#genesisDirectory = undefined;
+    if (genesisDirectory) {
+      await rm(genesisDirectory, { force: true, recursive: true });
     }
   }
 
@@ -188,7 +210,17 @@ export class SolanaNode {
     const ledgerDirectory = await mkdtemp(
       join(tmpdir(), 'solana-test-validator-e2e-'),
     );
+    // Kept outside the ledger: `--reset` clears the ledger before the
+    // validator reads the `--account` files.
+    const genesisDirectory = await mkdtemp(
+      join(tmpdir(), 'solana-genesis-e2e-'),
+    );
+    const genesisAccountArgs = await writeGenesisAccountFiles(
+      genesisDirectory,
+      options.genesisBalances ?? {},
+    );
 
+    this.#genesisDirectory = genesisDirectory;
     this.#ledgerDirectory = ledgerDirectory;
     this.#nodeProcessExitError = undefined;
     this.#rpcPort = rpcPort;
@@ -213,6 +245,10 @@ export class SolanaNode {
         `${dynamicPortRangeStart}-${
           dynamicPortRangeStart + DYNAMIC_PORT_RANGE_SIZE - 1
         }`,
+        ...(options.ticksPerSlot === undefined
+          ? []
+          : ['--ticks-per-slot', String(options.ticksPerSlot)]),
+        ...genesisAccountArgs,
       ],
       {
         cwd: ledgerDirectory,
@@ -243,6 +279,46 @@ export class SolanaNode {
       throw this.#nodeProcessExitError;
     }
   }
+}
+
+const SYSTEM_PROGRAM_ID = '11111111111111111111111111111111';
+
+/**
+ * Writes one account dump per genesis account and returns the matching
+ * `--account <address> <file>` validator arguments. Accounts are owned by the
+ * System Program, with no data and no executable flag.
+ *
+ * @param directory - Directory the dump files are written to.
+ * @param balances - Lamports per address. Zero balances are skipped.
+ * @returns The validator arguments for the dump files.
+ */
+async function writeGenesisAccountFiles(
+  directory: string,
+  balances: Record<string, number>,
+): Promise<string[]> {
+  const args: string[] = [];
+  for (const [address, lamports] of Object.entries(balances)) {
+    if (lamports <= 0) {
+      continue;
+    }
+    const file = join(directory, `${address}.json`);
+    await writeFile(
+      file,
+      JSON.stringify({
+        pubkey: address,
+        account: {
+          lamports,
+          data: ['', 'base64'],
+          owner: SYSTEM_PROGRAM_ID,
+          executable: false,
+          rentEpoch: 0,
+          space: 0,
+        },
+      }),
+    );
+    args.push('--account', address, file);
+  }
+  return args;
 }
 
 /**

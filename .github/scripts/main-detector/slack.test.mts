@@ -265,10 +265,10 @@ describe('buildSlackMessage improvements and teams', () => {
       unmeasured: [],
     });
 
-    expect(render(medium)).toContain(':star: *Change, faster*');
+    expect(render(medium)).toContain(':star: *Measurable speed-up*');
     expect(medium.text).toContain('a performance improvement');
     expect(render(medium)).not.toContain('warning');
-    expect(render(large)).toContain(':star2: *Large change, faster*');
+    expect(render(large)).toContain(':star2: *Large improvement*');
     expect(large.text).toContain('a large performance improvement');
   });
 
@@ -280,7 +280,7 @@ describe('buildSlackMessage improvements and teams', () => {
     });
 
     expect(render(payload)).toContain('large_yellow_circle');
-    expect(render(payload)).toContain(':star: *Change, faster*');
+    expect(render(payload)).toContain(':star: *Measurable speed-up*');
     expect(render(payload)).toContain(':warning:');
   });
 

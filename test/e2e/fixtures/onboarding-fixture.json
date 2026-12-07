@@ -2090,6 +2090,7 @@
         "https://v2.custody.zodia.io": "mainnet",
         "localhost:8000": "mainnet",
         "npm:@metamask/bitcoin-wallet-snap": "mainnet",
+        "npm:@metamask/braze-snap": "mainnet",
         "npm:@metamask/ens-resolver-snap": "mainnet",
         "npm:@metamask/gator-permissions-snap": "mainnet",
         "npm:@metamask/institutional-wallet-snap": "mainnet",

@@ -1,12 +1,12 @@
-name: PR performance test
+name: Performance test on PR comment
 
 # Measures a pull request's startup performance when someone with write access
 # comments `@metamaskbot performance-test` on it. It compares the PR head's
 # build with the build of the main commit the PR last merged, using the same
 # paired jobs and thresholds as the main performance detector, and writes the
-# result on the PR in one comment that later requests update. It is not a merge
-# gate and never posts to Slack. Only built zips are run, never PR code. See
-# .github/scripts/main-detector/README.md.
+# result on the PR in a new comment at the bottom, collapsing the earlier ones.
+# It is not a merge gate and never posts to Slack. Only built zips are run,
+# never PR code. See .github/scripts/main-detector/README.md.
 
 on:
   issue_comment: # zizmor: ignore[dangerous-triggers] Reads PR metadata through the API and runs built zips; never checks out or runs PR code.
@@ -64,9 +64,9 @@ jobs:
   performance-test:
     needs: gate
     if: ${{ needs.gate.outputs.run == 'true' }}
-    # One run per pull request at a time; a later request waits for it.
+    # One run per pull request head at a time; different heads run in parallel.
     concurrency:
-      group: pr-performance-test-${{ github.event.issue.number }}
+      group: performance-test-${{ github.event.issue.number }}-${{ needs.gate.outputs.head_sha }}
       cancel-in-progress: false
     # The called workflow's jobs may ask for no more than this. id-token is
     # there only because its Slack job declares it; a pull request run never

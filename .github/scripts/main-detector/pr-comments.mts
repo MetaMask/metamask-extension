@@ -3,31 +3,68 @@
  * comment is the bot's own, found by its marker.
  */
 import { ghApi } from '../shared/gh-api.mts';
+import { COMMAND, isCommand } from './pr-request.mts';
 
 // The author of comments made with the workflow's GITHUB_TOKEN. Only these are
 // updated, so a pasted marker in someone else's comment is never overwritten.
 const BOT = 'github-actions[bot]';
 
-export type BotComment = { id: number; body: string };
+export type PrComment = { id: number; nodeId: string; body: string };
+
+function listComments(
+  repository: string,
+  pr: string,
+  select: string,
+): PrComment[] {
+  const text = ghApi(`repos/${repository}/issues/${pr}/comments?per_page=100`, {
+    paginate: true,
+    jq: `.[] | select(${select}) | {id, nodeId: .node_id, body}`,
+  });
+  return text
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as PrComment);
+}
 
 /**
  * @param repository - owner/name.
  * @param pr - Pull request number.
- * @returns The newest performance test comment by the bot, if any.
+ * @param accept - Narrows the comments by their text, for example to one run's commits.
+ * @returns The newest performance test comment by the bot that `accept` allows.
  */
 export function findBotComment(
   repository: string,
   pr: string,
-): BotComment | undefined {
-  const text = ghApi(`repos/${repository}/issues/${pr}/comments?per_page=100`, {
-    paginate: true,
-    jq: `.[] | select(.user.login == "${BOT}" and (.body | contains("<!-- performance-test "))) | {id, body}`,
-  });
-  const comments = text
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as BotComment);
-  return comments.at(-1);
+  accept: (body: string) => boolean = () => true,
+): PrComment | undefined {
+  return listComments(
+    repository,
+    pr,
+    `.user.login == "${BOT}" and (.body | contains("<!-- performance-test "))`,
+  )
+    .filter(({ body }) => accept(body))
+    .at(-1);
+}
+
+/**
+ * @param repository - owner/name.
+ * @param pr - Pull request number.
+ * @param beforeId - Only comments with a smaller id, so the current request is left alone.
+ * @returns Earlier comments, by anyone, whose whole text is the command.
+ */
+export function findRequestComments(
+  repository: string,
+  pr: string,
+  beforeId: number,
+): PrComment[] {
+  if (!Number.isSafeInteger(beforeId)) {
+    throw new Error(`Invalid comment id: ${beforeId}`);
+  }
+  return listComments(
+    repository,
+    pr,
+    `.id < ${beforeId} and (.body | startswith("${COMMAND}"))`,
+  ).filter(({ body }) => isCommand(body));
 }
 
 export function postComment(
@@ -42,18 +79,37 @@ export function postComment(
 }
 
 /**
+ * Collapses a comment as outdated. It stays in the thread as a one-line
+ * summary, so an old result cannot sit unseen behind "load more comments".
+ *
+ * @param nodeId - The comment's GraphQL node id.
+ */
+export function collapseComment(nodeId: string): void {
+  ghApi('graphql', {
+    method: 'POST',
+    body: {
+      query:
+        'mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { minimizedComment { isMinimized } } }',
+      variables: { id: nodeId },
+    },
+  });
+}
+
+/**
  * Updates the bot's performance test comment, or creates it.
  *
  * @param repository - owner/name.
  * @param pr - Pull request number.
  * @param body - The new comment text.
+ * @param accept - Which of the bot's comments may be updated.
  */
 export function upsertComment(
   repository: string,
   pr: string,
   body: string,
+  accept?: (text: string) => boolean,
 ): void {
-  const existing = findBotComment(repository, pr);
+  const existing = findBotComment(repository, pr, accept);
   if (existing) {
     ghApi(`repos/${repository}/issues/comments/${existing.id}`, {
       method: 'PATCH',

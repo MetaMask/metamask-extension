@@ -295,9 +295,12 @@ env:
 
   - SEGMENT_HOST: null
   - SENTRY_DSN: null
-  # Braze Web SDK, run by the preinstalled Braze snap
-  - BRAZE_WEB_API_KEY: null
-  - BRAZE_SDK_ENDPOINT: null
+  # Braze Web SDK, run by the preinstalled Braze snap (not secrets; resolved
+  # in development/build/set-environment-variables.ts:@getBrazeWebApiKey)
+  - BRAZE_WEB_API_KEY
+  - BRAZE_DEV_WEB_API_KEY: 08ba0dad-971b-40fb-98ad-4db2fcc481d9
+  - BRAZE_PROD_WEB_API_KEY: 2a7bbe23-0317-4017-a7d6-7f85d39cf888
+  - BRAZE_SDK_ENDPOINT: sdk.iad-07.braze.com
   - SENTRY_DSN_DEV: null
   - SENTRY_DSN_PERFORMANCE: null
   # JSON map of Sentry transaction name -> sample rate (0..1), merged over the

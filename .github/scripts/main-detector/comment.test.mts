@@ -118,10 +118,10 @@ describe('buildPullRequestComment', () => {
     ]);
 
     expect(slower).toContain('Performance test: a large slowdown');
-    expect(slower).toContain(':red_circle: **Large change, slower**');
-    expect(slower).toContain(':large_yellow_circle: **Change, slower**');
+    expect(slower).toContain(':red_circle: **Large regression**');
+    expect(slower).toContain(':large_yellow_circle: **Measurable slowdown**');
     expect(faster).toContain(':star2: Performance test: a large speed-up');
-    expect(faster).toContain(':star2: **Large change, faster**');
+    expect(faster).toContain(':star2: **Large improvement**');
     expect(faster).toContain('still measures the same thing');
   });
 
