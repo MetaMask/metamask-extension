@@ -9,11 +9,6 @@ import { SubjectType } from '@metamask/permission-controller';
 import { Duplex } from 'readable-stream';
 import { MessengerClientInitFunction } from '../types';
 import { isManifestV3 } from '../../../../shared/lib/mv3.utils';
-import { setupMultiplex } from '../../lib/stream-utils';
-import {
-  METAMASK_CAIP_MULTICHAIN_PROVIDER,
-  METAMASK_EIP_1193_PROVIDER,
-} from '../../constants/stream';
 
 /**
  * Initialize the Snaps execution service.
@@ -22,10 +17,8 @@ import {
  * @param request.controllerMessenger - The messenger to use for the service.
  * @param request.offscreenPromise - The promise that resolves when the
  * offscreen document is ready.
- * @param request.setupUntrustedCommunicationEip1193 - The setup function for
- * EIP-1193 communication.
- * @param request.setupUntrustedCommunicationCaip - The setup function for
- * CAIP-25 communication.
+ * @param request.setupUntrustedCommunication - The setup function for
+ * EIP-1193 and CAIP-25 communication.
  * @returns The initialized controller.
  */
 export const ExecutionServiceInit: MessengerClientInitFunction<
@@ -34,8 +27,7 @@ export const ExecutionServiceInit: MessengerClientInitFunction<
 > = ({
   controllerMessenger,
   offscreenPromise,
-  setupUntrustedCommunicationEip1193,
-  setupUntrustedCommunicationCaip,
+  setupUntrustedCommunication,
 }) => {
   const useOffscreenDocument =
     isManifestV3 &&
@@ -43,23 +35,14 @@ export const ExecutionServiceInit: MessengerClientInitFunction<
     typeof chrome.offscreen !== 'undefined';
 
   /**
-   * Set up the EIP-1193 provider for the given Snap.
+   * Set up the EIP-1193 and CAIP-25 providers for the given Snap.
    *
    * @param snapId - The ID of the Snap.
    * @param connectionStream - The stream to connect to the Snap.
    */
   function setupSnapProvider(snapId: string, connectionStream: Duplex) {
-    setupUntrustedCommunicationEip1193({
+    setupUntrustedCommunication({
       connectionStream,
-      sender: { snapId },
-      subjectType: SubjectType.Snap,
-    });
-
-    const mux = setupMultiplex(connectionStream);
-    mux.ignoreStream(METAMASK_EIP_1193_PROVIDER);
-
-    setupUntrustedCommunicationCaip({
-      connectionStream: mux.createStream(METAMASK_CAIP_MULTICHAIN_PROVIDER),
       sender: { snapId },
       subjectType: SubjectType.Snap,
     });

@@ -31,6 +31,31 @@ export function setupMultiplex(connectionStream: Duplex): ObjectMultiplex {
 }
 
 /**
+ * Exposes a stream as a single named substream of a multiplexed stream.
+ *
+ * @param stream - The stream to expose.
+ * @param name - The name of the substream the stream is exposed as.
+ * @param ignoredNames - Names of substreams to drop data for, instead of
+ * erroring.
+ * @returns The multiplexed stream.
+ */
+export function multiplexStream(
+  stream: Duplex,
+  name: string,
+  ignoredNames: string[] = [],
+): ObjectMultiplex {
+  const mux = new ObjectMultiplex();
+  ignoredNames.forEach((ignoredName) => mux.ignoreStream(ignoredName));
+  const substream = mux.createStream(name);
+  pipeline(stream, substream, stream, (err: Error | null) => {
+    if (err && !err.message?.match('Premature close')) {
+      console.error(err);
+    }
+  });
+  return mux;
+}
+
+/**
  * Invokes `callback` when `stream` has finished (readable-stream / Node `finished` semantics).
  *
  * @param stream - Stream to watch (e.g. an `ExtensionPortStream`).

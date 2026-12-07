@@ -88,7 +88,11 @@ import { createDappMetrics } from './lib/metrics/dapp-metrics';
 import { installActiveTabTracker } from './lib/active-tab/active-tab-tracker';
 import { createBadgeManager } from './lib/badge/badge-manager';
 import { createOffscreen, addOffscreenConnectivityListener } from './offscreen';
-import { onStreamFinished, setupMultiplex } from './lib/stream-utils';
+import {
+  multiplexStream,
+  onStreamFinished,
+  setupMultiplex,
+} from './lib/stream-utils';
 import rawFirstTimeState from './first-time-state';
 import { loadStateFromPersistence } from './lib/startup/load-state-from-persistence';
 import { wireStatePersistence } from './lib/startup/wire-state-persistence';
@@ -387,8 +391,7 @@ const sendReadyMessageToTabs = async () => {
 // Assigned in setupController after the MetaMask controller exists.
 let connectWindowPostMessage: ConnectRemotePortHandler;
 let connectExternallyConnectable: ConnectExternallyConnectableHandler;
-let connectEip1193: ConnectUntrustedStreamHandler;
-let connectCaipMultichain: ConnectUntrustedStreamHandler;
+let connectUntrusted: ConnectUntrustedStreamHandler;
 
 const criticalErrorHandler = new CriticalErrorHandler();
 
@@ -1079,16 +1082,18 @@ export function setupController(
 
       const portStream = new ExtensionPortStream(remotePort, { chunkSize: 0 });
 
-      connectEip1193(portStream, remotePort.sender);
-
-      // for firefox and manifest v2 (non production webpack builds)
-      // we expose the multichain provider via window.postMessage
       if (isFirefox || !isManifestV3) {
+        connectUntrusted(portStream, remotePort.sender);
+      } else {
         const mux = setupMultiplex(portStream);
-        mux.ignoreStream(METAMASK_EIP_1193_PROVIDER);
+        mux.ignoreStream(METAMASK_CAIP_MULTICHAIN_PROVIDER);
 
-        connectCaipMultichain(
-          mux.createStream(METAMASK_CAIP_MULTICHAIN_PROVIDER),
+        connectUntrusted(
+          multiplexStream(
+            mux.createStream(METAMASK_EIP_1193_PROVIDER),
+            METAMASK_EIP_1193_PROVIDER,
+            [METAMASK_CAIP_MULTICHAIN_PROVIDER],
+          ),
           remotePort.sender,
         );
       }
@@ -1119,32 +1124,27 @@ export function setupController(
       // this is triggered when a new tab is opened, or origin(url) is changed
       trackDappView(remotePort);
 
-      connectCaipMultichain(createCaipStream(portStream), remotePort.sender);
+      connectUntrusted(
+        multiplexStream(
+          createCaipStream(portStream),
+          METAMASK_CAIP_MULTICHAIN_PROVIDER,
+          [METAMASK_EIP_1193_PROVIDER],
+        ),
+        remotePort.sender,
+      );
     } else {
-      connectEip1193(portStream, remotePort.sender);
+      connectUntrusted(portStream, remotePort.sender);
     }
   };
 
-  connectEip1193 = (connectionStream, sender) => {
+  connectUntrusted = (connectionStream, sender) => {
     const request: UntrustedCommunicationRequest = {
       connectionStream,
       sender,
     };
-    metamaskController.setupUntrustedCommunicationEip1193(
+    metamaskController.setupUntrustedCommunication(
       request as Parameters<
-        MetaMaskControllerInstance['setupUntrustedCommunicationEip1193']
-      >[0],
-    );
-  };
-
-  connectCaipMultichain = (connectionStream, sender) => {
-    const request: UntrustedCommunicationRequest = {
-      connectionStream,
-      sender,
-    };
-    metamaskController.setupUntrustedCommunicationCaip(
-      request as Parameters<
-        MetaMaskControllerInstance['setupUntrustedCommunicationCaip']
+        MetaMaskControllerInstance['setupUntrustedCommunication']
       >[0],
     );
   };

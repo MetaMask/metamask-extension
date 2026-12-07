@@ -7,7 +7,6 @@ import {
   JsonRpcEngine,
 } from '@metamask/json-rpc-engine';
 import { asLegacyMiddleware } from '@metamask/json-rpc-engine/v2';
-import { createEngineStream } from '@metamask/json-rpc-middleware-stream';
 import { ObservableStore } from '@metamask/obs-store';
 import { storeAsStream } from '@metamask/obs-store/dist/asStream';
 import { debounce, uniq } from 'lodash';
@@ -58,7 +57,6 @@ import {
 import { TRIGGER_TYPES } from '@metamask/notification-services-controller/notification-services';
 
 import {
-  multichainMethodCallValidatorMiddleware,
   MultichainSubscriptionManager,
   MultichainMiddlewareManager,
   MultichainApiNotifications,
@@ -89,7 +87,6 @@ import {
   getSessionScopes,
   setPermittedEthChainIds,
   getPermittedAccountsForScopes,
-  getAllScopesFromCaip25CaveatValue,
   requestPermittedChainsPermissionIncremental,
   getCaip25PermissionFromLegacyPermissions,
   getEthAccountsForScope,
@@ -109,11 +106,7 @@ import {
 } from '../../shared/lib/eip7702-support-utils';
 import { createEIP7702UpgradeTransaction } from '../../shared/lib/eip7702-utils';
 import { captureException } from '../../shared/lib/sentry';
-import {
-  CHAIN_SPEC_URL,
-  NetworkStatus,
-  UNSUPPORTED_RPC_METHODS,
-} from '../../shared/constants/network';
+import { CHAIN_SPEC_URL, NetworkStatus } from '../../shared/constants/network';
 
 import {
   HardwareDeviceNames,
@@ -131,7 +124,6 @@ import {
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
-  MetaMetricsRequestedThrough,
 } from '../../shared/constants/metametrics';
 
 import {
@@ -204,16 +196,12 @@ import {
   checkForMultipleVersionsRunning,
 } from './detect-multiple-instances';
 import ComposableObservableStore from './lib/ComposableObservableStore';
-import createDupeReqFilterStream from './lib/createDupeReqFilterStream';
 import createLoggerMiddleware from './lib/createLoggerMiddleware';
 import {
   createEthAccountsMethodMiddleware,
   createEip1193MethodMiddleware,
-  createUnsupportedMethodMiddleware,
-  createMultichainApiMethodMiddleware,
   createMultichainInvokedMethodMiddleware,
 } from './lib/rpc-method-middleware';
-import createOriginMiddleware from './lib/createOriginMiddleware';
 import createRpcBlockingMiddleware, {
   createRpcBlockingCallbacks,
 } from './lib/rpcBlockingMiddleware';
@@ -3132,18 +3120,15 @@ export default class MetamaskController extends EventEmitter {
 
   /**
    * Used to create a multiplexed stream for connecting to an untrusted context
-   * like a Dapp or other extension.
+   * like a Dapp or other extension. The stream serves both the EIP-1193 and
+   * the CAIP Multichain providers.
    *
    * @param options - Options bag.
    * @param {ReadableStream} options.connectionStream - The Duplex stream to connect to.
    * @param {MessageSender | SnapSender} options.sender - The sender of the messages on this stream.
    * @param {string} [options.subjectType] - The type of the sender, i.e. subject.
    */
-  setupUntrustedCommunicationEip1193({
-    connectionStream,
-    sender,
-    subjectType,
-  }) {
+  setupUntrustedCommunication({ connectionStream, sender, subjectType }) {
     if (sender.url) {
       if (this.onboardingController.state.completedOnboarding) {
         if (this.preferencesController.state.usePhishDetect) {
@@ -3204,36 +3189,66 @@ export default class MetamaskController extends EventEmitter {
       mainFrameOrigin = new URL(sender.tab.url).origin;
     }
 
-    const engine = this.wallet.connectProviderRpc({
-      origin,
-      subjectType: inputSubjectType,
-      stream: connectionStream,
-      rpcOptions: {
-        // Only the EIP-1193 stack is customized here. CAIP connections are
-        // set up separately.
-        createEngines: ({ api }) =>
-          api === 'eip1193'
-            ? this.createEip1193Engines({
-                origin,
-                sender,
-                subjectType: inputSubjectType,
-                tabId,
-                frameId,
-                mainFrameOrigin,
-              })
-            : {},
-      },
-    });
+    const { eip1193: eip1193Engine, caip: caipEngine } =
+      this.wallet.connectProviderRpc({
+        origin,
+        subjectType: inputSubjectType,
+        stream: connectionStream,
+        rpcOptions: {
+          createEngines: ({ api }) =>
+            this.createEngines({
+              api,
+              origin,
+              sender,
+              subjectType: inputSubjectType,
+              tabId,
+              frameId,
+              mainFrameOrigin,
+            }),
+        },
+      });
 
-    const connectionId = this.addConnection(origin, {
+    const eip1193ConnectionId = this.addConnection(origin, {
       tabId,
       apiType: API_TYPE.EIP1193,
-      engine,
+      engine: eip1193Engine,
     });
 
-    finished(connectionStream, () => {
-      connectionId && this.removeConnection(origin, connectionId);
+    const caipConnectionId = this.addConnection(origin, {
+      tabId,
+      apiType: API_TYPE.CAIP_MULTICHAIN,
+      engine: caipEngine,
     });
+
+    const onMultichainNotification = (targetOrigin, targetTabId, message) => {
+      if (origin === targetOrigin && tabId === targetTabId) {
+        caipEngine.emit('notification', message);
+      }
+    };
+
+    this.multichainSubscriptionManager.on(
+      'notification',
+      onMultichainNotification,
+    );
+
+    finished(connectionStream, () => {
+      eip1193ConnectionId && this.removeConnection(origin, eip1193ConnectionId);
+      caipConnectionId && this.removeConnection(origin, caipConnectionId);
+      this.multichainSubscriptionManager.removeListener(
+        'notification',
+        onMultichainNotification,
+      );
+    });
+
+    // Solana and Tron account changed notifications
+    // This delay is needed because it's possible for a dapp to not have listeners
+    // setup in time right after a connection is established.
+    // This can be resolved if we amend the caip standards to include a liveliness
+    // handshake as part of the initial connection.
+    setTimeout(
+      () => this.notifyNonEVMAccountChangedForCurrentAccount(origin),
+      500,
+    );
 
     // TODO:LegacyProvider: Delete
     if (sender.url) {
@@ -3244,34 +3259,8 @@ export default class MetamaskController extends EventEmitter {
 
     // Used to show wallet liveliness to the provider
     if (inputSubjectType !== SubjectType.Internal) {
-      this._notifyChainChangeForConnection({ engine }, origin);
+      this._notifyChainChangeForConnection({ engine: eip1193Engine }, origin);
     }
-  }
-
-  /**
-   * Used to create a CAIP stream for connecting to an untrusted context.
-   *
-   * @param options - Options bag.
-   * @param {ReadableStream} options.connectionStream - The Duplex stream to connect to.
-   * @param {MessageSender | SnapSender} options.sender - The sender of the messages on this stream.
-   * @param {string} [options.subjectType] - The type of the sender, i.e. subject.
-   */
-  setupUntrustedCommunicationCaip({ connectionStream, sender, subjectType }) {
-    let inputSubjectType;
-    if (subjectType) {
-      inputSubjectType = subjectType;
-    } else if (sender.id && sender.id !== this.extension.runtime.id) {
-      inputSubjectType = SubjectType.Extension;
-    } else {
-      inputSubjectType = SubjectType.Website;
-    }
-
-    // messages between subject and background
-    this.setupProviderConnectionCaip(
-      connectionStream,
-      sender,
-      inputSubjectType,
-    );
   }
 
   /**
@@ -3614,90 +3603,6 @@ export default class MetamaskController extends EventEmitter {
   }
 
   /**
-   * A method for serving our CAIP provider over a given stream.
-   *
-   * @param {*} outStream - The stream to provide over.
-   * @param {MessageSender | SnapSender} sender - The sender of the messages on this stream
-   * @param {SubjectType} subjectType - The type of the sender, i.e. subject.
-   */
-  setupProviderConnectionCaip(outStream, sender, subjectType) {
-    let origin;
-    if (subjectType === SubjectType.Internal) {
-      origin = ORIGIN_METAMASK;
-    } else if (subjectType === SubjectType.Snap) {
-      origin = sender.snapId;
-    } else {
-      origin = new URL(sender.url).origin;
-    }
-
-    if (sender.id && sender.id !== this.extension.runtime.id) {
-      this.subjectMetadataController.addSubjectMetadata({
-        origin,
-        extensionId: sender.id,
-        subjectType: SubjectType.Extension,
-      });
-    }
-
-    let tabId;
-    if (sender.tab && sender.tab.id) {
-      tabId = sender.tab.id;
-    }
-
-    const { frameId } = sender;
-
-    let mainFrameOrigin = origin;
-    if (sender.tab && sender.tab.url) {
-      mainFrameOrigin = new URL(sender.tab.url).origin;
-    }
-
-    const { engine, destroy } = this.setupProviderEngineCaip({
-      origin,
-      sender,
-      subjectType,
-      tabId,
-      frameId,
-      mainFrameOrigin,
-    });
-
-    const dupeReqFilterStream = createDupeReqFilterStream();
-
-    // setup connection
-    const providerStream = createEngineStream({ engine });
-
-    const connectionId = this.addConnection(origin, {
-      tabId,
-      apiType: API_TYPE.CAIP_MULTICHAIN,
-      engine,
-    });
-
-    // Solana and Tron account changed notifications
-    // This delay is needed because it's possible for a dapp to not have listeners
-    // setup in time right after a connection is established.
-    // This can be resolved if we amend the caip standards to include a liveliness
-    // handshake as part of the initial connection.
-    setTimeout(
-      () => this.notifyNonEVMAccountChangedForCurrentAccount(origin),
-      500,
-    );
-
-    pipeline(
-      outStream,
-      dupeReqFilterStream,
-      providerStream,
-      outStream,
-      (err) => {
-        // handle any middleware cleanup
-        destroy();
-        connectionId && this.removeConnection(origin, connectionId);
-        // For context and todos related to the error message match, see https://github.com/MetaMask/metamask-extension/issues/26337
-        if (err && !err.message?.match('Premature close')) {
-          log.error(err);
-        }
-      },
-    );
-  }
-
-  /**
    * Creates middleware hooks that are shared between the Eip1193 and Multichain engines.
    *
    * @private
@@ -3794,8 +3699,129 @@ export default class MetamaskController extends EventEmitter {
   }
 
   /**
+   * Creates the extension-specific JSON-RPC engines for a connection, to be
+   * injected into the wallet's consolidated pipeline.
+   *
+   * @param {object} options - Provider engine options
+   * @param {'eip1193' | 'caip'} options.api - The API the engines are created for.
+   * @param {string} options.origin - The origin of the sender
+   * @param {MessageSender | SnapSender} options.sender - The sender object.
+   * @param {string} options.subjectType - The type of the sender subject.
+   * @param {number} [options.tabId] - The tab ID of the sender - if the sender is within a tab
+   * @param {number} [options.frameId] - The frame ID of the sender (0 = top-level, >0 = iframe)
+   * @param {string} [options.mainFrameOrigin] - The origin of the main frame if the sender is an iframe
+   * @returns {{ prePermissions: JsonRpcEngine, postPermissions: JsonRpcEngine }} The
+   * engines that run before and after the permission check, respectively.
+   */
+  createEngines({ api, ...connection }) {
+    return api === 'caip'
+      ? this.createCaipEngines(connection)
+      : this.createEip1193Engines(connection);
+  }
+
+  /**
+   * Pushes the middleware that annotates requests with connection details, and
+   * that logs and tracks activity. Shared by the EIP-1193 and CAIP engines.
+   *
+   * @param {JsonRpcEngine} engine - The engine to push to.
+   * @param {object} options - Connection details.
+   * @param {string} options.origin - The origin of the sender
+   * @param {string} options.subjectType - The type of the sender subject.
+   * @param {number} [options.tabId] - The tab ID of the sender
+   * @param {number} [options.frameId] - The frame ID of the sender
+   * @param {string} [options.mainFrameOrigin] - The origin of the main frame
+   */
+  #pushRequestMetadataMiddleware(
+    engine,
+    { origin, subjectType, tabId, frameId, mainFrameOrigin },
+  ) {
+    // Append mainFrameOrigin to each request if present
+    if (mainFrameOrigin) {
+      engine.push(createMainFrameOriginMiddleware({ mainFrameOrigin }));
+    }
+
+    // Append tabId to each request if it exists
+    if (tabId) {
+      engine.push(createTabIdMiddleware({ tabId }));
+    }
+
+    // Append frameId to each request if provided, including 0 for top-level frames
+    if (typeof frameId === 'number') {
+      engine.push(createFrameIdMiddleware({ frameId }));
+    }
+
+    engine.push(createLoggerMiddleware({ origin }));
+    if (subjectType !== SubjectType.Internal) {
+      engine.push(
+        createExternalRpcActivityMiddleware(subjectType, {
+          isConnected: () =>
+            this.permissionController.hasPermission(
+              origin,
+              Caip25EndowmentPermissionName,
+            ),
+        }),
+      );
+    }
+  }
+
+  #createRpcMethodTrackingMiddleware() {
+    const snapAndHardwareMessenger = new Messenger({
+      namespace: 'SnapAndHardwareMessenger',
+      parent: this.controllerMessenger,
+    });
+    this.controllerMessenger.delegate({
+      messenger: snapAndHardwareMessenger,
+      actions: [
+        'KeyringController:getKeyringForAccount',
+        'KeyringController:getState',
+        'SnapController:getSnap',
+        'AccountsController:getSelectedAccount',
+      ],
+    });
+
+    return createRPCMethodTrackingMiddleware({
+      getAccountType: this.getAccountType.bind(this),
+      getDeviceModel: this.getDeviceModel.bind(this),
+      getHDEntropyIndex: this.getHDEntropyIndex.bind(this),
+      getHardwareTypeForMetric: this.getHardwareTypeForMetric.bind(this),
+      snapAndHardwareMessenger,
+      appStateController: this.appStateController,
+      analyticsController: this.analyticsController,
+    });
+  }
+
+  #createPpomMiddleware() {
+    return createPPOMMiddleware(
+      this.preferencesController,
+      this.networkController,
+      this.appStateController,
+      this.accountsController,
+      this.updateSecurityAlertResponse.bind(this),
+      this.getSecurityAlertsConfig.bind(this),
+    );
+  }
+
+  #createAddressScanMiddleware() {
+    return createAddressScanMiddleware(
+      this.networkController,
+      this.appStateController,
+      this.phishingController,
+      this.preferencesController,
+    );
+  }
+
+  #createOnboardingMiddleware(sender) {
+    return createOnboardingMiddleware({
+      location: sender.url,
+      registerOnboarding: this.onboardingController.registerOnboarding.bind(
+        this.onboardingController,
+      ),
+    });
+  }
+
+  /**
    * Creates the extension-specific JSON-RPC engines for an EIP-1193
-   * connection, to be injected into the wallet's consolidated pipeline.
+   * connection.
    *
    * The wallet pipeline already handles the origin, selected network, unsupported
    * methods, permission check, filters, subscriptions, and forwarding to the
@@ -3822,35 +3848,14 @@ export default class MetamaskController extends EventEmitter {
     const prePermissionsEngine = new JsonRpcEngine();
     const postPermissionsEngine = new JsonRpcEngine();
 
-    // Append mainFrameOrigin to each request if present
-    if (mainFrameOrigin) {
-      prePermissionsEngine.push(
-        createMainFrameOriginMiddleware({ mainFrameOrigin }),
-      );
-    }
+    this.#pushRequestMetadataMiddleware(prePermissionsEngine, {
+      origin,
+      subjectType,
+      tabId,
+      frameId,
+      mainFrameOrigin,
+    });
 
-    // Append tabId to each request if it exists
-    if (tabId) {
-      prePermissionsEngine.push(createTabIdMiddleware({ tabId }));
-    }
-
-    // Append frameId to each request if provided, including 0 for top-level frames
-    if (typeof frameId === 'number') {
-      prePermissionsEngine.push(createFrameIdMiddleware({ frameId }));
-    }
-
-    prePermissionsEngine.push(createLoggerMiddleware({ origin }));
-    if (subjectType !== SubjectType.Internal) {
-      prePermissionsEngine.push(
-        createExternalRpcActivityMiddleware(subjectType, {
-          isConnected: () =>
-            this.permissionController.hasPermission(
-              origin,
-              Caip25EndowmentPermissionName,
-            ),
-        }),
-      );
-    }
     prePermissionsEngine.push(this.permissionLogController.createMiddleware());
 
     prePermissionsEngine.push(createTracingMiddleware());
@@ -3871,16 +3876,7 @@ export default class MetamaskController extends EventEmitter {
     // Block requests while a wallet_requestExecutionPermissions request is in process.
     prePermissionsEngine.push(this.eip7715BlockingMiddleware);
 
-    prePermissionsEngine.push(
-      createPPOMMiddleware(
-        this.preferencesController,
-        this.networkController,
-        this.appStateController,
-        this.accountsController,
-        this.updateSecurityAlertResponse.bind(this),
-        this.getSecurityAlertsConfig.bind(this),
-      ),
-    );
+    prePermissionsEngine.push(this.#createPpomMiddleware());
 
     prePermissionsEngine.push(
       createDappSwapMiddleware({
@@ -3911,40 +3907,9 @@ export default class MetamaskController extends EventEmitter {
       ),
     );
 
-    prePermissionsEngine.push(
-      createAddressScanMiddleware(
-        this.networkController,
-        this.appStateController,
-        this.phishingController,
-        this.preferencesController,
-      ),
-    );
+    prePermissionsEngine.push(this.#createAddressScanMiddleware());
 
-    const snapAndHardwareMessenger = new Messenger({
-      namespace: 'SnapAndHardwareMessenger',
-      parent: this.controllerMessenger,
-    });
-    this.controllerMessenger.delegate({
-      messenger: snapAndHardwareMessenger,
-      actions: [
-        'KeyringController:getKeyringForAccount',
-        'KeyringController:getState',
-        'SnapController:getSnap',
-        'AccountsController:getSelectedAccount',
-      ],
-    });
-
-    prePermissionsEngine.push(
-      createRPCMethodTrackingMiddleware({
-        getAccountType: this.getAccountType.bind(this),
-        getDeviceModel: this.getDeviceModel.bind(this),
-        getHDEntropyIndex: this.getHDEntropyIndex.bind(this),
-        getHardwareTypeForMetric: this.getHardwareTypeForMetric.bind(this),
-        snapAndHardwareMessenger,
-        appStateController: this.appStateController,
-        analyticsController: this.analyticsController,
-      }),
-    );
+    prePermissionsEngine.push(this.#createRpcMethodTrackingMiddleware());
 
     if (subjectType === SubjectType.Snap && isSnapPreinstalled(origin)) {
       prePermissionsEngine.push(
@@ -4043,14 +4008,7 @@ export default class MetamaskController extends EventEmitter {
     }
 
     if (subjectType === SubjectType.Website) {
-      postPermissionsEngine.push(
-        createOnboardingMiddleware({
-          location: sender.url,
-          registerOnboarding: this.onboardingController.registerOnboarding.bind(
-            this.onboardingController,
-          ),
-        }),
-      );
+      postPermissionsEngine.push(this.#createOnboardingMiddleware(sender));
     }
 
     const evmMethodsToNonEvmAccountFilterMessenger = new Messenger({
@@ -4252,17 +4210,21 @@ export default class MetamaskController extends EventEmitter {
   }
 
   /**
-   * A method for creating a CAIP Multichain provider that is safely restricted for the requesting subject.
+   * Creates the extension-specific JSON-RPC engines for a CAIP Multichain
+   * connection. The wallet pipeline already handles the origin, unsupported
+   * methods, permission check, and forwarding to the network client.
    *
    * @param {object} options - Provider engine options
    * @param {string} options.origin - The origin of the sender
    * @param {MessageSender | SnapSender} options.sender - The sender object.
    * @param {string} options.subjectType - The type of the sender subject.
-   * @param {tabId} [options.tabId] - The tab ID of the sender - if the sender is within a tab
+   * @param {number} [options.tabId] - The tab ID of the sender - if the sender is within a tab
    * @param {number} [options.frameId] - The frame ID of the sender (0 = top-level, >0 = iframe)
-   * @param {mainFrameOrigin} [options.mainFrameOrigin] - The origin of the main frame if the sender is an iframe
+   * @param {string} [options.mainFrameOrigin] - The origin of the main frame if the sender is an iframe
+   * @returns {{ prePermissions: JsonRpcEngine, postPermissions: JsonRpcEngine }} The
+   * engines that run before and after the permission check, respectively.
    */
-  setupProviderEngineCaip({
+  createCaipEngines({
     origin,
     sender,
     subjectType,
@@ -4270,40 +4232,18 @@ export default class MetamaskController extends EventEmitter {
     frameId,
     mainFrameOrigin,
   }) {
-    const engine = new JsonRpcEngine();
+    const prePermissionsEngine = new JsonRpcEngine();
+    const postPermissionsEngine = new JsonRpcEngine();
 
-    // Append origin to each request
-    engine.push(createOriginMiddleware({ origin }));
+    this.#pushRequestMetadataMiddleware(prePermissionsEngine, {
+      origin,
+      subjectType,
+      tabId,
+      frameId,
+      mainFrameOrigin,
+    });
 
-    // Append mainFrameOrigin to each request if present
-    if (mainFrameOrigin) {
-      engine.push(createMainFrameOriginMiddleware({ mainFrameOrigin }));
-    }
-
-    // Append tabId to each request if it exists
-    if (tabId) {
-      engine.push(createTabIdMiddleware({ tabId }));
-    }
-
-    // Append frameId to each request if provided, including 0 for top-level frames
-    if (typeof frameId === 'number') {
-      engine.push(createFrameIdMiddleware({ frameId }));
-    }
-
-    engine.push(createLoggerMiddleware({ origin }));
-    if (subjectType !== SubjectType.Internal) {
-      engine.push(
-        createExternalRpcActivityMiddleware(subjectType, {
-          isConnected: () =>
-            this.permissionController.hasPermission(
-              origin,
-              Caip25EndowmentPermissionName,
-            ),
-        }),
-      );
-    }
-
-    engine.push((req, _res, next, end) => {
+    prePermissionsEngine.push((req, _res, next, end) => {
       const isSnap = isSnapId(origin);
       const hasPermission =
         !isSnap ||
@@ -4326,40 +4266,14 @@ export default class MetamaskController extends EventEmitter {
       return next();
     });
 
-    const snapAndHardwareMessenger = new Messenger({
-      namespace: 'SnapAndHardwareMessenger',
-      parent: this.controllerMessenger,
-    });
-    this.controllerMessenger.delegate({
-      messenger: snapAndHardwareMessenger,
-      actions: [
-        'KeyringController:getKeyringForAccount',
-        'KeyringController:getState',
-        'SnapController:getSnap',
-        'AccountsController:getSelectedAccount',
-      ],
-    });
-
-    engine.push(
-      createRPCMethodTrackingMiddleware({
-        getAccountType: this.getAccountType.bind(this),
-        getDeviceModel: this.getDeviceModel.bind(this),
-        getHDEntropyIndex: this.getHDEntropyIndex.bind(this),
-        getHardwareTypeForMetric: this.getHardwareTypeForMetric.bind(this),
-        snapAndHardwareMessenger,
-        appStateController: this.appStateController,
-        analyticsController: this.analyticsController,
-      }),
-    );
-
-    engine.push(multichainMethodCallValidatorMiddleware);
+    prePermissionsEngine.push(this.#createRpcMethodTrackingMiddleware());
 
     // Above the Multichain API handlers on purpose. `wallet_createSession` and
     // `wallet_getSession` are answered there and never reach the rest of the
     // stack, so this is the only position from which the connect-time scan can
     // see them. It also leaves room to cover non-EVM scopes, which terminate
     // during the `wallet_invokeMethod` unwrap.
-    engine.push(
+    prePermissionsEngine.push(
       createOriginScanMiddleware(
         this.phishingController,
         this.preferencesController,
@@ -4373,142 +4287,34 @@ export default class MetamaskController extends EventEmitter {
       ),
     );
 
-    // Handles MultiChain API methods (e.g., `wallet_invokeMethod`,
-    // `wallet_createSession`). The `wallet_invokeMethod` handler unwraps inner
-    // requests and forwards them via `next()`, where they are picked up by
-    // `createMultichainInvokedMethodMiddleware` below.
-    engine.push(
-      createMultichainApiMethodMiddleware({
-        findNetworkClientIdByChainId:
-          this.networkController.findNetworkClientIdByChainId.bind(
-            this.networkController,
-          ),
-        listAccounts: this.accountsController.listAccounts.bind(
-          this.accountsController,
-        ),
-        requestPermissionsForOrigin: (requestedPermissions, options = {}) =>
-          this.permissionController.requestPermissions(
-            { origin },
-            requestedPermissions,
-            options,
-          ),
-        getCaveatForOrigin: this.permissionController.getCaveat.bind(
-          this.permissionController,
-          origin,
-        ),
-        updateCaveat: this.permissionController.updateCaveat.bind(
-          this.permissionController,
-          origin,
-        ),
-        getSelectedNetworkClientId: () =>
-          this.networkController.state.selectedNetworkClientId,
-        revokePermissionForOrigin:
-          this.permissionController.revokePermission.bind(
-            this.permissionController,
-            origin,
-          ),
-        getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-        isNonEvmScopeSupported: this.controllerMessenger.call.bind(
-          this.controllerMessenger,
-          'MultichainRoutingService:isSupportedScope',
-        ),
-        handleNonEvmRequestForOrigin: (params) =>
-          this.controllerMessenger.call(
-            'MultichainRoutingService:handleRequest',
-            {
-              ...params,
-              origin,
-            },
-          ),
-        getNonEvmAccountAddresses: this.controllerMessenger.call.bind(
-          this.controllerMessenger,
-          'MultichainRoutingService:getSupportedAccounts',
-        ),
-        trackSessionCreatedEvent: (approvedCaip25CaveatValue) =>
-          trackEvent(
-            createEventBuilder(MetaMetricsEventName.PermissionsRequested)
-              .addProperties({
-                api_source: MetaMetricsRequestedThrough.MultichainApi,
-                method: MESSAGE_TYPE.WALLET_CREATE_SESSION,
-                chain_id_list: getAllScopesFromCaip25CaveatValue(
-                  approvedCaip25CaveatValue,
-                ),
-              })
-              .build(),
-          ),
-        sortAccountIdsByLastSelected:
-          this.sortAccountIdsByLastSelected.bind(this),
-        // The session handlers hydrate `sessionProperties.eip155Capabilities`
-        // through this hook. The permission is already granted when
-        // `wallet_createSession` calls it, so the caveat is resolved at call
-        // time. Only the permitted EVM chains are computed, so RPC calls are
-        // not fanned out to, and capabilities are not disclosed for, networks
-        // the dapp was not granted.
-        getCapabilities: ({ address }) =>
-          this.sessionCapabilities.getSessionCapabilities(
-            address,
-            this.#getPermittedEvmChainIds(origin),
-          ),
-      }),
-    );
-
-    engine.push(
-      createUnsupportedMethodMiddleware(
-        new Set([
-          ...UNSUPPORTED_RPC_METHODS,
-          'eth_requestAccounts',
-          'eth_accounts',
-        ]),
-      ),
-    );
-
+    // The Multichain API handlers (e.g., `wallet_invokeMethod`,
+    // `wallet_createSession`) and unsupported methods are part of the wallet
+    // pipeline. Everything below runs after the wallet's permission middleware,
+    // on requests unwrapped from `wallet_invokeMethod`.
     if (subjectType === SubjectType.Website) {
-      engine.push(
-        createOnboardingMiddleware({
-          location: sender.url,
-          registerOnboarding: this.onboardingController.registerOnboarding.bind(
-            this.onboardingController,
-          ),
-        }),
-      );
+      postPermissionsEngine.push(this.#createOnboardingMiddleware(sender));
     }
 
     // Handles RPC methods (e.g., `wallet_addEthereumChain`,
     // `wallet_watchAsset`) invoked via `wallet_invokeMethod` and unwrapped by
-    // `createMultichainApiMethodMiddleware` above.
-    engine.push(
+    // the Multichain API handlers.
+    postPermissionsEngine.push(
       createMultichainInvokedMethodMiddleware(
         this.setupCommonMiddlewareHooks(origin),
       ),
     );
 
-    engine.push(
-      createPPOMMiddleware(
-        this.preferencesController,
-        this.networkController,
-        this.appStateController,
-        this.accountsController,
-        this.updateSecurityAlertResponse.bind(this),
-        this.getSecurityAlertsConfig.bind(this),
-      ),
-    );
+    postPermissionsEngine.push(this.#createPpomMiddleware());
 
     // Placed after the `wallet_invokeMethod` unwrap so it sees the inner method
     // under its EIP-1193 name, with `networkClientId` already resolved from the
     // request's own CAIP scope. Only EVM requests get this far; the origin scan
     // that has to cover the rest runs above the Multichain API handlers.
-    engine.push(
-      createAddressScanMiddleware(
-        this.networkController,
-        this.appStateController,
-        this.phishingController,
-        this.preferencesController,
-      ),
-    );
+    postPermissionsEngine.push(this.#createAddressScanMiddleware());
 
-    engine.push(this.metamaskMiddleware);
+    postPermissionsEngine.push(this.metamaskMiddleware);
 
-    engine.push(this.eip5792Middleware);
+    postPermissionsEngine.push(this.eip5792Middleware);
 
     try {
       const caip25Caveat = this.permissionController.getCaveat(
@@ -4540,41 +4346,17 @@ export default class MetamaskController extends EventEmitter {
       // noop
     }
 
-    const onMultichainNotification = (targetOrigin, targetTabId, message) => {
-      if (origin === targetOrigin && tabId === targetTabId) {
-        engine.emit('notification', message);
-      }
-    };
-
-    this.multichainSubscriptionManager.on(
-      'notification',
-      onMultichainNotification,
-    );
-
-    engine.push(
+    postPermissionsEngine.push(
       this.multichainMiddlewareManager.generateMultichainMiddlewareForOriginAndTabId(
         origin,
         tabId,
       ),
     );
 
-    engine.push(async (req, res, _next, end) => {
-      const { provider } = this.networkController.getNetworkClientById(
-        req.networkClientId,
-      );
-      res.result = await provider.request(req);
-      return end();
-    });
-
-    const destroy = () => {
-      engine.destroy();
-      this.multichainSubscriptionManager.removeListener(
-        'notification',
-        onMultichainNotification,
-      );
+    return {
+      prePermissions: prePermissionsEngine,
+      postPermissions: postPermissionsEngine,
     };
-
-    return { engine, destroy };
   }
 
   /**
@@ -5609,10 +5391,7 @@ export default class MetamaskController extends EventEmitter {
       offscreenPromise: this.offscreenPromise,
       preinstalledSnaps: this.opts.preinstalledSnaps,
       persistedState: initState,
-      setupUntrustedCommunicationEip1193:
-        this.setupUntrustedCommunicationEip1193.bind(this),
-      setupUntrustedCommunicationCaip:
-        this.setupUntrustedCommunicationCaip.bind(this),
+      setupUntrustedCommunication: this.setupUntrustedCommunication.bind(this),
       showNotification: this.platform._showNotification,
       showUserConfirmation: this.opts.showUserConfirmation,
       getAccountType: this.getAccountType.bind(this),
