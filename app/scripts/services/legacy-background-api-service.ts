@@ -75,6 +75,8 @@ import {
   KeyringControllerSubmitPasswordAction,
   KeyringControllerVerifyPasswordAction,
   KeyringControllerWithKeyringAction,
+  PQ_KEYRING_TYPE,
+  getPQKeyringRoot,
 } from '@metamask/keyring-controller';
 import {
   AccountsControllerClearStateAction,
@@ -118,7 +120,6 @@ import {
   TransactionControllerWipeTransactionsAction,
   type TransactionMeta,
   type TransactionParams,
-  PQ_KEYRING_TYPE,
 } from '@metamask/transaction-controller';
 import {
   UserOperationControllerAddUserOperationFromTransactionAction,
@@ -321,7 +322,6 @@ import { SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES } from '../../../shared/constan
 import { LedgerHandlerMode } from '../../../shared/constants/offscreen-communication';
 import { MINUTE } from '../../../shared/constants/time';
 import { KeyringType as KeyringTypes } from '../../../shared/constants/keyring';
-import { getPQKeyringRoot } from '../lib/pq-keyring/pq-keyring';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventFragmentPayload,

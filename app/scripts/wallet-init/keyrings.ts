@@ -1,10 +1,13 @@
 import {
+  PQKeyring,
+  PQ_KEYRING_TYPE,
   keyringBuilderFactory,
   type KeyringV2Builder,
 } from '@metamask/keyring-controller';
 import { QrKeyring, QrKeyringScannerBridge } from '@metamask/eth-qr-keyring';
 import { QrKeyring as QrKeyringV2 } from '@metamask/eth-qr-keyring/v2';
 import { KeyringClass } from '@metamask/keyring-utils';
+import { getPQAccountAddress } from '@metamask/transaction-controller';
 import LatticeKeyring from 'eth-lattice-keyring';
 import { OneKeyKeyring, TrezorKeyring } from '@metamask/eth-trezor-keyring';
 import {
@@ -34,7 +37,6 @@ import { LatticeKeyringOffscreen } from '../lib/offscreen-bridge/lattice-offscre
 import { LatticeKeyringV2 } from '../lib/offscreen-bridge/lattice-keyring-v2';
 import { hardwareKeyringBuilderFactory } from '../lib/hardware-keyring-builder-factory';
 import { snapKeyringBuilder } from '../lib/snap-keyring';
-import { PQKeyring } from '../lib/pq-keyring/pq-keyring';
 import {
   RootMessenger,
   RootMessengerActions,
@@ -208,7 +210,12 @@ export function getKeyringBuilders(
     buildMoneyKeyringBuilder(getMoneyKeyringBuilderMessenger(messenger)),
   );
 
-  keyrings.push(keyringBuilderFactory(PQKeyring as unknown as KeyringClass));
+  keyrings.push(
+    Object.assign(
+      () => new PQKeyring({ getAddress: getPQAccountAddress }),
+      { type: PQ_KEYRING_TYPE },
+    ),
+  );
 
   // @ts-expect-error: `addAccounts` is missing in `SnapKeyring` type.
   keyrings.push(snapKeyringBuilder(getSnapKeyringBuilderMessenger(messenger)));
