@@ -39,7 +39,8 @@ export function TransactionAccountDetails() {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { isUpgrade, isUpgradeOnly } = useIsUpgradeTransaction();
   const isDowngrade = useIsDowngradeTransaction();
-  const { isPQKeyRegistration, isPQUpgrade } = usePQUpgradeTransaction();
+  const { isPQDisableECDSA, isPQKeyRegistration, isPQUpgrade } =
+    usePQUpgradeTransaction();
   const { chainId, nestedTransactions, txParams, id } = currentConfirmation;
   const { from } = txParams;
   const isBatch = isBatchTransaction(nestedTransactions);
@@ -74,17 +75,17 @@ export function TransactionAccountDetails() {
           ownerId={isUpgradeOnly ? '' : id}
         >
           <ConfirmInfoRowText
-            text={
-              isPQKeyRegistration
-                ? t('confirmAccountTypeSmartContractPostQuantum')
-                : t('confirmAccountTypeSmartContract')
-            }
+            text={getSwitchingToText(t, isPQKeyRegistration, isPQDisableECDSA)}
             data-testid="tx-account-type-switching-to"
           />
         </ConfirmInfoAlertRow>
       )}
       {isUpgradeOnly && isPQUpgrade && (
-        <PostQuantumRow isEnabled={isPQKeyRegistration} transactionId={id} />
+        <PostQuantumRows
+          isDisableECDSA={isPQDisableECDSA}
+          isEnabled={isPQKeyRegistration}
+          transactionId={id}
+        />
       )}
       {isDowngrade && (
         <>
@@ -101,31 +102,86 @@ export function TransactionAccountDetails() {
   );
 }
 
-function PostQuantumRow({
+function PostQuantumRows({
+  isDisableECDSA,
   isEnabled,
   transactionId,
-}: Readonly<{ isEnabled: boolean; transactionId: string }>) {
+}: Readonly<{
+  isDisableECDSA: boolean;
+  isEnabled: boolean;
+  transactionId: string;
+}>) {
   const t = useI18nContext();
-  const [pendingEnabled, setPendingEnabled] = useState<boolean | null>(null);
 
-  if (pendingEnabled !== null && isEnabled === pendingEnabled) {
-    setPendingEnabled(null);
+  const handleToggleKey = useCallback(
+    () => setPQ7702KeyRegistration(transactionId, !isEnabled),
+    [isEnabled, transactionId],
+  );
+
+  const handleToggleDisableECDSA = useCallback(
+    () => setPQ7702KeyRegistration(transactionId, true, !isDisableECDSA),
+    [isDisableECDSA, transactionId],
+  );
+
+  return (
+    <>
+      <OptionRow
+        description={t('postQuantumSigningDescription')}
+        iconName={IconName.SecurityKey}
+        isSelected={isEnabled}
+        onToggle={handleToggleKey}
+        testId="post-quantum"
+        title={t('postQuantumSigningTitle')}
+      />
+      {isEnabled && (
+        <OptionRow
+          description={t('disableECDSAKeyDescription')}
+          iconName={IconName.Lock}
+          isSelected={isDisableECDSA}
+          onToggle={handleToggleDisableECDSA}
+          testId="disable-ecdsa"
+          title={t('disableECDSAKeyTitle')}
+        />
+      )}
+    </>
+  );
+}
+
+function OptionRow({
+  description,
+  iconName,
+  isSelected,
+  onToggle,
+  testId,
+  title,
+}: Readonly<{
+  description: string;
+  iconName: IconName;
+  isSelected: boolean;
+  onToggle: () => Promise<unknown>;
+  testId: string;
+  title: string;
+}>) {
+  const [pendingSelected, setPendingSelected] = useState<boolean | null>(null);
+
+  if (pendingSelected !== null && isSelected === pendingSelected) {
+    setPendingSelected(null);
   }
 
   const handleToggle = useCallback(async () => {
-    setPendingEnabled(!isEnabled);
+    setPendingSelected(!isSelected);
 
     try {
-      await setPQ7702KeyRegistration(transactionId, !isEnabled);
+      await onToggle();
     } catch (error) {
       console.error(error);
-      setPendingEnabled(null);
+      setPendingSelected(null);
     }
-  }, [isEnabled, transactionId]);
+  }, [isSelected, onToggle]);
 
   return (
     <Box
-      data-testid="post-quantum-row"
+      data-testid={`${testId}-row`}
       flexDirection={BoxFlexDirection.Column}
       gap={1}
       paddingLeft={2}
@@ -144,21 +200,21 @@ function PostQuantumRow({
           gap={1}
         >
           <Icon
-            name={IconName.SecurityKey}
+            name={iconName}
             size={IconSize.Sm}
             color={IconColor.IconDefault}
           />
           <Text variant={TextVariant.BodyMd} color={TextColor.TextDefault}>
-            {t('postQuantumSigningTitle')}
+            {title}
           </Text>
         </Box>
-        {pendingEnabled === null ? (
+        {pendingSelected === null ? (
           <Checkbox
-            id="post-quantum-toggle"
-            data-testid="post-quantum-toggle"
-            isSelected={isEnabled}
+            id={`${testId}-toggle`}
+            data-testid={`${testId}-toggle`}
+            isSelected={isSelected}
             onChange={() => handleToggle()}
-            inputProps={{ 'data-testid': 'post-quantum-toggle-input' }}
+            inputProps={{ 'data-testid': `${testId}-toggle-input` }}
           />
         ) : (
           <Icon
@@ -166,13 +222,27 @@ function PostQuantumRow({
             size={IconSize.Md}
             color={IconColor.IconAlternative}
             className="animate-spin"
-            data-testid="post-quantum-loading"
+            data-testid={`${testId}-loading`}
           />
         )}
       </Box>
       <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
-        {t('postQuantumSigningDescription')}
+        {description}
       </Text>
     </Box>
   );
+}
+
+function getSwitchingToText(
+  t: ReturnType<typeof useI18nContext>,
+  isPQKeyRegistration: boolean,
+  isPQDisableECDSA: boolean,
+): string {
+  if (isPQDisableECDSA) {
+    return t('confirmAccountTypeSmartContractPostQuantumOnly');
+  }
+
+  return isPQKeyRegistration
+    ? t('confirmAccountTypeSmartContractPostQuantum')
+    : t('confirmAccountTypeSmartContract');
 }

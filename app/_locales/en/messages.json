@@ -2825,6 +2825,9 @@
   "confirmAccountTypeSmartContractPostQuantum": {
     "message": "Smart account with post-quantum signing"
   },
+  "confirmAccountTypeSmartContractPostQuantumOnly": {
+    "message": "Post-quantum only smart account"
+  },
   "confirmAccountTypeStandard": {
     "message": "Standard account"
   },
@@ -3691,6 +3694,12 @@
   },
   "disable": {
     "message": "Disable"
+  },
+  "disableECDSAKeyDescription": {
+    "message": "Experimental and irreversible. Permanently stops this account's original key from signing transactions (EIP-7851), so only the post-quantum key can authorize them."
+  },
+  "disableECDSAKeyTitle": {
+    "message": "Disable original key"
   },
   "disabledGasOptionToolTipMessage": {
     "message": "“$1” is disabled because it does not meet the minimum of a 10% increase from the original network fee.",

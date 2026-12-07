@@ -108,6 +108,7 @@ import { normalize } from '@metamask/eth-sig-util';
 import {
   getAccountAddressRelationship,
   getPQ7702RegisterKeyData,
+  isPQ7702DisableECDSAData,
   isPQ7702RegisterKeyData,
   TransactionContainerType,
   TransactionControllerAddTransactionAction,
@@ -2937,10 +2938,13 @@ export class LegacyBackgroundApiService {
    *
    * @param transactionId - The ID of the upgrade transaction.
    * @param enabled - Whether to register the post-quantum key.
+   * @param disableECDSA - Whether to also permanently disable the account's
+   * ECDSA authority (EIP-7851). Ignored unless the key is registered.
    */
   async setPQ7702KeyRegistration(
     transactionId: string,
     enabled: boolean,
+    disableECDSA = false,
   ): Promise<void> {
     const { transactions } = this.#messenger.call(
       'TransactionController:getState',
@@ -2954,8 +2958,10 @@ export class LegacyBackgroundApiService {
 
     const { txParams } = transactionMeta;
     const isEnabled = isPQ7702RegisterKeyData(txParams.data);
+    const isECDSADisabled = isPQ7702DisableECDSAData(txParams.data);
+    const shouldDisableECDSA = enabled && disableECDSA;
 
-    if (enabled === isEnabled) {
+    if (enabled === isEnabled && shouldDisableECDSA === isECDSADisabled) {
       return;
     }
 
@@ -2964,6 +2970,7 @@ export class LegacyBackgroundApiService {
           await this.#messenger.call('KeyringController:getFramePublicKey', {
             from: txParams.from,
           }),
+          { disableECDSA: shouldDisableECDSA },
         )
       : '0x';
 

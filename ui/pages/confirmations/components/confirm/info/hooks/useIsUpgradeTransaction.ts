@@ -1,5 +1,6 @@
 import {
   getPQ7702DelegatorAddress,
+  isPQ7702DisableECDSAData,
   isPQ7702RegisterKeyData,
   TransactionMeta,
 } from '@metamask/transaction-controller';
@@ -24,7 +25,8 @@ export function useIsUpgradeTransaction() {
 
 /**
  * EXPERIMENTAL. Whether the transaction upgrades to the PQ EIP-7702 DeleGator,
- * and whether it also registers the account's post-quantum key.
+ * whether it also registers the account's post-quantum key, and whether it
+ * also permanently disables the account's ECDSA authority (EIP-7851).
  *
  * @returns Post-quantum upgrade state.
  */
@@ -41,6 +43,7 @@ export function usePQUpgradeTransaction() {
     authorizationAddress?.toLowerCase() === delegatorAddress?.toLowerCase();
 
   return {
+    isPQDisableECDSA: isPQUpgrade && isPQ7702DisableECDSAData(txParams?.data),
     isPQKeyRegistration: isPQUpgrade && isPQ7702RegisterKeyData(txParams?.data),
     isPQUpgrade,
   };

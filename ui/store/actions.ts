@@ -7900,14 +7900,17 @@ export async function applyTransactionContainersExisting(
  *
  * @param transactionId - The ID of the upgrade transaction.
  * @param enabled - Whether to register the post-quantum key.
+ * @param disableECDSA - Whether to also permanently disable the account's
+ * ECDSA authority (EIP-7851).
  */
 export async function setPQ7702KeyRegistration(
   transactionId: string,
   enabled: boolean,
+  disableECDSA = false,
 ) {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:setPQ7702KeyRegistration',
-    [transactionId, enabled],
+    [transactionId, enabled, disableECDSA],
   );
 }
 
