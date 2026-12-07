@@ -10,7 +10,10 @@
  */
 import path from 'node:path';
 // The detector runs without an install, so these two files import nothing.
-import { ADMITTED_SERIES } from '../../../test/e2e/benchmarks/utils/admitted-series.ts';
+import {
+  ADMITTED_SERIES,
+  RECORD_ONLY_SERIES,
+} from '../../../test/e2e/benchmarks/utils/admitted-series.ts';
 import {
   decidePaired,
   type PairedDecision,
@@ -18,12 +21,14 @@ import {
 import { readJobFlows } from './load.mts';
 import type { JobResult } from './score.mts';
 
-/** The file of each flow with an admitted CUF series, by its result key. */
+/** The file of each CUF flow the detector runs, by its result key. */
 export const CUF_FLOW_FILES: Readonly<Record<string, string>> = {
   bridgeUserActions:
     'test/e2e/benchmarks/flows/interaction/bridge-user-actions.ts',
   loadNewAccount: 'test/e2e/benchmarks/flows/interaction/load-new-account.ts',
   assetDetails: 'test/e2e/benchmarks/flows/user-journey/asset-details.ts',
+  solanaAssetDetails:
+    'test/e2e/benchmarks/flows/user-journey/solana-asset-details.ts',
 };
 
 /**
@@ -41,6 +46,8 @@ export type CufOutcome = {
   /** Pairs dropped: a failed iteration, a missing value or two runs of one build. */
   droppedPairs: number;
   decision?: PairedDecision;
+  /** Recorded and never gated: its verdict does not ping and its absence does not fail the run. */
+  recordOnly?: boolean;
 };
 
 export type CufResult = {
@@ -49,6 +56,8 @@ export type CufResult = {
   findings: string[];
   /** Series with no verdict: `unable` or `incomplete`. */
   unmeasured: string[];
+  /** Record-only series with no verdict. */
+  recordOnlyUnmeasured: string[];
 };
 
 export function splitSeries(series: string): { flow: string; metric: string } {
@@ -61,6 +70,20 @@ export function cufSeries() {
   return ADMITTED_SERIES.filter(
     (entry) => splitSeries(entry.series).flow in CUF_FLOW_FILES,
   );
+}
+
+/** The record-only series the CUF jobs measure: recorded, never gated. */
+export function recordOnlyCufSeries() {
+  return RECORD_ONLY_SERIES.filter(
+    (entry) => splitSeries(entry.series).flow in CUF_FLOW_FILES,
+  );
+}
+
+/** The flows with at least one admitted series. */
+export function gatedCufFlows(): string[] {
+  return [
+    ...new Set(cufSeries().map((entry) => splitSeries(entry.series).flow)),
+  ];
 }
 
 /**
@@ -108,46 +131,55 @@ export function pairDifferences(
 export function scoreCufs(
   jobsByFlow: Readonly<Record<string, readonly JobResult[]>>,
 ): CufResult {
-  const outcomes = cufSeries().map(({ series, deltaBlockMs }): CufOutcome => {
-    const { flow, metric } = splitSeries(series);
-    const differences: number[] = [];
-    let jobs = 0;
-    let droppedPairs = 0;
-    for (const job of jobsByFlow[flow] ?? []) {
-      const paired = pairDifferences(job, metric);
-      differences.push(...paired.differences);
-      droppedPairs += paired.dropped;
-      jobs += paired.differences.length > 0 ? 1 : 0;
-    }
-    if (differences.length === 0) {
+  const scored = [
+    ...cufSeries().map((entry) => ({ ...entry, recordOnly: false })),
+    ...recordOnlyCufSeries().map((entry) => ({ ...entry, recordOnly: true })),
+  ];
+  const outcomes = scored.map(
+    ({ series, deltaBlockMs, recordOnly }): CufOutcome => {
+      const { flow, metric } = splitSeries(series);
+      const differences: number[] = [];
+      let jobs = 0;
+      let droppedPairs = 0;
+      for (const job of jobsByFlow[flow] ?? []) {
+        const paired = pairDifferences(job, metric);
+        differences.push(...paired.differences);
+        droppedPairs += paired.dropped;
+        jobs += paired.differences.length > 0 ? 1 : 0;
+      }
+      if (differences.length === 0) {
+        return {
+          series,
+          deltaBlockMs,
+          verdict: 'incomplete',
+          jobs,
+          droppedPairs,
+          recordOnly,
+        };
+      }
+      const decision = decidePaired(differences, deltaBlockMs);
       return {
         series,
         deltaBlockMs,
-        verdict: 'incomplete',
+        verdict: decision.verdict,
         jobs,
         droppedPairs,
+        decision,
+        recordOnly,
       };
-    }
-    const decision = decidePaired(differences, deltaBlockMs);
-    return {
-      series,
-      deltaBlockMs,
-      verdict: decision.verdict,
-      jobs,
-      droppedPairs,
-      decision,
-    };
-  });
+    },
+  );
+  const isUnmeasured = (outcome: CufOutcome) =>
+    outcome.verdict === 'unable' || outcome.verdict === 'incomplete';
+  const gated = outcomes.filter((outcome) => !outcome.recordOnly);
   return {
     outcomes,
-    findings: outcomes
+    findings: gated
       .filter((outcome) => outcome.verdict === 'block')
       .map((outcome) => outcome.series),
-    unmeasured: outcomes
-      .filter(
-        (outcome) =>
-          outcome.verdict === 'unable' || outcome.verdict === 'incomplete',
-      )
+    unmeasured: gated.filter(isUnmeasured).map((outcome) => outcome.series),
+    recordOnlyUnmeasured: outcomes
+      .filter((outcome) => outcome.recordOnly && isUnmeasured(outcome))
       .map((outcome) => outcome.series),
   };
 }
@@ -208,11 +240,13 @@ export function renderCufSummary(result: CufResult): string[] {
     '',
     "Slower when the one-sided 95% lower bound of the Hodges-Lehmann shift of head-minus-base iteration pairs exceeds the series' δ_block.",
     '',
+    'A record-only series is recorded here and never pings or fails the run.',
+    '',
     '| Series | Verdict | Detail |',
     '|---|---|---|',
     ...result.outcomes.map(
       (outcome) =>
-        `| ${outcome.series} | ${VERDICT_LABELS[outcome.verdict]} | ${formatCufOutcome(outcome)} |`,
+        `| ${outcome.series}${outcome.recordOnly ? ' (record only)' : ''} | ${VERDICT_LABELS[outcome.verdict]} | ${formatCufOutcome(outcome)} |`,
     ),
     '',
   ];

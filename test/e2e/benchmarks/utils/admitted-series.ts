@@ -35,6 +35,19 @@ export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
   { series: 'loadNewAccount.load_new_account', deltaBlockMs: 50 },
 ];
 
+/**
+ * Series the main detector measures and records on every main commit but never
+ * gates: none of them passed the recall bar, so a block verdict on one is
+ * recorded and does not ping Slack. `deltaBlockMs` is the series' threshold for
+ * that verdict. Move a series into `ADMITTED_SERIES` once it passes recall.
+ */
+export const RECORD_ONLY_SERIES: readonly AdmittedSeries[] = [
+  { series: 'bridgeUserActions.longTaskTotalDuration', deltaBlockMs: 33 },
+  { series: 'solanaAssetDetails.assetClickToPriceChart', deltaBlockMs: 33 },
+  { series: 'solanaAssetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
+  { series: 'solanaAssetDetails.tbt', deltaBlockMs: 33 },
+];
+
 /** `δ_block` in ms for an admitted series, `undefined` for any other. */
 export function getAdmittedDeltaBlockMs(series: string): number | undefined {
   return ADMITTED_SERIES.find((entry) => entry.series === series)?.deltaBlockMs;

@@ -2,13 +2,18 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ADMITTED_SERIES } from '../../../test/e2e/benchmarks/utils/admitted-series.ts';
+import {
+  ADMITTED_SERIES,
+  RECORD_ONLY_SERIES,
+} from '../../../test/e2e/benchmarks/utils/admitted-series.ts';
 import {
   CUF_FLOW_FILES,
   cufSeries,
   formatCufOutcome,
   loadCufJobs,
   pairDifferences,
+  recordOnlyCufSeries,
+  renderCufSummary,
   scoreCufs,
   splitSeries,
 } from './cufs.mts';
@@ -56,6 +61,15 @@ describe('critical user flows', () => {
     expect(cufSeries()).toStrictEqual(outside);
     for (const file of Object.values(CUF_FLOW_FILES)) {
       expect(fs.existsSync(file)).toBe(true);
+    }
+  });
+
+  it('records every record-only series outside startup and none that is admitted', () => {
+    const admitted = new Set(ADMITTED_SERIES.map((entry) => entry.series));
+    expect(recordOnlyCufSeries()).toStrictEqual(RECORD_ONLY_SERIES);
+    expect(RECORD_ONLY_SERIES).toHaveLength(4);
+    for (const entry of RECORD_ONLY_SERIES) {
+      expect(admitted.has(entry.series)).toBe(false);
     }
   });
 
@@ -146,6 +160,40 @@ describe('critical user flows', () => {
       ).toBe('no-block');
     });
 
+    it('records a record-only series with a block verdict and raises no finding', () => {
+      const result = scoreCufs({
+        solanaAssetDetails: [1, 2].map(() =>
+          job(
+            'assetClickToPriceChart',
+            () => 300,
+            () => 400,
+          ),
+        ),
+      });
+      const recorded = result.outcomes.find(
+        (outcome) =>
+          outcome.series === 'solanaAssetDetails.assetClickToPriceChart',
+      );
+
+      expect(recorded).toMatchObject({ verdict: 'block', recordOnly: true });
+      expect(recorded?.decision?.n).toBe(10);
+      expect(result.findings).toStrictEqual([]);
+      expect(renderCufSummary(result).join('\n')).toContain(
+        '| solanaAssetDetails.assetClickToPriceChart (record only) | slower |',
+      );
+    });
+
+    it('lists an unmeasured record-only series apart from the admitted ones', () => {
+      const result = scoreCufs({});
+
+      expect(result.unmeasured).toStrictEqual(
+        cufSeries().map((entry) => entry.series),
+      );
+      expect(result.recordOnlyUnmeasured).toStrictEqual(
+        RECORD_ONLY_SERIES.map((entry) => entry.series),
+      );
+    });
+
     it('does not block a shift below δ_block', () => {
       const result = scoreCufs({
         assetDetails: [
@@ -211,7 +259,12 @@ describe('critical user flows', () => {
   });
 
   it('adds slower and unmeasured flows to the result label', () => {
-    const cufs = { outcomes: [], findings: ['a.b'], unmeasured: ['c.d'] };
+    const cufs = {
+      outcomes: [],
+      findings: ['a.b'],
+      unmeasured: ['c.d'],
+      recordOnlyUnmeasured: ['e.f'],
+    };
 
     expect(resultLabel(noChange, plan, cufs)).toBe(
       'critical user flow slower: a.b; could not measure critical user flows: c.d',
@@ -221,6 +274,7 @@ describe('critical user flows', () => {
         outcomes: [],
         findings: [],
         unmeasured: [],
+        recordOnlyUnmeasured: ['e.f'],
       }),
     ).toBe('no change detected');
     expect(resultLabel(noChange, plan)).toBe('no change detected');

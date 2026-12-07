@@ -321,6 +321,7 @@ jobs:
           - bridgeUserActions
           - loadNewAccount
           - assetDetails
+          - solanaAssetDetails
         # DETECTOR_CUF_SHARDS must equal the number of shards.
         shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
@@ -537,5 +538,9 @@ jobs:
           if jq -e '(.cufs.unmeasured // []) | length > 0' result.json > /dev/null; then
             echo "::error::Could not measure critical user flows: $(jq -r '.cufs.unmeasured | join(", ")' result.json)"
             status=1
+          fi
+          # A record-only series gates nothing, so a gap in its record is a warning, not a failed run.
+          if jq -e '(.cufs.recordOnlyUnmeasured // []) | length > 0' result.json > /dev/null; then
+            echo "::warning::Could not record critical user flows: $(jq -r '.cufs.recordOnlyUnmeasured | join(", ")' result.json)"
           fi
           exit "$status"

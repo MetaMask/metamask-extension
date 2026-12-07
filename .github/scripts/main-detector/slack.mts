@@ -11,7 +11,7 @@ import {
 } from './score.mts';
 import { summarizeShifts, toPercent } from './stats.mts';
 import type { PlanInfo } from './report.mts';
-import { CUF_FLOW_FILES, formatCufOutcome, type CufResult } from './cufs.mts';
+import { formatCufOutcome, gatedCufFlows, type CufResult } from './cufs.mts';
 
 export type SlackPayload = {
   // Fallback for notifications and clients without block support.
@@ -149,7 +149,9 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
   const loud = decision.ping === 'loud';
   const startupChanged = decision.findings.length > 0;
   const slowCufs =
-    cufs?.outcomes.filter((outcome) => outcome.verdict === 'block') ?? [];
+    cufs?.outcomes.filter(
+      (outcome) => outcome.verdict === 'block' && !outcome.recordOnly,
+    ) ?? [];
   const scores = second ? [first, second] : [first];
   const short = plan.headSha.slice(0, 7);
   const commitUrl = `https://github.com/${repository}/commit/${plan.headSha}`;
@@ -184,7 +186,7 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
     section(
       `:test_tube: *What was measured*\n• ${SCENARIO}\n• Benchmark \`startupStandardHome\` in Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser, base and head builds alternating on one runner${
         cufs
-          ? `\n• Critical user flows ${Object.keys(CUF_FLOW_FILES)
+          ? `\n• Critical user flows ${gatedCufFlows()
               .map((flow) => `\`${flow}\``)
               .join(
                 ', ',

@@ -273,6 +273,7 @@ describe('buildSlackMessage', () => {
           outcomes: [slowCuf],
           findings: [slowCuf.series],
           unmeasured: ['assetDetails.tbt'],
+          recordOnlyUnmeasured: [],
         },
       });
 
@@ -291,6 +292,39 @@ describe('buildSlackMessage', () => {
       expect(payload.text).toContain(
         'loadNewAccount.load_new_account +70.0 ms',
       );
+    });
+
+    it('does not report a record-only series with a block verdict', () => {
+      const payload = buildSlackMessage({
+        plan: {
+          headSha: 'a'.repeat(40),
+          headSubject: 'feat: x (#42)',
+          baseSha: 'b'.repeat(40),
+          canary: false,
+          rangeSize: 1,
+        },
+        first: batch({ uiStartup: [0.02, 0.03] }),
+        decision: { ping: 'quiet', findings: [finding()], unmeasured: [] },
+        repository: 'MetaMask/metamask-extension',
+        runUrl: 'https://github.com/MetaMask/metamask-extension/actions/runs/1',
+        author: 'someone',
+        cufs: {
+          outcomes: [
+            {
+              ...slowCuf,
+              series: 'solanaAssetDetails.tbt',
+              recordOnly: true,
+            },
+          ],
+          findings: [],
+          unmeasured: [],
+          recordOnlyUnmeasured: [],
+        },
+      });
+
+      expect(render(payload)).not.toContain('Critical user flow slower');
+      expect(render(payload)).not.toContain('solanaAssetDetails');
+      expect(payload.text).not.toContain('solanaAssetDetails');
     });
 
     it('keeps the startup findings and adds the flow beside them', () => {

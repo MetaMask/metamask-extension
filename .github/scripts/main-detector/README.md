@@ -28,6 +28,9 @@ When the `Main` workflow finishes for a push to `main`, `main-detector.yml`:
    lower bound of the Hodges-Lehmann shift of the head-minus-base differences
    exceeds the series' `δ_block` (`admitted-series.ts`). The rule works in
    milliseconds, so a series whose base is 0 ms (a long-task total) scores.
+   Series that have not passed recall (`RECORD_ONLY_SERIES`) are scored and
+   recorded the same way, in `result.json` and the step summary, but never
+   ping Slack and never fail the run.
 
 ## Reading a ping
 
