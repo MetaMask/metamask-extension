@@ -45,14 +45,6 @@ export function useStartMoneyAccountPlusSubscription() {
     }
   }, [dispatch]);
 
-  const refreshSubscriptions = useCallback(async () => {
-    try {
-      return await dispatch(getSubscriptions());
-    } finally {
-      await flushSubscriptionState();
-    }
-  }, [dispatch, flushSubscriptionState]);
-
   const getPayment = useCallback(
     (recurringInterval: RecurringInterval) => {
       if (!payerAddress || !chainId) {
@@ -93,13 +85,14 @@ export function useStartMoneyAccountPlusSubscription() {
       setError(undefined);
       try {
         const payment = getPayment(recurringInterval);
-        // Core only blocks active statuses on start, so check the hub statuses
-        // on the server before every start. A failed refresh throws, so we never start blind.
-        const subscriptions = await refreshSubscriptions();
+        // shortcut: extra GET /v1/subscriptions before start, remove once core
+        // SubscriptionDelegationService blocks non-active hub statuses.
+        const subscriptions = await dispatch(getSubscriptions());
         if (!Array.isArray(subscriptions)) {
           throw new Error('Unable to load Money Account Plus subscriptions');
         }
         if (findMoneyAccountPlusHubSubscription(subscriptions)) {
+          await flushSubscriptionState();
           return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         await startMoneyAccountPlusSubscription({
@@ -114,8 +107,8 @@ export function useStartMoneyAccountPlusSubscription() {
           startError.message ===
             SubscriptionControllerErrorMessage.UserAlreadySubscribed
         ) {
-          // The subscription exists either way, so a failed refresh should not hide that.
-          await refreshSubscriptions().catch(() => undefined);
+          // Core already refreshed subscriptions before throwing.
+          await flushSubscriptionState();
           return StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed;
         }
         setError(startError);
@@ -125,7 +118,7 @@ export function useStartMoneyAccountPlusSubscription() {
         setIsSubmitting(false);
       }
     },
-    [canUseTestClock, flushSubscriptionState, getPayment, refreshSubscriptions],
+    [canUseTestClock, dispatch, flushSubscriptionState, getPayment],
   );
 
   return {
