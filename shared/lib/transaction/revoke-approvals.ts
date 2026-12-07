@@ -1,3 +1,4 @@
+import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
 import type {
   NestedTransactionMetadata,
   SimulationData,
@@ -12,12 +13,31 @@ import {
   buildPermit2ApprovalResetData,
 } from '../transactions/approvals';
 
+const REVOKE_APPROVALS_FEATURE_FLAG = 'confirmations_revoke_approvals';
+
 const ERC20_STANDARD = 'erc20';
 const ERC721_STANDARD = 'erc721';
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
 const log = createProjectLogger('revoke-approvals');
+
+/**
+ * Remote feature flag that turns on the revoke of in-batch approvals.
+ */
+type RevokeApprovalsFeatureFlag = {
+  enabled?: boolean;
+};
+
+type RemoteFlagsWithRevokeApprovals = {
+  /* eslint-disable-next-line @typescript-eslint/naming-convention */
+  confirmations_revoke_approvals?: RevokeApprovalsFeatureFlag;
+};
+
+type FeatureFlagSource = Pick<
+  RemoteFeatureFlagControllerState,
+  'remoteFeatureFlags'
+>;
 
 /**
  * A reset call that clears an approval granted by a nested call in the same
@@ -47,14 +67,16 @@ export type ApprovalReset = {
 };
 
 /**
- * Whether revoking in-batch approvals is enabled, via the `REVOKE_APPROVALS`
- * build flag. Intended for development until the user-facing option is
- * designed.
+ * Reads the `enabled` field from the `confirmations_revoke_approvals` remote
+ * feature flag. Defaults to `false` when the flag or field is absent.
  *
+ * @param source - An object holding the remote feature flags.
  * @returns Whether revoking in-batch approvals is enabled.
  */
-export function isRevokeApprovalsEnabled(): boolean {
-  return process.env.REVOKE_APPROVALS?.toString() === 'true';
+export function getIsRevokeApprovalsEnabled(
+  source: FeatureFlagSource,
+): boolean {
+  return getRevokeApprovalsFlag(source)?.enabled ?? false;
 }
 
 /**
@@ -228,6 +250,14 @@ function getErc721ApprovalReset({
     tokenAddress: to,
     tokenId: tokenIdHex,
   };
+}
+
+function getRevokeApprovalsFlag({
+  remoteFeatureFlags,
+}: FeatureFlagSource): RevokeApprovalsFeatureFlag | undefined {
+  return (remoteFeatureFlags as RemoteFlagsWithRevokeApprovals)?.[
+    REVOKE_APPROVALS_FEATURE_FLAG
+  ];
 }
 
 function isPositive(amount: BigNumber | undefined): boolean {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Interface } from '@ethersproject/abi';
 import type {
   NestedTransactionMetadata,
@@ -6,7 +7,7 @@ import type {
 import { Hex } from '@metamask/utils';
 import {
   getApprovalResets,
-  isRevokeApprovalsEnabled,
+  getIsRevokeApprovalsEnabled,
 } from './revoke-approvals';
 
 const TOKEN_MOCK = '0x1111111111111111111111111111111111111111' as Hex;
@@ -108,23 +109,39 @@ const nftDecreaseSimulation = (tokenId: Hex): SimulationData => ({
 const getTokenStandardMock = (standard: string | undefined) =>
   jest.fn().mockResolvedValue(standard);
 
-describe('isRevokeApprovalsEnabled', () => {
-  afterEach(() => {
-    delete process.env.REVOKE_APPROVALS;
+describe('getIsRevokeApprovalsEnabled', () => {
+  it('returns true when enabled is true', () => {
+    expect(
+      getIsRevokeApprovalsEnabled({
+        remoteFeatureFlags: {
+          confirmations_revoke_approvals: { enabled: true },
+        },
+      } as never),
+    ).toBe(true);
   });
 
-  it('returns true when REVOKE_APPROVALS is true', () => {
-    process.env.REVOKE_APPROVALS = 'true';
-    expect(isRevokeApprovalsEnabled()).toBe(true);
+  it('returns false when enabled is false', () => {
+    expect(
+      getIsRevokeApprovalsEnabled({
+        remoteFeatureFlags: {
+          confirmations_revoke_approvals: { enabled: false },
+        },
+      } as never),
+    ).toBe(false);
   });
 
-  it('returns false when REVOKE_APPROVALS is false', () => {
-    process.env.REVOKE_APPROVALS = 'false';
-    expect(isRevokeApprovalsEnabled()).toBe(false);
+  it('defaults to false when the flag is not set', () => {
+    expect(
+      getIsRevokeApprovalsEnabled({ remoteFeatureFlags: {} } as never),
+    ).toBe(false);
   });
 
-  it('returns false when REVOKE_APPROVALS is not set', () => {
-    expect(isRevokeApprovalsEnabled()).toBe(false);
+  it('defaults to false when the flag is an empty object', () => {
+    expect(
+      getIsRevokeApprovalsEnabled({
+        remoteFeatureFlags: { confirmations_revoke_approvals: {} },
+      } as never),
+    ).toBe(false);
   });
 });
 

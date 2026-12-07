@@ -15,6 +15,7 @@ import {
   selectIsMoneyAccountTransactionEnabled,
   selectIsPayAmountPrefillEnabled,
   selectIsPayHardwareEnabled,
+  selectIsRevokeApprovalsEnabled,
   selectMinimumRequiredTokenBalance,
   selectPayHardwareConfig,
   selectPayQuoteConfig,
@@ -32,6 +33,10 @@ type ConfirmationsPayDappsFlag = {
 type EnforcedSimulationsFlag = {
   enabled?: boolean;
   slippage?: number;
+};
+
+type RevokeApprovalsFlag = {
+  enabled?: boolean;
 };
 
 type PayPostQuoteConfig = {
@@ -108,6 +113,7 @@ type MockState = {
     remoteFeatureFlags: {
       confirmations_pay_dapps?: ConfirmationsPayDappsFlag;
       confirmations_enforced_simulations?: EnforcedSimulationsFlag;
+      confirmations_revoke_approvals?: RevokeApprovalsFlag;
       confirmations_pay_post_quote?: PayPostQuoteFlag;
       confirmations_pay_tokens?: PayTokensFlag;
       confirmations_pay_extended?: PayExtendedFlag;
@@ -135,6 +141,18 @@ const getMockEnforcedSimulationsState = (
     remoteFeatureFlags: {
       ...(confirmations_enforced_simulations !== undefined && {
         confirmations_enforced_simulations,
+      }),
+    },
+  },
+});
+
+const getMockRevokeApprovalsState = (
+  confirmations_revoke_approvals?: RevokeApprovalsFlag,
+): MockState => ({
+  metamask: {
+    remoteFeatureFlags: {
+      ...(confirmations_revoke_approvals !== undefined && {
+        confirmations_revoke_approvals,
       }),
     },
   },
@@ -892,6 +910,28 @@ describe('Confirmations Enforced Simulations Feature Flags', () => {
       expect(selectEnforcedSimulationsSlippage(state)).toBe(
         DEFAULT_ENFORCED_SIMULATIONS_SLIPPAGE,
       );
+    });
+  });
+
+  describe('selectIsRevokeApprovalsEnabled', () => {
+    it('returns true when enabled is true', () => {
+      const state = getMockRevokeApprovalsState({ enabled: true });
+      expect(selectIsRevokeApprovalsEnabled(state)).toBe(true);
+    });
+
+    it('returns false when enabled is false', () => {
+      const state = getMockRevokeApprovalsState({ enabled: false });
+      expect(selectIsRevokeApprovalsEnabled(state)).toBe(false);
+    });
+
+    it('defaults to false when the flag is not set', () => {
+      const state = getMockRevokeApprovalsState();
+      expect(selectIsRevokeApprovalsEnabled(state)).toBe(false);
+    });
+
+    it('does not read the enforced simulations flag', () => {
+      const state = getMockEnforcedSimulationsState({ enabled: true });
+      expect(selectIsRevokeApprovalsEnabled(state)).toBe(false);
     });
   });
 
