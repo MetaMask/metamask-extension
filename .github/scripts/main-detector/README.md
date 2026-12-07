@@ -22,7 +22,7 @@ When the `Main` workflow finishes for a push to `main`, `main-detector.yml`:
    independent batch confirms it.
 5. Beside the startup jobs, on the same base and head builds, runs the critical
    user flows with a series admitted under ADR 0072 (`CUF_FLOW_FILES` in
-   `cufs.mts`) in Chrome, 2 jobs per flow of 10 iterations, base and head
+   `cufs.mts`) in Chrome, 4 jobs per flow of 10 iterations, base and head
    alternating per iteration. It pairs consecutive iterations and scores each
    admitted series with the paired decision rule: slower when the one-sided 95%
    lower bound of the Hodges-Lehmann shift of the head-minus-base differences

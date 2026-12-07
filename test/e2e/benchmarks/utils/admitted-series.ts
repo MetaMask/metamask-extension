@@ -11,9 +11,10 @@ export type AdmittedSeries = {
 };
 
 export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
-  // Bridge: page load and the asset picker.
+  // Bridge: page load, the asset picker and the token search.
   { series: 'bridgeUserActions.bridge_load_page', deltaBlockMs: 33 },
   { series: 'bridgeUserActions.bridge_load_asset_picker', deltaBlockMs: 33 },
+  { series: 'bridgeUserActions.bridge_search_token', deltaBlockMs: 35.505 },
 
   // Startup, standard home.
   { series: 'startupStandardHome.loadScripts', deltaBlockMs: 94.11 },
@@ -25,6 +26,11 @@ export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
   // the click.
   { series: 'assetDetails.assetClickToPriceChart', deltaBlockMs: 36.055 },
   { series: 'assetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
+
+  // Bridge total blocking time and add account. Each caught 7 of 7 holds at 20
+  // pairs per outcome (add account at a 100 ms hold) and missed at 10.
+  { series: 'bridgeUserActions.tbt', deltaBlockMs: 33 },
+  { series: 'loadNewAccount.load_new_account', deltaBlockMs: 50 },
 ];
 
 /** `δ_block` in ms for an admitted series, `undefined` for any other. */

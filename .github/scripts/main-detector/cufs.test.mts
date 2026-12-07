@@ -69,6 +69,16 @@ describe('critical user flows', () => {
     expect(flows).toStrictEqual(Object.keys(CUF_FLOW_FILES));
   });
 
+  it('sets DETECTOR_CUF_SHARDS to the shards of the cufs job in main-detector.yml', () => {
+    const workflow = fs.readFileSync(
+      '.github/workflows/main-detector.yml',
+      'utf8',
+    );
+    const shards = workflow.match(/\n\s+shard: \[([\d, ]+)\]\n/u)?.[1];
+    const declared = workflow.match(/DETECTOR_CUF_SHARDS: (\d+)/u)?.[1];
+    expect(shards?.split(',')).toHaveLength(Number(declared));
+  });
+
   describe('pairDifferences', () => {
     it('pairs consecutive iterations as head minus base, whichever ran first', () => {
       const paired = pairDifferences(

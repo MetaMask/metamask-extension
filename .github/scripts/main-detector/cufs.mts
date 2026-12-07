@@ -22,6 +22,7 @@ import type { JobResult } from './score.mts';
 export const CUF_FLOW_FILES: Readonly<Record<string, string>> = {
   bridgeUserActions:
     'test/e2e/benchmarks/flows/interaction/bridge-user-actions.ts',
+  loadNewAccount: 'test/e2e/benchmarks/flows/interaction/load-new-account.ts',
   assetDetails: 'test/e2e/benchmarks/flows/user-journey/asset-details.ts',
 };
 
