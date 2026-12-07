@@ -2860,6 +2860,19 @@
       "count": 2
     }
   },
+  "ui/pages/asset/components/market-insights/market-insights-entry-card.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
+    }
+  },
+  "ui/pages/asset/components/market-insights/sliding-text-carousel.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 1
+    },
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
   "ui/pages/asset/components/security-trust/security-trust-entry-card.tsx": {
     "tailwindcss/classnames-order": {
       "count": 3
@@ -2879,6 +2892,16 @@
   "ui/pages/asset/hooks/useHistoricalPrices.ts": {
     "react-hooks/purity": {
       "count": 2
+    }
+  },
+  "ui/pages/asset/market-insights/components/market-insights-feedback-modal.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 2
+    }
+  },
+  "ui/pages/asset/market-insights/components/market-insights-view-skeleton.tsx": {
+    "tailwindcss/enforces-shorthand": {
+      "count": 1
     }
   },
   "ui/pages/asset/security-trust/security-trust-page.tsx": {
