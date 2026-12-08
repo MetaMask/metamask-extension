@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Ipakita ang 1 account"
   },
-  "about": {
-    "message": "Tungkol Dito"
-  },
   "aboutMetaMask": {
     "message": "Tungkol sa MetaMask"
   },
@@ -63,10 +60,6 @@
   },
   "acceptAndClose": {
     "message": "Tanggapin at isara"
-  },
-  "acceptTermsOfUse": {
-    "message": "Nabasa ko at sumasang-ayon ako sa $1",
-    "description": "$1 is the `terms` message"
   },
   "accessRestrictedContactSupport": {
     "message": "Kontakin ang suporta"
@@ -1279,41 +1272,6 @@
   "add_device_error_title": {
     "message": "Hindi makumpleto ang pag-sync"
   },
-  "add_device_success_desc_imported_plural": {
-    "message": "Naka-sync ang $1 imported account sa telepono mo.",
-    "description": "$1 is the number of imported accounts. Used when only imported accounts were synced"
-  },
-  "add_device_success_desc_imported_singular": {
-    "message": "Naka-sync ang 1 imported account sa telepono mo.",
-    "description": "Used when a single imported account was synced"
-  },
-  "add_device_success_desc_wallet_plural": {
-    "message": "Naka-sync ang $1 wallet sa telepono mo.",
-    "description": "$1 is the number of wallets. Used when only wallets were synced"
-  },
-  "add_device_success_desc_wallet_plural_imported_plural": {
-    "message": "Naka-sync ang $1 wallet at $2 imported account sa telepono mo.",
-    "description": "$1 is the number of wallets, $2 is the number of imported accounts"
-  },
-  "add_device_success_desc_wallet_plural_imported_singular": {
-    "message": "Naka-sync ang $1 wallet at 1 imported account sa telepono mo.",
-    "description": "$1 is the number of wallets. Used when multiple wallets and a single imported account were synced"
-  },
-  "add_device_success_desc_wallet_singular": {
-    "message": "Naka-sync ang 1 wallet sa telepono mo.",
-    "description": "Used when a single wallet was synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_plural": {
-    "message": "Naka-sync ang 1 wallet at $1 imported account sa telepono mo.",
-    "description": "$1 is the number of imported accounts. Used when a single wallet and multiple imported accounts were synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_singular": {
-    "message": "Naka-sync ang 1 wallet at 1 imported account sa telepono mo.",
-    "description": "Used when a single wallet and a single imported account were synced"
-  },
-  "add_device_success_title": {
-    "message": "Naka-pair ang device"
-  },
   "add_device_syncing_desc": {
     "message": "Ipinapadala ang napili mong mga account sa telepono mo."
   },
@@ -1795,9 +1753,6 @@
     "message": "Makakuha ng 4% sa mga trade na gumagamit ng referral code ng MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Subukang kanselahin ang swap nang libre"
-  },
   "attributes": {
     "message": "Mga Attribute"
   },
@@ -1839,9 +1794,6 @@
   },
   "available": {
     "message": "available"
-  },
-  "average": {
-    "message": "Average"
   },
   "back": {
     "message": "Bumalik"
@@ -3296,9 +3248,6 @@
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Bago manu-manong mag-import ng token, tiyaking pinagkakatiwalaan mo ito. Matuto tungkol sa $1."
   },
-  "customerSupport": {
-    "message": "suporta sa kostumer"
-  },
   "dappSuggested": {
     "message": "Iminungkahing site"
   },
@@ -4730,52 +4679,6 @@
   "history": {
     "message": "History"
   },
-  "holdToRevealContent1": {
-    "message": "Ang iyong Lihim na Parirala sa Pagbawi ay nagbibigay ng $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContent2'"
-  },
-  "holdToRevealContent2": {
-    "message": "ganap na access sa iyong wallet at mga pondo.",
-    "description": "Is the bolded text in 'holdToRevealContent1'"
-  },
-  "holdToRevealContent3": {
-    "message": "Huwag ibahagi ito sa sinuman. $1 $2",
-    "description": "$1 is a message from 'holdToRevealContent4' and $2 is a text link with the message from 'holdToRevealContent5'"
-  },
-  "holdToRevealContent4": {
-    "message": "Hindi ito hihilingin ng Suporta sa MetaMask,",
-    "description": "Part of 'holdToRevealContent3'"
-  },
-  "holdToRevealContent5": {
-    "message": "pero pwedeng hingiin ng mga manloloko.",
-    "description": "The text link in 'holdToRevealContent3'"
-  },
-  "holdToRevealContentPrivateKey1": {
-    "message": "Nagbibigay ang iyong Pribadong Key ng $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealContentPrivateKey2": {
-    "message": "buong access sa iyong wallet at pondo.",
-    "description": "Is the bolded text in 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealLockedLabel": {
-    "message": "i-hold para ibunyag ang bilog na naka-lock"
-  },
-  "holdToRevealPrivateKey": {
-    "message": "I-hold para ibunyag ang Pribadong Key"
-  },
-  "holdToRevealPrivateKeyTitle": {
-    "message": "Ingatan ang iyong pribadong key"
-  },
-  "holdToRevealSRP": {
-    "message": "I-hold para ibunyag ang SRP"
-  },
-  "holdToRevealSRPTitle": {
-    "message": "Ingatan ang iyong SRP"
-  },
-  "holdToRevealUnlockedLabel": {
-    "message": "i-hold para ibunyag ang bilog na naka-unlock"
-  },
   "home": {
     "message": "Home",
     "description": "Label for the Home tab in the bottom navigation bar"
@@ -5330,9 +5233,6 @@
   "mainnetToken": {
     "message": "Ang address na ito ay tumutugma sa isang kilalang address ng token sa Mainnet ng Ethereum. Suriin muli ang address ng kontrata at network para sa token na sinusubukan mong idagdag."
   },
-  "makeAnotherSwap": {
-    "message": "Gumawa ng bagong pag-swap"
-  },
   "makeSmartContractsEasier": {
     "message": "Pinakadali ang pagbasas sa mga smart contract"
   },
@@ -5449,9 +5349,6 @@
   },
   "metamaskSwap": {
     "message": "Pag-swap sa MetaMask"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "Sumasailalim sa maintenance ang MetaMask Swaps. Bumalik sa ibang pagkakataon."
   },
   "metamaskVersion": {
     "message": "Bersyon ng MetaMask"
@@ -6689,9 +6586,6 @@
   "newNftAddedMessage": {
     "message": "Matagumpay na naidagdag ang NFT!"
   },
-  "newPassword": {
-    "message": "Bagong password (min na 8 char)"
-  },
   "newPasswordCreate": {
     "message": "Gumawa ng bagong password"
   },
@@ -7030,9 +6924,6 @@
   "off": {
     "message": "I-off"
   },
-  "offlineForMaintenance": {
-    "message": "Offline para sa pagmamantini"
-  },
   "ok": {
     "message": "Ok"
   },
@@ -7218,9 +7109,6 @@
   },
   "overrideContentSecurityPolicyHeader": {
     "message": "Override Content-Security-Policy header"
-  },
-  "padlock": {
-    "message": "Padlock"
   },
   "paidByMetaMask": {
     "message": "Binayaran ng MetaMask"
@@ -8926,10 +8814,6 @@
   "personalAddressDetected": {
     "message": "Natukoy ang personal na address. Ilagay ang address ng kontrata ng token."
   },
-  "pin": {
-    "message": "I-pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "I-pin ang extension ng MetaMask"
   },
@@ -10381,9 +10265,6 @@
   "sendSelectReceiveAsset": {
     "message": "Piliin ang asset na tatanggapin"
   },
-  "sendSelectSendAsset": {
-    "message": "Piliin ang asset na ipapadala"
-  },
   "sendToPerps": {
     "message": "Ipadala sa Perps"
   },
@@ -11758,56 +11639,8 @@
   "strong": {
     "message": "Matibay"
   },
-  "stxCancelled": {
-    "message": "Nabigo sana ang pag-swap kung"
-  },
-  "stxCancelledDescription": {
-    "message": "Maaaring nabigo at kinansela ang transaksyon para protektahan ka mula sa pagbabayad ng mga hindi kinakailangang bayad sa network."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Subukan muli ang pag-swap. Narito kami para protektahan ka sa mga katulad na panganib sa susunod."
-  },
-  "stxFailure": {
-    "message": "Nabigo ang pag-swap"
-  },
-  "stxFailureDescription": {
-    "message": "Ang biglaang pagbabago sa merkado ay maaaring maging sanhi ng pagkabigo. Kung magpatuloy ang problema, makipag-ugnyan sa $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "I-on ang mga Smart Transaction para sa mas maaasahan at ligtas na mga transaksyon. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Pribadong isinusumite ang iyong Swap..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Pampublikong isinusumite ang iyong Swap..."
-  },
-  "stxSuccess": {
-    "message": "Nakumpleto ang pag-swap!"
-  },
-  "stxSuccessDescription": {
-    "message": "Ang iyong $1 ay available na ngayon.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Matatapos ang Swap sa <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Sinusubukang kanselahin ang iyong transaksyon..."
-  },
-  "stxUnknown": {
-    "message": "Hindi alam ang katayuan"
-  },
-  "stxUnknownDescription": {
-    "message": "Naging matagumpay ang transaksyon pero hindi kami sigurado kung ano ito. Dahil siguro ito sa pagsusumite ng isa pang transaksyon habang pinoproseso ang pag-swap na ito."
-  },
-  "stxUserCancelled": {
-    "message": "Kinansela ang pag-swap"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Kinansela ang iyong transaksyon at hindi ka nagbayad para sa anumang mga hindi kinakailangang network."
   },
   "submit": {
     "message": "Isumite"
@@ -11866,15 +11699,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Kumpirmahin gamit ang iyong wallet na hardware"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Sa Ethereum app sa iyong Ledger, magpunta sa \"Mga Setting\" at payagan ang data ng kontrata. Pagkatapos ay subukan muli ang iyong pag-swap."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Ang data ng kontrata ay hindi pinagagana sa iyong Ledger"
-  },
-  "swapCustom": {
-    "message": "custom"
-  },
   "swapDecentralizedExchange": {
     "message": "Decentralized exchange"
   },
@@ -11891,19 +11715,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Ito ay $1 para sa pag-swap",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Nabigo ang pag-swap"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Kinukuha ang quote $1 ng $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Pagkuha ng mga quote..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hmmm... nagkaproblema. Subukan ulit, o kung magpapatuloy ang mga error, makipag-ugnayan sa customer support."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Nagka-error sa pagkuha ng mga quote"
@@ -11926,9 +11737,6 @@
     "message": "Kabilang ang $1% na bayad sa MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Alamin pa ang tungkol sa mga Swap"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Ang bayad na $1% ay awtomatikong isinasali sa quote na ito. Babayaran mo ito bilang kapalit ng isang lisensya para gamitin ang software ng pagsasama-sama ng impormasyon ng tagapagbigay ng liquidity ng MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11936,15 +11744,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 quote.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Humiling ng mga bagong quote para makuha ang mga pinakabagong rate."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Natapos na ang quote"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Bawasan ang laki ng iyong trade o gumamit ng ibang token."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Walang available na quote"
@@ -11961,10 +11760,6 @@
   "swapSlippageCappedDescription": {
     "message": "Naka-cap ang slippagee tolerance sa 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Ang slippage na inilagay ($1%) ay itinuturing na napakataas at maaaring magresulta sa isang masamang rate",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Mataas na slippage"
   },
@@ -11975,30 +11770,8 @@
   "swapSlippageLowTitle": {
     "message": "Mababang slippage"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Ang slippage ay dapat mas malaki o katumbas ng zero"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Dagdagan ang slippage para magpatuloy"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Dapat na 15% o mas mababa ang slippage tolerance. Ang anumang mas mataas ay magreresulta sa hindi magandang rate."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Napakataas na slippage"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Kung magbabago ang presyo sa pagitan ng oras na nailagay at nakumpirma ang iyong order, tinatawag itong \"slippage\". Awtomatikong makakansela ang iyong pag-swap kung lalampas ang slippage sa iyong setting ng “pagpapahintulot sa slippage”."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Kakaunti ang mga tagapagbigay ng zero-slippage quote at maaari itong magresulta sa hindi gaanong mapagkumpitensyang quote."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Nagso-source ng mga tagapagbigay ng zero-slippage"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Ang mga swap ay kumplikado at sensitibo sa oras na mga transaksyon. Inirerekomenda namin ang bayad sa network na ito para sa magandang balanse sa pagitan ng halaga at kumpiyansa ng matagumpay na Swap."

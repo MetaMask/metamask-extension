@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "QR-kód beolvasása"
   },
-  "about": {
-    "message": "Névjegy"
-  },
   "accessingYourCamera": {
     "message": "Kamerához való hozzáférés..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Automatikus kijelentkezés időzítő (perc)"
-  },
-  "average": {
-    "message": "Átlag"
   },
   "back": {
     "message": "Vissza"
@@ -339,9 +333,6 @@
   },
   "newContract": {
     "message": "Új szerződés"
-  },
-  "newPassword": {
-    "message": "Új jelszó (minimum 8 karakter)"
   },
   "next": {
     "message": "Következő"

@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Показать 1 счет"
   },
-  "about": {
-    "message": "О MetaMask"
-  },
   "aboutMetaMask": {
     "message": "О MetaMask"
   },
@@ -63,10 +60,6 @@
   },
   "acceptAndClose": {
     "message": "Принять и закрыть"
-  },
-  "acceptTermsOfUse": {
-    "message": "Я прочитал(-а) $1 и согласен(-на) с ними",
-    "description": "$1 is the `terms` message"
   },
   "accessRestrictedContactSupport": {
     "message": "Связаться с поддержкой"
@@ -1279,41 +1272,6 @@
   "add_device_error_title": {
     "message": "Не удалось завершить синхронизацию"
   },
-  "add_device_success_desc_imported_plural": {
-    "message": "$1 импортированных счета(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of imported accounts. Used when only imported accounts were synced"
-  },
-  "add_device_success_desc_imported_singular": {
-    "message": "1 импортированный счет был синхронизирован с вашим телефоном.",
-    "description": "Used when a single imported account was synced"
-  },
-  "add_device_success_desc_wallet_plural": {
-    "message": "$1 кошелька(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of wallets. Used when only wallets were synced"
-  },
-  "add_device_success_desc_wallet_plural_imported_plural": {
-    "message": "$1 кошелька(-ов) и $2 импортированных счета(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of wallets, $2 is the number of imported accounts"
-  },
-  "add_device_success_desc_wallet_plural_imported_singular": {
-    "message": "$1 кошелька(-ов) и 1 импортированный счет были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of wallets. Used when multiple wallets and a single imported account were synced"
-  },
-  "add_device_success_desc_wallet_singular": {
-    "message": "1 кошелек был синхронизирован с вашим телефоном.",
-    "description": "Used when a single wallet was synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_plural": {
-    "message": "1 кошелек и $1 импортированных счета(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of imported accounts. Used when a single wallet and multiple imported accounts were synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_singular": {
-    "message": "1 кошелек и 1 импортированный счет были синхронизированы с вашим телефоном.",
-    "description": "Used when a single wallet and a single imported account were synced"
-  },
-  "add_device_success_title": {
-    "message": "Устройство сопряжено"
-  },
   "add_device_syncing_desc": {
     "message": "Отправка выбранных счетов на ваш телефон."
   },
@@ -1795,9 +1753,6 @@
     "message": "Получайте 4% кэшбэка от сделок с реферальным кодом MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Бесплатная попытка отменить своп"
-  },
   "attributes": {
     "message": "Атрибуты"
   },
@@ -1839,9 +1794,6 @@
   },
   "available": {
     "message": "доступные"
-  },
-  "average": {
-    "message": "Средний"
   },
   "back": {
     "message": "Назад"
@@ -3296,9 +3248,6 @@
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Кто угодно может создать токен, в том числе поддельные версии существующих токенов. Узнайте подробнее о $1"
   },
-  "customerSupport": {
-    "message": "поддержка пользователя"
-  },
   "dappSuggested": {
     "message": "Рекомендовано сайтом"
   },
@@ -4730,52 +4679,6 @@
   "history": {
     "message": "История"
   },
-  "holdToRevealContent1": {
-    "message": "Ваша секретная фраза для восстановления дает $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContent2'"
-  },
-  "holdToRevealContent2": {
-    "message": "полный доступ к вашему кошельку и средствам.",
-    "description": "Is the bolded text in 'holdToRevealContent1'"
-  },
-  "holdToRevealContent3": {
-    "message": "Не сообщайте ее никому. $1 $2",
-    "description": "$1 is a message from 'holdToRevealContent4' and $2 is a text link with the message from 'holdToRevealContent5'"
-  },
-  "holdToRevealContent4": {
-    "message": "Поддержка MetaMask не будет запрашивать это,",
-    "description": "Part of 'holdToRevealContent3'"
-  },
-  "holdToRevealContent5": {
-    "message": "но злоумышленники-фишеры могут попросить предоставить эти сведения.",
-    "description": "The text link in 'holdToRevealContent3'"
-  },
-  "holdToRevealContentPrivateKey1": {
-    "message": "Ваш закрытый ключ обеспечивает $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealContentPrivateKey2": {
-    "message": "полный доступ к вашему кошельку и средствам.",
-    "description": "Is the bolded text in 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealLockedLabel": {
-    "message": "удерживайте, чтобы показать заблокированный круг"
-  },
-  "holdToRevealPrivateKey": {
-    "message": "Удерживайте, чтобы показать закрытый ключ"
-  },
-  "holdToRevealPrivateKeyTitle": {
-    "message": "Обеспечьте безопасность своего закрытого ключа"
-  },
-  "holdToRevealSRP": {
-    "message": "Удерживайте для отображения СВФ"
-  },
-  "holdToRevealSRPTitle": {
-    "message": "Обеспечьте безопасность своей СВФ"
-  },
-  "holdToRevealUnlockedLabel": {
-    "message": "удерживайте, чтобы показать разблокированный круг"
-  },
   "home": {
     "message": "Главная",
     "description": "Label for the Home tab in the bottom navigation bar"
@@ -5330,9 +5233,6 @@
   "mainnetToken": {
     "message": "Этот адрес соответствует известному адресу токена основной сети Ethereum. Перепроверьте адрес контракта и сеть токена, который вы пытаетесь добавить."
   },
-  "makeAnotherSwap": {
-    "message": "Создать новый своп"
-  },
   "makeSmartContractsEasier": {
     "message": "Сделайте смарт-контракты более понятными"
   },
@@ -5449,9 +5349,6 @@
   },
   "metamaskSwap": {
     "message": "Своп MetaMask"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "Сервис свопов MetaMask на техобслуживании. Зайдите позже."
   },
   "metamaskVersion": {
     "message": "Версия MetaMask"
@@ -6689,9 +6586,6 @@
   "newNftAddedMessage": {
     "message": "NFT успешно добавлен!"
   },
-  "newPassword": {
-    "message": "Новый пароль (мин. 8 знаков)"
-  },
   "newPasswordCreate": {
     "message": "Создать новый пароль"
   },
@@ -7030,9 +6924,6 @@
   "off": {
     "message": "Выкл."
   },
-  "offlineForMaintenance": {
-    "message": "Отключено для обслуживания"
-  },
   "ok": {
     "message": "ОК"
   },
@@ -7218,9 +7109,6 @@
   },
   "overrideContentSecurityPolicyHeader": {
     "message": "Переопределить заголовок Content-Security-Policy"
-  },
-  "padlock": {
-    "message": "Замок"
   },
   "paidByMetaMask": {
     "message": "Оплачено MetaMask"
@@ -8926,10 +8814,6 @@
   "personalAddressDetected": {
     "message": "Обнаружен личный адрес. Введите адрес контракта токена."
   },
-  "pin": {
-    "message": "Закрепить",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Закрепите расширение MetaMask"
   },
@@ -10381,9 +10265,6 @@
   "sendSelectReceiveAsset": {
     "message": "Выберите актив для получения"
   },
-  "sendSelectSendAsset": {
-    "message": "Выберите актив для отправки"
-  },
   "sendToPerps": {
     "message": "Отправить в Перпы"
   },
@@ -11758,56 +11639,8 @@
   "strong": {
     "message": "Надежный"
   },
-  "stxCancelled": {
-    "message": "Потенциально неуспешный обмен"
-  },
-  "stxCancelledDescription": {
-    "message": "Ваша транзакция завершилась бы ошибкой и была отменена, чтобы уберечь вас от уплаты ненужных комиссий сети."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Попробуйте обменять снова. В следующий раз мы сможем защитить вас от подобного риска."
-  },
-  "stxFailure": {
-    "message": "Своп не удался"
-  },
-  "stxFailureDescription": {
-    "message": "Внезапные изменения на рынке могут привести к сбою транзакции. Если проблема не исчезает, обратитесь в $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Включите функцию «Умные транзакции» для более надежного и безопасного выполнения транзакций. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Приватная отправка вашего свопа..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Публичная отправка вашего свопа..."
-  },
-  "stxSuccess": {
-    "message": "Обмен выполнен!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 теперь доступны.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Своп завершится через <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Попытка отмены транзакции..."
-  },
-  "stxUnknown": {
-    "message": "Статус неизвестен"
-  },
-  "stxUnknownDescription": {
-    "message": "Транзакция прошла успешно, но мы не понимаем, что это такое. Возможно, это связано с тем, что во время обмена обрабатывалась другая транзакция."
-  },
-  "stxUserCancelled": {
-    "message": "Своп отменен"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Ваша транзакция была отменена, и вы не заплатили никаких лишних комиссий сети."
   },
   "submit": {
     "message": "Отправить"
@@ -11866,15 +11699,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Подтвердите с помощью аппаратного кошелька"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "В приложении Ethereum на Ledger перейдите в раздел «Настройки» и разрешите использование данных о контракте. Затем попробуйте повторить своп."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "На Ledger не включены данные о контракте"
-  },
-  "swapCustom": {
-    "message": "пользовательские"
-  },
   "swapDecentralizedExchange": {
     "message": "Децентрализованная биржа"
   },
@@ -11891,19 +11715,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Это $1 возможность свопа",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Своп не удался"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Получение котировки $1 из $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Получение котировок..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Хмм... Что-то пошло не так. Повторите попытку или, если ошибка не исчезнет, обратитесь в поддержку."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Ошибка при получении котировок"
@@ -11926,9 +11737,6 @@
     "message": "Включает комиссию MetaMask в размере $1%.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Узнайте больше о свопах"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "В этой котировке автоматически учитывается комиссия в размере $1%. Вы платите ее в обмен на лицензию на использование программного обеспечения MetaMask для сбора информации о поставщиках ликвидности.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11936,15 +11744,6 @@
   "swapNQuotesWithDot": {
     "message": "Котировок: $1.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Запрашивайте новые котировки, чтобы узнать последние курсы."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Таймаут котировок"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Уменьшите размер своей сделки или используйте другой токен."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Нет доступных котировок"
@@ -11961,10 +11760,6 @@
   "swapSlippageCappedDescription": {
     "message": "Допуск на проскальзывание ограничен 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Введенное проскальзывание ($1%) считается очень высоким и может привести к использованию плохого курса",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Высокое проскальзывание"
   },
@@ -11975,30 +11770,8 @@
   "swapSlippageLowTitle": {
     "message": "Низкое проскальзывание"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Проскальзывание должно быть больше нуля или равно нулю"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Увеличьте проскальзывание, чтобы продолжить"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Допуск на проскальзывание должен составлять 15% или менее. Все, что выше, приведет к неудачной ставке."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Очень высокое проскальзывание"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Изменение цены в период между размещением заказа и подтверждением называется «проскальзыванием». Своп будет автоматически отменен, если фактическое проскальзывание превысит установленный «допуск проскальзывания»."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Существует меньше поставщиков котировок с нулевым проскальзыванием, что приводит к менее конкурентоспособным котировкам."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Поиск поставщиков с нулевым проскальзыванием"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Свопы — это сложные транзакции, зависящие от времени. Мы рекомендуем эту комиссию сети для хорошего баланса между стоимостью и уверенностью в успешном свопе."

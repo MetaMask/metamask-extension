@@ -38,10 +38,6 @@ const mockUseAccountsOperationsLoadingStates = jest.mocked(
   useAccountsOperationsLoadingStates,
 );
 
-jest.mock('../../../hooks/useAssetsUpdateAllAccountBalances', () => ({
-  useAssetsUpdateAllAccountBalances: jest.fn(),
-}));
-
 const mockSetSelectedMultichainAccount = jest.fn();
 jest.mock('../../../store/actions', () => ({
   ...jest.requireActual('../../../store/actions'),
@@ -86,14 +82,16 @@ describe('SideNavAccounts', () => {
   });
 
   describe('manage button', () => {
-    it('navigates to the accounts page', () => {
+    it('opens the accounts page in manage mode', () => {
       renderSideNavAccounts();
 
       fireEvent.click(
         screen.getByRole('button', { name: messages.manageAccounts.message }),
       );
 
-      expect(mockNavigate).toHaveBeenCalledWith(ACCOUNT_LIST_PAGE_ROUTE);
+      expect(mockNavigate).toHaveBeenCalledWith(ACCOUNT_LIST_PAGE_ROUTE, {
+        state: { editMode: true },
+      });
     });
   });
 

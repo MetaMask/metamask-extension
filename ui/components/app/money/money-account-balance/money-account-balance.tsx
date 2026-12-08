@@ -33,7 +33,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -117,10 +116,12 @@ const Balance = ({
 const Add = ({
   onAddClick,
   isDepositLoading,
+  isDisabled,
   moneyAccountEmpty,
 }: {
   onAddClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   isDepositLoading: boolean;
+  isDisabled: boolean;
   moneyAccountEmpty: boolean;
 }) => {
   const t = useI18nContext();
@@ -134,6 +135,7 @@ const Add = ({
       }
       className="w-full"
       isLoading={isDepositLoading}
+      isDisabled={isDisabled || isDepositLoading}
       data-testid={MONEY_ACCOUNT_BALANCE_ADD_BUTTON_TEST_ID}
       onClick={onAddClick}
     >
@@ -214,8 +216,11 @@ export const MoneyAccountBalance = () => {
     apyPercentFormatted,
     isApyLoading,
   } = useMoneyAccountBalance();
-  const { initiateDeposit, isLoading: isDepositLoading } =
-    useMoneyAccountDeposit();
+  const {
+    initiateDeposit,
+    isDisabled: isDepositDisabled,
+    isLoading: isDepositLoading,
+  } = useMoneyAccountDeposit();
   const {
     trackButtonClicked,
     trackSurfaceClicked,
@@ -267,7 +272,7 @@ export const MoneyAccountBalance = () => {
   };
 
   const startDeposit = () => {
-    if (isDepositLoading) {
+    if (isDepositLoading || isDepositDisabled) {
       return;
     }
     trackButtonClicked({
@@ -278,7 +283,8 @@ export const MoneyAccountBalance = () => {
     });
     initiateDeposit({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.WalletHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
         componentName: MoneyComponentName.BalanceCard,
       },
     });
@@ -302,9 +308,7 @@ export const MoneyAccountBalance = () => {
       alignItems={BoxAlignItems.Stretch}
       justifyContent={BoxJustifyContent.Between}
       backgroundColor={BoxBackgroundColor.BackgroundSection}
-      // 458px matches the max width of the WalletOverview action buttons (490px - 32px)
-      // so this row lines up with the action buttons above it.
-      className="w-full max-w-[458px] self-center rounded-2xl wide-layout:max-w-none"
+      className="w-full rounded-2xl"
       data-testid={MONEY_ACCOUNT_BALANCE_TEST_ID}
     >
       <Box
@@ -389,6 +393,7 @@ export const MoneyAccountBalance = () => {
           moneyAccountEmpty={moneyAccountEmpty}
           onAddClick={handleAddClick}
           isDepositLoading={isDepositLoading}
+          isDisabled={isDepositDisabled}
         />
       </Box>
     </Box>

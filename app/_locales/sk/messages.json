@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skenovať QR kód"
   },
-  "about": {
-    "message": "Informácie"
-  },
   "accessingYourCamera": {
     "message": "Prístupuje k fotoaparátu..."
   },
@@ -71,9 +68,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Časovač automatického odhlásenia (minúty)"
-  },
-  "average": {
-    "message": "Priemerný"
   },
   "back": {
     "message": "Zpět"
@@ -317,9 +311,6 @@
   },
   "newContract": {
     "message": "Nový kontrakt"
-  },
-  "newPassword": {
-    "message": "Nové heslo (min 8 znaků)"
   },
   "next": {
     "message": "Další"

@@ -634,8 +634,16 @@ export class MetaMaskSessionManager implements ISessionManager {
     }
     const context = this.getContext();
     const newPage = await context.newPage();
-    await newPage.goto(url);
-    await newPage.waitForLoadState('domcontentloaded');
+    try {
+      await newPage.goto(url);
+      await newPage.waitForLoadState('domcontentloaded');
+    } catch (error) {
+      // A failed goto (for example net::ERR_ABORTED) leaves a crashed
+      // about:blank tab behind, which breaks browserContext.route() and
+      // Network.enable for everything else.
+      await newPage.close().catch(() => undefined);
+      throw error;
+    }
     this.setActivePage(newPage);
     return newPage;
   }

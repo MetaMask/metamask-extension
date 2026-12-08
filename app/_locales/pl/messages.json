@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skanuj kod QR"
   },
-  "about": {
-    "message": "Informacje"
-  },
   "accessingYourCamera": {
     "message": "Uruchamianie kamery..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Czas automatycznego wylogowania (w minutach)"
-  },
-  "average": {
-    "message": "Średnia"
   },
   "back": {
     "message": "Wstecz"
@@ -339,9 +333,6 @@
   },
   "newContract": {
     "message": "Nowy kontrakt"
-  },
-  "newPassword": {
-    "message": "Nowe hasło (min. 8 znaków)"
   },
   "next": {
     "message": "Dalej"

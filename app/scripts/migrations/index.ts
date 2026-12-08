@@ -276,6 +276,9 @@ const migrations: Migration[] = [
   require('./235'),
   require('./236'),
   require('./237'),
+  require('./238'),
+  require('./239'),
+  require('./240'),
 ];
 
 export default migrations;

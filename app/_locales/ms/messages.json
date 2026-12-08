@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Imbas Kod QR"
   },
-  "about": {
-    "message": "Mengenai"
-  },
   "accessingYourCamera": {
     "message": "Mengakses kamera anda..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Pemasa Logout Automatik (minit)"
-  },
-  "average": {
-    "message": "Purata"
   },
   "back": {
     "message": "Kembali"
@@ -329,9 +323,6 @@
   },
   "newContract": {
     "message": "Kontrak Baru"
-  },
-  "newPassword": {
-    "message": "Kata Laluan Baru (min 8 aks)"
   },
   "next": {
     "message": "Seterusnya"

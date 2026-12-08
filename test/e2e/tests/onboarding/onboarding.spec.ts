@@ -59,17 +59,14 @@ const NATIVE_ASSETS_INFO = {
 };
 
 async function mockSpotPrices(mockServer: Mockttp) {
-  return await priceV3Spot.rule(mockServer).thenCallback(() => ({
-    statusCode: 200,
-    json: {
-      'eip155:1/slip44:60': {
-        id: 'ethereum',
-        price: MOCK_ETH_PRICE,
-        marketCap: 382623505141,
-        pricePercentChange1d: 0,
-      },
+  return await priceV3Spot.mock(mockServer, {
+    'eip155:1/slip44:60': {
+      id: 'ethereum',
+      price: MOCK_ETH_PRICE,
+      marketCap: 382623505141,
+      pricePercentChange1d: 0,
     },
-  }));
+  });
 }
 
 async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
@@ -92,20 +89,20 @@ async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
       partialSupport: ['eip155:42220', 'eip155:43114'],
     });
 
-  await priceV3Spot.rule(mockServer).thenCallback(() => ({
-    statusCode: 200,
-    json: {
-      'eip155:1338/slip44:60': {
-        id: 'ethereum',
-        price: 1700,
-        marketCap: 382623505141,
-        pricePercentChange1d: 0,
-      },
+  await priceV3Spot.mock(mockServer, {
+    'eip155:1338/slip44:60': {
+      id: 'ethereum',
+      price: 1700,
+      marketCap: 382623505141,
+      pricePercentChange1d: 0,
     },
-  }));
+  });
 }
 
 describe('MetaMask onboarding', function () {
+  // There are complex onboarding flows which may require more time than the default
+  this.timeout(120_000);
+
   it("Creates a new wallet, sets up a secure password, and doesn't complete the onboarding process and refreshes the page", async function () {
     await withFixtures(
       {
@@ -409,7 +406,7 @@ describe('MetaMask onboarding', function () {
   });
 
   it('Navigates to a route using deferred deep link after onboarding completes', async function () {
-    const referringLink =
+    const originalUrl =
       'https://link.metamask.io/swap?amount=22000000000000000&from=eip155%3A1%2Fslip44%3A60&sig_params=amount%2Cfrom%2Cto&to=eip155%3A59144%2Ferc20%3A0x176211869cA2b568f2A7D4EE941E073a821EE1ff&sig=KYoYO9beWAlLIT6GUATcHj98hoDiO9h3UZC76ZcMfreKsJcFtCp_vJCWqa9s8-6aO4FLPgoMI02k03t2WcL5bA';
     const expectedPath = '/cross-chain/swaps/';
 
@@ -419,7 +416,7 @@ describe('MetaMask onboarding', function () {
           .withAppStateController({
             deferredDeepLink: {
               createdAt: Date.now(),
-              referringLink,
+              originalUrl,
             },
           })
           .build(),
@@ -462,7 +459,7 @@ describe('MetaMask onboarding', function () {
     const deepLinkPublicKey = bytesToB64(
       await crypto.subtle.exportKey('raw', keyPair.publicKey),
     );
-    const referringLink = await prepareDeepLinkUrl({
+    const originalUrl = await prepareDeepLinkUrl({
       route: '/card-onboarding?amount=100',
       signed: 'signed with sig_params',
       privateKey: keyPair.privateKey,
@@ -475,7 +472,7 @@ describe('MetaMask onboarding', function () {
           .withAppStateController({
             deferredDeepLink: {
               createdAt: Date.now(),
-              referringLink,
+              originalUrl,
             },
           })
           .build(),
@@ -560,7 +557,7 @@ describe('MetaMask onboarding', function () {
 
   it('Shows interstitial warning page for unsigned deferred deep link after onboarding completes', async function () {
     // This deep link is unsigned (no sig parameter)
-    const referringLink =
+    const originalUrl =
       'https://link.metamask.io/swap?amount=22000000000000000&from=eip155%3A1%2Fslip44%3A60&sig_params=amount%2Cfrom%2Cto&to=eip155%3A59144%2Ferc20%3A0x176211869cA2b568f2A7D4EE941E073a821EE1ff';
     const expectedInterstitialPath = '/link';
 
@@ -570,7 +567,7 @@ describe('MetaMask onboarding', function () {
           .withAppStateController({
             deferredDeepLink: {
               createdAt: Date.now(),
-              referringLink,
+              originalUrl,
             },
           })
           .build(),
@@ -616,7 +613,7 @@ describe('MetaMask onboarding', function () {
   });
 
   it('Shows interstitial warning page for deferred deep link with invalid signature after onboarding completes', async function () {
-    const referringLink =
+    const originalUrl =
       'https://link.metamask.io/swap?amount=22000000000000000&from=eip155%3A1%2Fslip44%3A60&sig_params=amount%2Cfrom%2Cto&to=eip155%3A59144%2Ferc20%3A0x176211869cA2b568f2A7D4EE941E073a821EE1ff&sig=aW52YWxpZC1zaWduYXR1cmU=';
     const expectedInterstitialPath = '/link';
 
@@ -626,7 +623,7 @@ describe('MetaMask onboarding', function () {
           .withAppStateController({
             deferredDeepLink: {
               createdAt: Date.now(),
-              referringLink,
+              originalUrl,
             },
           })
           .build(),

@@ -2,9 +2,6 @@
   "QRHardwareSignRequestCancel": {
     "message": "ปฏิเสธ"
   },
-  "about": {
-    "message": "เกี่ยวกับ"
-  },
   "account": {
     "message": "บัญชี"
   },
@@ -194,9 +191,6 @@
   },
   "newContract": {
     "message": "สร้างสัญญาใหม่"
-  },
-  "newPassword": {
-    "message": "รหัสผ่านใหม่(ขั้นต่ำ 8 ตัวอักษร)"
   },
   "next": {
     "message": "ถัดไป"

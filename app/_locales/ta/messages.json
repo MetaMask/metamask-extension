@@ -2,9 +2,6 @@
   "QRHardwareSignRequestCancel": {
     "message": "நிராகரி"
   },
-  "about": {
-    "message": "அறிமுகம்"
-  },
   "account": {
     "message": "கணக்கு"
   },
@@ -215,9 +212,6 @@
   },
   "newContract": {
     "message": "புதிய ஒப்பந்தம்"
-  },
-  "newPassword": {
-    "message": "புதிய கடவுச்சொல் (min 8 எழுத்துகள்)"
   },
   "next": {
     "message": "அடுத்தது"

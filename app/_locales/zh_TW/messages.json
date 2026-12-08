@@ -1,11 +1,4 @@
 {
-  "about": {
-    "message": "關於"
-  },
-  "acceptTermsOfUse": {
-    "message": "我已閱讀並同意$1",
-    "description": "$1 is the `terms` message"
-  },
   "accessingYourCamera": {
     "message": "正在存取您的攝影鏡頭..."
   },
@@ -99,9 +92,6 @@
   },
   "autoLockTimeLimit": {
     "message": "自動登出計時器（分）"
-  },
-  "average": {
-    "message": "平均"
   },
   "back": {
     "message": "上一頁"
@@ -557,9 +547,6 @@
   "mainnet": {
     "message": "以太坊 主網路"
   },
-  "makeAnotherSwap": {
-    "message": "建立新的 swap"
-  },
   "max": {
     "message": "最大值"
   },
@@ -577,9 +564,6 @@
   },
   "metaMaskConnectStatusParagraphTwo": {
     "message": "連線狀態按鈕會顯示您正在造訪的網站是否已經連結到您目前選擇的帳戶。"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps 正在維護。請晚點再來看看。"
   },
   "metamaskVersion": {
     "message": "MetaMask 版本"
@@ -614,9 +598,6 @@
   "newContract": {
     "message": "建立新合約"
   },
-  "newPassword": {
-    "message": "新密碼（至少8個字元）"
-  },
   "next": {
     "message": "下一頁"
   },
@@ -640,9 +621,6 @@
   },
   "off": {
     "message": "關閉"
-  },
-  "offlineForMaintenance": {
-    "message": "離線維護中"
   },
   "ok": {
     "message": "確認"
