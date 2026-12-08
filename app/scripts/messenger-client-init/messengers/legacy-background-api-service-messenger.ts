@@ -98,6 +98,7 @@ export function getLegacyBackgroundApiServiceMessenger(
       'SnapController:getState',
       'KeyringController:getKeyringsByType',
       'KeyringController:addNewKeyring',
+      'KeyringController:createFrameKeyring',
       'PreferencesController:getState',
       'PreferencesController:addReferralApprovedAccount',
       'PreferencesController:addReferralDeclinedAccount',

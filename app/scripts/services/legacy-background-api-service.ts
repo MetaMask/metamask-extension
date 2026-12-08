@@ -57,6 +57,7 @@ import {
 import {
   AccountImportStrategy,
   KeyringControllerAddNewKeyringAction,
+  KeyringControllerCreateFrameKeyringAction,
   KeyringControllerChangePasswordAction,
   KeyringControllerExportAccountAction,
   KeyringControllerExportEncryptionKeyAction,
@@ -79,7 +80,6 @@ import {
   KeyringControllerVerifyPasswordAction,
   KeyringControllerWithKeyringAction,
   ML_DSA_44_KEYRING_TYPE,
-  getPQKeyringRoot,
 } from '@metamask/keyring-controller';
 import {
   AccountsControllerClearStateAction,
@@ -671,6 +671,7 @@ type AllowedActions =
   | GasFeeControllerDisableNonRPCGasFeeApisAction
   | GasFeeControllerEnableNonRPCGasFeeApisAction
   | KeyringControllerAddNewKeyringAction
+  | KeyringControllerCreateFrameKeyringAction
   | KeyringControllerChangePasswordAction
   | KeyringControllerExportAccountAction
   | KeyringControllerExportEncryptionKeyAction
@@ -2087,7 +2088,9 @@ export class LegacyBackgroundApiService {
   async addPQAccount(
     keyringType: string = ML_DSA_44_KEYRING_TYPE,
   ): Promise<Hex> {
-    await this.#getOrCreatePQKeyring(keyringType);
+    await this.#messenger.call('KeyringController:createFrameKeyring', {
+      keyringType,
+    });
 
     const [address] = (await this.#messenger.call(
       'KeyringController:withKeyring',
@@ -2105,42 +2108,6 @@ export class LegacyBackgroundApiService {
     }
 
     return address;
-  }
-
-  /**
-   * Create a post-quantum keyring, with its root derived from the primary
-   * SRP, if missing.
-   *
-   * @param keyringType - Keyring type.
-   */
-  async #getOrCreatePQKeyring(keyringType: string): Promise<void> {
-    const hasKeyring =
-      this.#messenger.call('KeyringController:getKeyringsByType', keyringType)
-        .length > 0;
-
-    if (hasKeyring) {
-      return;
-    }
-
-    const root = await this.#messenger.call(
-      'KeyringController:withKeyring',
-      { type: KeyringTypes.hdKeyTree },
-      async ({ keyring }) => {
-        const { seed } = keyring as unknown as { seed?: Uint8Array };
-
-        if (!seed) {
-          throw new Error('Primary SRP keyring has no seed');
-        }
-
-        return getPQKeyringRoot(seed);
-      },
-    );
-
-    await this.#messenger.call('KeyringController:addNewKeyring', keyringType, {
-      accounts: [],
-      linkedAccounts: [],
-      root,
-    });
   }
 
   /**
@@ -3069,7 +3036,9 @@ export class LegacyBackgroundApiService {
     let data: Hex = '0x';
 
     if (enabled) {
-      await this.#getOrCreatePQKeyring(keyringType);
+      await this.#messenger.call('KeyringController:createFrameKeyring', {
+        keyringType,
+      });
 
       const publicKey = await this.#messenger.call(
         'KeyringController:getFramePublicKey',
