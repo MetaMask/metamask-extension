@@ -102,6 +102,14 @@ jobs:
           retry_wait_seconds: 30
           command: yarn mm-foundryup
 
+      - name: Install bitcoind with retry
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          timeout_minutes: 2
+          max_attempts: 4
+          retry_wait_seconds: 30
+          command: yarn bitcoin-regtest-up:install
+
       - name: Download build artifact
         if: ${{ inputs.build-artifact != '' }}
         id: download-build-artifact
