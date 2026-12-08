@@ -464,8 +464,10 @@ jobs:
         # CUF_FLOW_FILES in .github/scripts/main-detector/cufs.mts; cufs.test.mts checks they match.
         flow:
           - solanaAssetDetails
-        # DETECTOR_CUF_SHARDS must equal the number of shards.
-        shard: [1, 2, 3, 4]
+        # DETECTOR_CUF_SHARDS is the number of shards of a flow without its own
+        # CUF_FLOW_SETTINGS; solanaAssetDetails has 8. A flow with fewer would
+        # `exclude` the shards above its count.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -607,7 +609,11 @@ jobs:
             echo "::error::No file for flow $FLOW in CUF_FLOW_FILES"
             exit 1
           fi
-          yarn test:e2e:benchmark "$file" --iterations 12 --retries 2 --out "$RESULT"
+          iterations=$(node --input-type=module -e "
+            import { CUF_DEFAULT_ITERATIONS, CUF_FLOW_SETTINGS } from './.github/scripts/main-detector/cufs.mts';
+            console.log(CUF_FLOW_SETTINGS[process.argv[1]]?.iterations ?? CUF_DEFAULT_ITERATIONS);
+          " "$FLOW")
+          yarn test:e2e:benchmark "$file" --iterations "$iterations" --retries 2 --out "$RESULT"
 
       - name: Upload the result
         if: ${{ always() }}

@@ -101,6 +101,23 @@ describe('critical user flows', () => {
       });
     });
 
+    it('leaves out the first pair of a job when asked, without counting it as dropped', () => {
+      const paired = pairDifferences(
+        job(
+          'step',
+          (index) => 100 + index,
+          (index) => 110 + index,
+        ),
+        'step',
+        true,
+      );
+
+      expect(paired).toStrictEqual({
+        differences: [9, 9, 11, 11],
+        dropped: 0,
+      });
+    });
+
     it('drops a pair with a failed iteration, a missing value or one build twice', () => {
       const result = job(
         'step',
@@ -118,6 +135,31 @@ describe('critical user flows', () => {
   });
 
   describe('scoreCufs', () => {
+    it("scores the Solana asset flow without each job's first pair and no other flow", () => {
+      const result = scoreCufs({
+        solanaAssetDetails: [1, 2].map(() =>
+          job(
+            'assetClickToPriceChart',
+            () => 100,
+            () => 150,
+          ),
+        ),
+        assetDetails: [1, 2].map(() =>
+          job(
+            'assetClickToPriceChart',
+            () => 100,
+            () => 150,
+          ),
+        ),
+      });
+      const decided = (series: string) =>
+        result.outcomes.find((outcome) => outcome.series === series)?.decision
+          ?.n;
+
+      expect(decided('solanaAssetDetails.assetClickToPriceChart')).toBe(8);
+      expect(decided('assetDetails.assetClickToPriceChart')).toBe(10);
+    });
+
     it('blocks a long-task series whose base is 0 ms', () => {
       const result = scoreCufs({
         loadNewAccount: [

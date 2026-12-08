@@ -28,6 +28,26 @@ export const CUF_FLOW_FILES: Readonly<Record<string, string>> = {
     'test/e2e/benchmarks/flows/user-journey/solana-asset-details.ts',
 };
 
+export type CufFlowSettings = {
+  /** Jobs the flow's iterations are split across, one artifact folder each. */
+  shards: number;
+  /** Iterations per job; consecutive iterations (2k, 2k+1) are pairs. */
+  iterations: number;
+  /** Drop each job's first pair, which carries the first-load warm-up. */
+  dropFirstPair: boolean;
+};
+
+/**
+ * Flows measured differently from the cufs job's default of `--cuf-shards`
+ * jobs of 10 iterations with every pair scored.
+ */
+export const CUF_FLOW_SETTINGS: Readonly<Record<string, CufFlowSettings>> = {
+  // 8 jobs of 6 pairs, 5 scored after the first, make 40 scored pairs.
+  solanaAssetDetails: { shards: 8, iterations: 12, dropFirstPair: true },
+};
+
+export const CUF_DEFAULT_ITERATIONS = 10;
+
 /**
  * `block`: the lower bound exceeds `δ_block`. `no-block`: it does not.
  * `unable`: too few pairs for a 95% bound. `incomplete`: no usable pair.
@@ -68,6 +88,7 @@ export function cufSeries() {
 /**
  * @param job - One flow's A/B sessions and per-iteration samples from one job.
  * @param metric - The series' timer id.
+ * @param dropFirstPair - Skip the job's first pair, the first-load warm-up.
  * @returns Head minus base for each pair of consecutive iterations that both
  * succeeded, ran different builds and reported a value, and how many pairs
  * were dropped.
@@ -75,6 +96,7 @@ export function cufSeries() {
 export function pairDifferences(
   job: JobResult,
   metric: string,
+  dropFirstPair = false,
 ): { differences: number[]; dropped: number } {
   const values = job.samples[metric] ?? [];
   const byPair = new Map<number, JobResult['sessions']>();
@@ -85,8 +107,7 @@ export function pairDifferences(
   const differences: number[] = [];
   let dropped = 0;
   for (const [pair, sessions] of byPair) {
-    // The first pair carries the first-load warm-up, so the job runs one pair more and drops it.
-    if (pair === 0) {
+    if (dropFirstPair && pair === 0) {
       continue;
     }
     const base = sessions.find((session) => session.build === 'A');
@@ -120,7 +141,11 @@ export function scoreCufs(
     let jobs = 0;
     let droppedPairs = 0;
     for (const job of jobsByFlow[flow] ?? []) {
-      const paired = pairDifferences(job, metric);
+      const paired = pairDifferences(
+        job,
+        metric,
+        CUF_FLOW_SETTINGS[flow]?.dropFirstPair,
+      );
       differences.push(...paired.differences);
       droppedPairs += paired.dropped;
       jobs += paired.differences.length > 0 ? 1 : 0;
@@ -160,7 +185,8 @@ export function scoreCufs(
 
 /**
  * @param root - Folder holding the downloaded artifacts.
- * @param shards - Jobs per flow, in detector-cuf-<flow>-s<shard> folders.
+ * @param shards - Jobs per flow without its own `CUF_FLOW_SETTINGS`, in
+ * detector-cuf-<flow>-s<shard> folders.
  */
 export function loadCufJobs(
   root: string,
@@ -169,7 +195,7 @@ export function loadCufJobs(
   const jobsByFlow: Record<string, JobResult[]> = {};
   for (const flow of Object.keys(CUF_FLOW_FILES)) {
     jobsByFlow[flow] = Array.from(
-      { length: shards },
+      { length: CUF_FLOW_SETTINGS[flow]?.shards ?? shards },
       (_, shard) =>
         readJobFlows(path.join(root, `detector-cuf-${flow}-s${shard + 1}`))[
           flow
