@@ -1272,9 +1272,6 @@
   "add_device_error_title": {
     "message": "Не удалось завершить синхронизацию"
   },
-  "add_device_success_title": {
-    "message": "Устройство сопряжено"
-  },
   "add_device_syncing_desc": {
     "message": "Отправка выбранных счетов на ваш телефон."
   },

@@ -1272,9 +1272,6 @@
   "add_device_error_title": {
     "message": "No se pudo completar la sincronización"
   },
-  "add_device_success_title": {
-    "message": "Dispositivo vinculado"
-  },
   "add_device_syncing_desc": {
     "message": "Enviando las cuentas seleccionadas a tu teléfono."
   },
