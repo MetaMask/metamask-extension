@@ -79,7 +79,7 @@ export const SelectedAssetButton = ({
           >
             <AvatarToken src={asset.iconUrl ?? undefined} name={asset.symbol} />
           </BadgeWrapper>
-          <Label className="cursor-pointer ml-1">{asset.symbol}</Label>
+          <Label className="ml-1 cursor-pointer">{asset.symbol}</Label>
           {assetIsVerified ? <AssetSecurityBadge asset={asset} /> : null}
         </div>
       }
