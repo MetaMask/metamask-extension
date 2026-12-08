@@ -94,17 +94,24 @@ describe('getRollSegments', () => {
 
   describe('when the decimal separator is a comma', () => {
     it('anchors to the decimal comma', () => {
-      const segments = getRollSegments('1,5', '1,57');
+      const segments = getRollSegments('1,5', '1,57', ',');
 
       expect(rolledDigits(segments)).toStrictEqual(['7']);
     });
 
-    it('treats a comma followed by three digits as a group separator', () => {
-      const segments = getRollSegments('1,234', '2,234');
+    it('treats a comma followed by three digits as a group separator when decimal is dot', () => {
+      const segments = getRollSegments('1,234', '2,234', '.');
 
       expect(rolledDigits(segments)).toStrictEqual(['2']);
       expect(renderedText(segments)).toBe('2,234');
     });
+  });
+
+  it('anchors 1.000 ETH as a decimal when decimal separator is dot', () => {
+    const segments = getRollSegments('1.000 ETH', '1.0104 ETH', '.');
+
+    expect(rolledDigits(segments)).toStrictEqual(['1', '4']);
+    expect(renderedText(segments)).toBe('1.0104 ETH');
   });
 
   it('handles a leading zero followed by three decimals as a decimal', () => {

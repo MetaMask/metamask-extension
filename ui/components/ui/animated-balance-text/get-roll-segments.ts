@@ -33,49 +33,17 @@ type Glyph = {
 
 const isDigit = (character: string) => character >= '0' && character <= '9';
 
-const isSubscriptDigit = (character: string) =>
-  character >= '\u2080' && character <= '\u2089';
-
-const isDecimalCandidate = (character: string) =>
-  character === '.' || character === ',';
-
 /**
- * Finds the index of the decimal separator, or `-1` when the run is an integer.
+ * Returns the decimal separator for `locale` (for example `.` in `en-US` or
+ * `,` in `de-DE`).
  *
- * A trailing `.` or `,` is the decimal separator unless it looks like a
- * thousands separator: repeated, or followed by exactly three digits after a
- * short non-zero integer part (`1,234`). Ambiguous values such as `12.345` are
- * treated as integers, which anchors them to the right like before.
- *
- * @param characters - The characters of the numeric run.
- * @returns The index of the decimal separator, or `-1`.
+ * @param locale - BCP 47 locale tag.
+ * @returns The locale's decimal separator character.
  */
-const findDecimalIndex = (characters: string[]): number => {
-  const index = characters.findLastIndex(isDecimalCandidate);
-
-  if (index === -1 || characters.indexOf(characters[index]) !== index) {
-    return -1;
-  }
-
-  const integerPart = characters.slice(0, index);
-  const fractionPart = characters.slice(index + 1);
-
-  if (
-    integerPart.some(
-      (character) =>
-        isDecimalCandidate(character) && character !== characters[index],
-    ) ||
-    fractionPart.some(isSubscriptDigit)
-  ) {
-    return index;
-  }
-
-  const looksLikeGroup =
-    /^[1-9]\d{0,2}$/u.test(integerPart.join('')) &&
-    /^\d{3}[KMBT]?$/u.test(fractionPart.join(''));
-
-  return looksLikeGroup ? -1 : index;
-};
+export const getDecimalSeparator = (locale: string): string =>
+  new Intl.NumberFormat(locale)
+    .formatToParts(1.1)
+    .find((part) => part.type === 'decimal')?.value ?? '.';
 
 /**
  * Digits left of the decimal point are numbered from the point outwards
@@ -84,11 +52,12 @@ const findDecimalIndex = (characters: string[]): number => {
  * are never paired with each other when the number of decimals changes.
  *
  * @param numeric - The numeric run to convert.
+ * @param decimalSeparator - The locale's decimal separator.
  * @returns One glyph per character with a stable id.
  */
-const toGlyphs = (numeric: string): Glyph[] => {
+const toGlyphs = (numeric: string, decimalSeparator: string): Glyph[] => {
   const characters = Array.from(numeric);
-  const decimalIndex = findDecimalIndex(characters);
+  const decimalIndex = characters.indexOf(decimalSeparator);
   const separatorCounts = new Map<string, number>();
   const glyphs: Glyph[] = new Array(characters.length);
   const integerEnd = decimalIndex === -1 ? characters.length : decimalIndex;
@@ -135,12 +104,14 @@ const toGlyphs = (numeric: string): Glyph[] => {
  *
  * @param previousValue - The value that was displayed before.
  * @param value - The value to display now.
+ * @param decimalSeparator - The locale's decimal separator (defaults to `.`).
  * @returns The segments to render, or `null` when no digit changed and the
  * value should be rendered as a single plain string.
  */
 export const getRollSegments = (
   previousValue: string,
   value: string,
+  decimalSeparator = '.',
 ): RollSegment[] | null => {
   const previous = splitNumericString(previousValue);
   const next = splitNumericString(value);
@@ -150,7 +121,10 @@ export const getRollSegments = (
   }
 
   const previousGlyphsById = new Map(
-    toGlyphs(previous.numeric).map((glyph) => [glyph.id, glyph]),
+    toGlyphs(previous.numeric, decimalSeparator).map((glyph) => [
+      glyph.id,
+      glyph,
+    ]),
   );
 
   const segments: RollSegment[] = [];
@@ -168,7 +142,7 @@ export const getRollSegments = (
     }
   };
 
-  toGlyphs(next.numeric).forEach((glyph) => {
+  toGlyphs(next.numeric, decimalSeparator).forEach((glyph) => {
     const previousGlyph = previousGlyphsById.get(glyph.id);
 
     if (

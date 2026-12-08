@@ -1,9 +1,7 @@
 import React from 'react';
 import { act, render, screen } from '@testing-library/react';
-import {
-  AnimatedBalanceText,
-  SHIMMER_SETTLE_MS,
-} from './animated-balance-text';
+import { AnimatedBalanceText } from './animated-balance-text';
+import { ROLL_DURATION_MS } from './animated-slot-text';
 
 const getRollingDigits = () =>
   screen.queryAllByTestId('animated-slot-text-digit');
@@ -68,7 +66,7 @@ describe('AnimatedBalanceText', () => {
     expect(balance).not.toHaveAttribute('aria-hidden');
 
     act(() => {
-      jest.advanceTimersByTime(SHIMMER_SETTLE_MS);
+      jest.advanceTimersByTime(ROLL_DURATION_MS);
     });
 
     expect(balance).not.toHaveClass('balance-shimmer');

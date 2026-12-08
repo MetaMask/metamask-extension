@@ -21,6 +21,7 @@ import {
   selectAnyEnabledNetworksAreAvailable,
 } from '../../../../selectors';
 import { getPreferences } from '../../../../../shared/lib/selectors/preferences';
+import { getIntlLocale } from '../../../../ducks/locale/locale';
 import { useFormatters } from '../../../../hooks/useFormatters';
 import { getCurrentCurrency } from '../../../../ducks/metamask/metamask';
 import { isZeroAmount } from '../../../../helpers/utils/number-utils';
@@ -57,6 +58,7 @@ export const AccountGroupBalance = ({
     useSelector(getPreferences);
   const enabledNetworks = useSelector(getEnabledNetworksByNamespace);
   const { formatCurrency, formatTokenQuantity } = useFormatters();
+  const locale = useSelector(getIntlLocale);
 
   const {
     total,
@@ -192,7 +194,7 @@ export const AccountGroupBalance = ({
   return (
     <Box
       className={classnames(
-        'flex mb-1',
+        'mb-1 flex',
         `${classPrefix}-overview__primary-balance`,
         {
           [`${classPrefix}-overview__cached-balance`]: balanceIsCached,
@@ -210,6 +212,7 @@ export const AccountGroupBalance = ({
         fontFamily={FontFamily.Hero}
         isHidden={privacyMode}
         isLoading={isLoading}
+        locale={locale}
         loadingValue={loadingValue}
         // We should always show something but the fallback is just to appease TypeScript
         value={formattedTotal ?? ''}

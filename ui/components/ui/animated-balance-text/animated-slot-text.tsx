@@ -3,7 +3,7 @@ import classnames from 'clsx';
 import { getRollSegments } from './get-roll-segments';
 
 /**
- * Keep in sync with the `400ms` roll animation in the class names below. The
+ * Keep in sync with `--balance-motion-duration` in `tailwind.config.js`. The
  * rolling markup is swapped back to a single plain string once it elapses.
  */
 export const ROLL_DURATION_MS = 400;
@@ -18,6 +18,8 @@ type Snapshot = {
 export type AnimatedSlotTextProps = {
   /** The full formatted value, e.g. `$1,234.56`. */
   value: string;
+  /** Decimal separator for the current locale (defaults to `.`). */
+  decimalSeparator?: string;
 };
 
 /**
@@ -35,8 +37,12 @@ export type AnimatedSlotTextProps = {
  *
  * @param props - The component props.
  * @param props.value - The full formatted value.
+ * @param props.decimalSeparator - Decimal separator for the current locale.
  */
-export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
+export const AnimatedSlotText = ({
+  value,
+  decimalSeparator = '.',
+}: AnimatedSlotTextProps) => {
   const [snapshot, setSnapshot] = useState<Snapshot>({
     value,
     previousValue: null,
@@ -68,7 +74,7 @@ export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
   const segments =
     previousValue === null
       ? null
-      : getRollSegments(previousValue, snapshot.value);
+      : getRollSegments(previousValue, snapshot.value, decimalSeparator);
 
   if (!segments) {
     return <>{value}</>;
@@ -84,13 +90,13 @@ export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
             key={segment.key}
             data-testid="animated-slot-text-digit"
             className={classnames(
-              'group relative inline-block overflow-x-visible overflow-y-clip align-top text-center [font-family:inherit]',
+              'group relative inline-block overflow-y-clip overflow-x-visible text-center align-top [font-family:inherit]',
               // The outgoing digit is drawn by `::before` with empty alternative
               // text, so it is not part of the text content or the a11y tree.
               'motion-safe:before:absolute motion-safe:before:inset-x-0 motion-safe:before:top-0 motion-safe:before:[font-family:inherit]',
               "motion-safe:before:content-[attr(data-previous)_/_'']",
-              'motion-safe:data-[roll=up]:before:[animation:animated-slot-text-leave-up_400ms_both]',
-              'motion-safe:data-[roll=down]:before:[animation:animated-slot-text-leave-down_400ms_both]',
+              'motion-safe:data-[roll=up]:before:[animation:animated-slot-text-leave-up_var(--balance-motion-duration)_both]',
+              'motion-safe:data-[roll=down]:before:[animation:animated-slot-text-leave-down_var(--balance-motion-duration)_both]',
             )}
             data-roll={segment.direction}
             data-previous={segment.previousCharacter}
@@ -98,8 +104,8 @@ export const AnimatedSlotText = ({ value }: AnimatedSlotTextProps) => {
             <span
               className={classnames(
                 'inline-block align-top [font-family:inherit]',
-                'motion-safe:group-data-[roll=up]:[animation:animated-slot-text-enter-from-below_400ms_both]',
-                'motion-safe:group-data-[roll=down]:[animation:animated-slot-text-enter-from-above_400ms_both]',
+                'motion-safe:group-data-[roll=up]:[animation:animated-slot-text-enter-from-below_var(--balance-motion-duration)_both]',
+                'motion-safe:group-data-[roll=down]:[animation:animated-slot-text-enter-from-above_var(--balance-motion-duration)_both]',
               )}
             >
               {segment.character}

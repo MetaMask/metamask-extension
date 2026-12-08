@@ -20,8 +20,7 @@ const NUMERIC_RUN_PATTERN =
 
 /**
  * Splits a formatted string into the text before the first numeric run, the
- * numeric run itself, and the text after it. Ported from MetaMask Mobile's
- * `splitNumericString` so both clients agree on what rolls.
+ * numeric run itself, and the text after it.
  *
  * @param value - The formatted value, e.g. `$1,234.56`.
  * @returns The prefix, numeric run and suffix. When the value has no digits the

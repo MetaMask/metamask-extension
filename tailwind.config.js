@@ -64,7 +64,7 @@ module.exports = {
             maskSize: '250% 100%',
             animation: 'animated-balance-text-shimmer 1500ms linear infinite',
             transitionProperty: '--balance-shimmer-edge',
-            transitionDuration: '400ms',
+            transitionDuration: 'var(--balance-motion-duration)',
             transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
           },
         },
@@ -77,6 +77,11 @@ module.exports = {
         },
       });
       addBase({
+        ':root': {
+          // Shared duration for the balance digit roll and shimmer dissolve.
+          // Keep in sync with ROLL_DURATION_MS in animated-slot-text.tsx.
+          '--balance-motion-duration': '400ms',
+        },
         // Registering the property lets the browser interpolate it in the
         // transition above. Without this the value would jump.
         '@property --balance-shimmer-edge': {

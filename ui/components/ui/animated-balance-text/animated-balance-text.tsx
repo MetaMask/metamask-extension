@@ -1,13 +1,8 @@
-import React, { ComponentProps, useEffect, useState } from 'react';
+import React, { ComponentProps, useEffect, useMemo, useState } from 'react';
 import classnames from 'clsx';
 import { SensitiveText } from '@metamask/design-system-react';
-import { AnimatedSlotText } from './animated-slot-text';
-
-/**
- * How long the shimmer takes to dissolve into the loaded value. Keep in sync
- * with the `400ms` transition of `--balance-shimmer-edge` in tailwind.config.js.
- */
-export const SHIMMER_SETTLE_MS = 400;
+import { AnimatedSlotText, ROLL_DURATION_MS } from './animated-slot-text';
+import { getDecimalSeparator } from './get-roll-segments';
 
 export type AnimatedBalanceTextProps = Omit<
   ComponentProps<typeof SensitiveText>,
@@ -19,6 +14,8 @@ export type AnimatedBalanceTextProps = Omit<
   isLoading?: boolean;
   /** Placeholder shown while loading, e.g. `$0.00`. Rolls into `value` once loaded. */
   loadingValue: string;
+  /** BCP 47 locale tag used to determine the decimal separator. */
+  locale?: string;
 };
 
 /**
@@ -49,9 +46,14 @@ export const AnimatedBalanceText = ({
   value,
   isLoading = false,
   loadingValue,
+  locale,
   className,
   ...textProps
 }: AnimatedBalanceTextProps) => {
+  const decimalSeparator = useMemo(
+    () => (locale ? getDecimalSeparator(locale) : '.'),
+    [locale],
+  );
   const [wasLoading, setWasLoading] = useState(isLoading);
   const [isSettling, setIsSettling] = useState(false);
 
@@ -71,7 +73,7 @@ export const AnimatedBalanceText = ({
 
     const timeoutId = setTimeout(() => {
       setIsSettling(false);
-    }, SHIMMER_SETTLE_MS);
+    }, ROLL_DURATION_MS);
 
     return () => clearTimeout(timeoutId);
   }, [isSettling]);
@@ -89,7 +91,10 @@ export const AnimatedBalanceText = ({
         'balance-shimmer-settled': isSettling && !isLoading,
       })}
     >
-      <AnimatedSlotText value={isLoading ? loadingValue : value} />
+      <AnimatedSlotText
+        value={isLoading ? loadingValue : value}
+        decimalSeparator={decimalSeparator}
+      />
     </SensitiveText>
   );
 };
