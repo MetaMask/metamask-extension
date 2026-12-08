@@ -184,6 +184,7 @@ export function getLegacyBackgroundApiServiceMessenger(
       'UserOperationController:startPollingByNetworkClientId',
       'KeyringController:getKeyringForAccount',
       'KeyringController:getFramePublicKey',
+      'KeyringController:signFrameTransactionHash',
       'SignatureController:getState',
       'AppStateController:getAddressSecurityAlertResponse',
       'AppStateController:addAddressSecurityAlertResponse',

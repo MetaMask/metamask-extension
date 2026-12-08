@@ -62,6 +62,7 @@ import {
   KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
   KeyringControllerGetFramePublicKeyAction,
+  KeyringControllerSignFrameTransactionHashAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerLinkFrameAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
@@ -109,6 +110,7 @@ import { normalize } from '@metamask/eth-sig-util';
 import {
   getAccountAddressRelationship,
   getPQ7702DelegatorAddress,
+  getPQ7702KeyRegistrationHash,
   getPQ7702MigratorAddress,
   getPQ7702RegisterKeyData,
   getPQ7702RegisterKeyKeyringType,
@@ -674,6 +676,7 @@ type AllowedActions =
   | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
   | KeyringControllerGetFramePublicKeyAction
+  | KeyringControllerSignFrameTransactionHashAction
   | KeyringControllerLinkFrameAccountAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
@@ -3068,13 +3071,30 @@ export class LegacyBackgroundApiService {
     if (enabled) {
       await this.#getOrCreatePQKeyring(keyringType);
 
-      data = getPQ7702RegisterKeyData(
-        await this.#messenger.call('KeyringController:getFramePublicKey', {
-          from: txParams.from,
-          keyringType,
-        }),
-        { disableECDSA: shouldDisableECDSA, keyringType },
+      const publicKey = await this.#messenger.call(
+        'KeyringController:getFramePublicKey',
+        { from: txParams.from, keyringType },
       );
+
+      const signature = await this.#messenger.call(
+        'KeyringController:signFrameTransactionHash',
+        {
+          from: txParams.from,
+          hash: getPQ7702KeyRegistrationHash({
+            account: txParams.from as Hex,
+            chainId,
+            keyringType,
+            publicKey,
+          }),
+          keyringType,
+        },
+      );
+
+      data = getPQ7702RegisterKeyData(publicKey, {
+        disableECDSA: shouldDisableECDSA,
+        keyringType,
+        signature,
+      });
     }
 
     const authorizationAddress = shouldDisableECDSA
