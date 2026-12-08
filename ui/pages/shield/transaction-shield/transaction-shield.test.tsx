@@ -108,13 +108,20 @@ describe('Transaction Shield Page', () => {
     expect(transactionShieldPage).toBeInTheDocument();
   });
 
+  const renderPage = (metamask: Record<string, unknown>) =>
+    renderWithProvider(
+      <TransactionShield />,
+      configureMockStore([thunk])({
+        ...STATE_MOCK,
+        metamask: { ...STATE_MOCK.metamask, ...metamask },
+      }),
+    );
+
   const stubLoadedSubscriptionHooks = (
     subscriptions: Subscription[],
-    {
-      loading = false,
-      error,
-    }: { loading?: boolean; error?: Error | undefined } = {},
+    { loading = false, error }: { loading?: boolean; error?: Error } = {},
   ) => {
+    const idle = { pending: false, error: undefined };
     jest.spyOn(useSubscriptionHooks, 'useUserSubscriptions').mockReturnValue({
       customerId: '1',
       subscriptions,
@@ -139,18 +146,9 @@ describe('Transaction Shield Page', () => {
     });
     jest.spyOn(useHandlePaymentHooks, 'useHandlePayment').mockReturnValue({
       handlePaymentError: jest.fn(),
-      resultTriggerSubscriptionCheckInsufficientFunds: {
-        pending: false,
-        error: undefined,
-      },
-      updateSubscriptionCardPaymentMethodResult: {
-        pending: false,
-        error: undefined,
-      },
-      updateSubscriptionCryptoPaymentMethodResult: {
-        pending: false,
-        error: undefined,
-      },
+      resultTriggerSubscriptionCheckInsufficientFunds: idle,
+      updateSubscriptionCardPaymentMethodResult: idle,
+      updateSubscriptionCryptoPaymentMethodResult: idle,
       currentToken: undefined,
     } as never);
   };
@@ -167,17 +165,9 @@ describe('Transaction Shield Page', () => {
         endDate: '2024-04-18',
       };
       stubLoadedSubscriptionHooks([cancelledSubscription]);
-      const cancelledStore = configureMockStore([thunk])({
-        ...STATE_MOCK,
-        metamask: {
-          ...STATE_MOCK.metamask,
-          subscriptions: [cancelledSubscription],
-        },
+      const { queryByTestId, queryByText } = renderPage({
+        subscriptions: [cancelledSubscription],
       });
-      const { queryByTestId, queryByText } = renderWithProvider(
-        <TransactionShield />,
-        cancelledStore,
-      );
 
       expect(Boolean(queryByTestId('shield-detail-renew-button'))).toBe(
         isShieldEnabled,
@@ -188,47 +178,20 @@ describe('Transaction Shield Page', () => {
     },
   );
 
-  it('redirects non-subscribers directly to settings when Shield is off', () => {
-    jest
-      .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
-      .mockReturnValue(false);
-    stubLoadedSubscriptionHooks([]);
-    const nonSubscriberStore = configureMockStore([thunk])({
-      ...STATE_MOCK,
-      metamask: {
-        ...STATE_MOCK.metamask,
-        subscriptions: [],
-        lastSubscription: undefined,
-      },
-    });
-    renderWithProvider(<TransactionShield />, nonSubscriberStore);
-
-    expect(mockUseNavigate).toHaveBeenCalledWith(SETTINGS_ROUTE, {
-      replace: true,
-    });
-  });
-
   it.each([
-    ['loading', { loading: true }],
-    ['error', { error: new Error('network error') }],
+    ['loaded', {}, [[SETTINGS_ROUTE, { replace: true }]]],
+    ['loading', { loading: true }, []],
+    ['error', { error: new Error('network error') }, []],
   ])(
-    'does not redirect while subscriptions are in %s state when Shield is off',
-    (_label, hookState) => {
+    'only redirects non-subscribers to settings when subscriptions are %s with Shield off',
+    (_label, hookState, expectedCalls) => {
       jest
         .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
         .mockReturnValue(false);
       stubLoadedSubscriptionHooks([], hookState);
-      const nonSubscriberStore = configureMockStore([thunk])({
-        ...STATE_MOCK,
-        metamask: {
-          ...STATE_MOCK.metamask,
-          subscriptions: [],
-          lastSubscription: undefined,
-        },
-      });
-      renderWithProvider(<TransactionShield />, nonSubscriberStore);
+      renderPage({ subscriptions: [], lastSubscription: undefined });
 
-      expect(mockUseNavigate).not.toHaveBeenCalled();
+      expect(mockUseNavigate.mock.calls).toEqual(expectedCalls);
     },
   );
 });
