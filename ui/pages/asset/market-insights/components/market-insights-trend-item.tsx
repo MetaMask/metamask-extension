@@ -91,7 +91,7 @@ export const MarketInsightsTrendItem = ({
         <Box
           flexDirection={BoxFlexDirection.Row}
           alignItems={BoxAlignItems.Center}
-          className="pt-2 gap-2"
+          className="gap-2 pt-2"
         >
           <SourceLogoGroup sources={uniqueSources} />
           {sourceLabel ? (
