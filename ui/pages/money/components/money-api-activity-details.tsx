@@ -81,7 +81,7 @@ export function MoneyApiActivityDetails({
       className="flex min-h-full flex-col bg-background-default"
       data-testid="money-api-activity-details"
     >
-      <div className="grid grid-cols-[auto_1fr_auto] items-center px-4 py-4">
+      <div className="grid grid-cols-[auto_1fr_auto] items-center p-4">
         <ButtonIcon
           iconName={IconName.ArrowLeft}
           ariaLabel={t('back')}

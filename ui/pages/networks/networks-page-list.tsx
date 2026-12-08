@@ -308,7 +308,7 @@ export const NetworksPageList = ({
 
   return (
     <Box
-      className="flex h-full min-h-0 w-full flex-col"
+      className="flex size-full min-h-0 flex-col"
       data-testid="networks-page-list"
     >
       <Box className="flex-1 overflow-y-auto">

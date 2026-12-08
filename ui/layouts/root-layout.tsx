@@ -11,7 +11,7 @@ const RootLayoutFrame = () => {
   return (
     <div
       className={classnames(
-        'flex h-full w-full flex-col shadow-sm',
+        'flex size-full flex-col shadow-sm',
         'max-w-[var(--width-md)] [--drawer-column-width:var(--width-md)]',
         'has-[.side-nav]:max-w-[var(--width-max)] has-[.side-nav]:[--drawer-column-width:var(--width-max)]',
       )}

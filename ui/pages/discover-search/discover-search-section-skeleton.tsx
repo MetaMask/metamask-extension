@@ -19,7 +19,7 @@ const DiscoverSearchRowSkeleton = ({
     alignItems={BoxAlignItems.Center}
     data-testid={dataTestId}
   >
-    <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+    <Skeleton className="size-8 shrink-0 rounded-full" />
     <Box
       className="min-w-0 flex-1 gap-2"
       flexDirection={BoxFlexDirection.Column}

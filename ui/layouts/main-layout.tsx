@@ -17,7 +17,7 @@ export const MainLayout = () => {
         <AppHeader />
         <ScrollContainer className="group/shell flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [container-type:scroll-state] [scrollbar-gutter:stable]">
           <ScrollToTop />
-          <main className="grow shrink-0 bg-background-default">
+          <main className="shrink-0 grow bg-background-default">
             <Outlet />
           </main>
           {isWideLayout ? null : <BottomNavBar />}

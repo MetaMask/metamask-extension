@@ -49,7 +49,7 @@ export function AddContactPage() {
         {t('addContact')}
       </Header>
       <Content padding={0}>
-        <Box className="flex flex-1 min-h-0 w-full flex-col">
+        <Box className="flex min-h-0 w-full flex-1 flex-col">
           <AddContactForm onSuccess={() => navigate(CONTACTS_ROUTE)} />
         </Box>
       </Content>

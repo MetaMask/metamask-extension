@@ -75,7 +75,7 @@ export const RewardsBadge = ({
       </Box>
       {allowHideBadge && isHovered && (
         <Box
-          className="cursor-pointer flex items-center hover:text-text-alternative"
+          className="flex cursor-pointer items-center hover:text-text-alternative"
           onClick={handleClose}
         >
           <Icon

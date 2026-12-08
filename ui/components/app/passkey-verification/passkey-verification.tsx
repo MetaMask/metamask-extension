@@ -193,7 +193,7 @@ export function PasskeyVerification({
         gap={4}
         data-testid={`${flow}-passkey-verifying`}
       >
-        <Spinner className="w-6 h-6" />
+        <Spinner className="size-6" />
         <Text
           variant={TextVariant.BodyLg}
           fontWeight={FontWeight.Medium}
@@ -223,7 +223,7 @@ export function PasskeyVerification({
           type="button"
           data-testid={`${flow}-verify-passkey-use-password`}
           color={TextColor.PrimaryDefault}
-          className="text-center mt-4"
+          className="mt-4 text-center"
           onClick={handleUsePassword}
         >
           {t('usePassword')}

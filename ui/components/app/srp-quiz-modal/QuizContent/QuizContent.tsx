@@ -34,7 +34,7 @@ export default function QuizContent({
         </Box>
       )}
       {image && (
-        <Box className="flex text-center m-auto">
+        <Box className="m-auto flex text-center">
           <img
             src={image}
             alt={t('srpSecurityQuizImgAlt')}

@@ -52,7 +52,7 @@ const ConnectedAccountsPermissions = ({ permissions }) => {
   return (
     <Box className="connected-accounts-permissions" width={BlockSize.Full}>
       <Box
-        className="flex connected-accounts-permissions__header"
+        className="connected-accounts-permissions__header flex"
         flexDirection={BoxFlexDirection.Row}
         asChild
         width={BlockSize.Full}

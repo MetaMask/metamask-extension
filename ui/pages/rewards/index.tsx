@@ -28,7 +28,7 @@ const RewardsPage = () => {
   }, [navigate, dispatch, rewardsEnabled, location]);
 
   return (
-    <Box className="flex justify-center items-center flex-1">
+    <Box className="flex flex-1 items-center justify-center">
       <LoadingIndicator
         alt="Loading"
         title="Loading"

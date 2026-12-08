@@ -43,12 +43,12 @@ const ApiErrorHandler = ({
   return (
     <Box
       className={classnames(
-        'flex flex-col items-center text-center gap-4 max-w-xs',
+        'flex max-w-xs flex-col items-center gap-4 text-center',
         className,
       )}
     >
       <Icon
-        className="w-12 h-12"
+        className="size-12"
         name={IconName.Error}
         color={IconColor.IconAlternative}
       />

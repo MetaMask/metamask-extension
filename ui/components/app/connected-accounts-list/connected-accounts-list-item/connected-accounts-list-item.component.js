@@ -38,7 +38,7 @@ export default function ConnectedAccountsListItem({
     LEGACY_BG_TO_DSR[legacyBg] ?? BoxBackgroundColor.BackgroundDefault;
   return (
     <Box
-      className={classnames('flex connected-accounts-list__row', className)}
+      className={classnames('connected-accounts-list__row flex', className)}
       padding={4}
       backgroundColor={containerbackgroundColor}
       flexDirection={BoxFlexDirection.Row}

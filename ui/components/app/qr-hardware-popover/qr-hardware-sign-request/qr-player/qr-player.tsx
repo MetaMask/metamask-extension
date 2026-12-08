@@ -74,7 +74,7 @@ const QrPlayer = ({
         alignItems={BoxAlignItems.Center}
         flexDirection={BoxFlexDirection.Column}
       >
-        <div className="p-3 bg-[var(--qr-code-white-background)]">
+        <div className="bg-[var(--qr-code-white-background)] p-3">
           <QRCodeSVG
             value={currentQRCode.toUpperCase()}
             size={QR_PLAYER_CONFIG.CODE_SIZE}

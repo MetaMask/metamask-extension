@@ -166,11 +166,11 @@ export const MoreButtonsGroup = ({
         onClick={onClick}
       />
       {modalIsOpen && (
-        <Box className="flex flex-col absolute right-0 top-full z-10 mt-4 min-w-[120px] overflow-hidden rounded-lg border border-border-muted shadow-lg bg-elevated2">
+        <Box className="absolute right-0 top-full z-10 mt-4 flex min-w-[120px] flex-col overflow-hidden rounded-lg border border-border-muted bg-elevated2 shadow-lg">
           {enabledActions.map((action) => (
             <ButtonBase
               key={action.label}
-              className="text-left rounded-none px-4 py-3 bg-transparent min-w-0 flex w-full items-center h-auto hover:bg-hover active:bg-pressed"
+              className="flex h-auto w-full min-w-0 items-center rounded-none bg-transparent px-4 py-3 text-left hover:bg-hover active:bg-pressed"
               onClick={action.onClick}
               data-testid={action.testId}
             >
@@ -185,7 +185,7 @@ export const MoreButtonsGroup = ({
                 fontWeight={FontWeight.Medium}
                 color={TextColor.TextDefault}
                 textAlign={TextAlign.Left}
-                className="pl-4 pr-2 flex-1"
+                className="flex-1 pl-4 pr-2"
               >
                 {action.label}
               </Text>
@@ -661,7 +661,7 @@ const CoinButtons = ({
     return (
       <Box
         flexDirection={BoxFlexDirection.Row}
-        className="flex relative w-full flex-wrap justify-start"
+        className="relative flex w-full flex-wrap justify-start"
         gap={2}
         ref={containerRef}
       >
@@ -722,7 +722,7 @@ const CoinButtons = ({
   return (
     <Box
       flexDirection={BoxFlexDirection.Row}
-      className="flex relative w-full"
+      className="relative flex w-full"
       justifyContent={BoxJustifyContent.Between}
       gap={3}
       ref={containerRef}
