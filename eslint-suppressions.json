@@ -1467,10 +1467,7 @@
   },
   "ui/components/app/wallet-overview/coin-overview.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 7
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 1
+      "count": 5
     }
   },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
