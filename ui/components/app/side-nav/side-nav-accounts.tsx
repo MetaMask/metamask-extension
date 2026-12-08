@@ -19,13 +19,13 @@ import {
   CHOOSE_NEW_WALLET_TYPE_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
 import { useAccountsOperationsLoadingStates } from '../../../hooks/accounts/useAccountsOperationsLoadingStates';
-import { useAssetsUpdateAllAccountBalances } from '../../../hooks/useAssetsUpdateAllAccountBalances';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { getShowDefaultAddressPreference } from '../../../selectors';
 import {
   getAccountTree,
   getSelectedAccountGroup,
 } from '../../../selectors/multichain-accounts/account-tree';
+import type { AccountListLocationState } from '../../../pages/multichain-accounts/account-list/account-list.types';
 import { SideNavAccountCell } from './side-nav-account-cell';
 
 // The "Accounts" section of the side navigation: a header with search/manage/add
@@ -38,8 +38,6 @@ export const SideNavAccounts = () => {
   const showDefaultAddress = useSelector(getShowDefaultAddressPreference);
   const { isAccountTreeSyncingInProgress } =
     useAccountsOperationsLoadingStates();
-
-  useAssetsUpdateAllAccountBalances();
 
   const hasMultipleWallets = useMemo(
     () => Object.keys(wallets).length > 1,
@@ -75,7 +73,8 @@ export const SideNavAccounts = () => {
   );
 
   const handleManageClick = useCallback(() => {
-    navigate(ACCOUNT_LIST_PAGE_ROUTE);
+    const state: AccountListLocationState = { editMode: true };
+    navigate(ACCOUNT_LIST_PAGE_ROUTE, { state });
   }, [navigate]);
 
   const handleAddClick = useCallback(() => {

@@ -14,12 +14,12 @@ import { SignatureRequestType } from '../../types/confirm';
 import {
   parseApprovalTransactionData,
   parseTypedDataMessage,
+  resolveApprovalTokenContractAddress,
 } from '../../../../../shared/lib/transaction.utils';
 import { PRIMARY_TYPES_PERMIT } from '../../../../../shared/constants/signatures';
 import { Alert } from '../../../../ducks/confirm-alerts/confirm-alerts';
 import { RowAlertKey } from '../../../../components/app/confirm/info/row/constants';
 import { useTrustSignals } from '../../../../hooks/useTrustSignals';
-import { useIsNFT } from '../../components/confirm/info/approve/hooks/use-is-nft';
 import { DAI_CONTRACT_ADDRESS } from '../../components/confirm/info/shared/constants';
 import { useAsyncResult } from '../../../../hooks/useAsync';
 import { getTokenStandardAndDetailsByChain } from '../../../../store/actions';
@@ -141,11 +141,19 @@ export function useSpenderAlerts(): Alert[] {
     return { alertSkipReason: reason, tokenAddressOverride: undefined };
   }, [currentConfirmation]);
 
-  const { isNFT: isNFTFromTxTo, pending: isNFTPendingFromTxTo } = useIsNFT(
-    currentConfirmation as TransactionMeta,
-  );
-
   const transactionMeta = currentConfirmation as TransactionMeta;
+  const { value: txToTokenDetails, pending: isTxToTokenDetailsPending } =
+    useAsyncResult(async () => {
+      if (tokenAddressOverride || !transactionMeta?.txParams) {
+        return null;
+      }
+      return await getTokenStandardAndDetailsByChain(
+        resolveApprovalTokenContractAddress(transactionMeta) as string,
+        transactionMeta.txParams.from as string,
+        undefined,
+        transactionMeta.chainId as string,
+      );
+    }, [tokenAddressOverride, transactionMeta]);
   const { value: tokenDetails, pending: isTokenDetailsPending } =
     useAsyncResult(async () => {
       if (!tokenAddressOverride) {
@@ -172,7 +180,10 @@ export function useSpenderAlerts(): Alert[] {
         const isNFT = tokenDetails?.standard !== TokenStandard.ERC20;
         return !isTokenDetailsPending && !isNFT;
       }
-      return !isNFTPendingFromTxTo && !isNFTFromTxTo;
+      return (
+        !isTxToTokenDetailsPending &&
+        txToTokenDetails?.standard === TokenStandard.ERC20
+      );
     }
     return false;
   }, [
@@ -180,8 +191,8 @@ export function useSpenderAlerts(): Alert[] {
     tokenAddressOverride,
     tokenDetails,
     isTokenDetailsPending,
-    isNFTFromTxTo,
-    isNFTPendingFromTxTo,
+    txToTokenDetails,
+    isTxToTokenDetailsPending,
   ]);
 
   const spenderAddresses = useMemo(() => {
