@@ -39,7 +39,7 @@ export const SideNav = () => {
   return (
     <div
       data-testid="parent-selector-main-nav"
-      className={`side-nav min-w-[ relative flex h-full min-h-0 w-[var(--side-nav-width)]${minWidth}px] max-w-[${maxWidth}px] shrink-0 flex-col border-r border-border-muted bg-background-default`}
+      className={`side-nav relative flex h-full min-h-0 w-[var(--side-nav-width)] min-w-[${minWidth}px] max-w-[${maxWidth}px] shrink-0 flex-col bg-background-default border-r border-border-muted`}
       // Keeps the side nav out of the root page transition, like the bottom nav bar.
       style={
         {

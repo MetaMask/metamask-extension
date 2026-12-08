@@ -1078,6 +1078,9 @@
     }
   },
   "ui/components/app/side-nav/side-nav.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
     "tailwindcss/no-custom-classname": {
       "count": 5
     }
