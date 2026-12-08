@@ -658,7 +658,7 @@ export const TEMPO_NATIVE_TOKEN_IMAGE_URL = './images/tempo-native.svg';
 export const ARC_NATIVE_TOKEN_IMAGE_URL = './images/arc-native-token-logo.svg';
 export const ARC_NETWORK_IMAGE_URL = './images/arc-network-logo.svg';
 export const GRAVITY_IMAGE_URL = './images/gravity.svg';
-export const POPCATEUM_IMAGE_URL = './images/popcateum.png';
+export const POPCATEUM_IMAGE_URL = './images/popcateum.svg';
 export const SOMNIA_IMAGE_URL = './images/somnia.svg';
 export const SOMNIA_NATIVE_TOKEN_IMAGE_URL = './images/somnia.svg';
 

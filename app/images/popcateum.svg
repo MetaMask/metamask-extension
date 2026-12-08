@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Popcateum</title>
+  <desc id="desc">Original open-mouth Popcateum polygon geometry, traced from the source PSD; white and lavender facets on a lavender background.</desc>
+  <rect id="background" width="512" height="512" fill="#EDBDF4"/>
+  <g id="popcateum" transform="translate(134.119122 96.000000) scale(0.200626959)" stroke-linejoin="round">
+    <path id="silhouette" fill="#B58BCD" d="M 1021 0 L 896 31 L 731 153 L 553 151 L 417 201 L 330 200 L 324 198 L 158 52 L 4 40 L 0 273 L 140 532 L 248 875 L 97 1209 L 84 1394 L 129 1451 L 491 1573 L 753 1595 L 1043 1511 L 1125 1441 L 1081 1086 L 1125 907 L 1160 830 L 1215 597 L 1123 358 L 1035 284 L 1044 130 Z"/>
+    <path id="left-ear-highlight" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" fill-rule="evenodd" d="M 5.5 40 L 31.67 85 L 135.25 112 L 157.5 53 Z"/>
+    <path id="facet-01" fill="#9D6AB4" stroke="#9D6AB4" stroke-width="1.2" fill-rule="evenodd" d="M 1019 0.5 L 925.67 115 L 1042.5 129.5 Z"/>
+    <path id="facet-02" fill="#85519D" stroke="#85519D" stroke-width="1.2" fill-rule="evenodd" d="M 1019 0.5 L 897.5 32 L 858 171.5 L 861 174 L 928.5 194 L 943.67 206 L 925.67 115 Z"/>
+    <path id="facet-03" fill="#E2C4F0" stroke="#E2C4F0" stroke-width="1.2" fill-rule="evenodd" d="M 897.5 32 L 735 151 L 786 152.67 L 858 171.5 Z"/>
+    <path id="left-ear-rim" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" fill-rule="evenodd" d="M 5.5 40 L 3.4 274.4 L 31.67 85 Z"/>
+    <path id="facet-05" fill="#A777BF" stroke="#A777BF" stroke-width="1.2" fill-rule="evenodd" d="M 925.67 115 L 943.67 206 L 1035.5 166 L 1042.5 129.5 Z"/>
+    <path id="facet-06" fill="#E8D0F3" stroke="#E8D0F3" stroke-width="1.2" fill-rule="evenodd" d="M 157.5 53 L 135.25 112 L 267 246 L 325.5 201 Z"/>
+    <path id="left-ear-inner" fill="#815098" stroke="#815098" stroke-width="1.2" fill-rule="evenodd" d="M 135.25 112 L 31.67 85 L 3.4 274.4 L 146.75 226.5 Z"/>
+    <path id="facet-08" fill="#B789CD" stroke="#B789CD" stroke-width="1.2" fill-rule="evenodd" d="M 1035.5 166 L 943.67 206 L 1019 269 Z"/>
+    <path id="forehead-highlight" fill="#F4EAFB" stroke="#F4EAFB" stroke-width="1.2" fill-rule="evenodd" d="M 553.5 152 L 687.33 293 L 806.5 274 L 866.5 280 L 786 152.67 Z"/>
+    <path id="facet-10" fill="#935FA9" stroke="#935FA9" stroke-width="1.2" fill-rule="evenodd" d="M 135.25 112 L 146.75 226.5 L 146.75 226.5 L 203 299 L 267 246 Z"/>
+    <path id="facet-11" fill="#C099D8" stroke="#C099D8" stroke-width="1.2" fill-rule="evenodd" d="M 1043 134 L 1022 266 L 1024 274 L 1033 282 L 1036 276 Z"/>
+    <path id="facet-13" fill="#ECD9F7" stroke="#ECD9F7" stroke-width="1.2" fill-rule="evenodd" d="M 417 201.67 L 351 200 L 325.5 201 L 267 246 L 263.4 316 Z"/>
+    <path id="facet-15" fill="#AE7BC2" stroke="#AE7BC2" stroke-width="1.2" fill-rule="evenodd" d="M 203 299 L 146.75 226.5 L 3.4 274.4 L 169 342 Z"/>
+    <path id="facet-16" fill="#B98ECF" stroke="#B98ECF" stroke-width="1.2" fill-rule="evenodd" d="M 850.5 287 L 806.5 274 L 693 291 Z"/>
+    <path id="facet-17" fill="#9563AF" stroke="#9563AF" stroke-width="1.2" fill-rule="evenodd" d="M 267 246 L 203 299 L 263.4 316 Z"/>
+    <path id="facet-19" fill="#9763AF" stroke="#9763AF" stroke-width="1.2" fill-rule="evenodd" d="M 878.67 334.67 L 854 289 L 850.5 287 L 687.33 293 Z"/>
+    <path id="facet-20" fill="#85539E" stroke="#85539E" stroke-width="1.2" fill-rule="evenodd" d="M 854 289 L 878.67 334.67 L 903.33 316.67 L 876.5 283.5 Z"/>
+    <path id="right-face" fill="#EFE0F8" stroke="#EFE0F8" stroke-width="1.2" fill-rule="evenodd" d="M 786 152.67 L 866.5 280 L 876.5 283.5 L 903.33 316.67 L 903.33 316.67 L 895 325 L 913 355.67 L 1085.33 482.33 L 1121.5 357.5 L 928.5 194 Z M 849 230 L 863 218 L 924.5 219 L 978.5 259.5 L 981 265 L 975 275 L 957 274.5 L 856 238.5 Z"/>
+    <path id="facet-23" fill="#D0ADE3" stroke="#D0ADE3" stroke-width="1.2" fill-rule="evenodd" d="M 687.33 293 L 743 357.5 L 913 355.67 L 895 325 L 878.67 334.67 Z"/>
+    <path id="left-temple" fill="#E2C6F3" stroke="#E2C6F3" stroke-width="1.2" fill-rule="evenodd" d="M 417 201.67 L 263.4 316 L 250.9 498.9 Z"/>
+    <path id="forehead" fill="#F0E1F8" stroke="#F0E1F8" stroke-width="1.2" fill-rule="evenodd" d="M 743 357.5 L 553.5 152 L 417 201.67 L 250.9 498.9 L 544.67 464 L 743 357.5 Z M 590 293 L 579 308 L 439.75 349 L 439.75 349 L 442 329 L 446 325 L 524.5 276 L 566 275.5 Z"/>
+    <path id="facet-26" fill="#C39AD9" stroke="#C39AD9" stroke-width="1.2" fill-rule="evenodd" d="M 3.4 274.4 L 178.8 468.2 L 169 342 Z"/>
+    <path id="facet-27" fill="#DAB9EC" stroke="#DAB9EC" stroke-width="1.2" fill-rule="evenodd" d="M 263.4 316 L 203 299 L 169 342 L 178.8 468.2 Z"/>
+    <path id="facet-28" fill="#E5C8F2" stroke="#E5C8F2" stroke-width="1.2" fill-rule="evenodd" d="M 3.4 274.4 L 142.25 533.25 L 178.8 468.2 Z"/>
+    <path id="cheek-highlight" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" fill-rule="evenodd" d="M 263.4 316 L 178.8 468.2 L 187 472 L 250.9 498.9 L 250.9 498.9 L 250.9 498.9 L 250.9 498.9 Z"/>
+    <path id="mouth-upper-shadow" fill="#77438F" stroke="#77438F" stroke-width="1.2" fill-rule="evenodd" d="M 1113.5 587.5 L 1085.33 482.33 L 913 355.67 L 743 357.5 L 544.67 464 L 498 541 L 617 487.5 L 830.5 448.5 L 1016.8 482.8 Z"/>
+    <path id="facet-31" fill="#85539F" stroke="#85539F" stroke-width="1.2" fill-rule="evenodd" d="M 789.6 465.4 L 1016.8 482.8 L 830.5 448.5 L 830.5 448.5 Z"/>
+    <path id="facet-32" fill="#EAD7F6" stroke="#EAD7F6" stroke-width="1.2" fill-rule="evenodd" d="M 142.25 533.25 L 250.9 498.9 L 178.8 468.2 Z"/>
+    <path id="facet-33" fill="#9864B0" stroke="#9864B0" stroke-width="1.2" fill-rule="evenodd" d="M 830.5 448.5 L 617 487.5 L 484 570 L 789.6 465.4 Z"/>
+    <path id="facet-34" fill="#89559F" stroke="#89559F" stroke-width="1.2" fill-rule="evenodd" d="M 789.6 465.4 L 945.75 600 L 1016.8 482.8 L 1005 484 Z"/>
+    <path id="right-cheek" fill="#E9D4F4" stroke="#E9D4F4" stroke-width="1.2" fill-rule="evenodd" d="M 1121.5 357.5 L 1085.33 482.33 L 1135.67 666.33 L 1209 603 L 1214 596 Z"/>
+    <path id="facet-36" fill="#AE7BC2" stroke="#AE7BC2" stroke-width="1.2" fill-rule="evenodd" d="M 606 494 L 498 541 L 478.5 573.25 Z"/>
+    <path id="left-cheek" fill="#E7D0F4" stroke="#E7D0F4" stroke-width="1.2" fill-rule="evenodd" d="M 544.67 464 L 250.9 498.9 L 226.5 634 L 439 634.67 Z"/>
+    <path id="facet-38" fill="#F0E1F8" stroke="#F0E1F8" stroke-width="1.2" fill-rule="evenodd" d="M 250.9 498.9 L 142.25 533.25 L 226.5 634 L 250.9 498.9 Z"/>
+    <path id="facet-39" fill="#9C6AB5" stroke="#9C6AB5" stroke-width="1.2" fill-rule="evenodd" d="M 789.6 465.4 L 478.5 573.25 L 761.2 654 Z"/>
+    <path id="facet-40" fill="#9361AC" stroke="#9361AC" stroke-width="1.2" fill-rule="evenodd" d="M 789.6 465.4 L 761.2 654 L 945.75 600 Z"/>
+    <path id="facet-41" fill="#9B6BB3" stroke="#9B6BB3" stroke-width="1.2" fill-rule="evenodd" d="M 1016.8 482.8 L 1115 634 L 1132.5 656 L 1113.5 587.5 Z"/>
+    <path id="facet-42" fill="#9864B0" stroke="#9864B0" stroke-width="1.2" fill-rule="evenodd" d="M 1016.8 482.8 L 945.75 600 L 988.75 733 L 1052 651 L 1123.67 651 L 1031 503 Z"/>
+    <path id="facet-43" fill="#B78DCE" stroke="#B78DCE" stroke-width="1.2" fill-rule="evenodd" d="M 475 578 L 439 634.67 L 443 688.5 Z"/>
+    <path id="facet-44" fill="#9460AB" stroke="#9460AB" stroke-width="1.2" fill-rule="evenodd" d="M 478.5 573.25 L 524.25 691 L 761.2 654 Z"/>
+    <path id="facet-45" fill="#9C6BB3" stroke="#9C6BB3" stroke-width="1.2" fill-rule="evenodd" d="M 478.5 573.25 L 443 688.5 L 443 699 L 524.25 691 Z"/>
+    <path id="facet-46" fill="#B78BCB" stroke="#B78BCB" stroke-width="1.2" fill-rule="evenodd" d="M 1123.67 651 L 1052 651 L 988.75 733 Z"/>
+    <path id="facet-47" fill="#CAA4E0" stroke="#CAA4E0" stroke-width="1.2" fill-rule="evenodd" d="M 142.25 533.25 L 251.67 876.5 L 226.5 634 L 147 539 Z"/>
+    <path id="facet-48" fill="#815098" stroke="#815098" stroke-width="1.2" fill-rule="evenodd" d="M 945.75 600 L 761.2 654 L 817 786 L 822 788 L 875 795 L 988.75 733 Z"/>
+    <path id="facet-49" fill="#AA7BC3" stroke="#AA7BC3" stroke-width="1.2" fill-rule="evenodd" d="M 1214 600 L 1135.67 666.33 L 1123.5 738.5 L 1159 829.5 Z"/>
+    <path id="facet-50" fill="#9C6CB4" stroke="#9C6CB4" stroke-width="1.2" fill-rule="evenodd" d="M 817 786 L 761.2 654 L 524.25 691 L 540 730 L 543.5 737 L 617 727.67 L 683 771 Z"/>
+    <path id="facet-51" fill="#C3A0D9" stroke="#C3A0D9" stroke-width="1.2" fill-rule="evenodd" d="M 1132.5 656 L 1123.67 651 L 1119 654 L 988.75 733 L 985 737.5 L 1046 793.25 L 1133 677 L 1135.67 666.33 Z"/>
+    <path id="left-jaw" fill="#C6A0DD" stroke="#C6A0DD" stroke-width="1.2" fill-rule="evenodd" d="M 439 634.67 L 226.5 634 L 251.67 876.5 L 444.33 740.33 Z"/>
+    <path id="facet-53" fill="#C7A5DE" stroke="#C7A5DE" stroke-width="1.2" fill-rule="evenodd" d="M 524.25 691 L 443 699 L 489.5 795.5 L 533 742 L 543.5 737 Z"/>
+    <path id="facet-54" fill="#B593D0" stroke="#B593D0" stroke-width="1.2" fill-rule="evenodd" d="M 443 705 L 444.33 740.33 L 486 791 Z"/>
+    <path id="facet-55" fill="#AD82C7" stroke="#AD82C7" stroke-width="1.2" fill-rule="evenodd" d="M 1132 681 L 1046 793.25 L 1047 858 L 1063 832 L 1129 694 Z"/>
+    <path id="facet-56" fill="#C4A1DD" stroke="#C4A1DD" stroke-width="1.2" fill-rule="evenodd" d="M 617 727.67 L 536 740 L 489.5 795.5 L 509.5 821 L 568 820.75 Z"/>
+    <path id="facet-57" fill="#D6B6E9" stroke="#D6B6E9" stroke-width="1.2" fill-rule="evenodd" d="M 1046 793.25 L 985 737.5 L 875 795 L 802.6 853.6 Z"/>
+    <path id="facet-58" fill="#CCA9E2" stroke="#CCA9E2" stroke-width="1.2" fill-rule="evenodd" d="M 568 820.75 L 802.6 853.6 L 617 727.67 Z"/>
+    <path id="facet-59" fill="#B98FD2" stroke="#B98FD2" stroke-width="1.2" fill-rule="evenodd" d="M 686 773 L 802.6 853.6 L 875 795 Z"/>
+    <path id="facet-60" fill="#B38ACD" stroke="#B38ACD" stroke-width="1.2" fill-rule="evenodd" d="M 509.5 821 L 534 852 L 579.5 898.25 L 579.5 898.25 L 568 820.75 Z"/>
+    <path id="facet-61" fill="#A477C0" stroke="#A477C0" stroke-width="1.2" fill-rule="evenodd" d="M 1046 793.25 L 802.6 853.6 L 806.5 947 L 814.5 949 L 1041.5 867 L 1045 861 Z"/>
+    <path id="facet-62" fill="#AF83CA" stroke="#AF83CA" stroke-width="1.2" fill-rule="evenodd" d="M 251.67 876.5 L 537.4 994.2 L 537.4 994.2 L 568.5 896.5 L 444.33 740.33 Z"/>
+    <path id="facet-63" fill="#B78FCE" stroke="#B78FCE" stroke-width="1.2" fill-rule="evenodd" d="M 568 820.75 L 579.5 898.25 L 626.5 907 L 626.5 907 L 630 909 L 806.5 947 L 802.6 853.6 Z"/>
+    <path id="facet-64" fill="#AC80C5" stroke="#AC80C5" stroke-width="1.2" fill-rule="evenodd" d="M 251.67 876.5 L 538.6 1180.6 L 537.4 994.2 Z"/>
+    <path id="neck-shadow" fill="#84509C" stroke="#84509C" stroke-width="1.2" fill-rule="evenodd" d="M 1131 691 L 1060 840 L 1041.5 867 L 814.5 949 L 579.5 898.25 L 537 856 L 568.5 896.5 L 537.4 994.2 L 768.5 1069 L 764 1233 L 762.75 1275 L 1013.25 1269 L 1009 975 L 1124.5 906.5 L 1159 829.5 L 1123.5 738.5 Z"/>
+    <path id="facet-66" fill="#B18ACD" stroke="#B18ACD" stroke-width="1.2" fill-rule="evenodd" d="M 1124.5 906.5 L 1009 975 L 1013.25 1269 L 1020 1244 L 1024.5 1234.5 L 1024.5 1234.5 L 1028.5 1223.5 L 1028.5 1223.5 L 1031 1220 L 1031 1214 L 1035 1209 L 1040 1190 L 1081 1086.5 Z"/>
+    <path id="facet-67" fill="#9F70B9" stroke="#9F70B9" stroke-width="1.2" fill-rule="evenodd" d="M 537.4 994.2 L 538.6 1180.6 L 762.75 1275 L 768.5 1069 Z"/>
+    <path id="chest-highlight" fill="#FAF6FD" stroke="#FAF6FD" stroke-width="1.2" fill-rule="evenodd" d="M 251.67 876.5 L 129.67 1449 L 538.6 1180.6 Z"/>
+    <path id="left-shoulder-highlight" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" fill-rule="evenodd" d="M 251.67 876.5 L 110 1182 L 105 1197 L 105 1197 L 98 1208 L 129 1445 Z"/>
+    <path id="facet-70" fill="#C5A1DC" stroke="#C5A1DC" stroke-width="1.2" fill-rule="evenodd" d="M 1081 1086.5 L 1013.25 1269 L 1042 1509.5 L 1124 1440 Z"/>
+    <path id="facet-71" fill="#AE82C8" stroke="#AE82C8" stroke-width="1.2" fill-rule="evenodd" d="M 97 1216 L 84 1393 L 91 1402 L 93 1399 L 94 1406 L 103 1415 L 103 1415 L 105 1420 L 129.67 1449 Z"/>
+    <path id="chest-left" fill="#CBA8DF" stroke="#CBA8DF" stroke-width="1.2" fill-rule="evenodd" d="M 538.6 1180.6 L 129.67 1449 L 492.5 1572 Z"/>
+    <path id="chest-center" fill="#D6BAE8" stroke="#D6BAE8" stroke-width="1.2" fill-rule="evenodd" d="M 538.6 1180.6 L 492.5 1572 L 752.5 1593 L 762.75 1275 Z"/>
+    <path id="chest-right" fill="#E6CFF2" stroke="#E6CFF2" stroke-width="1.2" fill-rule="evenodd" d="M 1013.25 1269 L 762.75 1275 L 752.5 1593 L 1042 1509.5 Z"/>
+    <path id="right-eye-highlight" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" fill-rule="evenodd" d="M 877.25 239.25 L 877.25 239.25 L 912.5 255 L 923.5 245 L 921.5 238.5 L 912 233 L 882.5 233 Z"/>
+    <path id="right-eye" fill="#76458D" stroke="#76458D" stroke-width="1.2" fill-rule="evenodd" d="M 849 230 L 856 238.5 L 957 274.5 L 975 275 L 981 265 L 978.5 259.5 L 924.5 219 L 863 218 Z M 877.25 239.25 L 877.25 239.25 L 882.5 233 L 912 233 L 921.5 238.5 L 923.5 245 L 912.5 255 Z"/>
+    <path id="left-eye-highlight" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" fill-rule="evenodd" d="M 540.5 301 L 534.5 294.5 L 523.5 294 L 507 301 L 502.5 310.5 L 513.5 316 L 532 313 L 539 308 Z"/>
+    <path id="left-eye" fill="#76458D" stroke="#76458D" stroke-width="1.2" fill-rule="evenodd" d="M 590 293 L 566 275.5 L 524.5 276 L 446 325 L 439.75 349 L 439.75 349 L 579 308 Z M 540.5 301 L 539 308 L 532 313 L 513.5 316 L 502.5 310.5 L 502 306 L 507 301 L 523.5 294 L 534.5 294.5 Z"/>
+  </g>
+</svg>

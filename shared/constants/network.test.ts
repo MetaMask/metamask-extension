@@ -22,7 +22,7 @@ describe('NetworkConstants', () => {
   });
 
   it('uses the Popcateum logo for both the network and native POP asset', () => {
-    const logo = './images/popcateum.png';
+    const logo = './images/popcateum.svg';
     expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x4bd']).toBe(logo);
     expect(CHAIN_ID_TOKEN_IMAGE_MAP['0x4bd']).toBe(logo);
   });
