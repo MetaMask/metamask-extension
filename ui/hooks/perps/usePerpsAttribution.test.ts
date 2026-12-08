@@ -132,26 +132,41 @@ describe('usePerpsAttribution', () => {
     });
   });
 
-  it.each(['subscription', 'grant'] as const)(
-    'omits vipDiscount when the fee source is %s',
-    (feeSource) => {
-      const { result } = renderHook(() => usePerpsAttribution(), { wrapper });
+  it('omits vipDiscount when the fee source is subscription', () => {
+    const { result } = renderHook(() => usePerpsAttribution(), { wrapper });
 
-      expect(
-        result.current.buildTrackingData({
-          totalFee: 1,
-          marketPrice: 3000,
-          vipTier: 2,
-          vipDiscount: 100,
-          feeSource,
-        }),
-      ).toStrictEqual({
+    expect(
+      result.current.buildTrackingData({
         totalFee: 1,
         marketPrice: 3000,
         vipTier: 2,
-      });
-    },
-  );
+        vipDiscount: 100,
+        feeSource: 'subscription',
+      }),
+    ).toStrictEqual({
+      totalFee: 1,
+      marketPrice: 3000,
+      vipTier: 2,
+    });
+  });
+
+  it('omits vipDiscount when the fee source is grant', () => {
+    const { result } = renderHook(() => usePerpsAttribution(), { wrapper });
+
+    expect(
+      result.current.buildTrackingData({
+        totalFee: 1,
+        marketPrice: 3000,
+        vipTier: 2,
+        vipDiscount: 100,
+        feeSource: 'grant',
+      }),
+    ).toStrictEqual({
+      totalFee: 1,
+      marketPrice: 3000,
+      vipTier: 2,
+    });
+  });
 
   it('keeps vipDiscount when the fee source is rewards', () => {
     const { result } = renderHook(() => usePerpsAttribution(), { wrapper });
