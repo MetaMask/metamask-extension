@@ -7160,14 +7160,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask-previews/design-system-shared@npm:0.45.1-preview-9539378, @metamask/design-system-shared@npm:@metamask-previews/design-system-shared@0.45.1-preview-9539378":
-  version: 0.45.1-preview-9539378
-  resolution: "@metamask-previews/design-system-shared@npm:0.45.1-preview-9539378"
+"@metamask-previews/design-system-shared@npm:0.48.0-preview-d1d5c13a, @metamask/design-system-shared@npm:@metamask-previews/design-system-shared@0.48.0-preview-d1d5c13a":
+  version: 0.48.0-preview-d1d5c13a
+  resolution: "@metamask-previews/design-system-shared@npm:0.48.0-preview-d1d5c13a"
   dependencies:
     "@metamask/utils": "npm:^11.12.1"
   peerDependencies:
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/55d1acade2ea9accb2fe908c39a6e628423d595008f27e149b6a96928a46c89413f4ec33ba8e5b95c388bde44f4afd0566dd6949f84109a6447454ee615cbb90
+  checksum: 10/a03b06dea30c9e4d9978a78b5a00ffd93a72d0887e27d8b957b9b146edb88be9e89bd931fd6c298adab7912a74e410335e5b0dbe63de233b2797c2e911ce7849
   languageName: node
   linkType: hard
 
@@ -7961,12 +7961,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/design-system-react@npm:@metamask-previews/design-system-react@0.52.0-preview-9539378":
-  version: 0.52.0-preview-9539378
-  resolution: "@metamask-previews/design-system-react@npm:0.52.0-preview-9539378"
+"@metamask/design-system-react@npm:@metamask-previews/design-system-react@0.55.1-preview-d1d5c13a":
+  version: 0.55.1-preview-d1d5c13a
+  resolution: "@metamask-previews/design-system-react@npm:0.55.1-preview-d1d5c13a"
   dependencies:
     "@floating-ui/react-dom": "npm:^2.1.2"
-    "@metamask-previews/design-system-shared": "npm:0.45.1-preview-9539378"
+    "@metamask-previews/design-system-shared": "npm:0.48.0-preview-d1d5c13a"
     "@metamask/jazzicon": "npm:^2.0.0"
     "@radix-ui/react-slot": "npm:^1.1.0"
     blo: "npm:^2.0.0"
@@ -7978,17 +7978,17 @@ __metadata:
     "@metamask/utils": ^11.12.1
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/7b751e546d17f7355aedcb5e862ad81ba68d4db871af25cb2c0d6dd7541777093d16a1ec8df6d80f3a6fcf70892aa8672bb769e7cc06e72de8c99f7fa8c184ed
+  checksum: 10/e979d64ccca03ef2fe89ef9bc0675080013e032ead53010aabfe1a9ff1976c354efd9475a8e497ceed5e2ccffc6a7ac71ba0cdad1c9c0824a6b20415bc7a1168
   languageName: node
   linkType: hard
 
-"@metamask/design-system-tailwind-preset@npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-9539378":
-  version: 0.16.0-preview-9539378
-  resolution: "@metamask-previews/design-system-tailwind-preset@npm:0.16.0-preview-9539378"
+"@metamask/design-system-tailwind-preset@npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-d1d5c13a":
+  version: 0.16.0-preview-d1d5c13a
+  resolution: "@metamask-previews/design-system-tailwind-preset@npm:0.16.0-preview-d1d5c13a"
   peerDependencies:
     "@metamask/design-tokens": ^13.0.0
     tailwindcss: ^3.0.0
-  checksum: 10/cc1f6b0c9cdab760e6c9e6550c5700555d74a44922f9e64413ee1b177ee9a5e2e6296b1df8c8f35fe9553518660fb3459dba9b03e5ed5ecf230134ee9f9aee51
+  checksum: 10/60bbcedd589e36b59003f74a98f168d31825c2ddb39036cf62174288659155b8058082a6885374e27dc72bd3dfa8c4c7ef86ef74e25b2cad247b148b910cfdcd
   languageName: node
   linkType: hard
 
@@ -34834,9 +34834,9 @@ __metadata:
     "@metamask/delegation-controller": "npm:^4.0.0"
     "@metamask/delegation-core": "npm:^2.0.0"
     "@metamask/delegation-deployments": "npm:^2.1.0"
-    "@metamask/design-system-react": "npm:@metamask-previews/design-system-react@0.52.0-preview-9539378"
-    "@metamask/design-system-shared": "npm:@metamask-previews/design-system-shared@0.45.1-preview-9539378"
-    "@metamask/design-system-tailwind-preset": "npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-9539378"
+    "@metamask/design-system-react": "npm:@metamask-previews/design-system-react@0.55.1-preview-d1d5c13a"
+    "@metamask/design-system-shared": "npm:@metamask-previews/design-system-shared@0.48.0-preview-d1d5c13a"
+    "@metamask/design-system-tailwind-preset": "npm:@metamask-previews/design-system-tailwind-preset@0.16.0-preview-d1d5c13a"
     "@metamask/design-tokens": "npm:^13.0.0"
     "@metamask/dummy-package": "workspace:*"
     "@metamask/eip-5792-middleware": "npm:4.1.1"
