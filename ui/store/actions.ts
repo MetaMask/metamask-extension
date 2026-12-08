@@ -1373,7 +1373,9 @@ export function importNewAccount(
   };
 }
 
-export function addPQAccount(): ThunkAction<
+export function addPQAccount(
+  keyringType: string,
+): ThunkAction<
   Promise<MetaMaskReduxState['metamask']>,
   MetaMaskReduxState,
   unknown,
@@ -1385,6 +1387,7 @@ export function addPQAccount(): ThunkAction<
     try {
       await submitRequestToBackground(
         'LegacyBackgroundApiService:addPQAccount',
+        [keyringType],
       );
     } finally {
       dispatch(hideLoadingIndication());
@@ -7901,16 +7904,19 @@ export async function applyTransactionContainersExisting(
  * @param transactionId - The ID of the upgrade transaction.
  * @param enabled - Whether to register the post-quantum key.
  * @param disableECDSA - Whether to also permanently disable the account's
- * ECDSA authority (EIP-7851).
+ * ECDSA authority, by adopting the DeleGator's code with SETCODEFROM.
+ * @param keyringType - Type of the post-quantum keyring, which determines the
+ * signature algorithm.
  */
 export async function setPQ7702KeyRegistration(
   transactionId: string,
   enabled: boolean,
-  disableECDSA = false,
+  disableECDSA: boolean,
+  keyringType: string,
 ) {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:setPQ7702KeyRegistration',
-    [transactionId, enabled, disableECDSA],
+    [transactionId, enabled, disableECDSA, keyringType],
   );
 }
 

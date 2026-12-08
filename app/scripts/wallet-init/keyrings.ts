@@ -1,13 +1,14 @@
 import {
-  PQKeyring,
-  PQ_KEYRING_TYPE,
+  LEAN_SPHINCS_KEYRING_TYPE,
+  LeanSPHINCSKeyring,
+  MLDSA44Keyring,
+  ML_DSA_44_KEYRING_TYPE,
   keyringBuilderFactory,
   type KeyringV2Builder,
 } from '@metamask/keyring-controller';
 import { QrKeyring, QrKeyringScannerBridge } from '@metamask/eth-qr-keyring';
 import { QrKeyring as QrKeyringV2 } from '@metamask/eth-qr-keyring/v2';
 import { KeyringClass } from '@metamask/keyring-utils';
-import { getPQAccountAddress } from '@metamask/transaction-controller';
 import LatticeKeyring from 'eth-lattice-keyring';
 import { OneKeyKeyring, TrezorKeyring } from '@metamask/eth-trezor-keyring';
 import {
@@ -211,9 +212,12 @@ export function getKeyringBuilders(
   );
 
   keyrings.push(
+    Object.assign(() => new MLDSA44Keyring(), {
+      type: ML_DSA_44_KEYRING_TYPE,
+    }),
     Object.assign(
-      () => new PQKeyring({ getAddress: getPQAccountAddress }),
-      { type: PQ_KEYRING_TYPE },
+      () => new LeanSPHINCSKeyring({ loadWasm: loadLeanSPHINCSWasm }),
+      { type: LEAN_SPHINCS_KEYRING_TYPE },
     ),
   );
 
@@ -240,4 +244,18 @@ export function getKeyringBuilders(
   }
 
   return keyrings;
+}
+
+/**
+ * EXPERIMENTAL. Load the leanSPHINCS WebAssembly module bundled with the
+ * extension.
+ *
+ * @returns Module bytes.
+ */
+async function loadLeanSPHINCSWasm(): Promise<ArrayBuffer> {
+  const response = await fetch(
+    new URL('../lib/pq/lean-sphincs.wasm', import.meta.url),
+  );
+
+  return await response.arrayBuffer();
 }

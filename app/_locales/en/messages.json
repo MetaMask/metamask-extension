@@ -1287,11 +1287,17 @@
   "addNfts": {
     "message": "Add NFTs"
   },
-  "addPQAccount": {
-    "message": "Create post-quantum account"
+  "addPQAccountLeanSPHINCS": {
+    "message": "Post-quantum account (leanSPHINCS)"
   },
-  "addPQAccountDescription": {
-    "message": "Experimental ML-DSA smart account (EIP-8141)"
+  "addPQAccountLeanSPHINCSDescription": {
+    "message": "Experimental frame account (EIP-8141). Hash-based, conservative security assumptions."
+  },
+  "addPQAccountMLDSA44": {
+    "message": "Post-quantum account (ML-DSA-44)"
+  },
+  "addPQAccountMLDSA44Description": {
+    "message": "Experimental frame account (EIP-8141). Lattice-based, smaller signatures."
   },
   "addRpcUrl": {
     "message": "Add RPC URL"
@@ -3696,7 +3702,7 @@
     "message": "Disable"
   },
   "disableECDSAKeyDescription": {
-    "message": "Experimental and irreversible. Permanently stops this account's original key from signing transactions (EIP-7851), so only the post-quantum key can authorize them."
+    "message": "Experimental and irreversible. Permanently replaces this account's delegation with the smart account code (EIP-8298), so its original key can no longer sign transactions and only the post-quantum key can authorize them."
   },
   "disableECDSAKeyTitle": {
     "message": "Disable original key"
@@ -9190,8 +9196,17 @@
   "popularNetworks": {
     "message": "Popular networks"
   },
+  "postQuantumAlgorithmLeanSPHINCSDescription": {
+    "message": "Hash-based. Relies only on hash function security. 7.7 KB signatures."
+  },
+  "postQuantumAlgorithmMLDSA44Description": {
+    "message": "Lattice-based (FIPS 204). 2.4 KB signatures."
+  },
+  "postQuantumAlgorithmTitle": {
+    "message": "Signature algorithm"
+  },
   "postQuantumSigningDescription": {
-    "message": "Experimental. Register a post-quantum key derived from your Secret Recovery Phrase, so this account's transactions are signed with ML-DSA instead of ECDSA."
+    "message": "Experimental. Register a post-quantum key derived from your Secret Recovery Phrase, so this account's transactions are signed with it instead of ECDSA."
   },
   "postQuantumSigningTitle": {
     "message": "Post-quantum signing"

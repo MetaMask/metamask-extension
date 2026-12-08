@@ -1,10 +1,15 @@
 import React, { useCallback, useState } from 'react';
+import {
+  LEAN_SPHINCS_KEYRING_TYPE,
+  ML_DSA_44_KEYRING_TYPE,
+} from '@metamask/keyring-controller';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import {
   Box,
   BoxAlignItems,
   BoxFlexDirection,
   BoxJustifyContent,
+  ButtonFilter,
   Checkbox,
   Icon,
   IconColor,
@@ -39,7 +44,7 @@ export function TransactionAccountDetails() {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { isUpgrade, isUpgradeOnly } = useIsUpgradeTransaction();
   const isDowngrade = useIsDowngradeTransaction();
-  const { isPQDisableECDSA, isPQKeyRegistration, isPQUpgrade } =
+  const { isPQDisableECDSA, isPQKeyRegistration, isPQUpgrade, pqKeyringType } =
     usePQUpgradeTransaction();
   const { chainId, nestedTransactions, txParams, id } = currentConfirmation;
   const { from } = txParams;
@@ -84,6 +89,7 @@ export function TransactionAccountDetails() {
         <PostQuantumRows
           isDisableECDSA={isPQDisableECDSA}
           isEnabled={isPQKeyRegistration}
+          keyringType={pqKeyringType ?? ML_DSA_44_KEYRING_TYPE}
           transactionId={id}
         />
       )}
@@ -105,22 +111,31 @@ export function TransactionAccountDetails() {
 function PostQuantumRows({
   isDisableECDSA,
   isEnabled,
+  keyringType,
   transactionId,
 }: Readonly<{
   isDisableECDSA: boolean;
   isEnabled: boolean;
+  keyringType: string;
   transactionId: string;
 }>) {
   const t = useI18nContext();
 
   const handleToggleKey = useCallback(
-    () => setPQ7702KeyRegistration(transactionId, !isEnabled),
-    [isEnabled, transactionId],
+    () =>
+      setPQ7702KeyRegistration(transactionId, !isEnabled, false, keyringType),
+    [isEnabled, keyringType, transactionId],
   );
 
   const handleToggleDisableECDSA = useCallback(
-    () => setPQ7702KeyRegistration(transactionId, true, !isDisableECDSA),
-    [isDisableECDSA, transactionId],
+    () =>
+      setPQ7702KeyRegistration(
+        transactionId,
+        true,
+        !isDisableECDSA,
+        keyringType,
+      ),
+    [isDisableECDSA, keyringType, transactionId],
   );
 
   return (
@@ -134,16 +149,117 @@ function PostQuantumRows({
         title={t('postQuantumSigningTitle')}
       />
       {isEnabled && (
-        <OptionRow
-          description={t('disableECDSAKeyDescription')}
-          iconName={IconName.Lock}
-          isSelected={isDisableECDSA}
-          onToggle={handleToggleDisableECDSA}
-          testId="disable-ecdsa"
-          title={t('disableECDSAKeyTitle')}
-        />
+        <>
+          <PostQuantumAlgorithmToggle
+            isDisableECDSA={isDisableECDSA}
+            keyringType={keyringType}
+            transactionId={transactionId}
+          />
+          <OptionRow
+            description={t('disableECDSAKeyDescription')}
+            iconName={IconName.Lock}
+            isSelected={isDisableECDSA}
+            onToggle={handleToggleDisableECDSA}
+            testId="disable-ecdsa"
+            title={t('disableECDSAKeyTitle')}
+          />
+        </>
       )}
     </>
+  );
+}
+
+const PQ_ALGORITHM_OPTIONS = [
+  {
+    keyringType: ML_DSA_44_KEYRING_TYPE,
+    label: 'ML-DSA-44',
+    testId: 'ml-dsa-44',
+  },
+  {
+    keyringType: LEAN_SPHINCS_KEYRING_TYPE,
+    label: 'leanSPHINCS',
+    testId: 'lean-sphincs',
+  },
+];
+
+function PostQuantumAlgorithmToggle({
+  isDisableECDSA,
+  keyringType,
+  transactionId,
+}: Readonly<{
+  isDisableECDSA: boolean;
+  keyringType: string;
+  transactionId: string;
+}>) {
+  const t = useI18nContext();
+  const [pendingKeyringType, setPendingKeyringType] = useState<string | null>(
+    null,
+  );
+
+  if (pendingKeyringType !== null && pendingKeyringType === keyringType) {
+    setPendingKeyringType(null);
+  }
+
+  const handleSelect = useCallback(
+    async (selectedKeyringType: string) => {
+      if (selectedKeyringType === keyringType || pendingKeyringType) {
+        return;
+      }
+
+      setPendingKeyringType(selectedKeyringType);
+
+      try {
+        await setPQ7702KeyRegistration(
+          transactionId,
+          true,
+          isDisableECDSA,
+          selectedKeyringType,
+        );
+      } catch (error) {
+        console.error(error);
+        setPendingKeyringType(null);
+      }
+    },
+    [isDisableECDSA, keyringType, pendingKeyringType, transactionId],
+  );
+
+  return (
+    <Box
+      data-testid="pq-algorithm-row"
+      flexDirection={BoxFlexDirection.Column}
+      gap={2}
+      paddingLeft={2}
+      paddingRight={2}
+      paddingTop={2}
+      paddingBottom={2}
+    >
+      <Text variant={TextVariant.BodyMd} color={TextColor.TextDefault}>
+        {t('postQuantumAlgorithmTitle')}
+      </Text>
+      <Box flexDirection={BoxFlexDirection.Row} gap={2}>
+        {PQ_ALGORITHM_OPTIONS.map((option) => (
+          <ButtonFilter
+            key={option.keyringType}
+            data-testid={`pq-algorithm-${option.testId}`}
+            isActive={
+              (pendingKeyringType ?? keyringType) === option.keyringType
+            }
+            isDisabled={Boolean(pendingKeyringType)}
+            isLoading={pendingKeyringType === option.keyringType}
+            onClick={() => handleSelect(option.keyringType)}
+          >
+            {option.label}
+          </ButtonFilter>
+        ))}
+      </Box>
+      <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
+        {t(
+          keyringType === LEAN_SPHINCS_KEYRING_TYPE
+            ? 'postQuantumAlgorithmLeanSPHINCSDescription'
+            : 'postQuantumAlgorithmMLDSA44Description',
+        )}
+      </Text>
+    </Box>
   );
 }
 

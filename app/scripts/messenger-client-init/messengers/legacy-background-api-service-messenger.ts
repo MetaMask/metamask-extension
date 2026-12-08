@@ -69,6 +69,7 @@ export function getLegacyBackgroundApiServiceMessenger(
       'OnboardingController:getIsSocialLoginFlow',
       'KeyringController:withController',
       'KeyringController:withKeyring',
+      'KeyringController:linkFrameAccount',
       'KeyringController:withKeyringV2',
       'KeyringController:withKeyringV2Unsafe',
       'KeyringController:removeAccount',
@@ -202,6 +203,7 @@ export function getLegacyBackgroundApiServiceMessenger(
     ],
     events: [
       'NetworkEnablementController:stateChange',
+      'TransactionController:transactionConfirmed',
       'TransactionController:unapprovedTransactionAdded',
       'SignatureController:stateChange',
     ],

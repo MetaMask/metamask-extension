@@ -58,6 +58,10 @@ import {
   // eslint-disable-next-line import-x/no-restricted-paths
 } from '../../../../app/scripts/lib/snap-keyring/account-watcher-snap';
 import { getSnapRoute } from '../../../helpers/utils/util';
+import {
+  LEAN_SPHINCS_KEYRING_TYPE,
+  ML_DSA_44_KEYRING_TYPE,
+} from '@metamask/keyring-controller';
 import { addPQAccount } from '../../../store/actions';
 import type { MetaMaskReduxDispatch } from '../../../store/store';
 import type { WalletTypeOption } from './choose-new-wallet-type-page.types';
@@ -192,10 +196,13 @@ export const ChooseNewWalletTypePage = () => {
     navigate(getSnapRoute(ACCOUNT_WATCHER_SNAP_ID));
   }, [trackEvent, createEventBuilder, navigate]);
 
-  const handleAddPQAccount = useCallback(async () => {
-    await dispatch(addPQAccount());
-    navigate(DEFAULT_ROUTE);
-  }, [dispatch, navigate]);
+  const handleAddPQAccount = useCallback(
+    async (keyringType: string) => {
+      await dispatch(addPQAccount(keyringType));
+      navigate(DEFAULT_ROUTE);
+    },
+    [dispatch, navigate],
+  );
 
   const walletOptions: WalletTypeOption[] = useMemo(
     () => [
@@ -221,11 +228,18 @@ export const ChooseNewWalletTypePage = () => {
         onClick: handleConnectHardwareWallet,
       },
       {
-        id: 'pq-account',
-        titleKey: 'addPQAccount',
-        descriptionKey: 'addPQAccountDescription',
+        id: 'pq-account-ml-dsa-44',
+        titleKey: 'addPQAccountMLDSA44',
+        descriptionKey: 'addPQAccountMLDSA44Description',
         iconName: IconName.SecurityKey,
-        onClick: handleAddPQAccount,
+        onClick: () => handleAddPQAccount(ML_DSA_44_KEYRING_TYPE),
+      },
+      {
+        id: 'pq-account-lean-sphincs',
+        titleKey: 'addPQAccountLeanSPHINCS',
+        descriptionKey: 'addPQAccountLeanSPHINCSDescription',
+        iconName: IconName.SecurityKey,
+        onClick: () => handleAddPQAccount(LEAN_SPHINCS_KEYRING_TYPE),
       },
       ...(institutionalWalletsEnabled
         ? [

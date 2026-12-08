@@ -434,6 +434,13 @@ export type LegacyBackgroundApiServiceRemovePermissionsForAction = {
   handler: LegacyBackgroundApiService['removePermissionsFor'];
 };
 
+/**
+ * Create an experimental post-quantum (EIP-8141 frame) account and select it.
+ *
+ * @param keyringType - Type of the post-quantum keyring, which determines
+ * the signature algorithm.
+ * @returns The new account address.
+ */
 export type LegacyBackgroundApiServiceAddPQAccountAction = {
   type: `LegacyBackgroundApiService:addPQAccount`;
   handler: LegacyBackgroundApiService['addPQAccount'];
@@ -624,22 +631,44 @@ export type LegacyBackgroundApiServiceExportAccountAction = {
 };
 
 /**
- * Applies the given transaction container types to an existing transaction.
+ * EXPERIMENTAL. Sets whether an unapproved transaction is signed with the
+ * account's ECDSA key as a standard transaction, even if the account would
+ * otherwise send a post-quantum frame transaction.
  *
- * @param transactionId - The ID of the transaction to update.
- * @param containerTypes - The container types to apply to the transaction.
- * @param incrementToggleCount - Whether to increment the toggle interaction metric.
+ * @param transactionId - The ID of the transaction.
+ * @param enabled - Whether to force ECDSA signing.
+ */
+export type LegacyBackgroundApiServiceSetECDSAForcedAction = {
+  type: `LegacyBackgroundApiService:setECDSAForced`;
+  handler: LegacyBackgroundApiService['setECDSAForced'];
+};
+
+/**
+ * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
+ * DeleGator also registers a post-quantum key for the account, derived from
+ * the SRP, so that later transactions are sent as post-quantum frame
+ * transactions. The account is linked to the keyring once confirmed.
+ *
+ * @param transactionId - The ID of the upgrade transaction.
+ * @param enabled - Whether to register the post-quantum key.
+ * @param disableECDSA - Whether to also permanently disable the account's
+ * ECDSA authority, by delegating to the PQ ECDSA migrator which adopts the
+ * DeleGator's code with SETCODEFROM. Ignored unless the key is registered.
+ * @param keyringType - Type of the post-quantum keyring, which determines
+ * the signature algorithm.
  */
 export type LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction = {
   type: `LegacyBackgroundApiService:setPQ7702KeyRegistration`;
   handler: LegacyBackgroundApiService['setPQ7702KeyRegistration'];
 };
 
-export type LegacyBackgroundApiServiceSetECDSAForcedAction = {
-  type: `LegacyBackgroundApiService:setECDSAForced`;
-  handler: LegacyBackgroundApiService['setECDSAForced'];
-};
-
+/**
+ * Applies the given transaction container types to an existing transaction.
+ *
+ * @param transactionId - The ID of the transaction to update.
+ * @param containerTypes - The container types to apply to the transaction.
+ * @param incrementToggleCount - Whether to increment the toggle interaction metric.
+ */
 export type LegacyBackgroundApiServiceApplyTransactionContainersExistingAction =
   {
     type: `LegacyBackgroundApiService:applyTransactionContainersExisting`;
@@ -1260,9 +1289,9 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceSetLockedAction
   | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | LegacyBackgroundApiServiceExportAccountAction
-  | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
-  | LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction
   | LegacyBackgroundApiServiceSetECDSAForcedAction
+  | LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction
+  | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
   | LegacyBackgroundApiServiceRejectPendingApprovalAction
   | LegacyBackgroundApiServiceResolvePendingApprovalAction
