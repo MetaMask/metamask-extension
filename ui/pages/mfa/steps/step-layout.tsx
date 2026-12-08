@@ -184,7 +184,7 @@ const StepLayout = ({
   isVerticallyCentered = false,
   onAction,
 }: StepLayoutProps) => (
-  <Box flexDirection={BoxFlexDirection.Column} className="flex-1 min-h-0">
+  <Box flexDirection={BoxFlexDirection.Column} className="min-h-0 flex-1">
     <Box
       flexDirection={BoxFlexDirection.Column}
       gap={4}

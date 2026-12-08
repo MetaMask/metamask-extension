@@ -617,11 +617,6 @@
       "count": 1
     }
   },
-  "ui/components/app/modals/identity/turn-on-backup-and-sync-modal/turn-on-backup-and-sync-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/app/modals/multichain-accounts/intro-modal/multichain-account-intro-modal.component.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -1709,22 +1704,9 @@
       "count": 3
     }
   },
-  "ui/components/multichain-accounts/account-delete-confirm-modal/account-delete-confirm-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/multichain-accounts/account-details-row/account-details-row.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 6
-    }
-  },
-  "ui/components/multichain-accounts/account-remove-modal/account-remove-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
     }
   },
   "ui/components/multichain-accounts/add-multichain-account/add-multichain-account.tsx": {
@@ -1733,48 +1715,16 @@
     }
   },
   "ui/components/multichain-accounts/address-qr-code-modal/address-qr-code-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
-  "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status-device-selector/ledger-connection-status-device-selector.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status-instructions/ledger-connection-status-instructions.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/components/multichain-accounts/hardware-wallets/ledger/ledger-connection-status/ledger-connection-status.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/components/multichain-accounts/multichain-account-cell-default-address/multichain-account-cell-default-address.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    }
-  },
   "ui/components/multichain-accounts/multichain-account-cell/multichain-account-cell.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 14
     }
   },
   "ui/components/multichain-accounts/multichain-account-list/multichain-account-list.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -1788,22 +1738,11 @@
     "react-hooks/exhaustive-deps": {
       "count": 1
     },
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
   },
-  "ui/components/multichain-accounts/multichain-account-network-group-with-copy-icon/multichain-account-network-group-with-copy-icon.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/multichain-accounts/multichain-address-row/multichain-address-row.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -1813,23 +1752,12 @@
       "count": 1
     }
   },
-  "ui/components/multichain-accounts/multichain-address-rows-triggered-list/multichain-triggered-address-rows-list.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
   "ui/components/multichain-accounts/multichain-srp-backup/multichain-srp-backup.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/components/multichain-accounts/permissions/multichain-edit-accounts-page/multichain-edit-accounts-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
@@ -3710,17 +3638,11 @@
     }
   },
   "ui/pages/hardware-wallets/swap/components/signature-footer.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/pages/hardware-wallets/swap/components/signature-step-list.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
@@ -3736,9 +3658,6 @@
     }
   },
   "ui/pages/hardware-wallets/swap/hardware-wallet-signatures.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 5
     }
@@ -3754,9 +3673,6 @@
     }
   },
   "ui/pages/hardware-wallets/swap/qr-hardware-signing-page/qr-hardware-signing-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
@@ -3831,32 +3747,6 @@
       "count": 1
     }
   },
-  "ui/pages/mfa/mfa-flow-host.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/pages/mfa/steps/code-step.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
-  "ui/pages/mfa/steps/failure-step.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
-  "ui/pages/mfa/steps/step-layout.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/money/components/money-api-activity-details.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 1
@@ -3909,20 +3799,11 @@
     }
   },
   "ui/pages/multichain-accounts/account-list/account-list.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 4
     }
   },
   "ui/pages/multichain-accounts/choose-new-wallet-type/choose-new-wallet-type-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -3933,9 +3814,6 @@
     }
   },
   "ui/pages/multichain-accounts/multichain-accounts-connect-page/multichain-accounts-connect-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 5
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
@@ -4340,11 +4218,6 @@
   "ui/pages/settings/developer-tools-tab/delete-activity-item.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
-    }
-  },
-  "ui/pages/settings/mfa-settings/mfa-settings.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
     }
   },
   "ui/pages/settings/preferences-and-display-tab/language-sub-page.tsx": {

@@ -221,8 +221,8 @@ export const AccountList = () => {
       >
         {isEditMode ? t('manageAccounts') : t('accounts')}
       </Header>
-      <div className="account-list-page__content flex flex-col min-h-0 overflow-auto">
-        <search className="px-4 pt-1 pb-2">
+      <div className="account-list-page__content flex min-h-0 flex-col overflow-auto">
+        <search className="px-4 pb-2 pt-1">
           <TextFieldSearch
             className="w-full"
             clearButtonOnClick={clearSearch}
@@ -246,7 +246,7 @@ export const AccountList = () => {
             />
           ) : (
             <Box
-              className="flex h-full w-full"
+              className="flex size-full"
               flexDirection={BoxFlexDirection.Row}
               justifyContent={BoxJustifyContent.Center}
               alignItems={BoxAlignItems.Center}

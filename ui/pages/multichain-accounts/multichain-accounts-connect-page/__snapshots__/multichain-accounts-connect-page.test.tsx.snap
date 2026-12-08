@@ -20,7 +20,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
             class="mm-box mm-text mm-text--body-md-bold mm-text--ellipsis mm-text--text-align-center mm-box--padding-inline-start-2 mm-box--padding-inline-end-2 mm-box--display-block mm-box--color-text-default"
           >
             <div
-              class="flex justify-center mt-4 mb-6"
+              class="mb-6 mt-4 flex justify-center"
             >
               <div
                 class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full h-10 w-10 bg-muted"
@@ -36,7 +36,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
               class="flex flex-col gap-2"
             >
               <h3
-                class="text-default text-s-heading-md leading-s-heading-md tracking-s-heading-md md:text-l-heading-md md:leading-l-heading-md md:tracking-l-heading-md font-bold font-default break-words whitespace-normal"
+                class="text-default text-s-heading-md leading-s-heading-md tracking-s-heading-md md:text-l-heading-md md:leading-l-heading-md md:tracking-l-heading-md font-bold font-default whitespace-normal break-words"
               >
                 metamask.github.io
               </h3>
@@ -47,7 +47,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
               </p>
             </div>
             <div
-              class="flex justify-center mt-4"
+              class="mt-4 flex justify-center"
             />
           </p>
         </div>
@@ -65,7 +65,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
             Account
           </p>
           <div
-            class="bg-muted rounded-lg cursor-pointer"
+            class="bg-muted cursor-pointer rounded-lg"
             data-testid="account-selection-section"
           >
             <div
@@ -78,7 +78,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
                 style="min-width: 0; flex: 1;"
               >
                 <div
-                  class="flex flex-row items-center justify-center border-2 border-transparent w-10 h-10 flex-shrink-0"
+                  class="flex flex-row items-center justify-center border-2 border-transparent size-10 flex-shrink-0"
                   data-testid="account-cell-avatar"
                 >
                   <button
@@ -299,7 +299,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
             class="mm-box mm-text mm-text--body-md-bold mm-text--ellipsis mm-text--text-align-center mm-box--padding-inline-start-2 mm-box--padding-inline-end-2 mm-box--display-block mm-box--color-text-default"
           >
             <div
-              class="flex justify-center mt-4 mb-6"
+              class="mb-6 mt-4 flex justify-center"
             >
               <div
                 class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full h-10 w-10 bg-muted"
@@ -315,7 +315,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
               class="flex flex-col gap-2"
             >
               <h3
-                class="text-default text-s-heading-md leading-s-heading-md tracking-s-heading-md md:text-l-heading-md md:leading-l-heading-md md:tracking-l-heading-md font-bold font-default break-words whitespace-normal"
+                class="text-default text-s-heading-md leading-s-heading-md tracking-s-heading-md md:text-l-heading-md md:leading-l-heading-md md:tracking-l-heading-md font-bold font-default whitespace-normal break-words"
               >
                 metamask.github.io
               </h3>
@@ -326,7 +326,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
               </p>
             </div>
             <div
-              class="flex justify-center mt-4"
+              class="mt-4 flex justify-center"
             />
           </p>
         </div>
@@ -344,7 +344,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
             Account
           </p>
           <div
-            class="bg-muted rounded-lg cursor-pointer"
+            class="bg-muted cursor-pointer rounded-lg"
             data-testid="account-selection-section"
           >
             <div
@@ -357,7 +357,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
                 style="min-width: 0; flex: 1;"
               >
                 <div
-                  class="flex flex-row items-center justify-center border-2 border-transparent w-10 h-10 flex-shrink-0"
+                  class="flex flex-row items-center justify-center border-2 border-transparent size-10 flex-shrink-0"
                   data-testid="account-cell-avatar"
                 >
                   <button
@@ -578,7 +578,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
             class="mm-box mm-text mm-text--body-md-bold mm-text--ellipsis mm-text--text-align-center mm-box--padding-inline-start-2 mm-box--padding-inline-end-2 mm-box--display-block mm-box--color-text-default"
           >
             <div
-              class="flex justify-center mt-4 mb-6"
+              class="mb-6 mt-4 flex justify-center"
             >
               <div
                 class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full h-10 w-10 bg-muted"
@@ -594,7 +594,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
               class="flex flex-col gap-2"
             >
               <h3
-                class="text-default text-s-heading-md leading-s-heading-md tracking-s-heading-md md:text-l-heading-md md:leading-l-heading-md md:tracking-l-heading-md font-bold font-default break-words whitespace-normal"
+                class="text-default text-s-heading-md leading-s-heading-md tracking-s-heading-md md:text-l-heading-md md:leading-l-heading-md md:tracking-l-heading-md font-bold font-default whitespace-normal break-words"
               >
                 metamask.github.io
               </h3>
@@ -605,7 +605,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
               </p>
             </div>
             <div
-              class="flex justify-center mt-4"
+              class="mt-4 flex justify-center"
             />
           </p>
         </div>
@@ -623,7 +623,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
             Account
           </p>
           <div
-            class="bg-muted rounded-lg cursor-pointer"
+            class="bg-muted cursor-pointer rounded-lg"
             data-testid="account-selection-section"
           >
             <div
@@ -636,7 +636,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
                 style="min-width: 0; flex: 1;"
               >
                 <div
-                  class="flex flex-row items-center justify-center border-2 border-transparent w-10 h-10 flex-shrink-0"
+                  class="flex flex-row items-center justify-center border-2 border-transparent size-10 flex-shrink-0"
                   data-testid="account-cell-avatar"
                 >
                   <button

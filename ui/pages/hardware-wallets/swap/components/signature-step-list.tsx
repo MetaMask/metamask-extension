@@ -86,7 +86,7 @@ const SignatureStepList = ({
         <li>
           <SignatureStatusIcon status={firstStepStatus} stepNumber={1} />
           <Box
-            className="min-w-0 flex-1 min-h-8"
+            className="min-h-8 min-w-0 flex-1"
             flexDirection={BoxFlexDirection.Column}
             justifyContent={BoxJustifyContent.Center}
           >
@@ -123,7 +123,7 @@ const SignatureStepList = ({
           stepNumber={needsTwoConfirmations ? 2 : 1}
         />
         <Box
-          className="min-w-0 flex-1 min-h-8"
+          className="min-h-8 min-w-0 flex-1"
           flexDirection={BoxFlexDirection.Column}
           justifyContent={BoxJustifyContent.Center}
         >

@@ -277,7 +277,7 @@ export const MultichainAccountMenu = ({
   return (
     <>
       <Box
-        className="flex multichain-account-cell-popover-menu-button rounded-lg"
+        className="multichain-account-cell-popover-menu-button flex rounded-lg"
         ref={setPopoverRef}
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Center}
