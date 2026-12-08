@@ -36,7 +36,7 @@ export const Search = ({
   const t = useI18nContext();
 
   return (
-    <search className="px-4 pt-4 pb-2" {...props}>
+    <search className="px-4 pb-2 pt-4" {...props}>
       <TextFieldSearch
         autoFocus={autoFocus}
         className="w-full"

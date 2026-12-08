@@ -60,7 +60,7 @@ export function PendingActivityRow({
         className="shrink-0"
         data-testid="activity-list-item-pending-spinner"
       >
-        <StatusIcon state="loading" className="w-5 h-5" />
+        <StatusIcon state="loading" className="size-5" />
       </span>
     </>
   );

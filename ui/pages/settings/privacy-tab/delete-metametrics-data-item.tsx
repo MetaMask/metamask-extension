@@ -50,7 +50,7 @@ export const DeleteMetametricsDataItem = () => {
             : setShowDeleteModal(true)
         }
         disabled={!isMetaMetricsEnabled}
-        className="text-error-default !bg-transparent p-0 text-left mx-4"
+        className="mx-4 !bg-transparent p-0 text-left text-error-default"
       >
         {t(PRIVACY_ITEMS['delete-metametrics-data'])}
       </Button>

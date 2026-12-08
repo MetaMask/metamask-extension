@@ -57,7 +57,7 @@ export const SettingsRoot = ({ onBeforeNavigate }: SettingsRootProps) => {
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="w-full h-full overflow-y-auto"
+      className="size-full overflow-y-auto"
       data-testid="settings-root"
     >
       {groupedItems.map(({ titleKeys, items }, index) => {
@@ -70,7 +70,7 @@ export const SettingsRoot = ({ onBeforeNavigate }: SettingsRootProps) => {
             <Text
               variant={TextVariant.BodyMd}
               color={TextColor.TextAlternative}
-              className="px-4 pt-3 pb-2"
+              className="px-4 pb-2 pt-3"
             >
               {titleKeys.map((key) => t(key))}
             </Text>
@@ -79,7 +79,7 @@ export const SettingsRoot = ({ onBeforeNavigate }: SettingsRootProps) => {
                 <button
                   key={item.id}
                   type="button"
-                  className="w-full border-0 bg-transparent p-0 text-left text-inherit cursor-pointer hover:bg-background-default-hover"
+                  className="w-full cursor-pointer border-0 bg-transparent p-0 text-left text-inherit hover:bg-background-default-hover"
                   onClick={() => handleSelectItem(item)}
                   data-testid={`settings-root-item-${item.id}`}
                 >
@@ -96,7 +96,7 @@ export const SettingsRoot = ({ onBeforeNavigate }: SettingsRootProps) => {
                     <Text
                       variant={TextVariant.BodyMd}
                       fontWeight={FontWeight.Medium}
-                      className="flex-1 min-w-0 text-left"
+                      className="min-w-0 flex-1 text-left"
                     >
                       {t(item.labelKey)}
                     </Text>

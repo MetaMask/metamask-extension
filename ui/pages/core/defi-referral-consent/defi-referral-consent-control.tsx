@@ -89,7 +89,7 @@ export const DefiReferralConsentControl: React.FC<DefiReferralConsentProps> = ({
               variant: TextVariant.BodySm,
               color: TextColor.TextAlternative,
             }}
-            className="items-start cursor-pointer"
+            className="cursor-pointer items-start"
           />
         </Box>
         <Button onClick={handleSubmit}>{t('confirm')}</Button>

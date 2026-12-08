@@ -1044,7 +1044,7 @@ export const NetworkListMenu = ({ onClose }: NetworkListMenuProps) => {
         }}
       >
         <ModalHeader
-          className={`pt-4 pr-4 ${
+          className={`pr-4 pt-4 ${
             actionMode === ACTION_MODE.SELECT_RPC ? 'pb-0' : 'pb-4'
           }`}
           onClose={onClose}

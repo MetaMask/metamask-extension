@@ -166,7 +166,7 @@ export const DropdownEditor = <Item,>({
       <button
         type="button"
         onClick={onItemAdd}
-        className="flex h-auto w-full items-center justify-start gap-2 rounded-none bg-transparent px-4 py-4 text-primary-default hover:bg-hover active:bg-pressed"
+        className="flex h-auto w-full items-center justify-start gap-2 rounded-none bg-transparent p-4 text-primary-default hover:bg-hover active:bg-pressed"
       >
         <Icon
           name={IconName.Add}
@@ -201,7 +201,7 @@ export const DropdownEditor = <Item,>({
       aria-expanded={isDropdownOpen}
       aria-haspopup="listbox"
       className={classnames(
-        'min-h-12 h-auto w-full justify-between rounded-xl border bg-muted px-4 text-left hover:bg-muted-hover active:scale-100 active:bg-muted-pressed',
+        'h-auto min-h-12 w-full justify-between rounded-xl border bg-muted px-4 text-left hover:bg-muted-hover active:scale-100 active:bg-muted-pressed',
         {
           'border-error-default': error,
           'border-default': !error && isDropdownOpen,

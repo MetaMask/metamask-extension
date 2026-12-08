@@ -83,7 +83,7 @@ export function Row({
 
   return (
     <div
-      className="flex items-center justify-between gap-4 min-h-8"
+      className="flex min-h-8 items-center justify-between gap-4"
       data-testid={testId}
     >
       <Text

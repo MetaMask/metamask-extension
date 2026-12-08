@@ -20,7 +20,7 @@ export const ActivityPage = () => {
       <Text
         variant={TextVariant.HeadingLg}
         fontWeight={FontWeight.Bold}
-        className="pt-4 px-4 pb-2"
+        className="px-4 pb-2 pt-4"
       >
         {t('activity')}
       </Text>

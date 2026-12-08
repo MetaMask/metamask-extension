@@ -27,7 +27,7 @@ const AddBlockExplorerModal = ({
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="flex h-full w-full min-h-0 flex-col"
+      className="flex size-full min-h-0 flex-col"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}
