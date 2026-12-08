@@ -1038,11 +1038,6 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/reverse-position/reverse-position-modal.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/app/perps/slippage-config/perps-slippage-config-modal.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 1
@@ -1124,19 +1119,7 @@
     }
   },
   "ui/components/app/rewards/RewardsDiscountBadge.tsx": {
-    "@metamask/design-tokens/spacing-grid": {
-      "count": 1
-    },
     "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/no-contradicting-classname": {
-      "count": 1
-    },
-    "tailwindcss/no-custom-classname": {
-      "count": 1
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
       "count": 1
     }
   },
@@ -4228,17 +4211,6 @@
   "ui/pages/perps/perps-market-detail-page.tsx": {
     "tailwindcss/classnames-order": {
       "count": 18
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
-    },
-    "tailwindcss/no-custom-classname": {
-      "count": 4
-    }
-  },
-  "ui/pages/perps/perps-order-entry-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 9
     },
     "tailwindcss/enforces-shorthand": {
       "count": 2
