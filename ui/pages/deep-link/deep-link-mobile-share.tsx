@@ -72,7 +72,7 @@ export const DeepLinkMobileShare = ({ url }: DeepLinkMobileShareProps) => {
           }
         >
           <img
-            className="h-10 w-10"
+            className="size-10"
             alt=""
             src="./images/logo/metamask-fox.svg"
           />
