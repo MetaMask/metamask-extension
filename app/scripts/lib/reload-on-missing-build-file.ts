@@ -2,7 +2,6 @@ import browser from 'webextension-polyfill';
 import log from 'loglevel';
 import { captureException, captureMessage } from '../../../shared/lib/sentry';
 import { SECOND } from '../../../shared/constants/time';
-import { BUILD_PROBE_URL } from '../constants/build-probe';
 
 /**
  * `storage.local` key remembering the missing file we already reloaded for.
@@ -74,6 +73,7 @@ async function clearReloadAttempt(): Promise<void> {
  * soon as the file can be read, or if the reload request fails. If storage is
  * unavailable, or if reading the file times out, no reload is requested.
  *
+ * @param probeUrl - The URL of the build-specific probe file to read.
  * @param requestSafeReload - Reloads the extension after flushing pending
  * persistence operations.
  * @returns True if a reload was requested, in which case startup should not
@@ -81,9 +81,10 @@ async function clearReloadAttempt(): Promise<void> {
  * reload could not be requested.
  */
 export async function reloadOnMissingBuildFile(
+  probeUrl: URL,
   requestSafeReload: () => Promise<void>,
 ): Promise<boolean> {
-  const probeResult = await probeFile(BUILD_PROBE_URL);
+  const probeResult = await probeFile(probeUrl);
 
   if (probeResult === ProbeResult.TimedOut) {
     // A stuck read is not evidence that the file is missing. Do not reload,
@@ -97,7 +98,7 @@ export async function reloadOnMissingBuildFile(
     return false;
   }
 
-  const missingFile = BUILD_PROBE_URL.pathname;
+  const missingFile = probeUrl.pathname;
 
   try {
     const stored = await browser.storage.local.get(BUILD_PROBE_RELOAD_KEY);

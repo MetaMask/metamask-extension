@@ -11,10 +11,6 @@ jest.mock('../../../shared/lib/sentry', () => ({
   captureMessage: jest.fn(),
 }));
 
-jest.mock('../constants/build-probe', () => ({
-  BUILD_PROBE_URL: new URL('chrome-extension://abc/build-probe.13.58.0.json'),
-}));
-
 jest.mock('webextension-polyfill', () => ({
   storage: {
     local: {
@@ -25,7 +21,8 @@ jest.mock('webextension-polyfill', () => ({
   },
 }));
 
-const MISSING_FILE = '/build-probe.13.58.0.json';
+const PROBE_URL = new URL('chrome-extension://abc/f66dfe2baeb59a7272ac.ts');
+const MISSING_FILE = '/f66dfe2baeb59a7272ac.ts';
 
 const mockFetch = jest.fn();
 const mockStorageGet = browser.storage.local.get as jest.Mock;
@@ -51,12 +48,11 @@ describe('reloadOnMissingBuildFile', () => {
   });
 
   it('reads the build probe file', async () => {
-    await reloadOnMissingBuildFile(jest.fn());
+    await reloadOnMissingBuildFile(PROBE_URL, jest.fn());
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'chrome-extension://abc/build-probe.13.58.0.json',
-      { signal: expect.any(AbortSignal) },
-    );
+    expect(mockFetch).toHaveBeenCalledWith(PROBE_URL.href, {
+      signal: expect.any(AbortSignal),
+    });
   });
 
   describe('when reading the file hangs', () => {
@@ -81,7 +77,10 @@ describe('reloadOnMissingBuildFile', () => {
     it('gives up after the timeout and lets startup continue without reloading', async () => {
       const requestSafeReload = jest.fn();
 
-      const resultPromise = reloadOnMissingBuildFile(requestSafeReload);
+      const resultPromise = reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
       await jest.advanceTimersByTimeAsync(BUILD_PROBE_TIMEOUT_MS);
       const result = await resultPromise;
 
@@ -95,9 +94,11 @@ describe('reloadOnMissingBuildFile', () => {
     it('does not give up before the timeout', async () => {
       let settled = false;
 
-      const resultPromise = reloadOnMissingBuildFile(jest.fn()).then(() => {
-        settled = true;
-      });
+      const resultPromise = reloadOnMissingBuildFile(PROBE_URL, jest.fn()).then(
+        () => {
+          settled = true;
+        },
+      );
       await jest.advanceTimersByTimeAsync(BUILD_PROBE_TIMEOUT_MS - 1);
 
       expect(settled).toBe(false);
@@ -113,14 +114,17 @@ describe('reloadOnMissingBuildFile', () => {
     it('does not reload', async () => {
       const requestSafeReload = jest.fn();
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(false);
       expect(requestSafeReload).not.toHaveBeenCalled();
     });
 
     it('clears the record of a previous reload attempt', async () => {
-      await reloadOnMissingBuildFile(jest.fn());
+      await reloadOnMissingBuildFile(PROBE_URL, jest.fn());
 
       expect(mockStorageRemove).toHaveBeenCalledWith(BUILD_PROBE_RELOAD_KEY);
     });
@@ -128,7 +132,7 @@ describe('reloadOnMissingBuildFile', () => {
     it('lets startup continue when clearing the record fails', async () => {
       mockStorageRemove.mockRejectedValue(new Error('storage unavailable'));
 
-      const result = await reloadOnMissingBuildFile(jest.fn());
+      const result = await reloadOnMissingBuildFile(PROBE_URL, jest.fn());
 
       expect(result).toBe(false);
     });
@@ -138,7 +142,10 @@ describe('reloadOnMissingBuildFile', () => {
     const expectAttemptRecordedThenReload = async () => {
       const requestSafeReload = jest.fn().mockResolvedValue(undefined);
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(true);
       expect(mockStorageSet).toHaveBeenCalledWith({
@@ -175,7 +182,10 @@ describe('reloadOnMissingBuildFile', () => {
         });
         const requestSafeReload = jest.fn();
 
-        const result = await reloadOnMissingBuildFile(requestSafeReload);
+        const result = await reloadOnMissingBuildFile(
+          PROBE_URL,
+          requestSafeReload,
+        );
 
         expect(result).toBe(false);
         expect(requestSafeReload).not.toHaveBeenCalled();
@@ -194,7 +204,10 @@ describe('reloadOnMissingBuildFile', () => {
       });
       const requestSafeReload = jest.fn().mockResolvedValue(undefined);
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(true);
       expect(requestSafeReload).toHaveBeenCalledTimes(1);
@@ -206,7 +219,10 @@ describe('reloadOnMissingBuildFile', () => {
       mockStorageGet.mockRejectedValue(error);
       const requestSafeReload = jest.fn();
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(false);
       expect(requestSafeReload).not.toHaveBeenCalled();
@@ -219,7 +235,10 @@ describe('reloadOnMissingBuildFile', () => {
       mockStorageSet.mockRejectedValue(error);
       const requestSafeReload = jest.fn();
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(false);
       expect(requestSafeReload).not.toHaveBeenCalled();
@@ -231,7 +250,10 @@ describe('reloadOnMissingBuildFile', () => {
       mockFetch.mockRejectedValue(new TypeError());
       const requestSafeReload = jest.fn().mockRejectedValue(error);
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(false);
       expect(captureException).toHaveBeenCalledWith(error);
@@ -243,7 +265,7 @@ describe('reloadOnMissingBuildFile', () => {
         .fn()
         .mockRejectedValue(new Error('reload failed'));
 
-      await reloadOnMissingBuildFile(requestSafeReload);
+      await reloadOnMissingBuildFile(PROBE_URL, requestSafeReload);
 
       expect(mockStorageRemove).toHaveBeenCalledWith(BUILD_PROBE_RELOAD_KEY);
       expect(mockStorageSet.mock.invocationCallOrder[0]).toBeLessThan(
@@ -258,7 +280,10 @@ describe('reloadOnMissingBuildFile', () => {
         .fn()
         .mockRejectedValue(new Error('reload failed'));
 
-      const result = await reloadOnMissingBuildFile(requestSafeReload);
+      const result = await reloadOnMissingBuildFile(
+        PROBE_URL,
+        requestSafeReload,
+      );
 
       expect(result).toBe(false);
     });

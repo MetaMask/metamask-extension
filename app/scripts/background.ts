@@ -1222,10 +1222,12 @@ async function initOrRestoreBackground() {
     return;
   }
 
-  // Stale code (from a previous build) must not initialize against the
-  // installed extension files. This runs before anything else so that the
-  // repair session, if any, is left untouched for the reloaded background.
-  if (await reloadOnMissingBuildFile(requestSafeReload)) {
+  // SWC inlines the version into `build-version.ts`, and webpack emits this as a content-hashed asset.
+  const buildProbeUrl = new URL(
+    './constants/build-version.ts',
+    import.meta.url,
+  );
+  if (await reloadOnMissingBuildFile(buildProbeUrl, requestSafeReload)) {
     return;
   }
 
