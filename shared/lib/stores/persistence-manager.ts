@@ -6,11 +6,13 @@ import { captureException, captureMessage } from '../sentry';
 import {
   INACCESSIBLE_DATABASE_ERROR,
   MISSING_VAULT_ERROR,
+  StorageWriteErrorType,
+  getStorageWriteErrorType,
   isBrowserShuttingDownError,
+  isFileErrorNoSpaceError,
 } from '../../constants/errors';
 import { StateCorruptionErrorType } from '../../constants/critical-error';
 import { getManifestFlags } from '../manifestFlags';
-import { StorageWriteErrorType } from '../../constants/app-state';
 import { getPersistenceWriteTelemetrySampleRate } from '../sentry-remote-rates';
 import type { EnvironmentType } from '../../constants/app';
 import { getEnvironmentType } from '../environment-type';
@@ -83,6 +85,22 @@ export type WriteRetryRecoveredEvent = {
   retryDelayMs: number;
 };
 
+/**
+ * How a persisted-state size was measured for telemetry.
+ *
+ * - `storage_get_bytes_in_use`: exact bytes from the browser storage API
+ * - `json_string_length_estimate`: `JSON.stringify(value).length` fallback
+ *   when `getBytesInUse` is unavailable (e.g. Firefox)
+ */
+export type StateSizeMeasurementSource =
+  | 'storage_get_bytes_in_use'
+  | 'json_string_length_estimate';
+
+export type StoredBytesResult = {
+  bytes: number;
+  source: StateSizeMeasurementSource;
+};
+
 export type SplitStateWriteEvent = {
   /**
    * Per-controller size measurements. Exact storage bytes when
@@ -94,9 +112,7 @@ export type SplitStateWriteEvent = {
   idleStatus: IdleStatus;
   measurementDurationMs: number;
   sampleRate: number;
-  sizeMeasurementSource:
-    | 'storage_get_bytes_in_use'
-    | 'json_string_length_estimate';
+  sizeMeasurementSource: StateSizeMeasurementSource;
   /**
    * Sum of {@link bytesByController} values.
    */
@@ -408,26 +424,13 @@ export class PersistenceManager extends EventEmitter<PersistenceManagerEventMap>
   }
 
   /**
-   * Determines the storage write error type from an error message.
-   *
-   * @param errorMessage - The error message from the failed operation
-   * @returns The appropriate StorageWriteErrorType
-   */
-  #getStorageWriteErrorType(errorMessage: string): StorageWriteErrorType {
-    if (errorMessage.includes('FILE_ERROR_NO_SPACE')) {
-      return StorageWriteErrorType.FileErrorNoSpace;
-    }
-    return StorageWriteErrorType.Default;
-  }
-
-  /**
    * Notifies the UI that a set operation has failed (storage.local or IndexedDB).
    * If the callback is not yet registered, tracks the failure for later notification.
    *
    * @param errorMessage - The error message from the failed operation
    */
   #notifySetFailed(errorMessage: string) {
-    const errorType = this.#getStorageWriteErrorType(errorMessage);
+    const errorType = getStorageWriteErrorType(errorMessage);
 
     if (this.#onSetFailed) {
       this.#onSetFailed(errorType);
@@ -602,6 +605,13 @@ export class PersistenceManager extends EventEmitter<PersistenceManagerEventMap>
     operation: PersistenceWriteOperation,
     writeDetails: { controllers: string[]; coalescedUpdates?: number },
   ) {
+    // Missing disk space is expected. It is tracked in Segment by the
+    // `onSetFailed` consumer, so it must neither be reported to Sentry nor
+    // latch a failure that would later report a recovery.
+    if (isFileErrorNoSpaceError(this.#normalizePersistError(error).message)) {
+      return;
+    }
+
     if (this.#dataPersistenceFailures.has(target)) {
       return;
     }
@@ -1390,6 +1400,48 @@ export class PersistenceManager extends EventEmitter<PersistenceManagerEventMap>
         this.#errorTypeBeforeCallbackRegistered = null;
       },
     );
+  }
+
+  /**
+   * Returns the total stored size of the given keys in the local store.
+   *
+   * Prefers exact `getBytesInUse` bytes. When that API is missing or fails,
+   * falls back to a `JSON.stringify` string-length estimate from
+   * `valuesByKey`.
+   *
+   * @param keys - The storage keys to measure.
+   * @param valuesByKey - In-memory values for those keys, used only for the
+   * estimate fallback.
+   * @returns The measured size and its source, or `undefined` when neither
+   * exact bytes nor an estimate is available.
+   */
+  async getStoredBytes(
+    keys: string[],
+    valuesByKey?: Readonly<Record<string, unknown>>,
+  ): Promise<StoredBytesResult | undefined> {
+    try {
+      const bytes = await this.#localStore.getTotalBytesInUse?.(keys);
+      if (typeof bytes === 'number') {
+        return { bytes, source: 'storage_get_bytes_in_use' };
+      }
+    } catch {
+      // Fall back to a synchronous estimate when exact storage bytes are
+      // unavailable or fail. Telemetry must not fail a successful read.
+    }
+
+    if (!valuesByKey) {
+      return undefined;
+    }
+
+    let bytes = 0;
+    for (const key of keys) {
+      // Cheap size estimate for telemetry: `JSON.stringify` string length
+      // (UTF-16 code units), not UTF-8 byte length via `TextEncoder`.
+      const serializedValue = JSON.stringify(valuesByKey[key]);
+      bytes += serializedValue === undefined ? 0 : serializedValue.length;
+    }
+
+    return { bytes, source: 'json_string_length_estimate' };
   }
 
   /**

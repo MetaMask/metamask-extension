@@ -6,7 +6,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -113,7 +112,7 @@ const mockApy = (
   { isLoading = false } = {},
 ) =>
   mockUseMoneyVaultApy.mockReturnValue({
-    vaultApyQuery: { isLoading },
+    isApyLoading: isLoading,
     apyDecimal,
     apyPercent,
     apyPercentFormatted:
@@ -131,13 +130,15 @@ const EXPECTED_TOKEN_PROPERTIES = {
 const mockDepositLoading = () =>
   mockUseMoneyAccountDeposit.mockReturnValue({
     initiateDeposit: mockInitiateDeposit,
+    isDisabled: false,
     isLoading: true,
   } as unknown as ReturnType<typeof useMoneyAccountDeposit>);
 
 const expectedDeposit = (componentName: MoneyComponentName) => ({
   preferredPaymentToken: { address: USDC_ADDRESS as Hex, chainId: '0x1' },
   ftueOrigin: {
-    entryPoint: MoneyFtueEntryPoint.AssetDetail,
+    kind: 'surface',
+    screenName: MoneyScreenName.AssetDetail,
     componentName,
   },
 });
@@ -151,6 +152,7 @@ describe('use-money-asset-overview-ctas', () => {
     mockUseMoneyAnalytics.mockReturnValue(moneyAnalytics);
     mockUseMoneyAccountDeposit.mockReturnValue({
       initiateDeposit: mockInitiateDeposit,
+      isDisabled: false,
       isLoading: false,
     } as unknown as ReturnType<typeof useMoneyAccountDeposit>);
     mockUseMoneyAccountInfo.mockReturnValue({
@@ -328,6 +330,22 @@ describe('use-money-asset-overview-ctas', () => {
       expect(mockInitiateDeposit).not.toHaveBeenCalled();
     });
 
+    it('ignores banner and CTA clicks when the Money Account is read-only', () => {
+      mockUseMoneyAccountDeposit.mockReturnValue({
+        initiateDeposit: mockInitiateDeposit,
+        isDisabled: true,
+        isLoading: false,
+      } as unknown as ReturnType<typeof useMoneyAccountDeposit>);
+
+      const banner = renderBanner();
+      banner.onBannerClick();
+      banner.onCtaClick();
+
+      expect(moneyAnalytics.trackTokenSurfaceClicked).not.toHaveBeenCalled();
+      expect(moneyAnalytics.trackTokenButtonClicked).not.toHaveBeenCalled();
+      expect(mockInitiateDeposit).not.toHaveBeenCalled();
+    });
+
     it('tracks and persists a dismissal without depositing', () => {
       renderBanner().onDismiss();
 
@@ -431,7 +449,8 @@ describe('use-money-asset-overview-ctas', () => {
         expect(mockInitiateDeposit).toHaveBeenCalledWith({
           preferredPaymentToken: { address, chainId },
           ftueOrigin: {
-            entryPoint: MoneyFtueEntryPoint.AssetDetail,
+            kind: 'surface',
+            screenName: MoneyScreenName.AssetDetail,
             componentName: MoneyComponentName.EarnBanner,
           },
         });
@@ -542,6 +561,20 @@ describe('use-money-asset-overview-ctas', () => {
       renderBalanceCta();
 
       expect(moneyAnalytics.trackComponentViewed).not.toHaveBeenCalled();
+    });
+
+    it('reports the start-earning CTA as disabled when the Money Account is read-only', () => {
+      mockUseMoneyAccountDeposit.mockReturnValue({
+        initiateDeposit: mockInitiateDeposit,
+        isDisabled: true,
+        isLoading: false,
+      } as unknown as ReturnType<typeof useMoneyAccountDeposit>);
+
+      const balanceCta = renderBalanceCta();
+
+      expect(balanceCta.isStartEarningDisabled).toBe(true);
+      balanceCta.onStartEarning();
+      expect(mockInitiateDeposit).not.toHaveBeenCalled();
     });
 
     it('tracks the component view when shown', () => {

@@ -66,6 +66,9 @@ export const useTokenSearchResults = ({
       setIsSearchResultsLoading(true);
       abortControllerRef.current.abort('Asset balances changed');
       abortControllerRef.current = new AbortController();
+      // Capture the signal locally: the ref is replaced before any later
+      // rejection is handled, so it cannot be used to identify this request
+      const { signal } = abortControllerRef.current;
 
       fetchTokensBySearchQuery({
         chainIds: Array.from(chainIds),
@@ -74,7 +77,7 @@ export const useTokenSearchResults = ({
         jwt,
         clientId: BridgeClientId.EXTENSION,
         clientVersion: process.env.METAMASK_VERSION,
-        signal: abortControllerRef.current?.signal,
+        signal,
         bridgeApiBaseUrl: BRIDGE_API_BASE_URL,
         after: cursor,
       })
@@ -97,6 +100,14 @@ export const useTokenSearchResults = ({
           // Only update cursor if fetch succeeds
           // If fetching fails the failed page will be retried next time the callback runs
           setSearchResultCursor(endCursor);
+        })
+        .catch((error) => {
+          // Aborted requests are expected whenever the query, balances, chains
+          // or page change, so they are not surfaced as unhandled rejections
+          if (signal.aborted) {
+            return;
+          }
+          throw error;
         })
         .finally(() => {
           setIsSearchResultsLoading(false);

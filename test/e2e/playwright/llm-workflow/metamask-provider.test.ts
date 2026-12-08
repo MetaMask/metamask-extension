@@ -214,4 +214,70 @@ describe('MetaMaskSessionManager', () => {
       ).rejects.toThrow('disk full');
     });
   });
+
+  describe('navigateToUrl', () => {
+    type FakePage = {
+      goto: jest.Mock;
+      waitForLoadState: jest.Mock;
+      close: jest.Mock;
+      isClosed: jest.Mock;
+      url: jest.Mock;
+    };
+
+    function fakePage(): FakePage {
+      return {
+        goto: jest.fn(),
+        waitForLoadState: jest.fn().mockResolvedValue(undefined),
+        close: jest.fn().mockResolvedValue(undefined),
+        isClosed: jest.fn().mockReturnValue(false),
+        url: jest.fn().mockReturnValue('about:blank'),
+      };
+    }
+
+    function useContext(newPage: FakePage): void {
+      const launcher = sessionManager.getLauncher() as unknown as {
+        getContext: jest.Mock;
+      };
+      launcher.getContext.mockReturnValue({
+        newPage: jest.fn().mockResolvedValue(newPage),
+        pages: jest.fn().mockReturnValue([]),
+      });
+    }
+
+    beforeEach(async () => {
+      sessionManager.setWorkflowContext({
+        config: { environment: 'prod', defaultChainId: 1337 },
+        stateSnapshot: {
+          getState: jest.fn().mockResolvedValue({ currentScreen: 'home' }),
+        },
+      } as unknown as WorkflowContext);
+      await sessionManager.launch({ stateMode: 'default' });
+    });
+
+    it('closes the new tab when goto fails, leaving no orphaned about:blank tab', async () => {
+      const newPage = fakePage();
+      newPage.goto.mockRejectedValue(new Error('net::ERR_ABORTED'));
+      useContext(newPage);
+
+      await expect(
+        sessionManager.navigateToUrl('https://dapp.example'),
+      ).rejects.toThrow('net::ERR_ABORTED');
+
+      expect(newPage.close).toHaveBeenCalledTimes(1);
+      expect(newPage.waitForLoadState).not.toHaveBeenCalled();
+    });
+
+    it('keeps the new tab open and active when navigation succeeds', async () => {
+      const newPage = fakePage();
+      newPage.goto.mockResolvedValue(undefined);
+      useContext(newPage);
+
+      await expect(
+        sessionManager.navigateToUrl('https://dapp.example'),
+      ).resolves.toBe(newPage);
+
+      expect(newPage.close).not.toHaveBeenCalled();
+      expect(newPage.waitForLoadState).toHaveBeenCalledTimes(1);
+    });
+  });
 });

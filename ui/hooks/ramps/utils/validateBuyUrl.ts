@@ -10,11 +10,16 @@
  * The ramps API origins allowed to serve buy-widget URLs. Mirrors the Orders
  * base URLs in `@metamask/ramps-controller`'s `RampsService` (production,
  * staging, development, local — the orders API has no separate cache host).
+ * The API builds buy URLs on the host it was called on, and it is served on
+ * both `.cx.metamask.io` and `.cx.metamask.com`, so both are accepted.
  */
 const RAMP_API_ORIGINS = [
   'https://on-ramp.api.cx.metamask.io',
   'https://on-ramp.uat-api.cx.metamask.io',
   'https://on-ramp.dev-api.cx.metamask.io',
+  'https://on-ramp.api.cx.metamask.com',
+  'https://on-ramp.uat-api.cx.metamask.com',
+  'https://on-ramp.dev-api.cx.metamask.com',
   'http://localhost:3000',
 ] as const;
 

@@ -36,6 +36,7 @@
       "consentDecisionMade": false,
       "marketingCampaignCookieId": null,
       "marketingConsentDecisionMade": false,
+      "marketingConsentSyncPending": false,
       "optedIn": false,
       "optedInToMarketing": false,
       "preConsentEventQueue": {
@@ -52,7 +53,7 @@
       "announcements": {}
     },
     "AppMetadataController": {
-      "currentMigrationVersion": 235,
+      "currentMigrationVersion": 240,
       "firstTimeInfo": {
         "date": 0,
         "version": "13.17.0"
@@ -515,7 +516,7 @@
       "nativeAssetIdentifiers": {
         "eip155:1": "eip155:1/slip44:60",
         "eip155:10": "eip155:10/slip44:60",
-        "eip155:10143": "eip155:10143/slip44:60",
+        "eip155:10143": "eip155:10143/slip44:1",
         "eip155:11155111": "eip155:11155111/slip44:60",
         "eip155:137": "eip155:137/slip44:60",
         "eip155:143": "eip155:143/slip44:60",
@@ -523,7 +524,7 @@
         "eip155:56": "eip155:56/slip44:60",
         "eip155:59141": "eip155:59141/slip44:1",
         "eip155:59144": "eip155:59144/slip44:60",
-        "eip155:6343": "eip155:6343/slip44:1",
+        "eip155:6343": "eip155:6343/slip44:60",
         "eip155:8453": "eip155:8453/slip44:60"
       }
     },
@@ -553,10 +554,6 @@
       "hasSeenOnboardingCompletionPage": false,
       "onboardingJourneyEnded": false,
       "seedPhraseBackedUp": null
-    },
-    "PPOMController": {
-      "storageMetadata": [],
-      "versionInfo": []
     },
     "PasskeyController": {
       "passkeyRecord": null
@@ -1985,6 +1982,7 @@
         "hideZeroBalanceTokens": false,
         "isBasicFunctionalityConsolidatedEnabled": false,
         "privacyMode": false,
+        "shouldShowSupportConsent": true,
         "showConfirmationAdvancedDetails": false,
         "showDefaultAddress": true,
         "showExtensionInFullSizeView": false,
@@ -1996,6 +1994,7 @@
         "skipDeepLinkInterstitial": false,
         "smartTransactionsMigrationApplied": false,
         "smartTransactionsOptInStatus": true,
+        "supportDataSharingPreference": null,
         "tdpChartIndicators": [],
         "tdpChartInterval": "15m",
         "tdpChartType": 2,
@@ -2077,6 +2076,8 @@
         "https://app-gamma.signer.cubist.dev": "mainnet",
         "https://app.metamask.io": "mainnet",
         "https://app.signer.cubist.dev": "mainnet",
+        "https://console.dev.mpcvault.com": "mainnet",
+        "https://console.mpcvault.com": "mainnet",
         "https://developer.metamask.io": "mainnet",
         "https://docs.metamask.io": "mainnet",
         "https://localhost:3000": "mainnet",
@@ -2089,6 +2090,7 @@
         "https://v2.custody.zodia.io": "mainnet",
         "localhost:8000": "mainnet",
         "npm:@metamask/bitcoin-wallet-snap": "mainnet",
+        "npm:@metamask/braze-snap": "mainnet",
         "npm:@metamask/ens-resolver-snap": "mainnet",
         "npm:@metamask/gator-permissions-snap": "mainnet",
         "npm:@metamask/institutional-wallet-snap": "mainnet",
@@ -2193,20 +2195,12 @@
       "subscriptions": [],
       "trialedProducts": []
     },
-    "TokensController": {
-      "allDetectedTokens": {},
-      "allIgnoredTokens": {},
-      "allTokens": {}
-    },
     "TransactionController": {
       "lastFetchedBlockNumbers": {},
       "methodData": {},
       "submitHistory": [],
       "transactionBatches": [],
       "transactions": []
-    },
-    "UserOperationController": {
-      "userOperations": {}
     },
     "UserStorageController": {
       "isAccountSyncingEnabled": true,
@@ -2218,6 +2212,6 @@
   },
   "meta": {
     "storageKind": "split",
-    "version": 235
+    "version": 240
   }
 }

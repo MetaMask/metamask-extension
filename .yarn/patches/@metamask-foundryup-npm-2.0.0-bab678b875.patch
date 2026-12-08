@@ -1,0 +1,84 @@
+diff --git a/dist/extract.js b/dist/extract.js
+index 27f09f26d5a5b659cb158b3970ee803277b6a973..cfe3029c0977b76efd7baa0c798e8c7bf49ccb50 100644
+--- a/dist/extract.js
++++ b/dist/extract.js
+@@ -1,11 +1,11 @@
+-import { Minipass } from 'minipass';
+ import { ok } from 'node:assert/strict';
+ import { createHash } from 'node:crypto';
+-import { createWriteStream } from 'node:fs';
+-import { rename, mkdir, rm } from 'node:fs/promises';
++import { createReadStream, createWriteStream } from 'node:fs';
++import { rename, mkdir, rm, stat } from 'node:fs/promises';
+ import { Agent as HttpAgent } from 'node:http';
+ import { Agent as HttpsAgent } from 'node:https';
+-import { join, basename, extname, relative } from 'node:path';
++import { join, basename, extname, relative, resolve } from 'node:path';
++import { Readable } from 'node:stream';
+ import { pipeline } from 'node:stream/promises';
+ import { extract as extractTar } from 'tar';
+ import { Open } from 'unzipper';
+@@ -104,39 +104,31 @@ export async function extractFrom(url, binaries, dir, checksums) {
+  * @returns The list of binaries extracted
+  */
+ async function extractFromTar(url, binaries, dir, checksumAlgorithm) {
++    // TAR8-WORKAROUND (1/3): local patch so foundryup works with tar@8, which the
++    // root `resolutions` force to clear tar advisories. tar@8 has no Node
++    // stream API and no `transform` that exposes the extracted path, so extract
++    // from a web stream, then hash the files from disk.
++    // Remove when @metamask/foundryup releases tar@8 support: bump it, delete
++    // this patch and its package.json entry, and see .vscode/package.json-schema.json.
++    await extractTar({
++        cwd: resolve(dir),
++        input: Readable.toWeb(startDownload(url)),
++    }, binaries);
+     const downloads = [];
+-    await pipeline(startDownload(url), extractTar({
+-        cwd: dir,
+-        // @ts-expect-error: Types here broke in `tar@7.5.12`, but it appears to
+-        // work fine as-is.
+-        // See: https://github.com/isaacs/node-tar/issues/459
+-        transform: (entry) => {
+-            const absolutePath = entry.absolute;
+-            if (!absolutePath) {
+-                throw new Error('Missing absolute path for entry');
+-            }
+-            if (checksumAlgorithm) {
+-                const hash = createHash(checksumAlgorithm);
+-                const passThrough = new Minipass({ async: true });
+-                passThrough.pipe(hash);
+-                passThrough.on('end', () => {
+-                    downloads.push({
+-                        path: absolutePath,
+-                        binary: entry.path,
+-                        checksum: hash.digest('hex'),
+-                    });
+-                });
+-                return passThrough;
+-            }
+-            // When no checksum is needed, record the entry and return undefined
+-            // to use the original stream without transformation
+-            downloads.push({
+-                path: absolutePath,
+-                binary: entry.path,
+-            });
+-            return undefined;
+-        },
+-    }, binaries));
++    for (const binary of binaries) {
++        const path = join(resolve(dir), binary);
++        if (!(await stat(path).then((s) => s.isFile(), () => false))) {
++            continue;
++        }
++        if (checksumAlgorithm) {
++            const hash = createHash(checksumAlgorithm);
++            await pipeline(createReadStream(path), hash);
++            downloads.push({ path, binary, checksum: hash.digest('hex') });
++        }
++        else {
++            downloads.push({ path, binary });
++        }
++    }
+     return downloads;
+ }
+ /**

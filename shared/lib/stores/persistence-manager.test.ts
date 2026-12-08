@@ -9,8 +9,10 @@ import { getManifestFlags } from '../manifestFlags';
 import {
   BROWSER_SHUTTING_DOWN_ERROR,
   CORRUPTION_BLOCK_CHECKSUM_MISMATCH,
+  FILE_ERROR_NO_SPACE,
   INACCESSIBLE_DATABASE_ERROR,
   MISSING_VAULT_ERROR,
+  StorageWriteErrorType,
 } from '../../constants/errors';
 import { StateCorruptionErrorType } from '../../constants/critical-error';
 import { StartupPhase } from '../telemetry/startup-phase';
@@ -36,6 +38,7 @@ const mockRecordWrite = jest.fn();
 const mockStoreSet = jest.fn();
 const mockStoreSetKeyValues = jest.fn();
 const mockStoreGetBytesInUseByKey = jest.fn();
+const mockStoreGetTotalBytesInUse = jest.fn();
 const mockStoreGet = jest.fn();
 const mockStoreGetReadDiagnostics = jest.fn();
 const mockStoreReset = jest.fn();
@@ -52,6 +55,7 @@ jest.mock('./extension-store', () => {
       set: mockStoreSet,
       setKeyValues: mockStoreSetKeyValues,
       getBytesInUseByKey: mockStoreGetBytesInUseByKey,
+      getTotalBytesInUse: mockStoreGetTotalBytesInUse,
       getSplitStateReadDiagnostics: mockStoreGetReadDiagnostics,
       get: mockStoreGet,
       reset: mockStoreReset,
@@ -566,6 +570,49 @@ describe('PersistenceManager', () => {
       expect(mockedCaptureException).toHaveBeenCalledTimes(1);
     });
 
+    describe('when the device is out of disk space', () => {
+      it('does not report to Sentry but still notifies the UI', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+        const onSetFailed = jest.fn();
+        manager.setOnSetFailed(onSetFailed);
+
+        const noSpaceError = new Error(
+          `Error: IO error: ${FILE_ERROR_NO_SPACE} (ChromeMethodBFE: 3::WritableFileAppend::8)`,
+        );
+        mockStoreSet
+          .mockRejectedValueOnce(noSpaceError)
+          .mockRejectedValueOnce(noSpaceError);
+
+        const setPromise = manager.set({ appState: { broken: true } });
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        const [result, setError] = await setPromise;
+
+        expect(result).toBe(false);
+        expect(setError).toBe(noSpaceError);
+        expect(mockedCaptureException).not.toHaveBeenCalled();
+        expect(onSetFailed).toHaveBeenCalledWith(
+          StorageWriteErrorType.FileErrorNoSpace,
+        );
+      });
+
+      it('still reports other failures to Sentry', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+
+        const otherError = new Error('store.set error');
+        mockStoreSet
+          .mockRejectedValueOnce(otherError)
+          .mockRejectedValueOnce(otherError);
+
+        const setPromise = manager.set({ appState: { broken: true } });
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        await setPromise;
+
+        expectPersistenceErrorReport(otherError, 'set-failed');
+      });
+    });
+
     describe('when the browser is shutting down', () => {
       it('does not report the failure or flag a storage write error for the UI', async () => {
         prepareForWriteRetry();
@@ -933,6 +980,79 @@ describe('PersistenceManager', () => {
           corruptionType: StateCorruptionErrorType.InaccessibleDatabase,
         });
       });
+    });
+  });
+
+  describe('getStoredBytes', () => {
+    it('returns exact bytes from the local store when available', async () => {
+      mockStoreGetTotalBytesInUse.mockResolvedValueOnce(1234);
+
+      const result = await manager.getStoredBytes(['FooController', 'meta'], {
+        FooController: { a: 1 },
+        meta: { version: 1 },
+      });
+
+      expect(result).toStrictEqual({
+        bytes: 1234,
+        source: 'storage_get_bytes_in_use',
+      });
+      expect(mockStoreGetTotalBytesInUse).toHaveBeenCalledWith([
+        'FooController',
+        'meta',
+      ]);
+    });
+
+    it('falls back to a JSON length estimate when the local store fails', async () => {
+      mockStoreGetTotalBytesInUse.mockRejectedValueOnce(
+        new Error('getBytesInUse is not available'),
+      );
+      const valuesByKey = {
+        FooController: { a: 1 },
+        meta: { version: 1 },
+      };
+
+      expect(
+        await manager.getStoredBytes(['FooController', 'meta'], valuesByKey),
+      ).toStrictEqual({
+        bytes:
+          JSON.stringify(valuesByKey.FooController).length +
+          JSON.stringify(valuesByKey.meta).length,
+        source: 'json_string_length_estimate',
+      });
+    });
+
+    it('falls back to a JSON length estimate when getBytesInUse is missing', async () => {
+      const storeWithoutBytes = {
+        set: jest.fn(),
+        setKeyValues: jest.fn(),
+        get: jest.fn(),
+        reset: jest.fn(),
+      };
+      const managerWithoutBytes = new PersistenceManager({
+        getPersistenceWriteSampleRate: () => 0,
+        localStore: storeWithoutBytes,
+      });
+      const valuesByKey = {
+        FooController: { hello: 'world' },
+      };
+
+      expect(
+        await managerWithoutBytes.getStoredBytes(
+          ['FooController'],
+          valuesByKey,
+        ),
+      ).toStrictEqual({
+        bytes: JSON.stringify(valuesByKey.FooController).length,
+        source: 'json_string_length_estimate',
+      });
+    });
+
+    it('returns undefined when exact bytes fail and no values are provided', async () => {
+      mockStoreGetTotalBytesInUse.mockRejectedValueOnce(
+        new Error('getBytesInUse is not available'),
+      );
+
+      expect(await manager.getStoredBytes(['FooController'])).toBeUndefined();
     });
   });
 
@@ -1923,6 +2043,55 @@ describe('PersistenceManager', () => {
       expect(retryMap.get('meta')).toEqual({ version: 10 });
       expect(retryMap.get('FooController')).toEqual({ foo: 'bar' });
       /* eslint-enable jest/prefer-strict-equal */
+    });
+
+    describe('when the device is out of disk space', () => {
+      it('does not report to Sentry but still notifies the UI', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+        manager.update('FooController', { foo: 'bar' });
+        const onSetFailed = jest.fn();
+        manager.setOnSetFailed(onSetFailed);
+
+        const noSpaceError = new Error(
+          `Error: IO error: ${FILE_ERROR_NO_SPACE} (ChromeMethodBFE: 3::WritableFileAppend::8)`,
+        );
+        mockStoreSetKeyValues
+          .mockRejectedValueOnce(noSpaceError)
+          .mockRejectedValueOnce(noSpaceError);
+
+        const persistPromise = manager.persist();
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        const [result, persistError] = await persistPromise;
+
+        expect(result).toBe(false);
+        expect(persistError).toBe(noSpaceError);
+        expect(mockedCaptureException).not.toHaveBeenCalled();
+        expect(onSetFailed).toHaveBeenCalledWith(
+          StorageWriteErrorType.FileErrorNoSpace,
+        );
+      });
+
+      it('does not track a recovery after a no-space failure', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+        manager.update('FooController', { foo: 'bar' });
+
+        const noSpaceError = new Error(FILE_ERROR_NO_SPACE);
+        mockStoreSetKeyValues
+          .mockRejectedValueOnce(noSpaceError)
+          .mockRejectedValueOnce(noSpaceError);
+
+        const failedPersistPromise = manager.persist();
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        await failedPersistPromise;
+
+        mockStoreSetKeyValues.mockResolvedValueOnce(undefined);
+        await manager.persist();
+
+        expect(mockedCaptureException).not.toHaveBeenCalled();
+        expect(mockedCaptureMessage).not.toHaveBeenCalled();
+      });
     });
 
     describe('when the browser is shutting down', () => {

@@ -512,13 +512,16 @@ module.exports = defineConfig([
   },
   /**
    * Tailwind CSS
+   *
+   * Applies the full tailwindcss rule set to all UI source that renders
+   * Tailwind classes. Tests, stories and mocks are excluded.
    */
   {
-    files: [
-      'ui/pages/design-system/**/*.{ts,tsx}',
-      // Add your workspace if you'd like to start using tailwind css,
-      // for example:
-      // 'ui/pages/your-page/**/*.{ts,tsx}',
+    files: ['ui/**/*.{js,jsx,ts,tsx}'],
+    ignores: [
+      '**/*.test.{js,jsx,ts,tsx}',
+      '**/*.stories.{js,jsx,ts,tsx}',
+      '**/__mocks__/**/*',
     ],
     plugins: {
       tailwindcss: tailwindCssPlugin,
@@ -535,7 +538,9 @@ module.exports = defineConfig([
     },
     settings: {
       tailwindcss: {
-        callees: ['twMerge'],
+        // Local aliases of the `clsx` helper, plus `twMerge` re-exported by
+        // `@metamask/design-system-react`.
+        callees: ['classnames', 'classNames', 'clsx', 'cn', 'twMerge'],
         config: 'tailwind.config.js',
         classRegex: ['^(class(Name)?)$'],
       },

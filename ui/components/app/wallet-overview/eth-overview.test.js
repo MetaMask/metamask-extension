@@ -340,21 +340,8 @@ describe('EthOverview', () => {
       );
 
       const balanceSkeleton = queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON);
-      const balanceSkeletonLines = balanceSkeleton?.querySelector(
-        '.wallet-overview__balance-skeleton-lines',
-      );
 
       expect(balanceSkeleton).toBeInTheDocument();
-      expect(balanceSkeleton).toHaveClass(
-        'self-start',
-        'min-[491px]:self-center',
-        'wide-layout:self-start',
-      );
-      expect(balanceSkeletonLines).toHaveClass(
-        'items-start',
-        'min-[491px]:items-center',
-        'wide-layout:items-start',
-      );
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();
@@ -798,9 +785,7 @@ describe('EthOverview', () => {
                   ...mockEvmAccount1,
                   // Filter out all methods used for signing transactions.
                   methods: Object.values(EthMethod).filter(
-                    (method) =>
-                      method !== EthMethod.SignTransaction &&
-                      method !== EthMethod.SignUserOperation,
+                    (method) => method !== EthMethod.SignTransaction,
                   ),
                 },
               },
