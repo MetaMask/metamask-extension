@@ -781,6 +781,7 @@ export const ClosePositionModal = ({
           marketPrice: currentPrice,
           vipTier,
           vipDiscount: metamaskFeeRateDiscountPercentage,
+          feeSource: feeResult?.feeSource,
           hlFeeRate: protocolFeeRate,
           inputMethod: inputMethodRef.current,
           ...(effectiveOrderType === 'market'
@@ -901,6 +902,7 @@ export const ClosePositionModal = ({
     formatFiat,
     vipTier,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
     track,
   ]);
 

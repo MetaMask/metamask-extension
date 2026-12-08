@@ -43,7 +43,14 @@ jest.mock('../../../../hooks/perps', () => ({
 
 jest.mock('../../../../hooks/perps/usePerpsAttribution', () => ({
   usePerpsAttribution: () => ({
-    buildTrackingData: (input: Record<string, unknown>) => input,
+    buildTrackingData: ({
+      feeSource,
+      vipDiscount,
+      ...input
+    }: Record<string, unknown>) =>
+      feeSource === 'subscription' || feeSource === 'grant'
+        ? input
+        : { ...input, ...(vipDiscount === undefined ? {} : { vipDiscount }) },
   }),
 }));
 
@@ -630,6 +637,40 @@ describe('ReversePositionModal', () => {
           ],
         );
       });
+    });
+
+    it('omits vipDiscount when the discount source is a subscription', async () => {
+      mockUseVipTier.mockReturnValue(2);
+      mockUsePerpsOrderFees.mockReturnValue({
+        feeRate: 0.0001,
+        protocolFeeRate: 0.00005,
+        undiscountedFeeRate: 0.0002,
+        isLoading: false,
+        hasError: false,
+        metamaskFeeRateDiscountPercentage: 50,
+        feeResult: { feeSource: 'subscription' },
+      });
+
+      renderWithProvider(<ReversePositionModal {...defaultProps} />, mockStore);
+
+      fireEvent.click(screen.getByTestId('perps-reverse-position-modal-save'));
+
+      await waitFor(() => {
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsFlipPosition',
+          [
+            expect.objectContaining({
+              trackingData: expect.objectContaining({
+                vipTier: 2,
+              }),
+            }),
+          ],
+        );
+      });
+      const trackingData = mockSubmitRequestToBackground.mock.calls[0][1][0]
+        .trackingData as Record<string, unknown>;
+      expect(trackingData).not.toHaveProperty('vipDiscount');
+      expect(trackingData).not.toHaveProperty('feeSource');
     });
 
     it('calls flip with short position when reversing a short', async () => {
