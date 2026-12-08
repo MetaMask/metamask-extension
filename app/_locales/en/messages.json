@@ -1291,7 +1291,7 @@
     "message": "Create post-quantum account"
   },
   "addPQAccountDescription": {
-    "message": "Experimental frame account (EIP-8141)"
+    "message": "Experimental (EIP-8141)"
   },
   "addRpcUrl": {
     "message": "Add RPC URL"

@@ -341,6 +341,7 @@ export const ChooseNewWalletTypePage = () => {
                   variant={TextVariant.BodyMd}
                   fontWeight={FontWeight.Medium}
                   color={TextColor.TextDefault}
+                  data-testid={`choose-wallet-type-${option.id}-title`}
                 >
                   {t(option.titleKey)}
                 </Text>
@@ -352,7 +353,7 @@ export const ChooseNewWalletTypePage = () => {
                     {t(option.descriptionKey)}
                   </Text>
                 )}
-                {option.children}
+                {option.children && <Box marginTop={3}>{option.children}</Box>}
               </Box>
               <Icon
                 name={IconName.ArrowRight}

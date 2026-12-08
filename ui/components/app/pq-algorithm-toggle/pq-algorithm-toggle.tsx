@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Box,
   BoxFlexDirection,
+  ButtonBaseSize,
   ButtonFilter,
   Text,
   TextColor,
@@ -52,10 +53,12 @@ export function PQAlgorithmToggle({
 
   return (
     <Box flexDirection={BoxFlexDirection.Column} gap={2}>
-      <Box flexDirection={BoxFlexDirection.Row} gap={2}>
+      <Box flexDirection={BoxFlexDirection.Row} gap={2} className="flex-wrap">
         {PQ_ALGORITHM_OPTIONS.map((option) => (
           <ButtonFilter
             key={option.keyringType}
+            className="whitespace-nowrap px-3"
+            size={ButtonBaseSize.Sm}
             data-testid={`pq-algorithm-${option.testId}`}
             isActive={selectedKeyringType === option.keyringType}
             isDisabled={Boolean(pendingKeyringType)}
