@@ -2,6 +2,7 @@ import {
   PAYMENT_TYPES,
   PaymentType,
   PRODUCT_TYPES,
+  ProductType,
   RECURRING_INTERVALS,
   RecurringInterval,
   Subscription,
@@ -17,29 +18,43 @@ import { DAY } from '../../constants/time';
 
 const SUBSCRIPTION_ENDING_SOON_DAYS = DAY;
 
-export function getShieldSubscription(
-  subscriptions: Subscription | Subscription[],
+function getSubscriptionByProduct(
+  subscriptions: Subscription | Subscription[] | undefined,
+  productType: ProductType,
 ): Subscription | undefined {
-  let shieldSubscription: Subscription | undefined;
-  if (Array.isArray(subscriptions)) {
-    shieldSubscription = subscriptions.find((subscription) =>
-      subscription.products.some(
-        (product) => product.name === PRODUCT_TYPES.SHIELD,
-      ),
-    );
-  } else {
-    const isShieldSubscription = subscriptions?.products?.some(
-      (product) => product.name === PRODUCT_TYPES.SHIELD,
-    );
-    if (isShieldSubscription) {
-      shieldSubscription = subscriptions;
-    }
+  if (!subscriptions) {
+    return undefined;
   }
-  return shieldSubscription;
+
+  if (Array.isArray(subscriptions)) {
+    return subscriptions.find((subscription) =>
+      subscription.products.some((product) => product.name === productType),
+    );
+  }
+
+  const hasProduct = subscriptions.products?.some(
+    (product) => product.name === productType,
+  );
+  return hasProduct ? subscriptions : undefined;
+}
+
+export function getShieldSubscription(
+  subscriptions: Subscription | Subscription[] | undefined,
+): Subscription | undefined {
+  return getSubscriptionByProduct(subscriptions, PRODUCT_TYPES.SHIELD);
+}
+
+export function getMoneyAccountPlusSubscription(
+  subscriptions: Subscription | Subscription[] | undefined,
+): Subscription | undefined {
+  return getSubscriptionByProduct(
+    subscriptions,
+    PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+  );
 }
 
 export function getIsShieldSubscriptionActive(
-  subscriptions: Subscription | Subscription[],
+  subscriptions: Subscription | Subscription[] | undefined,
 ): boolean {
   // check the feature flag first
   if (!getIsMetaMaskShieldFeatureEnabled()) {
@@ -53,6 +68,31 @@ export function getIsShieldSubscriptionActive(
   }
 
   return ActiveSubscriptionStatuses.includes(shieldSubscription.status);
+}
+
+export function getIsMoneyAccountPlusSubscriptionActive(
+  subscriptions: Subscription | Subscription[] | undefined,
+): boolean {
+  if (!getIsMetaMaskShieldFeatureEnabled()) {
+    return false;
+  }
+
+  const plusSubscription = getMoneyAccountPlusSubscription(subscriptions);
+
+  if (!plusSubscription) {
+    return false;
+  }
+
+  return ActiveSubscriptionStatuses.includes(plusSubscription.status);
+}
+
+export function getIsCoverageSubscriptionActive(
+  subscriptions: Subscription | Subscription[] | undefined,
+): boolean {
+  return (
+    getIsShieldSubscriptionActive(subscriptions) ||
+    getIsMoneyAccountPlusSubscriptionActive(subscriptions)
+  );
 }
 
 export function getIsShieldSubscriptionPaused(

@@ -184,7 +184,7 @@ import { toChecksumHexAddress } from '../../shared/lib/hexstring-utils';
 import {
   getShieldGatewayConfig,
   updatePreferencesAndMetricsForShieldSubscription,
-  getIsShieldSubscriptionActive,
+  getIsCoverageSubscriptionActive,
 } from '../../shared/lib/shield';
 import {
   getAccountTrackerControllerAccountsByChainId,
@@ -854,11 +854,11 @@ export default class MetamaskController extends EventEmitter {
           return;
         }
 
-        // check if the shield subscription is active after the state change
-        const hasActiveShieldSubscription = getIsShieldSubscriptionActive(
+        // check if a coverage subscription (Shield or Money Account Plus) is active after the state change
+        const hasActiveCoverageSubscription = getIsCoverageSubscriptionActive(
           state.subscriptions,
         );
-        if (hasActiveShieldSubscription) {
+        if (hasActiveCoverageSubscription) {
           // fetch claims configurations when shield subscription is active
           this.claimsController.fetchClaimsConfigurations().catch((err) => {
             log.error('Error fetching claims configurations', err);

@@ -299,7 +299,7 @@ import {
 } from '../lib/util';
 import { getIsSeedlessOnboardingFeatureEnabled } from '../../../shared/lib/environment';
 import type { ExternalServicesOwnedPreference } from '../../../shared/lib/basic-functionality-consolidation';
-import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
+import { getIsCoverageSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
 import { getAllEnabledNetworkClientIds } from '../../../shared/lib/network.utils';
 import { getTokensControllerAllTokens } from '../../../shared/lib/selectors/assets-migration';
 import { toAssetId } from '../../../shared/lib/asset-utils';
@@ -3234,20 +3234,20 @@ export class LegacyBackgroundApiService {
     const subscriptionState = this.#messenger.call(
       'SubscriptionController:getState',
     );
-    const hasActiveShieldSubscription = getIsShieldSubscriptionActive(
+    const hasActiveCoverageSubscription = getIsCoverageSubscriptionActive(
       subscriptionState.subscriptions,
     );
 
     if (useExternal) {
       this.#messenger.call('GasFeeController:enableNonRPCGasFeeApis');
-      if (hasActiveShieldSubscription) {
+      if (hasActiveCoverageSubscription) {
         this.#messenger.call('ShieldController:start');
       }
     } else {
       this.#messenger.call('GasFeeController:disableNonRPCGasFeeApis');
       // stop polling for the subscriptions if external services are disabled
       this.#messenger.call('SubscriptionController:stopAllPolling');
-      if (hasActiveShieldSubscription) {
+      if (hasActiveCoverageSubscription) {
         this.#messenger.call('ShieldController:stop');
       }
     }
