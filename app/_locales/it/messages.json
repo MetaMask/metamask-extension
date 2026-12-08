@@ -26,9 +26,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Scansiona Codice QR"
   },
-  "about": {
-    "message": "Informazioni"
-  },
   "accessingYourCamera": {
     "message": "Accesso alla fotocamera..."
   },
@@ -145,9 +142,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Timer di logout automatico (minuti)"
-  },
-  "average": {
-    "message": "Media"
   },
   "back": {
     "message": "Indietro"

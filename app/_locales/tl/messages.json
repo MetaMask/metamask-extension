@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Ipakita ang 1 account"
   },
-  "about": {
-    "message": "Tungkol Dito"
-  },
   "aboutMetaMask": {
     "message": "Tungkol sa MetaMask"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "available"
-  },
-  "average": {
-    "message": "Average"
   },
   "back": {
     "message": "Bumalik"
@@ -8838,10 +8832,6 @@
   "personalAddressDetected": {
     "message": "Natukoy ang personal na address. Ilagay ang address ng kontrata ng token."
   },
-  "pin": {
-    "message": "I-pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "I-pin ang extension ng MetaMask"
   },
@@ -10292,9 +10282,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Piliin ang asset na tatanggapin"
-  },
-  "sendSelectSendAsset": {
-    "message": "Piliin ang asset na ipapadala"
   },
   "sendToPerps": {
     "message": "Ipadala sa Perps"
