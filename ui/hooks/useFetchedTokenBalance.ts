@@ -25,17 +25,22 @@ type UseFetchedTokenBalanceOptions = {
  * decimals reported by the token contract.
  * @param options.chainId - The chain the token lives on. Defaults to the
  * selected network.
- * @returns The formatted balance, or `undefined` while loading or on failure.
+ * @returns The formatted `balance` (`undefined` while loading or on failure)
+ * and whether the fetch failed (`error`).
  */
 export function useFetchedTokenBalance({
   address,
   decimals,
   chainId,
-}: UseFetchedTokenBalanceOptions): string | undefined {
+}: UseFetchedTokenBalanceOptions): {
+  balance: string | undefined;
+  error: boolean;
+} {
   const userAddress = useSelector(getSelectedInternalAccount)?.address;
-  const [balance, setBalance] = useState<{
+  const [result, setResult] = useState<{
     key: string;
-    value: string;
+    value?: string;
+    error?: boolean;
   }>();
 
   const key = `${chainId ?? ''}:${address}:${userAddress ?? ''}`;
@@ -58,7 +63,12 @@ export function useFetchedTokenBalance({
             )
           : await getTokenStandardAndDetails(address, userAddress);
 
-        if (cancelled || details?.balance === undefined) {
+        if (cancelled) {
+          return;
+        }
+
+        if (details?.balance === undefined) {
+          setResult({ key, error: true });
           return;
         }
 
@@ -68,12 +78,14 @@ export function useFetchedTokenBalance({
             ? undefined
             : Number(details.decimals));
 
-        setBalance({
+        setResult({
           key,
           value: stringifyBalance(String(details.balance), tokenDecimals),
         });
       } catch {
-        // Leave the balance undefined; the caller renders an empty value.
+        if (!cancelled) {
+          setResult({ key, error: true });
+        }
       }
     };
 
@@ -84,5 +96,6 @@ export function useFetchedTokenBalance({
     };
   }, [address, chainId, decimals, key, userAddress]);
 
-  return balance?.key === key ? balance.value : undefined;
+  const current = result?.key === key ? result : undefined;
+  return { balance: current?.value, error: current?.error ?? false };
 }

@@ -1927,6 +1927,9 @@
   "balanceOutdated": {
     "message": "Balance may be outdated"
   },
+  "balanceUnavailable": {
+    "message": "Balance unavailable"
+  },
   "baseFee": {
     "message": "Base fee"
   },

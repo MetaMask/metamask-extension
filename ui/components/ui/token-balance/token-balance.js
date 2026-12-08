@@ -4,6 +4,7 @@ import CurrencyDisplay from '../currency-display';
 import { useFetchedTokenBalance } from '../../../hooks/useFetchedTokenBalance';
 import { useTokenFiatAmount } from '../../../hooks/useTokenFiatAmount';
 import { Text } from '../../component-library';
+import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   FontWeight,
   TextVariant,
@@ -15,7 +16,8 @@ export default function TokenBalance({
   showFiat,
   ...restProps
 }) {
-  const string = useFetchedTokenBalance({
+  const t = useI18nContext();
+  const { balance: string, error } = useFetchedTokenBalance({
     address: token.address,
     decimals: token.decimals,
     chainId: token.chainId ?? null,
@@ -29,6 +31,13 @@ export default function TokenBalance({
     return (
       <Text fontWeight={FontWeight.Medium} variant={TextVariant.bodyMd}>
         {formattedFiat}
+      </Text>
+    );
+  }
+  if (error) {
+    return (
+      <Text variant={TextVariant.bodyMd} className={className}>
+        {t('balanceUnavailable')}
       </Text>
     );
   }

@@ -30,8 +30,8 @@ describe('useFetchedTokenBalance', () => {
       mockState,
     );
 
-    expect(result.current).toBeUndefined();
-    await waitFor(() => expect(result.current).toBe('1.5'));
+    expect(result.current).toStrictEqual({ balance: undefined, error: false });
+    await waitFor(() => expect(result.current.balance).toBe('1.5'));
     expect(getTokenStandardAndDetailsByChain).not.toHaveBeenCalled();
   });
 
@@ -45,7 +45,7 @@ describe('useFetchedTokenBalance', () => {
       mockState,
     );
 
-    await waitFor(() => expect(result.current).toBe('10'));
+    await waitFor(() => expect(result.current.balance).toBe('10'));
     expect(getTokenStandardAndDetailsByChain).toHaveBeenCalledWith(
       TOKEN_ADDRESS,
       expect.any(String),
@@ -54,7 +54,7 @@ describe('useFetchedTokenBalance', () => {
     );
   });
 
-  it('returns undefined when the request fails', async () => {
+  it('returns an error when the request fails', async () => {
     jest
       .mocked(getTokenStandardAndDetails)
       .mockRejectedValue(new Error('rpc down'));
@@ -64,7 +64,7 @@ describe('useFetchedTokenBalance', () => {
       mockState,
     );
 
-    await waitFor(() => expect(getTokenStandardAndDetails).toHaveBeenCalled());
-    expect(result.current).toBeUndefined();
+    await waitFor(() => expect(result.current.error).toBe(true));
+    expect(result.current.balance).toBeUndefined();
   });
 });
