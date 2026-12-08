@@ -218,7 +218,7 @@ const AccountListItem = ({
         <Box className="me-2 mt-1">{startAccessory}</Box>
       ) : null}
 
-      <Box className="flex w-full gap-2 items-center">
+      <Box className="flex w-full items-center gap-2">
         <Box className="flex sm:hidden" data-testid="account-list-item-badge">
           <ConnectedStatus
             address={account.address}
@@ -237,7 +237,7 @@ const AccountListItem = ({
           <Box flexDirection={BoxFlexDirection.Column} className="flex">
             <Box className="flex" justifyContent={BoxJustifyContent.Between}>
               <Box
-                className="multichain-account-list-item__account-name flex me-2"
+                className="multichain-account-list-item__account-name me-2 flex"
                 alignItems={BoxAlignItems.Center}
                 gap={2}
               >
@@ -260,7 +260,7 @@ const AccountListItem = ({
                   asChild
                   variant={TextVariant.BodyMd}
                   fontWeight={FontWeight.Medium}
-                  className="multichain-account-list-item__account-name__button p-0 bg-transparent w-full text-left"
+                  className="multichain-account-list-item__account-name__button w-full bg-transparent p-0 text-left"
                   ellipsis
                 >
                   <button

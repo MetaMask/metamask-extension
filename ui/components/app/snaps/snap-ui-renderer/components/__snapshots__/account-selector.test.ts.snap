@@ -28,7 +28,7 @@ exports[`SnapUIAccountSelector renders an account selector 1`] = `
                 data-testid="account-item"
               >
                 <div
-                  class="flex w-full gap-2 items-center"
+                  class="flex w-full items-center gap-2"
                 >
                   <div
                     class="flex sm:hidden"
@@ -147,10 +147,10 @@ exports[`SnapUIAccountSelector renders an account selector 1`] = `
                         class="justify-between flex"
                       >
                         <div
-                          class="gap-2 items-center multichain-account-list-item__account-name flex me-2"
+                          class="gap-2 items-center multichain-account-list-item__account-name me-2 flex"
                         >
                           <button
-                            class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-list-item__account-name__button p-0 bg-transparent w-full text-left"
+                            class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-list-item__account-name__button w-full bg-transparent p-0 text-left"
                             type="button"
                           >
                             Account 1
@@ -347,7 +347,7 @@ exports[`SnapUIAccountSelector renders inside a field 1`] = `
                 data-testid="account-item"
               >
                 <div
-                  class="flex w-full gap-2 items-center"
+                  class="flex w-full items-center gap-2"
                 >
                   <div
                     class="flex sm:hidden"
@@ -466,10 +466,10 @@ exports[`SnapUIAccountSelector renders inside a field 1`] = `
                         class="justify-between flex"
                       >
                         <div
-                          class="gap-2 items-center multichain-account-list-item__account-name flex me-2"
+                          class="gap-2 items-center multichain-account-list-item__account-name me-2 flex"
                         >
                           <button
-                            class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-list-item__account-name__button p-0 bg-transparent w-full text-left"
+                            class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-list-item__account-name__button w-full bg-transparent p-0 text-left"
                             type="button"
                           >
                             Account 1
