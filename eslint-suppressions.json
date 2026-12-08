@@ -4219,6 +4219,11 @@
       "count": 4
     }
   },
+  "ui/pages/perps/perps-order-entry-page.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
   "ui/pages/perps/perps-withdraw-page.tsx": {
     "tailwindcss/classnames-order": {
       "count": 2
