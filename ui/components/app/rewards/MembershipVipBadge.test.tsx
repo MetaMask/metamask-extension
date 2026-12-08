@@ -100,7 +100,7 @@ describe('MembershipVipBadge', () => {
     });
   });
 
-  it('renders the member badge instead of the vip badge when hasProEntitlement is true', async () => {
+  it('renders the member badge without fetching vip tier when hasProEntitlement is true', async () => {
     mockGetVipTierForAccount.mockResolvedValueOnce(2);
 
     renderWithProvider(
@@ -114,6 +114,7 @@ describe('MembershipVipBadge', () => {
       );
     });
     expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
+    expect(mockGetVipTierForAccount).not.toHaveBeenCalled();
   });
 
   it('renders the membership fox as a centred 14px decorative icon', async () => {

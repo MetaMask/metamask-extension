@@ -26,31 +26,31 @@ type MembershipVipBadgeProps = {
   hasProEntitlement?: boolean;
 };
 
-export const MembershipVipBadge = ({
-  hasProEntitlement = false,
-}: MembershipVipBadgeProps) => {
+const MemberBadge = () => {
+  const t = useI18nContext();
+
+  return (
+    <RewardsDiscountBadge
+      testId="rewards-member-badge"
+      startIcon={
+        <img
+          src="./images/membership-fox.png"
+          alt=""
+          className="shrink-0 self-center object-contain"
+          style={{ width: 14, height: 14 }}
+        />
+      }
+      label={t('membershipMemberBadge')}
+      borderClassName={MEMBER_BORDER_CLASS_NAME}
+      surfaceClassName={MEMBER_SURFACE_CLASS_NAME}
+      labelClassName={MEMBER_LABEL_CLASS_NAME}
+    />
+  );
+};
+
+const VipBadge = () => {
   const t = useI18nContext();
   const vipTier = useVipTier();
-
-  if (hasProEntitlement) {
-    return (
-      <RewardsDiscountBadge
-        testId="rewards-member-badge"
-        startIcon={
-          <img
-            src="./images/membership-fox.png"
-            alt=""
-            className="shrink-0 self-center object-contain"
-            style={{ width: 14, height: 14 }}
-          />
-        }
-        label={t('membershipMemberBadge')}
-        borderClassName={MEMBER_BORDER_CLASS_NAME}
-        surfaceClassName={MEMBER_SURFACE_CLASS_NAME}
-        labelClassName={MEMBER_LABEL_CLASS_NAME}
-      />
-    );
-  }
 
   if (!vipTier) {
     return null;
@@ -63,4 +63,14 @@ export const MembershipVipBadge = ({
       label={t('vip', [vipTier])}
     />
   );
+};
+
+export const MembershipVipBadge = ({
+  hasProEntitlement = false,
+}: MembershipVipBadgeProps) => {
+  if (hasProEntitlement) {
+    return <MemberBadge />;
+  }
+
+  return <VipBadge />;
 };
