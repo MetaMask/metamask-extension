@@ -1,6 +1,6 @@
 import { PRIVACY_POLICY_DATE } from '../../../helpers/constants/privacy-policy';
 import { MetaMaskReduxState } from '../../../store/store';
-import { StorageWriteErrorType } from '../../../../shared/constants/app-state';
+import { StorageWriteErrorType } from '../../../../shared/constants/errors';
 import { getIsPrivacyToastRecent } from './utils';
 
 type State = {

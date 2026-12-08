@@ -11,6 +11,7 @@ import { KNOWN_PUBLIC_KEY_ADDRESSES } from '../../../../stub/keyring-bridge';
 import {
   getLedgerSwapFixtures,
   LEDGER_SWAP_EXPECTED_FIAT_BALANCE,
+  LEDGER_SWAP_MAINNET_ETH,
   LEDGER_SWAP_MAINNET_ETH_WEI,
 } from './fixtures';
 
@@ -36,11 +37,12 @@ describe('Ledger Swap', function (this: Suite) {
         );
 
         const swapPage = new SwapPage(driver);
+        await swapPage.checkSourceBalance(`${LEDGER_SWAP_MAINNET_ETH} ETH`);
         await enterBridgeQuote(driver, {
           amount: '2',
           tokenTo: 'DAI',
         });
-        await swapPage.waitForQuote();
+        await swapPage.waitForSwapQuoteEnabled();
         // Plain submit: the signing page appears immediately, so any wait for a
         // confirmation modal here would miss it.
         await swapPage.submitQuote();

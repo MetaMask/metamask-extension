@@ -124,7 +124,12 @@ const SyncAccountsSettings = () => {
     switch (effectivePhase) {
       case QR_SYNC_PHASES.IDLE:
       case QR_SYNC_PHASES.DISPLAYING_QR:
-        return <QrCodeScan onRestart={handleRetry} />;
+        return (
+          <QrCodeScan
+            onRestart={handleRetry}
+            onRefreshExpired={createQrSyncSession}
+          />
+        );
       case QR_SYNC_PHASES.AWAITING_OTP_INPUT:
         return <EnterVerificationCode onRestart={handleRetry} />;
       case QR_SYNC_PHASES.AWAITING_SYNC_OFFER:

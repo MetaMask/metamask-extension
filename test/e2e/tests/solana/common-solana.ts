@@ -239,6 +239,8 @@ export const USD_BALANCE = SOL_BALANCE * SOL_TO_USD_RATE;
 
 export const LAMPORTS_PER_SOL = 1_000_000_000;
 
+export const SOL_SPOT_PRICE_USD = 112.87;
+
 export const commonSolanaAddress =
   '3xTPAZxmpwd8GrNEKApaTw6VH4jqJ31WFXUvQzgwhR7c'; // Disclaimer: This account is intended solely for testing purposes. Do not use or trade any tokens associated with this account in production or live environments.
 
@@ -335,6 +337,7 @@ export async function mockPriceApiSpotPriceSolanaUsdc(mockServer: Mockttp) {
   const response = await readResponseJsonFile('priceApiSpotSolanaUsdc.json');
   return await priceV3Spot
     .rule(mockServer)
+    .always()
     .withQuery({
       assetIds:
         'solana%35eykt4UsFv8P8NJdTREpY1vzqKqZKvdp%2token%3EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
@@ -351,6 +354,7 @@ export async function mockPriceApiSpotPriceSolanaUsdc(mockServer: Mockttp) {
 export async function mockPriceApiNative(mockServer: Mockttp) {
   return await priceV3Spot
     .rule(mockServer)
+    .always()
     .withQuery({
       assetIds: 'eip155:1/slip44:60',
     })
@@ -394,7 +398,7 @@ export async function mockPriceApiSpotPrice(mockServer: Mockttp) {
         json: {
           'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501': {
             id: 'solana',
-            price: 112.87,
+            price: SOL_SPOT_PRICE_USD,
             marketCap: 58245152246,
             allTimeHigh: 293.31,
             allTimeLow: 0.500801,
@@ -517,9 +521,12 @@ export async function mockTokenApiMainnetTest(mockServer: Mockttp) {
       },
     ],
   };
-  return await tokensV3Assets.rule(mockServer).thenCallback(() => {
-    return response;
-  });
+  return await tokensV3Assets
+    .rule(mockServer)
+    .always()
+    .thenCallback(() => {
+      return response;
+    });
 }
 
 export async function mockTokenApiMainnet(mockServer: Mockttp) {
@@ -542,9 +549,12 @@ export async function mockTokenApiMainnet(mockServer: Mockttp) {
       },
     ],
   };
-  return await tokensV3Assets.rule(mockServer).thenCallback(() => {
-    return response;
-  });
+  return await tokensV3Assets
+    .rule(mockServer)
+    .always()
+    .thenCallback(() => {
+      return response;
+    });
 }
 
 export async function mockMultiCoinPrice(mockServer: Mockttp) {

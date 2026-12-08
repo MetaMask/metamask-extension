@@ -92,10 +92,10 @@ const ZERO_FIAT_BALANCE_DELAY_MS = 1500;
 
 const BalanceOverviewSkeleton = () => (
   <Box
-    className="wallet-overview__balance-skeleton flex w-full max-w-[400px] items-center self-start min-[491px]:self-center wide-layout:self-start"
+    className="wallet-overview__balance-skeleton flex w-full self-start"
     data-testid="coin-overview-balance-skeleton"
   >
-    <Box className="wallet-overview__balance-skeleton-lines flex w-full flex-col items-start min-[491px]:items-center wide-layout:items-start">
+    <Box className="wallet-overview__balance-skeleton-lines flex w-full flex-col items-start">
       <Box className="flex h-14 items-center md:h-[75px]">
         <Skeleton className="h-14 w-[7rem] rounded-lg md:h-[75px]" />
       </Box>
@@ -434,12 +434,7 @@ const CoinOverviewContent = ({
       title={t('balanceOutdated')}
       disabled={!balanceIsCached}
     >
-      <div
-        className={classnames(
-          `${classPrefix}-overview__balance max-[490px]:items-start`,
-          isWideLayout ? 'items-start' : 'items-center',
-        )}
-      >
+      <div className={`${classPrefix}-overview__balance items-start`}>
         <div className={`${classPrefix}-overview__primary-container`}>
           {balanceSection}
           {balanceIsCached && !shouldShowBalanceEmptyState && (
@@ -456,10 +451,7 @@ const CoinOverviewContent = ({
   } else if (shouldShowBalanceEmptyState) {
     balanceContent = (
       <BalanceEmptyState
-        className={classnames('w-full max-w-[460px]', {
-          'self-center': !isWideLayout,
-          'self-start max-w-none': isWideLayout,
-        })}
+        className="w-full"
         data-testid="coin-overview-balance-empty-state"
         onClickReceive={handleReceiveOnClick}
       />

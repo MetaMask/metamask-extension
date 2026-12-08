@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "1 अकाउंट दिखाएं"
   },
-  "about": {
-    "message": "बारे में"
-  },
   "aboutMetaMask": {
     "message": "MetaMask के बारे में"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "उपलब्ध"
-  },
-  "average": {
-    "message": "औसत"
   },
   "back": {
     "message": "वापस जाएं"
@@ -8838,10 +8832,6 @@
   "personalAddressDetected": {
     "message": "व्यक्तिगत एड्रेस का एड्रेस चला। टोकन कॉन्ट्रैक्ट एड्रेस डालें।"
   },
-  "pin": {
-    "message": "पिन",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "MetaMask एक्सटेंशन पिन करें"
   },
@@ -10292,9 +10282,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "प्राप्त करने के लिए एसेट को चुनें"
-  },
-  "sendSelectSendAsset": {
-    "message": "भेजने के लिए एसेट को चुनें"
   },
   "sendToPerps": {
     "message": "पर्प्स को भेजें"
