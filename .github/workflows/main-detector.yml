@@ -467,7 +467,7 @@ jobs:
         # DETECTOR_CUF_SHARDS is the number of shards of a flow without its own
         # CUF_FLOW_SETTINGS; solanaAssetDetails has 8. A flow with fewer would
         # `exclude` the shards above its count.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

@@ -81,6 +81,34 @@ async function buildFixtures() {
   return builder.build();
 }
 
+/**
+ * Diagnostic: when the mock server saw each price request, in ms from `since`.
+ *
+ * @param endpoints - The mocked endpoints of the run.
+ * @param since - Epoch ms to measure from.
+ */
+async function logPriceRequests(endpoints: MockedEndpoint[], since: number) {
+  for (const endpoint of endpoints) {
+    const seen = await (
+      endpoint as unknown as {
+        getSeenRequests: () => Promise<
+          { url: string; timingEvents?: { startTime: number } }[]
+        >;
+      }
+    ).getSeenRequests();
+    for (const request of seen) {
+      if (/spot-prices|historical-prices/u.test(request.url)) {
+        console.log(
+          `PRICEDIAG ${JSON.stringify({
+            url: request.url.slice(0, 150),
+            startMs: Math.round((request.timingEvents?.startTime ?? NaN) - since),
+          })}`,
+        );
+      }
+    }
+  }
+}
+
 export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
   const steps: LongTaskStepResult[] = [];
   const traceTimers: TimerResult[] = [];
@@ -90,7 +118,9 @@ export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResu
     await withFixtures(
       {
         title: testTitle,
-        fixtures: await buildFixtures(),
+        fixtures: (await generateWalletState(WITH_STATE_POWER_USER, true))
+          .withEnabledNetworks(ALL_POPULAR_NETWORKS)
+          .build(),
         manifestFlags: {
           testing: {
             infuraProjectId: process.env.INFURA_PROJECT_ID,
@@ -117,6 +147,7 @@ export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResu
         await tokensTab.checkTokenListIsDisplayed();
 
         // Measure: Asset click to the price chart's data.
+        const diagSince = Date.now();
         inPageTimers.push(
           ...(await measureAssetClickToPriceChart(
             driver,
@@ -125,6 +156,8 @@ export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResu
             steps,
           )),
         );
+
+        await logPriceRequests(mockedEndpoint, diagSince);
 
         // `Asset Details` ends at the asset page's mount, before the chart data
         // where `assetClickToPriceChart` ends, so it is reported under its own
