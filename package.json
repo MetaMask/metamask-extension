@@ -19,6 +19,12 @@
   "workspaces": [
     "test/fakes/*"
   ],
+  "previewBuilds": {
+    "@metamask/network-controller": {
+      "type": "non-breaking",
+      "previewVersion": "38.0.1-preview-73cb6043f"
+    }
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/MetaMask/metamask-extension.git"
