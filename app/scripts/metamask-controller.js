@@ -336,7 +336,10 @@ import { isRelaySupported } from './lib/transaction/transaction-relay';
 import { AccountTreeControllerInit } from './messenger-client-init/accounts/account-tree-controller-init';
 import { MultichainAccountServiceInit } from './messenger-client-init/multichain/multichain-account-service-init';
 import { SnapAccountServiceInit } from './messenger-client-init/accounts/snap-account-service-init';
-import { OAuthServiceInit } from './messenger-client-init/seedless-onboarding';
+import {
+  OAuthServiceInit,
+  SeedlessOnboardingServiceInit,
+} from './messenger-client-init/seedless-onboarding';
 import { getSendBundleSupportedChains } from './lib/transaction/sentinel-api';
 import { GatorPermissionsControllerInit } from './messenger-client-init/gator-permissions/gator-permissions-controller-init';
 import { registerLinkedSocialLoginProfileSync } from './lib/sync-linked-social-login-profile';
@@ -633,6 +636,9 @@ export default class MetamaskController extends EventEmitter {
       MoneyAccountLifecycleController: MoneyAccountLifecycleControllerInit,
       MoneyAccountUpgradeController: MoneyAccountUpgradeControllerInit,
       AssetsController: AssetsControllerInit,
+      // Must be init before `LegacyBackgroundApiService`, which shares its
+      // Seedless operation lock.
+      SeedlessOnboardingService: SeedlessOnboardingServiceInit,
       LegacyBackgroundApiService: LegacyBackgroundApiServiceInit,
     };
 
@@ -969,21 +975,6 @@ export default class MetamaskController extends EventEmitter {
 
           this.postOnboardingInitialization();
           this.triggerNetworkrequests();
-
-          // Re-resolve after sync and discovery. The account captured above
-          // can be missing until those steps create one. getSelectedAccount
-          // returns the last selected EVM account.
-          const accountToRefresh = this.accountsController.getSelectedAccount();
-          if (accountToRefresh?.address && this.assetsController) {
-            await this.assetsController
-              .getAssets([accountToRefresh], {
-                assetTypes: ['token', 'metadata'],
-                forceUpdate: true,
-              })
-              .catch((err) => {
-                log.error('Error refreshing assets after onboarding', { err });
-              });
-          }
         }
       }, this.onboardingController.state),
     );

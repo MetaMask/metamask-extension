@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Сканиране на QR код"
   },
-  "about": {
-    "message": "Информация"
-  },
   "accessingYourCamera": {
     "message": "Достъп до вашата камера ..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Таймер за автоматично излизане (минути)"
-  },
-  "average": {
-    "message": "Средно аритметично"
   },
   "back": {
     "message": "Назад"

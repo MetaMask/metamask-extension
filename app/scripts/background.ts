@@ -59,6 +59,10 @@ import {
   METHOD_DISPLAY_STATE_CORRUPTION_ERROR,
   isStateCorruptionErrorType,
 } from '../../shared/constants/critical-error';
+import {
+  FILE_ERROR_NO_SPACE,
+  StorageWriteErrorType,
+} from '../../shared/constants/errors';
 import { hasAnalyticsConsent } from '../../shared/lib/analytics';
 import {
   createEvent,
@@ -117,6 +121,7 @@ import {
 import { ExtensionLazyListener } from './lib/extension-lazy-listener/extension-lazy-listener';
 import { DeepLinkRouter } from './lib/deep-links/deep-link-router';
 import { getRequestSafeReload } from './lib/safe-reload';
+import { reloadOnMissingBuildFile } from './lib/reload-on-missing-build-file';
 import {
   readCriticalErrorRepairSession,
   clearCriticalErrorRepairSession,
@@ -798,9 +803,18 @@ export function setupController(
 
   const metamaskController = controller;
 
-  // Wire up the callback to notify the UI when set operations fail
+  // Wire up the callback to notify the UI when set operations fail.
+  // Missing disk space is expected and is not reported to Sentry, so track
+  // it as an analytics error instead.
   persistenceManager.setOnSetFailed((errorType) => {
     metamaskController.appStateController.setStorageWriteErrorType(errorType);
+
+    if (errorType === StorageWriteErrorType.FileErrorNoSpace) {
+      metamaskController.analyticsController.trackErrorAsAnalytics(
+        FILE_ERROR_NO_SPACE,
+        { source: 'persistence-write-failed' },
+      );
+    }
   });
 
   wireStatePersistence({
@@ -1273,6 +1287,15 @@ async function initBackground(backup: Backup | null) {
  */
 async function initOrRestoreBackground() {
   if (process.env.SKIP_BACKGROUND_INITIALIZATION) {
+    return;
+  }
+
+  // SWC inlines the version into `build-version.ts`, and webpack emits this as a content-hashed asset.
+  const buildProbeUrl = new URL(
+    './constants/build-version.ts',
+    import.meta.url,
+  );
+  if (await reloadOnMissingBuildFile(buildProbeUrl, requestSafeReload)) {
     return;
   }
 

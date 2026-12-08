@@ -6,7 +6,7 @@
  * Solana/Agave release and exposes the validator binary spawned here.
  */
 import { spawn, type ChildProcess } from 'child_process';
-import { mkdtemp, rm } from 'fs/promises';
+import { mkdtemp, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { installSolanaTestValidator } from '@metamask/solana-test-validator-up';
@@ -22,10 +22,43 @@ export const SOLANA_LOCAL_NODE_HOST = '127.0.0.1';
 export const SOLANA_LOCAL_NODE_RPC_PORT = 8899;
 export const SOLANA_LOCAL_NODE_URL = `http://${SOLANA_LOCAL_NODE_HOST}:${SOLANA_LOCAL_NODE_RPC_PORT}`;
 
+/**
+ * An arbitrary account created at genesis, e.g. an SPL token mint or token
+ * account.
+ */
+export type SolanaGenesisAccount = {
+  address: string;
+  /** Base64-encoded account data. */
+  dataBase64: string;
+  executable?: boolean;
+  lamports: number;
+  /** Address of the program that owns the account. */
+  owner: string;
+};
+
 export type SolanaLocalNodeOptions = {
   faucetPort?: number;
+  /**
+   * Accounts created at genesis, before the first slot, via `--account`.
+   * They are spendable immediately, but have no airdrop transaction in their
+   * activity history.
+   */
+  genesisBalances?: Record<string, number>;
+  /**
+   * Accounts with arbitrary owner and data created at genesis, such as SPL
+   * token mints and token accounts.
+   */
+  genesisAccounts?: SolanaGenesisAccount[];
+  /** Accounts funded after startup with `requestAirdrop`. */
   initialBalances?: Record<string, number>;
   rpcPort?: number;
+  /**
+   * Overrides the validator's ticks per slot (default 64, ~400ms per slot).
+   * Fewer ticks shorten slots, which speeds up commitment `finalized` (about
+   * 32 slots) and thereby the startup funding wait, but also shortens the
+   * blockhash validity window (150 slots).
+   */
+  ticksPerSlot?: number;
 };
 
 type SolanaRpcResponse<Result> = {
@@ -37,6 +70,8 @@ type SolanaRpcResponse<Result> = {
 };
 
 const PROCESS_OUTPUT_LIMIT = 8_000;
+
+const SYSTEM_PROGRAM_ID = '11111111111111111111111111111111';
 
 /**
  * Without an explicit `--dynamic-port-range`, `solana-test-validator` assigns
@@ -52,6 +87,8 @@ const DYNAMIC_PORT_RANGE_MAX_START = 60_000;
 const DYNAMIC_PORT_RANGE_ATTEMPTS = 20;
 
 export class SolanaNode {
+  #genesisDirectory: string | undefined;
+
   #ledgerDirectory: string | undefined;
 
   #nodeProcess: ChildProcess | undefined;
@@ -106,6 +143,12 @@ export class SolanaNode {
         recursive: true,
         retryDelay: 200,
       });
+    }
+
+    const genesisDirectory = this.#genesisDirectory;
+    this.#genesisDirectory = undefined;
+    if (genesisDirectory) {
+      await rm(genesisDirectory, { force: true, recursive: true });
     }
   }
 
@@ -188,7 +231,27 @@ export class SolanaNode {
     const ledgerDirectory = await mkdtemp(
       join(tmpdir(), 'solana-test-validator-e2e-'),
     );
+    // Kept outside the ledger: `--reset` clears the ledger before the
+    // validator reads the `--account` files.
+    const genesisDirectory = await mkdtemp(
+      join(tmpdir(), 'solana-genesis-e2e-'),
+    );
+    const genesisAccountArgs = await writeGenesisAccountFiles(
+      genesisDirectory,
+      [
+        ...Object.entries(options.genesisBalances ?? {}).map(
+          ([address, lamports]): SolanaGenesisAccount => ({
+            address,
+            dataBase64: '',
+            lamports,
+            owner: SYSTEM_PROGRAM_ID,
+          }),
+        ),
+        ...(options.genesisAccounts ?? []),
+      ],
+    );
 
+    this.#genesisDirectory = genesisDirectory;
     this.#ledgerDirectory = ledgerDirectory;
     this.#nodeProcessExitError = undefined;
     this.#rpcPort = rpcPort;
@@ -213,6 +276,10 @@ export class SolanaNode {
         `${dynamicPortRangeStart}-${
           dynamicPortRangeStart + DYNAMIC_PORT_RANGE_SIZE - 1
         }`,
+        ...(options.ticksPerSlot === undefined
+          ? []
+          : ['--ticks-per-slot', String(options.ticksPerSlot)]),
+        ...genesisAccountArgs,
       ],
       {
         cwd: ledgerDirectory,
@@ -243,6 +310,49 @@ export class SolanaNode {
       throw this.#nodeProcessExitError;
     }
   }
+}
+
+/**
+ * Writes one account dump per genesis account and returns the matching
+ * `--account <address> <file>` validator arguments.
+ *
+ * @param directory - Directory the dump files are written to.
+ * @param accounts - Genesis accounts. Accounts without lamports are skipped.
+ * @returns The validator arguments for the dump files.
+ */
+async function writeGenesisAccountFiles(
+  directory: string,
+  accounts: SolanaGenesisAccount[],
+): Promise<string[]> {
+  const args: string[] = [];
+  for (const {
+    address,
+    dataBase64,
+    executable = false,
+    lamports,
+    owner,
+  } of accounts) {
+    if (lamports <= 0) {
+      continue;
+    }
+    const file = join(directory, `${address}.json`);
+    await writeFile(
+      file,
+      JSON.stringify({
+        pubkey: address,
+        account: {
+          lamports,
+          data: [dataBase64, 'base64'],
+          owner,
+          executable,
+          rentEpoch: 0,
+          space: Buffer.from(dataBase64, 'base64').length,
+        },
+      }),
+    );
+    args.push('--account', address, file);
+  }
+  return args;
 }
 
 /**
