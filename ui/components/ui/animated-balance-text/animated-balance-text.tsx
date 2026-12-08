@@ -40,6 +40,7 @@ export type AnimatedBalanceTextProps = Omit<
  * @param props.value - The formatted balance.
  * @param props.isLoading - Whether the balance is still loading.
  * @param props.loadingValue - The placeholder shown while loading.
+ * @param props.locale - BCP 47 locale tag used to determine the decimal separator.
  * @param props.className - Extra class names for the text element.
  */
 export const AnimatedBalanceText = ({
