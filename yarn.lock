@@ -9379,9 +9379,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/network-controller@npm:@metamask-previews/network-controller@38.0.1-preview-ae226b7a3":
-  version: 38.0.1-preview-ae226b7a3
-  resolution: "@metamask-previews/network-controller@npm:38.0.1-preview-ae226b7a3"
+"@metamask/network-controller@npm:^38.0.0, @metamask/network-controller@npm:^38.0.1, @metamask/network-controller@npm:^38.0.2":
+  version: 38.0.2
+  resolution: "@metamask/network-controller@npm:38.0.2"
   dependencies:
     "@metamask/analytics-controller": "npm:^4.4.0"
     "@metamask/base-controller": "npm:^10.1.0"
@@ -9406,7 +9406,7 @@ __metadata:
     reselect: "npm:^5.3.0"
     uri-js: "npm:^4.4.1"
     uuid: "npm:^14.0.3"
-  checksum: 10/99bace7a4021aad34b853114885541f7f45e82681f7d4853ac3584edfa11e916a52c622f8cee0e07f63e17a8d0d84b38505dda404f1d7f37ca0c7d7001124605
+  checksum: 10/c172fbe8daf6b091cb781b80325df9180a41c9598b2372127839b3ebfa093092be0f2f8cc1a583006bd685ce80e2c133ca6a32c78141c362dbc4cb355e37386a
   languageName: node
   linkType: hard
 
@@ -34923,7 +34923,7 @@ __metadata:
     "@metamask/multichain-transactions-controller": "npm:^8.0.0"
     "@metamask/name-controller": "npm:^10.0.0"
     "@metamask/network-connection-banner-controller": "npm:^1.1.0"
-    "@metamask/network-controller": "npm:^38.0.1"
+    "@metamask/network-controller": "npm:^38.0.2"
     "@metamask/network-enablement-controller": "npm:^7.1.1"
     "@metamask/notification-services-controller": "npm:^29.0.1"
     "@metamask/object-multiplex": "npm:^2.0.0"

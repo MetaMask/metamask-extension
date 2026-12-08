@@ -19,12 +19,6 @@
   "workspaces": [
     "test/fakes/*"
   ],
-  "previewBuilds": {
-    "@metamask/network-controller": {
-      "type": "non-breaking",
-      "previewVersion": "38.0.1-preview-ae226b7a3"
-    }
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/MetaMask/metamask-extension.git"
@@ -477,7 +471,7 @@
     "@metamask/multichain-transactions-controller": "^8.0.0",
     "@metamask/name-controller": "^10.0.0",
     "@metamask/network-connection-banner-controller": "^1.1.0",
-    "@metamask/network-controller": "^38.0.1",
+    "@metamask/network-controller": "^38.0.2",
     "@metamask/network-enablement-controller": "^7.1.1",
     "@metamask/notification-services-controller": "^29.0.1",
     "@metamask/object-multiplex": "^2.0.0",
