@@ -1,3 +1,4 @@
+import { Hex } from '@metamask/utils';
 import {
   TransactionMeta,
   TransactionType,
@@ -21,9 +22,11 @@ import {
 import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm/info/row/alert-row/alert-row';
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
 import Tooltip from '../../../../../../../components/ui/tooltip';
+import { TEST_CHAINS } from '../../../../../../../../shared/constants/network';
+import { getPreferences } from '../../../../../../../../shared/lib/selectors/preferences';
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../../../hooks/useFiatFormatter';
-import { getShouldShowFiat } from '../../../../../../../selectors';
+import { getUseCurrencyRateCheck } from '../../../../../../../selectors';
 import { useConfirmContext } from '../../../../../context/confirm';
 import { useDappSwapContext } from '../../../../../context/dapp-swap';
 import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFailed';
@@ -75,7 +78,7 @@ export const EditGasFeesRow = ({
 
   const estimationFailed = useEstimationFailed();
   const gasFeeToken = useSelectedGasFeeToken();
-  const showFiat = useSelector((state) => getShouldShowFiat(state, chainId));
+  const showFiat = useShowFiat(chainId);
   const fiatValue = gasFeeToken?.amountFiat || fiatFee;
   const hasFiatValue = Boolean(fiatValue);
   const tokenValue = gasFeeToken ? gasFeeToken.amountFormatted : nativeFee;
@@ -312,4 +315,14 @@ function GasFeeSponsored({ sponsor }: { sponsor?: string }) {
       </Text>
     </Box>
   );
+}
+
+function useShowFiat(chainId: Hex): boolean {
+  type TestNetChainId = (typeof TEST_CHAINS)[number];
+
+  const isTestnet = TEST_CHAINS.includes(chainId as TestNetChainId);
+  const { showFiatInTestnets } = useSelector(getPreferences);
+  const useCurrencyRateCheck = useSelector(getUseCurrencyRateCheck);
+
+  return useCurrencyRateCheck && (!isTestnet || Boolean(showFiatInTestnets));
 }
