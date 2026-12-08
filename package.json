@@ -356,6 +356,12 @@
     "ses": "2.2.0",
     "@metamask/utils": "^12.0.2"
   },
+  "previewBuilds": {
+    "@metamask/notification-services-controller": {
+      "type": "breaking",
+      "previewVersion": "30.1.2-preview-47d04e1"
+    }
+  },
   "dependencies": {
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
     "@emotion/react": "^11.14.0",
@@ -877,6 +883,7 @@
       "$root$": true,
       "@lavamoat/lavadome-react>@lavamoat/preinstall-always-fail#2.0.0": false,
       "@google/genai>protobufjs": false,
+      "@metamask/notification-services-controller>firebase>@firebase/util": false,
       "@trezor/connect-web>@trezor/connect>@trezor/transport>usb": false,
       "@trezor/connect-web>@trezor/connect>@trezor/utxo-lib>blake-hash": false,
       "@trezor/connect-web>@trezor/connect>@trezor/utxo-lib>tiny-secp256k1": false,

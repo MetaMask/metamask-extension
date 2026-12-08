@@ -27,4 +27,20 @@ describe('getAuthenticationControllerMessenger', () => {
       }),
     );
   });
+
+  it('delegates the analytics and perp notification actions', () => {
+    const messenger = getRootMessenger<never, never>();
+    const delegateSpy = jest.spyOn(messenger, 'delegate');
+
+    getNotificationServicesControllerMessenger(messenger);
+
+    expect(delegateSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actions: expect.arrayContaining([
+          'AnalyticsController:getState',
+          'PerpNotificationsService:createPerpOrderNotification',
+        ]),
+      }),
+    );
+  });
 });
