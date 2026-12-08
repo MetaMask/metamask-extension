@@ -129,8 +129,7 @@ describe('MembershipVipBadge', () => {
     const icon = badge.querySelector('img');
     expect(icon).toHaveAttribute('src', './images/membership-fox.png');
     expect(icon).toHaveAttribute('alt', '');
-    expect(icon).toHaveStyle({ width: '14px', height: '14px' });
-    expect(icon).toHaveClass('self-center');
+    expect(icon).toHaveClass('size-[14px]', 'self-center');
   });
 
   it('renders null when vip tier fetch throws an error', async () => {

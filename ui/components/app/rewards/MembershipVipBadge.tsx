@@ -36,8 +36,7 @@ const MemberBadge = () => {
         <img
           src="./images/membership-fox.png"
           alt=""
-          className="shrink-0 self-center object-contain"
-          style={{ width: 14, height: 14 }}
+          className="size-[14px] shrink-0 self-center object-contain"
         />
       }
       label={t('membershipMemberBadge')}
