@@ -80,19 +80,13 @@ export type CoinOverviewProps = {
 
 const ZERO_FIAT_BALANCE_DELAY_MS = 1500;
 
-const BalanceOverviewSkeleton = () => (
+// Keeps the balance change row's height while the balance shimmers.
+const BalanceChangeSkeleton = () => (
   <Box
-    className="wallet-overview__balance-skeleton flex w-full self-start"
-    data-testid="coin-overview-balance-skeleton"
+    className="flex h-6 items-center"
+    data-testid="coin-overview-balance-change-skeleton"
   >
-    <Box className="wallet-overview__balance-skeleton-lines flex w-full flex-col items-start">
-      <Box className="flex h-14 items-center md:h-[75px]">
-        <Skeleton className="h-14 w-[7rem] rounded-lg md:h-[75px]" />
-      </Box>
-      <Box className="flex h-6 items-center">
-        <Skeleton className="h-4 w-52" />
-      </Box>
-    </Box>
+    <Skeleton className="h-4 w-52" />
   </Box>
 );
 
@@ -389,6 +383,7 @@ export const CoinOverview = ({
       handleSensitiveToggle={handleSensitiveToggle}
       balance={balance}
       chainId={chainId}
+      isLoading={shouldShowBalanceLoadingState}
     />
   );
 
@@ -405,14 +400,15 @@ export const CoinOverview = ({
             <span className={`${classPrefix}-overview__cached-star`}>*</span>
           )}
         </div>
-        {!shouldShowBalanceEmptyState && renderPercentageAndAmountChange()}
+        {shouldShowBalanceLoadingState && <BalanceChangeSkeleton />}
+        {!shouldShowBalanceLoadingState &&
+          !shouldShowBalanceEmptyState &&
+          renderPercentageAndAmountChange()}
       </div>
     </Tooltip>
   );
 
-  if (shouldShowBalanceLoadingState) {
-    balanceContent = <BalanceOverviewSkeleton />;
-  } else if (shouldShowBalanceEmptyState) {
+  if (shouldShowBalanceEmptyState) {
     balanceContent = (
       <BalanceEmptyState
         className="w-full"

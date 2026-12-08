@@ -1329,8 +1329,8 @@
   "add_device_error_title": {
     "message": "Couldn't add to mobile"
   },
-  "add_device_success_title": {
-    "message": "Continue in MetaMask mobile"
+  "add_device_success_description": {
+    "message": "Continue in the MetaMask mobile app."
   },
   "add_device_syncing_desc": {
     "message": "Sending your selected accounts to MetaMask mobile."
@@ -9389,12 +9389,12 @@
     "description": "$1 is the number of accounts in a wallet"
   },
   "qrSyncAccountImportedDescription": {
-    "message": "$1 account imported to MetaMask mobile",
-    "description": "$1 is the number of imported accounts"
+    "message": "$1 account added",
+    "description": "$1 is the number of accounts added to MetaMask mobile. Shown as the success screen title."
   },
   "qrSyncAccountsImportedDescription": {
-    "message": "$1 accounts imported to MetaMask mobile",
-    "description": "$1 is the number of imported accounts"
+    "message": "$1 accounts added",
+    "description": "$1 is the number of accounts added to MetaMask mobile. Shown as the success screen title."
   },
   "qrSyncImportAccountsCta": {
     "message": "Import accounts",
