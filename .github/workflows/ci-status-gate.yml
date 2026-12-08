@@ -456,6 +456,7 @@ jobs:
                 .map(b => b.toString(16).padStart(2, '0')).join('');
 
               const attributes = {
+                'ci.repo':              toAttr(`${context.repo.owner}/${context.repo.repo}`),
                 'ci.retry.runId':       toAttr(process.env.RUN_ID),
                 'ci.retry.date':        toAttr(now.toISOString().slice(0, 10)),
                 'ci.targetBranch':      toAttr(branch),

@@ -695,6 +695,7 @@ if (WORKFLOW_CONCLUSION === 'cancelled' && Number(ATTEMPT) > 1) {
     const branch = resolveTargetBranch(resolvePrNumber()).targetBranch;
     const prNum = resolvePrNumber();
     Sentry.logger.info('Triage and Retry System: cancelled', {
+      'ci.repo': REPO,
       'ci.targetBranch': branch,
       'ci.retry.date': new Date().toISOString().slice(0, 10),
       'ci.retry.decision': 'cancelled',
@@ -1292,6 +1293,7 @@ if (Sentry) {
   const parentTriageLink = `${drilldownBase}?${parentTriageParams.toString()}`;
 
   Sentry.logger.info(`Triage and Retry System: ${decision}`, {
+    'ci.repo': REPO,
     'ci.targetBranch': targetBranch || '',
     'ci.commitHash': getRunHeadSha(),
     'ci.prNumber': prNumber || 'none',
@@ -1326,6 +1328,7 @@ if (Sentry) {
 
   for (const job of jobEvents) {
     Sentry.logger.info('Triage and Retry System Job', {
+      'ci.repo': REPO,
       'ci.retry.runId': MAIN_RUN_ID,
       'ci.retry.date': new Date().toISOString().slice(0, 10),
       'ci.retry.decision': decision,
@@ -1346,6 +1349,7 @@ if (Sentry) {
 
   if (classifications.length > MAX_PER_JOB_EVENTS) {
     Sentry.logger.info('Triage and Retry System Job events truncated', {
+      'ci.repo': REPO,
       'ci.retry.runId': MAIN_RUN_ID,
       'ci.retry.jobEventLimit': String(MAX_PER_JOB_EVENTS),
       'ci.retry.jobEventCount': String(classifications.length),
