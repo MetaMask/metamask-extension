@@ -17,6 +17,7 @@ jest.mock('../transactions/useEnableShieldCoverageChecks', () => ({
   useEnableShieldCoverageChecks: jest.fn(() => ({
     isEnabled: true,
     isPaused: false,
+    coverage: 'shield',
   })),
 }));
 
@@ -45,6 +46,7 @@ describe('useShieldCoverageAlert', () => {
     useEnableShieldCoverageChecks.mockReturnValue({
       isEnabled: true,
       isPaused: false,
+      coverage: 'shield',
     });
 
     (useTransactionEventFragment as jest.Mock).mockReturnValue({
@@ -172,6 +174,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'covered',
           shield_reason: 'shieldCoverageAlertCovered',
           shield_result_response_latency_ms: 150,
@@ -187,6 +190,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'not_covered_malicious',
           shield_reason: 'shieldCoverageAlertMessagePotentialRisks',
           shield_result_response_latency_ms: 'N/A',
@@ -202,6 +206,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'not_covered',
           shield_reason: 'shieldCoverageAlertMessagePotentialRisks',
           shield_result_response_latency_ms: 'N/A',
@@ -217,6 +222,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'loading',
           shield_reason: 'shieldCoverageAlertMessagePotentialRisks',
           shield_result_response_latency_ms: 'N/A',
@@ -233,11 +239,35 @@ describe('useShieldCoverageAlert', () => {
     expect(updateSignatureEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'covered',
           shield_reason: 'shieldCoverageAlertCovered',
           shield_result_response_latency_ms: 200,
         },
       }),
+    );
+  });
+
+  it('updates transaction event fragment with plus coverage', () => {
+    useEnableShieldCoverageChecks.mockReturnValue({
+      isEnabled: true,
+      isPaused: false,
+      coverage: 'plus',
+    });
+
+    const state = getStateWithCoverage('covered', 'E104', true, 150);
+    renderHookWithConfirmContextProvider(() => useShieldCoverageAlert(), state);
+
+    expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        properties: {
+          coverage: 'plus',
+          shield_result: 'covered',
+          shield_reason: 'shieldCoverageAlertCovered',
+          shield_result_response_latency_ms: 150,
+        },
+      }),
+      expect.anything(),
     );
   });
 });

@@ -201,7 +201,7 @@ export function useShieldCoverageAlert(): Alert[] {
     isEqual,
   );
 
-  const { isEnabled, isPaused } = useEnableShieldCoverageChecks();
+  const { isEnabled, isPaused, coverage } = useEnableShieldCoverageChecks();
 
   const isCovered = status === 'covered';
   let modalBodyStr = isCovered
@@ -227,6 +227,7 @@ export function useShieldCoverageAlert(): Alert[] {
     // Only update fragments if shield coverage checks are enabled or paused
     if (isEnabled || isPaused) {
       const properties = {
+        coverage,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         shield_result: getShieldResult(status),
         // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -249,6 +250,7 @@ export function useShieldCoverageAlert(): Alert[] {
       }
     }
   }, [
+    coverage,
     currentConfirmation,
     id,
     isEnabled,
