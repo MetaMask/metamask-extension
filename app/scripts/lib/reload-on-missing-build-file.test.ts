@@ -55,58 +55,37 @@ describe('reloadOnMissingBuildFile', () => {
     });
   });
 
-  describe('when reading the file hangs', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
+  describe('when reading the file times out', () => {
+    it('gives up and lets startup continue without reloading', async () => {
+      const controller = new AbortController();
+      const timeoutSpy = jest
+        .spyOn(AbortSignal, 'timeout')
+        .mockReturnValue(controller.signal);
       mockFetch.mockImplementation(
         (_url: string, { signal }: { signal: AbortSignal }) =>
           new Promise((_resolve, reject) => {
             signal.addEventListener('abort', () =>
               reject(
-                new DOMException('The operation was aborted', 'AbortError'),
+                new DOMException('The operation was aborted', 'TimeoutError'),
               ),
             );
           }),
       );
-    });
-
-    afterEach(() => {
-      jest.useRealTimers();
-    });
-
-    it('gives up after the timeout and lets startup continue without reloading', async () => {
       const requestSafeReload = jest.fn();
 
       const resultPromise = reloadOnMissingBuildFile(
         PROBE_URL,
         requestSafeReload,
       );
-      await jest.advanceTimersByTimeAsync(BUILD_PROBE_TIMEOUT_MS);
+      controller.abort();
       const result = await resultPromise;
 
+      expect(timeoutSpy).toHaveBeenCalledWith(BUILD_PROBE_TIMEOUT_MS);
       expect(result).toBe(false);
       expect(requestSafeReload).not.toHaveBeenCalled();
       expect(mockStorageGet).not.toHaveBeenCalled();
       expect(mockStorageSet).not.toHaveBeenCalled();
       expect(mockStorageRemove).not.toHaveBeenCalled();
-    });
-
-    it('does not give up before the timeout', async () => {
-      let settled = false;
-
-      const resultPromise = reloadOnMissingBuildFile(PROBE_URL, jest.fn()).then(
-        () => {
-          settled = true;
-        },
-      );
-      await jest.advanceTimersByTimeAsync(BUILD_PROBE_TIMEOUT_MS - 1);
-
-      expect(settled).toBe(false);
-
-      await jest.advanceTimersByTimeAsync(1);
-      await resultPromise;
-
-      expect(settled).toBe(true);
     });
   });
 

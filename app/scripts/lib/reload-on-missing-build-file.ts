@@ -1,5 +1,6 @@
 import browser from 'webextension-polyfill';
 import log from 'loglevel';
+import { noop } from 'lodash';
 import { captureException, captureMessage } from '../../../shared/lib/sentry';
 import { SECOND } from '../../../shared/constants/time';
 
@@ -16,40 +17,6 @@ export const BUILD_PROBE_RELOAD_KEY = 'buildProbeReloadAttempt';
  * stuck read can delay startup.
  */
 export const BUILD_PROBE_TIMEOUT_MS = 5 * SECOND;
-
-const ProbeResult = {
-  Readable: 'readable',
-  Missing: 'missing',
-  /** The read did not complete in time, which says nothing about the file. */
-  TimedOut: 'timed-out',
-} as const;
-
-type ProbeResult = (typeof ProbeResult)[keyof typeof ProbeResult];
-
-/**
- * Tries to read the file at the given URL. For an extension URL, a failed
- * request means the file is not part of the installed extension.
- *
- * @param url - The URL of the file to read.
- * @returns Whether the file could be read, is missing, or the read timed out.
- */
-async function probeFile(url: URL): Promise<ProbeResult> {
-  const abortController = new AbortController();
-  const timer = setTimeout(
-    () => abortController.abort(),
-    BUILD_PROBE_TIMEOUT_MS,
-  );
-  try {
-    const response = await fetch(url.href, { signal: abortController.signal });
-    return response.ok ? ProbeResult.Readable : ProbeResult.Missing;
-  } catch {
-    return abortController.signal.aborted
-      ? ProbeResult.TimedOut
-      : ProbeResult.Missing;
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 /**
  * Removes the record of a previous reload attempt. This is best effort, as a
@@ -84,16 +51,17 @@ export async function reloadOnMissingBuildFile(
   probeUrl: URL,
   requestSafeReload: () => Promise<void>,
 ): Promise<boolean> {
-  const probeResult = await probeFile(probeUrl);
+  const signal = AbortSignal.timeout(BUILD_PROBE_TIMEOUT_MS);
+  const response = await fetch(probeUrl.href, { signal }).catch(noop);
 
-  if (probeResult === ProbeResult.TimedOut) {
+  if (!response && signal.aborted) {
     // A stuck read is not evidence that the file is missing. Do not reload,
     // and keep any record of a previous attempt as is.
     log.warn('Timed out reading the build probe file');
     return false;
   }
 
-  if (probeResult === ProbeResult.Readable) {
+  if (response?.ok) {
     await clearReloadAttempt();
     return false;
   }
