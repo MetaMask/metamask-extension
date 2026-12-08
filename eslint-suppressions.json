@@ -1481,9 +1481,6 @@
     }
   },
   "ui/components/component-library/avatar-favicon/avatar-favicon.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
