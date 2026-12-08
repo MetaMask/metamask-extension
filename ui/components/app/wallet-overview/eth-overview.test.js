@@ -340,9 +340,6 @@ describe('EthOverview', () => {
       );
 
       const balanceSkeleton = queryByTestId(ETH_OVERVIEW_BALANCE_SKELETON);
-      const balanceSkeletonLines = balanceSkeleton?.querySelector(
-        '.wallet-overview__balance-skeleton-lines',
-      );
 
       expect(balanceSkeleton).toBeInTheDocument();
       expect(

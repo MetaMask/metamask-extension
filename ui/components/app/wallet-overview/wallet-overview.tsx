@@ -15,11 +15,11 @@ const WalletOverview = ({
   return (
     <div
       className={classnames(
-        'flex min-w-0 w-full flex-1 flex-col gap-4 items-start',
+        'flex w-full min-w-0 flex-1 flex-col items-start gap-4',
         className,
       )}
     >
-      <div className="flex w-full flex-1 flex-col gap-1 items-start">
+      <div className="flex w-full flex-1 flex-col items-start gap-1">
         {balance}
       </div>
       <div className="flex h-full w-full">{buttons}</div>
