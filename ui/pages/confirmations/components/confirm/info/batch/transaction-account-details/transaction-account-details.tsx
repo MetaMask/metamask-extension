@@ -32,6 +32,7 @@ import { useConfirmContext } from '../../../../../context/confirm';
 import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm/info/row/alert-row/alert-row';
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
 import { setPQ7702KeyRegistration } from '../../../../../../../store/actions';
+import { PQAlgorithmToggle } from '../../../../../../../components/app/pq-algorithm-toggle';
 import {
   useIsDowngradeTransaction,
   useIsUpgradeTransaction,
@@ -169,19 +170,6 @@ function PostQuantumRows({
   );
 }
 
-const PQ_ALGORITHM_OPTIONS = [
-  {
-    keyringType: ML_DSA_44_KEYRING_TYPE,
-    label: 'ML-DSA-44',
-    testId: 'ml-dsa-44',
-  },
-  {
-    keyringType: LEAN_SPHINCS_KEYRING_TYPE,
-    label: 'leanSPHINCS',
-    testId: 'lean-sphincs',
-  },
-];
-
 function PostQuantumAlgorithmToggle({
   isDisableECDSA,
   keyringType,
@@ -202,7 +190,7 @@ function PostQuantumAlgorithmToggle({
 
   const handleSelect = useCallback(
     async (selectedKeyringType: string) => {
-      if (selectedKeyringType === keyringType || pendingKeyringType) {
+      if (pendingKeyringType) {
         return;
       }
 
@@ -236,29 +224,11 @@ function PostQuantumAlgorithmToggle({
       <Text variant={TextVariant.BodyMd} color={TextColor.TextDefault}>
         {t('postQuantumAlgorithmTitle')}
       </Text>
-      <Box flexDirection={BoxFlexDirection.Row} gap={2}>
-        {PQ_ALGORITHM_OPTIONS.map((option) => (
-          <ButtonFilter
-            key={option.keyringType}
-            data-testid={`pq-algorithm-${option.testId}`}
-            isActive={
-              (pendingKeyringType ?? keyringType) === option.keyringType
-            }
-            isDisabled={Boolean(pendingKeyringType)}
-            isLoading={pendingKeyringType === option.keyringType}
-            onClick={() => handleSelect(option.keyringType)}
-          >
-            {option.label}
-          </ButtonFilter>
-        ))}
-      </Box>
-      <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
-        {t(
-          keyringType === LEAN_SPHINCS_KEYRING_TYPE
-            ? 'postQuantumAlgorithmLeanSPHINCSDescription'
-            : 'postQuantumAlgorithmMLDSA44Description',
-        )}
-      </Text>
+      <PQAlgorithmToggle
+        keyringType={keyringType}
+        onSelect={handleSelect}
+        pendingKeyringType={pendingKeyringType}
+      />
     </Box>
   );
 }

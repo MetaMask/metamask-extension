@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { IconName } from '@metamask/design-system-react';
 
 export type WalletTypeOption = {
@@ -6,4 +7,5 @@ export type WalletTypeOption = {
   descriptionKey?: string;
   iconName: IconName;
   onClick: () => void;
+  children?: ReactNode;
 };

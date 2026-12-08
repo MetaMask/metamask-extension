@@ -1287,17 +1287,11 @@
   "addNfts": {
     "message": "Add NFTs"
   },
-  "addPQAccountLeanSPHINCS": {
-    "message": "Post-quantum account (leanSPHINCS)"
+  "addPQAccount": {
+    "message": "Create post-quantum account"
   },
-  "addPQAccountLeanSPHINCSDescription": {
-    "message": "Experimental frame account (EIP-8141). Hash-based, conservative security assumptions."
-  },
-  "addPQAccountMLDSA44": {
-    "message": "Post-quantum account (ML-DSA-44)"
-  },
-  "addPQAccountMLDSA44Description": {
-    "message": "Experimental frame account (EIP-8141). Lattice-based, smaller signatures."
+  "addPQAccountDescription": {
+    "message": "Experimental frame account (EIP-8141)"
   },
   "addRpcUrl": {
     "message": "Add RPC URL"
