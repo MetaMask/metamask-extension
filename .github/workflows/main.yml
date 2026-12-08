@@ -621,9 +621,10 @@ jobs:
   deploy-platform-api-docs:
     name: Deploy Platform API Docs
     needs: lint-workflows
-    # The token exchange service only issues tokens to the canonical repository.
+    # Only the canonical repository publishes the docs to GitHub Pages.
     if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'MetaMask/metamask-extension' }}
     permissions:
       contents: read
       id-token: write
+      pages: write
     uses: ./.github/workflows/deploy-platform-api-docs.yml
