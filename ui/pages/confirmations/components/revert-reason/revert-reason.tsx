@@ -36,7 +36,7 @@ export function RevertReason({
       <Text
         variant={TextVariant.BodySm}
         color={TextColor.TextAlternative}
-        className="font-mono break-words"
+        className="break-words font-mono"
         data-testid={`${dataTestId}-message`}
       >
         {message}

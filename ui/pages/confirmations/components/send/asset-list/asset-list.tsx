@@ -232,7 +232,7 @@ export const AssetList = ({
                 ? String(virtualItem.key)
                 : extractKey(item)
             }
-            className="absolute top-0 left-0 w-full"
+            className="absolute left-0 top-0 w-full"
             style={{
               transform: `translateY(${virtualItem.start}px)`,
             }}

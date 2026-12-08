@@ -78,8 +78,8 @@ export const AddEthereumChain = () => {
 
   return (
     <>
-      <Box className="text-center mb-4 mt-8">
-        <Text variant={TextVariant.HeadingLg} className="text-balance mb-2">
+      <Box className="mb-4 mt-8 text-center">
+        <Text variant={TextVariant.HeadingLg} className="mb-2 text-balance">
           {title}
         </Text>
         <Text className="text-alternative">{t('addNetworkDescription')}</Text>
@@ -90,7 +90,7 @@ export const AddEthereumChain = () => {
           label={t('requestFrom')}
           color={TextColor.textAlternative}
         >
-          <Box className="flex gap-1 items-center">
+          <Box className="flex items-center gap-1">
             <AvatarFavicon
               size={AvatarFaviconSize.Sm}
               src={subjectMetadata[origin]?.iconUrl}

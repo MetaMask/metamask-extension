@@ -83,7 +83,7 @@ export function PayChecklistDialog({
           <div className="relative aspect-[16/9] w-full">
             <img
               alt=""
-              className="absolute inset-0 h-full w-full"
+              className="absolute inset-0 size-full"
               src={heroImages.backgroundSrc}
             />
             <img
