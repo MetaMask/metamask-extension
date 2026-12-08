@@ -27,6 +27,7 @@ const EIP_1559_SUPPORTING_CHAINS = new Set([
   '0x13', // Songbird
   '0x19', // Cronos
   '0x2a', // LUKSO
+  '0x32', // XDC Network
   '0x38', // BNB Smart Chain
   '0x61', // BNB Smart Chain Testnet
   '0x64', // Gnosis
@@ -44,14 +45,15 @@ const EIP_1559_SUPPORTING_CHAINS = new Set([
   '0x1a4', // Optimism Goerli
   '0x2ba', // Matchain
   '0x2eb', // Flow EVM
+  '0x397', // Mode Testnet
   '0x3dc', // Stable
   '0x3e7', // HyperEVM
   '0x3e9', // Kaia Kairos Testnet
   '0x504', // Moonbeam
+  '0x505', // Moonriver
   '0x507', // Moonbase Alpha
   '0x515', // Unichain Sepolia
   '0x531', // Sei
-  '0x659', // Gravity Alpha Mainnet
   '0x6f0', // Injective
   '0x74c', // Soneium
   '0x79a', // Soneium Minato Testnet
@@ -64,6 +66,7 @@ const EIP_1559_SUPPORTING_CHAINS = new Set([
   '0x13a7', // Somnia
   '0x13b2', // Arc
   '0x15eb', // opBNB Testnet
+  '0x18c6', // MegaETH Testnet V1
   '0x18c7', // MegaETH Testnet V2
   '0x2019', // Kaia
   '0x2105', // Base
@@ -96,10 +99,12 @@ const EIP_1559_SUPPORTING_CHAINS = new Set([
   '0x1f019', // Gravity
   '0x66eee', // Arbitrum Sepolia
   '0x82750', // Scroll
+  '0x88bb0', // Hoodi
   '0xb67d2', // Katana
   '0xba5ed', // Ink Sepolia
   '0x15f900', // XRPL EVM Sidechain
   '0x161c28', // XRPL EVM Sidechain Testnet
+  '0x76adf1', // Zora
   '0xaa36a7', // Sepolia
   '0xaa37dc', // Optimism Sepolia
 ]);
