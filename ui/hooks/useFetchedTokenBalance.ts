@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getSelectedInternalAccount } from '../../shared/lib/selectors/accounts';
+import { getCurrentChainId } from '../../shared/lib/selectors/networks';
 import {
-  getTokenStandardAndDetails,
-  getTokenStandardAndDetailsByChain,
+  findNetworkClientIdByChainId,
+  getERC20BalanceOf,
+  getERC20TokenDecimals,
 } from '../store/actions';
 import { stringifyBalance } from './useTokenBalances';
+
+// The background serializes `BN` as hex without a `0x` prefix.
+function hexBalanceToDecimalString(value: string): string {
+  return BigInt(`0x${value.replace(/^0x/u, '')}`).toString(10);
+}
 
 type UseFetchedTokenBalanceOptions = {
   address: string;
@@ -14,19 +21,14 @@ type UseFetchedTokenBalanceOptions = {
 };
 
 /**
- * Fetches, once, the selected account's balance of a single token and returns
- * it formatted for display. Intended for tokens that are not yet tracked by
- * the wallet (e.g. a dapp-suggested token), so their balance can't be read
- * from AssetsController state. It does not poll.
+ * Fetches, once, the selected account's balance of an ERC-20 token that may not
+ * be tracked yet (e.g. a dapp-suggested token). Does not poll.
  *
  * @param options - The options bag.
  * @param options.address - The token contract address.
- * @param options.decimals - The token decimals, if known. Falls back to the
- * decimals reported by the token contract.
- * @param options.chainId - The chain the token lives on. Defaults to the
- * selected network.
- * @returns The formatted `balance` (`undefined` while loading or on failure)
- * and whether the fetch failed (`error`).
+ * @param options.decimals - The token decimals; read from the contract if omitted.
+ * @param options.chainId - The token's chain; defaults to the selected network.
+ * @returns The formatted `balance` and whether the fetch failed (`error`).
  */
 export function useFetchedTokenBalance({
   address,
@@ -37,16 +39,18 @@ export function useFetchedTokenBalance({
   error: boolean;
 } {
   const userAddress = useSelector(getSelectedInternalAccount)?.address;
+  const selectedChainId = useSelector(getCurrentChainId);
+  const targetChainId = chainId ?? selectedChainId;
   const [result, setResult] = useState<{
     key: string;
     value?: string;
     error?: boolean;
   }>();
 
-  const key = `${chainId ?? ''}:${address}:${userAddress ?? ''}`;
+  const key = `${targetChainId ?? ''}:${address}:${userAddress ?? ''}`;
 
   useEffect(() => {
-    if (!userAddress || !address) {
+    if (!userAddress || !address || !targetChainId) {
       return undefined;
     }
 
@@ -54,33 +58,24 @@ export function useFetchedTokenBalance({
 
     const fetchBalance = async () => {
       try {
-        const details = chainId
-          ? await getTokenStandardAndDetailsByChain(
-              address,
-              userAddress,
-              undefined,
-              chainId,
-            )
-          : await getTokenStandardAndDetails(address, userAddress);
+        const networkClientId =
+          await findNetworkClientIdByChainId(targetChainId);
+        const [rawBalance, tokenDecimals] = await Promise.all([
+          getERC20BalanceOf(address, userAddress, networkClientId),
+          decimals ??
+            getERC20TokenDecimals(address, networkClientId).then(Number),
+        ]);
 
         if (cancelled) {
           return;
         }
 
-        if (details?.balance === undefined) {
-          setResult({ key, error: true });
-          return;
-        }
-
-        const tokenDecimals =
-          decimals ??
-          (details.decimals === undefined
-            ? undefined
-            : Number(details.decimals));
-
         setResult({
           key,
-          value: stringifyBalance(String(details.balance), tokenDecimals),
+          value: stringifyBalance(
+            hexBalanceToDecimalString(rawBalance),
+            tokenDecimals,
+          ),
         });
       } catch {
         if (!cancelled) {
@@ -94,7 +89,7 @@ export function useFetchedTokenBalance({
     return () => {
       cancelled = true;
     };
-  }, [address, chainId, decimals, key, userAddress]);
+  }, [address, decimals, key, targetChainId, userAddress]);
 
   const current = result?.key === key ? result : undefined;
   return { balance: current?.value, error: current?.error ?? false };

@@ -22,7 +22,6 @@ export default function TokenBalance({
     decimals: token.decimals,
     chainId: token.chainId ?? null,
   });
-  // Until the balance has loaded, render nothing for the symbol and fiat value.
   const isLoaded = string !== undefined;
   const symbol = isLoaded ? token.symbol : undefined;
   const address = isLoaded ? token.address : undefined;
