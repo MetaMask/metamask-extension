@@ -278,34 +278,24 @@ export const ROUTE_PAGES = {
   RampsCompleteBuy: mmLazy(() => import('../ramps/complete-buy/index.ts')),
   PermissionsPage: mmLazy(
     () =>
-      import(
-        '../../components/multichain/pages/permissions-page/permissions-page.js'
-      ),
+      import('../../components/multichain/pages/permissions-page/permissions-page.js'),
   ),
   GatorPermissionsPage: mmLazy(
     () =>
-      import(
-        '../../components/multichain/pages/gator-permissions/gator-permissions-page.tsx'
-      ),
+      import('../../components/multichain/pages/gator-permissions/gator-permissions-page.tsx'),
   ),
   GatorPermissionsTokenTransferPermissionsPage: mmLazy(
     () =>
-      import(
-        '../../components/multichain/pages/gator-permissions/token-transfer/token-transfer-page.tsx'
-      ),
+      import('../../components/multichain/pages/gator-permissions/token-transfer/token-transfer-page.tsx'),
   ),
   GatorPermissionsReviewPermissionsPage: mmLazy(
     () =>
-      import(
-        '../../components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx'
-      ),
+      import('../../components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx'),
   ),
   DeepLink: mmLazy(() => import('../deep-link/deep-link.tsx')),
   BasicFunctionalityOff: mmLazy(
     () =>
-      import(
-        '../basic-functionality-required/basic-functionality-required.tsx'
-      ),
+      import('../basic-functionality-required/basic-functionality-required.tsx'),
   ),
   MultichainAccountDetailsPage: mmLazy(
     () =>
@@ -352,9 +342,7 @@ export const ROUTE_PAGES = {
   BatchSell: mmLazy(() => import('../batch-sell/batch-sell-page')),
   MultichainAccountAddressListPage: mmLazy(
     () =>
-      import(
-        '../multichain-accounts/multichain-account-address-list-page/multichain-account-address-list-page'
-      ),
+      import('../multichain-accounts/multichain-account-address-list-page/multichain-account-address-list-page'),
   ),
   MultichainAccountPrivateKeyListPage: mmLazy(
     () =>
@@ -370,9 +358,7 @@ export const ROUTE_PAGES = {
   ),
   MultichainReviewPermissions: mmLazy(
     () =>
-      import(
-        '../../components/multichain-accounts/permissions/permission-review-page/multichain-review-permissions-page'
-      ),
+      import('../../components/multichain-accounts/permissions/permission-review-page/multichain-review-permissions-page'),
   ),
   PageNotFound,
   Home: eagerRoute(
@@ -433,9 +419,7 @@ const ROOT_COMPONENTS = {
   ),
   ToggleIpfsModal: mmLazy(
     () =>
-      import(
-        '../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal'
-      ),
+      import('../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal'),
   ),
   BasicConfigurationModal: mmLazy(
     () => import('../../components/app/basic-configuration-modal'),
@@ -445,9 +429,7 @@ const ROOT_COMPONENTS = {
   ),
   DeprecatedNetworkModal: mmLazy(
     () =>
-      import(
-        '../../components/app/deprecated-network-modal/DeprecatedNetworkModal'
-      ),
+      import('../../components/app/deprecated-network-modal/DeprecatedNetworkModal'),
   ),
   KeyringSnapRemovalResult: mmLazy(
     () => import('../../components/app/modals/keyring-snap-removal-modal'),
