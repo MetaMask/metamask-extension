@@ -219,7 +219,7 @@ export const ImportNftsFeatureRoute = () => {
  */
 export type RoutePages = Record<string, MMLazyComponent | EagerRoute>;
 
-const CONFIRMATION_EAGER_REASON = 'Confirmations need eager loading.';
+const CONFIRMATION_EAGER_REASON = 'The app needs confirmations at startup.';
 
 export const ROUTE_PAGES = {
   OnboardingFlow: mmLazy(() => import('../onboarding-flow/index.ts')),
