@@ -26,7 +26,6 @@ const DEPRECATED_COMPONENT_PATHS = [
   'ui/button',
   'ui/callout',
   'ui/chip',
-  'ui/form-field',
   'ui/icon',
   'ui/icon-border',
   'ui/icon-with-fallback',

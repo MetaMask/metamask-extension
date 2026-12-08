@@ -159,9 +159,6 @@
     "message": "नया खाता $1",
     "description": "Default name of next account to be created on create account screen"
   },
-  "newContract": {
-    "message": "नया अनुबंध"
-  },
   "next": {
     "message": "अगला"
   },

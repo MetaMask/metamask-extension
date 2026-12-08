@@ -321,9 +321,6 @@
     "message": "Akaun $1",
     "description": "Default name of next account to be created on create account screen"
   },
-  "newContract": {
-    "message": "Kontrak Baru"
-  },
   "next": {
     "message": "Seterusnya"
   },
