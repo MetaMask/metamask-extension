@@ -95,7 +95,7 @@ const TweetRow = ({
           alignItems={BoxAlignItems.Center}
           className="pt-3"
         >
-          <Box className="mr-2 flex h-6 w-6 items-center justify-center rounded-full bg-muted">
+          <Box className="mr-2 flex size-6 items-center justify-center rounded-full bg-muted">
             <Icon
               name={IconName.X}
               size={IconSize.Sm}
