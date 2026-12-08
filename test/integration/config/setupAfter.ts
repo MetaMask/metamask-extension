@@ -2,7 +2,6 @@
 import nock from 'nock';
 import { jestPreviewConfigure } from 'jest-preview';
 import { ACCOUNTS_API_BASE_URL } from '../../../shared/constants/accounts';
-import './assets/index.css';
 import '../../helpers/setup-after-helper';
 // `lottie-web` draws on a canvas when it first loads. Suites that call `jest.resetAllMocks()` in
 // `beforeEach` strip the `getContext` stub from `jest-canvas-mock`, so a component loaded through
