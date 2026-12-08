@@ -45,12 +45,12 @@ export const SourceLogoGroup = ({ sources }: SourceLogoGroupProps) => {
       {visibleLogos.map((source, index) => (
         <Box
           key={`${source.name}-${source.url}`}
-          className={`h-4 w-4 overflow-hidden rounded-full border border-muted bg-default ${
+          className={`size-4 overflow-hidden rounded-full border border-muted bg-default ${
             index > 0 ? '-ml-1' : ''
           }`}
         >
           {isXSourceUrl(source.url) ? (
-            <Box className="flex h-4 w-4 items-center justify-center rounded-full">
+            <Box className="flex size-4 items-center justify-center rounded-full">
               <Icon
                 name={IconName.X}
                 size={IconSize.Xs}
@@ -61,7 +61,7 @@ export const SourceLogoGroup = ({ sources }: SourceLogoGroupProps) => {
             <img
               src={getFaviconUrl(source.url)}
               alt=""
-              className="h-4 w-4 rounded-full"
+              className="size-4 rounded-full"
             />
           )}
         </Box>

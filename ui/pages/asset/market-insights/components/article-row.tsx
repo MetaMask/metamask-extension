@@ -91,11 +91,11 @@ export const ArticleRow = ({
           alignItems={BoxAlignItems.Center}
           className="pt-3"
         >
-          <Box className="mr-2 h-4 w-4 overflow-hidden rounded-full">
+          <Box className="mr-2 size-4 overflow-hidden rounded-full">
             <img
               src={getFaviconUrl(article.url || article.source)}
               alt=""
-              className="h-4 w-4 rounded-full"
+              className="size-4 rounded-full"
             />
           </Box>
           <Box
