@@ -78,7 +78,7 @@ export function TooltipText({
         {...textProps}
         asChild
         className={classnames(
-          'underline decoration-dotted underline-offset-[32%] decoration-[8%]',
+          'underline decoration-dotted decoration-[8%] underline-offset-[32%]',
           className,
         )}
       >
