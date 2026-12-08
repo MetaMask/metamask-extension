@@ -537,7 +537,7 @@ export const AutoCloseSection = ({
                 {takeProfitPrice.trim() ? (
                   <button
                     type="button"
-                    className="cursor-pointer bg-transparent border-none p-0"
+                    className="cursor-pointer border-none bg-transparent p-0"
                     onClick={() => onTakeProfitPriceChange('')}
                     data-testid="tp-clear-button"
                   >
@@ -669,7 +669,7 @@ export const AutoCloseSection = ({
                 {stopLossPrice.trim() ? (
                   <button
                     type="button"
-                    className="cursor-pointer bg-transparent border-none p-0"
+                    className="cursor-pointer border-none bg-transparent p-0"
                     onClick={() => onStopLossPriceChange('')}
                     data-testid="sl-clear-button"
                   >

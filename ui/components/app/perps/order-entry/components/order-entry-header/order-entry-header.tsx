@@ -65,7 +65,7 @@ export const OrderEntryHeader = ({
         iconProps={{ className: IconColor.IconAlternative }}
         data-testid={`${testIdPrefix}-back-button`}
         onClick={onBack}
-        className="w-9 h-9 shrink-0 justify-self-start"
+        className="size-9 shrink-0 justify-self-start"
       />
       <Box
         flexDirection={BoxFlexDirection.Column}

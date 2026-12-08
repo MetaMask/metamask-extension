@@ -220,8 +220,7 @@ const expectLoadingToastIcon = () => {
   const loadingIcon = screen.getByTestId('perps-toast-icon-loading');
   expect(loadingIcon).toHaveClass(
     'flex',
-    'h-8',
-    'w-8',
+    'size-8',
     'items-center',
     'justify-center',
   );

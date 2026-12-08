@@ -608,7 +608,7 @@ const PerpsWithdrawPage = () => {
         <Box
           flexDirection={BoxFlexDirection.Column}
           gap={4}
-          className="w-full min-h-0 flex-1"
+          className="min-h-0 w-full flex-1"
           style={{ flex: 1, minHeight: 0 }}
         >
           <Box
@@ -616,7 +616,7 @@ const PerpsWithdrawPage = () => {
             alignItems={BoxAlignItems.Center}
             justifyContent={BoxJustifyContent.Center}
             gap={4}
-            className="w-full min-h-0 flex-1"
+            className="min-h-0 w-full flex-1"
             style={{ flex: 1, minHeight: 0 }}
           >
             <HeroAmountInput

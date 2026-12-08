@@ -31,7 +31,7 @@ const ProgressIndicator = ({
         <Box
           key={index}
           className={`h-3 rounded-xl
-            ${index === currentStep - 1 ? `w-6 ${activeColor}` : 'w-3 h-3 bg-muted'}`}
+            ${index === currentStep - 1 ? `w-6 ${activeColor}` : 'size-3 bg-muted'}`}
         />
       ))}
     </Box>

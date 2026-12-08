@@ -265,7 +265,7 @@ export const Dropdown = <OptionId extends string>({
                 }}
                 onClick={() => handleSelect(option)}
                 onKeyDown={(e) => handleOptionKeyDown(e, index)}
-                className={`w-full justify-between text-left rounded-none px-3 py-2 min-w-0 h-auto active:bg-pressed ${
+                className={`h-auto w-full min-w-0 justify-between rounded-none px-3 py-2 text-left active:bg-pressed ${
                   isSelected ? 'bg-hover' : 'bg-transparent hover:bg-hover'
                 }`}
                 role="option"

@@ -148,7 +148,7 @@ export const PerpsFillTag: React.FC<PerpsFillTagProps> = ({
       <button
         type="button"
         onClick={handleAdlClick}
-        className="cursor-pointer bg-transparent border-none p-0"
+        className="cursor-pointer border-none bg-transparent p-0"
         data-testid="perps-fill-tag-adl-button"
       >
         {pill}

@@ -173,7 +173,7 @@ export const PerpsSlider = ({
   }, [markInterval, min, max, step]);
 
   return (
-    <Box className="w-full inline-block">
+    <Box className="inline-block w-full">
       {/* Header */}
       {hasHeader && (
         <Box
@@ -257,7 +257,7 @@ export const PerpsSlider = ({
             <button
               onClick={onEdit}
               aria-label="edit as numeric input"
-              className="border-none bg-transparent text-xs text-[color:var(--color-primary-default)] focus:outline-none"
+              className="text-xs border-none bg-transparent text-[color:var(--color-primary-default)] focus:outline-none"
             >
               {editText}
             </button>

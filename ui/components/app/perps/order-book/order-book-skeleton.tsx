@@ -75,7 +75,7 @@ export const PerpsOrderBookSkeleton = ({
       flexDirection={BoxFlexDirection.Column}
       paddingLeft={4}
       paddingRight={4}
-      className="flex-1 min-h-0 overflow-hidden"
+      className="min-h-0 flex-1 overflow-hidden"
       data-testid={dataTestId}
       aria-hidden="true"
     >

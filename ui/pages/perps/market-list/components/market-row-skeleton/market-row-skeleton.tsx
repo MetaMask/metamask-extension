@@ -22,7 +22,7 @@ export const MarketRowSkeleton = () => {
       data-testid="market-row-skeleton"
     >
       {/* Token Logo Skeleton */}
-      <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+      <Skeleton className="size-10 shrink-0 rounded-full" />
 
       {/* Left side: Symbol and metric */}
       <Box
