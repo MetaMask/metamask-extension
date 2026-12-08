@@ -7,6 +7,8 @@ import {
   getTokenStandardAndDetails,
   getTokenStandardAndDetailsByChain,
 } from '../../../store/actions';
+// eslint-disable-next-line import-x/no-restricted-paths
+import messages from '../../../../app/_locales/en/messages.json';
 import TokenBalance from './token-balance';
 
 jest.mock('../../../store/actions', () => ({
@@ -50,7 +52,9 @@ describe('TokenBalance', () => {
       configureStore(mockState),
     );
 
-    expect(await findByText('Balance unavailable')).toBeInTheDocument();
+    expect(
+      await findByText(messages.balanceUnavailable.message),
+    ).toBeInTheDocument();
     await waitFor(() => expect(queryByText('DAI')).not.toBeInTheDocument());
     expect(getTokenStandardAndDetailsByChain).not.toHaveBeenCalled();
   });
