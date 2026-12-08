@@ -1272,9 +1272,6 @@
   "add_device_error_title": {
     "message": "동기화를 완료할 수 없습니다"
   },
-  "add_device_success_title": {
-    "message": "장치 페어링됨"
-  },
   "add_device_syncing_desc": {
     "message": "선택한 계정을 휴대전화로 전송하고 있습니다."
   },

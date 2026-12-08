@@ -4453,11 +4453,6 @@
       "count": 2
     }
   },
-  "ui/pages/settings/sync-accounts/components/success.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/settings/sync-accounts/components/sync-error.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
