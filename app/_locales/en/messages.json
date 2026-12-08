@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Show 1 account"
   },
-  "about": {
-    "message": "About"
-  },
   "aboutMetaMask": {
     "message": "About MetaMask"
   },
@@ -1860,9 +1857,6 @@
   },
   "available": {
     "message": "available"
-  },
-  "average": {
-    "message": "Average"
   },
   "back": {
     "message": "Back"
@@ -5405,6 +5399,50 @@
   "marketInsightsDisclaimerTitle": {
     "message": "AI-generated content",
     "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Additional feedback",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "How can we improve?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 characters remaining",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Your answer helps improve our AI summaries.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Hard to understand",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Harmful or offensive",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Not accurate",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "Not relevant",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Something else",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Submit",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Feedback",
+    "description": "Title of the market insights feedback modal"
   },
   "marketInsightsFooterDisclaimer": {
     "message": "AI generated",
@@ -9143,10 +9181,6 @@
   "personalAddressDetected": {
     "message": "Personal address detected. Input the token contract address."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Pin the MetaMask extension"
   },
@@ -9748,6 +9782,18 @@
   "removeSnapDescription": {
     "message": "This action will delete the snap, its data and revoke your given permissions."
   },
+  "removeWalletAriaLabel": {
+    "message": "Remove $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "Your accounts and funds stay on your hardware wallet. To use them in MetaMask again, reconnect your device.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Remove this wallet",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Rename",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -10161,7 +10207,7 @@
     "message": "Scan QR code"
   },
   "scan_qr_code_desc": {
-    "message": "Scan this QR code with MetaMask mobile."
+    "message": "Scan this QR code with MetaMask mobile. Don’t show it to anyone or share a screenshot of it."
   },
   "scrollDown": {
     "message": "Scroll down"
@@ -10643,9 +10689,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Select asset to receive"
-  },
-  "sendSelectSendAsset": {
-    "message": "Select asset to send"
   },
   "sendToPerps": {
     "message": "Send to Perps"

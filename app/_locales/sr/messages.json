@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skenirajte QR kod"
   },
-  "about": {
-    "message": "Основни подаци"
-  },
   "accessingYourCamera": {
     "message": "Pristupa se vašoj kameri..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Tajmer za automatsko odjavljivanje (u minutama)"
-  },
-  "average": {
-    "message": "Prosečno"
   },
   "back": {
     "message": "Назад"
