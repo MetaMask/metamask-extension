@@ -137,7 +137,6 @@
   "test/helpers/setup-helper.js",
   "test/integration/config/env.js",
   "test/integration/config/setup.js",
-  "test/integration/config/setupAfter.js",
   "test/integration/config/transforms/css-link.js",
   "test/jest/console-baseline-reporter.js",
   "test/jest/console-categorizer.js",

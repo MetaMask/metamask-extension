@@ -2,7 +2,7 @@
 import nock from 'nock';
 import { jestPreviewConfigure } from 'jest-preview';
 import { ACCOUNTS_API_BASE_URL } from '../../../shared/constants/accounts';
-import '../config/assets/index.css';
+import './assets/index.css';
 import '../../helpers/setup-after-helper';
 // `lottie-web` draws on a canvas when it first loads. Suites that call `jest.resetAllMocks()` in
 // `beforeEach` strip the `getContext` stub from `jest-canvas-mock`, so a component loaded through
@@ -24,7 +24,7 @@ beforeEach(() => {
   // so, need to mock it to avoid the test from failing
   nock(ACCOUNTS_API_BASE_URL)
     .persist()
-    .get(/\/v1\/users\/.*\/surveys/)
+    .get(/\/v1\/users\/.*\/surveys/u)
     .reply(200, { surveys: {} });
 });
 
@@ -40,7 +40,9 @@ jestPreviewConfigure({
 // 'undefined') continue to work, but override awaitInstance to resolve
 // immediately so act() can settle.
 jest.mock('@rive-app/react-canvas', () => {
-  const actual = jest.requireActual('@rive-app/react-canvas');
+  const actual = jest.requireActual<typeof import('@rive-app/react-canvas')>(
+    '@rive-app/react-canvas',
+  );
 
   return {
     ...actual,
@@ -56,7 +58,9 @@ jest.mock('@rive-app/react-canvas', () => {
       get wasmBinary() {
         return undefined;
       },
-      set wasmBinary(_v) {},
+      set wasmBinary(_v: unknown) {
+        // RiveWasmProvider assigns a binary; the mock discards it.
+      },
     },
   };
 });
