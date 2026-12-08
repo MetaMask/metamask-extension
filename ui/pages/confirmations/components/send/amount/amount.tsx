@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { ERC721, ERC1155 } from '@metamask/controller-utils';
 
 import {
@@ -22,6 +23,7 @@ import {
   TextVariant,
 } from '../../../../../helpers/constants/design-system';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
+import { getSpendableForAccount } from '../../../../../selectors/stellar-assets';
 import { useAmountSelectionMetrics } from '../../../hooks/send/metrics/useAmountSelectionMetrics';
 import { useBalance } from '../../../hooks/send/useBalance';
 import { useCurrencyConversions } from '../../../hooks/send/useCurrencyConversions';
@@ -39,9 +41,24 @@ export const Amount = ({
   amountError: string | undefined;
 }) => {
   const t = useI18nContext();
-  const { asset, updateValue, value } = useSendContext();
+  const { asset, fromAccount, updateValue, value } = useSendContext();
   const [amount, setAmount] = useState(value ?? '');
   const { balance } = useBalance();
+  // Spendable balance (total minus the network reserve) is only provided for
+  // assets that support it, e.g. native XLM on Stellar.
+  const spendableInfo = useSelector((state) =>
+    asset?.assetId
+      ? getSpendableForAccount(state, {
+          accountId: fromAccount?.id,
+          assetId: asset.assetId,
+        })
+      : undefined,
+  );
+  const spendableBalance = spendableInfo
+    ? formatToFixedDecimals(spendableInfo.spendableBalance, asset?.decimals)
+    : undefined;
+  const displayBalance = spendableBalance ?? balance;
+  const balanceLabel = spendableBalance ? t('spendable') : t('available');
   const [fiatMode, setFiatMode] = useState(false);
   const {
     conversionSupportedForAsset,
@@ -129,7 +146,7 @@ export const Amount = ({
 
   const balanceDisplayValue = useMemo(() => {
     if (fiatMode) {
-      return `${getFiatDisplayValue(String(balance))} ${t('available')}`;
+      return `${getFiatDisplayValue(String(displayBalance))} ${balanceLabel}`;
     }
 
     // For ERC1155 tokens, use name or just show balance without symbol
@@ -139,11 +156,13 @@ export const Amount = ({
     }
 
     // For other tokens, use symbol
-    return `${balance} ${asset?.symbol} ${t('available')}`;
+    return `${displayBalance} ${asset?.symbol} ${balanceLabel}`;
   }, [
     fiatMode,
     getFiatDisplayValue,
     balance,
+    displayBalance,
+    balanceLabel,
     asset?.symbol,
     asset?.name,
     asset?.standard,

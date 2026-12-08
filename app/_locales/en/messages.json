@@ -4127,6 +4127,9 @@
   "etherscanViewOn": {
     "message": "View on Etherscan"
   },
+  "exceedsSpendableBalance": {
+    "message": "Exceeds spendable balance"
+  },
   "existingChainId": {
     "message": "The information you have entered is associated with an existing chain ID."
   },
@@ -11825,6 +11828,10 @@
   },
   "speedUpTransactionTitle": {
     "message": "Speed up transaction"
+  },
+  "spendable": {
+    "message": "spendable",
+    "description": "Shown after the spendable balance on the send amount field, e.g. \"10.84822 XLM spendable\". Spendable is the balance minus the amount the network reserves."
   },
   "spendableBalance": {
     "message": "Spendable"
