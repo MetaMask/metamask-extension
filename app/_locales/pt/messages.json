@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Exibir 1 conta"
   },
-  "about": {
-    "message": "Sobre"
-  },
   "aboutMetaMask": {
     "message": "Sobre a MetaMask"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "Não foi possível concluir a sincronização"
   },
-  "add_device_success_title": {
-    "message": "Dispositivo emparelhado"
-  },
   "add_device_syncing_desc": {
     "message": "Enviando suas contas selecionadas para o seu telefone."
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "disponível"
-  },
-  "average": {
-    "message": "Média"
   },
   "back": {
     "message": "Voltar"
@@ -8815,10 +8806,6 @@
   "personalAddressDetected": {
     "message": "Endereço pessoal detectado. Insira o endereço de contrato do token."
   },
-  "pin": {
-    "message": "Fixar",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Fixar a extensão da MetaMask"
   },
@@ -10269,9 +10256,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Selecionar ativo para receber"
-  },
-  "sendSelectSendAsset": {
-    "message": "Selecionar ativo para enviar"
   },
   "sendToPerps": {
     "message": "Enviar aos perps"

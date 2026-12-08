@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Hiển thị 1 tài khoản"
   },
-  "about": {
-    "message": "Giới thiệu"
-  },
   "aboutMetaMask": {
     "message": "Giới thiệu về MetaMask"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "Không thể hoàn tất quá trình đồng bộ"
   },
-  "add_device_success_title": {
-    "message": "Đã ghép nối thiết bị"
-  },
   "add_device_syncing_desc": {
     "message": "Đang gửi các tài khoản đã chọn đến điện thoại của bạn."
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "khả dụng"
-  },
-  "average": {
-    "message": "Trung bình"
   },
   "back": {
     "message": "Quay lại"
@@ -8829,10 +8820,6 @@
   "personalAddressDetected": {
     "message": "Đã tìm thấy địa chỉ cá nhân. Nhập địa chỉ hợp đồng token."
   },
-  "pin": {
-    "message": "Ghim",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Ghim tiện ích mở rộng MetaMask"
   },
@@ -10283,9 +10270,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Chọn tài sản để nhận"
-  },
-  "sendSelectSendAsset": {
-    "message": "Chọn tài sản để gửi"
   },
   "sendToPerps": {
     "message": "Gửi đến Hợp đồng vĩnh cửu"

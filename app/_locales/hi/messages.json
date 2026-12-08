@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "1 अकाउंट दिखाएं"
   },
-  "about": {
-    "message": "बारे में"
-  },
   "aboutMetaMask": {
     "message": "MetaMask के बारे में"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "सिंक पूरा नहीं हो सका"
   },
-  "add_device_success_title": {
-    "message": "डिवाइस जोड़ा गया"
-  },
   "add_device_syncing_desc": {
     "message": "आपके चुने हुए अकाउंट आपके फ़ोन पर भेजे जा रहे हैं।"
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "उपलब्ध"
-  },
-  "average": {
-    "message": "औसत"
   },
   "back": {
     "message": "वापस जाएं"
@@ -8815,10 +8806,6 @@
   "personalAddressDetected": {
     "message": "व्यक्तिगत एड्रेस का एड्रेस चला। टोकन कॉन्ट्रैक्ट एड्रेस डालें।"
   },
-  "pin": {
-    "message": "पिन",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "MetaMask एक्सटेंशन पिन करें"
   },
@@ -10269,9 +10256,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "प्राप्त करने के लिए एसेट को चुनें"
-  },
-  "sendSelectSendAsset": {
-    "message": "भेजने के लिए एसेट को चुनें"
   },
   "sendToPerps": {
     "message": "पर्प्स को भेजें"

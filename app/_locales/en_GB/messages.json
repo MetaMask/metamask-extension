@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Show 1 account"
   },
-  "about": {
-    "message": "About"
-  },
   "aboutMetaMask": {
     "message": "About MetaMask"
   },
@@ -1332,8 +1329,8 @@
   "add_device_error_title": {
     "message": "Couldn't add to mobile"
   },
-  "add_device_success_title": {
-    "message": "Continue in MetaMask mobile"
+  "add_device_success_description": {
+    "message": "Continue in the MetaMask mobile app."
   },
   "add_device_syncing_desc": {
     "message": "Sending your selected accounts to MetaMask mobile."
@@ -1857,9 +1854,6 @@
   },
   "available": {
     "message": "available"
-  },
-  "average": {
-    "message": "Average"
   },
   "back": {
     "message": "Back"
@@ -5436,6 +5430,10 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI generated",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "News sources",
+    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1d ago",
@@ -9164,10 +9162,6 @@
   "personalAddressDetected": {
     "message": "Personal address detected. Input the token contract address."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Pin the MetaMask extension"
   },
@@ -9368,12 +9362,12 @@
     "description": "$1 is the number of accounts in a wallet"
   },
   "qrSyncAccountImportedDescription": {
-    "message": "$1 account imported to MetaMask mobile",
-    "description": "$1 is the number of imported accounts"
+    "message": "$1 account added",
+    "description": "$1 is the number of accounts added to MetaMask mobile. Shown as the success screen title."
   },
   "qrSyncAccountsImportedDescription": {
-    "message": "$1 accounts imported to MetaMask mobile",
-    "description": "$1 is the number of imported accounts"
+    "message": "$1 accounts added",
+    "description": "$1 is the number of accounts added to MetaMask mobile. Shown as the success screen title."
   },
   "qrSyncImportAccountsCta": {
     "message": "Import accounts",
@@ -10194,7 +10188,7 @@
     "message": "Scan QR code"
   },
   "scan_qr_code_desc": {
-    "message": "Scan this QR code with MetaMask mobile."
+    "message": "Scan this QR code with MetaMask mobile. Don’t show it to anyone or share a screenshot of it."
   },
   "scrollDown": {
     "message": "Scroll down"
@@ -10676,9 +10670,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Select asset to receive"
-  },
-  "sendSelectSendAsset": {
-    "message": "Select asset to send"
   },
   "sendToPerps": {
     "message": "Send to Perps"

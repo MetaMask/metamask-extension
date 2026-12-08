@@ -30,6 +30,7 @@ describe('network-constants', () => {
         LINEA: 'Linea',
         LOCALHOST: 'Localhost 8545',
         SEPOLIA: 'Sepolia',
+        SOLANA: 'Solana',
         TRON: 'Tron',
       });
     });

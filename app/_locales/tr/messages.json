@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "1 hesabı göster"
   },
-  "about": {
-    "message": "Hakkında"
-  },
   "aboutMetaMask": {
     "message": "MetaMask Hakkında"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "Senkronizasyon tamamlanamadı"
   },
-  "add_device_success_title": {
-    "message": "Cihaz eşleştirildi"
-  },
   "add_device_syncing_desc": {
     "message": "Seçili hesaplarınız telefonunuza gönderiliyor."
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "kullanılabilir"
-  },
-  "average": {
-    "message": "Ortalama"
   },
   "back": {
     "message": "Geri"
@@ -8829,10 +8820,6 @@
   "personalAddressDetected": {
     "message": "Kişisel adres algılandı. Token sözleşme adresini girin."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "MetaMask uzantısını sabitle"
   },
@@ -10283,9 +10270,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Alınacak varlıkları seçin"
-  },
-  "sendSelectSendAsset": {
-    "message": "Gönderilecek varlıkları seçin"
   },
   "sendToPerps": {
     "message": "Perps'e Gönder"

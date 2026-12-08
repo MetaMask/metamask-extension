@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Afficher 1 compte"
   },
-  "about": {
-    "message": "À propos"
-  },
   "aboutMetaMask": {
     "message": "À propos de MetaMask"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "La synchronisation n’a pas être terminée"
   },
-  "add_device_success_title": {
-    "message": "Appareil appairé"
-  },
   "add_device_syncing_desc": {
     "message": "Envoi des comptes sélectionnés vers votre téléphone."
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "disponible"
-  },
-  "average": {
-    "message": "Moyen"
   },
   "back": {
     "message": "Retour"
@@ -8815,10 +8806,6 @@
   "personalAddressDetected": {
     "message": "Votre adresse personnelle a été détectée. Veuillez saisir à la place l’adresse du contrat du jeton."
   },
-  "pin": {
-    "message": "Épingler",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Épingler l’extension MetaMask"
   },
@@ -10269,9 +10256,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Sélectionnez l’actif que vous recevrez"
-  },
-  "sendSelectSendAsset": {
-    "message": "Sélectionnez l’actif que vous voulez envoyer"
   },
   "sendToPerps": {
     "message": "Envoyer vers PERPS"

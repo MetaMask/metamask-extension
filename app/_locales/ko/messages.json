@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "계정 1개 표시"
   },
-  "about": {
-    "message": "정보"
-  },
   "aboutMetaMask": {
     "message": "MetaMask 소개"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "동기화를 완료할 수 없습니다"
   },
-  "add_device_success_title": {
-    "message": "장치 페어링됨"
-  },
   "add_device_syncing_desc": {
     "message": "선택한 계정을 휴대전화로 전송하고 있습니다."
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "사용 가능"
-  },
-  "average": {
-    "message": "평균"
   },
   "back": {
     "message": "뒤로"
@@ -8823,10 +8814,6 @@
   "personalAddressDetected": {
     "message": "개인 주소가 발견되었습니다. 토큰 계약 주소를 입력하세요."
   },
-  "pin": {
-    "message": "고정",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "MetaMask 확장 프로그램 고정"
   },
@@ -10277,9 +10264,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "수취할 자산 선택"
-  },
-  "sendSelectSendAsset": {
-    "message": "전송할 자산 선택"
   },
   "sendToPerps": {
     "message": "무기한 선물로 보내기"

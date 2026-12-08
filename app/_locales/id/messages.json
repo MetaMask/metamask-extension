@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Tampilkan 1 akun"
   },
-  "about": {
-    "message": "Tentang"
-  },
   "aboutMetaMask": {
     "message": "Seputar MetaMask"
   },
@@ -1275,9 +1272,6 @@
   "add_device_error_title": {
     "message": "Sinkronisasi tidak dapat diselesaikan"
   },
-  "add_device_success_title": {
-    "message": "Perangkat terpasang"
-  },
   "add_device_syncing_desc": {
     "message": "Mengirim akun yang dipilih ke ponsel Anda."
   },
@@ -1800,9 +1794,6 @@
   },
   "available": {
     "message": "tersedia"
-  },
-  "average": {
-    "message": "Rata-rata"
   },
   "back": {
     "message": "Kembali"
@@ -8823,10 +8814,6 @@
   "personalAddressDetected": {
     "message": "Alamat pribadi terdeteksi. Masukkan alamat kontrak token."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Sematkan ekstensi MetaMask"
   },
@@ -10277,9 +10264,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Pilih aset yang akan diterima"
-  },
-  "sendSelectSendAsset": {
-    "message": "Pilih aset yang akan dikirim"
   },
   "sendToPerps": {
     "message": "Kirim ke Perp"

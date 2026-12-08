@@ -48,9 +48,6 @@
   "SrpListShowSingleAccount": {
     "message": "Taispeáin 1 chuntas"
   },
-  "about": {
-    "message": "Maidir"
-  },
   "accept": {
     "message": "Glac leis"
   },
@@ -538,9 +535,6 @@
   },
   "available": {
     "message": "ar fáil"
-  },
-  "average": {
-    "message": "Meán"
   },
   "back": {
     "message": "Ar ais"
@@ -3566,10 +3560,6 @@
   "personalAddressDetected": {
     "message": "Seoladh pearsanta braite. Cuir isteach seoladh an chonartha comhartha."
   },
-  "pin": {
-    "message": "Bioráin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Priontáil an síneadh MetaMask"
   },
@@ -4008,9 +3998,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Roghnaigh sócmhainn le fáil"
-  },
-  "sendSelectSendAsset": {
-    "message": "Roghnaigh sócmhainn le seoladh"
   },
   "sendingAsset": {
     "message": "Ag seoladh $1"
