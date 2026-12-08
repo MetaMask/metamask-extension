@@ -21,18 +21,10 @@ import {
 import useAlerts from '../../../../../../hooks/useAlerts';
 import ShieldIconAnimation from './shield-icon-animation';
 
-function getCoverageLabel(coverage: CoverageType) {
-  switch (coverage) {
-    case 'plus':
-      return 'transactionProtection';
-    case 'shield':
-      return 'transactionShield';
-    default: {
-      const unexpectedCoverage: never = coverage;
-      throw new Error(`Unexpected coverage: ${String(unexpectedCoverage)}`);
-    }
-  }
-}
+const COVERAGE_LABEL: Record<CoverageType, string> = {
+  plus: 'transactionProtection',
+  shield: 'transactionShield',
+};
 
 const ShieldFooterCoverageIndicator = () => {
   const t = useI18nContext();
@@ -83,7 +75,7 @@ const ShieldFooterCoverageIndicator = () => {
             fontWeight={FontWeight.Medium}
             color={TextColor.Inherit}
           >
-            {t(getCoverageLabel(coverage))}
+            {t(COVERAGE_LABEL[coverage] ?? COVERAGE_LABEL.shield)}
           </Text>
         }
         style={{
