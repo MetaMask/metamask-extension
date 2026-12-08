@@ -64,7 +64,7 @@ export function RampsSelectionCenteredSpinner() {
       alignItems={BoxAlignItems.Center}
       justifyContent={BoxJustifyContent.Center}
     >
-      <Spinner className="h-8 w-8" />
+      <Spinner className="size-8" />
     </Box>
   );
 }

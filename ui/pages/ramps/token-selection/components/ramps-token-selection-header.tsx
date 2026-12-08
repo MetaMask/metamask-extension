@@ -39,7 +39,7 @@ export default function RampsTokenSelectionHeader({
     >
       <ButtonBase
         onClick={onBack}
-        className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        className="absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid={backButtonTestId}
         aria-label={t('back')}
       >

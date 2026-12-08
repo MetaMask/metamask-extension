@@ -11,7 +11,7 @@ exports[`RampsPaymentMethodScreen keeps cached methods visible when a refetch er
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -187,7 +187,7 @@ exports[`RampsPaymentMethodScreen matches snapshot when no payment methods are a
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -253,7 +253,7 @@ exports[`RampsPaymentMethodScreen matches snapshot when payment methods fail to 
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -319,7 +319,7 @@ exports[`RampsPaymentMethodScreen matches snapshot when payment methods query is
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -385,7 +385,7 @@ exports[`RampsPaymentMethodScreen matches snapshot while loading 1`] = `
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -415,7 +415,7 @@ exports[`RampsPaymentMethodScreen matches snapshot while loading 1`] = `
       >
         <div
           aria-hidden="true"
-          class="relative overflow-hidden h-10 w-10 shrink-0 rounded-full"
+          class="relative overflow-hidden size-10 shrink-0 rounded-full"
         >
           <div
             aria-hidden="true"
@@ -450,7 +450,7 @@ exports[`RampsPaymentMethodScreen matches snapshot while loading 1`] = `
       >
         <div
           aria-hidden="true"
-          class="relative overflow-hidden h-10 w-10 shrink-0 rounded-full"
+          class="relative overflow-hidden size-10 shrink-0 rounded-full"
         >
           <div
             aria-hidden="true"
@@ -485,7 +485,7 @@ exports[`RampsPaymentMethodScreen matches snapshot while loading 1`] = `
       >
         <div
           aria-hidden="true"
-          class="relative overflow-hidden h-10 w-10 shrink-0 rounded-full"
+          class="relative overflow-hidden size-10 shrink-0 rounded-full"
         >
           <div
             aria-hidden="true"
@@ -552,7 +552,7 @@ exports[`RampsPaymentMethodScreen matches snapshot with payment methods 1`] = `
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -728,7 +728,7 @@ exports[`RampsPaymentMethodScreen matches snapshot with per-method quotes 1`] = 
     >
       <button
         aria-label="Back"
-        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+        class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
         data-testid="ramps-payment-method-back"
         role="button"
       >
@@ -937,7 +937,7 @@ exports[`RampsPaymentMethodScreen opens provider selection modal when change pro
       >
         <button
           aria-label="Back"
-          class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1 bg-transparent min-w-0 h-auto hover:bg-hover active:bg-pressed"
+          class="inline-flex items-center justify-center font-medium text-default overflow-hidden transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] absolute left-4 top-1/2 h-auto min-w-0 -translate-y-1/2 rounded-full bg-transparent p-1 hover:bg-hover active:bg-pressed"
           data-testid="ramps-payment-method-back"
           role="button"
         >
