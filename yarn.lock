@@ -9379,9 +9379,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/network-controller@npm:@metamask-previews/network-controller@38.0.1-preview-73cb6043f":
-  version: 38.0.1-preview-73cb6043f
-  resolution: "@metamask-previews/network-controller@npm:38.0.1-preview-73cb6043f"
+"@metamask/network-controller@npm:@metamask-previews/network-controller@38.0.1-preview-ae226b7a3":
+  version: 38.0.1-preview-ae226b7a3
+  resolution: "@metamask-previews/network-controller@npm:38.0.1-preview-ae226b7a3"
   dependencies:
     "@metamask/analytics-controller": "npm:^4.4.0"
     "@metamask/base-controller": "npm:^10.1.0"
@@ -9406,7 +9406,7 @@ __metadata:
     reselect: "npm:^5.3.0"
     uri-js: "npm:^4.4.1"
     uuid: "npm:^14.0.3"
-  checksum: 10/eb6d10611b4761058d1e429be06a4f0c33d6a1ea4ee4e1536b73ac70ccf24e4ed7ebe623d3974d1269bc76fc53c915d0e277d9cb8a76314d948a6f054f282a23
+  checksum: 10/99bace7a4021aad34b853114885541f7f45e82681f7d4853ac3584edfa11e916a52c622f8cee0e07f63e17a8d0d84b38505dda404f1d7f37ca0c7d7001124605
   languageName: node
   linkType: hard
 

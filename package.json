@@ -22,7 +22,7 @@
   "previewBuilds": {
     "@metamask/network-controller": {
       "type": "non-breaking",
-      "previewVersion": "38.0.1-preview-73cb6043f"
+      "previewVersion": "38.0.1-preview-ae226b7a3"
     }
   },
   "repository": {
