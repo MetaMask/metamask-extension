@@ -210,7 +210,11 @@ import createTabIdMiddleware from './lib/createTabIdMiddleware';
 import createFrameIdMiddleware from './lib/createFrameIdMiddleware';
 import createOnboardingMiddleware from './lib/createOnboardingMiddleware';
 import createExternalRpcActivityMiddleware from './lib/createExternalRpcActivityMiddleware';
-import { isStreamWritable, setupMultiplex } from './lib/stream-utils';
+import {
+  isStreamWritable,
+  multiplexStream,
+  setupMultiplex,
+} from './lib/stream-utils';
 import {
   createEventBuilder,
   trackEvent,
@@ -248,7 +252,11 @@ import {
 import createRPCMethodTrackingMiddleware from './lib/createRPCMethodTrackingMiddleware';
 import { addDappTransaction } from './lib/transaction/util';
 import { addTypedMessage, addPersonalMessage } from './lib/signature/util';
-import { METAMASK_COOKIE_HANDLER } from './constants/stream';
+import {
+  METAMASK_CAIP_MULTICHAIN_PROVIDER,
+  METAMASK_COOKIE_HANDLER,
+  METAMASK_EIP_1193_PROVIDER,
+} from './constants/stream';
 
 // Notification controllers
 import {
@@ -3278,11 +3286,25 @@ export default class MetamaskController extends EventEmitter {
     const { patchesPromise } = this.setupControllerConnection(
       mux.createStream('controller'),
     );
-    /**this.setupProviderConnectionEip1193(
-      mux.createStream('provider'),
-      sender,
-      SubjectType.Internal,
-    );**/
+    this.wallet.connectProviderRpc({
+      origin: ORIGIN_METAMASK,
+      subjectType: SubjectType.Internal,
+      stream: multiplexStream(
+        mux.createStream(METAMASK_EIP_1193_PROVIDER),
+        METAMASK_EIP_1193_PROVIDER,
+        [METAMASK_CAIP_MULTICHAIN_PROVIDER],
+      ),
+      rpcOptions: {
+        createEngines: ({ api }) =>
+          this.createEngines({
+            api,
+            origin: ORIGIN_METAMASK,
+            sender,
+            subjectType: SubjectType.Internal,
+          }),
+      },
+    });
+
     return patchesPromise;
   }
 
