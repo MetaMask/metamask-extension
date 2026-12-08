@@ -33,6 +33,10 @@ export const ADMITTED_SERIES: readonly AdmittedSeries[] = [
   // pairs per outcome (add account at a 100 ms hold) and missed at 10.
   { series: 'bridgeUserActions.tbt', deltaBlockMs: 33 },
   { series: 'loadNewAccount.load_new_account', deltaBlockMs: 50 },
+
+  // Solana asset details total blocking time. Caught 7 of 7 holds at 20 pairs
+  // per outcome with a 96 ms hold.
+  { series: 'solanaAssetDetails.tbt', deltaBlockMs: 33 },
 ];
 
 /**
@@ -45,7 +49,6 @@ export const RECORD_ONLY_SERIES: readonly AdmittedSeries[] = [
   { series: 'bridgeUserActions.longTaskTotalDuration', deltaBlockMs: 33 },
   { series: 'solanaAssetDetails.assetClickToPriceChart', deltaBlockMs: 33 },
   { series: 'solanaAssetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
-  { series: 'solanaAssetDetails.tbt', deltaBlockMs: 33 },
 ];
 
 /** `δ_block` in ms for an admitted series, `undefined` for any other. */

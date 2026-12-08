@@ -312,7 +312,7 @@ describe('buildSlackMessage', () => {
           outcomes: [
             {
               ...slowCuf,
-              series: 'solanaAssetDetails.tbt',
+              series: 'solanaAssetDetails.longTaskTotalDuration',
               recordOnly: true,
             },
           ],
@@ -323,8 +323,12 @@ describe('buildSlackMessage', () => {
       });
 
       expect(render(payload)).not.toContain('Critical user flow slower');
-      expect(render(payload)).not.toContain('solanaAssetDetails');
-      expect(payload.text).not.toContain('solanaAssetDetails');
+      expect(render(payload)).not.toContain(
+        'solanaAssetDetails.longTaskTotalDuration',
+      );
+      expect(payload.text).not.toContain(
+        'solanaAssetDetails.longTaskTotalDuration',
+      );
     });
 
     it('keeps the startup findings and adds the flow beside them', () => {

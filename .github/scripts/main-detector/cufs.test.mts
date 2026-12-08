@@ -67,7 +67,7 @@ describe('critical user flows', () => {
   it('records every record-only series outside startup and none that is admitted', () => {
     const admitted = new Set(ADMITTED_SERIES.map((entry) => entry.series));
     expect(recordOnlyCufSeries()).toStrictEqual(RECORD_ONLY_SERIES);
-    expect(RECORD_ONLY_SERIES).toHaveLength(4);
+    expect(RECORD_ONLY_SERIES).toHaveLength(3);
     for (const entry of RECORD_ONLY_SERIES) {
       expect(admitted.has(entry.series)).toBe(false);
     }
