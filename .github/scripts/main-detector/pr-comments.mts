@@ -45,7 +45,7 @@ export function findBotComment(
   return listComments(
     repository,
     pr,
-    `.user.login == "${BOT}" and (.body | contains("<!-- performance-test "))`,
+    `.user.login == "${BOT}" and (.body | contains("<!-- test-performance "))`,
   )
     .filter(({ body }) => accept(body))
     .at(-1);

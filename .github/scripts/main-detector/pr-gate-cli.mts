@@ -1,7 +1,7 @@
 /**
  * Usage: COMMENT_BODY=... node .github/scripts/main-detector/pr-gate-cli.mts --pr N --comment-id ID --actor LOGIN
  *          --run-url URL [--github-output FILE]
- * Decides whether a `@metamaskbot performance-test` comment starts a run. It
+ * Decides whether a `@metamaskbot test-performance` comment starts a run. It
  * checks the commenter's permission and the pull request, finds the head and
  * its merge base, posts a "running" comment and reacts with a thumbs up.
  * Outputs: run, head_sha, base_sha. Needs `gh`, with GH_TOKEN allowed to

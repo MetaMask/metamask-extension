@@ -1,7 +1,7 @@
-name: Performance test on PR comment
+name: Test performance on PR comment
 
 # Measures a pull request's startup performance when someone with write access
-# comments `@metamaskbot performance-test` on it. It compares the PR head's
+# comments `@metamaskbot test-performance` on it. It compares the PR head's
 # build with the build of the main commit the PR last merged, using the same
 # paired jobs and thresholds as the main performance detector, and writes the
 # result on the PR in a new comment at the bottom, collapsing the earlier ones.
@@ -14,7 +14,7 @@ on:
   issue_comment: # zizmor: ignore[dangerous-triggers] Never checks out PR source; only a writer on a same-repo branch can run its built zips in a browser (see header).
     types: [created]
 
-run-name: ${{ format('PR performance test (#{0})', github.event.issue.number) }}
+run-name: ${{ format('PR test-performance (#{0})', github.event.issue.number) }}
 
 permissions: {}
 
@@ -25,13 +25,13 @@ jobs:
     if: >-
       ${{
         github.event.issue.pull_request &&
-        startsWith(github.event.comment.body, '@metamaskbot performance-test') &&
+        startsWith(github.event.comment.body, '@metamaskbot test-performance') &&
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
       }}
     # One gate at a time per pull request, so a second request sees the first
     # one's "running" comment and is treated as a repeat.
     concurrency:
-      group: performance-test-gate-${{ github.event.issue.number }}
+      group: test-performance-gate-${{ github.event.issue.number }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -70,12 +70,12 @@ jobs:
             --pr "$PR_NUMBER" --comment-id "$COMMENT_ID" --actor "$ACTOR" \
             --run-url "$RUN_URL" --github-output "$GITHUB_OUTPUT"
 
-  performance-test:
+  test-performance:
     needs: gate
     if: ${{ needs.gate.outputs.run == 'true' }}
     # One run per pull request head at a time; different heads run in parallel.
     concurrency:
-      group: performance-test-${{ github.event.issue.number }}-${{ needs.gate.outputs.head_sha }}
+      group: test-performance-${{ github.event.issue.number }}-${{ needs.gate.outputs.head_sha }}
       cancel-in-progress: false
     # The called workflow's jobs may ask for no more than this. id-token is
     # there only because its Slack job declares it; a pull request run never

@@ -4,13 +4,13 @@
  * the commits it measured. No I/O here, so the rules can be tested.
  */
 
-export const COMMAND = '@metamaskbot performance-test';
+export const COMMAND = '@metamaskbot test-performance';
 
 // A run that has not reported after this long is taken to be dead (cancelled
 // or lost), so asking again starts a new one instead of repeating the old one.
 export const RUNNING_STALE_MINUTES = 120;
 
-const MARKER_START = '<!-- performance-test ';
+const MARKER_START = '<!-- test-performance ';
 
 export type Marker = {
   head: string;
@@ -32,7 +32,7 @@ export function formatMarker(marker: Marker): string {
 
 export function parseMarker(body: string): Marker | undefined {
   const match =
-    /<!-- performance-test head=([0-9a-f]{40}) base=([0-9a-f]{40}) status=(running|done|failed) -->/u.exec(
+    /<!-- test-performance head=([0-9a-f]{40}) base=([0-9a-f]{40}) status=(running|done|failed) -->/u.exec(
       body,
     );
   if (!match) {

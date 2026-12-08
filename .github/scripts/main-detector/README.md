@@ -112,8 +112,8 @@ what it should, so check that first. A breakdown metric that moves by more than
 
 ## PR check on request
 
-Comment `@metamaskbot performance-test` on a pull request to measure it.
-`performance-test.yml` (an `issue_comment` workflow, so it runs from the
+Comment `@metamaskbot test-performance` on a pull request to measure it.
+`test-performance.yml` (an `issue_comment` workflow, so it runs from the
 default branch and never checks out PR source) checks that the commenter has
 write access, that the pull request is open and from this repository, and that
 it has not been measured at this head and base already. It then calls

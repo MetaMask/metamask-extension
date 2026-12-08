@@ -32,7 +32,7 @@ describe('findBotComment', () => {
     expect(path).toBe('repos/o/r/issues/7/comments?per_page=100');
     expect(options?.paginate).toBe(true);
     expect(options?.jq).toContain('.user.login == "github-actions[bot]"');
-    expect(options?.jq).toContain('<!-- performance-test ');
+    expect(options?.jq).toContain('<!-- test-performance ');
   });
 
   it('applies the accept filter before choosing the newest', () => {
@@ -52,8 +52,8 @@ describe('findRequestComments', () => {
   it('bounds the ids and keeps only comments that are exactly the command', () => {
     mockedGhApi.mockReturnValue(
       lines(
-        comment(11, '@metamaskbot performance-test'),
-        comment(12, '@metamaskbot performance-test please'),
+        comment(11, '@metamaskbot test-performance'),
+        comment(12, '@metamaskbot test-performance please'),
       ),
     );
 

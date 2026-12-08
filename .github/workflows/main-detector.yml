@@ -6,7 +6,7 @@ name: Main performance detector
 # suspicious result with a second batch. Identical builds exit early. It is
 # not a merge gate. See .github/scripts/main-detector/README.md.
 #
-# It also measures a pull request on request (performance-test.yml calls it
+# It also measures a pull request on request (test-performance.yml calls it
 # with pr_number): the head against the main commit the PR last merged, with the
 # result written on the PR instead of posted to Slack.
 
@@ -17,7 +17,7 @@ on:
     workflows: [Main]
     types: [completed]
     branches: [main]
-  # Called by performance-test.yml for `@metamaskbot performance-test` on a
+  # Called by test-performance.yml for `@metamaskbot test-performance` on a
   # pull request. It writes the result on the pull request and never posts to
   # Slack.
   workflow_call:

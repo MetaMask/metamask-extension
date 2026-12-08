@@ -29,14 +29,14 @@ const facts = (overrides: Partial<RequestFacts> = {}): RequestFacts => ({
 
 describe('isCommand', () => {
   it('accepts the command alone, with trailing whitespace', () => {
-    expect(isCommand('@metamaskbot performance-test')).toBe(true);
-    expect(isCommand('@metamaskbot performance-test \n')).toBe(true);
+    expect(isCommand('@metamaskbot test-performance')).toBe(true);
+    expect(isCommand('@metamaskbot test-performance \n')).toBe(true);
   });
 
   it('rejects other text', () => {
-    expect(isCommand('@metamaskbot performance-testing')).toBe(false);
-    expect(isCommand('please @metamaskbot performance-test')).toBe(false);
-    expect(isCommand('@metamaskbot performance-test now')).toBe(false);
+    expect(isCommand('@metamaskbot test-performances')).toBe(false);
+    expect(isCommand('please @metamaskbot test-performance')).toBe(false);
+    expect(isCommand('@metamaskbot test-performance now')).toBe(false);
   });
 });
 
@@ -61,7 +61,7 @@ describe('marker', () => {
 
   it('ignores a marker with a bad SHA', () => {
     expect(
-      parseMarker('<!-- performance-test head=abc base=abc status=done -->'),
+      parseMarker('<!-- test-performance head=abc base=abc status=done -->'),
     ).toBeUndefined();
   });
 });
