@@ -929,7 +929,6 @@
   "ui/pages/permissions-connect/snaps/snaps-connect/snaps-connect.stories.js",
   "ui/pages/permissions-connect/snaps/util.js",
   "ui/pages/routes/index.js",
-  "ui/pages/routes/routes.component.test.js",
   "ui/pages/routes/utils.js",
   "ui/pages/settings/index.js",
   "ui/pages/settings/info-tab/index.js",

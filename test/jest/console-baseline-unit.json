@@ -764,7 +764,7 @@
     "ui/pages/perps/perps-withdraw-page.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 148
     },
-    "ui/pages/routes/routes.component.test.js": {
+    "ui/pages/routes/routes.component.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 4,
       "React: PropTypes validation failures": 1
     },

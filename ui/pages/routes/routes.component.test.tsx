@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { type ReactElement, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import {
   createMemoryRouter,
   matchRoutes,
   Navigate,
   RouterProvider,
+  type RouteObject,
 } from 'react-router-dom';
 import { act, render as rtlRender, screen } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
@@ -42,6 +43,9 @@ import Routes, {
 
 const middlewares = [thunk];
 
+// `routeConfig` is inferred from mixed literals, so it is read here as the router's `RouteObject[]`.
+const routes = routeConfig as RouteObject[];
+
 const mockShowNetworkDropdown = jest.fn();
 const mockHideNetworkDropdown = jest.fn();
 const mockFetchWithCache = jest.fn();
@@ -52,6 +56,7 @@ jest.mock('webextension-polyfill', () => ({
       addListener: jest.fn(),
       removeListener: jest.fn(),
     },
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     getManifest: () => ({ manifest_version: 2 }),
   },
 }));
@@ -94,6 +99,7 @@ jest.mock('../../hooks/useIsOriginalNativeTokenSymbol', () => {
 });
 
 jest.mock('../token-management/index.ts', () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: () => <div data-testid="token-management-route" />,
 }));
@@ -104,7 +110,7 @@ jest.mock('../../helpers/utils/mm-lazy', () => {
 
   return {
     ...actualMmLazy,
-    mmLazy: (importFn) => {
+    mmLazy: (importFn: () => Promise<unknown>) => {
       if (importFn.toString().includes('token-management')) {
         const { default: TokenManagementMock } = jest.requireMock(
           '../token-management/index.ts',
@@ -182,6 +188,7 @@ jest.mock('../../hooks/musd', () => ({
 }));
 
 jest.mock('../../hooks/useMultiPolling', () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: jest.fn(),
 }));
@@ -201,7 +208,9 @@ mockIntersectionObserver.mockReturnValue({
 });
 window.IntersectionObserver = mockIntersectionObserver;
 
-const render = (pathname, state) => {
+type TestState = Record<string, unknown>;
+
+const render = (pathname?: string, state?: TestState) => {
   const store = configureMockStore(middlewares)({
     ...mockSendState,
     ...state,
@@ -211,21 +220,21 @@ const render = (pathname, state) => {
 };
 
 // Root-mounted overlays are lazy-loaded, so let their chunks resolve inside act.
-const renderSettled = async (pathname, state) => {
+const renderSettled = async (pathname?: string, state?: TestState) => {
   const result = render(pathname, state);
   await act(async () => undefined);
   return result;
 };
 
 describe('Routes Component', () => {
-  useIsOriginalNativeTokenSymbol.mockImplementation(() => true);
+  jest.mocked(useIsOriginalNativeTokenSymbol).mockImplementation(() => true);
 
   beforeEach(() => {
     // Clear previous mock implementations
-    useMultiPolling.mockClear();
+    jest.mocked(useMultiPolling).mockClear();
 
     // Mock implementation for useMultiPolling
-    useMultiPolling.mockImplementation(({ input }) => {
+    jest.mocked(useMultiPolling).mockImplementation(({ input }) => {
       // Mock startPolling and stopPollingByPollingToken for each input
       const startPolling = jest.fn().mockResolvedValue('mockPollingToken');
       const stopPollingByPollingToken = jest.fn();
@@ -246,9 +255,7 @@ describe('Routes Component', () => {
   });
 
   it('shows the missing-page screen for unknown routes', () => {
-    const fallbackRoute = matchRoutes(routeConfig, '/unknown-route')?.at(
-      -1,
-    )?.route;
+    const fallbackRoute = matchRoutes(routes, '/unknown-route')?.at(-1)?.route;
     expect(fallbackRoute).toMatchObject({
       path: '*',
       element: expect.objectContaining({
@@ -259,47 +266,59 @@ describe('Routes Component', () => {
 
   it('registers the hardware wallet signing page outside guarded swap routes', () => {
     const path = `${CROSS_CHAIN_SWAP_ROUTE}${HARDWARE_WALLET_SIGNATURES_ROUTE}`;
-    const matches = matchRoutes(routeConfig, path);
+    const matches = matchRoutes(routes, path);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       path,
     ]);
-    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      RequireAuthenticated,
+    );
   });
 
   it('registers the MFA flow page where a locked wallet can reach it', () => {
-    const matches = matchRoutes(routeConfig, MFA_FLOW_ROUTE);
+    const matches = matchRoutes(routes, MFA_FLOW_ROUTE);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       MFA_FLOW_ROUTE,
     ]);
-    expect(matches?.[0].route.element.type).toBe(LegacyLayout);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      LegacyLayout,
+    );
   });
 
   it('guards discover search with basic functionality', () => {
-    const matches = matchRoutes(routeConfig, DISCOVER_SEARCH_ROUTE);
+    const matches = matchRoutes(routes, DISCOVER_SEARCH_ROUTE);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       undefined,
       DISCOVER_SEARCH_ROUTE,
     ]);
-    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
-    expect(matches?.[1].route.element.type).toBe(RequireBasicFunctionality);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      RequireAuthenticated,
+    );
+    expect((matches?.[1].route.element as ReactElement).type).toBe(
+      RequireBasicFunctionality,
+    );
   });
 
   it('puts the buy interstitial route behind the basic functionality guard', () => {
-    const matches = matchRoutes(routeConfig, RAMPS_BUY_INTERSTITIAL_ROUTE);
+    const matches = matchRoutes(routes, RAMPS_BUY_INTERSTITIAL_ROUTE);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       undefined,
       RAMPS_BUY_INTERSTITIAL_ROUTE,
     ]);
-    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
-    expect(matches?.[1].route.element.type).toBe(RequireBasicFunctionality);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      RequireAuthenticated,
+    );
+    expect((matches?.[1].route.element as ReactElement).type).toBe(
+      RequireBasicFunctionality,
+    );
   });
 
   describe('render during send flow', () => {
@@ -341,6 +360,7 @@ describe('Routes Component', () => {
           },
           permissionHistory: {
             'https://metamask.github.io': {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               eth_accounts: {
                 accounts: [
                   'eip155:1:0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc',
@@ -384,7 +404,8 @@ describe('Routes Component', () => {
         <React.Suspense fallback={null}>
           <RouterProvider
             router={router}
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            future={{ v7_startTransition: true }}
           />
         </React.Suspense>
       </Provider>,
@@ -400,13 +421,17 @@ describe('page routes', () => {
   const WRAPPERS = [RouteMessengerProvider, GlobalMenuRouteTransition];
 
   // Wrappers add context or animation around a page; the page is their child.
-  const unwrap = (element) =>
-    WRAPPERS.includes(element.type) ? unwrap(element.props.children) : element;
+  const unwrap = (element: ReactElement): ReactElement =>
+    WRAPPERS.some((wrapper) => wrapper === element.type)
+      ? unwrap(
+          (element.props as { children: ReactNode }).children as ReactElement,
+        )
+      : element;
 
-  const collectPageLeaves = (routes) =>
-    routes.flatMap((route) => {
+  const collectPageLeaves = (children: RouteObject[]): ReactElement[] =>
+    children.flatMap((route) => {
       if (!route.children) {
-        return [unwrap(route.element)];
+        return [unwrap(route.element as ReactElement)];
       }
       // The contacts pages are declared in their own module, outside `ROUTE_PAGES`.
       return route.children === contactsRoutes
@@ -415,8 +440,8 @@ describe('page routes', () => {
     });
 
   it('renders a component from `ROUTE_PAGES` in every page leaf', () => {
-    const pages = new Set(Object.values(ROUTE_PAGES));
-    const leaves = collectPageLeaves(routeConfig).filter(
+    const pages = new Set<unknown>(Object.values(ROUTE_PAGES));
+    const leaves = collectPageLeaves(routes).filter(
       ({ type }) => type !== Navigate,
     );
 
@@ -426,14 +451,15 @@ describe('page routes', () => {
 
   it('brands every `ROUTE_PAGES` entry as lazy or as eager with a reason', () => {
     const unbranded = Object.entries(ROUTE_PAGES)
-      .filter(
-        ([, page]) =>
-          page[mmLazyBrand] !== true &&
-          !(
-            typeof page[eagerRouteBrand] === 'string' &&
-            page[eagerRouteBrand].length > 0
-          ),
-      )
+      .filter(([, page]) => {
+        const brands: { [mmLazyBrand]?: unknown; [eagerRouteBrand]?: unknown } =
+          page;
+        const reason = brands[eagerRouteBrand];
+        return (
+          brands[mmLazyBrand] !== true &&
+          !(typeof reason === 'string' && reason.length > 0)
+        );
+      })
       .map(([name]) => name);
 
     expect(unbranded).toStrictEqual([]);
@@ -441,7 +467,7 @@ describe('page routes', () => {
 });
 
 describe('toast display', () => {
-  const getToastDisplayTestState = (date) => ({
+  const getToastDisplayTestState = (date: Date) => ({
     ...mockState,
     rewards: {
       rewardsModalOpen: false,
