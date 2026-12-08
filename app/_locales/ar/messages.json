@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "مسح كود الاستجابة السريعة QR"
   },
-  "about": {
-    "message": "حول"
-  },
   "accessingYourCamera": {
     "message": "جاري استخدام كاميرتك..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "مؤقت تسجيل الخروج التلقائي (بالدقائق)"
-  },
-  "average": {
-    "message": "المتوسط"
   },
   "back": {
     "message": "الرجوع إلى الوراء"

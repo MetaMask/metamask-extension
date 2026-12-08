@@ -56,6 +56,7 @@ const buildState = <Step extends MfaFlowStep>(
   state: {
     step,
     busy: false,
+    canGoBack: false,
     progress: { current: 1, total: 1 },
     ...extra,
   },

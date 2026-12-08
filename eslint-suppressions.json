@@ -1466,20 +1466,11 @@
     }
   },
   "ui/components/app/wallet-overview/coin-overview.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
     "tailwindcss/no-custom-classname": {
-      "count": 7
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 1
+      "count": 5
     }
   },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/enforces-shorthand": {
       "count": 1
     }
@@ -1683,11 +1674,6 @@
       "count": 1
     }
   },
-  "ui/components/component-library/select-wrapper/select-wrapper.stories.tsx": {
-    "react-hooks/static-components": {
-      "count": 1
-    }
-  },
   "ui/components/component-library/select-wrapper/select-wrapper.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
@@ -1864,9 +1850,6 @@
   },
   "ui/components/multichain/account-overview/account-overview-layout.tsx": {
     "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
@@ -4468,11 +4451,6 @@
   "ui/pages/settings/sync-accounts/components/success-check-animation.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 2
-    }
-  },
-  "ui/pages/settings/sync-accounts/components/success.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
     }
   },
   "ui/pages/settings/sync-accounts/components/sync-error.tsx": {
