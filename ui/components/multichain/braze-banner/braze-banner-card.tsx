@@ -89,9 +89,7 @@ export function BrazeBannerCard({
 
   return (
     <Box
-      // Centered and capped at 458px, matching the Money account balance
-      // and wallet overview action buttons.
-      className="relative flex w-full max-w-[458px] self-center wide-layout:max-w-none"
+      className="relative flex w-full"
       data-testid="braze-banner"
     >
       {onClick ? (

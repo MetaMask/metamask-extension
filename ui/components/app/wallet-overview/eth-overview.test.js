@@ -345,16 +345,6 @@ describe('EthOverview', () => {
       );
 
       expect(balanceSkeleton).toBeInTheDocument();
-      expect(balanceSkeleton).toHaveClass(
-        'self-start',
-        'min-[491px]:self-center',
-        'wide-layout:self-start',
-      );
-      expect(balanceSkeletonLines).toHaveClass(
-        'items-start',
-        'min-[491px]:items-center',
-        'wide-layout:items-start',
-      );
       expect(
         queryByTestId(ETH_OVERVIEW_BALANCE_EMPTY_STATE),
       ).not.toBeInTheDocument();
