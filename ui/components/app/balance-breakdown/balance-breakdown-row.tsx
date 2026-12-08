@@ -382,7 +382,7 @@ export const BalanceBreakdownRow = ({
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Between}
         gap={2}
-        className="relative min-h-10 w-full px-4 hover:bg-hover"
+        className="relative min-h-10 w-full px-4 hover:bg-hover wide-layout:px-6"
         data-testid={BALANCE_BREAKDOWN_ROW_TEST_ID(slice.key)}
       >
         <button

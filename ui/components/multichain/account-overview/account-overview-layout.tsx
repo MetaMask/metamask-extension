@@ -53,10 +53,12 @@ export const AccountOverviewLayout = ({
       >
         <div
           ref={heroRef}
-          className="flex flex-col p-4 pb-2 gap-4 wide-layout:gap-6 wide-layout:p-6"
+          className="flex flex-col gap-4 pb-2 pt-4 wide-layout:gap-6 wide-layout:py-6"
           data-testid={dataTestId}
         >
-          <NetworkConnectionBanner />
+          <div className="px-4 empty:hidden wide-layout:px-6">
+            <NetworkConnectionBanner />
+          </div>
 
           {children}
 
@@ -66,11 +68,17 @@ export const AccountOverviewLayout = ({
           below the hero balance and above the carousel, mirroring where mobile
           puts it on the wallet home. The balance breakdown rows replace it.
         */}
-          {isBalanceBreakdownEnabled ? null : <MoneyAccountBalance />}
+          {isBalanceBreakdownEnabled ? null : (
+            <div className="px-4 empty:hidden wide-layout:px-6">
+              <MoneyAccountBalance />
+            </div>
+          )}
 
           {/* Like Mobile, the Braze flag replaces the carousel, even when no
               Braze banner is available. */}
-          {isBrazeBannerHomeEnabled ? <BrazeBanner /> : <Carousel />}
+          <div className="px-4 empty:hidden wide-layout:px-6">
+            {isBrazeBannerHomeEnabled ? <BrazeBanner /> : <Carousel />}
+          </div>
         </div>
 
         <AccountOverviewTabs {...tabsProps} />
