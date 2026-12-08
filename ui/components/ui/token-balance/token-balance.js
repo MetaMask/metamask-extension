@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import CurrencyDisplay from '../currency-display';
-import { useTokenTracker } from '../../../hooks/useTokenTracker';
+import { useFetchedTokenBalance } from '../../../hooks/useFetchedTokenBalance';
 import { useTokenFiatAmount } from '../../../hooks/useTokenFiatAmount';
 import { Text } from '../../component-library';
 import {
@@ -15,11 +15,15 @@ export default function TokenBalance({
   showFiat,
   ...restProps
 }) {
-  const { tokensWithBalances } = useTokenTracker({
-    tokens: [token],
+  const string = useFetchedTokenBalance({
+    address: token.address,
+    decimals: token.decimals,
     chainId: token.chainId ?? null,
   });
-  const { string, symbol, address } = tokensWithBalances[0] || {};
+  // Until the balance has loaded, render nothing for the symbol and fiat value.
+  const isLoaded = string !== undefined;
+  const symbol = isLoaded ? token.symbol : undefined;
+  const address = isLoaded ? token.address : undefined;
   const formattedFiat = useTokenFiatAmount(address, string, symbol);
   if (showFiat) {
     return (

@@ -751,7 +751,6 @@
   "ui/hooks/useShouldShowSpeedUp.js",
   "ui/hooks/useTimeout.js",
   "ui/hooks/useTokenFiatAmount.js",
-  "ui/hooks/useTokenTracker.js",
   "ui/hooks/useTokensToSearch.js",
   "ui/hooks/useTransactionDisplayData.js",
   "ui/hooks/useTransactionDisplayData.test.js",
