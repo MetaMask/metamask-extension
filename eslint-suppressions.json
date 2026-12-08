@@ -1449,9 +1449,6 @@
     }
   },
   "ui/components/app/wallet-overview/coin-overview.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
     "tailwindcss/no-custom-classname": {
       "count": 7
     },
@@ -1460,9 +1457,6 @@
     }
   },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/enforces-shorthand": {
       "count": 1
     }
@@ -1842,9 +1836,6 @@
   },
   "ui/components/multichain/account-overview/account-overview-layout.tsx": {
     "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },

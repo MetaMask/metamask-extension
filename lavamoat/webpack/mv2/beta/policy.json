@@ -4644,11 +4644,6 @@
         "Buffer": true
       }
     },
-    "bowser": {
-      "globals": {
-        "define": true
-      }
-    },
     "@toruslabs/eccrypto>elliptic>brorand": {
       "globals": {
         "crypto": true,
