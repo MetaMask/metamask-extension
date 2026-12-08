@@ -52,6 +52,7 @@ const AccountIdenticonSubPage = () => {
                 : 'bg-background-default hover:bg-background-default-hover'
             }
             data-testid={`account-identicon-option-${value}`}
+            aria-pressed={isSelected}
             avatar={
               <AvatarAccount
                 address={selectedAccount?.address}

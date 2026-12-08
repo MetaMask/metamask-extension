@@ -3,6 +3,8 @@ import {
   twMerge,
   AvatarTokenSize,
   Box,
+  BoxAlignItems,
+  BoxFlexDirection,
   ContentVariant,
   ListItem,
   TextColor,
@@ -166,6 +168,58 @@ export const TransactionCard = ({
   const hasInteractiveBadge =
     transaction.fill?.fillType === FillType.AutoDeleveraging;
 
+  const contentSlots = {
+    avatar: (
+      <PerpsTokenLogo
+        symbol={transaction.symbol}
+        size={AvatarTokenSize.Md}
+        className="shrink-0"
+      />
+    ),
+    title: getTitleDisplay(),
+    titleProps: { className: 'text-s-body-md @compact:text-s-body-sm' },
+    // The ADL badge is its own <button>; when the row is clickable it is
+    // rendered outside the interactive row instead of in this slot so a
+    // button is never nested inside the row's role="button" element
+    // (WCAG 4.1.2).
+    titleEndAccessory:
+      isClickable && hasInteractiveBadge ? undefined : (
+        <PerpsFillTag transaction={transaction} screenName={screenName} />
+      ),
+    description: getSubtitleDisplay(),
+    value: amountDisplay.text,
+    valueProps: {
+      color: amountDisplay.color,
+      className: 'text-s-body-md @compact:text-s-body-sm text-right',
+    },
+  };
+
+  if (isClickable && hasInteractiveBadge) {
+    return (
+      <Box
+        flexDirection={BoxFlexDirection.Row}
+        alignItems={BoxAlignItems.Center}
+        className={twMerge(
+          '[container-name:list-item] [container-type:inline-size]',
+          variantStyles,
+          showTopBorder && 'border-t border-background-default',
+        )}
+      >
+        <ListItem
+          variant={ContentVariant.TwoLines}
+          isInteractive
+          onClick={handleClick}
+          className="min-w-0 flex-1"
+          data-testid={`transaction-card-${transaction.id}`}
+          {...contentSlots}
+        />
+        <Box className="pr-4 shrink-0">
+          <PerpsFillTag transaction={transaction} screenName={screenName} />
+        </Box>
+      </Box>
+    );
+  }
+
   return (
     <ListItem
       variant={ContentVariant.TwoLines}
@@ -177,37 +231,7 @@ export const TransactionCard = ({
         showTopBorder && 'border-t border-background-default',
       )}
       data-testid={`transaction-card-${transaction.id}`}
-      avatar={
-        <PerpsTokenLogo
-          symbol={transaction.symbol}
-          size={AvatarTokenSize.Md}
-          className="shrink-0"
-        />
-      }
-      title={getTitleDisplay()}
-      titleProps={{ className: 'text-s-body-md @compact:text-s-body-sm' }}
-      titleEndAccessory={
-        isClickable && hasInteractiveBadge ? undefined : (
-          <PerpsFillTag transaction={transaction} screenName={screenName} />
-        )
-      }
-      description={getSubtitleDisplay()}
-      value={amountDisplay.text}
-      valueProps={{
-        color: amountDisplay.color,
-        className: 'text-s-body-md @compact:text-s-body-sm text-right',
-      }}
-      endAccessory={
-        isClickable && hasInteractiveBadge ? (
-          <Box
-            className="shrink-0"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <PerpsFillTag transaction={transaction} screenName={screenName} />
-          </Box>
-        ) : undefined
-      }
-      accessoryGap={isClickable && hasInteractiveBadge ? 4 : undefined}
+      {...contentSlots}
     />
   );
 };

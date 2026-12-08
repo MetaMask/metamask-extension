@@ -809,21 +809,20 @@ describe('TransactionCard', () => {
         },
       });
 
-    it('does not nest the ADL button inside another button when row is clickable', () => {
+    it('does not nest the ADL button inside another button or button-role element when row is clickable', () => {
       const transaction = createAdlTransaction();
       renderWithProvider(
         <TransactionCard transaction={transaction} onClick={jest.fn()} />,
         mockStore,
       );
 
-      const card = screen.getByTestId(`transaction-card-${transaction.id}`);
       const adlButton = screen.getByTestId('perps-fill-tag-adl-button');
 
-      let ancestor = adlButton.parentElement;
-      while (ancestor && ancestor !== card) {
-        expect(ancestor.tagName).not.toBe('BUTTON');
-        ancestor = ancestor.parentElement;
-      }
+      // `closest` includes the element itself, so start from the parent to
+      // check ancestors only.
+      expect(
+        adlButton.parentElement?.closest('button, [role="button"]'),
+      ).toBeNull();
     });
 
     it('fires row onClick from the interactive row root when ADL badge is present', () => {
@@ -842,6 +841,23 @@ describe('TransactionCard', () => {
       expect(card).toHaveAttribute('role', 'button');
       fireEvent.click(card);
       expect(handleClick).toHaveBeenCalledWith(transaction);
+    });
+
+    it('does not trigger the row action when the ADL badge receives keydown', () => {
+      const handleClick = jest.fn();
+      globalThis.platform = { openTab: jest.fn() } as never;
+      const transaction = createAdlTransaction();
+
+      renderWithProvider(
+        <TransactionCard transaction={transaction} onClick={handleClick} />,
+        mockStore,
+      );
+
+      const adlButton = screen.getByTestId('perps-fill-tag-adl-button');
+      fireEvent.keyDown(adlButton, { key: 'Enter' });
+      fireEvent.keyDown(adlButton, { key: ' ' });
+
+      expect(handleClick).not.toHaveBeenCalled();
     });
 
     it('renders the ADL badge outside the row button area', () => {

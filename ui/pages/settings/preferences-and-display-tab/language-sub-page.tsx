@@ -67,6 +67,7 @@ const LanguageSubPage = () => {
               : 'bg-background-default hover:bg-background-default-hover'
           }
           data-testid={`locale-option-${value}`}
+          aria-pressed={isSelected}
           title={label}
           endAccessory={
             isSelected ? (

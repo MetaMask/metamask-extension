@@ -7,7 +7,7 @@ exports[`Assets Tab snapshot matches snapshot 1`] = `
   >
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[48px] justify-center"
+        class="flex w-full flex-col px-4 py-3 min-h-[48px] justify-center"
       >
         <div
           class="flex flex-row gap-0 items-center w-full min-w-0"
@@ -70,7 +70,7 @@ exports[`Assets Tab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[48px] justify-center"
+        class="flex w-full flex-col px-4 py-3 min-h-[48px] justify-center"
       >
         <div
           class="flex flex-row gap-0 items-center w-full min-w-0"
@@ -134,7 +134,7 @@ exports[`Assets Tab snapshot matches snapshot 1`] = `
     />
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -208,7 +208,7 @@ exports[`Assets Tab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -284,7 +284,7 @@ exports[`Assets Tab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"

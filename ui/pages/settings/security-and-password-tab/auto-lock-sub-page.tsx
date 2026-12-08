@@ -64,6 +64,7 @@ const AutoLockSubPage = () => {
                 : 'bg-background-default hover:bg-background-default-hover'
             }
             data-testid={`auto-lock-option-${value}`}
+            aria-pressed={isSelected}
             title={t(labelKey)}
             endAccessory={
               isSelected ? (

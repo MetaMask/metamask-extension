@@ -7,7 +7,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
   >
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -131,7 +131,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
         class="mb-4"
       >
         <div
-          class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+          class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
         >
           <div
             class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -227,7 +227,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -301,7 +301,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -378,7 +378,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
     />
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"
@@ -454,7 +454,7 @@ exports[`PrivacyTab snapshot matches snapshot 1`] = `
     </div>
     <div>
       <div
-        class="flex w-full px-4 py-3 min-h-[88px] justify-start"
+        class="flex w-full flex-col px-4 py-3 min-h-[88px] justify-start"
       >
         <div
           class="flex flex-row gap-0 items-start w-full min-w-0"

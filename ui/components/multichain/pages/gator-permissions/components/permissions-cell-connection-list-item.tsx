@@ -48,7 +48,11 @@ export const PermissionsCellConnectionListItem = ({
       isInteractive
       onClick={onClick}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
-      className={`multichain-permissions-list-item pt-${paddingTopValue} pb-${paddingBottomValue}`}
+      // The parent cell owns the surrounding padding and the row has no
+      // min-height of its own; strip ListItem's default row chrome so the
+      // compact cell layout is kept (only the caller-provided vertical
+      // spacing applies).
+      className={`multichain-permissions-list-item px-0 py-0 min-h-0 pt-${paddingTopValue} pb-${paddingBottomValue}`}
       data-testid="permissions-cell-connection-list-item"
       avatar={
         <AvatarIcon
