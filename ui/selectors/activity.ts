@@ -332,7 +332,8 @@ export const selectLocalTransactions = createSelector(
       (tx) =>
         (isFromSelectedAccount(tx, selectedAddress) ||
           isSelectedMoneyAccountTransaction(tx)) &&
-        !isInternalRequiredTransaction(tx),
+        !isInternalRequiredTransaction(tx) &&
+        tx.chainId !== undefined,
     );
 
     const filteredSmartTransactions = smartTransactions.filter(

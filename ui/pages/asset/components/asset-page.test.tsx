@@ -92,7 +92,21 @@ const mockUseAssetPerpsMarket = jest.fn(
   }),
 );
 jest.mock('../hooks/useAssetPerpsMarket', () => ({
-  useAssetPerpsMarket: () => mockUseAssetPerpsMarket(),
+  useAssetPerpsMarket: (symbol: string, options?: { isRwa?: boolean }) =>
+    (mockUseAssetPerpsMarket as jest.Mock)(symbol, options),
+}));
+
+type MockTokenAssetQueryResult = {
+  data?: { rwaData?: { ticker: string } } | null;
+};
+const mockUseTokenAssetQuery = jest.fn(
+  (): MockTokenAssetQueryResult => ({
+    data: null,
+  }),
+);
+jest.mock('../../../hooks/token-asset/useTokenAssetQuery', () => ({
+  useTokenAssetQuery: (props: { enabled?: boolean }) =>
+    (mockUseTokenAssetQuery as jest.Mock)(props),
 }));
 
 const mockUsePerpsPositionForAsset = jest.fn(() => ({
@@ -453,6 +467,7 @@ describe('AssetPage', () => {
 
     mockUseMoneyEarnBanner.mockReturnValue({
       isVisible: false,
+      isCtaDisabled: false,
       apyPercentFormatted: undefined,
       onBannerClick: jest.fn(),
       onCtaClick: jest.fn(),
@@ -460,6 +475,7 @@ describe('AssetPage', () => {
     });
     mockUseMoneyAssetOverviewBalanceCta.mockReturnValue({
       display: undefined,
+      isStartEarningDisabled: false,
       isLoading: false,
       onStartEarning: mockOnStartEarning,
       onProjectionTooltipOpen: mockOnProjectionTooltipOpen,
@@ -473,6 +489,7 @@ describe('AssetPage', () => {
       position: undefined,
       isLoading: false,
     });
+    mockUseTokenAssetQuery.mockReturnValue({ data: null });
 
     // Return a stable (same-reference) default so Reselect's input stability
     // check does not trigger a warning when getAsset calls this selector twice.
@@ -841,6 +858,51 @@ describe('AssetPage', () => {
     });
   });
 
+  describe('Perps actions on an RWA token asset page', () => {
+    const msft = {
+      ...token,
+      address: '0xe93237c50d904957cf27e7b1133b510c669c2e74',
+      symbol: 'MSFT',
+    };
+
+    it('looks the market up by the token API rwaData ticker', () => {
+      mockUseTokenAssetQuery.mockReturnValue({
+        data: { rwaData: { ticker: 'MSFT' } },
+      });
+      mockUseAssetPerpsMarket.mockReturnValue({
+        market: { name: 'xyz:MSFT' },
+        isLoading: false,
+      });
+
+      const { queryByTestId } = renderWithProvider(
+        <AssetPage asset={msft} optionsButton={null} />,
+        store,
+      );
+
+      expect(mockUseAssetPerpsMarket).toHaveBeenCalledWith('MSFT', {
+        isRwa: true,
+      });
+      expect(queryByTestId('perps-trade-buttons')).toHaveAttribute(
+        'data-market',
+        'xyz:MSFT',
+      );
+    });
+
+    it('does not fetch rwaData when external services are off', () => {
+      renderWithProvider(
+        <AssetPage asset={msft} optionsButton={null} />,
+        configureMockStore([thunk])({
+          ...mockStore,
+          metamask: { ...mockStore.metamask, useExternalServices: false },
+        }),
+      );
+
+      expect(mockUseTokenAssetQuery).toHaveBeenCalledWith(
+        expect.objectContaining({ enabled: false }),
+      );
+    });
+  });
+
   it('should render an ERC20 asset without prices', async () => {
     const address = '0x309375769E79382beFDEc5bdab51063AeBDC4936';
     const assetId = `eip155:1/erc20:${address}`;
@@ -970,6 +1032,7 @@ describe('AssetPage', () => {
     it('renders the earn banner when eligible', () => {
       mockUseMoneyEarnBanner.mockReturnValue({
         isVisible: true,
+        isCtaDisabled: false,
         apyPercentFormatted: '6%',
         onBannerClick: jest.fn(),
         onCtaClick: jest.fn(),
@@ -995,6 +1058,7 @@ describe('AssetPage', () => {
       } as const;
       mockUseMoneyEarnBanner.mockReturnValue({
         isVisible: true,
+        isCtaDisabled: false,
         apyPercentFormatted: '6%',
         onBannerClick: jest.fn(),
         onCtaClick: jest.fn(),
@@ -1033,6 +1097,7 @@ describe('AssetPage', () => {
     it('renders placeholders while the APY loads', () => {
       mockUseMoneyAssetOverviewBalanceCta.mockReturnValue({
         display: undefined,
+        isStartEarningDisabled: false,
         isLoading: true,
         onStartEarning: mockOnStartEarning,
         onProjectionTooltipOpen: mockOnProjectionTooltipOpen,
@@ -1064,6 +1129,7 @@ describe('AssetPage', () => {
           apyPercentFormatted: '6.2%',
           projectedEarningsFormatted: '+$74.34',
         },
+        isStartEarningDisabled: false,
         isLoading: false,
         onStartEarning: mockOnStartEarning,
         onProjectionTooltipOpen: mockOnProjectionTooltipOpen,

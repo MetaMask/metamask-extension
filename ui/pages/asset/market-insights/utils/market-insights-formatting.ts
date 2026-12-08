@@ -1,6 +1,23 @@
 import type { MarketInsightsSource } from '@metamask/ai-controllers';
 
-const SAFE_URL_SCHEMES = ['https:'];
+const SAFE_URL_SCHEMES = new Set(['https:']);
+
+const X_HOSTNAMES = ['x.com', 'twitter.com'] as const;
+
+/**
+ * Whether a hostname is x.com or twitter.com, or a subdomain of either. A
+ * leading `www.` is ignored and matching is case-insensitive. Look-alike hosts
+ * such as `evilx.com` do not match because subdomains require a `.` boundary.
+ *
+ * @param hostname - Hostname to check (no scheme, port or path).
+ * @returns True when the hostname matches an X host.
+ */
+export const isXHostname = (hostname: string): boolean => {
+  const normalized = hostname.replace(/^www\./u, '').toLowerCase();
+  return X_HOSTNAMES.some(
+    (host) => normalized === host || normalized.endsWith(`.${host}`),
+  );
+};
 
 /**
  * Builds a Google favicon service URL for a source domain.
@@ -59,15 +76,7 @@ export const isXSourceUrl = (source: string): boolean => {
     const normalizedSource = trimmedSource.includes('://')
       ? trimmedSource
       : `https://${trimmedSource}`;
-    const hostname = new URL(normalizedSource).hostname
-      .replace(/^www\./u, '')
-      .toLowerCase();
-    return (
-      hostname === 'x.com' ||
-      hostname.endsWith('.x.com') ||
-      hostname === 'twitter.com' ||
-      hostname.endsWith('.twitter.com')
-    );
+    return isXHostname(new URL(normalizedSource).hostname);
   } catch {
     return false;
   }
@@ -83,7 +92,7 @@ export const isXSourceUrl = (source: string): boolean => {
 export const isSafeUrl = (url: string): boolean => {
   try {
     const parsed = new URL(url);
-    return SAFE_URL_SCHEMES.includes(parsed.protocol);
+    return SAFE_URL_SCHEMES.has(parsed.protocol);
   } catch {
     return false;
   }
@@ -101,13 +110,7 @@ export const isXHostUrl = (url: string): boolean => {
   if (!isSafeUrl(url)) {
     return false;
   }
-  const hostname = new URL(url).hostname.replace(/^www\./u, '').toLowerCase();
-  return (
-    hostname === 'x.com' ||
-    hostname.endsWith('.x.com') ||
-    hostname === 'twitter.com' ||
-    hostname.endsWith('.twitter.com')
-  );
+  return isXHostname(new URL(url).hostname);
 };
 
 /**
