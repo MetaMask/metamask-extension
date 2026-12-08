@@ -26,9 +26,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Escanear QR code"
   },
-  "about": {
-    "message": "Sobre"
-  },
   "accessingYourCamera": {
     "message": "Acessando sua câmera..."
   },
@@ -141,9 +138,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Timer com bloqueio automático (minutos)"
-  },
-  "average": {
-    "message": "Média"
   },
   "back": {
     "message": "Voltar"

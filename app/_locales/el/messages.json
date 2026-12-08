@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Εμφάνιση 1 λογαριασμού"
   },
-  "about": {
-    "message": "Σχετικά"
-  },
   "aboutMetaMask": {
     "message": "Σχετικά με το MetaMask"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "διαθέσιμο"
-  },
-  "average": {
-    "message": "Μέσος Όρος"
   },
   "back": {
     "message": "Πίσω"
@@ -8838,10 +8832,6 @@
   "personalAddressDetected": {
     "message": "Η προσωπική διεύθυνση εντοπίστηκε. Καταχωρίστε τη διεύθυνση συμβολαίου του token."
   },
-  "pin": {
-    "message": "Καρφίτσωμα",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Καρφιτσώστε την επέκταση του MetaMask"
   },
@@ -10292,9 +10282,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Επιλέξτε περιουσιακό στοιχείο για λήψη"
-  },
-  "sendSelectSendAsset": {
-    "message": "Επιλέξτε περιουσιακό στοιχείο για αποστολή"
   },
   "sendToPerps": {
     "message": "Αποστολή στα Perps"

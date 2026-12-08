@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "显示 1 个账户"
   },
-  "about": {
-    "message": "关于"
-  },
   "aboutMetaMask": {
     "message": "MetaMask 简介"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "可用"
-  },
-  "average": {
-    "message": "平均值"
   },
   "back": {
     "message": "返回"
@@ -8844,10 +8838,6 @@
   "personalAddressDetected": {
     "message": "检测到个人地址。请输入代币合约地址。"
   },
-  "pin": {
-    "message": "置顶",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "固定 MetaMask 扩展程序"
   },
@@ -10298,9 +10288,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "选择要接收的资产"
-  },
-  "sendSelectSendAsset": {
-    "message": "选择要发送的资产"
   },
   "sendToPerps": {
     "message": "转入永续合约"
