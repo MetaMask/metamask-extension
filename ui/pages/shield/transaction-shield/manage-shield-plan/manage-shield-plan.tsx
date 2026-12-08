@@ -164,7 +164,7 @@ const ManageShieldPlan = ({ isPastPlan = false }: { isPastPlan?: boolean }) => {
   if (!loading && hasApiError) {
     return (
       <Box
-        className="transaction-shield-page w-full pb-4 overflow-y-auto"
+        className="transaction-shield-page w-full overflow-y-auto pb-4"
         data-testid="transaction-shield-page"
         padding={4}
       >
@@ -179,7 +179,7 @@ const ManageShieldPlan = ({ isPastPlan = false }: { isPastPlan?: boolean }) => {
 
   return (
     <Box
-      className="manage-plan-page w-full h-full flex flex-col pb-4 overflow-y-auto"
+      className="manage-plan-page flex size-full flex-col overflow-y-auto pb-4"
       data-testid="manage-plan-page"
     >
       <MembershipErrorBanner
@@ -244,7 +244,7 @@ const ManageShieldPlan = ({ isPastPlan = false }: { isPastPlan?: boolean }) => {
                 SUBSCRIPTION_STATUSES.provisional && (
                 <>
                   <Box className="transaction-shield-page__divider my-4">
-                    <Box className="border-t border-muted w-full h-px" />
+                    <Box className="h-px w-full border-t border-muted" />
                   </Box>
                   <ButtonRow
                     data-testid="shield-detail-view-billing-history-button"
@@ -261,7 +261,7 @@ const ManageShieldPlan = ({ isPastPlan = false }: { isPastPlan?: boolean }) => {
               displayedShieldSubscription?.isEligibleForSupport && (
                 <>
                   <Box className="transaction-shield-page__divider my-4">
-                    <Box className="border-t border-muted w-full h-px" />
+                    <Box className="h-px w-full border-t border-muted" />
                   </Box>
                   <ButtonRow
                     data-testid="shield-detail-submit-case-button"

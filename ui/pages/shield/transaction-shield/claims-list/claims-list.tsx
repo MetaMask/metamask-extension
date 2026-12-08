@@ -88,7 +88,7 @@ const ClaimsList = () => {
           key={id}
           data-testid={`claim-item-${id}`}
           backgroundColor={BoxBackgroundColor.BackgroundSection}
-          className="claim-item flex items-center justify-between w-full p-4 rounded-lg"
+          className="claim-item flex w-full items-center justify-between rounded-lg p-4"
           onClick={() => {
             if (isDraft) {
               navigate(
@@ -180,12 +180,12 @@ const ClaimsList = () => {
           : './images/empty-state-activity-light.png';
 
       return (
-        <Box className="h-full flex justify-center items-center">
+        <Box className="flex h-full items-center justify-center">
           <Box className="text-center">
             <img
               src={activityIcon}
               alt={t('activity')}
-              className="mb-2 mx-auto"
+              className="mx-auto mb-2"
               width={72}
               height={72}
             />
@@ -235,7 +235,7 @@ const ClaimsList = () => {
       data-testid="claims-list-page"
       activeTab={activeTab}
       onTabClick={setActiveTab}
-      className="h-full flex flex-col overflow-y-hidden"
+      className="flex h-full flex-col overflow-y-hidden"
       tabListProps={{
         className: 'px-4',
       }}
@@ -249,7 +249,7 @@ const ClaimsList = () => {
         tabKey="pending"
       >
         {pendingClaims.length > 0 || drafts.length > 0 ? (
-          <Box className="h-full flex flex-col justify-between">
+          <Box className="flex h-full flex-col justify-between">
             <Box className="flex-1 overflow-y-auto">
               <Box padding={4} className="flex flex-col gap-4">
                 {/* Active claims */}

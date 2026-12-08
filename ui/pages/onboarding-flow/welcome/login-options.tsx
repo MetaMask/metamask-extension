@@ -161,7 +161,7 @@ export default function LoginOptions({
         aria-orientation="horizontal"
       >
         <Text
-          className="w-max px-2 mx-auto relative z-[1]"
+          className="relative z-[1] mx-auto w-max px-2"
           variant={TextVariant.BodyMd}
           fontWeight={FontWeight.Medium}
           color={TextColor.TextAlternative}
@@ -190,7 +190,7 @@ export default function LoginOptions({
         fontWeight={FontWeight.Medium}
         textAlign={TextAlign.Center}
         color={TextColor.TextDefault}
-        className="w-full mx-auto pt-8"
+        className="mx-auto w-full pt-8"
       >
         {t('onboardingLoginFooter', [
           <TextButton

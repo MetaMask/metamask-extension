@@ -483,7 +483,7 @@ const ShieldPlan = () => {
         subscriptionPricing && (
           <>
             <Content>
-              <Box className="shield-plan-page__plans grid gap-2 mb-4 pt-2">
+              <Box className="shield-plan-page__plans mb-4 grid gap-2 pt-2">
                 {plans.map((plan) => (
                   <Box
                     asChild

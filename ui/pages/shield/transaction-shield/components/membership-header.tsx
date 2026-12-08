@@ -161,10 +161,10 @@ const MembershipHeader = ({
       alignItems={BoxAlignItems.Center}
       justifyContent={BoxJustifyContent.Between}
     >
-      <Box className="flex flex-col justify-between w-full h-full">
+      <Box className="flex size-full flex-col justify-between">
         <Box className="flex flex-col" gap={showSkeletonLoader ? 2 : 0}>
           {showSkeletonLoader ? (
-            <Skeleton className="w-2/3 h-5" />
+            <Skeleton className="h-5 w-2/3" />
           ) : (
             <Box className="flex items-center gap-3">
               <Text

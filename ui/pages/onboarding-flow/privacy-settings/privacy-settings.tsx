@@ -720,7 +720,7 @@ export default function PrivacySettings() {
                                 }),
                               );
                             }}
-                            className="justify-start flex"
+                            className="flex justify-start"
                           >
                             <Box
                               flexDirection={BoxFlexDirection.Row}

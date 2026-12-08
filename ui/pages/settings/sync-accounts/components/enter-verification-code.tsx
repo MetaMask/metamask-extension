@@ -137,7 +137,7 @@ const EnterVerificationCode = ({
               <Box
                 key={index}
                 data-testid={`qr-sync-otp-cell-${index}`}
-                className={`flex-1 h-14 flex items-center justify-center rounded-xl border-[1.5px] bg-muted ${getCellBorder(
+                className={`flex h-14 flex-1 items-center justify-center rounded-xl border-[1.5px] bg-muted ${getCellBorder(
                   index,
                 )}`}
               >
@@ -169,7 +169,7 @@ const EnterVerificationCode = ({
               isAwaitingSyncOffer
             }
             data-testid="qr-sync-otp-input"
-            className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+            className="absolute inset-0 size-full cursor-text opacity-0"
           />
         </Box>
         {(isVerifying || isAwaitingSyncOffer) &&
@@ -199,7 +199,7 @@ const EnterVerificationCode = ({
               <Icon
                 name={IconName.Loading}
                 size={IconSize.Sm}
-                className="animate-spin shrink-0"
+                className="shrink-0 animate-spin"
                 aria-hidden
               />
               <Text
@@ -232,7 +232,7 @@ const EnterVerificationCode = ({
       {isExpired || hasMaxedOutAttempts ? (
         <Button
           size={ButtonSize.Lg}
-          className="w-full mt-auto"
+          className="mt-auto w-full"
           onClick={onRestart}
           data-testid="qr-sync-otp-try-again"
         >

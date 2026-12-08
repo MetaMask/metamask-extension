@@ -85,5 +85,5 @@ export default function WalletReadyAnimation() {
     return null;
   }
 
-  return <RiveComponent className="h-full w-full" />;
+  return <RiveComponent className="size-full" />;
 }

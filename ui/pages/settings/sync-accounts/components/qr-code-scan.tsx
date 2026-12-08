@@ -117,7 +117,7 @@ const QrCodeScan = ({ onRestart, onRefreshExpired }: QrCodeScanProps) => {
                   src="images/logo/metamask-fox.svg"
                   alt=""
                   aria-hidden
-                  className="h-[35px] w-[35px] object-contain"
+                  className="size-[35px] object-contain"
                   data-testid="qr-code-fox"
                 />
               </Box>
@@ -165,7 +165,7 @@ const QrCodeScan = ({ onRestart, onRefreshExpired }: QrCodeScanProps) => {
       {showExpiredState ? (
         <Button
           size={ButtonSize.Lg}
-          className="w-full mt-auto"
+          className="mt-auto w-full"
           onClick={handleGetNewCode}
           data-testid="qr-sync-generate-new-qr-code"
         >

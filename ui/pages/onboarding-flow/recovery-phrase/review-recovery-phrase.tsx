@@ -237,7 +237,7 @@ export default function RecoveryPhrase({
               <TextButton
                 key="seedPhraseReviewDetails"
                 onClick={handleOnShowSrpDetailsModal}
-                className="hover:bg-transparent active:bg-transparent w-fit"
+                className="w-fit hover:bg-transparent active:bg-transparent"
               >
                 {t('secretRecoveryPhrase')}
               </TextButton>,

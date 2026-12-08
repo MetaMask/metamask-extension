@@ -76,7 +76,7 @@ const NetworkSelector = ({
       <Box
         asChild
         borderColor={BoxBorderColor.BorderDefault}
-        className="w-full flex items-center gap-2 px-4 h-12 border rounded-lg"
+        className="flex h-12 w-full items-center gap-2 rounded-lg border px-4"
         onClick={() => setShowNetworkListMenu(true)}
         aria-label={modalTitle}
       >
@@ -120,7 +120,7 @@ const NetworkSelector = ({
             {modalTitle}
           </ModalHeader>
           <ModalBody paddingRight={0} paddingLeft={0}>
-            <Box className="flex flex-col w-full">
+            <Box className="flex w-full flex-col">
               {networksList.map((networkConfig) => {
                 const { name, chainId } = networkConfig;
                 return (
