@@ -53,37 +53,37 @@ export function getMoneyAccountPlusSubscription(
   );
 }
 
-export function getIsShieldSubscriptionActive(
+export function getIsSubscriptionActive(
   subscriptions: Subscription | Subscription[] | undefined,
+  productType: ProductType,
 ): boolean {
   // check the feature flag first
   if (!getIsMetaMaskShieldFeatureEnabled()) {
     return false;
   }
 
-  const shieldSubscription = getShieldSubscription(subscriptions);
+  const subscription = getSubscriptionByProduct(subscriptions, productType);
 
-  if (!shieldSubscription) {
+  if (!subscription) {
     return false;
   }
 
-  return ActiveSubscriptionStatuses.includes(shieldSubscription.status);
+  return ActiveSubscriptionStatuses.includes(subscription.status);
+}
+
+export function getIsShieldSubscriptionActive(
+  subscriptions: Subscription | Subscription[] | undefined,
+): boolean {
+  return getIsSubscriptionActive(subscriptions, PRODUCT_TYPES.SHIELD);
 }
 
 export function getIsMoneyAccountPlusSubscriptionActive(
   subscriptions: Subscription | Subscription[] | undefined,
 ): boolean {
-  if (!getIsMetaMaskShieldFeatureEnabled()) {
-    return false;
-  }
-
-  const plusSubscription = getMoneyAccountPlusSubscription(subscriptions);
-
-  if (!plusSubscription) {
-    return false;
-  }
-
-  return ActiveSubscriptionStatuses.includes(plusSubscription.status);
+  return getIsSubscriptionActive(
+    subscriptions,
+    PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+  );
 }
 
 export function getIsCoverageSubscriptionActive(

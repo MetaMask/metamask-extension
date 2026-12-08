@@ -8,6 +8,7 @@ import {
   getIsCoverageSubscriptionActive,
   getIsMoneyAccountPlusSubscriptionActive,
   getIsShieldSubscriptionActive,
+  getIsSubscriptionActive,
   getMoneyAccountPlusSubscription,
   getShieldSubscription,
 } from './subscription-utils';
@@ -86,6 +87,53 @@ describe('subscription-utils', () => {
       );
 
       expect(getMoneyAccountPlusSubscription([shield])).toBeUndefined();
+    });
+  });
+
+  describe('getIsSubscriptionActive', () => {
+    it('returns true when the shield subscription is active', () => {
+      const shield = createSubscription(
+        PRODUCT_TYPES.SHIELD,
+        SUBSCRIPTION_STATUSES.active,
+      );
+
+      expect(getIsSubscriptionActive([shield], PRODUCT_TYPES.SHIELD)).toBe(
+        true,
+      );
+    });
+
+    it('returns true when the plus subscription is active', () => {
+      const plus = createSubscription(
+        PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+        SUBSCRIPTION_STATUSES.active,
+      );
+
+      expect(
+        getIsSubscriptionActive([plus], PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
+      ).toBe(true);
+    });
+
+    it('returns false when the product subscription is paused', () => {
+      const shield = createSubscription(
+        PRODUCT_TYPES.SHIELD,
+        SUBSCRIPTION_STATUSES.paused,
+      );
+
+      expect(getIsSubscriptionActive([shield], PRODUCT_TYPES.SHIELD)).toBe(
+        false,
+      );
+    });
+
+    it('returns false when the shield feature flag is disabled', () => {
+      mockGetIsMetaMaskShieldFeatureEnabled.mockReturnValue(false);
+      const plus = createSubscription(
+        PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+        SUBSCRIPTION_STATUSES.active,
+      );
+
+      expect(
+        getIsSubscriptionActive([plus], PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
+      ).toBe(false);
     });
   });
 
