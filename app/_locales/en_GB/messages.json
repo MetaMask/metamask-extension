@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Show 1 account"
   },
-  "about": {
-    "message": "About"
-  },
   "aboutMetaMask": {
     "message": "About MetaMask"
   },
@@ -1860,9 +1857,6 @@
   },
   "available": {
     "message": "available"
-  },
-  "average": {
-    "message": "Average"
   },
   "back": {
     "message": "Back"
@@ -9187,10 +9181,6 @@
   "personalAddressDetected": {
     "message": "Personal address detected. Input the token contract address."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Pin the MetaMask extension"
   },
@@ -10699,9 +10689,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Select asset to receive"
-  },
-  "sendSelectSendAsset": {
-    "message": "Select asset to send"
   },
   "sendToPerps": {
     "message": "Send to Perps"

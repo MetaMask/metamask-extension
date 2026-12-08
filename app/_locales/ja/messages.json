@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "1件のアカウントを表示"
   },
-  "about": {
-    "message": "情報"
-  },
   "aboutMetaMask": {
     "message": "MetaMaskについて"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "使用可能"
-  },
-  "average": {
-    "message": "平均"
   },
   "back": {
     "message": "戻る"
@@ -8842,10 +8836,6 @@
   "personalAddressDetected": {
     "message": "個人アドレスが検出されました。トークンコントラクトアドレスを入力してください。"
   },
-  "pin": {
-    "message": "ピン留め",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "MetaMask拡張機能をピン留めする"
   },
@@ -10296,9 +10286,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "受け取るアラートを選択してください"
-  },
-  "sendSelectSendAsset": {
-    "message": "送る資産を選択してください"
   },
   "sendToPerps": {
     "message": "パーペチュアルに送金"

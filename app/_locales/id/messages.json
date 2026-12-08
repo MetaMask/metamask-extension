@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Tampilkan 1 akun"
   },
-  "about": {
-    "message": "Tentang"
-  },
   "aboutMetaMask": {
     "message": "Seputar MetaMask"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "tersedia"
-  },
-  "average": {
-    "message": "Rata-rata"
   },
   "back": {
     "message": "Kembali"
@@ -8846,10 +8840,6 @@
   "personalAddressDetected": {
     "message": "Alamat pribadi terdeteksi. Masukkan alamat kontrak token."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Sematkan ekstensi MetaMask"
   },
@@ -10300,9 +10290,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Pilih aset yang akan diterima"
-  },
-  "sendSelectSendAsset": {
-    "message": "Pilih aset yang akan dikirim"
   },
   "sendToPerps": {
     "message": "Kirim ke Perp"

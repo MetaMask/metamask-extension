@@ -19,7 +19,6 @@ import {
   CHOOSE_NEW_WALLET_TYPE_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
 import { useAccountsOperationsLoadingStates } from '../../../hooks/accounts/useAccountsOperationsLoadingStates';
-import { useAssetsUpdateAllAccountBalances } from '../../../hooks/useAssetsUpdateAllAccountBalances';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { getShowDefaultAddressPreference } from '../../../selectors';
 import {
@@ -39,8 +38,6 @@ export const SideNavAccounts = () => {
   const showDefaultAddress = useSelector(getShowDefaultAddressPreference);
   const { isAccountTreeSyncingInProgress } =
     useAccountsOperationsLoadingStates();
-
-  useAssetsUpdateAllAccountBalances();
 
   const hasMultipleWallets = useMemo(
     () => Object.keys(wallets).length > 1,
