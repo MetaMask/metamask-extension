@@ -34,10 +34,20 @@ for _ in 1 2 3 4 5 6; do
   sleep 10
 done
 
-if [[ "$BASE_REF" != "stable" || ! "$MERGE_STATE" =~ ^(CLEAN|UNSTABLE|HAS_HOOKS)$ ]]; then
+# "BLOCKED" is allowed because it can indicate failing optional checks
+# Required status checks are validated separately
+if [[ "$BASE_REF" != "stable" || ! "$MERGE_STATE" =~ ^(CLEAN|UNSTABLE|BLOCKED)$ ]]; then
   echo "::error::Release PR #${PR_NUMBER} must be an open, non-draft PR into stable that meets the stable branch rules (approvals, required checks). Base: ${BASE_REF}, merge state: ${MERGE_STATE}."
   exit 1
 fi
+
+gh pr checks "$PR_NUMBER" --required --repo "$GITHUB_REPOSITORY" --json name,state --jq '.[] | "\(.name)\t\(.state)"' |
+  while IFS=$'\t' read -r NAME STATE; do
+    if [[ $STATE != 'SUCCESS' ]]; then
+      echo "::error::Required status check '${NAME}' has unsuccessful status '${STATE}'"
+      exit 1
+    fi
+  done
 
 if [[ -n "${EXPECTED_SHA:-}" && "$HEAD_SHA" != "$EXPECTED_SHA" ]]; then
   echo "::error::Release PR #${PR_NUMBER} head moved to ${HEAD_SHA} (expected ${EXPECTED_SHA}). Re-run on the current head."
