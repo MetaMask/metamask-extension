@@ -1683,11 +1683,6 @@
       "count": 1
     }
   },
-  "ui/components/component-library/select-wrapper/select-wrapper.stories.tsx": {
-    "react-hooks/static-components": {
-      "count": 1
-    }
-  },
   "ui/components/component-library/select-wrapper/select-wrapper.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
