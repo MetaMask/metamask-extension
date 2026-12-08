@@ -117,6 +117,11 @@
         "TextEncoder": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
     "eth-lattice-keyring>gridplus-sdk>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
@@ -209,7 +214,7 @@
         "TextDecoder": true
       },
       "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/rlp": true,
         "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
         "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
       }
@@ -2657,7 +2662,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "fast-json-stable-stringify": true,
-        "uuid": true
+        "@metamask/polling-controller>uuid": true
       }
     },
     "@metamask/post-message-stream": {
@@ -2688,6 +2693,11 @@
         "URL": true,
         "console.error": true
       },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import."
+        ]
+      },
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
@@ -2697,6 +2707,7 @@
         "@metamask/superstruct": true,
         "@metamask/utils": true,
         "async-mutex": true,
+        "cockatiel": true,
         "@metamask/profile-metrics-controller>uuid": true
       }
     },
@@ -3221,7 +3232,7 @@
       },
       "packages": {
         "@ethereumjs/tx>@ethereumjs/common": true,
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
         "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
@@ -7571,6 +7582,12 @@
       }
     },
     "@metamask/perps-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/polling-controller>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true
