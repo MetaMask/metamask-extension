@@ -44,20 +44,23 @@ export const useEnableShieldCoverageChecks = () => {
     return getIsShieldSubscriptionPaused(subscriptions);
   }, [subscriptions]);
 
-  // Only an active Plus subscription takes over coverage. A paused Plus
-  // subscription falls back to the Shield state, because the paused alert
-  // copy and route only exist for Shield.
   const isPlusSubscriptionActive = useMemo(() => {
     return getIsMoneyAccountPlusSubscriptionActive(subscriptions);
   }, [subscriptions]);
 
+  // An active Plus subscription takes over coverage only when basic
+  // functionality is enabled. Otherwise the Shield state applies, so a paused
+  // Shield subscription still shows its paused indicator.
+  const isPlusCoverageActive =
+    isBasicFunctionalityEnabled && isPlusSubscriptionActive;
+
   const isEnabled =
     isBasicFunctionalityEnabled &&
     (isPlusSubscriptionActive || isShieldSubscriptionActive);
-  const isPaused = isPlusSubscriptionActive
-    ? false
-    : isShieldSubscriptionPaused;
-  const coverage: CoverageType = isPlusSubscriptionActive
+  // A paused Plus subscription falls back to the Shield state, because the
+  // paused alert copy and route only exist for Shield.
+  const isPaused = isPlusCoverageActive ? false : isShieldSubscriptionPaused;
+  const coverage: CoverageType = isPlusCoverageActive
     ? COVERAGE_TYPE.plus
     : COVERAGE_TYPE.shield;
 

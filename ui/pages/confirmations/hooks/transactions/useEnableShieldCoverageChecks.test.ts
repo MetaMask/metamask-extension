@@ -293,6 +293,64 @@ describe('useEnableShieldCoverageChecks', () => {
     expect(result.current.isShowCoverageIndicator).toBe(false);
   });
 
+  it('returns paused Shield state when Plus is active and basic functionality is disabled', () => {
+    useUserSubscriptions.mockReturnValue({
+      subscriptions: [
+        {
+          products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+          status: SUBSCRIPTION_STATUSES.active,
+        },
+        {
+          products: [{ name: PRODUCT_TYPES.SHIELD }],
+          status: SUBSCRIPTION_STATUSES.paused,
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useEnableShieldCoverageChecks(),
+      getMockContractInteractionConfirmState({
+        metamask: { useExternalServices: false },
+      }),
+    );
+
+    expect(result.current.isEnabled).toBe(false);
+    expect(result.current.isPaused).toBe(true);
+    expect(result.current.isShowCoverageIndicator).toBe(true);
+    expect(result.current.coverage).toBe(COVERAGE_TYPE.shield);
+  });
+
+  it('returns Plus coverage without paused state when Plus is active and Shield is paused', () => {
+    useUserSubscriptions.mockReturnValue({
+      subscriptions: [
+        {
+          products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+          status: SUBSCRIPTION_STATUSES.active,
+        },
+        {
+          products: [{ name: PRODUCT_TYPES.SHIELD }],
+          status: SUBSCRIPTION_STATUSES.paused,
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useEnableShieldCoverageChecks(),
+      getMockContractInteractionConfirmState({
+        metamask: { useExternalServices: true },
+      }),
+    );
+
+    expect(result.current.isEnabled).toBe(true);
+    expect(result.current.isPaused).toBe(false);
+    expect(result.current.isShowCoverageIndicator).toBe(true);
+    expect(result.current.coverage).toBe(COVERAGE_TYPE.plus);
+  });
+
   it('hides Plus coverage when the Shield feature flag is off', () => {
     process.env.METAMASK_SHIELD_ENABLED = 'false';
     useUserSubscriptions.mockReturnValue({
