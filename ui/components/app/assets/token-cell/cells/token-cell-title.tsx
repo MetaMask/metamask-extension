@@ -18,7 +18,7 @@ export const TokenCellTitle = React.memo(
     const tokenIsStock = isStockToken(token);
 
     return (
-      <Box className="flex items-center gap-1 min-w-0">
+      <Box className="flex min-w-0 items-center gap-1">
         <AssetCellTitle title={token.title} />
         <SecurityBadge value={token.safetyResult} />
         {token.tokenRequireActivate && <AssetInactiveBadge />}

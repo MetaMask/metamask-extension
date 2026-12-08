@@ -346,18 +346,7 @@
     }
   },
   "ui/components/app/assets/asset-list/asset-list.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
-      "count": 1
-    }
-  },
-  "ui/components/app/assets/asset-list/cells/generic-asset-cell-layout.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/enforces-shorthand": {
       "count": 1
     }
   },
@@ -406,20 +395,12 @@
       "count": 1
     }
   },
-  "ui/components/app/assets/token-cell/cells/token-cell-title.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/components/app/assets/token-list/token-list.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/components/app/assets/token-table/token-table.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
