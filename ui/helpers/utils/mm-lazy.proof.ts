@@ -8,7 +8,7 @@ import type {
   InferComponent,
   MMLazyComponent,
 } from './mm-lazy';
-import { eagerRoute, mmLazy } from './mm-lazy';
+import { eagerRoute, eagerRouteBrand, mmLazy } from './mm-lazy';
 
 /**
  * Fixtures
@@ -258,6 +258,14 @@ type Describe_Brands = [
   Expect<
     ReturnType<typeof eagerRoute<ButtonComponent>>,
     EagerRoute<ButtonComponent>
+  >,
+
+  /**
+   * `eagerRoute` keeps the reason as a literal type
+   */
+  Expect<
+    ReturnType<typeof eagerRoute<ButtonComponent, 'Startup path.'>>,
+    ButtonComponent & { readonly [eagerRouteBrand]: 'Startup path.' }
   >,
 
   /**

@@ -14,18 +14,18 @@ const Page: FC = () => null;
 
 export const lazyPage = {
   Page: mmLazy(async () => ({ default: Page })),
-} satisfies RoutePages;
+} as const satisfies RoutePages;
 
 export const eagerPage = {
   Page: eagerRoute(Page, 'Needs to render on first paint.'),
-} satisfies RoutePages;
+} as const satisfies RoutePages;
 
 export const importedStatically = {
   // @ts-expect-error A statically imported component is neither lazy nor marked eager.
   Page,
-} satisfies RoutePages;
+} as const satisfies RoutePages;
 
 export const plainReactLazy = {
   // @ts-expect-error `React.lazy` does not carry the `mmLazy` brand.
   Page: lazy(async () => ({ default: Page })),
-} satisfies RoutePages;
+} as const satisfies RoutePages;

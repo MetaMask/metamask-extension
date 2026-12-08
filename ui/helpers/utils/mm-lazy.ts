@@ -35,17 +35,20 @@ export const eagerRouteBrand = Symbol('eagerRoute');
  * A component a route keeps in the main bundle, marked by {@link eagerRoute}.
  *
  * @template Component - The component type.
+ * @template Reason - The literal reason it stays eager.
  */
-export type EagerRoute<Component extends AnyComponent = AnyComponent> =
-  Component & { readonly [eagerRouteBrand]: string };
+export type EagerRoute<
+  Component extends AnyComponent = AnyComponent,
+  Reason extends string = string,
+> = Component & { readonly [eagerRouteBrand]: Reason };
 
 /**
  * Marks a route component as deliberately eager, recording why in `reason`.
  */
-export function eagerRoute<Component extends AnyComponent>(
-  component: Component,
-  reason: string,
-): EagerRoute<Component> {
+export function eagerRoute<
+  Component extends AnyComponent,
+  const Reason extends string = string,
+>(component: Component, reason: Reason): EagerRoute<Component, Reason> {
   return Object.assign(component, { [eagerRouteBrand]: reason });
 }
 

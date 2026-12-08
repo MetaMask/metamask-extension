@@ -408,7 +408,7 @@ export const ROUTE_PAGES = {
     SettingsV2LegacyRedirect,
     'Redirect only; it renders no page.',
   ),
-} satisfies RoutePages;
+} as const satisfies RoutePages;
 
 const ROOT_COMPONENTS = {
   ConfirmationRouter: eagerRoute(
@@ -474,7 +474,7 @@ const ROOT_COMPONENTS = {
     () => import('../../components/app/toast-master/toast-master'),
   ),
   Modals: mmLazy(() => import('./modals')),
-} satisfies RoutePages;
+} as const satisfies RoutePages;
 // End Lazy Routes
 
 export const routeConfig = [
