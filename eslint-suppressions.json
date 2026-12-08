@@ -1197,11 +1197,8 @@
     }
   },
   "ui/components/app/side-nav/side-nav.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
-      "count": 5
+      "count": 1
     }
   },
   "ui/components/app/snaps/copyable/copyable.js": {
