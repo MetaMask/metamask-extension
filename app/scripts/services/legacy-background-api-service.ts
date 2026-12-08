@@ -57,7 +57,6 @@ import {
 import {
   AccountImportStrategy,
   KeyringControllerAddNewKeyringAction,
-  KeyringControllerCreateFrameKeyringAction,
   KeyringControllerChangePasswordAction,
   KeyringControllerExportAccountAction,
   KeyringControllerExportEncryptionKeyAction,
@@ -671,7 +670,6 @@ type AllowedActions =
   | GasFeeControllerDisableNonRPCGasFeeApisAction
   | GasFeeControllerEnableNonRPCGasFeeApisAction
   | KeyringControllerAddNewKeyringAction
-  | KeyringControllerCreateFrameKeyringAction
   | KeyringControllerChangePasswordAction
   | KeyringControllerExportAccountAction
   | KeyringControllerExportEncryptionKeyAction
@@ -2088,9 +2086,7 @@ export class LegacyBackgroundApiService {
   async addPQAccount(
     keyringType: string = ML_DSA_44_KEYRING_TYPE,
   ): Promise<Hex> {
-    await this.#messenger.call('KeyringController:createFrameKeyring', {
-      keyringType,
-    });
+    await this.#getOrCreatePQKeyring(keyringType);
 
     const [address] = (await this.#messenger.call(
       'KeyringController:withKeyring',
@@ -2108,6 +2104,23 @@ export class LegacyBackgroundApiService {
     }
 
     return address;
+  }
+
+  /**
+   * Create a post-quantum keyring if missing. The keyring controller adds the
+   * root secret of every SRP to it.
+   *
+   * @param keyringType - Keyring type.
+   */
+  async #getOrCreatePQKeyring(keyringType: string): Promise<void> {
+    if (
+      this.#messenger.call('KeyringController:getKeyringsByType', keyringType)
+        .length > 0
+    ) {
+      return;
+    }
+
+    await this.#messenger.call('KeyringController:addNewKeyring', keyringType);
   }
 
   /**
@@ -3036,9 +3049,7 @@ export class LegacyBackgroundApiService {
     let data: Hex = '0x';
 
     if (enabled) {
-      await this.#messenger.call('KeyringController:createFrameKeyring', {
-        keyringType,
-      });
+      await this.#getOrCreatePQKeyring(keyringType);
 
       const publicKey = await this.#messenger.call(
         'KeyringController:getFramePublicKey',
