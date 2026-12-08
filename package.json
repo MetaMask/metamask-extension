@@ -352,7 +352,6 @@
     "@opentelemetry/instrumentation-pg@npm:0.63.0": "0.73.0",
     "@opentelemetry/instrumentation-tedious@npm:0.30.0": "0.40.0",
     "@opentelemetry/instrumentation@npm:^0.221.0": "0.222.0",
-    "@solana/buffer-layout-utils/bigint-buffer": "npm:@exodus/bigint-buffer@1.1.5-exodus.1",
     "ses": "2.2.0",
     "@metamask/utils": "^12.0.2"
   },
