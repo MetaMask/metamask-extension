@@ -88,10 +88,7 @@ export function BrazeBannerCard({
   );
 
   return (
-    <Box
-      className="relative flex w-full"
-      data-testid="braze-banner"
-    >
+    <Box className="relative flex w-full" data-testid="braze-banner">
       {onClick ? (
         <Box asChild>
           <button
