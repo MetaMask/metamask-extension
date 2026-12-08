@@ -1753,9 +1753,6 @@
     "message": "MetaMaskの紹介コードを使うと、取引額の4%が返ってきます。",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "無料でスワップのキャンセルを試行"
-  },
   "attributes": {
     "message": "属性"
   },
@@ -3250,9 +3247,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "手動でトークンをインポートする前に、信頼できることを確認してください。$1の詳細をご覧ください。"
-  },
-  "customerSupport": {
-    "message": "カスタマーサポート"
   },
   "dappSuggested": {
     "message": "おすすめのサイト"
@@ -5243,9 +5237,6 @@
   "mainnetToken": {
     "message": "このアドレスは、既知のEthereum Mainnetトークンアドレスと一致しています。追加しようとしているトークンのコントラクトアドレスとネットワークを再度確認してください。"
   },
-  "makeAnotherSwap": {
-    "message": "新しいスワップの作成"
-  },
   "makeSmartContractsEasier": {
     "message": "スマートコントラクトを読みやすく"
   },
@@ -5362,9 +5353,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMaskスワップ"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swapsはメンテナンス中です。後ほどご確認ください。"
   },
   "metamaskVersion": {
     "message": "MetaMaskのバージョン"
@@ -6939,9 +6927,6 @@
   },
   "off": {
     "message": "オフ"
-  },
-  "offlineForMaintenance": {
-    "message": "メンテナンスのためにオフラインです"
   },
   "ok": {
     "message": "OK"
@@ -11658,56 +11643,8 @@
   "strong": {
     "message": "強"
   },
-  "stxCancelled": {
-    "message": "スワップは失敗していたと思われます"
-  },
-  "stxCancelledDescription": {
-    "message": "トランザクションが失敗しそうになり、不要なネットワーク手数料の支払いを避けるためにキャンセルされました。"
-  },
-  "stxCancelledSubDescription": {
-    "message": "もう一度スワップをお試しください。次回も同様のリスクを防ぐために監視を行います。"
-  },
-  "stxFailure": {
-    "message": "スワップに失敗しました"
-  },
-  "stxFailureDescription": {
-    "message": "突然の市場変動が失敗の原因になります。問題が解決されないようでしたら、$1にお問い合わせください。",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "スマートトランザクションをオンにして、トランザクションの信頼性と安全性を高めましょう。$1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "スワップを非公開で送信中..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "スワップを公開で送信中..."
-  },
-  "stxSuccess": {
-    "message": "スワップ完了！"
-  },
-  "stxSuccessDescription": {
-    "message": "$1が利用可能になりました。",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "スワップ完了まで残り <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "トランザクションのキャンセルを試みています…"
-  },
-  "stxUnknown": {
-    "message": "ステータス不明"
-  },
-  "stxUnknownDescription": {
-    "message": "トランザクションは成功しましたが、その内容が不明です。これは、このスワップの処理中に別のトランザクションを送信したことが原因である可能性があります。"
-  },
-  "stxUserCancelled": {
-    "message": "スワップがキャンセルされました"
-  },
-  "stxUserCancelledDescription": {
-    "message": "不要なネットワーク手数料を支払うことなくトランザクションがキャンセルされました。"
   },
   "submit": {
     "message": "送信"
@@ -11766,15 +11703,6 @@
   "swapConfirmWithHwWallet": {
     "message": "ハードウェアウォレットで確定"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Ledgerのイーサリアムアプリで「設定」に移動し、コントラクトデータを許可します。次に、スワップを再度試します。"
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "コントラクトデータがLedgerで無効です"
-  },
-  "swapCustom": {
-    "message": "カスタム"
-  },
   "swapDecentralizedExchange": {
     "message": "分散型取引所"
   },
@@ -11791,19 +11719,6 @@
   "swapEnableTokenForSwapping": {
     "message": "これはスワップ用に$1",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "スワップに失敗しました"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "見積りを取得中 $1/$2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "クォートを取得中..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "問題が発生しました。もう一度実行してください。エラーが解消されない場合は、カスタマサポートにお問い合わせください。"
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "見積もり取得エラー"
@@ -11826,9 +11741,6 @@
     "message": "$1%のMetaMask手数料が含まれています.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Swapsの詳細"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "このクォートには、$1%の手数料が自動的に含まれています。この手数料は、MetaMaskの流動性プロバイダーの情報集積ソフトウェアの使用ライセンスの代金として支払うものです。",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11836,15 +11748,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 の見積もり.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "最新のレートを取得するには、新しい見積もりをリクエストしてください。"
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "クォートのタイムアウト"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "トレードのサイズを減らすか、別のトークンを使用してください。"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "見積もりを取得できません"
@@ -11861,10 +11764,6 @@
   "swapSlippageCappedDescription": {
     "message": "スリッページ許容範囲は100%に制限されました。"
   },
-  "swapSlippageHighDescription": {
-    "message": "入力されたスリッページ ($1%) は非常に高いもののため、不利なレートに繋がる可能性があります",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "高スリッページ"
   },
@@ -11875,30 +11774,8 @@
   "swapSlippageLowTitle": {
     "message": "低スリッページ"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "スリッページは0以上でなければなりません。"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "続けるにはスリッページを増やしてください"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "スリッページの許容範囲は15%以下でなければなりません。それを超えると不利なレートになります。"
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "非常に高いスリッページ"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "注文から確定までの間に価格が変動することを「スリッページ」といいます。スリッページが「スリッページ許容範囲」の設定を超えた場合、スワップは自動的にキャンセルされます。"
-  },
-  "swapSlippageZeroDescription": {
-    "message": "スリッページがゼロのプロバイダーは少ないため、不利なクォートになる可能性があります。"
-  },
-  "swapSlippageZeroTitle": {
-    "message": "スリッページがゼロのプロバイダーを使用中"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "スワップは複雑で急を要するトランザクションです。コストとスワップの確実な成功のバランスが取れたこのネットワーク手数料をお勧めします。"

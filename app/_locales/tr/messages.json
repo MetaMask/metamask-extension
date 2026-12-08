@@ -1753,9 +1753,6 @@
     "message": "MetaMask referans kodu ile işlemlerde %4'e varan iade alın.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Swap işlemini ücretsiz iptal etme girişimi"
-  },
   "attributes": {
     "message": "Özellikler"
   },
@@ -3250,9 +3247,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Mevcut tokenların sahteleri de dahil olmak üzere herkes bir token oluşturabilir. $1 hakkında bilgi edinin"
-  },
-  "customerSupport": {
-    "message": "müşteri hizmetleri"
   },
   "dappSuggested": {
     "message": "Önerilen site"
@@ -5243,9 +5237,6 @@
   "mainnetToken": {
     "message": "Bu adres bilinen bir Ethereum Mainnet token adresi ile eşleşiyor. Eklemek istediğiniz token için sözleşme adresini ve ağı tekrar kontrol edin."
   },
-  "makeAnotherSwap": {
-    "message": "Yeni bir swap oluştur"
-  },
   "makeSmartContractsEasier": {
     "message": "Akıllı sözleşmelerin okunmasını kolaylaştırın"
   },
@@ -5362,9 +5353,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Takas"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps sistemi şu anda bakımda. Daha sonra tekrar kontrol edin."
   },
   "metamaskVersion": {
     "message": "MetaMask Sürümü"
@@ -6939,9 +6927,6 @@
   },
   "off": {
     "message": "Kapalı"
-  },
-  "offlineForMaintenance": {
-    "message": "Bakım için çevrimdışı"
   },
   "ok": {
     "message": "Tamam"
@@ -11668,56 +11653,8 @@
   "strong": {
     "message": "Güçlü"
   },
-  "stxCancelled": {
-    "message": "Takas başarısız olurdu"
-  },
-  "stxCancelledDescription": {
-    "message": "İşleminiz başarısız oldu ve gereksiz ağ ücreti ödemenizi önlemek amacıyla iptal edildi."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Swap işlemini tekrar dene. Bir dahaki sefere seni benzer risklere karşı korumak için burada olacağız."
-  },
-  "stxFailure": {
-    "message": "Takas başarısız oldu"
-  },
-  "stxFailureDescription": {
-    "message": "Ani piyasa değişiklikleri başarısızlıklara neden olabilir. Sorun devam ederse lütfen $1 ile iletişime geç.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Daha güvenilir ve güvenli işlemler için Akıllı İşlemleri açın. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Swap işlemin özel olarak gönderiliyor..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Swap işlemin herkese açık olarak gönderiliyor..."
-  },
-  "stxSuccess": {
-    "message": "Takas tamamlandı!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 şimdi kullanılabilir.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Swap işleminin tamamlanmasına kalan süre <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "İşlemin iptal edilmeye çalışılıyor..."
-  },
-  "stxUnknown": {
-    "message": "Durum bilinmiyor"
-  },
-  "stxUnknownDescription": {
-    "message": "Bir işlem başarılı oldu ama ne olduğundan emin değiliz. Bunun nedeni, bu swap işlenirken başka bir işlemin gönderilmesi olabilir."
-  },
-  "stxUserCancelled": {
-    "message": "Takas iptal edildi"
-  },
-  "stxUserCancelledDescription": {
-    "message": "İşleminiz iptal edildi ve gereksiz ağ ücreti ödemediniz."
   },
   "submit": {
     "message": "Gönder"
@@ -11776,15 +11713,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Donanım cüzdanınızla onaylayın"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Ledger'ınızdaki Ethereum uygulamasında \"Ayarlar\" öğesine gidin ve sözleşme verilerine izin verin. Ardından takas işleminizi tekrar deneyin."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Sözleşme verileriniz Ledger'ınızda etkinleştirilmemiş"
-  },
-  "swapCustom": {
-    "message": "özel"
-  },
   "swapDecentralizedExchange": {
     "message": "Merkeziyetsiz borsa"
   },
@@ -11801,19 +11729,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Bu, takas için $1 kullanacak",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Takas başarısız oldu"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "$1 / $2 teklif alınıyor",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Teklifler alınıyor..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hımmm... bir hata oluştu. Tekrar deneyin veya sorun devam ederse müşteri hizmetleri destek bölümüyle iletişime geçin."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Teklifler alınırken hata"
@@ -11836,9 +11751,6 @@
     "message": "%$1 MetaMask ücreti dahildir.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Swap işlemleri hakkında daha fazla bilgi edinin"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "%$1 oranında bir ücret otomatik olarak bu teklife dahil edilmiştir. MetaMask'in likidite sağlayıcı bilgilerinin toplandığı yazılımı kullanma lisansı karşılığında ödersiniz.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11846,15 +11758,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 teklif.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "En son oranları almak için lütfen yeni teklifler isteyin."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Teklifler için zaman aşımı"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Bu işlem yolu şu anda mevcut değil. Tutarı, ağı veya token'ı değiştirmeyi deneyin ve en iyi seçeneği bulalım."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Teklif mevcut değil"
@@ -11871,10 +11774,6 @@
   "swapSlippageCappedDescription": {
     "message": "Kayma toleransı %100 olarak sınırlandırıldı."
   },
-  "swapSlippageHighDescription": {
-    "message": "Girilen kayma ($1%) çok yüksek kabul edilir ve kötü bir oranla sonuçlanabilir",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Yüksek kayma"
   },
@@ -11885,30 +11784,8 @@
   "swapSlippageLowTitle": {
     "message": "Düşük kayma"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Kayma en az sıfır olmalıdır"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Devam etmek için kaymayı artırın"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Kayma toleransı en fazla %15 olmalıdır. Daha yüksek olması kötü bir oranla sonuçlanır."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Kayma çok yüksek"
-  },
-  "swapSlippagePercent": {
-    "message": "%$1",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Emrinizi verdiğiniz zaman ile emrinizin onaylandığı zaman arasında geçen sürede fiyat değişirse buna \"kayma\" denir. Kayma, \"kayma toleransı\" ayarınızı aşarsa takas işleminiz otomatik olarak iptal edilir."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Daha az rekabetçi bir kota ile sonuçlanacak olan az sayıda sıfır kayma kotalı sağlayıcı var."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Sıfır kayma sunan sağlayıcılar getiriliyor"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Takas işlemleri karmaşıktır ve zaman hassasiyeti taşır. Başarılı bir Takas işleminin maliyeti ile gerçekleşme güvenliği arasında iyi bir denge kurulması için bu ağ ücretini öneriyoruz."
