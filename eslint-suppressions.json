@@ -2797,11 +2797,6 @@
       "count": 2
     }
   },
-  "ui/pages/asset/components/asset-page-header.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/asset/components/asset-page.tsx": {
     "react-hooks/immutability": {
       "count": 1
@@ -2814,18 +2809,12 @@
     }
   },
   "ui/pages/asset/components/asset-sticky-actions.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/pages/asset/components/chart/advanced-chart-interval-bar.tsx": {
     "@metamask/design-tokens/spacing-grid": {
-      "count": 1
-    },
-    "tailwindcss/classnames-order": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
@@ -2859,17 +2848,11 @@
     }
   },
   "ui/pages/asset/components/security-trust/security-trust-entry-card.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
   "ui/pages/asset/components/token-buttons.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 5
     }
@@ -2890,12 +2873,6 @@
     }
   },
   "ui/pages/asset/security-trust/security-trust-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 6
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
-    },
     "tailwindcss/no-custom-classname": {
       "count": 5
     }

@@ -68,7 +68,7 @@ const OfficialLinkButton = ({
 }) => (
   <button
     type="button"
-    className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-muted px-3 py-2 rounded-full"
+    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-muted px-3 py-2"
     onClick={onClick}
     data-testid={testId}
   >
@@ -83,7 +83,7 @@ const SectionHeader = ({ title }: { title: string }) => (
   <Text
     variant={TextVariant.HeadingSm}
     color={TextColor.TextDefault}
-    className="pt-6 pb-3"
+    className="pb-3 pt-6"
   >
     {title}
   </Text>
@@ -109,7 +109,7 @@ const SecurityTrustPageHeader = ({
     paddingBottom={3}
     paddingLeft={2}
     paddingRight={4}
-    className="pt-4 sticky top-0 z-10 bg-background-default"
+    className="sticky top-0 z-10 bg-background-default pt-4"
   >
     <ButtonIcon
       color={IconColor.IconDefault}
@@ -221,7 +221,7 @@ const TokenDistributionSection = ({
     {top10Pct === null ? null : (
       <Box paddingBottom={3}>
         <Box
-          className={`h-2 rounded-full overflow-hidden flex flex-row ${otherHoldersBarClassName}`}
+          className={`flex h-2 flex-row overflow-hidden rounded-full ${otherHoldersBarClassName}`}
           style={{ width: '100%' }}
         >
           <Box
@@ -243,7 +243,7 @@ const TokenDistributionSection = ({
           alignItems={BoxAlignItems.Center}
           gap={2}
         >
-          <Box className="w-3 h-3 rounded-full bg-primary-default" />
+          <Box className="size-3 rounded-full bg-primary-default" />
           <Text variant={TextVariant.BodySm} color={TextColor.TextDefault}>
             {top10HoldersLabel}
           </Text>
@@ -262,7 +262,7 @@ const TokenDistributionSection = ({
           alignItems={BoxAlignItems.Center}
           gap={2}
         >
-          <Box className={`w-3 h-3 rounded-full ${otherHoldersBarClassName}`} />
+          <Box className={`size-3 rounded-full ${otherHoldersBarClassName}`} />
           <Text variant={TextVariant.BodySm} color={TextColor.TextDefault}>
             {otherLabel}
           </Text>

@@ -162,7 +162,7 @@ export const SecurityTrustEntryCard = ({
             key={tag.label}
             flexDirection={BoxFlexDirection.Row}
             alignItems={BoxAlignItems.Center}
-            className="rounded bg-muted self-start min-w-[22px] px-1.5 py-0.5"
+            className="min-w-[22px] self-start rounded bg-muted px-1.5 py-0.5"
             gap={1}
           >
             {alertIconProps ? (
@@ -184,7 +184,7 @@ export const SecurityTrustEntryCard = ({
         {remainingCount > 0 ? (
           <Box
             alignItems={BoxAlignItems.Center}
-            className="rounded self-start px-1.5 py-0.5"
+            className="self-start rounded px-1.5 py-0.5"
           >
             <Text
               variant={TextVariant.BodySm}
@@ -240,7 +240,7 @@ export const SecurityTrustEntryCard = ({
     <button
       type="button"
       onClick={handlePress}
-      className="w-full text-left bg-transparent border-0 p-0 cursor-pointer"
+      className="w-full cursor-pointer border-0 bg-transparent p-0 text-left"
       data-testid="security-trust-entry-card"
     >
       {content}
