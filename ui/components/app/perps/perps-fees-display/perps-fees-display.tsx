@@ -24,7 +24,8 @@ export type PerpsFeesDisplayProps = {
   metamaskFeeRateDiscountPercentage?: number;
   /**
    * Source that priced this fee. `subscription` shows the orange Member
-   * badge. Any other discounted source keeps the VIP badge.
+   * badge, `grant` omits the VIP/Member badge, and other discounted sources
+   * keep the VIP badge.
    */
   feeSource?: FeeCalculationResult['feeSource'];
   /**
@@ -109,7 +110,8 @@ export const PerpsFeesDisplay: React.FC<PerpsFeesDisplayProps> = ({
 
   const showDiscountBadge =
     metamaskFeeRateDiscountPercentage !== undefined &&
-    metamaskFeeRateDiscountPercentage > 0;
+    metamaskFeeRateDiscountPercentage > 0 &&
+    feeSource !== 'grant';
 
   return (
     <Box

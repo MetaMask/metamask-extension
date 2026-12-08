@@ -225,5 +225,23 @@ describe('PerpsFeesDisplay', () => {
         screen.queryByTestId('rewards-member-badge'),
       ).not.toBeInTheDocument();
     });
+
+    it('omits VIP and Member badges when the discount source is grant', () => {
+      render(
+        <PerpsFeesDisplay
+          fee={8.5}
+          metamaskFeeRateDiscountPercentage={15}
+          originalFee={10}
+          feeSource="grant"
+        />,
+      );
+
+      expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('rewards-member-badge'),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('$10.00')).toBeInTheDocument();
+      expect(screen.getByText('$8.50')).toBeInTheDocument();
+    });
   });
 });
