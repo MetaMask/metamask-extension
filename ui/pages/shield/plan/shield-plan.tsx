@@ -158,7 +158,7 @@ export const PaymentMethodValue = ({
   );
 };
 
-export const ShieldPlan = () => {
+const ShieldPlan = () => {
   const navigate = useNavigate();
   const handleBack = useLeaveShieldPlan();
   const locale = useSelector(getIntlLocale);
@@ -513,7 +513,7 @@ export const ShieldPlan = () => {
         subscriptionPricing && (
           <>
             <Content>
-              <Box className="shield-plan-page__plans grid gap-2 mb-4 pt-2">
+              <Box className="shield-plan-page__plans mb-4 grid gap-2 pt-2">
                 {plans.map((plan) => (
                   <Box
                     asChild
@@ -703,16 +703,10 @@ function useLeaveShieldPlan() {
   const pendingRedirectRoute = useSelector(
     getPendingRedirectRoute,
   ) as PendingRedirectRoute | null;
-  const hasPendingPlanRedirectRef = useRef(
-    Boolean(pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE)),
+  const hasPendingPlanRedirect = Boolean(
+    pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
   );
   const isMountedRef = useRef(true);
-
-  useEffect(() => {
-    hasPendingPlanRedirectRef.current = Boolean(
-      pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
-    );
-  }, [pendingRedirectRoute]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -722,7 +716,7 @@ function useLeaveShieldPlan() {
   }, []);
 
   return useCallback(async () => {
-    if (hasPendingPlanRedirectRef.current) {
+    if (hasPendingPlanRedirect) {
       try {
         await dispatch(setPendingRedirectRoute(null));
       } catch (error) {
@@ -737,7 +731,7 @@ function useLeaveShieldPlan() {
     const source = new URLSearchParams(search).get('source');
     if (
       source === ShieldMetricsSourceEnum.ShieldSettings &&
-      hasSubscribedToShield
+      (getIsMetaMaskShieldFeatureEnabled() || hasSubscribedToShield)
     ) {
       navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
     } else if (
@@ -748,13 +742,24 @@ function useLeaveShieldPlan() {
     } else {
       navigate(DEFAULT_ROUTE, { replace: true });
     }
-  }, [dispatch, hasSubscribedToShield, navigate, search]);
+  }, [
+    dispatch,
+    hasPendingPlanRedirect,
+    hasSubscribedToShield,
+    navigate,
+    search,
+  ]);
 }
 
 const DisabledShieldPlan = () => {
   const handleBack = useLeaveShieldPlan();
+  const hasRedirectedRef = useRef(false);
 
   useEffect(() => {
+    if (hasRedirectedRef.current) {
+      return;
+    }
+    hasRedirectedRef.current = true;
     handleBack().catch((error) => {
       log.error('[shield plan] leave disabled plan error', error);
     });

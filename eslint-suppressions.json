@@ -4496,14 +4496,6 @@
       "count": 7
     }
   },
-  "ui/pages/shield/plan/shield-plan.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/no-custom-classname": {
-      "count": 14
-    }
-  },
   "ui/pages/shield/plan/shield-rewards-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -4601,11 +4593,8 @@
     }
   },
   "ui/pages/shield/transaction-shield/transaction-shield.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 12
-    },
     "tailwindcss/no-custom-classname": {
-      "count": 6
+      "count": 2
     }
   },
   "ui/pages/snap-account-redirect/snap-account-redirect.tsx": {

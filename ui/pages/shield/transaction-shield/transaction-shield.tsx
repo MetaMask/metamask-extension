@@ -213,7 +213,12 @@ const TransactionShield = () => {
 
   // redirect to shield plan page if user doesn't have a subscription
   useEffect(() => {
-    if (!shouldWaitForSubscriptionCreation && !displayedShieldSubscription) {
+    if (
+      !shouldWaitForSubscriptionCreation &&
+      !subscriptionsLoading &&
+      !subscriptionsError &&
+      !displayedShieldSubscription
+    ) {
       if (getIsMetaMaskShieldFeatureEnabled()) {
         navigate({
           pathname: SHIELD_PLAN_ROUTE,
@@ -225,6 +230,8 @@ const TransactionShield = () => {
     }
   }, [
     shouldWaitForSubscriptionCreation,
+    subscriptionsLoading,
+    subscriptionsError,
     navigate,
     displayedShieldSubscription,
   ]);
@@ -444,7 +451,7 @@ const TransactionShield = () => {
   if (!loading && hasApiError) {
     return (
       <Box
-        className="transaction-shield-page w-full pb-4 overflow-y-auto"
+        className="transaction-shield-page w-full overflow-y-auto pb-4"
         data-testid="transaction-shield-page"
       >
         <ApiErrorHandler
@@ -459,12 +466,12 @@ const TransactionShield = () => {
 
   return (
     <Box
-      className="transaction-shield-page flex flex-col w-full pb-4 overflow-y-auto"
+      className="transaction-shield-page flex w-full flex-col overflow-y-auto pb-4"
       data-testid="transaction-shield-page"
     >
       {currentShieldSubscription?.cancelAtPeriodEnd && (
         <Box
-          className="transaction-shield-page__notification-banner flex items-center px-4 py-1 gap-2 mb-4"
+          className="transaction-shield-page__notification-banner mb-4 flex items-center gap-2 px-4 py-1"
           backgroundColor={BoxBackgroundColor.WarningMuted}
         >
           <Icon name={IconName.Info} size={IconSize.Lg} />
@@ -500,7 +507,7 @@ const TransactionShield = () => {
         {displayedShieldSubscription && !isCancelled && (
           <>
             <Box>
-              <Box className="flex items-center justify-between gap-2 px-4 mb-2">
+              <Box className="mb-2 flex items-center justify-between gap-2 px-4">
                 {showSkeletonLoader ? (
                   <Skeleton width="40%" height={20} />
                 ) : (
@@ -513,7 +520,7 @@ const TransactionShield = () => {
                 ) : (
                   <TextButton
                     data-testid="shield-detail-manage-plan-button"
-                    className="text-text-alternative hover:text-text-alternative hover:decoration-text-alternative hover:bg-transparent"
+                    className="text-text-alternative hover:bg-transparent hover:text-text-alternative hover:decoration-text-alternative"
                     endIconName={IconName.ArrowRight}
                     endIconProps={{
                       size: IconSize.Sm,
@@ -560,13 +567,13 @@ const TransactionShield = () => {
               </ButtonRowContainer>
             </Box>
             <Box className="transaction-shield-page__divider my-4">
-              <Box className="border-t border-muted w-full h-px" />
+              <Box className="h-px w-full border-t border-muted" />
             </Box>
           </>
         )}
 
         <Box>
-          <Box className="flex items-center justify-between gap-2 px-4 mb-2">
+          <Box className="mb-2 flex items-center justify-between gap-2 px-4">
             {showSkeletonLoader ? (
               <Skeleton width="40%" height={20} />
             ) : (
@@ -581,7 +588,7 @@ const TransactionShield = () => {
             ) : (
               <TextButton
                 data-testid="shield-detail-view-benefits-button"
-                className="text-text-alternative hover:text-text-alternative hover:decoration-text-alternative hover:bg-transparent"
+                className="text-text-alternative hover:bg-transparent hover:text-text-alternative hover:decoration-text-alternative"
                 endIconName={IconName.ArrowRight}
                 endIconProps={{
                   size: IconSize.Sm,
@@ -626,7 +633,7 @@ const TransactionShield = () => {
           </ButtonRowContainer>
         </Box>
         {!isCancelled && displayedShieldSubscription?.isEligibleForSupport && (
-          <Box className="px-4 mt-4">
+          <Box className="mt-4 px-4">
             {showSkeletonLoader ? (
               <Skeleton width="100%" height={40} />
             ) : (
@@ -644,7 +651,7 @@ const TransactionShield = () => {
           </Box>
         )}
         {isCancelled && getIsMetaMaskShieldFeatureEnabled() && (
-          <Box className="px-4 mt-4">
+          <Box className="mt-4 px-4">
             {showSkeletonLoader ? (
               <Skeleton width="100%" height={40} />
             ) : (
@@ -657,9 +664,9 @@ const TransactionShield = () => {
         )}
         {isCancelled && lastShieldSubscription && (
           <>
-            <Box className="border-t border-muted my-4 w-full h-px" />
+            <Box className="my-4 h-px w-full border-t border-muted" />
             <Box>
-              <Box className="flex items-center justify-between gap-2 px-4 mb-2">
+              <Box className="mb-2 flex items-center justify-between gap-2 px-4">
                 {showSkeletonLoader ? (
                   <Skeleton width="40%" height={20} />
                 ) : (

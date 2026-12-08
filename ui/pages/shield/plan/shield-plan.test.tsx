@@ -1,5 +1,5 @@
 import React from 'react';
-import { waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import { it } from '@jest/globals';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
@@ -17,6 +17,8 @@ import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate
 import mockState from '../../../../test/data/mock-state.json';
 import { tEn } from '../../../../test/lib/i18n-helpers';
 import { setPendingRedirectRoute } from '../../../store/actions';
+import * as useSubscriptionHooks from '../../../hooks/subscription/useSubscription';
+import * as useSubscriptionPricingHooks from '../../../hooks/subscription/useSubscriptionPricing';
 import type { TokenWithApprovalAmount } from '../../../hooks/subscription/useSubscriptionPricing';
 import ShieldPlan, { PaymentMethodValue } from './shield-plan';
 
@@ -56,6 +58,52 @@ describe('ShieldPlan', () => {
     const { getByTestId } = renderWithProvider(<ShieldPlan />, mockStore);
 
     expect(getByTestId('parent-selector-shield-plan-page')).toBeInTheDocument();
+  });
+
+  it('returns to Transaction Shield from shield_settings when Shield is enabled even before subscriptions load', async () => {
+    jest.spyOn(useSubscriptionHooks, 'useUserSubscriptions').mockReturnValue({
+      customerId: undefined,
+      subscriptions: [],
+      trialedProducts: [],
+      lastSubscription: undefined,
+      loading: true,
+      error: undefined,
+    });
+    jest
+      .spyOn(useSubscriptionPricingHooks, 'useSubscriptionPricing')
+      .mockReturnValue({
+        subscriptionPricing: undefined,
+        loading: true,
+        error: undefined,
+      });
+    jest.spyOn(useSubscriptionHooks, 'useShieldRewards').mockReturnValue({
+      pointsMonthly: 0,
+      pointsYearly: 0,
+      isRewardsSeason: false,
+      hasAccountOptedIn: false,
+      pending: false,
+    });
+    mockUseLocation.mockReturnValue({
+      pathname: '/shield-plan',
+      search: '?source=shield_settings',
+    });
+    const mockStore = configureMockStore([thunk])({
+      ...mockState,
+      metamask: {
+        ...mockState.metamask,
+        subscriptions: [],
+        lastSubscription: undefined,
+      },
+    });
+    const { getByTestId } = renderWithProvider(<ShieldPlan />, mockStore);
+
+    fireEvent.click(getByTestId('shield-plan-back-button'));
+
+    await waitFor(() =>
+      expect(mockUseNavigate).toHaveBeenCalledWith(TRANSACTION_SHIELD_ROUTE, {
+        replace: true,
+      }),
+    );
   });
 
   it.each([
@@ -143,7 +191,13 @@ describe('ShieldPlan', () => {
       },
     };
     jest.mocked(setPendingRedirectRoute).mockReturnValue((() => async () => {
-      state.metamask = { ...state.metamask, pendingRedirectRoute: null };
+      state.metamask = {
+        ...state.metamask,
+        pendingRedirectRoute: null,
+        subscriptions: [
+          { products: [{ name: PRODUCT_TYPES.SHIELD }] },
+        ] as never,
+      };
       listeners.forEach((listener) => listener());
     }) as never);
 
@@ -155,6 +209,7 @@ describe('ShieldPlan', () => {
       }),
     );
     expect(mockUseNavigate).toHaveBeenCalledTimes(1);
+    expect(setPendingRedirectRoute).toHaveBeenCalledTimes(1);
   });
 
   it.each([

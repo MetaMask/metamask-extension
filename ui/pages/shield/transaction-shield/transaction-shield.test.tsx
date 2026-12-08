@@ -17,6 +17,7 @@ import * as useSubscriptionPricingHooks from '../../../hooks/subscription/useSub
 import * as useHandlePaymentHooks from '../../../hooks/subscription/useHandlePayment';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../test/data/mock-state.json';
+import { tEn } from '../../../../test/lib/i18n-helpers';
 import { initialState as rewardsInitialState } from '../../../ducks/rewards';
 import TransactionShield from './transaction-shield';
 
@@ -107,14 +108,20 @@ describe('Transaction Shield Page', () => {
     expect(transactionShieldPage).toBeInTheDocument();
   });
 
-  const stubLoadedSubscriptionHooks = (subscriptions: Subscription[]) => {
+  const stubLoadedSubscriptionHooks = (
+    subscriptions: Subscription[],
+    {
+      loading = false,
+      error,
+    }: { loading?: boolean; error?: Error | undefined } = {},
+  ) => {
     jest.spyOn(useSubscriptionHooks, 'useUserSubscriptions').mockReturnValue({
       customerId: '1',
       subscriptions,
       trialedProducts: [],
       lastSubscription: undefined,
-      loading: false,
-      error: undefined,
+      loading,
+      error,
     });
     jest
       .spyOn(useSubscriptionPricingHooks, 'useSubscriptionPricing')
@@ -157,6 +164,7 @@ describe('Transaction Shield Page', () => {
       const cancelledSubscription: Subscription = {
         ...STATE_MOCK.metamask.subscriptions[0],
         status: SUBSCRIPTION_STATUSES.canceled,
+        endDate: '2024-04-18',
       };
       stubLoadedSubscriptionHooks([cancelledSubscription]);
       const cancelledStore = configureMockStore([thunk])({
@@ -166,12 +174,15 @@ describe('Transaction Shield Page', () => {
           subscriptions: [cancelledSubscription],
         },
       });
-      const { queryByTestId } = renderWithProvider(
+      const { queryByTestId, queryByText } = renderWithProvider(
         <TransactionShield />,
         cancelledStore,
       );
 
       expect(Boolean(queryByTestId('shield-detail-renew-button'))).toBe(
+        isShieldEnabled,
+      );
+      expect(Boolean(queryByText(tEn('shieldTxMembershipRenew')))).toBe(
         isShieldEnabled,
       );
     },
@@ -196,4 +207,28 @@ describe('Transaction Shield Page', () => {
       replace: true,
     });
   });
+
+  it.each([
+    ['loading', { loading: true }],
+    ['error', { error: new Error('network error') }],
+  ])(
+    'does not redirect while subscriptions are in %s state when Shield is off',
+    (_label, hookState) => {
+      jest
+        .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+        .mockReturnValue(false);
+      stubLoadedSubscriptionHooks([], hookState);
+      const nonSubscriberStore = configureMockStore([thunk])({
+        ...STATE_MOCK,
+        metamask: {
+          ...STATE_MOCK.metamask,
+          subscriptions: [],
+          lastSubscription: undefined,
+        },
+      });
+      renderWithProvider(<TransactionShield />, nonSubscriberStore);
+
+      expect(mockUseNavigate).not.toHaveBeenCalled();
+    },
+  );
 });
