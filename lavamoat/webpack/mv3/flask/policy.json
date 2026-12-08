@@ -2565,7 +2565,7 @@
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/keyring-api": true,
-        "@metamask/network-controller": true,
+        "@metamask/multichain-network-controller>@metamask/network-controller": true,
         "@metamask/superstruct": true,
         "@metamask/utils": true,
         "@metamask/controller-utils>lodash-es": true
@@ -2602,7 +2602,7 @@
         "@metamask/base-controller": true,
         "@metamask/client-controller": true,
         "@metamask/connectivity-controller": true,
-        "@metamask/network-controller": true,
+        "@metamask/network-connection-banner-controller>@metamask/network-controller": true,
         "@metamask/network-enablement-controller": true,
         "@metamask/utils": true,
         "@metamask/network-connection-banner-controller>reselect": true
@@ -2651,6 +2651,96 @@
         "@metamask/network-controller>reselect": true,
         "uri-js": true,
         "@metamask/network-controller>uuid": true
+      }
+    },
+    "@metamask/transaction-pay-controller>@metamask/network-controller": {
+      "globals": {
+        "Intl.NumberFormat": true,
+        "URL": true,
+        "btoa.bind": true,
+        "fetch.bind": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/config-registry-controller": true,
+        "@metamask/connectivity-controller": true,
+        "@metamask/controller-utils": true,
+        "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/network-controller>@metamask/eth-block-tracker": true,
+        "@metamask/network-controller>@metamask/eth-json-rpc-infura": true,
+        "@metamask/eth-json-rpc-middleware": true,
+        "@metamask/eth-json-rpc-provider": true,
+        "@metamask/controller-utils>@metamask/eth-query": true,
+        "@metamask/json-rpc-engine": true,
+        "@metamask/remote-feature-flag-controller": true,
+        "@metamask/rpc-errors": true,
+        "@metamask/superstruct": true,
+        "@metamask/network-controller>@metamask/swappable-obj-proxy": true,
+        "@metamask/utils>@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "cockatiel": true,
+        "addons-linter>deepmerge": true,
+        "eslint>fast-deep-equal": true,
+        "@metamask/transaction-pay-controller>immer": true,
+        "@metamask/controller-utils>lodash-es": true,
+        "@metamask/transaction-pay-controller>@metamask/network-controller>reselect": true,
+        "uri-js": true,
+        "@metamask/transaction-pay-controller>@metamask/network-controller>uuid": true
+      }
+    },
+    "@metamask/wallet>@metamask/network-controller": {
+      "globals": {
+        "Intl.NumberFormat": true,
+        "URL": true,
+        "btoa.bind": true,
+        "fetch.bind": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/config-registry-controller": true,
+        "@metamask/connectivity-controller": true,
+        "@metamask/controller-utils": true,
+        "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/network-controller>@metamask/eth-block-tracker": true,
+        "@metamask/network-controller>@metamask/eth-json-rpc-infura": true,
+        "@metamask/eth-json-rpc-middleware": true,
+        "@metamask/eth-json-rpc-provider": true,
+        "@metamask/controller-utils>@metamask/eth-query": true,
+        "@metamask/json-rpc-engine": true,
+        "@metamask/remote-feature-flag-controller": true,
+        "@metamask/rpc-errors": true,
+        "@metamask/superstruct": true,
+        "@metamask/network-controller>@metamask/swappable-obj-proxy": true,
+        "@metamask/utils>@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "cockatiel": true,
+        "addons-linter>deepmerge": true,
+        "eslint>fast-deep-equal": true,
+        "@metamask/wallet>@metamask/network-controller>immer": true,
+        "@metamask/controller-utils>lodash-es": true,
+        "@metamask/wallet>@metamask/network-controller>reselect": true,
+        "uri-js": true,
+        "@metamask/wallet>@metamask/network-controller>uuid": true
       }
     },
     "@metamask/network-enablement-controller": {
@@ -3456,7 +3546,7 @@
         "@metamask/controller-utils": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/metamask-eth-abis": true,
-        "@metamask/network-controller": true,
+        "@metamask/transaction-controller>@metamask/network-controller": true,
         "@metamask/transaction-controller>@metamask/nonce-tracker": true,
         "@metamask/rpc-errors": true,
         "@metamask/sentinel-api-service": true,
@@ -3493,7 +3583,7 @@
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
         "@metamask/metamask-eth-abis": true,
-        "@metamask/network-controller": true,
+        "@metamask/transaction-pay-controller>@metamask/network-controller": true,
         "@metamask/transaction-pay-controller>@metamask/ramps-controller": true,
         "@metamask/sentinel-api-service": true,
         "@metamask/transaction-controller": true,
@@ -3563,7 +3653,7 @@
         "@metamask/keyring-controller": true,
         "@metamask/logging-controller": true,
         "@metamask/messenger": true,
-        "@metamask/network-controller": true,
+        "@metamask/wallet>@metamask/network-controller": true,
         "@metamask/network-enablement-controller": true,
         "@metamask/passkey-controller": true,
         "@metamask/permission-controller": true,
@@ -6000,7 +6090,17 @@
         "Iterator": true
       }
     },
+    "@metamask/wallet>@metamask/network-controller>immer": {
+      "globals": {
+        "Iterator": true
+      }
+    },
     "@metamask/permission-controller>immer": {
+      "globals": {
+        "Iterator": true
+      }
+    },
+    "@metamask/transaction-pay-controller>immer": {
       "globals": {
         "Iterator": true
       }
@@ -7272,6 +7372,18 @@
         "console.warn": true
       }
     },
+    "@metamask/transaction-pay-controller>@metamask/network-controller>reselect": {
+      "globals": {
+        "WeakRef": true,
+        "console.warn": true
+      }
+    },
+    "@metamask/wallet>@metamask/network-controller>reselect": {
+      "globals": {
+        "WeakRef": true,
+        "console.warn": true
+      }
+    },
     "@metamask/network-enablement-controller>reselect": {
       "globals": {
         "WeakRef": true,
@@ -7908,6 +8020,18 @@
       }
     },
     "@metamask/network-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/transaction-pay-controller>@metamask/network-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/wallet>@metamask/network-controller>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true
