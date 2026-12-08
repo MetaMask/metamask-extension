@@ -6,22 +6,24 @@ import {
   findNetworkClientIdByChainId,
   getERC20BalanceOf,
   getERC20TokenDecimals,
-  type SerializedBN,
 } from '../store/actions';
 import { stringifyBalance } from './useTokenBalances';
 
 const BN_WORD_BASE = 2n ** 26n;
 
-function serializedBNToDecimalString(value: SerializedBN): string {
+function bnToDecimalString(value: unknown): string {
   if (typeof value === 'string') {
     return BigInt(`0x${value.replace(/^0x/u, '')}`).toString(10);
   }
 
-  let result = 0n;
-  for (let i = value.length - 1; i >= 0; i--) {
-    result = result * BN_WORD_BASE + BigInt(value.words[i]);
-  }
-  return (value.negative ? -result : result).toString(10);
+  // Firefox structured-clones the `BN`, leaving its base-2^26 `words` limbs.
+  const { words } = value as { words: number[] };
+  return words
+    .reduce(
+      (sum, word, i) => sum + BigInt(word) * BN_WORD_BASE ** BigInt(i),
+      0n,
+    )
+    .toString(10);
 }
 
 type UseFetchedTokenBalanceOptions = {
@@ -77,10 +79,7 @@ export function useFetchedTokenBalance({
       if (!cancelled) {
         setResult({
           key,
-          value: stringifyBalance(
-            serializedBNToDecimalString(rawBalance),
-            tokenDecimals,
-          ),
+          value: stringifyBalance(bnToDecimalString(rawBalance), tokenDecimals),
         });
       }
     };
