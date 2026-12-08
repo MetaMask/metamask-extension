@@ -3643,15 +3643,7 @@
       "count": 1
     }
   },
-  "ui/pages/details/templates/bridge/bridge-details.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    }
-  },
   "ui/pages/details/templates/bridge/bridge-explorer-buttons.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
