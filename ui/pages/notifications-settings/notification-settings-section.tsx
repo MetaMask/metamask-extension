@@ -280,7 +280,7 @@ const WalletActivitySectionContent = ({
             {t('notificationsSettingsSelectAccounts')}
           </Text>
           <button
-            className="border-0 bg-transparent p-0 text-primary-default cursor-pointer"
+            className="cursor-pointer border-0 bg-transparent p-0 text-primary-default"
             data-testid="notifications-settings-toggle-all-accounts"
             disabled={shouldDisableToggleAllAccounts}
             onClick={toggleAllAccounts}
