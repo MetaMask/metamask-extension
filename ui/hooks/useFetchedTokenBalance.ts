@@ -6,12 +6,22 @@ import {
   findNetworkClientIdByChainId,
   getERC20BalanceOf,
   getERC20TokenDecimals,
+  type SerializedBN,
 } from '../store/actions';
 import { stringifyBalance } from './useTokenBalances';
 
-// The background serializes `BN` as hex without a `0x` prefix.
-function hexBalanceToDecimalString(value: string): string {
-  return BigInt(`0x${value.replace(/^0x/u, '')}`).toString(10);
+const BN_WORD_BASE = 2n ** 26n;
+
+function serializedBNToDecimalString(value: SerializedBN): string {
+  if (typeof value === 'string') {
+    return BigInt(`0x${value.replace(/^0x/u, '')}`).toString(10);
+  }
+
+  let result = 0n;
+  for (let i = value.length - 1; i >= 0; i--) {
+    result = result * BN_WORD_BASE + BigInt(value.words[i]);
+  }
+  return (value.negative ? -result : result).toString(10);
 }
 
 type UseFetchedTokenBalanceOptions = {
@@ -57,34 +67,29 @@ export function useFetchedTokenBalance({
     let cancelled = false;
 
     const fetchBalance = async () => {
-      try {
-        const networkClientId =
-          await findNetworkClientIdByChainId(targetChainId);
-        const [rawBalance, tokenDecimals] = await Promise.all([
-          getERC20BalanceOf(address, userAddress, networkClientId),
-          decimals ??
-            getERC20TokenDecimals(address, networkClientId).then(Number),
-        ]);
+      const networkClientId = await findNetworkClientIdByChainId(targetChainId);
+      const [rawBalance, tokenDecimals] = await Promise.all([
+        getERC20BalanceOf(address, userAddress, networkClientId),
+        decimals ??
+          getERC20TokenDecimals(address, networkClientId).then(Number),
+      ]);
 
-        if (cancelled) {
-          return;
-        }
-
+      if (!cancelled) {
         setResult({
           key,
           value: stringifyBalance(
-            hexBalanceToDecimalString(rawBalance),
+            serializedBNToDecimalString(rawBalance),
             tokenDecimals,
           ),
         });
-      } catch {
-        if (!cancelled) {
-          setResult({ key, error: true });
-        }
       }
     };
 
-    fetchBalance();
+    fetchBalance().catch(() => {
+      if (!cancelled) {
+        setResult({ key, error: true });
+      }
+    });
 
     return () => {
       cancelled = true;

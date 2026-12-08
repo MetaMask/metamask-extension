@@ -3126,7 +3126,16 @@ export async function getBalancesInSingleCall(
 }
 
 /**
- * Fetches an ERC-20 balance. The `BN` result arrives as a hex string without `0x`.
+ * A `BN` crosses the background connection as a hex string where messages are
+ * JSON-serialized (Chrome), or as its plain fields where they are structured
+ * cloned (Firefox).
+ */
+export type SerializedBN =
+  | string
+  | { words: number[]; length: number; negative: number };
+
+/**
+ * Fetches an ERC-20 balance. The `BN` result is serialized, see `SerializedBN`.
  *
  * @param tokenAddress - The ERC-20 contract address.
  * @param userAddress - The account address.
@@ -3136,7 +3145,7 @@ export async function getERC20BalanceOf(
   tokenAddress: string,
   userAddress: string,
   networkClientId: string,
-): Promise<string> {
+): Promise<SerializedBN> {
   return await submitRequestToBackground(
     'AssetsContractController:getERC20BalanceOf',
     [tokenAddress, userAddress, networkClientId],

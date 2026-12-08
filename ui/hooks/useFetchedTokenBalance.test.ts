@@ -42,6 +42,22 @@ describe('useFetchedTokenBalance', () => {
     expect(getERC20TokenDecimals).not.toHaveBeenCalled();
   });
 
+  it('parses a structured-cloned BN balance', async () => {
+    // 1.5 * 10^18 as the plain fields of a bn.js instance.
+    jest.mocked(getERC20BalanceOf).mockResolvedValue({
+      words: [51773440, 4490078, 333],
+      length: 3,
+      negative: 0,
+    });
+
+    const { result } = renderHookWithProvider(
+      () => useFetchedTokenBalance({ address: TOKEN_ADDRESS, decimals: 18 }),
+      mockState,
+    );
+
+    await waitFor(() => expect(result.current.balance).toBe('1.5'));
+  });
+
   it('queries the network client of the given chain', async () => {
     jest.mocked(getERC20BalanceOf).mockResolvedValue('989680');
     jest.mocked(getERC20TokenDecimals).mockResolvedValue('6');
