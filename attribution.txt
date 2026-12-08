@@ -45242,7 +45242,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 ******************************
 
 websocket-driver
-0.8.2 <https://github.com/faye/websocket-driver-node>
+0.8.3 <https://github.com/faye/websocket-driver-node>
 Copyright 2010-2026 James Coglan
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use
