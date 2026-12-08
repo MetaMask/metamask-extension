@@ -39,7 +39,10 @@ export const SideNav = () => {
   return (
     <div
       data-testid="parent-selector-main-nav"
-      className={`side-nav relative flex h-full min-h-0 w-[var(--side-nav-width)] min-w-[${minWidth}px] max-w-[${maxWidth}px] shrink-0 flex-col bg-background-default border-r border-border-muted`}
+      // Tailwind only generates classes from complete literal strings, so the
+      // bounds in `clamp()` cannot be interpolated from `minWidth`/`maxWidth`.
+      // Keep them in sync with those constants.
+      className="side-nav relative flex h-full min-h-0 w-[clamp(240px,var(--side-nav-width),480px)] shrink-0 flex-col border-r border-border-muted bg-background-default"
       // Keeps the side nav out of the root page transition, like the bottom nav bar.
       style={
         {
