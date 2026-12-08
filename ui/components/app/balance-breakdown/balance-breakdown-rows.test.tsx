@@ -26,7 +26,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../../../pages/money/constants/money-events';
 import {
@@ -56,6 +55,7 @@ const createIneligibleBalanceSlice = (key: BalanceSliceKey): BalanceSlice => ({
 
 const mockTrackEvent = jest.fn();
 const mockNavigate = jest.fn();
+let mockActiveTab: string | undefined;
 const mockSetActiveTab = jest.fn();
 const mockInitiateDeposit = jest.fn();
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
@@ -69,7 +69,7 @@ jest.mock('../../../hooks/useAnalytics', () => {
   };
 });
 jest.mock('../../../hooks/useTabState', () => ({
-  useTabState: () => [undefined, mockSetActiveTab],
+  useTabState: () => [mockActiveTab, mockSetActiveTab],
 }));
 jest.mock('../../../hooks/money/useMoneyAccountDeposit', () => ({
   useMoneyAccountDeposit: jest.fn(),
@@ -318,15 +318,72 @@ describe('BalanceBreakdownRows', () => {
     );
   });
 
-  it('selects the Tokens tab when the Tokens row is clicked', () => {
-    render();
+  it('selects the Tokens tab and scrolls it into view when the Tokens row is clicked', () => {
+    mockActiveTab = undefined;
+    const scrollIntoView = jest.fn();
+    const tokensTab = document.createElement('div');
+    tokensTab.setAttribute('data-testid', 'account-overview__asset-tab');
+    tokensTab.scrollIntoView = scrollIntoView;
+    document.body.appendChild(tokensTab);
 
-    fireEvent.click(
-      screen.getByTestId(BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID('tokens')),
-    );
+    const rafSpy = jest
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        cb(0);
+        return 0;
+      });
 
-    expect(mockSetActiveTab).toHaveBeenCalledWith('tokens');
-    expect(mockNavigate).not.toHaveBeenCalled();
+    try {
+      render();
+
+      fireEvent.click(
+        screen.getByTestId(BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID('tokens')),
+      );
+
+      expect(mockSetActiveTab).toHaveBeenCalledWith('tokens');
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+    } finally {
+      rafSpy.mockRestore();
+      tokensTab.remove();
+    }
+  });
+
+  it('scrolls the Tokens tab into view without re-selecting it when already active', () => {
+    mockActiveTab = 'tokens';
+    const scrollIntoView = jest.fn();
+    const tokensTab = document.createElement('div');
+    tokensTab.setAttribute('data-testid', 'account-overview__asset-tab');
+    tokensTab.scrollIntoView = scrollIntoView;
+    document.body.appendChild(tokensTab);
+
+    const rafSpy = jest
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        cb(0);
+        return 0;
+      });
+
+    try {
+      render();
+
+      fireEvent.click(
+        screen.getByTestId(BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID('tokens')),
+      );
+
+      expect(mockSetActiveTab).not.toHaveBeenCalled();
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    } finally {
+      mockActiveTab = undefined;
+      rafSpy.mockRestore();
+      tokensTab.remove();
+    }
   });
 
   it('opens Perps home when the Perps row is activated from the keyboard', async () => {
@@ -373,7 +430,8 @@ describe('BalanceBreakdownRows', () => {
     });
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.WalletHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
         componentName: MoneyComponentName.MoneyRowBalanceBreakdown,
       },
     });

@@ -26,13 +26,15 @@ export const BALANCE_BREAKDOWN_SECTION_NAMES: Record<BalanceSliceKey, string> =
     perps: 'perpetuals',
   };
 
+const TOKENS_TAB_SELECTOR = '[data-testid="account-overview__asset-tab"]';
+
 /**
  * @returns `openSlice`, which records the row tap and opens the product the
  * row summarises.
  */
 export function useBalanceBreakdownNavigation() {
   const navigate = useNavigate();
-  const [, setActiveTab] = useTabState();
+  const [activeTab, setActiveTab] = useTabState();
   const { trackEvent, createEventBuilder } = useAnalytics();
   const { trackSurfaceClicked } = useMoneyAnalytics({
     screenName: MoneyScreenName.WalletHome,
@@ -61,7 +63,14 @@ export function useBalanceBreakdownNavigation() {
           transitionForward(() => navigate(MONEY_HOME_ROUTE));
           break;
         case 'tokens':
-          setActiveTab(AccountOverviewTabKey.Tokens);
+          if (activeTab !== AccountOverviewTabKey.Tokens) {
+            setActiveTab(AccountOverviewTabKey.Tokens);
+          }
+          requestAnimationFrame(() => {
+            document
+              .querySelector(TOKENS_TAB_SELECTOR)
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
           break;
         case 'perps':
           transitionForward(() => navigate(PERPS_HOME_PAGE_ROUTE));
@@ -71,6 +80,7 @@ export function useBalanceBreakdownNavigation() {
       }
     },
     [
+      activeTab,
       createEventBuilder,
       navigate,
       setActiveTab,

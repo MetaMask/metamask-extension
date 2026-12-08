@@ -25,7 +25,8 @@ const WalletOverview = ({
       <div className="flex w-full flex-1 flex-col items-start gap-1">
         {balance}
       </div>
-      <div className="flex h-full w-full">{buttons}</div>
+      <div className="flex size-full">{buttons}</div>
+      {footer ? <div className="flex w-full">{footer}</div> : null}
     </div>
   );
 };

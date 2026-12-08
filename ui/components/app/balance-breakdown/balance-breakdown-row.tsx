@@ -40,7 +40,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../../../pages/money/constants/money-events';
 
@@ -100,7 +99,8 @@ const MoneyAddButton = () => {
     });
     initiateDeposit({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.WalletHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
         componentName: MoneyComponentName.MoneyRowBalanceBreakdown,
       },
     });
