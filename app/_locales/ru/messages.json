@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Показать 1 счет"
   },
-  "about": {
-    "message": "О MetaMask"
-  },
   "aboutMetaMask": {
     "message": "О MetaMask"
   },
@@ -1803,9 +1800,6 @@
   },
   "available": {
     "message": "доступные"
-  },
-  "average": {
-    "message": "Средний"
   },
   "back": {
     "message": "Назад"
@@ -8838,10 +8832,6 @@
   "personalAddressDetected": {
     "message": "Обнаружен личный адрес. Введите адрес контракта токена."
   },
-  "pin": {
-    "message": "Закрепить",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Закрепите расширение MetaMask"
   },
@@ -10292,9 +10282,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Выберите актив для получения"
-  },
-  "sendSelectSendAsset": {
-    "message": "Выберите актив для отправки"
   },
   "sendToPerps": {
     "message": "Отправить в Перпы"

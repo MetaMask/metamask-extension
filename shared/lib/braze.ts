@@ -38,6 +38,11 @@ export type BrazeBanner = {
 
 export type BrazeBannerInteraction = 'impression' | 'click' | 'dismiss';
 
+export type BrazeBannerUpdatedPayload = {
+  placementId: string;
+  banner: BrazeBanner | null;
+};
+
 /**
  * What to do with the Braze identity.
  *
