@@ -84,7 +84,11 @@ export function pairDifferences(
   }
   const differences: number[] = [];
   let dropped = 0;
-  for (const sessions of byPair.values()) {
+  for (const [pair, sessions] of byPair) {
+    // The first pair carries the first-load warm-up, so the job runs one pair more and drops it.
+    if (pair === 0) {
+      continue;
+    }
     const base = sessions.find((session) => session.build === 'A');
     const head = sessions.find((session) => session.build === 'B');
     const baseValue = base && values[base.index];

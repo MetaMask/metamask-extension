@@ -607,7 +607,7 @@ jobs:
             echo "::error::No file for flow $FLOW in CUF_FLOW_FILES"
             exit 1
           fi
-          yarn test:e2e:benchmark "$file" --iterations 10 --retries 2 --out "$RESULT"
+          yarn test:e2e:benchmark "$file" --iterations 12 --retries 2 --out "$RESULT"
 
       - name: Upload the result
         if: ${{ always() }}
