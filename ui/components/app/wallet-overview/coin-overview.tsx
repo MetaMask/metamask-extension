@@ -393,12 +393,7 @@ export const CoinOverview = ({
       title={t('balanceOutdated')}
       disabled={!balanceIsCached}
     >
-      <div
-        className={classnames(
-          `${classPrefix}-overview__balance max-[490px]:items-start`,
-          isWideLayout ? 'items-start' : 'items-center',
-        )}
-      >
+      <div className={`${classPrefix}-overview__balance items-start`}>
         <div className={`${classPrefix}-overview__primary-container`}>
           {balanceSection}
           {balanceIsCached && !shouldShowBalanceEmptyState && (
@@ -416,10 +411,7 @@ export const CoinOverview = ({
   if (shouldShowBalanceEmptyState) {
     balanceContent = (
       <BalanceEmptyState
-        className={classnames('w-full max-w-[460px]', {
-          'self-center': !isWideLayout,
-          'self-start max-w-none': isWideLayout,
-        })}
+        className="w-full"
         data-testid="coin-overview-balance-empty-state"
         onClickReceive={handleReceiveOnClick}
       />
