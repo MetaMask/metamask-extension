@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   Box,
   BoxFlexDirection,
@@ -67,6 +67,14 @@ export const BalanceBreakdownRows = ({
     screenName: MoneyScreenName.WalletHome,
     componentName: MoneyComponentName.MoneyRowBalanceBreakdown,
   });
+  const sawLoadingRef = useRef<Set<BalanceSliceKey>>(new Set());
+
+  for (const key of BALANCE_SLICE_ORDER) {
+    if (slices[key].status === 'loading') {
+      sawLoadingRef.current.add(key);
+    }
+  }
+
   const visibleSliceKeys = getVisibleBalanceSliceKeys(slices);
 
   useTrackOnce(visibleSliceKeys.includes('money'), trackComponentViewed);
@@ -86,6 +94,9 @@ export const BalanceBreakdownRows = ({
           key={key}
           slice={slices[key]}
           userCurrency={hero.userCurrency}
+          shouldAnimate={
+            sawLoadingRef.current.has(key) && slices[key].status !== 'loading'
+          }
           onClick={() => openSlice(key, BALANCE_SLICE_ORDER.indexOf(key))}
         />
       ))}

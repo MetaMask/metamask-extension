@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
+import classNames from 'clsx';
 import {
   Box,
   BoxAlignItems,
@@ -307,6 +308,7 @@ const BalanceBreakdownRowLabel = ({
 export type BalanceBreakdownRowProps = {
   slice: BalanceSliceData;
   userCurrency: string;
+  shouldAnimate?: boolean;
   onClick: () => void;
 };
 
@@ -324,6 +326,7 @@ export type BalanceBreakdownRowProps = {
 export const BalanceBreakdownRow = ({
   slice,
   userCurrency,
+  shouldAnimate = false,
   onClick,
 }: BalanceBreakdownRowProps) => {
   const t = useI18nContext();
@@ -382,7 +385,8 @@ export const BalanceBreakdownRow = ({
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Between}
         gap={2}
-        className="relative min-h-10 w-full px-4 hover:bg-hover wide-layout:px-6"
+        className={classNames('relative min-h-10 w-full px-4 hover:bg-hover wide-layout:px-6',
+          shouldAnimate ? 'motion-safe:animate-[balance-row-enter_320ms_cubic-bezier(0.34,1.56,0.64,1)_both]' : '')}
         data-testid={BALANCE_BREAKDOWN_ROW_TEST_ID(slice.key)}
       >
         <button
