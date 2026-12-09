@@ -168,6 +168,40 @@
     "yarn-binary:download": "corepack pack -o .yarn/yarn-corepack.tgz",
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
+  "previewBuilds": {
+    "@metamask/eth-hd-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "16.0.0-preview-42dbef2"
+    },
+    "@metamask/eth-ledger-bridge-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "13.2.0-preview-42dbef2"
+    },
+    "@metamask/eth-money-mpc-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "0.5.0-preview-42dbef2"
+    },
+    "@metamask/eth-qr-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "3.0.2-preview-42dbef2"
+    },
+    "@metamask/eth-simple-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "13.0.3-preview-42dbef2"
+    },
+    "@metamask/eth-snap-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "24.1.2-preview-42dbef2"
+    },
+    "@metamask/eth-trezor-keyring": {
+      "type": "non-breaking",
+      "previewVersion": "11.0.2-preview-42dbef2"
+    },
+    "@metamask/keyring-sdk": {
+      "type": "non-breaking",
+      "previewVersion": "4.3.0-preview-42dbef2"
+    }
+  },
   "resolutions": {
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
@@ -424,6 +458,7 @@
     "@metamask/eth-money-mpc-keyring": "^0.3.1",
     "@metamask/eth-qr-keyring": "^3.0.2",
     "@metamask/eth-sig-util": "^11.0.0",
+    "@metamask/eth-simple-keyring": "^13.0.3",
     "@metamask/eth-snap-keyring": "^24.1.2",
     "@metamask/eth-trezor-keyring": "^11.0.2",
     "@metamask/etherscan-link": "^3.0.0",
