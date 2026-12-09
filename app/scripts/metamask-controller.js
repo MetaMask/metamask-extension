@@ -987,34 +987,31 @@ export default class MetamaskController extends EventEmitter {
       return this.getPermittedAccounts(innerOrigin, scope);
     };
 
+    const getCapabilitiesHooks = () => ({
+      getDismissSmartAccountSuggestionEnabled: () =>
+        this.preferencesController.state.preferences
+          .dismissSmartAccountSuggestionEnabled,
+      getIsSmartTransaction: (chainId) =>
+        getIsSmartTransaction(this._getMetaMaskState(), chainId),
+      getSmartTransactionsPreferenceEnabled: () =>
+        getSmartTransactionsPreferenceEnabled(this._getMetaMaskState()),
+      getSmartTransactionsEnabled: (chainId) =>
+        getSmartTransactionsEnabled(this._getMetaMaskState(), chainId),
+      isRelaySupported,
+      getSendBundleSupportedChains,
+    });
+
     this.getEip5792Capabilities = (address, chainIds) =>
       getCapabilities(
-        {
-          getDismissSmartAccountSuggestionEnabled: () =>
-            this.preferencesController.state.preferences
-              .dismissSmartAccountSuggestionEnabled,
-          getIsSmartTransaction: (chainId) =>
-            getIsSmartTransaction(this._getMetaMaskState(), chainId),
-          getSmartTransactionsPreferenceEnabled: () =>
-            getSmartTransactionsPreferenceEnabled(this._getMetaMaskState()),
-          getSmartTransactionsEnabled: (chainId) =>
-            getSmartTransactionsEnabled(this._getMetaMaskState(), chainId),
-          isAtomicBatchSupported: this.txController.isAtomicBatchSupported.bind(
-            this.txController,
-          ),
-          isRelaySupported,
-          getSendBundleSupportedChains,
-          isAuxiliaryFundsSupported: (chainId) =>
-            ALLOWED_BRIDGE_CHAIN_IDS.includes(chainId),
-        },
+        getCapabilitiesHooks(),
         this.controllerMessenger,
         address,
         chainIds,
       );
 
     this.sessionCapabilities = createSessionCapabilitiesCache({
-      computeCapabilities: ({ address, chainIds }) =>
-        this.getEip5792Capabilities(address, chainIds),
+      getHooks: getCapabilitiesHooks,
+      messenger: this.controllerMessenger,
     });
 
     this.eip5792Middleware = createScaffoldMiddleware({
