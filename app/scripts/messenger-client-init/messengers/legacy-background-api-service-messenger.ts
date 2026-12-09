@@ -185,6 +185,7 @@ export function getLegacyBackgroundApiServiceMessenger(
       'KeyringController:getKeyringForAccount',
       'KeyringController:getFramePublicKey',
       'KeyringController:signFrameTransactionHash',
+      'KeyringController:signMessage',
       'SignatureController:getState',
       'AppStateController:getAddressSecurityAlertResponse',
       'AppStateController:addAddressSecurityAlertResponse',

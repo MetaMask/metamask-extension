@@ -63,6 +63,7 @@ import {
   KeyringControllerExportSeedPhraseAction,
   KeyringControllerGetFramePublicKeyAction,
   KeyringControllerSignFrameTransactionHashAction,
+  KeyringControllerSignMessageAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerLinkFrameAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
@@ -108,11 +109,14 @@ import { KeyringType } from '@metamask/keyring-api/v2';
 import { normalize } from '@metamask/eth-sig-util';
 import {
   getAccountAddressRelationship,
+  getPQ7702ChangeSequence,
   getPQ7702DelegatorAddress,
   getPQ7702KeyRegistrationHash,
+  getPQ7702KeystoreAddress,
   getPQ7702MigratorAddress,
   getPQ7702RegisterKeyData,
   getPQ7702RegisterKeyKeyringType,
+  getPQ7702RegisterKeyRecipient,
   isPQ7702DisableECDSAData,
   isPQ7702RegisterKeyData,
   TransactionContainerType,
@@ -676,6 +680,7 @@ type AllowedActions =
   | KeyringControllerExportSeedPhraseAction
   | KeyringControllerGetFramePublicKeyAction
   | KeyringControllerSignFrameTransactionHashAction
+  | KeyringControllerSignMessageAction
   | KeyringControllerLinkFrameAccountAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
@@ -2135,10 +2140,13 @@ export class LegacyBackgroundApiService {
     const authorizationAddress =
       txParams.authorizationList?.[0]?.address?.toLowerCase();
 
+    const to = txParams.to?.toLowerCase();
+
     if (
       !keyringType ||
       !authorizationAddress ||
-      txParams.to?.toLowerCase() !== txParams.from.toLowerCase() ||
+      (to !== txParams.from.toLowerCase() &&
+        to !== getPQ7702KeystoreAddress(chainId)?.toLowerCase()) ||
       ![
         getPQ7702DelegatorAddress(chainId),
         getPQ7702MigratorAddress(chainId),
@@ -3005,14 +3013,17 @@ export class LegacyBackgroundApiService {
   /**
    * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
    * DeleGator also registers a post-quantum key for the account, derived from
-   * the SRP, so that later transactions are sent as post-quantum frame
-   * transactions. The account is linked to the keyring once confirmed.
+   * the SRP, as an actor in the EIP-8130 Keystore, so that later transactions
+   * are sent as post-quantum frame transactions. The account signs the
+   * Keystore changes with ECDSA. The account is linked to the keyring once
+   * confirmed.
    *
    * @param transactionId - The ID of the upgrade transaction.
    * @param enabled - Whether to register the post-quantum key.
    * @param disableECDSA - Whether to also permanently disable the account's
-   * ECDSA authority, by delegating to the PQ ECDSA migrator which adopts the
-   * DeleGator's code with SETCODEFROM. Ignored unless the key is registered.
+   * ECDSA authority, by revoking its ECDSA Keystore actor and delegating to
+   * the PQ ECDSA migrator which adopts the DeleGator's code with SETCODEFROM.
+   * Ignored unless the key is registered.
    * @param keyringType - Type of the post-quantum keyring, which determines
    * the signature algorithm.
    */
@@ -3047,6 +3058,7 @@ export class LegacyBackgroundApiService {
     }
 
     let data: Hex = '0x';
+    let to = txParams.from as Hex;
 
     if (enabled) {
       await this.#getOrCreatePQKeyring(keyringType);
@@ -3056,25 +3068,56 @@ export class LegacyBackgroundApiService {
         { from: txParams.from, keyringType },
       );
 
-      const signature = await this.#messenger.call(
-        'KeyringController:signFrameTransactionHash',
-        {
-          from: txParams.from,
-          hash: getPQ7702KeyRegistrationHash({
-            account: txParams.from as Hex,
-            chainId,
-            keyringType,
-            publicKey,
-          }),
-          keyringType,
-        },
+      const { provider } = this.#messenger.call(
+        'NetworkController:getNetworkClientById',
+        transactionMeta.networkClientId,
       );
 
-      data = getPQ7702RegisterKeyData(publicKey, {
+      const account = txParams.from as Hex;
+
+      const sequence = await getPQ7702ChangeSequence({
+        account,
+        call: async (params) =>
+          (await provider.request({
+            method: 'eth_call',
+            params: [params, 'latest'],
+          })) as Hex,
+        chainId,
+      });
+
+      const registration = {
+        account,
         disableECDSA: shouldDisableECDSA,
         keyringType,
-        signature,
+        publicKey,
+        sequence,
+      };
+
+      // The Keystore authenticates the account's own ECDSA actor over the raw
+      // digest.
+      const signature = (await this.#messenger.call(
+        'KeyringController:signMessage',
+        {
+          data: getPQ7702KeyRegistrationHash({ ...registration, chainId }),
+          from: account,
+        },
+      )) as Hex;
+
+      data = getPQ7702RegisterKeyData({ ...registration, signature });
+
+      const recipient = getPQ7702RegisterKeyRecipient({
+        chainId,
+        disableECDSA: shouldDisableECDSA,
+        from: account,
       });
+
+      if (!recipient) {
+        throw new Error(
+          `Post-quantum upgrades are not supported on ${chainId}`,
+        );
+      }
+
+      to = recipient;
     }
 
     const authorizationAddress = shouldDisableECDSA
@@ -3096,7 +3139,7 @@ export class LegacyBackgroundApiService {
 
     const { gas } = await this.#messenger.call(
       'TransactionController:estimateGasBuffered',
-      { ...estimateParams, authorizationList, data },
+      { ...estimateParams, authorizationList, data, to },
       undefined,
       transactionMeta.networkClientId,
     );
@@ -3117,6 +3160,7 @@ export class LegacyBackgroundApiService {
           authorizationList,
           data,
           gas,
+          to,
         },
       },
       'LegacyBackgroundApiService#setPQ7702KeyRegistration',
@@ -3155,8 +3199,8 @@ export class LegacyBackgroundApiService {
     const { enforcedSimulationsSlippage, updateTransaction } =
       await applyTransactionContainers({
         isApproved: false,
-        messenger:
-          this.#messenger as unknown as TransactionControllerInitMessenger,
+        messenger: this
+          .#messenger as unknown as TransactionControllerInitMessenger,
         transactionMeta,
         types: containerTypes,
       });
