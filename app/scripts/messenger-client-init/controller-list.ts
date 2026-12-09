@@ -97,7 +97,11 @@ import {
   ComplianceController,
   ComplianceService,
 } from '@metamask/compliance-controller';
-import { PerpsController } from '@metamask/perps-controller';
+import {
+  DataLakeApiService,
+  LighterNotificationApiService,
+  PerpsController,
+} from '@metamask/perps-controller';
 import { RampsController, RampsService } from '@metamask/ramps-controller';
 import { PasskeyController } from '@metamask/passkey-controller';
 import { AnalyticsController } from '@metamask/analytics-controller';
@@ -250,6 +254,8 @@ export type MessengerClient =
   | ClientController
   | ComplianceController
   | ComplianceService
+  | DataLakeApiService
+  | LighterNotificationApiService
   | ConfigRegistryController
   | ConfigRegistryApiService
   | StaticAssetsController

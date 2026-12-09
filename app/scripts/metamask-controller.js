@@ -304,6 +304,8 @@ import { ComplianceControllerInit } from './messenger-client-init/compliance-con
 import { RampsServiceInit } from './messenger-client-init/ramps-service-init';
 import { RampsControllerInit } from './messenger-client-init/ramps-controller-init';
 import { PerpsControllerInit } from './messenger-client-init/perps-controller-init';
+import { DataLakeApiServiceInit } from './messenger-client-init/data-lake-api-service-init';
+import { LighterNotificationApiServiceInit } from './messenger-client-init/lighter-notification-api-service-init';
 import { PerpsStreamBridge } from './controllers/perps/perps-stream-bridge';
 import { SmartTransactionsControllerInit } from './messenger-client-init/smart-transactions/smart-transactions-controller-init';
 import { initMessengerClients } from './messenger-client-init/utils';
@@ -578,7 +580,11 @@ export default class MetamaskController extends EventEmitter {
       RampsService: RampsServiceInit,
       RampsController: RampsControllerInit,
       ...(getIsPerpsIncludedInBuild()
-        ? { PerpsController: PerpsControllerInit }
+        ? {
+            PerpsController: PerpsControllerInit,
+            DataLakeApiService: DataLakeApiServiceInit,
+            LighterNotificationApiService: LighterNotificationApiServiceInit,
+          }
         : {}),
       PhishingController: PhishingControllerInit,
       TransactionPayController: TransactionPayControllerInit,

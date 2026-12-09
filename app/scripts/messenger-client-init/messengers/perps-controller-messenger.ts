@@ -28,7 +28,11 @@ import type {
   AuthenticatedUserStorageServiceGetNotificationPreferencesAction,
   AuthenticatedUserStorageServicePutNotificationPreferencesAction,
 } from '@metamask/authenticated-user-storage';
-import type { PerpsControllerActions } from '@metamask/perps-controller';
+import type {
+  DataLakeApiServiceReportOrderAction,
+  LighterNotificationApiServiceEnrollAccountAction,
+  PerpsControllerActions,
+} from '@metamask/perps-controller';
 import { RewardsControllerGetPerpsDiscountForAccountAction } from '../../controllers/rewards/rewards-controller-method-action-types';
 import { RootMessenger } from '../../lib/messenger';
 
@@ -49,7 +53,9 @@ type AllowedActions =
   | StorageServiceRemoveItemAction
   | RewardsControllerGetPerpsDiscountForAccountAction
   | AuthenticatedUserStorageServiceGetNotificationPreferencesAction
-  | AuthenticatedUserStorageServicePutNotificationPreferencesAction;
+  | AuthenticatedUserStorageServicePutNotificationPreferencesAction
+  | DataLakeApiServiceReportOrderAction
+  | LighterNotificationApiServiceEnrollAccountAction;
 
 type AllowedEvents =
   | RemoteFeatureFlagControllerStateChangeEvent
@@ -96,6 +102,8 @@ export function getPerpsControllerMessenger(
       'StorageService:setItem',
       'StorageService:removeItem',
       'RewardsController:getPerpsDiscountForAccount',
+      'DataLakeApiService:reportOrder',
+      'LighterNotificationApiService:enrollAccount',
     ],
     events: [
       'RemoteFeatureFlagController:stateChange',

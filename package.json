@@ -896,5 +896,11 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/perps-controller": {
+      "type": "breaking",
+      "previewVersion": "28.0.0-preview-57b2314"
+    }
   }
 }
