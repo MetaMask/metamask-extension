@@ -26,9 +26,9 @@ const ARC_USDC_ERC20_ASSET_ID =
  * @param assets - Search or trending results keyed by CAIP-19 asset ID.
  * @returns Copy of the list without the Arc USDC ERC-20 alias.
  */
-export function filterArcExcludedSearchAssets<T extends { assetId: string }>(
-  assets: T[],
-): T[] {
+export function filterArcExcludedSearchAssets<
+  AssetGeneric extends { assetId: string },
+>(assets: AssetGeneric[]): AssetGeneric[] {
   return assets.filter(
     ({ assetId }) => assetId.toLowerCase() !== ARC_USDC_ERC20_ASSET_ID,
   );
