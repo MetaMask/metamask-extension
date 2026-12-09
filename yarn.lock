@@ -7859,6 +7859,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/controller-utils@npm:^13.1.0":
+  version: 13.1.0
+  resolution: "@metamask/controller-utils@npm:13.1.0"
+  dependencies:
+    "@ethersproject/abi": "npm:^5.8.0"
+    "@metamask/eth-query": "npm:^4.0.0"
+    "@metamask/ethjs-unit": "npm:^0.3.0"
+    "@metamask/utils": "npm:^12.1.0"
+    "@signinwithethereum/siwe-parser": "npm:^4.2.1"
+    "@types/bn.js": "npm:^5.2.0"
+    bignumber.js: "npm:^9.1.2"
+    bn.js: "npm:^5.2.5"
+    cockatiel: "npm:^3.2.1"
+    eth-ens-namehash: "npm:^2.0.8"
+    fast-deep-equal: "npm:^3.1.3"
+    lodash-es: "npm:^4.18.1"
+  peerDependencies:
+    "@babel/runtime": ^7.0.0
+  checksum: 10/91cc4e0b626f5299a49d010b3d124211b2517945edcc3298ccb8205fcaa121a7c2d6c6c7f1425987f3769cd978c4664cbf8e4dd4d14f546f2d9e43687d92337a
+  languageName: node
+  linkType: hard
+
 "@metamask/core-backend@npm:^14.1.0":
   version: 14.1.0
   resolution: "@metamask/core-backend@npm:14.1.0"
@@ -8214,7 +8236,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-json-rpc-middleware@npm:^26.0.0, @metamask/eth-json-rpc-middleware@npm:^26.0.1":
+"@metamask/eth-json-rpc-middleware@npm:^26.0.1":
   version: 26.0.1
   resolution: "@metamask/eth-json-rpc-middleware@npm:26.0.1"
   dependencies:
@@ -9379,18 +9401,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/network-controller@npm:^38.0.0, @metamask/network-controller@npm:^38.0.1":
-  version: 38.0.1
-  resolution: "@metamask/network-controller@npm:38.0.1"
+"@metamask/network-controller@npm:38.0.2":
+  version: 38.0.2
+  resolution: "@metamask/network-controller@npm:38.0.2"
   dependencies:
-    "@metamask/analytics-controller": "npm:^4.3.1"
+    "@metamask/analytics-controller": "npm:^4.4.0"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/config-registry-controller": "npm:^6.0.0"
     "@metamask/connectivity-controller": "npm:^1.0.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/eth-block-tracker": "npm:^16.0.0"
     "@metamask/eth-json-rpc-infura": "npm:^10.3.0"
-    "@metamask/eth-json-rpc-middleware": "npm:^26.0.0"
+    "@metamask/eth-json-rpc-middleware": "npm:^26.0.1"
     "@metamask/eth-json-rpc-provider": "npm:^7.0.0"
     "@metamask/eth-query": "npm:^4.0.0"
     "@metamask/json-rpc-engine": "npm:^11.0.0"
@@ -9399,14 +9421,45 @@ __metadata:
     "@metamask/rpc-errors": "npm:^7.0.3"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/swappable-obj-proxy": "npm:^2.3.0"
-    "@metamask/utils": "npm:^12.0.1"
+    "@metamask/utils": "npm:^12.1.0"
     fast-deep-equal: "npm:^3.1.3"
-    immer: "npm:^11.1.18"
+    immer: "npm:^11.2.14"
     loglevel: "npm:^1.9.2"
     reselect: "npm:^5.3.0"
     uri-js: "npm:^4.4.1"
-    uuid: "npm:^14.0.2"
-  checksum: 10/563bed26eb97b84bbb0aee5177466519f84c5dede0ab223be0363c4b270b9ec8634f2c97cfd38b6651010ea1cc3854e218e6259b4bf327bc25adf0ebc3ffd382
+    uuid: "npm:^14.0.3"
+  checksum: 10/c172fbe8daf6b091cb781b80325df9180a41c9598b2372127839b3ebfa093092be0f2f8cc1a583006bd685ce80e2c133ca6a32c78141c362dbc4cb355e37386a
+  languageName: node
+  linkType: hard
+
+"@metamask/network-controller@patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch":
+  version: 38.0.2
+  resolution: "@metamask/network-controller@patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch::version=38.0.2&hash=2bef7e"
+  dependencies:
+    "@metamask/analytics-controller": "npm:^4.4.0"
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/config-registry-controller": "npm:^6.0.0"
+    "@metamask/connectivity-controller": "npm:^1.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/eth-block-tracker": "npm:^16.0.0"
+    "@metamask/eth-json-rpc-infura": "npm:^10.3.0"
+    "@metamask/eth-json-rpc-middleware": "npm:^26.0.1"
+    "@metamask/eth-json-rpc-provider": "npm:^7.0.0"
+    "@metamask/eth-query": "npm:^4.0.0"
+    "@metamask/json-rpc-engine": "npm:^11.0.0"
+    "@metamask/messenger": "npm:^3.0.0"
+    "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
+    "@metamask/rpc-errors": "npm:^7.0.3"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/swappable-obj-proxy": "npm:^2.3.0"
+    "@metamask/utils": "npm:^12.1.0"
+    fast-deep-equal: "npm:^3.1.3"
+    immer: "npm:^11.2.14"
+    loglevel: "npm:^1.9.2"
+    reselect: "npm:^5.3.0"
+    uri-js: "npm:^4.4.1"
+    uuid: "npm:^14.0.3"
+  checksum: 10/0590a20951f44c08e9ecd47bddd5fe239c4aa3578ef0c5a699506d52c79ec082f86c3d9ebc29063137bcffe0e58fa9359fdab7ded6f6d8b3fbb4ba95d402b51f
   languageName: node
   linkType: hard
 
@@ -30641,7 +30694,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"immer@npm:^11.1.18, immer@npm:^11.2.10, immer@npm:^11.2.13":
+"immer@npm:^11.1.18, immer@npm:^11.2.10, immer@npm:^11.2.13, immer@npm:^11.2.14":
   version: 11.2.14
   resolution: "immer@npm:11.2.14"
   checksum: 10/9f6f47ddc16bff6b2e227525844a317642b792d41c561e841198e892d57d000efac96e9da143e4ae2eae2d9ac1acb86923e5faa91fb7b943c043857bd3e88098
@@ -34923,7 +34976,7 @@ __metadata:
     "@metamask/multichain-transactions-controller": "npm:^8.0.0"
     "@metamask/name-controller": "npm:^10.0.0"
     "@metamask/network-connection-banner-controller": "npm:^1.1.0"
-    "@metamask/network-controller": "npm:^38.0.1"
+    "@metamask/network-controller": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch"
     "@metamask/network-enablement-controller": "npm:^7.1.1"
     "@metamask/notification-services-controller": "npm:^29.0.1"
     "@metamask/object-multiplex": "npm:^2.0.0"
