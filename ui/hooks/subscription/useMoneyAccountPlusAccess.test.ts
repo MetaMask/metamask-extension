@@ -1,5 +1,8 @@
+import React from 'react';
 import { it } from '@jest/globals';
-import { renderHook, waitFor } from '@testing-library/react';
+import { createDeferredPromise } from '@metamask/utils';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useSelector } from 'react-redux';
 import {
   PRODUCT_TYPES,
@@ -33,6 +36,14 @@ jest.mock('../../store/actions', () => ({
 const dispatch = jest.fn();
 const fetchSubscriptions = jest.fn();
 
+let queryClient: QueryClient;
+
+const wrapper = ({ children }: { children: React.ReactNode }) =>
+  React.createElement(QueryClientProvider, { client: queryClient }, children);
+
+const renderAccessHook = (callback = useMoneyAccountPlusAccessState) =>
+  renderHook(callback, { wrapper });
+
 function mockAccess({
   enabled = true,
   externalServices = true,
@@ -56,17 +67,22 @@ function mockAccess({
 
 beforeEach(() => {
   jest.resetAllMocks();
+  queryClient = new QueryClient();
   jest.mocked(useDispatch).mockReturnValue(dispatch);
   jest.mocked(getSubscriptions).mockReturnValue(fetchSubscriptions);
   dispatch.mockResolvedValue([]);
   mockAccess();
 });
 
+afterEach(() => {
+  queryClient.clear();
+});
+
 it.each([{ member: true }, { entitlement: true }])(
   'keeps subscriber access and refreshes when acquisition is off (%p)',
   async (cached) => {
     mockAccess({ enabled: false, ...cached });
-    const { result } = renderHook(useMoneyAccountPlusAccessState);
+    const { result } = renderAccessHook();
     expect(result.current.access).toBe(Access.Subscriber);
     await waitFor(() =>
       expect(dispatch).toHaveBeenCalledWith(fetchSubscriptions),
@@ -76,7 +92,7 @@ it.each([{ member: true }, { entitlement: true }])(
 
 it('disables access for a non-member when acquisition is off', async () => {
   mockAccess({ enabled: false });
-  const { result } = renderHook(useMoneyAccountPlusAccessState);
+  const { result } = renderAccessHook();
   await waitFor(() =>
     expect(result.current).toStrictEqual({
       access: Access.Disabled,
@@ -88,7 +104,7 @@ it('disables access for a non-member when acquisition is off', async () => {
 it('keeps access unknown, not disabled, until a non-member is verified when acquisition is off', async () => {
   mockAccess({ enabled: false });
   dispatch.mockRejectedValue(new Error('Offline'));
-  const { result } = renderHook(useMoneyAccountPlusAccessState);
+  const { result } = renderAccessHook();
   expect(result.current.access).toBe(Access.Unknown);
   await waitFor(() =>
     expect(dispatch).toHaveBeenCalledWith(fetchSubscriptions),
@@ -104,7 +120,7 @@ it.each([{ member: true }, { entitlement: true }])(
   async (cached) => {
     mockAccess(cached);
     dispatch.mockRejectedValue(new Error('Offline'));
-    const { result } = renderHook(useMoneyAccountPlusAccessState);
+    const { result } = renderAccessHook();
     expect(result.current).toStrictEqual({
       access: Access.Subscriber,
       isSubscriptionsSettled: false,
@@ -121,7 +137,7 @@ it.each([{ member: true }, { entitlement: true }])(
 
 it('keeps empty state unknown when subscriptions cannot be fetched', async () => {
   dispatch.mockRejectedValue(new Error('Offline'));
-  const { result } = renderHook(useMoneyAccountPlusAccessState);
+  const { result } = renderAccessHook();
   await waitFor(() =>
     expect(dispatch).toHaveBeenCalledWith(fetchSubscriptions),
   );
@@ -134,7 +150,7 @@ it('keeps empty state unknown when subscriptions cannot be fetched', async () =>
 it('waits for a new successful fetch when fetching is enabled or re-enabled', async () => {
   mockAccess({ unlocked: false });
   const renders: Access[] = [];
-  const { result, rerender } = renderHook(() => {
+  const { result, rerender } = renderAccessHook(() => {
     const state = useMoneyAccountPlusAccessState();
     renders.push(state.access);
     return state;
@@ -163,7 +179,7 @@ it.each([
   { unlocked: false },
 ])('does not fetch while gated (%p)', (gate) => {
   mockAccess(gate);
-  const { result, rerender } = renderHook(useMoneyAccountPlusAccessState);
+  const { result, rerender } = renderAccessHook();
   expect(result.current.access).toBe(Access.Unknown);
   mockAccess({ ...gate, member: true });
   rerender();
@@ -175,7 +191,7 @@ it('settles after a successful empty fetch even when the immediate state sync fa
   jest
     .mocked(forceUpdateMetamaskState)
     .mockRejectedValue(new Error('State sync failed'));
-  const { result } = renderHook(useMoneyAccountPlusAccessState);
+  const { result } = renderAccessHook();
   await waitFor(() =>
     expect(result.current).toStrictEqual({
       access: Access.Eligible,
@@ -191,7 +207,7 @@ it('does not offer an upsell before a fetched membership reaches Redux', async (
       products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
     },
   ]);
-  const { result, rerender } = renderHook(useMoneyAccountPlusAccessState);
+  const { result, rerender } = renderAccessHook();
   await waitFor(() =>
     expect(forceUpdateMetamaskState).toHaveBeenCalledWith(dispatch),
   );
@@ -213,4 +229,182 @@ it('does not offer an upsell before a fetched membership reaches Redux', async (
     access: Access.Eligible,
     isSubscriptionsSettled: true,
   });
+
+  // Remounting within the cache window must also reflect the cleared flag.
+  const remounted = renderAccessHook();
+  expect(remounted.result.current).toStrictEqual({
+    access: Access.Eligible,
+    isSubscriptionsSettled: true,
+  });
+});
+
+it('reuses a recent settled result across remounts until the cache window expires', async () => {
+  let now = 1_000_000;
+  const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => now);
+  try {
+    const first = renderAccessHook();
+    await waitFor(() =>
+      expect(first.result.current).toStrictEqual({
+        access: Access.Eligible,
+        isSubscriptionsSettled: true,
+      }),
+    );
+    first.unmount();
+
+    now += 10_000;
+    const second = renderAccessHook();
+    expect(second.result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(forceUpdateMetamaskState).toHaveBeenCalledTimes(1);
+    second.unmount();
+
+    now += 30_000;
+    const refresh = createDeferredPromise<[]>();
+    dispatch.mockReturnValueOnce(refresh.promise);
+    const third = renderAccessHook();
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    expect(third.result.current).toStrictEqual({
+      access: Access.Unknown,
+      isSubscriptionsSettled: false,
+    });
+
+    refresh.resolve([]);
+    await waitFor(() =>
+      expect(third.result.current).toStrictEqual({
+        access: Access.Eligible,
+        isSubscriptionsSettled: true,
+      }),
+    );
+  } finally {
+    nowSpy.mockRestore();
+  }
+});
+
+it('shares one in-flight fetch across concurrent mounts', async () => {
+  let resolveFetch: ((value: unknown[]) => void) | undefined;
+  dispatch.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        resolveFetch = resolve;
+      }),
+  );
+
+  const first = renderAccessHook();
+  const second = renderAccessHook();
+
+  expect(dispatch).toHaveBeenCalledTimes(1);
+  resolveFetch?.([]);
+
+  await waitFor(() => {
+    expect(first.result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    });
+    expect(second.result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    });
+  });
+  expect(forceUpdateMetamaskState).toHaveBeenCalledTimes(1);
+});
+
+it('does not repeat failed fetches on remount within the cache window', async () => {
+  let now = 1_000_000;
+  const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => now);
+  try {
+    dispatch.mockRejectedValue(new Error('Offline'));
+    const first = renderAccessHook();
+    await waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    first.unmount();
+
+    now += 5_000;
+    const second = renderAccessHook();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(second.result.current).toStrictEqual({
+      access: Access.Unknown,
+      isSubscriptionsSettled: false,
+    });
+    second.unmount();
+
+    now += 5_000;
+    const third = renderAccessHook();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(third.result.current).toStrictEqual({
+      access: Access.Unknown,
+      isSubscriptionsSettled: false,
+    });
+    third.unmount();
+    expect(dispatch).toHaveBeenCalledTimes(1);
+
+    now += 30_000;
+    dispatch.mockResolvedValue([]);
+    const fourth = renderAccessHook();
+    await waitFor(() =>
+      expect(fourth.result.current).toStrictEqual({
+        access: Access.Eligible,
+        isSubscriptionsSettled: true,
+      }),
+    );
+    expect(dispatch).toHaveBeenCalledTimes(2);
+  } finally {
+    nowSpy.mockRestore();
+  }
+});
+
+it('drops an in-flight fetch when fetching is disabled and ignores its late result', async () => {
+  let resolveFirst: ((value: unknown[]) => void) | undefined;
+  let resolveSecond: ((value: unknown[]) => void) | undefined;
+  dispatch
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        }),
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSecond = resolve;
+        }),
+    );
+
+  const { result, rerender } = renderAccessHook();
+  expect(dispatch).toHaveBeenCalledTimes(1);
+
+  mockAccess({ unlocked: false });
+  rerender();
+
+  mockAccess();
+  rerender();
+  expect(dispatch).toHaveBeenCalledTimes(2);
+
+  await act(async () => {
+    resolveFirst?.([]);
+    await Promise.resolve();
+  });
+  expect(result.current).toStrictEqual({
+    access: Access.Unknown,
+    isSubscriptionsSettled: false,
+  });
+
+  await act(async () => {
+    resolveSecond?.([]);
+    await Promise.resolve();
+  });
+  await waitFor(() =>
+    expect(result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    }),
+  );
 });

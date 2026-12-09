@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getIsUnlocked } from '../../ducks/metamask/base-selectors';
 import { getUseExternalServices } from '../../selectors';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
@@ -14,6 +15,20 @@ import {
   getSubscriptions,
 } from '../../store/actions';
 import { useDispatch } from '../../store/hooks';
+
+// Matches a short UI navigation window so remounts share one background check
+// without hammering SubscriptionService or tripping its 30m circuit breaker.
+const SUBSCRIPTIONS_CACHE_TTL_MS = 30_000;
+
+const MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY = [
+  'money-account-plus',
+  'subscriptions-access',
+] as const;
+
+type SubscriptionsRefreshResult = {
+  verified: boolean;
+  membershipAwaitingSync: boolean;
+};
 
 export enum MoneyAccountPlusAccess {
   Disabled = 'disabled',
@@ -40,66 +55,67 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   const hasMembership = useSelector(getHasMoneyAccountPlusHubMembership);
   const hasEntitlement = useSelector(getHasAnyMoneyAccountPlusEntitlement);
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const canFetch = Boolean(
     isBasicFunctionalityEnabled && isSignedIn && isUnlocked,
   );
-  // A previous success must not count as settled when fetching is re-enabled.
-  const request = useMemo(
-    () => (canFetch ? { dispatch } : null),
-    [canFetch, dispatch],
-  );
-  const [result, setResult] = useState<{
-    request: NonNullable<typeof request>;
-    membershipAwaitingSync: boolean;
-  }>();
 
-  useEffect(() => {
-    if (!request) {
-      return undefined;
-    }
-    const currentRequest = request;
-    const { dispatch: requestDispatch } = currentRequest;
-    let cancelled = false;
-
-    async function refresh() {
+  // Resolve to { verified: false } on failure instead of throwing so staleTime
+  // cools down offline remounts too (React Query refetches error queries on mount).
+  const { data, fetchStatus } = useQuery<SubscriptionsRefreshResult>({
+    queryKey: MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY,
+    queryFn: async () => {
       try {
-        const subscriptions = await requestDispatch(getSubscriptions());
-        if (cancelled || !Array.isArray(subscriptions)) {
-          return;
+        const subscriptions = await dispatch(getSubscriptions());
+        if (!Array.isArray(subscriptions)) {
+          return { verified: false, membershipAwaitingSync: false };
         }
         try {
-          await forceUpdateMetamaskState(requestDispatch);
+          await forceUpdateMetamaskState(dispatch);
         } catch {
           // Fall back to the debounced background state stream.
         }
-        if (!cancelled) {
-          setResult({
-            request: currentRequest,
-            // Don't offer an upsell before Redux reflects a known membership.
-            membershipAwaitingSync: Boolean(
-              findMoneyAccountPlusHubSubscription(subscriptions),
-            ),
-          });
-        }
+        return {
+          verified: true,
+          // Don't offer an upsell before Redux reflects a known membership.
+          membershipAwaitingSync: Boolean(
+            findMoneyAccountPlusHubSubscription(subscriptions),
+          ),
+        };
       } catch {
         // A failed fetch leaves access unknown unless cached membership is available.
+        return { verified: false, membershipAwaitingSync: false };
       }
-    }
+    },
+    enabled: canFetch,
+    staleTime: SUBSCRIPTIONS_CACHE_TTL_MS,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
 
-    // refresh() handles its own errors.
-    // eslint-disable-next-line no-void
-    void refresh();
-    return () => {
-      cancelled = true;
-    };
-  }, [request]);
+  // A previous success must not count as settled when fetching is re-enabled.
+  useEffect(() => {
+    if (!canFetch) {
+      queryClient.removeQueries({
+        queryKey: MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY,
+      });
+    }
+  }, [canFetch, queryClient]);
 
   // Once Redux shows the membership the flag is stale; a later drop must be Eligible.
-  if (hasMembership && result?.membershipAwaitingSync) {
-    setResult({ ...result, membershipAwaitingSync: false });
-  }
+  useEffect(() => {
+    if (hasMembership && data?.membershipAwaitingSync) {
+      queryClient.setQueryData<SubscriptionsRefreshResult>(
+        MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY,
+        (prev) => (prev ? { ...prev, membershipAwaitingSync: false } : prev),
+      );
+    }
+  }, [data?.membershipAwaitingSync, hasMembership, queryClient]);
 
-  const isSubscriptionsSettled = result?.request === request;
+  const isSubscriptionsSettled = Boolean(
+    canFetch && fetchStatus === 'idle' && data?.verified,
+  );
   // The flag only stops acquisition; existing members keep access.
   if (hasMembership || hasEntitlement) {
     return {
@@ -107,7 +123,7 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
       isSubscriptionsSettled,
     };
   }
-  const isVerified = isSubscriptionsSettled && !result?.membershipAwaitingSync;
+  const isVerified = isSubscriptionsSettled && !data?.membershipAwaitingSync;
   // Disabled, like Eligible, needs a verified non-member: a cross-client member
   // must not look like a non-member while the fetch is pending or has failed.
   let access = MoneyAccountPlusAccess.Unknown;
