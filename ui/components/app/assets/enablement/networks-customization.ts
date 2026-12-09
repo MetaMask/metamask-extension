@@ -58,17 +58,6 @@ export function isExcludedAsset(
   return getExcludedAddress(chainId) === address.toLowerCase();
 }
 
-/**
- * Whether a CAIP-19 asset ID is an excluded homonym ERC-20 (ex: Arc USDC at
- * 0x3600..., Stable USDT0) that duplicates the chain's native token.
- *
- * @param assetId - CAIP-19 asset ID, ex: `eip155:5042/erc20:0x3600...`.
- * @returns True when the asset should be hidden.
- */
-export function isExcludedAssetId(assetId: string): boolean {
-  return EXCLUDED_ASSET_IDS.has(assetId.toLowerCase());
-}
-
 function getExcludedAddress(chainId: string): string | undefined {
   return EXCLUDED_ASSETS_FROM_ASSET_LIST[chainId.toLowerCase()];
 }
@@ -198,7 +187,7 @@ export function augmentAssetControllersState(
           accountId,
           Object.fromEntries(
             Object.entries(assets).filter(
-              ([assetId]) => !isExcludedAssetId(assetId),
+              ([assetId]) => !EXCLUDED_ASSET_IDS.has(assetId.toLowerCase()),
             ),
           ),
         ],

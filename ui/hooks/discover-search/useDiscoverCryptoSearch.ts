@@ -7,7 +7,7 @@ import {
 import type { CaipChainId } from '@metamask/utils';
 import { TOKEN_SEARCH_SERVICE_PROFILE } from '#shared/lib/token-search/token-search-api';
 import { MultichainNetworks } from '../../../shared/constants/multichain/networks';
-import { isExcludedAssetId } from '../../components/app/assets/enablement/networks-customization';
+import { filterArcExcludedSearchAssets } from '../../components/app/assets/enablement/arc';
 import { getIsStellarSupportEnabled } from '../../selectors/multichain/feature-flags';
 import {
   DISCOVER_SEARCH_CHAIN_IDS,
@@ -88,15 +88,17 @@ export const useDiscoverCryptoSearch = ({
       chainIds,
     ] as const,
     queryFn: async (): Promise<TrendingAsset[]> =>
-      filterRiskyTokens(
-        await getTrendingTokens({
-          chainIds,
-          sort: 'h24_trending',
-          minLiquidity: 200_000,
-          minVolume24hUsd: 1_000_000,
-          includeTokenSecurityData: true,
-        }),
-      ).filter((asset) => !isExcludedAssetId(asset.assetId)),
+      filterArcExcludedSearchAssets(
+        filterRiskyTokens(
+          await getTrendingTokens({
+            chainIds,
+            sort: 'h24_trending',
+            minLiquidity: 200_000,
+            minVolume24hUsd: 1_000_000,
+            includeTokenSecurityData: true,
+          }),
+        ),
+      ),
     enabled,
     staleTime: DISCOVER_SEARCH_STALE_TIME_MS,
     gcTime: DISCOVER_SEARCH_GC_TIME_MS,
@@ -124,8 +126,8 @@ export const useDiscoverCryptoSearch = ({
       }
 
       const searchResults = response.data as TokenSearchMarketResult[];
-      const data = searchResults
-        .filter((item) => !item.rwaData && !isExcludedAssetId(item.assetId))
+      const data = filterArcExcludedSearchAssets(searchResults)
+        .filter((item) => !item.rwaData)
         .map(mapSearchResultToTrendingAsset);
 
       return {
