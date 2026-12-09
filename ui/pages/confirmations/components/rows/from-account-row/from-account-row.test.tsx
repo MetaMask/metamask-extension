@@ -3,6 +3,7 @@ import { screen, fireEvent, waitFor } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { TransactionType } from '@metamask/transaction-controller';
+import messages from '../../../../../../app/_locales/en/messages.json';
 import { renderWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
 import { createMockInternalAccounts } from '../../../../../../test/data/mock-accounts';
 import { useConfirmContext } from '../../../context/confirm';
@@ -187,7 +188,7 @@ describe('FromAccountRow', () => {
     renderWithProvider(<FromAccountRow />, store);
 
     expect(screen.getByTestId('from-account-row')).toBeInTheDocument();
-    expect(screen.getByText('From')).toBeInTheDocument();
+    expect(screen.getByText(messages.from.message)).toBeInTheDocument();
     expect(screen.getByTestId('from-account-name')).toHaveTextContent(
       'Account 1',
     );
@@ -206,8 +207,8 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('To')).toBeInTheDocument();
-    expect(screen.queryByText('From')).not.toBeInTheDocument();
+    expect(screen.getByText(messages.to.message)).toBeInTheDocument();
+    expect(screen.queryByText(messages.from.message)).not.toBeInTheDocument();
   });
 
   it('renders the "To" label for a money account withdraw nested in a batch', () => {
@@ -226,7 +227,7 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('To')).toBeInTheDocument();
+    expect(screen.getByText(messages.to.message)).toBeInTheDocument();
   });
 
   it('renders the "From" label for a money account deposit, which the selected account funds', () => {
@@ -242,8 +243,8 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('From')).toBeInTheDocument();
-    expect(screen.queryByText('To')).not.toBeInTheDocument();
+    expect(screen.getByText(messages.from.message)).toBeInTheDocument();
+    expect(screen.queryByText(messages.to.message)).not.toBeInTheDocument();
   });
 
   it('titles the account modal "Select recipient" for a money account withdraw', () => {
@@ -316,7 +317,7 @@ describe('FromAccountRow', () => {
     const store = createStore({ accountOverride: OTHER_ACCOUNT_ID_MOCK });
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('From')).toBeInTheDocument();
+    expect(screen.getByText(messages.from.message)).toBeInTheDocument();
     expect(screen.getByTestId('from-account-name')).toHaveTextContent(
       'Account 2',
     );
