@@ -115,6 +115,53 @@ describe('getAssetDetails', () => {
     );
   });
 
+  it('returns asset details with decimals when an approve transaction matches a stale ERC20 record in allNfts', async () => {
+    const wethAddress = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
+    const approveParams = {
+      tokenAddress: wethAddress,
+      currentUserAddress: '0xAccouNtAddress',
+      transactionData: '0xTransactionData',
+      chainId: '0x1',
+      existingNfts: [
+        {
+          address: wethAddress.toLowerCase(),
+          name: 'Wrapped Ether',
+          symbol: 'WETH',
+          standard: 'ERC20',
+          tokenId: '0',
+        },
+      ],
+    };
+    parseStandardTokenTransactionData.mockReturnValue({
+      name: 'tokenMethodApprove',
+      args: { _spender: '0xSpender', _value: '0', to: '0xtoAddRess' },
+    });
+    getTokenStandardAndDetailsByChain.mockResolvedValue({
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      standard: ERC20,
+      decimals: 18,
+      balance: '0',
+    });
+
+    const result = await getAssetDetails(
+      approveParams.tokenAddress,
+      approveParams.currentUserAddress,
+      approveParams.transactionData,
+      approveParams.existingNfts,
+      approveParams.chainId,
+    );
+
+    expect(getTokenStandardAndDetailsByChain).toHaveBeenCalledWith(
+      approveParams.tokenAddress,
+      approveParams.currentUserAddress,
+      '0',
+      approveParams.chainId,
+    );
+    expect(result.decimals).toStrictEqual(18);
+    expect(result.standard).toStrictEqual(ERC20);
+  });
+
   it('returns asset details for an erc721 token transaction', async () => {
     const erc721Params = {
       tokenAddress: '0xAddrEssToken',
