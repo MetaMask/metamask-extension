@@ -11,7 +11,6 @@ import { switchToNetworkFromNetworkSelect } from '../../../page-objects/flows/ne
 import AccountListPage from '../../../page-objects/pages/accounts/list-page';
 import TokensTab from '../../../page-objects/pages/home/tokens-tab';
 import { Driver } from '../../../webdriver/driver';
-import { collectTimerResults } from '../../utils/timer-helper';
 import {
   sentryCountResult,
   sentryTimerResult,
@@ -142,7 +141,6 @@ export async function runAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
 
     return {
       timers: [
-        ...collectTimerResults(),
         ...buildLongTaskTimerResults(steps),
         ...traceTimers,
         ...inPageTimers,
@@ -155,7 +153,6 @@ export async function runAssetDetailsBenchmark(): Promise<BenchmarkRunResult> {
   } catch (error) {
     return {
       timers: [
-        ...collectTimerResults(),
         ...buildLongTaskTimerResults(steps),
         ...traceTimers,
         ...inPageTimers,

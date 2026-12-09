@@ -10,7 +10,6 @@ import type { MockedEndpoint } from '../../../mock-e2e';
 import { login } from '../../../page-objects/flows/login.flow';
 import TokensTab from '../../../page-objects/pages/home/tokens-tab';
 import { Driver } from '../../../webdriver/driver';
-import { collectTimerResults } from '../../utils/timer-helper';
 import {
   sentryCountResult,
   sentryTimerResult,
@@ -118,7 +117,6 @@ export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResu
 
     return {
       timers: [
-        ...collectTimerResults(),
         ...buildLongTaskTimerResults(steps),
         ...traceTimers,
         ...inPageTimers,
@@ -131,7 +129,6 @@ export async function runSolanaAssetDetailsBenchmark(): Promise<BenchmarkRunResu
   } catch (error) {
     return {
       timers: [
-        ...collectTimerResults(),
         ...buildLongTaskTimerResults(steps),
         ...traceTimers,
         ...inPageTimers,
