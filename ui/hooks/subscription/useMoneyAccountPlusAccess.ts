@@ -56,9 +56,7 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   const hasEntitlement = useSelector(getHasAnyMoneyAccountPlusEntitlement);
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-  const canFetch = Boolean(
-    isBasicFunctionalityEnabled && isSignedIn && isUnlocked,
-  );
+  const canUseResult = Boolean(isBasicFunctionalityEnabled && isUnlocked);
 
   // Resolve to { verified: false } on failure instead of throwing so staleTime
   // cools down offline remounts too (React Query refetches error queries on mount).
@@ -87,21 +85,21 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
         return { verified: false, membershipAwaitingSync: false };
       }
     },
-    enabled: canFetch,
+    enabled: canUseResult && Boolean(isSignedIn),
     staleTime: SUBSCRIPTIONS_CACHE_TTL_MS,
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
 
-  // A previous success must not count as settled when fetching is re-enabled.
+  // A subscription change can sign out to refresh the token without invalidating the result.
   useEffect(() => {
-    if (!canFetch) {
+    if (!canUseResult) {
       queryClient.removeQueries({
         queryKey: MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY,
       });
     }
-  }, [canFetch, queryClient]);
+  }, [canUseResult, queryClient]);
 
   // Once Redux shows the membership the flag is stale; a later drop must be Eligible.
   useEffect(() => {
@@ -114,7 +112,7 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   }, [data?.membershipAwaitingSync, hasMembership, queryClient]);
 
   const isSubscriptionsSettled = Boolean(
-    canFetch && fetchStatus === 'idle' && data?.verified,
+    canUseResult && fetchStatus === 'idle' && data?.verified,
   );
   // The flag only stops acquisition; existing members keep access.
   if (hasMembership || hasEntitlement) {

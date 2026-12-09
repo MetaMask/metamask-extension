@@ -200,6 +200,30 @@ it('settles after a successful empty fetch even when the immediate state sync fa
   );
 });
 
+it('keeps a verified non-member result across a sign-out during state sync', async () => {
+  const sync = createDeferredPromise<void>();
+  jest.mocked(forceUpdateMetamaskState).mockReturnValue(sync.promise);
+  const { result, rerender } = renderAccessHook();
+  await waitFor(() =>
+    expect(forceUpdateMetamaskState).toHaveBeenCalledWith(dispatch),
+  );
+
+  mockAccess({ signedIn: false });
+  rerender();
+  sync.resolve();
+  await waitFor(() =>
+    expect(result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    }),
+  );
+
+  mockAccess();
+  rerender();
+  expect(result.current.isSubscriptionsSettled).toBe(true);
+  expect(dispatch).toHaveBeenCalledTimes(1);
+});
+
 it('does not offer an upsell before a fetched membership reaches Redux', async () => {
   dispatch.mockResolvedValue([
     {
