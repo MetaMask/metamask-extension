@@ -226,6 +226,42 @@ describe('createWatchRampsCheckoutTab', () => {
     expect(platform.closeTab).toHaveBeenCalledWith(9);
   });
 
+  it('ignores a lookalike host that only extends the MetaMask cx domain', async () => {
+    const {
+      platform,
+      rampsController,
+      watch,
+      checkoutAnalytics,
+      getOnUpdated,
+    } = createHarness();
+
+    await watch({
+      url: 'https://provider.example/checkout',
+      providerCode: 'moonpay',
+      walletAddress: '0xabc',
+      ...checkoutAnalytics,
+    });
+
+    getOnUpdated()?.(
+      9,
+      {
+        url: `${callbackBase.replace(
+          '.cx.metamask.io',
+          '.cx.metamask.com.evil.example',
+        )}?transactionId=abc`,
+      },
+      undefined,
+    );
+
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(rampsController.getOrderFromCallback).not.toHaveBeenCalled();
+    expect(platform.closeTab).not.toHaveBeenCalled();
+  });
+
   it('falls back to getOrder by widget code when the callback lookup fails', async () => {
     jest.spyOn(console, 'error').mockImplementation();
     const {
