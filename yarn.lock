@@ -7158,31 +7158,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0":
-  version: 40.2.0
-  resolution: "@metamask/accounts-controller@npm:40.2.0"
+"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0, @metamask/accounts-controller@npm:^40.2.1":
+  version: 40.2.1
+  resolution: "@metamask/accounts-controller@npm:40.2.1"
   dependencies:
-    "@ethereumjs/util": "npm:^9.1.0"
+    "@ethereumjs/util": "npm:^10.1.3"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/eth-snap-keyring": "npm:^24.1.1"
+    "@metamask/eth-snap-keyring": "npm:^24.1.2"
     "@metamask/keyring-api": "npm:^24.3.0"
-    "@metamask/keyring-controller": "npm:^28.2.0"
+    "@metamask/keyring-controller": "npm:^28.2.2"
     "@metamask/keyring-internal-api": "npm:^12.1.2"
-    "@metamask/keyring-sdk": "npm:^4.1.0"
+    "@metamask/keyring-sdk": "npm:^4.3.0"
     "@metamask/keyring-utils": "npm:^5.0.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/network-controller": "npm:^38.0.0"
+    "@metamask/network-controller": "npm:^38.0.1"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.1"
+    "@metamask/utils": "npm:^12.1.0"
     "@metamask/watch-only-keyring": "npm:^0.1.1"
     ethereum-cryptography: "npm:^3.2.0"
-    immer: "npm:^11.1.18"
+    immer: "npm:^11.2.13"
     lodash-es: "npm:^4.18.1"
-    uuid: "npm:^14.0.2"
+    uuid: "npm:^14.0.3"
   peerDependencies:
     "@metamask/providers": ^22.0.0
     webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
-  checksum: 10/979a46a78a2fc39ab34f9fee7161645e28396df2ca0238262bb01126703556a93abdd9731ec66b0ad7cae732777f2456e6eb59fa3799b6e44aaf8a981986db78
+  checksum: 10/c2dcb347850341e568449085282c884eee0bbd817a72fe8025e652ef195381cc30969b571e011f0064ef2042dff29255f49126951ddf7d2a92c1bf55e64659da
   languageName: node
   linkType: hard
 
@@ -7284,7 +7284,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/assets-controller@npm:22.0.2, @metamask/assets-controller@npm:^22.0.1":
+"@metamask/assets-controller@npm:22.0.2, @metamask/assets-controller@npm:^22.0.0, @metamask/assets-controller@npm:^22.0.1":
   version: 22.0.2
   resolution: "@metamask/assets-controller@npm:22.0.2"
   dependencies:
@@ -7362,7 +7362,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/assets-controllers@npm:^113.3.2, @metamask/assets-controllers@npm:^113.3.3, @metamask/assets-controllers@npm:^113.3.6":
+"@metamask/assets-controllers@npm:^113.3.2, @metamask/assets-controllers@npm:^113.3.3, @metamask/assets-controllers@npm:^113.3.4, @metamask/assets-controllers@npm:^113.3.6":
   version: 113.3.6
   resolution: "@metamask/assets-controllers@npm:113.3.6"
   dependencies:
@@ -7572,9 +7572,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/bridge-controller@npm:^84.0.0":
-  version: 84.0.0
-  resolution: "@metamask/bridge-controller@npm:84.0.0"
+"@metamask/bridge-controller@npm:^84.0.0, @metamask/bridge-controller@npm:^84.0.1":
+  version: 84.0.1
+  resolution: "@metamask/bridge-controller@npm:84.0.1"
   dependencies:
     "@ethersproject/address": "npm:^5.8.0"
     "@ethersproject/bignumber": "npm:^5.8.0"
@@ -7582,8 +7582,8 @@ __metadata:
     "@ethersproject/contracts": "npm:^5.8.0"
     "@ethersproject/providers": "npm:^5.8.0"
     "@metamask/accounts-controller": "npm:^40.2.0"
-    "@metamask/assets-controller": "npm:^21.0.0"
-    "@metamask/assets-controllers": "npm:^113.3.3"
+    "@metamask/assets-controller": "npm:^22.0.0"
+    "@metamask/assets-controllers": "npm:^113.3.4"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/controller-utils": "npm:^13.0.0"
     "@metamask/gas-fee-controller": "npm:^27.1.1"
@@ -7596,12 +7596,12 @@ __metadata:
     "@metamask/profile-sync-controller": "npm:^36.1.2"
     "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
     "@metamask/snaps-controllers": "npm:^19.0.1"
-    "@metamask/transaction-controller": "npm:^74.4.1"
+    "@metamask/transaction-controller": "npm:^74.5.0"
     "@metamask/utils": "npm:^12.0.2"
     bignumber.js: "npm:^9.1.2"
     reselect: "npm:^5.3.0"
     uuid: "npm:^14.0.3"
-  checksum: 10/94ca6d2c853d3f613cb74f10f35ab49d81e56779c97437b65de7977c1f9343d30edc31171cdd264fa122ebaa7078d33d1c093e60bf737e75956478b4be21f17b
+  checksum: 10/640392bf37d97b6309ee1fdbbe1aa9caa7cd21d448688d56c906fb13bcaf709a94a6994fc28d1cb8c035076b4e63e5ed4908533bada01b5dec3ce9ffcca58cfa
   languageName: node
   linkType: hard
 
@@ -7661,9 +7661,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/chain-agnostic-permission@npm:^3.0.1":
-  version: 3.0.1
-  resolution: "@metamask/chain-agnostic-permission@npm:3.0.1"
+"@metamask/chain-agnostic-permission@npm:@metamask-previews/chain-agnostic-permission@3.0.1-preview-f5b79bbb5":
+  version: 3.0.1-preview-f5b79bbb5
+  resolution: "@metamask-previews/chain-agnostic-permission@npm:3.0.1-preview-f5b79bbb5"
   dependencies:
     "@metamask/api-specs": "npm:^0.15.0"
     "@metamask/controller-utils": "npm:^13.0.0"
@@ -7671,7 +7671,7 @@ __metadata:
     "@metamask/rpc-errors": "npm:^7.0.3"
     "@metamask/utils": "npm:^12.1.0"
     lodash-es: "npm:^4.18.1"
-  checksum: 10/e5d8afcb41187ef996eb41eb3397e57f79bcdc7f16363623d631af6df29f8685d69ec3d72321768bd4c393418cabf0ea223ba2b6f9c26c91e0b1158a298cb502
+  checksum: 10/10f181a04dcb0e10974a2cdb46bd240c6ce302d200c92614f428ee9b324b38077c7a5d04854d72b2b28f2ffb12256563d6b09ed27d2ef24c68b9c31fc2558cb8
   languageName: node
   linkType: hard
 
@@ -8022,18 +8022,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@metamask/eip-5792-middleware@npm:4.1.1":
-  version: 4.1.1
-  resolution: "@metamask/eip-5792-middleware@npm:4.1.1"
+"@metamask/eip-5792-middleware@npm:@metamask-previews/eip-5792-middleware@4.1.1-preview-f5b79bbb5":
+  version: 4.1.1-preview-f5b79bbb5
+  resolution: "@metamask-previews/eip-5792-middleware@npm:4.1.1-preview-f5b79bbb5"
   dependencies:
+    "@metamask/bridge-controller": "npm:^84.0.1"
     "@metamask/messenger": "npm:^3.0.0"
     "@metamask/preferences-controller": "npm:^24.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/transaction-controller": "npm:^74.0.0"
-    "@metamask/utils": "npm:^12.0.1"
+    "@metamask/transaction-controller": "npm:^74.7.0"
+    "@metamask/utils": "npm:^12.1.0"
     lodash-es: "npm:^4.18.1"
-    uuid: "npm:^14.0.2"
-  checksum: 10/49b6e9a849948f91d3c363853f3619be459173295ca8a8e208a9a06e869279ec61831b77bef6fa8381c272e1fd95dd10307cabded2afc5fd251c4ef57aa6e144
+    uuid: "npm:^14.0.3"
+  checksum: 10/2367d7d9b095ded28a39ed9b52e0d14b100f73261672600eef050ef629234fc3868252e13c0e46055b1baafb019d0e28b34c944cf7c5e8ee941b4f9bf74cf7ab
   languageName: node
   linkType: hard
 
@@ -8411,7 +8412,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-snap-keyring@npm:^24.0.0, @metamask/eth-snap-keyring@npm:^24.1.1, @metamask/eth-snap-keyring@npm:^24.1.2":
+"@metamask/eth-snap-keyring@npm:^24.0.0, @metamask/eth-snap-keyring@npm:^24.1.2":
   version: 24.1.2
   resolution: "@metamask/eth-snap-keyring@npm:24.1.2"
   dependencies:
@@ -8773,6 +8774,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/key-derivation-purposes@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "@metamask/key-derivation-purposes@npm:0.1.0"
+  checksum: 10/aa0cfa1b2bf1c79cd85f8f20da727193e4c3ae77de7936fd1e62ba5e69bfa1389fe2c670c265cd5c97450d107daa8c5c20d11be7d6fd901a9790db9e41917ba8
+  languageName: node
+  linkType: hard
+
 "@metamask/key-tree@npm:^10.1.1":
   version: 10.1.1
   resolution: "@metamask/key-tree@npm:10.1.1"
@@ -8861,12 +8869,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.1.0, @metamask/keyring-sdk@npm:^4.2.1":
-  version: 4.2.1
-  resolution: "@metamask/keyring-sdk@npm:4.2.1"
+"@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.2.1, @metamask/keyring-sdk@npm:^4.3.0":
+  version: 4.3.0
+  resolution: "@metamask/keyring-sdk@npm:4.3.0"
   dependencies:
     "@ethereumjs/tx": "npm:^5.4.0"
     "@metamask/eth-sig-util": "npm:^10.0.0"
+    "@metamask/key-derivation-purposes": "npm:^0.1.0"
     "@metamask/keyring-api": "npm:^24.3.0"
     "@metamask/keyring-utils": "npm:^5.0.0"
     "@metamask/scure-bip39": "npm:^2.1.1"
@@ -8876,7 +8885,7 @@ __metadata:
     async-mutex: "npm:^0.5.0"
     ethereum-cryptography: "npm:^2.2.1"
     uuid: "npm:^9.0.1"
-  checksum: 10/80002877bdbc9ecc849d0f02cfde5ddd936559c15dd9546e0d798fc4e39796aa3f93ee59c12b4daf564d67b8ba6d575362794071eb07302085a274103f488edf
+  checksum: 10/f72ae0f7758b52558f4e264c30ff11630ac4a8998f10454c4c9dc7afcb0bb51b7b30b5e69f557d7ac848b63bfeb5ff541e3676679e67cc420a16c62944da7242
   languageName: node
   linkType: hard
 
@@ -9271,14 +9280,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/multichain-api-middleware@npm:^5.1.3":
-  version: 5.1.3
-  resolution: "@metamask/multichain-api-middleware@npm:5.1.3"
+"@metamask/multichain-api-middleware@npm:@metamask-previews/multichain-api-middleware@5.1.3-preview-f5b79bbb5":
+  version: 5.1.3-preview-f5b79bbb5
+  resolution: "@metamask-previews/multichain-api-middleware@npm:5.1.3-preview-f5b79bbb5"
   dependencies:
-    "@metamask/accounts-controller": "npm:^40.2.0"
+    "@metamask/accounts-controller": "npm:^40.2.1"
     "@metamask/api-specs": "npm:^0.15.0"
     "@metamask/chain-agnostic-permission": "npm:^3.0.1"
     "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/eip-5792-middleware": "npm:^4.1.1"
     "@metamask/json-rpc-engine": "npm:^11.0.0"
     "@metamask/network-controller": "npm:^38.0.1"
     "@metamask/permission-controller": "npm:^16.0.0"
@@ -9288,7 +9298,7 @@ __metadata:
     "@open-rpc/meta-schema": "npm:^1.14.9"
     "@open-rpc/schema-utils-js": "npm:^2.2.1"
     jsonschema: "npm:^1.5.0"
-  checksum: 10/41c383ebee923d66d23ab423df67f97d9686b7dcf522ef98c7243b68378f5b6ffb3659ce9ed1898c261b432be2611a43857fa317d5dc6c945c9323671ef75601
+  checksum: 10/b0eaf06c084de9d381bd2338d7992b2fe00ef46c63e5bcd1d8cc4885ffe7fda0107ca3c1b3b8e431b2ab702a49bc4848fb9b3b3d1f7deb5678a6bc07d147108c
   languageName: node
   linkType: hard
 
