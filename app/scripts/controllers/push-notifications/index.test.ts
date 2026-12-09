@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import type { PushAnalyticsPayload } from '@metamask/notification-services-controller/push-services';
+// Mocha's global `it` type lacks `.each`, so use Jest's typed `it`.
+import { it } from '@jest/globals';
 import { onPushNotificationClicked } from '.';
 
 jest.mock('../../platforms/extension', () =>
