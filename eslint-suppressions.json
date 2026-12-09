@@ -1467,10 +1467,7 @@
   },
   "ui/components/app/wallet-overview/coin-overview.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 7
-    },
-    "tailwindcss/no-unnecessary-arbitrary-value": {
-      "count": 1
+      "count": 5
     }
   },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
@@ -4456,11 +4453,6 @@
       "count": 2
     }
   },
-  "ui/pages/settings/sync-accounts/components/success.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/settings/sync-accounts/components/sync-error.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -4488,9 +4480,6 @@
     }
   },
   "ui/pages/shield/plan/shield-plan.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 14
     }
@@ -4592,9 +4581,6 @@
     }
   },
   "ui/pages/shield/transaction-shield/transaction-shield.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 12
-    },
     "tailwindcss/no-custom-classname": {
       "count": 6
     }

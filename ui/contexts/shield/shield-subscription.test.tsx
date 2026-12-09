@@ -93,12 +93,17 @@ describe('ShieldSubscriptionProvider', () => {
       >);
   });
 
-  it.each([true, false])(
-    'uses the Pro flag (%s) to gate polling when Shield is disabled',
-    (isProEnabled) => {
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    'polls with Shield %s and Money acquisition %s',
+    (isShieldEnabled, isProEnabled) => {
       jest
         .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
-        .mockReturnValue(false);
+        .mockReturnValue(isShieldEnabled);
       const select = mockUseSelector.getMockImplementation();
       mockUseSelector.mockImplementation((selector) =>
         selector === selectProSubscriptionEnabled
@@ -109,10 +114,27 @@ describe('ShieldSubscriptionProvider', () => {
       render(<ShieldSubscriptionProvider>Child</ShieldSubscriptionProvider>);
 
       expect(usePolling).toHaveBeenCalledWith(
-        expect.objectContaining({ enabled: isProEnabled }),
+        expect.objectContaining({ enabled: true }),
       );
     },
   );
+
+  it.each([
+    ['Basic Functionality is off', selectors.getUseExternalServices],
+    ['the wallet is locked', metamaskBaseSelectors.getIsUnlocked],
+    ['the user is signed out', authSelectors.selectIsSignedIn],
+  ])('does not poll when %s', (_condition, disabledSelector) => {
+    const select = mockUseSelector.getMockImplementation();
+    mockUseSelector.mockImplementation((selector) =>
+      selector === disabledSelector ? false : select?.(selector),
+    );
+
+    render(<ShieldSubscriptionProvider>Child</ShieldSubscriptionProvider>);
+
+    expect(usePolling).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: false }),
+    );
+  });
 
   it('renders children correctly', () => {
     const { getByTestId } = render(
