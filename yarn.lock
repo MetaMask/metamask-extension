@@ -9861,21 +9861,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/ramps-controller@npm:^30.1.0":
-  version: 30.1.0
-  resolution: "@metamask/ramps-controller@npm:30.1.0"
+"@metamask/ramps-controller@npm:@metamask-previews/ramps-controller@31.1.0-preview-ab7aad0":
+  version: 31.1.0-preview-ab7aad0
+  resolution: "@metamask-previews/ramps-controller@npm:31.1.0-preview-ab7aad0"
   dependencies:
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/base-data-service": "npm:^2.1.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/profile-sync-controller": "npm:^36.1.2"
+    "@metamask/profile-sync-controller": "npm:^36.3.1"
     "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.2"
+    "@metamask/utils": "npm:^12.1.0"
     bignumber.js: "npm:^9.1.2"
     fast-deep-equal: "npm:^3.1.3"
-  checksum: 10/4d8f36941b85374ee3322581535991da49a14a43a526cb7b5959bb2841182cd00cfd943e66b6a0c85d4b7b476e34d85efed241547cad0af5cfebb95d7afc15f6
+  checksum: 10/e08bb6be44c7de870de0df8931e6db1aa46ae468133ae183ecb61565b083f861172c94b47d4ab6ec3a2f56256367ebb1f4ea5225bce38a9b71c80393a99a214c
   languageName: node
   linkType: hard
 

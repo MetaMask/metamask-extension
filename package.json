@@ -897,5 +897,11 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/ramps-controller": {
+      "type": "breaking",
+      "previewVersion": "31.1.0-preview-ab7aad0"
+    }
   }
 }
