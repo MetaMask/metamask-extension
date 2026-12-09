@@ -89,9 +89,11 @@ const EIP_1559_SUPPORTING_CHAINS = new Set([
   '0xe705', // Linea Sepolia
   '0xe708', // Linea
   '0xed88', // BOB
+  '0x04628', // Holesky
   '0x10b3e', // Henesys
   '0x13882', // Polygon Amoy
   '0x138de', // Berachain
+  '0x13e31', // Blast
   '0x14a33', // Base Goerli Testnet
   '0x14a34', // Base Sepolia
   '0x15b38', // Chiliz
