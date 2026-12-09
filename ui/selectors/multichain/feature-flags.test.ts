@@ -5,7 +5,6 @@ import {
 } from '../../../shared/lib/assets/advanced-charts-feature-flags';
 import {
   BFT_CHILD_PREFERENCES,
-  CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME,
   getIsAdvancedChartsEnabled,
   getIsAdvancedChartsThemingEnabled,
   getIsBasicFunctionalityConsolidationEnabled,
@@ -15,7 +14,6 @@ import {
   getIsTokenManagementFilterEnabled,
   getShouldShowBasicFunctionalityMigrationModal,
   getShouldShowBasicFunctionalityMigrationToast,
-  selectCoreUxBalanceBreakdownEnabled,
 } from './feature-flags';
 
 const buildState = (
@@ -560,58 +558,6 @@ describe('getIsAdvancedChartsThemingEnabled', () => {
     expect(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       getIsAdvancedChartsThemingEnabled(buildState() as any),
-    ).toBe(false);
-  });
-});
-
-describe('selectCoreUxBalanceBreakdownEnabled', () => {
-  it('returns false when the flag is missing', () => {
-    expect(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      selectCoreUxBalanceBreakdownEnabled(buildState() as any),
-    ).toBe(false);
-  });
-
-  it('returns the value of a boolean flag', () => {
-    expect(
-      selectCoreUxBalanceBreakdownEnabled(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        buildState({ [CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME]: true }) as any,
-      ),
-    ).toBe(true);
-    expect(
-      selectCoreUxBalanceBreakdownEnabled(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        buildState({ [CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME]: false }) as any,
-      ),
-    ).toBe(false);
-  });
-
-  it('returns true for an enabled version-gated flag the build satisfies', () => {
-    expect(
-      selectCoreUxBalanceBreakdownEnabled(
-        buildState({
-          [CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME]: {
-            enabled: true,
-            minimumVersion: '0.0.0',
-          },
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        }) as any,
-      ),
-    ).toBe(true);
-  });
-
-  it('returns false for a version-gated flag above the build version', () => {
-    expect(
-      selectCoreUxBalanceBreakdownEnabled(
-        buildState({
-          [CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME]: {
-            enabled: true,
-            minimumVersion: '999.0.0',
-          },
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        }) as any,
-      ),
     ).toBe(false);
   });
 });
