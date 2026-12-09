@@ -619,4 +619,69 @@ describe('long-task-helper', () => {
       });
     });
   });
+
+  describe('buildLongTaskTimerResults mainThreadMs', () => {
+    const step = (
+      id: string,
+      mainThreadMs?: number | null,
+      longTasksObserved = true,
+    ): LongTaskStepResult => ({
+      id,
+      duration: 10,
+      longTaskCount: 1,
+      longTaskTotalDuration: 60,
+      longTaskMaxDuration: 60,
+      tbt: 10,
+      longTasksObserved,
+      mainThreadMs,
+    });
+
+    it('sums the steps, beside the four long-task metrics', () => {
+      const results = buildLongTaskTimerResults([
+        step('a', 30),
+        step('b', 12.5),
+      ]);
+
+      expect(results).toHaveLength(5);
+      expect(results).toContainEqual({
+        id: 'mainThreadMs',
+        value: 42.5,
+        unit: 'ms',
+      });
+      expect(results).toContainEqual({ id: 'tbt', value: 20, unit: 'ms' });
+    });
+
+    it('reports a measured zero as zero', () => {
+      expect(buildLongTaskTimerResults([step('a', 0)])).toContainEqual({
+        id: 'mainThreadMs',
+        value: 0,
+        unit: 'ms',
+      });
+    });
+
+    it('is absent, not zero and not a partial sum, where any step has no reading', () => {
+      for (const missing of [null, undefined, Number.NaN]) {
+        const ids = buildLongTaskTimerResults([
+          step('a', 30),
+          step('b', missing),
+        ]).map(({ id }) => id);
+
+        expect(ids).not.toContain('mainThreadMs');
+        expect(ids).toContain('tbt');
+      }
+    });
+
+    it('is absent where no step was traced, as for every flow that does not trace', () => {
+      expect(buildLongTaskTimerResults([step('a')])).toHaveLength(4);
+      expect(buildLongTaskTimerResults([])).not.toContainEqual(
+        expect.objectContaining({ id: 'mainThreadMs' }),
+      );
+    });
+
+    it('is reported where the long-task observer is absent, as it does not depend on it', () => {
+      expect(buildLongTaskTimerResults([step('a', 30, false)])).toStrictEqual([
+        { id: 'mainThreadMs', value: 30, unit: 'ms' },
+      ]);
+    });
+  });
 });

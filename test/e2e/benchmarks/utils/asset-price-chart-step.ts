@@ -2,6 +2,7 @@ import type { Driver } from '../../webdriver/driver';
 import type TokensTab from '../../page-objects/pages/home/tokens-tab';
 import { measureStepWithLongTasks } from './long-task-helper';
 import { measureStepInPage } from './in-page-step-timer';
+import { finishStepTrace, startMainThreadTrace } from './main-thread-trace';
 import type { LongTaskStepResult, TimerResult } from './types';
 
 /**
@@ -23,7 +24,8 @@ export async function measureAssetClickToPriceChart(
   assetName: string,
   steps: LongTaskStepResult[],
 ): Promise<TimerResult[]> {
-  return await measureStepInPage(driver, 'assetClickToPriceChart', {
+  const trace = await startMainThreadTrace(driver);
+  const timers = await measureStepInPage(driver, 'assetClickToPriceChart', {
     endSelector: PRICE_CHART_DATA,
     // `clickOnAsset` may first expand the low-value section, so only input
     // inside a token row starts the in-page timer.
@@ -44,4 +46,14 @@ export async function measureAssetClickToPriceChart(
       );
     },
   });
+  const step = steps.find(({ id }) => id === 'assetClickToPriceChart');
+  const mainThreadMs = await finishStepTrace(
+    trace,
+    'assetClickToPriceChart',
+    timers,
+  );
+  if (step) {
+    step.mainThreadMs = mainThreadMs;
+  }
+  return timers;
 }

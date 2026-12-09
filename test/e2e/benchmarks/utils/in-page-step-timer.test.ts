@@ -13,6 +13,7 @@ import {
   startInPageStep,
   type InPageProbeConfig,
 } from './in-page-step-timer';
+import { stepMarkNames } from './main-thread-time';
 
 type ProbeHost = {
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -902,6 +903,86 @@ describe('in-page-step-timer', () => {
       for (const selector of selectors) {
         expect(() => document.querySelector(selector)).not.toThrow();
       }
+    });
+  });
+});
+
+describe('in-page-step-timer trace marks', () => {
+  const host = performance as unknown as { mark?: unknown };
+  let mark: jest.Mock;
+  let original: unknown;
+
+  beforeEach(() => {
+    jest.useFakeTimers({
+      doNotFake: ['performance', 'nextTick', 'queueMicrotask'],
+    });
+    document.body.innerHTML =
+      '<button id="go"><span id="label">Go</span></button>';
+    now = 1000;
+    inputHandler = undefined;
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
+    original = host.mark;
+    mark = jest.fn();
+    host.mark = mark;
+  });
+
+  afterEach(() => {
+    readInPageStepProbe(['step']);
+    delete (window as unknown as ProbeHost).__benchSteps;
+    host.mark = original;
+    document.body.innerHTML = '';
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('marks the trigger before the hold and the destination at its callback, under the names the trace reader looks for', async () => {
+    const names = stepMarkNames('step');
+    const order: string[] = [];
+    mark.mockImplementation((name: string) => order.push(name));
+    install({ holdMs: 5 });
+    jest.spyOn(performance, 'now').mockImplementation(() => {
+      order.push('now');
+      now += 2;
+      return now;
+    });
+
+    trustedInput('pointerdown', element('#go'));
+    expect(mark).toHaveBeenCalledTimes(1);
+    // The start is read, then the mark, then the hold's clock reads.
+    expect(order.slice(0, 3)).toStrictEqual(['now', names.trigger, 'now']);
+
+    addElement('destination');
+    await deliverMutations();
+    expect(mark.mock.calls.map(([name]) => name)).toStrictEqual([
+      names.trigger,
+      names.destination,
+    ]);
+  });
+
+  it('makes no destination mark where the destination is not reached', async () => {
+    install();
+    trustedInput('pointerdown', element('#go'));
+
+    await deliverMutations();
+
+    expect(mark.mock.calls.map(([name]) => name)).toStrictEqual([
+      stepMarkNames('step').trigger,
+    ]);
+  });
+
+  it('still times the step where performance.mark throws', async () => {
+    mark.mockImplementation(() => {
+      throw new Error('scuttled');
+    });
+    install();
+
+    trustedInput('pointerdown', element('#go'));
+    addElement('destination');
+    await deliverMutations();
+
+    expect(readInPageStepProbe(['step'])).toMatchObject({
+      start: 1000,
+      end: 1000,
     });
   });
 });

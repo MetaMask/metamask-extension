@@ -112,12 +112,45 @@ export async function measureStepWithLongTasks(
  * Convert step results into TimerResult[] with run-level long task totals.
  *
  * Emits `longTaskCount`, `longTaskTotalDuration`, `longTaskMaxDuration`,
- * `tbt` aggregated across all steps.
+ * `tbt` aggregated across all steps, and `mainThreadMs` where every step has it.
  *
  * @param steps - Array of step results from measureStepWithLongTasks
  * @returns TimerResult array to merge into benchmark run results
  */
 export function buildLongTaskTimerResults(
+  steps: LongTaskStepResult[],
+): TimerResult[] {
+  return [
+    ...buildLongTaskMetricResults(steps),
+    ...buildMainThreadResults(steps),
+  ];
+}
+
+/**
+ * `mainThreadMs` summed across steps, as `tbt` is; omitted unless every step has
+ * a reading, so a failed trace never yields a partial sum.
+ */
+function buildMainThreadResults(steps: LongTaskStepResult[]): TimerResult[] {
+  if (
+    steps.length === 0 ||
+    steps.some(
+      (step) =>
+        typeof step.mainThreadMs !== 'number' ||
+        !Number.isFinite(step.mainThreadMs),
+    )
+  ) {
+    return [];
+  }
+  return [
+    {
+      id: 'mainThreadMs',
+      value: steps.reduce((sum, step) => sum + (step.mainThreadMs ?? 0), 0),
+      unit: 'ms' as const,
+    },
+  ];
+}
+
+function buildLongTaskMetricResults(
   steps: LongTaskStepResult[],
 ): TimerResult[] {
   // Absent, not zero: with no step observed, omit these four metrics rather

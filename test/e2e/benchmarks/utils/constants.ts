@@ -73,6 +73,8 @@ export const ALL_METRICS = {
   longTaskTotalDuration: 'longTaskTotalDuration',
   longTaskMaxDuration: 'longTaskMaxDuration',
   tbt: 'tbt',
+  // Main-thread task time over a step's window, from a trace (benchmark-only).
+  mainThreadMs: 'mainThreadMs',
 } as const;
 
 export const WITH_STATE_POWER_USER = {

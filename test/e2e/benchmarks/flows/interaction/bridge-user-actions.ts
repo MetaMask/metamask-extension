@@ -37,6 +37,10 @@ import {
   BENCHMARK_TYPE,
 } from '../../../../../shared/constants/benchmarks';
 import { runUserActionBenchmark, collectWebVitals } from '../../utils';
+import {
+  finishStepTrace,
+  startMainThreadTrace,
+} from '../../utils/main-thread-trace';
 import type {
   BenchmarkRunResult,
   LongTaskStepResult,
@@ -180,6 +184,7 @@ export async function run(): Promise<BenchmarkRunResult> {
         // Measure: home Swap button to the swap page.
         const { swapButton } = homePage;
         await driver.findClickableElement(swapButton);
+        const loadPageTrace = await startMainThreadTrace(driver);
         const loadPageProbe = await startInPageStep(
           driver,
           'bridge_load_page',
@@ -193,7 +198,7 @@ export async function run(): Promise<BenchmarkRunResult> {
         loadPage =
           timestampAfterLoadPage.getTime() - timestampBeforeLoadPage.getTime();
         let longTaskData = await driver.collectLongTaskMetrics();
-        steps.push({
+        const loadPageStep: LongTaskStepResult = {
           id: 'bridge_load_page',
           duration: loadPage,
           longTaskCount: longTaskData?.count ?? 0,
@@ -201,17 +206,24 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
           longTasksObserved: longTaskData?.observed ?? false,
-        });
-        if (loadPageProbe) {
-          inPageTimers.push(
-            ...(await finishInPageStep(driver, 'bridge_load_page')),
-          );
-        }
+        };
+        steps.push(loadPageStep);
+        const loadPageTimers = loadPageProbe
+          ? await finishInPageStep(driver, 'bridge_load_page')
+          : [];
+        inPageTimers.push(...loadPageTimers);
+        loadPageStep.mainThreadMs = await finishStepTrace(
+          loadPageTrace,
+          'bridge_load_page',
+          loadPageTimers,
+        );
 
         // Measure: source asset button to the asset picker's search field.
         // With `BENCHMARK_PAGE_IDLE_BEFORE_STEP=1` the step starts once the
         // swap page has gone idle, outside both timers.
         await driver.findClickableElement(swapPage.sourceAssetPickerButton);
+        // The trace starts before that wait, so starting it is not in the step.
+        const assetPickerTrace = await startMainThreadTrace(driver);
         await waitForPageIdleBeforeStep(driver);
         const assetPickerProbe = await startInPageStep(
           driver,
@@ -227,7 +239,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           timestampAfterClickAssetPicker.getTime() -
           timestampBeforeClickAssetPicker.getTime();
         longTaskData = await driver.collectLongTaskMetrics();
-        steps.push({
+        const assetPickerStep: LongTaskStepResult = {
           id: 'bridge_load_asset_picker',
           duration: loadAssetPicker,
           longTaskCount: longTaskData?.count ?? 0,
@@ -235,12 +247,17 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
           longTasksObserved: longTaskData?.observed ?? false,
-        });
-        if (assetPickerProbe) {
-          inPageTimers.push(
-            ...(await finishInPageStep(driver, 'bridge_load_asset_picker')),
-          );
-        }
+        };
+        steps.push(assetPickerStep);
+        const assetPickerTimers = assetPickerProbe
+          ? await finishInPageStep(driver, 'bridge_load_asset_picker')
+          : [];
+        inPageTimers.push(...assetPickerTimers);
+        assetPickerStep.mainThreadMs = await finishStepTrace(
+          assetPickerTrace,
+          'bridge_load_asset_picker',
+          assetPickerTimers,
+        );
 
         // The field is cleared before the timer starts, since `driver.fill`
         // clears inside it and waits 200 ms.
@@ -255,6 +272,7 @@ export async function run(): Promise<BenchmarkRunResult> {
             Key.chord(driver.Key.MODIFIER, 'a', driver.Key.BACK_SPACE),
           );
         }
+        const searchTrace = await startMainThreadTrace(driver);
         const searchProbe =
           FXS_ADDRESS !== undefined &&
           (await startInPageStep(driver, 'bridge_search_token', {
@@ -276,7 +294,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           timestampAfterTokenSearch.getTime() -
           timestampBeforeTokenSearch.getTime();
         longTaskData = await driver.collectLongTaskMetrics();
-        steps.push({
+        const searchStep: LongTaskStepResult = {
           id: 'bridge_search_token',
           duration: searchToken,
           longTaskCount: longTaskData?.count ?? 0,
@@ -284,12 +302,17 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
           longTasksObserved: longTaskData?.observed ?? false,
-        });
-        if (searchProbe) {
-          inPageTimers.push(
-            ...(await finishInPageStep(driver, 'bridge_search_token')),
-          );
-        }
+        };
+        steps.push(searchStep);
+        const searchTimers = searchProbe
+          ? await finishInPageStep(driver, 'bridge_search_token')
+          : [];
+        inPageTimers.push(...searchTimers);
+        searchStep.mainThreadMs = await finishStepTrace(
+          searchTrace,
+          'bridge_search_token',
+          searchTimers,
+        );
 
         try {
           webVitals = await collectWebVitals(driver);
