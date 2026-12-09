@@ -7158,31 +7158,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0":
-  version: 40.2.0
-  resolution: "@metamask/accounts-controller@npm:40.2.0"
+"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0, @metamask/accounts-controller@npm:^40.2.1":
+  version: 40.2.2
+  resolution: "@metamask/accounts-controller@npm:40.2.2"
   dependencies:
-    "@ethereumjs/util": "npm:^9.1.0"
+    "@ethereumjs/util": "npm:^10.1.3"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/eth-snap-keyring": "npm:^24.1.1"
+    "@metamask/eth-snap-keyring": "npm:^24.1.2"
     "@metamask/keyring-api": "npm:^24.3.0"
-    "@metamask/keyring-controller": "npm:^28.2.0"
+    "@metamask/keyring-controller": "npm:^28.2.2"
     "@metamask/keyring-internal-api": "npm:^12.1.2"
-    "@metamask/keyring-sdk": "npm:^4.1.0"
+    "@metamask/keyring-sdk": "npm:^4.3.0"
     "@metamask/keyring-utils": "npm:^5.0.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/network-controller": "npm:^38.0.0"
+    "@metamask/network-controller": "npm:^38.0.1"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.1"
+    "@metamask/utils": "npm:^12.1.0"
     "@metamask/watch-only-keyring": "npm:^0.1.1"
     ethereum-cryptography: "npm:^3.2.0"
-    immer: "npm:^11.1.18"
+    immer: "npm:^11.2.14"
     lodash-es: "npm:^4.18.1"
-    uuid: "npm:^14.0.2"
+    uuid: "npm:^14.0.3"
   peerDependencies:
     "@metamask/providers": ^22.0.0
     webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
-  checksum: 10/979a46a78a2fc39ab34f9fee7161645e28396df2ca0238262bb01126703556a93abdd9731ec66b0ad7cae732777f2456e6eb59fa3799b6e44aaf8a981986db78
+  checksum: 10/2b9cc4105768622780db265619a38ffc863c08177b9120b2fcb5803e3a966fbabea6783be55e2153bb90060cabc5e7ef14f829e5f031bfd77e72f900449a59df
   languageName: node
   linkType: hard
 
@@ -8385,7 +8385,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-snap-keyring@npm:^24.0.0, @metamask/eth-snap-keyring@npm:^24.1.1, @metamask/eth-snap-keyring@npm:^24.1.2":
+"@metamask/eth-snap-keyring@npm:^24.0.0, @metamask/eth-snap-keyring@npm:^24.1.2":
   version: 24.1.2
   resolution: "@metamask/eth-snap-keyring@npm:24.1.2"
   dependencies:
@@ -8729,6 +8729,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/key-derivation-purposes@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "@metamask/key-derivation-purposes@npm:0.1.0"
+  checksum: 10/aa0cfa1b2bf1c79cd85f8f20da727193e4c3ae77de7936fd1e62ba5e69bfa1389fe2c670c265cd5c97450d107daa8c5c20d11be7d6fd901a9790db9e41917ba8
+  languageName: node
+  linkType: hard
+
 "@metamask/key-tree@npm:^10.1.1":
   version: 10.1.1
   resolution: "@metamask/key-tree@npm:10.1.1"
@@ -8769,7 +8776,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-controller@npm:^28.0.0, @metamask/keyring-controller@npm:^28.1.0, @metamask/keyring-controller@npm:^28.2.0, @metamask/keyring-controller@npm:^28.2.1, @metamask/keyring-controller@npm:^28.2.2":
+"@metamask/keyring-controller@npm:^28.0.0, @metamask/keyring-controller@npm:^28.1.0, @metamask/keyring-controller@npm:^28.2.0, @metamask/keyring-controller@npm:^28.2.2":
   version: 28.2.2
   resolution: "@metamask/keyring-controller@npm:28.2.2"
   dependencies:
@@ -8817,12 +8824,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.1.0, @metamask/keyring-sdk@npm:^4.2.1":
-  version: 4.2.1
-  resolution: "@metamask/keyring-sdk@npm:4.2.1"
+"@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.2.1, @metamask/keyring-sdk@npm:^4.3.0":
+  version: 4.3.0
+  resolution: "@metamask/keyring-sdk@npm:4.3.0"
   dependencies:
     "@ethereumjs/tx": "npm:^5.4.0"
     "@metamask/eth-sig-util": "npm:^10.0.0"
+    "@metamask/key-derivation-purposes": "npm:^0.1.0"
     "@metamask/keyring-api": "npm:^24.3.0"
     "@metamask/keyring-utils": "npm:^5.0.0"
     "@metamask/scure-bip39": "npm:^2.1.1"
@@ -8832,7 +8840,7 @@ __metadata:
     async-mutex: "npm:^0.5.0"
     ethereum-cryptography: "npm:^2.2.1"
     uuid: "npm:^9.0.1"
-  checksum: 10/80002877bdbc9ecc849d0f02cfde5ddd936559c15dd9546e0d798fc4e39796aa3f93ee59c12b4daf564d67b8ba6d575362794071eb07302085a274103f488edf
+  checksum: 10/f72ae0f7758b52558f4e264c30ff11630ac4a8998f10454c4c9dc7afcb0bb51b7b30b5e69f557d7ac848b63bfeb5ff541e3676679e67cc420a16c62944da7242
   languageName: node
   linkType: hard
 
@@ -10025,25 +10033,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/signature-controller@npm:^40.1.0, @metamask/signature-controller@npm:^40.1.1":
-  version: 40.1.1
-  resolution: "@metamask/signature-controller@npm:40.1.1"
+"@metamask/signature-controller@npm:^40.1.0, @metamask/signature-controller@npm:^40.1.1, @metamask/signature-controller@npm:^40.1.2":
+  version: 40.1.2
+  resolution: "@metamask/signature-controller@npm:40.1.2"
   dependencies:
-    "@metamask/accounts-controller": "npm:^40.2.0"
+    "@metamask/accounts-controller": "npm:^40.2.1"
     "@metamask/approval-controller": "npm:^10.0.0"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
-    "@metamask/eth-sig-util": "npm:^10.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/eth-sig-util": "npm:^10.0.1"
     "@metamask/gator-permissions-controller": "npm:^6.1.2"
-    "@metamask/keyring-controller": "npm:^28.2.1"
+    "@metamask/keyring-controller": "npm:^28.2.2"
     "@metamask/logging-controller": "npm:^10.0.0"
     "@metamask/messenger": "npm:^3.0.0"
     "@metamask/network-controller": "npm:^38.0.1"
-    "@metamask/utils": "npm:^12.0.2"
-    jsonschema: "npm:^1.4.1"
+    "@metamask/utils": "npm:^12.1.0"
+    jsonschema: "npm:^1.5.0"
     lodash-es: "npm:^4.18.1"
-    uuid: "npm:^14.0.2"
-  checksum: 10/5607d47eb43565fbfd5785f0e54ccf26369748e9cfffdb187d175624925481adfb2e551921a34f15664cf9d2cc3eb84df52890da229dbcb6500fe20977af7c1e
+    uuid: "npm:^14.0.3"
+  checksum: 10/6ac17ea725d1cb4b639cf3b1d683d56e613227ed82fbbed361693471078a888fd5c3167621929f3f888ddcafc9179d78968d76d709b8e7e3a955c48f86ee92c4
   languageName: node
   linkType: hard
 
@@ -33841,7 +33849,7 @@ __metadata:
     "@metamask/config-registry-controller": "npm:^6.0.0"
     "@metamask/connectivity-controller": "npm:^1.0.0"
     "@metamask/contract-metadata": "npm:^2.5.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/core-backend": "npm:^15.0.0"
     "@metamask/delegation-controller": "npm:^4.0.0"
     "@metamask/delegation-core": "npm:^2.0.0"
@@ -33941,7 +33949,7 @@ __metadata:
     "@metamask/selected-network-controller": "npm:^27.1.2"
     "@metamask/sentinel-api-service": "npm:^2.3.0"
     "@metamask/shield-controller": "npm:^7.1.1"
-    "@metamask/signature-controller": "npm:^40.1.1"
+    "@metamask/signature-controller": "npm:^40.1.2"
     "@metamask/skills": "npm:^0.6.0"
     "@metamask/smart-transactions-controller": "npm:^28.0.0"
     "@metamask/snap-account-service": "npm:^4.0.0"
