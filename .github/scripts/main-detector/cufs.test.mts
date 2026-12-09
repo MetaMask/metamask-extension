@@ -1,17 +1,20 @@
-// origin: ai-synthesis
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { it } from '@jest/globals';
 import { parse as yamlParse } from 'yaml';
 import {
   ADMITTED_SERIES,
   RECORD_ONLY_SERIES,
+  THROTTLED_ADMITTED_SERIES,
+  THROTTLED_RECORD_ONLY_SERIES,
 } from '../../../test/e2e/benchmarks/utils/admitted-series.ts';
 import {
   CUF_FLOW_FILES,
   CUF_FLOW_SETTINGS,
   cufSeries,
   formatCufOutcome,
+  gatedCufFlows,
   loadCufJobs,
   pairDifferences,
   recordOnlyCufSeries,
@@ -75,15 +78,119 @@ describe('critical user flows', () => {
     }
   });
 
-  it('runs exactly the CUF flows in the cufs job of main-detector.yml', () => {
-    const workflow = fs.readFileSync(
-      '.github/workflows/main-detector.yml',
-      'utf8',
-    );
-    const matrix = workflow.match(/\n\s+flow:\n((?:\s+- \w+\n)+)/u)?.[1];
-    const flows = matrix?.match(/\w+/gu);
-    expect(flows).toStrictEqual(Object.keys(CUF_FLOW_FILES));
+  describe('throttled', () => {
+    const names = (entries: readonly { series: string }[]) =>
+      entries.map((entry) => entry.series);
+
+    it('gates 7 series and records the other 5 of the 12 the CUF jobs measure', () => {
+      expect(cufSeries(true)).toStrictEqual(THROTTLED_ADMITTED_SERIES);
+      expect(recordOnlyCufSeries(true)).toStrictEqual(
+        THROTTLED_RECORD_ONLY_SERIES,
+      );
+      expect(THROTTLED_ADMITTED_SERIES).toHaveLength(7);
+      expect(THROTTLED_RECORD_ONLY_SERIES).toHaveLength(5);
+      expect(
+        [
+          ...names(THROTTLED_ADMITTED_SERIES),
+          ...names(THROTTLED_RECORD_ONLY_SERIES),
+        ].sort(),
+      ).toStrictEqual(
+        [...names(cufSeries()), ...names(recordOnlyCufSeries())].sort(),
+      );
+      expect(gatedCufFlows(true).sort()).toStrictEqual(
+        Object.keys(CUF_FLOW_FILES).sort(),
+      );
+    });
+
+    it('does not block a shift below the throttled δ_block that blocks unthrottled', () => {
+      const jobs = {
+        assetDetails: [1, 2].map(() =>
+          job(
+            'assetClickToPriceChart',
+            () => 1200,
+            () => 1250,
+          ),
+        ),
+      };
+      const series = 'assetDetails.assetClickToPriceChart';
+
+      expect(scoreCufs(jobs).findings).toContain(series);
+      expect(
+        scoreCufs(jobs, true).outcomes.find(
+          (outcome) => outcome.series === series,
+        ),
+      ).toMatchObject({ verdict: 'no-block', deltaBlockMs: 63.31 });
+      expect(scoreCufs(jobs, true).findings).toStrictEqual([]);
+    });
+
+    it('blocks a shift above the throttled δ_block', () => {
+      const result = scoreCufs(
+        {
+          assetDetails: [1, 2].map(() =>
+            job(
+              'assetClickToPriceChart',
+              () => 1200,
+              () => 1270,
+            ),
+          ),
+        },
+        true,
+      );
+
+      expect(result.findings).toStrictEqual([
+        'assetDetails.assetClickToPriceChart',
+      ]);
+    });
+
+    it('scores the first pair of a flow whose commit-check settings drop it', () => {
+      const firstPairOnly = (index: number) => (index < 2 ? 900 : null);
+      const jobs = {
+        solanaAssetDetails: [
+          job('assetClickToPriceChart', firstPairOnly, firstPairOnly),
+        ],
+      };
+      const chart = (throttled: boolean) =>
+        scoreCufs(jobs, throttled).outcomes.find(
+          (outcome) =>
+            outcome.series === 'solanaAssetDetails.assetClickToPriceChart',
+        )?.verdict;
+
+      expect(chart(false)).toBe('incomplete');
+      expect(chart(true)).toBe('unable');
+    });
+
+    it('records a series it gates unthrottled and raises no finding', () => {
+      const result = scoreCufs(
+        {
+          bridgeUserActions: [1, 2].map(() =>
+            job(
+              'tbt',
+              () => 500,
+              () => 600,
+            ),
+          ),
+        },
+        true,
+      );
+
+      expect(
+        result.outcomes.find(
+          (outcome) => outcome.series === 'bridgeUserActions.tbt',
+        ),
+      ).toMatchObject({ verdict: 'block', recordOnly: true });
+      expect(result.findings).toStrictEqual([]);
+    });
   });
+
+  it.each(['main-detector.yml', 'main-detector-batch.yml'])(
+    'runs exactly the CUF flows in the cufs job of %s',
+    (name) => {
+      const workflow = fs.readFileSync(`.github/workflows/${name}`, 'utf8');
+      const matrix = workflow.match(/\n\s+flow:\n((?:\s+- \w+\n)+)/u)?.[1];
+      const flows = matrix?.match(/\w+/gu);
+      expect(flows).toStrictEqual(Object.keys(CUF_FLOW_FILES));
+    },
+  );
 
   it('gives each flow in the cufs job of main-detector.yml the shards of its settings', () => {
     const workflow = fs.readFileSync(

@@ -13,6 +13,8 @@ import path from 'node:path';
 import {
   ADMITTED_SERIES,
   RECORD_ONLY_SERIES,
+  THROTTLED_ADMITTED_SERIES,
+  THROTTLED_RECORD_ONLY_SERIES,
 } from '../../../test/e2e/benchmarks/utils/admitted-series.ts';
 import {
   decidePaired,
@@ -85,24 +87,38 @@ export function splitSeries(series: string): { flow: string; metric: string } {
   return { flow, metric: rest.join('.') };
 }
 
-/** The admitted series the CUF jobs measure: every one outside startup. */
-export function cufSeries() {
-  return ADMITTED_SERIES.filter(
+/**
+ * The admitted series the CUF jobs measure: every one outside startup.
+ *
+ * @param throttled - A scheduled run at a slowed CPU, gated on its own set.
+ */
+export function cufSeries(throttled = false) {
+  return (throttled ? THROTTLED_ADMITTED_SERIES : ADMITTED_SERIES).filter(
     (entry) => splitSeries(entry.series).flow in CUF_FLOW_FILES,
   );
 }
 
-/** The record-only series the CUF jobs measure: recorded, never gated. */
-export function recordOnlyCufSeries() {
-  return RECORD_ONLY_SERIES.filter(
+/**
+ * The record-only series the CUF jobs measure: recorded, never gated.
+ *
+ * @param throttled - A scheduled run at a slowed CPU, recorded on its own set.
+ */
+export function recordOnlyCufSeries(throttled = false) {
+  return (throttled ? THROTTLED_RECORD_ONLY_SERIES : RECORD_ONLY_SERIES).filter(
     (entry) => splitSeries(entry.series).flow in CUF_FLOW_FILES,
   );
 }
 
-/** The flows with at least one admitted series. */
-export function gatedCufFlows(): string[] {
+/**
+ * The flows with at least one admitted series.
+ *
+ * @param throttled - A scheduled run at a slowed CPU.
+ */
+export function gatedCufFlows(throttled = false): string[] {
   return [
-    ...new Set(cufSeries().map((entry) => splitSeries(entry.series).flow)),
+    ...new Set(
+      cufSeries(throttled).map((entry) => splitSeries(entry.series).flow),
+    ),
   ];
 }
 
@@ -152,13 +168,20 @@ export function pairDifferences(
 
 /**
  * @param jobsByFlow - Each flow's jobs, one entry per job that gave A/B data.
+ * @param throttled - A scheduled run at a slowed CPU: its series and their
+ * `δ_block` are the throttled sets, and every pair is scored, the shape they
+ * were admitted on.
  */
 export function scoreCufs(
   jobsByFlow: Readonly<Record<string, readonly JobResult[]>>,
+  throttled = false,
 ): CufResult {
   const scored = [
-    ...cufSeries().map((entry) => ({ ...entry, recordOnly: false })),
-    ...recordOnlyCufSeries().map((entry) => ({ ...entry, recordOnly: true })),
+    ...cufSeries(throttled).map((entry) => ({ ...entry, recordOnly: false })),
+    ...recordOnlyCufSeries(throttled).map((entry) => ({
+      ...entry,
+      recordOnly: true,
+    })),
   ];
   const outcomes = scored.map(
     ({ series, deltaBlockMs, recordOnly }): CufOutcome => {
@@ -170,7 +193,7 @@ export function scoreCufs(
         const paired = pairDifferences(
           job,
           metric,
-          CUF_FLOW_SETTINGS[flow]?.dropFirstPair,
+          !throttled && CUF_FLOW_SETTINGS[flow]?.dropFirstPair,
         );
         differences.push(...paired.differences);
         droppedPairs += paired.dropped;
@@ -215,19 +238,26 @@ export function scoreCufs(
 
 /**
  * @param root - Folder holding the downloaded artifacts.
- * @param shards - Jobs per flow without its own `CUF_FLOW_SETTINGS`, in
- * detector-cuf-<flow>-s<shard> folders.
+ * @param shards - Jobs per flow, in <prefix>-cuf-<flow>-s<shard> folders. A
+ * flow with its own `CUF_FLOW_SETTINGS` takes its shards from there on the
+ * commit checks only: the scheduled runs keep the shape their series were
+ * admitted on.
+ * @param prefix - The artifact name prefix, `detector` for the commit checks.
  */
 export function loadCufJobs(
   root: string,
   shards: number,
+  prefix = 'detector',
 ): Record<string, JobResult[]> {
   const jobsByFlow: Record<string, JobResult[]> = {};
   for (const flow of Object.keys(CUF_FLOW_FILES)) {
     jobsByFlow[flow] = Array.from(
-      { length: CUF_FLOW_SETTINGS[flow]?.shards ?? shards },
+      {
+        length:
+          (prefix === 'detector' && CUF_FLOW_SETTINGS[flow]?.shards) || shards,
+      },
       (_, shard) =>
-        readJobFlows(path.join(root, `detector-cuf-${flow}-s${shard + 1}`))[
+        readJobFlows(path.join(root, `${prefix}-cuf-${flow}-s${shard + 1}`))[
           flow
         ],
     ).filter((job): job is JobResult => job !== undefined);
