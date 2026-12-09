@@ -200,6 +200,10 @@
     "@metamask/keyring-sdk": {
       "type": "non-breaking",
       "previewVersion": "4.3.0-preview-42dbef2"
+    },
+    "@metamask/keyring-api": {
+      "type": "non-breaking",
+      "previewVersion": "24.3.0-preview-42dbef2"
     }
   },
   "resolutions": {
