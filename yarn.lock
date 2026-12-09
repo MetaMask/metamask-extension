@@ -7186,6 +7186,34 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/accounts-controller@npm:^40.2.1":
+  version: 40.2.2
+  resolution: "@metamask/accounts-controller@npm:40.2.2"
+  dependencies:
+    "@ethereumjs/util": "npm:^10.1.3"
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/eth-snap-keyring": "npm:^24.1.2"
+    "@metamask/keyring-api": "npm:^24.3.0"
+    "@metamask/keyring-controller": "npm:^28.2.2"
+    "@metamask/keyring-internal-api": "npm:^12.1.2"
+    "@metamask/keyring-sdk": "npm:^4.3.0"
+    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/messenger": "npm:^3.0.0"
+    "@metamask/network-controller": "npm:^38.0.1"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/utils": "npm:^12.1.0"
+    "@metamask/watch-only-keyring": "npm:^0.1.1"
+    ethereum-cryptography: "npm:^3.2.0"
+    immer: "npm:^11.2.14"
+    lodash-es: "npm:^4.18.1"
+    uuid: "npm:^14.0.3"
+  peerDependencies:
+    "@metamask/providers": ^22.0.0
+    webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
+  checksum: 10/2b9cc4105768622780db265619a38ffc863c08177b9120b2fcb5803e3a966fbabea6783be55e2153bb90060cabc5e7ef14f829e5f031bfd77e72f900449a59df
+  languageName: node
+  linkType: hard
+
 "@metamask/address-book-controller@npm:^8.0.0":
   version: 8.0.0
   resolution: "@metamask/address-book-controller@npm:8.0.0"
@@ -8825,6 +8853,26 @@ __metadata:
   linkType: hard
 
 "@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.2.1, @metamask/keyring-sdk@npm:^4.3.0":
+  version: 4.3.0
+  resolution: "@metamask/keyring-sdk@npm:4.3.0"
+  dependencies:
+    "@ethereumjs/tx": "npm:^5.4.0"
+    "@metamask/eth-sig-util": "npm:^10.0.0"
+    "@metamask/key-derivation-purposes": "npm:^0.1.0"
+    "@metamask/keyring-api": "npm:^24.3.0"
+    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/scure-bip39": "npm:^2.1.1"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/utils": "npm:^11.11.0"
+    "@noble/hashes": "npm:^1.8.0"
+    async-mutex: "npm:^0.5.0"
+    ethereum-cryptography: "npm:^2.2.1"
+    uuid: "npm:^9.0.1"
+  checksum: 10/f72ae0f7758b52558f4e264c30ff11630ac4a8998f10454c4c9dc7afcb0bb51b7b30b5e69f557d7ac848b63bfeb5ff541e3676679e67cc420a16c62944da7242
+  languageName: node
+  linkType: hard
+
+"@metamask/keyring-sdk@npm:^4.3.0":
   version: 4.3.0
   resolution: "@metamask/keyring-sdk@npm:4.3.0"
   dependencies:
@@ -33972,7 +34020,7 @@ __metadata:
     "@metamask/test-dapp-solana": "npm:^1.0.0"
     "@metamask/test-dapp-tron": "npm:^0.3.1"
     "@metamask/test-snaps": "npm:^3.6.0"
-    "@metamask/transaction-controller": "npm:^74.6.0"
+    "@metamask/transaction-controller": "npm:^74.8.0"
     "@metamask/transaction-pay-controller": "npm:^33.5.0"
     "@metamask/transaction-pay-middleware": "npm:^2.0.4"
     "@metamask/tron-wallet-snap": "npm:^4.6.0"

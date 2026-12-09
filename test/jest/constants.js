@@ -11,4 +11,7 @@ export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   'nanoid',
   '@noble/curves',
   '@noble/hashes',
+  // @metamask/transaction-controller nests @ethereumjs/util, whose ESM-only
+  // @noble dependencies live under it and need transpiling too.
+  '@ethereumjs/util',
 ];

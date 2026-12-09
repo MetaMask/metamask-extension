@@ -11,7 +11,6 @@ import { revokeApprovals } from './revoke-approval';
 
 const log = createProjectLogger('transaction-containers');
 
-// TODO: Bump @metamask/transaction-controller to the release that adds TransactionContainerType.RevokeApproval (CONF-820 core PR) before merging.
 const CONTAINER_ORDER = [
   TransactionContainerType.RevokeApproval,
   TransactionContainerType.EnforcedSimulations,
