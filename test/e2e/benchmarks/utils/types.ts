@@ -27,6 +27,12 @@ export type LongTaskStepResult = {
   longTaskMaxDuration: number;
   tbt: number;
   /**
+   * The step's main-thread task time in ms, from a trace of the step's window
+   * (`main-thread-time.ts`); null or absent where the step was not traced or
+   * the trace could not be read. Never a zero standing in for either.
+   */
+  mainThreadMs?: number | null;
+  /**
    * Whether the `longtask` observer was attached for this step. False means the
    * four counts above are initialized zeros rather than observations.
    */
@@ -62,6 +68,7 @@ export type Metrics = {
   longTaskTotalDuration?: number;
   longTaskMaxDuration?: number;
   tbt?: number;
+  mainThreadMs?: number;
 };
 
 export type MeasurePageResult = {

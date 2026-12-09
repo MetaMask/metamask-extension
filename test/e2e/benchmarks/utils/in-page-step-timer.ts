@@ -149,6 +149,17 @@ export function installInPageStepProbe([config]: [InPageProbeConfig]):
   const inputTypes = ['pointerdown', 'mousedown', 'click', 'keydown'];
   let bound: ReturnType<typeof setTimeout> | undefined;
 
+  // The trace's window edges (`main-thread-time.ts`, `stepMarkNames`; the
+  // names must agree, which the unit test pins). A failure leaves the step's
+  // main-thread time unmeasured and changes nothing else.
+  const markForTrace = (name: string): void => {
+    try {
+      performance.mark(name);
+    } catch {
+      // `performance.mark` is unavailable, or the build scuttles it.
+    }
+  };
+
   const matches = (): boolean =>
     config.endSelectors.every(
       (selector) => document.querySelector(selector) !== null,
@@ -203,6 +214,7 @@ export function installInPageStepProbe([config]: [InPageProbeConfig]):
         return;
       }
       probe.end = performance.now();
+      markForTrace(`bench:${config.stepId}:destination`);
       probe.stop();
     });
   } catch (error) {
@@ -231,6 +243,8 @@ export function installInPageStepProbe([config]: [InPageProbeConfig]):
       }
       probe.start = performance.now();
       probe.startEvent = event.type;
+      // Before the hold, so the hold is inside the window the trace reads.
+      markForTrace(`bench:${config.stepId}:trigger`);
       if (config.holdMs > 0) {
         // The known answer. Nothing else runs on this thread meanwhile, so
         // the DOM the check below reads is still the DOM at the trigger.

@@ -21,6 +21,10 @@ import {
   BENCHMARK_TYPE,
 } from '../../../../../shared/constants/benchmarks';
 import { runUserActionBenchmark, collectWebVitals } from '../../utils';
+import {
+  finishStepTrace,
+  startMainThreadTrace,
+} from '../../utils/main-thread-trace';
 import type {
   BenchmarkRunResult,
   LongTaskStepResult,
@@ -63,6 +67,7 @@ export async function run(): Promise<BenchmarkRunResult> {
         const addAccountButton = accountListPage.addMultichainAccountButton;
         const newAccount = accountListPage.accountCellName('Account 2');
         await driver.findClickableElement(addAccountButton);
+        const newAccountTrace = await startMainThreadTrace(driver);
         const newAccountProbe = await startInPageStep(
           driver,
           'load_new_account',
@@ -77,7 +82,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           timestampAfterAction.getTime() - timestampBeforeAction.getTime();
 
         const longTaskData = await driver.collectLongTaskMetrics();
-        steps.push({
+        const newAccountStep: LongTaskStepResult = {
           id: 'load_new_account',
           duration: loadingTimes,
           longTaskCount: longTaskData?.count ?? 0,
@@ -85,12 +90,17 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
           longTasksObserved: longTaskData?.observed ?? false,
-        });
-        if (newAccountProbe) {
-          inPageTimers.push(
-            ...(await finishInPageStep(driver, 'load_new_account')),
-          );
-        }
+        };
+        steps.push(newAccountStep);
+        const newAccountTimers = newAccountProbe
+          ? await finishInPageStep(driver, 'load_new_account')
+          : [];
+        inPageTimers.push(...newAccountTimers);
+        newAccountStep.mainThreadMs = await finishStepTrace(
+          newAccountTrace,
+          'load_new_account',
+          newAccountTimers,
+        );
 
         try {
           // `fcp` is the document's first contentful paint, which is the

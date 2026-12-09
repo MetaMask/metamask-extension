@@ -6,6 +6,7 @@ import {
 } from './asset-price-chart-step';
 import { measureStepInPage } from './in-page-step-timer';
 import { measureStepWithLongTasks } from './long-task-helper';
+import { finishStepTrace, startMainThreadTrace } from './main-thread-trace';
 import type { LongTaskStepResult } from './types';
 
 jest.mock('./in-page-step-timer', () => ({
@@ -13,6 +14,11 @@ jest.mock('./in-page-step-timer', () => ({
 }));
 jest.mock('./long-task-helper', () => ({
   measureStepWithLongTasks: jest.fn(),
+}));
+
+jest.mock('./main-thread-trace', () => ({
+  startMainThreadTrace: jest.fn(),
+  finishStepTrace: jest.fn(),
 }));
 
 const STEP: LongTaskStepResult = {
@@ -30,8 +36,14 @@ const STEP: LongTaskStepResult = {
  * timed wait, as the real one does.
  * @returns What the flows pass on, and the calls the helper made.
  */
-async function run() {
+async function run(mainThreadMs: number | null = 66) {
   const calls: string[] = [];
+  const trace = { cdp: {} };
+  (startMainThreadTrace as jest.Mock).mockImplementation(async () => {
+    calls.push('startMainThreadTrace');
+    return trace;
+  });
+  (finishStepTrace as jest.Mock).mockResolvedValue(mainThreadMs);
   const driver = {
     waitForSelector: jest.fn(async () => {
       calls.push('driver.waitForSelector');
@@ -54,6 +66,7 @@ async function run() {
         settle,
       }: { trigger: () => Promise<void>; settle: () => Promise<void> },
     ) => {
+      calls.push('measureStepInPage');
       await trigger();
       await settle();
       return [{ id: 'assetClickToPriceChart', value: 5, unit: 'ms' }];
@@ -62,7 +75,7 @@ async function run() {
   (measureStepWithLongTasks as jest.Mock).mockImplementation(
     async (_driver: Driver, _stepId: string, action: () => Promise<void>) => {
       await action();
-      return STEP;
+      return { ...STEP };
     },
   );
   const steps: LongTaskStepResult[] = [];
@@ -73,7 +86,7 @@ async function run() {
     'Solana',
     steps,
   );
-  return { timers, steps, calls, tokensTab };
+  return { timers, steps, calls, tokensTab, trace };
 }
 
 describe('measureAssetClickToPriceChart', () => {
@@ -99,18 +112,31 @@ describe('measureAssetClickToPriceChart', () => {
 
     expect(tokensTab.clickOnAsset).toHaveBeenCalledWith('Solana');
     expect(calls).toStrictEqual([
+      'startMainThreadTrace',
+      'measureStepInPage',
       'clickOnAsset',
       'checkPriceChartIsShown',
       'driver.waitForSelector',
     ]);
   });
 
-  it("hands back the step's long-task result and the in-page timers", async () => {
-    const { timers, steps } = await run();
+  it("hands back the step's long-task result with its main-thread time, and the in-page timers", async () => {
+    const { timers, steps, trace } = await run();
 
-    expect(steps).toStrictEqual([STEP]);
+    expect(steps).toStrictEqual([{ ...STEP, mainThreadMs: 66 }]);
     expect(timers).toStrictEqual([
       { id: 'assetClickToPriceChart', value: 5, unit: 'ms' },
     ]);
+    expect(finishStepTrace).toHaveBeenCalledWith(
+      trace,
+      'assetClickToPriceChart',
+      timers,
+    );
+  });
+
+  it('leaves the main-thread time unmeasured, not zero, where the trace gave none', async () => {
+    const { steps } = await run(null);
+
+    expect(steps).toStrictEqual([{ ...STEP, mainThreadMs: null }]);
   });
 });
