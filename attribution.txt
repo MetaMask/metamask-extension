@@ -24146,7 +24146,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ******************************
 
 @metamask/controller-utils
-13.0.0 <https://github.com/MetaMask/core>
+13.1.0 <https://github.com/MetaMask/core>
 MIT License
 
 Copyright (c) 2018 MetaMask
@@ -27059,7 +27059,7 @@ SOFTWARE.
 ******************************
 
 @metamask/network-controller
-38.0.1 <https://github.com/MetaMask/core>
+38.0.2 <https://github.com/MetaMask/core>
 MIT License
 
 Copyright (c) 2018 MetaMask
