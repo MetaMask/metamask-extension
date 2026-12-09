@@ -10,6 +10,7 @@ import {
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useAsyncResult } from '../../../../../../../hooks/useAsync';
 import { getTokenStandardAndDetailsByChain } from '../../../../../../../store/actions';
+import { hexToDecimal } from '../../../../../../../../shared/lib/conversion.utils';
 
 export function ApprovalResetRow({
   chainId,
@@ -51,9 +52,15 @@ export function ApprovalResetRow({
                 chainId={chainId}
               />
             </ConfirmInfoRow>
-            <ConfirmInfoRow label={t('amount')}>
-              <ConfirmInfoRowText text={amount} />
-            </ConfirmInfoRow>
+            {reset.kind === 'erc721' && reset.tokenId ? (
+              <ConfirmInfoRow label={t('tokenId')}>
+                <ConfirmInfoRowText text={hexToDecimal(reset.tokenId)} />
+              </ConfirmInfoRow>
+            ) : (
+              <ConfirmInfoRow label={t('amount')}>
+                <ConfirmInfoRowText text={amount} />
+              </ConfirmInfoRow>
+            )}
           </>
         }
       >

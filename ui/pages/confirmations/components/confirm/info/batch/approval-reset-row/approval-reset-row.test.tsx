@@ -44,6 +44,16 @@ const APPROVAL_FOR_ALL_RESET_MOCK: ApprovalReset = {
   tokenAddress: TOKEN_ADDRESS_MOCK,
 };
 
+const ERC721_RESET_MOCK: ApprovalReset = {
+  data: '0x095ea7b3',
+  kind: 'erc721',
+  nestedTransactionIndex: 3,
+  spender: SPENDER_MOCK,
+  to: TOKEN_ADDRESS_MOCK,
+  tokenAddress: TOKEN_ADDRESS_MOCK,
+  tokenId: '0x1f',
+};
+
 function render(reset: ApprovalReset) {
   const store = configureStore(
     getMockConfirmStateForTransaction(
@@ -118,6 +128,14 @@ describe('ApprovalResetRow', () => {
     expect(
       await findByText(messages.approvalResetAll.message),
     ).toBeInTheDocument();
+  });
+
+  it('renders the token ID instead of an amount for an ERC-721 reset', async () => {
+    const { findByText, queryByText } = render(ERC721_RESET_MOCK);
+
+    expect(await findByText(messages.tokenId.message)).toBeInTheDocument();
+    expect(await findByText('31')).toBeInTheDocument();
+    expect(queryByText(messages.amount.message)).not.toBeInTheDocument();
   });
 
   it('renders a bare zero when the symbol is unavailable', async () => {
