@@ -54,6 +54,34 @@ export const RECORD_ONLY_SERIES: readonly AdmittedSeries[] = [
   { series: 'solanaAssetDetails.longTaskTotalDuration', deltaBlockMs: 33 },
 ];
 
+/**
+ * The critical user flow series the scheduled throttled runs gate. A throttled
+ * run measures in throttled ms, so each `δ_block` comes from 60 A/A runs at a
+ * 2x CPU throttle, and each series caught 7 of 7 holds of at least twice that.
+ */
+export const THROTTLED_ADMITTED_SERIES: readonly AdmittedSeries[] = [
+  { series: 'bridgeUserActions.bridge_load_asset_picker', deltaBlockMs: 33 },
+  { series: 'bridgeUserActions.bridge_search_token', deltaBlockMs: 39.225 },
+  { series: 'assetDetails.assetClickToPriceChart', deltaBlockMs: 63.31 },
+  { series: 'assetDetails.longTaskTotalDuration', deltaBlockMs: 47.797 },
+  { series: 'assetDetails.tbt', deltaBlockMs: 33 },
+  { series: 'solanaAssetDetails.assetClickToPriceChart', deltaBlockMs: 74.89 },
+  { series: 'loadNewAccount.load_new_account', deltaBlockMs: 40.545 },
+];
+
+/**
+ * The critical user flow series the scheduled throttled runs record but never
+ * gate. `bridge_load_page` blocked in 1 of 30 throttled no-op runs; the others
+ * missed recall at a 2x CPU throttle.
+ */
+export const THROTTLED_RECORD_ONLY_SERIES: readonly AdmittedSeries[] = [
+  { series: 'bridgeUserActions.bridge_load_page', deltaBlockMs: 63.605 },
+  { series: 'bridgeUserActions.longTaskTotalDuration', deltaBlockMs: 84.458 },
+  { series: 'bridgeUserActions.tbt', deltaBlockMs: 53.431 },
+  { series: 'solanaAssetDetails.longTaskTotalDuration', deltaBlockMs: 53.523 },
+  { series: 'solanaAssetDetails.tbt', deltaBlockMs: 33 },
+];
+
 /** `δ_block` in ms for an admitted series, `undefined` for any other. */
 export function getAdmittedDeltaBlockMs(series: string): number | undefined {
   return ADMITTED_SERIES.find((entry) => entry.series === series)?.deltaBlockMs;
