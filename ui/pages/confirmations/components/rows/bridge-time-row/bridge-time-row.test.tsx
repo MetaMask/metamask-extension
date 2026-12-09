@@ -52,6 +52,8 @@ describe('BridgeTimeRow', () => {
       suppressAutoExit: jest.fn(),
       isAmountPending: false,
       setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     } as ReturnType<typeof useConfirmContext>);
 
     useIsTransactionPayQuotePendingMock.mockReturnValue(false);
@@ -90,6 +92,8 @@ describe('BridgeTimeRow', () => {
       suppressAutoExit: jest.fn(),
       isAmountPending: false,
       setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     } as ReturnType<typeof useConfirmContext>);
     useTransactionPayTotalsMock.mockReturnValue({
       estimatedDuration: 29,
