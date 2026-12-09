@@ -3,29 +3,21 @@ import type {
   SimulationData,
 } from '@metamask/transaction-controller';
 import { Hex, add0x, createProjectLogger } from '@metamask/utils';
-import { Interface } from '@ethersproject/abi';
 import type { BigNumber } from 'bignumber.js';
 import { parseApprovalTransactionData } from '../transaction.utils';
+import {
+  buildApprovalForAllResetData,
+  buildErc20ApprovalResetData,
+  buildErc721ApprovalResetData,
+  buildPermit2ApprovalResetData,
+} from '../transactions/approvals';
 
 const ERC20_STANDARD = 'erc20';
 const ERC721_STANDARD = 'erc721';
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
-// Shared by ERC-20 `approve(spender, amount)` and ERC-721 `approve(to, tokenId)`.
-const SIGNATURE_APPROVE = 'function approve(address,uint256)';
-const SIGNATURE_PERMIT2_APPROVE =
-  'function approve(address,address,uint160,uint48)';
-const SIGNATURE_SET_APPROVAL_FOR_ALL =
-  'function setApprovalForAll(address,bool)';
-
 const log = createProjectLogger('revoke-approvals');
-
-const approveInterface = new Interface([SIGNATURE_APPROVE]);
-const permit2Interface = new Interface([SIGNATURE_PERMIT2_APPROVE]);
-const setApprovalForAllInterface = new Interface([
-  SIGNATURE_SET_APPROVAL_FOR_ALL,
-]);
 
 /**
  * A reset call that clears an approval granted by a nested call in the same
@@ -142,12 +134,7 @@ async function getApprovalReset({
     }
 
     return {
-      data: permit2Interface.encodeFunctionData('approve', [
-        tokenAddress,
-        spender,
-        0,
-        0,
-      ]) as Hex,
+      data: buildPermit2ApprovalResetData(tokenAddress, spender),
       kind: 'permit2',
       nestedTransactionIndex,
       spender,
@@ -186,7 +173,7 @@ async function getApprovalReset({
     }
 
     return {
-      data: approveInterface.encodeFunctionData('approve', [spender, 0]) as Hex,
+      data: buildErc20ApprovalResetData(spender),
       kind: 'erc20',
       nestedTransactionIndex,
       spender,
@@ -197,10 +184,7 @@ async function getApprovalReset({
 
   if (isApproveAll && isSpent(to, simulationData)) {
     return {
-      data: setApprovalForAllInterface.encodeFunctionData('setApprovalForAll', [
-        spender,
-        false,
-      ]) as Hex,
+      data: buildApprovalForAllResetData(spender),
       kind: 'approvalForAll',
       nestedTransactionIndex,
       spender,
@@ -238,10 +222,7 @@ function getErc721ApprovalReset({
   }
 
   return {
-    data: approveInterface.encodeFunctionData('approve', [
-      ZERO_ADDRESS,
-      tokenIdHex,
-    ]) as Hex,
+    data: buildErc721ApprovalResetData(tokenIdHex),
     kind: 'erc721',
     nestedTransactionIndex,
     spender,
