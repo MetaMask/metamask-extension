@@ -17,6 +17,7 @@ import Tooltip from '../../../../../../../components/ui/tooltip';
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { getPreferences } from '../../../../../../../../shared/lib/selectors/preferences';
 import { useConfirmContext } from '../../../../../context/confirm';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { useTokenValues } from '../../hooks/use-token-values';
 import { useSendingValueMetric } from '../../hooks/useSendingValueMetric';
 import { useTokenDetails } from '../../hooks/useTokenDetails';
@@ -32,8 +33,10 @@ const SendHeading = () => {
     displayTransferValue,
     fiatDisplayValue,
     fiatValue,
-    pending,
+    pending: isTokenValuePending,
   } = useTokenValues(transactionMeta);
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
+  const pending = isTokenValuePending || isMaxTokenFeePending;
 
   type TestNetChainId = (typeof TEST_CHAINS)[number];
   const isTestnet = TEST_CHAINS.includes(
@@ -56,7 +59,7 @@ const SendHeading = () => {
   );
 
   const TokenValueSkeleton = (
-    <Box className="inline-flex" alignItems={BoxAlignItems.Center} gap={2}>
+    <Box className="flex font-hero" alignItems={BoxAlignItems.Center} gap={2}>
       <Skeleton width={40} height={56} />
       {tokenSymbol}
     </Box>

@@ -345,7 +345,9 @@
     "@opentelemetry/instrumentation-tedious@npm:0.30.0": "0.40.0",
     "@opentelemetry/instrumentation@npm:^0.221.0": "0.222.0",
     "ses": "2.2.0",
-    "@metamask/utils": "^12.0.2"
+    "@metamask/utils": "^12.0.2",
+    "@metamask/network-controller@npm:^38.0.0": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch",
+    "@metamask/network-controller@npm:^38.0.1": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch"
   },
   "dependencies": {
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
@@ -423,7 +425,6 @@
     "@metamask/eth-qr-keyring": "^3.0.2",
     "@metamask/eth-sig-util": "^10.0.1",
     "@metamask/eth-snap-keyring": "^24.1.2",
-    "@metamask/eth-token-tracker": "^10.0.2",
     "@metamask/eth-trezor-keyring": "^11.0.2",
     "@metamask/etherscan-link": "^3.0.0",
     "@metamask/gas-fee-controller": "^27.1.1",
@@ -460,7 +461,7 @@
     "@metamask/multichain-transactions-controller": "^8.0.0",
     "@metamask/name-controller": "^10.0.0",
     "@metamask/network-connection-banner-controller": "^1.1.0",
-    "@metamask/network-controller": "^38.0.1",
+    "@metamask/network-controller": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch",
     "@metamask/network-enablement-controller": "^7.1.5",
     "@metamask/notification-services-controller": "^29.0.1",
     "@metamask/object-multiplex": "^2.0.0",
@@ -622,7 +623,7 @@
     "@metamask/auto-changelog": "^6.2.0",
     "@metamask/bitcoin-regtest-up": "^2.0.0",
     "@metamask/browser-playground": "0.8.1",
-    "@metamask/client-mcp-core": "0.16.1",
+    "@metamask/client-mcp-core": "0.17.0",
     "@metamask/design-system-shared": "^0.48.0",
     "@metamask/eslint-config": "^14.1.1",
     "@metamask/eslint-config-jest": "^14.1.1",
