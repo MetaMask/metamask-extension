@@ -76,6 +76,7 @@ export const BalanceBreakdownRows = ({
   }
 
   const visibleSliceKeys = getVisibleBalanceSliceKeys(slices);
+  const visibleSliceSet = new Set(visibleSliceKeys);
 
   useTrackOnce(visibleSliceKeys.includes('money'), trackComponentViewed);
 
@@ -89,17 +90,34 @@ export const BalanceBreakdownRows = ({
       className="w-full"
       data-testid={BALANCE_BREAKDOWN_ROWS_TEST_ID}
     >
-      {visibleSliceKeys.map((key) => (
-        <BalanceBreakdownRow
-          key={key}
-          slice={slices[key]}
-          userCurrency={hero.userCurrency}
-          shouldAnimate={
-            sawLoadingRef.current.has(key) && slices[key].status !== 'loading'
-          }
-          onClick={() => openSlice(key, BALANCE_SLICE_ORDER.indexOf(key))}
-        />
-      ))}
+      {BALANCE_SLICE_ORDER.map((key) => {
+        const isVisible = visibleSliceSet.has(key);
+
+        return (
+          <div
+            key={key}
+            className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 motion-safe:ease-out ${
+              isVisible ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+            }`}
+          >
+            <div className="overflow-hidden">
+              {isVisible ? (
+                <BalanceBreakdownRow
+                  slice={slices[key]}
+                  userCurrency={hero.userCurrency}
+                  shouldAnimate={
+                    sawLoadingRef.current.has(key) &&
+                    slices[key].status !== 'loading'
+                  }
+                  onClick={() =>
+                    openSlice(key, BALANCE_SLICE_ORDER.indexOf(key))
+                  }
+                />
+              ) : null}
+            </div>
+          </div>
+        );
+      })}
     </Box>
   );
 };

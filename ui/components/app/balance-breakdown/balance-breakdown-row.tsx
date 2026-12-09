@@ -110,7 +110,7 @@ const MoneyAddButton = () => {
   return (
     <Button
       size={ButtonSize.Sm}
-      variant={ButtonVariant.Secondary}
+      variant={ButtonVariant.Primary}
       className="shrink-0 px-4"
       isLoading={isDepositLoading}
       isDisabled={isDepositDisabled || isDepositLoading}
