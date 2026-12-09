@@ -4644,11 +4644,6 @@
         "Buffer": true
       }
     },
-    "bowser": {
-      "globals": {
-        "define": true
-      }
-    },
     "@toruslabs/eccrypto>elliptic>brorand": {
       "globals": {
         "crypto": true,
@@ -5052,7 +5047,7 @@
         "pageYOffset": true
       },
       "packages": {
-        "storybook>recast>tiny-invariant": true
+        "@hello-pangea/dnd>css-box-model>tiny-invariant": true
       }
     },
     "currency-formatter": {

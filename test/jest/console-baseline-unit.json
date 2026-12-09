@@ -884,13 +884,6 @@
     "ui/pages/srp-input-form/index.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 244
     },
-    "ui/pages/swaps/loading-swaps-quotes/loading-swaps-quotes.test.js": {
-      "Reselect: Identity function warnings": 1
-    },
-    "ui/pages/swaps/smart-transaction-status/smart-transaction-status.test.js": {
-      "React: Act warnings (component updates not wrapped)": 1,
-      "Reselect: Identity function warnings": 1
-    },
     "ui/pages/unlock-page/unlock-page.test.tsx": {
       "MetaMask: Background connection not initialized": 1,
       "React: Act warnings (component updates not wrapped)": 1,
