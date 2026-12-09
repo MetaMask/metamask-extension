@@ -11,8 +11,8 @@ const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx'];
 const NOT_SHIPPED =
   /(\.test\.|\.spec\.|\.stories\.|\/__mocks__\/|\/__snapshots__\/|\/stories\/)/u;
 
-// Lazy modules that import another lazy module: the copy loads in the
-// importer's chunk, not at startup.
+// Importers that load only inside another lazy route's chunk: the copy of
+// the imported module lands in that chunk, not at startup.
 const ALLOWED = new Set([
   'ui/pages/deep-link/deep-link.tsx -> ui/components/app/page-not-found/page-not-found.tsx',
   'ui/pages/onboarding-flow/onboarding-flow.tsx -> ui/pages/unlock-page/index.ts',
