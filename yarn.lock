@@ -10625,10 +10625,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/tron-wallet-snap@npm:^4.6.0":
-  version: 4.6.0
-  resolution: "@metamask/tron-wallet-snap@npm:4.6.0"
-  checksum: 10/c5ee64977701e536a7bf4c783240b85ef1af090d6e8a67d0dd4c291d8cb30cd40e53c8820c98c14abaab7eeca044611540ac826d7aca7378bf2088ab84d38f9d
+"@metamask/tron-wallet-snap@npm:@metamask-previews/tron-wallet-snap@4.6.0-preview-6486f31a":
+  version: 4.6.0-preview-6486f31a
+  resolution: "@metamask-previews/tron-wallet-snap@npm:4.6.0-preview-6486f31a"
+  checksum: 10/4ecdce3d8280a1079ea2645ce5fdfc473a9db4edd5377b788332e51967643b3db5e26e706323ef64637727e987672b21bca5dd4b4fbd84577ab0dc7763c8643b
   languageName: node
   linkType: hard
 
@@ -35006,7 +35006,7 @@ __metadata:
     "@metamask/transaction-controller": "npm:^74.6.0"
     "@metamask/transaction-pay-controller": "npm:^33.5.0"
     "@metamask/transaction-pay-middleware": "npm:^2.0.4"
-    "@metamask/tron-wallet-snap": "npm:^4.6.0"
+    "@metamask/tron-wallet-snap": ../internal-snaps/packages/tron-wallet-snap
     "@metamask/user-operation-controller": "npm:^42.1.2"
     "@metamask/utils": "npm:^12.0.2"
     "@metamask/wallet": "npm:^24.1.0"
