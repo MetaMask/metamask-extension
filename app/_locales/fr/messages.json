@@ -1272,9 +1272,6 @@
   "add_device_error_title": {
     "message": "La synchronisation n’a pas être terminée"
   },
-  "add_device_success_title": {
-    "message": "Appareil appairé"
-  },
   "add_device_syncing_desc": {
     "message": "Envoi des comptes sélectionnés vers votre téléphone."
   },
@@ -1755,9 +1752,6 @@
   "asterdexReferralSubtitle": {
     "message": "Obtenez 4 % de remise sur vos transactions avec un code de parrainage MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
-  },
-  "attemptToCancelSwapForFree": {
-    "message": "Tentative d’annuler gratuitement le swap"
   },
   "attributes": {
     "message": "Attributs"
@@ -3253,9 +3247,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Tout un chacun peut créer un jeton, y compris créer de fausses copies de jetons existants. En savoir plus sur $1"
-  },
-  "customerSupport": {
-    "message": "assistance à la clientèle"
   },
   "dappSuggested": {
     "message": "Suggéré par le site"
@@ -5242,9 +5233,6 @@
   "mainnetToken": {
     "message": "Cette adresse correspond à une adresse de jeton Ethereum Mainnet. Vérifiez à nouveau l’adresse du contrat et le réseau du jeton que vous essayez d’ajouter."
   },
-  "makeAnotherSwap": {
-    "message": "Créer un nouveau swap"
-  },
   "makeSmartContractsEasier": {
     "message": "Rendre les contrats intelligents plus faciles à lire"
   },
@@ -5361,9 +5349,6 @@
   },
   "metamaskSwap": {
     "message": "Swap MetaMask"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps est en cours de maintenance. Revenez plus tard."
   },
   "metamaskVersion": {
     "message": "Version de MetaMask"
@@ -6938,9 +6923,6 @@
   },
   "off": {
     "message": "Off"
-  },
-  "offlineForMaintenance": {
-    "message": "Hors ligne à des fins de maintenance"
   },
   "ok": {
     "message": "Ok"
@@ -11657,56 +11639,8 @@
   "strong": {
     "message": "Fort"
   },
-  "stxCancelled": {
-    "message": "Le swap aurait échoué"
-  },
-  "stxCancelledDescription": {
-    "message": "Votre transaction aurait échoué et a été annulée pour vous éviter de payer inutilement des frais de réseau."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Essayez votre swap à nouveau. Nous serons présents pour vous protéger contre les risques similaires la prochaine fois."
-  },
-  "stxFailure": {
-    "message": "Échec du swap"
-  },
-  "stxFailureDescription": {
-    "message": "Les changements soudains du marché peuvent provoquer des échecs. Si le problème persiste, veuillez contacter $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Activez les transactions intelligentes pour profiter de transactions plus fiables et plus sécurisées. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Soumission privée de votre Swap..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Soumission publique de votre Swap..."
-  },
-  "stxSuccess": {
-    "message": "Swap effectué !"
-  },
-  "stxSuccessDescription": {
-    "message": "Votre $1 est maintenant disponible.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Le Swap sera effectué dans <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Tentative d’annulation de votre transaction..."
-  },
-  "stxUnknown": {
-    "message": "Statut inconnu"
-  },
-  "stxUnknownDescription": {
-    "message": "Une transaction a été effectuée, mais nous ne sommes pas sûrs de sa nature. Cette erreur est peut-être due à la soumission d’une autre transaction pendant le traitement de ce swap."
-  },
-  "stxUserCancelled": {
-    "message": "Swap annulé"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Votre transaction a été annulée et vous avez évité ainsi de payer inutilement des frais de réseau."
   },
   "submit": {
     "message": "Soumettre"
@@ -11765,15 +11699,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Confirmez avec votre portefeuille matériel"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Dans l’application Ethereum de votre Ledger, allez dans « Paramètres » et autorisez les données de contrat. Ensuite, retentez votre swap."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Les données de contrat ne sont pas activées sur votre Ledger"
-  },
-  "swapCustom": {
-    "message": "personnalisé"
-  },
   "swapDecentralizedExchange": {
     "message": "Échange décentralisé"
   },
@@ -11790,19 +11715,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Ce sera $1 pour le swap",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Échec du swap"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Récupération du devis $1 sur $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Récupération des cotations..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hum… un problème est survenu. Réessayez et si les erreurs persistent, contactez le service client."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Erreur lors de la récupération des cotations"
@@ -11825,9 +11737,6 @@
     "message": "Comprend des frais MetaMask à hauteur de $1 %.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "En savoir plus sur les swaps"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Des frais de $1 % sont automatiquement ajoutés à ce devis. Ces frais vous sont facturés en échange d'une licence d'utilisation du logiciel d'agrégation d'informations sur les fournisseurs de liquidités de MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11835,15 +11744,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 cotations.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Veuillez demander de nouvelles cotations pour obtenir les derniers taux."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Expiration des cotations"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Réduisez le montant de la transaction ou utilisez un autre jeton."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Aucune cotation disponible"
@@ -11860,10 +11760,6 @@
   "swapSlippageCappedDescription": {
     "message": "La tolérance de slippage a été plafonnée à 100 %."
   },
-  "swapSlippageHighDescription": {
-    "message": "L’effet de glissement saisi ($1 %) est considéré comme très élevé et peut donner lieu à un taux de change désavantageux",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Important effet de glissement"
   },
@@ -11874,30 +11770,8 @@
   "swapSlippageLowTitle": {
     "message": "Faible effet de glissement"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Le glissement doit être supérieur ou égal à zéro"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Augmentez le slippage pour continuer"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "La tolérance au slippage doit être inférieure ou égale à 15 %. Une tolérance plus élevée peut se traduire par un taux de change désavantageux."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Slippage très élevé"
-  },
-  "swapSlippagePercent": {
-    "message": "$1 %",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Si le prix fluctue entre le moment où vous placez un ordre et le moment où il est exécuté, on parle alors d’un « effet de glissement » ou « slippage ». Votre swap sera automatiquement annulé si ce phénomène dépasse le « seuil de glissement toléré » que vous avez fixé."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Il y a moins de prestataires de services d’investissement sans slippage, ce qui se traduit par une cotation moins compétitive."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Recherche de prestataires de services d’investissement sans slippage"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Les swaps sont des transactions complexes et soumises à une contrainte de temps. Nous recommandons ces frais de réseau pour assurer un bon équilibre entre le coût et la garantie de réussite de l’échange."
