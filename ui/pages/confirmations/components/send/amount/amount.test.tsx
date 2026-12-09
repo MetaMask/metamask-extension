@@ -5,7 +5,6 @@ import mockState from '../../../../../../test/data/mock-state.json';
 import {
   BITCOIN_ASSET,
   EVM_ASSET,
-  EVM_NATIVE_ASSET,
   MOCK_NFT1155,
   MOCK_NFT721,
   SOLANA_ASSET,
@@ -509,89 +508,5 @@ describe('Amount', () => {
       getByText(messages.insufficientFundsSend.message),
     ).toBeInTheDocument();
     expect(queryByTestId('toggle-fiat-mode')).not.toBeInTheDocument();
-  });
-
-  describe('balance label', () => {
-    const STELLAR_ACCOUNT_ID = 'stellar-account-id';
-    const STELLAR_NATIVE_ASSET_ID = 'stellar:pubnet/slip44:148';
-    const STELLAR_NATIVE_ASSET = {
-      assetId: STELLAR_NATIVE_ASSET_ID,
-      chainId: 'stellar:pubnet',
-      decimals: 7,
-      isNative: true,
-      // 13.8482214 XLM in stroops
-      rawBalance: '0x8411226',
-      symbol: 'XLM',
-    };
-
-    const getStellarState = (withSpendableMetadata = true) => ({
-      ...mockState,
-      metamask: {
-        ...mockState.metamask,
-        assetsBalance: {
-          [STELLAR_ACCOUNT_ID]: {
-            [STELLAR_NATIVE_ASSET_ID]: {
-              amount: '13.8482214',
-              ...(withSpendableMetadata
-                ? {
-                    metadata: {
-                      minimumReserveBalance: '30000000',
-                      spendableBalance: '108482214',
-                    },
-                  }
-                : {}),
-            },
-          },
-        },
-        assetsInfo: {
-          [STELLAR_NATIVE_ASSET_ID]: {
-            decimals: 7,
-            name: 'Stellar Lumens',
-            symbol: 'XLM',
-            type: 'native',
-          },
-        },
-      },
-    });
-
-    const mockSendContext = (asset: Record<string, unknown>) =>
-      jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
-        asset,
-        fromAccount: { id: STELLAR_ACCOUNT_ID },
-        updateValue: jest.fn(),
-      } as unknown as SendContext.SendContextType);
-
-    it('shows the spendable balance for native XLM', () => {
-      mockSendContext(STELLAR_NATIVE_ASSET);
-
-      const { getByTestId } = render(getStellarState());
-
-      expect(getByTestId('send-amount-balance')).toHaveTextContent(
-        `10.84822 XLM ${messages.spendable.message}`,
-      );
-    });
-
-    it('shows the available balance for native XLM when spendable metadata is missing', () => {
-      mockSendContext(STELLAR_NATIVE_ASSET);
-
-      const { getByTestId } = render(getStellarState(false));
-
-      expect(getByTestId('send-amount-balance')).toHaveTextContent(
-        `13.84822 XLM ${messages.available.message}`,
-      );
-    });
-
-    it('shows the available balance for other assets', () => {
-      mockSendContext(EVM_NATIVE_ASSET);
-
-      const { getByTestId } = render(getStellarState());
-
-      expect(getByTestId('send-amount-balance')).toHaveTextContent(
-        messages.available.message,
-      );
-      expect(getByTestId('send-amount-balance')).not.toHaveTextContent(
-        messages.spendable.message,
-      );
-    });
   });
 });

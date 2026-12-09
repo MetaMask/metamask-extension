@@ -11829,10 +11829,6 @@
   "speedUpTransactionTitle": {
     "message": "Speed up transaction"
   },
-  "spendable": {
-    "message": "spendable",
-    "description": "Shown after the spendable balance on the send amount field, e.g. \"10.84822 XLM spendable\". Spendable is the balance minus the amount the network reserves."
-  },
   "spendableBalance": {
     "message": "Spendable"
   },
