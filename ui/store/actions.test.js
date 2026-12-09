@@ -416,7 +416,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon.stub();
       messengerCallStub
         .withArgs(
-          'LegacyBackgroundApiService:createSeedPhraseBackup',
+          'SeedlessOnboardingService:createSeedPhraseBackup',
           sinon.match.array,
         )
         .resolves();
@@ -437,7 +437,7 @@ describe('Actions', () => {
       expect(createNewVaultAndGetSeedPhraseStub.callCount).toStrictEqual(1);
       expect(
         messengerCallStub.calledWithExactly(
-          'LegacyBackgroundApiService:createSeedPhraseBackup',
+          'SeedlessOnboardingService:createSeedPhraseBackup',
           ['password', mockSerializedSeedPhrase.data, mockUlid],
         ),
       ).toBe(true);
@@ -455,7 +455,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon.stub();
       messengerCallStub
         .withArgs(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         )
         .resolves(mnemonic);
@@ -472,7 +472,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(mnemonic);
       expect(
         messengerCallStub.firstCall.calledWithExactly(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         ),
       ).toBe(true);
@@ -494,7 +494,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon
         .stub()
         .withArgs(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         )
         .rejects(new Error('error'));
@@ -526,7 +526,7 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:changePassword', [
+        .withArgs('SeedlessOnboardingService:changePassword', [
           newPassword,
           oldPassword,
         ])
@@ -556,10 +556,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: true, captureSentryError: true }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: true, captureSentryError: true },
+        ])
         .resolves(true);
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -569,7 +568,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(true);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: true, captureSentryError: true }],
         ),
       ).toBe(true);
@@ -586,10 +585,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: true, captureSentryError: true }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: true, captureSentryError: true },
+        ])
         .resolves(false);
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -599,7 +597,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(false);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: true, captureSentryError: true }],
         ),
       ).toBe(true);
@@ -616,10 +614,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: false, captureSentryError: false }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: false, captureSentryError: false },
+        ])
         .resolves(true);
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -630,7 +627,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(true);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: false, captureSentryError: false }],
         ),
       ).toBe(true);
@@ -647,10 +644,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: true, captureSentryError: true }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: true, captureSentryError: true },
+        ])
         .rejects(new Error('error'));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -660,7 +656,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(false);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: true, captureSentryError: true }],
         ),
       ).toBe(true);
@@ -677,7 +673,7 @@ describe('Actions', () => {
 
       background.messengerCall
         .withArgs(
-          'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+          'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
           sinon.match.array,
         )
         .resolves(true);
@@ -694,7 +690,7 @@ describe('Actions', () => {
 
       expect(
         background.messengerCall.withArgs(
-          'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+          'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
           sinon.match.array,
         ).callCount,
       ).toStrictEqual(1);
@@ -707,7 +703,7 @@ describe('Actions', () => {
 
       background.messengerCall
         .withArgs(
-          'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+          'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
           sinon.match.array,
         )
         .rejects(new Error('error'));
@@ -6264,7 +6260,7 @@ describe('Actions', () => {
       const store = mockStore();
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .resolves();
       setBackgroundConnection({
         messengerCall: messengerCallStub,
@@ -6281,7 +6277,7 @@ describe('Actions', () => {
       const errorMessage = 'Failed to sync seed phrases';
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .rejects(new Error(errorMessage));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -6297,7 +6293,7 @@ describe('Actions', () => {
       const errorMessage = 'Network error';
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .rejects(new Error(errorMessage));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
