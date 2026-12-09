@@ -4480,9 +4480,6 @@
     }
   },
   "ui/pages/shield/plan/shield-plan.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 14
     }
@@ -4584,9 +4581,6 @@
     }
   },
   "ui/pages/shield/transaction-shield/transaction-shield.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 12
-    },
     "tailwindcss/no-custom-classname": {
       "count": 6
     }
