@@ -1753,9 +1753,6 @@
     "message": "Получайте 4% кэшбэка от сделок с реферальным кодом MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Бесплатная попытка отменить своп"
-  },
   "attributes": {
     "message": "Атрибуты"
   },
@@ -3250,9 +3247,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Кто угодно может создать токен, в том числе поддельные версии существующих токенов. Узнайте подробнее о $1"
-  },
-  "customerSupport": {
-    "message": "поддержка пользователя"
   },
   "dappSuggested": {
     "message": "Рекомендовано сайтом"
@@ -5239,9 +5233,6 @@
   "mainnetToken": {
     "message": "Этот адрес соответствует известному адресу токена основной сети Ethereum. Перепроверьте адрес контракта и сеть токена, который вы пытаетесь добавить."
   },
-  "makeAnotherSwap": {
-    "message": "Создать новый своп"
-  },
   "makeSmartContractsEasier": {
     "message": "Сделайте смарт-контракты более понятными"
   },
@@ -5358,9 +5349,6 @@
   },
   "metamaskSwap": {
     "message": "Своп MetaMask"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "Сервис свопов MetaMask на техобслуживании. Зайдите позже."
   },
   "metamaskVersion": {
     "message": "Версия MetaMask"
@@ -6935,9 +6923,6 @@
   },
   "off": {
     "message": "Выкл."
-  },
-  "offlineForMaintenance": {
-    "message": "Отключено для обслуживания"
   },
   "ok": {
     "message": "ОК"
@@ -11654,56 +11639,8 @@
   "strong": {
     "message": "Надежный"
   },
-  "stxCancelled": {
-    "message": "Потенциально неуспешный обмен"
-  },
-  "stxCancelledDescription": {
-    "message": "Ваша транзакция завершилась бы ошибкой и была отменена, чтобы уберечь вас от уплаты ненужных комиссий сети."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Попробуйте обменять снова. В следующий раз мы сможем защитить вас от подобного риска."
-  },
-  "stxFailure": {
-    "message": "Своп не удался"
-  },
-  "stxFailureDescription": {
-    "message": "Внезапные изменения на рынке могут привести к сбою транзакции. Если проблема не исчезает, обратитесь в $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Включите функцию «Умные транзакции» для более надежного и безопасного выполнения транзакций. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Приватная отправка вашего свопа..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Публичная отправка вашего свопа..."
-  },
-  "stxSuccess": {
-    "message": "Обмен выполнен!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 теперь доступны.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Своп завершится через <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Попытка отмены транзакции..."
-  },
-  "stxUnknown": {
-    "message": "Статус неизвестен"
-  },
-  "stxUnknownDescription": {
-    "message": "Транзакция прошла успешно, но мы не понимаем, что это такое. Возможно, это связано с тем, что во время обмена обрабатывалась другая транзакция."
-  },
-  "stxUserCancelled": {
-    "message": "Своп отменен"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Ваша транзакция была отменена, и вы не заплатили никаких лишних комиссий сети."
   },
   "submit": {
     "message": "Отправить"
@@ -11762,15 +11699,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Подтвердите с помощью аппаратного кошелька"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "В приложении Ethereum на Ledger перейдите в раздел «Настройки» и разрешите использование данных о контракте. Затем попробуйте повторить своп."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "На Ledger не включены данные о контракте"
-  },
-  "swapCustom": {
-    "message": "пользовательские"
-  },
   "swapDecentralizedExchange": {
     "message": "Децентрализованная биржа"
   },
@@ -11787,19 +11715,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Это $1 возможность свопа",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Своп не удался"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Получение котировки $1 из $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Получение котировок..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Хмм... Что-то пошло не так. Повторите попытку или, если ошибка не исчезнет, обратитесь в поддержку."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Ошибка при получении котировок"
@@ -11822,9 +11737,6 @@
     "message": "Включает комиссию MetaMask в размере $1%.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Узнайте больше о свопах"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "В этой котировке автоматически учитывается комиссия в размере $1%. Вы платите ее в обмен на лицензию на использование программного обеспечения MetaMask для сбора информации о поставщиках ликвидности.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11832,15 +11744,6 @@
   "swapNQuotesWithDot": {
     "message": "Котировок: $1.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Запрашивайте новые котировки, чтобы узнать последние курсы."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Таймаут котировок"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Уменьшите размер своей сделки или используйте другой токен."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Нет доступных котировок"
@@ -11857,10 +11760,6 @@
   "swapSlippageCappedDescription": {
     "message": "Допуск на проскальзывание ограничен 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Введенное проскальзывание ($1%) считается очень высоким и может привести к использованию плохого курса",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Высокое проскальзывание"
   },
@@ -11871,30 +11770,8 @@
   "swapSlippageLowTitle": {
     "message": "Низкое проскальзывание"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Проскальзывание должно быть больше нуля или равно нулю"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Увеличьте проскальзывание, чтобы продолжить"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Допуск на проскальзывание должен составлять 15% или менее. Все, что выше, приведет к неудачной ставке."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Очень высокое проскальзывание"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Изменение цены в период между размещением заказа и подтверждением называется «проскальзыванием». Своп будет автоматически отменен, если фактическое проскальзывание превысит установленный «допуск проскальзывания»."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Существует меньше поставщиков котировок с нулевым проскальзыванием, что приводит к менее конкурентоспособным котировкам."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Поиск поставщиков с нулевым проскальзыванием"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Свопы — это сложные транзакции, зависящие от времени. Мы рекомендуем эту комиссию сети для хорошего баланса между стоимостью и уверенностью в успешном свопе."

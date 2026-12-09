@@ -1,4 +1,5 @@
 import { MockedEndpoint, Mockttp } from 'mockttp';
+import { SOLANA_MAINNET_SCOPE } from '../../../constants';
 import { withFixtures } from '../../../helpers';
 import { v6AccountsApiBalancesJson } from '../../../helpers/accounts-api-v6-balances';
 import {
@@ -13,16 +14,31 @@ import {
 } from '../../../seeder/solana/node';
 import {
   mockClientSideDetectionApi,
+  mockGetMintAccountInfo,
   mockMultiCoinPrice,
   LAMPORTS_PER_SOL,
   mockPhishingDetectionApi,
   mockPriceApiExchangeRates,
   mockPriceApiSpotPrice,
   SOL_SPOT_PRICE_USD,
+  mockSolanaGetBalance,
+  mockSolanaGetFeeForMessage,
+  mockSolanaGetLatestBlockhash,
+  mockSolanaGetMinimumBalanceForRentExemption,
+  mockSolanaGetMultipleAccounts,
+  mockSolanaGetSignaturesForAddress,
+  mockSolanaGetTokenAccountBalance,
+  mockSolanaGetTokenAccountsByOwner,
+  mockSolanaSendTransaction,
+  mockSolanaSimulateTransaction,
+  type SolanaStaticTokenAccount,
 } from '../common-solana';
 import { proxySolanaBlockchainCalls } from '../mocks/local-solana-node-mocks';
 import { buildSolanaPositiveBalanceFixture } from '../unified-solana-assets';
-import { buildSplTokenGenesisAccounts } from './spl-token-genesis';
+import {
+  buildSplTokenGenesisAccounts,
+  getAssociatedTokenAddress,
+} from './spl-token-genesis';
 import type {
   SolanaFixtureToken,
   SolanaFixtureTokenBalance,
@@ -65,6 +81,13 @@ export type WithSolanaFixturesOptions = Omit<
    */
   fixtures?: unknown;
   includeAnvil?: boolean;
+  /**
+   * When false, no local Solana node is started and the JSON-RPC calls are
+   * served as static mocks derived from `accounts`. A submitted transaction
+   * goes to a static `sendTransaction` mock and its result is not checked, so
+   * this is only suitable for flows that do not assert on the outcome.
+   */
+  localNode?: boolean;
   testSpecificMock?: (
     mockServer: Mockttp,
     context: { localNodes: unknown[] },
@@ -135,6 +158,7 @@ export async function withSolanaFixtures(
     afterLocalNodesStart,
     fixtures = buildSolanaPositiveBalanceFixture(),
     includeAnvil = true,
+    localNode = true,
     testSpecificMock,
     ...withFixtureOptions
   } = options;
@@ -150,7 +174,14 @@ export async function withSolanaFixtures(
       fixtures,
       localNodeOptions: [
         ...(includeAnvil ? ['anvil'] : []),
-        { type: 'solana', options: await buildSolanaNodeOptions(accounts) },
+        ...(localNode
+          ? [
+              {
+                type: 'solana',
+                options: await buildSolanaNodeOptions(accounts),
+              },
+            ]
+          : []),
       ],
       afterLocalNodesStart: async (context: { localNodes: unknown[] }) => {
         capturedLocalNodes = context.localNodes;
@@ -165,6 +196,7 @@ export async function withSolanaFixtures(
           mockServer,
           capturedLocalNodes,
           accounts,
+          localNode,
         );
         return [...customEndpoints, ...solanaEndpoints];
       },
@@ -177,11 +209,12 @@ async function mockSolanaFixtureApis(
   mockServer: Mockttp,
   localNodes: unknown[],
   accounts: SolanaFixtureAccount[],
+  localNode: boolean,
 ): Promise<MockedEndpoint[]> {
   const solanaNode = localNodes.find(
     (node): node is SolanaNode => node instanceof SolanaNode,
   );
-  if (!solanaNode) {
+  if (localNode && !solanaNode) {
     throw new Error('Solana local node was not started');
   }
 
@@ -191,9 +224,10 @@ async function mockSolanaFixtureApis(
     // Registered before `mockPriceApiSpotPrice`: Mockttp serves the first
     // matching `.always()` rule, so the fixture's Solana-only spot-price rule
     // would otherwise be shadowed by the generic price mock.
-    // Accounts API balances are only served when SPL tokens are involved, so
-    // SOL-only specs keep reading balances from the local node via the Snap.
-    ...(fixtureTokens.length
+    // Accounts API balances are served when SPL tokens are involved, or when
+    // there is no local node to read balances from. SOL-only specs with a
+    // local node keep reading balances from it via the Snap.
+    ...(!localNode || fixtureTokens.length
       ? await mockSolanaFixtureAccountsApi(mockServer, accounts)
       : []),
     // Token metadata for every SPL token declared by an account, so specs
@@ -207,12 +241,61 @@ async function mockSolanaFixtureApis(
     await mockPriceApiExchangeRates(mockServer),
     await mockClientSideDetectionApi(mockServer),
     await mockPhishingDetectionApi(mockServer),
-    ...(await proxySolanaBlockchainCalls(mockServer, solanaNode)),
+    ...(solanaNode
+      ? await proxySolanaBlockchainCalls(mockServer, solanaNode)
+      : await mockStaticSolanaBlockchainCalls(mockServer, accounts)),
   ];
 }
 
-const SOLANA_CHAIN_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
-const SOL_ASSET_ID = `${SOLANA_CHAIN_ID}/slip44:501`;
+/**
+ * Static blockchain-data mocks for nodeless flows. Balances and token
+ * accounts come from `accounts`; the transaction-preparation responses are
+ * account-agnostic. A submitted transaction is accepted by a static
+ * `sendTransaction` mock and its result is not checked. Mirrors
+ * `mockStaticTronBlockchainCalls`.
+ *
+ * @param mockServer - The mockttp server instance.
+ * @param accounts - Fixture accounts and their balances.
+ * @returns The registered mocked endpoints.
+ */
+async function mockStaticSolanaBlockchainCalls(
+  mockServer: Mockttp,
+  accounts: SolanaFixtureAccount[],
+): Promise<MockedEndpoint[]> {
+  const balanceByAddress = new Map(
+    accounts.map(({ address, balance }) => [address, balance]),
+  );
+  const tokenAccounts: SolanaStaticTokenAccount[] = await Promise.all(
+    accounts.flatMap(({ address, tokens = [] }) =>
+      tokens.map(async ({ amount, token }) => ({
+        amount,
+        decimals: token.decimals,
+        mint: token.mint,
+        owner: address,
+        pubkey: await getAssociatedTokenAddress(address, token.mint),
+      })),
+    ),
+  );
+
+  return [
+    await mockSolanaGetBalance(mockServer, balanceByAddress),
+    await mockSolanaGetTokenAccountsByOwner(mockServer, tokenAccounts),
+    await mockSolanaGetTokenAccountBalance(mockServer, tokenAccounts),
+    await mockSolanaGetSignaturesForAddress(mockServer),
+    await mockSolanaGetLatestBlockhash(mockServer),
+    await mockSolanaGetMinimumBalanceForRentExemption(mockServer),
+    await mockSolanaGetFeeForMessage(mockServer),
+    await mockSolanaSimulateTransaction(mockServer),
+    await mockSolanaGetMultipleAccounts(mockServer),
+    // Mint metadata for USDC and wrapped SOL, as the swap specs use.
+    await mockGetMintAccountInfo(mockServer),
+    // The swap review step signs and submits the quoted transaction. Nothing
+    // verifies the result, but an unanswered broadcast would error the UI.
+    await mockSolanaSendTransaction(mockServer),
+  ];
+}
+
+const SOL_ASSET_ID = `${SOLANA_MAINNET_SCOPE}/slip44:501`;
 const TOKEN_ICON_BASE_URL =
   'https://static.cx.metamask.io/api/v2/tokenIcons/assets/solana/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
 
@@ -270,7 +353,7 @@ async function mockSolanaFixtureTokenApi(
       symbol: string;
     }
   > = {
-    [`${SOLANA_CHAIN_ID}/slip44:501`]: {
+    [`${SOLANA_MAINNET_SCOPE}/slip44:501`]: {
       coingeckoId: 'solana',
       decimals: 9,
       iconUrl: `${TOKEN_ICON_BASE_URL}/slip44/501.png`,
@@ -352,7 +435,7 @@ export async function mockSolanaFixtureAccountsApi(
   accounts: AccountsApiFixtureAccount[],
 ): Promise<MockedEndpoint[]> {
   const balances = accounts.flatMap(({ address, balance, tokens = [] }) => {
-    const accountId = `${SOLANA_CHAIN_ID}:${address}`;
+    const accountId = `${SOLANA_MAINNET_SCOPE}:${address}`;
     return [
       {
         accountId,
@@ -386,10 +469,10 @@ export async function mockSolanaFixtureAccountsApi(
       .forGet('https://price.api.cx.metamask.io/v2/supportedNetworks')
       .always()
       .thenJson(200, {
-        fullSupport: [SOLANA_CHAIN_ID],
+        fullSupport: [SOLANA_MAINNET_SCOPE],
         partialSupport: {
-          spotPricesV2: [SOLANA_CHAIN_ID],
-          spotPricesV3: [SOLANA_CHAIN_ID],
+          spotPricesV2: [SOLANA_MAINNET_SCOPE],
+          spotPricesV3: [SOLANA_MAINNET_SCOPE],
         },
       }),
     await accountsSupportedNetworksV2
@@ -399,7 +482,7 @@ export async function mockSolanaFixtureAccountsApi(
         fullSupport: [
           ...accountsSupportedNetworksV2.body.fullSupport,
           'eip155:1337',
-          SOLANA_CHAIN_ID,
+          SOLANA_MAINNET_SCOPE,
         ],
         partialSupport: accountsSupportedNetworksV2.body.partialSupport,
       }),
