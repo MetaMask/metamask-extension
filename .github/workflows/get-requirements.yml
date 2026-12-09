@@ -211,8 +211,8 @@ jobs:
             ]);
             // Also exclude any top-level .eslintrc*.js variant.
             const eslintPattern = /^\.eslintrc(\.[a-z.-]+)?\.js$/;
-            // Colocated test/story/snapshot files never affect production builds.
-            const testFilePattern = /\.test\.[jt]sx?$|\.stories\.[jt]sx?$|\.snap$/;
+            // Colocated test/snapshot files never affect production builds.
+            const testFilePattern = /\.test\.[jt]sx?$|\.snap$/;
 
             const { stdout: tree } = await exec.getExecOutput(
               'git', ['ls-tree', '-r', 'HEAD'],
