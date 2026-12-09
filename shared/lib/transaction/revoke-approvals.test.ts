@@ -77,6 +77,34 @@ const decreaseSimulation = (address: Hex): SimulationData => ({
   ],
 });
 
+const ZERO_ADDRESS_MOCK = '0x0000000000000000000000000000000000000000' as Hex;
+
+const ERC721_APPROVE_MOCK = (
+  approved: Hex,
+  tokenId: number,
+): NestedTransactionMetadata => ({
+  data: erc20Interface.encodeFunctionData('approve', [
+    approved,
+    tokenId,
+  ]) as Hex,
+  to: COLLECTION_MOCK,
+});
+
+const nftDecreaseSimulation = (tokenId: Hex): SimulationData => ({
+  tokenBalanceChanges: [
+    {
+      address: COLLECTION_MOCK,
+      id: tokenId,
+      difference: '0x1',
+      isDecrease: true,
+      newBalance: '0x0',
+      previousBalance: '0x1',
+      standard:
+        'erc721' as SimulationData['tokenBalanceChanges'][number]['standard'],
+    },
+  ],
+});
+
 const getTokenStandardMock = (standard: string | undefined) =>
   jest.fn().mockResolvedValue(standard);
 
@@ -136,26 +164,6 @@ describe('getApprovalResets', () => {
         nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 0)],
         simulationData: decreaseSimulation(TOKEN_MOCK),
         getTokenStandard: getTokenStandardMock('ERC20'),
-      });
-
-      expect(resets).toStrictEqual([]);
-    });
-
-    it('does not reset an ERC-721 approve, even with amount 0', async () => {
-      const resets = await getApprovalResets({
-        nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 0)],
-        simulationData: decreaseSimulation(TOKEN_MOCK),
-        getTokenStandard: getTokenStandardMock('ERC721'),
-      });
-
-      expect(resets).toStrictEqual([]);
-    });
-
-    it('does not reset an ERC-721 single-token approve', async () => {
-      const resets = await getApprovalResets({
-        nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 1)],
-        simulationData: decreaseSimulation(TOKEN_MOCK),
-        getTokenStandard: getTokenStandardMock('ERC721'),
       });
 
       expect(resets).toStrictEqual([]);
@@ -239,6 +247,90 @@ describe('getApprovalResets', () => {
       const resets = await getApprovalResets({
         nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 100)],
         getTokenStandard: getTokenStandardMock('ERC20'),
+      });
+
+      expect(resets).toStrictEqual([]);
+    });
+  });
+
+  describe('ERC-721 approve', () => {
+    it('resets the approval of a token that stays when another token from the collection is spent', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 5)],
+        simulationData: nftDecreaseSimulation('0x7'),
+        getTokenStandard: getTokenStandardMock('ERC721'),
+      });
+
+      expect(resets).toStrictEqual([
+        {
+          nestedTransactionIndex: 0,
+          kind: 'erc721',
+          to: COLLECTION_MOCK,
+          data: erc20Interface.encodeFunctionData('approve', [
+            ZERO_ADDRESS_MOCK,
+            5,
+          ]),
+          spender: SPENDER_MOCK,
+          tokenAddress: COLLECTION_MOCK,
+          tokenId: '0x5',
+        },
+      ]);
+    });
+
+    it('does not reset the approval of a token the batch transfers', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 5)],
+        simulationData: nftDecreaseSimulation('0x5'),
+        getTokenStandard: getTokenStandardMock('ERC721'),
+      });
+
+      expect(resets).toStrictEqual([]);
+    });
+
+    it('matches the transferred token ID regardless of hex padding', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 5)],
+        simulationData: nftDecreaseSimulation('0x05'),
+        getTokenStandard: getTokenStandardMock('ERC721'),
+      });
+
+      expect(resets).toStrictEqual([]);
+    });
+
+    it('resets the approval of token ID 0', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 0)],
+        simulationData: nftDecreaseSimulation('0x7'),
+        getTokenStandard: getTokenStandardMock('ERC721'),
+      });
+
+      expect(resets).toStrictEqual([
+        expect.objectContaining({
+          kind: 'erc721',
+          tokenId: '0x0',
+          data: erc20Interface.encodeFunctionData('approve', [
+            ZERO_ADDRESS_MOCK,
+            0,
+          ]),
+        }),
+      ]);
+    });
+
+    it('does not reset an approval to the zero address', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(ZERO_ADDRESS_MOCK, 5)],
+        simulationData: nftDecreaseSimulation('0x7'),
+        getTokenStandard: getTokenStandardMock('ERC721'),
+      });
+
+      expect(resets).toStrictEqual([]);
+    });
+
+    it('does not reset when the collection is not spent', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 5)],
+        simulationData: decreaseSimulation(TOKEN_MOCK),
+        getTokenStandard: getTokenStandardMock('ERC721'),
       });
 
       expect(resets).toStrictEqual([]);

@@ -2,14 +2,18 @@ import type {
   NestedTransactionMetadata,
   SimulationData,
 } from '@metamask/transaction-controller';
-import { Hex, createProjectLogger } from '@metamask/utils';
+import { Hex, add0x, createProjectLogger } from '@metamask/utils';
 import { Interface } from '@ethersproject/abi';
 import type { BigNumber } from 'bignumber.js';
 import { parseApprovalTransactionData } from '../transaction.utils';
 
 const ERC20_STANDARD = 'erc20';
+const ERC721_STANDARD = 'erc721';
 
-const SIGNATURE_ERC20_APPROVE = 'function approve(address,uint256)';
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+// Shared by ERC-20 `approve(spender, amount)` and ERC-721 `approve(to, tokenId)`.
+const SIGNATURE_APPROVE = 'function approve(address,uint256)';
 const SIGNATURE_PERMIT2_APPROVE =
   'function approve(address,address,uint160,uint48)';
 const SIGNATURE_SET_APPROVAL_FOR_ALL =
@@ -17,7 +21,7 @@ const SIGNATURE_SET_APPROVAL_FOR_ALL =
 
 const log = createProjectLogger('revoke-approvals');
 
-const erc20Interface = new Interface([SIGNATURE_ERC20_APPROVE]);
+const approveInterface = new Interface([SIGNATURE_APPROVE]);
 const permit2Interface = new Interface([SIGNATURE_PERMIT2_APPROVE]);
 const setApprovalForAllInterface = new Interface([
   SIGNATURE_SET_APPROVAL_FOR_ALL,
@@ -32,7 +36,7 @@ export type ApprovalReset = {
   nestedTransactionIndex: number;
 
   /** Kind of approval being reset. */
-  kind: 'erc20' | 'permit2' | 'approvalForAll';
+  kind: 'erc20' | 'erc721' | 'permit2' | 'approvalForAll';
 
   /** Contract to call for the reset, the same contract as the grant. */
   to: Hex;
@@ -45,6 +49,9 @@ export type ApprovalReset = {
 
   /** Token whose approval is reset. */
   tokenAddress: Hex;
+
+  /** ID of the ERC-721 token whose approval is reset. */
+  tokenId?: Hex;
 };
 
 /**
@@ -63,8 +70,10 @@ export function isRevokeApprovalsEnabled(): boolean {
  * spent by the same transaction.
  *
  * Resets are returned in reverse grant order, so the last grant is reset
- * first. ERC-721 single-token approvals are skipped, because `approve` shares
- * its selector with ERC-20 and a zero amount would approve token #0 instead.
+ * first. ERC-20 and ERC-721 share the `approve` selector, so the token
+ * standard decides which reset is built. An ERC-721 approval is only reset
+ * when the approved token stays in the account, because the transfer of the
+ * token already clears it and a reset would then revert the batch.
  *
  * @param args - The arguments object.
  * @param args.nestedTransactions - The nested calls of the batch.
@@ -148,22 +157,36 @@ async function getApprovalReset({
   }
 
   if (name === 'approve') {
-    if (!isPositive(amountOrTokenId) || !isSpent(to, simulationData)) {
+    if (!isSpent(to, simulationData)) {
       return undefined;
     }
 
     const standard = await lookupTokenStandard(getTokenStandard, to);
 
+    if (standard === ERC721_STANDARD) {
+      return getErc721ApprovalReset({
+        nestedTransactionIndex,
+        simulationData,
+        spender,
+        to,
+        tokenId: amountOrTokenId,
+      });
+    }
+
     if (standard !== ERC20_STANDARD) {
-      log('Skipping approve reset - token is not ERC-20', {
+      log('Skipping approve reset - unsupported token standard', {
         standard,
         to,
       });
       return undefined;
     }
 
+    if (!isPositive(amountOrTokenId)) {
+      return undefined;
+    }
+
     return {
-      data: erc20Interface.encodeFunctionData('approve', [spender, 0]) as Hex,
+      data: approveInterface.encodeFunctionData('approve', [spender, 0]) as Hex,
       kind: 'erc20',
       nestedTransactionIndex,
       spender,
@@ -189,6 +212,45 @@ async function getApprovalReset({
   return undefined;
 }
 
+function getErc721ApprovalReset({
+  nestedTransactionIndex,
+  simulationData,
+  spender,
+  to,
+  tokenId,
+}: {
+  nestedTransactionIndex: number;
+  simulationData?: SimulationData;
+  spender: Hex;
+  to: Hex;
+  tokenId?: BigNumber;
+}): ApprovalReset | undefined {
+  if (!tokenId || spender.toLowerCase() === ZERO_ADDRESS) {
+    return undefined;
+  }
+
+  const tokenIdHex = add0x(tokenId.toString(16));
+
+  // Transferring the token clears its approval, and a reset would revert
+  // because the account no longer owns it.
+  if (isTokenIdSpent(to, tokenIdHex, simulationData)) {
+    return undefined;
+  }
+
+  return {
+    data: approveInterface.encodeFunctionData('approve', [
+      ZERO_ADDRESS,
+      tokenIdHex,
+    ]) as Hex,
+    kind: 'erc721',
+    nestedTransactionIndex,
+    spender,
+    to,
+    tokenAddress: to,
+    tokenId: tokenIdHex,
+  };
+}
+
 function isPositive(amount: BigNumber | undefined): boolean {
   return amount?.gt(0) ?? false;
 }
@@ -199,6 +261,23 @@ function isSpent(token: string, simulationData?: SimulationData): boolean {
   return (simulationData?.tokenBalanceChanges ?? []).some(
     ({ address, isDecrease }) =>
       isDecrease && address.toLowerCase() === normalized,
+  );
+}
+
+function isTokenIdSpent(
+  token: string,
+  tokenId: Hex,
+  simulationData?: SimulationData,
+): boolean {
+  const normalizedToken = token.toLowerCase();
+  const normalizedId = BigInt(tokenId);
+
+  return (simulationData?.tokenBalanceChanges ?? []).some(
+    ({ address, id, isDecrease }) =>
+      isDecrease &&
+      address.toLowerCase() === normalizedToken &&
+      id !== undefined &&
+      BigInt(id) === normalizedId,
   );
 }
 
