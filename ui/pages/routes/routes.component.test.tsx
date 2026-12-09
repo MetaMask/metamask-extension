@@ -418,6 +418,7 @@ describe('Routes Component', () => {
 });
 
 describe('page routes', () => {
+  // The only components a page may be wrapped in; add a new route wrapper here.
   const WRAPPERS = [RouteMessengerProvider, GlobalMenuRouteTransition];
 
   // Wrappers add context or animation around a page; the page is their child.
