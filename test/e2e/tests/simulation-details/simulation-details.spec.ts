@@ -38,6 +38,7 @@ import {
   SEND_ETH_REQUEST_MOCK,
   SEND_ETH_TRANSACTION_MOCK,
 } from './mock-request-send-eth';
+import { SEND_ETH_WITH_EIP_7708_LOG_REQUEST_MOCK } from './mock-request-send-eth-eip7708-log';
 import { MockRequestResponse } from './types';
 
 async function withFixturesForSimulationDetails(
@@ -94,6 +95,34 @@ describe('Simulation Details', function () {
   it('renders send eth transaction', async function () {
     const mockRequests = async (mockServer: MockttpServer) => {
       await mockRequest(mockServer, SEND_ETH_REQUEST_MOCK);
+    };
+    await withFixturesForSimulationDetails(
+      { title: this.test?.fullTitle(), mockRequests },
+      async ({ driver }) => {
+        await driver.openNewPage(
+          `${DAPP_URL}/request?method=eth_sendTransaction&params=${JSON.stringify([SEND_ETH_TRANSACTION_MOCK])}`,
+        );
+
+        await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
+
+        const transactionConfirmation = new TransactionConfirmation(driver);
+        await transactionConfirmation.expectBalanceChange({
+          isOutgoing: true,
+          index: 0,
+          displayAmount: '- 0.001',
+          assetName: 'ETH',
+        });
+      },
+    );
+  });
+
+  // Skipped until fixed: the EIP-7708 Transfer log of an ETH transfer is
+  // parsed as an ERC-20 transfer, so "Estimated changes" is Unavailable.
+  // https://consensyssoftware.atlassian.net/browse/CONF-2337
+  // eslint-disable-next-line mocha/no-skipped-tests
+  it.skip('renders send eth transaction when the simulation includes an EIP-7708 transfer log', async function () {
+    const mockRequests = async (mockServer: MockttpServer) => {
+      await mockRequest(mockServer, SEND_ETH_WITH_EIP_7708_LOG_REQUEST_MOCK);
     };
     await withFixturesForSimulationDetails(
       { title: this.test?.fullTitle(), mockRequests },

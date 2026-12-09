@@ -69,6 +69,43 @@ const ASSETS_CONTROLLER_ETH_1700 = {
 
 const ETH_USD_PRICE = 1700;
 
+async function mockUpdatedGasFeeEstimates(mockServer: MockttpServer) {
+  await mockServer
+    .forGet(`${GAS_API_BASE_URL}/networks/1337/suggestedGasFees`)
+    .thenCallback(() => {
+      return {
+        json: {
+          low: {
+            suggestedMaxPriorityFeePerGas: '1',
+            suggestedMaxFeePerGas: '40.44436136',
+            minWaitTimeEstimate: 15000,
+            maxWaitTimeEstimate: 30000,
+          },
+          medium: {
+            suggestedMaxPriorityFeePerGas: '1.5',
+            suggestedMaxFeePerGas: '50.80554517',
+            minWaitTimeEstimate: 15000,
+            maxWaitTimeEstimate: 45000,
+          },
+          high: {
+            suggestedMaxPriorityFeePerGas: '2',
+            suggestedMaxFeePerGas: '60.277766977',
+            minWaitTimeEstimate: 15000,
+            maxWaitTimeEstimate: 60000,
+          },
+          estimatedBaseFee: '39.444436136',
+          networkCongestion: 0.30685,
+          latestPriorityFeeRange: ['0.378818859', '6.555563864'],
+          historicalPriorityFeeRange: ['0.1', '248.262969261'],
+          historicalBaseFeeRange: ['14.146999781', '28.825256275'],
+          priorityFeeTrend: 'down',
+          baseFeeTrend: 'up',
+        },
+        statusCode: 200,
+      };
+    });
+}
+
 describe('Send ETH - Max Amount', function () {
   // This test is flaky in FF - so we are skipping it for now
   // eslint-disable-next-line mocha/no-skipped-tests
@@ -211,6 +248,50 @@ describe('Send ETH - Max Amount', function () {
         },
       );
     });
+
+    // Skipped until fixed: after a gas fee estimate update, the advanced modal
+    // clears and disables the gas limit and Save, because the max amount
+    // changed.
+    // https://consensyssoftware.atlassian.net/browse/CONF-2327
+    // eslint-disable-next-line mocha/no-skipped-tests
+    it.skip('keeps the gas limit editable in the advanced modal when gas fee estimates change', async function () {
+      await withFixtures(
+        {
+          fixtures: new FixtureBuilderV2()
+            .withPreferencesController(PREFERENCES_STATE_MOCK)
+            .withAssetsController(ASSETS_CONTROLLER_ETH_1700)
+            .build(),
+          localNodeOptions: { hardfork: 'london' },
+          title: this.test?.fullTitle(),
+          testSpecificMock: async (mockServer: MockttpServer) => {
+            await mockEthPrices(mockServer, ETH_USD_PRICE, [
+              CHAIN_IDS.MAINNET,
+              CHAIN_IDS.LOCALHOST,
+            ]);
+          },
+        },
+        async ({ driver, mockServer }) => {
+          await login(driver);
+
+          await createInternalTransactionWithMaxAmount({ driver });
+          const transactionConfirmation = new TransactionConfirmation(driver);
+          await transactionConfirmation.checkGasFeeFiat('$0.75');
+
+          const gasFeeModal = new GasFeeModal(driver);
+          await transactionConfirmation.openGasFeeModal();
+          await gasFeeModal.checkEstimatesModalIsDisplayed();
+          await gasFeeModal.openAdvancedGasFeeModal();
+          await gasFeeModal.checkAdvancedEIP1559ModalIsDisplayed();
+          await gasFeeModal.checkGasLimitIsEditable();
+
+          await mockUpdatedGasFeeEstimates(mockServer);
+
+          // Long enough for the next gas fee estimate poll to update the max
+          // amount.
+          await gasFeeModal.checkGasLimitIsEditable(20_000);
+        },
+      );
+    });
   });
 
   it('adjusts max amount when gas estimations change', async function () {
@@ -235,40 +316,7 @@ describe('Send ETH - Max Amount', function () {
 
         await createInternalTransactionWithMaxAmount({ driver });
 
-        mockServer
-          .forGet(`${GAS_API_BASE_URL}/networks/1337/suggestedGasFees`)
-          .thenCallback(() => {
-            return {
-              json: {
-                low: {
-                  suggestedMaxPriorityFeePerGas: '1',
-                  suggestedMaxFeePerGas: '40.44436136',
-                  minWaitTimeEstimate: 15000,
-                  maxWaitTimeEstimate: 30000,
-                },
-                medium: {
-                  suggestedMaxPriorityFeePerGas: '1.5',
-                  suggestedMaxFeePerGas: '50.80554517',
-                  minWaitTimeEstimate: 15000,
-                  maxWaitTimeEstimate: 45000,
-                },
-                high: {
-                  suggestedMaxPriorityFeePerGas: '2',
-                  suggestedMaxFeePerGas: '60.277766977',
-                  minWaitTimeEstimate: 15000,
-                  maxWaitTimeEstimate: 60000,
-                },
-                estimatedBaseFee: '39.444436136',
-                networkCongestion: 0.30685,
-                latestPriorityFeeRange: ['0.378818859', '6.555563864'],
-                historicalPriorityFeeRange: ['0.1', '248.262969261'],
-                historicalBaseFeeRange: ['14.146999781', '28.825256275'],
-                priorityFeeTrend: 'down',
-                baseFeeTrend: 'up',
-              },
-              statusCode: 200,
-            };
-          });
+        await mockUpdatedGasFeeEstimates(mockServer);
 
         // verify gas fee changed
         const transactionConfirmation = new TransactionConfirmation(driver);
