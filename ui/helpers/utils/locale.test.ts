@@ -7,65 +7,65 @@ describe('locale helpers', () => {
       {
         name: 'combines English app language with German region',
         appLanguage: 'en',
-        deviceLocales: ['de-DE'],
-        expected: 'en-DE',
-      },
-      {
-        name: 'finds first device locale with region',
-        appLanguage: 'en',
-        deviceLocales: ['en', 'de-DE'],
+        deviceLocale: 'de-DE',
         expected: 'en-DE',
       },
       {
         name: 'uses device locale when language matches',
         appLanguage: 'de',
-        deviceLocales: ['de-CH'],
+        deviceLocale: 'de-CH',
         expected: 'de-CH',
       },
       {
         name: 'maps underscore locale to canonical form with device region',
         appLanguage: 'zh_TW',
-        deviceLocales: ['zh-TW'],
+        deviceLocale: 'zh-TW',
         expected: 'zh-TW',
       },
       {
         name: 'preserves app script with different device region',
         appLanguage: 'zh_TW',
-        deviceLocales: ['zh-CN'],
+        deviceLocale: 'zh-CN',
         expected: 'zh-Hant-CN',
       },
       {
-        name: 'returns app language when no device locales',
-        appLanguage: 'en',
-        deviceLocales: [],
-        expected: 'en',
+        name: 'returns app language when device locale has no region',
+        appLanguage: 'de',
+        deviceLocale: 'en',
+        expected: 'de',
       },
       {
-        name: 'returns en on invalid input',
+        name: 'returns app language when device locale is invalid',
+        appLanguage: 'de',
+        deviceLocale: 'invalid!!!',
+        expected: 'de',
+      },
+      {
+        name: 'returns en when app language is invalid',
         appLanguage: 'invalid!!!',
-        deviceLocales: ['en-US'],
+        deviceLocale: 'en-US',
         expected: 'en',
       },
       {
         name: 'preserves Hans script when region implies different script',
         appLanguage: 'zh_CN',
-        deviceLocales: ['zh-TW'],
+        deviceLocale: 'zh-TW',
         expected: 'zh-Hans-TW',
       },
     ])(
       '$name',
       ({
         appLanguage,
-        deviceLocales,
+        deviceLocale,
         expected,
       }: {
         appLanguage: string;
-        deviceLocales: string[];
+        deviceLocale: string;
         expected: string;
       }) => {
         const result = resolveFormattingLocale({
           appLanguage,
-          deviceLocales,
+          deviceLocale,
         });
         expect(result).toBe(expected);
       },

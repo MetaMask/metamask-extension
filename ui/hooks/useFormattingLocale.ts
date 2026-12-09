@@ -7,13 +7,11 @@ import { useEventListener } from './useEventListener';
 // App language combined with the browser's region, e.g. "en-DE".
 export function useFormattingLocale() {
   const appLanguage = useSelector(getIntlLocale);
-  const [deviceLocales, setDeviceLocales] = useState(() => navigator.languages);
-  useEventListener('languagechange', () =>
-    setDeviceLocales(navigator.languages),
-  );
+  const [deviceLocale, setDeviceLocale] = useState(() => navigator.language);
+  useEventListener('languagechange', () => setDeviceLocale(navigator.language));
 
   return useMemo(
-    () => resolveFormattingLocale({ appLanguage, deviceLocales }),
-    [appLanguage, deviceLocales],
+    () => resolveFormattingLocale({ appLanguage, deviceLocale }),
+    [appLanguage, deviceLocale],
   );
 }

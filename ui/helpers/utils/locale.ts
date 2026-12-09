@@ -1,38 +1,29 @@
 // Combines the app language with the browser's region for number/date formatting.
 export function resolveFormattingLocale({
   appLanguage,
-  deviceLocales,
+  deviceLocale,
 }: {
   appLanguage: string;
-  deviceLocales: readonly string[];
+  deviceLocale: string;
 }) {
   try {
     const appLocale = new Intl.Locale(
       Intl.getCanonicalLocales(appLanguage.replaceAll('_', '-'))[0],
     );
 
-    // Find first device locale with a region
-    let deviceLocale: Intl.Locale | undefined;
-    for (const tag of deviceLocales) {
-      try {
-        const locale = new Intl.Locale(tag);
-        if (locale.region) {
-          deviceLocale = locale;
-          break;
-        }
-      } catch {
-        // Invalid tag, skip
-      }
+    let region: string | undefined;
+    try {
+      region = new Intl.Locale(deviceLocale).region;
+    } catch {
+      // Invalid device locale, use the app language alone
     }
 
-    if (!deviceLocale) {
+    if (!region) {
       return appLocale.toString();
     }
 
     // Apply the device region; minimize keeps only non-default subtags
-    return new Intl.Locale(appLocale.maximize(), {
-      region: deviceLocale.region,
-    })
+    return new Intl.Locale(appLocale.maximize(), { region })
       .minimize()
       .toString();
   } catch {

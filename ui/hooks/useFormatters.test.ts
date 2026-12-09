@@ -9,19 +9,19 @@ jest.mock('react-redux', () => ({
 const mockUseSelector = useSelector as unknown as jest.Mock;
 
 describe('useFormatters', () => {
-  let languagesSpy: jest.SpyInstance;
+  let languageSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    languagesSpy = jest.spyOn(navigator, 'languages', 'get');
+    languageSpy = jest.spyOn(navigator, 'language', 'get');
   });
 
   afterEach(() => {
-    languagesSpy.mockRestore();
+    languageSpy.mockRestore();
   });
 
   it('combines app language with browser region for formatting', () => {
     mockUseSelector.mockReturnValue('en');
-    languagesSpy.mockReturnValue(['de-DE']);
+    languageSpy.mockReturnValue('de-DE');
 
     const { result } = renderHook(() => useFormatters());
 
@@ -35,16 +35,16 @@ describe('useFormatters', () => {
     ).toBe('15 Mar 2024');
   });
 
-  it('updates formatters when browser languages change', () => {
+  it('updates formatters when browser language changes', () => {
     mockUseSelector.mockReturnValue('en');
-    languagesSpy.mockReturnValue(['en-US']);
+    languageSpy.mockReturnValue('en-US');
 
     const { result } = renderHook(() => useFormatters());
 
     expect(result.current.formatNumber(1234.5)).toBe('1,234.5');
 
     act(() => {
-      languagesSpy.mockReturnValue(['de-DE']);
+      languageSpy.mockReturnValue('de-DE');
       window.dispatchEvent(new Event('languagechange'));
     });
 
