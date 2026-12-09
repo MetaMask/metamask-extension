@@ -117,6 +117,11 @@
         "TextEncoder": true
       }
     },
+    "@metamask/transaction-controller>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
     "eth-lattice-keyring>gridplus-sdk>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
@@ -209,7 +214,7 @@
         "TextDecoder": true
       },
       "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/rlp": true,
         "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
         "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
       }
@@ -1317,6 +1322,12 @@
         "@metamask/controller-utils>lodash-es": true
       }
     },
+    "@metamask/eip-5792-middleware>@metamask/bridge-controller": {
+      "packages": {
+        "ethers>@ethersproject/constants": true,
+        "@metamask/keyring-api": true
+      }
+    },
     "@metamask/bridge-status-controller": {
       "globals": {
         "URLSearchParams": true,
@@ -1634,6 +1645,7 @@
         ]
       },
       "packages": {
+        "@metamask/eip-5792-middleware>@metamask/bridge-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/keyring-controller": true,
         "@metamask/rpc-errors": true,
@@ -2513,6 +2525,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/chain-agnostic-permission": true,
         "@metamask/controller-utils": true,
+        "@metamask/eip-5792-middleware": true,
         "@metamask/eth-json-rpc-filters": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
@@ -3417,7 +3430,7 @@
       },
       "packages": {
         "@ethereumjs/tx>@ethereumjs/common": true,
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
         "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
@@ -3428,7 +3441,7 @@
         "@metamask/controller-utils": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/metamask-eth-abis": true,
-        "@metamask/network-controller": true,
+        "@metamask/transaction-controller>@metamask/network-controller": true,
         "@metamask/transaction-controller>@metamask/nonce-tracker": true,
         "@metamask/rpc-errors": true,
         "@metamask/sentinel-api-service": true,
