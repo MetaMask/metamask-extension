@@ -987,16 +987,30 @@ export default class MetamaskController extends EventEmitter {
       return this.getPermittedAccounts(innerOrigin, scope);
     };
 
+    const eip5792Messenger = new Messenger({
+      namespace: 'EIP5792',
+      parent: this.controllerMessenger,
+    });
+    this.controllerMessenger.delegate({
+      messenger: eip5792Messenger,
+      actions: [
+        'AccountsController:getSelectedAccount',
+        'AccountsController:getState',
+        'NetworkController:getNetworkClientById',
+        'NetworkController:getState',
+        'PreferencesController:getState',
+        'SentinelApiService:getNetworks',
+        'TransactionController:getState',
+        'TransactionController:isAtomicBatchSupported',
+      ],
+    });
+
     const getCapabilitiesHooks = () => ({
       getDismissSmartAccountSuggestionEnabled: () =>
         this.preferencesController.state.preferences
           .dismissSmartAccountSuggestionEnabled,
       getIsSmartTransaction: (chainId) =>
         getIsSmartTransaction(this._getMetaMaskState(), chainId),
-      getSmartTransactionsPreferenceEnabled: () =>
-        getSmartTransactionsPreferenceEnabled(this._getMetaMaskState()),
-      getSmartTransactionsEnabled: (chainId) =>
-        getSmartTransactionsEnabled(this._getMetaMaskState(), chainId),
       isRelaySupported,
       getSendBundleSupportedChains,
     });
@@ -1004,14 +1018,14 @@ export default class MetamaskController extends EventEmitter {
     this.getEip5792Capabilities = (address, chainIds) =>
       getCapabilities(
         getCapabilitiesHooks(),
-        this.controllerMessenger,
+        eip5792Messenger,
         address,
         chainIds,
       );
 
     this.sessionCapabilities = createSessionCapabilitiesCache({
       getHooks: getCapabilitiesHooks,
-      messenger: this.controllerMessenger,
+      messenger: eip5792Messenger,
     });
 
     this.eip5792Middleware = createScaffoldMiddleware({
@@ -1072,13 +1086,13 @@ export default class MetamaskController extends EventEmitter {
               isAuxiliaryFundsSupported: (chainId) =>
                 ALLOWED_BRIDGE_CHAIN_IDS.includes(chainId),
             },
-            this.controllerMessenger,
+            eip5792Messenger,
           ),
         });
       }),
       wallet_getCallsStatus: createAsyncMiddleware(async (req, res) =>
         walletGetCallsStatus(req, res, {
-          getCallsStatus: getCallsStatus.bind(null, this.controllerMessenger),
+          getCallsStatus: getCallsStatus.bind(null, eip5792Messenger),
         }),
       ),
     });

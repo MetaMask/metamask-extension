@@ -71,6 +71,7 @@ import {
   getPermittedAccountsForScopesByOrigin,
 } from './controllers/permissions';
 import { forwardRequestToSnap } from './lib/forwardRequestToSnap';
+import { getSentinelApiMessenger } from './lib/transaction/sentinel-api';
 import { trackEvent } from './controllers/analytics';
 import MetaMaskController from './metamask-controller';
 
@@ -381,6 +382,7 @@ jest.mock('../../shared/lib/selectors/smart-transactions', () => {
   );
   return {
     ...actual,
+    getIsSmartTransaction: jest.fn(() => false),
     // Plain implementation avoids Reselect identity-function console warnings when
     // getTransactionMetricsRequest tests call through MetaMaskController.
     getSmartTransactionsPreferenceEnabled: (state) => {
@@ -2372,6 +2374,184 @@ describe('MetaMaskController', () => {
           upgradeContractAddress: null,
         });
         expect(isAtomicBatchSupported).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('getEip5792Capabilities', () => {
+      const setup = ({
+        isAtomicBatchSupported = true,
+        sentinelNetworks = {
+          1: {
+            relayTransactions: true,
+            sendBundle: true,
+            sponsorship: { enabled: true },
+          },
+        },
+        useTransactionSimulations = true,
+      } = {}) => {
+        const account = createMockInternalAccount({
+          address: TEST_ADDRESS,
+          type: EthAccountType.Eoa,
+        });
+
+        mockRootMessengerAction(
+          metamaskController.controllerMessenger,
+          'AccountsController:getState',
+        ).mockReturnValue({
+          internalAccounts: {
+            accounts: { [account.id]: account },
+            selectedAccount: account.id,
+          },
+        });
+
+        mockRootMessengerAction(
+          metamaskController.controllerMessenger,
+          'PreferencesController:getState',
+        ).mockReturnValue({
+          useTransactionSimulations,
+        });
+
+        const isAtomicBatchSupportedMock = mockRootMessengerAction(
+          metamaskController.controllerMessenger,
+          'TransactionController:isAtomicBatchSupported',
+        ).mockResolvedValue([
+          {
+            chainId: MAINNET_CHAIN_ID,
+            isSupported: isAtomicBatchSupported,
+          },
+        ]);
+
+        const getNetworksMock = mockRootMessengerAction(
+          metamaskController.controllerMessenger,
+          'SentinelApiService:getNetworks',
+        ).mockResolvedValue(sentinelNetworks);
+
+        const sentinelCallSpy = jest
+          .spyOn(getSentinelApiMessenger(), 'call')
+          .mockImplementation(async (action) => {
+            if (action === 'SentinelApiService:getNetwork') {
+              return sentinelNetworks[1];
+            }
+            return sentinelNetworks;
+          });
+
+        return {
+          cleanup: () => sentinelCallSpy.mockRestore(),
+          getNetworksMock,
+          isAtomicBatchSupportedMock,
+        };
+      };
+
+      it('delegates SentinelApiService:getNetworks and TransactionController:isAtomicBatchSupported to resolve gasSponsorship', async () => {
+        const { cleanup, getNetworksMock, isAtomicBatchSupportedMock } =
+          setup();
+
+        try {
+          const capabilities = await metamaskController.getEip5792Capabilities(
+            TEST_ADDRESS,
+            [MAINNET_CHAIN_ID],
+          );
+
+          expect(isAtomicBatchSupportedMock).toHaveBeenCalledWith({
+            address: TEST_ADDRESS,
+            chainIds: [MAINNET_CHAIN_ID],
+          });
+          expect(getNetworksMock).toHaveBeenCalledTimes(1);
+          expect(capabilities).toStrictEqual({
+            [MAINNET_CHAIN_ID]: {
+              alternateGasFees: { supported: true },
+              atomic: { status: 'supported' },
+              auxiliaryFunds: { supported: true },
+              gasSponsorship: { supported: true },
+            },
+          });
+        } finally {
+          cleanup();
+        }
+      });
+
+      it('omits gasSponsorship when Sentinel sponsorship is disabled', async () => {
+        const { cleanup } = setup({
+          sentinelNetworks: {
+            1: {
+              relayTransactions: true,
+              sendBundle: true,
+              sponsorship: { enabled: false },
+            },
+          },
+        });
+
+        try {
+          const capabilities = await metamaskController.getEip5792Capabilities(
+            TEST_ADDRESS,
+            [MAINNET_CHAIN_ID],
+          );
+
+          expect(capabilities[MAINNET_CHAIN_ID]).not.toHaveProperty(
+            'gasSponsorship',
+          );
+          expect(capabilities[MAINNET_CHAIN_ID]).toStrictEqual({
+            alternateGasFees: { supported: true },
+            atomic: { status: 'supported' },
+            auxiliaryFunds: { supported: true },
+          });
+        } finally {
+          cleanup();
+        }
+      });
+
+      it('skips SentinelApiService:getNetworks when simulations are disabled', async () => {
+        const { cleanup, getNetworksMock } = setup({
+          useTransactionSimulations: false,
+        });
+
+        try {
+          const capabilities = await metamaskController.getEip5792Capabilities(
+            TEST_ADDRESS,
+            [MAINNET_CHAIN_ID],
+          );
+
+          expect(getNetworksMock).not.toHaveBeenCalled();
+          expect(capabilities[MAINNET_CHAIN_ID]).toStrictEqual({
+            atomic: { status: 'supported' },
+            auxiliaryFunds: { supported: true },
+          });
+        } finally {
+          cleanup();
+        }
+      });
+
+      it('hydrates sessionCapabilities through the delegated eip5792 messenger', async () => {
+        const { cleanup, getNetworksMock } = setup();
+
+        try {
+          const initial =
+            await metamaskController.sessionCapabilities.getCapabilities({
+              address: TEST_ADDRESS,
+              chainIds: [MAINNET_CHAIN_ID],
+            });
+          expect(initial).toStrictEqual({});
+
+          await flushPromises();
+
+          const cached =
+            await metamaskController.sessionCapabilities.getCapabilities({
+              address: TEST_ADDRESS,
+              chainIds: [MAINNET_CHAIN_ID],
+            });
+
+          expect(getNetworksMock).toHaveBeenCalledTimes(1);
+          expect(cached).toStrictEqual({
+            [MAINNET_CHAIN_ID]: {
+              alternateGasFees: { supported: true },
+              atomic: { status: 'supported' },
+              auxiliaryFunds: { supported: true },
+              gasSponsorship: { supported: true },
+            },
+          });
+        } finally {
+          cleanup();
+        }
       });
     });
 
