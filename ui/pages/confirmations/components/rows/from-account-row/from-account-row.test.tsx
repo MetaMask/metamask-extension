@@ -182,12 +182,12 @@ describe('FromAccountRow', () => {
     replaceAccountInNestedTransactionsMock.mockResolvedValue(undefined);
   });
 
-  it('renders the from account row with the wallet label and account name', () => {
+  it('renders the from account row with the direction label and account name', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
     expect(screen.getByTestId('from-account-row')).toBeInTheDocument();
-    expect(screen.getByText('From Wallet 1')).toBeInTheDocument();
+    expect(screen.getByText('From')).toBeInTheDocument();
     expect(screen.getByTestId('from-account-name')).toHaveTextContent(
       'Account 1',
     );
@@ -206,8 +206,8 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('To Wallet 1')).toBeInTheDocument();
-    expect(screen.queryByText('From Wallet 1')).not.toBeInTheDocument();
+    expect(screen.getByText('To')).toBeInTheDocument();
+    expect(screen.queryByText('From')).not.toBeInTheDocument();
   });
 
   it('renders the "To" label for a money account withdraw nested in a batch', () => {
@@ -226,7 +226,7 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('To Wallet 1')).toBeInTheDocument();
+    expect(screen.getByText('To')).toBeInTheDocument();
   });
 
   it('renders the "From" label for a money account deposit, which the selected account funds', () => {
@@ -242,28 +242,8 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('From Wallet 1')).toBeInTheDocument();
-    expect(screen.queryByText('To Wallet 1')).not.toBeInTheDocument();
-  });
-
-  it('falls back to the bare direction label when there is no wallet subtitle', () => {
-    useDisplayNameMock.mockReturnValue({
-      name: 'Account 1',
-      subtitle: undefined,
-    } as never);
-    useConfirmContextMock.mockReturnValue({
-      currentConfirmation: {
-        id: TX_ID_MOCK,
-        chainId: CHAIN_ID_MOCK,
-        type: TransactionType.moneyAccountWithdraw,
-        txParams: { from: FROM_ADDRESS_MOCK },
-      },
-    } as never);
-
-    const store = createStore();
-    renderWithProvider(<FromAccountRow />, store);
-
-    expect(screen.getByText('To')).toBeInTheDocument();
+    expect(screen.getByText('From')).toBeInTheDocument();
+    expect(screen.queryByText('To')).not.toBeInTheDocument();
   });
 
   it('titles the account modal "Select recipient" for a money account withdraw', () => {
@@ -336,7 +316,7 @@ describe('FromAccountRow', () => {
     const store = createStore({ accountOverride: OTHER_ACCOUNT_ID_MOCK });
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('From Wallet 2')).toBeInTheDocument();
+    expect(screen.getByText('From')).toBeInTheDocument();
     expect(screen.getByTestId('from-account-name')).toHaveTextContent(
       'Account 2',
     );
