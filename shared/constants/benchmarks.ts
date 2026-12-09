@@ -111,6 +111,8 @@ export type BenchmarkResults = {
   p95: StatisticalResult;
   trimmedCount?: StatisticalResult;
   outliers?: StatisticalResult;
+  /** Per-metric count of page loads that gave no finite value */
+  missingCount?: StatisticalResult;
   webVitals?: WebVitalsSummary;
 };
 
