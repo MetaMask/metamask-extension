@@ -60,7 +60,7 @@ const FILE_SOURCES: {
   },
   {
     key: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
-    file: 'ui/selectors/balance-breakdown.ts',
+    file: 'ui/selectors/multichain/feature-flags.ts',
     exportName: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
   },
   {
