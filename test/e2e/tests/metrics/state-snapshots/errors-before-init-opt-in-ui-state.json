@@ -287,7 +287,6 @@
       "accountSourceBackfillEnqueued": false,
       "initialDelayEndTimestamp": "number",
       "initialEnqueueCompleted": "boolean",
-      "profileMetricsSyncStatus": "string",
       "proofBackfillEnqueued": "boolean",
       "reportedAccounts": "object",
       "syncQueue": "object"

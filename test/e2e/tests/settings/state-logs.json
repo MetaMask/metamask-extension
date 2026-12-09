@@ -1004,6 +1004,7 @@
       "ordersSortField": "string",
       "ordersSortDirection": "string"
     },
+    "profileMetricsSyncStatus": "string",
     "proofBackfillEnqueued": "boolean",
     "providerAutoSelected": "boolean",
     "providers": {
