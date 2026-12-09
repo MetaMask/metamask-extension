@@ -14,6 +14,7 @@ export const LARGE_BLOCK_GAS_LIMIT = 200_000_000;
 // EIP-7954 code size limits.
 export const PRE_AMSTERDAM_MAX_CODE_SIZE = 24_576;
 export const MAX_CODE_SIZE = 65_536;
+export const MAX_INIT_CODE_SIZE = 131_072;
 
 // Above the pre-Amsterdam code size limit, with initcode below the
 // pre-Amsterdam initcode limit of 49,152 bytes.

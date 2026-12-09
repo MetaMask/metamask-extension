@@ -19,6 +19,7 @@ import {
   LARGE_BLOCK_GAS_LIMIT,
   LARGE_CODE_SIZE,
   MAX_CODE_SIZE,
+  MAX_INIT_CODE_SIZE,
   PRE_AMSTERDAM_MAX_CODE_SIZE,
 } from './helpers';
 
@@ -91,10 +92,10 @@ describe('EIP-7954 maximum contract size', function (this: Suite) {
       );
     });
 
-    // The wallet rejects initcode above the pre-Amsterdam limit of 49,152
-    // bytes when signing, so the confirmation fails with "Failed to sign
-    // transaction".
-    // TODO: add the bug ticket link.
+    // Skipped until fixed: the wallet rejects initcode above the pre-Amsterdam
+    // limit of 49,152 bytes when signing, so the confirmation fails with
+    // "Failed to sign transaction".
+    // https://consensyssoftware.atlassian.net/browse/CONF-2378
     // eslint-disable-next-line mocha/no-skipped-tests
     it.skip('deploys a contract at the 64 KiB maximum', async function () {
       await withFixtures(
@@ -123,6 +124,66 @@ describe('EIP-7954 maximum contract size', function (this: Suite) {
           await testDapp.openTestDappPage();
           await driver.executeScript(
             getSendTransactionScript({ data: getInitCode(runtimeCode) }),
+          );
+          await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
+
+          const transactionConfirmation = new TransactionConfirmation(driver);
+          await transactionConfirmation.checkPageIsLoaded();
+          await transactionConfirmation.clickFooterButton({
+            button: 'confirm',
+          });
+
+          await driver.switchToWindowWithTitle(
+            WINDOW_TITLES.ExtensionInFullScreenView,
+          );
+          const activityTab = new ActivityTab(driver);
+          await activityTab.goToActivityList();
+          await activityTab.checkConfirmedTxNumberDisplayedInActivity(1);
+
+          await checkContractDeployed(localNodes[0], runtimeCode);
+        },
+      );
+    });
+
+    // Skipped until fixed: the wallet rejects requests with more than about
+    // 100 KB of initcode with "Request too large" before any confirmation.
+    // https://consensyssoftware.atlassian.net/browse/CONF-2380
+    // Once that is fixed, signing still fails because of CONF-2378.
+    // https://consensyssoftware.atlassian.net/browse/CONF-2378
+    // eslint-disable-next-line mocha/no-skipped-tests
+    it.skip('deploys a contract with initcode at the 128 KiB maximum', async function () {
+      await withFixtures(
+        {
+          dappOptions: { numberOfTestDapps: 1 },
+          fixtures: new FixtureBuilderV2()
+            .withPermissionControllerConnectedToTestDapp()
+            .build(),
+          localNodeOptions: {
+            gasLimit: LARGE_BLOCK_GAS_LIMIT,
+            hardfork: 'Amsterdam',
+          },
+          title: this.test?.fullTitle(),
+        },
+        async ({
+          driver,
+          localNodes,
+        }: {
+          driver: Driver;
+          localNodes: Anvil[];
+        }) => {
+          const runtimeCode = getRuntimeCode(MAX_CODE_SIZE);
+          const initCode = getInitCode(runtimeCode);
+          // Unexecuted padding after the code, which the initcode does not
+          // copy, fills the initcode up to the maximum.
+          const paddedInitCode: Hex = `${initCode}${'00'.repeat(
+            MAX_INIT_CODE_SIZE - (initCode.length - 2) / 2,
+          )}`;
+          await login(driver);
+
+          const testDapp = new TestDapp(driver);
+          await testDapp.openTestDappPage();
+          await driver.executeScript(
+            getSendTransactionScript({ data: paddedInitCode }),
           );
           await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
