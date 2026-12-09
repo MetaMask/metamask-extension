@@ -2657,7 +2657,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "fast-json-stable-stringify": true,
-        "uuid": true
+        "@metamask/polling-controller>uuid": true
       }
     },
     "@metamask/post-message-stream": {
@@ -7571,6 +7571,12 @@
       }
     },
     "@metamask/perps-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/polling-controller>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true

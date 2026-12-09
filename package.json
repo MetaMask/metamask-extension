@@ -897,5 +897,15 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/assets-controllers": {
+      "type": "non-breaking",
+      "previewVersion": "113.3.6-preview-c012a59e4"
+    },
+    "@metamask/bridge-controller": {
+      "type": "breaking",
+      "previewVersion": "84.0.1-preview-c012a59e4"
+    }
   }
 }
