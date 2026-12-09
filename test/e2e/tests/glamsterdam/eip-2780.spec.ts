@@ -20,23 +20,21 @@ import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import { Anvil } from '../../seeder/anvil';
 import { Driver } from '../../webdriver/driver';
 import { waitForMinedTransactionByNonce } from '../confirmations/helpers/anvil-transaction';
+import {
+  FIRST_TRANSACTION,
+  waitForUnapprovedTransactionGasLimit,
+} from './helpers';
 
 // EIP-2780 (Amsterdam) gas for a plain ETH transfer.
 const NEW_ACCOUNT_TRANSFER_GAS = 204_600n;
 const SELF_TRANSFER_GAS = 12_000n;
 const TRANSFER_GAS = 21_000n;
-const BELOW_TRANSFER_GAS = 15_000n;
 
-// 0.5 ETH and 0.0001 ETH.
-const LARGE_AMOUNT_WEI: Hex = '0x6f05b59d3b20000';
+// 0.0001 ETH.
 const SMALL_AMOUNT_WEI: Hex = '0x5af3107a4000';
 
 // Never funded or used on the local node.
 const NEW_ADDRESS: Hex = '0x9F20e9C1468233d09F3834b85B0ca99BFFB168f3';
-
-// Each test starts from a fresh node, so its send is the account's first
-// transaction.
-const FIRST_TRANSACTION = { from: DEFAULT_FIXTURE_ACCOUNT, nonce: 0 };
 
 describe('EIP-2780 transfer gas', function (this: Suite) {
   describe('on an Amsterdam network', function () {
@@ -44,6 +42,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
       await withFixtures(
         {
           fixtures: new FixtureBuilderV2().build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({
@@ -90,6 +89,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
       await withFixtures(
         {
           fixtures: new FixtureBuilderV2().build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({
@@ -138,6 +138,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
           fixtures: new FixtureBuilderV2()
             .withPermissionControllerConnectedToTestDapp()
             .build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({
@@ -188,6 +189,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
       await withFixtures(
         {
           fixtures: new FixtureBuilderV2().build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({
@@ -241,6 +243,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
       await withFixtures(
         {
           fixtures: new FixtureBuilderV2().build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({
@@ -265,6 +268,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
             priorityFee: '1',
             gasLimit: TRANSFER_GAS.toString(),
           });
+          await waitForUnapprovedTransactionGasLimit(driver, TRANSFER_GAS);
           await transactionConfirmation.clickFooterButton({
             button: 'confirm',
             waitUntil: 'disappear',
@@ -299,6 +303,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
           fixtures: new FixtureBuilderV2()
             .withPermissionControllerConnectedToTestDapp()
             .build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({ driver }: { driver: Driver }) => {
@@ -328,6 +333,7 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
       await withFixtures(
         {
           fixtures: new FixtureBuilderV2().build(),
+          localNodeOptions: { hardfork: 'Amsterdam' },
           title: this.test?.fullTitle(),
         },
         async ({ driver }: { driver: Driver }) => {
@@ -348,80 +354,6 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
           });
 
           await transactionConfirmation.checkNetworkFeeAlertIsDisplayed();
-        },
-      );
-    });
-
-    // Skipped until fixed: Activity shows a transaction that failed before
-    // broadcast in place of a later transaction with the same nonce that
-    // failed on chain.
-    // https://consensyssoftware.atlassian.net/browse/CEUX-1498
-    // eslint-disable-next-line mocha/no-skipped-tests
-    it.skip('lists both dapp sends when one fails before broadcast and the next, with the same nonce, fails on chain', async function () {
-      await withFixtures(
-        {
-          dappOptions: { numberOfTestDapps: 1 },
-          fixtures: new FixtureBuilderV2()
-            .withPermissionControllerConnectedToTestDapp()
-            .build(),
-          title: this.test?.fullTitle(),
-        },
-        async ({
-          driver,
-          localNodes,
-        }: {
-          driver: Driver;
-          localNodes: Anvil[];
-        }) => {
-          await login(driver);
-          const transactionConfirmation = new TransactionConfirmation(driver);
-          const activityTab = new ActivityTab(driver);
-
-          // The node rejects this one: 15,000 gas is below the 21,000 needed.
-          await createDappTransaction(driver, {
-            gas: bigIntToHex(BELOW_TRANSFER_GAS),
-            maxFeePerGas: undefined,
-            maxPriorityFeePerGas: undefined,
-            to: ACCOUNT_2,
-            value: LARGE_AMOUNT_WEI,
-          });
-          await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
-          await transactionConfirmation.checkPageIsLoaded();
-          await transactionConfirmation.clickFooterButton({
-            button: 'confirm',
-          });
-          await driver.switchToWindowWithTitle(
-            WINDOW_TITLES.ExtensionInFullScreenView,
-          );
-          await activityTab.goToActivityList();
-          await activityTab.checkFailedTxNumberDisplayedInActivity(1);
-
-          await createDappTransaction(driver, {
-            gas: bigIntToHex(TRANSFER_GAS),
-            maxFeePerGas: undefined,
-            maxPriorityFeePerGas: undefined,
-            to: NEW_ADDRESS,
-            value: SMALL_AMOUNT_WEI,
-          });
-          await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
-          await transactionConfirmation.checkPageIsLoaded();
-          await transactionConfirmation.clickFooterButton({
-            button: 'confirm',
-          });
-          await driver.switchToWindowWithTitle(
-            WINDOW_TITLES.ExtensionInFullScreenView,
-          );
-
-          const { tx, receipt } = await waitForMinedTransactionByNonce(
-            localNodes[0],
-            FIRST_TRANSACTION,
-          );
-          assert.strictEqual(tx.to?.toLowerCase(), NEW_ADDRESS.toLowerCase());
-          assert.strictEqual(receipt.status, 'reverted');
-
-          await activityTab.checkFailedTxNumberDisplayedInActivity(2);
-          await activityTab.checkTxAmountInActivity('-0.0001 ETH', 1);
-          await activityTab.checkTxAmountInActivity('-0.5 ETH', 2);
         },
       );
     });
