@@ -32,7 +32,7 @@ import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
 import { RouteMessengerProvider } from '../../contexts/route-messenger';
 import { eagerRouteBrand, mmLazyBrand } from '../../helpers/utils/mm-lazy';
-import { contactsRoutes } from '../contacts';
+import { contactsRoutes } from '../contacts/contacts-router';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 import { ROUTE_PAGES } from './routes.component';
 import Routes, {

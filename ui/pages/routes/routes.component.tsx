@@ -140,7 +140,7 @@ import { useBasicFunctionalityConsolidation } from '../../hooks/useBasicFunction
 import { LegacyLayout } from '../../layouts/legacy-layout';
 import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import { RequireOnboarded } from '../../layouts/require-onboarded';
-import { contactsRoutes } from '../contacts';
+import { contactsRoutes } from '../contacts/contacts-router';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
 import { getCurrencyRateControllerCurrentCurrency } from '../../../shared/lib/selectors/assets-migration';
 import { Toaster } from '../../components/ui/toast/toast';
