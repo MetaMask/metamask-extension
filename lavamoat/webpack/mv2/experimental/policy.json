@@ -1720,7 +1720,7 @@
         "tweetnacl": true
       }
     },
-    "@metamask/eth-simple-keyring": {
+    "@metamask/keyring-controller>@metamask/eth-simple-keyring": {
       "globals": {
         "Buffer.concat": true,
         "Buffer.from": true
@@ -1738,7 +1738,7 @@
         "@metamask/keyring-sdk": true,
         "@metamask/utils": true,
         "buffer": true,
-        "@metamask/eth-simple-keyring>ethereum-cryptography": true,
+        "@metamask/keyring-controller>@metamask/eth-simple-keyring>ethereum-cryptography": true,
         "crypto-browserify>randombytes": true
       }
     },
@@ -2036,7 +2036,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/eth-hd-keyring": true,
         "@metamask/eth-sig-util": true,
-        "@metamask/eth-simple-keyring": true,
+        "@metamask/keyring-controller>@metamask/eth-simple-keyring": true,
         "@metamask/keyring-sdk": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
@@ -3749,7 +3749,7 @@
         "crypto": true
       }
     },
-    "@metamask/eth-simple-keyring>ethereum-cryptography>@noble/hashes": {
+    "@metamask/keyring-controller>@metamask/eth-simple-keyring>ethereum-cryptography>@noble/hashes": {
       "globals": {
         "TextEncoder": true
       }
@@ -5272,14 +5272,14 @@
         "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/hashes": true
       }
     },
-    "@metamask/eth-simple-keyring>ethereum-cryptography": {
+    "@metamask/keyring-controller>@metamask/eth-simple-keyring>ethereum-cryptography": {
       "globals": {
         "TextDecoder": true,
         "crypto": true,
         "module": true
       },
       "packages": {
-        "@metamask/eth-simple-keyring>ethereum-cryptography>@noble/hashes": true
+        "@metamask/keyring-controller>@metamask/eth-simple-keyring>ethereum-cryptography>@noble/hashes": true
       }
     },
     "@metamask/keyring-sdk>ethereum-cryptography": {
