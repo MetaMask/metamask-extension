@@ -14,6 +14,8 @@ import {
   toAccountWalletId,
 } from '@metamask/account-api';
 import { KeyringTypes } from '@metamask/keyring-controller';
+import { EthAccountType } from '@metamask/keyring-api';
+import type { Asset } from '@metamask/assets-controllers';
 import {
   MetaMetricsAccountHiddenLocation,
   MetaMetricsAccountRemovedLocation,
@@ -22,6 +24,9 @@ import {
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
 import { AccountTreeWallets } from '../../../selectors/multichain-accounts/account-tree.types';
+import * as accountTreeSelectors from '../../../selectors/multichain-accounts/account-tree';
+import * as assetsSelectors from '../../../selectors/assets';
+import * as marketStats from '../../../hooks/assets/market-stats';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../store/store';
 import mockDefaultState from '../../../../test/data/mock-state.json';
@@ -163,6 +168,11 @@ jest.mock('../../../store/actions', () => {
         await Promise.resolve();
       };
     }),
+    forgetDevice: jest.fn().mockImplementation(() => {
+      return async function () {
+        await Promise.resolve();
+      };
+    }),
   };
 });
 
@@ -207,6 +217,12 @@ const mockSetAccountGroupPinned = jest.requireMock(
 const mockRemoveAccount = jest.requireMock(
   '../../../store/actions',
 ).removeAccount;
+
+const mockForgetDevice = jest.requireMock(
+  '../../../store/actions',
+).forgetDevice;
+
+const walletRemoveButtonTestId = 'multichain-account-tree-wallet-remove-button';
 
 const popoverOpenSelector = '.mm-popover--open';
 const menuButtonSelector = '.multichain-account-cell-popover-menu-button';
@@ -451,6 +467,100 @@ describe('MultichainAccountList', () => {
     // would read as "your funds are gone", so nothing is rendered instead.
     expect(screen.queryAllByTestId('balance-display')).toHaveLength(0);
     expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
+  });
+
+  it('updates the account balance with the streamed price', () => {
+    const assetId = 'eip155:1/slip44:60';
+    const asset: Asset = {
+      accountType: EthAccountType.Eoa,
+      accountId: 'account-1',
+      assetId: '0x0000000000000000000000000000000000000000',
+      balance: '1',
+      rawBalance: '0x0de0b6b3a7640000',
+      fiat: { balance: 38.02, currency: 'usd', conversionRate: 38.02 },
+      isNative: true,
+      chainId: '0x1',
+      image: '',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      address: '0x0000000000000000000000000000000000000000',
+      decimals: 18,
+    };
+    const balanceSpy = jest
+      .spyOn(assetsSelectors, 'selectBalanceForAllWallets')
+      .mockReturnValue({
+        wallets: {
+          [walletOneId]: {
+            walletId: walletOneId,
+            totalBalanceInUserCurrency: 38.02,
+            userCurrency: 'usd',
+            groups: {
+              [walletOneGroupId]: {
+                walletId: walletOneId,
+                groupId: walletOneGroupId,
+                totalBalanceInUserCurrency: 38.02,
+                userCurrency: 'usd',
+              },
+            },
+          },
+        },
+        totalBalanceInUserCurrency: 38.02,
+        userCurrency: 'usd',
+      });
+    const allAssetsByGroup: ReturnType<
+      typeof assetsSelectors.getAssetsByAllAccountGroups
+    > = {
+      [walletOneGroupId]: { '0x1': [asset] },
+    };
+    const allAssetsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsByAllAccountGroups')
+      .mockReturnValue(allAssetsByGroup);
+
+    const selectedGroupAssets: ReturnType<
+      typeof assetsSelectors.getAssetsBySelectedAccountGroup
+    > = {
+      '0x1': [asset],
+    };
+    const selectedAssetsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsBySelectedAccountGroup')
+      .mockReturnValue(selectedGroupAssets);
+
+    const selectedGroupSpy = jest
+      .spyOn(accountTreeSelectors, 'getSelectedAccountGroup')
+      .mockReturnValue(walletOneGroupId);
+
+    const assetsByGroupForLiveTotals: ReturnType<
+      typeof assetsSelectors.getAssetsByAccountGroupForLiveTotals
+    > = {
+      [walletOneGroupId]: { '0x1': [asset] },
+    };
+    const assetsByGroupForLiveTotalsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsByAccountGroupForLiveTotals')
+      .mockReturnValue(assetsByGroupForLiveTotals);
+    const livePricesSpy = jest
+      .spyOn(marketStats, 'useMarketStats')
+      .mockImplementation((select?: unknown) => {
+        const quotes = new Map([[assetId, { price: 38 }]]);
+        if (select && typeof select === 'function') {
+          return select(quotes);
+        }
+        return quotes;
+      });
+
+    try {
+      renderComponent();
+
+      // Polled total is $38.02. The streamed price is $38, so the cell matches
+      // the header total instead of staying on the last poll.
+      expect(screen.getByTestId('balance-display')).toHaveTextContent('$38.00');
+    } finally {
+      balanceSpy.mockRestore();
+      allAssetsSpy.mockRestore();
+      selectedAssetsSpy.mockRestore();
+      selectedGroupSpy.mockRestore();
+      assetsByGroupForLiveTotalsSpy.mockRestore();
+      livePricesSpy.mockRestore();
+    }
   });
 
   it('does not render wallet headers based on prop', () => {
@@ -776,6 +886,41 @@ describe('MultichainAccountList', () => {
       screen.queryByTestId(accountNameInputTestId),
     ).not.toBeInTheDocument();
     expect(mockSetAccountGroupName).not.toHaveBeenCalled();
+  });
+
+  describe('Add account button', () => {
+    it('renders an add account button for hardware wallets', () => {
+      renderComponent({ wallets: mockWalletsWithHardwareKeyring });
+
+      expect(
+        screen.getAllByTestId('add-multichain-account-button'),
+      ).toHaveLength(2);
+      expect(
+        screen.getByTestId('add-hardware-wallet-account-button'),
+      ).toBeInTheDocument();
+    });
+
+    it('does not render an add account button for private key wallets', () => {
+      renderComponent({ wallets: mockWalletsWithPrivateKey });
+
+      expect(
+        screen.queryByTestId('add-hardware-wallet-account-button'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not render add account buttons in search mode', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isInSearchMode: true,
+      });
+
+      expect(
+        screen.queryByTestId('add-multichain-account-button'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('add-hardware-wallet-account-button'),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe('Menu state management', () => {
@@ -2279,6 +2424,181 @@ describe('MultichainAccountList', () => {
       expect(
         screen.queryByTestId('account-delete-confirm-modal'),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Hardware wallet removal', () => {
+    const openRemoveModal = () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+      fireEvent.click(screen.getByTestId(walletRemoveButtonTestId));
+    };
+
+    it('shows a remove button only on the hardware wallet header in edit mode', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      // Two entropy wallets and one hardware wallet are listed.
+      expect(screen.getAllByTestId(walletHeaderTestId)).toHaveLength(3);
+      expect(screen.getAllByTestId(walletRemoveButtonTestId)).toHaveLength(1);
+    });
+
+    it('labels the remove button with the wallet name', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Ledger' }),
+      ).toBeInTheDocument();
+    });
+
+    it('does not show a remove button outside edit mode', () => {
+      renderComponent({ wallets: mockWalletsWithHardwareKeyring });
+
+      expect(
+        screen.queryByTestId(walletRemoveButtonTestId),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not show a remove button for private-key wallets', () => {
+      renderComponent({
+        wallets: mockWalletsWithPrivateKey,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.queryByTestId(walletRemoveButtonTestId),
+      ).not.toBeInTheDocument();
+    });
+
+    const hardwareDevices: [KeyringTypes, string][] = [
+      [KeyringTypes.ledger, 'ledger'],
+      [KeyringTypes.trezor, 'trezor'],
+      [KeyringTypes.oneKey, 'oneKey'],
+      [KeyringTypes.lattice, 'lattice'],
+      [KeyringTypes.qr, 'QR Hardware'],
+    ];
+
+    for (const [keyringType, deviceName] of hardwareDevices) {
+      it(`forgets the ${deviceName} device when removal is confirmed`, () => {
+        renderComponent({
+          wallets: {
+            ...mockWallets,
+            [hardwareWalletId]: {
+              ...mockWalletsWithHardwareKeyring[hardwareWalletId],
+              metadata: {
+                name: 'Hardware',
+                keyring: { type: keyringType },
+              },
+            },
+          } as AccountTreeWallets,
+          isEditMode: true,
+        });
+
+        fireEvent.click(screen.getByTestId(walletRemoveButtonTestId));
+        fireEvent.click(
+          screen.getByTestId('account-delete-confirm-modal-remove-button'),
+        );
+
+        expect(mockForgetDevice).toHaveBeenCalledTimes(1);
+        expect(mockForgetDevice).toHaveBeenCalledWith(deviceName);
+      });
+    }
+
+    it('keeps the wallet header collapsible beside the remove button', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      // The hardware wallet is listed after the two entropy wallets.
+      const [, , hardwareHeader] = screen.getAllByTestId(walletHeaderTestId);
+      fireEvent.click(hardwareHeader);
+
+      expect(
+        screen.queryByTestId(`multichain-account-cell-${hardwareGroupId}`),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId(walletRemoveButtonTestId)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('asks for confirmation before removing the wallet', () => {
+      openRemoveModal();
+
+      expect(
+        screen.getByText(messages.removeWalletConfirmTitle.message),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(messages.removeWalletConfirmDescription.message),
+      ).toBeInTheDocument();
+      expect(mockForgetDevice).not.toHaveBeenCalled();
+    });
+
+    it('forgets the device and tracks it when removal is confirmed', async () => {
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      expect(mockForgetDevice).toHaveBeenCalledTimes(1);
+      expect(mockForgetDevice).toHaveBeenCalledWith('ledger');
+      expect(mockRemoveAccount).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith({
+          name: MetaMetricsEventName.HardwareWalletForgotten,
+          properties: {
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            device_type: 'Ledger',
+          },
+          sensitiveProperties: {},
+        }),
+      );
+    });
+
+    it('does not remove the wallet when the confirmation is cancelled', () => {
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-cancel-button'),
+      );
+
+      expect(mockForgetDevice).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId(`multichain-account-cell-${hardwareGroupId}`),
+      ).toBeInTheDocument();
+    });
+
+    it('reports a failed removal without tracking it', async () => {
+      const removalError = new Error('Forget device failed');
+      mockForgetDevice.mockImplementationOnce(() => async () => {
+        throw removalError;
+      });
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      await waitFor(() =>
+        expect(mockCaptureException).toHaveBeenCalledWith(removalError),
+      );
+      expect(mockTrackEvent).not.toHaveBeenCalled();
     });
   });
 

@@ -31,6 +31,7 @@ import {
 const CHAIN_ID = 1337;
 const CHAIN_ID_HEX = toHex(CHAIN_ID);
 const TOKEN_ADDRESS = '0x581c3C1A2A4EBDE2A0Df29B5cf4c116E42945947';
+const TOKEN_ASSET_ID = `eip155:${CHAIN_ID}/erc20:${TOKEN_ADDRESS}` as const;
 const TOKEN_DECIMALS = 4;
 const SYMBOL = 'TST';
 const TOKEN_NAME = 'Test Standard Token';
@@ -144,12 +145,15 @@ describe('Send ERC20 - Max Balance Validation', function () {
       .withEnabledNetworks({ eip155: { [CHAIN_ID_HEX]: true } })
 
       .withAssetsController({
+        customAssets: {
+          [DEFAULT_FIXTURE_ACCOUNT_ID]: [TOKEN_ASSET_ID],
+        },
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
             [`eip155:${CHAIN_ID}/slip44:1`]: {
               amount: '25',
             },
-            [`eip155:${CHAIN_ID}/erc20:${TOKEN_ADDRESS}`]: {
+            [TOKEN_ASSET_ID]: {
               amount: '10',
             },
           },
@@ -161,7 +165,7 @@ describe('Send ERC20 - Max Balance Validation', function () {
             symbol: 'ETH',
             type: 'native',
           },
-          [`eip155:${CHAIN_ID}/erc20:${TOKEN_ADDRESS}`]: {
+          [TOKEN_ASSET_ID]: {
             aggregators: [],
             decimals: TOKEN_DECIMALS,
             image: undefined,

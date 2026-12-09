@@ -166,15 +166,13 @@ describe('useStartMoneyAccountPlusSubscription', () => {
   });
 
   it.each([true, false])(
-    'refreshes subscriptions when the background reports an existing subscription (refresh ok: %s)',
-    async (refreshSucceeds) => {
+    'flushes state without refetching when the background reports an existing subscription (flush ok: %s)',
+    async (flushSucceeds) => {
       mockStart.mockRejectedValue(
         new Error(SubscriptionControllerErrorMessage.UserAlreadySubscribed),
       );
-      // The first refresh runs before the start; the second runs after the rejection.
-      dispatch.mockResolvedValueOnce([]);
-      if (!refreshSucceeds) {
-        dispatch.mockRejectedValueOnce(new Error('Refresh failed'));
+      if (!flushSucceeds) {
+        mockForceUpdate.mockRejectedValueOnce(new Error('Sync failed'));
       }
       const { result } = renderHook(useStartMoneyAccountPlusSubscription);
       await act(async () => {
@@ -182,6 +180,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
           StartMoneyAccountPlusSubscriptionResult.AlreadySubscribed,
         );
       });
+      expect(dispatch).toHaveBeenCalledTimes(1);
       expect(dispatch).toHaveBeenCalledWith(reloadThunk);
       expect(mockForceUpdate).toHaveBeenCalledWith(dispatch);
       expect(result.current.error).toBeUndefined();
@@ -211,6 +210,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
       );
     });
     expect(mockStart).not.toHaveBeenCalled();
+    expect(mockForceUpdate).not.toHaveBeenCalled();
     expect(result.current.error).toBe(error);
     expect(result.current.isSubmitting).toBe(false);
   });
@@ -224,6 +224,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
       );
     });
     expect(mockStart).not.toHaveBeenCalled();
+    expect(mockForceUpdate).not.toHaveBeenCalled();
   });
 
   it('refreshes before starting and starts when only a canceled Money Plus subscription remains', async () => {
@@ -238,7 +239,7 @@ describe('useStartMoneyAccountPlusSubscription', () => {
     });
     expect(dispatch).toHaveBeenCalledWith(reloadThunk);
     expect(mockStart).toHaveBeenCalledWith(request);
-    expect(mockForceUpdate).toHaveBeenCalledTimes(2);
+    expect(mockForceUpdate).toHaveBeenCalledTimes(1);
   });
 
   it('exposes a start failure and clears the submitting state', async () => {

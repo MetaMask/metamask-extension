@@ -1,9 +1,12 @@
 import React from 'react';
-import { waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import { it } from '@jest/globals';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
-import { PAYMENT_TYPES } from '@metamask/subscription-controller';
+import {
+  PAYMENT_TYPES,
+  PRODUCT_TYPES,
+} from '@metamask/subscription-controller';
 import {
   DEFAULT_ROUTE,
   SETTINGS_ROUTE,
@@ -14,6 +17,8 @@ import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate
 import mockState from '../../../../test/data/mock-state.json';
 import { tEn } from '../../../../test/lib/i18n-helpers';
 import { setPendingRedirectRoute } from '../../../store/actions';
+import * as useSubscriptionHooks from '../../../hooks/subscription/useSubscription';
+import * as useSubscriptionPricingHooks from '../../../hooks/subscription/useSubscriptionPricing';
 import type { TokenWithApprovalAmount } from '../../../hooks/subscription/useSubscriptionPricing';
 import ShieldPlan, { PaymentMethodValue } from './shield-plan';
 
@@ -48,26 +53,86 @@ describe('ShieldPlan', () => {
     jest.restoreAllMocks();
   });
 
+  const createStore = (metamask: Record<string, unknown> = {}) =>
+    configureMockStore([thunk])({
+      ...mockState,
+      metamask: { ...mockState.metamask, ...metamask },
+    });
+
+  const disableShield = () =>
+    jest
+      .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+      .mockReturnValue(false);
+
   it('shows the plan page when Shield is enabled', () => {
-    const mockStore = configureMockStore([])(mockState);
-    const { getByTestId } = renderWithProvider(<ShieldPlan />, mockStore);
+    const { getByTestId } = renderWithProvider(
+      <ShieldPlan />,
+      configureMockStore([])(mockState),
+    );
 
     expect(getByTestId('parent-selector-shield-plan-page')).toBeInTheDocument();
   });
 
+  it('returns to Transaction Shield from shield_settings when Shield is enabled even before subscriptions load', async () => {
+    jest.spyOn(useSubscriptionHooks, 'useUserSubscriptions').mockReturnValue({
+      customerId: undefined,
+      subscriptions: [],
+      trialedProducts: [],
+      lastSubscription: undefined,
+      loading: true,
+      error: undefined,
+    });
+    jest
+      .spyOn(useSubscriptionPricingHooks, 'useSubscriptionPricing')
+      .mockReturnValue({
+        subscriptionPricing: undefined,
+        loading: true,
+        error: undefined,
+      });
+    jest.spyOn(useSubscriptionHooks, 'useShieldRewards').mockReturnValue({
+      pointsMonthly: 0,
+      pointsYearly: 0,
+      isRewardsSeason: false,
+      hasAccountOptedIn: false,
+      pending: false,
+    });
+    mockUseLocation.mockReturnValue({
+      pathname: '/shield-plan',
+      search: '?source=shield_settings',
+    });
+    const { getByTestId } = renderWithProvider(
+      <ShieldPlan />,
+      createStore({ subscriptions: [], lastSubscription: undefined }),
+    );
+
+    fireEvent.click(getByTestId('shield-plan-back-button'));
+
+    await waitFor(() =>
+      expect(mockUseNavigate).toHaveBeenCalledWith(TRANSACTION_SHIELD_ROUTE, {
+        replace: true,
+      }),
+    );
+  });
+
   it.each([
-    ['?source=settings', SETTINGS_ROUTE],
-    ['?source=shield_settings', TRANSACTION_SHIELD_ROUTE],
-    ['', DEFAULT_ROUTE],
+    ['?source=settings', false, SETTINGS_ROUTE],
+    ['?source=shield_settings', false, SETTINGS_ROUTE],
+    ['?source=shield_settings', true, TRANSACTION_SHIELD_ROUTE],
+    ['', false, DEFAULT_ROUTE],
   ])(
-    'redirects from the plan page with query %j when Shield is off',
-    (search, route) => {
-      jest
-        .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
-        .mockReturnValue(false);
+    'redirects from the plan page with query %j (subscriber: %s) when Shield is off',
+    (search, hasSubscribed, route) => {
+      disableShield();
       mockUseLocation.mockReturnValue({ pathname: '/shield-plan', search });
-      const mockStore = configureMockStore([])(mockState);
-      const { queryByTestId } = renderWithProvider(<ShieldPlan />, mockStore);
+      const { queryByTestId } = renderWithProvider(
+        <ShieldPlan />,
+        createStore({
+          subscriptions: hasSubscribed
+            ? [{ products: [{ name: PRODUCT_TYPES.SHIELD }] }]
+            : [],
+          lastSubscription: undefined,
+        }),
+      );
 
       expect(mockUseNavigate).toHaveBeenCalledWith(route, { replace: true });
       expect(
@@ -76,15 +141,78 @@ describe('ShieldPlan', () => {
     },
   );
 
+  it('does not navigate if unmounted while clearing a pending redirect', async () => {
+    disableShield();
+    let resolveClear!: () => void;
+    jest.mocked(setPendingRedirectRoute).mockReturnValue(
+      (() =>
+        new Promise<void>((resolve) => {
+          resolveClear = resolve;
+        })) as never,
+    );
+    const { unmount } = renderWithProvider(
+      <ShieldPlan />,
+      createStore({ pendingRedirectRoute: { path: '/shield-plan' } }),
+    );
+    unmount();
+    resolveClear();
+    await Promise.resolve();
+
+    expect(mockUseNavigate).not.toHaveBeenCalled();
+  });
+
+  it('navigates only once when clearing pendingRedirectRoute updates state before resolving', async () => {
+    disableShield();
+    const state = {
+      ...mockState,
+      metamask: {
+        ...mockState.metamask,
+        pendingRedirectRoute: { path: '/shield-plan' } as {
+          path: string;
+        } | null,
+      },
+    };
+    const listeners = new Set<() => void>();
+    const store = {
+      getState: () => state,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      dispatch: (action: unknown) =>
+        typeof action === 'function'
+          ? action(store.dispatch, store.getState)
+          : action,
+    };
+    jest.mocked(setPendingRedirectRoute).mockReturnValue((() => async () => {
+      state.metamask = {
+        ...state.metamask,
+        pendingRedirectRoute: null,
+        subscriptions: [
+          { products: [{ name: PRODUCT_TYPES.SHIELD }] },
+        ] as never,
+      };
+      listeners.forEach((listener) => listener());
+    }) as never);
+
+    renderWithProvider(<ShieldPlan />, store as never);
+
+    await waitFor(() =>
+      expect(mockUseNavigate).toHaveBeenCalledWith(DEFAULT_ROUTE, {
+        replace: true,
+      }),
+    );
+    expect(mockUseNavigate).toHaveBeenCalledTimes(1);
+    expect(setPendingRedirectRoute).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['clears', undefined],
     ['logs and still redirects when clearing fails', new Error('fail')],
   ])(
     '%s the pending plan redirect when Shield is off',
     async (_name, error) => {
-      jest
-        .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
-        .mockReturnValue(false);
+      disableShield();
       jest
         .mocked(setPendingRedirectRoute)
         .mockReturnValue(
@@ -92,14 +220,10 @@ describe('ShieldPlan', () => {
             ? () => Promise.reject(error)
             : () => Promise.resolve()) as never,
         );
-      const mockStore = configureMockStore([thunk])({
-        ...mockState,
-        metamask: {
-          ...mockState.metamask,
-          pendingRedirectRoute: { path: '/shield-plan' },
-        },
-      });
-      renderWithProvider(<ShieldPlan />, mockStore);
+      renderWithProvider(
+        <ShieldPlan />,
+        createStore({ pendingRedirectRoute: { path: '/shield-plan' } }),
+      );
 
       await waitFor(() =>
         expect(mockUseNavigate).toHaveBeenCalledWith(DEFAULT_ROUTE, {
@@ -112,30 +236,26 @@ describe('ShieldPlan', () => {
 });
 
 describe('PaymentMethodValue', () => {
-  it('shows the card label for card payments', () => {
-    const { getByText } = renderWithProvider(
-      <PaymentMethodValue selectedPaymentMethod={PAYMENT_TYPES.byCard} />,
-      configureMockStore([])(mockState),
-    );
-
-    expect(getByText(tEn('shieldPlanCard'))).toBeInTheDocument();
-  });
-
-  it('shows the token symbol for crypto payments', () => {
+  it.each([
+    [PAYMENT_TYPES.byCard, undefined, tEn('shieldPlanCard')],
+    [
+      PAYMENT_TYPES.byCrypto,
+      {
+        chainId: '0x1',
+        symbol: 'USDC',
+        image: '',
+      } as unknown as TokenWithApprovalAmount,
+      'USDC',
+    ],
+  ])('shows the label for %s payments', (paymentMethod, token, expected) => {
     const { getByText } = renderWithProvider(
       <PaymentMethodValue
-        selectedPaymentMethod={PAYMENT_TYPES.byCrypto}
-        selectedToken={
-          {
-            chainId: '0x1',
-            symbol: 'USDC',
-            image: '',
-          } as unknown as TokenWithApprovalAmount
-        }
+        selectedPaymentMethod={paymentMethod}
+        selectedToken={token}
       />,
       configureMockStore([])(mockState),
     );
 
-    expect(getByText('USDC')).toBeInTheDocument();
+    expect(getByText(expected)).toBeInTheDocument();
   });
 });
