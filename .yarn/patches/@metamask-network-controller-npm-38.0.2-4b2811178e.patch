@@ -6,7 +6,7 @@ index 65fc63c86c87ff486b8fa0ab1c06a23e6f3d1323..d0af48813d6cdf6f3a3c0634cb9b90ef
      '0xe705', // Linea Sepolia
      '0xe708', // Linea
      '0xed88', // BOB
-+    '0x04628', // Holesky
++    '0x04268', // Holesky
      '0x10b3e', // Henesys
      '0x13882', // Polygon Amoy
      '0x138de', // Berachain
