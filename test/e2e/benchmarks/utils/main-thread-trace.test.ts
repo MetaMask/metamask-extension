@@ -50,6 +50,26 @@ describe('pickHomeTarget', () => {
 });
 
 describe('startMainThreadTrace', () => {
+  it('is null without reading the browser where BENCHMARK_MAIN_THREAD_TRACE is false', async () => {
+    const previous = process.env.BENCHMARK_MAIN_THREAD_TRACE;
+    process.env.BENCHMARK_MAIN_THREAD_TRACE = 'false';
+    const getCapabilities = jest.fn();
+    try {
+      expect(
+        await startMainThreadTrace({
+          driver: { getCapabilities },
+        } as unknown as Parameters<typeof startMainThreadTrace>[0]),
+      ).toBeNull();
+      expect(getCapabilities).not.toHaveBeenCalled();
+    } finally {
+      if (previous === undefined) {
+        delete process.env.BENCHMARK_MAIN_THREAD_TRACE;
+      } else {
+        process.env.BENCHMARK_MAIN_THREAD_TRACE = previous;
+      }
+    }
+  });
+
   beforeEach(() => {
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
   });

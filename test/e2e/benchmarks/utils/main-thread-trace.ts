@@ -160,6 +160,10 @@ export type MainThreadTrace = { cdp: Cdp };
 export async function startMainThreadTrace(
   driver: Driver,
 ): Promise<MainThreadTrace | null> {
+  // `false` turns tracing off, for a run that measures what tracing costs the other series.
+  if (process.env.BENCHMARK_MAIN_THREAD_TRACE === 'false') {
+    return null;
+  }
   let cdp: Cdp | null = null;
   try {
     const caps = await driver.driver.getCapabilities();

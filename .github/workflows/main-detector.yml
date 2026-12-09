@@ -457,6 +457,7 @@ jobs:
       BENCHMARK_RUNNER_LABEL: ubuntu-latest
       # Pair mode: the harness alternates the base (A) and head (B) build per iteration.
       BENCHMARK_AB_PILOT: '1'
+      BENCHMARK_MAIN_THREAD_TRACE: 'false'
       BENCHMARK_AB_SEQUENCE: ABBABAABAB
       # Same default as BUILD_HOST in .github/scripts/main-detector/build-source.mts.
       DETECTOR_BUILD_HOST: https://diuv6g5fj9pvx.cloudfront.net/metamask-extension
