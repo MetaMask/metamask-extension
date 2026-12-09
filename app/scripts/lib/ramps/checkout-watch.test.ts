@@ -190,6 +190,42 @@ describe('createWatchRampsCheckoutTab', () => {
     expect(rampsController.getOrder).not.toHaveBeenCalled();
   });
 
+  it('matches the callback URL on either MetaMask domain', async () => {
+    const {
+      platform,
+      rampsController,
+      watch,
+      checkoutAnalytics,
+      getOnUpdated,
+    } = createHarness();
+
+    await watch({
+      url: 'https://provider.example/checkout',
+      providerCode: 'moonpay',
+      walletAddress: '0xabc',
+      ...checkoutAnalytics,
+    });
+
+    const callbackUrl = `${callbackBase.replace(
+      '.cx.metamask.io',
+      '.cx.metamask.com',
+    )}?transactionId=abc`;
+
+    getOnUpdated()?.(9, { url: callbackUrl }, undefined);
+
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(rampsController.getOrderFromCallback).toHaveBeenCalledWith(
+      'moonpay',
+      callbackUrl,
+      '0xabc',
+    );
+    expect(platform.closeTab).toHaveBeenCalledWith(9);
+  });
+
   it('falls back to getOrder by widget code when the callback lookup fails', async () => {
     jest.spyOn(console, 'error').mockImplementation();
     const {
