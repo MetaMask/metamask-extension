@@ -1,11 +1,11 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { useCallback, useState } from 'react';
 
-import { NATIVE_TOKEN_ADDRESS } from '../../../../shared/constants/transaction';
 import { useAsyncResult } from '../../../hooks/useAsync';
 import { forceUpdateMetamaskState } from '../../../store/actions';
 import { updateSelectedGasFeeToken } from '../../../store/controller-actions/transaction-controller';
 import { useConfirmContext } from '../context/confirm';
+import { getAutomaticGasFeeTokenAddress } from '../utils/gas-fee-token';
 import { useDispatch } from '../../../store/hooks';
 import { useIsGaslessSupported } from './gas/useIsGaslessSupported';
 import { useHasInsufficientBalance } from './useHasInsufficientBalance';
@@ -38,14 +38,11 @@ export function useAutomaticGasFeeTokenSelect() {
     excludeNativeTokenForFee,
   } = transactionMeta;
 
-  let firstGasFeeTokenAddress = gasFeeTokens?.[0]?.tokenAddress;
-
-  if (
-    (!isSmartTransaction || excludeNativeTokenForFee) &&
-    firstGasFeeTokenAddress === NATIVE_TOKEN_ADDRESS
-  ) {
-    firstGasFeeTokenAddress = gasFeeTokens?.[1]?.tokenAddress;
-  }
+  const firstGasFeeTokenAddress = getAutomaticGasFeeTokenAddress({
+    gasFeeTokens,
+    isSmartTransaction,
+    excludeNativeTokenForFee,
+  });
 
   const selectFirstToken = useCallback(async () => {
     await updateSelectedGasFeeToken(transactionId, firstGasFeeTokenAddress);

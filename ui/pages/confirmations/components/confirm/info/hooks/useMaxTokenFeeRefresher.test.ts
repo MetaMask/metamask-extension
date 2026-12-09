@@ -8,6 +8,8 @@ import {
 import { Interface } from '@ethersproject/abi';
 import type { Hex } from '@metamask/utils';
 
+import { NATIVE_TOKEN_ADDRESS } from '../../../../../../../shared/constants/transaction';
+
 import {
   forceUpdateMetamaskState,
   updateEditableParams,
@@ -230,6 +232,14 @@ describe('useMaxTokenFeeRefresher', () => {
         currentTransaction = transaction({ gasFeeTokens: [gasFeeToken()] });
       },
     ],
+    [
+      'another token can already pay gas',
+      () => {
+        currentTransaction = transaction({
+          gasFeeTokens: [gasFeeToken(OTHER_TOKEN)],
+        });
+      },
+    ],
   ])(
     'settles without probing when %s',
     async (_: string, setup: () => void) => {
@@ -242,6 +252,23 @@ describe('useMaxTokenFeeRefresher', () => {
       expect(setMaxTokenFeeSettledMock).toHaveBeenCalledWith(TRANSACTION_ID);
     },
   );
+
+  it('probes when only the native token is offered without smart transactions', async () => {
+    currentTransaction = transaction({
+      gasFeeTokens: [gasFeeToken(NATIVE_TOKEN_ADDRESS)],
+    });
+    useIsGaslessSupportedMock.mockReturnValue({
+      isSupported: true,
+      isSmartTransaction: false,
+      pending: false,
+    });
+
+    render();
+    await flush();
+
+    expect(getGasFeeTokensMock).toHaveBeenCalledTimes(1);
+    expect(setMaxTokenFeeSettledMock).not.toHaveBeenCalled();
+  });
 
   it('reduces the amount by the probed fee plus buffer', async () => {
     render();

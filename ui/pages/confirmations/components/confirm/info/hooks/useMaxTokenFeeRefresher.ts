@@ -7,8 +7,9 @@ import {
 } from '@metamask/transaction-controller';
 import type { Hex } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
-import { Interface } from '@ethersproject/abi';
 import { parseStandardTokenTransactionData } from '../../../../../../../shared/lib/transaction.utils';
+import { generateERC20TransferData } from '../../../../send-utils/send.utils';
+import { getAutomaticGasFeeTokenAddress } from '../../../../utils/gas-fee-token';
 import {
   forceUpdateMetamaskState,
   updateEditableParams,
@@ -23,9 +24,6 @@ import { useDispatch } from '../../../../../../store/hooks';
 import { useHasInsufficientBalance } from '../../../../hooks/useHasInsufficientBalance';
 import { useIsGaslessSupported } from '../../../../hooks/gas/useIsGaslessSupported';
 import { useIsMaxTokenFeePending } from '../../../../hooks/send/useIsMaxTokenFeePending';
-
-const ERC20_ABI = ['function transfer(address to, uint256 amount)'];
-const erc20Interface = new Interface(ERC20_ABI);
 
 // Share of the balance used for the fee probe. Small enough that the
 // transfer leaves room for the fee, so Sentinel returns the fee token.
@@ -62,8 +60,11 @@ export function useMaxTokenFeeRefresher() {
   const isPending = useIsMaxTokenFeePending();
   const { hasInsufficientBalance, isNativeBalanceKnown } =
     useHasInsufficientBalance();
-  const { isSupported: isGaslessSupported, pending: isGaslessPending } =
-    useIsGaslessSupported();
+  const {
+    isSupported: isGaslessSupported,
+    isSmartTransaction,
+    pending: isGaslessPending,
+  } = useIsGaslessSupported();
   const isSimulationEnabled = useSelector(getUseTransactionSimulations);
   const probeStartedRef = useRef<string>();
   // Read by the async probe so a timeout that settles first stops it.
@@ -72,6 +73,7 @@ export function useMaxTokenFeeRefresher() {
 
   const {
     chainId,
+    excludeNativeTokenForFee,
     gasFeeTokens,
     id: transactionId,
     isGasFeeSponsored,
@@ -181,9 +183,13 @@ export function useMaxTokenFeeRefresher() {
       !from ||
       !to ||
       !chainId ||
-      gasFeeTokens?.some(
-        (token) => token.tokenAddress.toLowerCase() === to.toLowerCase(),
-      )
+      // Another token (or the sent one) can already pay gas at the full
+      // amount, so keep the full amount and let it be selected as before.
+      getAutomaticGasFeeTokenAddress({
+        gasFeeTokens,
+        isSmartTransaction,
+        excludeNativeTokenForFee,
+      })
     ) {
       settle();
       return;
@@ -211,10 +217,7 @@ export function useMaxTokenFeeRefresher() {
     probeStartedRef.current = transactionId;
 
     const refresh = async () => {
-      const probeData = erc20Interface.encodeFunctionData('transfer', [
-        recipient,
-        `0x${probeAmount.toString(16)}`,
-      ]) as Hex;
+      const probeData = transferData(to, recipient, probeAmount);
 
       const probeGasFeeTokens = await getGasFeeTokens({
         chainId,
@@ -247,10 +250,7 @@ export function useMaxTokenFeeRefresher() {
         return;
       }
 
-      const newData = erc20Interface.encodeFunctionData('transfer', [
-        recipient,
-        `0x${newAmount.toString(16)}`,
-      ]) as Hex;
+      const newData = transferData(to, recipient, newAmount);
 
       setMaxTokenFeeAdjustment(transactionId, {
         data: newData,
@@ -271,6 +271,7 @@ export function useMaxTokenFeeRefresher() {
     chainId,
     data,
     dispatch,
+    excludeNativeTokenForFee,
     from,
     gasFeeTokens,
     hasInsufficientBalance,
@@ -281,6 +282,7 @@ export function useMaxTokenFeeRefresher() {
     isNativeBalanceKnown,
     isPending,
     isSimulationEnabled,
+    isSmartTransaction,
     selectedGasFeeToken,
     setMaxTokenFeeAdjustment,
     setMaxTokenFeeSettled,
@@ -291,6 +293,18 @@ export function useMaxTokenFeeRefresher() {
     transactionId,
     value,
   ]);
+}
+
+function transferData(
+  tokenAddress: string,
+  recipient: string,
+  amount: BigNumber,
+) {
+  return generateERC20TransferData({
+    toAddress: recipient,
+    amount: amount.toString(16),
+    sendToken: { address: tokenAddress },
+  }) as Hex;
 }
 
 function getSimulationKey(
