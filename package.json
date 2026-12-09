@@ -423,7 +423,6 @@
     "@metamask/eth-qr-keyring": "^3.0.2",
     "@metamask/eth-sig-util": "^10.0.1",
     "@metamask/eth-snap-keyring": "^24.1.2",
-    "@metamask/eth-token-tracker": "^10.0.2",
     "@metamask/eth-trezor-keyring": "^11.0.2",
     "@metamask/etherscan-link": "^3.0.0",
     "@metamask/gas-fee-controller": "^27.1.1",
