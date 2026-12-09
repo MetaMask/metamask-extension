@@ -394,4 +394,29 @@ describe('useAddEthereumChainAlerts', () => {
       ]),
     );
   });
+
+  it('warns when an unknown chainId proposes a chainName matching a known network', () => {
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1869f',
+          chainName: 'Ethereum',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'ETH',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'mismatchedNetworkName',
+          severity: Severity.Warning,
+          field: 'chainName',
+        }),
+      ]),
+    );
+  });
 });

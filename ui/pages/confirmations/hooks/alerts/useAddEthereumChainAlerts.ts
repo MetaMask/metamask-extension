@@ -13,6 +13,7 @@ import {
 } from '../../../../../shared/lib/rpc.utils';
 import { RowAlertKey } from '../../../../components/app/confirm/info/row/constants';
 import { EMPTY_ARRAY } from '../../../../selectors/shared';
+import { stripBidiControlCharacters } from '../../../../../shared/lib/string-utils';
 import { isValidASCIIURL, toPunycodeURL } from '../../utils/confirm';
 
 const ROUTEMESH_RPC_ORIGIN = 'https://lb.routeme.sh';
@@ -71,8 +72,37 @@ export function useAddEthereumChainAlerts() {
         });
       }
 
-      // Only proceed with safe chains validation if we have a matched chain
+      // Only proceed with safe chains validation if we have a matched chain.
+      // If no chain matches by chainId, still warn when the proposed chainName
+      // collides with a well-known chain registered under a different chainId.
       if (!matchedChain) {
+        const normalizedProposedName = stripBidiControlCharacters(
+          requestData.chainName ?? '',
+        )
+          .trim()
+          .toLowerCase();
+        const decimalChainId = parseInt(requestData.chainId, 16);
+        const nameCollidesWithKnownChain =
+          Boolean(normalizedProposedName) &&
+          Boolean(
+            safeChains?.some(
+              (c) =>
+                Number(c.chainId) !== decimalChainId &&
+                c.name?.trim().toLowerCase() === normalizedProposedName,
+            ),
+          );
+
+        if (nameCollidesWithKnownChain) {
+          nextAlerts.push({
+            key: 'mismatchedNetworkName',
+            message: t('mismatchedNetworkName'),
+            severity: Severity.Warning,
+            field: RowAlertKey.ChainName,
+            inlineAlertText: '',
+            showArrow: false,
+          });
+        }
+
         setAlerts(nextAlerts);
         return;
       }
@@ -204,7 +234,7 @@ export function useAddEthereumChainAlerts() {
     };
 
     validate();
-  }, [chainId, matchedChain, pendingApproval, t]);
+  }, [chainId, matchedChain, pendingApproval, safeChains, t]);
 
   return pendingApproval ? alerts : EMPTY_ARRAY;
 }
