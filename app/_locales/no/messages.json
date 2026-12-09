@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skann QR-kode"
   },
-  "about": {
-    "message": "Info"
-  },
   "accessingYourCamera": {
     "message": "Oppretter tilgang til kameraet ditt..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Timer for automatisk utlogging (minutter) "
-  },
-  "average": {
-    "message": "Gjennomsnitt"
   },
   "back": {
     "message": "Tilbake"
@@ -333,9 +327,6 @@
   },
   "newContract": {
     "message": "Ny kontaktperson"
-  },
-  "newPassword": {
-    "message": "Nytt passord (minimum 8 tegn)"
   },
   "next": {
     "message": "Neste"

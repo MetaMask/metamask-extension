@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Hiển thị 1 tài khoản"
   },
-  "about": {
-    "message": "Giới thiệu"
-  },
   "aboutMetaMask": {
     "message": "Giới thiệu về MetaMask"
   },
@@ -63,10 +60,6 @@
   },
   "acceptAndClose": {
     "message": "Chấp nhận và đóng"
-  },
-  "acceptTermsOfUse": {
-    "message": "Tôi đã đọc và đồng ý với $1",
-    "description": "$1 is the `terms` message"
   },
   "accessRestrictedContactSupport": {
     "message": "Liên hệ bộ phận hỗ trợ"
@@ -1279,9 +1272,6 @@
   "add_device_error_title": {
     "message": "Không thể hoàn tất quá trình đồng bộ"
   },
-  "add_device_success_title": {
-    "message": "Đã ghép nối thiết bị"
-  },
   "add_device_syncing_desc": {
     "message": "Đang gửi các tài khoản đã chọn đến điện thoại của bạn."
   },
@@ -1763,9 +1753,6 @@
     "message": "Được hoàn 4% khi giao dịch với mã giới thiệu MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Cố gắng hủy hoán đổi miễn phí"
-  },
   "attributes": {
     "message": "Thuộc tính"
   },
@@ -1807,9 +1794,6 @@
   },
   "available": {
     "message": "khả dụng"
-  },
-  "average": {
-    "message": "Trung bình"
   },
   "back": {
     "message": "Quay lại"
@@ -3264,9 +3248,6 @@
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Bất kỳ ai cũng có thể tạo token, bao gồm cả việc tạo phiên bản giả mạo của token hiện có. Tìm hiểu về $1"
   },
-  "customerSupport": {
-    "message": "hỗ trợ khách hàng"
-  },
   "dappSuggested": {
     "message": "Trang web đề xuất"
   },
@@ -4702,52 +4683,6 @@
   "history": {
     "message": "Lịch sử"
   },
-  "holdToRevealContent1": {
-    "message": "Cụm từ khôi phục bí mật của bạn cung cấp $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContent2'"
-  },
-  "holdToRevealContent2": {
-    "message": "toàn quyền truy cập vào ví và tiền của bạn.",
-    "description": "Is the bolded text in 'holdToRevealContent1'"
-  },
-  "holdToRevealContent3": {
-    "message": "Không chia sẻ với bất kỳ ai. $1 $2",
-    "description": "$1 is a message from 'holdToRevealContent4' and $2 is a text link with the message from 'holdToRevealContent5'"
-  },
-  "holdToRevealContent4": {
-    "message": "Bộ phận Hỗ trợ của MetaMask sẽ không yêu cầu điều này,",
-    "description": "Part of 'holdToRevealContent3'"
-  },
-  "holdToRevealContent5": {
-    "message": "nhưng những kẻ lừa đảo qua mạng thì có.",
-    "description": "The text link in 'holdToRevealContent3'"
-  },
-  "holdToRevealContentPrivateKey1": {
-    "message": "Khóa riêng tư của bạn cung cấp $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealContentPrivateKey2": {
-    "message": "toàn quyền truy cập vào ví và tiền của bạn.",
-    "description": "Is the bolded text in 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealLockedLabel": {
-    "message": "giữ để hiển thị vòng tròn bị khóa"
-  },
-  "holdToRevealPrivateKey": {
-    "message": "Giữ để hiển thị Khóa riêng tư"
-  },
-  "holdToRevealPrivateKeyTitle": {
-    "message": "Đảm bảo an toàn cho khóa riêng tư của bạn"
-  },
-  "holdToRevealSRP": {
-    "message": "Giữ để hiển thị Cụm từ khôi phục bí mật"
-  },
-  "holdToRevealSRPTitle": {
-    "message": "Đảm bảo an toàn cho Cụm từ khôi phục bí mật của bạn"
-  },
-  "holdToRevealUnlockedLabel": {
-    "message": "giữ để hiển thị vòng tròn được mở khóa"
-  },
   "home": {
     "message": "Trang chủ",
     "description": "Label for the Home tab in the bottom navigation bar"
@@ -5302,9 +5237,6 @@
   "mainnetToken": {
     "message": "Địa chỉ này khớp với địa chỉ token đã biết trên Mạng chính thức của Ethereum. Kiểm tra lại địa chỉ hợp đồng và mạng đối với token mà bạn đang muốn thêm."
   },
-  "makeAnotherSwap": {
-    "message": "Tạo một giao dịch hoán đổi mới"
-  },
   "makeSmartContractsEasier": {
     "message": "Giúp hợp đồng thông minh dễ đọc hơn"
   },
@@ -5421,9 +5353,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Hoán đổi"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps đang được bảo trì. Hãy quay lại sau."
   },
   "metamaskVersion": {
     "message": "Phiên bản MetaMask"
@@ -6661,9 +6590,6 @@
   "newNftAddedMessage": {
     "message": "NFT đã được thêm thành công!"
   },
-  "newPassword": {
-    "message": "Mật khẩu mới"
-  },
   "newPasswordCreate": {
     "message": "Tạo mật khẩu mới"
   },
@@ -7002,9 +6928,6 @@
   "off": {
     "message": "Tắt"
   },
-  "offlineForMaintenance": {
-    "message": "Ngoại tuyến để bảo trì"
-  },
   "ok": {
     "message": "Ok"
   },
@@ -7190,9 +7113,6 @@
   },
   "overrideContentSecurityPolicyHeader": {
     "message": "Ghi đè tiêu đề Nội dung-Bảo mật-Riêng tư"
-  },
-  "padlock": {
-    "message": "Ổ khóa"
   },
   "paidByMetaMask": {
     "message": "Được thanh toán bởi MetaMask"
@@ -8908,10 +8828,6 @@
   "personalAddressDetected": {
     "message": "Đã tìm thấy địa chỉ cá nhân. Nhập địa chỉ hợp đồng token."
   },
-  "pin": {
-    "message": "Ghim",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Ghim tiện ích mở rộng MetaMask"
   },
@@ -10363,9 +10279,6 @@
   "sendSelectReceiveAsset": {
     "message": "Chọn tài sản để nhận"
   },
-  "sendSelectSendAsset": {
-    "message": "Chọn tài sản để gửi"
-  },
   "sendToPerps": {
     "message": "Gửi đến Hợp đồng vĩnh cửu"
   },
@@ -11740,56 +11653,8 @@
   "strong": {
     "message": "Mạnh"
   },
-  "stxCancelled": {
-    "message": "Hoán đổi sẽ thất bại"
-  },
-  "stxCancelledDescription": {
-    "message": "Giao dịch của bạn có thể đã thất bại và đã được hủy để tránh việc bạn phải trả phí mạng không cần thiết."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Hãy thử hoán đổi lại. Chúng tôi ở đây để bảo vệ bạn trước những rủi ro tương tự trong lần tới."
-  },
-  "stxFailure": {
-    "message": "Hoán đổi không thành công"
-  },
-  "stxFailureDescription": {
-    "message": "Thị trường thay đổi đột ngột có thể gây thất bại. Nếu sự cố vẫn tiếp diễn, vui lòng liên hệ $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Bật Giao dịch thông minh để có giao dịch đáng tin cậy và an toàn hơn. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Đang bí mật gửi yêu cầu Hoán đổi của bạn..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Đang công khai gửi yêu cầu Hoán đổi của bạn..."
-  },
-  "stxSuccess": {
-    "message": "Hoán đổi xong!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 của bạn hiện đã có sẵn.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Hoán đổi sẽ hoàn tất sau <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Đang cố gắng hủy giao dịch của bạn..."
-  },
-  "stxUnknown": {
-    "message": "Trạng thái không xác định"
-  },
-  "stxUnknownDescription": {
-    "message": "Một giao dịch đã thành công nhưng chúng tôi không chắc đó là giao dịch nào. Điều này có thể do bạn đã gửi một giao dịch khác trong lúc hoán đổi này đang được xử lý."
-  },
-  "stxUserCancelled": {
-    "message": "Đã hủy hoán đổi"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Giao dịch của bạn đã bị hủy và bạn không phải trả bất kỳ khoản phí mạng không cần thiết nào."
   },
   "submit": {
     "message": "Gửi"
@@ -11848,15 +11713,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Xác nhận ví cứng của bạn"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Trong ứng dụng Ethereum trên Ledger của bạn, hãy chuyển đến phần \"Cài đặt\" và cho phép dữ liệu hợp đồng. Sau đó, thử hoán đổi lại."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Chưa bật dữ liệu hợp đồng trên Ledger của bạn"
-  },
-  "swapCustom": {
-    "message": "tùy chỉnh"
-  },
   "swapDecentralizedExchange": {
     "message": "Sàn giao dịch phi tập trung"
   },
@@ -11873,19 +11729,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Điều này sẽ $1 để hoán đổi",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Hoán đổi không thành công"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Tìm nạp báo giá $1 của $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Tìm nạp báo giá..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Rất tiếc... đã xảy ra sự cố. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy liên hệ với bộ phận hỗ trợ khách hàng."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Lỗi tìm nạp báo giá"
@@ -11908,9 +11751,6 @@
     "message": "Bao gồm $1% phí của MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Tìm hiểu thêm về Hoán đổi"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Khoản phí $1% sẽ tự động được tính vào báo giá này. Bạn trả tiền để đổi lấy giấy phép sử dụng phần mềm tổng hợp thông tin từ nhà cung cấp thanh khoản của MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11918,15 +11758,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 báo giá.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Vui lòng yêu cầu báo giá mới để biết các tỷ giá mới nhất."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Hết thời gian chờ báo giá"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Tuyến giao dịch này hiện không khả dụng. Hãy thử thay đổi số tiền, mạng hoặc token và chúng tôi sẽ tìm ra tùy chọn tốt nhất."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Không có báo giá"
@@ -11943,10 +11774,6 @@
   "swapSlippageCappedDescription": {
     "message": "Mức trượt giá cho phép đã được giới hạn ở mức 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Mức trượt giá đã nhập ($1%) được xem là quá cao và có thể dẫn đến tỷ giá không sinh lời",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Mức trượt giá cao"
   },
@@ -11957,30 +11784,8 @@
   "swapSlippageLowTitle": {
     "message": "Mức trượt giá thấp"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Mức trượt giá phải lớn hơn hoặc bằng 0"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Tăng mức trượt giá để tiếp tục"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Giới hạn trượt giá phải từ 15% trở xuống. Mức trượt giá cao hơn sẽ dẫn đến tỷ giá không sinh lời."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Mức trượt giá quá cao"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Khi giá giữa thời điểm đặt lệnh và thời điểm xác nhận lệnh thay đổi, hiện tượng này được gọi là \"trượt giá\". Giao dịch hoán đổi của bạn sẽ tự động hủy nếu mức trượt giá vượt quá \"mức trượt giá cho phép\" đã đặt."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Có ít nhà cung cấp báo giá có mức trượt giá bằng 0 hơn sẽ dẫn đến báo giá kém cạnh tranh hơn."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Tìm nguồn nhà cung cấp có mức trượt giá bằng 0"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Hoán đổi là các giao dịch phức tạp và nhạy cảm về thời gian. Chúng tôi đề xuất mức phí mạng này để có sự cân bằng tốt giữa chi phí và khả năng Hoán đổi thành công."

@@ -60,7 +60,7 @@
       }
     },
     "^ background; v popup": {},
-    "wait-on>axios": {
+    "@slack/webhook>axios": {
       "globals": {
         "postMessage": true,
         "fetch": true,
@@ -307,6 +307,13 @@
     "@metamask/notification-services-controller>firebase>@firebase/messaging": {
       "globals": {
         "PushManager": true
+      }
+    },
+    "interestfor": {
+      "globals": {
+        "InterestEvent": false,
+        "interestForPolyfillInstalled": false,
+        "interestForUsePolyfillAlways": false
       }
     }
   }

@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Nuskaityti QR kodą"
   },
-  "about": {
-    "message": "Apie"
-  },
   "accessingYourCamera": {
     "message": "Kreipiamasi į kamerą..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Automatinio atjungimo laikmatis (minutės)"
-  },
-  "average": {
-    "message": "Vidurkis"
   },
   "back": {
     "message": "Grįžti"
@@ -342,9 +336,6 @@
   },
   "newContract": {
     "message": "Nauja sutartis"
-  },
-  "newPassword": {
-    "message": "Naujas slaptažodis (bent 8 ženklai)"
   },
   "next": {
     "message": "Toliau"

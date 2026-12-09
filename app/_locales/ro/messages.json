@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Scanați codul QR"
   },
-  "about": {
-    "message": "Despre"
-  },
   "accessingYourCamera": {
     "message": "Se accesează camera dvs..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Temporizator deconectare automată (minute)"
-  },
-  "average": {
-    "message": "Mediu"
   },
   "back": {
     "message": "Înapoi"
@@ -333,9 +327,6 @@
   },
   "newContract": {
     "message": "Contract nou"
-  },
-  "newPassword": {
-    "message": "Parola Nouă (minimum 8 caractere)"
   },
   "next": {
     "message": "Înainte"

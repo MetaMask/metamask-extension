@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Сканувати QR-код"
   },
-  "about": {
-    "message": "Про Google Chrome"
-  },
   "accessingYourCamera": {
     "message": "Отримуємо доступ до вашої камери..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Таймер автоматичного виходу (хвилин)"
-  },
-  "average": {
-    "message": "У середньому"
   },
   "back": {
     "message": "Назад"
@@ -342,9 +336,6 @@
   },
   "newContract": {
     "message": "Новий контракт"
-  },
-  "newPassword": {
-    "message": "Новий пароль (мінімум 8 символів)"
   },
   "next": {
     "message": "Далі"

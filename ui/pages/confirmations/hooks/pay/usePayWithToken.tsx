@@ -21,6 +21,7 @@ import {
 import { useConfirmContext } from '../../context/confirm';
 import { PayWithModal } from '../../components/modals/pay-with-modal';
 import { useMoneyAccountWithdrawableFiat } from '../../../../hooks/money/useMoneyAccountWithdrawableFiat';
+import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 import { useIsMoneyAccountFlagDefault } from './useIsMoneyAccountFlagDefault';
 import { useIsMoneyAccountPerpsNavigation } from './useIsMoneyAccountPerpsNavigation';
 import { usePayTokenAccountBalance } from './usePayTokenAccountBalance';
@@ -111,8 +112,16 @@ export function usePayWithToken(): PayWithToken {
     isPostQuoteWithdraw || isDefaultMoneyAccount || isMoneyAccountDeposit;
 
   const openModal = useCallback(() => {
+    if (transactionId) {
+      upsertTransactionUIMetricsFragment(transactionId, {
+        properties: {
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          mm_pay_token_list_opened: true,
+        },
+      });
+    }
     setIsModalOpen(true);
-  }, []);
+  }, [transactionId]);
 
   const closeModal = useCallback(() => {
     setIsModalOpen(false);

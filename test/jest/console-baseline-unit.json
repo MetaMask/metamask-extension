@@ -387,9 +387,6 @@
     "ui/components/ui/qr-code-view/qr-code-view.test.tsx": {
       "React: DOM nesting violations": 1
     },
-    "ui/components/ui/survey-toast/survey-toast.test.tsx": {
-      "MetaMask: Background connection not initialized": 1
-    },
     "ui/contexts/metametrics.test.tsx": {
       "warn: ⚠️ React Router Future Flag": 1
     },
@@ -471,9 +468,6 @@
     },
     "ui/hooks/useMultiPolling.test.ts": {
       "error: Error: Network error": 1
-    },
-    "ui/hooks/useMultichainAccountTotalFiatBalance.test.tsx": {
-      "MetaMask: Background connection not initialized": 8
     },
     "ui/hooks/useTokenInsightsData.test.ts": {
       "React: Act warnings (component updates not wrapped)": 2
@@ -889,13 +883,6 @@
     },
     "ui/pages/srp-input-form/index.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 244
-    },
-    "ui/pages/swaps/loading-swaps-quotes/loading-swaps-quotes.test.js": {
-      "Reselect: Identity function warnings": 1
-    },
-    "ui/pages/swaps/smart-transaction-status/smart-transaction-status.test.js": {
-      "React: Act warnings (component updates not wrapped)": 1,
-      "Reselect: Identity function warnings": 1
     },
     "ui/pages/unlock-page/unlock-page.test.tsx": {
       "MetaMask: Background connection not initialized": 1,

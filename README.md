@@ -236,6 +236,22 @@ PLAYWRIGHT_HEADLESS=1 yarn test:e2e:playwright:chrome test/e2e/tests/settings/te
 PWDEBUG=1 yarn test:e2e:playwright:chrome test/e2e/tests/settings/terms-of-use.pw.spec.ts
 ```
 
+#### API mock sync
+
+Shared E2E tests mock MetaMask APIs from [`test/e2e/mock-e2e.js`](test/e2e/mock-e2e.js). Every endpoint with a JSON fixture is defined once in [`test/e2e/mock-response-data/api-responses/index.ts`](test/e2e/mock-response-data/api-responses/index.ts) with `defineApiMock`: its matcher, its live `syncUrl`, its fixture `api-responses/<id>.json`, and its default. That folder's [README](test/e2e/mock-response-data/api-responses/README.md) describes the layout. The sync fetches each GET definition's `syncUrl`. POST definitions, and definitions with a `syncSkip` reason, are not fetched and are listed as `skip` warnings in the job summary.
+
+`yarn test:e2e:sync-api-mocks` changes **shape only**. Values already in the fixture stay, so a new price does not trigger a write. New fields get placeholders (`0`, `""`, `false`, `null`, and `[]` for a list of primitives). Removed fields are dropped. A live `null` keeps the mock value. On a list, a field is dropped once no live item returns it. A field only some items return stays on items that already have it and is not copied onto the others. Decimal and `0x` hex chain-id keys are data, and a definition's `syncMapPaths` marks other data maps (such as chain names). Values the tests assert (prices, gas fees, and similar) stay as literals in `mock-e2e.js`. Fetches run 6 at a time and are retried on 429, 5xx, and network errors. A response that would drop most top-level fields is refused with a warning. It prints `No API changes detected` when nothing changed. Drift is not an error: the exit code is 0 whether or not a fixture was written, and 1 only when the endpoint registry is inconsistent or the script crashed. `--report <file>` writes a JSON report with one row per definition (`status`, `blocking`, `change` or `warning`), which the workflow reads. `--changed-since <ref>` marks a row as blocking only when its definition is new or its fixture differs from `<ref>`.
+
+Definitions whose fixture the wallet reads with a known type check it with `satisfies` against [`wallet-types.ts`](test/e2e/mock-response-data/api-responses/wallet-types.ts) (ramps countries, Contentful banners, spot prices, gas prices, suggested gas fees, the token list, bridge tokens). `yarn lint:tsc` fails when one of those fields disappears. The other fixtures are typed as their own JSON, so a removed field changes the inferred type and does not fail `lint:tsc`. A list that would be empty keeps one placeholder element so the type is checked; its default serves the list without it.
+
+To add an endpoint, add `api-responses/<id>.json` and a `defineApiMock` entry in `API_ENDPOINTS`. The sync (exit 1) and `index.test.ts` fail when a fixture has no definition, a definition has no fixture, or two definitions share an id, a URL matcher or a sync URL. Then run the command above.
+
+[`.github/workflows/sync-e2e-api-mocks.yml`](.github/workflows/sync-e2e-api-mocks.yml) only wires the steps. [`.github/scripts/e2e-api-mock-sync.mts`](.github/scripts/e2e-api-mock-sync.mts) decides what to report.
+
+The weekly job runs every Monday at 06:00 UTC and when someone starts it manually. If a fixture changed, it commits that change on `sync/e2e-api-mocks`, runs `yarn lint:tsc` and the `api-responses` tests, and opens or updates one pull request with their result in the description. A branch with commits the bot did not make is not overwritten; the pull request gets a comment instead. The push uses the workflow `GITHUB_TOKEN`, so GitHub holds the workflow runs on that pull request until a maintainer approves them.
+
+On a same-repo pull request that edits the mocks, the job is read-only: it does not push, comment or use Contentful secrets. The job summary lists the drift, and the check fails when a mock this pull request changed (a new definition or a changed fixture, compared with the merge base) differs from the live shape, when a write was refused, or when a sync URL answers with a 4xx. Drift in other mocks is listed and does not fail it. To fix a failure, run `yarn test:e2e:sync-api-mocks`, review the placeholder values and commit the result. The full diff is the `e2e-api-mock-drift` artifact. Fork pull requests are skipped.
+
 #### Running E2E tests with feature flags
 
 Feature flags used in tests fall into two categories: remote flags (runtime values fetched from client-config) and build-time flags (compile-time values set during the build). Use the workflow that matches the flag type.
@@ -333,6 +349,7 @@ Running the full workflow on GitHub Actions can take 30 minutes or more, but the
 
 Whenever you change dependencies (adding, removing, or updating, either in `package.json` or `yarn.lock`), there are various files that must be kept up-to-date.
 
+- Explain any non-obvious entry you add (a resolution, a patch, a pinned version) in `.vscode/package.json-schema.json`. `package.json` has no comments, so that schema is where entries are documented; VS Code shows each description on hover.
 - `yarn.lock`:
   - Run `yarn` again after your changes to ensure `yarn.lock` has been properly updated.
   - Run `yarn lint:lockfile:dedupe:fix` to remove duplicate dependencies from the lockfile.
