@@ -8428,9 +8428,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-trezor-keyring@npm:^11.0.3":
-  version: 11.0.3
-  resolution: "@metamask/eth-trezor-keyring@npm:11.0.3"
+"@metamask/eth-trezor-keyring@npm:@metamask-previews/eth-trezor-keyring@11.0.3-preview-690129c":
+  version: 11.0.3-preview-690129c
+  resolution: "@metamask-previews/eth-trezor-keyring@npm:11.0.3-preview-690129c"
   dependencies:
     "@ethereumjs/tx": "npm:^5.4.0"
     "@ethereumjs/util": "npm:^9.1.0"
@@ -8440,10 +8440,10 @@ __metadata:
     "@metamask/keyring-sdk": "npm:^4.3.1"
     "@metamask/keyring-utils": "npm:^5.0.0"
     "@metamask/utils": "npm:^11.11.0"
-    "@trezor/connect-web": "npm:^9.6.0"
+    "@trezor/connect-web": "npm:^10.0.1"
     hdkey: "npm:^2.1.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/6b0fe9f23d37f4a666564fa40598636273a73c36caf349a6acdb2bd48832c54e75dbeb35ac9ffcf589ea78e194fde08a9c06f51e2d84c5ac379f1861b3942abb
+  checksum: 10/130a9b880a7dd4fbbe478e5c582c55a185a65ff820eab64ce1f8361010a95834024278c0dbd9db3689eee705573b5b744d95d3400cd5ebb3a625be2208f71cbb
   languageName: node
   linkType: hard
 
@@ -33896,7 +33896,7 @@ __metadata:
     "@metamask/eth-qr-keyring": "npm:^3.0.3"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/eth-snap-keyring": "npm:^24.2.0"
-    "@metamask/eth-trezor-keyring": "npm:^11.0.3"
+    "@metamask/eth-trezor-keyring": "npm:@metamask-previews/eth-trezor-keyring@11.0.3-preview-690129c"
     "@metamask/etherscan-link": "npm:^3.0.0"
     "@metamask/forwarder": "npm:^1.1.0"
     "@metamask/foundryup": "patch:@metamask/foundryup@npm%3A2.0.0#~/.yarn/patches/@metamask-foundryup-npm-2.0.0-bab678b875.patch"

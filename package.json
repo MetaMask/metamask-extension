@@ -426,7 +426,7 @@
     "@metamask/eth-qr-keyring": "^3.0.3",
     "@metamask/eth-sig-util": "^11.0.0",
     "@metamask/eth-snap-keyring": "^24.2.0",
-    "@metamask/eth-trezor-keyring": "^11.0.3",
+    "@metamask/eth-trezor-keyring": "npm:@metamask-previews/eth-trezor-keyring@11.0.3-preview-690129c",
     "@metamask/etherscan-link": "^3.0.0",
     "@metamask/gas-fee-controller": "^27.1.1",
     "@metamask/gator-permissions-controller": "^6.1.1",
