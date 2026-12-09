@@ -214,6 +214,11 @@ export const ImportNftsFeatureRoute = () => {
  */
 export type RoutePages = Record<string, MMLazyComponent | EagerRoute>;
 
+/**
+ * Every page `routeConfig` renders, as `<ROUTE_PAGES.Name />`. Add a new one as
+ * `mmLazy(() => import('<path>'))`, or as `eagerRoute(Component, '<reason>')`
+ * only when it must render without waiting for its chunk.
+ */
 export const ROUTE_PAGES = {
   OnboardingFlow: mmLazy(() => import('../onboarding-flow/index.ts')),
   Lock: mmLazy(() => import('../lock/index.ts')),
@@ -387,6 +392,11 @@ export const ROUTE_PAGES = {
   ),
 } as const satisfies RoutePages;
 
+/**
+ * Overlays, modals and listeners that `Routes` mounts beside the pages. Add a
+ * new one as `mmLazy(...)` inside `<Suspense fallback={null}>`, or as
+ * `eagerRoute(Component, '<reason>')` only when it must mount on first render.
+ */
 const ROOT_COMPONENTS = {
   ConfirmationRouter: eagerRoute(
     ConfirmationRouter,
