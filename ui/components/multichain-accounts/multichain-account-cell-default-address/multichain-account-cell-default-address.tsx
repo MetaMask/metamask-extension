@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import classnames from 'clsx';
 import { type AccountGroupId } from '@metamask/account-api';
 import {
@@ -41,6 +41,7 @@ export const MultichainAccountCellDefaultAddress = ({
   groupId,
 }: MultichainAccountCellDefaultAddressProps) => {
   const t = useI18nContext();
+  const addressPopoverId = useId();
   const {
     defaultAddress,
     defaultAddressScope,
@@ -58,7 +59,7 @@ export const MultichainAccountCellDefaultAddress = ({
     >
       <MultichainTriggeredAddressRowsList
         groupId={groupId}
-        triggerMode="click"
+        popoverId={addressPopoverId}
         showAccountHeaderAndBalance={false}
         showViewAllButton={false}
         showDefaultAddressSection={false}
@@ -71,8 +72,10 @@ export const MultichainAccountCellDefaultAddress = ({
             size: IconSize.Xs,
           }}
           ariaLabel={t('openMultichainAccountAddressMenu')}
-          className="text-icon-alternative rounded-lg"
+          className="rounded-lg text-icon-alternative"
           data-testid="default-address-menu-button"
+          // @ts-expect-error React types do not include popovertarget yet.
+          popovertarget={addressPopoverId}
         />
       </MultichainTriggeredAddressRowsList>
       {displayDefaultAddress && defaultAddress ? (
@@ -88,7 +91,7 @@ export const MultichainAccountCellDefaultAddress = ({
           paddingVertical={1}
           paddingHorizontal={2}
           gap={1}
-          className={classnames('rounded-lg h-6 min-w-0', {
+          className={classnames('h-6 min-w-0 rounded-lg', {
             'hover:bg-muted-hover': !addressCopied,
           })}
           data-testid="default-address-container"

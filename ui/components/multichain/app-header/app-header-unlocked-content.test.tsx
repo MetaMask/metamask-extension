@@ -80,18 +80,7 @@ describe('AppHeaderUnlockedContent trace', () => {
     const menuRef = { current: null } as React.RefObject<HTMLButtonElement>;
     renderWithProvider(<AppHeaderUnlockedContent menuRef={menuRef} />, store);
 
-    const networksSubtitle = screen.getByTestId('networks-subtitle-test-id');
-    // The hover handler is on the first child Box inside MultichainTriggeredAddressRowsList
-    const hoverTarget = networksSubtitle.firstElementChild as HTMLElement;
-    fireEvent.mouseEnter(hoverTarget);
-
-    await waitFor(() => {
-      expect(
-        screen.getByTestId('multichain-address-rows-list'),
-      ).toBeInTheDocument();
-    });
-
-    const viewAllButton = screen.getByText(
+    const viewAllButton = await screen.findByText(
       messages.multichainAddressViewAll.message,
     );
     fireEvent.click(viewAllButton);
