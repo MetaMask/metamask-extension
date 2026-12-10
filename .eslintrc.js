@@ -67,7 +67,7 @@ const basicFunctionalityTokenCastRestriction = {
   selector:
     ':matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name=/^(BasicFunctionalityToken|GatedOnBasicFunctionality)$/]',
   message:
-    'Get a BasicFunctionalityToken from getBasicFunctionalityToken and a gated callback from gateOnBasicFunctionality; a cast skips the Basic Functionality check.',
+    'Read a BasicFunctionalityToken with createBasicFunctionalityTokenReader (background) or getBasicFunctionalityTokenSelector (UI), and get a gated callback from gateOnBasicFunctionality; a cast skips the Basic Functionality check.',
 };
 
 // Only the background reader, the UI selector, `shared/lib/basic-functionality-token*`,
