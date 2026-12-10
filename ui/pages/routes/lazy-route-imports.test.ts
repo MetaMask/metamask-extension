@@ -16,6 +16,9 @@ const NOT_SHIPPED =
 const ALLOWED = new Set([
   'ui/pages/deep-link/deep-link.tsx -> ui/components/app/page-not-found/page-not-found.tsx',
   'ui/pages/onboarding-flow/onboarding-flow.tsx -> ui/pages/unlock-page/index.ts',
+  // The confirmation page is eager on purpose; its route still lazy-loads the
+  // same module.
+  'ui/components/multichain/network-list-menu/network-confirmation-popover/network-confirmation-popover.tsx -> ui/pages/confirmations/confirmation/confirmation.js',
 ]);
 
 const relative = (file: string) => path.relative(ROOT, file);
@@ -42,6 +45,13 @@ const resolveModule = (fromDir: string, specifier: string) => {
 const withoutComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//gu, '').replace(/^\s*\/\/.*$/gmu, '');
 
+const reExportSpecifiers = (source: string) =>
+  [
+    ...source.matchAll(
+      /^\s*export\s+(?!type\b)[^;]*?\bfrom\s+['"]([^'"]+)['"]/gmu,
+    ),
+  ].map((match) => match[1]);
+
 const staticSpecifiers = (source: string) =>
   [
     ...source.matchAll(
@@ -61,14 +71,44 @@ const sourceFiles = SOURCE_DIRS.flatMap((dir) =>
     .map((file) => path.join(ROOT, dir, file)),
 );
 
-const importsOf = new Map(
+const resolveAll = (file: string, specifiers: string[]) =>
+  specifiers
+    .map((specifier) => resolveModule(path.dirname(file), specifier))
+    .filter((resolved): resolved is string => resolved !== undefined);
+
+const sources = new Map(
   sourceFiles.map((file) => [
     file,
-    staticSpecifiers(withoutComments(fs.readFileSync(file, 'utf8')))
-      .map((specifier) => resolveModule(path.dirname(file), specifier))
-      .filter((resolved): resolved is string => resolved !== undefined),
+    withoutComments(fs.readFileSync(file, 'utf8')),
   ]),
 );
+
+const importsOf = new Map(
+  [...sources].map(([file, source]) => [
+    file,
+    resolveAll(file, staticSpecifiers(source)),
+  ]),
+);
+
+// Modules a file re-exports with `export ... from`, followed transitively.
+const reExportedBy = (entry: string) => {
+  const found = new Set<string>();
+  const pending = [entry];
+  while (pending.length > 0) {
+    const file = pending.pop() as string;
+    const source = sources.get(file);
+    if (source === undefined) {
+      continue;
+    }
+    for (const reExported of resolveAll(file, reExportSpecifiers(source))) {
+      if (!found.has(reExported)) {
+        found.add(reExported);
+        pending.push(reExported);
+      }
+    }
+  }
+  return found;
+};
 
 const lazyTargets = ROUTE_FILES.flatMap((routeFile) => {
   const file = path.join(ROOT, routeFile);
@@ -94,8 +134,10 @@ describe('modules loaded through mmLazy in the route tables', () => {
     const violations = lazyTargets.flatMap((target) => {
       const ownDirectory = path.dirname(target);
       // A module in the same directory that re-exports the page, such as its
-      // index, carries the page to whoever imports it.
-      const carriers = new Set([target]);
+      // index, carries the page to whoever imports it. So does a module the
+      // target itself re-exports (an index's `export ... from './page'`):
+      // importing it statically pulls the page the route lazy-loads.
+      const carriers = new Set([target, ...reExportedBy(target)]);
       for (const [file, imports] of importsOf) {
         if (path.dirname(file) === ownDirectory && imports.includes(target)) {
           carriers.add(file);
