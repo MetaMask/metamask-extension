@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getIsUnlocked } from '../../ducks/metamask/base-selectors';
-import { getUseExternalServices } from '../../selectors';
+import { getMetaMaskHdKeyrings, getUseExternalServices } from '../../selectors';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
 import { selectProSubscriptionEnabled } from '../../selectors/money/money-account-feature-flags';
 import {
@@ -24,6 +24,10 @@ const MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY = [
   'money-account-plus',
   'subscriptions-access',
 ] as const;
+
+const getMoneyAccountPlusSubscriptionsQueryKey = (
+  primaryKeyringId: string | undefined,
+) => [...MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY, primaryKeyringId] as const;
 
 type SubscriptionsRefreshResult = {
   verified: boolean;
@@ -54,6 +58,8 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   const isUnlocked = useSelector(getIsUnlocked);
   const hasMembership = useSelector(getHasMoneyAccountPlusHubMembership);
   const hasEntitlement = useSelector(getHasAnyMoneyAccountPlusEntitlement);
+  // Scopes the cache to the primary wallet so a restored or switched wallet never reads another wallet's result.
+  const primaryKeyringId = useSelector(getMetaMaskHdKeyrings)?.[0]?.metadata.id;
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const canUseResult = Boolean(isBasicFunctionalityEnabled && isUnlocked);
@@ -61,7 +67,7 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   // Resolve to { verified: false } on failure instead of throwing so staleTime
   // cools down offline remounts too (React Query refetches error queries on mount).
   const { data, fetchStatus } = useQuery<SubscriptionsRefreshResult>({
-    queryKey: MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY,
+    queryKey: getMoneyAccountPlusSubscriptionsQueryKey(primaryKeyringId),
     queryFn: async () => {
       try {
         const subscriptions = await dispatch(getSubscriptions());
@@ -87,6 +93,8 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
     },
     enabled: canUseResult && Boolean(isSignedIn),
     staleTime: SUBSCRIPTIONS_CACHE_TTL_MS,
+    // Evict unmounted results after the same TTL so an expired result can't be reused on a signed-out remount.
+    gcTime: SUBSCRIPTIONS_CACHE_TTL_MS,
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -105,11 +113,16 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
   useEffect(() => {
     if (hasMembership && data?.membershipAwaitingSync) {
       queryClient.setQueryData<SubscriptionsRefreshResult>(
-        MONEY_ACCOUNT_PLUS_SUBSCRIPTIONS_QUERY_KEY,
+        getMoneyAccountPlusSubscriptionsQueryKey(primaryKeyringId),
         (prev) => (prev ? { ...prev, membershipAwaitingSync: false } : prev),
       );
     }
-  }, [data?.membershipAwaitingSync, hasMembership, queryClient]);
+  }, [
+    data?.membershipAwaitingSync,
+    hasMembership,
+    primaryKeyringId,
+    queryClient,
+  ]);
 
   const isSubscriptionsSettled = Boolean(
     canUseResult && fetchStatus === 'idle' && data?.verified,

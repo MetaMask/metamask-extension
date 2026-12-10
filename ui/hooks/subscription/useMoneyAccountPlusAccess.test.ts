@@ -9,7 +9,7 @@ import {
   SUBSCRIPTION_STATUSES,
 } from '@metamask/subscription-controller';
 import { getIsUnlocked } from '../../ducks/metamask/base-selectors';
-import { getUseExternalServices } from '../../selectors';
+import { getMetaMaskHdKeyrings, getUseExternalServices } from '../../selectors';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
 import { selectProSubscriptionEnabled } from '../../selectors/money/money-account-feature-flags';
 import {
@@ -51,14 +51,16 @@ function mockAccess({
   unlocked = true,
   member = false,
   entitlement = false,
+  keyringId = 'keyring-1',
 } = {}) {
-  const values = new Map<unknown, boolean>([
+  const values = new Map<unknown, unknown>([
     [selectProSubscriptionEnabled, enabled],
     [getUseExternalServices, externalServices],
     [selectIsSignedIn, signedIn],
     [getIsUnlocked, unlocked],
     [getHasMoneyAccountPlusHubMembership, member],
     [getHasAnyMoneyAccountPlusEntitlement, entitlement],
+    [getMetaMaskHdKeyrings, keyringId ? [{ metadata: { id: keyringId } }] : []],
   ]);
   jest
     .mocked(useSelector)
@@ -431,4 +433,60 @@ it('drops an in-flight fetch when fetching is disabled and ignores its late resu
       isSubscriptionsSettled: true,
     }),
   );
+});
+
+it('does not reuse a cached non-member result for a different wallet after unmount', async () => {
+  const first = renderAccessHook();
+  await waitFor(() =>
+    expect(first.result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    }),
+  );
+  first.unmount();
+
+  mockAccess({ keyringId: 'keyring-2', signedIn: false });
+  const restoredSignedOut = renderAccessHook();
+  expect(restoredSignedOut.result.current).toStrictEqual({
+    access: Access.Unknown,
+    isSubscriptionsSettled: false,
+  });
+  expect(dispatch).toHaveBeenCalledTimes(1);
+
+  mockAccess({ keyringId: 'keyring-2', signedIn: true });
+  restoredSignedOut.rerender();
+  await waitFor(() =>
+    expect(restoredSignedOut.result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    }),
+  );
+  expect(dispatch).toHaveBeenCalledTimes(2);
+});
+
+it('evicts an expired cached result so a signed-out remount stays unknown', async () => {
+  const first = renderAccessHook();
+  await waitFor(() =>
+    expect(first.result.current).toStrictEqual({
+      access: Access.Eligible,
+      isSubscriptionsSettled: true,
+    }),
+  );
+
+  jest.useFakeTimers();
+  try {
+    first.unmount();
+    act(() => {
+      jest.advanceTimersByTime(30_000);
+    });
+
+    mockAccess({ signedIn: false });
+    const remounted = renderAccessHook();
+    expect(remounted.result.current).toStrictEqual({
+      access: Access.Unknown,
+      isSubscriptionsSettled: false,
+    });
+  } finally {
+    jest.useRealTimers();
+  }
 });
