@@ -10,9 +10,6 @@ import {
 export const BASE_ACCOUNT_SYNC_TIMEOUT = 45000;
 export const BASE_ACCOUNT_SYNC_INTERVAL = 1000;
 
-// Extra delay to wait after unlock before checking sync state (helps with Firefox timing issues)
-export const POST_UNLOCK_DELAY = 20000;
-
 export const arrangeTestUtils = (
   driver: Driver,
   userStorageMockttpController: UserStorageMockttpController,

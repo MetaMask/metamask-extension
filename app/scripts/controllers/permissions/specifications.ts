@@ -5,8 +5,6 @@ import {
 import {
   createCaip25Caveat,
   Caip25CaveatType,
-  caip25EndowmentBuilder,
-  caip25CaveatBuilder,
 } from '@metamask/chain-agnostic-permission';
 import {
   EndowmentTypes,
@@ -40,45 +38,12 @@ export const CaveatFactories = Object.freeze({
  * Gets the specifications for all caveats that will be recognized by the
  * PermissionController.
  *
- * @param options - The options object.
- * @param options.listAccounts - A function that returns the
- * `AccountsController` internalAccount objects for all evm accounts.
- * @param options.findNetworkClientIdByChainId - A function that
- * returns the networkClientId given a chainId.
- * @param options.isNonEvmScopeSupported - A function that returns true if
- * a non-evm scope is supported.
- * @param options.getNonEvmAccountAddresses - A function that returns the
- * supported CAIP-10 account addresses for a non-evm scope.
  * @returns the caveat specifications to construct the PermissionController.
  */
-export const getCaveatSpecifications = ({
-  listAccounts,
-  findNetworkClientIdByChainId,
-  isNonEvmScopeSupported,
-  getNonEvmAccountAddresses,
-}: Parameters<typeof caip25CaveatBuilder>[0]) => {
+export const getCaveatSpecifications = () => {
   return {
-    [Caip25CaveatType]: caip25CaveatBuilder({
-      listAccounts,
-      findNetworkClientIdByChainId,
-      isNonEvmScopeSupported,
-      getNonEvmAccountAddresses,
-    }),
     ...snapsCaveatsSpecifications,
     ...snapsEndowmentCaveatSpecifications,
-  };
-};
-
-/**
- * Gets the specifications for all permissions that will be recognized by the
- * PermissionController.
- *
- * @returns the permission specifications to construct the PermissionController.
- */
-export const getPermissionSpecifications = () => {
-  return {
-    [caip25EndowmentBuilder.targetName]:
-      caip25EndowmentBuilder.specificationBuilder({}),
   };
 };
 

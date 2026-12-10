@@ -35,6 +35,7 @@ import {
   getIsShieldSubscriptionCanChangePaymentMethodToCard,
   getIsShieldSubscriptionEndingSoon,
 } from '../../../../shared/lib/shield';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../shared/lib/environment';
 import { isCryptoPaymentMethod } from './types';
 import { ButtonRow } from './components';
 
@@ -78,7 +79,11 @@ export const PaymentMethodRow = ({
 
   // Derive isSubscriptionEndingSoon from subscription
   const isSubscriptionEndingSoon = useMemo(() => {
-    if (!displayedShieldSubscription) {
+    if (
+      !displayedShieldSubscription ||
+      (displayedShieldSubscription.status === SUBSCRIPTION_STATUSES.canceled &&
+        !getIsMetaMaskShieldFeatureEnabled())
+    ) {
       return false;
     }
     return getIsShieldSubscriptionEndingSoon(displayedShieldSubscription);

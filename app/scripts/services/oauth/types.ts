@@ -36,7 +36,6 @@ export type {
   OAuthServiceGetNewRefreshTokenAction,
   OAuthServiceRenewRefreshTokenAction,
   OAuthServiceRevokeRefreshTokenAction,
-  OAuthServiceSetMarketingConsentAction,
 } from './oauth-service-method-action-types';
 
 /**

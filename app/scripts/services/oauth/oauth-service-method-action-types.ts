@@ -48,11 +48,6 @@ export type OAuthServiceRevokeRefreshTokenAction = {
   handler: OAuthService['revokeRefreshToken'];
 };
 
-export type OAuthServiceSetMarketingConsentAction = {
-  type: `OAuthService:setMarketingConsent`;
-  handler: OAuthService['setMarketingConsent'];
-};
-
 /**
  * Union of all OAuthService action types.
  */
@@ -60,5 +55,4 @@ export type OAuthServiceMethodActions =
   | OAuthServiceStartOAuthLoginAction
   | OAuthServiceGetNewRefreshTokenAction
   | OAuthServiceRenewRefreshTokenAction
-  | OAuthServiceRevokeRefreshTokenAction
-  | OAuthServiceSetMarketingConsentAction;
+  | OAuthServiceRevokeRefreshTokenAction;

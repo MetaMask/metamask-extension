@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Lue QR-koodi"
   },
-  "about": {
-    "message": "Tietoja asetuksista"
-  },
   "accessingYourCamera": {
     "message": "Muodostamme yhteyttä kameraasi..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Automaattisen uloskirjautumisen ajastin (minuuttia)"
-  },
-  "average": {
-    "message": "Keskiverto"
   },
   "back": {
     "message": "Edellinen"

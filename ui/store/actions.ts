@@ -988,7 +988,7 @@ export function restoreSocialBackupAndGetSeedPhrase(
   return async (dispatch: MetaMaskReduxDispatch) => {
     // restore the vault using the seed phrase
     const mnemonic = await submitRequestToBackground(
-      'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+      'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
       [password],
     );
 
@@ -1006,7 +1006,7 @@ export function syncSeedPhrases(): ThunkAction<
   return async (dispatch: MetaMaskReduxDispatch) => {
     try {
       await submitRequestToBackground(
-        'LegacyBackgroundApiService:syncSeedPhrases',
+        'SeedlessOnboardingService:syncSeedPhrases',
       );
       await forceUpdateMetamaskState(dispatch);
     } catch (error) {
@@ -1034,7 +1034,7 @@ export function changePassword(
 ): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
   return async (dispatch: MetaMaskReduxDispatch) => {
     await submitRequestToBackground(
-      'LegacyBackgroundApiService:changePassword',
+      'SeedlessOnboardingService:changePassword',
       [newPassword, oldPassword],
     );
   };
@@ -1057,7 +1057,7 @@ export function tryUnlockMetamask(
     log.debug(`background.syncPasswordAndUnlockWallet`);
 
     return submitRequestToBackground(
-      'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+      'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
       [password],
     )
       .then(() => {
@@ -1124,7 +1124,7 @@ export function checkIsSeedlessPasswordOutdated(
     let isPasswordOutdated = false;
     try {
       isPasswordOutdated = await submitRequestToBackground(
-        'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+        'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
         [{ skipCache, captureSentryError }],
       );
       if (isPasswordOutdated) {
@@ -1259,7 +1259,7 @@ export async function createSeedPhraseBackup(
 ): Promise<void> {
   const encodedSeedPhrase = encodeSeedPhraseForBackground(seedPhrase);
   await submitRequestToBackground(
-    'LegacyBackgroundApiService:createSeedPhraseBackup',
+    'SeedlessOnboardingService:createSeedPhraseBackup',
     [password, encodedSeedPhrase, keyringId],
   );
 }
@@ -3126,6 +3126,41 @@ export async function getBalancesInSingleCall(
 }
 
 /**
+ * Fetches an ERC-20 balance. The `BN` result is a hex string, or its plain
+ * fields where messages are structured cloned (Firefox).
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param userAddress - The account address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20BalanceOf(
+  tokenAddress: string,
+  userAddress: string,
+  networkClientId: string,
+): Promise<unknown> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20BalanceOf',
+    [tokenAddress, userAddress, networkClientId],
+  );
+}
+
+/**
+ * Fetches the decimals of an ERC-20 token.
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20TokenDecimals(
+  tokenAddress: string,
+  networkClientId: string,
+): Promise<string> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20TokenDecimals',
+    [tokenAddress, networkClientId],
+  );
+}
+
+/**
  * Find networkClientId for the chainId passed.
  *
  * @param chainId - chainId of the network
@@ -3245,19 +3280,6 @@ export function removeAndIgnoreNft(
       await forceUpdateMetamaskState(dispatch);
       dispatch(hideLoadingIndication());
     }
-  };
-}
-
-export function getAssets(
-  accounts: InternalAccount[],
-  options: GetAssetsOptions,
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('LegacyBackgroundApiService:getAssets', [
-      accounts,
-      options,
-    ]);
-    await forceUpdateMetamaskState(dispatch);
   };
 }
 
@@ -4534,28 +4556,6 @@ export function setPna25Acknowledged(
       acknowledged,
       disableDelay,
     ]);
-  };
-}
-
-/**
- * Sets marketing consent with OAuth service for social login users.
- *
- * @param hasEmailMarketingConsent - Boolean value for marketing consent
- */
-export function setMarketingConsent(
-  hasEmailMarketingConsent: boolean,
-): ThunkAction<Promise<boolean>, MetaMaskReduxState, unknown, AnyAction> {
-  return async () => {
-    try {
-      const res = await submitRequestToBackground(
-        'OAuthService:setMarketingConsent',
-        [hasEmailMarketingConsent],
-      );
-      return Boolean(res);
-    } catch (error) {
-      logErrorWithMessage(getErrorMessage(error));
-      return false;
-    }
   };
 }
 

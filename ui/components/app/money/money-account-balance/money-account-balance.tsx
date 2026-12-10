@@ -33,7 +33,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -284,7 +283,8 @@ export const MoneyAccountBalance = () => {
     });
     initiateDeposit({
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.WalletHome,
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
         componentName: MoneyComponentName.BalanceCard,
       },
     });
@@ -308,9 +308,7 @@ export const MoneyAccountBalance = () => {
       alignItems={BoxAlignItems.Stretch}
       justifyContent={BoxJustifyContent.Between}
       backgroundColor={BoxBackgroundColor.BackgroundSection}
-      // 458px matches the max width of the WalletOverview action buttons (490px - 32px)
-      // so this row lines up with the action buttons above it.
-      className="w-full max-w-[458px] self-center rounded-2xl wide-layout:max-w-none"
+      className="w-full rounded-2xl"
       data-testid={MONEY_ACCOUNT_BALANCE_TEST_ID}
     >
       <Box

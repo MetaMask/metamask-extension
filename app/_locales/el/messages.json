@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Εμφάνιση 1 λογαριασμού"
   },
-  "about": {
-    "message": "Σχετικά"
-  },
   "aboutMetaMask": {
     "message": "Σχετικά με το MetaMask"
   },
@@ -1254,44 +1251,14 @@
   "addWallet": {
     "message": "Προσθήκη πορτοφολιού"
   },
-  "add_device_error_connection": {
-    "message": "Δεν ήταν δυνατή η διατήρηση ασφαλούς σύνδεσης με το τηλέφωνό σας. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και προσπαθήστε ξανά."
-  },
-  "add_device_error_expired": {
-    "message": "Η συνεδρία συγχρονισμού έληξε. Ξεκινήστε ξανά για να δημιουργήσετε έναν νέο κωδικό QR."
-  },
-  "add_device_error_generic": {
-    "message": "Παρουσιάστηκε κάποιο πρόβλημα κατά τον συγχρονισμό με το τηλέφωνό σας. Προσπαθήστε ξανά."
-  },
   "add_device_error_invalid_code": {
-    "message": "Ο κωδικός επαλήθευσης ήταν λανθασμένος. Ξεκινήστε ξανά για να προσπαθήσετε να συγχρονίσετε το τηλέφωνό σας."
-  },
-  "add_device_error_rejected": {
-    "message": "Ο συγχρονισμός ακυρώθηκε στο τηλέφωνό σας. Ξεκινήστε ξανά για να προσπαθήσετε να συγχρονίσετε."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Δεν μπορέσαμε να ολοκληρώσουμε τον συγχρονισμό των λογαριασμών σας με το τηλέφωνό σας. Προσπαθήστε ξανά."
-  },
-  "add_device_error_title": {
-    "message": "Ο συγχρονισμός δεν ολοκληρώθηκε"
-  },
-  "add_device_success_title": {
-    "message": "Η συσκευή συνδέθηκε"
-  },
-  "add_device_syncing_desc": {
-    "message": "Αποστολή των επιλεγμένων λογαριασμών στο τηλέφωνό σας."
+    "message": "Ο κωδικός είναι λανθασμένος. Προσπαθήστε ξανά."
   },
   "add_device_syncing_title": {
     "message": "Εισαγωγή λογαριασμών"
   },
   "add_device_try_again": {
-    "message": "Προσπαθήστε ξανά"
-  },
-  "add_wallets": {
-    "message": "Επιλέξτε τι θέλετε να συγχρονίσετε"
-  },
-  "add_wallets_desc": {
-    "message": "Επιλέξτε ποια πορτοφόλια και λογαριασμούς θέλετε να εισαγάγετε στο τηλέφωνό σας. Μπορείτε να το αλλάξετε αργότερα."
+    "message": "Αποστολή νέου κωδικού"
   },
   "added": {
     "message": "Προστέθηκε"
@@ -1759,9 +1726,6 @@
     "message": "Λάβετε 4% επιστροφή στις συναλλαγές με έναν κωδικό παραπομπής στο MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Προσπάθεια ακύρωσης των ανταλλαγών δωρεάν"
-  },
   "attributes": {
     "message": "Χαρακτηριστικά"
   },
@@ -1803,9 +1767,6 @@
   },
   "available": {
     "message": "διαθέσιμο"
-  },
-  "average": {
-    "message": "Μέσος Όρος"
   },
   "back": {
     "message": "Πίσω"
@@ -3100,6 +3061,10 @@
   "contractInteraction": {
     "message": "Αλληλεπίδραση συμβολαίου"
   },
+  "convert": {
+    "message": "Μετατροπή",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Εντοπίσαμε ότι αυτό το περιουσιακό στοιχείο είναι NFT. Το MetaMask υποστηρίζει πλέον εξ'ορισμού πλήρως τα NFT. Θέλετε να το αφαιρέσετε από τη λίστα των token σας και να το προσθέσετε ως NFT;"
   },
@@ -3259,9 +3224,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Πριν εισαγάγετε το token με μη αυτόματο τρόπο, βεβαιωθείτε ότι το εμπιστεύεστε. Μάθετε σχετικά με $1."
-  },
-  "customerSupport": {
-    "message": "υποστήριξη πελατών"
   },
   "dappSuggested": {
     "message": "Υπόδειξη ιστότοπου"
@@ -3940,23 +3902,14 @@
   "enter_verification_code": {
     "message": "Εισάγετε τον κωδικό επαλήθευσης"
   },
-  "enter_verification_code_desc": {
-    "message": "Για λόγους ασφαλείας, εισάγετε τον κωδικό που εμφανίζεται στην εφαρμογή MetaMask στη συσκευή σας."
-  },
   "enter_verification_code_error": {
-    "message": "Λανθασμένος κωδικός. Προσπαθήστε ξανά."
+    "message": "Ο κωδικός είναι λανθασμένος. Προσπαθήστε ξανά."
   },
-  "enter_verification_code_expired": {
-    "message": "Ο κωδικός επαλήθευσης έληξε"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Πάρα πολλές λανθασμένες προσπάθειες. Ξεκινήστε με νέο κωδικό QR."
+  "enter_verification_code_try_again": {
+    "message": "Προσπαθήστε ξανά"
   },
   "enter_your_password": {
     "message": "Εισάγετε τον κωδικό πρόσβασης"
-  },
-  "enter_your_password_desc": {
-    "message": "Για την ασφάλεια του λογαριασμού σας, εισάγετε τον κωδικό πρόσβασής σας για να δείτε τον κωδικό QR."
   },
   "enteredMalicious": {
     "message": "Η διεύθυνση που πληκτρολογήσατε"
@@ -5248,9 +5201,6 @@
   "mainnetToken": {
     "message": "Αυτή η διεύθυνση ταιριάζει με μια γνωστή διεύθυνση token Ethereum Mainnet. Ελέγξτε εκ νέου τη διεύθυνση συμβολαίου και το δίκτυο για το token που προσπαθείτε να προσθέσετε."
   },
-  "makeAnotherSwap": {
-    "message": "Δημιουργία νέας ανταλλαγής"
-  },
   "makeSmartContractsEasier": {
     "message": "Κάντε τα έξυπνα συμβόλαια πιο εύκολα στην ανάγνωση"
   },
@@ -5296,6 +5246,70 @@
   },
   "marketDetails": {
     "message": "Λεπτομέρειες της αγοράς"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Αυτή η σύνοψη έχει δημιουργηθεί από AI τρίτου μέρους και ενδέχεται να μην είναι ακριβής ή εξατομικευμένη. Μην τη χρησιμοποιείτε για αποφάσεις σχετικά με συναλλαγές, επενδύσεις, νομικά ή φορολογικά ζητήματα. Οι προηγούμενες αποδόσεις δεν αποτελούν ένδειξη των μελλοντικών αποτελεσμάτων.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Περιεχόμενο που δημιουργήθηκε από AI",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Πρόσθετες παρατηρήσεις",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "Πώς μπορούμε να βελτιωθούμε;",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Οι απαντήσεις σας βοηθούν στη βελτίωση των περιλήψεών μας με AI.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Δύσκολο στην κατανόηση",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Επιβλαβές ή προσβλητικό",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Δεν είναι ακριβές",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "Δεν είναι σχετικό",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Κάτι άλλο",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Υποβολή",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Ανατροφοδότηση",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Παράχθηκε από ΤΝ",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Πηγές ειδήσεων",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "μόλις τώρα",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Πληροφορίες αγοράς",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "Τιμή αγοράς"
@@ -5367,9 +5381,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Swap"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "Οι ανταλλαγές του MetaMask είναι προσωρινά εκτός λειτουργίας λόγω συντήρησης. Προσπαθήστε ξανά αργότερα."
   },
   "metamaskVersion": {
     "message": "Έκδοση του MetaMask"
@@ -5481,9 +5492,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Επιβεβαιώστε με τη συσκευή σας ή τον διαχειριστή κωδικών πρόσβασης"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Αποθηκεύτηκε σε αυτήν τη συσκευή"
   },
   "mfaIntroTitle": {
     "message": "Ρυθμίστε την διαδικασία επαλήθευσης σε 2 βήματα"
@@ -5613,6 +5621,9 @@
   "mfaSettingsNoticeSocialLogin": {
     "message": "Αυτές οι μέθοδοι προσθέτουν προστασία στις συναλλαγές του λογαριασμού Money και στην ανάκτηση του πορτοφολιού σας."
   },
+  "mfaSettingsOn": {
+    "message": "Ενεργοποίηση"
+  },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Οι άλλες μέθοδοι επαλήθευσης λειτουργούν μόνο στην εφαρμογή MetaMask για κινητά. Αφαιρέστε το email σας από εκεί."
   },
@@ -5728,9 +5739,15 @@
     "message": "Μετατροπή του $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Εκτ. χρόνος"
+  },
   "moneyAccountDepositHeader": {
     "message": "Προσθήκη στο MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Χωρίς δεσμεύσεις"
   },
   "moneyAccountProjectedBalance": {
     "message": "Προβλεπόμενο υπόλοιπο 1ετίας:"
@@ -5946,9 +5963,6 @@
   "moneyExploreBenefits": {
     "message": "Εξερευνήστε τα οφέλη σας"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Τα κεφάλαια που προσθέτετε μετατρέπονται σε MetaMask USD με αναλογία 1:1, χωρίς χρεώσεις."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Μετατρέπεται σε MetaMask USD, αναλογία 1:1"
   },
@@ -5957,9 +5971,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Κερδίζετε αυτόματα"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Στείλετε σε οποιοδήποτε πορτοφόλι ή τράπεζα, ή πραγματοποιήστε πληρωμές με την κάρτα MetaMask κερδίζοντας έως και 3% επιστροφή."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Στείλε ή ξόδεψε οπουδήποτε"
@@ -5970,11 +5981,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Πραγματοποιήστε συναλλαγές από το ίδιο υπόλοιπο"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Χωρίς δεσμεύσεις, περιόδους προειδοποίησης ή ποινές. Τα χρήματά σας είναι πάντα δικά σας για να τα αποσύρετε."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Κάντε ανάληψη ανά πάσα στιγμή"
+    "message": "Χωρίς δεσμεύσεις"
   },
   "moneyFtueDescription": {
     "message": "Το MetaMask Money είναι ένας λογαριασμός stablecoin που αποφέρει ετήσια απόδοση (APY) έως και $1 – με ενσωματωμένες δυνατότητες συναλλαγών, αποστολής και δαπανών.",
@@ -6035,12 +6043,6 @@
   },
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Πόσα μπορώ να κερδίσω με έναν Money Account στο MetaMask;"
-  },
-  "moneyHowItWorksFaqControlsAnswer": {
-    "message": "Εσείς! Το MetaMask είναι ένα πορτοφόλι με αυτοδιαχείριση κεφαλαίων, δηλαδή μόνο ο κάτοχος των ιδιωτικών κλειδιών ελέγχει τον λογαριασμό. Το MetaMask δεν μπορεί να έχει πρόσβαση, να παγώσει ή να μεταφέρει τα χρήματά σας. Αυτό μας διαφοροποιεί από τους παραδοσιακούς τραπεζικούς λογαριασμούς και τις πλατφόρμες φύλαξης κρυπτονομισμάτων — δεν υπάρχουν τρίτοι να διαχειρίζονται τα χρήματά σας."
-  },
-  "moneyHowItWorksFaqControlsQuestion": {
-    "message": "Ποιος ελέγχει τον Money Account μου στο MetaMask;"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Στις περισσότερες χώρες! Προς το παρόν δεν υποστηρίζεται στο Ηνωμένο Βασίλειο και σε χώρες της λίστας κυρώσεων των ΗΠΑ."
@@ -6944,9 +6946,6 @@
   },
   "off": {
     "message": "Απεν."
-  },
-  "offlineForMaintenance": {
-    "message": "Εκτός λειτουργίας για συντήρηση"
   },
   "ok": {
     "message": "Εντάξει"
@@ -8047,6 +8046,10 @@
   "perpsIncludesPnl": {
     "message": "περιλαμβάνει Κ&Ζ $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Το υπόλοιπό σας δεν επαρκεί για την ολοκλήρωση αυτής της ενέργειας. Ελέγξτε τα διαθέσιμα κεφάλαιά σας.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Μη επαρκές περιθώριο για την εκτέλεση αυτής της εντολής."
   },
@@ -8068,6 +8071,10 @@
   },
   "perpsLeverage": {
     "message": "Μόχλευση"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Δεν μπορείτε να μειώσετε τη μόχλευση.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Όριο"
@@ -8103,6 +8110,10 @@
   },
   "perpsMargin": {
     "message": "Περιθώριο (margin)"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Δεν ήταν δυνατή η προσαρμογή του περιθωρίου. Προσπαθήστε ξανά.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Η αφαίρεση του περιθωρίου φέρνει την τιμή εκκαθάρισης πιο κοντά. Βεβαιωθείτε ότι έχετε επαρκές περιθώριο ασφαλείας."
@@ -8309,8 +8320,24 @@
   "perpsPosition": {
     "message": "Θέση"
   },
+  "perpsPositionNotFound": {
+    "message": "Η θέση δεν βρέθηκε.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Αυτή η εντολή θα αλλάξει την κατεύθυνση της θέσης σας. Παρακαλούμε κλείστε πρώτα την υπάρχουσα θέση σας.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Θέσεις"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Οι συναλλαγές έχουν προσωρινά περιοριστεί λόγω αναβάθμισης του δικτύου και θα επανέλθουν σύντομα. Προσπαθήστε ξανά σε λίγα λεπτά.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Η τιμή αυτή θα ξεπερνούσε το spread, γι’ αυτό η εντολή μόνο για δημιουργία προσφοράς δεν καταχωρίστηκε. Προσαρμόστε την τιμή ή χρησιμοποιήστε εντολή μόνο για δημιουργία προσφοράς.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Η τιμή μεταβλήθηκε κατά $1%, ξεπερνώντας το όριο απόκλισης ολίσθησης κατά $2%. Ελέγξτε την ενημερωμένη τιμή και προσπαθήστε ξανά.",
@@ -8344,6 +8371,10 @@
   },
   "perpsReduceOnly": {
     "message": "Μόνο μείωση"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Αυτή η εντολή θα αυξήσει τη θέση σας. Επιτρέπονται μόνο εντολές μείωσης θέσης.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Αφαίρεση από τα αγαπημένα"
@@ -8675,6 +8706,10 @@
     "message": "Πτωτικές μετοχές",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
   },
+  "perpsTpslUpdateFailed": {
+    "message": "Δεν ήταν δυνατή η ενημέρωση της κατοχύρωσης κερδών/περιορισμός ζημιών. Προσπαθήστε ξανά.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
+  },
   "perpsTrades": {
     "message": "Συναλλαγές"
   },
@@ -8837,10 +8872,6 @@
   },
   "personalAddressDetected": {
     "message": "Η προσωπική διεύθυνση εντοπίστηκε. Καταχωρίστε τη διεύθυνση συμβολαίου του token."
-  },
-  "pin": {
-    "message": "Καρφίτσωμα",
-    "description": "Pin label used in multichain account menu"
   },
   "pinMetaMask": {
     "message": "Καρφιτσώστε την επέκταση του MetaMask"
@@ -9032,6 +9063,14 @@
   "qrHardwareScanSignatureNext": {
     "message": "Σαρώστε τον επόμενο κωδικό QR",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
+  },
+  "qrSyncAccountCount": {
+    "message": "$1 λογαριασμοί",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 λογαριασμός",
+    "description": "$1 is the number of accounts in a wallet"
   },
   "queued": {
     "message": "Σε Αναμονή"
@@ -9337,6 +9376,12 @@
   "relayerFee": {
     "message": "Χρέωση αποδέκτη"
   },
+  "rememberSupportPreference": {
+    "message": "Να θυμάσαι τις προτιμήσεις μου για την υποστήριξη"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Όταν είναι ενεργοποιημένη, το MetaMask θυμάται αν θέλετε να κοινοποιείτε το αναγνωριστικό χρήστη σας και την έκδοση της εφαρμογής στο Κέντρο Υποστήριξης. Η κοινοποίηση αυτών των πληροφοριών θα μας βοηθήσει να επιλύσουμε το πρόβλημά σας πιο αποτελεσματικά."
+  },
   "remindMeLater": {
     "message": "Υπενθυμίστε μου αργότερα",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9396,6 +9441,10 @@
   },
   "removeSnapDescription": {
     "message": "Αυτή η ενέργεια θα διαγράψει το snap, τα δεδομένα του και θα ανακαλέσει τις άδειες που δόθηκαν."
+  },
+  "removeWalletAriaLabel": {
+    "message": "Αφαίρεση του $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
   "rename": {
     "message": "Μετονομασία",
@@ -9491,10 +9540,6 @@
   "reusedTokenNameWarning": {
     "message": "Ένα token εδώ επαναχρησιμοποιεί ένα σύμβολο από ένα άλλο token που παρακολουθείτε, αυτό μπορεί να προκαλέσει σύγχυση ή να είναι παραπλανητικό."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Αυτό το κλειδί παρέχει πλήρη έλεγχο του λογαριασμού σας για την αντίστοιχη αλυσίδα. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Μην κοινοποιείτε το ιδιωτικό σας κλειδί.",
     "description": "Title for the banner warning users not to share their private key"
@@ -9517,9 +9562,6 @@
   },
   "revealSeedWordsText": {
     "message": "Κείμενο"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Βεβαιωθείτε ότι κανείς δεν κοιτάζει την οθόνη σας. Η υποστήριξη του MetaMask δεν θα σας ζητήσει ποτέ κάτι τέτοιο."
   },
   "revealSensitiveContent": {
     "message": "Αποκάλυψη ευαίσθητου περιεχομένου"
@@ -9808,9 +9850,6 @@
   },
   "scanQrCode": {
     "message": "Σάρωση κωδικού QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Σαρώστε το με την εφαρμογή MetaMask στη συσκευή που θέλετε να προσθέσετε."
   },
   "scrollDown": {
     "message": "Κύλιση προς τα κάτω"
@@ -10292,9 +10331,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Επιλέξτε περιουσιακό στοιχείο για λήψη"
-  },
-  "sendSelectSendAsset": {
-    "message": "Επιλέξτε περιουσιακό στοιχείο για αποστολή"
   },
   "sendToPerps": {
     "message": "Αποστολή στα Perps"
@@ -11670,56 +11706,8 @@
   "strong": {
     "message": "Ισχυρό"
   },
-  "stxCancelled": {
-    "message": "Η ανταλλαγή θα είχε αποτύχει"
-  },
-  "stxCancelledDescription": {
-    "message": "Η συναλλαγή σας θα είχε αποτύχει και ακυρώθηκε για να μην επιβαρυνθείτε με περιττά τέλη δικτύου."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Προσπαθήστε εκ νέου να κάνετε ανταλλαγή. Θα είμαστε εδώ για να σας προστατεύσουμε από παρόμοιους κινδύνους την επόμενη φορά."
-  },
-  "stxFailure": {
-    "message": "Η ανταλλαγή απέτυχε"
-  },
-  "stxFailureDescription": {
-    "message": "Οι ξαφνικές αλλαγές στην αγορά μπορεί να προκαλέσουν αποτυχίες. Εάν το πρόβλημα επιμένει, παρακαλούμε επικοινωνήστε με το $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Ενεργοποιήστε τις Έξυπνες Συναλλαγές για πιο αξιόπιστες και ασφαλείς συναλλαγές. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Ιδιωτική υποβολή της Ανταλλαγής σας..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Δημόσια υποβολή της Ανταλλαγής σας..."
-  },
-  "stxSuccess": {
-    "message": "Η Ανταλλαγή ολοκληρώθηκε!"
-  },
-  "stxSuccessDescription": {
-    "message": "Το $1 σας είναι τώρα διαθέσιμο.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Η Ανταλλαγή θα ολοκληρωθεί σε <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Προσπάθεια ακύρωσης της συναλλαγής σας..."
-  },
-  "stxUnknown": {
-    "message": "Άγνωστη κατάσταση"
-  },
-  "stxUnknownDescription": {
-    "message": "Μια συναλλαγή ήταν επιτυχής, αλλά δεν είμαστε σίγουροι για το τι ήταν. Αυτό μπορεί να οφείλεται στην υποβολή άλλης συναλλαγής κατά την επεξεργασία αυτής της ανταλλαγής."
-  },
-  "stxUserCancelled": {
-    "message": "Η ανταλλαγή ακυρώθηκε"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Η συναλλαγή σας ακυρώθηκε και δεν επιβαρυνθήκατε με περιττά τέλη δικτύου."
   },
   "submit": {
     "message": "Υποβολή"
@@ -11778,15 +11766,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Επιβεβαιώστε με το πορτοφόλι υλικού σας"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Στην εφαρμογή Ethereum στο Ledger, μεταβείτε στις \"Ρυθμίσεις\" και επιτρέψτε τα δεδομένα συμβολαίων. Στη συνέχεια, δοκιμάστε ξανά την ανταλλαγή σας."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Τα δεδομένα συμβολαίων δεν είναι ενεργοποιημένα στο Ledger σας"
-  },
-  "swapCustom": {
-    "message": "προσαρμογή"
-  },
   "swapDecentralizedExchange": {
     "message": "Αποκεντρωμένη ανταλλαγή"
   },
@@ -11803,19 +11782,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Αυτό θα $1 για ανταλλαγή",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Η ανταλλαγή απέτυχε"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Λήψη προσφοράς $1 από $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Λήψη προσφορών..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Χμμμ... κάτι πήγε στραβά. Προσπαθήστε ξανά, ή αν τα σφάλματα επιμένουν, επικοινωνήστε με την υποστήριξη πελατών."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Σφάλμα κατά τη λήψη προσφορών"
@@ -11838,9 +11804,6 @@
     "message": "Περιλαμβάνει μια χρέωση $1% στο MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Μάθετε περισσότερα για τις Ανταλλαγές"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Μια χρέωση $1% συνυπολογίζεται αυτόματα σε αυτή την προσφορά. Την καταβάλλετε ως αντάλλαγμα για την άδεια χρήσης του λογισμικού συγκέντρωσης πληροφοριών για τους παρόχους ρευστότητας του MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11848,15 +11811,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 προσφορές.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Ζητήστε νέες προσφορές για να λάβετε τις πιο πρόσφατες τιμές."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Λήξη προσφοράς"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Αυτή η διαδρομή της συναλλαγής δεν είναι διαθέσιμη προς το παρόν. Δοκιμάστε να αλλάξετε το ποσό, το δίκτυο ή το token και θα βρούμε την καλύτερη επιλογή."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Καμία διαθέσιμη προσφορά"
@@ -11873,10 +11827,6 @@
   "swapSlippageCappedDescription": {
     "message": "Η ανοχή απόκλισης περιορίστηκε στο 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Η απόκλιση που καταχωρήσατε ($1%) θεωρείται πολύ υψηλή και μπορεί να επιφέρει χαμηλό επιτόκιο",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Υψηλή απόκλιση"
   },
@@ -11887,30 +11837,8 @@
   "swapSlippageLowTitle": {
     "message": "Χαμηλή ολίσθηση"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Η απόκλιση πρέπει να είναι μεγαλύτερη ή ίση με το μηδέν"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Αυξήστε την απόκλιση για να συνεχίσετε"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Το περιθώριο απόκλισης πρέπει να είναι 15% ή λιγότερο. Οτιδήποτε υψηλότερο θα οδηγήσει σε δυσμενή τιμή."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Πολύ υψηλή απόκλιση"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Εάν η τιμή αλλάξει μεταξύ της ώρας που η εντολή αγοράς σας υποβάλλεται και επιβεβαιώνεται, αυτό ονομάζεται «απόκλιση». Η συναλλαγή θα ακυρωθεί αυτόματα εάν η απόκλιση υπερβαίνει τη ρύθμιση «ανοχή απόκλισης»."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Υπάρχουν λίγοι πάροχοι προσφορών με μηδενική απόκλιση, γεγονός που θα οδηγήσει σε λιγότερο ανταγωνιστική προσφορά."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Εξεύρεση παρόχων με μηδενική απόκλιση"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Οι ανταλλαγές είναι πολύπλοκες που απαιτούν άμεση εκτέλεση. Συνιστούμε αυτά τα τέλη δικτύου για μια καλή ισορροπία μεταξύ κόστους και πιθανότητας επιτυχούς ολοκλήρωσης της ανταλλαγής."
@@ -11972,9 +11900,6 @@
   },
   "symbolBetweenZeroTwelve": {
     "message": "Το σύμβολο πρέπει να αποτελείται από 11 ή λιγότερους χαρακτήρες."
-  },
-  "syncAccounts": {
-    "message": "Συγχρονισμός με κινητό"
   },
   "syncing": {
     "message": "Γίνεται συγχρονισμός..."
@@ -12539,16 +12464,19 @@
     "message": "Επισκεφθείτε τον ιστότοπο"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Επιβεβαίωση"
+    "message": "Συνεχίστε"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Μπορείτε να μας δώσετε το MetaMask Identifier καθώς και την έκδοση της εφαρμογής σας στο Κέντρο Υποστήριξης; Αυτό θα μας βοηθήσει να κατανοήσουμε καλύτερα το πρόβλημά σας, αλλά είναι προαιρετικό."
+    "message": "Συνεχίζοντας, συμφωνείτε να κοινοποιήσετε το αναγνωριστικό χρήστη σας και την έκδοση της εφαρμογής στο Κέντρο Υποστήριξης. Αυτό θα μας βοηθήσει να επιλύσουμε το πρόβλημά σας πιο αποτελεσματικά."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Δεν θέλω"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Αποθήκευση των προτιμήσεων μου"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Παρέχετε τα στοιχεία της συσκευής στην υποστήριξη"
+    "message": "Κοινοποιήστε το αναγνωριστικό χρήστη σας στην Υποστήριξη"
   },
   "visitWebSite": {
     "message": "Επισκεφθείτε τον ιστότοπό μας"

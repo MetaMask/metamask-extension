@@ -97,6 +97,8 @@ function createWrapper(
     setIsScrollToBottomCompleted: jest.fn(),
     isAmountPending,
     setIsAmountPending: jest.fn(),
+    setMaxTokenFeeAdjustment: jest.fn(),
+    setMaxTokenFeeSettled: jest.fn(),
   };
 
   return ({ children }: { children: React.ReactNode }) => (

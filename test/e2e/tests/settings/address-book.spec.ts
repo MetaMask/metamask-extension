@@ -1,6 +1,7 @@
 import { Suite } from 'mocha';
 import { Mockttp } from 'mockttp';
 import { withFixtures } from '../../helpers';
+import { bridgeTokensLinea } from '../../mock-response-data/api-responses';
 import { shortenAddress } from '../../../../ui/helpers/utils/util';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import HomePage from '../../page-objects/pages/home/homepage';
@@ -21,14 +22,7 @@ import { createInternalTransaction } from '../../page-objects/flows/transaction.
 import { NETWORK_CLIENT_ID } from '../../constants';
 
 async function mockTokenList(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/networks/59144/tokens')
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: TOKENS_API_MOCK_RESULT,
-      };
-    });
+  return await bridgeTokensLinea.mockRaw(mockServer, TOKENS_API_MOCK_RESULT);
 }
 
 describe('Address Book', function (this: Suite) {

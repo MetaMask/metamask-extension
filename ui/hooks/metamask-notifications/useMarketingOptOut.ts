@@ -1,12 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getDataCollectionForMarketing } from '../../selectors/metametrics';
-import { getIsSocialLoginFlow } from '../../selectors';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
 import {
   saveMarketingConsent,
   setDataCollectionForMarketing,
-  setMarketingConsent,
 } from '../../store/actions';
 import { useDispatch } from '../../store/hooks';
 import { useI18nContext } from '../useI18nContext';
@@ -39,7 +37,6 @@ export function useMarketingOptOut({
   const { ensurePreferences, markMarketingChannelsOff, refetchPreferences } =
     useNotificationPreferences({ enabled: isSignedIn });
   const dataCollectionForMarketing = useSelector(getDataCollectionForMarketing);
-  const isSocialLoginFlow = useSelector(getIsSocialLoginFlow);
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,9 +78,6 @@ export function useMarketingOptOut({
         }
         throw consentError;
       }
-      if (isSocialLoginFlow) {
-        dispatch(setMarketingConsent(false));
-      }
       // The consent sync turned the channels off in AUS. Mirror that in the
       // cache first, so a failed refresh cannot leave a channel-on snapshot
       // that a later preferences write would send back to AUS.
@@ -101,7 +95,6 @@ export function useMarketingOptOut({
   }, [
     dataCollectionForMarketing,
     dispatch,
-    isSocialLoginFlow,
     listNotifications,
     markMarketingChannelsOff,
     onOptedOut,
