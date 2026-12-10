@@ -48,6 +48,7 @@ import { useOriginThrottling } from '../../../hooks/useOriginThrottling';
 import { useIsGaslessSupported } from '../../../hooks/gas/useIsGaslessSupported';
 import { useInsufficientBalanceAlerts } from '../../../hooks/alerts/transactions/useInsufficientBalanceAlerts';
 import { useIsGaslessLoading } from '../../../hooks/gas/useIsGaslessLoading';
+import { useIsMaxTokenFeePending } from '../../../hooks/send/useIsMaxTokenFeePending';
 import { useConfirmationNavigation } from '../../../hooks/useConfirmationNavigation';
 import { useAddEthereumChain } from '../../../hooks/useAddEthereumChain';
 import { useUserSubscriptions } from '../../../../../hooks/subscription/useSubscription';
@@ -69,6 +70,7 @@ jest.mock('../../../../../hooks/useAnalytics', () => {
 });
 
 jest.mock('../../../hooks/gas/useIsGaslessLoading');
+jest.mock('../../../hooks/send/useIsMaxTokenFeePending');
 jest.mock('../../../hooks/alerts/transactions/useInsufficientBalanceAlerts');
 jest.mock('../../../hooks/gas/useIsGaslessSupported');
 jest.mock('../../../hooks/pay/useTransactionPayData', () => ({
@@ -280,6 +282,7 @@ describe('ConfirmFooter', () => {
     useInsufficientBalanceAlerts,
   );
   const useIsGaslessLoadingMock = jest.mocked(useIsGaslessLoading);
+  const useIsMaxTokenFeePendingMock = jest.mocked(useIsMaxTokenFeePending);
   const useAddEthereumChainMock = jest.mocked(useAddEthereumChain);
   const useConfirmationNavigationMock = jest.mocked(useConfirmationNavigation);
   const useUserSubscriptionsMock = jest.mocked(useUserSubscriptions);
@@ -339,6 +342,7 @@ describe('ConfirmFooter', () => {
     useIsGaslessLoadingMock.mockReturnValue({
       isGaslessLoading: false,
     });
+    useIsMaxTokenFeePendingMock.mockReturnValue(false);
 
     mockUseLocation.mockImplementation(getDefaultFooterTestLocation);
     useUserSubscriptionsMock.mockReturnValue({
@@ -480,6 +484,14 @@ describe('ConfirmFooter', () => {
       };
 
       const { getByText } = render(mockState2);
+      const confirmButton = getByText(messages.confirm.message);
+      expect(confirmButton).toBeDisabled();
+    });
+
+    it('when a max token amount is still being adjusted', () => {
+      useIsMaxTokenFeePendingMock.mockReturnValue(true);
+
+      const { getByText } = render();
       const confirmButton = getByText(messages.confirm.message);
       expect(confirmButton).toBeDisabled();
     });

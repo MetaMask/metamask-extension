@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Εμφάνιση 1 λογαριασμού"
   },
-  "about": {
-    "message": "Σχετικά"
-  },
   "aboutMetaMask": {
     "message": "Σχετικά με το MetaMask"
   },
@@ -1729,9 +1726,6 @@
     "message": "Λάβετε 4% επιστροφή στις συναλλαγές με έναν κωδικό παραπομπής στο MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Προσπάθεια ακύρωσης των ανταλλαγών δωρεάν"
-  },
   "attributes": {
     "message": "Χαρακτηριστικά"
   },
@@ -1773,9 +1767,6 @@
   },
   "available": {
     "message": "διαθέσιμο"
-  },
-  "average": {
-    "message": "Μέσος Όρος"
   },
   "back": {
     "message": "Πίσω"
@@ -1848,6 +1839,9 @@
   },
   "balanceOutdated": {
     "message": "Το υπόλοιπο μπορεί να μην είναι ενημερωμένο"
+  },
+  "balanceUnavailable": {
+    "message": "Το υπόλοιπο δεν είναι διαθέσιμο"
   },
   "baseFee": {
     "message": "Βασικό τέλος"
@@ -3233,9 +3227,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Πριν εισαγάγετε το token με μη αυτόματο τρόπο, βεβαιωθείτε ότι το εμπιστεύεστε. Μάθετε σχετικά με $1."
-  },
-  "customerSupport": {
-    "message": "υποστήριξη πελατών"
   },
   "dappSuggested": {
     "message": "Υπόδειξη ιστότοπου"
@@ -5216,9 +5207,6 @@
   "mainnetToken": {
     "message": "Αυτή η διεύθυνση ταιριάζει με μια γνωστή διεύθυνση token Ethereum Mainnet. Ελέγξτε εκ νέου τη διεύθυνση συμβολαίου και το δίκτυο για το token που προσπαθείτε να προσθέσετε."
   },
-  "makeAnotherSwap": {
-    "message": "Δημιουργία νέας ανταλλαγής"
-  },
   "makeSmartContractsEasier": {
     "message": "Κάντε τα έξυπνα συμβόλαια πιο εύκολα στην ανάγνωση"
   },
@@ -5329,6 +5317,10 @@
     "message": "Παράχθηκε από ΤΝ",
     "description": "Footer disclaimer on the market insights entry card"
   },
+  "marketInsightsSourcesTitle": {
+    "message": "Πηγές ειδήσεων",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
   "marketInsightsTimeAgoDays": {
     "message": "Πριν από $1 ημέρες",
     "description": "Relative age of a market insights report in days. $1 is the number of days"
@@ -5419,9 +5411,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Swap"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "Οι ανταλλαγές του MetaMask είναι προσωρινά εκτός λειτουργίας λόγω συντήρησης. Προσπαθήστε ξανά αργότερα."
   },
   "metamaskVersion": {
     "message": "Έκδοση του MetaMask"
@@ -7027,9 +7016,6 @@
   },
   "off": {
     "message": "Απεν."
-  },
-  "offlineForMaintenance": {
-    "message": "Εκτός λειτουργίας για συντήρηση"
   },
   "ok": {
     "message": "Εντάξει"
@@ -8957,10 +8943,6 @@
   "personalAddressDetected": {
     "message": "Η προσωπική διεύθυνση εντοπίστηκε. Καταχωρίστε τη διεύθυνση συμβολαίου του token."
   },
-  "pin": {
-    "message": "Καρφίτσωμα",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Καρφιτσώστε την επέκταση του MetaMask"
   },
@@ -10435,9 +10417,6 @@
   "sendSelectReceiveAsset": {
     "message": "Επιλέξτε περιουσιακό στοιχείο για λήψη"
   },
-  "sendSelectSendAsset": {
-    "message": "Επιλέξτε περιουσιακό στοιχείο για αποστολή"
-  },
   "sendToPerps": {
     "message": "Αποστολή στα Perps"
   },
@@ -11812,56 +11791,8 @@
   "strong": {
     "message": "Ισχυρό"
   },
-  "stxCancelled": {
-    "message": "Η ανταλλαγή θα είχε αποτύχει"
-  },
-  "stxCancelledDescription": {
-    "message": "Η συναλλαγή σας θα είχε αποτύχει και ακυρώθηκε για να μην επιβαρυνθείτε με περιττά τέλη δικτύου."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Προσπαθήστε εκ νέου να κάνετε ανταλλαγή. Θα είμαστε εδώ για να σας προστατεύσουμε από παρόμοιους κινδύνους την επόμενη φορά."
-  },
-  "stxFailure": {
-    "message": "Η ανταλλαγή απέτυχε"
-  },
-  "stxFailureDescription": {
-    "message": "Οι ξαφνικές αλλαγές στην αγορά μπορεί να προκαλέσουν αποτυχίες. Εάν το πρόβλημα επιμένει, παρακαλούμε επικοινωνήστε με το $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Ενεργοποιήστε τις Έξυπνες Συναλλαγές για πιο αξιόπιστες και ασφαλείς συναλλαγές. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Ιδιωτική υποβολή της Ανταλλαγής σας..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Δημόσια υποβολή της Ανταλλαγής σας..."
-  },
-  "stxSuccess": {
-    "message": "Η Ανταλλαγή ολοκληρώθηκε!"
-  },
-  "stxSuccessDescription": {
-    "message": "Το $1 σας είναι τώρα διαθέσιμο.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Η Ανταλλαγή θα ολοκληρωθεί σε <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Προσπάθεια ακύρωσης της συναλλαγής σας..."
-  },
-  "stxUnknown": {
-    "message": "Άγνωστη κατάσταση"
-  },
-  "stxUnknownDescription": {
-    "message": "Μια συναλλαγή ήταν επιτυχής, αλλά δεν είμαστε σίγουροι για το τι ήταν. Αυτό μπορεί να οφείλεται στην υποβολή άλλης συναλλαγής κατά την επεξεργασία αυτής της ανταλλαγής."
-  },
-  "stxUserCancelled": {
-    "message": "Η ανταλλαγή ακυρώθηκε"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Η συναλλαγή σας ακυρώθηκε και δεν επιβαρυνθήκατε με περιττά τέλη δικτύου."
   },
   "submit": {
     "message": "Υποβολή"
@@ -11920,15 +11851,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Επιβεβαιώστε με το πορτοφόλι υλικού σας"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Στην εφαρμογή Ethereum στο Ledger, μεταβείτε στις \"Ρυθμίσεις\" και επιτρέψτε τα δεδομένα συμβολαίων. Στη συνέχεια, δοκιμάστε ξανά την ανταλλαγή σας."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Τα δεδομένα συμβολαίων δεν είναι ενεργοποιημένα στο Ledger σας"
-  },
-  "swapCustom": {
-    "message": "προσαρμογή"
-  },
   "swapDecentralizedExchange": {
     "message": "Αποκεντρωμένη ανταλλαγή"
   },
@@ -11945,19 +11867,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Αυτό θα $1 για ανταλλαγή",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Η ανταλλαγή απέτυχε"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Λήψη προσφοράς $1 από $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Λήψη προσφορών..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Χμμμ... κάτι πήγε στραβά. Προσπαθήστε ξανά, ή αν τα σφάλματα επιμένουν, επικοινωνήστε με την υποστήριξη πελατών."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Σφάλμα κατά τη λήψη προσφορών"
@@ -11980,9 +11889,6 @@
     "message": "Περιλαμβάνει μια χρέωση $1% στο MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Μάθετε περισσότερα για τις Ανταλλαγές"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Μια χρέωση $1% συνυπολογίζεται αυτόματα σε αυτή την προσφορά. Την καταβάλλετε ως αντάλλαγμα για την άδεια χρήσης του λογισμικού συγκέντρωσης πληροφοριών για τους παρόχους ρευστότητας του MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11990,15 +11896,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 προσφορές.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Ζητήστε νέες προσφορές για να λάβετε τις πιο πρόσφατες τιμές."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Λήξη προσφοράς"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Αυτή η διαδρομή της συναλλαγής δεν είναι διαθέσιμη προς το παρόν. Δοκιμάστε να αλλάξετε το ποσό, το δίκτυο ή το token και θα βρούμε την καλύτερη επιλογή."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Καμία διαθέσιμη προσφορά"
@@ -12015,10 +11912,6 @@
   "swapSlippageCappedDescription": {
     "message": "Η ανοχή απόκλισης περιορίστηκε στο 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Η απόκλιση που καταχωρήσατε ($1%) θεωρείται πολύ υψηλή και μπορεί να επιφέρει χαμηλό επιτόκιο",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Υψηλή απόκλιση"
   },
@@ -12029,30 +11922,8 @@
   "swapSlippageLowTitle": {
     "message": "Χαμηλή ολίσθηση"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Η απόκλιση πρέπει να είναι μεγαλύτερη ή ίση με το μηδέν"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Αυξήστε την απόκλιση για να συνεχίσετε"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Το περιθώριο απόκλισης πρέπει να είναι 15% ή λιγότερο. Οτιδήποτε υψηλότερο θα οδηγήσει σε δυσμενή τιμή."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Πολύ υψηλή απόκλιση"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Εάν η τιμή αλλάξει μεταξύ της ώρας που η εντολή αγοράς σας υποβάλλεται και επιβεβαιώνεται, αυτό ονομάζεται «απόκλιση». Η συναλλαγή θα ακυρωθεί αυτόματα εάν η απόκλιση υπερβαίνει τη ρύθμιση «ανοχή απόκλισης»."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Υπάρχουν λίγοι πάροχοι προσφορών με μηδενική απόκλιση, γεγονός που θα οδηγήσει σε λιγότερο ανταγωνιστική προσφορά."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Εξεύρεση παρόχων με μηδενική απόκλιση"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Οι ανταλλαγές είναι πολύπλοκες που απαιτούν άμεση εκτέλεση. Συνιστούμε αυτά τα τέλη δικτύου για μια καλή ισορροπία μεταξύ κόστους και πιθανότητας επιτυχούς ολοκλήρωσης της ανταλλαγής."

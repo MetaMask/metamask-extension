@@ -45,6 +45,7 @@ describe('findFailures', () => {
 
     expect(failures).toHaveLength(1);
     expect(failures[0]).toContain('mine: the fixture differs');
+    expect(failures[0]).toContain('@metamaskbot update-api-mocks');
   });
 
   it('does not fail the weekly run on drift, which it commits', () => {
@@ -118,6 +119,7 @@ describe('formatSummary', () => {
     expect(summary).toContain('#### Drift in other mocks');
     expect(summary).toContain('- **post** (skipped): POST endpoint');
     expect(summary).toContain('yarn test:e2e:sync-api-mocks');
+    expect(summary).toContain('@metamaskbot update-api-mocks');
   });
 
   it('says so when nothing drifted', () => {
