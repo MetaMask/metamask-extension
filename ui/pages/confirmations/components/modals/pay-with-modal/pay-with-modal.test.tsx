@@ -25,6 +25,7 @@ import {
   selectIsSolanaPayEnabled,
 } from '../../../selectors/feature-flags';
 import { usePayWithSections } from '../../../hooks/pay/usePayWithSections';
+import { useClearPaymentOverride } from '../../../hooks/pay/useClearPaymentOverride';
 import { encodeEvmAssetId } from '../../../../../../shared/lib/transaction/pay-token';
 import { PayWithModal } from './pay-with-modal';
 
@@ -33,6 +34,7 @@ jest.mock('../../../hooks/pay/useTransactionPayData');
 jest.mock('../../../hooks/pay/useTransactionPayBlockedTokens');
 jest.mock('../../../hooks/pay/useWithdrawTokenFilter');
 jest.mock('../../../hooks/pay/usePayWithSections');
+jest.mock('../../../hooks/pay/useClearPaymentOverride');
 jest.mock('../../../utils/transaction-pay', () => {
   const actual = jest.requireActual('../../../utils/transaction-pay');
   return {
@@ -182,9 +184,12 @@ describe('PayWithModal', () => {
     selectIsMoneyAccountTransactionEnabled,
   );
   const usePayWithSectionsMock = jest.mocked(usePayWithSections);
+  const clearOverrideMock = jest.fn();
 
   beforeEach(() => {
     jest.resetAllMocks();
+
+    jest.mocked(useClearPaymentOverride).mockReturnValue(clearOverrideMock);
 
     useConfirmContextMock.mockReturnValue({
       currentConfirmation: {},
@@ -439,6 +444,32 @@ describe('PayWithModal', () => {
         assetId: SOLANA_TOKEN.assetId,
       });
       expect(onMusdPaymentTokenChangeMock).not.toHaveBeenCalled();
+    });
+
+    it('clears the payment override when selecting a Solana source', async () => {
+      renderModal({ isOpen: true, onClose: onCloseMock });
+
+      fireEvent.click(screen.getByTestId('select-solana-token'));
+
+      await waitFor(() => expect(onCloseMock).toHaveBeenCalled());
+      expect(clearOverrideMock).toHaveBeenCalled();
+    });
+
+    it('keeps the Money Account override when selecting a Solana source on a Money Account deposit', async () => {
+      useConfirmContextMock.mockReturnValue({
+        currentConfirmation: {
+          type: TransactionType.moneyAccountDeposit,
+        },
+      } as ReturnType<typeof useConfirmContext>);
+      renderModal({ isOpen: true, onClose: onCloseMock });
+
+      fireEvent.click(screen.getByTestId('select-solana-token'));
+
+      await waitFor(() => expect(onCloseMock).toHaveBeenCalled());
+      expect(clearOverrideMock).not.toHaveBeenCalled();
+      expect(setPayTokenMock).toHaveBeenCalledWith({
+        assetId: SOLANA_TOKEN.assetId,
+      });
     });
 
     it('does not reselect the Solana source that is already selected', () => {
