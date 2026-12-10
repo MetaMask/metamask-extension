@@ -466,4 +466,41 @@ describe('useAddEthereumChainAlerts', () => {
       ]),
     );
   });
+
+  it('warns when an unknown chainId proposes a MetaMask built-in display name alias not matching full Chainlist name', () => {
+    jest.spyOn(safeChains, 'useSafeChains').mockReturnValue({
+      safeChains: [
+        {
+          chainId: '1',
+          name: 'Ethereum Mainnet',
+          nativeCurrency: { symbol: 'ETH' },
+          rpc: ['https://mainnet.infura.io/v3/abc'],
+        },
+      ],
+    });
+
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0xc0ffee',
+          // Short MetaMask label "Polygon" spoofed with capital "I"
+          chainName: 'PoIygon',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'POL',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'mismatchedNetworkName',
+          severity: Severity.Warning,
+          field: 'chainName',
+        }),
+      ]),
+    );
+  });
 });

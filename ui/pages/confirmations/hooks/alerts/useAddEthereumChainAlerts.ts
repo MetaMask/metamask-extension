@@ -3,7 +3,10 @@ import { NETWORKS_BYPASSING_VALIDATION } from '@metamask/controller-utils';
 import { Severity } from '../../../../helpers/constants/design-system';
 import { useConfirmContext } from '../../context/confirm';
 import type { Alert } from '../../../../ducks/confirm-alerts/confirm-alerts';
-import { DEPRECATED_NETWORKS } from '../../../../../shared/constants/network';
+import {
+  DEPRECATED_NETWORKS,
+  NETWORK_TO_NAME_MAP,
+} from '../../../../../shared/constants/network';
 import { AddEthereumChainContext } from '../../external/add-ethereum-chain/types';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { useSafeChains } from '../../../../components/multichain/networks-form/use-safe-chains';
@@ -18,6 +21,17 @@ import { isValidASCIIURL, toPunycodeURL } from '../../utils/confirm';
 import { getChainNameSkeleton } from '../../utils/chain-name-skeleton';
 
 const ROUTEMESH_RPC_ORIGIN = 'https://lb.routeme.sh';
+
+// Precompute skeletons for MetaMask's built-in network display names (e.g.
+// "Ethereum", "Polygon", "Arbitrum", "OP") which differ from full Chainlist
+// names like "Ethereum Mainnet". This also covers lookalike detection if
+// Chainlist fails to load.
+const BUILTIN_NETWORK_SKELETONS = Object.entries(NETWORK_TO_NAME_MAP)
+  .filter(([key]) => key.startsWith('0x'))
+  .map(([chainIdHex, name]) => ({
+    chainId: parseInt(chainIdHex, 16),
+    skeleton: getChainNameSkeleton(name.trim()),
+  }));
 
 const isRouteMeshRpcForChain = (rpcUrl: URL, chainId: string) => {
   const pathname = rpcUrl.pathname.replace(/\/$/u, '');
@@ -86,7 +100,7 @@ export function useAddEthereumChainAlerts() {
         // skeleton, which also covers exact matches) under a different chainId.
         const nameCollidesWithKnownChain =
           Boolean(proposedName) &&
-          Boolean(
+          (Boolean(
             safeChains?.some((c) => {
               const knownName = c.name?.trim() ?? '';
               if (Number(c.chainId) === decimalChainId || !knownName) {
@@ -94,7 +108,12 @@ export function useAddEthereumChainAlerts() {
               }
               return getChainNameSkeleton(knownName) === proposedSkeleton;
             }),
-          );
+          ) ||
+            BUILTIN_NETWORK_SKELETONS.some(
+              (entry) =>
+                entry.chainId !== decimalChainId &&
+                entry.skeleton === proposedSkeleton,
+            ));
 
         if (nameCollidesWithKnownChain) {
           nextAlerts.push({
