@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import log from 'loglevel';
+import { FirstTimeFlowType } from '../../../shared/constants/onboarding';
 import { enLocale as messages } from '../../../test/lib/i18n-helpers';
 import { I18nContext } from '../../contexts/i18n';
 import * as BackgroundConnection from '../../store/background-connection';
@@ -58,12 +59,16 @@ const backgroundConnectionMock = new Proxy(
   },
 );
 
-const renderOptOutHook = (onOptedOut = jest.fn()) => {
+const renderOptOutHook = (
+  onOptedOut = jest.fn(),
+  metamaskOverrides: Record<string, unknown> = {},
+) => {
   const store = mockStore({
     metamask: {
       isSignedIn: true,
       marketingConsentDecisionMade: true,
       optedInToMarketing: true,
+      ...metamaskOverrides,
     },
   });
   const wrapper = ({ children }: { children?: ReactNode }) => (
@@ -182,5 +187,109 @@ describe('useMarketingOptOut', () => {
       'messengerCall',
       ['MarketingConsentSyncService:setMarketingConsent', [true]],
     );
+  });
+
+  it('also writes OAuth opt-out consent for social login users after AUS consent save succeeds', async () => {
+    const onOptedOut = jest.fn();
+    const { result } = renderOptOutHook(onOptedOut, {
+      firstTimeFlowType: FirstTimeFlowType.socialCreate,
+    });
+
+    await act(async () => {
+      await result.current.requestOptOut();
+    });
+
+    await act(async () => {
+      await result.current.sheetProps.onConfirm();
+    });
+
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith('messengerCall', [
+      'MarketingConsentSyncService:setMarketingConsent',
+      [false],
+    ]);
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [false],
+    );
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
+    );
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    expect(mockMarkMarketingChannelsOff).toHaveBeenCalledTimes(1);
+    expect(onOptedOut).toHaveBeenCalledTimes(1);
+    expect(result.current.sheetProps.isOpen).toBe(false);
+    expect(result.current.sheetProps.error).toBeNull();
+  });
+
+  it('completes opt-out and closes sheet when OAuth consent write fails for social login users', async () => {
+    const defaultImpl =
+      submitRequestToBackgroundSpy.getMockImplementation() ??
+      BackgroundConnection.submitRequestToBackground;
+    submitRequestToBackgroundSpy.mockImplementation((method, args) => {
+      if (method === 'OAuthService:setMarketingConsent') {
+        return Promise.reject(new Error('OAuth unavailable'));
+      }
+      return defaultImpl(method, args);
+    });
+
+    const onOptedOut = jest.fn();
+    const { result } = renderOptOutHook(onOptedOut, {
+      firstTimeFlowType: FirstTimeFlowType.socialCreate,
+    });
+
+    await act(async () => {
+      await result.current.requestOptOut();
+    });
+
+    await act(async () => {
+      await result.current.sheetProps.onConfirm();
+    });
+
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [false],
+    );
+    expect(mockMarkMarketingChannelsOff).toHaveBeenCalledTimes(1);
+    expect(mockRefetchPreferences).toHaveBeenCalledTimes(1);
+    expect(mockListNotifications).toHaveBeenCalledTimes(1);
+    expect(onOptedOut).toHaveBeenCalledTimes(1);
+    expect(result.current.sheetProps.isOpen).toBe(false);
+    expect(result.current.sheetProps.error).toBeNull();
+  });
+
+  it('does not write OAuth opt-out when saving AUS consent fails for social login users', async () => {
+    mockMessengerCall.mockImplementationOnce(
+      (_method: string, _args: unknown[], cb?: (err: unknown) => void) => {
+        const error = new Error('AUS unavailable');
+        if (typeof cb === 'function') {
+          cb(error);
+          return undefined;
+        }
+        return Promise.reject(error);
+      },
+    );
+
+    const onOptedOut = jest.fn();
+    const { result } = renderOptOutHook(onOptedOut, {
+      firstTimeFlowType: FirstTimeFlowType.socialCreate,
+    });
+
+    await act(async () => {
+      await result.current.requestOptOut();
+    });
+
+    await act(async () => {
+      await result.current.sheetProps.onConfirm();
+    });
+
+    expect(result.current.sheetProps.isOpen).toBe(true);
+    expect(result.current.sheetProps.error).toBe(
+      messages.notificationsSettingsBoxError.message,
+    );
+    expect(submitRequestToBackgroundSpy).not.toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      expect.anything(),
+    );
+    expect(onOptedOut).not.toHaveBeenCalled();
   });
 });
