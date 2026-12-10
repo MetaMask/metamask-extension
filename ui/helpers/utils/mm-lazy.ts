@@ -43,12 +43,23 @@ export type EagerRoute<
 > = Component & { readonly [eagerRouteBrand]: Reason };
 
 /**
+ * `never` for a lazy component, so `eagerRoute` cannot mark one as eager: a lazy
+ * component in `ROOT_COMPONENTS` would have no `Suspense` boundary above it.
+ */
+type NotLazy<Component> =
+  Component extends React.LazyExoticComponent<AnyComponent> ? never : unknown;
+
+/**
  * Marks a route component as deliberately eager, recording why in `reason`.
+ * A lazy component is rejected; load an overlay through `mmLazyOverlay` instead.
  */
 export function eagerRoute<
   Component extends AnyComponent,
   const Reason extends string = string,
->(component: Component, reason: Reason): EagerRoute<Component, Reason> {
+>(
+  component: Component & NotLazy<Component>,
+  reason: Reason,
+): EagerRoute<Component, Reason> {
   return Object.assign(component, { [eagerRouteBrand]: reason });
 }
 

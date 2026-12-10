@@ -47,3 +47,19 @@ export const overlayWithoutBoundary = {
   // @ts-expect-error An `mmLazy` overlay would have no `Suspense` boundary above it.
   Overlay: mmLazy(async () => ({ default: Page })),
 } as const satisfies RootComponents;
+
+export const eagerLazyOverlay = {
+  Overlay: eagerRoute(
+    // @ts-expect-error `eagerRoute` rejects a lazy component, which would have no `Suspense` boundary above it.
+    mmLazy(async () => ({ default: Page })),
+    'Reason.',
+  ),
+} as const satisfies RootComponents;
+
+export const eagerReactLazy = {
+  Overlay: eagerRoute(
+    // @ts-expect-error `eagerRoute` rejects a `React.lazy` component too.
+    lazy(async () => ({ default: Page })),
+    'Reason.',
+  ),
+} as const satisfies RootComponents;
