@@ -26,9 +26,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Escanear QR code"
   },
-  "about": {
-    "message": "Sobre"
-  },
   "accessingYourCamera": {
     "message": "Acessando sua câmera..."
   },
@@ -141,9 +138,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Timer com bloqueio automático (minutos)"
-  },
-  "average": {
-    "message": "Média"
   },
   "back": {
     "message": "Voltar"
@@ -784,9 +778,6 @@
   "mainnet": {
     "message": "Mainnet do Ethereum"
   },
-  "makeAnotherSwap": {
-    "message": "Criar nova troca"
-  },
   "max": {
     "message": "Máx"
   },
@@ -817,9 +808,6 @@
   },
   "metaMaskConnectStatusParagraphTwo": {
     "message": "O botão de status da conexão mostra se o website que você está visitando está conectado à conta selecionada no momento."
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "O MetaMask Swaps está em manutenção. Verifique novamente mais tarde."
   },
   "metamaskVersion": {
     "message": "Versão da MetaMask"
@@ -918,9 +906,6 @@
   },
   "off": {
     "message": "Desativado"
-  },
-  "offlineForMaintenance": {
-    "message": "Offline para manutenção"
   },
   "ok": {
     "message": "OK"
@@ -1192,15 +1177,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Confirme com sua carteira de hardware"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "No aplicativo do Ethereum em seu Ledger, vá para \"Configurações\" e habilite os dados do contrato. Em seguida, tente sua troca novamente."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Os dados do contrato não estão habilitados em seu Ledger"
-  },
-  "swapCustom": {
-    "message": "personalizado"
-  },
   "swapDecentralizedExchange": {
     "message": "Exchange descentralizada"
   },
@@ -1218,15 +1194,6 @@
     "message": "Isso vai $1 para trocas",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
   },
-  "swapFailedErrorTitle": {
-    "message": "Falha na troca"
-  },
-  "swapFetchingQuotes": {
-    "message": "Obtendo cotações"
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hmmm, ocorreu algum erro. Tente novamente. Ou, se os erros persistirem, entre em contato com o suporte."
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Erro ao obter cotações"
   },
@@ -1241,12 +1208,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 cotações.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Solicite novas cotações para receber as taxas mais recentes."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Cotações expiradas"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Não há cotações disponíveis"

@@ -5,9 +5,6 @@ import {
 } from '@metamask/assets-controller';
 import type { PreferencesState } from '@metamask/preferences-controller';
 import { createApiPlatformClient } from '@metamask/core-backend';
-import type { InternalAccount } from '@metamask/keyring-internal-api';
-import type { TransactionMeta } from '@metamask/transaction-controller';
-import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import type {
   TraceCallback as ControllerTraceCallback,
   TraceContext as ControllerTraceContext,
@@ -27,13 +24,9 @@ import {
 } from '../../../../shared/lib/core-backend-api-urls';
 import {
   ASSETS_UNIFY_STATE_FLAG,
-  ASSETS_UNIFY_STATE_VERSION_1,
   isAssetsUnifyStateTracesEnabled,
   type AssetsUnifyStateFeatureFlag,
 } from '../../../../shared/lib/assets-unify-state/remote-feature-flag';
-import { CHAIN_IDS } from '../../../../shared/constants/network';
-
-const ARC_CAIP_CHAIN_ID = toEvmCaipChainId(CHAIN_IDS.ARC);
 
 /**
  * Cached API client instance.
@@ -49,10 +42,15 @@ let apiClient: AssetsControllerOptions['queryApiClient'] | null = null;
 async function safeGetBearerToken(
   initMessenger: AssetsControllerInitMessenger,
 ): Promise<string | undefined> {
-  // Same gate as the price and accounts API lanes. Fetching a token signs the
-  // SRP in to the identity APIs, so skip it while basic functionality is off
-  // or onboarding is incomplete. Requests still go out unauthenticated.
-  if (isBackendAuthDisabled() || !getIsBasicFunctionality(initMessenger)()) {
+  // Fetching a token signs the SRP in to the identity APIs, so skip it while
+  // basic functionality is off or onboarding is incomplete. Basic functionality
+  // is now on during onboarding, so onboarding is checked separately here.
+  // Requests still go out unauthenticated.
+  if (
+    isBackendAuthDisabled() ||
+    !getIsOnboardingComplete(initMessenger)() ||
+    !getIsBasicFunctionality(initMessenger)()
+  ) {
     return undefined;
   }
   try {
@@ -113,6 +111,27 @@ function safeGetTokenDetectionEnabled(
 }
 
 /**
+ * Whether onboarding has completed. Defaults to true on error.
+ *
+ * @param initMessenger - The initialization messenger.
+ * @returns Getter that returns whether onboarding is complete.
+ */
+function getIsOnboardingComplete(
+  initMessenger: AssetsControllerInitMessenger,
+): () => boolean {
+  return (): boolean => {
+    try {
+      const { completedOnboarding } = initMessenger.call(
+        'OnboardingController:getState',
+      );
+      return completedOnboarding;
+    } catch {
+      return true;
+    }
+  };
+}
+
+/**
  * Returns a getter for basic functionality (use external services) from preferences.
  * When true, token/price APIs are used; when false, only RPC is used.
  * Also returns false during onboarding (before the user has completed setup),
@@ -160,7 +179,6 @@ function isAssetsControllerTracesEnabled(
       remoteFeatureFlags?.[ASSETS_UNIFY_STATE_FLAG] as
         | AssetsUnifyStateFeatureFlag
         | undefined,
-      ASSETS_UNIFY_STATE_VERSION_1,
     );
   } catch {
     return false;
@@ -236,57 +254,6 @@ function getApiClient(
     apiClient = client as unknown as AssetsControllerOptions['queryApiClient'];
   }
   return apiClient;
-}
-
-/**
- * Forces a full Arc assets refresh after a confirmed transaction.
- *
- * Arc USDC is represented as a native asset in the wallet, but the
- * AccountActivity incremental balance update can miss that native USDC balance
- * after swaps while updating ERC-20 balances such as EURC correctly. A full
- * account asset scan resolves the native USDC balance, matching the manual
- * recovery path of reloading the extension or switching accounts.
- *
- * @param controllerMessenger - The AssetsController messenger.
- * @param assetsController - The initialized AssetsController instance.
- */
-function subscribeToArcTransactionConfirmedRefresh(
-  controllerMessenger: AssetsControllerMessenger,
-  assetsController: AssetsController,
-): void {
-  controllerMessenger.subscribe(
-    'TransactionController:transactionConfirmed',
-    (transactionMeta: TransactionMeta) => {
-      if (transactionMeta.chainId?.toLowerCase() !== CHAIN_IDS.ARC) {
-        return;
-      }
-
-      const fromAddress = transactionMeta.txParams.from?.toLowerCase();
-      if (!fromAddress) {
-        return;
-      }
-
-      // TODO: should be moved to the controller (comment on PR#46259)
-      const matchedAccount = controllerMessenger
-        .call('AccountTreeController:getAccountsFromSelectedAccountGroup')
-        .find(
-          (account: InternalAccount) =>
-            account.address.toLowerCase() === fromAddress,
-        );
-
-      if (!matchedAccount) {
-        return;
-      }
-
-      assetsController
-        .getAssets([matchedAccount], {
-          chainIds: [ARC_CAIP_CHAIN_ID],
-          forceUpdate: true,
-          bypassServerCache: true,
-        })
-        .catch(() => undefined);
-    },
-  );
 }
 
 /**
@@ -379,11 +346,6 @@ export const AssetsControllerInit: MessengerClientInitFunction<
     },
     trace: createAssetsControllerTrace(initMessenger),
   });
-
-  subscribeToArcTransactionConfirmedRefresh(
-    controllerMessenger,
-    messengerClient,
-  );
 
   return { messengerClient };
 };

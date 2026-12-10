@@ -159,7 +159,6 @@ export const CustomAmountInfo = React.memo(
     });
     // Configures post-quote mode for withdraw flows; no-op for other flows.
     useTransactionPayPostQuote();
-    useTransactionPayMetrics();
 
     const { currentConfirmation } = useConfirmContext<TransactionMeta>();
     const availableTokens = useTransactionPayAvailableTokens();
@@ -200,10 +199,12 @@ export const CustomAmountInfo = React.memo(
     const {
       amountFiat,
       amountHuman,
+      amountInputType,
       hasAmount,
       hasInput,
       isDepositPrefillLoading,
       isQuoteDerivedAmountLoading,
+      isQuoteRequested,
       resolveAmountFiat,
       updatePendingAmount,
       updatePendingAmountPercentage,
@@ -214,6 +215,8 @@ export const CustomAmountInfo = React.memo(
       isMaxAvailable,
       prefillMaxOnLoad,
     });
+
+    useTransactionPayMetrics({ amountInputType, isQuoteRequested });
 
     // Show amount skeleton while deposit prefill recomputes (e.g. token or
     // account change) so the field does not briefly flash "0", and while a

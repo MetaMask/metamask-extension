@@ -866,6 +866,8 @@ function buildRelayQuote(body: RelayQuoteRequestBody): {
     amountUsd: '0',
     minimumAmount: '0',
   };
+  // The solver account and its token balances don't exist on the local node,
+  // so these deposits pay Amsterdam's state-creation gas costs.
   const stepData = isNativeSource
     ? {
         from: user,
@@ -873,7 +875,7 @@ function buildRelayQuote(body: RelayQuoteRequestBody): {
         data: '0x',
         value: amountInRaw.toString(),
         chainId: 1,
-        gas: '21000',
+        gas: '250000',
         maxFeePerGas: '3000000000',
         maxPriorityFeePerGas: '1500000000',
       }
@@ -887,7 +889,7 @@ function buildRelayQuote(body: RelayQuoteRequestBody): {
         }),
         value: '0',
         chainId: sourceChainId,
-        gas: '65000',
+        gas: '200000',
         maxFeePerGas: '3000000000',
         maxPriorityFeePerGas: '1500000000',
       };
