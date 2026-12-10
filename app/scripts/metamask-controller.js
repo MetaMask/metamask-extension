@@ -21,7 +21,6 @@ import { nanoid } from 'nanoid';
 import { Messenger } from '@metamask/messenger';
 import {
   MethodNames,
-  PermissionDoesNotExistError,
   PermissionsRequestNotFoundError,
   SubjectType,
   createPermissionMiddleware,
@@ -93,6 +92,7 @@ import {
   Caip25CaveatType,
   Caip25EndowmentPermissionName,
   getEthAccounts,
+  getPermittedEthChainIds,
   getSessionScopes,
   setPermittedEthChainIds,
   getPermittedAccountsForScopes,
@@ -176,6 +176,7 @@ import { ALLOWED_BRIDGE_CHAIN_IDS } from '../../shared/constants/bridge';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
 import { updateCurrentLocale } from '../../shared/lib/translate';
 import { getIsPerpsIncludedInBuild } from '../../shared/lib/environment';
+import { isBrazeConfigured } from '../../shared/lib/braze';
 import { getEnabledAdvancedPermissions } from '../../shared/lib/gator-permissions/feature-flags';
 import { isSnapPreinstalled } from '../../shared/lib/snaps/snaps';
 import { toChecksumHexAddress } from '../../shared/lib/hexstring-utils';
@@ -191,6 +192,7 @@ import {
 import { isPerpsRemoteConfigSatisfied } from '../../shared/lib/perps-feature-flags';
 import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
 import { accountSupports7702 } from './lib/account-supports-7702';
+import { createSessionCapabilities } from './lib/session-capabilities/session-capabilities';
 import { keyringSnapPermissionsBuilder } from './lib/snap-keyring/keyring-snaps-permissions';
 
 import { AddressBookPetnamesBridge } from './lib/AddressBookPetnamesBridge';
@@ -335,7 +337,10 @@ import { isRelaySupported } from './lib/transaction/transaction-relay';
 import { AccountTreeControllerInit } from './messenger-client-init/accounts/account-tree-controller-init';
 import { MultichainAccountServiceInit } from './messenger-client-init/multichain/multichain-account-service-init';
 import { SnapAccountServiceInit } from './messenger-client-init/accounts/snap-account-service-init';
-import { OAuthServiceInit } from './messenger-client-init/seedless-onboarding';
+import {
+  OAuthServiceInit,
+  SeedlessOnboardingServiceInit,
+} from './messenger-client-init/seedless-onboarding';
 import { getSendBundleSupportedChains } from './lib/transaction/sentinel-api';
 import { GatorPermissionsControllerInit } from './messenger-client-init/gator-permissions/gator-permissions-controller-init';
 import { registerLinkedSocialLoginProfileSync } from './lib/sync-linked-social-login-profile';
@@ -376,6 +381,7 @@ import { ProfileMetricsServiceInit } from './messenger-client-init/profile-metri
 import { ProofOfOwnershipServiceInit } from './messenger-client-init/proof-of-ownership-service-init';
 import { getAddTransactionSendCallExtraOptions } from './lib/transaction/tempo-tx-utils';
 import { DataDeletionServiceInit } from './messenger-client-init/data-deletion-service-init';
+import { BrazeServiceInit } from './messenger-client-init/braze-service-init';
 import { UserTraitsServiceInit } from './messenger-client-init/user-traits-service-init';
 import { LegacyBackgroundApiServiceInit } from './messenger-client-init/legacy-background-api-service-init';
 import { SentryTracingServiceInit } from './messenger-client-init/sentry-tracing-service-init';
@@ -597,6 +603,7 @@ export default class MetamaskController extends EventEmitter {
       MultichainAccountService: MultichainAccountServiceInit,
       MultichainRoutingService: MultichainRoutingServiceInit,
       AuthenticationController: AuthenticationControllerInit,
+      ...(isBrazeConfigured() ? { BrazeService: BrazeServiceInit } : {}),
       UserStorageController: UserStorageControllerInit,
       AuthenticatedUserStorageService: AuthenticatedUserStorageServiceInit,
       MarketingConsentSyncService: MarketingConsentSyncServiceInit,
@@ -631,6 +638,9 @@ export default class MetamaskController extends EventEmitter {
       MoneyAccountLifecycleController: MoneyAccountLifecycleControllerInit,
       MoneyAccountUpgradeController: MoneyAccountUpgradeControllerInit,
       AssetsController: AssetsControllerInit,
+      // Must be init before `LegacyBackgroundApiService`, which shares its
+      // Seedless operation lock.
+      SeedlessOnboardingService: SeedlessOnboardingServiceInit,
       LegacyBackgroundApiService: LegacyBackgroundApiServiceInit,
     };
 
@@ -970,21 +980,6 @@ export default class MetamaskController extends EventEmitter {
 
           this.postOnboardingInitialization();
           this.triggerNetworkrequests();
-
-          // Re-resolve after sync and discovery. The account captured above
-          // can be missing until those steps create one. getSelectedAccount
-          // returns the last selected EVM account.
-          const accountToRefresh = this.accountsController.getSelectedAccount();
-          if (accountToRefresh?.address && this.assetsController) {
-            await this.assetsController
-              .getAssets([accountToRefresh], {
-                assetTypes: ['token', 'metadata'],
-                forceUpdate: true,
-              })
-              .catch((err) => {
-                log.error('Error refreshing assets after onboarding', { err });
-              });
-          }
         }
       }, this.onboardingController.state),
     );
@@ -998,6 +993,36 @@ export default class MetamaskController extends EventEmitter {
       return this.getPermittedAccounts(innerOrigin, scope);
     };
 
+    this.getEip5792Capabilities = (address, chainIds) =>
+      getCapabilities(
+        {
+          getDismissSmartAccountSuggestionEnabled: () =>
+            this.preferencesController.state.preferences
+              .dismissSmartAccountSuggestionEnabled,
+          getIsSmartTransaction: (chainId) =>
+            getIsSmartTransaction(this._getMetaMaskState(), chainId),
+          getSmartTransactionsPreferenceEnabled: () =>
+            getSmartTransactionsPreferenceEnabled(this._getMetaMaskState()),
+          getSmartTransactionsEnabled: (chainId) =>
+            getSmartTransactionsEnabled(this._getMetaMaskState(), chainId),
+          isAtomicBatchSupported: this.txController.isAtomicBatchSupported.bind(
+            this.txController,
+          ),
+          isRelaySupported,
+          getSendBundleSupportedChains,
+          isAuxiliaryFundsSupported: (chainId) =>
+            ALLOWED_BRIDGE_CHAIN_IDS.includes(chainId),
+        },
+        this.controllerMessenger,
+        address,
+        chainIds,
+      );
+
+    this.sessionCapabilities = createSessionCapabilities({
+      computeCapabilities: (address, chainIds) =>
+        this.getEip5792Capabilities(address, chainIds),
+    });
+
     this.eip5792Middleware = createScaffoldMiddleware({
       wallet_getCapabilities: createAsyncMiddleware(async (req, res) =>
         walletGetCapabilities(req, res, {
@@ -1005,29 +1030,7 @@ export default class MetamaskController extends EventEmitter {
           getPermittedAccountsForOrigin: async () => {
             return getAccounts({ origin: req.origin });
           },
-          getCapabilities: getCapabilities.bind(
-            null,
-            {
-              getDismissSmartAccountSuggestionEnabled: () =>
-                this.preferencesController.state.preferences
-                  .dismissSmartAccountSuggestionEnabled,
-              getIsSmartTransaction: (chainId) =>
-                getIsSmartTransaction(this._getMetaMaskState(), chainId),
-              getSmartTransactionsPreferenceEnabled: () =>
-                getSmartTransactionsPreferenceEnabled(this._getMetaMaskState()),
-              getSmartTransactionsEnabled: (chainId) =>
-                getSmartTransactionsEnabled(this._getMetaMaskState(), chainId),
-              isAtomicBatchSupported:
-                this.txController.isAtomicBatchSupported.bind(
-                  this.txController,
-                ),
-              isRelaySupported,
-              getSendBundleSupportedChains,
-              isAuxiliaryFundsSupported: (chainId) =>
-                ALLOWED_BRIDGE_CHAIN_IDS.includes(chainId),
-            },
-            this.controllerMessenger,
-          ),
+          getCapabilities: this.getEip5792Capabilities,
         }),
       ),
       wallet_sendCalls: createAsyncMiddleware(async (req, res) => {
@@ -2676,20 +2679,14 @@ export default class MetamaskController extends EventEmitter {
    * array.
    */
   getPermittedAccounts(origin, scope) {
-    let caveat;
-    try {
-      caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch (err) {
-      if (err instanceof PermissionDoesNotExistError) {
-        // suppress expected error in case that the origin
-        // does not have the target permission yet
-        return [];
-      }
-      throw err;
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+
+    if (!caveat) {
+      return [];
     }
 
     const ethAccounts = scope
@@ -2807,16 +2804,11 @@ export default class MetamaskController extends EventEmitter {
    * @param {string} origin - The origin to notify with the current account
    */
   notifyNonEVMAccountChangedForCurrentAccount(origin) {
-    let caip25Caveat;
-    try {
-      caip25Caveat = this.permissionController.getCaveat(
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      );
-    } catch {
-      // noop
-    }
+    const caip25Caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
     if (!caip25Caveat) {
       return;
     }
@@ -2882,6 +2874,22 @@ export default class MetamaskController extends EventEmitter {
   //=============================================================================
   // END (VAULT / KEYRING RELATED METHODS)
   //=============================================================================
+
+  /**
+   * Gets the EVM chain IDs granted by an origin's CAIP-25 permission.
+   *
+   * @param {string} origin - The origin that holds the permission.
+   * @returns {import('@metamask/utils').Hex[]} The permitted chain IDs, or an
+   * empty array when the origin holds no CAIP-25 permission.
+   */
+  #getPermittedEvmChainIds(origin) {
+    const caveat = this.permissionController.getCaveat(
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    );
+    return caveat ? getPermittedEthChainIds(caveat.value) : [];
+  }
 
   /**
    * Validates ERC-20 `wallet_watchAsset` input that the unified path requires
@@ -3734,24 +3742,8 @@ export default class MetamaskController extends EventEmitter {
         this.approvalController.addAndShowApprovalRequest.bind(
           this.approvalController,
         ),
-      getCaveat: ({ target, caveatType }) => {
-        try {
-          return this.permissionController.getCaveat(
-            origin,
-            target,
-            caveatType,
-          );
-        } catch (e) {
-          if (e instanceof PermissionDoesNotExistError) {
-            // suppress expected error in case that the origin
-            // does not have the target permission yet
-          } else {
-            throw e;
-          }
-        }
-
-        return undefined;
-      },
+      getCaveat: ({ target, caveatType }) =>
+        this.permissionController.getCaveat(origin, target, caveatType),
       requestPermittedChainsPermissionIncrementalForOrigin: (options) =>
         requestPermittedChainsPermissionIncremental({
           ...options,
@@ -4495,6 +4487,17 @@ export default class MetamaskController extends EventEmitter {
           ),
         sortAccountIdsByLastSelected:
           this.sortAccountIdsByLastSelected.bind(this),
+        // The session handlers hydrate `sessionProperties.eip155Capabilities`
+        // through this hook. The permission is already granted when
+        // `wallet_createSession` calls it, so the caveat is resolved at call
+        // time. Only the permitted EVM chains are computed, so RPC calls are
+        // not fanned out to, and capabilities are not disclosed for, networks
+        // the dapp was not granted.
+        getCapabilities: ({ address }) =>
+          this.sessionCapabilities.getSessionCapabilities(
+            address,
+            this.#getPermittedEvmChainIds(origin),
+          ),
       }),
     );
 

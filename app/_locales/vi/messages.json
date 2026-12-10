@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Hiển thị 1 tài khoản"
   },
-  "about": {
-    "message": "Giới thiệu"
-  },
   "aboutMetaMask": {
     "message": "Giới thiệu về MetaMask"
   },
@@ -1254,44 +1251,14 @@
   "addWallet": {
     "message": "Thêm ví"
   },
-  "add_device_error_connection": {
-    "message": "Chúng tôi không thể duy trì kết nối an toàn với điện thoại của bạn. Hãy kiểm tra kết nối Internet và thử lại."
-  },
-  "add_device_error_expired": {
-    "message": "Phiên đồng bộ này đã hết hạn. Hãy bắt đầu lại để tạo mã QR mới."
-  },
-  "add_device_error_generic": {
-    "message": "Đã xảy ra lỗi khi đồng bộ với điện thoại của bạn. Hãy thử lại."
-  },
   "add_device_error_invalid_code": {
-    "message": "Mã xác minh không chính xác. Hãy bắt đầu lại để thử đồng bộ điện thoại của bạn."
-  },
-  "add_device_error_rejected": {
-    "message": "Quá trình đồng bộ đã bị hủy trên điện thoại của bạn. Hãy bắt đầu lại để thử đồng bộ."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Chúng tôi không thể hoàn tất quá trình đồng bộ tài khoản với điện thoại của bạn. Hãy thử lại."
-  },
-  "add_device_error_title": {
-    "message": "Không thể hoàn tất quá trình đồng bộ"
-  },
-  "add_device_success_title": {
-    "message": "Đã ghép nối thiết bị"
-  },
-  "add_device_syncing_desc": {
-    "message": "Đang gửi các tài khoản đã chọn đến điện thoại của bạn."
+    "message": "Mã đó không đúng. Hãy thử lại."
   },
   "add_device_syncing_title": {
     "message": "Đang nhập tài khoản"
   },
   "add_device_try_again": {
-    "message": "Thử lại"
-  },
-  "add_wallets": {
-    "message": "Chọn những gì cần đồng bộ"
-  },
-  "add_wallets_desc": {
-    "message": "Chọn các ví và tài khoản để nhập vào điện thoại của bạn. Bạn có thể thay đổi sau."
+    "message": "Lấy mã mới"
   },
   "added": {
     "message": "Đã thêm"
@@ -1759,9 +1726,6 @@
     "message": "Được hoàn 4% khi giao dịch với mã giới thiệu MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Cố gắng hủy hoán đổi miễn phí"
-  },
   "attributes": {
     "message": "Thuộc tính"
   },
@@ -1803,9 +1767,6 @@
   },
   "available": {
     "message": "khả dụng"
-  },
-  "average": {
-    "message": "Trung bình"
   },
   "back": {
     "message": "Quay lại"
@@ -3100,6 +3061,10 @@
   "contractInteraction": {
     "message": "Tương tác với hợp đồng"
   },
+  "convert": {
+    "message": "Chuyển đổi",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Chúng tôi phát hiện tài sản này là một NFT. MetaMask hiện đã hỗ trợ toàn diện và đầy đủ cho NFT. Bạn có muốn xóa tài sản khỏi danh sách token và thêm tài sản dưới dạng NFT không?"
   },
@@ -3259,9 +3224,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Bất kỳ ai cũng có thể tạo token, bao gồm cả việc tạo phiên bản giả mạo của token hiện có. Tìm hiểu về $1"
-  },
-  "customerSupport": {
-    "message": "hỗ trợ khách hàng"
   },
   "dappSuggested": {
     "message": "Trang web đề xuất"
@@ -3940,23 +3902,14 @@
   "enter_verification_code": {
     "message": "Nhập mã xác minh"
   },
-  "enter_verification_code_desc": {
-    "message": "Để bảo mật, hãy nhập mã được hiển thị trong ứng dụng MetaMask trên thiết bị của bạn."
-  },
   "enter_verification_code_error": {
-    "message": "Mã không đúng. Hãy thử lại."
+    "message": "Mã đó không đúng. Hãy thử lại."
   },
-  "enter_verification_code_expired": {
-    "message": "Mã xác minh đã hết hạn"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Đã nhập sai quá nhiều lần. Hãy bắt đầu với mã QR mới."
+  "enter_verification_code_try_again": {
+    "message": "Thử lại"
   },
   "enter_your_password": {
     "message": "Nhập mật khẩu"
-  },
-  "enter_your_password_desc": {
-    "message": "Để bảo mật tài khoản, hãy nhập mật khẩu để xem mã QR."
   },
   "enteredMalicious": {
     "message": "Địa chỉ bạn đã nhập"
@@ -5252,9 +5205,6 @@
   "mainnetToken": {
     "message": "Địa chỉ này khớp với địa chỉ token đã biết trên Mạng chính thức của Ethereum. Kiểm tra lại địa chỉ hợp đồng và mạng đối với token mà bạn đang muốn thêm."
   },
-  "makeAnotherSwap": {
-    "message": "Tạo một giao dịch hoán đổi mới"
-  },
   "makeSmartContractsEasier": {
     "message": "Giúp hợp đồng thông minh dễ đọc hơn"
   },
@@ -5300,6 +5250,70 @@
   },
   "marketDetails": {
     "message": "Chi tiết thị trường"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Bản tóm tắt này được tạo bởi AI từ bên thứ ba và có thể không chính xác hoặc phù hợp với bạn. Không sử dụng bản tóm tắt này để đưa ra quyết định giao dịch, đầu tư, pháp lý hoặc thuế. Hiệu suất trong quá khứ không dự đoán kết quả trong tương lai.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Nội dung được tạo bởi AI",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Phản hồi bổ sung",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "Chúng tôi có thể làm gì để cải thiện?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Câu trả lời của bạn giúp cải thiện các bản tóm tắt bằng AI của chúng tôi.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Khó hiểu",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Gây hại hoặc xúc phạm",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Không chính xác",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "Không liên quan",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Vấn đề khác",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Gửi",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Phản hồi",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Được tạo bởi AI",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Nguồn tin tức",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "vừa xong",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Thông tin thị trường",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "Tỷ giá thị trường"
@@ -5371,9 +5385,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Hoán đổi"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps đang được bảo trì. Hãy quay lại sau."
   },
   "metamaskVersion": {
     "message": "Phiên bản MetaMask"
@@ -5485,9 +5496,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Xác nhận bằng thiết bị hoặc trình quản lý mật khẩu của bạn"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Đã lưu vào thiết bị này"
   },
   "mfaIntroTitle": {
     "message": "Thiết lập xác minh 2 bước"
@@ -5617,6 +5625,9 @@
   "mfaSettingsNoticeSocialLogin": {
     "message": "Các phương thức này tăng cường bảo vệ cho các giao dịch trên Money Account và quá trình khôi phục ví của bạn."
   },
+  "mfaSettingsOn": {
+    "message": "Bật"
+  },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Các phương thức khác của bạn chỉ hoạt động trong ứng dụng di động MetaMask. Hãy gỡ bỏ email từ ứng dụng đó."
   },
@@ -5732,9 +5743,15 @@
     "message": "Chuyển đổi $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Thời gian ước tính"
+  },
   "moneyAccountDepositHeader": {
     "message": "Nạp tiền vào MetaMask Tài chính",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Không bị khóa vốn"
   },
   "moneyAccountProjectedBalance": {
     "message": "Số dư dự kiến sau 1 năm:"
@@ -5950,9 +5967,6 @@
   "moneyExploreBenefits": {
     "message": "Khám phá các quyền lợi của bạn"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Số tiền bạn nạp được chuyển đổi sang MetaMask USD theo tỷ lệ 1:1, hoàn toàn miễn phí."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Chuyển đổi sang MetaMask USD theo tỷ lệ 1:1"
   },
@@ -5961,9 +5975,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Tự động sinh lời"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Gửi tiền đến bất kỳ ví hoặc ngân hàng nào, hoặc chi tiêu bằng MetaMask Card để được hoàn tiền đến 3%."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Gửi tiền hoặc chi tiêu ở bất cứ đâu"
@@ -5974,11 +5985,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Giao dịch từ cùng một số dư"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Tiền không bị khóa. Bạn không cần báo trước hay chịu phạt. Bạn luôn có thể rút tiền của mình."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Rút tiền bất cứ lúc nào"
+    "message": "Không bị khóa vốn"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Tài chính là tài khoản đồng ổn định có thể sinh lời với APY lên đến $1, tích hợp tính năng giao dịch, gửi tiền và chi tiêu.",
@@ -6039,12 +6047,6 @@
   },
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Tôi có thể sinh lời bao nhiêu với MetaMask Money Account?"
-  },
-  "moneyHowItWorksFaqControlsAnswer": {
-    "message": "Chính bạn! MetaMask là ví tự lưu ký, nghĩa là chỉ có Khóa riêng tư của chủ tài khoản mới có quyền kiểm soát tài khoản. MetaMask không thể truy cập, đóng băng hoặc di chuyển tiền của bạn. Đây là điểm khác biệt giữa chúng tôi với tài khoản ngân hàng truyền thống và các nền tảng tiền mã hóa lưu ký — không có bên thứ ba nào nắm giữ tiền của bạn."
-  },
-  "moneyHowItWorksFaqControlsQuestion": {
-    "message": "Ai kiểm soát MetaMask Money Account?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Hầu hết các quốc gia! Hiện tại, tài khoản Tài chính chưa khả dụng tại Vương quốc Anh và các quốc gia nằm trong danh sách trừng phạt của Hoa Kỳ."
@@ -6948,9 +6950,6 @@
   },
   "off": {
     "message": "Tắt"
-  },
-  "offlineForMaintenance": {
-    "message": "Ngoại tuyến để bảo trì"
   },
   "ok": {
     "message": "Ok"
@@ -8057,6 +8056,10 @@
   "perpsIncludesPnl": {
     "message": "bao gồm Lãi/Lỗ $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Số dư không đủ để hoàn tất thao tác này. Hãy kiểm tra số tiền khả dụng của bạn.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Không đủ ký quỹ để đặt lệnh này."
   },
@@ -8078,6 +8081,10 @@
   },
   "perpsLeverage": {
     "message": "Đòn bẩy"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Bạn không thể giảm đòn bẩy.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Giới hạn"
@@ -8113,6 +8120,10 @@
   },
   "perpsMargin": {
     "message": "Ký quỹ"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Không thể điều chỉnh ký quỹ. Hãy thử lại.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Việc rút bớt tiền ký quỹ sẽ làm tiến gần hơn đến giá thanh lý của bạn. Hãy đảm bảo bạn có đủ vùng đệm (khoản dự trữ)."
@@ -8319,8 +8330,24 @@
   "perpsPosition": {
     "message": "Vị thế"
   },
+  "perpsPositionNotFound": {
+    "message": "Không tìm thấy vị thế.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Lệnh này sẽ đảo ngược hướng vị thế của bạn. Vui lòng đóng vị thế hiện tại trước.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Vị thế"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Giao dịch tạm thời bị hạn chế sau khi nâng cấp mạng và sẽ sớm được khôi phục. Hãy thử lại sau vài phút.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Mức giá này sẽ khiến lệnh khớp ngay lập tức nên lệnh chỉ đăng không được đặt. Hãy điều chỉnh giá hoặc sử dụng lệnh không bật chế độ chỉ đăng.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Giá đã biến động $1%, vượt mức trượt giá cho phép là $2%. Hãy xem lại giá đã cập nhật rồi thử lại.",
@@ -8354,6 +8381,10 @@
   },
   "perpsReduceOnly": {
     "message": "Chỉ giảm"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Lệnh này sẽ làm tăng vị thế của bạn. Chỉ được phép đặt lệnh chỉ giảm.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Xóa khỏi mục yêu thích"
@@ -8689,6 +8720,10 @@
     "message": "Giảm giá",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
   },
+  "perpsTpslUpdateFailed": {
+    "message": "Không thể cập nhật chốt lời/cắt lỗ. Hãy thử lại.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
+  },
   "perpsTrades": {
     "message": "Giao dịch"
   },
@@ -8851,10 +8886,6 @@
   },
   "personalAddressDetected": {
     "message": "Đã tìm thấy địa chỉ cá nhân. Nhập địa chỉ hợp đồng token."
-  },
-  "pin": {
-    "message": "Ghim",
-    "description": "Pin label used in multichain account menu"
   },
   "pinMetaMask": {
     "message": "Ghim tiện ích mở rộng MetaMask"
@@ -9046,6 +9077,14 @@
   "qrHardwareScanSignatureNext": {
     "message": "Quét mã QR tiếp theo",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
+  },
+  "qrSyncAccountCount": {
+    "message": "$1 tài khoản",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 tài khoản",
+    "description": "$1 is the number of accounts in a wallet"
   },
   "queued": {
     "message": "Đã đưa vào hàng đợi"
@@ -9351,6 +9390,12 @@
   "relayerFee": {
     "message": "Phí sàn chuyển tiếp"
   },
+  "rememberSupportPreference": {
+    "message": "Ghi nhớ tùy chọn hỗ trợ của tôi"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Khi bật, MetaMask sẽ ghi nhớ việc bạn có muốn chia sẻ ID người dùng và phiên bản ứng dụng với Trung tâm hỗ trợ hay không. Việc chia sẻ thông tin này sẽ giúp chúng tôi giải quyết vấn đề của bạn tốt hơn."
+  },
   "remindMeLater": {
     "message": "Nhắc tôi sau",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9410,6 +9455,10 @@
   },
   "removeSnapDescription": {
     "message": "Hành động này sẽ xóa Snap, dữ liệu và thu hồi các quyền mà bạn đã cấp."
+  },
+  "removeWalletAriaLabel": {
+    "message": "Gỡ bỏ $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
   "rename": {
     "message": "Đổi tên",
@@ -9505,10 +9554,6 @@
   "reusedTokenNameWarning": {
     "message": "Một token trong đây sử dụng lại ký hiệu của một token khác mà bạn thấy, điều này có thể gây nhầm lẫn hoặc mang tính lừa dối."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Khóa này cấp toàn quyền kiểm soát tài khoản của bạn trên chuỗi được liên kết. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Không chia sẻ khóa riêng tư của bạn",
     "description": "Title for the banner warning users not to share their private key"
@@ -9531,9 +9576,6 @@
   },
   "revealSeedWordsText": {
     "message": "Văn bản"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Đảm bảo không có ai đang nhìn vào màn hình của bạn. Bộ phận Hỗ trợ MetaMask sẽ không bao giờ yêu cầu thông tin này."
   },
   "revealSensitiveContent": {
     "message": "Hiển thị nội dung nhạy cảm"
@@ -9822,9 +9864,6 @@
   },
   "scanQrCode": {
     "message": "Quét mã QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Quét mã này bằng ứng dụng MetaMask trên thiết bị mà bạn muốn thêm."
   },
   "scrollDown": {
     "message": "Cuộn xuống"
@@ -10306,9 +10345,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Chọn tài sản để nhận"
-  },
-  "sendSelectSendAsset": {
-    "message": "Chọn tài sản để gửi"
   },
   "sendToPerps": {
     "message": "Gửi đến Hợp đồng vĩnh cửu"
@@ -11684,56 +11720,8 @@
   "strong": {
     "message": "Mạnh"
   },
-  "stxCancelled": {
-    "message": "Hoán đổi sẽ thất bại"
-  },
-  "stxCancelledDescription": {
-    "message": "Giao dịch của bạn có thể đã thất bại và đã được hủy để tránh việc bạn phải trả phí mạng không cần thiết."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Hãy thử hoán đổi lại. Chúng tôi ở đây để bảo vệ bạn trước những rủi ro tương tự trong lần tới."
-  },
-  "stxFailure": {
-    "message": "Hoán đổi không thành công"
-  },
-  "stxFailureDescription": {
-    "message": "Thị trường thay đổi đột ngột có thể gây thất bại. Nếu sự cố vẫn tiếp diễn, vui lòng liên hệ $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Bật Giao dịch thông minh để có giao dịch đáng tin cậy và an toàn hơn. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Đang bí mật gửi yêu cầu Hoán đổi của bạn..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Đang công khai gửi yêu cầu Hoán đổi của bạn..."
-  },
-  "stxSuccess": {
-    "message": "Hoán đổi xong!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 của bạn hiện đã có sẵn.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Hoán đổi sẽ hoàn tất sau <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Đang cố gắng hủy giao dịch của bạn..."
-  },
-  "stxUnknown": {
-    "message": "Trạng thái không xác định"
-  },
-  "stxUnknownDescription": {
-    "message": "Một giao dịch đã thành công nhưng chúng tôi không chắc đó là giao dịch nào. Điều này có thể do bạn đã gửi một giao dịch khác trong lúc hoán đổi này đang được xử lý."
-  },
-  "stxUserCancelled": {
-    "message": "Đã hủy hoán đổi"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Giao dịch của bạn đã bị hủy và bạn không phải trả bất kỳ khoản phí mạng không cần thiết nào."
   },
   "submit": {
     "message": "Gửi"
@@ -11792,15 +11780,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Xác nhận ví cứng của bạn"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Trong ứng dụng Ethereum trên Ledger của bạn, hãy chuyển đến phần \"Cài đặt\" và cho phép dữ liệu hợp đồng. Sau đó, thử hoán đổi lại."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Chưa bật dữ liệu hợp đồng trên Ledger của bạn"
-  },
-  "swapCustom": {
-    "message": "tùy chỉnh"
-  },
   "swapDecentralizedExchange": {
     "message": "Sàn giao dịch phi tập trung"
   },
@@ -11817,19 +11796,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Điều này sẽ $1 để hoán đổi",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Hoán đổi không thành công"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Tìm nạp báo giá $1 của $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Tìm nạp báo giá..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Rất tiếc... đã xảy ra sự cố. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy liên hệ với bộ phận hỗ trợ khách hàng."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Lỗi tìm nạp báo giá"
@@ -11852,9 +11818,6 @@
     "message": "Bao gồm $1% phí của MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Tìm hiểu thêm về Hoán đổi"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Khoản phí $1% sẽ tự động được tính vào báo giá này. Bạn trả tiền để đổi lấy giấy phép sử dụng phần mềm tổng hợp thông tin từ nhà cung cấp thanh khoản của MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11862,15 +11825,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 báo giá.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Vui lòng yêu cầu báo giá mới để biết các tỷ giá mới nhất."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Hết thời gian chờ báo giá"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Tuyến giao dịch này hiện không khả dụng. Hãy thử thay đổi số tiền, mạng hoặc token và chúng tôi sẽ tìm ra tùy chọn tốt nhất."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Không có báo giá"
@@ -11887,10 +11841,6 @@
   "swapSlippageCappedDescription": {
     "message": "Mức trượt giá cho phép đã được giới hạn ở mức 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Mức trượt giá đã nhập ($1%) được xem là quá cao và có thể dẫn đến tỷ giá không sinh lời",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Mức trượt giá cao"
   },
@@ -11901,30 +11851,8 @@
   "swapSlippageLowTitle": {
     "message": "Mức trượt giá thấp"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Mức trượt giá phải lớn hơn hoặc bằng 0"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Tăng mức trượt giá để tiếp tục"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Giới hạn trượt giá phải từ 15% trở xuống. Mức trượt giá cao hơn sẽ dẫn đến tỷ giá không sinh lời."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Mức trượt giá quá cao"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Khi giá giữa thời điểm đặt lệnh và thời điểm xác nhận lệnh thay đổi, hiện tượng này được gọi là \"trượt giá\". Giao dịch hoán đổi của bạn sẽ tự động hủy nếu mức trượt giá vượt quá \"mức trượt giá cho phép\" đã đặt."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Có ít nhà cung cấp báo giá có mức trượt giá bằng 0 hơn sẽ dẫn đến báo giá kém cạnh tranh hơn."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Tìm nguồn nhà cung cấp có mức trượt giá bằng 0"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Hoán đổi là các giao dịch phức tạp và nhạy cảm về thời gian. Chúng tôi đề xuất mức phí mạng này để có sự cân bằng tốt giữa chi phí và khả năng Hoán đổi thành công."
@@ -11986,9 +11914,6 @@
   },
   "symbolBetweenZeroTwelve": {
     "message": "Ký hiệu không được dài quá 11 ký tự."
-  },
-  "syncAccounts": {
-    "message": "Đồng bộ với thiết bị di động"
   },
   "syncing": {
     "message": "Đang đồng bộ..."
@@ -12553,16 +12478,19 @@
     "message": "Truy cập trang web"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Xác nhận"
+    "message": "Tiếp tục"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Bạn có muốn chia sẻ Mã định danh MetaMask và phiên bản ứng dụng của mình với Trung tâm hỗ trợ không? Điều này có thể giúp chúng tôi giải quyết vấn đề của bạn tốt hơn, nhưng không bắt buộc."
+    "message": "Khi tiếp tục, bạn đồng ý chia sẻ ID người dùng và phiên bản ứng dụng với Trung tâm hỗ trợ. Thông tin này sẽ giúp chúng tôi giải quyết vấn đề của bạn tốt hơn."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Không chia sẻ"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Lưu tùy chọn của tôi"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Chia sẻ thông tin thiết bị với bộ phận hỗ trợ"
+    "message": "Chia sẻ ID người dùng của bạn với bộ phận Hỗ trợ"
   },
   "visitWebSite": {
     "message": "Truy cập trang web của chúng tôi"

@@ -125,7 +125,7 @@ describe('ERC721 setApprovalForAll Confirmation', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     setupSubmitRequestToBackgroundMocks({
-      'LegacyBackgroundApiService:getTokenStandardAndDetails': {
+      'LegacyBackgroundApiService:getTokenStandardAndDetailsByChain': {
         standard: ERC721,
       },
     });

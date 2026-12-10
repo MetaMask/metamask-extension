@@ -43,8 +43,8 @@ import { SecurityAlertResponse } from '../lib/ppom/types';
 import {
   AccountOverviewTabKey,
   CarouselSlide,
-  StorageWriteErrorType,
 } from '../../../shared/constants/app-state';
+import { StorageWriteErrorType } from '../../../shared/constants/errors';
 import type {
   ThrottledOrigins,
   ThrottledOrigin,
