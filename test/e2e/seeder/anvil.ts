@@ -4,7 +4,7 @@ import type { Instance } from 'prool';
 import { createAnvilClients } from './anvil-clients';
 
 // prool's types stop at Prague: https://github.com/wevm/prool/issues/133
-type Hardfork =
+export type Hardfork =
   | NonNullable<Instance.anvil.Parameters['hardfork']>
   | 'Osaka'
   | 'Amsterdam';
@@ -100,6 +100,18 @@ export class Anvil {
     );
 
     return { walletClient, publicClient, testClient };
+  }
+
+  /**
+   * Returns the hardfork this node was started with.
+   *
+   * @returns The hardfork, as resolved from the start options.
+   */
+  getHardfork(): Hardfork {
+    if (!this.#options?.hardfork) {
+      throw new Error('Server not running yet');
+    }
+    return this.#options.hardfork;
   }
 
   async getAccounts(): Promise<string[]> {
