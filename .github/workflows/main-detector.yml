@@ -39,6 +39,9 @@ jobs:
           git diff --exit-code "$sha" -- yarn.lock package.json
           echo "arm ${{ matrix.arm }} at $(git rev-parse HEAD), node $(node -v)"
       - name: Build
+        # The placeholder from .metamaskrc.dist: the network controller refuses to start with none
+        env:
+          INFURA_PROJECT_ID: '00000000000'
         run: yarn webpack --mode production --no-cache --browser chrome --bundleAnalyzer
       - name: Record initial scripts, references and the analyzer report
         run: |
