@@ -225,9 +225,9 @@ export function mmLazy<
 }
 
 /**
- * Brand carried only by components `mmLazyOverlay` returns.
+ * Type-only brand carried by components `mmLazyOverlay` returns.
  */
-export const mmLazyOverlayBrand = Symbol('mmLazyOverlay');
+declare const mmLazyOverlayBrand: unique symbol;
 
 /**
  * An overlay created by `mmLazyOverlay`: an `mmLazy` component that renders
@@ -262,7 +262,7 @@ export function mmLazyOverlay<
       React.createElement(LazyComponent, props),
     );
 
-  return Object.assign(Overlay, { [mmLazyOverlayBrand]: true } as const);
+  return Overlay as MMLazyOverlay<Component>;
 }
 
 /**
