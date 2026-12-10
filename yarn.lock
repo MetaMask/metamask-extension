@@ -8339,7 +8339,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-sig-util@npm:^10.0.0, @metamask/eth-sig-util@npm:^10.0.1":
+"@metamask/eth-sig-util@npm:^10.0.0":
   version: 10.0.1
   resolution: "@metamask/eth-sig-util@npm:10.0.1"
   dependencies:
@@ -9375,7 +9375,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/network-controller@npm:38.0.2":
+"@metamask/network-controller@npm:38.0.2, @metamask/network-controller@npm:^38.0.2":
   version: 38.0.2
   resolution: "@metamask/network-controller@npm:38.0.2"
   dependencies:
@@ -10048,25 +10048,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/signature-controller@npm:^40.1.0, @metamask/signature-controller@npm:^40.1.1, @metamask/signature-controller@npm:^40.1.2":
-  version: 40.1.2
-  resolution: "@metamask/signature-controller@npm:40.1.2"
+"@metamask/signature-controller@npm:^40.1.0, @metamask/signature-controller@npm:^40.1.1, @metamask/signature-controller@npm:^40.1.3":
+  version: 40.1.3
+  resolution: "@metamask/signature-controller@npm:40.1.3"
   dependencies:
-    "@metamask/accounts-controller": "npm:^40.2.1"
+    "@metamask/accounts-controller": "npm:^40.2.2"
     "@metamask/approval-controller": "npm:^10.0.0"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/controller-utils": "npm:^13.1.0"
-    "@metamask/eth-sig-util": "npm:^10.0.1"
+    "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/gator-permissions-controller": "npm:^6.1.2"
-    "@metamask/keyring-controller": "npm:^28.2.2"
+    "@metamask/keyring-controller": "npm:^28.3.0"
     "@metamask/logging-controller": "npm:^10.0.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/network-controller": "npm:^38.0.1"
+    "@metamask/network-controller": "npm:^38.0.2"
     "@metamask/utils": "npm:^12.1.0"
     jsonschema: "npm:^1.5.0"
     lodash-es: "npm:^4.18.1"
     uuid: "npm:^14.0.3"
-  checksum: 10/6ac17ea725d1cb4b639cf3b1d683d56e613227ed82fbbed361693471078a888fd5c3167621929f3f888ddcafc9179d78968d76d709b8e7e3a955c48f86ee92c4
+  checksum: 10/f33aca99ea43c297ef62f1de7f33c134e197981dff93b3f55e8aa34bc0057a9387cbb7f6b589f300cf245d9536f92b7b50936b80961cd032e80ae082b3b99305
   languageName: node
   linkType: hard
 
@@ -33964,7 +33964,7 @@ __metadata:
     "@metamask/selected-network-controller": "npm:^27.1.2"
     "@metamask/sentinel-api-service": "npm:^2.3.0"
     "@metamask/shield-controller": "npm:^7.1.1"
-    "@metamask/signature-controller": "npm:^40.1.2"
+    "@metamask/signature-controller": "npm:^40.1.3"
     "@metamask/skills": "npm:^0.6.0"
     "@metamask/smart-transactions-controller": "npm:^28.0.0"
     "@metamask/snap-account-service": "npm:^4.0.0"
