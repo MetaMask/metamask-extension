@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "बैलेंस पुराना दिख सकता है"
   },
+  "balanceUnavailable": {
+    "message": "बैलेंस अनुपलब्ध है"
+  },
   "baseFee": {
     "message": "बेस फी"
   },
@@ -4669,6 +4672,9 @@
   "honeypotTitle": {
     "message": "हनी पॉट"
   },
+  "hyperliquidBalance": {
+    "message": "हाइपरलिक्विड बैलेंस"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "कोई भी टोकन डिपॉज़िट करें। हम इसे स्वैप करके आपके हाइपरलिक्विड अकाउंट में अपने आप भेज देंगे—कोई MetaMask फ़ीस नहीं लगेगी।",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5262,6 +5268,14 @@
   "marketDetails": {
     "message": "मार्केट का ब्यौरा"
   },
+  "marketInsightsCarouselPause": {
+    "message": "हेडलाइन रोकें",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "हेडलाइन फिर से शुरू करें",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "यह सारांश किसी तृतीय पक्ष द्वारा AI से तैयार किया गया है और यह सटीक या व्यक्तिगत जानकारी से संबंधित नहीं हो सकता है। इसका उपयोग व्यापार, निवेश, कानूनी या कर संबंधी निर्णयों के लिए न करें। पिछला प्रदर्शन भविष्य के परिणामों का पूर्वानुमान नहीं लगाता है।",
     "description": "Body of the market insights disclaimer modal"
@@ -5277,6 +5291,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "हम कैसे सुधार कर सकते हैं?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 कैरेक्टर्स शेष हैं",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "आपका जवाब हमारी AI समरी को बेहतर बनाने में मदद करता है।",
@@ -5313,6 +5331,22 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI से बनाया गया",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "समाचार सूत्र",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1दिन पहले",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1घंटा पहले",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1मिनट पहले",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "अभी-अभी",
@@ -5507,6 +5541,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "अपने डिवाइस या पासवर्ड मैनेजर से कन्फर्म करें"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "आपके पासवर्ड मैनेजर में सेव किया गया।"
+  },
   "mfaIntroTitle": {
     "message": "2-स्टेप वेरिफिकेशन सेट अप करें"
   },
@@ -5596,6 +5633,9 @@
   "mfaPickerPasskey": {
     "message": "पासकी से वेरिफ़ाई करें"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "आपकी पासकी इस्तेमाल नहीं हो सकी। फिर से कोशिश करें या कोई दूसरा तरीका इस्तेमाल करें।"
+  },
   "mfaPickerTitle": {
     "message": "2-स्टेप वेरिफ़िकेशन से कन्फर्म करें"
   },
@@ -5636,7 +5676,7 @@
     "message": "ये तरीके Money account ट्रांसेक्शन में और आपके वॉलेट को रिकवर करने में सुरक्षा जोड़ते हैं।"
   },
   "mfaSettingsOn": {
-    "message": "चालू करें"
+    "message": "चालू"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "आपके दूसरे तरीके सिर्फ़ MetaMask मोबाइल ऐप में काम करते हैं। वहां से अपना ईमेल हटा दें।"
@@ -6058,6 +6098,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "मैं MetaMask Money Account से कितना कमा सकता हूँ?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "आप ही करते हैं। MetaMask सेल्फ-कस्टोडियल है, इसलिए MetaMask आपके फंड को एक्सेस, फ़्रीज़ या ट्रांसफ़र नहीं कर सकता। यही हमें बैंकों और कस्टोडियल क्रिप्टो प्लेटफ़ॉर्म से अलग बनाता है। कोई थर्ड पार्टी आपके फंड को अपने पास नहीं रखती। MetaMask Money आपके प्राइमरी सीक्रेट रिकवरी फ्रेज़ से जुड़ा है, इसलिए इसका बैकअप लें और इसे सुरक्षित जगह पर रखें। प्राइवेट की (key) से अकाउंट इंपोर्ट करने पर MetaMask Money रिकवर नहीं होगा। यदि आप अपना प्राइमरी सीक्रेट रिकवरी फ्रेज़ खो देते हैं, तो आप अपने MetaMask Money के फंड का एक्सेस खो देंगे।"
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "MetaMask Money में मेरे फंड को कौन कंट्रोल करता है?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "ज़्यादातर जगहों पर! हम अभी यूके और यूएसए की सैंक्शन लिस्ट वाले देशों में उपलब्ध नहीं हैं।"
   },
@@ -6088,6 +6134,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account क्या है?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money आपके प्राइमरी सीक्रेट रिकवरी फ्रेज़ से जुड़ा होता है। यह आपके वॉलेट में पहला वाला होता है: जिसे आपने MetaMask सेट अप करते समय बनाया था, या जिसे आपने इंपोर्ट किया था। किसी दूसरे सीक्रेट रिकवरी फ्रेज़ पर अकाउंट से फंड जोड़ने से इसमें कोई बदलाव नहीं होता है। अपने प्राइमरी सीक्रेट रिकवरी फ्रेज़ का बैकअप लें और इसे कहीं सुरक्षित रखें। अगर आप इसे खो देते हैं, तो आप अपने MetaMask Money फंड का एक्सेस खो देंगे।",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Money किस सीक्रेट रिकवरी फ्रेज़ से जुड़ा है?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money सिर्फ़ आपके प्राइमरी सीक्रेट रिकवरी फ्रेज़ के लिए फंड दिखाता है। अगर आपने पहले किसी दूसरे से अपना वॉलेट रिस्टोर किया, तो आपको एक अलग MetaMask Money दिखेगा। अपना बैलेंस वापस पाने के लिए, MetaMask को फिर से इंस्टॉल करें और पहले अपना प्राइमरी सीक्रेट रिकवरी फ्रेज़ इंपोर्ट करें। प्राइवेट की (key) से अकाउंट इंपोर्ट करने से MetaMask Money रिस्टोर नहीं होगा।",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "मैंने MetaMask को फिर से इंस्टॉल किया और मेरा MetaMask Money बैलेंस चला गया। क्या हुआ?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "हाँ, लेकिन सभी DeFi प्रोडक्ट्स की तरह, इसमें भी रिस्क है। यह एक सेल्फ-कस्टोडियल वॉलेट है, जिसका मतलब है कि आपकी प्राइवेट कीज़ के साथ आपके अकाउंट पर आपका पूरा कंट्रोल होता है।\n\nरिस्क में स्मार्ट-कॉन्ट्रैक्ट फेलियर, प्रोटोकॉल एक्सप्लॉइट, लिक्विडिटी की कमी, थर्ड-पार्टी फेलियर और कानूनी या रेगुलेटरी पाबंदियां शामिल हैं। Money Account FDIC या किसी सरकारी एजेंसी से इंश्योर्ड नहीं है। इसमें नुकसान का रिस्क है।"
@@ -6507,6 +6569,18 @@
   },
   "networkFeeExplanation": {
     "message": "नेटवर्क फीस इस बात पर निर्भर करते हैं कि नेटवर्क कितना व्यस्त है और आपका ट्रांसेक्शन कितना जटिल है।"
+  },
+  "networkFeeExplanationGasless": {
+    "message": "यह फीस $1 में दी जाती है और आपके स्वैप से ली जाती है, इसलिए आप $2 के बिना स्वैप कर सकते हैं। नेटवर्क फीस इस बात पर निर्भर करती है कि नेटवर्क कितना बिज़ी है और आपका ट्रांसेक्शन कितना मुश्किल है।",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "यह फीस $1 में दी जाती है और आपके स्वैप से ली जाती है, इसलिए आप $2 के बिना स्वैप कर सकते हैं। यह आपको मिलने वाली रकम का $3% है। ज़्यादा रकम स्वैप करने पर यह हिस्सा कम हो जाता है।",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "नेटवर्क फीस इस बात पर निर्भर करती है कि नेटवर्क कितना बिज़ी है और आपका ट्रांसेक्शन कितना मुश्किल है। यह फीस आपको मिलने वाली रकम का $1% है। ज़्यादा रकम स्वैप करने पर यह हिस्सा कम हो जाता है।",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "नेटवर्क फीस"
@@ -9459,6 +9533,14 @@
     "message": "$1 हटाएं",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "आपके अकाउंट और फंड आपके हार्डवेयर वॉलेट में रहते हैं। उन्हें MetaMask में फिर से इस्तेमाल करने के लिए, अपने डिवाइस को फिर से कनेक्ट करें।",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "यह वॉलेट हटाएं",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "नया नाम दें",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9553,6 +9635,10 @@
   "reusedTokenNameWarning": {
     "message": "यहां पर एक टोकन आपके द्वारा देखे जाने वाले दूसरे टोकन से प्रतीक का पुनः इस्तेमाल करता है, यह भ्रामक या धोखाधड़ी वाला हो सकता है।"
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "यह की आपको जुड़ी हुई चेन के लिए आपके अकाउंट का पूरा कंट्रोल देती है। किसी भी वेबसाइट को आपको साइन इन करने के लिए आपकी प्राइवेट की (key) की ज़रूरत नहीं है। $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "अपनी प्राइवेट की (key) शेयर न करें",
     "description": "Title for the banner warning users not to share their private key"
@@ -9575,6 +9661,9 @@
   },
   "revealSeedWordsText": {
     "message": "टेक्स्ट"
+  },
+  "revealSeedWordsWarning": {
+    "message": "पक्का करें कि कोई भी आपकी स्क्रीन को न देख रहा हो। MetaMask सपोर्ट कभी भी इसके लिए नहीं कहेगा। किसी भी वेबसाइट को आपको साइन इन करने के लिए आपके सीक्रेट रिकवरी फ्रेज़ की ज़रूरत नहीं है।"
   },
   "revealSensitiveContent": {
     "message": "संवेदनशील कंटेंट दिखाएं"

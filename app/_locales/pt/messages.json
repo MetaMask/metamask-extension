@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "O saldo pode estar desatualizado"
   },
+  "balanceUnavailable": {
+    "message": "Saldo indisponível"
+  },
   "baseFee": {
     "message": "Taxa-base"
   },
@@ -4669,6 +4672,9 @@
   "honeypotTitle": {
     "message": "Honeypot"
   },
+  "hyperliquidBalance": {
+    "message": "Saldo na Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Deposite qualquer token. Nós faremos o swap e o enviaremos automaticamente para a sua conta Hyperliquid — sem taxas da MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5262,6 +5268,14 @@
   "marketDetails": {
     "message": "Detalhes do mercado"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Títulos de pausas",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Títulos para currículo",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Este resumo foi gerado por IA por terceiros e pode não ser preciso ou personalizado. Não o utilize para tomar decisões de negociação, investimento, jurídicas ou fiscais. Desempenho passado não é garantia de resultados futuros.",
     "description": "Body of the market insights disclaimer modal"
@@ -5277,6 +5291,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Como podemos melhorar?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 caracteres restantes",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Sua resposta ajuda a melhorar nossos resumos de IA.",
@@ -5313,6 +5331,22 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Gerado por IA",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Fontes de notícias",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 d atrás",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 h atrás",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 m atrás",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "agora mesmo",
@@ -5507,6 +5541,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Confirme usando seu dispositivo ou gerenciador de senhas"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Salvo no seu gerenciador de senhas."
+  },
   "mfaIntroTitle": {
     "message": "Configurar verificação em duas etapas"
   },
@@ -5595,6 +5632,9 @@
   },
   "mfaPickerPasskey": {
     "message": "Verificar com chave de acesso"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Não foi possível usar sua chave de acesso. Tente novamente ou use outro método."
   },
   "mfaPickerTitle": {
     "message": "Confirmar com verificação em duas etapas"
@@ -6058,6 +6098,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Quanto eu posso ganhar com uma MetaMask Money Account?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Você controla. A MetaMask é uma carteira de autocustódia, portanto não podemos acessar, congelar nem movimentar seus fundos. É isso que nos diferencia dos bancos e das plataformas de criptoativos custodiais. Nenhum terceiro mantém seus fundos. Sua conta Money Account está vinculada à sua frase de recuperação secreta principal; por isso, faça uma cópia de segurança dela e guarde-a em um local seguro. Importar uma conta usando uma chave privada não restaura sua conta Money Account na MetaMask. Se você perder sua Frase de Recuperação Secreta principal, perderá o acesso aos fundos em sua conta Money Account na MetaMask."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Quem controla meus fundos na conta Money Account da MetaMask?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Na maioria! Atualmente não estamos disponíveis no Reino Unido e em países na lista de sanções dos EUA."
   },
@@ -6088,6 +6134,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "O que é a MetaMask Money Account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "A conta Money Account da MetaMask está vinculada à sua Frase de Recuperação Secreta principal. Essa é a primeira da sua carteira: você a criou ao configurar o MetaMask, ou ela é primeira que você importou. Adicionar fundos de uma conta associada a uma Frase de Recuperação Secreta diferente não muda isso. Faça uma cópia de segurança da sua Frase de Recuperação Secreta principal e guarde-a em um local seguro. Se você a perder, perderá o acesso aos fundos em sua conta Money Account na MetaMask.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "O saldo da MetaMask está vinculado a qual Frase de Recuperação Secreta?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "A conta Money Account da MetaMask exibe apenas fundos associados à sua Frase de Recuperação Secreta principal. Se você restaurou sua carteira usando primeiro uma frase diferente, você verá uma outra conta Money Account da MetaMask. Para recuperar seu saldo, reinstale o MetaMask e importe primeiro a sua frase de recuperação secreta principal. Importar uma conta com uma chave privada não restaurará a conta Money Account da MetaMask.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Reinstalei a MetaMask e o saldo da minha conta Money Account da MetaMask desapareceu. O que aconteceu?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Sim, mas como todo produto DeFi, vem acompanhada de riscos. É uma carteira autocustodiada, ou seja, você tem controle total sobre sua conta com suas chaves privadas.\n\nOs riscos incluem falhas no contrato inteligente, exploração indevida de protocolo, falta de liquidez, falhas de terceiros, e restrições legais e regulatórias. A Money Account não é segurada pelo FDIC nem por qualquer outro órgão governamental. Há risco de perdas."
@@ -6507,6 +6569,18 @@
   },
   "networkFeeExplanation": {
     "message": "As taxas de rede dependem do nível de atividade da rede e da complexidade da sua transação."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Essa taxa é paga em $1 e deduzida do seu swap, para que você possa fazer swaps sem $2. As taxas da rede variam conforme o nível de congestionamento da rede e da complexidade da sua transação.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Essa taxa é paga em $1 e deduzida do seu swap, para que você possa fazer swaps sem $2. Ela corresponde a $3% do valor que você receberá. Quanto maior o valor do swap, menor será essa porcentagem.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "As taxas da rede variam conforme o nível de congestionamento da rede e da complexidade da sua transação. Essa taxa corresponde a $1% do valor que você receberá. Quanto maior o valor do swap, menor será essa porcentagem.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Taxa de rede"
@@ -9467,6 +9541,14 @@
     "message": "Remover $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Suas contas e seus fundos continuam na sua carteira de hardware. Para usá-los novamente no MetaMask, reconecte seu dispositivo.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Remover essa carteira",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Renomear",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9561,6 +9643,10 @@
   "reusedTokenNameWarning": {
     "message": "Um token aqui reutiliza um símbolo de outro token que você acompanha; isso pode causar confusão ou induzir a erros."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Esta chave concede controle total da sua conta na blockchain associada. Nenhum site precisa da sua chave privada para fazer login. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Nunca compartilhe sua chave privada",
     "description": "Title for the banner warning users not to share their private key"
@@ -9583,6 +9669,9 @@
   },
   "revealSeedWordsText": {
     "message": "Texto"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Certifique-se de que ninguém esteja olhando para a sua tela. O suporte da MetaMask nunca solicitará isso. Nenhum site precisa da sua Frase de Recuperação Secreta para permitir o seu acesso."
   },
   "revealSensitiveContent": {
     "message": "Mostrar conteúdo sensível"

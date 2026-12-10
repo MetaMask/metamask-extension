@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "残高が期限切れの可能性があります"
   },
+  "balanceUnavailable": {
+    "message": "残高が利用できません"
+  },
   "baseFee": {
     "message": "基本手数料"
   },

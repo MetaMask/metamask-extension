@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "Bakiye güncel olmayabilir"
   },
+  "balanceUnavailable": {
+    "message": "Bakiye kullanılamıyor"
+  },
   "baseFee": {
     "message": "Baz ücret"
   },
@@ -6096,7 +6099,7 @@
     "message": "MetaMask Money account ile ne kadar kazanabilirsiniz?"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "Siz kontrol edersiniz. MetaMask kendi gözetiminizdedir (self-custodial); bu nedenle MetaMask fonlarınıza erişemez, onları donduramaz veya taşıyamaz. Bizi bankalardan ve saklama hizmeti sunan kripto platformlarından ayıran özellik budur. Hiçbir üçüncü taraf fonlarınızı elinde tutmaz. MetaMask Para, ana Gizli Kurtarma İfadenize bağlıdır; bu nedenle onu yedekleyin ve güvenli bir yerde saklayın. MetaMask Para, Özel Anahtar ile hesap içe aktarılarak geri yüklenemez. Ana Gizli Kurtarma İfadenizi kaybederseniz MetaMask Para fonlarınıza erişiminizi de kaybedersiniz."
+    "message": "Siz kontrol edersiniz. MetaMask kendi gözetiminizdedir (self-custodial); bu nedenle MetaMask fonlarınıza erişemez, onları donduramaz veya taşıyamaz. Bizi bankalardan ve saklama hizmeti sunan kripto platformlarından ayıran özellik budur. Hiçbir üçüncü taraf fonlarınızı elinde tutmaz. MetaMask Money, ana Gizli Kurtarma İfadenize bağlıdır; bu nedenle onu yedekleyin ve güvenli bir yerde saklayın. MetaMask Money, Özel Anahtar ile hesap içe aktarılarak geri yüklenemez. Ana Gizli Kurtarma İfadenizi kaybederseniz MetaMask Money fonlarınıza erişiminizi de kaybedersiniz."
   },
   "moneyHowItWorksFaqControlsQuestion": {
     "message": "MetaMask Para'daki fonlarımı kim kontrol eder?"

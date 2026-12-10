@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "최종 잔액이 아닐 수도 있습니다."
   },
+  "balanceUnavailable": {
+    "message": "잔액을 확인할 수 없음"
+  },
   "baseFee": {
     "message": "기본 요금"
   },
@@ -4673,6 +4676,9 @@
   "honeypotTitle": {
     "message": "허니팟"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid 잔액"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "원하는 토큰을 입금하세요. 해당 토큰을 스왑하여 Hyperliquid 계정으로 보내드립니다. MetaMask 수수료는 없습니다.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5266,6 +5272,14 @@
   "marketDetails": {
     "message": "시장 상세 정보"
   },
+  "marketInsightsCarouselPause": {
+    "message": "헤드라인 일시 정지",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "헤드라인 재개",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "이 요약은 제3자가 생성한 AI 콘텐츠이므로 정확하지 않거나 본인의 상황에 맞지 않을 수 있습니다. 거래, 투자, 법률 또는 세무 관련 결정에 사용하지 마시기 바랍니다. 과거 실적으로 미래 결과를 예측할 수는 없습니다.",
     "description": "Body of the market insights disclaimer modal"
@@ -5281,6 +5295,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "개선을 위한 의견을 남겨 주세요.",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1자 남음",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "귀하의 답변은 AI 요약 개선에 도움이 됩니다.",
@@ -5317,6 +5335,22 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI 생성",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "뉴스 출처",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1일 전",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1시간 전",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1분 전",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "지금",
@@ -5511,6 +5545,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "장치 또는 비밀번호 매니저를 통해 확인하기"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "비밀번호 매니저에 저장됨"
+  },
   "mfaIntroTitle": {
     "message": "2단계 인증 설정"
   },
@@ -5599,6 +5636,9 @@
   },
   "mfaPickerPasskey": {
     "message": "패스키로 인증"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "패스키를 사용할 수 없습니다. 다시 시도하거나 다른 방법을 사용하세요."
   },
   "mfaPickerTitle": {
     "message": "2단계 인증으로 컨펌"
@@ -6062,6 +6102,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "MetaMask Money Account로 얼마나 수익을 얻을 수 있나요?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "회원님이 직접 관리합니다. MetaMask는 자가 보관형 지갑이므로 MetaMask 측에서 회원님의 자금에 접근하거나 동결하거나 다른 곳으로 옮길 수 없습니다. 이것이 은행이나 수탁형 암호화폐 플랫폼과의 차이점입니다. 제3자가 회원님 대신 자금을 보관하지 않습니다. MetaMask Money는 회원님의 기본 비밀복구구문과 연결되므로 해당 구문을 백업해 안전한 곳에 보관하세요. 개인 키를 사용해 계정을 가져오는 방법으로는 MetaMask Money를 복원할 수 없습니다. 기본 비밀복구구문을 잃어버리면 MetaMask Money 자금을 사용할 수 없게 됩니다."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "MetaMask Money의 내 자금은 누가 관리하나요?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "대부분의 지역에서 사용할 수 있습니다! 현재 영국 및 미국 제재 목록에 포함된 국가에서는 사용할 수 없습니다."
   },
@@ -6092,6 +6138,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account란 무엇인가요?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money는 기본 비밀복구구문과 연결됩니다. 기본 비밀복구구문은 지갑에 처음 등록된 비밀복구구문으로, MetaMask를 설정할 때 생성했거나 가장 먼저 가져온 비밀복구구문입니다. 다른 비밀복구구문과 연결된 계정에서 MetaMask Money로 자금을 보내도 연결된 기본 비밀복구구문은 바뀌지 않습니다. 기본 비밀복구구문을 백업하고 안전한 곳에 보관하세요. 이 비밀복구구문을 잃어버리면 MetaMask Money에 있는 자금을 사용할 수 없게 됩니다.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "어느 비밀복구구문이 MetaMask Money와 연결되나요?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money에는 기본 비밀복구구문과 연결된 자금만 표시됩니다. 다른 비밀복구구문을 사용하여 지갑을 복원했다면 해당 비밀복구구문과 연결된 MetaMask Money가 표시됩니다. 기존 잔액을 다시 보려면 MetaMask를 재설치한 후 기본 비밀복구구문을 먼저 가져오세요. 개인 키로 계정을 가져오는 방법으로는 MetaMask Money를 복원할 수 없습니다.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "MetaMask를 다시 설치했더니 MetaMask Money 잔액이 보이지 않습니다. 왜 그런가요?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "예, 하지만 모든 디파이 상품과 마찬가지로 위험이 따릅니다. 이 계정은 셀프 커스터디 지갑으로, 사용자가 개인 키를 통해 계정에 대한 모든 권한을 보유한다는 뜻입니다.\n\n위험으로는 스마트 계약 실패, 프로토콜 악용, 유동성 부족, 제삼자 실패, 법적 또는 규제상 제한이 있습니다. Money Account에는 FDIC 또는 어떠한 정부 기관의 보험도 적용되지 않습니다. 손실 위험이 있습니다."
@@ -6511,6 +6573,18 @@
   },
   "networkFeeExplanation": {
     "message": "네트워크 수수료는 네트워크의 혼잡도와 트랜잭션의 복잡성에 따라 달라집니다."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "이 수수료는 $1(으)로 지불되며 스왑 금액에서 차감되므로 $2 없이도 스왑할 수 있습니다. 네트워크 수수료는 네트워크의 혼잡도와 트랜잭션의 복잡도에 따라 달라집니다.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "이 수수료는 $1(으)로 지불되며 스왑 금액에서 차감되므로 $2 없이도 스왑할 수 있습니다. 이 수수료는 스왑으로 받을 금액의 $3%에 해당합니다. 스왑 금액이 클수록 수수료 비율이 낮아집니다.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "네트워크 수수료는 네트워크의 혼잡도와 트랜잭션의 복잡도에 따라 달라집니다. 이 수수료는 스왑으로 받을 금액의 $1%에 해당합니다. 스왑 금액이 클수록 수수료 비율이 낮아집니다.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "네트워크 수수료"
@@ -9475,6 +9549,14 @@
     "message": "$1 제거하기",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "계정과 자금은 하드웨어 지갑에 그대로 유지됩니다. MetaMask에서 다시 사용하려면 장치를 다시 연결하세요.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "지갑 제거",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "이름 바꾸기",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9569,6 +9651,10 @@
   "reusedTokenNameWarning": {
     "message": "여기에 있는 토큰은 사용자가 주시 중인 다른 토큰의 기호를 재사용하기 때문에 혼동되거나 속기 쉽습니다."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "이 키를 사용하면 연결된 체인의 계정을 완전히 제어할 수 있습니다. 어떤 웹사이트에 로그인할 때도 개인 키를 제공할 필요는 없습니다. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "개인 키를 공유하지 마세요",
     "description": "Title for the banner warning users not to share their private key"
@@ -9591,6 +9677,9 @@
   },
   "revealSeedWordsText": {
     "message": "텍스트"
+  },
+  "revealSeedWordsWarning": {
+    "message": "다른 사람이 화면을 보고 있지 않은지 확인하세요. MetaMask 고객 지원팀은 이 정보를 절대 요청하지 않습니다. 어떤 웹사이트도 로그인 시 비밀복구구문을 요구하지 않습니다."
   },
   "revealSensitiveContent": {
     "message": "민감한 내용 표시"

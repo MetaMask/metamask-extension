@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "Số dư có thể đã cũ"
   },
+  "balanceUnavailable": {
+    "message": "Số dư không khả dụng"
+  },
   "baseFee": {
     "message": "Phí cơ sở"
   },
@@ -4673,6 +4676,9 @@
   "honeypotTitle": {
     "message": "Bẫy trong bẫy"
   },
+  "hyperliquidBalance": {
+    "message": "Số dư trên Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Nạp bất kỳ token nào. Chúng tôi sẽ tự động hoán đổi và gửi token đó đến tài khoản Hyperliquid của bạn — không mất phí MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5266,6 +5272,14 @@
   "marketDetails": {
     "message": "Chi tiết thị trường"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Tạm dừng chuyển tiêu đề",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Tiếp tục chuyển tiêu đề",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Bản tóm tắt này được tạo bởi AI từ bên thứ ba và có thể không chính xác hoặc phù hợp với bạn. Không sử dụng bản tóm tắt này để đưa ra quyết định giao dịch, đầu tư, pháp lý hoặc thuế. Hiệu suất trong quá khứ không dự đoán kết quả trong tương lai.",
     "description": "Body of the market insights disclaimer modal"
@@ -5281,6 +5295,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Chúng tôi có thể làm gì để cải thiện?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "Còn lại $1 ký tự",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Câu trả lời của bạn giúp cải thiện các bản tóm tắt bằng AI của chúng tôi.",
@@ -5317,6 +5335,22 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Được tạo bởi AI",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Nguồn tin tức",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 ngày trước",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 giờ trước",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 phút trước",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "vừa xong",
@@ -5511,6 +5545,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Xác nhận bằng thiết bị hoặc trình quản lý mật khẩu của bạn"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Đã lưu vào trình quản lý mật khẩu của bạn."
+  },
   "mfaIntroTitle": {
     "message": "Thiết lập xác minh 2 bước"
   },
@@ -5599,6 +5636,9 @@
   },
   "mfaPickerPasskey": {
     "message": "Xác minh bằng khóa truy cập"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Không thể sử dụng khóa truy cập của bạn. Hãy thử lại hoặc sử dụng phương thức khác."
   },
   "mfaPickerTitle": {
     "message": "Xác nhận bằng phương thức xác minh 2 bước"
@@ -6062,6 +6102,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Tôi có thể sinh lời bao nhiêu với MetaMask Money Account?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Chính bạn. MetaMask là nền tảng tự lưu ký, vì vậy MetaMask không thể truy cập, đóng băng hoặc chuyển tiền của bạn. Đó là điểm khác biệt giữa chúng tôi với các ngân hàng và nền tảng tiền mã hóa có lưu ký. Không có bên thứ ba nào nắm giữ tiền của bạn. MetaMask Tài chính được liên kết với Cụm từ khôi phục bí mật chính của bạn, vì vậy hãy sao lưu và cất giữ cụm từ này ở nơi an toàn. Việc nhập tài khoản bằng Khóa riêng tư sẽ không khôi phục MetaMask Tài chính. Nếu mất Cụm từ khôi phục bí mật chính, bạn sẽ mất quyền truy cập vào số tiền của mình trong MetaMask Tài chính."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Ai kiểm soát tiền của tôi trong MetaMask Tài chính?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Hầu hết các quốc gia! Hiện tại, tài khoản Tài chính chưa khả dụng tại Vương quốc Anh và các quốc gia nằm trong danh sách trừng phạt của Hoa Kỳ."
   },
@@ -6092,6 +6138,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account là gì?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Tài chính được liên kết với Cụm từ khôi phục bí mật chính của bạn. Đây là Cụm từ khôi phục bí mật đầu tiên trong ví của bạn: cụm từ bạn đã tạo khi thiết lập MetaMask hoặc cụm từ đầu tiên mà bạn đã nhập. Việc nạp tiền từ một tài khoản được liên kết với Cụm từ khôi phục bí mật khác không làm thay đổi điều này. Hãy sao lưu Cụm từ khôi phục bí mật chính và cất giữ ở nơi an toàn. Nếu mất cụm từ này, bạn sẽ mất quyền truy cập vào số tiền của mình trong MetaMask Tài chính.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Tài chính được liên kết với Cụm từ khôi phục bí mật nào?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Tài chính chỉ hiển thị số tiền được liên kết với Cụm từ khôi phục bí mật chính của bạn. Nếu trước tiên bạn khôi phục ví bằng một Cụm từ khôi phục bí mật khác, bạn sẽ thấy một MetaMask Tài chính khác. Để khôi phục số dư, hãy cài đặt lại MetaMask và nhập Cụm từ khôi phục bí mật chính trước tiên. Việc nhập tài khoản bằng Khóa riêng tư sẽ không khôi phục MetaMask Tài chính.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Tôi đã cài đặt lại MetaMask và số dư trong MetaMask Tài chính của tôi đã biến mất. Chuyện gì đã xảy ra?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Có, nhưng giống như mọi sản phẩm DeFi khác, tài khoản này vẫn có rủi ro. Đây là ví tự lưu ký, nghĩa là bạn toàn quyền kiểm soát tài khoản của mình thông qua Khóa riêng tư.\n\nCác rủi ro bao gồm lỗi hợp đồng thông minh, khai thác lỗ hổng giao thức, thiếu thanh khoản, sự cố từ bên thứ ba và các hạn chế về pháp lý hoặc quy định. Money Account không được FDIC hoặc bất kỳ cơ quan chính phủ nào bảo hiểm. Bạn có thể chịu rủi ro mất tiền."
@@ -6511,6 +6573,18 @@
   },
   "networkFeeExplanation": {
     "message": "Phí mạng phụ thuộc vào mức độ tắc nghẽn của mạng và độ phức tạp của giao dịch."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Phí này được thanh toán bằng $1 và được khấu trừ từ giao dịch hoán đổi, nên bạn có thể hoán đổi mà không cần $2. Phí mạng phụ thuộc vào mức độ tắc nghẽn của mạng và độ phức tạp của giao dịch.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Phí này được thanh toán bằng $1 và được khấu trừ từ giao dịch hoán đổi, nên bạn có thể hoán đổi mà không cần $2. Phí này bằng $3% giá trị bạn sẽ nhận được. Hoán đổi số lượng lớn hơn sẽ làm giảm tỷ lệ này.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Phí mạng phụ thuộc vào mức độ tắc nghẽn của mạng và độ phức tạp của giao dịch. Phí này bằng $1% giá trị bạn sẽ nhận được. Hoán đổi số lượng lớn hơn sẽ làm giảm tỷ lệ này.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Phí mạng"
@@ -9481,6 +9555,14 @@
     "message": "Gỡ bỏ $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Tài khoản và số tiền của bạn vẫn nằm trên ví cứng. Để sử dụng lại tài khoản và số tiền trong MetaMask, hãy kết nối lại thiết bị.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Gỡ bỏ ví này",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Đổi tên",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9575,6 +9657,10 @@
   "reusedTokenNameWarning": {
     "message": "Một token trong đây sử dụng lại ký hiệu của một token khác mà bạn thấy, điều này có thể gây nhầm lẫn hoặc mang tính lừa dối."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Khóa này cho phép toàn quyền kiểm soát tài khoản của bạn trên chuỗi tương ứng. Không có trang web nào cần khóa riêng tư của bạn để đăng nhập. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Không chia sẻ khóa riêng tư của bạn",
     "description": "Title for the banner warning users not to share their private key"
@@ -9597,6 +9683,9 @@
   },
   "revealSeedWordsText": {
     "message": "Văn bản"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Đảm bảo không có ai đang nhìn vào màn hình của bạn. Bộ phận Hỗ trợ MetaMask sẽ không bao giờ yêu cầu bạn cung cấp thông tin này. Không có trang web nào cần Cụm từ khôi phục bí mật của bạn để đăng nhập."
   },
   "revealSensitiveContent": {
     "message": "Hiển thị nội dung nhạy cảm"

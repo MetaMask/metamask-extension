@@ -1849,6 +1849,9 @@
   "balanceOutdated": {
     "message": "余额可能已过期"
   },
+  "balanceUnavailable": {
+    "message": "余额不可用"
+  },
   "baseFee": {
     "message": "基础费用"
   },
@@ -4669,6 +4672,9 @@
   "honeypotTitle": {
     "message": "蜜罐"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid 余额"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "存入任意代币即可。我们会自动将其兑换并发送到您的 Hyperliquid 账户，免收 MetaMask 费用。",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5262,6 +5268,14 @@
   "marketDetails": {
     "message": "市场详情"
   },
+  "marketInsightsCarouselPause": {
+    "message": "暂停资讯轮播",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "继续资讯轮播",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "此摘要由第三方 AI 生成，内容可能不够准确或未考虑您的个性化需求。请勿将本摘要用于交易、投资、法律或税务决策。过往业绩并不预示未来结果。",
     "description": "Body of the market insights disclaimer modal"
@@ -5277,6 +5291,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "我们如何改进？",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "还可输入 $1 个字符",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "您的回答有助于优化我们的 AI 摘要。",
@@ -5313,6 +5331,22 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI 生成",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "新闻来源",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 天前",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 小时前",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 分钟前",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "刚刚",
@@ -5507,6 +5541,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "使用您的设备或密码管理器确认"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "已保存到您的密码管理器。"
+  },
   "mfaIntroTitle": {
     "message": "设置两步验证"
   },
@@ -5595,6 +5632,9 @@
   },
   "mfaPickerPasskey": {
     "message": "使用通行密钥验证"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "无法使用通行密钥。请重试或改用其他验证方式。"
   },
   "mfaPickerTitle": {
     "message": "使用两步验证确认"
@@ -6058,6 +6098,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "使用 MetaMask Money Account 能赚取多少收益？"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "由您自己掌控。MetaMask 采用自主托管模式，因此无法访问、冻结或转移您的资金。这就是我们与银行及托管型加密货币平台的区别。您的资金不由任何第三方托管。MetaMask Money 与您的主私钥助记词绑定，请备份并妥善保管这组私钥助记词。使用私钥导入账户无法恢复 MetaMask Money。如果丢失主私钥助记词，您将无法再动用 MetaMask Money 中的资金。"
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "我在 MetaMask Money 中的资金由谁掌控？"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "大多数地区都可以使用！目前暂不支持美国制裁清单上的国家/地区以及英国。"
   },
@@ -6088,6 +6134,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "什么是 MetaMask Money Account？"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money 与您的主私钥助记词绑定。这是钱包中的第一组私钥助记词，也就是您初次设置 MetaMask 时创建的那组，或您最先导入的那组。即使从与其他私钥助记词关联的账户存入资金，这一绑定关系也不会改变。请备份主私钥助记词并妥善保管。如果丢失这组私钥助记词，您将无法再动用 MetaMask Money 中的资金。",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Money 与哪组私钥助记词绑定？",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money 只会显示与您的主私钥助记词关联的资金。如果您恢复钱包时先导入了另一组私钥助记词，看到的就是与之对应的 MetaMask Money。要重新看到原有余额，请重装 MetaMask，并先导入您的主私钥助记词。使用私钥导入账户无法恢复 MetaMask Money。",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "我重装了 MetaMask，却看不到 MetaMask Money 的余额了。这是怎么回事？",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "安全，但与所有去中心化金融产品一样，它存在风险。这是一款自托管钱包，意味着您可以通过私钥完全掌控自己的账户。\n\n风险包括智能合约故障、协议漏洞利用、流动性短缺、第三方故障以及法律或监管限制。Money Account 不受联邦存款保险公司 (FDIC) 或任何政府机构保障。存在亏损风险。"
@@ -6507,6 +6569,18 @@
   },
   "networkFeeExplanation": {
     "message": "网络费用取决于网络的繁忙程度及交易的复杂程度。"
+  },
+  "networkFeeExplanationGasless": {
+    "message": "这笔网络费用以 $1 支付，并直接从本次兑换中扣除，因此即使没有 $2，您也可以完成兑换。网络费用取决于网络拥堵程度和交易复杂度。",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "这笔网络费用以 $1 支付，并直接从本次兑换中扣除，因此即使没有 $2，您也可以完成兑换。这笔费用占预计到账金额的 $3%。增加兑换金额可降低这一比例。",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "网络费用取决于网络拥堵程度和交易复杂度。这笔费用占预计到账金额的 $1%。增加兑换金额可降低这一比例。",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "网络费"
@@ -9473,6 +9547,14 @@
     "message": "移除 $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "您的账户和资金仍保留在您的硬件钱包中。如需在 MetaMask 中再次使用，重新连接设备即可。",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "移除此钱包",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "重命名",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9567,6 +9649,10 @@
   "reusedTokenNameWarning": {
     "message": "此处的代币使用了与您关注的另一种代币相同的符号，这可能会让人感到困惑或具有欺骗性。"
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "持有此私钥即可完全控制您在对应网络上的账户。登录任何网站都不需要提供私钥。$1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "切勿分享您的私钥",
     "description": "Title for the banner warning users not to share their private key"
@@ -9589,6 +9675,9 @@
   },
   "revealSeedWordsText": {
     "message": "文本"
+  },
+  "revealSeedWordsWarning": {
+    "message": "请确保周围无人窥视您的屏幕。MetaMask 官方客服绝不会向您索要助记词，任何网站也无需助记词即可登录。"
   },
   "revealSensitiveContent": {
     "message": "显示敏感内容"
