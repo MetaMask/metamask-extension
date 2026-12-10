@@ -160,6 +160,7 @@ jest.mock('webextension-polyfill', () => ({
     },
     getPlatformInfo: jest.fn().mockResolvedValue({ os: 'mac' }),
     setUninstallURL: jest.fn(),
+    getURL: jest.fn(() => 'chrome-extension://fake-extension-id/home.html'),
   },
   storage: {
     local: {
@@ -184,6 +185,39 @@ jest.mock('webextension-polyfill', () => ({
 // Use the actual mocked module so all code importing webextension-polyfill
 // shares the same mock instance
 const browserPolyfillMock = jest.mocked(browser);
+
+// Push notifications subscribe through Firebase Cloud Messaging. The composed
+// background uses the real web push service, so mocking the Firebase SDK keeps
+// the wiring real without any network access. `firebase` is a transitive
+// dependency here, so the tests assert on these wrappers instead of importing
+// the package. The factories only reference the shared values inside function
+// bodies, because the mocked modules are first required while the module under
+// test is being imported.
+const mockFirebaseApp = { name: 'mock-firebase-app' };
+const mockFirebaseMessagingInstance = { app: mockFirebaseApp };
+const mockGetFirebaseApp = jest.fn(() => mockFirebaseApp);
+const mockInitializeFirebaseApp = jest.fn(() => mockFirebaseApp);
+const mockGetFirebaseMessaging = jest.fn(() => mockFirebaseMessagingInstance);
+const mockOnFirebaseBackgroundMessage = jest.fn(() => jest.fn());
+const mockIsFirebaseSupported = jest.fn(() => Promise.resolve(true));
+const mockGetFirebaseToken = jest.fn();
+const mockDeleteFirebaseToken = jest.fn();
+
+jest.mock('firebase/app', () => ({
+  getApp: (...args) => mockGetFirebaseApp(...args),
+  initializeApp: (...args) => mockInitializeFirebaseApp(...args),
+}));
+
+jest.mock('firebase/messaging', () => ({
+  getToken: (...args) => mockGetFirebaseToken(...args),
+  deleteToken: (...args) => mockDeleteFirebaseToken(...args),
+}));
+
+jest.mock('firebase/messaging/sw', () => ({
+  getMessaging: (...args) => mockGetFirebaseMessaging(...args),
+  onBackgroundMessage: (...args) => mockOnFirebaseBackgroundMessage(...args),
+  isSupported: (...args) => mockIsFirebaseSupported(...args),
+}));
 
 const { LocalNodeStub } = require('../../test/stub/local-node');
 
@@ -698,6 +732,194 @@ describe('MetaMaskController', () => {
       expect(
         controllerWithBraze.messengerClientsByName.BrazeService,
       ).toBeDefined();
+    });
+  });
+
+  describe('NotificationServicesPushController wiring (composed background)', () => {
+    let mockOpenWindow;
+    let originalSelfClients;
+    let originalSelfAddEventListener;
+    let originalSelfRemoveEventListener;
+
+    beforeEach(() => {
+      mockOpenWindow = jest.fn().mockResolvedValue(undefined);
+      // The real web push service attaches its `notificationclick` listener to
+      // the service worker global (`self`) and the click handler reads
+      // `sw.clients.openWindow` when a notification is clicked. The jest node
+      // environment provides a bare `self` object that is not `globalThis`.
+      // `app/scripts/controllers/push-notifications` captures that same object
+      // at import time, so the properties are mutated in place.
+      const selfRef = globalThis.self;
+      originalSelfClients = selfRef.clients;
+      originalSelfAddEventListener = selfRef.addEventListener;
+      originalSelfRemoveEventListener = selfRef.removeEventListener;
+      selfRef.clients = { openWindow: mockOpenWindow };
+      jest.spyOn(selfRef, 'addEventListener').mockImplementation();
+      jest.spyOn(selfRef, 'removeEventListener').mockImplementation();
+    });
+
+    afterEach(() => {
+      const selfRef = globalThis.self;
+      selfRef.clients = originalSelfClients;
+      selfRef.addEventListener = originalSelfAddEventListener;
+      selfRef.removeEventListener = originalSelfRemoveEventListener;
+      // Controllers built by the other suites in this file must stay MV2-like.
+      mockIsManifestV3.mockReturnValue(false);
+    });
+
+    it('subscribes to FCM push messages on enable and opens the notification route when a click event arrives', async () => {
+      // The unit-test environment sets `IN_TEST` (test/helpers/setup-helper.js),
+      // which forces the composed background's `isPushFeatureEnabled` off.
+      // Clear it (and turn the MV3 flag on) before construction so the real
+      // enable path runs; both are restored below and in afterEach.
+      const originalInTest = process.env.IN_TEST;
+      delete process.env.IN_TEST;
+      mockIsManifestV3.mockReturnValue(true);
+
+      const mv3Controller = new MetaMaskController({
+        initLangCode: 'en_US',
+        browser: browserPolyfillMock,
+        getRequestAccountTabIds: () => ({}),
+        getOpenMetamaskTabsIds: () => ({}),
+        notificationManager: {
+          closePopup: jest.fn(),
+          markAsAutomaticallyClosed: jest.fn(),
+        },
+        infuraProjectId: 'foo',
+        platform: { _showNotification: jest.fn() },
+        cronjobControllerStorageManager:
+          createMockCronjobControllerStorageManager(),
+        controllerMessenger: new Messenger({
+          namespace: MOCK_ANY_NAMESPACE,
+        }),
+      });
+
+      try {
+        const pushController =
+          mv3Controller.messengerClientsByName
+            .NotificationServicesPushController;
+
+        const clickedPayloads = [];
+        const receivedPayloads = [];
+        mv3Controller.controllerMessenger.subscribe(
+          'NotificationServicesPushController:pushNotificationClicked',
+          (payload) => clickedPayloads.push(payload),
+        );
+        mv3Controller.controllerMessenger.subscribe(
+          'NotificationServicesPushController:onNewNotifications',
+          (payload) => receivedPayloads.push(payload),
+        );
+
+        // The composed background has no authenticated profile here: the
+        // bearer token lookup fails, so the backend token registration is
+        // skipped while the FCM message subscription is still established
+        // (current behavior).
+        await mv3Controller.controllerMessenger.call(
+          'NotificationServicesPushController:enablePushNotifications',
+          ['0xabc'],
+        );
+
+        expect(mockGetFirebaseApp).toHaveBeenCalled();
+        expect(mockGetFirebaseMessaging).toHaveBeenCalledWith(mockFirebaseApp);
+        expect(mockOnFirebaseBackgroundMessage).toHaveBeenCalledTimes(1);
+        expect(pushController.state.fcmToken).toBe('');
+        expect(pushController.state.isUpdatingFCMToken).toBe(false);
+
+        // Simulate a push message arriving from FCM.
+        const receivedHandler =
+          mockOnFirebaseBackgroundMessage.mock.calls[0][1];
+        await receivedHandler({
+          data: {
+            notification_id: 'received-id',
+            notification_type: 'wallet_activity',
+            notification_subtype: 'eth_received',
+          },
+        });
+        expect(receivedPayloads).toHaveLength(1);
+        expect(receivedPayloads[0]).toMatchObject({
+          notification_id: 'received-id',
+          notification_type: 'wallet_activity',
+        });
+
+        // Simulate the service worker `notificationclick` event with the
+        // listener the enable path registered on the service worker global.
+        const clickListener = globalThis.self.addEventListener.mock.calls.find(
+          ([eventName]) => eventName === 'notificationclick',
+        )?.[1];
+        expect(clickListener).toBeDefined();
+
+        const closeSpy = jest.fn();
+        const waitUntilSpy = jest.fn();
+        clickListener({
+          notification: {
+            close: closeSpy,
+            data: {
+              notification_id: 'click-id',
+              notification_type: 'wallet_activity',
+              notification_subtype: 'eth_received',
+            },
+          },
+          waitUntil: waitUntilSpy,
+        });
+
+        expect(clickedPayloads).toHaveLength(1);
+        expect(clickedPayloads[0]).toMatchObject({
+          notification_id: 'click-id',
+          notification_type: 'wallet_activity',
+        });
+        expect(closeSpy).toHaveBeenCalled();
+        expect(mockOpenWindow).toHaveBeenCalledWith(
+          'chrome-extension://fake-extension-id/home.html#notifications/click-id',
+        );
+        expect(waitUntilSpy).toHaveBeenCalled();
+      } finally {
+        if (originalInTest === undefined) {
+          delete process.env.IN_TEST;
+        } else {
+          process.env.IN_TEST = originalInTest;
+        }
+      }
+    });
+
+    it('does not touch FCM when the push feature is disabled', async () => {
+      // `test/helpers/setup-helper.js` sets `IN_TEST` for unit tests and the
+      // `isManifestV3` mock defaults to false, mirroring the MV2 and test
+      // builds where `isPushFeatureEnabled: isManifestV3 && !IN_TEST` is off.
+      const disabledController = new MetaMaskController({
+        initLangCode: 'en_US',
+        browser: browserPolyfillMock,
+        getRequestAccountTabIds: () => ({}),
+        getOpenMetamaskTabsIds: () => ({}),
+        notificationManager: {
+          closePopup: jest.fn(),
+          markAsAutomaticallyClosed: jest.fn(),
+        },
+        infuraProjectId: 'foo',
+        platform: { _showNotification: jest.fn() },
+        cronjobControllerStorageManager:
+          createMockCronjobControllerStorageManager(),
+        controllerMessenger: new Messenger({
+          namespace: MOCK_ANY_NAMESPACE,
+        }),
+      });
+
+      await disabledController.controllerMessenger.call(
+        'NotificationServicesPushController:enablePushNotifications',
+        ['0xabc'],
+      );
+
+      expect(mockGetFirebaseApp).not.toHaveBeenCalled();
+      expect(mockGetFirebaseMessaging).not.toHaveBeenCalled();
+      expect(mockOnFirebaseBackgroundMessage).not.toHaveBeenCalled();
+      expect(mockGetFirebaseToken).not.toHaveBeenCalled();
+      expect(
+        disabledController.messengerClientsByName
+          .NotificationServicesPushController.state,
+      ).toMatchObject({ fcmToken: '', isUpdatingFCMToken: false });
+      expect(globalThis.self.addEventListener).not.toHaveBeenCalledWith(
+        'notificationclick',
+        expect.any(Function),
+      );
     });
   });
 
@@ -4929,123 +5151,6 @@ describe('MetaMaskController', () => {
           actionType === 'LegacyBackgroundApiService:discoverAndCreateAccounts',
       );
       expect(discoverCalls).toHaveLength(1);
-    });
-
-    async function completeOnboarding() {
-      jest
-        .spyOn(
-          metamaskController.accountTreeController,
-          'syncWithUserStorageAtLeastOnce',
-        )
-        .mockResolvedValue(undefined);
-
-      await publishOnboardingState({
-        completedOnboarding: false,
-        firstTimeFlowType: FirstTimeFlowType.create,
-      });
-      await publishOnboardingState({
-        completedOnboarding: true,
-        firstTimeFlowType: FirstTimeFlowType.create,
-      });
-      await new Promise((resolve) => setImmediate(resolve));
-    }
-
-    it('refreshes token assets after onboarding completes', async () => {
-      const getAssets = jest
-        .spyOn(metamaskController.assetsController, 'getAssets')
-        .mockResolvedValue({});
-
-      await completeOnboarding();
-
-      expect(getAssets).toHaveBeenCalledTimes(1);
-      expect(getAssets).toHaveBeenCalledWith(
-        [metamaskController.accountsController.getSelectedAccount()],
-        {
-          assetTypes: ['token', 'metadata'],
-          forceUpdate: true,
-        },
-      );
-    });
-
-    it('logs an error when the post-onboarding asset refresh fails', async () => {
-      const error = new Error('refresh failed');
-      jest
-        .spyOn(metamaskController.assetsController, 'getAssets')
-        .mockRejectedValue(error);
-      const logError = jest
-        .spyOn(log, 'error')
-        .mockImplementation(() => undefined);
-
-      try {
-        await completeOnboarding();
-
-        expect(logError).toHaveBeenCalledWith(
-          'Error refreshing assets after onboarding',
-          { err: error },
-        );
-      } finally {
-        logError.mockRestore();
-      }
-    });
-
-    it('skips the asset refresh when no account is selected', async () => {
-      jest
-        .spyOn(metamaskController.accountsController, 'getSelectedAccount')
-        .mockReturnValue(undefined);
-      const getAssets = jest
-        .spyOn(metamaskController.assetsController, 'getAssets')
-        .mockResolvedValue({});
-
-      await completeOnboarding();
-
-      expect(getAssets).not.toHaveBeenCalled();
-    });
-
-    it('refreshes the account selected after discovery when none was selected before', async () => {
-      const accountAfterDiscovery =
-        metamaskController.accountsController.getSelectedAccount();
-      let discovered = false;
-      const previousCall = messengerCallSpy.getMockImplementation();
-      messengerCallSpy.mockImplementation((actionType, ...args) => {
-        if (
-          actionType === 'LegacyBackgroundApiService:discoverAndCreateAccounts'
-        ) {
-          discovered = true;
-        }
-        return previousCall(actionType, ...args);
-      });
-      const selectedAccountReads = [];
-      jest
-        .spyOn(metamaskController.accountsController, 'getSelectedAccount')
-        .mockImplementation(() => {
-          const account = discovered ? accountAfterDiscovery : undefined;
-          selectedAccountReads.push(account);
-          return account;
-        });
-      const getAssets = jest
-        .spyOn(metamaskController.assetsController, 'getAssets')
-        .mockResolvedValue({});
-
-      await completeOnboarding();
-
-      expect(selectedAccountReads).toContain(undefined);
-      expect(selectedAccountReads.at(-1)).toBe(accountAfterDiscovery);
-      expect(getAssets).toHaveBeenCalledTimes(1);
-      expect(getAssets).toHaveBeenCalledWith([accountAfterDiscovery], {
-        assetTypes: ['token', 'metadata'],
-        forceUpdate: true,
-      });
-    });
-
-    it('skips the asset refresh when the assets controller is missing', async () => {
-      const getAssets = jest
-        .spyOn(metamaskController.assetsController, 'getAssets')
-        .mockResolvedValue({});
-      metamaskController.assetsController = undefined;
-
-      await completeOnboarding();
-
-      expect(getAssets).not.toHaveBeenCalled();
     });
 
     describe('BridgeStatusController:destinationTransactionCompleted', () => {

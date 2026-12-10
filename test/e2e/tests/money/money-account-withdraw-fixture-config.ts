@@ -5,6 +5,7 @@ import {
   MUSD_MONAD_ADDRESS,
 } from '../confirmations/metamask-pay/constants';
 import { getMoneyAccountDepositConfig } from '../confirmations/metamask-pay/helpers';
+import { moneyPositions } from '../../mock-response-data/api-responses';
 
 /**
  * Vault withdrawable balance, matching the mobile Money Account withdraw
@@ -12,9 +13,6 @@ import { getMoneyAccountDepositConfig } from '../confirmations/metamask-pay/help
  */
 export const WITHDRAWABLE_MUSD_BASE_UNITS = '500000000';
 export const WITHDRAWABLE_USD = 500;
-
-const POSITIONS_URL =
-  /https:\/\/money\.api\.cx\.metamask\.io\/v1\/positions\/0x[0-9a-f]+$/iu;
 
 /**
  * Serves the Money API positions response the withdrawable balance is read
@@ -77,7 +75,7 @@ async function mockMoneyAccountPositions(server: Mockttp): Promise<void> {
   };
   /* eslint-enable @typescript-eslint/naming-convention */
 
-  await server.forGet(POSITIONS_URL).always().thenJson(200, body);
+  await moneyPositions.mockRaw(server, body);
 }
 
 /**

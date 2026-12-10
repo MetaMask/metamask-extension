@@ -1,7 +1,4 @@
 {
-  "about": {
-    "message": "ስለ"
-  },
   "accessingYourCamera": {
     "message": "ወደ ካሜራዎ መድረስ..."
   },
@@ -68,9 +65,6 @@
   },
   "autoLockTimeLimit": {
     "message": "በራስ ሰር ዘግቶ መውጫ ሰዓት ቆጣሪ (ደቂቃ)"
-  },
-  "average": {
-    "message": "አማካይ"
   },
   "back": {
     "message": "ተመለስ"
