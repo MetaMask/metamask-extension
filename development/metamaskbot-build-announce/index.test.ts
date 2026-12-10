@@ -1,6 +1,5 @@
 jest.mock('./artifacts');
 jest.mock('./bundle-size');
-jest.mock('./performance-benchmarks');
 jest.mock('./utils');
 jest.mock('./cherry-picks-section');
 
@@ -41,14 +40,13 @@ function getMocks(): Record<string, any> {
   return {
     artifacts: jest.requireMock('./artifacts'),
     bundleSize: jest.requireMock('./bundle-size'),
-    perf: jest.requireMock('./performance-benchmarks'),
     utils: jest.requireMock('./utils'),
     cherryPicks: jest.requireMock('./cherry-picks-section'),
   };
 }
 
 function configureMocks(): void {
-  const { artifacts, bundleSize, perf, utils, cherryPicks } = getMocks();
+  const { artifacts, bundleSize, utils, cherryPicks } = getMocks();
 
   cherryPicks.extractWhatsInRc.mockReturnValue({
     cherryPicks: [{ hash: 'abc1234', subject: 'fix: cherry-pick (#123)' }],
@@ -76,7 +74,6 @@ function configureMocks(): void {
     allArtifacts: { url: 'https://ci/all', label: 'All' },
   });
   artifacts.buildArtifactsBody.mockReturnValue('<p>artifacts</p>');
-  perf.buildPerformanceBenchmarksSection.mockResolvedValue('<p>perf</p>');
   bundleSize.buildBundleSizeDiffSection.mockResolvedValue('<p>bundle</p>');
   utils.buildSectionWithFallback.mockImplementation(
     (fn: () => Promise<string | null | undefined>) =>

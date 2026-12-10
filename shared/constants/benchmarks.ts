@@ -213,54 +213,7 @@ export const BENCHMARK_BUILD_TYPES = {
   WEBPACK: 'webpack',
 } as const;
 
-export const ALL_BENCHMARK_COMBOS: readonly string[] = Object.values(
-  BENCHMARK_PLATFORMS,
-).flatMap((platform) =>
-  Object.values(BENCHMARK_BUILD_TYPES).map(
-    (buildType) => `${platform}-${buildType}`,
-  ),
-);
-
 export const DEFAULT_BENCHMARK_ITERATIONS = 5;
 
 export const DEFAULT_BENCHMARK_BROWSER_LOADS = 10;
 export const DEFAULT_BENCHMARK_PAGE_LOADS = 10;
-
-export const DEFAULT_BENCHMARK_LOAD_MATRIX_SAMPLE_COUNT =
-  DEFAULT_BENCHMARK_BROWSER_LOADS * DEFAULT_BENCHMARK_PAGE_LOADS;
-
-export type BenchmarkAnnounceSamples = {
-  sampleQuantity: number;
-};
-
-export type BenchmarkAnnounceSection = {
-  title: string;
-  announceSamples: BenchmarkAnnounceSamples;
-};
-
-export const BENCHMARK_ANNOUNCE_SECTIONS = {
-  interaction: {
-    title: 'Interaction Benchmarks',
-    announceSamples: {
-      sampleQuantity: DEFAULT_BENCHMARK_ITERATIONS,
-    },
-  },
-  startup: {
-    title: 'Startup Benchmarks',
-    announceSamples: {
-      sampleQuantity: DEFAULT_BENCHMARK_LOAD_MATRIX_SAMPLE_COUNT,
-    },
-  },
-  userJourney: {
-    title: 'User Journey Benchmarks',
-    announceSamples: {
-      sampleQuantity: DEFAULT_BENCHMARK_ITERATIONS,
-    },
-  },
-  dappPageLoad: {
-    title: 'Dapp Page Load Benchmarks',
-    announceSamples: {
-      sampleQuantity: DEFAULT_BENCHMARK_LOAD_MATRIX_SAMPLE_COUNT,
-    },
-  },
-} as const satisfies Record<string, BenchmarkAnnounceSection>;
