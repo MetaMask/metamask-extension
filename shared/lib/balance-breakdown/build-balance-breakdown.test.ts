@@ -204,9 +204,8 @@ describe('buildBalanceBreakdown', () => {
     expect(build().hero.delta).toBeUndefined();
   });
 
-  it.each(['loading', 'error'] as const)(
-    'excludes the token delta when the tokens slice is %s',
-    (status) => {
+  for (const status of ['loading', 'error'] as const) {
+    it(`excludes the token delta when the tokens slice is ${status}`, () => {
       const { hero } = build({
         tokens: makeSlice('tokens', 0, status, {
           delta: { amount: 100, percent: 0.002 },
@@ -215,8 +214,8 @@ describe('buildBalanceBreakdown', () => {
       });
 
       expect(hero.delta).toBeUndefined();
-    },
-  );
+    });
+  }
 
   it('excludes the token delta from a loading tokens slice while keeping perps change', () => {
     const { hero } = build({
