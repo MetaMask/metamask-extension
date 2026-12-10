@@ -203,4 +203,28 @@ describe('buildBalanceBreakdown', () => {
   it('returns no delta when neither tokens nor perps report a change', () => {
     expect(build().hero.delta).toBeUndefined();
   });
+
+  for (const status of ['loading', 'error'] as const) {
+    it(`excludes the token delta when the tokens slice is ${status}`, () => {
+      const { hero } = build({
+        tokens: makeSlice('tokens', 0, status, {
+          delta: { amount: 100, percent: 0.002 },
+        }),
+        perps: makeIneligibleSlice('perps'),
+      });
+
+      expect(hero.delta).toBeUndefined();
+    });
+  }
+
+  it('excludes the token delta from a loading tokens slice while keeping perps change', () => {
+    const { hero } = build({
+      tokens: makeSlice('tokens', 0, 'loading', {
+        delta: { amount: 100 },
+      }),
+      perps: makeSlice('perps', 30_000, 'ready', { value1dAgoFiat: 29_500 }),
+    });
+
+    expect(hero.delta?.amount).toBeCloseTo(500);
+  });
 });
