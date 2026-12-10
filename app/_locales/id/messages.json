@@ -1251,44 +1251,14 @@
   "addWallet": {
     "message": "Tambahkan dompet"
   },
-  "add_device_error_connection": {
-    "message": "Kami tidak dapat terhubung dengan aman ke ponsel Anda. Periksa koneksi internet dan coba lagi."
-  },
-  "add_device_error_expired": {
-    "message": "Sesi sinkronisasi ini telah berakhir. Mulai lagi untuk menghasilkan kode QR baru."
-  },
-  "add_device_error_generic": {
-    "message": "Terjadi kesalahan saat menyinkronkan ke ponsel Anda. Coba lagi."
-  },
   "add_device_error_invalid_code": {
-    "message": "Kode verifikasi salah. Mulai lagi untuk mencoba menyinkronkan ponsel Anda."
-  },
-  "add_device_error_rejected": {
-    "message": "Sinkronisasi dibatalkan di ponsel Anda. Mulai lagi untuk mencoba menyinkronkan."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Kami tidak dapat menyelesaikan sinkronisasi akun ke ponsel Anda. Coba lagi."
-  },
-  "add_device_error_title": {
-    "message": "Sinkronisasi tidak dapat diselesaikan"
-  },
-  "add_device_success_title": {
-    "message": "Perangkat terpasang"
-  },
-  "add_device_syncing_desc": {
-    "message": "Mengirim akun yang dipilih ke ponsel Anda."
+    "message": "Kode tersebut salah. Coba lagi."
   },
   "add_device_syncing_title": {
     "message": "Mengimpor akun"
   },
   "add_device_try_again": {
-    "message": "Coba lagi"
-  },
-  "add_wallets": {
-    "message": "Pilih yang ingin disinkronkan"
-  },
-  "add_wallets_desc": {
-    "message": "Pilih dompet dan akun yang ingin diimpor ke ponsel Anda. Anda dapat mengubahnya nanti."
+    "message": "Dapatkan kode baru"
   },
   "added": {
     "message": "Ditambahkan"
@@ -1755,9 +1725,6 @@
   "asterdexReferralSubtitle": {
     "message": "Dapatkan cashback 4% untuk perdagangan dengan kode rujukan MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
-  },
-  "attemptToCancelSwapForFree": {
-    "message": "Mencoba membatalkan pertukaran secara gratis"
   },
   "attributes": {
     "message": "Atribut"
@@ -3094,6 +3061,10 @@
   "contractInteraction": {
     "message": "Interaksi kontrak"
   },
+  "convert": {
+    "message": "Konversikan",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Kami mendeteksi bahwa aset ini merupakan NFT. Kini MetaMask memiliki dukungan asli penuh untuk NFT. Ingin menghapusnya dari daftar token dan menambahkannya sebagai NFT?"
   },
@@ -3253,9 +3224,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Siapa pun dapat membuat token, termasuk membuat versi palsu dari token yang ada. Pelajari tentang $1"
-  },
-  "customerSupport": {
-    "message": "dukungan pelanggan"
   },
   "dappSuggested": {
     "message": "Situs yang disarankan"
@@ -3934,23 +3902,14 @@
   "enter_verification_code": {
     "message": "Masukkan kode verifikasi"
   },
-  "enter_verification_code_desc": {
-    "message": "Demi keamanan, masukkan kode yang ditampilkan di aplikasi MetaMask pada perangkat Anda."
-  },
   "enter_verification_code_error": {
-    "message": "Kode salah. Coba lagi."
+    "message": "Kode tersebut salah. Coba lagi."
   },
-  "enter_verification_code_expired": {
-    "message": "Kode verifikasi telah kedaluwarsa"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Terlalu banyak percobaan yang salah. Mulailah dengan kode QR baru."
+  "enter_verification_code_try_again": {
+    "message": "Coba lagi"
   },
   "enter_your_password": {
     "message": "Masukkan kata sandi"
-  },
-  "enter_your_password_desc": {
-    "message": "Demi keamanan akun, masukkan kata sandi Anda untuk melihat kode QR."
   },
   "enteredMalicious": {
     "message": "Alamat yang Anda Masukkan"
@@ -5246,9 +5205,6 @@
   "mainnetToken": {
     "message": "Alamat ini cocok dengan alamat token Ethereum Mainnet yang terdaftar. Periksa kembali alamat kontrak dan jaringan untuk token yang Anda coba tambahkan."
   },
-  "makeAnotherSwap": {
-    "message": "Buat swap baru"
-  },
   "makeSmartContractsEasier": {
     "message": "Mempermudah pembacaan kontrak cerdas"
   },
@@ -5294,6 +5250,70 @@
   },
   "marketDetails": {
     "message": "Detail pasar"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Ringkasan ini dihasilkan oleh AI pihak ketiga dan mungkin tidak akurat atau personal. Jangan gunakan ringkasan ini untuk keputusan perdagangan, investasi, hukum, atau pajak. Performa masa lalu tidak memprediksi hasil di masa mendatang.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Konten yang dihasilkan AI",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Umpan balik tambahan",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "Apa yang dapat kami tingkatkan?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Jawaban Anda membantu meningkatkan ringkasan AI kami.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Sulit dipahami",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Berbahaya atau menyinggung",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Tidak akurat",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "Tidak relevan",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Sesuatu yang lain",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Kirim",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Umpan balik",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Dihasilkan oleh AI",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Sumber berita",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "baru saja",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Wawasan pasar",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "Tarif pasar"
@@ -5365,9 +5385,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Swap"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps sedang menjalani pemeliharaan. Periksa kembali nanti."
   },
   "metamaskVersion": {
     "message": "Versi MetaMask"
@@ -5479,9 +5496,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Konfirmasikan melalui perangkat atau pengelola kata sandi Anda"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Disimpan ke perangkat ini"
   },
   "mfaIntroTitle": {
     "message": "Atur verifikasi 2 langkah"
@@ -5611,6 +5625,9 @@
   "mfaSettingsNoticeSocialLogin": {
     "message": "Metode-metode ini memberikan perlindungan untuk transaksi Money account dan memulihkan dompet Anda."
   },
+  "mfaSettingsOn": {
+    "message": "Aktif"
+  },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Metode-metode Anda yang lain hanya berfungsi di aplikasi seluler MetaMask. Hapus alamat email Anda dari sana."
   },
@@ -5726,9 +5743,15 @@
     "message": "Konversi $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Estimasi waktu"
+  },
   "moneyAccountDepositHeader": {
     "message": "Tambahkan ke MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Tidak ada penguncian"
   },
   "moneyAccountProjectedBalance": {
     "message": "Proyeksi saldo 1 tahun:"
@@ -5944,9 +5967,6 @@
   "moneyExploreBenefits": {
     "message": "Jelajahi manfaat Anda"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Dana yang Anda tambahkan dikonversi dengan rasio 1:1 ke MetaMask USD tanpa biaya."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Dikonversi ke MetaMask USD dengan rasio 1:1"
   },
@@ -5955,9 +5975,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Dapatkan secara otomatis"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Kirim ke dompet atau bank mana pun, atau gunakan dengan MetaMask Card dan dapatkan pengembalian hingga 3%."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Kirim atau gunakan di mana pun"
@@ -5968,11 +5985,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Berdagang dari saldo yang sama"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Tanpa penguncian, periode pemberitahuan, ataupun penalti. Uang Anda sepenuhnya milik Anda untuk ditarik."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Tarik setiap saat"
+    "message": "Tidak ada penguncian"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money adalah akun stablecoin yang memberikan hingga $1 APY dan dilengkapi dengan fitur untuk melakukan perdagangan, pengiriman, dan penggunaan.",
@@ -6033,12 +6047,6 @@
   },
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Berapa penghasilan yang bisa saya peroleh dengan Money Account MetaMask?"
-  },
-  "moneyHowItWorksFaqControlsAnswer": {
-    "message": "Anda sendiri! MetaMask merupakan dompet penyimpanan mandiri, artinya hanya Kunci Pribadi pemilik akun yang dapat mengontrolnya. MetaMask tidak dapat mengakses, membekukan, atau memindahkan dana Anda. Inilah yang membedakan kami dari rekening bank tradisional dan platform kripto kustodian—tidak ada pihak ketiga yang memegang dana Anda."
-  },
-  "moneyHowItWorksFaqControlsQuestion": {
-    "message": "Siapa yang mengontrol Money Account MetaMask?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Di berbagai negara! Saat ini kami belum tersedia di Britania Raya dan negara-negara yang masuk dalam daftar sanksi AS."
@@ -6942,9 +6950,6 @@
   },
   "off": {
     "message": "Mati"
-  },
-  "offlineForMaintenance": {
-    "message": "Offline untuk pemeliharaan"
   },
   "ok": {
     "message": "Oke"
@@ -8045,6 +8050,10 @@
   "perpsIncludesPnl": {
     "message": "termasuk P&L $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Saldo tidak cukup untuk menyelesaikan operasi ini. Periksa dana yang tersedia.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Margin tidak cukup untuk membuat order ini."
   },
@@ -8066,6 +8075,10 @@
   },
   "perpsLeverage": {
     "message": "Leverage"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Anda tidak dapat mengurangi leverage.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Limit"
@@ -8101,6 +8114,10 @@
   },
   "perpsMargin": {
     "message": "Margin"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Tidak dapat menyesuaikan margin. Coba lagi.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Mengurangi margin akan mendekatkan harga likuidasi. Pastikan Anda memiliki bantalan yang cukup."
@@ -8307,8 +8324,24 @@
   "perpsPosition": {
     "message": "Posisi"
   },
+  "perpsPositionNotFound": {
+    "message": "Posisi tidak ditemukan.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Order ini akan membalik arah posisi Anda. Tutup posisi yang ada terlebih dahulu.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Posisi"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Perdagangan untuk sementara dibatasi setelah upgrade jaringan dan akan segera dilanjutkan kembali. Coba lagi dalam beberapa menit.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Harga ini akan melewati spread, sehingga order post-only tidak dapat dibuat. Sesuaikan harga atau gunakan order tanpa ketentuan post-only.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Harga bergerak $1%, melampaui toleransi selip Anda $2%. Tinjau harga yang telah diperbarui, lalu coba lagi.",
@@ -8342,6 +8375,10 @@
   },
   "perpsReduceOnly": {
     "message": "Kurangi saja"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Order ini akan meningkatkan posisi Anda. Hanya order pengurangan saja yang diperbolehkan.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Hapus dari favorit"
@@ -8676,6 +8713,10 @@
   "perpsTopMoversLosers": {
     "message": "Loser",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Tidak dapat memperbarui take profit/stop loss. Coba lagi.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Perdagangan"
@@ -9031,6 +9072,14 @@
     "message": "Pindai kode QR berikutnya",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 akun",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 akun",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "Antrean"
   },
@@ -9335,6 +9384,12 @@
   "relayerFee": {
     "message": "Biaya relayer"
   },
+  "rememberSupportPreference": {
+    "message": "Ingat preferensi dukungan saya"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Jika diaktifkan, MetaMask akan mengingat apakah Anda ingin membagikan ID Pengguna dan versi aplikasi Anda kepada Pusat Dukungan kami. Membagikan informasi ini akan membantu kami dalam menyelesaikan masalah Anda dengan lebih baik."
+  },
   "remindMeLater": {
     "message": "Ingatkan saya nanti",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9394,6 +9449,10 @@
   },
   "removeSnapDescription": {
     "message": "Tindakan ini akan menghapus snap, datanya, dan mencabut izin yang Anda berikan."
+  },
+  "removeWalletAriaLabel": {
+    "message": "Hapus $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
   "rename": {
     "message": "Ganti nama",
@@ -9489,10 +9548,6 @@
   "reusedTokenNameWarning": {
     "message": "Token di sini menggunakan kembali simbol dari token lain yang Anda lihat, ini bisa jadi membingungkan atau menipu."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Kunci ini memberikan kontrol penuh atas akun Anda untuk chain terkait. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Jangan bagikan kunci pribadi Anda",
     "description": "Title for the banner warning users not to share their private key"
@@ -9515,9 +9570,6 @@
   },
   "revealSeedWordsText": {
     "message": "Teks"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Pastikan tidak ada orang yang melihat layar Anda. Dukungan MetaMask tidak akan pernah meminta hal ini."
   },
   "revealSensitiveContent": {
     "message": "Tampilkan konten sensitif"
@@ -9806,9 +9858,6 @@
   },
   "scanQrCode": {
     "message": "Pindai kode QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Pindai ini dengan aplikasi MetaMask di perangkat yang ingin ditambahkan."
   },
   "scrollDown": {
     "message": "Gulir ke bawah"
@@ -11665,56 +11714,8 @@
   "strong": {
     "message": "Kuat"
   },
-  "stxCancelled": {
-    "message": "Pertukaran akan gagal"
-  },
-  "stxCancelledDescription": {
-    "message": "Transaksi Anda akan gagal dan dibatalkan agar Anda tidak perlu membayar biaya jaringan yang tidak seharusnya."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Cobalah untuk menukar lagi. Kami akan selalu hadir untuk melindungi Anda dari risiko serupa di lain waktu."
-  },
-  "stxFailure": {
-    "message": "Pertukaran gagal"
-  },
-  "stxFailureDescription": {
-    "message": "Perubahan pasar yang terjadi secara tiba-tiba dapat menyebabkan kegagalan. Jika masalah berlanjut, hubungi $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Aktifkan Transaksi Cerdas untuk transaksi yang lebih andal dan aman. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Kirimkan Swap Anda secara pribadi..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Kirimkan Swap Anda secara publik..."
-  },
-  "stxSuccess": {
-    "message": "Pertukaran selesai!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 kini telah tersedia.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Swap akan selesai dalam <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Mencoba membatalkan transaksi Anda..."
-  },
-  "stxUnknown": {
-    "message": "Status tidak diketahui"
-  },
-  "stxUnknownDescription": {
-    "message": "Transaksi telah berhasil tetapi kami tidak yakin transaksi yang mana. Hal ini dikarenakan Anda mengirimkan transaksi lain saat pertukaran ini sedang diproses."
-  },
-  "stxUserCancelled": {
-    "message": "Swap dibatalkan"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Transaksi Anda telah dibatalkan dan Anda tidak membayar biaya jaringan yang tidak perlu."
   },
   "submit": {
     "message": "Kirim"
@@ -11773,15 +11774,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Konfirmasikan dengan dompet perangkat keras Anda"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Di aplikasi Ethereum di Ledger Anda, buka \"Pengaturan\" dan izinkan data kontrak. Lalu, coba lagi pertukaran Anda."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Data kontrak tidak diaktifkan di Ledger Anda"
-  },
-  "swapCustom": {
-    "message": "kustom"
-  },
   "swapDecentralizedExchange": {
     "message": "Bursa terdesentralisasi"
   },
@@ -11798,19 +11790,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Ini akan $1 untuk menukar",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Pertukaran gagal"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Mengambil kuotasi $1 dari $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Mengambil kuotasi..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hmmm... terjadi kesalahan. Coba lagi, atau jika masalah terus berlanjut, hubungi dukungan pelanggan."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Terjadi kesalahan saat mengambil kuota"
@@ -11833,9 +11812,6 @@
     "message": "Termasuk $1% biaya MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Pelajari selengkapnya seputar Swap"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "Biaya sebesar $1% otomatis diperhitungkan ke dalam kuotasi ini. Anda membayarnya sebagai ganti lisensi untuk menggunakan perangkat lunak pengumpul informasi penyedia likuiditas MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11843,15 +11819,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 kuota.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Minta kuotasi baru untuk mendapatkan tarif terbaru."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Waktu kuotasi habis"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Kurangi ukuran perdagangan Anda atau gunakan token yang berbeda."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Kuotasi tidak tersedia"
@@ -11868,10 +11835,6 @@
   "swapSlippageCappedDescription": {
     "message": "Toleransi selip dibatasi hingga 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Selip yang dimasukkan ($1%) dianggap sangat tinggi dan dapat mengakibatkan tarif yang tidak efektif",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Selip tinggi"
   },
@@ -11882,30 +11845,8 @@
   "swapSlippageLowTitle": {
     "message": "Selip rendah"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Selip harus lebih besar atau sama dengan nol"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Tingkatkan selip untuk melanjutkan"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Toleransi selip harus 15% atau kurang. Nilai yang lebih tinggi akan menghasilkan tarif yang tidak efektif."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Selip sangat tinggi"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Jika harga berubah antara waktu penempatan dan konfirmasi order Anda, ini disebut “selip”. Pertukaran Anda akan otomatis dibatalkan jika selip melebihi pengaturan “toleransi selip”."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Ada lebih sedikit penyedia kuotasi nol selip sehingga akan menghasilkan kuotasi yang kurang kompetitif."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Sumber penyedia nol selip"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Swap adalah transaksi yang kompleks dan sensitif terhadap waktu. Kami merekomendasikan biaya jaringan ini untuk mendapatkan keseimbangan yang baik antara biaya dan kepastian keberhasilan Swap."
@@ -11967,9 +11908,6 @@
   },
   "symbolBetweenZeroTwelve": {
     "message": "Simbol harus terdiri dari 11 karakter atau lebih sedikit."
-  },
-  "syncAccounts": {
-    "message": "Sinkronkan dengan seluler"
   },
   "syncing": {
     "message": "Menyinkronkan..."
@@ -12534,16 +12472,19 @@
     "message": "Kunjungi situs"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Konfirmasikan"
+    "message": "Lanjutkan"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Ingin membagikan Pengidentifikasi MetaMask dan versi aplikasi dengan Pusat Dukungan kami? Ini dapat membantu kami menyelesaikan masalah Anda dengan lebih baik, tetapi tindakan ini bersifat opsional."
+    "message": "Dengan melanjutkan, Anda setuju untuk membagikan ID Pengguna dan versi aplikasi Anda kepada Pusat Dukungan kami. Hal ini akan membantu kami dalam menangani masalah Anda dengan lebih baik."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Jangan bagikan"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Simpan preferensi saya"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Bagikan detail perangkat kepada dukungan"
+    "message": "Bagikan ID Pengguna Anda kepada pihak Dukungan"
   },
   "visitWebSite": {
     "message": "Kunjungi situs web kami"

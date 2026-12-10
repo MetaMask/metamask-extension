@@ -10,7 +10,7 @@ jest.mock('./success-check-animation', () => () => (
 ));
 
 describe('Success', () => {
-  it('renders the title, imported account count, and animated check', () => {
+  it('renders the count as the title, the instruction as the body, and the animated check', () => {
     renderWithLocalization(
       <Success
         onDone={jest.fn()}
@@ -20,25 +20,22 @@ describe('Success', () => {
       />,
     );
 
+    expect(screen.getByText('18 accounts added')).toBeInTheDocument();
     expect(
-      screen.getByText(messages.add_device_success_title.message),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('18 accounts imported to MetaMask mobile'),
+      screen.getByText(messages.add_device_success_description.message),
     ).toBeInTheDocument();
     expect(
       screen.getByTestId('qr-sync-success-check-animation'),
     ).toBeInTheDocument();
+    expect(screen.getByText('18 accounts added').parentElement).toHaveClass(
+      'min-h-[88px]',
+    );
     expect(
-      screen.getByText(messages.add_device_success_title.message).parentElement,
-    ).toHaveClass('min-h-[88px]');
-    expect(
-      screen.getByText(messages.add_device_success_title.message).parentElement
-        ?.parentElement,
+      screen.getByText('18 accounts added').parentElement?.parentElement,
     ).toHaveClass('flex-1', 'justify-center', 'gap-0');
   });
 
-  it('renders singular copy for one imported account', () => {
+  it('renders singular copy for one account', () => {
     renderWithLocalization(
       <Success
         onDone={jest.fn()}
@@ -47,9 +44,7 @@ describe('Success', () => {
       />,
     );
 
-    expect(
-      screen.getByText('1 account imported to MetaMask mobile'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('1 account added')).toBeInTheDocument();
   });
 
   it('describes all synced accounts, not only imported private-key accounts', () => {
@@ -62,9 +57,7 @@ describe('Success', () => {
       />,
     );
 
-    expect(
-      screen.getByText('3 accounts imported to MetaMask mobile'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('3 accounts added')).toBeInTheDocument();
     expect(screen.getByTestId('qr-sync-success')).toHaveAttribute(
       'data-synced-account-count',
       '0',
@@ -74,7 +67,10 @@ describe('Success', () => {
   it('does not show a made-up count when none is provided', () => {
     renderWithLocalization(<Success onDone={jest.fn()} />);
 
-    expect(screen.queryByText(/imported to MetaMask mobile/u)).toBeNull();
+    expect(screen.queryByText(/accounts? added/u)).toBeNull();
+    expect(
+      screen.getByText(messages.add_device_success_description.message),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('qr-sync-success')).toHaveAttribute(
       'data-synced-wallet-count',
       '0',

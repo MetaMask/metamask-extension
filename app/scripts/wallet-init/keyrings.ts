@@ -1,5 +1,6 @@
 import {
   keyringBuilderFactory,
+  type KeyringBuilder,
   type KeyringV2Builder,
 } from '@metamask/keyring-controller';
 import { QrKeyring, QrKeyringScannerBridge } from '@metamask/eth-qr-keyring';
@@ -155,7 +156,7 @@ export function getKeyringBuilders(
       }
     : {};
 
-  const keyrings = [
+  const keyrings: KeyringBuilder[] = [
     qrKeyringBuilderFactory(
       QrKeyring as unknown as KeyringClass,
       overrides?.qrBridge || QrKeyringScannerBridge,

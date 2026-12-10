@@ -1251,44 +1251,14 @@
   "addWallet": {
     "message": "Agregar billetera"
   },
-  "add_device_error_connection": {
-    "message": "No pudimos mantener una conexión segura con tu teléfono. Verifica tu conexión a Internet e inténtalo de nuevo."
-  },
-  "add_device_error_expired": {
-    "message": "Esta sesión de sincronización expiró. Comienza de nuevo para generar un nuevo código QR."
-  },
-  "add_device_error_generic": {
-    "message": "Se produjo un error al sincronizar con tu teléfono. Inténtalo de nuevo."
-  },
   "add_device_error_invalid_code": {
-    "message": "El código de verificación es incorrecto. Comienza de nuevo para intentar sincronizar tu teléfono."
-  },
-  "add_device_error_rejected": {
-    "message": "La sincronización se canceló en tu teléfono. Comienza de nuevo para intentarlo."
-  },
-  "add_device_error_sync_failed": {
-    "message": "No pudimos terminar de sincronizar tus cuentas con tu teléfono. Inténtalo de nuevo."
-  },
-  "add_device_error_title": {
-    "message": "No se pudo completar la sincronización"
-  },
-  "add_device_success_title": {
-    "message": "Dispositivo vinculado"
-  },
-  "add_device_syncing_desc": {
-    "message": "Enviando las cuentas seleccionadas a tu teléfono."
+    "message": "Ese código es incorrecto. Inténtalo de nuevo."
   },
   "add_device_syncing_title": {
     "message": "Importando cuentas"
   },
   "add_device_try_again": {
-    "message": "Inténtalo de nuevo"
-  },
-  "add_wallets": {
-    "message": "Elige qué sincronizar"
-  },
-  "add_wallets_desc": {
-    "message": "Elige las billeteras y cuentas que deseas importar a tu teléfono. Puedes cambiar esto más tarde."
+    "message": "Obtener un código nuevo"
   },
   "added": {
     "message": "Agregada"
@@ -1755,9 +1725,6 @@
   "asterdexReferralSubtitle": {
     "message": "Obtén un 4 % de reembolso en operaciones con un código de recomendación de MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
-  },
-  "attemptToCancelSwapForFree": {
-    "message": "Intente cancelar el intercambio de forma gratuita"
   },
   "attributes": {
     "message": "Atributos"
@@ -3094,6 +3061,10 @@
   "contractInteraction": {
     "message": "Interacción con el contrato"
   },
+  "convert": {
+    "message": "Convertir",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Hemos detectado que este activo es un NFT. MetaMask ahora tiene soporte nativo completo para NFT. ¿Quiere eliminarlo de su lista de tokens y añadirlo como un NFT?"
   },
@@ -3253,9 +3224,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Cualquiera puede crear un token, incluida la creación de versiones falsas de tokens existentes. Aprenda más sobre $1"
-  },
-  "customerSupport": {
-    "message": "atención al cliente"
   },
   "dappSuggested": {
     "message": "Sitio sugerido"
@@ -3934,23 +3902,14 @@
   "enter_verification_code": {
     "message": "Ingresa el código de verificación"
   },
-  "enter_verification_code_desc": {
-    "message": "Por seguridad, ingresa el código que aparece en la aplicación MetaMask de tu dispositivo."
-  },
   "enter_verification_code_error": {
-    "message": "Código incorrecto, inténtalo de nuevo."
+    "message": "Ese código es incorrecto. Inténtalo de nuevo."
   },
-  "enter_verification_code_expired": {
-    "message": "Código de verificación expirado"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Demasiados intentos incorrectos. Comienza con un nuevo código QR."
+  "enter_verification_code_try_again": {
+    "message": "Inténtalo de nuevo"
   },
   "enter_your_password": {
     "message": "Ingresa tu contraseña"
-  },
-  "enter_your_password_desc": {
-    "message": "Por motivos de seguridad de la cuenta, ingresa tu contraseña para ver el código QR."
   },
   "enteredMalicious": {
     "message": "La dirección que ingresaste"
@@ -5246,9 +5205,6 @@
   "mainnetToken": {
     "message": "Esta dirección coincide con una dirección conocida de token en la red principal de Ethereum. Vuelve a comprobar la dirección del contrato y la red correspondiente al token que intentas añadir."
   },
-  "makeAnotherSwap": {
-    "message": "Crear un nuevo swap"
-  },
   "makeSmartContractsEasier": {
     "message": "Haz que los contratos inteligentes sean más fáciles de leer"
   },
@@ -5294,6 +5250,70 @@
   },
   "marketDetails": {
     "message": "Detalles del mercado"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Este resumen lo ha generado una IA de un tercero y es posible que no sea preciso ni esté personalizado. No lo uses para tomar decisiones comerciales, de inversión, legales o fiscales. El rendimiento pasado no garantiza resultados futuros.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Contenido generado por IA",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Comentarios adicionales",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "¿Cómo podemos mejorar?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Tu respuesta ayuda a mejorar nuestros resúmenes generados por IA.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Difícil de entender",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Perjudicial u ofensiva",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "No es precisa",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "No es relevante",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Otra cosa",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Enviar",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Comentarios",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Generado por IA",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Fuentes de noticias",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "en este momento",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Perspectivas del mercado",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "Tasa de mercado"
@@ -5365,9 +5385,6 @@
   },
   "metamaskSwap": {
     "message": "Canje de MetaMask"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps está en mantenimiento. Vuelve a comprobarlo más tarde."
   },
   "metamaskVersion": {
     "message": "Versión de MetaMask"
@@ -5479,9 +5496,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "Confirma con tu dispositivo o gestor de contraseñas"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "Guardada en este dispositivo"
   },
   "mfaIntroTitle": {
     "message": "Configura la verificación en 2 pasos"
@@ -5611,6 +5625,9 @@
   "mfaSettingsNoticeSocialLogin": {
     "message": "Estos métodos añaden protección a las transacciones de la cuenta Money y para recuperar tu billetera."
   },
+  "mfaSettingsOn": {
+    "message": "Activado"
+  },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Tus otros métodos solo funcionan en la aplicación móvil de MetaMask. Elimina tu correo electrónico desde allí."
   },
@@ -5726,9 +5743,15 @@
     "message": "Convertir $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Tiempo est."
+  },
   "moneyAccountDepositHeader": {
     "message": "Añadir a MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Sin bloqueos"
   },
   "moneyAccountProjectedBalance": {
     "message": "Saldo proyectado a 1 años:"
@@ -5944,9 +5967,6 @@
   "moneyExploreBenefits": {
     "message": "Explora tus beneficios"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Los fondos que añades se convierten 1:1 a MetaMask USD, sin comisiones."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Se convierte a USD en MetaMask, 1:1"
   },
@@ -5955,9 +5975,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Gana automáticamente"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Envía fondos a cualquier billetera o banco, o realiza pagos con la tarjeta MetaMask y obtén hasta un 3 % de reembolso."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Envía o gasta en cualquier lugar"
@@ -5968,11 +5985,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Opera desde el mismo saldo"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Sin bloqueos, plazos de preaviso ni penalizaciones. Tu dinero es siempre tuyo; puedes retirarlo cuando quieras."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Retira en cualquier momento"
+    "message": "Sin bloqueos"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money es una cuenta de monedas estables que genera hasta un $1 de rendimiento anual (APY), con funciones integradas para operar, enviar y gastar.",
@@ -6033,12 +6047,6 @@
   },
   "moneyHowItWorksFaqApyQuestion": {
     "message": "¿Cuánto puedo ganar con una MetaMask Money Account?"
-  },
-  "moneyHowItWorksFaqControlsAnswer": {
-    "message": "¡Tú! MetaMask es una billetera de autocustodia, lo que significa que solo las claves privadas del titular de la cuenta pueden controlarla. MetaMask no puede acceder a tus fondos, congelarlos ni transferirlos. Esto es lo que nos diferencia de las cuentas bancarias tradicionales y de las plataformas de criptomonedas con custodia: no hay ningún tercero que tenga el control de tus fondos."
-  },
-  "moneyHowItWorksFaqControlsQuestion": {
-    "message": "¿Quién controla mi MetaMask Money Account?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "¡En la mayoría! Actualmente no está disponible en el Reino Unido ni en los países incluidos en la lista de sanciones de EE. UU."
@@ -6942,9 +6950,6 @@
   },
   "off": {
     "message": "Parado"
-  },
-  "offlineForMaintenance": {
-    "message": "Sin conexión por mantenimiento"
   },
   "ok": {
     "message": "Aceptar"
@@ -8051,6 +8056,10 @@
   "perpsIncludesPnl": {
     "message": "incluye P&L $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Saldo insuficiente para realizar esta operación. Comprueba tus fondos disponibles.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Margen insuficiente para realizar esta orden."
   },
@@ -8072,6 +8081,10 @@
   },
   "perpsLeverage": {
     "message": "Apalancamiento"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "No puedes reducir tu apalancamiento.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Límite"
@@ -8107,6 +8120,10 @@
   },
   "perpsMargin": {
     "message": "Margen"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "No se puede ajustar el margen. Inténtalo de nuevo.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Al eliminar el margen, tu precio de liquidación se acerca más. Asegúrate de tener suficiente margen."
@@ -8313,8 +8330,24 @@
   "perpsPosition": {
     "message": "Posición"
   },
+  "perpsPositionNotFound": {
+    "message": "No se encontró la posición.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Esta orden cambiaría la dirección de tu posición. Cierra primero tu posición actual.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Posiciones"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "El trading está temporalmente restringido después de una actualización de la red y se reanudará en breve. Inténtalo de nuevo en unos minutos.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Este precio atravesaría el diferencial, por lo que la orden de tipo «post-only» no se ha cursado. Ajusta el precio o utiliza una orden que no sea de tipo «post-only».",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "El precio cambió un $1 %, superando tu tolerancia de deslizamiento del $2 %. Revisa el precio actualizado e inténtalo de nuevo.",
@@ -8348,6 +8381,10 @@
   },
   "perpsReduceOnly": {
     "message": "Reducir solamente"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Esta orden aumentaría tu posición. Únicamente se permiten órdenes de solo reducción.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Eliminar de favoritos"
@@ -8682,6 +8719,10 @@
   "perpsTopMoversLosers": {
     "message": "Perdedores",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "No se puede actualizar toma de ganancias/límite de pérdidas. Inténtalo de nuevo.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "Operaciones"
@@ -9037,6 +9078,14 @@
     "message": "Escanea el siguiente código QR",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 cuentas",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 cuenta",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "En cola"
   },
@@ -9341,6 +9390,12 @@
   "relayerFee": {
     "message": "Tarifa del repetidor"
   },
+  "rememberSupportPreference": {
+    "message": "Recordar mi preferencia de soporte"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Cuando esta opción está activada, MetaMask recuerda si quieres compartir tu ID de usuario y la versión de la aplicación con nuestro Centro de soporte técnico. Compartir esta información nos ayudará a resolver mejor tu problema."
+  },
   "remindMeLater": {
     "message": "Recordarme más adelante",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9400,6 +9455,10 @@
   },
   "removeSnapDescription": {
     "message": "Esta acción eliminará el snap, sus datos y revocará los permisos otorgados."
+  },
+  "removeWalletAriaLabel": {
+    "message": "Eliminar $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
   "rename": {
     "message": "Renombrar",
@@ -9495,10 +9554,6 @@
   "reusedTokenNameWarning": {
     "message": "Un token reutiliza un símbolo de otro token que se le muestra. Esto puede ser confuso o engañoso."
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Esta clave otorga control total de tu cuenta para la cadena asociada. $1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "No compartas tu clave privada",
     "description": "Title for the banner warning users not to share their private key"
@@ -9521,9 +9576,6 @@
   },
   "revealSeedWordsText": {
     "message": "Texto"
-  },
-  "revealSeedWordsWarning": {
-    "message": "Asegúrate de que nadie esté mirando tu pantalla. El soporte de MetaMask nunca te pedirá esto."
   },
   "revealSensitiveContent": {
     "message": "Revelar contenido sensible"
@@ -9812,9 +9864,6 @@
   },
   "scanQrCode": {
     "message": "Escanear código QR"
-  },
-  "scan_qr_code_desc": {
-    "message": "Escanea esto con la aplicación MetaMask en el dispositivo que deseas agregar."
   },
   "scrollDown": {
     "message": "Desplazarse hacia abajo"
@@ -11671,56 +11720,8 @@
   "strong": {
     "message": "Fuerte"
   },
-  "stxCancelled": {
-    "message": "El intercambio habría fallado"
-  },
-  "stxCancelledDescription": {
-    "message": "Tu transacción habría fallado y se canceló para protegerte de pagar tarifas de red innecesarias."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Intente su swap nuevamente. Estaremos aquí para protegerlo contra riesgos similares la próxima vez."
-  },
-  "stxFailure": {
-    "message": "Error al canjear"
-  },
-  "stxFailureDescription": {
-    "message": "Los cambios repentinos del mercado pueden causar fallas. Si el problema persiste, comuníquese con $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Activa las transacciones inteligentes para realizar transacciones más confiables y seguras. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Enviando su intercambio de forma privada..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Enviando su intercambio de forma pública..."
-  },
-  "stxSuccess": {
-    "message": "¡Intercambio finalizado!"
-  },
-  "stxSuccessDescription": {
-    "message": "Su $1 ya está disponible.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "El intercambio finalizará en <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Intentando cancelar su transacción..."
-  },
-  "stxUnknown": {
-    "message": "Estado desconocido"
-  },
-  "stxUnknownDescription": {
-    "message": "Una transacción se ha realizado correctamente, pero no estamos seguros de qué se trata. Esto puede deberse a que envió otra transacción mientras se procesaba este intercambio."
-  },
-  "stxUserCancelled": {
-    "message": "Intercambio cancelado"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Tu transacción se canceló y no pagaste tarifas de red innecesarias."
   },
   "submit": {
     "message": "Enviar"
@@ -11779,15 +11780,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Confirmar con su monedero físico"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "En la aplicación de Ethereum en su Ledger, diríjase a \"Configuración\" y habilite los datos de contrato. Luego intente canjear de nuevo."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Los datos de contrato no se habilitaron en su Ledger"
-  },
-  "swapCustom": {
-    "message": "personalizar"
-  },
   "swapDecentralizedExchange": {
     "message": "Cambio descentralizado"
   },
@@ -11804,19 +11796,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Esto será $1 por intercambiar",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Error al intercambiar"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Obtener cotización $1 de $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Obteniendo cotizaciones..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Se produjo un error. Vuelva a intentarlo o, si el error persiste, póngase en contacto con el soporte al cliente."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Error al capturar cotizaciones"
@@ -11839,9 +11818,6 @@
     "message": "Incluye una tasa de MetaMask del $1%.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Más información sobre los intercambios"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "La tarifa de $1% se incluye automáticamente en esta cotización. Lo paga a cambio de una licencia para usar el software de agregación de información del proveedor de liquidez de MetaMask.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11849,15 +11825,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 cotizaciones.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Solicite cotizaciones nuevas para tener los costos más recientes."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Cotizaciones vencidas"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Esta ruta de operaciones no está disponible en este momento. Intente cambiar el importe, la red o el token y encontraremos la mejor opción."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "No hay cotizaciones disponibles"
@@ -11874,10 +11841,6 @@
   "swapSlippageCappedDescription": {
     "message": "La tolerancia al deslizamiento se limitó al 100 %."
   },
-  "swapSlippageHighDescription": {
-    "message": "El deslizamiento ingresado ($1%) se considera muy alto y puede resultar en una mala tasa",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Deslizamiento alto"
   },
@@ -11888,30 +11851,8 @@
   "swapSlippageLowTitle": {
     "message": "Deslizamiento bajo"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "El deslizamiento debe ser mayor o igual que cero"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Aumentar el deslizamiento para continuar"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "La tolerancia al deslizamiento debe ser del 15 % o menos. Cualquier cosa más alta resultará en una mala tasa."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Desfase muy alto"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Si el precio cambia entre el momento en que hace el pedido y cuando se confirma, se denomina \"deslizamiento\". El canje se cancelará automáticamente si el deslizamiento supera lo establecido en la configuración de la \"tolerancia de deslizamiento\"."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Hay menos proveedores de cotizaciones de deslizamiento cero, lo que resultará en una cotización menos competitiva."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Abastecimiento de proveedores de deslizamiento cero"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Los canjes son transacciones complejas y sensibles al tiempo. Recomendamos esta tarifa de red para lograr un buen equilibrio entre el costo y la probabilidad de que el canje se realice correctamente."
@@ -11973,9 +11914,6 @@
   },
   "symbolBetweenZeroTwelve": {
     "message": "El símbolo debe tener 11 caracteres o menos."
-  },
-  "syncAccounts": {
-    "message": "Sincronizar con dispositivo móvil"
   },
   "syncing": {
     "message": "Sincronizando..."
@@ -12540,16 +12478,19 @@
     "message": "Visitar sitio"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Confirmar"
+    "message": "Continuar"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "¿Desea compartir su identificador de MetaMask y la versión de la aplicación con nuestro Centro de soporte técnico? Esto puede ayudarnos a resolver mejor su problema, pero es opcional."
+    "message": "Al continuar, aceptas compartir tu ID de usuario y la versión de la aplicación con nuestro Centro de soporte técnico. Esto nos ayudará a resolver mejor tu problema."
   },
   "visitSupportDataConsentModalReject": {
     "message": "No compartir"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Guardar mi preferencia"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Compartir detalles del dispositivo con soporte"
+    "message": "Comparte tu ID de usuario con Soporte"
   },
   "visitWebSite": {
     "message": "Visite nuestro sitio web"

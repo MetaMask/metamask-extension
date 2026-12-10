@@ -78,6 +78,23 @@ describe('product subscription selectors', () => {
     },
   );
 
+  it('recognizes Money Plus members and entitlements with acquisition off', () => {
+    const state = makeState({
+      remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: false },
+      subscriptions: [{ ...money, status: SUBSCRIPTION_STATUSES.active }],
+      productEntitlements: {
+        [PRODUCT_TYPES.MONEY_ACCOUNT_PLUS]: {
+          entitlements: { [MoneyAccountFeature.PremiumApy]: true },
+        },
+      },
+    });
+
+    expect(getHasMoneyAccountPlusHubMembership(state)).toBe(true);
+    expect(getIsMoneyAccountPlusSubscriber(state)).toBe(true);
+    expect(getHasAnyMoneyAccountPlusEntitlement(state)).toBe(true);
+    expect(getHasMoneyAccountPremiumApyEntitlement(state)).toBe(true);
+  });
+
   it('reads the Money Plus premium APY entitlement without an active subscription', () => {
     const state = makeState({
       productEntitlements: {
