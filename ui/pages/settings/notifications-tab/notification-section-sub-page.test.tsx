@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 
@@ -1257,6 +1257,123 @@ describe('NotificationSectionSubPage', () => {
       expect(backgroundMethods).not.toContain(
         'OAuthService:getMarketingConsent',
       );
+    });
+
+    it('skips the consent sheet on subsequent channel toggles once consent is saved', async () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenNthCalledWith(
+          2,
+          'marketing',
+          'pushNotificationsEnabled',
+          true,
+        );
+      });
+      expect(
+        screen.queryByTestId('marketing-consent-sheet'),
+      ).not.toBeInTheDocument();
+      expect(saveMarketingConsent).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-opens the consent sheet when Redux marketing consent flips to false after saving consent', async () => {
+      let state = {
+        metamask: {
+          isNotificationServicesEnabled: true,
+          isUpdatingMetamaskNotifications: false,
+          isUpdatingMetamaskNotificationsAccount: [],
+          marketingConsentDecisionMade: true,
+          optedInToMarketing: false,
+          subscriptionAccountsSeen: [],
+          accountTree: { selectedAccountGroup: '', wallets: {} },
+          internalAccounts: { selectedAccount: '', accounts: {} },
+        },
+      };
+      const store = mockStore(() => state);
+      jest.mocked(saveMarketingConsent).mockReturnValueOnce((thunkDispatch) => {
+        state = {
+          metamask: { ...state.metamask, optedInToMarketing: true },
+        };
+        thunkDispatch({ type: 'SET_MARKETING_CONSENT', value: true });
+        return Promise.resolve();
+      });
+      const updatePreference = jest.fn().mockResolvedValue(undefined);
+      jest.mocked(useNotificationPreferences).mockReturnValue({
+        preferences: createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        hasNotificationPreferences: true,
+        isLoading: false,
+        isUpdatingPreferences: false,
+        error: null,
+        refetchPreferences: jest.fn(),
+        ensurePreferences: jest.fn(),
+        markMarketingChannelsOff: jest.fn(),
+        updatePreference,
+        updatePreferencesSection: jest.fn(),
+      });
+
+      renderWithProvider(
+        <NotificationSectionSubPage sectionType="marketing" />,
+        store,
+        NOTIFICATIONS_SETTINGS_SECTION_ROUTES.marketing,
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+
+      act(() => {
+        state = {
+          metamask: { ...state.metamask, optedInToMarketing: false },
+        };
+        store.dispatch({ type: 'SET_MARKETING_CONSENT', value: false });
+      });
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).toHaveBeenCalledTimes(1);
     });
 
     it('closes the sheet, surfaces a localized error, and emits analytics once on retry when enabling the channel fails after consent succeeds', async () => {

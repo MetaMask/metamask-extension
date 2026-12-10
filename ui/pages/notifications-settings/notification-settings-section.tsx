@@ -1,4 +1,10 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSelector } from 'react-redux';
 import {
   Box,
@@ -432,6 +438,12 @@ export function NotificationSettingsSection({
     dataCollectionForMarketing === true || hasSavedMarketingConsent;
   const isMarketingConsentRequired =
     section.type === 'marketing' && !hasMarketingConsent;
+
+  useEffect(() => {
+    if (dataCollectionForMarketing === false) {
+      setHasSavedMarketingConsent(false);
+    }
+  }, [dataCollectionForMarketing, setHasSavedMarketingConsent]);
 
   const savePreference = useCallback(
     async (key: NotificationPreferenceChannelKey, value: boolean) => {
