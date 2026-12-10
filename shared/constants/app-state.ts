@@ -3,9 +3,7 @@ import { TraceName } from '../lib/trace';
 export enum AccountOverviewTabKey {
   Tokens = 'tokens',
   Nfts = 'nfts',
-  Activity = 'activity',
   DeFi = 'defi',
-  Perps = 'perps',
 }
 
 export type AccountOverviewTab = `${AccountOverviewTabKey}`;
@@ -13,9 +11,7 @@ export type AccountOverviewTab = `${AccountOverviewTabKey}`;
 export const ACCOUNT_OVERVIEW_TAB_KEY_TO_TRACE_NAME_MAP = {
   [AccountOverviewTabKey.Tokens]: TraceName.AccountOverviewAssetListTab,
   [AccountOverviewTabKey.Nfts]: TraceName.AccountOverviewNftsTab,
-  [AccountOverviewTabKey.Activity]: TraceName.AccountOverviewActivityTab,
   [AccountOverviewTabKey.DeFi]: TraceName.AccountOverviewDeFiTab,
-  [AccountOverviewTabKey.Perps]: TraceName.AccountOverviewPerpsTab,
 } as const;
 
 export type CarouselSlide = {
@@ -40,15 +36,4 @@ export enum ClaimSubmitToastType {
   DraftSaveFailed = 'draft-save-failed',
   DraftDeleted = 'draft-deleted',
   DraftDeleteFailed = 'draft-delete-failed',
-}
-
-/**
- * Type of storage write error that occurred.
- * Used to show specific error messages in the storage error toast.
- */
-export enum StorageWriteErrorType {
-  /** A general storage write error */
-  Default = 'default',
-  /** Device is out of disk space */
-  FileErrorNoSpace = 'file-error-no-space',
 }

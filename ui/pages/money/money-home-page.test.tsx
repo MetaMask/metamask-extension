@@ -1,4 +1,5 @@
 import React from 'react';
+import { it } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { BigNumber } from 'bignumber.js';
 import { renderWithLocalization } from '../../../test/lib/render-helpers-navigate';
@@ -10,6 +11,7 @@ import {
 } from '../../helpers/constants/routes';
 import { selectMoneyEarningSectionEnabled } from '../../selectors/money/money-account-feature-flags';
 import { getPrivacyMode } from '../../selectors/selectors';
+import { AppLayoutProvider } from '../../contexts/app-layout';
 import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../hooks/money/useMoneyAnalytics.mock';
 import {
@@ -18,13 +20,18 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
+  MoneyOnboardingStepAction,
   MoneyScreenName,
+  MoneyTooltipName,
+  MoneyTooltipType,
+  type MoneyRedirectTarget,
 } from './constants/money-events';
 import { MoneyHomePage } from './money-home-page';
 import MOCK_MONEY_TRANSACTIONS from './constants/mock-activity-data';
 import { onchainItem } from './types/money-activity';
 
 const mockUseMoneyAccountAvailability = jest.fn();
+const mockUseMoneyAccountLifecycle = jest.fn();
 const mockUseMoneyAccountBalance = jest.fn();
 const mockUseMoneyAccountInterest = jest.fn();
 const mockUseMoneyDepositTokens = jest.fn();
@@ -35,6 +42,7 @@ const mockInitiateDeposit = jest.fn();
 const mockUseMoneyAccountWithdrawal = jest.fn();
 const mockInitiateWithdrawal = jest.fn();
 const mockUseUpgradeMoneyAccount = jest.fn();
+const mockUseOpenMoneyFtueOnFirstVisit = jest.fn();
 const mockNavigate = jest.fn();
 const mockSelectMoneyEarningSectionEnabled = jest.mocked(
   selectMoneyEarningSectionEnabled,
@@ -59,8 +67,19 @@ const interestResponse = (value: string) => ({
 });
 
 jest.mock('react-redux', () => ({
-  useSelector: (selector: () => unknown) => selector(),
+  useSelector: (selector: (state: unknown) => unknown) =>
+    selector({ metamask: {} }),
 }));
+
+jest.mock(
+  '../../components/app/modals/visit-support-data-consent-modal',
+  () => ({
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    __esModule: true,
+    default: () => null,
+    useOpenSupport: () => jest.fn(),
+  }),
+);
 
 jest.mock('../../selectors/money/money-account-feature-flags', () => ({
   ...jest.requireActual('../../selectors/money/money-account-feature-flags'),
@@ -81,18 +100,29 @@ jest.mock('react-router-dom', () => ({
   Link: ({
     to,
     children,
+    onClick,
     ...props
   }: {
     to: string;
     children?: React.ReactNode;
   } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a href={to} {...props}>
+    <a
+      href={to}
+      onClick={(event) => {
+        onClick?.(event);
+        event.preventDefault();
+      }}
+      {...props}
+    >
       {children}
     </a>
   ),
 }));
 jest.mock('../../hooks/money/use-money-account-availability', () => ({
   useMoneyAccountAvailability: () => mockUseMoneyAccountAvailability(),
+}));
+jest.mock('../../hooks/money/use-money-account-lifecycle', () => ({
+  useMoneyAccountLifecycle: () => mockUseMoneyAccountLifecycle(),
 }));
 jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
   useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
@@ -115,6 +145,10 @@ jest.mock('../../hooks/money/useMoneyAccountWithdrawal', () => ({
 }));
 jest.mock('../../hooks/money/use-upgrade-money-account', () => ({
   useUpgradeMoneyAccount: () => mockUseUpgradeMoneyAccount(),
+}));
+jest.mock('../../hooks/money/use-open-money-ftue-on-first-visit', () => ({
+  useOpenMoneyFtueOnFirstVisit: (options: unknown) =>
+    mockUseOpenMoneyFtueOnFirstVisit(options),
 }));
 
 jest.mock('../../hooks/money/use-money-activity-item-click', () => ({
@@ -161,6 +195,12 @@ describe('MoneyHomePage', () => {
       },
       isLoading: false,
     });
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: false,
+      isReadOnly: false,
+      isLoading: false,
+    });
     mockUseMoneyAccountBalance.mockReturnValue({
       apyDecimal: 0.042,
       apyPercent: 4.2,
@@ -172,7 +212,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber(0),
       totalFiatFormatted: '$0.00',
       totalFiatRaw: '0',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyAccountInterest.mockReturnValue({
       last30DaysQuery: {
@@ -270,6 +310,47 @@ describe('MoneyHomePage', () => {
     expect(mockUseUpgradeMoneyAccount).toHaveBeenCalled();
   });
 
+  it('passes availability to the FTUE auto-open hook', () => {
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(mockUseOpenMoneyFtueOnFirstVisit).toHaveBeenCalledWith({
+      isAvailable: true,
+      isLoading: false,
+    });
+  });
+
+  it('does not auto-open the FTUE for a read-only account', () => {
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      lifecycle: { type: 'mfa' },
+      isLifecycleUnavailable: false,
+      isReadOnly: true,
+      isLoading: false,
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(mockUseOpenMoneyFtueOnFirstVisit).toHaveBeenCalledWith({
+      isAvailable: false,
+      isLoading: false,
+    });
+  });
+
+  it('waits for the lifecycle read before auto-opening the FTUE', () => {
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: false,
+      isReadOnly: false,
+      isLoading: true,
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(mockUseOpenMoneyFtueOnFirstVisit).toHaveBeenCalledWith({
+      isAvailable: true,
+      isLoading: true,
+    });
+  });
+
   it('keeps groundwork actions other than the transfer entry points inert', () => {
     renderWithLocalization(<MoneyHomePage />);
 
@@ -305,6 +386,17 @@ describe('MoneyHomePage', () => {
     );
   });
 
+  it('tracks the empty-state How it works section header click', () => {
+    renderWithLocalization(<MoneyHomePage />);
+
+    fireEvent.click(screen.getByTestId('money-how-it-works-header'));
+
+    expect(mockMoneyAnalytics.trackSurfaceClicked).toHaveBeenCalledWith({
+      componentName: MoneyComponentName.HowItWorksSectionHeader,
+      redirectTarget: MoneyScreenName.MoneyHowItWorks,
+    });
+  });
+
   it('opens the Money landing page from Learn more', () => {
     global.platform.openTab = jest.fn();
 
@@ -321,7 +413,7 @@ describe('MoneyHomePage', () => {
     });
 
     expect(global.platform.openTab).toHaveBeenCalledWith({
-      url: 'https://metamask.io/money?utm_source=extension',
+      url: 'https://metamask.com/money?utm_source=extension',
     });
   });
 
@@ -365,7 +457,13 @@ describe('MoneyHomePage', () => {
     );
 
     expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
-    expect(mockInitiateDeposit).toHaveBeenCalledWith();
+    expect(mockInitiateDeposit).toHaveBeenCalledWith({
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
+        componentName: MoneyComponentName.ActionButtonRow,
+      },
+    });
     expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
       buttonType: MoneyButtonType.Text,
       buttonIntent: MoneyButtonIntent.AddMoney,
@@ -378,6 +476,13 @@ describe('MoneyHomePage', () => {
   });
 
   it('initiates a deposit from the unfunded Add funds CTA', () => {
+    const onboardingCardAnalytics = createMoneyAnalyticsMock();
+    mockUseMoneyAnalytics.mockImplementation((location) =>
+      location?.componentName === MoneyComponentName.OnboardingCard
+        ? onboardingCardAnalytics
+        : mockMoneyAnalytics,
+    );
+
     renderWithLocalization(<MoneyHomePage />);
 
     fireEvent.click(
@@ -385,14 +490,25 @@ describe('MoneyHomePage', () => {
     );
 
     expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
-    expect(mockInitiateDeposit).toHaveBeenCalledWith();
-    expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
-      buttonType: MoneyButtonType.Text,
-      buttonIntent: MoneyButtonIntent.AddMoney,
+    expect(mockInitiateDeposit).toHaveBeenCalledWith({
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
+        componentName: MoneyComponentName.OnboardingCard,
+      },
+    });
+    expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
+      screenName: MoneyScreenName.MoneyHome,
       componentName: MoneyComponentName.OnboardingCard,
-      labelKey: 'addFunds',
+    });
+    expect(onboardingCardAnalytics.trackOnboardingEvent).toHaveBeenCalledWith({
+      step: 1,
+      stepTitleKey: 'moneyOnboardingFundTitle',
+      totalSteps: 2,
+      stepAction: MoneyOnboardingStepAction.DepositInitiated,
       redirectTarget: MoneyScreenName.MoneyDeposit,
     });
+    expect(mockMoneyAnalytics.trackButtonClicked).not.toHaveBeenCalled();
   });
 
   it('tracks the screen as viewed once after the balance has loaded', () => {
@@ -440,6 +556,11 @@ describe('MoneyHomePage', () => {
         address: DEPOSIT_TOKEN.address,
         chainId: DEPOSIT_TOKEN.chainId,
       },
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyHome,
+        componentName: MoneyComponentName.PotentialEarningsSectionTokenRow,
+      },
     });
   });
 
@@ -483,12 +604,30 @@ describe('MoneyHomePage', () => {
     fireEvent.click(screen.getByTestId('money-potential-earnings-view-all'));
 
     expect(mockNavigate).toHaveBeenCalledWith(MONEY_EARN_ROUTE);
-    expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
-      buttonType: MoneyButtonType.Text,
-      buttonIntent: MoneyButtonIntent.ViewAll,
-      componentName: MoneyComponentName.PotentialEarningsSection,
-      labelKey: 'viewAll',
-      redirectTarget: MoneyScreenName.MoneyEarnOnCrypto,
+    expect(mockMoneyAnalytics.trackSurfaceClicked).toHaveBeenCalledWith({
+      componentName: MoneyComponentName.PotentialEarningsSectionHeader,
+      redirectTarget: MoneyScreenName.MoneyPotentialEarnings,
+    });
+  });
+
+  it('tracks the Earn on your crypto projected amount tooltip', async () => {
+    mockUseMoneyDepositTokens.mockReturnValue({
+      tokens: [DEPOSIT_TOKEN],
+      isNoFeeToken: () => false,
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    await act(async () => {
+      fireEvent.mouseEnter(
+        screen.getByTestId('money-potential-earnings-projection-trigger'),
+      );
+    });
+
+    expect(mockMoneyAnalytics.trackTooltipClicked).toHaveBeenCalledWith({
+      tooltipName: MoneyTooltipName.EarnOnYourCrypto,
+      tooltipType: MoneyTooltipType.Info,
+      componentName: MoneyComponentName.PotentialEarningsProjectedAmount,
     });
   });
 
@@ -505,6 +644,32 @@ describe('MoneyHomePage', () => {
     ).toBeDisabled();
   });
 
+  it('hides the balance and earnings when privacy mode is on', () => {
+    mockGetPrivacyMode.mockReturnValue(true);
+    mockUseMoneyAccountBalance.mockReturnValue({
+      apyDecimal: 0.042,
+      apyPercent: 4.2,
+      apyPercentFormatted: '4.2%',
+      isBalanceFetchError: false,
+      isBalanceLoading: false,
+      tokenTotal: new BigNumber('3475.45'),
+      totalFiatFormatted: '$3,475.45',
+      totalFiatRaw: '3475.45',
+      isApyLoading: false,
+    });
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(screen.getByTestId('money-balance')).not.toHaveTextContent(
+      '$3,475.45',
+    );
+    expect(
+      screen.getByTestId('money-earnings-monthly-value'),
+    ).not.toHaveTextContent('+$12.34');
+    expect(
+      screen.getByTestId('money-earnings-lifetime-value'),
+    ).not.toHaveTextContent('+$56.78');
+  });
+
   it('renders the filled-state composition for a funded Money account', () => {
     mockUseMoneyAccountBalance.mockReturnValue({
       apyDecimal: 0.042,
@@ -515,7 +680,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('3475.45'),
       totalFiatFormatted: '$3,475.45',
       totalFiatRaw: '3475.45',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     renderWithLocalization(<MoneyHomePage />);
 
@@ -561,13 +726,16 @@ describe('MoneyHomePage', () => {
       screen.getByRole('link', { name: messages.moneyMeetMusd.message }),
     ).toHaveAttribute(
       'href',
-      'https://metamask.io/price/metamask-usd?utm_source=extension',
+      'https://metamask.com/price/metamask-usd?utm_source=extension',
     );
     expect(
       screen.getByRole('link', {
         name: messages.moneyExploreBenefits.message,
       }),
-    ).toHaveAttribute('href', 'https://metamask.io/money?utm_source=extension');
+    ).toHaveAttribute(
+      'href',
+      'https://metamask.com/money?utm_source=extension',
+    );
     expect(
       screen.getByRole('link', {
         name: messages.moneyHowYourMoneyGrows.message,
@@ -599,7 +767,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('100'),
       totalFiatFormatted: '$100.00',
       totalFiatRaw: '100',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -607,6 +775,74 @@ describe('MoneyHomePage', () => {
     expect(
       screen.getByTestId('money-condensed-info-card-growth'),
     ).toHaveAttribute('href', MONEY_HOW_IT_WORKS_ROUTE);
+  });
+
+  it.each<[string, MoneyComponentName, MoneyRedirectTarget]>([
+    [
+      'growth',
+      MoneyComponentName.CondensedInfoCardsHowItWorks,
+      MoneyScreenName.MoneyHowItWorks,
+    ],
+    ['musd', MoneyComponentName.CondensedInfoCardsMusd, MONEY_URLS.MUSD_PRICE],
+    [
+      'benefits',
+      MoneyComponentName.CondensedInfoCardsWhatYouGet,
+      MONEY_URLS.MONEY_LANDING,
+    ],
+  ])(
+    'tracks the %s condensed info card click',
+    (key, componentName, redirectTarget) => {
+      mockUseMoneyAccountBalance.mockReturnValue({
+        apyDecimal: 0.042,
+        apyPercent: 4.2,
+        apyPercentFormatted: '4.2%',
+        isBalanceFetchError: false,
+        isBalanceLoading: false,
+        tokenTotal: new BigNumber('100'),
+        totalFiatFormatted: '$100.00',
+        totalFiatRaw: '100',
+        isApyLoading: false,
+      });
+      global.platform.openTab = jest.fn();
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      fireEvent.click(screen.getByTestId(`money-condensed-info-card-${key}`));
+
+      expect(mockMoneyAnalytics.trackSurfaceClicked).toHaveBeenCalledWith({
+        componentName,
+        redirectTarget,
+      });
+    },
+  );
+
+  it.each<[keyof typeof messages, MoneyTooltipName]>([
+    ['monthly', MoneyTooltipName.MonthlyEarnings],
+    ['moneyLifetime', MoneyTooltipName.LifetimeEarnings],
+  ])('tracks the %s earnings tooltip', async (labelKey, tooltipName) => {
+    mockUseMoneyAccountBalance.mockReturnValue({
+      apyDecimal: 0.042,
+      apyPercent: 4.2,
+      apyPercentFormatted: '4.2%',
+      isBalanceFetchError: false,
+      isBalanceLoading: false,
+      tokenTotal: new BigNumber('100'),
+      totalFiatFormatted: '$100.00',
+      totalFiatRaw: '100',
+      isApyLoading: false,
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    await act(async () => {
+      fireEvent.mouseEnter(screen.getByText(messages[labelKey].message));
+    });
+
+    expect(mockMoneyAnalytics.trackTooltipClicked).toHaveBeenCalledWith({
+      tooltipName,
+      tooltipType: MoneyTooltipType.Info,
+      componentName: MoneyComponentName.EarningsSection,
+    });
   });
 
   it('opens the mUSD price page from Meet mUSD', () => {
@@ -619,7 +855,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('100'),
       totalFiatFormatted: '$100.00',
       totalFiatRaw: '100',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     global.platform.openTab = jest.fn();
 
@@ -628,7 +864,7 @@ describe('MoneyHomePage', () => {
     fireEvent.click(screen.getByTestId('money-condensed-info-card-musd'));
 
     expect(global.platform.openTab).toHaveBeenCalledWith({
-      url: 'https://metamask.io/price/metamask-usd?utm_source=extension',
+      url: 'https://metamask.com/price/metamask-usd?utm_source=extension',
     });
   });
 
@@ -642,7 +878,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('100'),
       totalFiatFormatted: '$100.00',
       totalFiatRaw: '100',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     global.platform.openTab = jest.fn();
 
@@ -651,7 +887,7 @@ describe('MoneyHomePage', () => {
     fireEvent.click(screen.getByTestId('money-condensed-info-card-benefits'));
 
     expect(global.platform.openTab).toHaveBeenCalledWith({
-      url: 'https://metamask.io/money?utm_source=extension',
+      url: 'https://metamask.com/money?utm_source=extension',
     });
   });
 
@@ -665,7 +901,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('3475.45'),
       totalFiatFormatted: '$3,475.45',
       totalFiatRaw: '3475.45',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyActivityItems.mockReturnValue({
       items: MOCK_MONEY_TRANSACTIONS.map(onchainItem),
@@ -680,11 +916,8 @@ describe('MoneyHomePage', () => {
     expect(screen.getByTestId('money-activity-view-all')).toBeEnabled();
     fireEvent.click(screen.getByTestId('money-activity-view-all'));
     expect(mockNavigate).toHaveBeenCalledWith(MONEY_ACTIVITY_ROUTE);
-    expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
-      buttonType: MoneyButtonType.Text,
-      buttonIntent: MoneyButtonIntent.ViewAll,
-      componentName: MoneyComponentName.ActivitySection,
-      labelKey: 'moneyActivityViewAll',
+    expect(mockMoneyAnalytics.trackSurfaceClicked).toHaveBeenCalledWith({
+      componentName: MoneyComponentName.ActivitySectionHeader,
       redirectTarget: MoneyScreenName.MoneyActivity,
     });
     expect(
@@ -705,7 +938,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('3475.45'),
       totalFiatFormatted: '$3,475.45',
       totalFiatRaw: '3475.45',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyActivityItems.mockReturnValue({ items });
 
@@ -713,6 +946,74 @@ describe('MoneyHomePage', () => {
 
     fireEvent.click(screen.getByTestId(`money-activity-row-${items[0].id}`));
     expect(onItemClick).toHaveBeenCalledWith(items[0]);
+  });
+
+  it('hides lifetime earnings when the lifetime interest query errors', () => {
+    mockUseMoneyAccountBalance.mockReturnValue({
+      apyDecimal: 0.042,
+      apyPercent: 4.2,
+      apyPercentFormatted: '4.2%',
+      isBalanceFetchError: false,
+      isBalanceLoading: false,
+      tokenTotal: new BigNumber('10'),
+      totalFiatFormatted: '$10.00',
+      totalFiatRaw: '10',
+      isApyLoading: false,
+    });
+    mockUseMoneyAccountInterest.mockReturnValue({
+      last30DaysQuery: {
+        data: interestResponse('1.23'),
+        isLoading: false,
+      },
+      sinceInceptionQuery: {
+        data: undefined,
+        isError: true,
+        isLoading: false,
+      },
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(
+      screen.getByTestId('money-earnings-monthly-value'),
+    ).toHaveTextContent('+$1.23');
+    expect(
+      screen.queryByTestId('money-earnings-lifetime'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides lifetime earnings when a refetch fails with cached data', () => {
+    mockUseMoneyAccountBalance.mockReturnValue({
+      apyDecimal: 0.042,
+      apyPercent: 4.2,
+      apyPercentFormatted: '4.2%',
+      isBalanceFetchError: false,
+      isBalanceLoading: false,
+      tokenTotal: new BigNumber('10'),
+      totalFiatFormatted: '$10.00',
+      totalFiatRaw: '10',
+      isApyLoading: false,
+    });
+    mockUseMoneyAccountInterest.mockReturnValue({
+      last30DaysQuery: {
+        data: interestResponse('1.23'),
+        isLoading: false,
+      },
+      sinceInceptionQuery: {
+        data: interestResponse('56.78'),
+        isError: true,
+        isLoading: false,
+      },
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(
+      screen.getByTestId('money-earnings-monthly-value'),
+    ).toHaveTextContent('+$1.23');
+    expect(
+      screen.queryByTestId('money-earnings-lifetime'),
+    ).not.toBeInTheDocument();
   });
 
   it('shows earnings skeletons during the initial interest load', () => {
@@ -725,7 +1026,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('10'),
       totalFiatFormatted: '$10.00',
       totalFiatRaw: '10',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyAccountInterest.mockReturnValue({
       last30DaysQuery: { data: undefined, isLoading: true },
@@ -742,7 +1043,7 @@ describe('MoneyHomePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('uses Mobile-parity fallbacks when interest data is invalid', () => {
+  it('uses the monthly fallback and hides lifetime earnings when lifetime data is invalid', () => {
     mockUseMoneyAccountBalance.mockReturnValue({
       apyDecimal: 0.06917567309149253,
       apyPercent: 6.9,
@@ -752,7 +1053,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('120'),
       totalFiatFormatted: '$120.00',
       totalFiatRaw: '120',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyAccountInterest.mockReturnValue({
       last30DaysQuery: {
@@ -771,8 +1072,41 @@ describe('MoneyHomePage', () => {
       screen.getByTestId('money-earnings-monthly-value'),
     ).toHaveTextContent('+$0.69');
     expect(
-      screen.getByTestId('money-earnings-lifetime-value'),
-    ).toHaveTextContent('$0.00');
+      screen.queryByTestId('money-earnings-lifetime'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides lifetime earnings when the lifetime amount is missing after loading', () => {
+    mockUseMoneyAccountBalance.mockReturnValue({
+      apyDecimal: 0.06917567309149253,
+      apyPercent: 6.9,
+      apyPercentFormatted: '6.9%',
+      isBalanceFetchError: false,
+      isBalanceLoading: false,
+      tokenTotal: new BigNumber('120'),
+      totalFiatFormatted: '$120.00',
+      totalFiatRaw: '120',
+      isApyLoading: false,
+    });
+    mockUseMoneyAccountInterest.mockReturnValue({
+      last30DaysQuery: {
+        data: interestResponse('1'),
+        isLoading: false,
+      },
+      sinceInceptionQuery: {
+        data: undefined,
+        isLoading: false,
+      },
+    });
+
+    renderWithLocalization(<MoneyHomePage />);
+
+    expect(
+      screen.getByTestId('money-earnings-monthly-value'),
+    ).toHaveTextContent('+$1.00');
+    expect(
+      screen.queryByTestId('money-earnings-lifetime'),
+    ).not.toBeInTheDocument();
   });
 
   it('formats zero interest without a positive prefix', () => {
@@ -785,15 +1119,15 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('10'),
       totalFiatFormatted: '$10.00',
       totalFiatRaw: '10',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyAccountInterest.mockReturnValue({
       last30DaysQuery: {
-        data: interestResponse('0'),
+        data: interestResponse('1.23'),
         isLoading: false,
       },
       sinceInceptionQuery: {
-        data: interestResponse('0.001'),
+        data: interestResponse('0'),
         isLoading: false,
       },
     });
@@ -802,10 +1136,58 @@ describe('MoneyHomePage', () => {
 
     expect(
       screen.getByTestId('money-earnings-monthly-value'),
-    ).toHaveTextContent('$0.00');
+    ).toHaveTextContent('+$1.23');
     expect(
       screen.getByTestId('money-earnings-lifetime-value'),
     ).toHaveTextContent('$0.00');
+  });
+
+  it('restores lifetime earnings after an error recovers', () => {
+    mockUseMoneyAccountBalance.mockReturnValue({
+      apyDecimal: 0.042,
+      apyPercent: 4.2,
+      apyPercentFormatted: '4.2%',
+      isBalanceFetchError: false,
+      isBalanceLoading: false,
+      tokenTotal: new BigNumber('10'),
+      totalFiatFormatted: '$10.00',
+      totalFiatRaw: '10',
+      isApyLoading: false,
+    });
+    mockUseMoneyAccountInterest.mockReturnValue({
+      last30DaysQuery: {
+        data: interestResponse('1.23'),
+        isLoading: false,
+      },
+      sinceInceptionQuery: {
+        data: undefined,
+        isError: true,
+        isLoading: false,
+      },
+    });
+
+    const { rerender } = renderWithLocalization(<MoneyHomePage />);
+
+    expect(
+      screen.queryByTestId('money-earnings-lifetime'),
+    ).not.toBeInTheDocument();
+
+    mockUseMoneyAccountInterest.mockReturnValue({
+      last30DaysQuery: {
+        data: interestResponse('1.23'),
+        isLoading: false,
+      },
+      sinceInceptionQuery: {
+        data: interestResponse('56.78'),
+        isError: false,
+        isLoading: false,
+      },
+    });
+    rerender(<MoneyHomePage />);
+
+    expect(
+      screen.getByTestId('money-earnings-lifetime-value'),
+    ).toHaveTextContent('+$56.78');
   });
 
   it('formats negative interest with a minus sign', () => {
@@ -818,7 +1200,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('10'),
       totalFiatFormatted: '$10.00',
       totalFiatRaw: '10',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyAccountInterest.mockReturnValue({
       last30DaysQuery: {
@@ -852,7 +1234,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('10'),
       totalFiatFormatted: '$10.00',
       totalFiatRaw: '10',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyDepositTokens.mockReturnValue({
       tokens: [DEPOSIT_TOKEN],
@@ -877,7 +1259,7 @@ describe('MoneyHomePage', () => {
       isBalanceLoading: false,
       tokenTotal: new BigNumber('0.009'),
       totalFiatFormatted: '$0.01',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -910,7 +1292,7 @@ describe('MoneyHomePage', () => {
       isBalanceLoading: true,
       tokenTotal: undefined,
       totalFiatFormatted: undefined,
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -944,7 +1326,7 @@ describe('MoneyHomePage', () => {
       refetchBalance: jest.fn().mockResolvedValue(undefined),
       tokenTotal: undefined,
       totalFiatFormatted: undefined,
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -976,7 +1358,7 @@ describe('MoneyHomePage', () => {
       refetchBalance,
       tokenTotal: undefined,
       totalFiatFormatted: undefined,
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -1010,7 +1392,7 @@ describe('MoneyHomePage', () => {
       refetchBalance,
       tokenTotal: undefined,
       totalFiatFormatted: undefined,
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -1031,7 +1413,7 @@ describe('MoneyHomePage', () => {
       isBalanceLoading: false,
       tokenTotal: new BigNumber(0),
       totalFiatFormatted: '$0.00',
-      vaultApyQuery: { isLoading: true },
+      isApyLoading: true,
     });
 
     renderWithLocalization(<MoneyHomePage />);
@@ -1065,6 +1447,11 @@ describe('MoneyHomePage', () => {
     expect(
       screen.getByText(messages.moneyHomeApyTooltipPoweredBy.message),
     ).toBeInTheDocument();
+    expect(mockMoneyAnalytics.trackTooltipClicked).toHaveBeenCalledWith({
+      tooltipName: MoneyTooltipName.Apy,
+      tooltipType: MoneyTooltipType.Info,
+      componentName: MoneyComponentName.BalanceSummaryApy,
+    });
   });
 
   it('hides the earn-on-your-crypto section when no assets are eligible', () => {
@@ -1112,7 +1499,7 @@ describe('MoneyHomePage', () => {
       tokenTotal: new BigNumber('3475.45'),
       totalFiatFormatted: '$3,475.45',
       totalFiatRaw: '3475.45',
-      vaultApyQuery: { isLoading: false },
+      isApyLoading: false,
     });
     mockUseMoneyDepositTokens.mockReturnValue({
       tokens: [DEPOSIT_TOKEN],
@@ -1129,5 +1516,150 @@ describe('MoneyHomePage', () => {
     expect(
       screen.getByTestId('money-potential-earnings-projection-trigger'),
     ).toHaveTextContent('+$0.50');
+  });
+
+  describe('fullscreen design', () => {
+    it('keeps the centred, stacked layout, with wide-layout overrides', () => {
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(screen.getByTestId('money-balance').parentElement).toHaveClass(
+        'max-w-[784px]',
+        'sm:items-center',
+        'wide-layout:max-w-none',
+        'wide-layout:items-start',
+      );
+      expect(screen.getByTestId('money-add-button')).toHaveClass(
+        'h-[76px]',
+        'flex-col',
+      );
+      expect(screen.getByTestId('money-send-button')).toHaveClass(
+        'h-[76px]',
+        'flex-col',
+      );
+      expect(screen.getByTestId('money-fund-card')).toHaveClass(
+        'flex-col',
+        'max-w-[389px]',
+        'wide-layout:flex-row',
+        'wide-layout:max-w-none',
+      );
+    });
+
+    it('uses the button defaults in the wide layout', () => {
+      renderWithLocalization(
+        <AppLayoutProvider isWideLayout>
+          <MoneyHomePage />
+        </AppLayoutProvider>,
+      );
+
+      expect(screen.getByTestId('money-add-button')).not.toHaveClass(
+        'h-[76px]',
+      );
+      expect(screen.getByTestId('money-send-button')).not.toHaveClass(
+        'h-[76px]',
+      );
+    });
+  });
+
+  describe('read-only Money Account', () => {
+    it.each(['mfa', 'migrating'] as const)(
+      'disables the money actions and shows the banner for %s',
+      (type) => {
+        mockUseMoneyAccountLifecycle.mockReturnValue({
+          lifecycle: { type },
+          isReadOnly: true,
+          isLoading: false,
+        });
+
+        renderWithLocalization(<MoneyHomePage />);
+
+        expect(
+          screen.getByTestId('money-mfa-read-only-banner'),
+        ).toBeInTheDocument();
+        expect(screen.getByTestId('money-add-button')).toBeDisabled();
+        expect(screen.getByTestId('money-send-button')).toBeDisabled();
+        expect(
+          screen.getByRole('button', { name: messages.addFunds.message }),
+        ).toBeDisabled();
+      },
+    );
+
+    it.each(['sfa', 'notInIdentity'] as const)(
+      'hides the banner and keeps the actions enabled for %s',
+      (type) => {
+        mockUseMoneyAccountLifecycle.mockReturnValue({
+          lifecycle: { type },
+          isReadOnly: false,
+          isLoading: false,
+        });
+
+        renderWithLocalization(<MoneyHomePage />);
+
+        expect(
+          screen.queryByTestId('money-mfa-read-only-banner'),
+        ).not.toBeInTheDocument();
+        expect(screen.getByTestId('money-add-button')).toBeEnabled();
+        expect(screen.getByTestId('money-send-button')).toBeEnabled();
+      },
+    );
+
+    it('keeps the page loading until the lifecycle read settles', () => {
+      mockUseMoneyAccountLifecycle.mockReturnValue({
+        lifecycle: undefined,
+        isReadOnly: false,
+        isLoading: true,
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(screen.getByTestId('money-home-loading')).toBeInTheDocument();
+    });
+
+    it('shows the unavailable banner and disables the actions when the lifecycle is unavailable', () => {
+      mockUseMoneyAccountLifecycle.mockReturnValue({
+        lifecycle: undefined,
+        isLifecycleUnavailable: true,
+        isReadOnly: false,
+        isLoading: false,
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(
+        screen.getByTestId('money-lifecycle-unavailable-banner'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('money-mfa-read-only-banner'),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId('money-add-button')).toBeDisabled();
+      expect(screen.getByTestId('money-send-button')).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: messages.addFunds.message }),
+      ).toBeDisabled();
+    });
+
+    it('shows the balance-error banner alongside the read-only banner', () => {
+      mockUseMoneyAccountLifecycle.mockReturnValue({
+        lifecycle: { type: 'mfa' },
+        isReadOnly: true,
+        isLoading: false,
+      });
+      mockUseMoneyAccountBalance.mockReturnValue({
+        isBalanceFetchError: true,
+        isBalanceLoading: false,
+        refetchBalance: jest.fn().mockResolvedValue(undefined),
+        tokenTotal: undefined,
+        totalFiatFormatted: undefined,
+        vaultApyQuery: { isLoading: false },
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(
+        screen.getByTestId('money-mfa-read-only-banner'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId('money-balance-unavailable-banner'),
+      ).toBeInTheDocument();
+    });
   });
 });

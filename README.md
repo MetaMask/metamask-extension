@@ -1,8 +1,8 @@
 # MetaMask Browser Extension
 
-You can find the latest version of MetaMask on [our official website](https://metamask.io/). For help using MetaMask, visit our [User Support Site](https://support.metamask.io/).
+You can find the latest version of MetaMask on [our official website](https://metamask.com/). For help using MetaMask, visit our [User Support Site](https://support.metamask.com/).
 
-For [general questions](https://community.metamask.io/c/learn/26), [feature requests](https://community.metamask.io/c/feature-requests-ideas/13), or [developer questions](https://community.metamask.io/c/developer-questions/11), visit our [Community Forum](https://community.metamask.io/).
+For [general questions](https://community.metamask.com/c/learn/26), [feature requests](https://community.metamask.com/c/feature-requests-ideas/13), or [developer questions](https://community.metamask.com/c/developer-questions/11), visit our [Community Forum](https://community.metamask.com/).
 
 MetaMask supports Firefox, Google Chrome, and Chromium-based browsers. We recommend using the latest available browser version.
 
@@ -47,9 +47,11 @@ If you are not a MetaMask Internal Developer, or are otherwise developing on a f
 
 ## Building on your local machine
 
-- Install [Node.js](https://nodejs.org) version 24
+- Install [Node.js](https://nodejs.org) version 26
   - If you are using [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) (recommended) running `nvm use` will automatically choose the right node version for you.
-- Enable Corepack by executing the command `corepack enable` within the metamask-extension project. Corepack is a utility included with Node.js by default. It manages Yarn on a per-project basis, using the version specified by the `packageManager` property in the project's package.json file. Please note that modern releases of [Yarn](https://yarnpkg.com/getting-started/install) are not intended to be installed globally or via npm.
+- Install and Enable Corepack
+  - Install by running `npm install -g corepack`, then enable by running `corepack enable` within the metamask-extension project.
+  - Corepack manages Yarn on a per-project basis, using the version specified by the `packageManager` property in the project's package.json file. Please note that modern releases of [Yarn](https://yarnpkg.com/getting-started/install) are not intended to be installed globally or via npm.
 - Duplicate `.metamaskrc.dist` within the root and rename it to `.metamaskrc` by running `cp .metamaskrc{.dist,}`.
   - Replace the `INFURA_PROJECT_ID` value with your own personal [Infura API Key](https://docs.infura.io/networks/ethereum/how-to/secure-a-project/project-id).
     - If you don't have an Infura account, you can create one for free on the [Infura website](https://app.infura.io/register).
@@ -85,7 +87,7 @@ AI coding agents (Cursor, Claude Code, Codex) consume shared skills from the [Me
 Zero-config setup:
 
 ```bash
-yarn install # refreshes the MetaMask/skills cache via the shared `@metamask/skills` CLI
+yarn install # refreshes the MetaMask/skills cache and syncs the base skill set locally
 yarn skills  # syncs all default skills through the `metamask-skills sync` command
 ```
 
@@ -96,11 +98,12 @@ cp .skills.local.example .skills.local
 # edit .skills.local to set SKILLS_DOMAINS or override skills source paths
 yarn skills --select                         # interactively pick domains
 SKILLS_DOMAINS=perps,testing yarn skills      # one-off domain override
+yarn skills --prune-stale                    # remove stale managed mms-* skills while syncing
 ```
 
 Use `.skills.local` for persistent skills configuration. Shell environment variables with the same names are supported for one-off or CI overrides and take precedence.
 
-Skipping `yarn skills` is fine — it only affects agent tooling, not the app build. The repo uses the shared `@metamask/skills` package so sync/cache behavior stays uniform across MetaMask packages. To opt into best-effort regeneration during install/setup, set `SKILLS_AUTO_UPDATE=1` in your shell or `.skills.local`.
+Skipping `yarn skills` is fine — it only affects agent tooling, not the app build. The repo uses the shared `@metamask/skills` package so sync/cache behavior stays uniform across MetaMask packages. Local install/setup syncs the base skill set by default and honors configured domain selections. Set `SKILLS_AUTO_UPDATE=0` in your shell or `.skills.local` to disable automatic sync. CI skips this postinstall step by default.
 
 ## Git Hooks
 
@@ -132,11 +135,9 @@ You can start a development build with a preloaded wallet state, by adding `TEST
 
 `yarn start:lavamoat` is not currently supported because Webpack watch mode does not support LavaMoat. For production-like LavaMoat verification, use `yarn webpack:lavamoat:build` or `yarn build:test`.
 
-#### React and Redux DevTools
+#### Redux DevTools
 
-To use React or Redux DevTools you'll first need to set `METAMASK_REACT_REDUX_DEVTOOLS` to `true` in `.metamaskrc`.
-
-To start the [React DevTools](https://github.com/facebook/react-devtools), run `yarn devtools:react` with a development build installed in a browser. This will open in a separate window; no browser extension is required.
+To use Redux DevTools you'll first need to set `METAMASK_REACT_REDUX_DEVTOOLS` to `true` in `.metamaskrc`.
 
 To start the [Redux DevTools Extension](https://github.com/reduxjs/redux-devtools/tree/main/extension):
 
@@ -145,8 +146,6 @@ To start the [Redux DevTools Extension](https://github.com/reduxjs/redux-devtool
 - Open the Redux DevTools extension and check the "Use custom (local) server" checkbox in the Remote DevTools Settings, using the default server configuration (host `localhost`, port `8000`, secure connection checkbox unchecked).
 
 Then run the command `yarn devtools:redux` with a development build installed in a browser. This will enable you to use the Redux DevTools extension to inspect MetaMask.
-
-To create a development build and run both of these tools simultaneously, run `yarn start:dev`.
 
 #### Test Dapp
 
@@ -168,7 +167,7 @@ Our e2e test suite can be run on either Firefox or Chrome. Here's how to get sta
 
 Before running e2e tests, ensure you've run `yarn install` to download dependencies. Next, you'll need a test build. You have 3 options:
 
-1. Use `yarn download-builds --build-type test` to quickly download and unzip test builds for Chrome and Firefox into the `./dist/` folder. This method is fast and convenient for standard testing.
+1. Use `yarn download-builds --build-type test` to quickly download and unzip test builds for Chrome and Firefox into the `./dist/` folder. This method is fast and convenient for standard testing. See the [download-builds guide](docs/download-builds.md) for commit selection, browser selection, and provenance options.
 2. Create a custom production-like Webpack test build. This command allows you to generate test builds for various types, including:
    - `yarn build:test` for main build
    - `yarn build:test:flask` for flask build
@@ -236,6 +235,22 @@ PLAYWRIGHT_HEADLESS=1 yarn test:e2e:playwright:chrome test/e2e/tests/settings/te
 # Debug with the Playwright Inspector (step through each driver action)
 PWDEBUG=1 yarn test:e2e:playwright:chrome test/e2e/tests/settings/terms-of-use.pw.spec.ts
 ```
+
+#### API mock sync
+
+Shared E2E tests mock MetaMask APIs from [`test/e2e/mock-e2e.js`](test/e2e/mock-e2e.js). Every endpoint with a JSON fixture is defined once in [`test/e2e/mock-response-data/api-responses/index.ts`](test/e2e/mock-response-data/api-responses/index.ts) with `defineApiMock`: its matcher, its live `syncUrl`, its fixture `api-responses/<id>.json`, and its default. That folder's [README](test/e2e/mock-response-data/api-responses/README.md) describes the layout. The sync fetches each GET definition's `syncUrl`. POST definitions, and definitions with a `syncSkip` reason, are not fetched and are listed as `skip` warnings in the job summary.
+
+`yarn test:e2e:sync-api-mocks` changes **shape only**. Values already in the fixture stay, so a new price does not trigger a write. New fields get placeholders (`0`, `""`, `false`, `null`, and `[]` for a list of primitives). Removed fields are dropped. A live `null` keeps the mock value. On a list, a field is dropped once no live item returns it. A field only some items return stays on items that already have it and is not copied onto the others. Decimal and `0x` hex chain-id keys are data, and a definition's `syncMapPaths` marks other data maps (such as chain names). Values the tests assert (prices, gas fees, and similar) stay as literals in `mock-e2e.js`. Fetches run 6 at a time and are retried on 429, 5xx, and network errors. A response that would drop most top-level fields is refused with a warning. It prints `No API changes detected` when nothing changed. Drift is not an error: the exit code is 0 whether or not a fixture was written, and 1 only when the endpoint registry is inconsistent or the script crashed. `--report <file>` writes a JSON report with one row per definition (`status`, `blocking`, `change` or `warning`), which the workflow reads. `--changed-since <ref>` marks a row as blocking only when its definition is new or its fixture differs from `<ref>`.
+
+Definitions whose fixture the wallet reads with a known type check it with `satisfies` against [`wallet-types.ts`](test/e2e/mock-response-data/api-responses/wallet-types.ts) (ramps countries, Contentful banners, spot prices, gas prices, suggested gas fees, the token list, bridge tokens). `yarn lint:tsc` fails when one of those fields disappears. The other fixtures are typed as their own JSON, so a removed field changes the inferred type and does not fail `lint:tsc`. A list that would be empty keeps one placeholder element so the type is checked; its default serves the list without it.
+
+To add an endpoint, add `api-responses/<id>.json` and a `defineApiMock` entry in `API_ENDPOINTS`. The sync (exit 1) and `index.test.ts` fail when a fixture has no definition, a definition has no fixture, or two definitions share an id, a URL matcher or a sync URL. Then run the command above.
+
+[`.github/workflows/sync-e2e-api-mocks.yml`](.github/workflows/sync-e2e-api-mocks.yml) only wires the steps. [`.github/scripts/e2e-api-mock-sync.mts`](.github/scripts/e2e-api-mock-sync.mts) decides what to report.
+
+The weekly job runs every Monday at 06:00 UTC and when someone starts it manually. If a fixture changed, it commits that change on `sync/e2e-api-mocks`, runs `yarn lint:tsc` and the `api-responses` tests, and opens or updates one pull request with their result in the description. A branch with commits the bot did not make is not overwritten; the pull request gets a comment instead. The push uses the workflow `GITHUB_TOKEN`, so GitHub holds the workflow runs on that pull request until a maintainer approves them.
+
+On a same-repo pull request that edits the mocks, the job is read-only: it does not push, comment or use Contentful secrets. The job summary lists the drift, and the check fails when a mock this pull request changed (a new definition or a changed fixture, compared with the merge base) differs from the live shape, when a write was refused, or when a sync URL answers with a 4xx. Drift in other mocks is listed and does not fail it. To fix a failure, run `yarn test:e2e:sync-api-mocks`, review the placeholder values and commit the result. MetaMask team members can instead comment `@metamaskbot update-api-mocks` on a pull request from this repository: [`update-api-mocks.yml`](.github/workflows/update-api-mocks.yml) runs the sync on the branch with a read-only token and then commits only `api-responses/*.json` to it (it does nothing when the branch moved meanwhile). The full diff is the `e2e-api-mock-drift` artifact. Fork pull requests are skipped.
 
 #### Running E2E tests with feature flags
 
@@ -334,6 +349,7 @@ Running the full workflow on GitHub Actions can take 30 minutes or more, but the
 
 Whenever you change dependencies (adding, removing, or updating, either in `package.json` or `yarn.lock`), there are various files that must be kept up-to-date.
 
+- Explain any non-obvious entry you add (a resolution, a patch, a pinned version) in `.vscode/package.json-schema.json`. `package.json` has no comments, so that schema is where entries are documented; VS Code shows each description on hover.
 - `yarn.lock`:
   - Run `yarn` again after your changes to ensure `yarn.lock` has been properly updated.
   - Run `yarn lint:lockfile:dedupe:fix` to remove duplicate dependencies from the lockfile.

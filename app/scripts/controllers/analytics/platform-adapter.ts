@@ -25,12 +25,24 @@ import {
   segment as extensionSegmentSingleton,
   type SegmentClient,
 } from '../../lib/segment';
-import type { AnalyticsControllerInitMessenger } from '../../messenger-client-init/messengers/analytics-controller-messenger';
+import type { AnalyticsControllerInitMessenger } from '../../wallet-init/messengers/analytics-controller-messenger';
 
 export const ANONYMOUS_EVENT_PROPERTY = 'anonymous' as const;
 
 const MARKETING_UTM_PARAMETERS = [...UTM_PARAMETERS];
 const APP_NAME = 'MetaMask Extension';
+
+/**
+ * Reads the current user agent for analytics enrichment. Returns an empty
+ * string when there is no window (e.g. the MV3 service worker).
+ *
+ * Segment's server-side enrichment parses to derive the browser name and version.
+ *
+ * @returns The current user agent, or an empty string if unavailable.
+ */
+export function getUserAgent(): string {
+  return typeof window === 'undefined' ? '' : window.navigator.userAgent;
+}
 
 /**
  * Dependencies for universal analytics event enrichment at delivery time.
@@ -104,8 +116,8 @@ export function createEnrichmentContext(
     },
     getProfileIdentityProperties,
     getMarketingCampaignCookieId: () =>
-      messenger.call('MetaMetricsController:getState')
-        .marketingCampaignCookieId,
+      messenger.call('AnalyticsController:getState')
+        .marketingCampaignCookieId ?? null,
     hasMarketingConsent: () =>
       messenger.call('AnalyticsController:getState').optedInToMarketing ===
       true,
@@ -121,7 +133,7 @@ export function createEnrichmentContext(
         ?.featureFlagThresholdGroups as Record<string, string> | undefined) ??
       {},
     appVersion,
-    userAgent: typeof window === 'undefined' ? '' : window.navigator.userAgent,
+    userAgent: getUserAgent(),
   };
 }
 
@@ -367,6 +379,15 @@ export function createPlatformAdapter(
       }
 
       const enrichedContext = enrichEventContext(context, enrichmentContext);
+      // Traits are deltas, so `traits.canonical_profile_id` is only present when
+      // it changes. Braze Cloud Mode resolves `external_id` from this context
+      // field on every identify call (see `app/scripts/lib/segment/braze.md`).
+      const canonicalProfileId =
+        enrichmentContext.getProfileIdentityProperties().canonical_profile_id;
+      if (canonicalProfileId) {
+        enrichedContext.canonical_profile_id = canonicalProfileId;
+      }
+
       const payload = {
         ...buildBasePayload({ userId }, enrichedContext, options),
         ...(traits ? { traits } : {}),

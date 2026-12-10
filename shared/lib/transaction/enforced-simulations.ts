@@ -47,6 +47,11 @@ export type EnforcedSimulationsState = {
   internalAddresses: string[];
 };
 
+type TransactionTrustState = Pick<
+  EnforcedSimulationsState,
+  'addressSecurityAlertResponses' | 'internalAddresses'
+>;
+
 type RemoteFlagsWithEnforcedSimulations = {
   /* eslint-disable-next-line @typescript-eslint/naming-convention */
   confirmations_enforced_simulations?: EnforcedSimulationsFeatureFlag;
@@ -134,6 +139,9 @@ export function getEnforcedSimulationsSlippageBasisPoints(
 /**
  * Determines whether a transaction is eligible for enforced simulations.
  *
+ * Requires a completed simulation without an error, since the enforced
+ * caveats are derived from the simulated balance changes.
+ *
  * Also requires that Blockaid address screening supports the chain. On
  * unsupported chains, `scanAddress` returns Error without hitting the API;
  * that must not turn enforcement on. Then requires that at least one
@@ -172,6 +180,16 @@ export function isEnforcedSimulationsEligible(
 
   if (!simulationData) {
     log('Not eligible - simulation not complete', { type });
+    return false;
+  }
+
+  // Caveats are derived from the simulated balance changes, so a failed,
+  // reverted, disabled or unsupported simulation leaves nothing to enforce.
+  if (simulationData.error) {
+    log('Not eligible - simulation failed', {
+      error: simulationData.error,
+      type,
+    });
     return false;
   }
 
@@ -258,6 +276,48 @@ function isTrusted(
   return getRelevantTrustSignalResults(transactionMeta, state)
     .filter((resultType) => resultType !== ResultType.Loading)
     .every((resultType) => resultType === ResultType.Trusted);
+}
+
+/**
+ * Determines whether every contract target has an explicit trusted signal.
+ *
+ * @param transactionMeta - The transaction metadata.
+ * @param state - Trust signal state.
+ * @returns Whether every contract target is trusted.
+ */
+export function isTransactionTrusted(
+  transactionMeta: TransactionMeta,
+  state: TransactionTrustState,
+): boolean {
+  const { chainId, type, txParams, txParamsOriginal, nestedTransactions } =
+    transactionMeta;
+
+  if (!chainId) {
+    return false;
+  }
+
+  const calls = [
+    {
+      to: txParamsOriginal?.to ?? txParams?.to,
+      type,
+    },
+    ...(nestedTransactions ?? []),
+  ];
+
+  return calls.every(({ to, type: callType }) => {
+    if (
+      !to ||
+      isInternalAddress(to, state.internalAddresses) ||
+      callType === TransactionType.simpleSend
+    ) {
+      return true;
+    }
+
+    return (
+      state.addressSecurityAlertResponses[createCacheKey(chainId, to)]
+        ?.result_type === ResultType.Trusted
+    );
+  });
 }
 
 function getRelevantTrustSignalResults(

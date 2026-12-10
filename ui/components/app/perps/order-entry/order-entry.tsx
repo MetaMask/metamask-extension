@@ -1,4 +1,10 @@
-import React, { useMemo, useEffect, useRef, useCallback } from 'react';
+import React, {
+  useMemo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+} from 'react';
 import { useSelector } from 'react-redux';
 import {
   twMerge,
@@ -6,16 +12,19 @@ import {
   BoxFlexDirection,
   Button,
   ButtonVariant,
+  Text,
+  TextVariant,
   ButtonSize,
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { usePerpsOrderForm } from '../../../../hooks/perps';
+import { getPerpsNotionalUsd } from '../../../../hooks/perps/perps-fee-utils';
 import { usePerpsMarketInfo } from '../../../../hooks/perps/usePerpsMarketInfo';
-import { usePerpsOrderFees } from '../../../../hooks/perps/usePerpsOrderFees';
 import { selectPerpsActiveProvider } from '../../../../selectors/perps-controller';
 import { getDisplaySymbol } from '../utils';
 import type { OrderType } from '../types';
 import type { OrderEntryProps, OrderCalculations } from './order-entry.types';
+import { getOrderFormPositionSize } from './utils';
 
 import { AmountInput } from './components/amount-input';
 import { LimitPriceInput } from './components/limit-price-input';
@@ -65,6 +74,8 @@ import { OrderTypeToggle } from './components/order-type-toggle';
  * @param props.usdPlaceholder
  * @param props.limitPricePrefill
  * @param props.onInputMethodChange
+ * @param props.isLoadingAccount
+ * @param props.hasNoAvailableBalance
  */
 export const OrderEntry = ({
   asset,
@@ -84,6 +95,8 @@ export const OrderEntry = ({
   midPrice,
   onOrderTypeChange,
   onAddFunds,
+  isLoadingAccount = false,
+  hasNoAvailableBalance = false,
   initialLeverage,
   initialDraft,
   onLeverageChange,
@@ -99,23 +112,14 @@ export const OrderEntry = ({
 
   // Fetch full MarketInfo for szDecimals (used to round position size before margin calc)
   const { market: marketInfo } = usePerpsMarketInfo(asset);
-
-  // Fetch dynamic fee rates from the controller (user-specific, with discounts)
-  const {
-    feeRate,
-    undiscountedFeeRate,
-    protocolFeeRate,
-    metamaskFeeRate,
-    originalMetamaskFeeRate,
-    metamaskFeeRateDiscountPercentage,
-  } = usePerpsOrderFees({
-    symbol: asset,
-    orderType: orderType ?? 'market',
-  });
+  // Prefer the page's precision so the form, fee preview and placement all
+  // recover together after a market-info retry.
+  const szDecimals = sizeDecimals ?? marketInfo?.szDecimals;
 
   // Use custom hook for form state management
   const {
     formState,
+    orderFees,
     closePercent,
     calculations,
     handleAmountChange,
@@ -142,11 +146,19 @@ export const OrderEntry = ({
     initialDraft,
     sizeDecimals,
     maxLeverage,
-    szDecimals: marketInfo?.szDecimals,
+    szDecimals,
     markPrice,
-    feeRate,
     limitPricePrefill,
   });
+
+  const {
+    feeRate,
+    undiscountedFeeRate,
+    protocolFeeRate,
+    metamaskFeeRate,
+    originalMetamaskFeeRate,
+    metamaskFeeRateDiscountPercentage,
+  } = orderFees;
 
   const handlePersistedLeverageChange = useCallback(
     (leverage: number) => {
@@ -176,7 +188,10 @@ export const OrderEntry = ({
       : t('perpsFeesTooltipProviderFee');
 
   const onCalculationsChangeRef = useRef(onCalculationsChange);
-  onCalculationsChangeRef.current = onCalculationsChange;
+
+  useLayoutEffect(() => {
+    onCalculationsChangeRef.current = onCalculationsChange;
+  }, [onCalculationsChange]);
 
   const prevCalculationsRef = useRef<OrderCalculations | null>(null);
 
@@ -185,13 +200,16 @@ export const OrderEntry = ({
       if (a === null) {
         return true;
       }
+      // `Object.is` rather than `!==`: a market price of 0 makes the fee and
+      // liquidation figures NaN, and `NaN !== NaN` reports a change on every
+      // render, so the effect below would re-notify the page without end.
       return (
-        a.positionSize !== b.positionSize ||
-        a.marginRequired !== b.marginRequired ||
-        a.liquidationPrice !== b.liquidationPrice ||
-        a.liquidationPriceRaw !== b.liquidationPriceRaw ||
-        a.orderValue !== b.orderValue ||
-        a.estimatedFees !== b.estimatedFees
+        !Object.is(a.positionSize, b.positionSize) ||
+        !Object.is(a.marginRequired, b.marginRequired) ||
+        !Object.is(a.liquidationPrice, b.liquidationPrice) ||
+        !Object.is(a.liquidationPriceRaw, b.liquidationPriceRaw) ||
+        !Object.is(a.orderValue, b.orderValue) ||
+        !Object.is(a.estimatedFees, b.estimatedFees)
       );
     },
     [],
@@ -242,6 +260,7 @@ export const OrderEntry = ({
   // Get position size for close mode
   const positionSize = existingPosition?.size ?? '0';
 
+  // Same size the page submits: notional at the fill price, on the size grid.
   const estimatedSize = useMemo(() => {
     if (mode === 'modify' && existingPosition) {
       const parsed = Number.parseFloat(
@@ -249,35 +268,33 @@ export const OrderEntry = ({
       );
       return Number.isFinite(parsed) ? parsed : undefined;
     }
-    const amount = Number.parseFloat(formState.amount.replaceAll(',', '')) || 0;
-    if (amount === 0) {
+    if (szDecimals === undefined) {
       return undefined;
     }
-
-    let fillPrice = currentPrice;
-    if (formState.type === 'limit' && formState.limitPrice) {
-      const parsed = Number.parseFloat(
-        formState.limitPrice.replaceAll(/[$,]/gu, ''),
-      );
-      if (Number.isFinite(parsed) && parsed > 0) {
-        fillPrice = parsed;
-      }
-    }
-    if (fillPrice === 0) {
+    const size = getOrderFormPositionSize(formState, currentPrice, szDecimals);
+    if (size === undefined || !(Number.parseFloat(size) > 0)) {
       return undefined;
     }
+    const absSize = Number.parseFloat(size);
+    return formState.direction === 'long' ? absSize : -absSize;
+  }, [mode, existingPosition, formState, currentPrice, szDecimals]);
 
-    const size = amount / fillPrice;
-    return formState.direction === 'long' ? size : -size;
-  }, [
-    mode,
-    existingPosition,
-    formState.amount,
-    formState.direction,
-    formState.type,
-    formState.limitPrice,
-    currentPrice,
-  ]);
+  const existingSignedSize =
+    Number.parseFloat(existingPosition?.size.replaceAll(',', '') ?? '0') || 0;
+  // Match the page's new/flip market flow: attach after placement using the
+  // resulting position size. Other orders share their order's fee resolution.
+  const submitsTpslSeparately =
+    formState.type === 'market' &&
+    estimatedSize !== undefined &&
+    (existingSignedSize === 0 ||
+      (existingSignedSize * estimatedSize < 0 &&
+        Math.abs(estimatedSize) > Math.abs(existingSignedSize)));
+  const tpslFeeNotionalUsd = submitsTpslSeparately
+    ? getPerpsNotionalUsd({
+        size: existingSignedSize + estimatedSize,
+        price: [formState.takeProfitPrice, formState.stopLossPrice],
+      })
+    : getPerpsNotionalUsd({ usdAmount: formState.amount });
 
   return (
     <Box
@@ -325,8 +342,14 @@ export const OrderEntry = ({
           />
         )}
 
+        {mode === 'modify' && formState.leverage === undefined && (
+          <Text variant={TextVariant.BodySm}>
+            {t('perpsPositionLeverageUnavailable')}
+          </Text>
+        )}
+
         {/* New/Modify Modes: Show Amount Input Section (Size) */}
-        {mode !== 'close' && (
+        {mode !== 'close' && formState.leverage !== undefined && (
           <AmountInput
             amount={formState.amount}
             onAmountChange={handleAmountChange}
@@ -337,11 +360,13 @@ export const OrderEntry = ({
             leverage={formState.leverage}
             asset={asset}
             currentPrice={currentPrice}
-            szDecimals={sizeDecimals ?? marketInfo?.szDecimals}
+            szDecimals={szDecimals}
             currentPositionSize={
               mode === 'modify' ? existingPosition?.size : undefined
             }
             onAddFunds={onAddFunds}
+            isLoadingAccount={isLoadingAccount}
+            hasNoAvailableBalance={hasNoAvailableBalance}
             autoFocus={autoFocusUsd && formState.type === 'market'}
             usdPlaceholder={usdPlaceholder}
             usdInputRef={usdInputRef}
@@ -349,7 +374,7 @@ export const OrderEntry = ({
         )}
 
         {/* New/Modify Modes: Show Leverage Slider Section */}
-        {mode !== 'close' && (
+        {mode !== 'close' && formState.leverage !== undefined && (
           <LeverageSlider
             leverage={formState.leverage}
             onLeverageChange={handlePersistedLeverageChange}
@@ -363,7 +388,7 @@ export const OrderEntry = ({
         )}
 
         {/* New Mode Only: Show Auto Close (TP/SL) Section */}
-        {mode === 'new' && (
+        {mode === 'new' && formState.leverage !== undefined && (
           <AutoCloseSection
             enabled={formState.autoCloseEnabled}
             onEnabledChange={handleAutoCloseEnabledChange}
@@ -376,6 +401,7 @@ export const OrderEntry = ({
             leverage={formState.leverage}
             entryPrice={undefined}
             estimatedSize={estimatedSize}
+            feeNotionalUsd={tpslFeeNotionalUsd}
             orderType={formState.type}
             limitPrice={formState.limitPrice}
             liquidationPrice={calculations.liquidationPriceRaw}
@@ -411,6 +437,7 @@ export const OrderEntry = ({
           <Button
             variant={ButtonVariant.Primary}
             size={ButtonSize.Md}
+            disabled={mode === 'modify' && formState.leverage === undefined}
             onClick={handleSubmit}
             className={twMerge(
               'w-full',

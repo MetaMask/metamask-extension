@@ -16,13 +16,12 @@ import {
   shouldPreferStickySwapCta,
 } from './asset-sticky-actions';
 
-const mockGoToBuy = jest.fn().mockResolvedValue(true);
+const mockGoToBuy = jest.fn().mockResolvedValue('native');
 jest.mock('../../../hooks/ramps/useRampsNavigation/useRampsNavigation', () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: () => ({
     goToBuy: mockGoToBuy,
-    opensBuyInPortfolioTab: false,
   }),
 }));
 
@@ -51,6 +50,18 @@ jest.mock('../../../hooks/useAnalytics', () => {
   };
 });
 
+const mockUseAssetPageSecurityTrustCtaGate = jest.fn<
+  ((action: () => void, source: 'buy' | 'swap') => void) | null,
+  []
+>(() => null);
+const mockUseAssetPageSecurityTrustCtaGateReady = jest.fn(() => true);
+jest.mock('./security-trust', () => ({
+  useAssetPageSecurityTrustCtaGate: () =>
+    mockUseAssetPageSecurityTrustCtaGate(),
+  useAssetPageSecurityTrustCtaGateReady: () =>
+    mockUseAssetPageSecurityTrustCtaGateReady(),
+}));
+
 const token = {
   type: AssetType.token,
   address: '0x6b175474e89094c44da98b954eedeac495271d0f',
@@ -66,6 +77,17 @@ const store = configureMockStore()({
     useExternalServices: true,
   },
 });
+
+const fundedToken = {
+  ...token,
+  isOriginalNativeSymbol: true,
+  balance: { value: '1', display: '1', fiat: '1' },
+};
+
+const analyticsTestCases = [
+  { type: AssetType.token },
+  { type: AssetType.native },
+];
 
 describe('AssetStickyActions', () => {
   beforeEach(() => {
@@ -113,39 +135,40 @@ describe('AssetStickyActions', () => {
     );
   });
 
-  it('opens the swap experience with the token as the source asset', () => {
-    const fundedToken = {
-      ...token,
-      balance: { value: '1', display: '1', fiat: '1' },
-    } as Asset & { type: AssetType.token };
+  // @ts-expect-error This is missing from the Mocha type definitions
+  it.each(analyticsTestCases)(
+    'emits sticky swap clicked analytics for token type: $type',
+    ({ type }: { type: AssetType }) => {
+      const asset = { ...fundedToken, type } as Asset;
 
-    const { getByTestId } = renderWithProvider(
-      <AssetStickyActions asset={fundedToken} />,
-      store,
-    );
+      const { getByTestId } = renderWithProvider(
+        <AssetStickyActions asset={asset} />,
+        store,
+      );
+      fireEvent.click(getByTestId('asset-sticky-swap'));
 
-    fireEvent.click(getByTestId('asset-sticky-swap'));
-    expect(mockOpenBridgeExperience).toHaveBeenCalledWith(
-      MetaMetricsSwapsEventSource.TokenView,
-      fundedToken,
-      undefined,
-    );
-    expect(mockTrackEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: MetaMetricsEventName.TokenDetailsCtaClicked,
-        properties: expect.objectContaining({
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          cta_type: 'swap',
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          usd_amount_range: '1.00 - 9.99',
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          token_address: fundedToken.address,
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          chain_id: fundedToken.chainId,
+      const [source] = mockOpenBridgeExperience.mock.calls[0];
+      expect(source).toBe(MetaMetricsSwapsEventSource.TokenView);
+      expect(mockTrackEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: MetaMetricsEventName.TokenDetailsCtaClicked,
+          properties: expect.objectContaining({
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            cta_type: 'swap',
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            usd_amount_range: '1.00 - 9.99',
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            token_address:
+              type === AssetType.native
+                ? '0x0000000000000000000000000000000000000000'
+                : fundedToken.address,
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            chain_id: fundedToken.chainId,
+          }),
         }),
-      }),
-    );
-  });
+      );
+    },
+  );
 
   it('swaps from a funded token and into the current one when it has no balance', () => {
     const usdcAddress = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
@@ -215,6 +238,42 @@ describe('AssetStickyActions', () => {
 
     expect(getByTestId('asset-sticky-swap')).toHaveClass('bg-success-default');
     expect(getByTestId('asset-sticky-buy')).toHaveClass('bg-transparent');
+  });
+});
+
+describe('press seams', () => {
+  it('notifies onSwapPress even when a CTA gate blocks the swap', () => {
+    const onSwapPress = jest.fn();
+    const gateCtaAction = jest.fn();
+    mockUseAssetPageSecurityTrustCtaGate.mockReturnValue(gateCtaAction);
+
+    const { getByTestId } = renderWithProvider(
+      <AssetStickyActions asset={token} onSwapPress={onSwapPress} />,
+      store,
+    );
+
+    fireEvent.click(getByTestId('asset-sticky-swap'));
+
+    expect(onSwapPress).toHaveBeenCalledTimes(1);
+    expect(gateCtaAction).toHaveBeenCalledWith(expect.any(Function), 'swap');
+    expect(mockOpenBridgeExperience).not.toHaveBeenCalled();
+  });
+
+  it('notifies onBuyPress even when a CTA gate blocks the buy', () => {
+    const onBuyPress = jest.fn();
+    const gateCtaAction = jest.fn();
+    mockUseAssetPageSecurityTrustCtaGate.mockReturnValue(gateCtaAction);
+
+    const { getByTestId } = renderWithProvider(
+      <AssetStickyActions asset={token} onBuyPress={onBuyPress} />,
+      store,
+    );
+
+    fireEvent.click(getByTestId('asset-sticky-buy'));
+
+    expect(onBuyPress).toHaveBeenCalledTimes(1);
+    expect(gateCtaAction).toHaveBeenCalledWith(expect.any(Function), 'buy');
+    expect(mockGoToBuy).not.toHaveBeenCalled();
   });
 });
 

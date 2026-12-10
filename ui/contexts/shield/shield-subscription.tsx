@@ -76,7 +76,7 @@ export const useShieldSubscriptionContext = () => {
  */
 export const ShieldSubscriptionProvider = ({
   children,
-}: React.PropsWithChildren<unknown>) => {
+}: React.PropsWithChildren) => {
   const dispatch = useDispatch();
   const isBasicFunctionalityEnabled = Boolean(
     useSelector(getUseExternalServices),
@@ -311,11 +311,7 @@ export const ShieldSubscriptionProvider = ({
     [],
   );
 
-  const shouldPoll =
-    isMetaMaskShieldFeatureEnabled &&
-    isBasicFunctionalityEnabled &&
-    isSignedIn &&
-    isUnlocked;
+  const shouldPoll = isBasicFunctionalityEnabled && isSignedIn && isUnlocked;
 
   usePolling({
     startPolling: subscriptionsStartPolling,

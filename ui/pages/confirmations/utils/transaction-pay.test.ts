@@ -1,5 +1,5 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import { hexToNumber, toCaipAssetType, type Hex } from '@metamask/utils';
 import type {
   TransactionPayRequiredToken,
   TransactionPaymentToken,
@@ -39,19 +39,23 @@ function createMockAsset(overrides: Partial<Asset> = {}): Asset {
   };
 }
 
-function createMockPaymentToken(
-  overrides: Partial<TransactionPaymentToken> = {},
-): TransactionPaymentToken {
+function createMockPaymentToken({
+  address = TOKEN_ADDRESS_MOCK,
+  chainId = CHAIN_ID_MOCK,
+}: { address?: Hex; chainId?: Hex } = {}): TransactionPaymentToken {
   return {
-    address: TOKEN_ADDRESS_MOCK,
+    assetId: toCaipAssetType(
+      'eip155',
+      String(hexToNumber(chainId)),
+      'erc20',
+      address,
+    ),
     balanceFiat: '100.00',
     balanceHuman: '50',
     balanceRaw: '50000000000000000000',
     balanceUsd: '100.00',
-    chainId: CHAIN_ID_MOCK,
     decimals: 18,
     symbol: 'TST',
-    ...overrides,
   };
 }
 
@@ -165,6 +169,36 @@ describe('transaction-pay utils', () => {
           to: TOKEN_ADDRESS_MOCK,
         },
       } as TransactionMeta;
+
+      expect(getTokenAddress(transactionMeta)).toBe(TOKEN_ADDRESS_MOCK);
+    });
+
+    it('returns the required asset for a deposit batch targeting the vault', () => {
+      const transactionMeta = {
+        txParams: {
+          to: TOKEN_ADDRESS_2_MOCK,
+        },
+        nestedTransactions: [
+          { to: TOKEN_ADDRESS_MOCK },
+          { to: TOKEN_ADDRESS_2_MOCK },
+        ],
+        requiredAssets: [{ address: TOKEN_ADDRESS_MOCK }],
+      } as unknown as TransactionMeta;
+
+      expect(getTokenAddress(transactionMeta)).toBe(TOKEN_ADDRESS_MOCK);
+    });
+
+    it('prefers token transfer data over the required asset', () => {
+      const transactionMeta = {
+        txParams: {
+          data: '0x12345678',
+          to: TOKEN_ADDRESS_2_MOCK,
+        },
+        nestedTransactions: [
+          { data: TOKEN_TRANSFER_DATA_MOCK, to: TOKEN_ADDRESS_MOCK },
+        ],
+        requiredAssets: [{ address: TOKEN_ADDRESS_2_MOCK }],
+      } as unknown as TransactionMeta;
 
       expect(getTokenAddress(transactionMeta)).toBe(TOKEN_ADDRESS_MOCK);
     });
@@ -450,7 +484,7 @@ describe('transaction-pay utils', () => {
 
     beforeEach(() => {
       updateAtomicBatchDataMock.mockReset();
-      updateAtomicBatchDataMock.mockResolvedValue(undefined);
+      updateAtomicBatchDataMock.mockResolvedValue('0x1');
     });
 
     it('replaces the old address word in nested transaction data', async () => {

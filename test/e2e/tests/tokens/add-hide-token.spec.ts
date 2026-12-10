@@ -1,6 +1,6 @@
 import { toHex } from '@metamask/controller-utils';
-import { merge } from 'lodash';
 import type { Mockttp } from 'mockttp';
+import { v6AccountsApiBalancesJson } from '../../helpers/accounts-api-v6-balances';
 import { withFixtures } from '../../helpers';
 import { SMART_CONTRACTS } from '../../seeder/smart-contracts';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
@@ -16,13 +16,23 @@ import {
 } from '../../websocket/account-activity-mocks';
 import WebSocketRegistry from '../../websocket/registry';
 import { WEBSOCKET_SERVICES } from '../../websocket/constants';
+import {
+  accountsBalancesV5,
+  accountsSupportedNetworksV2,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 function mockCommonApis(mockServer: Mockttp) {
+  const supportedNetworks = {
+    fullSupport: ['eip155:1', 'eip155:1337'],
+    partialSupport: [],
+  };
+
   return Promise.all([
-    mockServer
-      .forGet(
-        /https:\/\/accounts\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u,
-      )
+    accountsSupportedNetworksV2
+      .rule(mockServer)
       .always()
       .thenJson(200, {
         fullSupport: [
@@ -37,15 +47,10 @@ function mockCommonApis(mockServer: Mockttp) {
         ],
         partialSupport: [],
       }),
-    mockServer
-      .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u)
-      .always()
-      .thenJson(200, {
-        fullSupport: ['eip155:1', 'eip155:1337'],
-        partialSupport: [],
-      }),
-    mockServer
-      .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+    tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensV3Assets
+      .rule(mockServer)
       .always()
       .thenCallback((request) => {
         const url = new URL(request.url);
@@ -68,31 +73,42 @@ function mockV5Balances(mockServer: Mockttp, tstBalance: { value: string }) {
   const account = DEFAULT_FIXTURE_ACCOUNT_LOWERCASE;
   const chainId = 1337;
   const tokenAddress = '0x581c3C1A2A4EBDE2A0Df29B5cf4c116E42945947';
+  const rows = () => [
+    {
+      accountId: `eip155:${chainId}:${account}`,
+      assetId: `eip155:${chainId}/slip44:60`,
+      balance: '25',
+    },
+    {
+      accountId: `eip155:${chainId}:${account}`,
+      assetId: `eip155:${chainId}/erc20:${tokenAddress}`,
+      balance: tstBalance.value,
+    },
+  ];
 
-  return mockServer
-    .forGet(
-      /https:\/\/accounts\.api\.cx\.metamask\.io\/v5\/multiaccount\/balances/u,
-    )
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        count: 2,
-        unprocessedNetworks: [],
-        balances: [
-          {
-            accountId: `eip155:${chainId}:${account}`,
-            assetId: `eip155:${chainId}/slip44:60`,
-            balance: '25',
+  return Promise.all([
+    accountsBalancesV5
+      .rule(mockServer)
+      .always()
+      .thenCallback(() => {
+        const balances = rows();
+        return {
+          statusCode: 200,
+          json: {
+            count: balances.length,
+            unprocessedNetworks: [],
+            balances,
           },
-          {
-            accountId: `eip155:${chainId}:${account}`,
-            assetId: `eip155:${chainId}/erc20:${tokenAddress}`,
-            balance: tstBalance.value,
-          },
-        ],
-      },
-    }));
+        };
+      }),
+    mockServer
+      .forGet('https://accounts.api.cx.metamask.io/v6/multiaccount/balances')
+      .always()
+      .thenCallback((request) => ({
+        statusCode: 200,
+        json: v6AccountsApiBalancesJson(request.url, rows()),
+      })),
+  ]);
 }
 
 describe('Add hide token', function () {
@@ -100,27 +116,12 @@ describe('Add hide token', function () {
   const tokenAddress = '0x581c3C1A2A4EBDE2A0Df29B5cf4c116E42945947';
   const chainId = 1337;
   const chainIdHex = toHex(chainId);
-  const rawBalance = '0x186a0'; // 100000 raw = 10 TST (4 decimals)
 
   it('hides the token when clicked', async function () {
     const account = DEFAULT_FIXTURE_ACCOUNT_LOWERCASE;
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [chainIdHex]: true } })
-      .withTokensController({
-        allTokens: {
-          [chainIdHex]: {
-            [account]: [
-              {
-                address: tokenAddress,
-                decimals: 4,
-                image: undefined,
-                isERC721: false,
-                symbol: 'TST',
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
@@ -150,26 +151,6 @@ describe('Add hide token', function () {
         },
       })
       .build();
-    merge(fixture.data, {
-      AccountTrackerController: {
-        accountsByChainId: {
-          [chainIdHex]: {
-            [account]: {
-              balance: '0x15af1d78b58c400000', // 25 ETH
-            },
-          },
-        },
-      },
-      TokenBalancesController: {
-        tokenBalances: {
-          [account]: {
-            [chainIdHex]: {
-              [tokenAddress]: rawBalance,
-            },
-          },
-        },
-      },
-    });
     await withFixtures(
       {
         fixtures: fixture,
@@ -191,32 +172,12 @@ describe('Add hide token', function () {
       },
     );
   });
-
-  // Under unified state (assetsUnifyState), the UI reads token balances from
-  // AssetsController.assetsBalance, but the WebSocket balance update only
-  // reaches TokenBalancesController. Until AssetsController subscribes to
-  // AccountActivityService:balanceUpdated, this test cannot pass.
-  // eslint-disable-next-line mocha/no-skipped-tests -- blocked until unified balance path receives WS updates
-  it.skip('updates token balance when a WebSocket balance update is received', async function () {
+  it('updates token balance when a WebSocket balance update is received', async function () {
     const account = DEFAULT_FIXTURE_ACCOUNT_LOWERCASE;
     const tstBalanceHolder = { value: '10' };
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [chainIdHex]: true } })
-      .withTokensController({
-        allTokens: {
-          [chainIdHex]: {
-            [account]: [
-              {
-                address: tokenAddress,
-                decimals: 4,
-                image: undefined,
-                isERC721: false,
-                symbol: 'TST',
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
@@ -237,17 +198,6 @@ describe('Add hide token', function () {
         },
       })
       .build();
-    merge(fixture.data, {
-      TokenBalancesController: {
-        tokenBalances: {
-          [account]: {
-            [chainIdHex]: {
-              [tokenAddress]: rawBalance,
-            },
-          },
-        },
-      },
-    });
     await withFixtures(
       {
         fixtures: fixture,

@@ -5,6 +5,7 @@ import {
   screen,
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { CaipChainId, Hex } from '@metamask/utils';
@@ -32,9 +33,20 @@ import { getIsSecurityTrustTdpEnabled } from '../../../../selectors/multichain/f
 import {
   getAssetsBySelectedAccountGroup,
   selectAccountGroupBalanceForEmptyState,
+  selectAssetsHaveLoadedForSelectedAccountGroup,
 } from '../../../../selectors/assets';
 import { MUSD_TOKEN_ADDRESS } from '../../musd/constants';
+import { useMoneyTokenListCta } from '../../../../hooks/money/useMoneyTokenListCta';
+import { useHomeReady } from '../../../../pages/home/home-performance';
 import TokenList from './token-list';
+
+jest.mock('../../../../pages/home/home-performance', () => ({
+  useHomeReady: jest.fn(),
+}));
+
+jest.mock('../../../../hooks/money/useMoneyTokenListCta', () => ({
+  useMoneyTokenListCta: jest.fn(),
+}));
 
 jest.mock('../../../../hooks/useAnalytics', () => {
   const mockTrackEvent = jest.fn();
@@ -78,6 +90,7 @@ jest.mock('../token-cell', () => {
 
 jest.mock('../util/sortAssetsWithPriority', () => ({
   sortAssetsWithPriority: jest.fn((assets) => assets),
+  sortTokenAssets: jest.fn((assets) => assets),
 }));
 
 jest.mock('../../../../hooks/useI18nContext', () => ({
@@ -111,6 +124,7 @@ jest.mock('../../../../../shared/lib/selectors/preferences', () => ({
 jest.mock('../../../../selectors/multichain/networks', () => ({
   getAllEnabledNetworksForAllNamespaces: jest.fn(),
   getIsEvmMultichainNetworkSelected: jest.fn(),
+  getSelectedMultichainNetworkChainId: jest.fn(),
   getSelectedMultichainNetworkConfiguration: jest.fn(),
 }));
 
@@ -118,9 +132,14 @@ jest.mock('../../../../selectors/multichain/feature-flags', () => ({
   getIsSecurityTrustTdpEnabled: jest.fn(),
 }));
 
+jest.mock('../../../../selectors/multichain-accounts/account-tree', () => ({
+  getSelectedAccountGroup: jest.fn(() => 'group-a'),
+}));
+
 jest.mock('../../../../selectors/assets', () => ({
   getAssetsBySelectedAccountGroup: jest.fn(),
   selectAccountGroupBalanceForEmptyState: jest.fn(),
+  selectAssetsHaveLoadedForSelectedAccountGroup: jest.fn(),
 }));
 
 jest.mock('#ui/hooks/token-asset/useTokenAssetSecurityResults', () => ({
@@ -151,11 +170,16 @@ const lowValueAssetsLabel = (count: number) =>
 
 const render = () => {
   const store = configureMockStore([thunk])({});
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
 
   return renderComponent(
-    <Provider store={store}>
-      <TokenList onTokenClick={jest.fn()} />
-    </Provider>,
+    <QueryClientProvider client={queryClient}>
+      <Provider store={store}>
+        <TokenList onTokenClick={jest.fn()} />
+      </Provider>
+    </QueryClientProvider>,
   );
 };
 const createAsset = ({
@@ -241,6 +265,133 @@ describe('TokenList', () => {
         typeof getSelectedMultichainNetworkConfiguration
       >);
     jest.mocked(selectAccountGroupBalanceForEmptyState).mockReturnValue(true);
+    jest
+      .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
+      .mockReturnValue(true);
+  });
+
+  it('shows five token row skeletons while assets are loading', () => {
+    jest
+      .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
+      .mockReturnValue(false);
+    jest.mocked(getAssetsBySelectedAccountGroup).mockReturnValue(
+      createAccountGroupAssets([
+        createAsset({
+          symbol: 'ETH',
+          isNative: true,
+          fiatBalance: 0,
+          balance: '0',
+        }),
+        createAsset({
+          symbol: 'mUSD',
+          address: MUSD_TOKEN_ADDRESS,
+          fiatBalance: 0,
+          balance: '0',
+        }),
+      ]),
+    );
+
+    render();
+
+    expect(useHomeReady).toHaveBeenLastCalledWith(false);
+    expect(screen.getAllByTestId('token-list-loading-row')).toHaveLength(5);
+    expect(screen.getByTestId('token-list-loading')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    expect(screen.getByTestId('token-list-loading')).not.toHaveAttribute(
+      'aria-label',
+    );
+    expect(screen.getByText(messages.loading.message)).toHaveClass('sr-only');
+    expect(screen.queryByTestId('token-cell-ETH')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('token-cell-mUSD')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('scam-warning')).not.toBeInTheDocument();
+  });
+
+  it('shows token row skeletons before the first asset load starts', () => {
+    jest
+      .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
+      .mockReturnValue(false);
+    jest.mocked(getAssetsBySelectedAccountGroup).mockReturnValue(
+      createAccountGroupAssets([
+        createAsset({
+          symbol: 'ETH',
+          isNative: true,
+          fiatBalance: 0,
+          balance: '0',
+        }),
+      ]),
+    );
+
+    render();
+
+    expect(screen.getAllByTestId('token-list-loading-row')).toHaveLength(5);
+    expect(screen.queryByTestId('token-cell-ETH')).not.toBeInTheDocument();
+  });
+
+  it('shows a non-zero native token before background loading settles', () => {
+    jest
+      .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
+      .mockReturnValue(false);
+    jest.mocked(getAssetsBySelectedAccountGroup).mockReturnValue(
+      createAccountGroupAssets([
+        createAsset({ symbol: 'POL', isNative: true, fiatBalance: 0.08 }),
+        createAsset({
+          symbol: 'SOL',
+          isNative: true,
+          balance: '0',
+        }),
+      ]),
+    );
+
+    render();
+
+    expect(useHomeReady).toHaveBeenLastCalledWith(true);
+    expect(screen.getByTestId('token-cell-POL')).toBeInTheDocument();
+    expect(screen.getByTestId('token-cell-SOL')).toBeInTheDocument();
+    expect(screen.queryByTestId('token-list-loading')).not.toBeInTheDocument();
+  });
+
+  it('keeps a populated token list visible during background refreshes', () => {
+    jest
+      .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
+      .mockReturnValue(false);
+    jest.mocked(getAssetsBySelectedAccountGroup).mockReturnValue(
+      createAccountGroupAssets([
+        createAsset({ symbol: 'ETH', isNative: true, fiatBalance: 10 }),
+        createAsset({
+          symbol: 'mUSD',
+          address: MUSD_TOKEN_ADDRESS,
+          fiatBalance: 0,
+          balance: '0',
+        }),
+        createAsset({ symbol: 'KickToken', fiatBalance: 1 }),
+      ]),
+    );
+
+    render();
+
+    expect(useHomeReady).toHaveBeenLastCalledWith(true);
+    expect(screen.getByTestId('token-cell-ETH')).toBeInTheDocument();
+    expect(screen.getByTestId('token-cell-mUSD')).toBeInTheDocument();
+    expect(screen.getByTestId('token-cell-KickToken')).toBeInTheDocument();
+    expect(screen.queryByTestId('token-list-loading')).not.toBeInTheDocument();
+  });
+
+  it('resolves the Money CTA once for the displayed tokens in order', () => {
+    jest
+      .mocked(getAssetsBySelectedAccountGroup)
+      .mockReturnValue(
+        createAccountGroupAssets([
+          createAsset({ symbol: 'USDC', fiatBalance: 25 }),
+          createAsset({ symbol: 'DUST', fiatBalance: 0.5 }),
+        ]),
+      );
+
+    render();
+
+    const tokens = jest.mocked(useMoneyTokenListCta).mock.lastCall?.[0];
+    expect(tokens?.map(({ symbol }) => symbol)).toStrictEqual(['USDC']);
   });
 
   it('collapses non-native tokens with fiat balance below one dollar', () => {
@@ -513,11 +664,16 @@ describe('TokenList', () => {
         ]),
       );
 
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     const initialStore = configureMockStore([thunk])({});
     const { rerender } = renderComponent(
-      <Provider store={initialStore}>
-        <TokenList onTokenClick={jest.fn()} />
-      </Provider>,
+      <QueryClientProvider client={queryClient}>
+        <Provider store={initialStore}>
+          <TokenList onTokenClick={jest.fn()} />
+        </Provider>
+      </QueryClientProvider>,
     );
 
     expect(screen.getByTestId('token-cell-USDC')).toBeInTheDocument();
@@ -532,9 +688,11 @@ describe('TokenList', () => {
       );
 
     rerender(
-      <Provider store={configureMockStore([thunk])({ accountSwitch: true })}>
-        <TokenList onTokenClick={jest.fn()} />
-      </Provider>,
+      <QueryClientProvider client={queryClient}>
+        <Provider store={configureMockStore([thunk])({ accountSwitch: true })}>
+          <TokenList onTokenClick={jest.fn()} />
+        </Provider>
+      </QueryClientProvider>,
     );
 
     expect(screen.getByTestId('token-cell-DAI')).toBeInTheDocument();
@@ -578,7 +736,7 @@ describe('TokenList', () => {
 
     expect(useTokenAssetSecurityResults).toHaveBeenCalledWith({
       assetIds: [
-        'eip155:1/erc20:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+        'eip155:1/erc20:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
         'eip155:1/slip44:60',
       ],
     });
@@ -610,7 +768,7 @@ describe('TokenList', () => {
     render();
 
     expect(useTokenAssetSecurityResults).toHaveBeenCalledWith({
-      assetIds: ['eip155:1/erc20:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'],
+      assetIds: ['eip155:1/erc20:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'],
     });
   });
 });

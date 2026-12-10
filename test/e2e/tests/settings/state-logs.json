@@ -7,7 +7,9 @@
     "stage": "string",
     "warning": "null"
   },
-  "activeTab": {},
+  "activeTab": {
+    "id": "number"
+  },
   "appState": {
     "accountDetail": {
       "privateKey": "string"
@@ -61,6 +63,7 @@
     "newTokensImportedError": "string",
     "nextNonce": "null",
     "onboardedInThisUISession": "boolean",
+    "onboardingRedirect": "null",
     "openMetaMaskTabs": {},
     "pendingTokens": {},
     "qrCodeData": "null",
@@ -69,8 +72,6 @@
     "sendInputCurrencySwitched": "boolean",
     "showBasicFunctionalityModal": "boolean",
     "showClaimSubmitToast": "null",
-    "showDataDeletionErrorModal": "boolean",
-    "showDeleteMetaMetricsDataModal": "boolean",
     "showInfuraSwitchToast": "boolean",
     "showIpfsModalOpen": "boolean",
     "showKeyringRemovalSnapModal": "boolean",
@@ -160,13 +161,6 @@
       "*": "array"
     },
     "accountState": "null",
-    "accountsByChainId": {
-      "*": {
-        "*": {
-          "balance": "string"
-        }
-      }
-    },
     "accountTree": {
       "wallets": {
         "entropy:01K98E0QDS4HYMTRJ5WHZ73ZWJ": {
@@ -196,7 +190,8 @@
                 "d5e45e4a-3b04-4a09-a5e1-39762e5c6be4",
                 "<solana-account-1>",
                 "<bitcoin-account-1>",
-                "<tron-account-1>"
+                "<tron-account-1>",
+                "<stellar-account-1>"
               ]
             }
           }
@@ -223,12 +218,9 @@
     },
     "allDeFiPositionsCount": {},
     "allDeFiPositionsV2": {},
-    "allDetectedTokens": {},
     "allIgnoredAssets": {},
-    "allIgnoredTokens": {},
     "allNftContracts": {},
     "allNfts": {},
-    "allTokens": {},
     "analyticsId": "string",
     "announcements": {},
     "appActiveTab": {
@@ -244,10 +236,17 @@
     "approvalFlows": [],
     "assetExchangeRates": {},
     "assetPreferences": {},
+    "assetsBackgroundLoadingStatus": {
+      "*": "string"
+    },
     "assetsBalance": {
       "*": {
         "*": {
-          "amount": "string"
+          "amount": "string",
+          "metadata": {
+            "minimumReserveBalance": "string",
+            "spendableBalance": "string"
+          }
         }
       }
     },
@@ -260,6 +259,9 @@
         "aggregators": [],
         "image": "string"
       }
+    },
+    "assetsLoadingStatus": {
+      "*": "string"
     },
     "assetsMetadata": {
       "*": {
@@ -285,19 +287,21 @@
         "marketCap": "number",
         "totalVolume": "number",
         "dilutedMarketCap": "number",
+        "allTimeHigh": "number",
+        "allTimeLow": "number",
+        "circulatingSupply": "number",
         "pricePercentChange1d": "number",
+        "pricePercentChange1h": "number",
+        "pricePercentChange7d": "number",
+        "pricePercentChange14d": "number",
+        "pricePercentChange30d": "number",
+        "pricePercentChange200d": "number",
+        "pricePercentChange1y": "number",
         "lastUpdated": "number"
       }
     },
+    "autorampTransactionRecords": {},
     "autoramps": [],
-    "balances": {
-      "*": {
-        "*": {
-          "unit": "string",
-          "amount": "string"
-        }
-      }
-    },
     "batchSellTrades": "null",
     "batchSellTradesLoadingStatus": "null",
     "batchTransactionCounts": {},
@@ -317,35 +321,16 @@
     "consentDecisionMade": "boolean",
     "hasSeenOnboardingCompletionPage": "boolean",
     "configs": {
-      "networks": "object"
+      "networks": "object",
+      "eventsConfig": {
+        "events": {},
+        "schemaVersion": "string",
+        "timestamp": "number",
+        "version": "string"
+      }
     },
     "connectedStatusPopoverHasBeenShown": "boolean",
     "connectivityStatus": "string",
-    "conversionRates": {
-      "*": {
-        "currency": "string",
-        "rate": "string",
-        "conversionTime": "number",
-        "expirationTime": "number",
-        "marketData": {
-          "fungible": "boolean",
-          "allTimeHigh": "string",
-          "allTimeLow": "string",
-          "circulatingSupply": "string",
-          "marketCap": "string",
-          "totalVolume": "string",
-          "pricePercentChange": {
-            "PT1H": "number",
-            "P1D": "number",
-            "P7D": "number",
-            "P14D": "number",
-            "P30D": "number",
-            "P200D": "number",
-            "P1Y": "number"
-          }
-        }
-      }
-    },
     "country": "string",
     "coverageResults": {},
     "countries": {
@@ -358,13 +343,10 @@
     "cryptocurrencies": ["string"],
     "currencyRates": {
       "*": {
-        "conversionDate": "null",
-        "conversionRate": "number",
-        "usdConversionRate": "null"
+        "conversionRate": "null"
       }
     },
     "currentAppVersion": "string",
-    "currentCurrency": "string",
     "currentExtensionPopupId": "number",
     "dappSwapComparisonData": {},
     "currentLocale": "string",
@@ -381,11 +363,14 @@
     },
     "databaseUnavailable": "boolean",
     "defaultHomeActiveTabName": "null",
+    "defaultMoneyAccountId": "null",
+    "defaultProvider": "string",
     "depositInProgress": "boolean",
     "depositRequests": [],
     "dismissSeedBackUpReminder": "boolean",
     "domains": {},
     "drafts": [],
+    "effectiveProvider": "null",
     "enabledNetworkMap": {
       "bip122": {
         "bip122:000000000019d6689c085ae165831e93": "boolean",
@@ -405,6 +390,7 @@
         "0x2105": "boolean",
         "0xa4b1": "boolean",
         "0x38": "boolean",
+        "0x531": "boolean",
         "0xa": "boolean",
         "0x89": "boolean"
       },
@@ -423,6 +409,7 @@
         "tron:2494104990": "boolean"
       }
     },
+    "enrolledCredentials": [],
     "nativeAssetIdentifiers": {
       "eip155:1": "string",
       "eip155:11155111": "string",
@@ -440,6 +427,14 @@
     "error": "null",
     "estimatedGasFeeTimeBounds": {},
     "etag": "null",
+    "eventsConfigEtag": "null",
+    "excludedRegions": "null",
+    "eventsConfig": {
+      "events": {},
+      "schemaVersion": "string",
+      "timestamp": "number",
+      "version": "string"
+    },
     "events": {
       "cronjob-npm:@metamask/tron-wallet-snap-0": {
         "date": "string",
@@ -521,6 +516,9 @@
     "gasFeeEstimatesByChainId": {},
     "grantedPermissions": [],
     "lastSyncedTimestamp": "number",
+    "hasExplicitDefaultProviderSelection": "boolean",
+    "hasExplicitProviderSelection": "boolean",
+    "hasMigratedToMultiProvider": "boolean",
     "hasPlacedFirstOrder": {
       "testnet": "boolean",
       "mainnet": "boolean"
@@ -530,7 +528,6 @@
     "hasShownMultichainAccountsIntroModal": "boolean",
     "hiddenAccountList": [],
     "hip3ConfigVersion": "number",
-    "historicalPrices": {},
     "ignoredNfts": [],
     "initializationAttempts": "number",
     "initializationError": "null",
@@ -651,6 +648,33 @@
             },
             "lastSelected": "number"
           }
+        },
+        "<stellar-account-1>": {
+          "type": "string",
+          "scopes": ["string"],
+          "id": "string",
+          "address": "string",
+          "options": {
+            "exportable": "boolean",
+            "entropy": {
+              "type": "string",
+              "id": "string",
+              "derivationPath": "string",
+              "groupIndex": "number"
+            }
+          },
+          "methods": ["string"],
+          "metadata": {
+            "name": "string",
+            "importTime": "number",
+            "keyring": {
+              "type": "string"
+            },
+            "snap": {
+              "id": "string"
+            },
+            "lastSelected": "number"
+          }
         }
       },
       "selectedAccount": "string"
@@ -722,9 +746,7 @@
     "lastWithdrawResult": "null",
     "manageInstitutionalWallets": "boolean",
     "marketingConsentDecisionMade": "boolean",
-    "marketData": {
-      "*": {}
-    },
+    "marketingConsentSyncPending": "boolean",
     "marketFilterPreferences": {
       "optionId": "string",
       "direction": "string"
@@ -738,6 +760,7 @@
     "migrationVersion": "number",
     "minimumBalanceForRentExemptionInLamports": "string",
     "mode": "string",
+    "moneyAccountWalletRegistrations": [],
     "moneyAccounts": {},
     "multichainNetworkConfigurationsByChainId": {
       "bip122:000000000019d6689c085ae165831e93": {
@@ -821,6 +844,8 @@
     },
     "musdConversionEducationSeen": "boolean",
     "perpsTabBadgeSeen": "boolean",
+    "moneyEarnBannerDismissedTokenKeys": [],
+    "moneyFtueSeen": "boolean",
     "musdConversionDismissedCtaKeys": [],
     "names": {
       "ethereumAddress": {}
@@ -870,11 +895,13 @@
     "nonEvmTransactions": {
       "<solana-account-1>": {},
       "<bitcoin-account-1>": {},
-      "<tron-account-1>": {}
+      "<tron-account-1>": {},
+      "<stellar-account-1>": {}
     },
     "nonRPCGasFeeApisDisabled": "boolean",
     "notificationGasPollTokens": [],
     "onboardingDate": "null",
+    "onboardingJourneyEnded": "boolean",
     "onboardingTabs": {},
     "openSeaEnabled": "boolean",
     "optedIn": "boolean",
@@ -893,6 +920,7 @@
     "outdatedBrowserWarningLastShown": "null",
     "overrideContentSecurityPolicyHeader": "boolean",
     "passkeyAutoUnlockSuppressed": "boolean",
+    "lastShownPrfMigrationReminderAt": "null",
     "paymentMethods": {
       "data": [],
       "error": "null",
@@ -927,11 +955,13 @@
       "defaultAddressScope": "string",
       "dismissSmartAccountSuggestionEnabled": "boolean",
       "featureNotificationsEnabled": "boolean",
+      "hasLinkedSocialLoginProfile": "boolean",
       "hideZeroBalanceTokens": "boolean",
       "isBasicFunctionalityConsolidatedEnabled": "boolean",
       "basicFunctionalityMigrationNotification": "null",
       "basicFunctionalityMigrationNotificationDismissed": "boolean",
       "privacyMode": "boolean",
+      "shouldShowSupportConsent": "boolean",
       "showDefaultAddress": "boolean",
       "showConfirmationAdvancedDetails": "boolean",
       "showExtensionInFullSizeView": "boolean",
@@ -943,6 +973,10 @@
       "skipDeepLinkInterstitial": "boolean",
       "smartTransactionsMigrationApplied": "boolean",
       "smartTransactionsOptInStatus": "boolean",
+      "supportDataSharingPreference": "null",
+      "tdpChartType": "number",
+      "tdpChartInterval": "string",
+      "tdpChartIndicators": "array",
       "tokenNetworkFilter": {
         "0x539": "boolean"
       },
@@ -970,6 +1004,7 @@
       "ordersSortField": "string",
       "ordersSortDirection": "string"
     },
+    "profileMetricsSyncStatus": "string",
     "proofBackfillEnqueued": "boolean",
     "providerAutoSelected": "boolean",
     "providers": {
@@ -1061,7 +1096,13 @@
         "subscriptionId": "null"
       }
     },
-    "rewardsActiveAccount": "null",
+    "rewardsActiveAccount": {
+      "account": "string",
+      "lastFreshOptInStatusCheck": "number",
+      "lastPerpsDiscountRateFetched": "null",
+      "perpsFeeDiscount": "null",
+      "subscriptionId": "null"
+    },
     "rewardsPointsEstimateHistory": [],
     "rewardsSeasons": {},
     "rewardsSeasonStatuses": {},
@@ -1133,7 +1174,6 @@
       }
     },
     "status": "string",
-    "storageMetadata": [],
     "subjectMetadata": {
       "npm:@metamask/bitcoin-wallet-snap": {
         "extensionId": "null",
@@ -1226,7 +1266,6 @@
     "throttledOrigins": {},
     "timeoutMinutes": "number",
     "timezone": "string",
-    "tokenBalances": {},
     "tokenScanCache": {},
     "tokens": {
       "data": "null",
@@ -1236,7 +1275,6 @@
       "selected": "null"
     },
     "tokenSecurityTypeDestination": "null",
-    "tokensChainsCache": {},
     "tokenWarnings": [],
     "tradeConfigurations": {
       "testnet": {},
@@ -1269,14 +1307,15 @@
     "useMultiAccountBalanceChecker": "boolean",
     "useNftDetection": "boolean",
     "usePhishDetect": "boolean",
-    "userOperations": {},
     "userRegion": "null",
+    "userSelectedProviderId": "null",
+    "vbaAutorampListFetchedAt": "null",
+    "vbaCustomerAbilities": "null",
     "walletComplianceStatusMap": {},
     "useSafeChainsListValidation": "boolean",
     "useTokenDetection": "boolean",
     "useTransactionSimulations": "boolean",
-    "version": "null",
-    "versionInfo": [],
+    "version": "string",
     "visibleCandleCount": "number",
     "watchEthereumAccountEnabled": "boolean",
     "watchlistMarkets": {
@@ -1296,6 +1335,13 @@
   "moneyBalance": {
     "lastKnownBalance": "null"
   },
+  "moneyFtue": {
+    "acknowledged": "boolean",
+    "isOpen": "boolean",
+    "origin": "null",
+    "pendingDeposit": "null",
+    "source": "null"
+  },
   "perpsTutorial": {
     "tutorialModalOpen": "boolean",
     "activeStep": "string",
@@ -1307,7 +1353,6 @@
   },
   "rewards": {
     "rewardsModalOpen": "boolean",
-    "onboardingReferralCode": "string",
     "geoLocation": "null",
     "optinAllowedForGeo": "null",
     "optinAllowedForGeoLoading": "boolean",
@@ -1327,35 +1372,16 @@
       "title": "string"
     }
   },
+  "rewardsMoney": {
+    "pendingReferralCode": "null",
+    "referralMe": "null",
+    "referralMeSettled": "boolean"
+  },
+  "sendMaxValue": {
+    "maxValueMode": {}
+  },
   "smartAccounts": {
     "toggleStates": {}
-  },
-  "swaps": {
-    "aggregatorMetadata": "null",
-    "approveTxId": "null",
-    "balanceError": "boolean",
-    "currentSmartTransactionsError": "string",
-    "customGas": {
-      "fallBackPrice": "null",
-      "limit": "null",
-      "loading": "string",
-      "price": "null",
-      "priceEstimates": {}
-    },
-    "fetchingQuotes": "boolean",
-    "fromToken": "null",
-    "fromTokenError": "null",
-    "fromTokenInputValue": "string",
-    "isFeatureFlagLoaded": "boolean",
-    "latestAddedTokenTo": "string",
-    "maxSlippage": "number",
-    "quotesFetchStartTime": "null",
-    "reviewSwapClickedTimestamp": "null",
-    "swapsSTXLoading": "boolean",
-    "topAssets": {},
-    "toToken": "null",
-    "tradeTxId": "null",
-    "transactionSettingsOpened": "boolean"
   },
   "unconnectedAccount": {
     "state": "string"

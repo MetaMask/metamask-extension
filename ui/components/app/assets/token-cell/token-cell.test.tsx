@@ -23,6 +23,7 @@ import {
   getMultichainIsEvm,
 } from '../../../../selectors/multichain';
 import { getProviderConfig } from '../../../../../shared/lib/selectors/networks';
+import { selectAssetsHaveLoadedForSelectedAccountGroup } from '../../../../selectors/assets';
 
 import { getIntlLocale } from '../../../../ducks/locale/locale';
 import { TokenWithFiatAmount } from '../types';
@@ -65,6 +66,10 @@ jest.mock('react-router-dom', () => {
 
 jest.mock('../../musd', () => ({
   MusdConvertLink: () => <div data-testid="musd-convert-link-mock" />,
+}));
+
+jest.mock('../../money/money-token-list-cta', () => ({
+  MoneyTokenListCta: () => <div data-testid="money-token-list-cta-mock" />,
 }));
 
 describe('Token Cell', () => {
@@ -174,6 +179,7 @@ describe('Token Cell', () => {
     rpcPrefs: { blockExplorerUrl: 'https://etherscan.io' },
   });
   let mockAnyEnabledNetworksAreAvailable = true;
+  let mockAssetsHaveLoaded = true;
   const useSelectorMock = useSelector;
   (useSelectorMock as jest.Mock).mockImplementation((selector) => {
     if (selector === getPreferences) {
@@ -209,6 +215,9 @@ describe('Token Cell', () => {
     if (selector === selectAnyEnabledNetworksAreAvailable) {
       return mockAnyEnabledNetworksAreAvailable;
     }
+    if (selector === selectAssetsHaveLoadedForSelectedAccountGroup) {
+      return mockAssetsHaveLoaded;
+    }
     if (selector === getEnabledNetworksByNamespace) {
       return {
         '0x1': true,
@@ -240,6 +249,7 @@ describe('Token Cell', () => {
 
   beforeEach(() => {
     mockAnyEnabledNetworksAreAvailable = true;
+    mockAssetsHaveLoaded = true;
   });
 
   it('calls onClick when clicked', () => {
@@ -311,12 +321,11 @@ describe('Token Cell', () => {
     expect(amountElement.textContent).not.toContain('11,811,649');
   });
 
-  it('shows a skeleton for native token percentage while fiat is loading', () => {
-    mockAnyEnabledNetworksAreAvailable = false;
+  it('shows skeletons for unresolved fiat values while assets are loading', () => {
+    mockAssetsHaveLoaded = false;
 
-    const nativeTokenWithoutFiatAmount = {
+    const tokenWithoutFiatAmount = {
       ...propToken,
-      isNative: true,
       tokenFiatAmount: undefined,
     };
 
@@ -324,7 +333,7 @@ describe('Token Cell', () => {
       <TokenCell
         {...({
           ...props,
-          token: nativeTokenWithoutFiatAmount,
+          token: tokenWithoutFiatAmount,
         } as TokenCellProps)}
       />,
       mockStore,
@@ -332,6 +341,9 @@ describe('Token Cell', () => {
 
     expect(
       getByTestId('multichain-token-list-item-percentage-skeleton'),
+    ).toBeInTheDocument();
+    expect(
+      getByTestId('multichain-token-list-item-secondary-value-skeleton'),
     ).toBeInTheDocument();
   });
 
@@ -373,6 +385,98 @@ describe('Token Cell', () => {
       );
 
       expect(queryByTestId('musd-convert-link-mock')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('moneyCta', () => {
+    const createMoneyCta = (shouldShow: boolean) => ({
+      label: 'Get 6% APY',
+      isDisabled: false,
+      isLoading: false,
+      shouldShow: jest.fn().mockReturnValue(shouldShow),
+      onClick: jest.fn(),
+    });
+
+    it('shows the Money CTA instead of the percent change when the token is eligible', () => {
+      const moneyCta = createMoneyCta(true);
+
+      const { queryByTestId } = renderWithProvider(
+        <TokenCell {...(props as TokenCellProps)} moneyCta={moneyCta} />,
+        mockStore,
+      );
+
+      expect(moneyCta.shouldShow).toHaveBeenCalledWith(props.token);
+      expect(queryByTestId('money-token-list-cta-mock')).toBeInTheDocument();
+      expect(
+        queryByTestId(/^token-increase-decrease-percentage/u),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not show the Money CTA when the token is not eligible', () => {
+      const { queryByTestId } = renderWithProvider(
+        <TokenCell
+          {...(props as TokenCellProps)}
+          moneyCta={createMoneyCta(false)}
+        />,
+        mockStore,
+      );
+
+      expect(
+        queryByTestId('money-token-list-cta-mock'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows the Money CTA over the mUSD convert CTA when both are eligible', () => {
+      mockShouldShowTokenListItemCta.mockReturnValue(true);
+
+      const { queryByTestId } = renderWithProvider(
+        <TokenCell
+          {...(props as TokenCellProps)}
+          musd={TOKEN_LIST_CELL_MUSD_OPTIONS}
+          moneyCta={createMoneyCta(true)}
+        />,
+        mockStore,
+      );
+
+      expect(queryByTestId('money-token-list-cta-mock')).toBeInTheDocument();
+      expect(queryByTestId('musd-convert-link-mock')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('priceChangeOverride', () => {
+    it('replaces the percent change', () => {
+      const { queryByTestId } = renderWithProvider(
+        <TokenCell
+          {...(props as TokenCellProps)}
+          priceChangeOverride={<div data-testid="price-change-override" />}
+        />,
+        mockStore,
+      );
+
+      expect(queryByTestId('price-change-override')).toBeInTheDocument();
+      expect(
+        queryByTestId(/^token-increase-decrease-percentage/u),
+      ).not.toBeInTheDocument();
+    });
+
+    it('yields to an eligible Money CTA', () => {
+      const { queryByTestId } = renderWithProvider(
+        <TokenCell
+          {...(props as TokenCellProps)}
+          moneyCta={{
+            label: 'Get 6% APY',
+            isDisabled: false,
+            isLoading: false,
+            shouldShow: jest.fn().mockReturnValue(true),
+            onClick: jest.fn(),
+          }}
+          priceChangeOverride={<div data-testid="price-change-override" />}
+        />,
+        mockStore,
+      );
+
+      expect(queryByTestId('money-token-list-cta-mock')).toBeInTheDocument();
+      expect(queryByTestId('price-change-override')).not.toBeInTheDocument();
     });
   });
 

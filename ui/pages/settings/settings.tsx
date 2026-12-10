@@ -71,8 +71,9 @@ import { SettingsRoot, SettingsSearchResults } from './shared';
 import { useSettingsSearch, MIN_SEARCH_LENGTH } from './useSettingsSearch';
 import { useSettingsI18n } from './useSettingsI18n';
 
-const FIRST_TAB_PATH = SETTINGS_TABS[0]?.path;
-const FirstTabComponent = SETTINGS_TABS[0]?.component;
+const firstTab = SETTINGS_TABS.find((tab) => tab.index) ?? SETTINGS_TABS[0];
+const FIRST_TAB_PATH = firstTab?.path;
+const FirstTabComponent = firstTab?.component;
 const SIDEPANEL_COMPACT_SETTINGS_MAX_WIDTH = 575;
 
 const normalizeSettingsPath = (path: string) =>
@@ -193,7 +194,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   );
   if (!hasHandledShieldEntryQuery && shouldShowShieldEntryFromQuery) {
     setHasHandledShieldEntryQuery(true);
-    if (!hasSubscribedToShield) {
+    if (shouldInterceptShieldTab) {
       setShowShieldEntryModal(true);
     }
   }
@@ -265,25 +266,32 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     [snapsMetadata],
   );
 
+  const visibleTabs = useMemo(
+    () =>
+      isShieldFeatureEnabled || hasSubscribedToShield
+        ? SETTINGS_TABS
+        : SETTINGS_TABS.filter(({ path }) => path !== TRANSACTION_SHIELD_ROUTE),
+    [isShieldFeatureEnabled, hasSubscribedToShield],
+  );
   const itemTabs = useMemo(
     () =>
-      SETTINGS_TABS.map((item) => ({
+      visibleTabs.map((item) => ({
         key: item.path,
         content: t(item.labelKey),
         iconName: item.iconName,
       })),
-    [t],
+    [t, visibleTabs],
   );
   const groupedItemTabs = useMemo(() => {
     const sections = SETTINGS_ROOT_SECTIONS.map(({ titleKeys, paths }) => {
-      const items = SETTINGS_TABS.filter((item) =>
-        paths.includes(item.path),
-      ).map((item) => ({
-        key: item.path,
-        content: t(item.labelKey),
-        iconName: item.iconName,
-        dataTestId: `settings-tab-item-${item.id}`,
-      }));
+      const items = visibleTabs
+        .filter((item) => paths.includes(item.path))
+        .map((item) => ({
+          key: item.path,
+          content: t(item.labelKey),
+          iconName: item.iconName,
+          dataTestId: `settings-tab-item-${item.id}`,
+        }));
 
       return {
         key: titleKeys.join('-'),
@@ -306,7 +314,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     }
 
     return sections;
-  }, [t, settingsPageSnapIds, snapNameGetter]);
+  }, [t, settingsPageSnapIds, snapNameGetter, visibleTabs]);
 
   const handleCloseSearch = () => {
     setIsSearchOpen(false);
@@ -335,7 +343,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   } else if (showRootLandingPage) {
     mainContent = (
       <Box className="flex-1 overflow-y-auto">
-        <SettingsRoot onBeforeNavigate={handleTabClick} />
+        <SettingsRoot tabs={visibleTabs} onBeforeNavigate={handleTabClick} />
       </Box>
     );
   } else {
@@ -453,15 +461,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
               })}
             </Box>
           )}
-          <Suspense fallback={null}>
-            {isOnSettingsRoot &&
-            !usesCompactSettingsLayout &&
-            FirstTabComponent ? (
-              <FirstTabComponent />
-            ) : (
-              children
-            )}
-          </Suspense>
+          <Suspense fallback={null}>{children}</Suspense>
         </Box>
       </Box>
     );
@@ -507,32 +507,36 @@ const Settings = () => {
   return (
     <RouterRoutes>
       {SETTINGS_RENDERABLE_ROUTES.map(
-        ({ path, component: Component, messengerCapabilities }) => {
+        ({ path, component: Component, messengerCapabilities, index }) => {
           const component = <Component />;
+          const element = (
+            <SettingsLayout>
+              {messengerCapabilities ? (
+                <RouteMessengerProvider
+                  // Remount when the settings sub-route changes. Sibling
+                  // routes share this component type, so without a key
+                  // React reuses the instance and keeps the previous
+                  // route's messenger capabilities.
+                  key={path}
+                  path={path}
+                  capabilities={messengerCapabilities}
+                >
+                  {component}
+                </RouteMessengerProvider>
+              ) : (
+                component
+              )}
+            </SettingsLayout>
+          );
+
           return (
-            <Route
-              key={path}
-              path={toRelativeRoutePath(path, SETTINGS_ROUTE)}
-              element={
-                <SettingsLayout>
-                  {messengerCapabilities ? (
-                    <RouteMessengerProvider
-                      // Remount when the settings sub-route changes. Sibling
-                      // routes share this component type, so without a key
-                      // React reuses the instance and keeps the previous
-                      // route's messenger capabilities.
-                      key={path}
-                      path={path}
-                      capabilities={messengerCapabilities}
-                    >
-                      {component}
-                    </RouteMessengerProvider>
-                  ) : (
-                    component
-                  )}
-                </SettingsLayout>
-              }
-            />
+            <Fragment key={path}>
+              {index && <Route index element={element} />}
+              <Route
+                path={toRelativeRoutePath(path, SETTINGS_ROUTE)}
+                element={element}
+              />
+            </Fragment>
           );
         },
       )}

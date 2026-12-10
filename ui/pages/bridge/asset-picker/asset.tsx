@@ -24,6 +24,8 @@ import {
   BRIDGE_CHAIN_ID_TO_NETWORK_IMAGE_MAP,
   NETWORK_TO_SHORT_NETWORK_NAME_MAP,
 } from '../../../../shared/constants/bridge';
+import { getChainIdToNetworkImageUrlMap } from '../../../selectors/config-registry/config-registry';
+import { getNetworkImageUrl } from '../../../../shared/lib/network.utils';
 import {
   AlignItems,
   BackgroundColor,
@@ -31,12 +33,11 @@ import {
   BorderRadius,
 } from '../../../helpers/constants/design-system';
 import { useBridgeNavigation } from '../../../hooks/bridge/useBridgeNavigation';
-import { ACCOUNT_TYPE_LABELS } from '../../../components/app/assets/constants';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { Column, Row } from '../layout';
 import { formatCurrencyAmount, formatTokenAmount } from '../utils/quote';
 import { useRWAToken } from '../hooks/useRWAToken';
-import { AssetBanner } from './asset-banner';
+import { AssetSecurityBadge } from './asset-security-badge';
 
 export const BridgeAsset = React.forwardRef(
   <Element extends React.ElementType = typeof Row>(
@@ -55,6 +56,7 @@ export const BridgeAsset = React.forwardRef(
     ref?: PolymorphicRef<Element>,
   ) => {
     const currency = useSelector(getCurrentCurrency);
+    const networkImageUrls = useSelector(getChainIdToNetworkImageUrlMap);
     const locale = useSelector(getIntlLocale);
     const t = useI18nContext();
     const { navigateToAssetPage } = useBridgeNavigation();
@@ -73,7 +75,13 @@ export const BridgeAsset = React.forwardRef(
         backgroundColor={
           selected ? BackgroundColor.primaryMuted : BackgroundColor.transparent
         }
-        className={`cursor-pointer bridge-asset${selected ? '--selected' : ''}`}
+        // `:has(...)` keeps the row background unchanged while the info icon
+        // is hovered, matching the previous `.bridge-asset` SCSS rule.
+        className={
+          selected
+            ? 'cursor-pointer'
+            : 'cursor-pointer [&:hover:not(:has(.bridge-asset-info-icon:hover))]:bg-default-hover'
+        }
         height={BlockSize.Max}
         width={BlockSize.Full}
         data-testid={`bridge-asset--${asset.assetId}`}
@@ -101,6 +109,7 @@ export const BridgeAsset = React.forwardRef(
                 ]
               }
               src={
+                getNetworkImageUrl(asset.chainId, networkImageUrls) ??
                 BRIDGE_CHAIN_ID_TO_NETWORK_IMAGE_MAP[
                   formatChainIdToCaip(asset.chainId)
                 ]
@@ -123,14 +132,11 @@ export const BridgeAsset = React.forwardRef(
           style={{ overflow: 'hidden', marginLeft: 8 }}
         >
           <Row alignItems={AlignItems.flexStart} gap={4}>
-            <Row gap={2}>
+            <Row gap={1}>
               <Text ellipsis data-testid="bridge-asset-symbol">
                 {asset.symbol}
               </Text>
-              <AssetBanner asset={asset} />
-              {asset.accountType && ACCOUNT_TYPE_LABELS[asset.accountType] && (
-                <Tag label={ACCOUNT_TYPE_LABELS[asset.accountType]} />
-              )}
+              <AssetSecurityBadge asset={asset} />
               {tokenIsStock && (
                 <StockBadge isMarketClosed={!isTokenTradingOpen(asset)} />
               )}

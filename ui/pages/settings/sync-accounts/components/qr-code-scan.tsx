@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import qrCode from 'qrcode-generator';
+import React, { useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   Box,
   Text,
@@ -10,101 +10,66 @@ import {
   BoxAlignItems,
   BoxJustifyContent,
   TextButton,
+  Skeleton,
+  Button,
+  ButtonSize,
 } from '@metamask/design-system-react';
 import { useSelector } from 'react-redux';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import { Skeleton } from '../../../../components/component-library/skeleton';
-import { selectQrSyncQrPayload } from '../../../../selectors/qr-sync/qr-sync';
-import { QR_SYNC_TIMEOUT_MS } from '../../../../../shared/constants/qr-sync';
+import {
+  selectQrSyncError,
+  selectQrSyncQrPayload,
+} from '../../../../selectors/qr-sync/qr-sync';
+import { ENVIRONMENT } from '../../../../../shared/constants/build';
+import { QrSyncErrorCodes } from '../../../../../shared/constants/qr-sync';
+import { useAutoRefreshExpiredQr } from '../hooks/use-auto-refresh-expired-qr';
 
-const MWP_SESSION_REQUEST_EXPIRY_SECONDS =
-  QR_SYNC_TIMEOUT_MS.MWP_SESSION_TIMEOUT / 1000;
-
-/** Minimal type for qrcode-generator instance (no @types package) */
-type QRCodeInstance = {
-  addData: (data: string) => void;
-  make: () => void;
-  createDataURL: (cellSize?: number, margin?: number) => string;
-};
-
-const QR_CODE_CELL_SIZE = 5;
-const QR_CODE_MARGIN = 16;
-const QR_CODE_SIZE = 340;
+const QR_CODE_SIZE = 184;
+const QR_CODE_INNER_SIZE = 152;
 
 type QrCodeScanProps = {
+  /** Starts a new session so the user can get a fresh QR code. */
   onRestart: () => void;
+  /**
+   * Creates a session without cancelling the current one. Used to replace an
+   * expired QR code automatically; the controller has already ended the
+   * expired session, so surfaces that share it cannot cancel each other's new
+   * session.
+   */
+  onRefreshExpired: () => void;
 };
 
-const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
+const QrCodeScan = ({ onRestart, onRefreshExpired }: QrCodeScanProps) => {
   const t = useI18nContext();
   const qrPayload = useSelector(selectQrSyncQrPayload);
+  const qrSyncError = useSelector(selectQrSyncError);
+  const isExpired = qrSyncError?.code === QrSyncErrorCodes.QR_EXPIRED;
+  // An expired code is replaced quietly: the skeleton shows while the new one
+  // is created. Only when automatic refresh gave up do we show the expired
+  // state with a manual "get new code" button.
+  const { hasGivenUp, resetAutomaticRefreshes } = useAutoRefreshExpiredQr({
+    isExpired,
+    onRefresh: onRefreshExpired,
+  });
+  const showExpiredState = isExpired && hasGivenUp;
+  // A manual request gets the full automatic refresh budget back.
+  const handleGetNewCode = () => {
+    resetAutomaticRefreshes();
+    onRestart();
+  };
+  // The controller clears the payload when the QR code expires. In the expired
+  // state keep showing the last one (dimmed) so the screen doesn't collapse to
+  // a skeleton.
   const [lastQrPayload, setLastQrPayload] = useState<string | null>(null);
-
   if (qrPayload && qrPayload !== lastQrPayload) {
     setLastQrPayload(qrPayload);
   }
-
-  const displayedPayload = qrPayload ?? lastQrPayload;
-  const qrDataUrl = useMemo(() => {
-    if (!displayedPayload) {
-      return null;
-    }
-    const qrImage = qrCode(0, 'M') as QRCodeInstance;
-    qrImage.addData(displayedPayload);
-    qrImage.make();
-    return qrImage.createDataURL(QR_CODE_CELL_SIZE, QR_CODE_MARGIN);
-  }, [displayedPayload]);
-  const [secondsLeft, setSecondsLeft] = useState(
-    () => MWP_SESSION_REQUEST_EXPIRY_SECONDS,
-  );
-  const isExpired = secondsLeft <= 0;
-  const shouldDimQr = isExpired;
-
-  useEffect(() => {
-    if (shouldDimQr) {
-      return undefined;
-    }
-
-    const intervalId = setInterval(() => {
-      setSecondsLeft((prev) => Math.max(prev - 1, 0));
-    }, 1000);
-
-    return () => clearInterval(intervalId);
-  }, [shouldDimQr]);
-
-  const handleReset = useCallback(() => {
-    setSecondsLeft(MWP_SESSION_REQUEST_EXPIRY_SECONDS);
-    onRestart();
-  }, [onRestart]);
-
-  const renderResetBlock = (message: string) => (
-    <Box
-      flexDirection={BoxFlexDirection.Column}
-      alignItems={BoxAlignItems.Center}
-      gap={1}
-    >
-      <Text variant={TextVariant.BodyMd} color={TextColor.ErrorDefault}>
-        {message}
-      </Text>
-      <TextButton
-        data-testid="qr-sync-generate-new-qr-code"
-        onClick={handleReset}
-      >
-        {t('generateNewQrCode')}
-      </TextButton>
-    </Box>
-  );
-
-  let statusContent;
-  if (isExpired) {
-    statusContent = renderResetBlock(t('qrCodeExpired'));
-  } else {
-    statusContent = (
-      <Text variant={TextVariant.BodyMd} color={TextColor.TextAlternative}>
-        {t('qrCodeExpiresIn', [secondsLeft])}
-      </Text>
-    );
-  }
+  const displayedPayload =
+    qrPayload ?? (showExpiredState ? lastQrPayload : null);
+  const [isPayloadVisible, setIsPayloadVisible] = useState(false);
+  const canRevealQrPayload =
+    process.env.METAMASK_ENVIRONMENT === ENVIRONMENT.DEVELOPMENT ||
+    process.env.METAMASK_ENVIRONMENT === ENVIRONMENT.TESTING;
 
   return (
     <Box flexDirection={BoxFlexDirection.Column} gap={4} className="flex-1">
@@ -113,7 +78,7 @@ const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
         color={TextColor.TextDefault}
         fontWeight={FontWeight.Bold}
       >
-        {t('scanQrCode')}
+        {t('syncAccounts')}
       </Text>
       <Text variant={TextVariant.BodyMd} color={TextColor.TextAlternative}>
         {t('scan_qr_code_desc')}
@@ -129,43 +94,84 @@ const QrCodeScan = ({ onRestart }: QrCodeScanProps) => {
           className="relative inline-flex"
           justifyContent={BoxJustifyContent.Center}
           alignItems={BoxAlignItems.Center}
+          data-testid={
+            displayedPayload ? 'qr-sync-qr-code' : 'qr-sync-qr-loading'
+          }
           style={{
-            opacity: shouldDimQr ? 0.3 : 1,
-            filter: shouldDimQr ? 'blur(4px)' : 'none',
+            opacity: showExpiredState ? 0.3 : 1,
+            filter: showExpiredState ? 'blur(4px)' : 'none',
           }}
-          data-testid={qrPayload ? 'qr-sync-qr-code' : 'qr-sync-qr-loading'}
         >
-          {qrDataUrl ? (
-            <>
-              <img
+          {displayedPayload ? (
+            <Box className="relative self-center overflow-hidden rounded-2xl border border-muted bg-white p-4">
+              <QRCodeSVG
                 data-testid="qr-code-image"
-                src={qrDataUrl}
-                alt={t('scanQrCode')}
-                width={QR_CODE_SIZE}
-                height={QR_CODE_SIZE}
-                className="rounded-2xl"
+                value={displayedPayload}
+                size={QR_CODE_INNER_SIZE}
+                level="M"
+                marginSize={0}
+                title={t('scanQrCode')}
               />
-              <Box
-                // Background must remain white regardless of theme
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg flex overflow-hidden"
-                justifyContent={BoxJustifyContent.Center}
-                alignItems={BoxAlignItems.Center}
-                style={{ height: 40, width: 45 }}
-              >
+              <Box className="absolute left-1/2 top-1/2 flex h-10 w-[45px] -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden bg-white">
                 <img
                   src="images/logo/metamask-fox.svg"
-                  alt="Logo"
-                  width={35}
-                  height={35}
+                  alt=""
+                  aria-hidden
+                  className="h-[35px] w-[35px] object-contain"
+                  data-testid="qr-code-fox"
                 />
               </Box>
-            </>
+            </Box>
           ) : (
             <Skeleton width={QR_CODE_SIZE} height={QR_CODE_SIZE} />
           )}
         </Box>
-        {statusContent}
+        {canRevealQrPayload && qrPayload ? (
+          <Box
+            flexDirection={BoxFlexDirection.Column}
+            alignItems={BoxAlignItems.Center}
+            gap={2}
+            className="w-full"
+          >
+            <TextButton
+              onClick={() => setIsPayloadVisible((visible) => !visible)}
+              data-testid="qr-sync-toggle-qr-payload"
+              className="text-alternative hover:text-alternative active:text-alternative"
+            >
+              {isPayloadVisible ? t('hideQrData') : t('cantScanQrCode')}
+            </TextButton>
+            {isPayloadVisible ? (
+              <Text
+                variant={TextVariant.BodyXs}
+                color={TextColor.TextAlternative}
+                className="w-full max-w-[208px] break-all text-center"
+                data-testid="qr-sync-qr-payload"
+              >
+                {qrPayload}
+              </Text>
+            ) : null}
+          </Box>
+        ) : null}
+        {showExpiredState ? (
+          <Text
+            variant={TextVariant.BodyMd}
+            color={TextColor.ErrorDefault}
+            data-testid="qr-sync-qr-expired"
+          >
+            {t('enter_verification_code_expired')}
+          </Text>
+        ) : null}
       </Box>
+      {showExpiredState ? (
+        <Button
+          size={ButtonSize.Lg}
+          className="w-full mt-auto"
+          onClick={handleGetNewCode}
+          data-testid="qr-sync-generate-new-qr-code"
+        >
+          {t('add_device_try_again')}
+        </Button>
+      ) : null}
     </Box>
   );
 };

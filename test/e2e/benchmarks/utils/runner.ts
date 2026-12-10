@@ -13,7 +13,6 @@ import type {
   WebVitalsSummary,
 } from '../../../../shared/constants/benchmarks';
 import { BENCHMARK_PERSONA } from '../../../../shared/constants/benchmarks';
-import type { Driver } from '../../webdriver/driver';
 import {
   ALL_METRICS,
   DEFAULT_NUM_BROWSER_LOADS,
@@ -44,6 +43,7 @@ import type {
   UserActionMeasurement,
 } from './types';
 import { performanceTracker } from './performance-tracker';
+import { beginAbSession, endAbSession, isAbPilotEnabled } from './ab-pilot';
 
 /**
  * Promote web vitals aggregated stats into a TimerStatistics array.
@@ -97,56 +97,6 @@ async function runWithRetries(
     });
   } catch {
     return lastResult;
-  }
-}
-
-type CdpInnerDriver = {
-  sendDevToolsCommand?: (
-    command: string,
-    params?: Record<string, unknown>,
-  ) => Promise<unknown>;
-};
-
-const invokeWindowGc = () => {
-  const windowWithGc = window as Window & { gc?: () => void };
-  if (typeof windowWithGc.gc === 'function') {
-    windowWithGc.gc();
-    return true;
-  }
-  return false;
-};
-
-/**
- * Force a GC cycle outside the measurement window so heap debt is less likely
- * to spill into the next page-load iteration.
- *
- * Prefers `window.gc()` when Chrome is launched with `--expose-gc`, and falls
- * back to ChromeDriver CDP heap collection when available.
- *
- * @param driver - MetaMask Selenium driver wrapper for the current benchmark page
- */
-export async function collectGarbageBetweenIterations(
-  driver: Driver,
-): Promise<void> {
-  try {
-    const didRunWindowGc = await driver.executeScript(invokeWindowGc);
-
-    if (didRunWindowGc) {
-      return;
-    }
-  } catch {
-    // Fall back to CDP heap collection below.
-  }
-
-  const innerDriver = driver.driver as CdpInnerDriver | undefined;
-  if (!innerDriver?.sendDevToolsCommand) {
-    return;
-  }
-
-  try {
-    await innerDriver.sendDevToolsCommand('HeapProfiler.collectGarbage');
-  } catch {
-    // Best-effort normalization only.
   }
 }
 
@@ -386,6 +336,30 @@ export function convertSummaryToResults(
 }
 
 /**
+ * Samples of every `ALL_METRICS` key; a key no result defines is left out.
+ */
+export function collectPageLoadMetricSamples(measuredResults: Metrics[]): {
+  result: Record<string, number[]>;
+  samples: Record<string, number[]>;
+  trimmedCounts: StatisticalResult;
+} {
+  const result: Record<string, number[]> = {};
+  const samples: Record<string, number[]> = {};
+  const trimmedCounts: StatisticalResult = {};
+  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
+    const rawSamples = measuredResults.map((m) => get(m, tracePath) as number);
+    if (rawSamples.every((sample) => sample === undefined)) {
+      continue;
+    }
+    samples[key] = rawSamples;
+    const { filtered, outlierCount } = detectOutliersIQR(rawSamples);
+    result[key] = [...filtered].sort((a, b) => a - b);
+    trimmedCounts[key] = outlierCount;
+  }
+  return { result, samples, trimmedCounts };
+}
+
+/**
  * Run the dApp page-load benchmark and aggregate results.
  *
  * Uses IQR-only outlier trimming (`trimmedCount`). Z-score is intentionally
@@ -448,10 +422,12 @@ export async function runPageLoadBenchmark(
 
   for (let i = 0; i < browserLoads; i += 1) {
     console.log('Starting browser load', i + 1, 'of', browserLoads);
+    beginAbSession(i);
     const { metrics, title, persona, webVitalsRuns } = await retry(
       { retries },
       () => measurePageFn(pageName, pageLoads),
     );
+    endAbSession(i, { success: true, pageLoads: metrics.length });
     runResults = runResults.concat(metrics);
     if (webVitalsRuns) {
       const indexed = webVitalsRuns.map((wv: WebVitalsMetrics, j: number) => ({
@@ -466,7 +442,8 @@ export async function runPageLoadBenchmark(
 
   // Discard the first WARMUP_RUNS browser-load sessions before computing stats.
   // Each session contributes exactly pageLoads metric objects to runResults.
-  const warmupSize = WARMUP_RUNS * pageLoads;
+  // The A/B pilot keeps every session; its analysis decides what to drop.
+  const warmupSize = isAbPilotEnabled() ? 0 : WARMUP_RUNS * pageLoads;
   const measuredResults = runResults.slice(warmupSize);
   // Web vitals entries are sparse (collection can fail silently), so filter by
   // iteration index rather than slicing by position to avoid off-by-N errors.
@@ -486,14 +463,8 @@ export async function runPageLoadBenchmark(
     );
   }
 
-  const result: Record<string, number[]> = {};
-  const trimmedCounts: StatisticalResult = {};
-  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
-    const rawSamples = measuredResults.map((m) => get(m, tracePath) as number);
-    const { filtered, outlierCount } = detectOutliersIQR(rawSamples);
-    result[key] = [...filtered].sort((a, b) => a - b);
-    trimmedCounts[key] = outlierCount;
-  }
+  const { result, samples, trimmedCounts } =
+    collectPageLoadMetricSamples(measuredResults);
 
   let webVitals: WebVitalsSummary | undefined;
   if (measuredWebVitalsRuns.length > 0) {
@@ -535,6 +506,8 @@ export async function runPageLoadBenchmark(
     p95,
     trimmedCount: trimmedCounts,
     outliers: { ...trimmedCounts },
+    // Raw per-load values, which the main detector scores per job.
+    ...(isAbPilotEnabled() && { samples }),
     ...(webVitals && { webVitals }),
   };
 }

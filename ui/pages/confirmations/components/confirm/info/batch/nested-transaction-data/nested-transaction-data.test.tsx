@@ -8,7 +8,7 @@ import {
   DecodedTransactionDataSource,
 } from '../../../../../../../../shared/types';
 import { renderWithConfirmContextProvider } from '../../../../../../../../test/lib/confirmations/render-helpers';
-import { getTokenStandardAndDetails } from '../../../../../../../store/actions';
+import { getTokenStandardAndDetailsByChain } from '../../../../../../../store/actions';
 import configureStore from '../../../../../../../store/store';
 import { getMockConfirmStateForTransaction } from '../../../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../../../test/data/confirmations/contract-interaction';
@@ -20,7 +20,7 @@ import { enLocale as messages } from '../../../../../../../../test/lib/i18n-help
 import { NestedTransactionData } from './nested-transaction-data';
 
 jest.mock('../../../../../../../store/actions', () => ({
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
 }));
 
 jest.mock('../../hooks/useFourByte', () => ({
@@ -98,11 +98,23 @@ describe('NestedTransaction', () => {
       nestedTransactions: [BATCH_TRANSACTION_PARAMS_MOCK],
     });
 
-    expect(getByText('0x12345...67890')).toBeInTheDocument();
+    expect(
+      getByText(BATCH_TRANSACTION_PARAMS_MOCK.to as string),
+    ).toBeInTheDocument();
     expect(getByText(messages.amount.message)).toBeInTheDocument();
     expect(getByText('<0.000001')).toBeInTheDocument();
     expect(getByText('GoerliETH')).toBeInTheDocument();
   });
+
+  for (const value of ['0x0', '0x00', '0x'] as const) {
+    it(`does not render amount when value is ${value}`, () => {
+      const { queryByText } = render({
+        nestedTransactions: [{ ...BATCH_TRANSACTION_PARAMS_MOCK, value }],
+      });
+
+      expect(queryByText(messages.amount.message)).not.toBeInTheDocument();
+    });
+  }
 
   it('renders transaction data', () => {
     const { getByText } = render({
@@ -127,7 +139,7 @@ describe('NestedTransaction', () => {
   });
 
   it('renders nested approvals', async () => {
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',

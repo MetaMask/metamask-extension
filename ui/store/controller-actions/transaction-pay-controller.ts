@@ -1,4 +1,7 @@
-import type { PaymentOverride } from '@metamask/transaction-pay-controller';
+import type {
+  PaymentOverride,
+  UpdatePaymentTokenRequest,
+} from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/utils';
 import type { MoneyAccountWithdrawAmountUpdate } from '../../../shared/lib/money/withdraw-amount-commit';
 import { submitRequestToBackground } from '../background-connection';
@@ -7,20 +10,17 @@ export type { MoneyAccountWithdrawAmountUpdate };
 
 export async function updateTransactionPaymentToken({
   transactionId,
-  tokenAddress,
-  chainId,
-}: {
-  transactionId: string;
-  tokenAddress: Hex;
-  chainId: Hex;
-}): Promise<void> {
-  return await submitRequestToBackground('updateTransactionPaymentToken', [
-    {
-      transactionId,
-      tokenAddress,
-      chainId,
-    },
-  ]);
+  assetId,
+}: UpdatePaymentTokenRequest): Promise<void> {
+  return await submitRequestToBackground(
+    'TransactionPayController:updatePaymentToken',
+    [
+      {
+        transactionId,
+        assetId,
+      },
+    ],
+  );
 }
 
 export async function setPaymentOverride(
@@ -45,6 +45,11 @@ export async function setIsMaxAmount(
   transactionId: string,
   isMaxAmount: boolean,
   options: {
+    /**
+     * Whether Core may quote this Max atomically. Money-account deposits only:
+     * requires the `atomicMaxEnabled` gate and a matching fixed-spread route.
+     */
+    isAtomicMaxAllowed?: boolean;
     isMoneyAccountDeposit?: boolean;
     sourceAccountAddress?: string;
     /**
@@ -65,20 +70,38 @@ export async function setIsMaxAmount(
 }
 
 /**
+ * Refreshes the atomic hint for an already-armed Money Account deposit Max,
+ * without disturbing the recorded Max source balance. Used when the
+ * `atomicMaxEnabled` gate changes while Max is active.
+ *
+ * @param transactionId - Confirmation transaction id.
+ * @param isAtomicMaxAllowed - Whether Core may quote this Max atomically.
+ */
+export async function setTransactionPayAtomic(
+  transactionId: string,
+  isAtomicMaxAllowed: boolean,
+): Promise<void> {
+  return await submitRequestToBackground('setTransactionPayAtomic', [
+    transactionId,
+    isAtomicMaxAllowed,
+  ]);
+}
+
+/**
  * Creates the placeholder Money Account deposit batch in the background and
  * returns the created transaction's id for confirmation navigation. The
  * caller generates and supplies the batch id so the deposit intent can be
  * recorded against it before this call.
  *
  * @param batchId - Caller-generated batch id.
- * @param accountOverride - Currently selected EVM account, used as the
- * default funding account on the confirmation (`txParams.from` is the
+ * @param accountOverride - ID of the currently selected EVM account, used as
+ * the default funding account on the confirmation (`txParams.from` is the
  * money account, which executes the batch).
  * @returns The created transaction id and the batch id.
  */
 export async function createMoneyAccountDepositTransaction(
   batchId: Hex,
-  accountOverride: Hex,
+  accountOverride: string,
 ): Promise<{ transactionId: string; batchId: Hex }> {
   return await submitRequestToBackground(
     'createMoneyAccountDepositTransaction',
@@ -90,20 +113,20 @@ export async function createMoneyAccountDepositTransaction(
  * Creates the placeholder Money Account withdrawal batch in the background
  * and returns the created transaction's id for confirmation navigation.
  *
- * @param accountOverride - Currently selected EVM account, used as the
- * default destination on the confirmation (`txParams.from` is the money
- * account, which executes the batch).
+ * @param recipientAccountId - ID of the default recipient account on the
+ * confirmation, stored as Pay's account override. `txParams.from` is the
+ * money account, which executes and signs the batch.
  * @returns The created transaction id and the batch id.
  */
 export async function createMoneyAccountWithdrawTransaction(
-  accountOverride: Hex,
+  recipientAccountId: string,
 ): Promise<{
   transactionId: string;
   batchId: Hex;
 }> {
   return await submitRequestToBackground(
     'createMoneyAccountWithdrawTransaction',
-    [accountOverride],
+    [recipientAccountId],
   );
 }
 
@@ -226,9 +249,15 @@ export async function setPostQuote(
   ]);
 }
 
+/**
+ * Sets the MetaMask Pay account override of a transaction.
+ *
+ * @param transactionId - Confirmation transaction id.
+ * @param accountOverride - ID of the selected account.
+ */
 export async function setAccountOverride(
   transactionId: string,
-  accountOverride: Hex,
+  accountOverride: string,
 ): Promise<void> {
   return await submitRequestToBackground('setTransactionPayAccountOverride', [
     transactionId,

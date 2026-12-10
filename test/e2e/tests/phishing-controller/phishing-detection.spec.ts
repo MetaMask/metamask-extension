@@ -8,6 +8,7 @@ import {
   veryLargeDelayMs,
 } from '../../helpers';
 import { WINDOW_TITLES } from '../../constants';
+import { phishingStalelist } from '../../mock-response-data/api-responses';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import HomePage from '../../page-objects/pages/home/homepage';
 import MockedPage from '../../page-objects/pages/mocked-page';
@@ -30,10 +31,7 @@ describe('Phishing Detection', function (this: Suite) {
   describe('Phishing Detection Mock', function () {
     it('should be updated to use v1 of the API', function () {
       // Update the fixture in phishing-controller/mocks.js if this test fails
-      assert.equal(
-        METAMASK_STALELIST_URL,
-        'https://phishing-detection.api.cx.metamask.io/v1/stalelist',
-      );
+      assert.equal(METAMASK_STALELIST_URL, phishingStalelist.url);
       assert.equal(
         METAMASK_HOTLIST_DIFF_URL,
         'https://phishing-detection.api.cx.metamask.io/v2/diffsSince',
@@ -207,7 +205,9 @@ describe('Phishing Detection', function (this: Suite) {
         // we need to wait for this selector to mitigate a race condition on the phishing page site
         // see more here https://github.com/MetaMask/phishing-warning/pull/173
         await phishingWarningPage.checkPageIsLoaded();
-        await phishingWarningPage.clickProceedAnywayButton();
+        await phishingWarningPage.clickProceedAnywayButton({
+          waitForNavigation: false,
+        });
 
         // We don't really know what we're going to see at this blocked site, so a waitAtLeast guard of 1000ms is the best choice
         await new HomePage(driver).checkPageIsNotLoaded();

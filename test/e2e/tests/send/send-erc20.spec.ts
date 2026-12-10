@@ -30,6 +30,10 @@ import {
   mockedSourcifyTokenSend,
   withTransactionEnvelopeTypeFixtures,
 } from '../confirmations/helpers';
+import {
+  priceV1ExchangeRates,
+  priceV3Spot,
+} from '../../mock-response-data/api-responses';
 
 const DEFAULT_RECIPIENT = '0x2f318C334780961FB129D2a6c30D0763d9a5C970';
 const smartContract = SMART_CONTRACTS.HST;
@@ -37,8 +41,8 @@ const smartContract = SMART_CONTRACTS.HST;
 async function erc20Mocks(server: Mockttp) {
   return [
     await mockedSourcifyTokenSend(server),
-    await server
-      .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
+    await priceV3Spot
+      .rule(server)
       .always()
       .thenCallback(() => ({
         statusCode: 200,
@@ -52,8 +56,8 @@ async function erc20Mocks(server: Mockttp) {
           },
         },
       })),
-    await server
-      .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+    await priceV1ExchangeRates
+      .rule(server)
       .always()
       .thenCallback(() => ({
         statusCode: 200,
@@ -149,19 +153,17 @@ describe('Send ERC20', function () {
           await testDapp.openTestDappPage({ contractAddress, url: DAPP_URL });
 
           // Watch the token first
-          await driver.delay(1000);
           await testDapp.clickERC20WatchAssetButton();
-
-          await driver.delay(veryLargeDelayMs);
           await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
           const watchAssetConfirmation = new WatchAssetConfirmation(driver);
-          await watchAssetConfirmation.clickFooterButton({ button: 'confirm' });
+          await watchAssetConfirmation.clickFooterButton({
+            button: 'confirm',
+            waitUntil: 'windowClose',
+          });
 
           // Initiate transfer
           await driver.switchToWindowWithTitle(WINDOW_TITLES.TestDApp);
           await testDapp.clickERC20TokenTransferButton();
-
-          await driver.delay(veryLargeDelayMs);
           await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
           const tokenTransferConfirmation =
@@ -169,6 +171,7 @@ describe('Send ERC20', function () {
           await tokenTransferConfirmation.checkDappInitiatedHeadingTitle();
           await tokenTransferConfirmation.clickFooterButton({
             button: 'confirm',
+            waitUntil: 'windowClose',
           });
 
           await driver.switchToWindowWithTitle(

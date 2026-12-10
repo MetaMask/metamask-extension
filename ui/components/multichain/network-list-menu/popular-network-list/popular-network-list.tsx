@@ -8,16 +8,13 @@ import {
   IconName,
   IconSize,
   IconColor,
+  Popover,
+  PopoverPosition,
   TextButton,
   TextButtonSize,
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import {
-  Box,
-  Text,
-  Popover,
-  PopoverPosition,
-} from '../../../component-library';
+import { Box, Text } from '../../../component-library';
 import { ENVIRONMENT_TYPE_POPUP } from '../../../../../shared/constants/app';
 import {
   setEnabledNetworks,
@@ -38,6 +35,12 @@ import ZENDESK_URLS from '../../../../helpers/constants/zendesk-url';
 import { useBoolean } from '../../../../hooks/useBoolean';
 import type { FeaturedNetwork } from '../../../../selectors/config-registry/config-registry';
 import { useDispatch } from '../../../../store/hooks';
+import { useAnalytics } from '../../../../hooks/useAnalytics';
+import {
+  NetworkManagementEntryPoint,
+  NetworkManagementSource,
+} from '../../../../../shared/constants/metametrics';
+import { trackNetworkAdded } from '../../../../helpers/utils/network-management-metrics';
 
 const PopularNetworkList = ({
   searchAddNetworkResults,
@@ -47,6 +50,7 @@ const PopularNetworkList = ({
   const t = useI18nContext();
   const isPopUp = getEnvironmentType() === ENVIRONMENT_TYPE_POPUP;
   const dispatch = useDispatch();
+  const { trackEvent, createEventBuilder } = useAnalytics();
   const { value: isOpen, setTrue: open, setFalse: close } = useBoolean();
 
   const [referenceElement, setReferenceElement] = useState();
@@ -91,13 +95,11 @@ const PopularNetworkList = ({
             <Popover
               referenceElement={referenceElement}
               position={PopoverPosition.TopStart}
-              paddingTop={3}
-              paddingBottom={3}
               offset={[16, 12]}
               isOpen={isOpen}
               flip
-              backgroundColor={BackgroundColor.backgroundSection}
               onMouseLeave={close}
+              className="bg-section pt-3 pb-3"
               style={{
                 width: '326px',
               }}
@@ -178,6 +180,19 @@ const PopularNetworkList = ({
 
                   // First add the network to user's configuration
                   await dispatch(addNetwork(network));
+                  trackNetworkAdded(
+                    { trackEvent, createEventBuilder },
+                    {
+                      chainId: network.chainId,
+                      source: NetworkManagementSource.PopularList,
+                      entryPoint:
+                        NetworkManagementEntryPoint.PopularNetworkList,
+                      rpcCount: network.rpcEndpoints?.length ?? 1,
+                      blockExplorerSet: Boolean(
+                        network.blockExplorerUrls?.length,
+                      ),
+                    },
+                  );
 
                   // Then enable it in the network list
                   await dispatch(setEnabledNetworks(network.chainId));

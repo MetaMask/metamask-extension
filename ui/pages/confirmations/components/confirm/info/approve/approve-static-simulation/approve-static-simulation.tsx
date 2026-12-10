@@ -1,6 +1,7 @@
 import { NameType } from '@metamask/name-controller';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import React from 'react';
+import { resolveApprovalTokenContractAddress } from '../../../../../../../../shared/lib/transaction.utils';
 import { ConfirmInfoRow } from '../../../../../../../components/app/confirm/info/row';
 import Name from '../../../../../../../components/app/name';
 import {
@@ -38,8 +39,10 @@ export const ApproveStaticSimulation = ({
   const { currentConfirmation: transactionMeta } =
     useConfirmContext<TransactionMeta>();
 
+  const tokenAddress = resolveApprovalTokenContractAddress(transactionMeta);
+
   const { decimals } = useAssetDetails(
-    transactionMeta?.txParams?.to,
+    tokenAddress,
     transactionMeta?.txParams?.from,
     transactionMeta?.txParams?.data,
     transactionMeta?.chainId,
@@ -63,6 +66,8 @@ export const ApproveStaticSimulation = ({
     return null;
   }
 
+  const isAmountUnavailable = !isNFT && !decimals;
+
   const { chainId } = transactionMeta;
 
   const formattedTokenText = (
@@ -74,7 +79,9 @@ export const ApproveStaticSimulation = ({
       textAlign={TextAlign.Center}
       alignItems={AlignItems.center}
     >
-      {isUnlimitedSpendingCap ? t('unlimited') : formattedSpendingCap}
+      {isUnlimitedSpendingCap && t('unlimited')}
+      {!isUnlimitedSpendingCap && isAmountUnavailable && t('unavailable')}
+      {!isUnlimitedSpendingCap && !isAmountUnavailable && formattedSpendingCap}
     </Text>
   );
 
@@ -84,7 +91,7 @@ export const ApproveStaticSimulation = ({
     >
       <Box style={{ marginLeft: 'auto', maxWidth: '100%' }}>
         <Box display={Display.Flex} alignItems={AlignItems.center}>
-          {!isNFT && (
+          {!isNFT && !isAmountUnavailable && (
             <ButtonIcon
               color={IconColor.primaryDefault}
               ariaLabel={t('edit')}
@@ -107,7 +114,7 @@ export const ApproveStaticSimulation = ({
             )}
           </Box>
           <Name
-            value={transactionMeta.txParams.to as string}
+            value={tokenAddress as string}
             type={NameType.ETHEREUM_ADDRESS}
             preferContractSymbol
             variation={chainId}

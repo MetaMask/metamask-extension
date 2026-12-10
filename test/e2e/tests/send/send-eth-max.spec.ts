@@ -14,11 +14,12 @@ import { createInternalTransactionWithMaxAmount } from '../../page-objects/flows
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { GAS_API_BASE_URL } from '../../../../shared/constants/swaps';
 import { login } from '../../page-objects/flows/login.flow';
-import { validateTransaction } from '../../page-objects/flows/send-transaction.flow';
 import { mockEthPrices } from '../tokens/utils/mocks';
+import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import GasFeeModal from '../../page-objects/pages/confirmations/gas-fee-modal';
 import SendPage from '../../page-objects/pages/send/send-page';
 import TransactionConfirmation from '../../page-objects/pages/confirmations/transaction-confirmation';
+import { suggestedGasFees } from '../../mock-response-data/api-responses';
 
 const PREFERENCES_STATE_MOCK = {
   preferences: {
@@ -100,7 +101,10 @@ describe('Send ETH - Max Amount', function () {
           button: 'confirm',
           waitUntil: 'disappear',
         });
-        await validateTransaction(driver, '-24.99945808');
+        const activityTab = new ActivityTab(driver);
+        await activityTab.goToActivityList();
+        await activityTab.checkTxAction({ action: 'Sent ETH' });
+        await activityTab.checkTxAmountInActivity('-24.99945808 ETH');
       },
     );
   });
@@ -151,7 +155,10 @@ describe('Send ETH - Max Amount', function () {
             waitUntil: 'disappear',
           });
 
-          await validateTransaction(driver, '-24.997');
+          const activityTab = new ActivityTab(driver);
+          await activityTab.goToActivityList();
+          await activityTab.checkTxAction({ action: 'Sent ETH' });
+          await activityTab.checkTxAmountInActivity('-24.997 ETH');
         },
       );
     });
@@ -198,7 +205,10 @@ describe('Send ETH - Max Amount', function () {
             waitUntil: 'disappear',
           });
 
-          await validateTransaction(driver, '-24.9996');
+          const activityTab = new ActivityTab(driver);
+          await activityTab.goToActivityList();
+          await activityTab.checkTxAction({ action: 'Sent ETH' });
+          await activityTab.checkTxAmountInActivity('-24.9996 ETH');
         },
       );
     });
@@ -226,8 +236,9 @@ describe('Send ETH - Max Amount', function () {
 
         await createInternalTransactionWithMaxAmount({ driver });
 
-        mockServer
-          .forGet(`${GAS_API_BASE_URL}/networks/1337/suggestedGasFees`)
+        await suggestedGasFees
+          .rule(mockServer, { chainId: 1337 })
+          .always()
           .thenCallback(() => {
             return {
               json: {
@@ -266,7 +277,7 @@ describe('Send ETH - Max Amount', function () {
         await transactionConfirmation.checkGasFeeFiat('$1.46');
 
         // verify initial max amount
-        await transactionConfirmation.checkSendAmount('25 ETH');
+        await transactionConfirmation.checkSendAmount('24.9989');
         await transactionConfirmation.checkSendAmountConversion('$42,498.19');
 
         // confirms the transaction
@@ -274,7 +285,10 @@ describe('Send ETH - Max Amount', function () {
           button: 'confirm',
           waitUntil: 'disappear',
         });
-        await validateTransaction(driver, '-24.9989');
+        const activityTab = new ActivityTab(driver);
+        await activityTab.goToActivityList();
+        await activityTab.checkTxAction({ action: 'Sent ETH' });
+        await activityTab.checkTxAmountInActivity('-24.9989 ETH');
       },
     );
   });
@@ -316,7 +330,10 @@ describe('Send ETH - Max Amount', function () {
           waitUntil: 'disappear',
         });
 
-        await validateTransaction(driver, '-10');
+        const activityTab = new ActivityTab(driver);
+        await activityTab.goToActivityList();
+        await activityTab.checkTxAction({ action: 'Sent ETH' });
+        await activityTab.checkTxAmountInActivity('-10 ETH');
       },
     );
   });

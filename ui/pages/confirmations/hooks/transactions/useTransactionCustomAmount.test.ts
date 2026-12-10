@@ -7,10 +7,12 @@ import {
   PaymentOverride,
   type TransactionPayTotals,
 } from '@metamask/transaction-pay-controller';
+import { hexToNumber, type Hex } from '@metamask/utils';
 import { act } from '@testing-library/react';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../test/data/confirmations/contract-interaction';
 import { getMockConfirmStateForTransaction } from '../../../../../test/data/confirmations/helper';
 import { renderHookWithConfirmContextProvider } from '../../../../../test/lib/confirmations/render-helpers';
+import { useConfirmContext } from '../../context/confirm';
 import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 import * as TransactionPayControllerActions from '../../../../store/controller-actions/transaction-pay-controller';
 import * as useTokenFiatRatesModule from '../tokens/useTokenFiatRates';
@@ -25,10 +27,7 @@ import {
   useTransactionCustomAmount,
   MAX_LENGTH,
 } from './useTransactionCustomAmount';
-import {
-  DepositPrefillStatus,
-  useDepositPrefillAmount,
-} from './useDepositPrefillAmount';
+import { DepositPrefillStatus, useDepositPrefill } from './useDepositPrefill';
 import * as useUpdateTokenAmountModule from './useUpdateTokenAmount';
 
 jest.mock('../../../../store/controller-actions/transaction-pay-controller');
@@ -43,26 +42,28 @@ jest.mock('../../../../hooks/money/useMoneyAccountWithdrawableFiat', () => ({
     withdrawableFiatRaw: undefined,
   })),
 }));
-jest.mock('./useDepositPrefillAmount');
+jest.mock('./useDepositPrefill');
 jest.mock('./useUpdateTokenAmount');
 jest.mock('../../../../store/actions', () => ({
   upsertTransactionUIMetricsFragment: jest.fn(),
 }));
 
-const useDepositPrefillAmountMock = jest.mocked(useDepositPrefillAmount);
+const useDepositPrefillMock = jest.mocked(useDepositPrefill);
 
 /**
- * Builds a `useDepositPrefillAmount` return value. Keeping one default shape
+ * Builds a `useDepositPrefill` return value. Keeping one default shape
  * here means a new field on the hook only needs updating in one place.
  *
  * @param overrides - Fields to override on the default committed-prefill shape.
  * @returns The mocked deposit prefill result.
  */
 function createDepositPrefillMock(
-  overrides: Partial<ReturnType<typeof useDepositPrefillAmount>> = {},
-): ReturnType<typeof useDepositPrefillAmount> {
+  overrides: Partial<ReturnType<typeof useDepositPrefill>> = {},
+): ReturnType<typeof useDepositPrefill> {
   return {
     prefillAmount: undefined,
+    percentage: undefined,
+    isLimitCapped: false,
     isUncappedMaxPrefill: false,
     status: DepositPrefillStatus.Prefilled,
     ...overrides,
@@ -90,6 +91,7 @@ function runHook({
   balanceUsdOverride,
   isNoFeePayToken = true,
   isMaxAmount = false,
+  isMaxAvailable = false,
   isQuotesLoading = false,
   requiredTokens = [],
   totals,
@@ -100,6 +102,7 @@ function runHook({
   isAccountTokensLoading = false,
   paymentOverride,
   moneyAccountWithdrawableFiatRaw,
+  remoteFeatureFlags,
 }: {
   currency?: string;
   disableUpdate?: boolean;
@@ -111,20 +114,22 @@ function runHook({
   livePayTokenBalanceRaw?: string;
   payTokenDecimals?: number;
   payTokenAddress?: string;
-  payTokenChainId?: string;
+  payTokenChainId?: Hex;
   balanceUsdOverride?: number;
   isNoFeePayToken?: boolean;
   isMaxAmount?: boolean;
+  isMaxAvailable?: boolean;
   isQuotesLoading?: boolean;
   requiredTokens?: { amountUsd?: string; skipIfBalance?: boolean }[];
   totals?: TransactionPayTotals;
   updateTokenAmountMock?: jest.Mock;
   prefillMaxOnLoad?: boolean;
   transactionMeta?: TransactionMeta;
-  depositPrefill?: ReturnType<typeof useDepositPrefillAmount>;
+  depositPrefill?: ReturnType<typeof useDepositPrefill>;
   isAccountTokensLoading?: boolean;
   paymentOverride?: PaymentOverride;
   moneyAccountWithdrawableFiatRaw?: string;
+  remoteFeatureFlags?: Record<string, unknown>;
 } = {}) {
   jest
     .mocked(useTokenFiatRatesModule.useTokenFiatRate)
@@ -168,11 +173,10 @@ function runHook({
     .mocked(useTransactionPayTokenModule.useTransactionPayToken)
     .mockReturnValue({
       payToken: {
-        address: payTokenAddress,
+        assetId: `eip155:${hexToNumber(payTokenChainId)}/erc20:${payTokenAddress}`,
         balanceUsd: String(payTokenBalanceUsd),
         balanceRaw: payTokenBalanceRaw,
         decimals: payTokenDecimals,
-        chainId: payTokenChainId,
       } as ReturnType<
         typeof useTransactionPayTokenModule.useTransactionPayToken
       >['payToken'],
@@ -195,29 +199,37 @@ function runHook({
     updateTokenAmount: updateTokenAmountMock,
     isUpdating: false,
   });
-  useDepositPrefillAmountMock.mockReturnValue(depositPrefill);
+  useDepositPrefillMock.mockReturnValue(depositPrefill);
   jest.mocked(useAccountTokensLoading).mockReturnValue(isAccountTokensLoading);
   jest.mocked(useMoneyAccountWithdrawableFiat).mockReturnValue({
+    isLoading: false,
     withdrawableFiatRaw: moneyAccountWithdrawableFiatRaw,
     withdrawableFiatFormatted: undefined,
   });
 
   return renderHookWithConfirmContextProvider(
-    () =>
-      useTransactionCustomAmount({
+    () => {
+      const amount = useTransactionCustomAmount({
         balanceUsdOverride,
         currency,
         disableUpdate,
+        isMaxAvailable,
         prefillMaxOnLoad,
-      }),
+      });
+      const { isAmountPending } = useConfirmContext();
+      return { ...amount, isAmountPending };
+    },
     getMockConfirmStateForTransaction(transactionMeta, {
-      metamask: paymentOverride
-        ? {
-            transactionData: {
-              [transactionMeta.id]: { paymentOverride },
-            },
-          }
-        : {},
+      metamask: {
+        ...(paymentOverride
+          ? {
+              transactionData: {
+                [transactionMeta.id]: { paymentOverride },
+              },
+            }
+          : {}),
+        ...(remoteFeatureFlags ? { remoteFeatureFlags } : {}),
+      },
     }),
   );
 }
@@ -230,7 +242,10 @@ describe('useTransactionCustomAmount', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.useFakeTimers();
-    useDepositPrefillAmountMock.mockReturnValue(DISABLED_DEPOSIT_PREFILL);
+    useDepositPrefillMock.mockReturnValue(DISABLED_DEPOSIT_PREFILL);
+    jest
+      .mocked(upsertTransactionUIMetricsFragment)
+      .mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -691,11 +706,10 @@ describe('useTransactionCustomAmount', () => {
         .mocked(useTransactionPayTokenModule.useTransactionPayToken)
         .mockReturnValue({
           payToken: {
-            address,
+            assetId: `eip155:1/erc20:${address}`,
             balanceUsd: '100',
             balanceRaw: '100000000',
             decimals: 6,
-            chainId: '0x1',
           } as unknown as ReturnType<
             typeof useTransactionPayTokenModule.useTransactionPayToken
           >['payToken'],
@@ -723,12 +737,35 @@ describe('useTransactionCustomAmount', () => {
         moneyAccountDepositMeta.id,
         false,
         {
+          isAtomicMaxAllowed: false,
           isMoneyAccountDeposit: true,
           sourceAccountAddress: undefined,
           sourceChainId: '0x1',
           sourceTokenAddress: '0xtokenb',
         },
       );
+    });
+
+    it('clears a pending amount when the pay token changes', () => {
+      const { result, rerender } = runHook({
+        transactionMeta: moneyAccountDepositMeta,
+        payTokenAddress: '0xtokena',
+        requiredTokens: [{ amountUsd: '50' }],
+      });
+
+      act(() => {
+        result.current.updatePendingAmount('1');
+      });
+
+      expect(result.current.isAmountPending).toBe(true);
+
+      selectPayToken('0xtokenb');
+
+      act(() => {
+        rerender();
+      });
+
+      expect(result.current.isAmountPending).toBe(false);
     });
 
     it('keeps isMaxAmount armed while the pay token is unchanged', () => {
@@ -899,6 +936,37 @@ describe('useTransactionCustomAmount', () => {
       expect(updateTokenAmountMock).toHaveBeenCalledWith('50');
     });
 
+    it('commits a typed amount when updateTokenAmount is replaced during the debounce', () => {
+      const firstUpdate = jest.fn();
+      const { result, rerender } = runHook({
+        disableUpdate: false,
+        updateTokenAmountMock: firstUpdate,
+      });
+
+      act(() => {
+        result.current.updatePendingAmount('50');
+      });
+
+      const secondUpdate = jest.fn();
+      jest
+        .mocked(useUpdateTokenAmountModule.useUpdateTokenAmount)
+        .mockReturnValue({
+          updateTokenAmount: secondUpdate,
+          isUpdating: false,
+        });
+
+      act(() => {
+        rerender();
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(firstUpdate).not.toHaveBeenCalled();
+      expect(secondUpdate).toHaveBeenCalledWith('50');
+    });
+
     it('does not call updateTokenAmount for a zero amount after debounce', () => {
       const updateTokenAmountMock = jest.fn();
       runHook({
@@ -951,6 +1019,8 @@ describe('useTransactionCustomAmount', () => {
       });
 
       expect(updateTokenAmountMock).not.toHaveBeenCalled();
+      expect(result.current.isQuoteRequested).toBe(false);
+      expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
     });
 
     it('calls updateTokenAmount when disableUpdate is false and percentage button is clicked', () => {
@@ -982,6 +1052,111 @@ describe('useTransactionCustomAmount', () => {
     });
   });
 
+  describe('snap typed amount to Max', () => {
+    function typeAndSettle(
+      result: { current: ReturnType<typeof useTransactionCustomAmount> },
+      value: string,
+    ) {
+      act(() => {
+        result.current.updatePendingAmount(value);
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+    }
+
+    it('commits a typed amount equal to the displayed balance as Max', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result } = runHook({
+        isMaxAvailable: true,
+        payTokenBalanceUsd: 2.2834,
+        updateTokenAmountMock,
+      });
+
+      typeAndSettle(result, '2.28');
+
+      expect(setIsMaxAmountMock).toHaveBeenLastCalledWith(
+        MOCK_TRANSACTION_META.id,
+        true,
+        { isMoneyAccountDeposit: false },
+      );
+      expect(updateTokenAmountMock).toHaveBeenCalledTimes(1);
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        MOCK_TRANSACTION_META.id,
+        {
+          properties: expect.objectContaining({
+            mm_pay_amount_input_type: 'manual_snapped_max',
+          }),
+        },
+      );
+    });
+
+    it('commits the typed amount when it is below the displayed balance', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result } = runHook({
+        isMaxAvailable: true,
+        payTokenBalanceUsd: 2.2834,
+        updateTokenAmountMock,
+      });
+
+      typeAndSettle(result, '2.27');
+
+      expect(setIsMaxAmountMock).not.toHaveBeenCalledWith(
+        expect.anything(),
+        true,
+        expect.anything(),
+      );
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('2.27');
+    });
+
+    it('does not snap when Max is not available', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result } = runHook({
+        payTokenBalanceUsd: 2.2834,
+        updateTokenAmountMock,
+      });
+
+      typeAndSettle(result, '2.28');
+
+      expect(setIsMaxAmountMock).not.toHaveBeenCalledWith(
+        expect.anything(),
+        true,
+        expect.anything(),
+      );
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('2.28');
+    });
+
+    it('does not snap a percentage amount', () => {
+      const { result } = runHook({
+        isMaxAvailable: true,
+        payTokenBalanceUsd: 4.56,
+      });
+
+      act(() => {
+        result.current.updatePendingAmountPercentage(50);
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(setIsMaxAmountMock).not.toHaveBeenCalledWith(
+        expect.anything(),
+        true,
+        expect.anything(),
+      );
+    });
+
+    it('resolves a snapping amount to the full-precision balance', () => {
+      const { result } = runHook({
+        isMaxAvailable: true,
+        payTokenBalanceUsd: 2.2834,
+      });
+
+      expect(result.current.resolveAmountFiat('2.28')).toBe('2.2834');
+      expect(result.current.resolveAmountFiat('2.27')).toBe('2.27');
+    });
+  });
+
   describe('mm_pay_amount_input_type tracking', () => {
     it('dispatches mm_pay_amount_input_type as manual without mm_pay_quote_requested when updatePendingAmount is called', () => {
       const { result } = runHook();
@@ -1003,6 +1178,8 @@ describe('useTransactionCustomAmount', () => {
     it('dispatches mm_pay_quote_requested as true after debounce when manual input triggers a quote refresh', () => {
       const { result } = runHook();
 
+      act(() => result.current.updatePendingAmount('5'));
+      act(() => jest.advanceTimersByTime(300));
       act(() => {
         result.current.updatePendingAmount('50');
       });
@@ -1018,9 +1195,14 @@ describe('useTransactionCustomAmount', () => {
         {
           properties: {
             mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 500,
           },
         },
       );
+      expect(result.current).toMatchObject({
+        amountInputType: 'manual',
+        isQuoteRequested: true,
+      });
     });
 
     it('does not dispatch mm_pay_quote_requested after debounce for a zero amount', () => {
@@ -1065,6 +1247,13 @@ describe('useTransactionCustomAmount', () => {
       );
     });
 
+    it('does not mark quote requested when percentage amount rounds to zero', () => {
+      const { result } = runHook({ payTokenBalanceUsd: 0.01 });
+      act(() => result.current.updatePendingAmountPercentage(25));
+      expect(result.current.isQuoteRequested).toBe(false);
+      expect(upsertTransactionUIMetricsFragment).not.toHaveBeenCalled();
+    });
+
     it('dispatches mm_pay_amount_input_type as percentage when updatePendingAmountPercentage is called', () => {
       const { result } = runHook({
         payTokenBalanceUsd: 100,
@@ -1098,6 +1287,7 @@ describe('useTransactionCustomAmount', () => {
         {
           properties: expect.objectContaining({
             mm_pay_quote_requested: true,
+            mm_pay_time_to_request_quote_ms: 0,
           }),
         },
       );
@@ -1156,6 +1346,201 @@ describe('useTransactionCustomAmount', () => {
     });
   });
 
+  describe('atomic max for money account deposits', () => {
+    const PAY_TOKEN_ADDRESS = '0x1234567890123456789012345678901234567890';
+    const TARGET_TOKEN_ADDRESS = '0x8888888888888888888888888888888888888888';
+
+    const VAULT_ADDRESS = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const TELLER_ADDRESS = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    // Real deposit batches target the vault in the parent `to` and keep the
+    // approve (to mUSD) + deposit (to the teller) calls nested, with mUSD in
+    // `requiredAssets`. The destination token must resolve via the required
+    // asset, not the parent `to`.
+    const depositMeta = {
+      ...MOCK_TRANSACTION_META,
+      type: TransactionType.moneyAccountDeposit,
+      chainId: '0x1',
+      txParams: {
+        ...MOCK_TRANSACTION_META.txParams,
+        to: VAULT_ADDRESS,
+        data: undefined,
+      },
+      nestedTransactions: [
+        { to: TARGET_TOKEN_ADDRESS },
+        { to: TELLER_ADDRESS },
+      ],
+      requiredAssets: [{ address: TARGET_TOKEN_ADDRESS }],
+    } as unknown as TransactionMeta;
+
+    const fixedSpreadFlag = {
+      confirmations_relay_fixed_spread: {
+        chains: { eth: '0x1' },
+        tokens: {
+          sourceToken: PAY_TOKEN_ADDRESS,
+          targetToken: TARGET_TOKEN_ADDRESS,
+        },
+        routes: [['eth', 'sourceToken', 'eth', 'targetToken']],
+      },
+    };
+
+    const atomicMaxFlag = (atomicMaxEnabled: unknown) => ({
+      confirmations_pay_extended: {
+        payStrategies: { relay: { atomicMaxEnabled } },
+      },
+    });
+
+    const setTransactionPayAtomicMock = jest.mocked(
+      TransactionPayControllerActions.setTransactionPayAtomic,
+    );
+
+    function pressMax(remoteFeatureFlags?: Record<string, unknown>) {
+      const { result } = runHook({
+        transactionMeta: depositMeta,
+        payTokenAddress: PAY_TOKEN_ADDRESS,
+        payTokenChainId: '0x1',
+        payTokenBalanceUsd: 100,
+        payTokenBalanceRaw: '100000000',
+        remoteFeatureFlags,
+      });
+
+      act(() => {
+        result.current.updatePendingAmountPercentage(100);
+      });
+
+      return setIsMaxAmountMock.mock.calls.at(-1);
+    }
+
+    // @ts-expect-error This function is missing from the Mocha type definitions
+    it.each([
+      { label: 'default', gate: { default: true } },
+      {
+        label: 'transaction type',
+        gate: { transactionTypes: { moneyAccountDeposit: true } },
+      },
+    ])(
+      'allows atomic max on a fixed-spread route enabled by $label',
+      ({ gate }: { gate: unknown }) => {
+        const call = pressMax({ ...fixedSpreadFlag, ...atomicMaxFlag(gate) });
+
+        expect(call?.[2]).toMatchObject({ isAtomicMaxAllowed: true });
+      },
+    );
+
+    // @ts-expect-error This function is missing from the Mocha type definitions
+    it.each([
+      { label: 'an absent gate', gate: undefined },
+      { label: 'a disabled default', gate: { default: false } },
+      {
+        label: 'a disabled transaction type',
+        gate: {
+          default: true,
+          transactionTypes: { moneyAccountDeposit: false },
+        },
+      },
+    ])(
+      'keeps a fixed-spread max non-atomic with $label',
+      ({ gate }: { gate: unknown }) => {
+        const call = pressMax({ ...fixedSpreadFlag, ...atomicMaxFlag(gate) });
+
+        expect(call?.[2]).toMatchObject({ isAtomicMaxAllowed: false });
+      },
+    );
+
+    it('keeps max non-atomic when the route is not fixed-spread', () => {
+      const call = pressMax(atomicMaxFlag({ default: true }));
+
+      expect(call?.[2]).toMatchObject({ isAtomicMaxAllowed: false });
+    });
+
+    it('does not treat a fixed-spread source with another destination as atomic', () => {
+      const { result } = runHook({
+        transactionMeta: {
+          ...depositMeta,
+          requiredAssets: [
+            { address: '0x9999999999999999999999999999999999999999' },
+          ],
+        } as unknown as TransactionMeta,
+        payTokenAddress: PAY_TOKEN_ADDRESS,
+        payTokenChainId: '0x1',
+        payTokenBalanceUsd: 100,
+        remoteFeatureFlags: {
+          ...fixedSpreadFlag,
+          ...atomicMaxFlag({ default: true }),
+        },
+      });
+
+      act(() => {
+        result.current.updatePendingAmountPercentage(100);
+      });
+
+      expect(setIsMaxAmountMock.mock.calls.at(-1)?.[2]).toMatchObject({
+        isAtomicMaxAllowed: false,
+      });
+    });
+
+    it('refreshes an already-armed max when the gate is enabled', () => {
+      runHook({
+        transactionMeta: depositMeta,
+        payTokenAddress: PAY_TOKEN_ADDRESS,
+        payTokenChainId: '0x1',
+        isMaxAmount: true,
+        remoteFeatureFlags: {
+          ...fixedSpreadFlag,
+          ...atomicMaxFlag({ default: true }),
+        },
+      });
+
+      expect(setTransactionPayAtomicMock).toHaveBeenCalledWith(
+        depositMeta.id,
+        true,
+      );
+    });
+
+    it('refreshes an already-armed max as non-atomic when the gate is off', () => {
+      runHook({
+        transactionMeta: depositMeta,
+        payTokenAddress: PAY_TOKEN_ADDRESS,
+        payTokenChainId: '0x1',
+        isMaxAmount: true,
+        remoteFeatureFlags: fixedSpreadFlag,
+      });
+
+      expect(setTransactionPayAtomicMock).toHaveBeenCalledWith(
+        depositMeta.id,
+        false,
+      );
+    });
+
+    it('does not refresh the hint when max is not armed', () => {
+      runHook({
+        transactionMeta: depositMeta,
+        payTokenAddress: PAY_TOKEN_ADDRESS,
+        payTokenChainId: '0x1',
+        isMaxAmount: false,
+        remoteFeatureFlags: {
+          ...fixedSpreadFlag,
+          ...atomicMaxFlag({ default: true }),
+        },
+      });
+
+      expect(setTransactionPayAtomicMock).not.toHaveBeenCalled();
+    });
+
+    it('does not refresh the hint for non-deposit transactions', () => {
+      runHook({
+        transactionMeta: MOCK_TRANSACTION_META,
+        isMaxAmount: true,
+        remoteFeatureFlags: {
+          ...fixedSpreadFlag,
+          ...atomicMaxFlag({ default: true }),
+        },
+      });
+
+      expect(setTransactionPayAtomicMock).not.toHaveBeenCalled();
+    });
+  });
+
   describe('deposit prefill', () => {
     const moneyAccountDepositMeta = {
       ...MOCK_TRANSACTION_META,
@@ -1168,6 +1553,8 @@ describe('useTransactionCustomAmount', () => {
         payTokenBalanceUsd: 1000,
         depositPrefill: createDepositPrefillMock({
           isUncappedMaxPrefill: false,
+          percentage: 100,
+          isLimitCapped: true,
           prefillAmount: '500',
           status: DepositPrefillStatus.Prefilled,
         }),
@@ -1189,6 +1576,7 @@ describe('useTransactionCustomAmount', () => {
         updateTokenAmountMock,
         depositPrefill: createDepositPrefillMock({
           isUncappedMaxPrefill: true,
+          percentage: 100,
           prefillAmount: '55.70',
           status: DepositPrefillStatus.Prefilled,
         }),
@@ -1219,11 +1607,13 @@ describe('useTransactionCustomAmount', () => {
         isAccountTokensLoading: true,
         depositPrefill: createDepositPrefillMock({
           isUncappedMaxPrefill: true,
+          percentage: 100,
           prefillAmount: '55.70',
           status: DepositPrefillStatus.Prefilled,
         }),
       });
 
+      jest.advanceTimersByTime(500);
       jest.mocked(useAccountTokensLoading).mockReturnValue(false);
       act(() => {
         rerender();
@@ -1232,11 +1622,13 @@ describe('useTransactionCustomAmount', () => {
       expect(result.current.amountFiat).toBe('55.7');
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
-        expect.objectContaining({
-          properties: expect.objectContaining({
+        {
+          properties: {
             mm_pay_amount_input_type: 'prefilled_max',
-          }),
-        }),
+            mm_pay_prefilled_amount: 55.7,
+            mm_pay_quote_requested: true,
+          },
+        },
       );
     });
 
@@ -1255,6 +1647,14 @@ describe('useTransactionCustomAmount', () => {
         moneyAccountDepositMeta.id,
         true,
       );
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        moneyAccountDepositMeta.id,
+        expect.objectContaining({
+          properties: expect.objectContaining({
+            mm_pay_prefilled_amount: 500,
+          }),
+        }),
+      );
     });
 
     it('uses exact balanceRaw for uncapped 100% deposit prefill and sets isMaxAmount', () => {
@@ -1269,6 +1669,7 @@ describe('useTransactionCustomAmount', () => {
         isMaxAmount: false,
         depositPrefill: createDepositPrefillMock({
           isUncappedMaxPrefill: true,
+          percentage: 100,
           prefillAmount: '55.70',
           status: DepositPrefillStatus.Prefilled,
         }),
@@ -1285,12 +1686,40 @@ describe('useTransactionCustomAmount', () => {
         moneyAccountDepositMeta.id,
         true,
         {
+          isAtomicMaxAllowed: false,
           isMoneyAccountDeposit: true,
           sourceAccountAddress: undefined,
           sourceBalanceRaw: '55709000',
           sourceChainId: '0x1',
           sourceTokenAddress: '0xpaytoken',
         },
+      );
+    });
+
+    it('applies a snapshot 100% deposit prefill as a fiat amount without arming isMaxAmount', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result } = runHook({
+        transactionMeta: moneyAccountDepositMeta,
+        payTokenBalanceUsd: 55.709,
+        payTokenBalanceRaw: '55709000',
+        payTokenDecimals: 6,
+        tokenFiatRate: 1,
+        updateTokenAmountMock,
+        isMaxAmount: false,
+        depositPrefill: createDepositPrefillMock({
+          isUncappedMaxPrefill: false,
+          percentage: 100,
+          prefillAmount: '55.70',
+          status: DepositPrefillStatus.Prefilled,
+        }),
+      });
+
+      expect(result.current.amountFiat).toBe('55.70');
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('55.7');
+      expect(setIsMaxAmountMock).not.toHaveBeenCalledWith(
+        moneyAccountDepositMeta.id,
+        true,
+        expect.anything(),
       );
     });
 
@@ -1308,10 +1737,11 @@ describe('useTransactionCustomAmount', () => {
       expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
         {
-          properties: expect.objectContaining({
+          properties: {
             mm_pay_amount_input_type: 'prefilled_max',
             mm_pay_prefilled_amount: 500,
-          }),
+            mm_pay_quote_requested: true,
+          },
         },
       );
     });
@@ -1357,13 +1787,44 @@ describe('useTransactionCustomAmount', () => {
       );
     });
 
-    it('does not apply deposit prefill for non-deposit transactions', () => {
+    it('applies a 50% deposit prefill for perps deposits enabled by the flag', () => {
+      const perpsDepositMeta = {
+        ...MOCK_TRANSACTION_META,
+        type: TransactionType.perpsDeposit,
+      } as TransactionMeta;
+
+      const { result } = runHook({
+        transactionMeta: perpsDepositMeta,
+        payTokenBalanceUsd: 1000,
+        depositPrefill: createDepositPrefillMock({
+          percentage: 50,
+          prefillAmount: '500',
+          status: DepositPrefillStatus.Prefilled,
+        }),
+      });
+
+      expect(result.current.amountFiat).toBe('500');
+      expect(result.current.isDepositPrefilled).toBe(true);
+      expect(result.current.amountInputType).toBe('prefilled_50');
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        perpsDepositMeta.id,
+        {
+          properties: {
+            mm_pay_amount_input_type: 'prefilled_50',
+            mm_pay_prefilled_amount: 500,
+            mm_pay_quote_requested: true,
+          },
+        },
+      );
+    });
+
+    it('does not apply deposit prefill when the flag disables it', () => {
       const { result } = runHook({
         payTokenBalanceUsd: 1000,
         depositPrefill: createDepositPrefillMock({
           isUncappedMaxPrefill: false,
           prefillAmount: '500',
-          status: DepositPrefillStatus.Prefilled,
+          status: DepositPrefillStatus.Disabled,
         }),
       });
 
@@ -1430,12 +1891,12 @@ describe('useTransactionCustomAmount', () => {
       expect(result.current.amountFiat).toBe('0');
     });
 
-    it('does not report a skipped prefill for non-deposit flows', () => {
+    it('does not report a skipped prefill when the flag disables it', () => {
       const { result } = runHook({
         payTokenBalanceUsd: 0,
         depositPrefill: createDepositPrefillMock({
           prefillAmount: undefined,
-          status: DepositPrefillStatus.Skipped,
+          status: DepositPrefillStatus.Disabled,
         }),
       });
 
@@ -1459,7 +1920,7 @@ describe('useTransactionCustomAmount', () => {
 
       // Transient hasPrefilled flicker on the same token must not swap the
       // typed amount for a skeleton.
-      useDepositPrefillAmountMock.mockReturnValue(
+      useDepositPrefillMock.mockReturnValue(
         createDepositPrefillMock({
           isUncappedMaxPrefill: false,
           prefillAmount: undefined,
@@ -1495,9 +1956,8 @@ describe('useTransactionCustomAmount', () => {
         .mocked(useTransactionPayTokenModule.useTransactionPayToken)
         .mockReturnValue({
           payToken: {
-            address: '0xtokenb',
+            assetId: 'eip155:1/erc20:0xtokenb',
             balanceUsd: '2000',
-            chainId: '0x1',
           } as unknown as ReturnType<
             typeof useTransactionPayTokenModule.useTransactionPayToken
           >['payToken'],
@@ -1507,7 +1967,7 @@ describe('useTransactionCustomAmount', () => {
 
       // Token switch releases the previous prefill, then commits the new
       // token's 50%/100% amount — overwriting any typed value.
-      useDepositPrefillAmountMock.mockReturnValue(
+      useDepositPrefillMock.mockReturnValue(
         createDepositPrefillMock({
           isUncappedMaxPrefill: false,
           prefillAmount: undefined,
@@ -1521,7 +1981,7 @@ describe('useTransactionCustomAmount', () => {
 
       expect(result.current.isDepositPrefillLoading).toBe(true);
 
-      useDepositPrefillAmountMock.mockReturnValue(
+      useDepositPrefillMock.mockReturnValue(
         createDepositPrefillMock({
           isUncappedMaxPrefill: false,
           prefillAmount: '1000',
@@ -1588,6 +2048,7 @@ describe('useTransactionCustomAmount', () => {
         moneyAccountDepositMeta.id,
         true,
         {
+          isAtomicMaxAllowed: false,
           isMoneyAccountDeposit: true,
           sourceAccountAddress: undefined,
           sourceBalanceRaw: '1123456',
@@ -1595,6 +2056,77 @@ describe('useTransactionCustomAmount', () => {
           sourceTokenAddress: '0xpaytoken',
         },
       );
+    });
+
+    it('keeps the amount pending while Max is still the committed token', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result, rerender } = runHook({
+        ...depositMaxPayToken,
+        isMaxAmount: true,
+        requiredTokens: [{ amountUsd: '2.25' }],
+        updateTokenAmountMock,
+      });
+
+      updateTokenAmountMock.mockClear();
+
+      act(() => {
+        result.current.updatePendingAmount('1');
+      });
+
+      // The field updates immediately. Confirm stays pending until Pay commits
+      // that amount, including while Max has not cleared yet.
+      expect(result.current.amountFiat).toBe('1');
+      expect(result.current.isAmountPending).toBe(true);
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(updateTokenAmountMock).not.toHaveBeenCalled();
+      expect(result.current.isAmountPending).toBe(true);
+
+      jest
+        .mocked(
+          useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken,
+        )
+        .mockReturnValue({
+          amountUsd: '1',
+          skipIfBalance: false,
+        } as ReturnType<
+          typeof useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken
+        >);
+
+      rerender();
+
+      expect(result.current.isAmountPending).toBe(false);
+    });
+
+    it('keeps a typed amount pending while Max still displays the previous quote', () => {
+      const { result, rerender } = runHook({
+        isMaxAmount: true,
+        requiredTokens: [{ amountUsd: '50' }],
+        totals: {
+          isInputBased: false,
+          targetAmount: { usd: '50' },
+        } as TransactionPayTotals,
+      });
+
+      act(() => {
+        result.current.updatePendingAmount('1');
+      });
+
+      // The field still shows the quote target until isMaxAmount clears.
+      expect(result.current.amountFiat).toBe('50');
+      expect(result.current.isAmountPending).toBe(true);
+
+      jest
+        .mocked(useTransactionPayDataModule.useTransactionPayIsMaxAmount)
+        .mockReturnValue(false);
+
+      rerender();
+
+      expect(result.current.amountFiat).toBe('1');
+      expect(result.current.isAmountPending).toBe(true);
     });
 
     it('prefers live funding-account balanceRaw over a stale payToken snapshot', () => {
@@ -1805,16 +2337,67 @@ describe('useTransactionCustomAmount', () => {
       expect(updateTokenAmountMock).not.toHaveBeenCalled();
       expect(setIsMaxAmountMock).not.toHaveBeenCalled();
 
+      jest.advanceTimersByTime(300);
       jest.mocked(useAccountTokensLoading).mockReturnValue(false);
       act(() => {
         rerender();
       });
 
       expect(updateTokenAmountMock).toHaveBeenCalledWith('1.123456');
+      expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+        moneyAccountDepositMeta.id,
+        {
+          properties: expect.objectContaining({
+            mm_pay_time_to_request_quote_ms: 300,
+          }),
+        },
+      );
       expect(setIsMaxAmountMock).toHaveBeenCalledWith(
         moneyAccountDepositMeta.id,
         true,
         {
+          isAtomicMaxAllowed: false,
+          isMoneyAccountDeposit: true,
+          sourceAccountAddress: undefined,
+          sourceBalanceRaw: '1123456',
+          sourceChainId: '0x1',
+          sourceTokenAddress: '0xpaytoken',
+        },
+      );
+    });
+
+    it('holds Max until override assets finish loading for a non-no-fee token', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result, rerender } = runHook({
+        ...depositMaxPayToken,
+        isNoFeePayToken: false,
+        isAccountTokensLoading: true,
+        updateTokenAmountMock,
+      });
+
+      act(() => {
+        result.current.updatePendingAmountPercentage(100);
+      });
+
+      // Max is offered for every non-native deposit token, so the stale-raw
+      // hold must cover them too: `setIsMax` records the source balance
+      // regardless of whether the amount comes from the raw or fiat path.
+      expect(updateTokenAmountMock).not.toHaveBeenCalled();
+      expect(setIsMaxAmountMock).not.toHaveBeenCalled();
+
+      jest.mocked(useAccountTokensLoading).mockReturnValue(false);
+      act(() => {
+        rerender();
+      });
+
+      // Non-no-fee tokens are not 1:1 with mUSD, so the amount still comes
+      // from the fiat conversion: 2.24 ÷ 2 = 1.12.
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('1.12');
+      expect(setIsMaxAmountMock).toHaveBeenCalledWith(
+        moneyAccountDepositMeta.id,
+        true,
+        {
+          isAtomicMaxAllowed: false,
           isMoneyAccountDeposit: true,
           sourceAccountAddress: undefined,
           sourceBalanceRaw: '1123456',
@@ -1868,6 +2451,7 @@ describe('useTransactionCustomAmount', () => {
         moneyAccountDepositMeta.id,
         true,
         {
+          isAtomicMaxAllowed: false,
           isMoneyAccountDeposit: true,
           sourceAccountAddress: undefined,
           sourceChainId: '0x1',

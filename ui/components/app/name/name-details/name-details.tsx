@@ -274,9 +274,7 @@ export default function NameDetails({
   );
 
   // useCopyToClipboard analysis: Copies the public address of the name
-  const [copiedAddress, handleCopyAddress] = useCopyToClipboard({
-    clearDelayMs: null,
-  });
+  const [copiedAddress, handleCopyAddress] = useCopyToClipboard();
 
   const proposedNameOptions = useMemo(
     () => generateComboOptions(proposedNames, t, nameSources),
@@ -443,7 +441,7 @@ export default function NameDetails({
               label={t('nameAddressLabel')}
               value={formattedValue}
               marginBottom={4}
-              disabled
+              readOnly
               endAccessory={
                 <ButtonIcon
                   display={Display.Flex}

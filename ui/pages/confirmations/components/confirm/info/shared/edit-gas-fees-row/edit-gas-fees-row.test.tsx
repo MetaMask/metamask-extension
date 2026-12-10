@@ -1,4 +1,5 @@
 import React from 'react';
+import { act, fireEvent } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import { QuoteResponseV1 } from '@metamask/bridge-controller';
 
@@ -16,10 +17,13 @@ import { enLocale as messages } from '../../../../../../../../test/lib/i18n-help
 import * as DappSwapContext from '../../../../../context/dapp-swap';
 import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFailed';
 import { useIsGaslessSupported } from '../../../../../hooks/gas/useIsGaslessSupported';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { EditGasFeesRow } from './edit-gas-fees-row';
 
 jest.mock('../../../../../hooks/gas/useEstimationFailed');
 jest.mock('../../../../../hooks/gas/useIsGaslessSupported');
+jest.mock('../../../../../hooks/send/useIsMaxTokenFeePending');
+jest.mock('../../../../../../../hooks/usePolling', () => jest.fn());
 
 jest.mock('../../../../simulation-details/useBalanceChanges', () => ({
   useBalanceChanges: jest.fn(() => ({ pending: false, value: [] })),
@@ -36,6 +40,7 @@ jest.mock(
 
 const mockUseEstimationFailed = jest.mocked(useEstimationFailed);
 const mockUseIsGaslessSupported = jest.mocked(useIsGaslessSupported);
+const mockUseIsMaxTokenFeePending = jest.mocked(useIsMaxTokenFeePending);
 
 function render({
   chainId = CHAIN_IDS.GOERLI,
@@ -46,9 +51,12 @@ function render({
   fiatFee = '$1',
   nativeFee = '0.001 ETH',
   estimationFailed = false,
+  gasFeeSponsor,
   isGaslessSupported = false,
+  isSponsorshipOptedOut = false,
   showFiatInTestnets = false,
   transactionType,
+  useCurrencyRateCheck = true,
 }: {
   addedProtectionFeeFiat?: string;
   showAddedProtectionFee?: boolean;
@@ -58,9 +66,12 @@ function render({
   fiatFee?: string;
   nativeFee?: string;
   estimationFailed?: boolean;
+  gasFeeSponsor?: string;
   isGaslessSupported?: boolean;
+  isSponsorshipOptedOut?: boolean;
   showFiatInTestnets?: boolean;
   transactionType?: TransactionType;
+  useCurrencyRateCheck?: boolean;
 } = {}) {
   mockUseEstimationFailed.mockReturnValue(estimationFailed);
   mockUseIsGaslessSupported.mockReturnValue({
@@ -69,12 +80,15 @@ function render({
     pending: false,
   });
 
-  const confirmation = genUnapprovedContractInteractionConfirmation({
-    chainId,
-    gasFeeTokens,
-    selectedGasFeeToken,
-    isGasFeeSponsored: isGaslessSupported,
-  });
+  const confirmation = {
+    ...genUnapprovedContractInteractionConfirmation({
+      chainId,
+      gasFeeTokens,
+      selectedGasFeeToken,
+      isGasFeeSponsored: isGaslessSupported,
+    }),
+    gasFeeSponsor,
+  };
 
   if (transactionType) {
     confirmation.type = transactionType;
@@ -84,7 +98,9 @@ function render({
     metamask: {
       preferences: {
         showFiatInTestnets,
+        gasSponsorshipOptOutByChainId: { [chainId]: isSponsorshipOptedOut },
       },
+      useCurrencyRateCheck,
     },
   });
 
@@ -103,6 +119,10 @@ function render({
 }
 
 describe('<EditGasFeesRow />', () => {
+  beforeEach(() => {
+    mockUseIsMaxTokenFeePending.mockReturnValue(false);
+  });
+
   it('does not render added protection network fee when fiat is hidden on testnets', () => {
     const { container, queryByTestId } = render({
       chainId: CHAIN_IDS.SEPOLIA,
@@ -112,6 +132,16 @@ describe('<EditGasFeesRow />', () => {
 
     expect(queryByTestId('added-protection-network-fee')).toBeNull();
     expect(container).toMatchSnapshot();
+  });
+
+  it('does not render added protection network fee when currency-rate checks are disabled', () => {
+    const { queryByTestId } = render({
+      chainId: CHAIN_IDS.MAINNET,
+      showAddedProtectionFee: true,
+      useCurrencyRateCheck: false,
+    });
+
+    expect(queryByTestId('added-protection-network-fee')).toBeNull();
   });
 
   it('renders metamask fee and falls back to transaction fiat fee when selected gas fee token fiat is empty', () => {
@@ -142,11 +172,11 @@ describe('<EditGasFeesRow />', () => {
 
   it('renders edit gas fee button', () => {
     const { getByTestId, getByText } = render({
+      chainId: CHAIN_IDS.MAINNET,
       gasFeeTokens: undefined,
       selectedGasFeeToken: undefined,
       fiatFee: '$12.34',
       showAddedProtectionFee: true,
-      showFiatInTestnets: true,
     });
 
     expect(getByTestId('edit-gas-fee-icon')).toBeInTheDocument();
@@ -213,6 +243,97 @@ describe('<EditGasFeesRow />', () => {
     });
   });
 
+  describe('sponsor', () => {
+    it('renders the sponsor name and tooltip when gas fee is sponsored by a third party', () => {
+      const { container, getByTestId } = render({
+        gasFeeSponsor: 'Uniswap',
+        gasFeeTokens: [],
+        isGaslessSupported: true,
+      });
+
+      expect(getByTestId('paid-by-meta-mask')).toHaveTextContent(
+        'Paid by Uniswap',
+      );
+      expect(
+        container.querySelector(
+          `[data-original-title="${messages.gasSponsorshipSponsorTooltip.message.replace(
+            '$1',
+            'Uniswap',
+          )}"]`,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('passes the sponsor to the gas sponsorship modal', async () => {
+      const { getAllByText, getByTestId } = render({
+        gasFeeSponsor: 'Uniswap',
+        isGaslessSupported: true,
+      });
+
+      await act(async () => {
+        fireEvent.click(getByTestId('paid-by-meta-mask'));
+      });
+
+      expect(getAllByText('Paid by Uniswap')).toHaveLength(2);
+    });
+
+    it('renders "Paid by MetaMask" and the MetaMask tooltip when the sponsor is MetaMask', () => {
+      const { container, getByTestId } = render({
+        gasFeeSponsor: 'MetaMask',
+        isGaslessSupported: true,
+      });
+
+      expect(getByTestId('paid-by-meta-mask')).toHaveTextContent(
+        messages.paidByMetaMask.message,
+      );
+      expect(
+        container.querySelector(
+          `[data-original-title="${messages.gasSponsorshipOptOutTooltip.message}"]`,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('renders "Paid by MetaMask" when the transaction has no sponsor, ignoring the gas fee token sponsor', () => {
+      const sponsoredGasFeeToken = {
+        ...GAS_FEE_TOKEN_MOCK,
+        sponsor: 'Uniswap',
+      };
+
+      const { getByTestId } = render({
+        gasFeeTokens: [sponsoredGasFeeToken],
+        isGaslessSupported: true,
+      });
+
+      expect(getByTestId('paid-by-meta-mask')).toHaveTextContent(
+        messages.paidByMetaMask.message,
+      );
+    });
+
+    it('does not render the sponsor when gas fee is not sponsored', () => {
+      const { queryByText } = render({
+        gasFeeSponsor: 'Uniswap',
+        isGaslessSupported: false,
+      });
+
+      expect(queryByText('Paid by Uniswap')).toBeNull();
+    });
+
+    it('does not render the sponsor when the user opted out of sponsorship', () => {
+      const { container, queryByTestId } = render({
+        gasFeeSponsor: 'Uniswap',
+        isGaslessSupported: true,
+        isSponsorshipOptedOut: true,
+      });
+
+      expect(queryByTestId('paid-by-meta-mask')).toBeNull();
+      expect(
+        container.querySelector(
+          `[data-original-title="${messages.estimatedFeeTooltip.message}"]`,
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
   it('does not render "Paid by MetaMask" pill for revokeDelegation even on sponsored networks', () => {
     const { queryByTestId } = render({
       isGaslessSupported: true,
@@ -220,5 +341,14 @@ describe('<EditGasFeesRow />', () => {
     });
 
     expect(queryByTestId('paid-by-meta-mask')).toBeNull();
+  });
+
+  it('renders a skeleton instead of the fee while a max token amount is being adjusted', () => {
+    mockUseIsMaxTokenFeePending.mockReturnValue(true);
+
+    const { queryByTestId, queryByText } = render({ fiatFee: '$12.34' });
+
+    expect(queryByTestId('edit-gas-fee-icon')).toBeNull();
+    expect(queryByText('$12.34')).toBeNull();
   });
 });

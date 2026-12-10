@@ -21,9 +21,14 @@ import type { MetricsProperties, TransactionMetricsBuilder } from './types';
 // TODO: Replace with direct `TransactionData` import once exported from @metamask/transaction-pay-controller
 type TransactionData = TransactionPayControllerState['transactionData'][string];
 
-const PAY_TYPES = [
+export const PAY_TYPES = [
   TransactionType.perpsDeposit,
   TransactionType.perpsWithdraw,
+  TransactionType.predictDeposit,
+  TransactionType.predictDepositAndOrder,
+  TransactionType.predictWithdraw,
+  TransactionType.moneyAccountDeposit,
+  TransactionType.moneyAccountWithdraw,
   TransactionType.musdConversion,
   TransactionType.musdClaim,
 ];
@@ -31,6 +36,11 @@ const PAY_TYPES = [
 const USE_CASE_MAP: [TransactionType[], string][] = [
   [[TransactionType.perpsDeposit], 'perps_deposit'],
   [[TransactionType.perpsWithdraw], 'perps_withdraw'],
+  [[TransactionType.predictDeposit], 'predict_deposit'],
+  [[TransactionType.predictDepositAndOrder], 'predict_deposit_and_order'],
+  [[TransactionType.predictWithdraw], 'predict_withdraw'],
+  [[TransactionType.moneyAccountDeposit], 'money_account_deposit'],
+  [[TransactionType.moneyAccountWithdraw], 'money_account_withdraw'],
   [[TransactionType.musdConversion], 'musd_conversion'],
   [[TransactionType.musdClaim], 'musd_claim'],
 ];
@@ -89,7 +99,9 @@ export const getMetaMaskPayProperties: TransactionMetricsBuilder = ({
     const txPayData = transactionMetricsRequest.getTransactionPayData(
       parentTransaction.id,
     );
-    const quotes: TransactionPayQuote<Json>[] = txPayData?.quotes ?? [];
+    const quotes: TransactionPayQuote<Json>[] = (
+      txPayData?.quotes ?? []
+    ).filter((quote) => quote.strategy !== TransactionPayStrategy.None);
 
     const quoteTransactionIds = relatedTransactionIds.filter((id: string) =>
       allTransactions.some(
@@ -235,6 +247,18 @@ function addPayTypeProperties(
   }
 
   if (!txPayData) {
+    const persistedSendingValue = transaction.assetsFiatValues?.sending;
+    const persistedReceivingValue =
+      metamaskPay.targetFiat ?? transaction.assetsFiatValues?.receiving;
+
+    if (persistedSendingValue !== undefined) {
+      properties.mm_pay_sending_value_usd = Number(persistedSendingValue);
+    }
+
+    if (persistedReceivingValue !== undefined) {
+      properties.mm_pay_receiving_value_usd = Number(persistedReceivingValue);
+    }
+
     return;
   }
 
@@ -259,12 +283,19 @@ function addPayTypeProperties(
       .toString(10);
   }
 
-  const strategy = quotes?.[0]?.strategy;
+  const rawQuotes = quotes ?? [];
+  const executableQuotes = rawQuotes.filter(
+    (quote) => quote.strategy !== TransactionPayStrategy.None,
+  );
+
+  properties.mm_pay_quote_skipped = rawQuotes.length > executableQuotes.length;
+
+  const strategy = executableQuotes[0]?.strategy;
 
   if (strategy === TransactionPayStrategy.Relay) {
     properties.mm_pay_strategy = 'relay';
   }
 
-  properties.mm_pay_transaction_step_total = (quotes?.length ?? 0) + 1;
+  properties.mm_pay_transaction_step_total = executableQuotes.length + 1;
   properties.mm_pay_transaction_step = properties.mm_pay_transaction_step_total;
 }

@@ -2,6 +2,10 @@ import log from 'loglevel';
 import { Messenger } from '@metamask/messenger';
 import type {
   AnalyticsControllerGetEventFragmentByIdAction,
+  AnalyticsControllerGetStateAction,
+  AnalyticsControllerOptInAction,
+  AnalyticsControllerOptOutAction,
+  AnalyticsControllerResetConsentDecisionAction,
   AnalyticsControllerUpsertEventFragmentAction,
   ReadonlyAnalyticsEventFragment,
 } from '@metamask/analytics-controller';
@@ -28,14 +32,10 @@ import {
   NetworkEnablementControllerState,
   NetworkEnablementControllerStateChangeEvent,
 } from '@metamask/network-enablement-controller';
-import { SelectedNetworkControllerGetNetworkClientIdForDomainAction } from '@metamask/selected-network-controller';
 import {
-  add0x,
-  bytesToHex,
   CaipAccountId,
   CaipChainId,
   Hex,
-  hexToBytes,
   Json,
   NonEmptyArray,
   parseCaipAccountId,
@@ -43,7 +43,6 @@ import {
   toCaipAccountId,
 } from '@metamask/utils';
 import { Mutex } from 'async-mutex';
-import { wordlist } from '@metamask/scure-bip39/dist/wordlists/english';
 import {
   BtcAccountType,
   EthAccountType,
@@ -54,9 +53,7 @@ import {
 import {
   AccountImportStrategy,
   KeyringControllerAddNewKeyringAction,
-  KeyringControllerChangePasswordAction,
   KeyringControllerExportAccountAction,
-  KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
@@ -100,6 +97,7 @@ import { QrKeyring as QrKeyringV2 } from '@metamask/eth-qr-keyring/v2';
 import { KeyringType } from '@metamask/keyring-api/v2';
 import { normalize } from '@metamask/eth-sig-util';
 import {
+  getAccountAddressRelationship,
   TransactionContainerType,
   TransactionControllerAddTransactionAction,
   TransactionControllerAddTransactionBatchAction,
@@ -123,14 +121,9 @@ import {
   GetSignatureState,
   SignatureStateChange,
 } from '@metamask/signature-controller';
-import {
+import type {
   AssetsContractControllerGetTokenStandardAndDetailsAction,
-  CurrencyRateControllerSetCurrentCurrencyAction,
-  GetTokenListState,
-  TokenDetectionControllerDisableAction,
-  TokenDetectionControllerEnableAction,
-  TokensControllerAddTokenAction,
-  TokensControllerGetStateAction,
+  Token,
 } from '@metamask/assets-controllers';
 import {
   AccountId,
@@ -138,6 +131,7 @@ import {
   AssetsControllerAddCustomAssetAction,
   AssetsControllerGetAssetsAction,
   AssetsControllerGetStateAction,
+  AssetsControllerHideAssetAction,
   AssetsControllerSetSelectedCurrencyAction,
   Caip19AssetId,
 } from '@metamask/assets-controller';
@@ -161,29 +155,8 @@ import {
 import { SmartTransactionsControllerWipeSmartTransactionsAction } from '@metamask/smart-transactions-controller';
 import { BridgeStatusControllerWipeBridgeStatusAction } from '@metamask/bridge-status-controller';
 import {
-  EncAccountDataType,
-  InvalidPrimarySecretDataTypeError,
-  RecoveryError,
-  SecretMetadata,
-  SecretType,
-  SeedlessOnboardingControllerAddNewSecretDataAction,
-  SeedlessOnboardingControllerChangePasswordAction,
-  SeedlessOnboardingControllerCheckIsPasswordOutdatedAction,
   SeedlessOnboardingControllerClearStateAction,
-  SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction,
-  SeedlessOnboardingControllerErrorMessage,
-  SeedlessOnboardingControllerFetchAllSecretDataAction,
-  SeedlessOnboardingControllerGetSecretDataBackupStateAction,
-  SeedlessOnboardingControllerGetStateAction,
-  SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction,
-  SeedlessOnboardingControllerRevokePendingRefreshTokensAction,
-  SeedlessOnboardingControllerRunMigrationsAction,
-  SeedlessOnboardingControllerSetLockedAction,
-  SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction,
-  SeedlessOnboardingControllerSubmitGlobalPasswordAction,
   SeedlessOnboardingControllerSubmitPasswordAction,
-  SeedlessOnboardingControllerSyncLatestGlobalPasswordAction,
-  SeedlessOnboardingControllerUpdateBackupMetadataStateAction,
 } from '@metamask/seedless-onboarding-controller';
 import {
   CaveatSpecificationConstraint,
@@ -199,7 +172,6 @@ import {
   PermissionControllerRevokePermissionsAction,
   PermissionControllerUpdateCaveatAction,
   PermissionControllerUpdatePermissionsByCaveatAction,
-  PermissionDoesNotExistError,
   PermissionSpecificationConstraint,
   PermissionsRequest,
   PermissionsRequestNotFoundError,
@@ -272,7 +244,10 @@ import {
   ShieldControllerStopAction,
 } from '@metamask/shield-controller';
 import { ClaimsControllerClearStateAction } from '@metamask/claims-controller';
-import { AddressBookControllerClearAction } from '@metamask/address-book-controller';
+import {
+  AddressBookControllerClearAction,
+  AddressBookControllerGetStateAction,
+} from '@metamask/address-book-controller';
 import {
   GasFeeControllerDisableNonRPCGasFeeApisAction,
   GasFeeControllerEnableNonRPCGasFeeApisAction,
@@ -290,10 +265,7 @@ import {
   convertEnglishWordlistIndicesToCodepoints,
   isPublicEndpointUrl,
 } from '../lib/util';
-import {
-  getIsAssetsUnifiedStateIncludedInBuild,
-  getIsSeedlessOnboardingFeatureEnabled,
-} from '../../../shared/lib/environment';
+import { getIsSeedlessOnboardingFeatureEnabled } from '../../../shared/lib/environment';
 import type { ExternalServicesOwnedPreference } from '../../../shared/lib/basic-functionality-consolidation';
 import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
 import { getAllEnabledNetworkClientIds } from '../../../shared/lib/network.utils';
@@ -312,11 +284,6 @@ import {
 } from '../../../shared/lib/selectors/networks';
 import { DecodedTransactionDataResponse } from '../../../shared/types/transaction-decode';
 import { captureException } from '../../../shared/lib/sentry';
-import {
-  ASSETS_UNIFY_STATE_VERSION_1,
-  AssetsUnifyStateFeatureFlag,
-  isAssetsUnifyStateFeatureEnabled as getIsAssetsUnifyStateFeatureEnabled,
-} from '../../../shared/lib/assets-unify-state/remote-feature-flag';
 import { SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES } from '../../../shared/constants/app';
 import { LedgerHandlerMode } from '../../../shared/constants/offscreen-communication';
 import { MINUTE } from '../../../shared/constants/time';
@@ -327,7 +294,6 @@ import {
   MetaMetricsEventName,
 } from '../../../shared/constants/metametrics';
 import { restrictKeyringForDeviceRead } from '../lib/hardware-device-read-keyring';
-import type { UsePPOMAction } from '../lib/ppom/ppom-util';
 import {
   OnboardingControllerGetIsSocialLoginFlowAction,
   OnboardingControllerResetOnboardingAction,
@@ -366,6 +332,8 @@ import {
 } from '../controllers/preferences-controller';
 import { OnboardingControllerGetStateAction } from '../controllers/onboarding';
 import { createEventBuilder, trackEvent } from '../controllers/analytics';
+import { updateExtensionUninstallUrl } from '../controllers/analytics/analytics';
+import { ENVIRONMENT } from '../../../shared/constants/build';
 import {
   DefiReferralPartner,
   DefiReferralPartnerConfig,
@@ -374,7 +342,6 @@ import {
 import { checkGmxHasReferralCode } from '../lib/defi-referrals/referral-onchain-check';
 import { checkHyperliquidHasReferralCode } from '../lib/defi-referrals/referral-api-check';
 import { ReferralTriggerType } from '../lib/defi-referrals/createDefiReferralMiddleware';
-import { runSeedlessOnboardingMigrations } from '../lib/seedless-onboarding/run-migrations';
 import { createSentryError } from '../../../shared/lib/error';
 import {
   encodeDisabledDelegationsCheck,
@@ -416,11 +383,21 @@ import {
   LatticeKeyringV2,
   LatticeCreateAccountOptions,
 } from '../lib/offscreen-bridge/lattice-keyring-v2';
+import { prependZero } from '../../../shared/lib/string-utils';
+import { convertMnemonicToWordlistIndices } from '../lib/mnemonic';
 import type {
   SentryTracingServiceBufferedEndTraceAction,
   SentryTracingServiceBufferedTraceAction,
+  SentryTracingServiceClearTracesAfterMetricsOptInAction,
+  SentryTracingServiceTrackTracesAfterMetricsOptInAction,
 } from './sentry/sentry-tracing-service-method-action-types';
 import { LegacyBackgroundApiServiceMethodActions } from './legacy-background-api-service-method-action-types';
+import type {
+  SeedlessOnboardingServiceAddNewPrivateKeyBackupAction,
+  SeedlessOnboardingServiceAddNewSeedPhraseBackupAction,
+  SeedlessOnboardingServiceSetLockedAction,
+  SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction,
+} from './seedless-onboarding/seedless-onboarding-service-method-action-types';
 
 const serviceName = 'LegacyBackgroundApiService';
 
@@ -499,17 +476,16 @@ const MESSENGER_EXPOSED_METHODS = [
   'addTransactionAndWaitForPublish',
   'applyTransactionContainersExisting',
   'attemptLedgerTransportCreation',
+  'backupUserData',
   'captureTestError',
-  'changePassword',
   'changePasswordWithPasskeyVerification',
   'checkDelegationDisabled',
+  'checkFirstTimeInteraction',
   'checkHardwareStatus',
-  'checkIsSeedlessPasswordOutdated',
   'connectHardware',
   'createNewVaultAndGetSeedPhrase',
   'createNewVaultAndKeychain',
   'createNewVaultAndRestore',
-  'createSeedPhraseBackup',
   'decodeTransactionData',
   'discoverAndCreateAccounts',
   'estimateGas',
@@ -539,11 +515,11 @@ const MESSENGER_EXPOSED_METHODS = [
   'handleDefiReferralOnPermittedAccountsAdded',
   'importAccountWithStrategy',
   'importMnemonicToVault',
-  'isAssetsUnifyStateEnabled',
   'isPublicEndpointUrl',
   'isRelaySupported',
   'isSendBundleSupported',
   'lookupSelectedNetworks',
+  'closeNotificationPopup',
   'markNotificationPopupAsAutomaticallyClosed',
   'markPasswordForgotten',
   'onAccountRemoved',
@@ -561,19 +537,16 @@ const MESSENGER_EXPOSED_METHODS = [
   'requestSafeReload',
   'resetAccount',
   'resetWallet',
-  'restoreSocialBackupAndGetSeedPhrase',
   'setAccountLabel',
   'setCurrentCurrency',
   'setEnabledAllPopularNetworks',
   'setEnabledNetworks',
   'setLocked',
+  'setParticipateInMetaMetrics',
   'setPermittedAccounts',
   'setPermittedChains',
   'setSelectedInternalAccount',
   'submitPasswordOrEncryptionKey',
-  'syncKeyringEncryptionKey',
-  'syncPasswordAndUnlockWallet',
-  'syncSeedPhrases',
   'throwTestError',
   'toggleExternalServices',
   'unlockWithPasskey',
@@ -616,6 +589,7 @@ type AllowedActions =
   | AccountsControllerSetSelectedAccountAction
   | AccountsControllerUpdateAccountsAction
   | AddressBookControllerClearAction
+  | AddressBookControllerGetStateAction
   | ApprovalControllerAcceptRequestAction
   | ApprovalControllerAddAction
   | ApprovalControllerAddAndShowApprovalRequestAction
@@ -634,6 +608,7 @@ type AllowedActions =
   | AssetsControllerAddCustomAssetAction
   | AssetsControllerGetAssetsAction
   | AssetsControllerGetStateAction
+  | AssetsControllerHideAssetAction
   | AssetsControllerSetSelectedCurrencyAction
   | AuthenticationControllerClearStateAction
   | AuthenticationControllerGetBearerTokenAction
@@ -641,14 +616,11 @@ type AllowedActions =
   | AuthenticationControllerPerformSignOutAction
   | BridgeStatusControllerWipeBridgeStatusAction
   | ClaimsControllerClearStateAction
-  | CurrencyRateControllerSetCurrentCurrencyAction
   | DelegationControllerSignDelegationAction
   | GasFeeControllerDisableNonRPCGasFeeApisAction
   | GasFeeControllerEnableNonRPCGasFeeApisAction
   | KeyringControllerAddNewKeyringAction
-  | KeyringControllerChangePasswordAction
   | KeyringControllerExportAccountAction
-  | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
@@ -659,6 +631,10 @@ type AllowedActions =
   | KeyringControllerWithKeyringV2Action
   | KeyringControllerWithKeyringV2UnsafeAction
   | AnalyticsControllerGetEventFragmentByIdAction
+  | AnalyticsControllerGetStateAction
+  | AnalyticsControllerOptInAction
+  | AnalyticsControllerOptOutAction
+  | AnalyticsControllerResetConsentDecisionAction
   | AnalyticsControllerUpsertEventFragmentAction
   | KeyringControllerSetLockedAction
   | KeyringControllerSignEip7702AuthorizationAction
@@ -668,6 +644,8 @@ type AllowedActions =
   | KeyringControllerWithKeyringAction
   | SentryTracingServiceBufferedTraceAction
   | SentryTracingServiceBufferedEndTraceAction
+  | SentryTracingServiceClearTracesAfterMetricsOptInAction
+  | SentryTracingServiceTrackTracesAfterMetricsOptInAction
   | MultichainAccountServiceAlignWalletsAction
   | MultichainAccountServiceCreateMultichainAccountWalletAction
   | MultichainAccountServiceGetMultichainAccountWalletAction
@@ -720,24 +698,12 @@ type AllowedActions =
   | PreferencesControllerSetPasswordForgottenAction
   | PreferencesControllerToggleExternalServicesAction
   | RemoteFeatureFlagControllerGetStateAction
-  | SeedlessOnboardingControllerAddNewSecretDataAction
-  | SeedlessOnboardingControllerChangePasswordAction
-  | SeedlessOnboardingControllerCheckIsPasswordOutdatedAction
+  | SeedlessOnboardingServiceAddNewPrivateKeyBackupAction
+  | SeedlessOnboardingServiceAddNewSeedPhraseBackupAction
   | SeedlessOnboardingControllerClearStateAction
-  | SeedlessOnboardingControllerCreateToprfKeyAndBackupSeedPhraseAction
-  | SeedlessOnboardingControllerFetchAllSecretDataAction
-  | SeedlessOnboardingControllerGetSecretDataBackupStateAction
-  | SeedlessOnboardingControllerGetStateAction
-  | SeedlessOnboardingControllerRunMigrationsAction
-  | SeedlessOnboardingControllerLoadKeyringEncryptionKeyAction
-  | SeedlessOnboardingControllerRevokePendingRefreshTokensAction
-  | SeedlessOnboardingControllerSetLockedAction
-  | SeedlessOnboardingControllerStoreKeyringEncryptionKeyAction
-  | SeedlessOnboardingControllerSubmitGlobalPasswordAction
+  | SeedlessOnboardingServiceSetLockedAction
   | SeedlessOnboardingControllerSubmitPasswordAction
-  | SeedlessOnboardingControllerSyncLatestGlobalPasswordAction
-  | SeedlessOnboardingControllerUpdateBackupMetadataStateAction
-  | SelectedNetworkControllerGetNetworkClientIdForDomainAction
+  | SeedlessOnboardingServiceUpdateRestoredSeedPhraseBackupAction
   | GetSignatureState
   | ShieldControllerClearStateAction
   | ShieldControllerStartAction
@@ -750,11 +716,6 @@ type AllowedActions =
   | SubscriptionControllerGetStateAction
   | SubscriptionControllerGetSubscriptionByProductAction
   | SubscriptionControllerStopAllPollingAction
-  | GetTokenListState
-  | TokenDetectionControllerDisableAction
-  | TokenDetectionControllerEnableAction
-  | TokensControllerAddTokenAction
-  | TokensControllerGetStateAction
   | TransactionControllerAddTransactionAction
   | TransactionControllerAddTransactionBatchAction
   | TransactionControllerClearUnapprovedTransactionsAction
@@ -765,7 +726,6 @@ type AllowedActions =
   | TransactionControllerUpdateEditableParamsAction
   | TransactionControllerUpdateSecurityAlertResponseAction
   | TransactionControllerWipeTransactionsAction
-  | UsePPOMAction
   | UserOperationControllerAddUserOperationFromTransactionAction
   | UserOperationControllerStartPollingByNetworkClientIdAction;
 
@@ -794,12 +754,17 @@ export type LegacyBackgroundApiServiceMessenger = Messenger<
  */
 type LegacyBackgroundApiServiceOptions = {
   messenger: LegacyBackgroundApiServiceMessenger;
+  appBuildType: string;
+  appEnvironment: string;
+  appVersion: string;
+  setUninstallURL: (url: string) => void;
   infuraProjectId: string;
   getRequestAccountTabIds: () => Record<string, number>;
   getOpenMetamaskTabsIds: () => Record<string, number>;
   getPermittedAccounts: (origin: string) => Promise<string[]>;
   getTabUrl: (tabId: number) => Promise<string | undefined>;
   updateTabUrl: (tabId: number, url: string) => Promise<void>;
+  closeNotificationPopup: () => Promise<void>;
   markNotificationPopupAsAutomaticallyClosed: () => void;
   requestSafeReload: () => Promise<void>;
   sendUpdate: () => void;
@@ -820,6 +785,14 @@ export class LegacyBackgroundApiService {
 
   readonly #messenger: LegacyBackgroundApiServiceMessenger;
 
+  readonly #appBuildType: string;
+
+  readonly #appEnvironment: string;
+
+  readonly #appVersion: string;
+
+  readonly #setUninstallURL: (url: string) => void;
+
   readonly #infuraProjectId: string;
 
   readonly #getRequestAccountTabIds: () => Record<string, number>;
@@ -832,13 +805,13 @@ export class LegacyBackgroundApiService {
 
   readonly #updateTabUrl: (tabId: number, url: string) => Promise<void>;
 
+  readonly #closeNotificationPopup: () => Promise<void>;
+
   readonly #markNotificationPopupAsAutomaticallyClosed: () => void;
 
   readonly #requestSafeReload: () => Promise<void>;
 
   readonly #sendUpdate: () => void;
-
-  readonly #seedlessOperationMutex: Mutex;
 
   readonly #createVaultMutex: Mutex;
 
@@ -850,12 +823,17 @@ export class LegacyBackgroundApiService {
    * Creates a new instance of the LegacyBackgroundApiService.
    * @param options - The options required to initialize the LegacyBackgroundApiService.
    * @param options.messenger - The messenger instance used for communication.
+   * @param options.appBuildType - The extension build type.
+   * @param options.appEnvironment - The extension environment.
+   * @param options.appVersion - The extension version.
+   * @param options.setUninstallURL - Sets the extension uninstall URL.
    * @param options.infuraProjectId - The Infura project ID.
    * @param options.getRequestAccountTabIds - A function that returns a record of account tab IDs.
    * @param options.getOpenMetamaskTabsIds - A function that returns a record of open MetaMask tab IDs.
    * @param options.getPermittedAccounts - A function that returns the permitted accounts for an origin.
    * @param options.getTabUrl - A function that returns the current URL of a browser tab.
    * @param options.updateTabUrl - A function that navigates a browser tab to a URL.
+   * @param options.closeNotificationPopup - A function that closes the notification popup window.
    * @param options.markNotificationPopupAsAutomaticallyClosed - A function that marks the notification popup as automatically closed.
    * @param options.requestSafeReload - A function that triggers a safe reload of the extension.
    * @param options.sendUpdate - A function that triggers an update to the UI.
@@ -863,18 +841,27 @@ export class LegacyBackgroundApiService {
    */
   constructor({
     messenger,
+    appBuildType,
+    appEnvironment,
+    appVersion,
+    setUninstallURL,
     infuraProjectId,
     getRequestAccountTabIds,
     getOpenMetamaskTabsIds,
     getPermittedAccounts,
     getTabUrl,
     updateTabUrl,
+    closeNotificationPopup,
     markNotificationPopupAsAutomaticallyClosed,
     requestSafeReload,
     sendUpdate,
     offscreenPromise,
   }: LegacyBackgroundApiServiceOptions) {
     this.#messenger = messenger;
+    this.#appBuildType = appBuildType;
+    this.#appEnvironment = appEnvironment;
+    this.#appVersion = appVersion;
+    this.#setUninstallURL = setUninstallURL;
 
     this.#infuraProjectId = infuraProjectId;
     this.#getRequestAccountTabIds = getRequestAccountTabIds;
@@ -882,11 +869,11 @@ export class LegacyBackgroundApiService {
     this.#getPermittedAccounts = getPermittedAccounts;
     this.#getTabUrl = getTabUrl;
     this.#updateTabUrl = updateTabUrl;
+    this.#closeNotificationPopup = closeNotificationPopup;
     this.#markNotificationPopupAsAutomaticallyClosed =
       markNotificationPopupAsAutomaticallyClosed;
     this.#requestSafeReload = requestSafeReload;
     this.#sendUpdate = sendUpdate;
-    this.#seedlessOperationMutex = new Mutex();
     this.#createVaultMutex = new Mutex();
     this.#offscreenPromise = offscreenPromise;
 
@@ -897,65 +884,26 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * Checks if the assets unify state feature is enabled based on the remote feature flag and build configuration.
-   *
-   * @returns `true` if the assets unify state feature is enabled, `false` otherwise.
-   */
-  isAssetsUnifyStateEnabled(): boolean {
-    const featureFlagsState = this.#messenger.call(
-      'RemoteFeatureFlagController:getState',
-    );
-
-    const assetsUnifyState =
-      featureFlagsState.remoteFeatureFlags?.assetsUnifyState;
-
-    return (
-      getIsAssetsUnifyStateFeatureEnabled(
-        assetsUnifyState as AssetsUnifyStateFeatureFlag,
-        ASSETS_UNIFY_STATE_VERSION_1,
-      ) && getIsAssetsUnifiedStateIncludedInBuild()
-    );
-  }
-
-  /**
-   * Sets the current currency for the CurrencyRateController and AssetsController (if the assets unify state feature is enabled).
+   * Sets the selected currency on the AssetsController.
    *
    * @param currencyCode - The currency code to set as the current currency.
    */
   async setCurrentCurrency(currencyCode: SupportedCurrency): Promise<void> {
-    await this.#messenger.call(
-      'CurrencyRateController:setCurrentCurrency',
-      currencyCode,
-    );
-
-    if (this.isAssetsUnifyStateEnabled()) {
-      this.#messenger.call(
-        'AssetsController:setSelectedCurrency',
-        currencyCode,
-      );
-    }
+    this.#messenger.call('AssetsController:setSelectedCurrency', currencyCode);
   }
 
   /**
    * Refreshes and returns the assets for the given accounts via the
    * AssetsController (force-updating from remote sources).
    *
-   * No-ops when the assets unify state feature is not enabled, since the
-   * AssetsController is not registered in that case.
-   *
    * @param accounts - The accounts to fetch assets for.
    * @param options - Options for fetching assets (e.g. `chainIds`, `assetTypes`).
-   * @returns The assets for the given accounts, or `undefined` when the feature
-   * is not enabled.
+   * @returns The assets for the given accounts.
    */
   async getAssets(
     accounts: InternalAccount[],
     options?: Parameters<AssetsControllerGetAssetsAction['handler']>[1],
   ): Promise<Record<AccountId, Record<Caip19AssetId, Asset>> | undefined> {
-    if (!this.isAssetsUnifyStateEnabled()) {
-      return undefined;
-    }
-
     return await this.#messenger.call('AssetsController:getAssets', accounts, {
       ...options,
       forceUpdate: true,
@@ -963,13 +911,9 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * Adds a token to the wallet.
-   *
-   * When the assets unify state feature is enabled, the token is added as a
-   * custom asset on the AssetsController for the currently selected account
-   * (resolving the chain ID from the given network client and building the
-   * CAIP-19 asset ID from the address). Otherwise, it is added via the
-   * TokensController.
+   * Adds a token to the wallet as a custom asset on the AssetsController for
+   * the currently selected account (resolving the chain ID from the given
+   * network client and building the CAIP-19 asset ID from the address).
    *
    * @param token - The token to add.
    * @param token.address - The token contract address.
@@ -991,44 +935,34 @@ export class LegacyBackgroundApiService {
     image?: string;
     networkClientId: string;
   }): Promise<void> {
-    if (getIsAssetsUnifiedStateIncludedInBuild()) {
-      const selectedAccount = this.#messenger.call(
-        'AccountsController:getSelectedAccount',
+    const selectedAccount = this.#messenger.call(
+      'AccountsController:getSelectedAccount',
+    );
+    const {
+      configuration: { chainId },
+    } = this.#messenger.call(
+      'NetworkController:getNetworkClientById',
+      networkClientId,
+    );
+    const assetId = toAssetId(address, chainId);
+    if (!assetId) {
+      throw new Error(
+        `MetaMask - Cannot build assetId for token ${address} on ${chainId}`,
       );
-      const {
-        configuration: { chainId },
-      } = this.#messenger.call(
-        'NetworkController:getNetworkClientById',
-        networkClientId,
-      );
-      const assetId = toAssetId(address, chainId);
-      if (!assetId) {
-        throw new Error(
-          `MetaMask - Cannot build assetId for token ${address} on ${chainId}`,
-        );
-      }
-      await this.#messenger.call(
-        'AssetsController:addCustomAsset',
-        selectedAccount.id,
-        assetId,
-        {
-          address,
-          symbol,
-          name: symbol,
-          decimals,
-          chainId,
-          ...(image ? { iconUrl: image } : {}),
-        },
-      );
-    } else {
-      await this.#messenger.call('TokensController:addToken', {
+    }
+    await this.#messenger.call(
+      'AssetsController:addCustomAsset',
+      selectedAccount.id,
+      assetId,
+      {
         address,
         symbol,
+        name: symbol,
         decimals,
-        image,
-        networkClientId,
-      });
-    }
+        chainId,
+        ...(image ? { iconUrl: image } : {}),
+      },
+    );
   }
 
   /**
@@ -1100,6 +1034,14 @@ export class LegacyBackgroundApiService {
   }
 
   /**
+   * Closes the notification popup window if one is open.
+   * Marks it as automatically closed so triggerUi knows not to reopen it.
+   */
+  async closeNotificationPopup(): Promise<void> {
+    await this.#closeNotificationPopup();
+  }
+
+  /**
    * Marks the notification popup as having been automatically closed.
    *
    * This lets us differentiate between the cases where we close the
@@ -1132,13 +1074,13 @@ export class LegacyBackgroundApiService {
    * @param networkClientId - The ID of the network client to use for the request.
    * @returns The code of the contract at the given address.
    */
-  async getCode(address: Hex, networkClientId: string): Promise<Json> {
+  async getCode(address: Hex, networkClientId: string): Promise<Hex> {
     const { provider } = this.#messenger.call(
       'NetworkController:getNetworkClientById',
       networkClientId,
     );
 
-    return await provider.request({
+    return await provider.request<[Hex], Hex>({
       method: 'eth_getCode',
       params: [address],
     });
@@ -1543,8 +1485,10 @@ export class LegacyBackgroundApiService {
     // Sign out and re-arm profile/social pairing for the next wallet.
     this.#messenger.call('AuthenticationController:clearState');
 
-    // clear SeedlessOnboardingController state
-    this.#messenger.call('SeedlessOnboardingController:clearState');
+    // clear SeedlessOnboardingController state. `clearState` is async and waits
+    // for any in-flight Seedless operation, so it must complete before the rest
+    // of the reset continues.
+    await this.#messenger.call('SeedlessOnboardingController:clearState');
 
     // clear passkey early (vault-bound unlock material; runs for restoreOnly too)
     this.#messenger.call('PasskeyController:clearState');
@@ -1610,21 +1554,11 @@ export class LegacyBackgroundApiService {
 
   /**
    * Returns the `TokensController.allTokens` map, reconstructed from the
-   * `AssetsController` state when the assets unify state feature is enabled.
+   * `AssetsController` state.
    *
    * @returns The `ChainId -> AccountAddress -> Token[]` map.
    */
   #getAllTokens(): ReturnType<typeof getTokensControllerAllTokens> {
-    const { allTokens } = this.#messenger.call('TokensController:getState');
-
-    // When the assets unify state feature is disabled, the selector simply
-    // returns `TokensController.allTokens`; the additional slices are only
-    // needed to reconstruct the token list from the (conditionally registered)
-    // AssetsController state when the feature is enabled.
-    if (!this.isAssetsUnifyStateEnabled()) {
-      return allTokens;
-    }
-
     const { internalAccounts } = this.#messenger.call(
       'AccountsController:getState',
     );
@@ -1636,7 +1570,7 @@ export class LegacyBackgroundApiService {
     );
 
     const metamask = {
-      allTokens,
+      allTokens: {},
       internalAccounts,
       remoteFeatureFlags,
       assetsInfo,
@@ -1666,17 +1600,18 @@ export class LegacyBackgroundApiService {
   ): Promise<TokenStandardAndDetails> {
     const currentChainId = this.getGlobalChainId();
 
-    const { tokensChainsCache } = this.#messenger.call(
-      'TokenListController:getState',
-    );
-    const tokenList = tokensChainsCache?.[currentChainId]?.data || {};
     const allTokens = this.#getAllTokens();
 
     const tokens = allTokens?.[currentChainId]?.[userAddress as string] || [];
 
-    const staticTokenListDetails =
-      STATIC_MAINNET_TOKEN_LIST[address?.toLowerCase()] || {};
-    const tokenListDetails = tokenList[address?.toLowerCase()] || {};
+    // Only consult the static mainnet list on mainnet. On other chains a
+    // matching address can belong to a different token, and must not short-
+    // circuit the on-chain lookup (same guard as getTokenStandardAndDetailsByChain).
+    let staticTokenListDetails = {};
+    if (currentChainId === CHAIN_IDS.MAINNET) {
+      staticTokenListDetails =
+        STATIC_MAINNET_TOKEN_LIST[address?.toLowerCase()] || {};
+    }
     const userDefinedTokenDetails =
       tokens.find(({ address: _address }) =>
         isEqualCaseInsensitive(_address, address),
@@ -1684,7 +1619,6 @@ export class LegacyBackgroundApiService {
 
     const tokenDetails = {
       ...staticTokenListDetails,
-      ...tokenListDetails,
       ...userDefinedTokenDetails,
     } as MergedTokenDetails;
 
@@ -1809,11 +1743,6 @@ export class LegacyBackgroundApiService {
     tokenId?: string,
     chainId?: Hex,
   ): Promise<TokenStandardAndDetails> {
-    const { tokensChainsCache } = this.#messenger.call(
-      'TokenListController:getState',
-    );
-    const tokenList = (chainId && tokensChainsCache?.[chainId]?.data) || {};
-
     const allTokens = this.#getAllTokens();
     const selectedAccount = this.#messenger.call(
       'AccountsController:getSelectedAccount',
@@ -1827,14 +1756,12 @@ export class LegacyBackgroundApiService {
         STATIC_MAINNET_TOKEN_LIST[address?.toLowerCase()] || {};
     }
 
-    const tokenListDetails = tokenList[address?.toLowerCase()] || {};
     const userDefinedTokenDetails =
       tokens.find(({ address: _address }) =>
         isEqualCaseInsensitive(_address, address),
       ) || {};
     const tokenDetails = {
       ...staticTokenListDetails,
-      ...tokenListDetails,
       ...userDefinedTokenDetails,
     } as MergedTokenDetails;
 
@@ -2110,7 +2037,8 @@ export class LegacyBackgroundApiService {
 
       try {
         // if social backup is requested, add the seed phrase backup
-        await this.#addNewPrivateKeyBackup(
+        await this.#messenger.call(
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
           privateKeyFromKeyring,
           keyringId,
           shouldCreateSocialBackup,
@@ -2141,54 +2069,6 @@ export class LegacyBackgroundApiService {
           `No account found for address: ${importedAccountAddress}`,
         );
       }
-    }
-  }
-
-  /**
-   * Adds a new private key backup for the user
-   *
-   * If `syncWithSocial` is false, it will only update the local state,
-   * and not sync the private key to the server.
-   *
-   * @param privateKey - The privateKey from keyring.
-   * @param keyringId - The keyring id to add the private key backup to.
-   * @param syncWithSocial - whether to skip syncing with social login
-   */
-  async #addNewPrivateKeyBackup(
-    privateKey: string,
-    keyringId: string,
-    syncWithSocial = true,
-  ): Promise<void> {
-    const privateKeyBytes = hexToBytes(add0x(privateKey));
-
-    if (syncWithSocial) {
-      await this.#seedlessOperationMutex.runExclusive(async () => {
-        try {
-          // Run data type migration before adding new secret data to ensure
-          // data consistency.
-          await runSeedlessOnboardingMigrations(this.#messenger);
-
-          await this.#messenger.call(
-            'SeedlessOnboardingController:addNewSecretData',
-            privateKeyBytes,
-            EncAccountDataType.ImportedPrivateKey,
-            { keyringId },
-          );
-        } catch (error) {
-          log.error('Error adding new private key backup', error);
-          throw error;
-        }
-      });
-    } else {
-      // Do not sync the seed phrase to the server, only update the local state
-      this.#messenger.call(
-        'SeedlessOnboardingController:updateBackupMetadataState',
-        {
-          keyringId,
-          data: privateKeyBytes,
-          type: SecretType.PrivateKey,
-        },
-      );
     }
   }
 
@@ -2232,264 +2112,6 @@ export class LegacyBackgroundApiService {
     );
     nonceLock.releaseLock();
     return nonceLock.nextNonce;
-  }
-
-  /**
-   * Changes the password for the wallet.
-   *
-   * If the flow is social login flow, it will also change the password for the seedless onboarding controller.
-   *
-   * @param newPassword - The new password.
-   * @param oldPassword - The old password.
-   */
-  async changePassword(
-    newPassword: string,
-    oldPassword: string,
-  ): Promise<void> {
-    const releaseLock = await this.#seedlessOperationMutex.acquire();
-    const isSocialLoginFlow = this.#messenger.call(
-      'OnboardingController:getIsSocialLoginFlow',
-    );
-    try {
-      await this.#messenger.call(
-        'KeyringController:changePassword',
-        newPassword,
-      );
-
-      if (isSocialLoginFlow) {
-        try {
-          await this.#messenger.call(
-            'SeedlessOnboardingController:changePassword',
-            newPassword,
-            oldPassword,
-          );
-          // store the new keyring encryption key in the seedless onboarding controller
-          const keyringEncKey = await this.#messenger.call(
-            'KeyringController:exportEncryptionKey',
-          );
-          await this.#messenger.call(
-            'SeedlessOnboardingController:storeKeyringEncryptionKey',
-            keyringEncKey,
-          );
-        } catch (err) {
-          log.error('error while changing seedless-onboarding password', err);
-          log.error('reverting keyring password change');
-          // revert the keyring password change by changing the password back to the old password
-          await this.#messenger.call(
-            'KeyringController:changePassword',
-            oldPassword,
-          );
-          // store the old keyring encryption key in the seedless onboarding controller
-          const revertedKeyringEncKey = await this.#messenger.call(
-            'KeyringController:exportEncryptionKey',
-          );
-          await this.#messenger.call(
-            'SeedlessOnboardingController:storeKeyringEncryptionKey',
-            revertedKeyringEncKey,
-          );
-
-          this.#messenger.captureException?.(
-            createSentryError(
-              'error while changing password for social login flow',
-              err,
-            ),
-          );
-          throw err;
-        }
-      }
-    } catch (error) {
-      log.error('error while changing password', error);
-      throw error;
-    } finally {
-      releaseLock();
-    }
-  }
-
-  /**
-   * Checks if the seedless password is outdated.
-   *
-   * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
-   * @param args.skipCache - whether to skip the cache @default false
-   * @param args.captureSentryError - whether to capture the sentry error. @default false
-   * @returns true if the password is outdated, false otherwise, undefined if the flow is not seedless
-   */
-  async checkIsSeedlessPasswordOutdated({
-    skipCache = false,
-    captureSentryError = false,
-  } = {}): Promise<boolean | undefined> {
-    try {
-      const isSocialLoginFlow = this.#messenger.call(
-        'OnboardingController:getIsSocialLoginFlow',
-      );
-      const { completedOnboarding } = this.#messenger.call(
-        'OnboardingController:getState',
-      );
-
-      if (!isSocialLoginFlow || !completedOnboarding) {
-        // this is only available for seedless onboarding flow and completed onboarding
-        return false;
-      }
-
-      const isPasswordOutdated = await this.#messenger.call(
-        'SeedlessOnboardingController:checkIsPasswordOutdated',
-        { skipCache },
-      );
-
-      return isPasswordOutdated;
-    } catch (error) {
-      if (captureSentryError) {
-        this.#messenger.captureException?.(
-          createSentryError(
-            'Failed to check if seedless password is outdated',
-            error,
-          ),
-        );
-      }
-
-      throw error;
-    }
-  }
-
-  /**
-   * Sync latest global seedless password and override the current device password with latest global password.
-   * Unlock the vault with the latest global password.
-   *
-   * @param password - latest global seedless password
-   * @returns
-   */
-  async syncPasswordAndUnlockWallet(password: string): Promise<void> {
-    const isSocialLoginFlow = this.#messenger.call(
-      'OnboardingController:getIsSocialLoginFlow',
-    );
-    // check if the password is outdated
-    let isPasswordOutdated: boolean | undefined = false;
-
-    if (isSocialLoginFlow) {
-      try {
-        isPasswordOutdated = await this.checkIsSeedlessPasswordOutdated({
-          skipCache: false,
-          captureSentryError: true,
-        });
-      } catch (error) {
-        // we don't want to block the unlock flow if the password outdated check fails
-        log.error('error while checking if password is outdated', error);
-      }
-    }
-
-    // if the flow is not social login or the password is not outdated,
-    // we will proceed with the normal flow and use the password to unlock the vault
-    if (!isSocialLoginFlow || !isPasswordOutdated) {
-      await this.submitPasswordOrEncryptionKey({ password });
-      if (isSocialLoginFlow) {
-        // try to revoke pending refresh tokens asynchronously
-        this.#messenger
-          .call('SeedlessOnboardingController:revokePendingRefreshTokens')
-          .catch((error: Error) => {
-            log.error('error while revoking pending refresh tokens', error);
-          });
-      }
-      return;
-    }
-
-    await this.#seedlessOperationMutex.runExclusive(async () => {
-      const isKeyringPasswordValid = await this.#messenger
-        .call('KeyringController:verifyPassword', password)
-        .then(() => true)
-        .catch((error: Error) => {
-          if (error.message.includes('Incorrect password')) {
-            return false;
-          }
-          log.error('error while verifying keyring password', error.message);
-          throw error;
-        });
-
-      // Here the password could be invalid or outdated, which can result in following cases:
-      // 1. Seedless controller password verification succeeded.
-      // 2. Seedless controller failed but Keyring controller password verification succeeded.
-      // 3. Both keyring and seedless controller password verification failed.
-      await this.#messenger
-        .call('SeedlessOnboardingController:submitGlobalPassword', {
-          globalPassword: password,
-          maxKeyChainLength: 20,
-        })
-        .catch((error: Error) => {
-          if (error instanceof RecoveryError) {
-            // Keyring controller password verification succeeds and seedless controller failed.
-            if (
-              error?.message ===
-                SeedlessOnboardingControllerErrorMessage.IncorrectPassword &&
-              isKeyringPasswordValid
-            ) {
-              throw new Error(
-                SeedlessOnboardingControllerErrorMessage.OutdatedPassword,
-              );
-            }
-            throw new JsonRpcError(-32603, error.message, error.data);
-          }
-          log.error(`error while submitting global password: ${error.message}`);
-          throw error;
-        });
-
-      // re-encrypt the old vault data with the latest global password
-      const keyringEncryptionKey = await this.#messenger.call(
-        'SeedlessOnboardingController:loadKeyringEncryptionKey',
-      );
-      // use encryption key to unlock the keyring vault
-      await this.submitPasswordOrEncryptionKey({
-        encryptionKey: keyringEncryptionKey,
-      });
-
-      let changePasswordSuccess = false;
-      try {
-        // update seedlessOnboardingController to use latest global password
-        await this.#messenger.call(
-          'SeedlessOnboardingController:syncLatestGlobalPassword',
-          {
-            globalPassword: password,
-          },
-        );
-
-        this.#messenger.call('SentryTracingService:bufferedTrace', {
-          name: TraceName.OnboardingResetPassword,
-          op: TraceOperation.OnboardingSecurityOp,
-        });
-        // update vault password to global password
-        await this.#messenger.call(
-          'KeyringController:changePassword',
-          password,
-        );
-        changePasswordSuccess = true;
-        // sync the new keyring encryption key after keyring changePassword to the seedless onboarding controller
-        await this.syncKeyringEncryptionKey();
-
-        // check password outdated again skip cache to reset the cache after successful syncing
-        await this.checkIsSeedlessPasswordOutdated({
-          skipCache: true,
-          captureSentryError: true,
-        });
-
-        // revoke pending refresh tokens asynchronously
-        this.#messenger
-          .call('SeedlessOnboardingController:revokePendingRefreshTokens')
-          .catch((err) => {
-            log.error('error while revoking pending refresh tokens', err);
-          });
-      } catch (err) {
-        this.#messenger?.captureException?.(
-          createSentryError(TraceName.OnboardingResetPasswordError, err),
-        );
-
-        // lock app again on error after submitPassword succeeded
-        // here we skip the seedless operation lock as we are already in the seedless operation lock
-        await this.setLocked({ skipSeedlessOperationLock: true });
-        throw err;
-      } finally {
-        this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-          name: TraceName.OnboardingResetPassword,
-          data: { success: changePasswordSuccess },
-        });
-      }
-    });
   }
 
   /**
@@ -2539,12 +2161,10 @@ export class LegacyBackgroundApiService {
    *
    * Delegates the actual password change and vault-key renewal to
    * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
-   * in the shared `seedlessOperationMutex` so it stays serialized against the
-   * other keyring/seedless operations (password change, SRP backups, keyring
-   * encryption key sync) that mutate the same keyring encryption key and vault.
-   * The PasskeyController has its own internal mutex, which only serializes
-   * passkey operations against each other, so the extension-level lock is still
-   * required to avoid interleaving with those flows.
+   * in the vault mutex so it stays serialized against the other vault
+   * operations. The PasskeyController has its own internal mutex, which only
+   * serializes passkey operations against each other, so the extension-level
+   * lock is still required to avoid interleaving with those flows.
    *
    * @param params - Passkey password-change parameters.
    * @param params.newPassword - The new wallet password.
@@ -2557,7 +2177,7 @@ export class LegacyBackgroundApiService {
     authenticationResponse: PasskeyAuthenticationResponse;
     options?: { renewVaultKeyProtection?: boolean };
   }): Promise<void> {
-    await this.#seedlessOperationMutex.runExclusive(() =>
+    await this.#createVaultMutex.runExclusive(() =>
       this.#messenger.call(
         'PasskeyController:changePasswordWithPasskeyVerification',
         params,
@@ -2646,27 +2266,25 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * Locks MetaMask
+   * Locks MetaMask.
+   *
+   * The vault mutex is held for the whole call. For Social Login wallets, the
+   * Seedless onboarding service locks the Seedless controller while it holds
+   * the Seedless operation lock. The Keyring and session steps below do not
+   * use the Seedless operation lock.
    *
    * @param options - The options for setting the locked state.
-   * @param options.skipSeedlessOperationLock - If true, the seedless operation mutex will not be locked.
+   * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+   * lock is not taken. Recovery callers must set this when they already hold it.
    */
   async setLocked({ skipSeedlessOperationLock = false } = {}): Promise<void> {
     const releaseVaultMutex = await this.#createVaultMutex.acquire();
     try {
-      const isSocialLoginFlow = this.#messenger.call(
-        'OnboardingController:getIsSocialLoginFlow',
-      );
-
-      let releaseLock;
-      if (isSocialLoginFlow && !skipSeedlessOperationLock) {
-        releaseLock = await this.#seedlessOperationMutex.acquire();
-      }
+      await this.#messenger.call('SeedlessOnboardingService:setLocked', {
+        skipSeedlessOperationLock,
+      });
 
       try {
-        if (isSocialLoginFlow) {
-          await this.#messenger.call('SeedlessOnboardingController:setLocked');
-        }
         await this.#messenger.call('KeyringController:setLocked');
 
         // stop polling for the subscriptions when the wallet is locked manually and window/side-panel is still open
@@ -2701,30 +2319,10 @@ export class LegacyBackgroundApiService {
       } catch (error) {
         log.error('Error setting locked state', error);
         throw error;
-      } finally {
-        if (releaseLock) {
-          releaseLock();
-        }
       }
     } finally {
       releaseVaultMutex();
     }
-  }
-
-  /**
-   * Syncs the keyring encryption key with the seedless onboarding controller.
-   *
-   * @returns
-   */
-  async syncKeyringEncryptionKey(): Promise<void> {
-    // store the keyring encryption key in the seedless onboarding controller
-    const keyringEncryptionKey = await this.#messenger.call(
-      'KeyringController:exportEncryptionKey',
-    );
-    await this.#messenger.call(
-      'SeedlessOnboardingController:storeKeyringEncryptionKey',
-      keyringEncryptionKey,
-    );
   }
 
   /**
@@ -3115,13 +2713,11 @@ export class LegacyBackgroundApiService {
     );
 
     if (useExternal) {
-      this.#messenger.call('TokenDetectionController:enable');
       this.#messenger.call('GasFeeController:enableNonRPCGasFeeApis');
       if (hasActiveShieldSubscription) {
         this.#messenger.call('ShieldController:start');
       }
     } else {
-      this.#messenger.call('TokenDetectionController:disable');
       this.#messenger.call('GasFeeController:disableNonRPCGasFeeApis');
       // stop polling for the subscriptions if external services are disabled
       this.#messenger.call('SubscriptionController:stopAllPolling');
@@ -3379,7 +2975,7 @@ export class LegacyBackgroundApiService {
     index: number,
     hdPathDescription?: string,
   ): string {
-    return `${name[0].toUpperCase()}${name.slice(1)} ${
+    return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${
       index + 1
     } ${hdPathDescription || ''}`.trim();
   }
@@ -3490,8 +3086,11 @@ export class LegacyBackgroundApiService {
         return {
           address: normalize(createdAccount.address) as string,
           label: this.#getAccountLabel(
+            // QR devices report a user-defined name that can be empty or
+            // missing (e.g. a Keystone wallet with no name), so fall back to
+            // the device name.
             deviceName === HardwareDeviceNames.qr
-              ? (keyring as QrKeyringV2).getName()
+              ? (keyring as QrKeyringV2).getName() || deviceName
               : deviceName,
             index,
             hdPathDescription,
@@ -3797,222 +3396,6 @@ export class LegacyBackgroundApiService {
    * @returns `true` if the transaction relay supports the chain, `false` otherwise.
    */
   /**
-   * Creates a PRIMARY seed phrase backup for the user.
-   *
-   * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
-   * Save the encrypted seed phrase in the metadata store.
-   *
-   * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
-   * backups, so a separate `setMigrationVersion` call is unnecessary.
-   *
-   * @param password - The user's password.
-   * @param encodedSeedPhrase - The seed phrase to backup.
-   * @param keyringId - The keyring id of the backup seed phrase.
-   */
-  async createSeedPhraseBackup(
-    password: string,
-    encodedSeedPhrase: number[],
-    keyringId: string,
-  ): Promise<void> {
-    let createSeedPhraseBackupSuccess = false;
-    try {
-      this.#messenger.call('SentryTracingService:bufferedTrace', {
-        name: TraceName.OnboardingCreateKeyAndBackupSrp,
-        op: TraceOperation.OnboardingSecurityOp,
-      });
-      const seedPhraseAsBuffer = Buffer.from(encodedSeedPhrase);
-      const seedPhrase =
-        this.#convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
-
-      await this.#messenger.call(
-        'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
-        password,
-        seedPhrase,
-        keyringId,
-      );
-      createSeedPhraseBackupSuccess = true;
-
-      await this.syncKeyringEncryptionKey();
-    } catch (error) {
-      this.#messenger.captureException?.(
-        createSentryError(
-          TraceName.OnboardingCreateKeyAndBackupSrpError,
-          error,
-        ),
-      );
-
-      log.error('[createSeedPhraseBackup] error', error);
-      throw error;
-    } finally {
-      this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-        name: TraceName.OnboardingCreateKeyAndBackupSrp,
-        data: { success: createSeedPhraseBackupSuccess },
-      });
-    }
-  }
-
-  /**
-   * Fetches all backed-up Secret Data (SRPs and Private keys) from the server.
-   *
-   * @param password - The user's password.
-   * @returns Array of secret metadata items.
-   */
-  async #fetchAllSecretData(password?: string): Promise<SecretMetadata[]> {
-    let fetchAllSeedPhrasesSuccess = false;
-    try {
-      this.#messenger.call('SentryTracingService:bufferedTrace', {
-        name: TraceName.OnboardingFetchSrps,
-        op: TraceOperation.OnboardingSecurityOp,
-      });
-      const allSeedPhrases = await this.#messenger.call(
-        'SeedlessOnboardingController:fetchAllSecretData',
-        password,
-      );
-      fetchAllSeedPhrasesSuccess = true;
-
-      return allSeedPhrases;
-    } finally {
-      this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-        name: TraceName.OnboardingFetchSrps,
-        data: { success: fetchAllSeedPhrasesSuccess },
-      });
-    }
-  }
-
-  /**
-   * Syncs the seed phrases with the social login flow.
-   */
-  async syncSeedPhrases(): Promise<void> {
-    try {
-      const isSocialLoginFlow = this.#messenger.call(
-        'OnboardingController:getIsSocialLoginFlow',
-      );
-
-      if (!isSocialLoginFlow) {
-        throw new Error(
-          'Syncing seed phrases is only available for social login flow',
-        );
-      }
-
-      // 1. fetch all seed phrases
-      const [rootSecret, ...otherSecrets] = await this.#fetchAllSecretData();
-      if (!rootSecret) {
-        throw new Error('No root SRP found');
-      }
-
-      for (const secret of otherSecrets) {
-        // import SRP secret
-        // Get the SRP hash, and find the hash in the local state
-        const srpHash = this.#messenger.call(
-          'SeedlessOnboardingController:getSecretDataBackupState',
-          secret.data,
-          secret.type,
-        );
-
-        if (!srpHash) {
-          // import private key secret
-          if (secret.type === SecretType.PrivateKey) {
-            await this.importAccountWithStrategy(
-              AccountImportStrategy.privateKey,
-              [bytesToHex(secret.data)],
-              {
-                shouldCreateSocialBackup: false,
-                shouldSelectAccount: false,
-              },
-            );
-            continue;
-          }
-
-          const encodedSrp = convertEnglishWordlistIndicesToCodepoints(
-            secret.data,
-          );
-          const mnemonicToRestore = Buffer.from(encodedSrp).toString('utf8');
-
-          // import the new mnemonic to the current vault
-          await this.importMnemonicToVault(mnemonicToRestore, {
-            shouldCreateSocialBackup: false,
-            shouldSelectAccount: false,
-          });
-        }
-      }
-    } catch (error) {
-      log.error('error while syncing seed phrases', error);
-
-      this.#messenger.captureException?.(
-        createSentryError('Error while syncing seed phrases', error),
-      );
-
-      throw error;
-    }
-  }
-
-  /**
-   * Adds a new seed phrase backup for the user.
-   *
-   * If `syncWithSocial` is false, it will only update the local state,
-   * and not sync the seed phrase to the server.
-   *
-   * @param mnemonic - The mnemonic to derive the seed phrase from.
-   * @param keyringId - The keyring id of the backup seed phrase.
-   * @param syncWithSocial - whether to skip syncing with social login
-   */
-  async addNewSeedPhraseBackup(
-    mnemonic: string,
-    keyringId: string,
-    syncWithSocial = true,
-  ): Promise<void> {
-    const seedPhraseAsBuffer = Buffer.from(mnemonic, 'utf8');
-    const seedPhraseAsUint8Array =
-      this.#convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
-
-    if (syncWithSocial) {
-      await this.#seedlessOperationMutex.runExclusive(async () => {
-        let addNewSeedPhraseBackupSuccess = false;
-        try {
-          this.#messenger.call('SentryTracingService:bufferedTrace', {
-            name: TraceName.OnboardingAddSrp,
-            op: TraceOperation.OnboardingSecurityOp,
-          });
-
-          // Run data type migration before adding new SRP to ensure data consistency.
-          await runSeedlessOnboardingMigrations(this.#messenger);
-
-          await this.#messenger.call(
-            'SeedlessOnboardingController:addNewSecretData',
-            seedPhraseAsUint8Array,
-            EncAccountDataType.ImportedSrp,
-            {
-              keyringId,
-            },
-          );
-          addNewSeedPhraseBackupSuccess = true;
-        } catch (err) {
-          this.#messenger.captureException?.(
-            createSentryError(TraceName.OnboardingAddSrpError, err),
-          );
-
-          throw err;
-        } finally {
-          this.#messenger.call('SentryTracingService:bufferedEndTrace', {
-            name: TraceName.OnboardingAddSrp,
-            data: { success: addNewSeedPhraseBackupSuccess },
-          });
-        }
-      });
-    } else {
-      // Do not sync the seed phrase to the server, only update the local state
-      this.#messenger.call(
-        'SeedlessOnboardingController:updateBackupMetadataState',
-        {
-          keyringId,
-          data: seedPhraseAsUint8Array,
-          type: SecretType.Mnemonic,
-        },
-      );
-    }
-  }
-
-  /**
    * Creates a new Vault and create a new keychain.
    *
    * @param password - The password used to encrypt the vault.
@@ -4199,10 +3582,13 @@ export class LegacyBackgroundApiService {
 
       // Only emit a span when discovery actually created accounts.
       if (result.length > 0) {
+        // Discovery runs after onboarding or an SRP import, often detached from
+        // the request that triggered it, and no caller context reaches here.
         trace({
           name: TraceName.DiscoverAccounts,
           op: TraceOperation.AccountDiscover,
           startTime,
+          root: true,
         });
         endTrace({
           name: TraceName.DiscoverAccounts,
@@ -4268,7 +3654,7 @@ export class LegacyBackgroundApiService {
         'MultichainAccountService:createMultichainAccountWallet',
         {
           type: 'import',
-          mnemonic: this.#convertMnemonicToWordlistIndices(
+          mnemonic: convertMnemonicToWordlistIndices(
             Buffer.from(mnemonic, 'utf8'),
           ),
         },
@@ -4289,7 +3675,8 @@ export class LegacyBackgroundApiService {
       if (isSocialLoginFlow) {
         try {
           // if social backup is requested, add the seed phrase backup
-          await this.addNewSeedPhraseBackup(
+          await this.#messenger.call(
+            'SeedlessOnboardingService:addNewSeedPhraseBackup',
             mnemonic,
             id,
             shouldCreateSocialBackup,
@@ -4362,123 +3749,6 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * Restores an array of seed phrases to the vault.
-   *
-   * @param secretDatas - The secret metadata items to restore.
-   */
-  async restoreSeedPhrasesToVault(
-    secretDatas: SecretMetadata[],
-  ): Promise<void> {
-    const isSocialLoginFlow = this.#messenger.call(
-      'OnboardingController:getIsSocialLoginFlow',
-    );
-
-    if (!isSocialLoginFlow) {
-      // import the restored seed phrase (mnemonics) to the vault
-      // this is only available for social login flow
-      return; // or throw error here?
-    }
-
-    // These mnemonics are restored from the Social Backup, so we don't need to do it again
-    const shouldCreateSocialBackup = false;
-    // This is used to select the new account in the wallet.
-    // During the restore seed phrases, we just do the import, but don't change the selected account.
-    // Just let the user select the account manually after the restore.
-    const shouldSetSelectedAccount = false;
-
-    for (const secret of secretDatas) {
-      // import SRP secret
-      // Get the SRP hash, and find the hash in the local state
-      const srpHash = this.#messenger.call(
-        'SeedlessOnboardingController:getSecretDataBackupState',
-        secret.data,
-        secret.type,
-      );
-      if (srpHash) {
-        // If SRP is in the local state, skip it
-        continue;
-      }
-
-      if (secret.type === SecretType.PrivateKey) {
-        await this.importAccountWithStrategy(
-          AccountImportStrategy.privateKey,
-          [bytesToHex(secret.data)],
-          {
-            shouldCreateSocialBackup,
-            shouldSelectAccount: shouldSetSelectedAccount,
-          },
-        );
-        continue;
-      }
-
-      // If SRP is not in the local state, import it to the vault
-      // convert the seed phrase to a mnemonic (string)
-      const encodedSrp = convertEnglishWordlistIndicesToCodepoints(secret.data);
-      const mnemonicToRestore = Buffer.from(encodedSrp).toString('utf8');
-
-      // import the new mnemonic to the vault
-      await this.importMnemonicToVault(mnemonicToRestore, {
-        shouldCreateSocialBackup,
-        shouldSelectAccount: shouldSetSelectedAccount,
-      });
-    }
-  }
-
-  /**
-   * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
-   *
-   * @param password - The password.
-   * @returns The seed phrase.
-   */
-  async restoreSocialBackupAndGetSeedPhrase(password: string): Promise<string> {
-    try {
-      // get the first seed phrase from the array, this is the oldest seed phrase
-      // and we will use it to create the initial vault
-      const [firstSecretData, ...remainingSecretData] =
-        await this.#fetchAllSecretData(password);
-
-      const firstSeedPhrase = convertEnglishWordlistIndicesToCodepoints(
-        firstSecretData.data,
-      );
-      const mnemonic = Buffer.from(firstSeedPhrase).toString('utf8');
-      const encodedSeedPhrase = Array.from(
-        Buffer.from(mnemonic, 'utf8').values(),
-      );
-      // restore the vault using the root seed phrase
-      await this.createNewVaultAndRestore(password, encodedSeedPhrase);
-
-      // restore the remaining Mnemonics/SeedPhrases/PrivateKeys to the vault
-      if (remainingSecretData.length > 0) {
-        await this.restoreSeedPhrasesToVault(remainingSecretData);
-      }
-
-      return mnemonic;
-    } catch (error) {
-      if (error instanceof RecoveryError) {
-        throw new JsonRpcError(-32603, error.message, error.data);
-      }
-
-      if (error instanceof InvalidPrimarySecretDataTypeError) {
-        const errorMessage = `${error.message} - ${JSON.stringify(error.data)}`;
-        log.error('restoreSocialBackupAndGetSeedPhrase::error', errorMessage);
-        this.#messenger.captureException?.(
-          createSentryError(errorMessage, error),
-        );
-        throw error;
-      }
-
-      this.#messenger.captureException?.(
-        createSentryError(
-          'Failed to restore social backup and get seed phrase',
-          error,
-        ),
-      );
-
-      throw error;
-    }
-  }
-
-  /**
    * Create a new Vault and restore an existent keyring.
    *
    * @param password - The password used to encrypt the vault.
@@ -4520,13 +3790,9 @@ export class LegacyBackgroundApiService {
 
       this.#messenger.call('TransactionController:clearUnapprovedTransactions');
 
-      if (completedOnboarding) {
-        this.#messenger.call('TokenDetectionController:enable');
-      }
-
       // create new vault
       const seedPhraseAsUint8Array =
-        this.#convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
+        convertMnemonicToWordlistIndices(seedPhraseAsBuffer);
 
       const { entropySource: id } = await this.#messenger.call(
         'MultichainAccountService:createMultichainAccountWallet',
@@ -4578,40 +3844,16 @@ export class LegacyBackgroundApiService {
           'OnboardingController:getIsSocialLoginFlow',
         );
         if (isSocialLoginFlow) {
-          const { keyrings } = this.#messenger.call(
-            'KeyringController:getState',
-          );
           // if it's social login flow, update the local backup metadata state of SeedlessOnboarding Controller
-          const primaryKeyringId = keyrings[0].metadata.id;
-          this.#messenger.call(
-            'SeedlessOnboardingController:updateBackupMetadataState',
-            {
-              keyringId: primaryKeyringId,
-              data: seedPhraseAsUint8Array,
-              type: SecretType.Mnemonic,
-            },
+          await this.#messenger.call(
+            'SeedlessOnboardingService:updateRestoredSeedPhraseBackup',
+            seedPhraseAsUint8Array,
           );
-
-          await this.syncKeyringEncryptionKey();
         }
       }
     } finally {
       releaseLock();
     }
-  }
-
-  /**
-   * Encodes a BIP-39 mnemonic as the indices of words in the English BIP-39 wordlist.
-   *
-   * @param mnemonic - The BIP-39 mnemonic.
-   * @returns The Unicode code points for the seed phrase formed from the words in the wordlist.
-   */
-  #convertMnemonicToWordlistIndices(mnemonic: Buffer): Uint8Array {
-    const indices = mnemonic
-      .toString()
-      .split(' ')
-      .map((word) => wordlist.indexOf(word));
-    return new Uint8Array(new Uint16Array(indices).buffer);
   }
 
   async isRelaySupported(chainId: Hex): Promise<boolean> {
@@ -4744,25 +3986,6 @@ export class LegacyBackgroundApiService {
 
     if (hasPendingApproval) {
       return;
-    }
-
-    // If the partner requires a specific chain and user's chain doesn't match,
-    // return early to avoid the referral code potentially not being applied.
-    // Don't write any account status so that the prompt can show on the next
-    // trigger (NewConnection or OnNavigateConnectedTab) once the user has switched chain
-    if (partner.requiredChainId) {
-      const networkClientId = this.#messenger.call(
-        'SelectedNetworkController:getNetworkClientIdForDomain',
-        partner.origin,
-      );
-      const networkConfig = this.#messenger.call(
-        'NetworkController:getNetworkConfigurationByNetworkClientId',
-        networkClientId,
-      );
-      const currentChainId = networkConfig?.chainId;
-      if (currentChainId !== partner.requiredChainId) {
-        return;
-      }
     }
 
     const { activePermittedAddressOverride } = options;
@@ -5031,21 +4254,12 @@ export class LegacyBackgroundApiService {
    * @returns The CAIP-25 caveat, or `undefined` if it does not exist.
    */
   #getCaip25Caveat(origin: string): { value: Caip25CaveatValue } | undefined {
-    try {
-      return this.#messenger.call(
-        'PermissionController:getCaveat',
-        origin,
-        Caip25EndowmentPermissionName,
-        Caip25CaveatType,
-      ) as { value: Caip25CaveatValue } | undefined;
-    } catch (err) {
-      // suppress expected error in case that the origin
-      // does not have the target permission yet
-      if (err instanceof PermissionDoesNotExistError) {
-        return undefined;
-      }
-      throw err;
-    }
+    return this.#messenger.call(
+      'PermissionController:getCaveat',
+      origin,
+      Caip25EndowmentPermissionName,
+      Caip25CaveatType,
+    ) as { value: Caip25CaveatValue } | undefined;
   }
 
   /**
@@ -5473,5 +4687,112 @@ export class LegacyBackgroundApiService {
         PermissionControllerGrantPermissionsAction['handler']
       >[0]['approvedPermissions'],
     });
+  }
+
+  /**
+   * Sets the user's MetaMetrics participation preference.
+   *
+   * The UI calls this through the background API so consent changes can also
+   * update the extension uninstall URL and tracing behavior.
+   *
+   * @param participateInMetaMetrics - Whether the user wants to participate,
+   * or `null` to reset the consent decision.
+   * @returns The current analytics ID.
+   */
+  async setParticipateInMetaMetrics(
+    participateInMetaMetrics: boolean | null,
+  ): Promise<string> {
+    const { analyticsId } = this.#messenger.call(
+      'AnalyticsController:getState',
+    );
+
+    if (participateInMetaMetrics === true) {
+      await this.#messenger.call('AnalyticsController:optIn');
+      this.#messenger.call('SentryTracingService:trackTracesAfterMetricsOptIn');
+      this.#messenger.call('SentryTracingService:clearTracesAfterMetricsOptIn');
+    } else if (participateInMetaMetrics === false) {
+      this.#messenger.call('AnalyticsController:optOut');
+      this.#messenger.call('SentryTracingService:clearTracesAfterMetricsOptIn');
+    } else {
+      this.#messenger.call('AnalyticsController:resetConsentDecision');
+    }
+
+    if (
+      this.#appBuildType === 'main' &&
+      this.#appEnvironment !== ENVIRONMENT.DEVELOPMENT &&
+      participateInMetaMetrics !== null
+    ) {
+      updateExtensionUninstallUrl({
+        participateInMetaMetrics,
+        analyticsId,
+        appVersion: this.#appVersion,
+        appEnvironment: this.#appEnvironment,
+        setUninstallURL: this.#setUninstallURL,
+      });
+    }
+
+    return analyticsId;
+  }
+
+  /**
+   * Determines whether the sender has no prior interaction with an address.
+   *
+   * Missing relationship data and request failures remain unknown so callers
+   * can distinguish them from a confirmed first interaction.
+   *
+   * @param request - The chain, sender, and recipient to check.
+   * @param request.chainId - The numeric chain ID.
+   * @param request.from - The sender address.
+   * @param request.to - The recipient address.
+   * @returns Whether this is the first interaction, or undefined if unknown.
+   */
+  // TODO: Move this to `transaction-controller` and expose as a messenger
+  // action.
+  async checkFirstTimeInteraction(request: {
+    chainId: number;
+    from: string;
+    to: string;
+  }): Promise<boolean | undefined> {
+    try {
+      const result = await getAccountAddressRelationship(request);
+      return result.count === undefined ? undefined : result.count === 0;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Creates a JSON backup of the user's preferences, accounts, address book,
+   * and network configurations for download from the UI.
+   *
+   * @returns The backup filename and serialized data.
+   */
+  backupUserData(): { fileName: string; data: string } {
+    const preferences = this.#messenger.call('PreferencesController:getState');
+    const { internalAccounts } = this.#messenger.call(
+      'AccountsController:getState',
+    );
+    const addressBook = this.#messenger.call('AddressBookController:getState');
+    const { networkConfigurationsByChainId } = this.#messenger.call(
+      'NetworkController:getState',
+    );
+
+    const data = JSON.stringify({
+      preferences: { ...preferences },
+      internalAccounts: { internalAccounts },
+      addressBook: { ...addressBook },
+      network: { networkConfigurationsByChainId },
+    });
+
+    const date = new Date();
+    const prefixZero = (num: number): string => prependZero(num, 2);
+
+    const userDataFileName = `MetaMaskUserData.${date.getFullYear()}_${prefixZero(
+      date.getMonth() + 1,
+    )}_${prefixZero(date.getDay())}_${prefixZero(date.getHours())}_${prefixZero(
+      date.getMinutes(),
+    )}_${prefixZero(date.getDay())}.json`;
+
+    return { fileName: userDataFileName, data };
   }
 }

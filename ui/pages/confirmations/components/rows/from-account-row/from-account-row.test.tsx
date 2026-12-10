@@ -3,7 +3,10 @@ import { screen, fireEvent, waitFor } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { TransactionType } from '@metamask/transaction-controller';
+// eslint-disable-next-line import-x/no-restricted-paths
+import messages from '../../../../../../app/_locales/en/messages.json';
 import { renderWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
+import { createMockInternalAccounts } from '../../../../../../test/data/mock-accounts';
 import { useConfirmContext } from '../../../context/confirm';
 import { useDisplayName } from '../../../../../hooks/useDisplayName';
 import { setAccountOverride } from '../../../../../store/controller-actions/transaction-pay-controller';
@@ -31,12 +34,16 @@ jest.mock('../../account-select-modal', () => ({
     onClose,
     title,
     excludeHardwareAccounts,
+    excludeQrAccounts,
+    restrictHardwareAccountsToSelected,
   }: {
     selectedAddress: string;
-    onSelect: (address: string) => void;
+    onSelect: (account: { id: string; address: string }) => void;
     onClose: () => void;
     title?: string;
     excludeHardwareAccounts?: boolean;
+    excludeQrAccounts?: boolean;
+    restrictHardwareAccountsToSelected?: boolean;
   }) => (
     <div data-testid="account-select-modal">
       <span data-testid="selected-address">{selectedAddress}</span>
@@ -44,21 +51,40 @@ jest.mock('../../account-select-modal', () => ({
       <span data-testid="exclude-hardware-accounts">
         {String(excludeHardwareAccounts)}
       </span>
+      <span data-testid="exclude-qr-accounts">{String(excludeQrAccounts)}</span>
+      <span data-testid="restrict-hardware-accounts-to-selected">
+        {String(restrictHardwareAccountsToSelected ?? false)}
+      </span>
       <button
         data-testid="select-other"
-        onClick={() => onSelect('0x1234567890abcdef1234567890abcdef12345678')}
+        onClick={() =>
+          onSelect({
+            id: 'other-account-id',
+            address: '0x1234567890abcdef1234567890abcdef12345678',
+          })
+        }
       >
         other
       </button>
       <button
         data-testid="select-same"
-        onClick={() => onSelect('0xabcdef1234567890abcdef1234567890abcdef12')}
+        onClick={() =>
+          onSelect({
+            id: 'from-account-id',
+            address: '0xabcdef1234567890abcdef1234567890abcdef12',
+          })
+        }
       >
         same
       </button>
       <button
         data-testid="select-override"
-        onClick={() => onSelect('0x1234567890abcdef1234567890abcdef12345678')}
+        onClick={() =>
+          onSelect({
+            id: 'other-account-id',
+            address: '0x1234567890abcdef1234567890abcdef12345678',
+          })
+        }
       >
         override
       </button>
@@ -93,8 +119,15 @@ jest.mock('../../../../../components/app/preferred-avatar', () => ({
 
 const FROM_ADDRESS_MOCK = '0xabcdef1234567890abcdef1234567890abcdef12';
 const OTHER_ADDRESS_MOCK = '0x1234567890abcdef1234567890abcdef12345678';
+const FROM_ACCOUNT_ID_MOCK = 'from-account-id';
+const OTHER_ACCOUNT_ID_MOCK = 'other-account-id';
 const CHAIN_ID_MOCK = '0x1';
 const TX_ID_MOCK = 'test-id';
+
+const ACCOUNTS_MOCK = createMockInternalAccounts([
+  { id: FROM_ACCOUNT_ID_MOCK, address: FROM_ADDRESS_MOCK },
+  { id: OTHER_ACCOUNT_ID_MOCK, address: OTHER_ADDRESS_MOCK },
+]);
 
 const mockStore = configureStore([thunk]);
 
@@ -105,6 +138,10 @@ function createStore({
 } = {}) {
   return mockStore({
     metamask: {
+      internalAccounts: {
+        accounts: ACCOUNTS_MOCK,
+        selectedAccount: FROM_ACCOUNT_ID_MOCK,
+      },
       transactionData: accountOverride
         ? {
             [TX_ID_MOCK]: {
@@ -147,12 +184,12 @@ describe('FromAccountRow', () => {
     replaceAccountInNestedTransactionsMock.mockResolvedValue(undefined);
   });
 
-  it('renders the from account row with the wallet label and account name', () => {
+  it('renders the from account row with the direction label and account name', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
     expect(screen.getByTestId('from-account-row')).toBeInTheDocument();
-    expect(screen.getByText('From Wallet 1')).toBeInTheDocument();
+    expect(screen.getByText(messages.from.message)).toBeInTheDocument();
     expect(screen.getByTestId('from-account-name')).toHaveTextContent(
       'Account 1',
     );
@@ -171,8 +208,8 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('To Wallet 1')).toBeInTheDocument();
-    expect(screen.queryByText('From Wallet 1')).not.toBeInTheDocument();
+    expect(screen.getByText(messages.to.message)).toBeInTheDocument();
+    expect(screen.queryByText(messages.from.message)).not.toBeInTheDocument();
   });
 
   it('renders the "To" label for a money account withdraw nested in a batch', () => {
@@ -191,7 +228,7 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('To Wallet 1')).toBeInTheDocument();
+    expect(screen.getByText(messages.to.message)).toBeInTheDocument();
   });
 
   it('renders the "From" label for a money account deposit, which the selected account funds', () => {
@@ -207,28 +244,8 @@ describe('FromAccountRow', () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('From Wallet 1')).toBeInTheDocument();
-    expect(screen.queryByText('To Wallet 1')).not.toBeInTheDocument();
-  });
-
-  it('falls back to the bare direction label when there is no wallet subtitle', () => {
-    useDisplayNameMock.mockReturnValue({
-      name: 'Account 1',
-      subtitle: undefined,
-    } as never);
-    useConfirmContextMock.mockReturnValue({
-      currentConfirmation: {
-        id: TX_ID_MOCK,
-        chainId: CHAIN_ID_MOCK,
-        type: TransactionType.moneyAccountWithdraw,
-        txParams: { from: FROM_ADDRESS_MOCK },
-      },
-    } as never);
-
-    const store = createStore();
-    renderWithProvider(<FromAccountRow />, store);
-
-    expect(screen.getByText('To')).toBeInTheDocument();
+    expect(screen.getByText(messages.from.message)).toBeInTheDocument();
+    expect(screen.queryByText(messages.to.message)).not.toBeInTheDocument();
   });
 
   it('titles the account modal "Select recipient" for a money account withdraw', () => {
@@ -298,10 +315,10 @@ describe('FromAccountRow', () => {
       subtitle: 'Wallet 2',
     } as never);
 
-    const store = createStore({ accountOverride: OTHER_ADDRESS_MOCK });
+    const store = createStore({ accountOverride: OTHER_ACCOUNT_ID_MOCK });
     renderWithProvider(<FromAccountRow />, store);
 
-    expect(screen.getByText('From Wallet 2')).toBeInTheDocument();
+    expect(screen.getByText(messages.from.message)).toBeInTheDocument();
     expect(screen.getByTestId('from-account-name')).toHaveTextContent(
       'Account 2',
     );
@@ -313,7 +330,7 @@ describe('FromAccountRow', () => {
     );
   });
 
-  it('sets the pay account override with the chosen address', async () => {
+  it('sets the pay account override to the ID of the chosen account', async () => {
     const store = createStore();
     renderWithProvider(<FromAccountRow />, store);
 
@@ -329,7 +346,7 @@ describe('FromAccountRow', () => {
     await waitFor(() => {
       expect(setAccountOverrideMock).toHaveBeenCalledWith(
         TX_ID_MOCK,
-        OTHER_ADDRESS_MOCK,
+        OTHER_ACCOUNT_ID_MOCK,
       );
     });
   });
@@ -345,7 +362,7 @@ describe('FromAccountRow', () => {
       },
     } as never);
 
-    const store = createStore({ accountOverride: OTHER_ADDRESS_MOCK });
+    const store = createStore({ accountOverride: OTHER_ACCOUNT_ID_MOCK });
     renderWithProvider(<FromAccountRow />, store);
 
     fireEvent.click(screen.getByTestId('from-account-pill'));
@@ -360,9 +377,34 @@ describe('FromAccountRow', () => {
     await waitFor(() => {
       expect(setAccountOverrideMock).toHaveBeenCalledWith(
         TX_ID_MOCK,
-        FROM_ADDRESS_MOCK,
+        FROM_ACCOUNT_ID_MOCK,
       );
     });
+  });
+
+  it('leaves the money account withdraw transfer for the background to re-encode', async () => {
+    useConfirmContextMock.mockReturnValue({
+      currentConfirmation: {
+        id: TX_ID_MOCK,
+        chainId: CHAIN_ID_MOCK,
+        txParams: { from: FROM_ADDRESS_MOCK },
+        type: TransactionType.moneyAccountWithdraw,
+        nestedTransactions: [{ data: '0xabc', to: '0x1' }],
+      },
+    } as never);
+
+    renderWithProvider(<FromAccountRow />, createStore());
+
+    fireEvent.click(screen.getByTestId('from-account-pill'));
+    fireEvent.click(screen.getByTestId('select-other'));
+
+    await waitFor(() => {
+      expect(setAccountOverrideMock).toHaveBeenCalledWith(
+        TX_ID_MOCK,
+        OTHER_ACCOUNT_ID_MOCK,
+      );
+    });
+    expect(replaceAccountInNestedTransactionsMock).not.toHaveBeenCalled();
   });
 
   it('does not set the account override when the current account is chosen', () => {
@@ -377,7 +419,7 @@ describe('FromAccountRow', () => {
   });
 
   it('does not set the account override when the currently overridden account is chosen', () => {
-    const store = createStore({ accountOverride: OTHER_ADDRESS_MOCK });
+    const store = createStore({ accountOverride: OTHER_ACCOUNT_ID_MOCK });
     renderWithProvider(<FromAccountRow />, store);
 
     fireEvent.click(screen.getByTestId('from-account-pill'));
@@ -409,6 +451,30 @@ describe('FromAccountRow', () => {
     expect(screen.getByTestId('exclude-hardware-accounts')).toHaveTextContent(
       'false',
     );
+  });
+
+  it('excludes QR accounts from money account deposits', () => {
+    useConfirmContextMock.mockReturnValue({
+      currentConfirmation: {
+        id: TX_ID_MOCK,
+        chainId: CHAIN_ID_MOCK,
+        type: TransactionType.moneyAccountDeposit,
+        txParams: { from: FROM_ADDRESS_MOCK },
+      },
+    } as never);
+
+    const store = createStore();
+    renderWithProvider(<FromAccountRow />, store);
+
+    fireEvent.click(screen.getByTestId('from-account-pill'));
+
+    expect(screen.getByTestId('exclude-qr-accounts')).toHaveTextContent('true');
+    expect(screen.getByTestId('exclude-hardware-accounts')).toHaveTextContent(
+      'false',
+    );
+    expect(
+      screen.getByTestId('restrict-hardware-accounts-to-selected'),
+    ).toHaveTextContent('false');
   });
 
   it('renders nothing when there is no from address', () => {

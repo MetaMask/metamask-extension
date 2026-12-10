@@ -1,19 +1,31 @@
 import React from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { renderWithLocalization } from '../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../test/lib/i18n-helpers';
-import { DEFAULT_ROUTE, PREVIOUS_ROUTE } from '../../helpers/constants/routes';
+import {
+  DEFAULT_ROUTE,
+  MONEY_HOME_ROUTE,
+  PREVIOUS_ROUTE,
+} from '../../helpers/constants/routes';
 import { getPrivacyMode } from '../../selectors/selectors';
 import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../hooks/money/useMoneyAnalytics.mock';
 import type { MoneyDepositToken } from '../../hooks/money/money-deposit-token-utils';
+import configureStore from '../../store/store';
+import mockState from '../../../test/data/mock-state.json';
 import {
-  MoneyButtonIntent,
-  MoneyButtonType,
   MoneyComponentName,
   MoneyScreenName,
+  MoneyTooltipName,
+  MoneyTooltipType,
 } from './constants/money-events';
 import { MoneyEarnPage } from './money-earn-page';
+
+const renderWithStore = (component: React.ReactElement) =>
+  renderWithLocalization(
+    <Provider store={configureStore(mockState)}>{component}</Provider>,
+  );
 
 const mockUseMoneyAccountAvailability = jest.fn();
 const mockUseMoneyAccountBalance = jest.fn();
@@ -22,6 +34,7 @@ const mockUseMoneyAddDepositToken = jest.fn();
 const mockInitiateDeposit = jest.fn();
 const mockHandleAddToken = jest.fn();
 const mockNavigate = jest.fn();
+const mockUseLocation = jest.fn();
 const mockGetPrivacyMode = jest.mocked(getPrivacyMode);
 
 const createToken = (
@@ -39,7 +52,9 @@ const createToken = (
 });
 
 jest.mock('react-redux', () => ({
-  useSelector: (selector: () => unknown) => selector(),
+  useSelector: (selector: (state: unknown) => unknown) =>
+    selector({ metamask: {} }),
+  Provider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 jest.mock('../../selectors/selectors', () => ({
@@ -53,6 +68,7 @@ jest.mock('react-router-dom', () => ({
     <div data-testid="navigate" data-to={to} />
   ),
   useNavigate: () => mockNavigate,
+  useLocation: () => mockUseLocation(),
 }));
 
 jest.mock('../../hooks/money/use-money-account-availability', () => ({
@@ -85,6 +101,7 @@ describe('MoneyEarnPage', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseLocation.mockReturnValue({ key: 'ci9s3nlq' });
     mockUseMoneyAnalytics.mockReturnValue(mockMoneyAnalytics);
     mockGetPrivacyMode.mockReturnValue(false);
     mockUseMoneyAccountAvailability.mockReturnValue({
@@ -105,6 +122,7 @@ describe('MoneyEarnPage', () => {
     mockUseMoneyAddDepositToken.mockReturnValue({
       handleAddToken: mockHandleAddToken,
       initiateDeposit: mockInitiateDeposit,
+      isDepositDisabled: false,
       isDepositLoading: false,
     });
   });
@@ -115,7 +133,7 @@ describe('MoneyEarnPage', () => {
       isLoading: false,
     });
 
-    renderWithLocalization(<MoneyEarnPage />);
+    renderWithStore(<MoneyEarnPage />);
 
     expect(screen.getByTestId('navigate')).toHaveAttribute(
       'data-to',
@@ -129,13 +147,13 @@ describe('MoneyEarnPage', () => {
       isLoading: true,
     });
 
-    renderWithLocalization(<MoneyEarnPage />);
+    renderWithStore(<MoneyEarnPage />);
 
     expect(screen.getByTestId('money-earn-loading')).toBeInTheDocument();
   });
 
   it('renders every eligible token, not only the home preview count', () => {
-    renderWithLocalization(<MoneyEarnPage />);
+    renderWithStore(<MoneyEarnPage />);
 
     expect(screen.getByTestId('money-earn-page')).toBeInTheDocument();
     expect(
@@ -143,23 +161,37 @@ describe('MoneyEarnPage', () => {
     ).toHaveLength(6);
     expect(screen.getByText('Token 6')).toBeInTheDocument();
     expect(mockUseMoneyAddDepositToken).toHaveBeenCalledWith({
-      screenName: MoneyScreenName.MoneyEarnOnCrypto,
+      screenName: MoneyScreenName.MoneyPotentialEarnings,
+      tokenRowComponentName: MoneyComponentName.PotentialEarningsTokenRow,
     });
     expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
-      screenName: MoneyScreenName.MoneyEarnOnCrypto,
+      screenName: MoneyScreenName.MoneyPotentialEarnings,
     });
   });
 
   it('navigates back when the back button is clicked', () => {
-    renderWithLocalization(<MoneyEarnPage />);
+    renderWithStore(<MoneyEarnPage />);
 
     fireEvent.click(screen.getByTestId('money-earn-back-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith(PREVIOUS_ROUTE);
   });
 
+  it('back button navigates to Money home when the page was opened directly by URL', () => {
+    mockUseLocation.mockReturnValue({ key: 'default' });
+
+    renderWithStore(<MoneyEarnPage />);
+
+    fireEvent.click(screen.getByTestId('money-earn-back-button'));
+
+    expect(mockNavigate).toHaveBeenCalledWith(MONEY_HOME_ROUTE, {
+      replace: true,
+      state: { fromFreshTab: true },
+    });
+  });
+
   it('passes the row token to handleAddToken when Add is clicked', () => {
-    renderWithLocalization(<MoneyEarnPage />);
+    renderWithStore(<MoneyEarnPage />);
 
     fireEvent.click(
       screen.getAllByTestId('money-potential-earnings-token-add')[2],
@@ -168,19 +200,61 @@ describe('MoneyEarnPage', () => {
     expect(mockHandleAddToken).toHaveBeenCalledWith(tokens[2], 2, 6);
   });
 
-  it('initiates a deposit without preferred token when Convert your crypto is clicked', () => {
-    renderWithLocalization(<MoneyEarnPage />);
+  it('adds the first eligible token when Convert your crypto is clicked', () => {
+    renderWithStore(<MoneyEarnPage />);
 
     fireEvent.click(screen.getByTestId('money-earn-convert-cta'));
 
-    expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
-    expect(mockInitiateDeposit).toHaveBeenCalledWith();
-    expect(mockMoneyAnalytics.trackButtonClicked).toHaveBeenCalledWith({
-      buttonType: MoneyButtonType.Text,
-      buttonIntent: MoneyButtonIntent.AddMoney,
-      componentName: MoneyComponentName.PotentialEarningsSectionFooter,
+    expect(mockHandleAddToken).toHaveBeenCalledTimes(1);
+    expect(mockHandleAddToken).toHaveBeenCalledWith(tokens[0], 0, 6, {
+      componentName: MoneyComponentName.ConvertCryptoButton,
       labelKey: 'moneyConvertYourCrypto',
-      redirectTarget: MoneyScreenName.MoneyDeposit,
+    });
+  });
+
+  it('disables Convert your crypto when no token is eligible', () => {
+    mockUseMoneyDepositTokens.mockReturnValue({
+      tokens: [createToken(1, { moneyFiatAmountUsd: 0 })],
+      isNoFeeToken: () => false,
+    });
+
+    renderWithStore(<MoneyEarnPage />);
+
+    const convertButton = screen.getByTestId('money-earn-convert-cta');
+    expect(convertButton).toBeDisabled();
+    fireEvent.click(convertButton);
+    expect(mockHandleAddToken).not.toHaveBeenCalled();
+  });
+
+  it('disables the token rows and Convert your crypto when the Money Account is read-only', () => {
+    mockUseMoneyAddDepositToken.mockReturnValue({
+      handleAddToken: mockHandleAddToken,
+      initiateDeposit: mockInitiateDeposit,
+      isDepositDisabled: true,
+      isDepositLoading: false,
+    });
+
+    renderWithLocalization(<MoneyEarnPage />);
+
+    expect(screen.getByTestId('money-earn-convert-cta')).toBeDisabled();
+    screen
+      .getAllByTestId('money-potential-earnings-token-add')
+      .forEach((button) => expect(button).toBeDisabled());
+  });
+
+  it('tracks the projected earnings tooltip from the view header', async () => {
+    renderWithStore(<MoneyEarnPage />);
+
+    await act(async () => {
+      fireEvent.mouseEnter(
+        screen.getByTestId('money-potential-earnings-projection-trigger'),
+      );
+    });
+
+    expect(mockMoneyAnalytics.trackTooltipClicked).toHaveBeenCalledWith({
+      tooltipName: MoneyTooltipName.EarnOnYourCrypto,
+      tooltipType: MoneyTooltipType.Info,
+      componentName: MoneyComponentName.PotentialEarningsViewHeader,
     });
   });
 });

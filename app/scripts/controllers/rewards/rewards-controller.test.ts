@@ -23,7 +23,6 @@ import {
   KeyringControllerSignPersonalMessageAction,
   KeyringControllerUnlockEvent,
 } from '@metamask/keyring-controller';
-import { RemoteFeatureFlagControllerStateChangeEvent } from '@metamask/remote-feature-flag-controller';
 import {
   RECURRING_INTERVALS,
   RecurringInterval,
@@ -75,7 +74,6 @@ import {
   RewardsDataServiceLoginAction,
   RewardsDataServiceMobileJoinAction,
   RewardsDataServiceMobileOptinAction,
-  RewardsDataServiceValidateReferralCodeAction,
   RewardsDataServiceGenerateChallengeAction,
   RewardsDataServiceSiweLoginAction,
   RewardsDataServiceSiweJoinAction,
@@ -201,8 +199,6 @@ type WithControllerArgs<ReturnValue> = [
   {
     state?: Partial<RewardsControllerState>;
     isDisabled?: boolean;
-    isBitcoinDisabled?: boolean;
-    isTronDisabled?: boolean;
     isVipDisabled?: boolean;
   },
   WithControllerCallback<ReturnValue>,
@@ -212,13 +208,7 @@ async function withController<ReturnValue>(
   ...args: WithControllerArgs<ReturnValue>
 ): Promise<ReturnValue> {
   const [options, fn] = args;
-  const {
-    state,
-    isDisabled = false,
-    isBitcoinDisabled = false,
-    isTronDisabled = false,
-    isVipDisabled = false,
-  } = options;
+  const { state, isDisabled = false, isVipDisabled = false } = options;
 
   type TestAllowedActions =
     | AccountsControllerGetSelectedMultichainAccountAction
@@ -229,7 +219,6 @@ async function withController<ReturnValue>(
     | RewardsDataServiceGetSeasonStatusAction
     | RewardsDataServiceFetchGeoLocationAction
     | RewardsDataServiceMobileOptinAction
-    | RewardsDataServiceValidateReferralCodeAction
     | RewardsDataServiceMobileJoinAction
     | RewardsDataServiceGetOptInStatusAction
     | RewardsDataServiceGetSeasonMetadataAction
@@ -243,8 +232,7 @@ async function withController<ReturnValue>(
 
   type TestAllowedEvents =
     | KeyringControllerUnlockEvent
-    | AccountTreeControllerSelectedAccountGroupChangeEvent
-    | RemoteFeatureFlagControllerStateChangeEvent;
+    | AccountTreeControllerSelectedAccountGroupChangeEvent;
 
   const messenger = getRootMessenger<
     RewardsControllerActions | TestAllowedActions,
@@ -273,7 +261,6 @@ async function withController<ReturnValue>(
       'RewardsDataService:generateChallenge',
       'RewardsDataService:getSeasonStatus',
       'RewardsDataService:fetchGeoLocation',
-      'RewardsDataService:validateReferralCode',
       'RewardsDataService:getDiscoverSeasons',
       'RewardsDataService:getSeasonMetadata',
       'RewardsDataService:getVipFees',
@@ -286,7 +273,6 @@ async function withController<ReturnValue>(
     events: [
       'AccountTreeController:selectedAccountGroupChange',
       'KeyringController:unlock',
-      'RemoteFeatureFlagController:stateChange',
     ],
   });
 
@@ -299,8 +285,6 @@ async function withController<ReturnValue>(
     messenger: controllerMessenger,
     state,
     isDisabled: () => isDisabled,
-    isBitcoinDisabled: () => isBitcoinDisabled,
-    isTronDisabled: () => isTronDisabled,
     isVipDisabled: () => isVipDisabled,
   });
 
@@ -635,54 +619,6 @@ describe('RewardsController', () => {
 
         expect(result).toBe(true);
       });
-    });
-
-    it('should return false for Bitcoin addresses when Bitcoin feature flag is disabled', async () => {
-      await withController(
-        { isDisabled: false, isBitcoinDisabled: true },
-        ({ controller }) => {
-          const bitcoinAccount: InternalAccount = {
-            ...MOCK_INTERNAL_ACCOUNT,
-            address: 'bc1qwl8399fz829uqvqly9tcatgrgtwp3udnhxfq4k',
-          };
-
-          const result = controller.isOptInSupported(bitcoinAccount);
-
-          expect(result).toBe(false);
-        },
-      );
-    });
-
-    it('should return false for Bitcoin testnet addresses when Bitcoin feature flag is disabled', async () => {
-      await withController(
-        { isDisabled: false, isBitcoinDisabled: true },
-        ({ controller }) => {
-          const bitcoinAccount: InternalAccount = {
-            ...MOCK_INTERNAL_ACCOUNT,
-            address: 'tb1q6rmsq3vlfdhjdhtkxlqtuhhlr6pmj09y6w43g8',
-          };
-
-          const result = controller.isOptInSupported(bitcoinAccount);
-
-          expect(result).toBe(false);
-        },
-      );
-    });
-
-    it('should return false for Tron addresses when Tron feature flag is disabled', async () => {
-      await withController(
-        { isDisabled: false, isTronDisabled: true },
-        ({ controller }) => {
-          const tronAccount: InternalAccount = {
-            ...MOCK_INTERNAL_ACCOUNT,
-            address: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
-          };
-
-          const result = controller.isOptInSupported(tronAccount);
-
-          expect(result).toBe(false);
-        },
-      );
     });
   });
 
@@ -1553,78 +1489,6 @@ describe('RewardsController', () => {
           );
 
           expect(result).toBe(MOCK_SUBSCRIPTION_ID);
-        },
-      );
-    });
-
-    it('should throw error when signing with Bitcoin account while Bitcoin is disabled', async () => {
-      const bitcoinAccount: InternalAccount = {
-        ...MOCK_INTERNAL_ACCOUNT,
-        id: 'bitcoin-account-1',
-        address: 'bc1qwl8399fz829uqvqly9tcatgrgtwp3udnhxfq4k',
-        scopes: ['bip122:000000000019d6689c085ae165831e93'],
-      };
-
-      await withController(
-        { isDisabled: false, isBitcoinDisabled: true },
-        async ({ controller, mockMessengerCall }) => {
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:getOptInStatus') {
-              return Promise.resolve({
-                ois: [true],
-                sids: [MOCK_SUBSCRIPTION_ID],
-              });
-            }
-            return undefined;
-          });
-
-          const result = await controller.performSilentAuth(
-            bitcoinAccount,
-            true,
-            false,
-          );
-
-          expect(result).toBeNull();
-          expect(mockMessengerCall).not.toHaveBeenCalledWith(
-            'SnapController:handleRequest',
-            expect.anything(),
-          );
-        },
-      );
-    });
-
-    it('should throw error when signing with Tron account while Tron is disabled', async () => {
-      const tronAccount: InternalAccount = {
-        ...MOCK_INTERNAL_ACCOUNT,
-        id: 'tron-account-1',
-        address: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
-        scopes: ['tron:728126428'],
-      };
-
-      await withController(
-        { isDisabled: false, isTronDisabled: true },
-        async ({ controller, mockMessengerCall }) => {
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:getOptInStatus') {
-              return Promise.resolve({
-                ois: [true],
-                sids: [MOCK_SUBSCRIPTION_ID],
-              });
-            }
-            return undefined;
-          });
-
-          const result = await controller.performSilentAuth(
-            tronAccount,
-            true,
-            false,
-          );
-
-          expect(result).toBeNull();
-          expect(mockMessengerCall).not.toHaveBeenCalledWith(
-            'SnapController:handleRequest',
-            expect.anything(),
-          );
         },
       );
     });
@@ -3089,10 +2953,7 @@ describe('RewardsController', () => {
             return undefined;
           });
 
-          const result = await controller.optIn(
-            [MOCK_INTERNAL_ACCOUNT],
-            'REF123',
-          );
+          const result = await controller.optIn([MOCK_INTERNAL_ACCOUNT]);
 
           expect(result).toBe(MOCK_SUBSCRIPTION_ID);
           expect(
@@ -3208,10 +3069,10 @@ describe('RewardsController', () => {
             return undefined;
           });
 
-          const result = await controller.optIn(
-            [MOCK_INTERNAL_ACCOUNT, account2],
-            'REF123',
-          );
+          const result = await controller.optIn([
+            MOCK_INTERNAL_ACCOUNT,
+            account2,
+          ]);
 
           expect(result).toBe(MOCK_SUBSCRIPTION_ID);
           expect(
@@ -3461,105 +3322,6 @@ describe('RewardsController', () => {
             geoLocation: 'GI',
             optinAllowedForGeo: false,
           });
-        },
-      );
-    });
-  });
-
-  describe('validateReferralCode', () => {
-    it('should return invalid when rewards are disabled', async () => {
-      await withController({ isDisabled: true }, async ({ controller }) => {
-        const result = await controller.validateReferralCode('TEST123');
-
-        expect(result).toStrictEqual({ valid: false, isVipCode: false });
-      });
-    });
-
-    it('should return invalid for empty / whitespace-only input', async () => {
-      await withController({ isDisabled: false }, async ({ controller }) => {
-        expect(await controller.validateReferralCode('')).toStrictEqual({
-          valid: false,
-          isVipCode: false,
-        });
-        expect(await controller.validateReferralCode('   ')).toStrictEqual({
-          valid: false,
-          isVipCode: false,
-        });
-      });
-    });
-
-    it('should validate referral code', async () => {
-      await withController(
-        { isDisabled: false },
-        async ({ controller, mockMessengerCall }) => {
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:validateReferralCode') {
-              return Promise.resolve({ valid: true });
-            }
-            return undefined;
-          });
-
-          const result = await controller.validateReferralCode('TEST12');
-
-          expect(result).toStrictEqual({ valid: true, isVipCode: false });
-        },
-      );
-    });
-
-    it('should forward non-empty vanity codes to the data service', async () => {
-      await withController(
-        { isDisabled: false },
-        async ({ controller, mockMessengerCall }) => {
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:validateReferralCode') {
-              return Promise.resolve({ valid: true });
-            }
-            return undefined;
-          });
-
-          const result = await controller.validateReferralCode('BANKLESS');
-
-          expect(result).toStrictEqual({ valid: true, isVipCode: false });
-          expect(mockMessengerCall).toHaveBeenCalledWith(
-            'RewardsDataService:validateReferralCode',
-            'BANKLESS',
-          );
-        },
-      );
-    });
-
-    it('should mark a backend VIP code as VIP when the VIP feature is enabled', async () => {
-      await withController(
-        { isDisabled: false, isVipDisabled: false },
-        async ({ controller, mockMessengerCall }) => {
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:validateReferralCode') {
-              return Promise.resolve({ valid: true, isVipCode: true });
-            }
-            return undefined;
-          });
-
-          const result = await controller.validateReferralCode('VIPCODE');
-
-          expect(result).toStrictEqual({ valid: true, isVipCode: true });
-        },
-      );
-    });
-
-    it('should not mark a backend VIP code as VIP when the VIP feature is disabled', async () => {
-      await withController(
-        { isDisabled: false, isVipDisabled: true },
-        async ({ controller, mockMessengerCall }) => {
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:validateReferralCode') {
-              return Promise.resolve({ valid: true, isVipCode: true });
-            }
-            return undefined;
-          });
-
-          const result = await controller.validateReferralCode('VIPCODE');
-
-          expect(result).toStrictEqual({ valid: true, isVipCode: false });
         },
       );
     });
@@ -5357,10 +5119,10 @@ describe('Additional RewardsController edge cases', () => {
             return undefined;
           });
 
-          const result = await controller.optIn(
-            [MOCK_INTERNAL_ACCOUNT, account2],
-            'REF123',
-          );
+          const result = await controller.optIn([
+            MOCK_INTERNAL_ACCOUNT,
+            account2,
+          ]);
 
           expect(result).toBe(MOCK_SUBSCRIPTION_ID);
         },
@@ -6173,46 +5935,6 @@ describe('Hardware Wallet Support for Rewards', () => {
             expect.objectContaining({
               challengeId: MOCK_CHALLENGE.id,
               signature: '0xmockqrsignature',
-            }),
-          );
-        },
-      );
-    });
-
-    it('should pass referral code to siweLogin for hardware wallet opt-in', async () => {
-      await withController(
-        { isDisabled: false },
-        async ({ controller, mockMessengerCall }) => {
-          const referralCode = 'REF456';
-          mockMessengerCall.mockImplementation((actionType) => {
-            if (actionType === 'RewardsDataService:generateChallenge') {
-              return Promise.resolve(MOCK_CHALLENGE);
-            }
-            if (actionType === 'KeyringController:signPersonalMessage') {
-              return Promise.resolve('0xmocksignature');
-            }
-            if (actionType === 'RewardsDataService:siweLogin') {
-              return Promise.resolve({
-                ...MOCK_LOGIN_RESPONSE,
-                subscription: { ...MOCK_SUBSCRIPTION },
-              });
-            }
-            if (actionType === 'RewardsDataService:getOptInStatus') {
-              return Promise.resolve({ ois: [false], sids: [null] });
-            }
-            if (actionType === 'AccountsController:listMultichainAccounts') {
-              return [MOCK_LEDGER_ACCOUNT];
-            }
-            return undefined;
-          });
-
-          await controller.optIn([MOCK_LEDGER_ACCOUNT], referralCode);
-
-          expect(mockMessengerCall).toHaveBeenCalledWith(
-            'RewardsDataService:siweLogin',
-            expect.objectContaining({
-              challengeId: MOCK_CHALLENGE.id,
-              referralCode,
             }),
           );
         },
@@ -7255,6 +6977,340 @@ describe('Hardware Wallet Support for Rewards', () => {
           expect(result?.tier.currentTier?.id).toBe('tier-1');
           expect(result?.tier.nextTier?.id).toBe('tier-2');
           expect(result?.tier.nextTierPointsNeeded).toBe(50); // 100 - 50
+        },
+      );
+    });
+  });
+
+  describe('opt-in status deduplication and launch batching', () => {
+    const createAccount = (
+      address: string,
+      id: string,
+      type: InternalAccount['type'] = 'eip155:eoa',
+    ): InternalAccount => ({
+      address,
+      type,
+      id,
+      scopes:
+        type === 'eip155:eoa'
+          ? ['eip155:1']
+          : ['solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'],
+      options: {},
+      methods: ['personal_sign'],
+      metadata: {
+        name: id,
+        keyring: { type: 'HD Key Tree' },
+        importTime: 0,
+      },
+    });
+
+    it('shares one OIS batch across launch trigger, candidate lookup, and subsequent account switch when unsubscribed', async () => {
+      const group1Account = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'group-1-account',
+      );
+      const group2Account = createAccount(
+        '0x2222222222222222222222222222222222222222',
+        'group-2-account',
+      );
+
+      let selectedGroupAccounts: InternalAccount[] = [group1Account];
+      let resolveOis: (value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void = () => undefined;
+      const oisCalls: string[][] = [];
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType, payload) => {
+            if (
+              actionType ===
+              'AccountTreeController:getAccountsFromSelectedAccountGroup'
+            ) {
+              return selectedGroupAccounts;
+            }
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [group1Account, group2Account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              oisCalls.push(
+                (payload as { addresses?: string[] })?.addresses ?? [],
+              );
+              return new Promise((resolve) => {
+                resolveOis = resolve;
+              });
+            }
+            return undefined;
+          });
+
+          const launchTrigger = controller.handleAuthenticationTrigger(
+            'KeyringController unlocked',
+          );
+          const candidateLookup = controller.getCandidateSubscriptionId();
+
+          resolveOis({ ois: [false, false], sids: [null, null] });
+          const [, candidateId] = await Promise.all([
+            launchTrigger,
+            candidateLookup,
+          ]);
+
+          selectedGroupAccounts = [group2Account];
+          await controller.handleAuthenticationTrigger('Account Group changed');
+
+          expect(candidateId).toBeNull();
+          expect(oisCalls).toEqual([
+            [group1Account.address, group2Account.address],
+          ]);
+          expect(controller.state.rewardsActiveAccount?.account).toBe(
+            `eip155:1:${group2Account.address}`,
+          );
+        },
+      );
+    });
+
+    it('checks only the selected account group when a subscription is already stored', async () => {
+      const selectedAccount = createAccount(
+        '0x2222222222222222222222222222222222222222',
+        'selected-account',
+      );
+      const otherAccount = createAccount(
+        '0x3333333333333333333333333333333333333333',
+        'other-account',
+      );
+
+      await withController(
+        {
+          isDisabled: false,
+          state: {
+            rewardsSubscriptions: {
+              [MOCK_SUBSCRIPTION_ID]: MOCK_SUBSCRIPTION,
+            },
+          },
+        },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (
+              actionType ===
+              'AccountTreeController:getAccountsFromSelectedAccountGroup'
+            ) {
+              return [selectedAccount];
+            }
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [selectedAccount, otherAccount];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              return Promise.resolve({ ois: [false], sids: [null] });
+            }
+            return undefined;
+          });
+
+          await controller.handleAuthenticationTrigger('Account Group changed');
+
+          expect(mockMessengerCall).toHaveBeenCalledWith(
+            'RewardsDataService:getOptInStatus',
+            { addresses: [selectedAccount.address] },
+          );
+        },
+      );
+    });
+
+    it('shares one in-flight request across concurrent calls for the same EVM addresses regardless of case', async () => {
+      const account = createAccount(
+        '0xAbCdEf0123456789AbCdEf0123456789AbCdEf01',
+        'account-1',
+      );
+      let resolveOis: (value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void = () => undefined;
+      let oisCallCount = 0;
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              oisCallCount += 1;
+              return new Promise((resolve) => {
+                resolveOis = resolve;
+              });
+            }
+            return undefined;
+          });
+
+          const first = controller.getOptInStatus({
+            addresses: [account.address],
+          });
+          const second = controller.getOptInStatus({
+            addresses: [account.address.toLowerCase()],
+          });
+
+          expect(oisCallCount).toBe(1);
+
+          resolveOis({ ois: [true], sids: ['sub_abc'] });
+          const [firstResult, secondResult] = await Promise.all([
+            first,
+            second,
+          ]);
+
+          expect(firstResult).toEqual({ ois: [true], sids: ['sub_abc'] });
+          expect(secondResult).toEqual({ ois: [true], sids: ['sub_abc'] });
+        },
+      );
+    });
+
+    it('fetches only addresses not already in flight when concurrent calls partially overlap', async () => {
+      const account1 = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'account-1',
+      );
+      const account2 = createAccount(
+        '0x2222222222222222222222222222222222222222',
+        'account-2',
+      );
+      const oisCalls: string[][] = [];
+      const resolvers: ((value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void)[] = [];
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType, payload) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account1, account2];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              oisCalls.push(
+                (payload as { addresses?: string[] })?.addresses ?? [],
+              );
+              return new Promise((resolve) => {
+                resolvers.push(resolve);
+              });
+            }
+            return undefined;
+          });
+
+          const first = controller.getOptInStatus({
+            addresses: [account1.address],
+          });
+          const second = controller.getOptInStatus({
+            addresses: [account1.address, account2.address],
+          });
+
+          expect(oisCalls).toEqual([[account1.address], [account2.address]]);
+
+          resolvers[0]({ ois: [true], sids: ['sub_1'] });
+          resolvers[1]({ ois: [false], sids: [null] });
+
+          const [firstResult, secondResult] = await Promise.all([
+            first,
+            second,
+          ]);
+
+          expect(firstResult).toEqual({ ois: [true], sids: ['sub_1'] });
+          expect(secondResult).toEqual({
+            ois: [true, false],
+            sids: ['sub_1', null],
+          });
+        },
+      );
+    });
+
+    it('re-reads OIS and avoids overwriting state when resetState invalidates an in-flight read', async () => {
+      const account = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'account-1',
+      );
+      const resolvers: ((value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void)[] = [];
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              return new Promise((resolve) => {
+                resolvers.push(resolve);
+              });
+            }
+            return undefined;
+          });
+
+          const pending = controller.getOptInStatus({
+            addresses: [account.address],
+          });
+
+          controller.resetState();
+
+          // Settle the invalidated first read with stale data
+          resolvers[0]({ ois: [false], sids: [null] });
+
+          // Wait for the stale retry to be issued
+          await new Promise((resolve) => setTimeout(resolve, 0));
+
+          expect(resolvers).toHaveLength(2);
+          resolvers[1]({ ois: [true], sids: ['sub_fresh'] });
+
+          const result = await pending;
+          expect(result).toEqual({ ois: [true], sids: ['sub_fresh'] });
+          expect(
+            controller.state.rewardsAccounts[`eip155:1:${account.address}`]
+              ?.hasOptedIn,
+          ).toBe(true);
+          expect(
+            controller.state.rewardsAccounts[`eip155:1:${account.address}`]
+              ?.subscriptionId,
+          ).toBe('sub_fresh');
+        },
+      );
+    });
+
+    it('retries after an in-flight OIS request fails', async () => {
+      const account = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'account-1',
+      );
+      let callCount = 0;
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              callCount += 1;
+              if (callCount === 1) {
+                return Promise.reject(new Error('Network error'));
+              }
+              return Promise.resolve({ ois: [true], sids: ['sub_retry'] });
+            }
+            return undefined;
+          });
+
+          await expect(
+            controller.getOptInStatus({ addresses: [account.address] }),
+          ).rejects.toThrow('Network error');
+
+          const retryResult = await controller.getOptInStatus({
+            addresses: [account.address],
+          });
+
+          expect(callCount).toBe(2);
+          expect(retryResult).toEqual({ ois: [true], sids: ['sub_retry'] });
         },
       );
     });

@@ -1,7 +1,10 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { PRODUCT_TYPES } from '@metamask/subscription-controller';
+import {
+  CRYPTO_PAYMENT_METHOD_ERRORS,
+  PRODUCT_TYPES,
+} from '@metamask/subscription-controller';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import { SECOND } from '../../../../shared/constants/time';
 import { ENVIRONMENT_TYPE_SIDEPANEL } from '../../../../shared/constants/app';
@@ -24,7 +27,7 @@ import { toggleDefaultView } from '../../../store/actions';
 import { Icon, IconName, IconSize } from '../../component-library';
 import { Toast, ToastContainer } from '../../multichain';
 import { SurveyToast } from '../../ui/survey-toast/survey-toast';
-import { StorageWriteErrorType } from '../../../../shared/constants/app-state';
+import { StorageWriteErrorType } from '../../../../shared/constants/errors';
 import { BasicFunctionalityMigrationToast } from '../basic-functionality-migration-toast';
 import { PerpsWithdrawToast } from '../perps/perps-withdraw-toast';
 import { ArcUsageNoticeToast } from '../arc-usage-notice-toast';
@@ -51,6 +54,7 @@ import {
 } from '../../../../shared/constants/metametrics';
 import {
   ShieldErrorStateActionClickedEnum,
+  ShieldErrorStateClickedTypeEnum,
   ShieldErrorStateLocationEnum,
   ShieldErrorStateViewEnum,
 } from '../../../../shared/constants/subscriptions';
@@ -232,6 +236,11 @@ function ShieldPausedToast() {
     shieldSubscription &&
     isCryptoPaymentMethod(shieldSubscription.paymentMethod) &&
     Boolean(shieldSubscription.paymentMethod.crypto.error);
+  const isInsufficientFundsCrypto =
+    shieldSubscription &&
+    isCryptoPaymentMethod(shieldSubscription.paymentMethod) &&
+    shieldSubscription.paymentMethod.crypto.error ===
+      CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_BALANCE;
 
   // default text to unexpected error case
   let descriptionText = 'shieldPaymentPausedDescriptionUnexpectedError';
@@ -248,6 +257,11 @@ function ShieldPausedToast() {
   const trackShieldErrorStateClickedEvent = (actionClicked) => {
     const { cryptoPaymentChain, cryptoPaymentCurrency } =
       getSubscriptionPaymentData(shieldSubscription);
+    const type =
+      isInsufficientFundsCrypto || isCryptoPaymentWithError
+        ? ShieldErrorStateClickedTypeEnum.AddFunds
+        : ShieldErrorStateClickedTypeEnum.UpdateCard;
+
     // capture error state clicked event
     captureShieldErrorStateClickedEvent({
       subscriptionStatus: shieldSubscription.status,
@@ -259,6 +273,7 @@ function ShieldPausedToast() {
       actionClicked,
       location: ShieldErrorStateLocationEnum.Homepage,
       view: ShieldErrorStateViewEnum.Toast,
+      type,
     });
   };
 
