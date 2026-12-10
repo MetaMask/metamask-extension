@@ -23,16 +23,14 @@ export function computeAggregateHero24hDelta(params: {
   includePerpsContribution: boolean;
 }): BalanceSliceDelta | undefined {
   const tokenAmount = params.tokensDelta?.amount ?? 0;
-  const perpsAmount =
+  const perpsSignal =
     params.includePerpsContribution &&
-    Number.isFinite(params.perpsFiatContribution)
-      ? params.perpsFiatContribution
-      : 0;
+    Number.isFinite(params.perpsFiatContribution);
+  const perpsAmount = perpsSignal ? params.perpsFiatContribution : 0;
 
   const amount = tokenAmount + perpsAmount;
 
   const tokenSignal = params.tokensDelta !== undefined;
-  const perpsSignal = params.includePerpsContribution;
 
   if (!tokenSignal && !perpsSignal) {
     return undefined;

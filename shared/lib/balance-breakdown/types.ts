@@ -10,8 +10,6 @@ export type BalanceSliceStatus =
   | 'error'
   | 'ineligible';
 
-export type FiatConverter = (usdAmount: number) => number | undefined;
-
 export type BalanceSliceDelta = {
   amount: number;
   /** Fractional change (e.g. 0.0124 → 1.24%). */
