@@ -15,6 +15,7 @@ import { RowAlertKey } from '../../../../components/app/confirm/info/row/constan
 import { EMPTY_ARRAY } from '../../../../selectors/shared';
 import { stripBidiControlCharacters } from '../../../../../shared/lib/string-utils';
 import { isValidASCIIURL, toPunycodeURL } from '../../utils/confirm';
+import { getChainNameSkeleton } from '../../utils/chain-name-skeleton';
 
 const ROUTEMESH_RPC_ORIGIN = 'https://lb.routeme.sh';
 
@@ -76,20 +77,23 @@ export function useAddEthereumChainAlerts() {
       // If no chain matches by chainId, still warn when the proposed chainName
       // collides with a well-known chain registered under a different chainId.
       if (!matchedChain) {
-        const normalizedProposedName = stripBidiControlCharacters(
+        const proposedName = stripBidiControlCharacters(
           requestData.chainName ?? '',
-        )
-          .trim()
-          .toLowerCase();
+        ).trim();
+        const proposedSkeleton = getChainNameSkeleton(proposedName);
         const decimalChainId = parseInt(requestData.chainId, 16);
+        // Warn when the proposed name looks like a known chain (same UTS #39
+        // skeleton, which also covers exact matches) under a different chainId.
         const nameCollidesWithKnownChain =
-          Boolean(normalizedProposedName) &&
+          Boolean(proposedName) &&
           Boolean(
-            safeChains?.some(
-              (c) =>
-                Number(c.chainId) !== decimalChainId &&
-                c.name?.trim().toLowerCase() === normalizedProposedName,
-            ),
+            safeChains?.some((c) => {
+              const knownName = c.name?.trim() ?? '';
+              if (Number(c.chainId) === decimalChainId || !knownName) {
+                return false;
+              }
+              return getChainNameSkeleton(knownName) === proposedSkeleton;
+            }),
           );
 
         if (nameCollidesWithKnownChain) {

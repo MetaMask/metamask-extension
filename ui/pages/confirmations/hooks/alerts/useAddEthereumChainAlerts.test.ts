@@ -395,6 +395,53 @@ describe('useAddEthereumChainAlerts', () => {
     );
   });
 
+  it('warns when an unknown chainId proposes a lookalike chainName of a known network', () => {
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1869f',
+          // Cyrillic "Е" and "е" in place of Latin "E" and "e"
+          chainName: 'Еthеreum',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'ETH',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'mismatchedNetworkName',
+          severity: Severity.Warning,
+          field: 'chainName',
+        }),
+      ]),
+    );
+  });
+
+  it('does not warn when an unknown chainId uses an unrelated non-Latin chainName', () => {
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1869f',
+          chainName: 'Эфирная сеть',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'ETH',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'mismatchedNetworkName' }),
+      ]),
+    );
+  });
+
   it('warns when an unknown chainId proposes a chainName matching a known network', () => {
     mockUseConfirmContext.mockReturnValue({
       currentConfirmation: {
