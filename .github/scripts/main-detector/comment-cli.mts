@@ -3,7 +3,7 @@
  *          [--result result.json] [--verdict identical|no-build|no-base] [--post]
  * Writes the performance test result on a pull request, updating the
  * comment the request created. --head and --base are what the request
- * asked for (the PR head and its merge base), which the comment's marker
+ * asked for (the PR head and the base commit its build contains), which the comment's marker
  * records. Without --post it prints the comment instead (a dry run).
  */
 import fs from 'node:fs';

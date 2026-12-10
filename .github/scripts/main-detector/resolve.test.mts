@@ -79,11 +79,7 @@ describe('parseStatusLines', () => {
 
 describe('resolveAgainst', () => {
   it('pairs the head with the base commit when it has a build', async () => {
-    const result = await resolveAgainst(
-      'pr',
-      ['m2', 'm1'],
-      lookupOf(['pr', 'm2', 'm1']),
-    );
+    const result = await resolveAgainst('pr', 'm2', lookupOf(['pr', 'm2']));
     expect(result).toStrictEqual({
       status: 'measure',
       head: build('pr'),
@@ -92,25 +88,21 @@ describe('resolveAgainst', () => {
     });
   });
 
-  it('moves the base back to the nearest build', async () => {
-    const result = await resolveAgainst(
-      'pr',
-      ['m3', 'm2', 'm1'],
-      lookupOf(['pr', 'm1']),
-    );
-    expect(result).toMatchObject({ status: 'measure', base: build('m1') });
+  it('does not use an older build when the base has none', async () => {
+    const lookup = jest.fn(lookupOf(['pr', 'm1']));
+
+    expect(await resolveAgainst('pr', 'm2', lookup)).toStrictEqual({
+      status: 'no-base',
+      head: build('pr'),
+      checked: 1,
+    });
+    expect(lookup).not.toHaveBeenCalledWith('m1');
   });
 
   it('reports a head with no build', async () => {
-    expect(await resolveAgainst('pr', ['m1'], lookupOf(['m1']))).toStrictEqual({
+    expect(await resolveAgainst('pr', 'm1', lookupOf(['m1']))).toStrictEqual({
       status: 'no-build',
       headSha: 'pr',
     });
-  });
-
-  it('reports no base when nothing before it has a build', async () => {
-    expect(
-      await resolveAgainst('pr', ['m2', 'm1'], lookupOf(['pr'])),
-    ).toMatchObject({ status: 'no-base', checked: 2 });
   });
 });

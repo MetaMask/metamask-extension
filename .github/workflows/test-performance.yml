@@ -2,7 +2,7 @@ name: Test performance on PR comment
 
 # Measures a pull request's startup performance when someone with write access
 # comments `@metamaskbot test-performance` on it. It compares the PR head's
-# build with the build of the main commit the PR last merged, using the same
+# build with the build of the main commit that build contains, using the same
 # paired jobs and thresholds as the main performance detector, and writes the
 # result on the PR in a new comment at the bottom, collapsing the earlier ones.
 # It is not a merge gate and never posts to Slack. It never checks out PR
@@ -37,6 +37,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      # Reads the head build's run, to find the commit its merge was made on.
+      actions: read
       pull-requests: write
     outputs:
       run: ${{ steps.gate.outputs.run }}

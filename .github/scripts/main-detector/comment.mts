@@ -134,7 +134,7 @@ export function explain(
         title: 'no base build',
         final: false,
       },
-      note: 'No build was found for the base commit or any recent commit before it, so there is nothing to compare with.',
+      note: 'The base branch commit this pull request was built on has no build. Its `Main` workflow run may still be going, or did not finish; ask again after it has built, or merge the base branch into the pull request.',
     };
   }
   if (verdict === 'no-build') {
@@ -186,10 +186,6 @@ export function buildPullRequestComment(input: CommentInput): string {
   const nothingMeasured = unmeasured.length === BROWSERS.length;
   // A result with an unmeasured browser can be asked for again.
   const status = unmeasured.length > 0 ? 'failed' : 'done';
-  const baseNote =
-    plan.baseSha === base
-      ? 'the base branch commit this pull request last merged'
-      : `the nearest build before the base branch commit this pull request last merged (${shortSha(base)})`;
 
   const lines = [
     marker(status),
@@ -199,7 +195,7 @@ export function buildPullRequestComment(input: CommentInput): string {
     '',
     ':mag: **Commit**',
     `- Head [${shortSha(plan.headSha)}](${url(plan.headSha)}) ${codeSpan(plan.headSubject)}`,
-    `- Base [${shortSha(plan.baseSha)}](${url(plan.baseSha)}), ${baseNote}`,
+    `- Base [${shortSha(plan.baseSha)}](${url(plan.baseSha)}), the base branch commit its build contains`,
     '',
     toMarkdown(sections.measured),
     '',

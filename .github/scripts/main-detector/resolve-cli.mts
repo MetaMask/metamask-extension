@@ -1,9 +1,10 @@
 /**
  * Usage: node .github/scripts/main-detector/resolve-cli.mts --head SHA --out resolve.json [--base SHA] [--depth 40]
  * Resolves the head build and its base from main.yml push runs and CloudFront.
- * With --base, the head is compared with the nearest build at or before that
- * commit instead of with its own first-parent ancestor (a pull request against
- * the main commit it last merged).
+ * With --base, the head is compared with the build of exactly that commit
+ * instead of with its own first-parent ancestor (a pull request against the
+ * main commit its build was made on). A base with no build is reported as
+ * no-base, not replaced by an older one.
  * Needs a checkout with enough first-parent history and the `gh` CLI.
  */
 import { execFileSync } from 'node:child_process';
@@ -120,7 +121,7 @@ async function main(): Promise<void> {
     ]).split('\n');
   const commits = history(values.head);
   const result = values.base
-    ? await resolveAgainst(commits[0], history(values.base), lookup)
+    ? await resolveAgainst(commits[0], values.base, lookup)
     : await resolveBuilds(commits, lookup);
   const subjects = Object.fromEntries(
     ('range' in result ? result.range : [commits[0]]).map((sha) => [

@@ -117,8 +117,8 @@ Comment `@metamaskbot test-performance` on a pull request to measure it.
 default branch and never checks out PR source) checks that the commenter has
 write access, that the pull request is open and from this repository, and that
 it has not been measured at this head and base already. It then calls
-`main-detector.yml` with `head_sha`, `base_sha` (the base branch commit the PR
-last merged) and `pr_number`.
+`main-detector.yml` with `head_sha`, `base_sha` (the base branch commit the
+head's build contains) and `pr_number`.
 
 Trust boundary: the PR's built extension does run, in a browser on the runner
 that has `INFURA_PROJECT_ID`. The build comes from the PR's own `Main` run, so
@@ -129,7 +129,12 @@ script then checks the repository permission. A refused stranger gets a
 reaction, not a reply.
 
 - It uses the same paired jobs, scoring and thresholds as the main detector, but
-  compares the PR head with its merge base. It does not run an A/A of the base.
+  compares the PR head with the base branch commit its build contains: `Main`
+  builds a pull request as `refs/pull/N/merge`, so the base is the first parent
+  of the merge commit the head's build run recorded, not the merge base (which
+  would count every `main` commit merged since as the PR's change). If that
+  commit has no build yet, it says so and does not use an older one; ask again
+  once its `Main` run has finished. It does not run an A/A of the base.
 - Each accepted request posts a new comment at the bottom of the pull request,
   which the run edits into the result, and collapses the previous result as
   outdated (it stays as a one-line summary). A hidden marker in the comment

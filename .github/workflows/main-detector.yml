@@ -7,7 +7,7 @@ name: Main performance detector
 # not a merge gate. See .github/scripts/main-detector/README.md.
 #
 # It also measures a pull request on request (test-performance.yml calls it
-# with pr_number): the head against the main commit the PR last merged, with the
+# with pr_number): the head against the main commit its build contains, with the
 # result written on the PR instead of posted to Slack.
 
 on:
@@ -59,7 +59,7 @@ on:
         required: false
         type: string
       base_sha:
-        description: Compare the head with the nearest build at or before this commit (a pull request against its merge base), not with its first-parent ancestor
+        description: Compare the head with the build of exactly this commit (the base branch commit a pull request build contains), not with its first-parent ancestor
         required: false
         type: string
       pr_number:

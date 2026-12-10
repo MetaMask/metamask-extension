@@ -153,32 +153,7 @@ describe('buildPullRequestComment', () => {
   it('names the base branch, not main, so a pull request into another branch reads right', () => {
     const text = build([]);
 
-    expect(text).toContain(
-      'the base branch commit this pull request last merged',
-    );
-  });
-
-  it('explains a base that is older than the merge base', () => {
-    const text = buildPullRequestComment({
-      repository: 'MetaMask/metamask-extension',
-      runUrl: 'https://example.test/run',
-      marker: { head, base: 'c'.repeat(40) },
-      result: {
-        plan: {
-          headSha: head,
-          headSubject: 'feat: x',
-          baseSha: base,
-          canary: false,
-          rangeSize: 1,
-        },
-        first: batch(2),
-        second: batch(3),
-        decision: { ping: 'none', findings: [], unmeasured: [] },
-      },
-    });
-
-    expect(text).toContain('the nearest build before');
-    expect(text).toContain('(ccccccc)');
+    expect(text).toContain('the base branch commit its build contains');
   });
 
   it('explains a result with nothing measured and allows a retry', () => {
@@ -243,6 +218,10 @@ describe('explain', () => {
       title: 'no base build',
       final: false,
     });
+  });
+
+  it('tells the asker what to do when the base has no build', () => {
+    expect(explain('no-base').note).toContain('ask again');
   });
 
   it('reports a failed run when the plan gave no reason', () => {

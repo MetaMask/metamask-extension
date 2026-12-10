@@ -3,13 +3,15 @@
  *          --run-url URL [--github-output FILE]
  * Decides whether a `@metamaskbot test-performance` comment starts a run. It
  * checks the commenter's permission and the pull request, finds the head and
- * its merge base, posts a "running" comment and reacts with a thumbs up.
+ * the base commit its build contains, posts a "running" comment and reacts
+ * with a thumbs up.
  * Outputs: run, head_sha, base_sha. Needs `gh`, with GH_TOKEN allowed to
  * comment on pull requests.
  */
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { ghApi } from '../shared/gh-api.mts';
+import { findBuiltOnto } from './build-base.mts';
 import { REPOSITORY } from './build-source.mts';
 import {
   collapseComment,
@@ -84,12 +86,12 @@ async function main(): Promise<void> {
       jq: '{state, head: .head.sha, headRepo: .head.repo.full_name, baseRef: .base.ref, baseSha: .base.sha}',
     }),
   );
-  const mergeBase = ghApi(
-    `repos/${repository}/compare/${pull.baseSha}...${pull.head}`,
-    {
+  // With no build yet, the merge base stands in, and the run reports no-build.
+  const mergeBase =
+    findBuiltOnto(repository, pull.head) ??
+    ghApi(`repos/${repository}/compare/${pull.baseSha}...${pull.head}`, {
       jq: '.merge_base_commit.sha',
-    },
-  ).trim();
+    }).trim();
 
   const existing = findBotComment(repository, pr);
   const existingMarker = existing ? parseMarker(existing.body) : undefined;
@@ -165,7 +167,7 @@ async function main(): Promise<void> {
       }),
       '## :hourglass_flowing_sand: Performance test running',
       '',
-      `Measuring head \`${pull.head.slice(0, 7)}\` against \`${mergeBase.slice(0, 7)}\`, the \`${pull.baseRef}\` commit this pull request last merged. [View CI run](${values['run-url']})`,
+      `Measuring head \`${pull.head.slice(0, 7)}\` against \`${mergeBase.slice(0, 7)}\`, the \`${pull.baseRef}\` commit its build contains. [View CI run](${values['run-url']})`,
     ].join('\n'),
   );
   for (const comment of earlier) {
