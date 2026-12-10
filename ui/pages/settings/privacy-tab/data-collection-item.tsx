@@ -5,10 +5,7 @@ import {
   getDataCollectionForMarketing,
   getOptedIn,
 } from '../../../selectors/metametrics';
-import {
-  getUseExternalServices,
-  getIsSocialLoginFlow,
-} from '../../../selectors';
+import { getUseExternalServices } from '../../../selectors';
 import { optInToMarketing, optOutOfMarketing } from '../../../store/actions';
 import { SettingsToggleItem } from '../shared/settings-toggle-item';
 import { PRIVACY_ITEMS } from '../search-config';
@@ -31,7 +28,6 @@ export const DataCollectionToggleItem = () => {
   const dataCollectionForMarketing = useSelector(getDataCollectionForMarketing);
   const useExternalServices = useSelector(getUseExternalServices);
   const isOptedIn = useSelector(getOptedIn);
-  const isSocialLoginFlow = useSelector(getIsSocialLoginFlow);
 
   const trackPreference = useCallback(
     (enabled: boolean) => {
