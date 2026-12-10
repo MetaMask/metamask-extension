@@ -70,6 +70,18 @@ const basicFunctionalityTokenCastRestriction = {
     'Get a BasicFunctionalityToken from getBasicFunctionalityToken and a gated callback from gateOnBasicFunctionality; a cast skips the Basic Functionality check.',
 };
 
+// Only the background reader, the UI selector, `shared/lib/basic-functionality-token*`,
+// tests and proofs may mint a token. `no-restricted-imports` replaces, not
+// merges, its options when a later entry sets it, so add to this list.
+const basicFunctionalityTokenImportRestrictions = [
+  {
+    group: ['**/basic-functionality-token', '**/basic-functionality-token.*'],
+    importNames: ['getBasicFunctionalityToken'],
+    message:
+      'Read the token with createBasicFunctionalityTokenReader (background) or getBasicFunctionalityTokenSelector (UI); minting one elsewhere skips the Basic Functionality check.',
+  },
+];
+
 module.exports = defineConfig([
   includeIgnoreFile(gitignorePath),
   globalIgnores([
@@ -831,6 +843,27 @@ module.exports = defineConfig([
     files: ['ui/pages/confirmations/**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-syntax': ['error', ...confirmationsRestrictedSyntax],
+    },
+  },
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: basicFunctionalityTokenImportRestrictions },
+      ],
+    },
+  },
+  {
+    files: [
+      'app/scripts/lib/basic-functionality-token.ts',
+      'ui/selectors/basic-functionality-token.ts',
+      'shared/lib/basic-functionality-token*.ts',
+      '**/*.test.{ts,tsx}',
+      '**/*.proof.ts',
+    ],
+    rules: {
+      'no-restricted-imports': 'off',
     },
   },
   /**

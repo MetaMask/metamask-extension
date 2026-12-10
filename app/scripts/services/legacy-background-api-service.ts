@@ -341,7 +341,7 @@ import {
 } from '../../../shared/constants/defi-referrals';
 import { checkGmxHasReferralCode } from '../lib/defi-referrals/referral-onchain-check';
 import { checkHyperliquidHasReferralCode } from '../lib/defi-referrals/referral-api-check';
-import { getBasicFunctionalityToken } from '../../../shared/lib/basic-functionality-token';
+import { createBasicFunctionalityTokenReader } from '../lib/basic-functionality-token';
 import { ReferralTriggerType } from '../lib/defi-referrals/createDefiReferralMiddleware';
 import { createSentryError } from '../../../shared/lib/error';
 import {
@@ -4014,8 +4014,9 @@ export class LegacyBackgroundApiService {
     // We should redirect to the referral url if the account is approved
     const shouldRedirect = permittedAccountStatus === ReferralStatus.Approved;
 
-    const basicFunctionalityToken =
-      getBasicFunctionalityToken(preferencesState);
+    const basicFunctionalityToken = createBasicFunctionalityTokenReader(
+      () => preferencesState,
+    )();
     const checkExistingCodeMap: Partial<
       Record<DefiReferralPartner, (account: string) => Promise<boolean>>
     > = {
