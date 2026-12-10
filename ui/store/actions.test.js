@@ -3621,6 +3621,23 @@ describe('Actions', () => {
         },
       ]);
     });
+
+    it('does not dispatch SET_DATA_COLLECTION_FOR_MARKETING when the messenger call rejects', async () => {
+      const store = mockStore();
+      const messengerCallStub = sinon
+        .stub()
+        .rejects(new Error('AUS save failed'));
+      setBackgroundConnection({
+        ...background,
+        messengerCall: messengerCallStub,
+      });
+
+      await expect(
+        store.dispatch(actions.setDataCollectionForMarketing(true)),
+      ).rejects.toThrow('AUS save failed');
+
+      expect(store.getActions()).toStrictEqual([]);
+    });
   });
 
   describe('#optOutOfMarketing', () => {
