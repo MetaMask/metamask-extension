@@ -1,10 +1,11 @@
+import { Web3AuthNetwork } from '@metamask/seedless-onboarding-controller';
 import { AuthConnection } from '../../../../shared/constants/onboarding';
 import { AppleLoginHandler } from './apple-login-handler';
 import { LoginHandlerOptions, WebAuthenticator } from './types';
 
 const MOCK_AUTH_SERVER_URL = 'https://auth.example.com';
 const MOCK_CLIENT_ID = 'mock-apple-client-id';
-const MOCK_NETWORK = 'sapphire_devnet';
+const MOCK_NETWORK = Web3AuthNetwork.Devnet;
 const MOCK_CODE_VERIFIER = 'mock-code-verifier';
 const MOCK_CODE_CHALLENGE = 'mock-code-challenge';
 const MOCK_NONCE = 'mock-nonce';
