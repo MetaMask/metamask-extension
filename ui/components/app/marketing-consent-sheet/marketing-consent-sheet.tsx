@@ -29,6 +29,20 @@ export type MarketingConsentSheetProps = {
   onConfirm: () => Promise<void>;
 };
 
+function getParagraphKey(
+  paragraph: React.ReactNode,
+  testId: string,
+  index: number,
+): string {
+  if (typeof paragraph === 'string' || typeof paragraph === 'number') {
+    return String(paragraph);
+  }
+  if (React.isValidElement(paragraph) && paragraph.key !== null) {
+    return String(paragraph.key);
+  }
+  return `${testId}-paragraph-${index}`;
+}
+
 export function MarketingConsentSheet({
   isOpen,
   isSubmitting,
@@ -85,7 +99,10 @@ export function MarketingConsentSheet({
         <ModalBody className="px-4 pb-4">
           <Box flexDirection={BoxFlexDirection.Column} gap={4}>
             {paragraphs.map((paragraph, index) => (
-              <Text key={index} color={TextColor.TextAlternative}>
+              <Text
+                key={getParagraphKey(paragraph, testId, index)}
+                color={TextColor.TextAlternative}
+              >
                 {paragraph}
               </Text>
             ))}
