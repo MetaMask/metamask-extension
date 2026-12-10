@@ -60,6 +60,16 @@ describe('computeAggregateHero24hDelta', () => {
     expect(delta?.amount).toBe(10);
   });
 
+  it('returns undefined when tokensDelta is absent and perps contribution is non-finite', () => {
+    expect(
+      computeAggregateHero24hDelta({
+        totalFiat: 1000,
+        perpsFiatContribution: Number.NaN,
+        includePerpsContribution: true,
+      }),
+    ).toBeUndefined();
+  });
+
   it('omits percent when previous total is non-positive', () => {
     const delta = computeAggregateHero24hDelta({
       totalFiat: 100,
