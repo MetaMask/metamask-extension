@@ -347,10 +347,7 @@ ${Object.entries(env)
     ]);
     assert.deepStrictEqual(
       manifestPlugin.options.description,
-      `main build for development from git id: ${getLatestCommit().hash()}
-
-built with \`yarn webpack ${process.argv.slice(2).join(' ')}\`
-`,
+      `main build for development from git id: ${getLatestCommit().hash()} (MV3, LavaMoat off)`,
     );
     assert(manifestPlugin.options.transform);
     const transformedManifest = manifestPlugin.options.transform(
@@ -384,6 +381,23 @@ built with \`yarn webpack ${process.argv.slice(2).join(' ')}\`
       (plugin) => plugin && plugin.constructor.name === 'ProgressPlugin',
     );
     assert(progressPlugin, 'Progress plugin should present');
+  });
+
+  it('describes an MV2 development build with LavaMoat enabled', async () => {
+    mockOptionalRcFiles();
+    const config = await getWebpackConfig([
+      '--browser',
+      'firefox',
+      '--manifestVersion',
+      '2',
+      '--lavamoat',
+    ]);
+
+    const manifestPlugin = config.plugins?.find(
+      (plugin) => plugin instanceof ManifestPlugin,
+    );
+    assert(manifestPlugin?.options.description);
+    assert.match(manifestPlugin.options.description, /\(MV2, LavaMoat on\)$/u);
   });
 
   it('includes existing optional rc files in cache dependencies', async () => {

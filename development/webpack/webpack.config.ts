@@ -168,10 +168,7 @@ const manifestPlugin = new ManifestPlugin({
   web_accessible_resources: webAccessibleResources,
   manifest_version: MANIFEST_VERSION,
   description: commitHash
-    ? `${args.type} build for ${args.mode} from git id: ${commitHash.substring(0, 8)}
-
-built with \`yarn webpack ${process.argv.slice(2).join(' ')}\`
-`
+    ? `${args.type} build for ${args.mode} from git id: ${commitHash.substring(0, 8)} (MV${MANIFEST_VERSION}, LavaMoat ${args.lavamoat ? 'on' : 'off'})`
     : null,
   version: version.version,
   versionName: version.versionName,
