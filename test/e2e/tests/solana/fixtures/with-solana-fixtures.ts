@@ -5,6 +5,7 @@ import { v6AccountsApiBalancesJson } from '../../../helpers/accounts-api-v6-bala
 import {
   accountsBalancesV5,
   accountsSupportedNetworksV2,
+  priceSupportedNetworks,
   priceV3Spot,
   tokensV3Assets,
 } from '../../../mock-response-data/api-responses';
@@ -465,16 +466,13 @@ export async function mockSolanaFixtureAccountsApi(
   return [
     // The assets controller only prices chains listed under `spotPricesV3`, so
     // Solana (and its SPL tokens) must be added here, as the Tron fixtures do.
-    await mockServer
-      .forGet('https://price.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, {
-        fullSupport: [SOLANA_MAINNET_SCOPE],
-        partialSupport: {
-          spotPricesV2: [SOLANA_MAINNET_SCOPE],
-          spotPricesV3: [SOLANA_MAINNET_SCOPE],
-        },
-      }),
+    await priceSupportedNetworks.mock(mockServer, {
+      fullSupport: [SOLANA_MAINNET_SCOPE],
+      partialSupport: {
+        spotPricesV2: [SOLANA_MAINNET_SCOPE],
+        spotPricesV3: [SOLANA_MAINNET_SCOPE],
+      },
+    }),
     await accountsSupportedNetworksV2
       .rule(mockServer)
       .always()

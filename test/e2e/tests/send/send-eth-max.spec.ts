@@ -12,13 +12,13 @@ import { withFixtures } from '../../helpers';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { createInternalTransactionWithMaxAmount } from '../../page-objects/flows/transaction.flow';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
-import { GAS_API_BASE_URL } from '../../../../shared/constants/swaps';
 import { login } from '../../page-objects/flows/login.flow';
 import { mockEthPrices } from '../tokens/utils/mocks';
 import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import GasFeeModal from '../../page-objects/pages/confirmations/gas-fee-modal';
 import SendPage from '../../page-objects/pages/send/send-page';
 import TransactionConfirmation from '../../page-objects/pages/confirmations/transaction-confirmation';
+import { suggestedGasFees } from '../../mock-response-data/api-responses';
 
 const PREFERENCES_STATE_MOCK = {
   preferences: {
@@ -70,8 +70,9 @@ const ASSETS_CONTROLLER_ETH_1700 = {
 const ETH_USD_PRICE = 1700;
 
 async function mockUpdatedGasFeeEstimates(mockServer: MockttpServer) {
-  await mockServer
-    .forGet(`${GAS_API_BASE_URL}/networks/1337/suggestedGasFees`)
+  await suggestedGasFees
+    .rule(mockServer, { chainId: 1337 })
+    .always()
     .thenCallback(() => {
       return {
         json: {
