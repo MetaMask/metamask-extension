@@ -7174,9 +7174,10 @@ describe('Hardware Wallet Support for Rewards', () => {
         'account-2',
       );
       const oisCalls: string[][] = [];
-      const resolvers: Array<
-        (value: { ois: boolean[]; sids: (string | null)[] }) => void
-      > = [];
+      const resolvers: ((value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void)[] = [];
 
       await withController(
         { isDisabled: false },
@@ -7227,9 +7228,10 @@ describe('Hardware Wallet Support for Rewards', () => {
         '0x1111111111111111111111111111111111111111',
         'account-1',
       );
-      const resolvers: Array<
-        (value: { ois: boolean[]; sids: (string | null)[] }) => void
-      > = [];
+      const resolvers: ((value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void)[] = [];
 
       await withController(
         { isDisabled: false },
