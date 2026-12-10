@@ -131,6 +131,8 @@ import {
   mmLazy,
   type EagerRoute,
   type MMLazyComponent,
+  type MMLazyOverlay,
+  mmLazyOverlay,
 } from '../../helpers/utils/mm-lazy';
 import { useMultichainAccountsIntroModal } from '../../hooks/useMultichainAccountsIntroModal';
 import { useCloseSidePanelOnWalletReset } from '../../hooks/useCloseSidePanelOnWalletReset';
@@ -208,6 +210,12 @@ export const ImportNftsFeatureRoute = () => {
  * in the main bundle on purpose through `eagerRoute`.
  */
 export type RoutePages = Record<string, MMLazyComponent | EagerRoute>;
+
+/**
+ * What `ROOT_COMPONENTS` accepts: an overlay that renders inside its own
+ * `Suspense` boundary, or a component kept eager with a reason.
+ */
+export type RootComponents = Record<string, MMLazyOverlay | EagerRoute>;
 
 /**
  * Every page `routeConfig` renders, as `<ROUTE_PAGES.Name />`. Add a new one as
@@ -400,8 +408,8 @@ const ROUTE_LAYOUTS = {
 
 /**
  * Overlays, modals and listeners that `Routes` mounts beside the pages. Add a
- * new one as `mmLazy(...)` inside `<Suspense fallback={null}>`, or as
- * `eagerRoute(Component, '<reason>')` only when it must mount on first render.
+ * new one as `mmLazyOverlay(...)`, which brings its own `Suspense` boundary, or
+ * as `eagerRoute(Component, '<reason>')` only when it must mount on first render.
  */
 const ROOT_COMPONENTS = {
   ConfirmationRouter: eagerRoute(
@@ -424,44 +432,44 @@ const ROOT_COMPONENTS = {
     Toaster,
     'Its module also exports `toast` and `ToastContent`, so `mmLazy` cannot load the component alone.',
   ),
-  QRHardwarePopover: mmLazy(
+  QRHardwarePopover: mmLazyOverlay(
     () => import('../../components/app/qr-hardware-popover'),
   ),
-  Modal: mmLazy(() => import('../../components/app/modals')),
-  Alert: mmLazy(() => import('../../components/ui/alert')),
+  Modal: mmLazyOverlay(() => import('../../components/app/modals')),
+  Alert: mmLazyOverlay(() => import('../../components/ui/alert')),
   NetworkConfirmationPopover: eagerRoute(
     NetworkConfirmationPopover,
     'The app needs confirmations at startup.',
   ),
-  ToggleIpfsModal: mmLazy(
+  ToggleIpfsModal: mmLazyOverlay(
     () =>
       import('../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal'),
   ),
-  BasicConfigurationModal: mmLazy(
+  BasicConfigurationModal: mmLazyOverlay(
     () => import('../../components/app/basic-configuration-modal'),
   ),
-  BasicFunctionalityMigrationModal: mmLazy(
+  BasicFunctionalityMigrationModal: mmLazyOverlay(
     () => import('../../components/app/basic-functionality-migration-modal'),
   ),
-  DeprecatedNetworkModal: mmLazy(
+  DeprecatedNetworkModal: mmLazyOverlay(
     () =>
       import('../../components/app/deprecated-network-modal/DeprecatedNetworkModal'),
   ),
-  KeyringSnapRemovalResult: mmLazy(
+  KeyringSnapRemovalResult: mmLazyOverlay(
     () => import('../../components/app/modals/keyring-snap-removal-modal'),
   ),
-  MultichainAccountIntroModalContainer: mmLazy(
+  MultichainAccountIntroModalContainer: mmLazyOverlay(
     () => import('../../components/app/modals/multichain-accounts/intro-modal'),
   ),
-  MoneyFtueSplash: mmLazy(
+  MoneyFtueSplash: mmLazyOverlay(
     () => import('../../components/app/money/money-ftue-splash'),
   ),
-  Alerts: mmLazy(() => import('../../components/app/alerts')),
-  ToastMaster: mmLazy(
+  Alerts: mmLazyOverlay(() => import('../../components/app/alerts')),
+  ToastMaster: mmLazyOverlay(
     () => import('../../components/app/toast-master/toast-master'),
   ),
-  Modals: mmLazy(() => import('./modals')),
-} as const satisfies RoutePages;
+  Modals: mmLazyOverlay(() => import('./modals')),
+} as const satisfies RootComponents;
 // End Lazy Routes
 
 export const routeConfig = [
@@ -1077,85 +1085,49 @@ export default function Routes() {
       <ROOT_COMPONENTS.ToastListener />
       <ROOT_COMPONENTS.MfaFlowLauncher />
 
-      <Suspense fallback={null}>
-        <ROOT_COMPONENTS.QRHardwarePopover />
-      </Suspense>
-      {isUnlocked ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.Modal />
-        </Suspense>
-      ) : null}
-      <Suspense fallback={null}>
-        <ROOT_COMPONENTS.Alert visible={alertOpen} msg={alertMessage} />
-      </Suspense>
+      <ROOT_COMPONENTS.QRHardwarePopover />
+      {isUnlocked ? <ROOT_COMPONENTS.Modal /> : null}
+      <ROOT_COMPONENTS.Alert visible={alertOpen} msg={alertMessage} />
 
       <ROOT_COMPONENTS.NetworkConfirmationPopover />
       {isIpfsModalOpen ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.ToggleIpfsModal
-            onClose={() => dispatch(hideIpfsModal())}
-          />
-        </Suspense>
+        <ROOT_COMPONENTS.ToggleIpfsModal
+          onClose={() => dispatch(hideIpfsModal())}
+        />
       ) : null}
       {isBasicConfigurationModalOpen ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.BasicConfigurationModal />
-        </Suspense>
+        <ROOT_COMPONENTS.BasicConfigurationModal />
       ) : null}
-      {isUnlocked ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.BasicFunctionalityMigrationModal />
-        </Suspense>
-      ) : null}
+      {isUnlocked ? <ROOT_COMPONENTS.BasicFunctionalityMigrationModal /> : null}
       {isDeprecatedNetworkModalOpen ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.DeprecatedNetworkModal
-            onClose={() => dispatch(hideDeprecatedNetworkModal())}
-          />
-        </Suspense>
+        <ROOT_COMPONENTS.DeprecatedNetworkModal
+          onClose={() => dispatch(hideDeprecatedNetworkModal())}
+        />
       ) : null}
       {isShowKeyringSnapRemovalResultModal && (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.KeyringSnapRemovalResult
-            isOpen={isShowKeyringSnapRemovalResultModal}
-            onClose={hideShowKeyringSnapRemovalResultModal}
-          />
-        </Suspense>
+        <ROOT_COMPONENTS.KeyringSnapRemovalResult
+          isOpen={isShowKeyringSnapRemovalResultModal}
+          onClose={hideShowKeyringSnapRemovalResultModal}
+        />
       )}
 
       {showMultichainIntroModal ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.MultichainAccountIntroModalContainer
-            onClose={() => setShowMultichainIntroModal(false)}
-          />
-        </Suspense>
+        <ROOT_COMPONENTS.MultichainAccountIntroModalContainer
+          onClose={() => setShowMultichainIntroModal(false)}
+        />
       ) : null}
 
       {isLoadingShown ? <Loading loadingMessage={loadMessage} /> : null}
 
       {renderRoutes()}
 
-      {isUnlocked ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.MoneyFtueSplash />
-        </Suspense>
-      ) : null}
+      {isUnlocked ? <ROOT_COMPONENTS.MoneyFtueSplash /> : null}
 
-      {isUnlocked ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.Alerts />
-        </Suspense>
-      ) : null}
-      <Suspense fallback={null}>
-        <ROOT_COMPONENTS.ToastMaster />
-      </Suspense>
+      {isUnlocked ? <ROOT_COMPONENTS.Alerts /> : null}
+      <ROOT_COMPONENTS.ToastMaster />
 
       {isUnlocked ? <ROOT_COMPONENTS.Toaster /> : null}
-      {isUnlocked ? (
-        <Suspense fallback={null}>
-          <ROOT_COMPONENTS.Modals />
-        </Suspense>
-      ) : null}
+      {isUnlocked ? <ROOT_COMPONENTS.Modals /> : null}
     </div>
   );
 }

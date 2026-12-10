@@ -74,7 +74,7 @@ const lazyTargets = ROUTE_FILES.flatMap((routeFile) => {
   const file = path.join(ROOT, routeFile);
   return [
     ...withoutComments(fs.readFileSync(file, 'utf8')).matchAll(
-      /mmLazy\(\s*\(\)\s*=>\s*import\(\s*['"]([^'"]+)['"]/gmu,
+      /mmLazy(?:Overlay)?\(\s*\(\)\s*=>\s*import\(\s*['"]([^'"]+)['"]/gmu,
     ),
   ].map((match) => {
     const resolved = resolveModule(path.dirname(file), match[1]);

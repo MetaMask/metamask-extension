@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import type { FC } from 'react';
-import { eagerRoute, mmLazy } from '../../helpers/utils/mm-lazy';
-import type { RoutePages } from './routes.component';
+import { eagerRoute, mmLazy, mmLazyOverlay } from '../../helpers/utils/mm-lazy';
+import type { RootComponents, RoutePages } from './routes.component';
 
 const Page: FC = () => null;
 
@@ -29,3 +29,21 @@ export const plainReactLazy = {
   // @ts-expect-error `React.lazy` does not carry the `mmLazy` brand.
   Page: lazy(async () => ({ default: Page })),
 } as const satisfies RoutePages;
+
+/**
+ * Type-level tests for `RootComponents`: a lazy overlay must come from
+ * `mmLazyOverlay`, which renders its own `Suspense` boundary.
+ */
+
+export const lazyOverlay = {
+  Overlay: mmLazyOverlay(async () => ({ default: Page })),
+} as const satisfies RootComponents;
+
+export const eagerRootComponent = {
+  Listener: eagerRoute(Page, 'Subscribes to events from the first render.'),
+} as const satisfies RootComponents;
+
+export const overlayWithoutBoundary = {
+  // @ts-expect-error An `mmLazy` overlay would have no `Suspense` boundary above it.
+  Overlay: mmLazy(async () => ({ default: Page })),
+} as const satisfies RootComponents;

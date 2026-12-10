@@ -215,6 +215,47 @@ export function mmLazy<
 }
 
 /**
+ * Brand carried only by components `mmLazyOverlay` returns.
+ */
+export const mmLazyOverlayBrand = Symbol('mmLazyOverlay');
+
+/**
+ * An overlay created by `mmLazyOverlay`: an `mmLazy` component that renders
+ * inside its own `<Suspense fallback={null}>`.
+ *
+ * @template Component - The component type, inferred from the imported module.
+ */
+export type MMLazyOverlay<Component extends AnyComponent = AnyComponent> =
+  React.FunctionComponent<React.ComponentProps<Component>> & {
+    readonly [mmLazyOverlayBrand]: true;
+  };
+
+/**
+ * Loads an overlay through `mmLazy` inside its own `<Suspense fallback={null}>`.
+ * An overlay mounted outside the page `<Outlet />` has no boundary above it,
+ * so without one a chunk still loading during a synchronous render throws and
+ * the app shows its error page.
+ *
+ * @template Module - The module object type, typically inferred from `() => import('...')`.
+ * @param fn - an import of the form `() => import('AAA')`
+ * @returns The overlay, branded so that `Routes` can require it.
+ */
+export function mmLazyOverlay<
+  Module extends Record<PropertyKey, unknown>,
+  Component extends AnyComponent = InferComponent<Module, true>,
+>(fn: () => Promise<Module>): MMLazyOverlay<Component> {
+  const LazyComponent: AnyComponent = mmLazy<Module, Component>(fn);
+  const Overlay = (props: React.ComponentProps<Component>) =>
+    React.createElement(
+      React.Suspense,
+      { fallback: null },
+      React.createElement(LazyComponent, props),
+    );
+
+  return Object.assign(Overlay, { [mmLazyOverlayBrand]: true } as const);
+}
+
+/**
  * Coerces input modules into a default export module with a single named export keyed by component name.
  * This enables the output to be used with React.lazy which requires a default export.
  *
