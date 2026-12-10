@@ -27,7 +27,10 @@ export function computeBalanceSlicePercentages(
   const readySlices = BALANCE_SLICE_ORDER.filter(
     (key) => hasBalanceSliceValue[slices[key].status],
   );
-  const totalFiat = readySlices.reduce((sum, key) => sum + slices[key].valueFiat, 0);
+  const totalFiat = readySlices.reduce(
+    (sum, key) => sum + slices[key].valueFiat,
+    0,
+  );
   // Allocation total is the sum of the positive values - this is the base for the % calculations
   const allocationTotalFiat = readySlices.reduce(
     (sum, key) => sum + Math.max(slices[key].valueFiat, 0),
