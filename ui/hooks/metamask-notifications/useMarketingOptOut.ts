@@ -1,12 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import log from 'loglevel';
-import { getDataCollectionForMarketing } from '../../selectors/metametrics';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
-import {
-  saveMarketingConsent,
-  setDataCollectionForMarketing,
-} from '../../store/actions';
+import { saveMarketingConsent } from '../../store/actions';
 import { useDispatch } from '../../store/hooks';
 import { useI18nContext } from '../useI18nContext';
 import { useMetamaskNotificationsContext } from '../../contexts/metamask-notifications/metamask-notifications';
@@ -37,7 +33,6 @@ export function useMarketingOptOut({
   // off), where reading AUS would sign the user in.
   const { ensurePreferences, markMarketingChannelsOff, refetchPreferences } =
     useNotificationPreferences({ enabled: isSignedIn });
-  const dataCollectionForMarketing = useSelector(getDataCollectionForMarketing);
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,16 +64,7 @@ export function useMarketingOptOut({
     setIsSubmitting(true);
     setError(null);
     try {
-      try {
-        await dispatch(saveMarketingConsent(false));
-      } catch (consentError) {
-        // Only restore consent the user actually had, so a rollback never
-        // opts them in.
-        if (dataCollectionForMarketing === true) {
-          await dispatch(setDataCollectionForMarketing(true));
-        }
-        throw consentError;
-      }
+      await dispatch(saveMarketingConsent(false));
       // The consent sync turned the channels off in AUS. Mirror that in the
       // cache first, so a failed refresh cannot leave a channel-on snapshot
       // that a later preferences write would send back to AUS.
@@ -94,7 +80,6 @@ export function useMarketingOptOut({
       setIsSubmitting(false);
     }
   }, [
-    dataCollectionForMarketing,
     dispatch,
     listNotifications,
     markMarketingChannelsOff,

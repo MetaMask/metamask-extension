@@ -11,6 +11,7 @@ import {
   NOTIFICATIONS_SETTINGS_WALLET_ACTIVITY_ROUTE,
   type NotificationsSettingsSectionType,
 } from '../../../../shared/lib/notifications-settings';
+import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import { createMockNotificationPreferences } from '../../../hooks/metamask-notifications/mocks';
 import {
   useNotificationPreferences,
@@ -18,6 +19,7 @@ import {
 } from '../../../hooks/metamask-notifications/useNotificationPreferences';
 import { useAccountSettingsProps } from '../../../hooks/metamask-notifications/useSwitchNotifications';
 import { saveMarketingConsent } from '../../../store/actions';
+import * as BackgroundConnection from '../../../store/background-connection';
 import { NotificationSectionSubPage } from './notification-section-sub-page';
 
 const mockTrackEvent = jest.fn();
@@ -127,11 +129,15 @@ const createInternalAccount = ({
 
 describe('NotificationSectionSubPage', () => {
   let consoleWarnSpy: jest.SpyInstance;
+  let submitRequestToBackgroundSpy: jest.SpyInstance;
 
   beforeEach(() => {
     consoleWarnSpy = jest
       .spyOn(console, 'warn')
       .mockImplementation(() => undefined);
+    submitRequestToBackgroundSpy = jest
+      .spyOn(BackgroundConnection, 'submitRequestToBackground')
+      .mockResolvedValue(undefined);
     jest.mocked(useAccountSettingsProps).mockReturnValue({
       data: {},
       initialLoading: false,
@@ -155,6 +161,7 @@ describe('NotificationSectionSubPage', () => {
 
   afterEach(() => {
     consoleWarnSpy.mockRestore();
+    submitRequestToBackgroundSpy.mockRestore();
     jest.clearAllMocks();
   });
 
@@ -1230,9 +1237,18 @@ describe('NotificationSectionSubPage', () => {
           true,
         );
       });
+      const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+        ([method]) => method,
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:setMarketingConsent',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:getMarketingConsent',
+      );
     });
 
-    it('keeps the sheet open and permits retry when enabling the channel fails', async () => {
+    it('closes the sheet, surfaces a localized error, and emits analytics once on retry when enabling the channel fails after consent succeeds', async () => {
       const updatePreference = renderSection(
         'marketing',
         createMockNotificationPreferences({
@@ -1250,19 +1266,87 @@ describe('NotificationSectionSubPage', () => {
         screen.getByTestId('marketing-push-notifications-toggle-input'),
       );
       fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          'Could not enable channel',
-        );
-      });
 
-      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
       await waitFor(() => {
-        expect(updatePreference).toHaveBeenCalledTimes(2);
         expect(
           screen.queryByTestId('marketing-consent-sheet'),
         ).not.toBeInTheDocument();
       });
+      expect(saveMarketingConsent).toHaveBeenCalledTimes(1);
+      expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+      expect(
+        screen.getAllByText(messages.notificationsSettingsBoxError.message)
+          .length,
+      ).toBeGreaterThan(0);
+      expect(
+        screen.queryByText('Could not enable channel'),
+      ).not.toBeInTheDocument();
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenCalledTimes(2);
+        expect(mockTrackEvent).toHaveBeenCalledTimes(1);
+      });
+      expect(
+        screen.queryByTestId('marketing-consent-sheet'),
+      ).not.toBeInTheDocument();
+      expect(saveMarketingConsent).toHaveBeenCalledTimes(1);
+      expect(mockTrackEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: MetaMetricsEventName.NotificationsSettingsUpdated,
+          properties: expect.objectContaining({
+            /* eslint-disable @typescript-eslint/naming-convention */
+            settings_type: 'marketing',
+            notification_channel: 'push',
+            /* eslint-enable @typescript-eslint/naming-convention */
+            enabled: true,
+          }),
+        }),
+      );
+    });
+
+    it('keeps the sheet open with a localized error and permits retry when saving marketing consent fails', async () => {
+      jest
+        .mocked(saveMarketingConsent)
+        .mockReturnValueOnce(() =>
+          Promise.reject(new Error('AUS write failed')),
+        );
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          messages.notificationsSettingsBoxError.message,
+        );
+      });
+      expect(screen.queryByText('AUS write failed')).not.toBeInTheDocument();
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).not.toHaveBeenCalled();
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenCalledTimes(1);
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+      expect(mockTrackEvent).toHaveBeenCalledTimes(1);
     });
 
     // @ts-expect-error This function is missing from the Mocha type definitions

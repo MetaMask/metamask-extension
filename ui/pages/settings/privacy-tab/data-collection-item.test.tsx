@@ -324,6 +324,11 @@ describe('DataCollectionToggleItem', () => {
         screen.queryByTestId('marketing-consent-opt-out-sheet'),
       ).not.toBeInTheDocument();
     });
+    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+      ([method]) => method,
+    );
+    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
   });
 
   it('clears the cached marketing channels and completes the opt-out when the refresh fails', async () => {
@@ -355,7 +360,7 @@ describe('DataCollectionToggleItem', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('keeps the opt-out sheet open and restores consent if the consent update fails', async () => {
+  it('keeps the opt-out sheet open and surfaces an error without rolling back consent if the consent update fails', async () => {
     mockMarketingPreferences = {
       pushNotificationsEnabled: true,
       inAppNotificationsEnabled: false,
@@ -378,8 +383,8 @@ describe('DataCollectionToggleItem', () => {
       messages.notificationsSettingsBoxError.message,
     );
     expect(mockSaveMarketingConsent).toHaveBeenCalledWith(false);
-    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(1);
-    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
+    expect(mockSetDataCollectionForMarketing).not.toHaveBeenCalled();
+    expect(mockMarkMarketingChannelsOff).not.toHaveBeenCalled();
     expect(
       screen.getByTestId('marketing-consent-opt-out-sheet'),
     ).toBeInTheDocument();
@@ -494,5 +499,66 @@ describe('DataCollectionToggleItem', () => {
     expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
     expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMessengerCall).not.toHaveBeenCalled();
+  });
+
+  it('toggles marketing consent locally without calling the OAuth consent API', async () => {
+    const offStore = createMockStore({ optedInToMarketing: false });
+    const { unmount } = renderWithProvider(
+      <DataCollectionToggleItem />,
+      offStore,
+    );
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+    expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+
+    unmount();
+    const onStore = createMockStore({ optedInToMarketing: true });
+    renderWithProvider(<DataCollectionToggleItem />, onStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    await waitFor(() => {
+      expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
+    });
+    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+      ([method]) => method,
+    );
+    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(mockMessengerCall).not.toHaveBeenCalled();
+  });
+
+  it('ignores duplicate clicks while an opt-out preference check is in flight', async () => {
+    let resolveRead: (value: {
+      marketing: typeof mockMarketingPreferences;
+    }) => void = () => undefined;
+    mockMarketingPreferences = {
+      pushNotificationsEnabled: true,
+      inAppNotificationsEnabled: false,
+    };
+    mockEnsurePreferences.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveRead = resolve;
+      }),
+    );
+    renderWithProvider(
+      <DataCollectionToggleItem />,
+      createMockStore({ optedInToMarketing: true }),
+    );
+
+    const toggle = screen.getByTestId('data-collection-for-marketing-input');
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+
+    expect(mockEnsurePreferences).toHaveBeenCalledTimes(1);
+
+    resolveRead({ marketing: mockMarketingPreferences });
+
+    expect(
+      await screen.findByTestId('marketing-consent-opt-out-sheet'),
+    ).toBeInTheDocument();
+    expect(mockEnsurePreferences).toHaveBeenCalledTimes(1);
+    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+    expect(mockTrackAnalyticsEvent).not.toHaveBeenCalled();
   });
 });

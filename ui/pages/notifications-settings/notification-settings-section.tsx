@@ -285,7 +285,7 @@ const WalletActivitySectionContent = ({
             {t('notificationsSettingsSelectAccounts')}
           </Text>
           <button
-            className="border-0 bg-transparent p-0 text-primary-default cursor-pointer"
+            className="cursor-pointer border-0 bg-transparent p-0 text-primary-default"
             data-testid="notifications-settings-toggle-all-accounts"
             disabled={shouldDisableToggleAllAccounts}
             onClick={toggleAllAccounts}
@@ -407,6 +407,8 @@ export function NotificationSettingsSection({
   const [preferenceError, setPreferenceError] = useSafeState<string | null>(
     null,
   );
+  const [hasSavedMarketingConsent, setHasSavedMarketingConsent] =
+    useSafeState(false);
   const [pendingMarketingChannel, setPendingMarketingChannel] =
     useState<NotificationPreferenceChannelKey | null>(null);
   const [isMarketingConsentSubmitting, setIsMarketingConsentSubmitting] =
@@ -426,8 +428,10 @@ export function NotificationSettingsSection({
   const showChannelToggles = section.type !== 'walletActivity';
   // A channel can already be on without consent (e.g. seeded before consent
   // was required), so the other channel still needs consent first.
+  const hasMarketingConsent =
+    dataCollectionForMarketing === true || hasSavedMarketingConsent;
   const isMarketingConsentRequired =
-    section.type === 'marketing' && dataCollectionForMarketing !== true;
+    section.type === 'marketing' && !hasMarketingConsent;
 
   const savePreference = useCallback(
     async (key: NotificationPreferenceChannelKey, value: boolean) => {
@@ -470,12 +474,8 @@ export function NotificationSettingsSection({
 
       try {
         await savePreference(key, newValue);
-      } catch (error) {
-        setPreferenceError(
-          error instanceof Error
-            ? error.message
-            : t('notificationsSettingsBoxError'),
-        );
+      } catch {
+        setPreferenceError(t('notificationsSettingsBoxError'));
       }
     },
     [
@@ -495,19 +495,35 @@ export function NotificationSettingsSection({
     setIsMarketingConsentSubmitting(true);
     setMarketingSheetError(null);
     try {
-      await dispatch(saveMarketingConsent(true));
-      await savePreference(pendingMarketingChannel, true);
-      setPendingMarketingChannel(null);
-    } catch (error) {
-      setMarketingSheetError(
-        error instanceof Error
-          ? error.message
-          : t('notificationsSettingsBoxError'),
-      );
+      if (!hasMarketingConsent) {
+        try {
+          await dispatch(saveMarketingConsent(true));
+          setHasSavedMarketingConsent(true);
+        } catch {
+          setMarketingSheetError(t('notificationsSettingsBoxError'));
+          return;
+        }
+      }
+
+      try {
+        await savePreference(pendingMarketingChannel, true);
+        setPendingMarketingChannel(null);
+      } catch {
+        setPendingMarketingChannel(null);
+        setPreferenceError(t('notificationsSettingsBoxError'));
+      }
     } finally {
       setIsMarketingConsentSubmitting(false);
     }
-  }, [dispatch, pendingMarketingChannel, savePreference, t]);
+  }, [
+    dispatch,
+    hasMarketingConsent,
+    pendingMarketingChannel,
+    savePreference,
+    setHasSavedMarketingConsent,
+    setPreferenceError,
+    t,
+  ]);
 
   return (
     <Box
