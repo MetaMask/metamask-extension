@@ -66,39 +66,38 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
 
   // Resolve to { verified: false } on failure instead of throwing so staleTime
   // cools down offline remounts too (React Query refetches error queries on mount).
-  const { data, fetchStatus } = useQuery<SubscriptionsRefreshResult>({
-    queryKey: getMoneyAccountPlusSubscriptionsQueryKey(primaryKeyringId),
-    queryFn: async () => {
-      try {
-        const subscriptions = await dispatch(getSubscriptions());
-        if (!Array.isArray(subscriptions)) {
+  const { data, fetchStatus, dataUpdatedAt } =
+    useQuery<SubscriptionsRefreshResult>({
+      queryKey: getMoneyAccountPlusSubscriptionsQueryKey(primaryKeyringId),
+      queryFn: async () => {
+        try {
+          const subscriptions = await dispatch(getSubscriptions());
+          if (!Array.isArray(subscriptions)) {
+            return { verified: false, membershipAwaitingSync: false };
+          }
+          try {
+            await forceUpdateMetamaskState(dispatch);
+          } catch {
+            // Fall back to the debounced background state stream.
+          }
+          return {
+            verified: true,
+            // Don't offer an upsell before Redux reflects a known membership.
+            membershipAwaitingSync: Boolean(
+              findMoneyAccountPlusHubSubscription(subscriptions),
+            ),
+          };
+        } catch {
+          // A failed fetch leaves access unknown unless cached membership is available.
           return { verified: false, membershipAwaitingSync: false };
         }
-        try {
-          await forceUpdateMetamaskState(dispatch);
-        } catch {
-          // Fall back to the debounced background state stream.
-        }
-        return {
-          verified: true,
-          // Don't offer an upsell before Redux reflects a known membership.
-          membershipAwaitingSync: Boolean(
-            findMoneyAccountPlusHubSubscription(subscriptions),
-          ),
-        };
-      } catch {
-        // A failed fetch leaves access unknown unless cached membership is available.
-        return { verified: false, membershipAwaitingSync: false };
-      }
-    },
-    enabled: canUseResult && Boolean(isSignedIn),
-    staleTime: SUBSCRIPTIONS_CACHE_TTL_MS,
-    // Evict unmounted results after the same TTL so an expired result can't be reused on a signed-out remount.
-    gcTime: SUBSCRIPTIONS_CACHE_TTL_MS,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+      },
+      enabled: canUseResult && Boolean(isSignedIn),
+      staleTime: SUBSCRIPTIONS_CACHE_TTL_MS,
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    });
 
   // A subscription change can sign out to refresh the token without invalidating the result.
   useEffect(() => {
@@ -124,8 +123,22 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
     queryClient,
   ]);
 
+  const isStale =
+    !dataUpdatedAt ||
+    Boolean(
+      queryClient
+        .getQueryCache()
+        .find({
+          queryKey: getMoneyAccountPlusSubscriptionsQueryKey(primaryKeyringId),
+          exact: true,
+        })
+        ?.isStaleByTime(SUBSCRIPTIONS_CACHE_TTL_MS),
+    );
   const isSubscriptionsSettled = Boolean(
-    canUseResult && fetchStatus === 'idle' && data?.verified,
+    canUseResult &&
+    fetchStatus === 'idle' &&
+    data?.verified &&
+    (isSignedIn || !isStale),
   );
   // The flag only stops acquisition; existing members keep access.
   if (hasMembership || hasEntitlement) {

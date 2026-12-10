@@ -464,21 +464,21 @@ it('does not reuse a cached non-member result for a different wallet after unmou
   expect(dispatch).toHaveBeenCalledTimes(2);
 });
 
-it('evicts an expired cached result so a signed-out remount stays unknown', async () => {
-  const first = renderAccessHook();
-  await waitFor(() =>
-    expect(first.result.current).toStrictEqual({
-      access: Access.Eligible,
-      isSubscriptionsSettled: true,
-    }),
-  );
-
-  jest.useFakeTimers();
+it('does not reuse a stale cached result on a signed-out remount', async () => {
+  let now = 1_000_000;
+  const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => now);
   try {
+    const first = renderAccessHook();
+    await waitFor(() =>
+      expect(first.result.current).toStrictEqual({
+        access: Access.Eligible,
+        isSubscriptionsSettled: true,
+      }),
+    );
+
+    // Stay mounted past the TTL before unmounting so gcTime has not elapsed.
+    now += 30_000;
     first.unmount();
-    act(() => {
-      jest.advanceTimersByTime(30_000);
-    });
 
     mockAccess({ signedIn: false });
     const remounted = renderAccessHook();
@@ -487,6 +487,6 @@ it('evicts an expired cached result so a signed-out remount stays unknown', asyn
       isSubscriptionsSettled: false,
     });
   } finally {
-    jest.useRealTimers();
+    nowSpy.mockRestore();
   }
 });
