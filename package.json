@@ -319,7 +319,7 @@
     "postcss-selector-parser@npm:^6.1.1": "^7.1.6",
     "postcss-selector-parser@npm:^6.1.2": "^7.1.6",
     "prismjs@npm:~1.27.0": "^1.30.0",
-    "protobufjs": "^7.6.5",
+    "protobufjs": "^7.6.6",
     "tmp": "^0.2.7",
     "jiti@npm:^2.5.1": "npm:npm-empty-package@1.0.0",
     "esbuild": "0.28.1",
