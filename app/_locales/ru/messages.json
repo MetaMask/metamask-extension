@@ -1840,6 +1840,9 @@
   "balanceOutdated": {
     "message": "Баланс мог устареть"
   },
+  "balanceUnavailable": {
+    "message": "Баланс недоступен"
+  },
   "baseFee": {
     "message": "Базовая комиссия"
   },
@@ -4657,6 +4660,9 @@
   "honeypotTitle": {
     "message": "Ловушка"
   },
+  "hyperliquidBalance": {
+    "message": "Баланс Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Внесите любой токен. Мы обменяем его и автоматически отправим на ваш счет Hyperliquid — без комиссии MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5247,6 +5253,14 @@
   "marketDetails": {
     "message": "Сведения о рынке"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Приостановить прокрутку заголовков",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Возобновить прокрутку заголовков",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Эта сводка сгенерирована ИИ от третьей стороны и может быть неточной или неперсонализированной. Не используйте ее для принятия торговых, инвестиционных, юридических или налоговых решений. Прошлые результаты не гарантируют будущих.",
     "description": "Body of the market insights disclaimer modal"
@@ -5262,6 +5276,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Как мы можем это улучшить?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "Осталось символов: $1",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Ваш ответ помогает улучшить наши сводки, создаваемые ИИ.",
@@ -5302,6 +5320,18 @@
   "marketInsightsSourcesTitle": {
     "message": "Источники новостей",
     "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 дн. назад",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 ч. назад",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 мин. назад",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "только что",
@@ -5493,6 +5523,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Подтвердить с помощью вашего устройства или менеджера паролей"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Сохранено в вашем менеджере паролей."
+  },
   "mfaIntroTitle": {
     "message": "Настроить двухэтапную проверку"
   },
@@ -5581,6 +5614,9 @@
   },
   "mfaPickerPasskey": {
     "message": "Подтвердить с помощью ключа доступа"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Не удалось использовать ключ доступа. Попробуйте еще раз или выберите другой способ."
   },
   "mfaPickerTitle": {
     "message": "Подтвердите с помощью двухэтапной проверки"
@@ -6044,6 +6080,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Сколько я могу заработать с MetaMask Money Account?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Только вы. MetaMask — самодепозитарный кошелек. У MetaMask нет доступа к вашим средствам, поэтому мы не можем их заморозить или перевести. Этим мы отличаемся от банков и криптоплатформ, которые хранят средства клиентов. Вы никому не передаете свои средства на хранение. MetaMask Money привязан к вашей основной cекретной фразе для восстановления. Сделайте резервную копию фразы и храните ее в надежном месте. Импорт счета с помощью закрытого ключа не восстановит доступ к MetaMask Money. Если вы потеряете основную cекретную фразу для восстановления, то потеряете доступ к своим средствам в MetaMask Money."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Кто распоряжается моими средствами в MetaMask Money?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Почти везде! В настоящее время мы недоступны в Великобритании и странах, находящихся в санкционном списке США."
   },
@@ -6074,6 +6116,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Что такое счет MetaMask Money Account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money привязан к вашей основной cекретной фразе для восстановления. Это первая фраза в вашем кошельке — та, которую вы создали при настройке MetaMask или импортировали первой. Пополнение со счета, связанного с другой фразой, не меняет привязку к основной фразе. Сделайте резервную копию основной cекретной фразы для восстановления и храните ее в надежном месте. Если вы потеряете фразу, то потеряете доступ к своим средствам в MetaMask Money.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "К какой cекретной фразе для восстановления привязан MetaMask Money?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "В MetaMask Money отображаются только средства, привязанные к вашей основной Секретной фразе для восстановления. Если при восстановлении кошелька вы сначала использовали другую фразу, в MetaMask Money вы увидите баланс, связанный с той фразой. Чтобы снова увидеть свой баланс, переустановите MetaMask и первой импортируйте основную cекретную фразу для восстановления. Импорт счета с помощью закрытого ключа не восстановит доступ к MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "После переустановки MetaMask у меня пропал баланс в MetaMask Money. Что произошло?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Да, но как и все продукты DeFi, он несет в себе риски. Это некастодиальный кошелек, что означает, что вы полностью контролируете свой счет с помощью своих приватных ключей.\n\nРиски включают сбои смарт-контрактов, уязвимости протоколов, нехватку ликвидности, сбои третьих сторон, а также юридические или регуляторные ограничения. Money Account не застрахован FDIC или каким-либо правительственным агентством. Существует риск потери средств."
@@ -6493,6 +6551,18 @@
   },
   "networkFeeExplanation": {
     "message": "Комиссии сети зависят от загруженности сети и сложности транзакции."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Эта комиссия оплачивается в $1 и удерживается из суммы свопа, поэтому для свопа не требуется $2. Комиссия сети зависит от ее загрузки и сложности транзакции.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Эта комиссия оплачивается в $1 и удерживается из суммы свопа, поэтому для свопа не требуется $2. Комиссия составляет $3% от суммы, которую вы получите. Чем больше сумма свопа, тем меньше этот процент.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Комиссия сети зависит от ее загрузки и сложности транзакции. Комиссия составляет $1% от суммы, которую вы получите. Чем больше сумма свопа, тем меньше этот процент.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Комиссия сети"
@@ -9446,6 +9516,14 @@
     "message": "Удалить $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Ваши счета и средства останутся на аппаратном кошельке. Чтобы снова пользоваться ими в MetaMask, подключите устройство заново.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Удалить этот кошелек",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Переименовать",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9540,6 +9618,10 @@
   "reusedTokenNameWarning": {
     "message": "В токене здесь используется символ другого токена, который вы отслеживаете. Это может запутать или ввести в заблуждение."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Этот ключ дает полный контроль над вашим счетом в соответствующем блокчейне. Ни одному сайту не нужен ваш закрытый ключ, чтобы вы могли войти. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Не передавайте никому свой закрытый ключ",
     "description": "Title for the banner warning users not to share their private key"
@@ -9562,6 +9644,9 @@
   },
   "revealSeedWordsText": {
     "message": "Текст"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Убедитесь, что никто не смотрит на ваш экран. Служба поддержки MetaMask никогда не попросит вас сообщить секретную фразу для восстановления. При входе на сайт вводить секретную фразу для восстановления не нужно."
   },
   "revealSensitiveContent": {
     "message": "Показать чувствительный контент"
