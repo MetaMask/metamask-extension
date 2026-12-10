@@ -6,6 +6,7 @@ import type {
   BalanceSliceStatus,
   FiatConverter,
 } from '../../../shared/lib/balance-breakdown/types';
+import { parsePerpsTotalBalance } from '../perps/perpsBalance';
 import { usePerpsLiveAccount } from '../perps/stream/usePerpsLiveAccount';
 import { getIsPerpsExperienceAvailable } from '../../selectors/perps/feature-flags';
 import { getUseExternalServices } from '../../selectors';
@@ -104,7 +105,8 @@ export function getPerpsBaselineVenueIds(
  * rules.
  *
  * The extension stream does not forward the aggregated-provider summary, so
- * the slice is never `partial` here.
+ * the slice is never `partial` here. An unparsable live total is shown as
+ * zero and it does not carry the 1-day-ago baseline.
  *
  * @param toUserCurrency - Converts the USD Perps balance into the user's
  * currency.
@@ -119,8 +121,10 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
   const initializationState = useSelector(selectPerpsInitializationState);
   const { account, isInitialLoading } = usePerpsLiveAccount();
 
-  const totalBalanceUsd = Number.parseFloat(account?.totalBalance ?? '0') || 0;
-  const convertedValue = toUserCurrency(totalBalanceUsd);
+  const parsedTotalUsd = account
+    ? parsePerpsTotalBalance(account.totalBalance ?? '')
+    : null;
+  const convertedValue = toUserCurrency(parsedTotalUsd ?? 0);
 
   const totalBalance1dAgoFiat = useMemo(() => {
     const venueIds = getPerpsBaselineVenueIds(account, activeProvider);
@@ -158,8 +162,11 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
       valueFiat:
         status === 'ready' || status === 'partial' ? (convertedValue ?? 0) : 0,
       status,
-      value1dAgoFiat: status === 'ready' ? totalBalance1dAgoFiat : undefined,
+      value1dAgoFiat:
+        status === 'ready' && parsedTotalUsd !== null
+          ? totalBalance1dAgoFiat
+          : undefined,
     }),
-    [convertedValue, isEnabled, status, totalBalance1dAgoFiat],
+    [convertedValue, isEnabled, parsedTotalUsd, status, totalBalance1dAgoFiat],
   );
 }

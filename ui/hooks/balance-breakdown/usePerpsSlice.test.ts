@@ -136,13 +136,29 @@ describe('usePerpsSlice', () => {
     expect(result.current.value1dAgoFiat).toBeUndefined();
   });
 
-  it('treats an unparsable total as zero, like mobile', () => {
-    arrange({ account: { totalBalance: '--' } });
+  it.each(['--', 'NaN', ''])(
+    'treats an unparsable total %s as zero without a 1-day-ago baseline',
+    (totalBalance) => {
+      arrange({ account: { totalBalance } });
+
+      const { result } = renderHook(() => usePerpsSlice(identity));
+
+      expect(result.current.status).toBe('ready');
+      expect(result.current.valueFiat).toBe(0);
+      expect(result.current.value1dAgoFiat).toBeUndefined();
+    },
+  );
+
+  it('keeps the 1-day-ago baseline for a real zero total', () => {
+    arrange({ account: { totalBalance: '0' } });
 
     const { result } = renderHook(() => usePerpsSlice(identity));
 
-    expect(result.current.status).toBe('ready');
-    expect(result.current.valueFiat).toBe(0);
+    expect(result.current).toMatchObject({
+      status: 'ready',
+      valueFiat: 0,
+      value1dAgoFiat: 800,
+    });
   });
 
   it('reads the baseline only from available venues of an aggregated account', () => {
