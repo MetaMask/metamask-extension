@@ -142,6 +142,7 @@ export const lavamoatPlugin = (
     ),
     diagnosticsVerbosity: 0,
     generatePolicyOnly: args.generatePolicy,
+    generatePolicyIncludeOverrides: true,
     runChecks: true, // Candidate to disable later for performance. useful in debugging invalid JS errors, but unless the audit proves me wrong this is probably not improving security.
     readableResourceIds: true,
     // Apply lockdown to shared runtimes and self-contained extension entrypoints.
