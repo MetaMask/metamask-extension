@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "1 अकाउंट दिखाएं"
   },
-  "about": {
-    "message": "बारे में"
-  },
   "aboutMetaMask": {
     "message": "MetaMask के बारे में"
   },
@@ -1254,44 +1251,14 @@
   "addWallet": {
     "message": "वॉलेट जोड़ें"
   },
-  "add_device_error_connection": {
-    "message": "हम आपके फ़ोन से सुरक्षित कनेक्शन बनाए नहीं रख सके। कृपया अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।"
-  },
-  "add_device_error_expired": {
-    "message": "यह सिंक सत्र समाप्त हो गया है। नया QR कोड जनरेट करने के लिए फिर से शुरू करें।"
-  },
-  "add_device_error_generic": {
-    "message": "आपके फ़ोन के साथ सिंक करते समय कुछ गड़बड़ी हुई। फिर से प्रयास करें।"
-  },
   "add_device_error_invalid_code": {
-    "message": "सत्यापन कोड गलत था। अपने फ़ोन को सिंक करने की कोशिश करने के लिए फिर से शुरू करें।"
-  },
-  "add_device_error_rejected": {
-    "message": "आपके फ़ोन पर सिंक कैंसिल कर दिया गया था। सिंक करने की कोशिश करने के लिए फिर से शुरू करें।"
-  },
-  "add_device_error_sync_failed": {
-    "message": "हम आपके एकाउंट्स को आपके फ़ोन के साथ सिंक करना पूरा नहीं कर सके। फिर से प्रयास करें।"
-  },
-  "add_device_error_title": {
-    "message": "सिंक पूरा नहीं हो सका"
-  },
-  "add_device_success_title": {
-    "message": "डिवाइस जोड़ा गया"
-  },
-  "add_device_syncing_desc": {
-    "message": "आपके चुने हुए अकाउंट आपके फ़ोन पर भेजे जा रहे हैं।"
+    "message": "वह कोड गलत है। फिर कोशिश करें।"
   },
   "add_device_syncing_title": {
     "message": "अकाउंट इंपोर्ट किए जा रहे हैं"
   },
   "add_device_try_again": {
-    "message": "फिर से प्रयास करें"
-  },
-  "add_wallets": {
-    "message": "चुनें कि क्या सिंक करना है"
-  },
-  "add_wallets_desc": {
-    "message": "अपने फ़ोन पर इंपोर्ट करने के लिए वॉलेट और अकाउंट चुनें। आप इसे बाद में बदल सकते हैं।"
+    "message": "नया कोड प्राप्त करें"
   },
   "added": {
     "message": "जोड़ा गया"
@@ -1759,9 +1726,6 @@
     "message": "MetaMask रेफ़रल कोड के साथ ट्रेड पर 4% वापस पाएं।",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "स्वैप को मुफ्त में कैंसिल करने की कोशिश करें"
-  },
   "attributes": {
     "message": "विशेषताएं"
   },
@@ -1803,9 +1767,6 @@
   },
   "available": {
     "message": "उपलब्ध"
-  },
-  "average": {
-    "message": "औसत"
   },
   "back": {
     "message": "वापस जाएं"
@@ -3100,6 +3061,10 @@
   "contractInteraction": {
     "message": "कॉन्ट्रैक्ट इंटरैक्शन"
   },
+  "convert": {
+    "message": "कन्वर्ट करें",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "हमने पाया है कि यह संपत्ति एक NFT है। MetaMask के पास अब NFT के लिए फुल नेटिव सपोर्ट है। क्या आप इसे अपनी टोकन लिस्ट से हटाना चाहते हैं और इसे NFT के रूप में जोड़ना चाहते हैं?"
   },
@@ -3259,9 +3224,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "कोई भी टोकन बना सकता है, जिसमें मौजूदा टोकन के नकली वर्शन को बनाना शामिल है। $1 के बारे में जानें"
-  },
-  "customerSupport": {
-    "message": "ग्राहक सहायता"
   },
   "dappSuggested": {
     "message": "सुझावित साइट"
@@ -3937,23 +3899,14 @@
   "enter_verification_code": {
     "message": "वेरिफ़िकेशन कोड दर्ज करें"
   },
-  "enter_verification_code_desc": {
-    "message": "सुरक्षा के लिए, अपने डिवाइस पर MetaMask ऐप में दिखाया गया कोड दर्ज करें।"
-  },
   "enter_verification_code_error": {
-    "message": "गलत कोड। फिर से प्रयास करें।"
+    "message": "वह कोड गलत है। फिर कोशिश करें।"
   },
-  "enter_verification_code_expired": {
-    "message": "वेरिफिकेशन कोड एक्सपायर हो गया है"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "बहुत अधिक गलत प्रयास हुए। नए QR कोड के साथ शुरू करें।"
+  "enter_verification_code_try_again": {
+    "message": "फिर से प्रयास करें"
   },
   "enter_your_password": {
     "message": "अपना पासवर्ड डालें"
-  },
-  "enter_your_password_desc": {
-    "message": "अपने अकाउंट की सुरक्षा के लिए, QR कोड देखने के लिए अपना पासवर्ड दर्ज करें।"
   },
   "enteredMalicious": {
     "message": "आपके द्वारा दर्ज किया गया एड्रेस"
@@ -5245,9 +5198,6 @@
   "mainnetToken": {
     "message": "यह पता एक ज्ञात Ethereum Mainnet टोकन पते से मेल खाता है। जिस टोकन को आप जोड़ने की कोशिश कर रहे हैं उसके लिए अनुबंध पते और नेटवर्क को दोबारा जांचें।"
   },
-  "makeAnotherSwap": {
-    "message": "एक नया स्वैप बनाएं"
-  },
   "makeSmartContractsEasier": {
     "message": "स्मार्ट कॉन्ट्रैक्ट को पढ़ने में आसान बनाएं"
   },
@@ -5293,6 +5243,70 @@
   },
   "marketDetails": {
     "message": "मार्केट का ब्यौरा"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "यह सारांश किसी तृतीय पक्ष द्वारा AI से तैयार किया गया है और यह सटीक या व्यक्तिगत जानकारी से संबंधित नहीं हो सकता है। इसका उपयोग व्यापार, निवेश, कानूनी या कर संबंधी निर्णयों के लिए न करें। पिछला प्रदर्शन भविष्य के परिणामों का पूर्वानुमान नहीं लगाता है।",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "AI से बनाया गया कंटेंट",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "अतिरिक्त फ़ीडबैक",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "हम कैसे सुधार कर सकते हैं?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "आपका जवाब हमारी AI समरी को बेहतर बनाने में मदद करता है।",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "समझने में मुश्किल",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "हानिकारक या आपत्तिजनक",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "सही नहीं",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "संबंधित नहीं",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "कुछ और",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "सबमिट करें",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "फीडबैक",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "AI से बनाया गया",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "समाचार सूत्र",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "अभी-अभी",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "मार्केट इनसाइट्स",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "मार्केट रेट"
@@ -5364,9 +5378,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask स्वैप"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask स्वैप्स में रख-रखाव का काम चल रहा है। बाद में फिर से देखें।"
   },
   "metamaskVersion": {
     "message": "MetaMask वर्शन"
@@ -5478,9 +5489,6 @@
   },
   "mfaIntroPasskeyDescription": {
     "message": "अपने डिवाइस या पासवर्ड मैनेजर से कन्फर्म करें"
-  },
-  "mfaIntroPasskeyDone": {
-    "message": "इस डिवाइस में सेव किया गया"
   },
   "mfaIntroTitle": {
     "message": "2-स्टेप वेरिफिकेशन सेट अप करें"
@@ -5610,6 +5618,9 @@
   "mfaSettingsNoticeSocialLogin": {
     "message": "ये तरीके Money account ट्रांसेक्शन में और आपके वॉलेट को रिकवर करने में सुरक्षा जोड़ते हैं।"
   },
+  "mfaSettingsOn": {
+    "message": "चालू करें"
+  },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "आपके दूसरे तरीके सिर्फ़ MetaMask मोबाइल ऐप में काम करते हैं। वहां से अपना ईमेल हटा दें।"
   },
@@ -5725,9 +5736,15 @@
     "message": "$1 को कन्वर्ट करें",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "अनुमानित समय"
+  },
   "moneyAccountDepositHeader": {
     "message": "MetaMask Money में जोड़ें",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "कोई लॉकअप नहीं"
   },
   "moneyAccountProjectedBalance": {
     "message": "अनुमानित 1-वर्षीय बैलेंस:"
@@ -5943,9 +5960,6 @@
   "moneyExploreBenefits": {
     "message": "अपने फ़ायदे जानें"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "आप जो फ़ंड डालते हैं, वे बिना किसी फ़ीस के 1:1 MetaMask USD में कन्वर्ट होते हैं।"
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "MetaMask USD, 1:1 में कन्वर्ट होता है"
   },
@@ -5954,9 +5968,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "ऑटोमैटिकली कमाएं"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "किसी भी वॉलेट या बैंक में भेजें, या MetaMask कार्ड से खर्च करें और 3% तक वापस पाएं।"
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "कहीं भी भेजें या खर्च करें"
@@ -5967,11 +5978,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "उसी बैलेंस से ट्रेड करें"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "कोई लॉकअप, नोटिस पीरियड या पेनल्टी नहीं। आपका पैसा हमेशा आपका होता है, आप इसे कभी भी निकाल सकते हैं।"
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "कभी भी निकालें"
+    "message": "कोई लॉकअप नहीं"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money एक स्टेबलकॉइन अकाउंट है जो $1 APY तक कमाता है - जिसमें ट्रेडिंग, भेजने और खर्च करने की बिल्ट-इन सुविधा है।",
@@ -6032,12 +6040,6 @@
   },
   "moneyHowItWorksFaqApyQuestion": {
     "message": "मैं MetaMask Money Account से कितना कमा सकता हूँ?"
-  },
-  "moneyHowItWorksFaqControlsAnswer": {
-    "message": "आप! MetaMask एक सेल्फ-कस्टोडियल वॉलेट है, जिसका मतलब है कि सिर्फ़ अकाउंट होल्डर की प्राइवेट कीज़ ही इसे कंट्रोल करती हैं। MetaMask आपके फंड्स को एक्सेस, फ्रीज़ या मूव नहीं कर सकता। यही बात हमें ट्रेडिशनल बैंक अकाउंट्स और कस्टोडियल क्रिप्टो प्लेटफॉर्म्स से अलग करती है—कोई थर्ड पार्टी आपके फंड्स को होल्ड नहीं करती है।"
-  },
-  "moneyHowItWorksFaqControlsQuestion": {
-    "message": "मेरा MetaMask Money Account कौन कंट्रोल करता है?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "ज़्यादातर जगहों पर! हम अभी यूके और यूएसए की सैंक्शन लिस्ट वाले देशों में उपलब्ध नहीं हैं।"
@@ -6941,9 +6943,6 @@
   },
   "off": {
     "message": "बंद"
-  },
-  "offlineForMaintenance": {
-    "message": "रखरखाव के लिए ऑफलाइन है"
   },
   "ok": {
     "message": "ठीक है"
@@ -8044,6 +8043,10 @@
   "perpsIncludesPnl": {
     "message": "इसमें P&L $1 शामिल है"
   },
+  "perpsInsufficientBalance": {
+    "message": "इस ऑपरेशन को पूरा करने के लिए बैलेंस काफ़ी नहीं है। अपने उपलब्ध फंड चेक करें।",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "इस ऑर्डर को लगाने के लिए पर्याप्त मार्जिन नहीं है।"
   },
@@ -8100,6 +8103,10 @@
   },
   "perpsMargin": {
     "message": "मार्जिन"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "मार्जिन एडजस्ट नहीं हो पाया। फिर से प्रयास करें।",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "मार्जिन हटाने से आपका लिक्विडेशन प्राइस करीब आ जाता है। पक्का करें कि आपके पास काफ़ी बफ़र हो।"
@@ -8306,8 +8313,20 @@
   "perpsPosition": {
     "message": "पोज़िशन"
   },
+  "perpsPositionWouldFlip": {
+    "message": "यह ऑर्डर आपकी पोजीशन की दिशा बदल देगा। कृपया पहले अपनी मौजूदा पोजीशन बंद करें।",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "पोजीशन्स"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "नेटवर्क अपग्रेड के बाद ट्रेडिंग पर अस्थायी रूप से रोक लगी है और यह जल्द ही फिर से शुरू होगी। कुछ मिनट बाद दोबारा कोशिश करें।",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "यह कीमत स्प्रेड को पार कर जाएगी, इसलिए पोस्ट-ओनली ऑर्डर प्लेस नहीं किया गया। कीमत बदलें या नॉन-पोस्ट-ओनली ऑर्डर का इस्तेमाल करें।",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "कीमत $1% बढ़ गई, जो आपके $2% स्लिपेज टॉलरेंस से ज़्यादा है। अपडेटेड कीमत देखें और फिर से कोशिश करें।",
@@ -8341,6 +8360,10 @@
   },
   "perpsReduceOnly": {
     "message": "केवल घटाएं"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "यह ऑर्डर आपकी पोजीशन बढ़ाएगा। सिर्फ़ रिड्यूस ओनली ऑर्डर के लिए ही अनुमति है।",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "पसंदीदा से हटाएं"
@@ -8672,6 +8695,10 @@
     "message": "लूज़र्स",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
   },
+  "perpsTpslUpdateFailed": {
+    "message": "टेक प्रॉफ़िट/स्टॉप लॉस अपडेट नहीं किया जा सका। फिर से कोशिश करें।",
+    "description": "Shown when updating take profit or stop loss on a position fails"
+  },
   "perpsTrades": {
     "message": "ट्रेड्स"
   },
@@ -8834,10 +8861,6 @@
   },
   "personalAddressDetected": {
     "message": "व्यक्तिगत एड्रेस का एड्रेस चला। टोकन कॉन्ट्रैक्ट एड्रेस डालें।"
-  },
-  "pin": {
-    "message": "पिन",
-    "description": "Pin label used in multichain account menu"
   },
   "pinMetaMask": {
     "message": "MetaMask एक्सटेंशन पिन करें"
@@ -9029,6 +9052,14 @@
   "qrHardwareScanSignatureNext": {
     "message": "अगला QR कोड स्कैन करें",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
+  },
+  "qrSyncAccountCount": {
+    "message": "$1 एकाउंट्स",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 अकाउंट",
+    "description": "$1 is the number of accounts in a wallet"
   },
   "queued": {
     "message": "कतारबद्ध"
@@ -9334,6 +9365,12 @@
   "relayerFee": {
     "message": "रीलेयर (relayer) फीस"
   },
+  "rememberSupportPreference": {
+    "message": "मेरी सपोर्ट पसंद याद रखें"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "चालू करने पर, MetaMask याद रखता है कि आप अपना यूज़र ID और ऐप वर्शन हमारे सपोर्ट सेंटर के साथ शेयर करना चाहते हैं या नहीं। यह जानकारी शेयर करने से हमें आपकी समस्या को बेहतर तरीके से सुलझाने में मदद मिलेगी।"
+  },
   "remindMeLater": {
     "message": "मुझे बाद में याद दिलाएं",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9393,6 +9430,10 @@
   },
   "removeSnapDescription": {
     "message": "यह कार्यवाही स्नैप और उसके डेटा को हटा देगी और आपकी दी गई अनुमतियों को रद्द कर देगी।"
+  },
+  "removeWalletAriaLabel": {
+    "message": "$1 हटाएं",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
   "rename": {
     "message": "नया नाम दें",
@@ -9488,10 +9529,6 @@
   "reusedTokenNameWarning": {
     "message": "यहां पर एक टोकन आपके द्वारा देखे जाने वाले दूसरे टोकन से प्रतीक का पुनः इस्तेमाल करता है, यह भ्रामक या धोखाधड़ी वाला हो सकता है।"
   },
-  "revealMultichainPrivateKeysBannerDescription": {
-    "message": "यह की (key) आपके अकाउंट पर संबंधित चेन के लिए पूर्ण नियंत्रण प्रदान करती है।$1",
-    "description": "Description for the banner warning users not to share their private key"
-  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "अपनी प्राइवेट की (key) शेयर न करें",
     "description": "Title for the banner warning users not to share their private key"
@@ -9514,9 +9551,6 @@
   },
   "revealSeedWordsText": {
     "message": "टेक्स्ट"
-  },
-  "revealSeedWordsWarning": {
-    "message": "सुनिश्चित करें कि कोई आपकी स्क्रीन को न देख रहा हो। MetaMask सपोर्ट कभी भी इसके लिए नहीं कहेगा।"
   },
   "revealSensitiveContent": {
     "message": "संवेदनशील कंटेंट दिखाएं"
@@ -9805,9 +9839,6 @@
   },
   "scanQrCode": {
     "message": "QR कोड स्कैन करें"
-  },
-  "scan_qr_code_desc": {
-    "message": "इसे उस डिवाइस पर MetaMask ऐप से स्कैन करें जिसे आप जोड़ना चाहते हैं।"
   },
   "scrollDown": {
     "message": "नीचे स्क्रॉल करें"
@@ -10289,9 +10320,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "प्राप्त करने के लिए एसेट को चुनें"
-  },
-  "sendSelectSendAsset": {
-    "message": "भेजने के लिए एसेट को चुनें"
   },
   "sendToPerps": {
     "message": "पर्प्स को भेजें"
@@ -11667,56 +11695,8 @@
   "strong": {
     "message": "मजबूत"
   },
-  "stxCancelled": {
-    "message": "स्वैप विफल हो गया होगा"
-  },
-  "stxCancelledDescription": {
-    "message": "आपका ट्रांसेक्शन विफल हो सकता था और उसे कैंसिल कर दिया गया ताकि आपको नेटवर्क फ़ीस का अनावश्यक पेमेंट करने से रोका जा सके।"
-  },
-  "stxCancelledSubDescription": {
-    "message": "अपने स्वैप का पुन: प्रयास करें। हम अगली बार इसी तरह के जोखिमों से आपकी रक्षा करने के लिए यहां मौजूद रहेंगे।"
-  },
-  "stxFailure": {
-    "message": "स्वैप नहीं हो पाया"
-  },
-  "stxFailureDescription": {
-    "message": "मार्केट के आकस्मिक बदलावों के कारण विफलताएं हो सकती हैं। अगर समस्या जारी रहती है, तो कृपया $1 से कॉन्टेक्ट करें।",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "अधिक विश्वसनीय और सुरक्षित ट्रांसेक्शन के लिए स्मार्ट ट्रांसेक्शन चालू करें। $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "आपका स्वैप निजी रूप से सबमिट किया जा रहा है..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "आपका स्वैप सार्वजनिक रूप से सबमिट किया जा रहा है..."
-  },
-  "stxSuccess": {
-    "message": "स्वैप पूरा हुआ!"
-  },
-  "stxSuccessDescription": {
-    "message": "आपका $1 अब उपलब्ध है।",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "स्वैप पूरा होने में बैलेंस समय <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "आपका लेन-देन रद्द करने का प्रयास किया जा रहा है..."
-  },
-  "stxUnknown": {
-    "message": "स्थिति अज्ञात है"
-  },
-  "stxUnknownDescription": {
-    "message": "लेन-देन तो सफल रहा है लेकिन हम अनिश्चित हैं कि यह क्या है। ऐसा स्वैप प्रोसेस होने के दौरान कोई अन्य लेन-देन सबमिट करने के कारण हो सकता है।"
-  },
-  "stxUserCancelled": {
-    "message": "स्वैप कैंसिल हुआ"
-  },
-  "stxUserCancelledDescription": {
-    "message": "आपका ट्रांसेक्शन कैंसिल किया गया और आपने किसी भी तरह के अनावश्यक नेटवर्क फ़ीस का पेमेंट नहीं किया।"
   },
   "submit": {
     "message": "सबमिट करें"
@@ -11775,15 +11755,6 @@
   "swapConfirmWithHwWallet": {
     "message": "अपने hardware wallet से कन्फर्म करें"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "अपने Ledger पर Ethereum ऐप में, \"सेटिंग\" पर जाएं और कॉन्ट्रैक्ट डेटा की अनुमति दें। फिर, अपने स्वैप का फिर से कोशिश करें।"
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "आपके Ledger पर कॉन्ट्रैक्ट डेटा इनेबल नहीं है"
-  },
-  "swapCustom": {
-    "message": "कस्टम"
-  },
   "swapDecentralizedExchange": {
     "message": "विकेंद्रीकृत विनिमय"
   },
@@ -11800,19 +11771,6 @@
   "swapEnableTokenForSwapping": {
     "message": "विनिमय के लिए यह $1 होगा",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "स्वैप नहीं हो पाया"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "$2 का $1 भाव लाया जा रहा है",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "कोटेशन प्राप्त कर रहे हैं.."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "हम्म्म... कुछ गलत हो गया। फिर से कोशिश करें या यदि गड़बड़ीयां बनी रहती हैं, तो ग्राहक सहायता से कॉन्टेक्ट करें।"
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "उद्धरण प्राप्त करने में गड़बड़ी"
@@ -11835,9 +11793,6 @@
     "message": "$1% MetaMask फ़ीस शामिल है।",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "स्वैप के बारे में ज्यादा जानें"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "$1% का फ़ीस ऑटोमेटिक तरीके से इस उद्धरण में समाविष्ट हो जाता है। आप इसे MetaMask's के तरलता प्रोवाइडर सूचना एकत्रीकरण सॉफ़्टवेयर का इस्तेमाल करने के लिए लाइसेंस के बदले में पेमेंट करते हैं।",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -11845,15 +11800,6 @@
   "swapNQuotesWithDot": {
     "message": "$1 उद्धरण.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "कृपया लेटेस्ट दरों को प्राप्त करने के लिए नए उद्धरणों का रिक्वेस्ट करें।"
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "उद्धरण समयबाह्य"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "यह ट्रेड रूट अभी उपलब्ध नहीं है। राशि, नेटवर्क या टोकन बदलने का प्रयास करें और हम सबसे अच्छा विकल्प ढूंढ लेंगे।"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "कोई भी उद्धरण उपलब्ध नहीं हैं"
@@ -11870,10 +11816,6 @@
   "swapSlippageCappedDescription": {
     "message": "स्लिपेज टॉलरेंस 100% पर कैप किया गया था।"
   },
-  "swapSlippageHighDescription": {
-    "message": "दर्ज की गई स्लिपेज ($1%) को बहुत अधिक माना जाता है और इसकी वजह से खराब दर हो सकती है",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "अधिक स्लिपेज"
   },
@@ -11884,30 +11826,8 @@
   "swapSlippageLowTitle": {
     "message": "कम स्लिपेज"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "स्लिपेज शून्य से अधिक या बराबर होना चाहिए"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "जारी रखने के लिए स्लिपेज बढ़ाएं"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "स्लिपेज टोलरेंस 15% या उससे कम होनी चाहिए। कुछ भी अधिक खराब दर में बदल जाएगा।"
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "बहुत अधिक स्लिपेज"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "यदि आपके ऑर्डर किए जाने और पुष्टि किए जाने के समय के बीच मूल्य में परिवर्तन होता है, तो इसे \"स्लिपेज\" कहा जाता है। यदि स्लिपेज आपकी \"स्लिपेज टॉलरेंस\" सेटिंग से अधिक हो जाता है, तो आपका स्वैप स्वतः कैंसिल हो जाएगा।"
-  },
-  "swapSlippageZeroDescription": {
-    "message": "शून्य-स्लिपेज उद्धरण प्रोवाइडर कम हैं, जिसके परिणामस्वरूप कम प्रतिस्पर्धी उद्धरण होगा।"
-  },
-  "swapSlippageZeroTitle": {
-    "message": "शून्य-स्लिपेज प्रोवाइडरों की सोर्सिंग करना"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "विनिमय जटिल और समय के प्रति संवेदनशील ट्रांसेक्शन हैं। हम एक सफल विनिमय की लागत और विश्वास के बीच अच्छे संतुलन के लिए इस नेटवर्क फ़ीस की अनुशंसा करते हैं।"
@@ -11969,9 +11889,6 @@
   },
   "symbolBetweenZeroTwelve": {
     "message": "प्रतीक 11 वर्ण या उससे कम का होना चाहिए।"
-  },
-  "syncAccounts": {
-    "message": "मोबाइल के साथ सिंक करें"
   },
   "syncing": {
     "message": "सिंक किया जा रहा है..."
@@ -12536,16 +12453,19 @@
     "message": "साइट पर जाएं"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "कन्फर्म करें"
+    "message": "जारी रखें"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "क्या आप अपना MetaMask पहचानकर्ता और ऐप संस्करण हमारे सपोर्ट सेंटर के साथ साझा करना चाहते हैं? इससे हमें आपकी समस्या को बेहतर ढंग से हल करने में मदद मिल सकती है, लेकिन यह वैकल्पिक है।"
+    "message": "जारी रखकर, आप हमारे सपोर्ट सेंटर के साथ अपनी यूज़र ID और ऐप वर्शन शेयर करने के लिए सहमत हैं। इससे हमें आपकी समस्या को बेहतर तरीके से सुलझाने में मदद मिलेगी।"
   },
   "visitSupportDataConsentModalReject": {
     "message": "साझा न करें"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "मेरी पसंद को सेव करें"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "सपोर्ट के साथ डिवाइस विवरण साझा करें"
+    "message": "सपोर्ट के साथ अपनी यूज़र ID शेयर करें"
   },
   "visitWebSite": {
     "message": "हमारी वेबसाइट पर जाएं"

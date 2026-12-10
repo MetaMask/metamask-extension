@@ -18,10 +18,7 @@ import {
   type NotificationPreferences,
 } from '../../../hooks/metamask-notifications/useNotificationPreferences';
 import { useAccountSettingsProps } from '../../../hooks/metamask-notifications/useSwitchNotifications';
-import {
-  saveMarketingConsent,
-  setMarketingConsent,
-} from '../../../store/actions';
+import { saveMarketingConsent } from '../../../store/actions';
 import { NotificationSectionSubPage } from './notification-section-sub-page';
 
 const mockTrackEvent = jest.fn();
@@ -101,7 +98,6 @@ jest.mock(
 jest.mock('../../../store/actions', () => ({
   ...jest.requireActual('../../../store/actions'),
   saveMarketingConsent: jest.fn(() => () => Promise.resolve()),
-  setMarketingConsent: jest.fn(() => () => Promise.resolve(true)),
 }));
 
 const mockStore = configureMockStore([thunk]);
@@ -1229,71 +1225,12 @@ describe('NotificationSectionSubPage', () => {
 
       await waitFor(() => {
         expect(saveMarketingConsent).toHaveBeenCalledWith(true);
-        expect(setMarketingConsent).not.toHaveBeenCalled();
         expect(updatePreference).toHaveBeenCalledWith(
           'marketing',
           'inAppNotificationsEnabled',
           true,
         );
       });
-    });
-
-    it('also writes OAuth marketing consent for social login users after AUS consent opt-in succeeds', async () => {
-      const updatePreference = renderSection(
-        'marketing',
-        createMockNotificationPreferences({
-          marketing: {
-            pushNotificationsEnabled: false,
-            inAppNotificationsEnabled: false,
-          },
-        }),
-        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
-      );
-
-      fireEvent.click(
-        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
-      );
-      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
-
-      await waitFor(() => {
-        expect(saveMarketingConsent).toHaveBeenCalledWith(true);
-        expect(setMarketingConsent).toHaveBeenCalledWith(true);
-        expect(updatePreference).toHaveBeenCalledWith(
-          'marketing',
-          'inAppNotificationsEnabled',
-          true,
-        );
-      });
-    });
-
-    it('does not write OAuth marketing consent when AUS consent opt-in fails for social login users', async () => {
-      jest
-        .mocked(saveMarketingConsent)
-        .mockReturnValueOnce(() =>
-          Promise.reject(new Error('Failed to save consent')),
-        );
-      renderSection(
-        'marketing',
-        createMockNotificationPreferences({
-          marketing: {
-            pushNotificationsEnabled: false,
-            inAppNotificationsEnabled: false,
-          },
-        }),
-        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
-      );
-
-      fireEvent.click(
-        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
-      );
-      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
-
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          'Failed to save consent',
-        );
-      });
-      expect(setMarketingConsent).not.toHaveBeenCalled();
     });
 
     it('keeps the sheet open and permits retry when enabling the channel fails', async () => {

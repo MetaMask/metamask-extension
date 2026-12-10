@@ -3,7 +3,13 @@
  */
 import http from 'http';
 import { getLocal, type Mockttp } from 'mockttp';
-import { defineApiMock, placeholderOf, withOverrides } from './define-api-mock';
+import {
+  defineApiMock,
+  findDuplicateEndpoints,
+  placeholderOf,
+  withOverrides,
+} from './define-api-mock';
+import { bridgeTokens, bridgeTokensLinea, swapsTokens } from '.';
 
 const BODY = { value: 'fixture', nested: { a: 1, b: 2 }, list: [1, 2] };
 
@@ -60,6 +66,25 @@ function proxyGet(
     request.end();
   });
 }
+
+const queried = defineApiMock({
+  id: 'queried-endpoint',
+  method: 'GET',
+  url: 'http://api.test/queried',
+  query: { flag: 'true' },
+  syncUrl: 'http://api.test/queried?flag=true',
+  body: BODY,
+  defaultMock: {},
+});
+
+const unqueried = defineApiMock({
+  id: 'unqueried-endpoint',
+  method: 'GET',
+  url: 'http://api.test/queried',
+  syncUrl: 'http://api.test/queried',
+  body: { value: 'other' },
+  defaultMock: {},
+});
 
 describe('defineApiMock', () => {
   let server: Mockttp;
@@ -150,6 +175,140 @@ describe('defineApiMock', () => {
         undefined,
       );
       expect((await proxyGet(server, 'http://api.test/none')).status).toBe(503);
+    });
+  });
+
+  describe('query', () => {
+    it('serves the rule only to requests that include the query', async () => {
+      await queried.mockDefault(server, { chainId: 1 });
+
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true')).json,
+      ).toStrictEqual(BODY);
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true&extra=1'))
+          .json,
+      ).toStrictEqual(BODY);
+      expect((await proxyGet(server, 'http://api.test/queried')).status).toBe(
+        503,
+      );
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=false')).status,
+      ).toBe(503);
+    });
+
+    it('applies the query to override rules too', async () => {
+      await queried.mock(server, { value: 'override' });
+
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true')).json,
+      ).toStrictEqual({ ...BODY, value: 'override' });
+      expect((await proxyGet(server, 'http://api.test/queried')).status).toBe(
+        503,
+      );
+    });
+
+    it('lets a queried and an unqueried definition share a URL, the queried one first', async () => {
+      await queried.mockDefault(server, { chainId: 1 });
+      await unqueried.mockDefault(server, { chainId: 1 });
+
+      expect(
+        (await proxyGet(server, 'http://api.test/queried?flag=true')).json,
+      ).toStrictEqual(BODY);
+      expect(
+        (await proxyGet(server, 'http://api.test/queried')).json,
+      ).toStrictEqual({ value: 'other' });
+    });
+
+    it('keeps serving the bridge token lists with the query after the first request', async () => {
+      for (const [tokens, chainId] of [
+        [bridgeTokens, 1],
+        [bridgeTokensLinea, 59144],
+      ] as const) {
+        await tokens.mockDefault(server, { chainId });
+      }
+      await swapsTokens.mockDefault(server, { chainId: 1 });
+      const url = (chainId: number) =>
+        `https://bridge.api.cx.metamask.io/networks/${chainId}/tokens?includeBlockedTokens=true`;
+
+      for (const chainId of [1, 59144]) {
+        const first = await proxyGet(server, url(chainId));
+        const second = await proxyGet(server, url(chainId));
+
+        expect(first.status).toBe(200);
+        expect(second.json).toStrictEqual(first.json);
+      }
+      expect((await proxyGet(server, url(1))).json).toStrictEqual(
+        bridgeTokens.body,
+      );
+      expect(
+        (
+          await proxyGet(
+            server,
+            'https://bridge.api.cx.metamask.io/networks/1/tokens',
+          )
+        ).json,
+      ).toStrictEqual(swapsTokens.body);
+    });
+
+    it('does not warn when a queried and an unqueried override share a URL', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+        // Silences an unexpected warning.
+      });
+      await queried.mock(server);
+      await unqueried.mock(server);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('does not flag a queried and an unqueried definition with the same URL', () => {
+      expect(
+        findDuplicateEndpoints([
+          ['queried-endpoint', queried],
+          ['unqueried-endpoint', unqueried],
+        ]),
+      ).toStrictEqual([]);
+    });
+  });
+
+  describe('one override per matcher', () => {
+    it('warns on a second mock() for the same matcher on the same server', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+        // Silences the expected warnings.
+      });
+      await endpoint.mock(server, { value: 'first' }, { chainId: 1 });
+      expect(warn).not.toHaveBeenCalled();
+
+      await endpoint.mock(server, { value: 'second' }, { chainId: 1 });
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'test-endpoint: a mock for GET http://api.test/networks/1/data is already registered on this server (by test-endpoint)',
+        ),
+      );
+      await endpoint.mockVariant(server, 'failed', { chainId: 1 });
+      await endpoint.mockRaw(server, {}, { chainId: 1 });
+      expect(warn).toHaveBeenCalledTimes(3);
+      expect(
+        (await proxyGet(server, 'http://api.test/networks/1/data')).json,
+      ).toStrictEqual({ ...BODY, value: 'first' });
+    });
+
+    it('allows one override per instance and per server', async () => {
+      await endpoint.mock(server, { value: 'chain 1' }, { chainId: 1 });
+      await endpoint.mock(server, { value: 'chain 2' }, { chainId: 2 });
+
+      const other = getLocal();
+      await other.start();
+      try {
+        await expect(
+          endpoint.mock(other, { value: 'chain 1' }, { chainId: 1 }),
+        ).resolves.toBeDefined();
+      } finally {
+        await other.stop();
+      }
+      expect(
+        (await proxyGet(server, 'http://api.test/networks/2/data')).json,
+      ).toStrictEqual({ ...BODY, value: 'chain 2' });
     });
   });
 
@@ -329,5 +488,33 @@ describe('placeholderOf', () => {
       tags: [],
       rows: [{ name: '' }],
     });
+  });
+});
+
+describe('findDuplicateEndpoints', () => {
+  const entry = (id: string, url: string, syncUrl = url) =>
+    [id, { id, method: 'GET', url, syncUrl }] as [
+      string,
+      { id: string; method: string; url: string; syncUrl: string },
+    ];
+
+  it('accepts distinct endpoints', () => {
+    expect(
+      findDuplicateEndpoints([entry('a', 'http://a'), entry('b', 'http://b')]),
+    ).toStrictEqual([]);
+  });
+
+  it('reports a key that is not the id, a repeated id, and a repeated endpoint', () => {
+    expect(
+      findDuplicateEndpoints([
+        entry('a', 'http://a'),
+        ['b', { id: 'a', method: 'GET', url: 'http://b', syncUrl: 'http://b' }],
+        entry('c', 'http://a', 'http://c'),
+      ]),
+    ).toStrictEqual([
+      'b is registered under a different id (a)',
+      'a is defined more than once',
+      'c and a define the same URL matcher: GET http://a',
+    ]);
   });
 });

@@ -29,9 +29,8 @@ import type {
 import { useSwitchAccountNotificationsChange } from '../../hooks/metamask-notifications/useSwitchNotifications';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import { useDispatch } from '../../store/hooks';
-import { saveMarketingConsent, setMarketingConsent } from '../../store/actions';
+import { saveMarketingConsent } from '../../store/actions';
 import { getDataCollectionForMarketing } from '../../selectors/metametrics';
-import { getIsSocialLoginFlow } from '../../selectors';
 import { MarketingConsentSheet } from '../../components/app/marketing-consent-sheet/marketing-consent-sheet';
 import { NotificationsSettingsPerAccount } from './notifications-settings-per-account';
 import type { NotificationWalletGroup } from './notifications-settings-helpers';
@@ -405,7 +404,6 @@ export function NotificationSettingsSection({
   const { trackEvent, createEventBuilder } = useAnalytics();
   const dispatch = useDispatch();
   const dataCollectionForMarketing = useSelector(getDataCollectionForMarketing);
-  const isSocialLoginFlow = useSelector(getIsSocialLoginFlow);
   const [preferenceError, setPreferenceError] = useSafeState<string | null>(
     null,
   );
@@ -498,9 +496,6 @@ export function NotificationSettingsSection({
     setMarketingSheetError(null);
     try {
       await dispatch(saveMarketingConsent(true));
-      if (isSocialLoginFlow) {
-        dispatch(setMarketingConsent(true));
-      }
       await savePreference(pendingMarketingChannel, true);
       setPendingMarketingChannel(null);
     } catch (error) {
@@ -512,7 +507,7 @@ export function NotificationSettingsSection({
     } finally {
       setIsMarketingConsentSubmitting(false);
     }
-  }, [dispatch, isSocialLoginFlow, pendingMarketingChannel, savePreference, t]);
+  }, [dispatch, pendingMarketingChannel, savePreference, t]);
 
   return (
     <Box

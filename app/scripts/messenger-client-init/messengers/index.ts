@@ -66,7 +66,10 @@ import {
   getMultichainAccountServiceInitMessenger,
   getSnapAccountServiceMessenger,
 } from './accounts';
-import { getOAuthServiceMessenger } from './seedless-onboarding';
+import {
+  getOAuthServiceMessenger,
+  getSeedlessOnboardingServiceMessenger,
+} from './seedless-onboarding';
 import {
   getSmartTransactionsControllerInitMessenger,
   getSmartTransactionsControllerMessenger,
@@ -140,6 +143,7 @@ import { getComplianceControllerMessenger } from './compliance-controller-messen
 import { getComplianceServiceMessenger } from './compliance-service-messenger';
 import { getPerpsControllerMessenger } from './perps-controller-messenger';
 import { getDataDeletionServiceMessenger } from './data-deletion-service-messenger';
+import { getBrazeServiceMessenger } from './braze-service-messenger';
 import { getUserTraitsServiceMessenger } from './user-traits-service-messenger';
 import { getLegacyBackgroundApiServiceMessenger } from './legacy-background-api-service-messenger';
 import { getSentinelApiServiceMessenger } from './sentinel-api-service-messenger';
@@ -288,6 +292,10 @@ export const MESSENGER_FACTORIES = {
     getMessenger: getAuthenticatedUserStorageServiceMessenger,
     getInitMessenger: noop,
   },
+  BrazeService: {
+    getMessenger: getBrazeServiceMessenger,
+    getInitMessenger: noop,
+  },
   BridgeController: {
     getMessenger: getBridgeControllerMessenger,
     getInitMessenger: getBridgeControllerInitMessenger,
@@ -426,6 +434,10 @@ export const MESSENGER_FACTORIES = {
   },
   OAuthService: {
     getMessenger: getOAuthServiceMessenger,
+    getInitMessenger: noop,
+  },
+  SeedlessOnboardingService: {
+    getMessenger: getSeedlessOnboardingServiceMessenger,
     getInitMessenger: noop,
   },
   OnboardingController: {

@@ -7,11 +7,14 @@ import {
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
   bridgeGetTxStatus,
+  contentfulServedAssets,
+  findDuplicateEndpoints,
   fourByteSignatures,
   gasPrices,
   priceV1ExchangeRates,
   priceV3Spot,
   tokenList,
+  tokenMetadata,
   tokensV3Assets,
   txSentinelBatchStatus,
   txSentinelNetwork,
@@ -28,17 +31,18 @@ const USDC_ASSET_ID =
   'eip155:1/erc20:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
 
 /**
- * Whether the endpoint matcher accepts a URL, following mockttp: a string
- * matches the URL without its query, a regex is tested against the full URL.
+ * Whether the endpoint matcher accepts a URL, following mockttp: the query is
+ * dropped before matching, for a string and for a regex alike.
  *
  * @param matcher - The endpoint matcher.
  * @param url - The URL to test.
  * @returns True when the matcher accepts the URL.
  */
 function matches(matcher: string | RegExp, url: string): boolean {
+  const [withoutQuery] = url.split('?');
   return typeof matcher === 'string'
-    ? url.split('?')[0] === matcher
-    : matcher.test(url);
+    ? withoutQuery === matcher
+    : matcher.test(withoutQuery);
 }
 
 describe('API endpoint definitions', () => {
@@ -61,13 +65,34 @@ describe('API endpoint definitions', () => {
       });
     }
 
-    it('registers fixture defaults only for the endpoints that have one', () => {
-      expect(
-        endpoints
-          .filter(([, endpoint]) => endpoint.hasFixtureDefault)
-          .map(([key]) => key)
-          .sort(),
-      ).toStrictEqual(['accounts-supported-networks-v2', 'gas-prices']);
+    it('requires a query only through the query option, which the sync URL satisfies', () => {
+      const queried = endpoints.filter(([, endpoint]) => endpoint.query);
+
+      expect(queried.map(([key]) => key)).toStrictEqual([
+        'bridge-tokens',
+        'bridge-tokens-linea',
+      ]);
+      for (const [, endpoint] of queried) {
+        const syncQuery = new URL(endpoint.syncUrl).searchParams;
+        for (const [name, value] of Object.entries(endpoint.query ?? {})) {
+          expect(syncQuery.get(name)).toBe(value);
+        }
+      }
+      for (const [, endpoint] of endpoints) {
+        if (endpoint.url instanceof RegExp) {
+          expect(endpoint.url.source).not.toContain('\\?(?:.*&)?');
+        }
+      }
+    });
+
+    it('has no duplicate ids or endpoints', () => {
+      expect(findDuplicateEndpoints(endpoints)).toStrictEqual([]);
+    });
+
+    it('serves the fixture as the default for 4byte, tx-sentinel /network and the token list', () => {
+      expect(fourByteSignatures.hasFixtureDefault).toBe(true);
+      expect(txSentinelNetwork.hasFixtureDefault).toBe(true);
+      expect(tokenList.hasFixtureDefault).toBe(true);
     });
   });
 
@@ -134,9 +159,29 @@ describe('API endpoint definitions', () => {
       expect(entry.price).toBe(0.9999);
       expect(entry.totalVolume).toBe(0);
       expect(entry.dilutedMarketCap).toBe(0);
+      expect(entry).not.toHaveProperty('pricePercentChange1d');
+      const { pricePercentChange1d: _unset, ...fixtureKeys } = fixtureEntry;
       expect(Object.keys(entry).sort()).toStrictEqual(
-        Object.keys(fixtureEntry).sort(),
+        Object.keys(fixtureKeys).sort(),
       );
+    });
+  });
+
+  describe('tokenMetadata', () => {
+    it('matches a decimal and a hex chain id, with a query', () => {
+      const { url } = tokenMetadata;
+
+      expect(url).toBeInstanceOf(RegExp);
+      for (const chain of ['1337', '0x539']) {
+        expect(
+          (url as RegExp).test(
+            `https://token.api.cx.metamask.io/token/${chain}?address=0xabc`,
+          ),
+        ).toBe(true);
+      }
+      expect(
+        (url as RegExp).test('https://token.api.cx.metamask.io/tokens/1337'),
+      ).toBe(false);
     });
   });
 
@@ -281,6 +326,23 @@ describe('API endpoint definitions', () => {
       expect(response.count).toBe(fourByteSignatures.body.count);
       expect(response.results).toHaveLength(1);
       expect(response.results[0].bytes_signature).toBe('');
+    });
+  });
+
+  describe('contentfulServedAssets', () => {
+    it('returns no assets when includes is missing', () => {
+      expect(contentfulServedAssets({})).toStrictEqual([]);
+      expect(contentfulServedAssets({ includes: {} })).toStrictEqual([]);
+    });
+
+    it('drops placeholder assets that have no id', () => {
+      expect(
+        contentfulServedAssets({
+          includes: {
+            Asset: [{ sys: { id: '' } }, { sys: { id: 'banner' } }],
+          },
+        }),
+      ).toStrictEqual([{ sys: { id: 'banner' } }]);
     });
   });
 });

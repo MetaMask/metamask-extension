@@ -6,7 +6,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -138,7 +137,8 @@ const mockDepositLoading = () =>
 const expectedDeposit = (componentName: MoneyComponentName) => ({
   preferredPaymentToken: { address: USDC_ADDRESS as Hex, chainId: '0x1' },
   ftueOrigin: {
-    entryPoint: MoneyFtueEntryPoint.AssetDetail,
+    kind: 'surface',
+    screenName: MoneyScreenName.AssetDetail,
     componentName,
   },
 });
@@ -449,7 +449,8 @@ describe('use-money-asset-overview-ctas', () => {
         expect(mockInitiateDeposit).toHaveBeenCalledWith({
           preferredPaymentToken: { address, chainId },
           ftueOrigin: {
-            entryPoint: MoneyFtueEntryPoint.AssetDetail,
+            kind: 'surface',
+            screenName: MoneyScreenName.AssetDetail,
             componentName: MoneyComponentName.EarnBanner,
           },
         });

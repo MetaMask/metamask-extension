@@ -3,6 +3,7 @@ import { Suite } from 'mocha';
 import { toHex } from '@metamask/controller-utils';
 import { MockttpServer } from 'mockttp';
 import { withFixtures } from '../../helpers';
+import { chainidChains } from '../../mock-response-data/api-responses';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import AddEditBlockExplorerPage from '../../page-objects/pages/networks/add-edit-block-explorer-page';
 import AddEditNetworkPage from '../../page-objects/pages/networks/add-edit-network-page';
@@ -139,12 +140,7 @@ describe('Popular Networks', function (this: Suite) {
           // 502 Error communicating with upstream server
           .thenCallback(() => ({ statusCode: 502 })),
 
-        await mockServer
-          .forGet('https://chainid.network/chains.json')
-          .thenCallback(() => ({
-            statusCode: 200,
-            json: MOCK_CHAINLIST_RESPONSE,
-          })),
+        await chainidChains.mockRaw(mockServer, MOCK_CHAINLIST_RESPONSE),
       ];
     }
     await withFixtures(
@@ -198,8 +194,9 @@ describe('Popular Networks', function (this: Suite) {
             },
           })),
 
-        await mockServer
-          .forGet('https://chainid.network/chains.json')
+        await chainidChains
+          .rule(mockServer)
+          .always()
           .thenCallback(() => ({
             // even with an error, the test passes
             statusCode: 400,
