@@ -5314,10 +5314,6 @@
     "message": "Gawa ng AI",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "Mga mapagkukunan ng balita",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoNow": {
     "message": "ngayon lang",
     "description": "Relative age of a market insights report when it is less than a minute old"

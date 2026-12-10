@@ -5314,10 +5314,6 @@
     "message": "Généré par l’IA",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "Sources d’information",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoNow": {
     "message": "à l'instant",
     "description": "Relative age of a market insights report when it is less than a minute old"

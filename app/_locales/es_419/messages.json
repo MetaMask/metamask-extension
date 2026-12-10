@@ -5318,10 +5318,6 @@
     "message": "Generado por IA",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "Fuentes de noticias",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoNow": {
     "message": "en este momento",
     "description": "Relative age of a market insights report when it is less than a minute old"

@@ -5314,10 +5314,6 @@
     "message": "Παράχθηκε από ΤΝ",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "Πηγές ειδήσεων",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoNow": {
     "message": "μόλις τώρα",
     "description": "Relative age of a market insights report when it is less than a minute old"

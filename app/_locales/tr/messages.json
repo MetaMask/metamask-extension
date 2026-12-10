@@ -5333,10 +5333,6 @@
     "message": "Yapay zeka ile oluşturulmuş",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "Haber kaynakları",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoDays": {
     "message": "$1g önce",
     "description": "Relative age of a market insights report in days. $1 is the number of days"

@@ -5314,10 +5314,6 @@
     "message": "AI 生成",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "新闻来源",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoNow": {
     "message": "刚刚",
     "description": "Relative age of a market insights report when it is less than a minute old"

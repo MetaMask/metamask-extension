@@ -5318,10 +5318,6 @@
     "message": "Được tạo bởi AI",
     "description": "Footer disclaimer on the market insights entry card"
   },
-  "marketInsightsSourcesTitle": {
-    "message": "Nguồn tin tức",
-    "description": "Title of the trend sources section in the market insights sources modal"
-  },
   "marketInsightsTimeAgoNow": {
     "message": "vừa xong",
     "description": "Relative age of a market insights report when it is less than a minute old"
