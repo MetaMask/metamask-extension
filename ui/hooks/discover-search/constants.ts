@@ -21,6 +21,7 @@ export const DISCOVER_SEARCH_CHAIN_IDS: CaipChainId[] = [
   toEvmCaipChainId(CHAIN_IDS.SEI),
   toEvmCaipChainId(CHAIN_IDS.ZKSYNC_ERA),
   toEvmCaipChainId(CHAIN_IDS.ROBINHOOD_CHAIN),
+  toEvmCaipChainId(CHAIN_IDS.ARC),
   TrxScope.Mainnet,
   MultichainNetworks.STELLAR,
 ];
