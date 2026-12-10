@@ -9718,16 +9718,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/polling-controller@npm:^17.0.0":
-  version: 17.0.0
-  resolution: "@metamask/polling-controller@npm:17.0.0"
+"@metamask/polling-controller@npm:^17.0.0, @metamask/polling-controller@npm:^17.1.0":
+  version: 17.1.0
+  resolution: "@metamask/polling-controller@npm:17.1.0"
   dependencies:
-    "@metamask/base-controller": "npm:^10.0.0"
-    "@metamask/utils": "npm:^11.12.0"
-    "@types/uuid": "npm:^8.3.0"
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/utils": "npm:^12.1.0"
     fast-json-stable-stringify: "npm:^2.1.0"
-    uuid: "npm:^8.3.2"
-  checksum: 10/4fbc6ab9622f68c9ff1ca115afc1b8dd7fc3a6c62c7fc76e31bc7fed74a58964bd6afc5b44899bfdce2c438dbfdb12a40a98e85341ecb03b1c338e8a968241fd
+    uuid: "npm:^14.0.3"
+  checksum: 10/c8ec5b7910bf34eb72cf91dbe6b01d56e365cf2de253c62ad897b4357e240ce67fe36fc5321dba58aa1035d31513ab0db9020ebcc9745b423ad44fb70f604096
   languageName: node
   linkType: hard
 
@@ -9768,26 +9767,26 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/profile-metrics-controller@npm:^5.2.2":
-  version: 5.2.2
-  resolution: "@metamask/profile-metrics-controller@npm:5.2.2"
+"@metamask/profile-metrics-controller@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "@metamask/profile-metrics-controller@npm:7.0.0"
   dependencies:
-    "@metamask/accounts-controller": "npm:^40.2.0"
+    "@metamask/accounts-controller": "npm:^40.2.2"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
-    "@metamask/keyring-controller": "npm:^28.2.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/keyring-controller": "npm:^28.2.2"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/polling-controller": "npm:^17.0.0"
-    "@metamask/profile-sync-controller": "npm:^36.1.1"
+    "@metamask/polling-controller": "npm:^17.1.0"
+    "@metamask/profile-sync-controller": "npm:^36.3.1"
     "@metamask/snaps-controllers": "npm:^19.0.1"
-    "@metamask/snaps-sdk": "npm:^11.0.0"
+    "@metamask/snaps-sdk": "npm:^11.2.0"
     "@metamask/snaps-utils": "npm:^12.1.2"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/transaction-controller": "npm:^74.0.0"
-    "@metamask/utils": "npm:^12.0.1"
+    "@metamask/transaction-controller": "npm:^74.8.0"
+    "@metamask/utils": "npm:^12.1.0"
     async-mutex: "npm:^0.5.0"
-    uuid: "npm:^14.0.2"
-  checksum: 10/16e463a0f217ce80993389f40e5cdcb08a51696ff75f3fdfa80e6dec3bb8021d69524b9f72ca0f4970e406fb518fafd3d2e903b634dd5ec9dea9334028e01b27
+    uuid: "npm:^14.0.3"
+  checksum: 10/5db72cec0671629640c8cf08c8e9379f3462f07e7878106deceb6972e08f8ee48813afca9637fc69ee1607c95e93f59825a6cb32fe7b86474dd7c00e95b41f46
   languageName: node
   linkType: hard
 
@@ -10478,7 +10477,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@npm:^74.0.0, @metamask/transaction-controller@npm:^74.2.0, @metamask/transaction-controller@npm:^74.3.0, @metamask/transaction-controller@npm:^74.4.1, @metamask/transaction-controller@npm:^74.5.0, @metamask/transaction-controller@npm:^74.5.1, @metamask/transaction-controller@npm:^74.6.0, @metamask/transaction-controller@npm:^74.7.0, @metamask/transaction-controller@npm:^74.9.0":
+"@metamask/transaction-controller@npm:^74.0.0, @metamask/transaction-controller@npm:^74.2.0, @metamask/transaction-controller@npm:^74.3.0, @metamask/transaction-controller@npm:^74.4.1, @metamask/transaction-controller@npm:^74.5.0, @metamask/transaction-controller@npm:^74.5.1, @metamask/transaction-controller@npm:^74.6.0, @metamask/transaction-controller@npm:^74.7.0, @metamask/transaction-controller@npm:^74.8.0, @metamask/transaction-controller@npm:^74.9.0":
   version: 74.9.0
   resolution: "@metamask/transaction-controller@npm:74.9.0"
   dependencies:
@@ -33938,7 +33937,7 @@ __metadata:
     "@metamask/post-message-stream": "npm:^10.0.1"
     "@metamask/preferences-controller": "npm:^24.0.0"
     "@metamask/preinstalled-example-snap": "npm:^0.8.1"
-    "@metamask/profile-metrics-controller": "npm:^5.2.2"
+    "@metamask/profile-metrics-controller": "npm:^7.0.0"
     "@metamask/profile-sync-controller": "npm:^36.1.3"
     "@metamask/providers": "npm:^22.1.1"
     "@metamask/ramps-controller": "npm:^30.1.0"

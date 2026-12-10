@@ -214,7 +214,7 @@
       "announcements": {}
     },
     "AppMetadataController": {
-      "currentMigrationVersion": 241,
+      "currentMigrationVersion": 242,
       "firstTimeInfo": {},
       "installAttribution": null,
       "previousAppVersion": "",
@@ -1287,6 +1287,6 @@
   },
   "meta": {
     "storageKind": "split",
-    "version": 241
+    "version": 242
   }
 }

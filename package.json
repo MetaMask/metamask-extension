@@ -475,7 +475,7 @@
     "@metamask/polling-controller": "^17.0.0",
     "@metamask/post-message-stream": "^10.0.1",
     "@metamask/preinstalled-example-snap": "^0.8.1",
-    "@metamask/profile-metrics-controller": "^5.2.2",
+    "@metamask/profile-metrics-controller": "^7.0.0",
     "@metamask/profile-sync-controller": "^36.1.3",
     "@metamask/providers": "^22.1.1",
     "@metamask/ramps-controller": "^30.1.0",
