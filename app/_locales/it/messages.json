@@ -26,13 +26,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Scansiona Codice QR"
   },
-  "about": {
-    "message": "Informazioni"
-  },
-  "acceptTermsOfUse": {
-    "message": "Ho letto e accetto i $1",
-    "description": "$1 is the `terms` message"
-  },
   "accessingYourCamera": {
     "message": "Accesso alla fotocamera..."
   },
@@ -97,9 +90,6 @@
   "advanced": {
     "message": "Avanzate"
   },
-  "advancedGasPriceTitle": {
-    "message": "Prezzo gas"
-  },
   "alertDisableTooltip": {
     "message": "Può essere cambiato in \"Impostazioni > Avvisi\""
   },
@@ -153,9 +143,6 @@
   "autoLockTimeLimit": {
     "message": "Timer di logout automatico (minuti)"
   },
-  "average": {
-    "message": "Media"
-  },
   "back": {
     "message": "Indietro"
   },
@@ -187,9 +174,6 @@
   "blockExplorerUrl": {
     "message": "URL Block Explorer"
   },
-  "blockExplorerUrlDefinition": {
-    "message": "L'URL usato come Block Explorer per questa rete."
-  },
   "blockExplorerView": {
     "message": "Visualizza account su $1",
     "description": "$1 replaced by URL for custom block explorer"
@@ -212,18 +196,11 @@
   "cancelled": {
     "message": "Annullata"
   },
-  "chainIdDefinition": {
-    "message": "Il Chain ID utilizzato per firmare le transazioni per questa rete."
-  },
   "chainIdExistsErrorMsg": {
     "message": "Questo Chain ID al momento è usato dalla rete $1."
   },
   "chromeRequiredForHardwareWallets": {
     "message": "Devi usare MetaMask con Google Chrome per connettere il tuo Portafoglio Hardware"
-  },
-  "clickToConnectLedgerViaWebHID": {
-    "message": "Clicca qui per connettere il tuo Ledger tramite WebHID",
-    "description": "Text that can be clicked to open a browser popup for connecting the ledger device via webhid"
   },
   "close": {
     "message": "Chiudi"
@@ -345,9 +322,6 @@
   "currencySymbol": {
     "message": "Simbolo moneta"
   },
-  "currencySymbolDefinition": {
-    "message": "Il simbolo del ticker visualizzato per la valuta di questa rete."
-  },
   "currentExtension": {
     "message": "Pagina estensione corrente"
   },
@@ -372,9 +346,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Prima di importare manualmente un token, assicurati sia attendibile. Ulteriori informazioni su $1"
-  },
-  "customerSupport": {
-    "message": "servizio clienti"
   },
   "dappSuggested": {
     "message": "Sito suggerito"
@@ -536,9 +507,6 @@
   "gasLimit": {
     "message": "Gas Limite"
   },
-  "gasUsed": {
-    "message": "Gas Utilizzato"
-  },
   "general": {
     "message": "Generale"
   },
@@ -687,9 +655,6 @@
   "metaMaskConnectStatusParagraphTwo": {
     "message": "Il bottone di stato della connessione mostra se il sito che stai visitando è connesso all'account corrente"
   },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps è in manutenzione. Prova più tardi."
-  },
   "metamaskVersion": {
     "message": "versione di MetaMask"
   },
@@ -705,9 +670,6 @@
   },
   "newContract": {
     "message": "Nuovo Contratto"
-  },
-  "newPassword": {
-    "message": "Nuova Password (minimo 8 caratteri)"
   },
   "next": {
     "message": "Avanti"
@@ -733,9 +695,6 @@
   },
   "ofTextNofM": {
     "message": "di"
-  },
-  "offlineForMaintenance": {
-    "message": "Offline per manutenzione"
   },
   "onlyConnectTrust": {
     "message": "Connettiti solo con siti di cui ti fidi.",
@@ -778,9 +737,6 @@
   "privateKey": {
     "message": "Chiave Privata",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Rete Privata"
   },
   "provide": {
     "message": "Fornisci"
@@ -928,9 +884,6 @@
     "message": "Approva $1 per gli scambi",
     "description": "Used in the transaction display list to describe a transaction that is an approve call on a token that is to be swapped.. $1 is the symbol of a token that has been approved."
   },
-  "swapCustom": {
-    "message": "personalizza"
-  },
   "swapDecentralizedExchange": {
     "message": "Sito di scambio decentralizzato"
   },
@@ -941,24 +894,12 @@
     "message": "Questo è richiesto e darà a MetaMask il permesso di scambiare $1.",
     "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
   },
-  "swapFailedErrorTitle": {
-    "message": "Scambio fallito"
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hmmm... qualcosa è andato storto. Prova di nuovo, o se l'errore persiste, contatta il supporto."
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Errore recuperando le quotazioni"
   },
   "swapMetaMaskFeeDescription": {
     "message": "Troviamo i migliori prezzi dalle sorgenti di liquidità migliori, sempre. Una tassa del $1% è automaticamente aggiunta ad ogni quotazione, ciò serve a supportare lo sviluppo in modo da rendere MetaMask sempre migliore.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Richiedi nuove quotazioni per ottenere le ultime tariffe."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Timeout quotazioni"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Nessuna quotazione disponibile"
@@ -1026,9 +967,6 @@
   },
   "unapproved": {
     "message": "Non approvata"
-  },
-  "units": {
-    "message": "unità"
   },
   "unknown": {
     "message": "Sconosciuto"

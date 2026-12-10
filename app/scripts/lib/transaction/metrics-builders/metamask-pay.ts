@@ -99,7 +99,9 @@ export const getMetaMaskPayProperties: TransactionMetricsBuilder = ({
     const txPayData = transactionMetricsRequest.getTransactionPayData(
       parentTransaction.id,
     );
-    const quotes: TransactionPayQuote<Json>[] = txPayData?.quotes ?? [];
+    const quotes: TransactionPayQuote<Json>[] = (
+      txPayData?.quotes ?? []
+    ).filter((quote) => quote.strategy !== TransactionPayStrategy.None);
 
     const quoteTransactionIds = relatedTransactionIds.filter((id: string) =>
       allTransactions.some(
@@ -281,12 +283,19 @@ function addPayTypeProperties(
       .toString(10);
   }
 
-  const strategy = quotes?.[0]?.strategy;
+  const rawQuotes = quotes ?? [];
+  const executableQuotes = rawQuotes.filter(
+    (quote) => quote.strategy !== TransactionPayStrategy.None,
+  );
+
+  properties.mm_pay_quote_skipped = rawQuotes.length > executableQuotes.length;
+
+  const strategy = executableQuotes[0]?.strategy;
 
   if (strategy === TransactionPayStrategy.Relay) {
     properties.mm_pay_strategy = 'relay';
   }
 
-  properties.mm_pay_transaction_step_total = (quotes?.length ?? 0) + 1;
+  properties.mm_pay_transaction_step_total = executableQuotes.length + 1;
   properties.mm_pay_transaction_step = properties.mm_pay_transaction_step_total;
 }

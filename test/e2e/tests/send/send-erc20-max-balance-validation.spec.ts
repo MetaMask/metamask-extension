@@ -22,10 +22,18 @@ import {
 } from '../../websocket/account-activity-mocks';
 import WebSocketRegistry from '../../websocket/registry';
 import { WEBSOCKET_SERVICES } from '../../websocket/constants';
+import {
+  accountsBalancesV5,
+  accountsSupportedNetworksV2,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 const CHAIN_ID = 1337;
 const CHAIN_ID_HEX = toHex(CHAIN_ID);
 const TOKEN_ADDRESS = '0x581c3C1A2A4EBDE2A0Df29B5cf4c116E42945947';
+const TOKEN_ASSET_ID = `eip155:${CHAIN_ID}/erc20:${TOKEN_ADDRESS}` as const;
 const TOKEN_DECIMALS = 4;
 const SYMBOL = 'TST';
 const TOKEN_NAME = 'Test Standard Token';
@@ -39,10 +47,8 @@ function mockCommonApis(mockServer: Mockttp) {
   };
 
   return Promise.all([
-    mockServer
-      .forGet(
-        /https:\/\/accounts\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u,
-      )
+    accountsSupportedNetworksV2
+      .rule(mockServer)
       .always()
       .thenJson(200, {
         fullSupport: [
@@ -57,16 +63,10 @@ function mockCommonApis(mockServer: Mockttp) {
         ],
         partialSupport: [],
       }),
-    mockServer
-      .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, supportedNetworks),
-    mockServer
-      .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, supportedNetworks),
-    mockServer
-      .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+    tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensV3Assets
+      .rule(mockServer)
       .always()
       .thenCallback((request) => {
         const url = new URL(request.url);
@@ -104,10 +104,12 @@ function mockV5Balances(mockServer: Mockttp, tstBalance: { value: string }) {
 
   return Promise.all(
     (['v5', 'v6'] as const).map((version) =>
-      mockServer
-        .forGet(
-          `https://accounts.api.cx.metamask.io/${version}/multiaccount/balances`,
-        )
+      (version === 'v5'
+        ? accountsBalancesV5.rule(mockServer)
+        : mockServer.forGet(
+            'https://accounts.api.cx.metamask.io/v6/multiaccount/balances',
+          )
+      )
         .always()
         .thenCallback((request) => {
           const balances = rows();
@@ -137,28 +139,17 @@ describe('Send ERC20 - Max Balance Validation', function () {
 
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [CHAIN_ID_HEX]: true } })
-      .withTokensController({
-        allTokens: {
-          [CHAIN_ID_HEX]: {
-            [account]: [
-              {
-                address: TOKEN_ADDRESS,
-                decimals: TOKEN_DECIMALS,
-                image: undefined,
-                isERC721: false,
-                symbol: SYMBOL,
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
+        customAssets: {
+          [DEFAULT_FIXTURE_ACCOUNT_ID]: [TOKEN_ASSET_ID],
+        },
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
             [`eip155:${CHAIN_ID}/slip44:1`]: {
               amount: '25',
             },
-            [`eip155:${CHAIN_ID}/erc20:${TOKEN_ADDRESS}`]: {
+            [TOKEN_ASSET_ID]: {
               amount: '10',
             },
           },
@@ -170,7 +161,7 @@ describe('Send ERC20 - Max Balance Validation', function () {
             symbol: 'ETH',
             type: 'native',
           },
-          [`eip155:${CHAIN_ID}/erc20:${TOKEN_ADDRESS}`]: {
+          [TOKEN_ASSET_ID]: {
             aggregators: [],
             decimals: TOKEN_DECIMALS,
             image: undefined,

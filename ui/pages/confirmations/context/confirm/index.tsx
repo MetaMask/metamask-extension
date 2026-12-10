@@ -9,7 +9,7 @@ import React, {
   useState,
 } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 
 import { usePrevious } from '../../../../hooks/usePrevious';
@@ -23,8 +23,28 @@ import {
 import useSyncConfirmPath from '../../hooks/useSyncConfirmPath';
 import { Confirmation } from '../../types/confirm';
 
+/**
+ * Reduced max token amount written by `useMaxTokenFeeRefresher`. Holds the
+ * reduced calldata and the simulation key from before the reduction, used to
+ * detect when the resimulation of the reduced amount has finished.
+ */
+export type MaxTokenFeeAdjustment = {
+  data: string;
+  simulationKey: string;
+};
+
+/**
+ * Progress of the max token amount adjustment for one transaction. The
+ * confirmation hides the amount, alerts and confirm until it is settled.
+ */
+export type MaxTokenFeeState = {
+  transactionId: string;
+  adjustment?: MaxTokenFeeAdjustment;
+  isSettled?: boolean;
+};
+
 export type ConfirmContextType = {
-  /** @deprecated Use useTransactionMetadataRequest or useSignatureRequest hooks instead. */
+  /** @deprecated Use useTransactionMetadataRequest hook instead. */
   currentConfirmation: Confirmation;
   transactionMetadataRequestOverride?: TransactionMeta;
   isScrollToBottomCompleted: boolean;
@@ -36,6 +56,11 @@ export type ConfirmContextType = {
    * the URL on mount, with `goBackTo`.
    */
   goBackAction?: ConfirmationGoBackAction;
+  /**
+   * In-app route to show on exit after a submit or removal. Back still uses
+   * `goBackTo`, as does the fallback when omitted.
+   */
+  goToAfterSubmit?: string;
   /**
    * Call before triggering a navigation elsewhere (e.g. navigating back to
    * the Send page) to prevent the auto-exit effect below from racing it with
@@ -49,6 +74,16 @@ export type ConfirmContextType = {
    */
   isAmountPending: boolean;
   setIsAmountPending: (isAmountPending: boolean) => void;
+  /**
+   * Max token amount adjustment for the current confirmation. Undefined until
+   * `useMaxTokenFeeRefresher` records progress for this transaction.
+   */
+  maxTokenFee?: MaxTokenFeeState;
+  setMaxTokenFeeAdjustment: (
+    transactionId: string,
+    adjustment: MaxTokenFeeAdjustment,
+  ) => void;
+  setMaxTokenFeeSettled: (transactionId: string) => void;
 };
 
 export const ConfirmContext = createContext<ConfirmContextType | undefined>(
@@ -68,20 +103,57 @@ export const ConfirmContextProvider = ({
   /** Test hook for a confirmation that opens with a typed amount still pending. */
   initialIsAmountPending?: boolean;
 }>) => {
-  const { goBackTo: goBackFromUrl, goBackAction: goBackActionFromUrl } =
-    useConfirmationNavigationOptions();
+  const {
+    goBackTo: goBackFromUrl,
+    goBackAction: goBackActionFromUrl,
+    goToAfterSubmit: goToAfterSubmitFromUrl,
+  } = useConfirmationNavigationOptions();
   const [goBackTo] = useState(goBackFromUrl);
   const [goBackAction] = useState(goBackActionFromUrl);
+  // `goToAfterSubmit` should only apply to the confirmation that this provider
+  // opened on. This is the same as the confirmationId provided to the provider.
+  const { id: routeConfirmationId } = useParams<{ id: string }>();
+  const [{ goToAfterSubmit, confirmationId: goToAfterSubmitOwnerId }] =
+    useState(() => ({
+      goToAfterSubmit: goToAfterSubmitFromUrl,
+      confirmationId: confirmationId ?? routeConfirmationId,
+    }));
   const { key: locationKey } = useLocation();
   const [isScrollToBottomCompleted, setIsScrollToBottomCompleted] =
     useState(true);
   const [isAmountPending, setIsAmountPending] = useState(
     initialIsAmountPending,
   );
+  const [maxTokenFeeState, setMaxTokenFeeState] = useState<MaxTokenFeeState>();
   const { currentConfirmation: currentConfirmationFromHook } =
     useCurrentConfirmation(confirmationId);
   const currentConfirmation =
     currentConfirmationOverride ?? currentConfirmationFromHook;
+
+  // Ignore progress recorded for a previous confirmation.
+  const maxTokenFee =
+    maxTokenFeeState?.transactionId === currentConfirmation?.id
+      ? maxTokenFeeState
+      : undefined;
+
+  const setMaxTokenFeeAdjustment = useCallback(
+    (transactionId: string, adjustment: MaxTokenFeeAdjustment) => {
+      setMaxTokenFeeState((previous) =>
+        previous?.transactionId === transactionId && previous.isSettled
+          ? previous
+          : { transactionId, adjustment },
+      );
+    },
+    [],
+  );
+
+  const setMaxTokenFeeSettled = useCallback((transactionId: string) => {
+    setMaxTokenFeeState((previous) => ({
+      ...(previous?.transactionId === transactionId ? previous : {}),
+      transactionId,
+      isSettled: true,
+    }));
+  }, []);
   const transactionMetadataRequestOverride =
     currentConfirmationOverride && 'txParams' in currentConfirmationOverride
       ? currentConfirmationOverride
@@ -125,6 +197,10 @@ export const ConfirmContextProvider = ({
       navigateConfirmationExit(navigate, {
         goBackTo,
         goBackAction,
+        goToAfterSubmit:
+          previousConfirmation?.id === goToAfterSubmitOwnerId
+            ? goToAfterSubmit
+            : undefined,
         locationKey,
       });
     }
@@ -135,6 +211,8 @@ export const ConfirmContextProvider = ({
     navigate,
     goBackTo,
     goBackAction,
+    goToAfterSubmit,
+    goToAfterSubmitOwnerId,
     locationKey,
     isHardwareWalletErrorModalVisible,
   ]);
@@ -147,9 +225,13 @@ export const ConfirmContextProvider = ({
       setIsScrollToBottomCompleted,
       goBackTo,
       goBackAction,
+      goToAfterSubmit,
       suppressAutoExit,
       isAmountPending,
       setIsAmountPending,
+      maxTokenFee,
+      setMaxTokenFeeAdjustment,
+      setMaxTokenFeeSettled,
     }),
     [
       currentConfirmation,
@@ -158,9 +240,13 @@ export const ConfirmContextProvider = ({
       setIsScrollToBottomCompleted,
       goBackTo,
       goBackAction,
+      goToAfterSubmit,
       suppressAutoExit,
       isAmountPending,
       setIsAmountPending,
+      maxTokenFee,
+      setMaxTokenFeeAdjustment,
+      setMaxTokenFeeSettled,
     ],
   );
 
@@ -179,15 +265,22 @@ export const useConfirmContext = <CurrentConfirmation = Confirmation>() => {
     );
   }
   return context as {
-    /** @deprecated Use useTransactionMetadataRequest or useSignatureRequest hooks instead. */
+    /** @deprecated Use useTransactionMetadataRequest hook instead. */
     currentConfirmation: CurrentConfirmation;
     transactionMetadataRequestOverride?: TransactionMeta;
     isScrollToBottomCompleted: boolean;
     setIsScrollToBottomCompleted: (isScrollToBottomCompleted: boolean) => void;
     goBackTo: string | undefined;
     goBackAction?: ConfirmationGoBackAction;
+    goToAfterSubmit?: string;
     suppressAutoExit: () => void;
     isAmountPending: boolean;
     setIsAmountPending: (isAmountPending: boolean) => void;
+    maxTokenFee?: MaxTokenFeeState;
+    setMaxTokenFeeAdjustment: (
+      transactionId: string,
+      adjustment: MaxTokenFeeAdjustment,
+    ) => void;
+    setMaxTokenFeeSettled: (transactionId: string) => void;
   };
 };

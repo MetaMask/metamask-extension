@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Показать 1 счет"
   },
-  "about": {
-    "message": "О MetaMask"
-  },
   "aboutMetaMask": {
     "message": "О MetaMask"
   },
@@ -63,10 +60,6 @@
   },
   "acceptAndClose": {
     "message": "Принять и закрыть"
-  },
-  "acceptTermsOfUse": {
-    "message": "Я прочитал(-а) $1 и согласен(-на) с ними",
-    "description": "$1 is the `terms` message"
   },
   "accessRestrictedContactSupport": {
     "message": "Связаться с поддержкой"
@@ -1258,76 +1251,14 @@
   "addWallet": {
     "message": "Добавить кошелек"
   },
-  "add_device_error_connection": {
-    "message": "Не удалось сохранить безопасное соединение с вашим телефоном. Проверьте подключение к интернету и повторите попытку."
-  },
-  "add_device_error_expired": {
-    "message": "Срок сеанса синхронизации истек. Начните заново, чтобы сгенерировать новый QR-код."
-  },
-  "add_device_error_generic": {
-    "message": "Что-то пошло не так при синхронизации с вашим телефоном. Повторите попытку."
-  },
   "add_device_error_invalid_code": {
-    "message": "Неверный код подтверждения. Начните заново, чтобы попытаться синхронизировать телефон."
-  },
-  "add_device_error_rejected": {
-    "message": "Синхронизация отменена на вашем телефоне. Начните заново, чтобы попытаться синхронизировать."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Не удалось завершить синхронизацию ваших счетов с телефоном. Повторите попытку."
-  },
-  "add_device_error_title": {
-    "message": "Не удалось завершить синхронизацию"
-  },
-  "add_device_success_desc_imported_plural": {
-    "message": "$1 импортированных счета(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of imported accounts. Used when only imported accounts were synced"
-  },
-  "add_device_success_desc_imported_singular": {
-    "message": "1 импортированный счет был синхронизирован с вашим телефоном.",
-    "description": "Used when a single imported account was synced"
-  },
-  "add_device_success_desc_wallet_plural": {
-    "message": "$1 кошелька(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of wallets. Used when only wallets were synced"
-  },
-  "add_device_success_desc_wallet_plural_imported_plural": {
-    "message": "$1 кошелька(-ов) и $2 импортированных счета(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of wallets, $2 is the number of imported accounts"
-  },
-  "add_device_success_desc_wallet_plural_imported_singular": {
-    "message": "$1 кошелька(-ов) и 1 импортированный счет были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of wallets. Used when multiple wallets and a single imported account were synced"
-  },
-  "add_device_success_desc_wallet_singular": {
-    "message": "1 кошелек был синхронизирован с вашим телефоном.",
-    "description": "Used when a single wallet was synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_plural": {
-    "message": "1 кошелек и $1 импортированных счета(-ов) были синхронизированы с вашим телефоном.",
-    "description": "$1 is the number of imported accounts. Used when a single wallet and multiple imported accounts were synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_singular": {
-    "message": "1 кошелек и 1 импортированный счет были синхронизированы с вашим телефоном.",
-    "description": "Used when a single wallet and a single imported account were synced"
-  },
-  "add_device_success_title": {
-    "message": "Устройство сопряжено"
-  },
-  "add_device_syncing_desc": {
-    "message": "Отправка выбранных счетов на ваш телефон."
+    "message": "Неверный код. Попробуйте еще раз."
   },
   "add_device_syncing_title": {
     "message": "Выполняется импорт счетов"
   },
   "add_device_try_again": {
-    "message": "Повторить попытку"
-  },
-  "add_wallets": {
-    "message": "Выберите, что синхронизировать"
-  },
-  "add_wallets_desc": {
-    "message": "Выберите кошельки и счета для импорта на ваш телефон. Вы сможете изменить это позже."
+    "message": "Получить новый код"
   },
   "added": {
     "message": "Добавлено"
@@ -1421,9 +1352,6 @@
   },
   "advancedGasPriceModalTitle": {
     "message": "Дополнительная комиссия сети"
-  },
-  "advancedGasPriceTitle": {
-    "message": "Цена газа"
   },
   "advancedPermissionSmallCase": {
     "message": "расширенное разрешение"
@@ -1686,12 +1614,6 @@
   "amount": {
     "message": "Сумма"
   },
-  "amountReceived": {
-    "message": "Полученная сумма"
-  },
-  "amountSent": {
-    "message": "Отправленная сумма"
-  },
   "andForListItems": {
     "message": "$1, и $2",
     "description": "$1 is the first item, $2 is the last item in a list of items. Used in Snap Install Warning modal."
@@ -1804,9 +1726,6 @@
     "message": "Получайте 4% кэшбэка от сделок с реферальным кодом MetaMask.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Бесплатная попытка отменить своп"
-  },
   "attributes": {
     "message": "Атрибуты"
   },
@@ -1848,9 +1767,6 @@
   },
   "available": {
     "message": "доступные"
-  },
-  "average": {
-    "message": "Средний"
   },
   "back": {
     "message": "Назад"
@@ -1923,6 +1839,9 @@
   },
   "balanceOutdated": {
     "message": "Баланс мог устареть"
+  },
+  "balanceUnavailable": {
+    "message": "Баланс недоступен"
   },
   "baseFee": {
     "message": "Базовая комиссия"
@@ -2113,9 +2032,6 @@
   },
   "blockExplorerUrl": {
     "message": "URL обозревателя блоков"
-  },
-  "blockExplorerUrlDefinition": {
-    "message": "URL, используемый как обозреватель блоков для этой сети."
   },
   "blockExplorerView": {
     "message": "Посмотреть счет в $1",
@@ -2629,9 +2545,6 @@
   "chainId": {
     "message": "ID блокчейна"
   },
-  "chainIdDefinition": {
-    "message": "ID блокчейна, используемый для подписания транзакций для этой сети."
-  },
   "chainIdExistsErrorMsg": {
     "message": "Этот ID блокчейна в настоящее время используется сетью $1."
   },
@@ -2743,10 +2656,6 @@
   "clickHere": {
     "message": "Нажмите здесь",
     "description": "Link to help when a JSON account import is not working"
-  },
-  "clickToConnectLedgerViaWebHID": {
-    "message": "Нажмите здесь, чтобы подключить свой Ledger через WebHID",
-    "description": "Text that can be clicked to open a browser popup for connecting the ledger device via webhid"
   },
   "clipboardClearFailed": {
     "message": "Не удалось очистить буфер обмена. Повторите попытку."
@@ -3155,6 +3064,10 @@
   "contractInteraction": {
     "message": "Взаимодействие по контракту"
   },
+  "convert": {
+    "message": "Конвертировать",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Мы обнаружили, что этот актив является NFT. MetaMask теперь имеет полную встроенную поддержку NFT. Хотите удалить его из списка токенов и добавить в качестве NFT?"
   },
@@ -3262,9 +3175,6 @@
   "currencySymbol": {
     "message": "Символ валюты"
   },
-  "currencySymbolDefinition": {
-    "message": "Тикер, который отображается для валюты этой сети."
-  },
   "current": {
     "message": "Текущая"
   },
@@ -3317,9 +3227,6 @@
   },
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Кто угодно может создать токен, в том числе поддельные версии существующих токенов. Узнайте подробнее о $1"
-  },
-  "customerSupport": {
-    "message": "поддержка пользователя"
   },
   "dappSuggested": {
     "message": "Рекомендовано сайтом"
@@ -3998,23 +3905,14 @@
   "enter_verification_code": {
     "message": "Введите код подтверждения"
   },
-  "enter_verification_code_desc": {
-    "message": "В целях безопасности введите код, отображаемый в приложении MetaMask на вашем устройстве."
-  },
   "enter_verification_code_error": {
-    "message": "Неверный код. Повторите попытку."
+    "message": "Неверный код. Попробуйте еще раз."
   },
-  "enter_verification_code_expired": {
-    "message": "Срок действия проверочного кода истек"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Слишком много неверных попыток. Начните с новым QR-кодом."
+  "enter_verification_code_try_again": {
+    "message": "Повторить попытку"
   },
   "enter_your_password": {
     "message": "Введите свой пароль"
-  },
-  "enter_your_password_desc": {
-    "message": "В целях безопасности аккаунта введите пароль для просмотра QR-кода."
   },
   "enteredMalicious": {
     "message": "Введенный вами адрес"
@@ -4022,9 +3920,6 @@
   "errorCode": {
     "message": "Код: $1",
     "description": "Displayed error code for debugging purposes. $1 is the error code"
-  },
-  "errorGettingSafeChainList": {
-    "message": "Ошибка при получении списка безопасных блокчейнов. Продолжайте с осторожностью."
   },
   "errorLegalTextFirstInfo": {
     "message": "Техническая диагностическая информация."
@@ -4344,9 +4239,6 @@
   "gasTimingSecondsShort": {
     "message": "$1 сек.",
     "description": "$1 represents a number of seconds"
-  },
-  "gasUsed": {
-    "message": "Использовано газа"
   },
   "gatorNoJustificationProvided": {
     "message": "Обоснование для выдачи разрешения не было предоставлено"
@@ -4758,52 +4650,6 @@
   "history": {
     "message": "История"
   },
-  "holdToRevealContent1": {
-    "message": "Ваша секретная фраза для восстановления дает $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContent2'"
-  },
-  "holdToRevealContent2": {
-    "message": "полный доступ к вашему кошельку и средствам.",
-    "description": "Is the bolded text in 'holdToRevealContent1'"
-  },
-  "holdToRevealContent3": {
-    "message": "Не сообщайте ее никому. $1 $2",
-    "description": "$1 is a message from 'holdToRevealContent4' and $2 is a text link with the message from 'holdToRevealContent5'"
-  },
-  "holdToRevealContent4": {
-    "message": "Поддержка MetaMask не будет запрашивать это,",
-    "description": "Part of 'holdToRevealContent3'"
-  },
-  "holdToRevealContent5": {
-    "message": "но злоумышленники-фишеры могут попросить предоставить эти сведения.",
-    "description": "The text link in 'holdToRevealContent3'"
-  },
-  "holdToRevealContentPrivateKey1": {
-    "message": "Ваш закрытый ключ обеспечивает $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealContentPrivateKey2": {
-    "message": "полный доступ к вашему кошельку и средствам.",
-    "description": "Is the bolded text in 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealLockedLabel": {
-    "message": "удерживайте, чтобы показать заблокированный круг"
-  },
-  "holdToRevealPrivateKey": {
-    "message": "Удерживайте, чтобы показать закрытый ключ"
-  },
-  "holdToRevealPrivateKeyTitle": {
-    "message": "Обеспечьте безопасность своего закрытого ключа"
-  },
-  "holdToRevealSRP": {
-    "message": "Удерживайте для отображения СВФ"
-  },
-  "holdToRevealSRPTitle": {
-    "message": "Обеспечьте безопасность своей СВФ"
-  },
-  "holdToRevealUnlockedLabel": {
-    "message": "удерживайте, чтобы показать разблокированный круг"
-  },
   "home": {
     "message": "Главная",
     "description": "Label for the Home tab in the bottom navigation bar"
@@ -4813,6 +4659,9 @@
   },
   "honeypotTitle": {
     "message": "Ловушка"
+  },
+  "hyperliquidBalance": {
+    "message": "Баланс Hyperliquid"
   },
   "hyperliquidDepositPromptDescription": {
     "message": "Внесите любой токен. Мы обменяем его и автоматически отправим на ваш счет Hyperliquid — без комиссии MetaMask.",
@@ -4978,9 +4827,6 @@
   },
   "insufficientTokens": {
     "message": "Недостаточно токенов."
-  },
-  "interactWithSmartContract": {
-    "message": "Смарт-контракт"
   },
   "interactingWith": {
     "message": "Взаимодействие с"
@@ -5165,18 +5011,6 @@
   },
   "ledgerAccountRestriction": {
     "message": "Вам необходимо использовать свой последний счет, прежде чем вы сможете добавить новый."
-  },
-  "ledgerConnectionInstructionCloseOtherApps": {
-    "message": "Закройте все остальные программы, подключенные к вашему устройству, и нажмите здесь для обновления."
-  },
-  "ledgerConnectionInstructionHeader": {
-    "message": "Перед нажатием «Подтвердить»:"
-  },
-  "ledgerConnectionInstructionStepFour": {
-    "message": "Включите «данные смарт-контракта» или «слепую подпись» на своем леджере."
-  },
-  "ledgerConnectionInstructionStepThree": {
-    "message": "Убедитесь, что Ledger подключен, и выберите приложение Ethereum."
   },
   "ledgerConnectionStatusAppClosedDescription": {
     "message": "Откройте его на устройстве Ledger, чтобы продолжить"
@@ -5373,9 +5207,6 @@
   "mainnetToken": {
     "message": "Этот адрес соответствует известному адресу токена основной сети Ethereum. Перепроверьте адрес контракта и сеть токена, который вы пытаетесь добавить."
   },
-  "makeAnotherSwap": {
-    "message": "Создать новый своп"
-  },
   "makeSmartContractsEasier": {
     "message": "Сделайте смарт-контракты более понятными"
   },
@@ -5421,6 +5252,94 @@
   },
   "marketDetails": {
     "message": "Сведения о рынке"
+  },
+  "marketInsightsCarouselPause": {
+    "message": "Приостановить прокрутку заголовков",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Возобновить прокрутку заголовков",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Эта сводка сгенерирована ИИ от третьей стороны и может быть неточной или неперсонализированной. Не используйте ее для принятия торговых, инвестиционных, юридических или налоговых решений. Прошлые результаты не гарантируют будущих.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Сгенерированный ИИ контент",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Дополнительный отзыв",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "Как мы можем это улучшить?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "Осталось символов: $1",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Ваш ответ помогает улучшить наши сводки, создаваемые ИИ.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Сложно для понимания",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Вредно или оскорбительно",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Неточно",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "Неактуально",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Другое",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Отправить",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Отзыв",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Сгенерировано ИИ",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Источники новостей",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 дн. назад",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 ч. назад",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 мин. назад",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "только что",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Аналитика рынка",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "Рыночный курс"
@@ -5492,9 +5411,6 @@
   },
   "metamaskSwap": {
     "message": "Своп MetaMask"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "Сервис свопов MetaMask на техобслуживании. Зайдите позже."
   },
   "metamaskVersion": {
     "message": "Версия MetaMask"
@@ -5608,7 +5524,7 @@
     "message": "Подтвердить с помощью вашего устройства или менеджера паролей"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Сохранено на этом устройстве"
+    "message": "Сохранено в вашем менеджере паролей."
   },
   "mfaIntroTitle": {
     "message": "Настроить двухэтапную проверку"
@@ -5699,6 +5615,9 @@
   "mfaPickerPasskey": {
     "message": "Подтвердить с помощью ключа доступа"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "Не удалось использовать ключ доступа. Попробуйте еще раз или выберите другой способ."
+  },
   "mfaPickerTitle": {
     "message": "Подтвердите с помощью двухэтапной проверки"
   },
@@ -5737,6 +5656,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "Эти методы дополнительно защищают транзакции по счету Money Account и восстановление вашего кошелька."
+  },
+  "mfaSettingsOn": {
+    "message": "Вкл."
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Другие ваши методы работают только в мобильном приложении MetaMask. Удалите свой адрес эл. почты там."
@@ -5816,14 +5738,6 @@
   "minute": {
     "message": "мин."
   },
-  "mismatchedChainLinkText": {
-    "message": "проверить сведения о сети",
-    "description": "Serves as link text for the 'mismatchedChain' key. This text will be embedded inside the translation for that key."
-  },
-  "mismatchedChainRecommendation": {
-    "message": "Мы рекомендуем вам $1, прежде чем продолжить.",
-    "description": "$1 is a clickable link with text defined by the 'mismatchedChainLinkText' key. The link will open to instructions for users to validate custom network details."
-  },
   "mismatchedNetworkName": {
     "message": "Согласно нашим данным, имя сети может не соответствовать этому ID блокчейна."
   },
@@ -5861,9 +5775,15 @@
     "message": "Конвертировать $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Прим. время"
+  },
   "moneyAccountDepositHeader": {
     "message": "Пополнить MetaMask Money",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Без блокировки"
   },
   "moneyAccountProjectedBalance": {
     "message": "Прогнозируемый баланс через 1 лет:"
@@ -6079,9 +5999,6 @@
   "moneyExploreBenefits": {
     "message": "Изучите свои преимущества"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Внесенные средства конвертируются в MetaMask USD по курсу 1:1 без комиссий."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "Конвертация в MetaMask USD по курсу 1:1"
   },
@@ -6090,9 +6007,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Зарабатывайте автоматически"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Переводите средства на любой кошелек или банковский счет либо оплачивайте покупки картой MetaMask Card и получайте до 3% кешбэка."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Переводите средства и оплачивайте покупки где угодно"
@@ -6103,11 +6017,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Торгуйте с того же баланса"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Без блокировок, предварительного уведомления и штрафов. Вы можете вывести свои деньги в любой момент."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Выводите средства в любое время"
+    "message": "Без блокировки"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money — это счет в стейблкоинах с годовой процентной доходностью до $1 и встроенными возможностями торговли, переводов и оплаты покупок.",
@@ -6170,10 +6081,10 @@
     "message": "Сколько я могу заработать с MetaMask Money Account?"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "Вы! MetaMask — это некастодиальный кошелек, то есть им управляют только закрытые ключи владельца счета. MetaMask не может получить доступ к вашим средствам, заморозить или переместить их. Это то, что отличает нас от традиционных банковских счетов и кастодиальных криптоплатформ — здесь нет третьей стороны, хранящей ваши средства."
+    "message": "Только вы. MetaMask — самодепозитарный кошелек. У MetaMask нет доступа к вашим средствам, поэтому мы не можем их заморозить или перевести. Этим мы отличаемся от банков и криптоплатформ, которые хранят средства клиентов. Вы никому не передаете свои средства на хранение. MetaMask Money привязан к вашей основной cекретной фразе для восстановления. Сделайте резервную копию фразы и храните ее в надежном месте. Импорт счета с помощью закрытого ключа не восстановит доступ к MetaMask Money. Если вы потеряете основную cекретную фразу для восстановления, то потеряете доступ к своим средствам в MetaMask Money."
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "Кто контролирует мой MetaMask Money Account?"
+    "message": "Кто распоряжается моими средствами в MetaMask Money?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Почти везде! В настоящее время мы недоступны в Великобритании и странах, находящихся в санкционном списке США."
@@ -6205,6 +6116,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Что такое счет MetaMask Money Account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money привязан к вашей основной cекретной фразе для восстановления. Это первая фраза в вашем кошельке — та, которую вы создали при настройке MetaMask или импортировали первой. Пополнение со счета, связанного с другой фразой, не меняет привязку к основной фразе. Сделайте резервную копию основной cекретной фразы для восстановления и храните ее в надежном месте. Если вы потеряете фразу, то потеряете доступ к своим средствам в MetaMask Money.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "К какой cекретной фразе для восстановления привязан MetaMask Money?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "В MetaMask Money отображаются только средства, привязанные к вашей основной Секретной фразе для восстановления. Если при восстановлении кошелька вы сначала использовали другую фразу, в MetaMask Money вы увидите баланс, связанный с той фразой. Чтобы снова увидеть свой баланс, переустановите MetaMask и первой импортируйте основную cекретную фразу для восстановления. Импорт счета с помощью закрытого ключа не восстановит доступ к MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "После переустановки MetaMask у меня пропал баланс в MetaMask Money. Что произошло?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Да, но как и все продукты DeFi, он несет в себе риски. Это некастодиальный кошелек, что означает, что вы полностью контролируете свой счет с помощью своих приватных ключей.\n\nРиски включают сбои смарт-контрактов, уязвимости протоколов, нехватку ликвидности, сбои третьих сторон, а также юридические или регуляторные ограничения. Money Account не застрахован FDIC или каким-либо правительственным агентством. Существует риск потери средств."
@@ -6412,9 +6339,6 @@
     "message": "Представляем мультичейновые счета",
     "description": "Title for the multichain accounts introduction modal."
   },
-  "multichainAddEthereumChainConfirmationDescription": {
-    "message": "Вы добавляете эту сеть в MetaMask и разрешаете этому сайту использовать ее."
-  },
   "multichainAddressViewAll": {
     "message": "Просмотреть все"
   },
@@ -6431,42 +6355,6 @@
   "multipleSnapConnectionWarning": {
     "message": "$1 хочет использовать $2 Snaps",
     "description": "$1 is the dapp and $2 is the number of snaps it wants to connect to."
-  },
-  "musdAssetConvertBenefitDailyBonus": {
-    "message": "Ежедневный бонус",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitDollarBacked": {
-    "message": "Обеспечено долларом",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitNoLockups": {
-    "message": "Без блокировки",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitNoMetaMaskFee": {
-    "message": "Без комиссии MetaMask",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertDescriptionHighlight": {
-    "message": "Бонус в размере $1% годовых",
-    "description": "Shown in Figma accent lime (#baf24a) inside the mUSD asset details convert section description. $1 is the APY percentage."
-  },
-  "musdAssetConvertDescriptionLead": {
-    "message": "Получайте ",
-    "description": "Text before the green APY phrase on the mUSD asset details convert section"
-  },
-  "musdAssetConvertDescriptionTail": {
-    "message": " за конвертацию USDC, USDT и DAI в mUSD.",
-    "description": "Text after the green APY phrase on the mUSD asset details convert section"
-  },
-  "musdAssetConvertLearnMore": {
-    "message": "Узнайте подробнее.",
-    "description": "Button to open the mUSD support article from the asset details convert section"
-  },
-  "musdAssetConvertTitle": {
-    "message": "Конвертируйте свои стейблкоины",
-    "description": "Title of the convert section on the mUSD asset details page"
   },
   "musdAssetPositionBalance": {
     "message": "Баланс",
@@ -6495,17 +6383,9 @@
   "musdBuyMusd": {
     "message": "Купить mUSD"
   },
-  "musdClaimTitle": {
-    "message": "Получить бонус",
-    "description": "Title for the mUSD bonus claim confirmation screen"
-  },
   "musdConversionFeeTooltipDescription": {
     "message": "В стоимость конвертации mUSD входят расходы сети, а также могут входить комиссии поставщика. При обмене на mUSD комиссия MetaMask не взимается.",
     "description": "Body text shown above the fee breakdown in the transaction fee tooltip for mUSD conversion"
-  },
-  "musdConversionTitle": {
-    "message": "Конвертировано в mUSD",
-    "description": "Title shown in the transaction details modal for mUSD conversion transactions"
   },
   "musdConvert": {
     "message": "Конвертировать"
@@ -6666,14 +6546,23 @@
     "message": "Сейчас вы выполняете транзакции на $1.",
     "description": "$1 is the name of the network"
   },
-  "networkDetails": {
-    "message": "Сведения о сети"
-  },
   "networkFee": {
     "message": "Комиссия сети"
   },
   "networkFeeExplanation": {
     "message": "Комиссии сети зависят от загруженности сети и сложности транзакции."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Эта комиссия оплачивается в $1 и удерживается из суммы свопа, поэтому для свопа не требуется $2. Комиссия сети зависит от ее загрузки и сложности транзакции.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Эта комиссия оплачивается в $1 и удерживается из суммы свопа, поэтому для свопа не требуется $2. Комиссия составляет $3% от суммы, которую вы получите. Чем больше сумма свопа, тем меньше этот процент.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Комиссия сети зависит от ее загрузки и сложности транзакции. Комиссия составляет $1% от суммы, которую вы получите. Чем больше сумма свопа, тем меньше этот процент.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Комиссия сети"
@@ -6686,9 +6575,6 @@
   },
   "networkNameBitcoin": {
     "message": "Биткойн"
-  },
-  "networkNameDefinition": {
-    "message": "Имя, связанное с этой сетью."
   },
   "networkNameEthereum": {
     "message": "Ethereum"
@@ -6736,9 +6622,6 @@
   },
   "networkTabPopular": {
     "message": "Популярные"
-  },
-  "networkURL": {
-    "message": "URL сети"
   },
   "networkURLDefinition": {
     "message": "URL, используемый для доступа к этой сети."
@@ -6796,9 +6679,6 @@
   "newNftAddedMessage": {
     "message": "NFT успешно добавлен!"
   },
-  "newPassword": {
-    "message": "Новый пароль (мин. 8 знаков)"
-  },
   "newPasswordCreate": {
     "message": "Создать новый пароль"
   },
@@ -6843,17 +6723,6 @@
   "nftUnsupportedEmptyDescription": {
     "message": "NFT не поддерживаются в этой сети."
   },
-  "nftWarningContent": {
-    "message": "Вы предоставляете доступ к $1, включая все, что может принадлежать вам в будущем. Сторона на другом конце может перевести эти NFT из вашего кошелька в любое время, не спрашивая вас, пока вы не отзовете это одобрение. $2",
-    "description": "$1 is nftWarningContentBold bold part, $2 is Learn more link"
-  },
-  "nftWarningContentBold": {
-    "message": "все ваши NFT в $1",
-    "description": "$1 is name of the collection"
-  },
-  "nftWarningContentGrey": {
-    "message": "Действуйте с осторожностью."
-  },
   "nfts": {
     "message": "NFT"
   },
@@ -6886,9 +6755,6 @@
   },
   "noHardwareWalletOrSnapsSupport": {
     "message": "Snaps и большинство аппаратных кошельков не будут работать с вашей текущей версией браузера."
-  },
-  "noMMFeeSwapping": {
-    "message": "Без комиссии MetaMask"
   },
   "noNetworkFee": {
     "message": "Нет комиссия сети"
@@ -7151,9 +7017,6 @@
   "off": {
     "message": "Выкл."
   },
-  "offlineForMaintenance": {
-    "message": "Отключено для обслуживания"
-  },
   "ok": {
     "message": "ОК"
   },
@@ -7284,13 +7147,6 @@
   "openFullScreen": {
     "message": "Открыть полноэкранный режим"
   },
-  "openFullScreenForLedgerWebHid": {
-    "message": "Перейдите в полноэкранный режим, чтобы подключить свой Ledger.",
-    "description": "Shown to the user on the confirm screen when they are viewing MetaMask in a popup window but need to connect their ledger via webhid."
-  },
-  "openInBlockExplorer": {
-    "message": "Открыть в обозревателе блоков"
-  },
   "openMultichainAccountAddressMenu": {
     "message": "Открыть меню адресов мультичейнового счета"
   },
@@ -7346,9 +7202,6 @@
   },
   "overrideContentSecurityPolicyHeader": {
     "message": "Переопределить заголовок Content-Security-Policy"
-  },
-  "padlock": {
-    "message": "Замок"
   },
   "paidByMetaMask": {
     "message": "Оплачено MetaMask"
@@ -8118,9 +7971,6 @@
   "perpsDepositFundsTitle": {
     "message": "Внесите средства в перпы"
   },
-  "perpsDepositTitle": {
-    "message": "Счет перпов пополнен"
-  },
   "perpsDepositToastErrorDescription": {
     "message": "Ваши средства не были добавлены в перпы. Попробуйте еще раз."
   },
@@ -8266,6 +8116,10 @@
   "perpsIncludesPnl": {
     "message": "включая П/У $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Недостаточно средств на балансе для выполнения этой операции. Проверьте доступные средства.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Недостаточно маржи для размещения этого ордера."
   },
@@ -8287,6 +8141,10 @@
   },
   "perpsLeverage": {
     "message": "Кредитное плечо"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Вы не можете уменьшить свое кредитное плечо.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Лимит"
@@ -8322,6 +8180,10 @@
   },
   "perpsMargin": {
     "message": "Маржа"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Не удалось изменить маржу. Повторите попытку.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Удаление маржи приближает цену ликвидации. Убедитесь, что у вас есть достаточный буфер."
@@ -8528,8 +8390,24 @@
   "perpsPosition": {
     "message": "Позиция"
   },
+  "perpsPositionNotFound": {
+    "message": "Позиция не найдена.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Этот ордер изменит направление вашей позиции. Сначала закройте существующую позицию.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Позиции"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "После обновления сети торговля временно ограничена и вскоре возобновится. Повторите попытку через несколько минут.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "По этой цене ордер пересек бы спред, поэтому пассивный ордер не размещен. Измените цену или разместите ордер в обычном режиме.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Цена изменилась на $1%, что превышает ваш допуск на проскальзывание в $2%. Проверьте обновленную цену и повторите попытку.",
@@ -8563,6 +8441,10 @@
   },
   "perpsReduceOnly": {
     "message": "Только уменьшить"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Этот ордер увеличит вашу позицию. Разрешены только ордера на снижение позиции.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Удалить из избранного"
@@ -8894,6 +8776,10 @@
     "message": "Лидеры падения",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
   },
+  "perpsTpslUpdateFailed": {
+    "message": "Не удалось обновить тейк-профит/стоп-лосс. Повторите попытку.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
+  },
   "perpsTrades": {
     "message": "Сделки"
   },
@@ -9057,10 +8943,6 @@
   "personalAddressDetected": {
     "message": "Обнаружен личный адрес. Введите адрес контракта токена."
   },
-  "pin": {
-    "message": "Закрепить",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Закрепите расширение MetaMask"
   },
@@ -9147,14 +9029,8 @@
     "message": "Закрытые ключи",
     "description": "Private keys row label on multichain account details page."
   },
-  "privateNetwork": {
-    "message": "Частная сеть"
-  },
   "proceed": {
     "message": "Продолжить"
-  },
-  "proceedWithTransaction": {
-    "message": "Я все равно хочу продолжить"
   },
   "provide": {
     "message": "Предоставить"
@@ -9257,6 +9133,14 @@
   "qrHardwareScanSignatureNext": {
     "message": "Отсканировать следующий QR-код",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
+  },
+  "qrSyncAccountCount": {
+    "message": "$1 счета(-ов)",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 счет(-ов)",
+    "description": "$1 is the number of accounts in a wallet"
   },
   "queued": {
     "message": "В очереди"
@@ -9507,16 +9391,8 @@
   "receiveCrypto": {
     "message": "Получить криптовалюту"
   },
-  "receiveToken": {
-    "message": "Получить токен",
-    "description": "Row label on the Transaction Details page for withdrawal flows (e.g. Perps Withdraw), showing which token the user receives"
-  },
   "received": {
     "message": "Получено"
-  },
-  "receivedTotal": {
-    "message": "Всего получено",
-    "description": "Row label on the Transaction Details page for withdrawal flows (e.g. Perps Withdraw), showing the net amount received after fees"
   },
   "receivingAddress": {
     "message": "Принимающий адрес",
@@ -9569,6 +9445,12 @@
   },
   "relayerFee": {
     "message": "Комиссия ретранслятора"
+  },
+  "rememberSupportPreference": {
+    "message": "Запоминать выбор для обращений в поддержку"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Если параметр включен, MetaMask запоминает, хотите ли вы передавать ID пользователя и версию приложения в наш Центр поддержки. Передача этих данных поможет нам эффективнее решить вашу проблему."
   },
   "remindMeLater": {
     "message": "Понятно",
@@ -9629,6 +9511,18 @@
   },
   "removeSnapDescription": {
     "message": "Это действие удалит привязку, эти данные и приведет к отзыву данных разрешений."
+  },
+  "removeWalletAriaLabel": {
+    "message": "Удалить $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "Ваши счета и средства останутся на аппаратном кошельке. Чтобы снова пользоваться ими в MetaMask, подключите устройство заново.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Удалить этот кошелек",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
   },
   "rename": {
     "message": "Переименовать",
@@ -9725,7 +9619,7 @@
     "message": "В токене здесь используется символ другого токена, который вы отслеживаете. Это может запутать или ввести в заблуждение."
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Этот ключ предоставляет полный контроль над вашим счетом соответствующего блокчейна. $1",
+    "message": "Этот ключ дает полный контроль над вашим счетом в соответствующем блокчейне. Ни одному сайту не нужен ваш закрытый ключ, чтобы вы могли войти. $1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -9752,7 +9646,7 @@
     "message": "Текст"
   },
   "revealSeedWordsWarning": {
-    "message": "Убедитесь, что никто не смотрит на ваш экран. Служба поддержки MetaMask никогда не будет задавать этот вопрос."
+    "message": "Убедитесь, что никто не смотрит на ваш экран. Служба поддержки MetaMask никогда не попросит вас сообщить секретную фразу для восстановления. При входе на сайт вводить секретную фразу для восстановления не нужно."
   },
   "revealSensitiveContent": {
     "message": "Показать чувствительный контент"
@@ -10041,9 +9935,6 @@
   },
   "scanQrCode": {
     "message": "Сканировать QR-код"
-  },
-  "scan_qr_code_desc": {
-    "message": "Отсканируйте это с помощью приложения MetaMask на устройстве, которое хотите добавить."
   },
   "scrollDown": {
     "message": "Прокрутить вниз"
@@ -10525,9 +10416,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Выберите актив для получения"
-  },
-  "sendSelectSendAsset": {
-    "message": "Выберите актив для отправки"
   },
   "sendToPerps": {
     "message": "Отправить в Перпы"
@@ -11345,9 +11233,6 @@
   "simulationDetailsUnavailable": {
     "message": "Недоступно"
   },
-  "simulationErrorMessageV2": {
-    "message": "Мы не смогли оценить размер платы за газ. В контракте может быть ошибка, и эта транзакция может завершиться неудачно."
-  },
   "simulationsSettingDescription": {
     "message": "Включите эту опцию, чтобы оценить изменения баланса транзакций и подписей перед их подтверждением. Это не гарантирует их окончательный результат. $1"
   },
@@ -11414,12 +11299,6 @@
   },
   "smartAccountRequestsFromDappsDescriptionV2": {
     "message": "Разрешить dapps запрашивать функции смарт-счета для стандартных счетов.\nMetaMask выполнит обновление только до нашего проверенного смарт-счета."
-  },
-  "smartAccountUpgradeBannerDescription": {
-    "message": "Один и тот же адрес. Более умные функции."
-  },
-  "smartAccountUpgradeBannerTitle": {
-    "message": "Перейдите на смарт-счет"
   },
   "smartContractAddress": {
     "message": "Адрес смарт-контракта"
@@ -11855,9 +11734,6 @@
   "stakingWithdrawal": {
     "message": "Вывод средств из стейкинга"
   },
-  "standardAccountLabel": {
-    "message": "Стандартный счет"
-  },
   "stateCorruptionAreYouSure": {
     "message": "Уверены, что хотите продолжить?"
   },
@@ -11915,56 +11791,8 @@
   "strong": {
     "message": "Надежный"
   },
-  "stxCancelled": {
-    "message": "Потенциально неуспешный обмен"
-  },
-  "stxCancelledDescription": {
-    "message": "Ваша транзакция завершилась бы ошибкой и была отменена, чтобы уберечь вас от уплаты ненужных комиссий сети."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Попробуйте обменять снова. В следующий раз мы сможем защитить вас от подобного риска."
-  },
-  "stxFailure": {
-    "message": "Своп не удался"
-  },
-  "stxFailureDescription": {
-    "message": "Внезапные изменения на рынке могут привести к сбою транзакции. Если проблема не исчезает, обратитесь в $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Включите функцию «Умные транзакции» для более надежного и безопасного выполнения транзакций. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Приватная отправка вашего свопа..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Публичная отправка вашего свопа..."
-  },
-  "stxSuccess": {
-    "message": "Обмен выполнен!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 теперь доступны.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Своп завершится через <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Попытка отмены транзакции..."
-  },
-  "stxUnknown": {
-    "message": "Статус неизвестен"
-  },
-  "stxUnknownDescription": {
-    "message": "Транзакция прошла успешно, но мы не понимаем, что это такое. Возможно, это связано с тем, что во время обмена обрабатывалась другая транзакция."
-  },
-  "stxUserCancelled": {
-    "message": "Своп отменен"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Ваша транзакция была отменена, и вы не заплатили никаких лишних комиссий сети."
   },
   "submit": {
     "message": "Отправить"
@@ -12023,15 +11851,6 @@
   "swapConfirmWithHwWallet": {
     "message": "Подтвердите с помощью аппаратного кошелька"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "В приложении Ethereum на Ledger перейдите в раздел «Настройки» и разрешите использование данных о контракте. Затем попробуйте повторить своп."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "На Ledger не включены данные о контракте"
-  },
-  "swapCustom": {
-    "message": "пользовательские"
-  },
   "swapDecentralizedExchange": {
     "message": "Децентрализованная биржа"
   },
@@ -12048,19 +11867,6 @@
   "swapEnableTokenForSwapping": {
     "message": "Это $1 возможность свопа",
     "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Своп не удался"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Получение котировки $1 из $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Получение котировок..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Хмм... Что-то пошло не так. Повторите попытку или, если ошибка не исчезнет, обратитесь в поддержку."
   },
   "swapFetchingQuotesErrorTitle": {
     "message": "Ошибка при получении котировок"
@@ -12083,9 +11889,6 @@
     "message": "Включает комиссию MetaMask в размере $1%.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
-  "swapLearnMore": {
-    "message": "Узнайте больше о свопах"
-  },
   "swapMetaMaskFeeDescription": {
     "message": "В этой котировке автоматически учитывается комиссия в размере $1%. Вы платите ее в обмен на лицензию на использование программного обеспечения MetaMask для сбора информации о поставщиках ликвидности.",
     "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
@@ -12093,15 +11896,6 @@
   "swapNQuotesWithDot": {
     "message": "Котировок: $1.",
     "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Запрашивайте новые котировки, чтобы узнать последние курсы."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Таймаут котировок"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Уменьшите размер своей сделки или используйте другой токен."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Нет доступных котировок"
@@ -12118,10 +11912,6 @@
   "swapSlippageCappedDescription": {
     "message": "Допуск на проскальзывание ограничен 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "Введенное проскальзывание ($1%) считается очень высоким и может привести к использованию плохого курса",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "Высокое проскальзывание"
   },
@@ -12132,30 +11922,8 @@
   "swapSlippageLowTitle": {
     "message": "Низкое проскальзывание"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Проскальзывание должно быть больше нуля или равно нулю"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Увеличьте проскальзывание, чтобы продолжить"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Допуск на проскальзывание должен составлять 15% или менее. Все, что выше, приведет к неудачной ставке."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Очень высокое проскальзывание"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Изменение цены в период между размещением заказа и подтверждением называется «проскальзыванием». Своп будет автоматически отменен, если фактическое проскальзывание превысит установленный «допуск проскальзывания»."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "Существует меньше поставщиков котировок с нулевым проскальзыванием, что приводит к менее конкурентоспособным котировкам."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Поиск поставщиков с нулевым проскальзыванием"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Свопы — это сложные транзакции, зависящие от времени. Мы рекомендуем эту комиссию сети для хорошего баланса между стоимостью и уверенностью в успешном свопе."
@@ -12183,12 +11951,6 @@
   },
   "swapsRebateTooltipTitle": {
     "message": "Бонусы за торговлю"
-  },
-  "switch": {
-    "message": "Сменить"
-  },
-  "switchBack": {
-    "message": "Переключиться обратно"
   },
   "switchBackToPopup": {
     "message": "Вернуться к всплывающему окну"
@@ -12223,9 +11985,6 @@
   },
   "symbolBetweenZeroTwelve": {
     "message": "Символ должен состоять из 11 или менее знаков."
-  },
-  "syncAccounts": {
-    "message": "Синхронизировать с мобильным устройством"
   },
   "syncing": {
     "message": "Синхронизируется..."
@@ -12412,27 +12171,6 @@
   "transactionFlowNetwork": {
     "message": "Сеть"
   },
-  "transactionHistoryBaseFee": {
-    "message": "Базовая комиссия (Гвей)"
-  },
-  "transactionHistoryL1GasLabel": {
-    "message": "Общая комиссия сети L1"
-  },
-  "transactionHistoryL2GasLimitLabel": {
-    "message": "Лимит газа L2"
-  },
-  "transactionHistoryL2GasPriceLabel": {
-    "message": "Цена газа L2"
-  },
-  "transactionHistoryMaxFeePerGas": {
-    "message": "Макс. комиссия на газ"
-  },
-  "transactionHistoryPriorityFee": {
-    "message": "Плата за приоритет (Гвей)"
-  },
-  "transactionHistoryTotalGasFee": {
-    "message": "Общая комиссия сети"
-  },
   "transactionIdCopied": {
     "message": "ID транзакции скопирован"
   },
@@ -12616,9 +12354,6 @@
     "message": "Выполнить своп $1 $2 на $3",
     "description": "Tells a user that they need to confirm on their hardware wallet a swap of 2 tokens. $1 is a source token and $2 is a destination token"
   },
-  "units": {
-    "message": "единицы"
-  },
   "unknown": {
     "message": "Неизвестно"
   },
@@ -12662,10 +12397,6 @@
   "unpin": {
     "message": "Открепить"
   },
-  "unrecognizedChain": {
-    "message": "Эта пользовательская сеть не распознана.",
-    "description": "$1 is a clickable link with text defined by the 'unrecognizedChanLinkText' key. The link will open to instructions for users to validate custom network details."
-  },
   "unsendableAsset": {
     "message": "Отправка токенов NFT (ERC-721) сейчас не поддерживается",
     "description": "This is an error message we show the user if they attempt to send an NFT asset type, for which currently don't support sending"
@@ -12678,9 +12409,6 @@
   },
   "update": {
     "message": "Обновить"
-  },
-  "updateEthereumChainConfirmationDescription": {
-    "message": "Этот сайт запрашивает обновление URL вашей сети по умолчанию. Вы можете редактировать настройки по умолчанию и информацию о сети в любое время."
   },
   "updateInformation": {
     "message": "Мы сделали ваш кошелек безопаснее и удобнее и добавили несколько новых функций. Обновите сейчас, чтобы оставаться под защитой и использовать наши последние улучшения."
@@ -12821,16 +12549,19 @@
     "message": "Посетить сайт"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Подтвердить"
+    "message": "Продолжить"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "Хотите сообщить свой идентификатор MetaMask и версию приложения в наш Центр поддержки? Возможно, это поможет нам лучше решить вашу проблему, хотя это не гарантируется."
+    "message": "Продолжая, вы соглашаетесь передать ID пользователя и версию приложения в наш Центр поддержки. Это поможет нам эффективнее решить вашу проблему."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Не сообщать"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Сохранить мой выбор"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Передать сведения об устройстве в службу поддержки"
+    "message": "Поделитесь ID пользователя со службой поддержки"
   },
   "visitWebSite": {
     "message": "Посетите наш веб-сайт"
@@ -12859,9 +12590,6 @@
   },
   "walletReadyLoseSrpFromReminder": {
     "message": "Эта секретная фраза восстановления может помочь вам восстановить доступ, если вы когда-нибудь забудете свой пароль или потеряете доступ к своим данным для входа."
-  },
-  "wantToAddThisNetwork": {
-    "message": "Хотите добавить эту сеть?"
   },
   "wantsToAddThisAsset": {
     "message": "Это позволяет добавить следующий актив в ваш кошелек."
@@ -12964,9 +12692,6 @@
   },
   "yourBalance": {
     "message": "Ваш баланс"
-  },
-  "yourNFTmayBeAtRisk": {
-    "message": "Ваш NFT могут быть в опасности"
   },
   "yourWalletIsReady": {
     "message": "Ваш кошелек готов"

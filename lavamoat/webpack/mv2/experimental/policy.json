@@ -112,7 +112,17 @@
         "TextEncoder": true
       }
     },
+    "@metamask/eth-sig-util>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
     "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
       }
@@ -167,6 +177,35 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
+    "@metamask/assets-controller>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/assets-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/assets-controller>@ethereumjs/util>@noble/curves": true,
+        "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/assets-controllers>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/assets-controllers>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/assets-controllers>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/eth-sig-util>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": true,
+        "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>@ethereumjs/util": {
       "globals": {
         "Buffer.alloc": true,
@@ -183,6 +222,23 @@
         "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography": true,
         "webpack>events": true,
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
+      }
+    },
+    "@metamask/keyring-controller>@ethereumjs/util": {
+      "packages": {
+        "@metamask/keyring-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": true,
+        "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
     "eth-lattice-keyring>@ethereumjs/util": {
@@ -209,7 +265,7 @@
       },
       "packages": {
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "ethers>@ethersproject/hash": true,
@@ -221,7 +277,7 @@
     },
     "ethers>@ethersproject/abstract-provider": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
         "ethers>@ethersproject/properties": true
@@ -235,7 +291,7 @@
     },
     "ethers>@ethersproject/address": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
         "ethers>@ethersproject/logger": true,
@@ -257,7 +313,7 @@
         "ethers>@ethersproject/properties": true
       }
     },
-    "@ethersproject/bignumber": {
+    "ethers>@ethersproject/bignumber": {
       "packages": {
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
@@ -271,7 +327,7 @@
     },
     "ethers>@ethersproject/constants": {
       "packages": {
-        "@ethersproject/bignumber": true
+        "ethers>@ethersproject/bignumber": true
       }
     },
     "@ethersproject/contracts": {
@@ -283,7 +339,7 @@
         "ethers>@ethersproject/abstract-provider": true,
         "ethers>@ethersproject/abstract-signer": true,
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
         "ethers>@ethersproject/properties": true,
@@ -294,7 +350,7 @@
       "packages": {
         "ethers>@ethersproject/address": true,
         "ethers>@ethersproject/base64": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
         "ethers>@ethersproject/logger": true,
@@ -305,7 +361,7 @@
     "@ethersproject/hdnode": {
       "packages": {
         "ethers>@ethersproject/basex": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true,
         "ethers>@ethersproject/pbkdf2": true,
@@ -376,7 +432,7 @@
         "ethers>@ethersproject/address": true,
         "ethers>@ethersproject/base64": true,
         "ethers>@ethersproject/basex": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "ethers>@ethersproject/hash": true,
@@ -421,7 +477,7 @@
     },
     "ethers>@ethersproject/solidity": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
         "ethers>@ethersproject/logger": true,
@@ -439,7 +495,7 @@
     "@ethersproject/transactions": {
       "packages": {
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "ethers>@ethersproject/keccak256": true,
@@ -451,7 +507,7 @@
     },
     "ethers>@ethersproject/units": {
       "packages": {
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "ethers>@ethersproject/logger": true
       }
     },
@@ -858,6 +914,15 @@
         "@metamask/controller-utils": true
       }
     },
+    "@metamask/ai-controllers": {
+      "globals": {
+        "fetch": true
+      },
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/superstruct": true
+      }
+    },
     "@metamask/analytics-controller": {
       "packages": {
         "@metamask/base-controller": true,
@@ -899,7 +964,7 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/assets-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/providers": true,
         "@metamask/assets-controllers": true,
@@ -908,7 +973,7 @@
         "@metamask/client-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/error-utils": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/phishing-controller": true,
         "@metamask/polling-controller": true,
         "@metamask/snaps-utils": true,
@@ -921,7 +986,6 @@
     },
     "@metamask/assets-controllers": {
       "globals": {
-        "AbortController": true,
         "URL": true,
         "URLSearchParams": true,
         "clearInterval": true,
@@ -939,18 +1003,17 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/assets-controllers>@ethereumjs/util": true,
         "ethers>@ethersproject/address": true,
         "@ethersproject/contracts": true,
         "@ethersproject/providers": true,
         "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/contract-metadata": true,
         "@metamask/controller-utils": true,
         "@metamask/core-backend": true,
         "@metamask/keyring-api": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/metamask-eth-abis": true,
         "@metamask/phishing-controller": true,
         "@metamask/polling-controller": true,
@@ -958,10 +1021,8 @@
         "@metamask/snaps-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@tanstack/react-query>@tanstack/query-core": true,
         "async-mutex": true,
         "ethereumjs-util>bn.js": true,
-        "@metamask/controller-utils>lodash-es": true,
         "@metamask/assets-controllers>multiformats": true,
         "@metamask/assets-controllers>reselect": true,
         "@metamask/assets-controllers>single-call-balance-checker-abi": true,
@@ -1033,7 +1094,7 @@
       },
       "packages": {
         "ethers>@ethersproject/address": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "ethers>@ethersproject/constants": true,
         "@ethersproject/contracts": true,
         "@ethersproject/providers": true,
@@ -1052,10 +1113,38 @@
         "@metamask/bridge-controller>uuid": true
       }
     },
+    "@metamask/bridge-status-controller>@metamask/bridge-controller": {
+      "globals": {
+        "Buffer.from": true,
+        "URLSearchParams": true,
+        "console.warn": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "ethers>@ethersproject/address": true,
+        "ethers>@ethersproject/constants": true,
+        "@ethersproject/contracts": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/controller-utils": true,
+        "@metamask/keyring-api": true,
+        "@metamask/metamask-eth-abis": true,
+        "@metamask/multichain-network-controller": true,
+        "@metamask/superstruct": true,
+        "@metamask/utils": true,
+        "@metamask/bridge-status-controller>bignumber.js": true,
+        "buffer": true,
+        "@metamask/controller-utils>lodash-es": true
+      }
+    },
     "@metamask/bridge-status-controller": {
       "globals": {
         "URLSearchParams": true,
         "clearInterval": true,
+        "clearTimeout": true,
         "console.error": true,
         "console.warn": true,
         "fetch": true,
@@ -1068,13 +1157,16 @@
         ]
       },
       "packages": {
-        "@metamask/bridge-controller": true,
+        "@ethersproject/providers": true,
+        "@metamask/bridge-status-controller>@metamask/bridge-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
+        "@metamask/money-account-utils": true,
         "@metamask/polling-controller": true,
         "@metamask/superstruct": true,
         "@metamask/transaction-controller": true,
+        "@metamask/transaction-pay-controller": true,
         "@metamask/utils": true,
         "@metamask/bridge-status-controller>bignumber.js": true,
         "@metamask/bridge-status-controller>uuid": true
@@ -1115,8 +1207,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -1124,30 +1216,10 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
         "@metamask/permission-controller": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@metamask/controller-utils>lodash-es": true
-      }
-    },
-    "@metamask/multichain-api-middleware>@metamask/chain-agnostic-permission": {
-      "globals": {
-        "console.error": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/multichain-api-middleware>@metamask/api-specs": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/multichain-api-middleware>@metamask/controller-utils": true,
-        "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "lodash": true
+        "@metamask/controller-utils>lodash-es": true
       }
     },
     "@metamask/chomp-api-service": {
@@ -1157,15 +1229,17 @@
       },
       "meta": {
         "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/chomp-api-service>@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
         "@metamask/base-data-service": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/chomp-api-service>@metamask/controller-utils": true,
+        "@metamask/controller-utils": true,
         "@metamask/superstruct": true,
+        "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "cockatiel": true
       }
@@ -1271,55 +1345,10 @@
         "@metamask/controller-utils>lodash-es": true
       }
     },
-    "@metamask/chomp-api-service>@metamask/controller-utils": {
-      "globals": {
-        "Buffer.from": true,
-        "console.error": true,
-        "fetch": true,
-        "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/controller-utils>@metamask/ethjs-unit": true,
-        "@metamask/utils": true,
-        "ethereumjs-util>bn.js": true,
-        "buffer": true,
-        "eth-ens-namehash": true,
-        "eslint>fast-deep-equal": true,
-        "lodash": true
-      }
-    },
-    "@metamask/multichain-api-middleware>@metamask/controller-utils": {
-      "globals": {
-        "Buffer.from": true,
-        "console.error": true,
-        "fetch": true,
-        "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/controller-utils>@metamask/ethjs-unit": true,
-        "@metamask/utils": true,
-        "ethereumjs-util>bn.js": true,
-        "buffer": true,
-        "eth-ens-namehash": true,
-        "eslint>fast-deep-equal": true,
-        "lodash": true
-      }
-    },
     "@metamask/core-backend": {
       "globals": {
         "AbortController": true,
+        "AggregateError": true,
         "URL": true,
         "WebSocket": true,
         "clearTimeout": true,
@@ -1328,14 +1357,15 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@tanstack/react-query>@tanstack/query-core": true,
@@ -1400,7 +1430,7 @@
         "@metamask/design-system-react>@floating-ui/react-dom>@floating-ui/dom": true,
         "@metamask/design-system-react>@floating-ui/react-dom": true,
         "@metamask/design-system-shared": true,
-        "@metamask/jazzicon": true,
+        "@metamask/design-system-react>@metamask/jazzicon": true,
         "@metamask/design-system-react>@radix-ui/react-slot": true,
         "@metamask/design-system-react>blo": true,
         "react": true,
@@ -1456,18 +1486,6 @@
         "@metamask/utils>@metamask/error-utils>pony-cause": true
       }
     },
-    "@metamask/eth-token-tracker>@metamask/eth-block-tracker": {
-      "globals": {
-        "clearTimeout": true,
-        "console.error": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "@metamask/safe-event-emitter": true,
-        "@metamask/utils": true,
-        "@metamask/controller-utils>@metamask/eth-query>json-rpc-random-id": true
-      }
-    },
     "@metamask/network-controller>@metamask/eth-block-tracker": {
       "globals": {
         "clearTimeout": true,
@@ -1495,9 +1513,9 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/eth-hd-keyring>ethereum-cryptography' reexports from '@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/eth-hd-keyring>ethereum-cryptography' reexports from '@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -1546,8 +1564,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -1667,18 +1685,20 @@
       "meta": {
         "webpack-optimization": [
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
+          "Dependency 'ethereum-cryptography' reexports from 'ethereum-cryptography>@noble/curves' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/util": true,
         "@metamask/abi-utils": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@noble/ciphers": true,
+        "ethereum-cryptography>@noble/curves": true,
         "buffer": true,
         "ethereum-cryptography": true
       }
@@ -1752,22 +1772,6 @@
         "@metamask/eth-snap-keyring>uuid": true
       }
     },
-    "@metamask/eth-token-tracker": {
-      "globals": {
-        "console.warn": true
-      },
-      "packages": {
-        "@babel/runtime": true,
-        "@ethersproject/bignumber": true,
-        "@ethersproject/contracts": true,
-        "@ethersproject/providers": true,
-        "@metamask/eth-token-tracker>@metamask/eth-block-tracker": true,
-        "@metamask/safe-event-emitter": true,
-        "ethereumjs-util>bn.js": true,
-        "@metamask/eth-token-tracker>deep-equal": true,
-        "human-standard-token-abi": true
-      }
-    },
     "@metamask/eth-trezor-keyring": {
       "globals": {
         "Buffer.from": true,
@@ -1775,8 +1779,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -1899,14 +1903,14 @@
         "@metamask/controller-utils": true
       }
     },
-    "@metamask/jazzicon": {
+    "@metamask/design-system-react>@metamask/jazzicon": {
       "globals": {
         "document.createElement": true,
         "document.createElementNS": true
       },
       "packages": {
-        "@metamask/jazzicon>color": true,
-        "@metamask/jazzicon>mersenne-twister": true
+        "@metamask/design-system-react>@metamask/jazzicon>color": true,
+        "@metamask/design-system-react>@metamask/jazzicon>mersenne-twister": true
       }
     },
     "@metamask/json-rpc-engine": {
@@ -1991,29 +1995,6 @@
         "@metamask/providers>readable-stream": true
       }
     },
-    "@metamask/profile-sync-controller>@metamask/key-tree": {
-      "globals": {
-        "crypto.subtle": true,
-        "ed25519": true,
-        "ed25519Bip32": true,
-        "secp256k1": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/scure-bip39": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@noble/curves": true,
-        "@noble/hashes": true,
-        "@scure/base": true
-      }
-    },
     "@metamask/snaps-sdk>@metamask/key-tree": {
       "packages": {
         "@metamask/utils>@metamask/byte-utils": true,
@@ -2045,17 +2026,18 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/keyring-controller>@ethereumjs/util": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/eth-hd-keyring": true,
         "@metamask/eth-sig-util": true,
         "@metamask/keyring-controller>@metamask/eth-simple-keyring": true,
+        "@metamask/keyring-sdk": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "async-mutex": true,
@@ -2074,7 +2056,7 @@
       "packages": {
         "@metamask/keyring-api": true,
         "@metamask/keyring-internal-api": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/keyring-utils": true
       }
     },
@@ -2105,12 +2087,12 @@
         "@metamask/keyring-sdk>uuid": true
       }
     },
-    "@metamask/keyring-snap-client": {
+    "@metamask/assets-controller>@metamask/keyring-snap-client": {
       "packages": {
         "@metamask/keyring-api": true,
         "@metamask/keyring-utils": true,
         "@metamask/superstruct": true,
-        "@metamask/keyring-snap-client>uuid": true
+        "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": true
       }
     },
     "@metamask/eth-snap-keyring>@metamask/keyring-snap-sdk": {
@@ -2186,7 +2168,7 @@
         "buffer": true,
         "@metamask/mobile-wallet-protocol-core>centrifuge": true,
         "core-js-pure": true,
-        "@metamask/mobile-wallet-protocol-core>eventemitter3": true,
+        "prool>eventemitter3": true,
         "@metamask/mobile-wallet-protocol-core>uuid": true
       }
     },
@@ -2259,6 +2241,18 @@
         "@metamask/utils": true
       }
     },
+    "@metamask/money-account-lifecycle-controller": {
+      "globals": {
+        "setTimeout": true
+      },
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/chomp-api-service": true,
+        "@metamask/keyring-controller": true,
+        "@metamask/subscription-controller": true,
+        "eslint>fast-deep-equal": true
+      }
+    },
     "@metamask/money-account-upgrade-controller": {
       "globals": {
         "crypto.getRandomValues": true
@@ -2270,14 +2264,16 @@
         ]
       },
       "packages": {
+        "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/delegation-core": true,
         "@metamask/money-account-upgrade-controller>@metamask/delegation-deployments": true,
         "@metamask/keyring-controller": true,
-        "@metamask/money-account-upgrade-controller>@metamask/money-account-utils": true,
+        "@metamask/money-account-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true
+        "@metamask/utils": true,
+        "@noble/hashes": true
       }
     },
     "@metamask/money-account-utils": {
@@ -2296,19 +2292,6 @@
         "@metamask/utils": true
       }
     },
-    "@metamask/money-account-upgrade-controller>@metamask/money-account-utils": {
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true
-      }
-    },
     "@metamask/multichain-account-service": {
       "globals": {
         "clearTimeout": true,
@@ -2319,8 +2302,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -2330,7 +2313,7 @@
         "@metamask/eth-snap-keyring": true,
         "@metamask/keyring-api": true,
         "@metamask/keyring-controller": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/snaps-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
@@ -2343,17 +2326,17 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
         "@metamask/multichain-api-middleware>@metamask/api-specs": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/multichain-api-middleware>@metamask/chain-agnostic-permission": true,
-        "@metamask/multichain-api-middleware>@metamask/controller-utils": true,
+        "@metamask/chain-agnostic-permission": true,
+        "@metamask/controller-utils": true,
         "@metamask/eth-json-rpc-filters": true,
-        "@metamask/multichain-api-middleware>@metamask/json-rpc-engine": true,
+        "@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/safe-event-emitter": true,
@@ -2389,7 +2372,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/keyring-api": true,
-        "@metamask/keyring-snap-client": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client": true,
         "@metamask/snaps-utils": true
       }
     },
@@ -2429,10 +2412,10 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -2573,14 +2556,21 @@
         "@metamask/base-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/json-rpc-engine": true,
-        "@metamask/messenger": true,
         "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "deep-freeze-strict": true,
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
-        "nanoid": true
+        "@metamask/permission-controller>nanoid": true
+      }
+    },
+    "@metamask/snaps-rpc-methods>@metamask/permission-controller": {
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/messenger": true,
+        "eslint>fast-deep-equal": true,
+        "@metamask/snaps-rpc-methods>@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -2598,6 +2588,7 @@
     "@metamask/perps-controller": {
       "globals": {
         "AbortController": true,
+        "AggregateError": true,
         "Intl.NumberFormat": true,
         "URLSearchParams": true,
         "clearInterval": true,
@@ -2609,8 +2600,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -2630,8 +2621,8 @@
     "@metamask/transaction-pay-middleware>@metamask/perps-controller": {
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -2668,7 +2659,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "fast-json-stable-stringify": true,
-        "uuid": true
+        "@metamask/polling-controller>uuid": true
       }
     },
     "@metamask/post-message-stream": {
@@ -2678,6 +2669,7 @@
         "addEventListener": true,
         "browser": true,
         "chrome": true,
+        "console.error": true,
         "location.origin": true,
         "postMessage": true,
         "removeEventListener": true
@@ -2698,6 +2690,11 @@
         "URL": true,
         "console.error": true
       },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import."
+        ]
+      },
       "packages": {
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
@@ -2707,6 +2704,7 @@
         "@metamask/superstruct": true,
         "@metamask/utils": true,
         "async-mutex": true,
+        "cockatiel": true,
         "@metamask/profile-metrics-controller>uuid": true
       }
     },
@@ -2730,8 +2728,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
@@ -2740,7 +2738,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/utils>@metamask/error-utils": true,
-        "@metamask/profile-sync-controller>@metamask/key-tree": true,
+        "@metamask/snaps-sdk>@metamask/key-tree": true,
         "@metamask/keyring-controller": true,
         "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
@@ -2788,6 +2786,16 @@
         "@metamask/ramps-controller>bignumber.js": true,
         "cockatiel": true,
         "eslint>fast-deep-equal": true
+      }
+    },
+    "@metamask/transaction-pay-controller>@metamask/ramps-controller": {
+      "globals": {
+        "URL": true
+      },
+      "packages": {
+        "@metamask/base-data-service": true,
+        "@metamask/controller-utils": true,
+        "@metamask/superstruct": true
       }
     },
     "@metamask/rate-limit-controller": {
@@ -2879,10 +2887,12 @@
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/snaps-utils>@metamask/cryptography": true,
+        "@metamask/superstruct": true,
         "@metamask/seedless-onboarding-controller>@metamask/toprf-secure-backup": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@noble/curves": true,
+        "@noble/hashes": true,
         "async-mutex": true
       }
     },
@@ -2894,6 +2904,7 @@
     },
     "@metamask/sentinel-api-service": {
       "globals": {
+        "AbortSignal.timeout": true,
         "URLSearchParams": true,
         "fetch": true
       },
@@ -3013,9 +3024,9 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/snaps-sdk' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/snaps-sdk' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -3063,16 +3074,16 @@
     "@metamask/snaps-rpc-methods": {
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import.",
           "Dependency '@metamask/snaps-utils' reexports from '@metamask/snaps-sdk' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/snaps-sdk>@metamask/key-tree": true,
-        "@metamask/permission-controller": true,
+        "@metamask/snaps-rpc-methods>@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-sdk": true,
         "@metamask/snaps-utils": true,
@@ -3135,6 +3146,7 @@
         "@scure/base": true,
         "chalk": true,
         "cron-parser": true,
+        "@metamask/snaps-utils>entities": true,
         "fast-json-stable-stringify": true,
         "@metamask/snaps-utils>fast-xml-parser": true,
         "luxon": true,
@@ -3153,8 +3165,10 @@
     "@metamask/subscription-controller": {
       "globals": {
         "URL": true,
+        "clearTimeout": true,
         "crypto.getRandomValues": true,
-        "fetch": true
+        "fetch": true,
+        "setTimeout": true
       },
       "meta": {
         "webpack-optimization": [
@@ -3215,9 +3229,9 @@
       },
       "packages": {
         "@ethereumjs/tx>@ethereumjs/common": true,
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
         "@ethersproject/contracts": true,
         "ethers>@ethersproject/wallet": true,
@@ -3226,7 +3240,7 @@
         "@metamask/controller-utils": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/metamask-eth-abis": true,
-        "@metamask/network-controller": true,
+        "@metamask/transaction-controller>@metamask/network-controller": true,
         "@metamask/transaction-controller>@metamask/nonce-tracker": true,
         "@metamask/rpc-errors": true,
         "@metamask/sentinel-api-service": true,
@@ -3264,7 +3278,7 @@
         "@metamask/keyring-controller": true,
         "@metamask/metamask-eth-abis": true,
         "@metamask/network-controller": true,
-        "@metamask/ramps-controller": true,
+        "@metamask/transaction-pay-controller>@metamask/ramps-controller": true,
         "@metamask/sentinel-api-service": true,
         "@metamask/transaction-controller": true,
         "@metamask/utils": true,
@@ -3321,11 +3335,13 @@
         "@metamask/approval-controller": true,
         "@metamask/base-controller": true,
         "@metamask/browser-passworder": true,
+        "@metamask/chain-agnostic-permission": true,
         "@metamask/claims-controller": true,
         "@metamask/client-controller": true,
         "@metamask/config-registry-controller": true,
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
+        "@metamask/core-backend": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
         "@metamask/keyring-controller": true,
@@ -3339,6 +3355,7 @@
         "@metamask/seedless-onboarding-controller": true,
         "@metamask/selected-network-controller": true,
         "@metamask/shield-controller": true,
+        "@metamask/signature-controller": true,
         "@metamask/storage-service": true,
         "@metamask/subscription-controller": true,
         "@metamask/transaction-controller": true,
@@ -3569,6 +3586,29 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "ethereum-cryptography>@noble/curves": {
+      "globals": {
+        "TextEncoder": true
+      },
+      "packages": {
+        "@noble/hashes": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3628,6 +3668,30 @@
     "@noble/hashes": {
       "globals": {
         "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
         "TextEncoder": true,
         "crypto": true
       }
@@ -3700,10 +3764,20 @@
         "@open-rpc/schema-utils-js>@json-schema-tools/dereferencer": true,
         "@open-rpc/schema-utils-js>@json-schema-tools/meta-schema": true,
         "@open-rpc/schema-utils-js>@json-schema-tools/reference-resolver": true,
-        "@open-rpc/meta-schema": true,
+        "@open-rpc/schema-utils-js>@open-rpc/spec-types": true,
+        "@open-rpc/schema-utils-js>@open-rpc/specification-extension-spec": true,
         "eslint>ajv": true,
         "@metamask/rpc-errors>fast-safe-stringify": true,
-        "@open-rpc/schema-utils-js>is-url": true
+        "@open-rpc/schema-utils-js>is-url": true,
+        "@open-rpc/test-coverage>isomorphic-fetch": true
+      }
+    },
+    "@open-rpc/schema-utils-js>@open-rpc/spec-types": {
+      "globals": {
+        "spec": true
+      },
+      "packages": {
+        "@open-rpc/schema-utils-js>@open-rpc/spec-types>@open-rpc/spec": true
       }
     },
     "@popperjs/core": {
@@ -4465,12 +4539,6 @@
         "buffer": true
       }
     },
-    "string.prototype.matchall>es-abstract>array-buffer-byte-length": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "string.prototype.matchall>es-abstract>is-array-buffer": true
-      }
-    },
     "crypto-browserify>public-encrypt>parse-asn1>asn1.js": {
       "packages": {
         "ethereumjs-util>bn.js": true,
@@ -4606,11 +4674,6 @@
     "ethereumjs-util>bn.js": {
       "globals": {
         "Buffer": true
-      }
-    },
-    "bowser": {
-      "globals": {
-        "define": true
       }
     },
     "@toruslabs/eccrypto>elliptic>brorand": {
@@ -4871,7 +4934,7 @@
         "browserify>string_decoder": true
       }
     },
-    "@metamask/jazzicon>color>clone": {
+    "@metamask/design-system-react>@metamask/jazzicon>color>clone": {
       "globals": {
         "Buffer": true
       },
@@ -4904,21 +4967,21 @@
         "jest-canvas-mock>moo-color>color-name": true
       }
     },
-    "@metamask/jazzicon>color>color-convert": {
+    "@metamask/design-system-react>@metamask/jazzicon>color>color-convert": {
       "packages": {
-        "@metamask/jazzicon>color>color-convert>color-name": true
+        "@metamask/design-system-react>@metamask/jazzicon>color>color-convert>color-name": true
       }
     },
-    "@metamask/jazzicon>color>color-string": {
+    "@metamask/design-system-react>@metamask/jazzicon>color>color-string": {
       "packages": {
         "jest-canvas-mock>moo-color>color-name": true
       }
     },
-    "@metamask/jazzicon>color": {
+    "@metamask/design-system-react>@metamask/jazzicon>color": {
       "packages": {
-        "@metamask/jazzicon>color>clone": true,
-        "@metamask/jazzicon>color>color-convert": true,
-        "@metamask/jazzicon>color>color-string": true
+        "@metamask/design-system-react>@metamask/jazzicon>color>clone": true,
+        "@metamask/design-system-react>@metamask/jazzicon>color>color-convert": true,
+        "@metamask/design-system-react>@metamask/jazzicon>color>color-string": true
       }
     },
     "@metamask/snaps-controllers>concat-stream": {
@@ -5016,7 +5079,7 @@
         "pageYOffset": true
       },
       "packages": {
-        "storybook>recast>tiny-invariant": true
+        "@hello-pangea/dnd>css-box-model>tiny-invariant": true
       }
     },
     "currency-formatter": {
@@ -5037,28 +5100,6 @@
       "packages": {
         "mocha>ms": true,
         "process": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal": {
-      "packages": {
-        "string.prototype.matchall>es-abstract>array-buffer-byte-length": true,
-        "string.prototype.matchall>call-bind": true,
-        "@metamask/eth-token-tracker>deep-equal>es-get-iterator": true,
-        "string.prototype.matchall>get-intrinsic": true,
-        "browserify>util>is-arguments": true,
-        "string.prototype.matchall>es-abstract>is-array-buffer": true,
-        "@metamask/eth-token-tracker>deep-equal>is-date-object": true,
-        "string.prototype.matchall>es-abstract>is-regex": true,
-        "string.prototype.matchall>es-abstract>is-shared-array-buffer": true,
-        "@lavamoat/webpack>json-stable-stringify>isarray": true,
-        "@ngraveio/bc-ur>assert>object-is": true,
-        "@lavamoat/webpack>json-stable-stringify>object-keys": true,
-        "gulp>vinyl-fs>object.assign": true,
-        "string.prototype.matchall>regexp.prototype.flags": true,
-        "string.prototype.matchall>side-channel": true,
-        "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive": true,
-        "@metamask/eth-token-tracker>deep-equal>which-collection": true,
-        "browserify>util>which-typed-array": true
       }
     },
     "string.prototype.matchall>define-properties>define-data-property": {
@@ -5094,7 +5135,7 @@
     },
     "dompurify": {
       "globals": {
-        "console.warn": true
+        "console": true
       }
     },
     "eslint-plugin-react>es-iterator-helpers>has-proto>dunder-proto": {
@@ -5120,23 +5161,6 @@
         "duplexify>inherits": true,
         "@toruslabs/eccrypto>elliptic>minimalistic-assert": true,
         "@toruslabs/eccrypto>elliptic>minimalistic-crypto-utils": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>es-get-iterator": {
-      "globals": {
-        "process": true
-      },
-      "packages": {
-        "string.prototype.matchall>call-bind": true,
-        "string.prototype.matchall>get-intrinsic": true,
-        "string.prototype.matchall>has-symbols": true,
-        "browserify>util>is-arguments": true,
-        "@metamask/eth-token-tracker>deep-equal>es-get-iterator>is-map": true,
-        "string.prototype.matchall>es-abstract>is-set": true,
-        "eslint-plugin-react>array-includes>is-string": true,
-        "@lavamoat/webpack>json-stable-stringify>isarray": true,
-        "process": true,
-        "string.prototype.matchall>es-abstract>stop-iteration-iterator": true
       }
     },
     "eth-ens-namehash": {
@@ -5350,7 +5374,7 @@
         "ethers>@ethersproject/address": true,
         "ethers>@ethersproject/base64": true,
         "ethers>@ethersproject/basex": true,
-        "@ethersproject/bignumber": true,
+        "ethers>@ethersproject/bignumber": true,
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/constants": true,
         "@ethersproject/contracts": true,
@@ -5430,12 +5454,17 @@
     },
     "@metamask/snaps-utils>fast-xml-parser": {
       "globals": {
+        "Buffer": true,
+        "TextDecoder": true,
         "exports.isExist": true
       },
       "packages": {
         "@metamask/snaps-utils>fast-xml-parser>@nodable/entities": true,
+        "buffer": true,
+        "@metamask/snaps-utils>fast-xml-parser>is-unsafe": true,
         "@metamask/snaps-utils>fast-xml-parser>path-expression-matcher": true,
-        "@metamask/snaps-utils>fast-xml-parser>strnum": true
+        "@metamask/snaps-utils>fast-xml-parser>strnum": true,
+        "@metamask/snaps-utils>fast-xml-parser>xml-naming": true
       }
     },
     "@metamask/notification-services-controller>firebase": {
@@ -5672,11 +5701,20 @@
         "Iterator": true
       }
     },
-    "string.prototype.matchall>internal-slot": {
-      "packages": {
-        "string.prototype.matchall>es-errors": true,
-        "eslint-plugin-react>hasown": true,
-        "string.prototype.matchall>side-channel": true
+    "interestfor": {
+      "globals": {
+        "Element": true,
+        "Event": true,
+        "HTMLButtonElement.prototype.hasOwnProperty": true,
+        "InterestEvent": "write",
+        "addEventListener": true,
+        "clearTimeout": true,
+        "console.log": true,
+        "document": true,
+        "getComputedStyle": true,
+        "interestForPolyfillInstalled": "write",
+        "interestForUsePolyfillAlways": true,
+        "setTimeout": true
       }
     },
     "browserify>util>is-arguments": {
@@ -5685,33 +5723,9 @@
         "jsdom>form-data>es-set-tostringtag>has-tostringtag": true
       }
     },
-    "string.prototype.matchall>es-abstract>is-array-buffer": {
-      "packages": {
-        "string.prototype.matchall>call-bind": true,
-        "string.prototype.matchall>call-bound": true,
-        "string.prototype.matchall>get-intrinsic": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive>is-bigint": {
-      "packages": {
-        "string.prototype.matchall>es-abstract>unbox-primitive>has-bigints": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive>is-boolean-object": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "jsdom>form-data>es-set-tostringtag>has-tostringtag": true
-      }
-    },
     "string.prototype.matchall>es-abstract>is-callable": {
       "globals": {
         "document": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>is-date-object": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "jsdom>form-data>es-set-tostringtag>has-tostringtag": true
       }
     },
     "browserify>util>is-generator-function": {
@@ -5729,12 +5743,6 @@
         "string.prototype.matchall>define-properties": true
       }
     },
-    "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive>is-number-object": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "jsdom>form-data>es-set-tostringtag>has-tostringtag": true
-      }
-    },
     "string.prototype.matchall>es-abstract>is-regex": {
       "packages": {
         "string.prototype.matchall>call-bound": true,
@@ -5743,33 +5751,9 @@
         "eslint-plugin-react>hasown": true
       }
     },
-    "string.prototype.matchall>es-abstract>is-shared-array-buffer": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true
-      }
-    },
-    "eslint-plugin-react>array-includes>is-string": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "jsdom>form-data>es-set-tostringtag>has-tostringtag": true
-      }
-    },
-    "string.prototype.matchall>es-abstract>es-to-primitive>is-symbol": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "string.prototype.matchall>has-symbols": true,
-        "string.prototype.matchall>es-abstract>safe-regex-test": true
-      }
-    },
     "browserify>util>is-typed-array": {
       "packages": {
         "browserify>util>which-typed-array": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>which-collection>is-weakset": {
-      "packages": {
-        "string.prototype.matchall>call-bound": true,
-        "string.prototype.matchall>get-intrinsic": true
       }
     },
     "@open-rpc/test-coverage>isomorphic-fetch": {
@@ -5830,8 +5814,8 @@
       }
     },
     "@metamask/message-manager>jsonschema": {
-      "packages": {
-        "browserify>url": true
+      "globals": {
+        "URL": true
       }
     },
     "ethereumjs-util>ethereum-cryptography>keccak": {
@@ -6099,6 +6083,11 @@
         "crypto.getRandomValues": true
       }
     },
+    "@metamask/permission-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
     "eth-lattice-keyring>gridplus-sdk>cbor>nofilter": {
       "globals": {
         "TextDecoder": true
@@ -6128,9 +6117,7 @@
     },
     "gulp>vinyl-fs>object.assign": {
       "packages": {
-        "string.prototype.matchall>call-bind": true,
         "string.prototype.matchall>call-bound": true,
-        "string.prototype.matchall>define-properties": true,
         "string.prototype.matchall>es-object-atoms": true,
         "string.prototype.matchall>has-symbols": true,
         "@lavamoat/webpack>json-stable-stringify>object-keys": true
@@ -6830,16 +6817,6 @@
         "mockttp>@httptoolkit/subscriptions-transport-ws>symbol-observable": true
       }
     },
-    "string.prototype.matchall>regexp.prototype.flags": {
-      "packages": {
-        "string.prototype.matchall>call-bind": true,
-        "string.prototype.matchall>define-properties": true,
-        "string.prototype.matchall>es-errors": true,
-        "string.prototype.matchall>es-abstract>get-proto": true,
-        "string.prototype.matchall>gopd": true,
-        "string.prototype.matchall>set-function-name": true
-      }
-    },
     "react-markdown>remark-parse": {
       "packages": {
         "react-markdown>remark-parse>mdast-util-from-markdown": true
@@ -7004,6 +6981,14 @@
         "string.prototype.matchall>es-abstract>is-regex": true
       }
     },
+    "@metamask/eth-json-rpc-middleware>safe-stable-stringify": {
+      "globals": {
+        "process": true
+      },
+      "packages": {
+        "process": true
+      }
+    },
     "remote-redux-devtools>socketcluster-client>sc-channel": {
       "packages": {
         "remote-redux-devtools>socketcluster-client>component-emitter": true
@@ -7063,14 +7048,6 @@
         "string.prototype.matchall>es-errors": true,
         "string.prototype.matchall>get-intrinsic": true,
         "string.prototype.matchall>gopd": true,
-        "eslint-plugin-react>es-iterator-helpers>has-property-descriptors": true
-      }
-    },
-    "string.prototype.matchall>set-function-name": {
-      "packages": {
-        "string.prototype.matchall>define-properties>define-data-property": true,
-        "string.prototype.matchall>es-errors": true,
-        "string.prototype.matchall>set-function-name>functions-have-names": true,
         "eslint-plugin-react>es-iterator-helpers>has-property-descriptors": true
       }
     },
@@ -7145,15 +7122,6 @@
         "remote-redux-devtools>socketcluster-client>uuid": true
       }
     },
-    "string.prototype.matchall>es-abstract>stop-iteration-iterator": {
-      "globals": {
-        "StopIteration": true
-      },
-      "packages": {
-        "string.prototype.matchall>es-errors": true,
-        "string.prototype.matchall>internal-slot": true
-      }
-    },
     "stream-browserify": {
       "packages": {
         "webpack>events": true,
@@ -7222,6 +7190,11 @@
     "eth-method-registry>@metamask/ethjs-query>@metamask/ethjs-format>strip-hex-prefix": {
       "packages": {
         "eth-method-registry>@metamask/ethjs-query>@metamask/ethjs-format>is-hex-prefixed": true
+      }
+    },
+    "@metamask/snaps-utils>fast-xml-parser>strnum": {
+      "packages": {
+        "@metamask/snaps-utils>fast-xml-parser>strnum>anynum": true
       }
     },
     "react-markdown>style-to-object": {
@@ -7477,7 +7450,7 @@
         "crypto": true
       }
     },
-    "@metamask/keyring-snap-client>uuid": {
+    "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": {
       "globals": {
         "crypto": true
       }
@@ -7509,6 +7482,12 @@
       }
     },
     "@metamask/perps-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/polling-controller>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true
@@ -7638,23 +7617,6 @@
         "XMLHttpRequest": true,
         "console.warn": true,
         "setTimeout": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive": {
-      "packages": {
-        "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive>is-bigint": true,
-        "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive>is-boolean-object": true,
-        "@metamask/eth-token-tracker>deep-equal>which-boxed-primitive>is-number-object": true,
-        "eslint-plugin-react>array-includes>is-string": true,
-        "string.prototype.matchall>es-abstract>es-to-primitive>is-symbol": true
-      }
-    },
-    "@metamask/eth-token-tracker>deep-equal>which-collection": {
-      "packages": {
-        "@metamask/eth-token-tracker>deep-equal>es-get-iterator>is-map": true,
-        "string.prototype.matchall>es-abstract>is-set": true,
-        "@metamask/eth-token-tracker>deep-equal>which-collection>is-weakmap": true,
-        "@metamask/eth-token-tracker>deep-equal>which-collection>is-weakset": true
       }
     },
     "browserify>util>which-typed-array": {

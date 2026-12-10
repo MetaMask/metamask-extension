@@ -6,7 +6,11 @@ import {
   PublishBatchHookRequest,
   PublishBatchHookTransaction,
 } from '@metamask/transaction-controller';
-import { TransactionPayPublishHook } from '@metamask/transaction-pay-controller';
+import {
+  TransactionPayPublishHook,
+  TransactionPayStrategy,
+} from '@metamask/transaction-pay-controller';
+import type { Hex } from '@metamask/utils';
 import {
   createCacheKey,
   ResultType,
@@ -22,7 +26,12 @@ import {
 } from '.';
 
 jest.mock('@metamask/transaction-controller');
-jest.mock('@metamask/transaction-pay-controller');
+jest.mock('@metamask/transaction-pay-controller', () => ({
+  TransactionPayPublishHook: jest.fn(),
+  TransactionPayStrategy: {
+    None: 'none',
+  },
+}));
 jest.mock('../../smart-transaction/smart-transactions');
 jest.mock('../sentinel-api');
 jest.mock('./delegation-7702-publish');
@@ -685,6 +694,88 @@ describe('Transaction Controller Hooks', () => {
 
       expect(delegation7702HookFn).not.toHaveBeenCalled();
       expect(result).toBeDefined();
+    });
+
+    it('throws and skips Delegation7702PublishHook when a payment token is selected without a quote', async () => {
+      const delegation7702HookFn: jest.MockedFn<PublishHook> = jest.fn();
+      jest.mocked(Delegation7702PublishHook).mockImplementation(
+        () =>
+          ({
+            getHook: () => delegation7702HookFn,
+          }) as unknown as Delegation7702PublishHook,
+      );
+
+      const messenger = buildMockMessenger();
+      (messenger.call as jest.Mock).mockImplementation((action: string) => {
+        if (action === 'TransactionPayController:getState') {
+          return {
+            transactionData: {
+              [mockTransactionMeta.id]: {
+                paymentToken: { assetId: 'eip155:1/erc20:0x1' },
+                quotes: [],
+              },
+            },
+          };
+        }
+        if (action === 'KeyringController:getKeyringForAccount') {
+          return { type: 'HD Key Tree' };
+        }
+        return undefined;
+      });
+
+      const request = buildMockRequest({ messenger });
+      const { publish } = getTransactionControllerHooks(request);
+
+      await expect(
+        publish?.({
+          ...mockTransactionMeta,
+          isExternalSign: true,
+        } as TransactionMeta),
+      ).rejects.toThrow(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
+      );
+      expect(delegation7702HookFn).not.toHaveBeenCalled();
+    });
+
+    it('allows Delegation7702PublishHook when a dummy no-op quote is present', async () => {
+      const delegation7702HookFn: jest.MockedFn<PublishHook> = jest
+        .fn()
+        .mockResolvedValue({ transactionHash: '0xdirectHash' });
+      jest.mocked(Delegation7702PublishHook).mockImplementation(
+        () =>
+          ({
+            getHook: () => delegation7702HookFn,
+          }) as unknown as Delegation7702PublishHook,
+      );
+
+      const messenger = buildMockMessenger();
+      (messenger.call as jest.Mock).mockImplementation((action: string) => {
+        if (action === 'TransactionPayController:getState') {
+          return {
+            transactionData: {
+              [mockTransactionMeta.id]: {
+                paymentToken: { assetId: 'eip155:1/erc20:0x1' },
+                quotes: [{ strategy: TransactionPayStrategy.None }],
+              },
+            },
+          };
+        }
+        if (action === 'KeyringController:getKeyringForAccount') {
+          return { type: 'HD Key Tree' };
+        }
+        return undefined;
+      });
+
+      const request = buildMockRequest({ messenger });
+      const { publish } = getTransactionControllerHooks(request);
+
+      const result = await publish?.({
+        ...mockTransactionMeta,
+        isExternalSign: true,
+      } as TransactionMeta);
+
+      expect(delegation7702HookFn).toHaveBeenCalledTimes(1);
+      expect(result).toStrictEqual({ transactionHash: '0xdirectHash' });
     });
   });
 

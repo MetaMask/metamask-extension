@@ -16,7 +16,6 @@ import configureStore from '../../store/store';
 import mockState from '../../../test/data/mock-state.json';
 import {
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -123,6 +122,7 @@ describe('MoneyEarnPage', () => {
     mockUseMoneyAddDepositToken.mockReturnValue({
       handleAddToken: mockHandleAddToken,
       initiateDeposit: mockInitiateDeposit,
+      isDepositDisabled: false,
       isDepositLoading: false,
     });
   });
@@ -163,7 +163,6 @@ describe('MoneyEarnPage', () => {
     expect(mockUseMoneyAddDepositToken).toHaveBeenCalledWith({
       screenName: MoneyScreenName.MoneyPotentialEarnings,
       tokenRowComponentName: MoneyComponentName.PotentialEarningsTokenRow,
-      ftueEntryPoint: MoneyFtueEntryPoint.MoneyPotentialEarnings,
     });
     expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
       screenName: MoneyScreenName.MoneyPotentialEarnings,
@@ -225,6 +224,22 @@ describe('MoneyEarnPage', () => {
     expect(convertButton).toBeDisabled();
     fireEvent.click(convertButton);
     expect(mockHandleAddToken).not.toHaveBeenCalled();
+  });
+
+  it('disables the token rows and Convert your crypto when the Money Account is read-only', () => {
+    mockUseMoneyAddDepositToken.mockReturnValue({
+      handleAddToken: mockHandleAddToken,
+      initiateDeposit: mockInitiateDeposit,
+      isDepositDisabled: true,
+      isDepositLoading: false,
+    });
+
+    renderWithLocalization(<MoneyEarnPage />);
+
+    expect(screen.getByTestId('money-earn-convert-cta')).toBeDisabled();
+    screen
+      .getAllByTestId('money-potential-earnings-token-add')
+      .forEach((button) => expect(button).toBeDisabled());
   });
 
   it('tracks the projected earnings tooltip from the view header', async () => {
