@@ -31483,7 +31483,7 @@ SOFTWARE.
 ******************************
 
 protobufjs
-7.6.5 <https://github.com/protobufjs/protobuf.js>
+7.6.6 <https://github.com/protobufjs/protobuf.js>
 This license applies to all parts of protobuf.js except those files
 either explicitly including or referencing a different license or
 located in a directory containing a different LICENSE file.
