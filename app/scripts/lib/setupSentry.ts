@@ -673,8 +673,11 @@ function markSessionForDroppedError(report: SentryReport): void {
  * @returns The tagged report, or null when sampled out.
  */
 export function sampleErrorReport(report: SentryReport): SentryReport | null {
+  // Sentry orders `exception.values` cause-first, so the outermost error,
+  // which titles the Sentry issue, is last.
+  const exceptions = report.exception?.values;
   const rate = getErrorSampleRate(
-    report.exception?.values?.[0]?.value ?? report.message,
+    exceptions?.[exceptions.length - 1]?.value ?? report.message,
   );
   if (Math.random() >= rate) {
     markSessionForDroppedError(report);

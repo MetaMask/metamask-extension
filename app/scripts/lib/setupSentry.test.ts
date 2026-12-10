@@ -487,6 +487,19 @@ describe('Setup Sentry', () => {
       });
     });
 
+    it('matches an override against the outermost error of a chain', async () => {
+      await setRates({
+        errorSampleRate: 0.5,
+        errorSampleRates: { outer: 0.05 },
+      });
+      jest.spyOn(Math, 'random').mockReturnValue(0.06);
+      const chained: TestReport = {
+        exception: { values: [{ value: 'inner cause' }, { value: 'outer' }] },
+      };
+
+      expect(sampleErrorReport(chained)).toBeNull();
+    });
+
     it('lets an override above the base rate keep more than the base', async () => {
       await setRates({
         errorSampleRate: 0.1,
