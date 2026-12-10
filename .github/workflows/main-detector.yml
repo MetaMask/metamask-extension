@@ -97,7 +97,8 @@ jobs:
 
   runtime:
     needs: [build, source]
-    runs-on: ubuntu-latest
+    # Playwright 1.59 installs browser dependencies for Ubuntu 24.04, not 26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
