@@ -148,6 +148,7 @@
       },
       "packages": {
         "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@ethereumjs/tx>ethereum-cryptography>@noble/curves": true,
         "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": true,
         "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true,
         "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography": true,
@@ -425,7 +426,15 @@
         "@ethersproject/providers>bech32": true
       }
     },
+    "@ethersproject/wallet>@ethersproject/random": {
+      "globals": {
+        "crypto": true
+      }
+    },
     "ethers>@ethersproject/random": {
+      "globals": {
+        "crypto.getRandomValues": true
+      },
       "packages": {
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/logger": true
@@ -574,6 +583,7 @@
         "Notification.maxActions": true,
         "Notification.permission": true,
         "Notification.requestPermission": true,
+        "PushManager": true,
         "PushSubscription.prototype.hasOwnProperty": true,
         "ServiceWorkerRegistration": true,
         "URL": true,
@@ -675,6 +685,7 @@
       "globals": {
         "Element.prototype": true,
         "__REDUX_DEVTOOLS_EXTENSION_COMPOSE__": true,
+        "addEventListener": true,
         "cancelAnimationFrame": true,
         "clearTimeout": true,
         "console": true,
@@ -682,6 +693,7 @@
         "getComputedStyle": true,
         "pageXOffset": true,
         "pageYOffset": true,
+        "removeEventListener": true,
         "requestAnimationFrame": true,
         "scrollBy": true,
         "setTimeout": true
@@ -776,14 +788,22 @@
     },
     "@lavamoat/lavadome-react": {
       "globals": {
-        "Document.prototype": true,
-        "DocumentFragment.prototype": true,
-        "Element.prototype": true,
-        "Event.prototype": true,
-        "EventTarget.prototype": true,
-        "NavigateEvent.prototype": true,
-        "NavigationDestination.prototype": true,
-        "Node.prototype": true,
+        "Array": true,
+        "Clipboard": true,
+        "Document": true,
+        "DocumentFragment": true,
+        "Element": true,
+        "Event": true,
+        "EventTarget": true,
+        "Function": true,
+        "JSON": true,
+        "NavigateEvent": true,
+        "NavigationDestination": true,
+        "Node": true,
+        "Number": true,
+        "Object": true,
+        "String": true,
+        "Weakmap": true,
         "console.warn": true,
         "document": true,
         "navigation": true
@@ -814,22 +834,22 @@
     "@ledgerhq/device-management-kit": {
       "globals": {
         "AbortController": true,
-        "Blob": true,
-        "FormData": true,
-        "ReadableStream": true,
+        "Blob": false,
+        "FormData": false,
+        "ReadableStream": false,
         "TextEncoder": true,
-        "URL.createObjectURL": true,
-        "URLSearchParams": true,
+        "URL.createObjectURL": false,
+        "URLSearchParams": false,
         "clearTimeout": true,
         "console.debug": true,
         "console.error": true,
         "console.info": true,
         "console.log": true,
         "console.warn": true,
-        "document.createElement": true,
-        "fetch.bind": true,
+        "document": false,
+        "fetch": false,
         "setTimeout": true,
-        "vi.fn": true
+        "vi.fn": false
       },
       "meta": {
         "webpack-optimization": [
@@ -878,7 +898,7 @@
         "AbortController": true,
         "DOMException": true,
         "clearTimeout": true,
-        "event": true,
+        "event": false,
         "navigator.hid": true,
         "setTimeout": true
       },
@@ -1285,6 +1305,7 @@
         "@metamask/keyring-api": true,
         "@metamask/metamask-eth-abis": true,
         "@metamask/multichain-network-controller": true,
+        "@metamask/bridge-controller>@metamask/multichain-network-controller": true,
         "@metamask/polling-controller": true,
         "@metamask/superstruct": true,
         "@metamask/utils": true,
@@ -1713,6 +1734,11 @@
         "@metamask/eth-hd-keyring>ethereum-cryptography>@scure/bip32": true,
         "buffer": true,
         "@metamask/eth-hd-keyring>ethereum-cryptography": true
+      }
+    },
+    "@metamask/keyring-controller>@metamask/eth-hd-keyring": {
+      "packages": {
+        "@ethereumjs/tx>ethereum-cryptography>@scure/bip32": true
       }
     },
     "@metamask/eth-json-rpc-filters": {
@@ -2204,6 +2230,22 @@
         "bitcoin-address-validation": true
       }
     },
+    "@metamask/multichain-network-controller>@metamask/keyring-api": {
+      "packages": {
+        "@metamask/keyring-utils": true,
+        "@metamask/superstruct": true,
+        "@metamask/utils": true,
+        "bitcoin-address-validation": true
+      }
+    },
+    "@metamask/bridge-controller>@metamask/multichain-network-controller>@metamask/keyring-api": {
+      "packages": {
+        "@metamask/keyring-utils": true,
+        "@metamask/superstruct": true,
+        "@metamask/utils": true,
+        "bitcoin-address-validation": true
+      }
+    },
     "@metamask/keyring-controller": {
       "globals": {
         "console.error": true
@@ -2542,10 +2584,21 @@
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/keyring-api": true,
+        "@metamask/multichain-network-controller>@metamask/keyring-api": true,
         "@metamask/network-controller": true,
         "@metamask/superstruct": true,
         "@metamask/utils": true,
         "@metamask/controller-utils>lodash-es": true
+      }
+    },
+    "@metamask/bridge-controller>@metamask/multichain-network-controller": {
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/bridge-controller>@metamask/multichain-network-controller>@metamask/keyring-api": true,
+        "@metamask/network-controller": true,
+        "@metamask/superstruct": true,
+        "@metamask/utils": true,
+        "lodash": true
       }
     },
     "@metamask/multichain-transactions-controller": {
@@ -2589,8 +2642,8 @@
       "globals": {
         "Intl.NumberFormat": true,
         "URL": true,
-        "btoa.bind": true,
-        "fetch.bind": true,
+        "btoa": true,
+        "fetch": true,
         "setTimeout": true
       },
       "meta": {
@@ -3973,6 +4026,7 @@
         "Element": true,
         "HTMLElement": true,
         "ShadowRoot": true,
+        "devicePixelRatio": true,
         "document": true,
         "navigator.userAgent": true,
         "navigator.userAgentData": true
@@ -4038,48 +4092,51 @@
         "URL": true,
         "URLSearchParams": true,
         "console": true,
-        "document.defaultView": true
+        "document.defaultView": true,
+        "history": true
       }
     },
     "@rive-app/react-canvas>@rive-app/canvas": {
       "globals": {
-        "AudioContext": true,
+        "AudioContext": false,
         "Blob": true,
-        "DOMMatrix": true,
-        "FinalizationRegistry": true,
+        "DOMMatrix": false,
+        "FinalizationRegistry": false,
         "Float32Array": true,
         "Float64Array": true,
         "HTMLCanvasElement": true,
         "Image": true,
-        "Iterator": true,
-        "MouseEvent": true,
+        "Iterator": false,
+        "MouseEvent": false,
         "Path2D": true,
         "Request": true,
-        "ResizeObserver": true,
+        "ResizeObserver": false,
         "TextDecoder": true,
         "URL.createObjectURL": true,
         "URL.revokeObjectURL": true,
         "WebAssembly": true,
-        "XMLHttpRequest": true,
+        "XMLHttpRequest": false,
         "cancelAnimationFrame": true,
         "clearInterval": true,
         "clearTimeout": true,
         "console": true,
-        "crypto": true,
-        "define": true,
+        "crypto": false,
+        "define": false,
         "devicePixelRatio": true,
-        "document": true,
-        "fetch": true,
-        "h": "write",
-        "importScripts": true,
-        "location.href": true,
-        "navigator": true,
+        "document": false,
+        "document.createElement": true,
+        "fetch": false,
+        "h": false,
+        "importScripts": false,
+        "location": false,
+        "navigator": false,
+        "navigator.userAgent": true,
         "performance.now": true,
-        "prompt": true,
-        "readline": true,
+        "prompt": false,
+        "readline": false,
         "requestAnimationFrame": true,
         "setTimeout": true,
-        "webkitAudioContext": true
+        "webkitAudioContext": false
       }
     },
     "@rive-app/react-canvas": {
@@ -4155,14 +4212,14 @@
     "@segment/analytics-node": {
       "globals": {
         "AbortController": true,
-        "EdgeRuntime": true,
+        "EdgeRuntime": false,
         "URL": true,
-        "WebSocketPair": true,
-        "WorkerGlobalScope": true,
+        "WebSocketPair": false,
+        "WorkerGlobalScope": false,
         "clearTimeout": true,
         "console.warn": true,
         "fetch": true,
-        "importScripts": true,
+        "importScripts": false,
         "process": true,
         "setTimeout": true
       },
@@ -4344,6 +4401,25 @@
         "process": true
       }
     },
+    "@sentry/utils": {
+      "globals": {
+        "PerformanceObserver": true,
+        "addEventListener": true,
+        "chrome.app": true,
+        "chrome.runtime": true,
+        "crypto": true,
+        "devicePixelRatio": true,
+        "location": false,
+        "location.href": true,
+        "navigator.language": true,
+        "navigator.userAgent": true,
+        "navigator.userAgentData": true,
+        "onunhandledrejection": true,
+        "performance.now": true,
+        "performance.timeOrigin": true,
+        "top": true
+      }
+    },
     "@metamask/controller-utils>@signinwithethereum/siwe-parser": {
       "packages": {
         "@noble/hashes": true,
@@ -4416,15 +4492,39 @@
         "btoa": true
       }
     },
+    "@metamask/assets-controllers>@tanstack/query-core": {
+      "globals": {
+        "addEventListener": false,
+        "document": false
+      }
+    },
+    "@metamask/react-data-query>@metamask/base-data-service>@tanstack/query-core": {
+      "globals": {
+        "addEventListener": false,
+        "document": false
+      }
+    },
+    "@metamask/core-backend>@tanstack/query-core": {
+      "globals": {
+        "addEventListener": false,
+        "document": false
+      }
+    },
+    "@metamask/react-data-query>@tanstack/query-core": {
+      "globals": {
+        "addEventListener": false,
+        "document": false
+      }
+    },
     "@tanstack/react-query>@tanstack/query-core": {
       "globals": {
         "AbortController": true,
-        "addEventListener": true,
+        "addEventListener": false,
         "clearInterval": true,
         "clearTimeout": true,
         "console.error": true,
         "console.warn": true,
-        "document.visibilityState": true,
+        "document": false,
         "removeEventListener": true,
         "setInterval": true,
         "setTimeout": true
@@ -4686,6 +4786,8 @@
         "@zxing/library>ts-custom-error": true
       }
     },
+    "^ background; v popup": {
+    },
     "openai>abort-controller": {
       "globals": {
         "AbortController": true
@@ -4770,6 +4872,9 @@
         "Blob": true,
         "FormData": true,
         "ReadableStream": true,
+        "Request": true,
+        "Response": true,
+        "TextEncoder": true,
         "URL": true,
         "URLSearchParams": true,
         "WorkerGlobalScope": true,
@@ -4782,6 +4887,7 @@
         "importScripts": true,
         "location.href": true,
         "navigator": true,
+        "postMessage": true,
         "process": true,
         "queueMicrotask": true,
         "setImmediate": true,
@@ -4979,6 +5085,7 @@
     },
     "buffer": {
       "globals": {
+        "SharedArrayBuffer": true,
         "console": true
       },
       "packages": {
@@ -5009,6 +5116,11 @@
       "packages": {
         "base64-js": true,
         "buffer>ieee754": true
+      }
+    },
+    "eth-lattice-keyring>gridplus-sdk>buffer": {
+      "globals": {
+        "SharedArrayBuffer": true
       }
     },
     "@ensdomains/content-hash>multihashes>buffer": {
@@ -5090,25 +5202,26 @@
     },
     "@metamask/mobile-wallet-protocol-core>centrifuge": {
       "globals": {
-        "AbortController": true,
-        "Event": true,
-        "EventSource": true,
-        "EventTarget": true,
-        "MessageEvent": true,
-        "ReadableStream": true,
-        "SockJS": true,
-        "SuppressedError": true,
+        "AbortController": false,
+        "Event": false,
+        "EventSource": false,
+        "EventTarget": false,
+        "MessageEvent": false,
+        "ReadableStream": false,
+        "SockJS": false,
+        "SuppressedError": false,
         "TextDecoder": true,
         "TextEncoder": true,
-        "URL": true,
+        "URL": false,
         "WebSocket": true,
-        "WebTransport": true,
+        "WebTransport": false,
         "addEventListener": true,
         "clearTimeout": true,
-        "console": true,
-        "document": true,
-        "fetch": true,
-        "localStorage": true,
+        "console": false,
+        "console.warn": true,
+        "document": false,
+        "fetch": false,
+        "localStorage": false,
         "setTimeout": true
       }
     },
@@ -5744,10 +5857,12 @@
     "string.prototype.matchall>get-intrinsic": {
       "globals": {
         "AggregateError": true,
+        "Atomics": true,
         "FinalizationRegistry": true,
         "Float16Array": true,
         "Float32Array": true,
         "Float64Array": true,
+        "SharedArrayBuffer": true,
         "WeakRef": true
       },
       "packages": {
@@ -5948,14 +6063,14 @@
         "Element": true,
         "Event": true,
         "HTMLButtonElement.prototype.hasOwnProperty": true,
-        "InterestEvent": "write",
+        "InterestEvent": false,
         "addEventListener": true,
         "clearTimeout": true,
         "console.log": true,
         "document": true,
         "getComputedStyle": true,
-        "interestForPolyfillInstalled": "write",
-        "interestForUsePolyfillAlways": true,
+        "interestForPolyfillInstalled": false,
+        "interestForUsePolyfillAlways": false,
         "setTimeout": true
       }
     },
@@ -6008,8 +6123,8 @@
     },
     "@ledgerhq/device-management-kit>isomorphic-ws": {
       "globals": {
-        "MozWebSocket": true,
-        "WebSocket": true
+        "MozWebSocket": false,
+        "WebSocket": false
       }
     },
     "viem>isows": {
@@ -6144,7 +6259,10 @@
     },
     "lodash": {
       "globals": {
-        "define": true
+        "_": true,
+        "clearTimeout": true,
+        "define": true,
+        "setTimeout": true
       }
     },
     "@metamask/controller-utils>lodash-es": {
@@ -6334,6 +6452,14 @@
     "@metamask/permission-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
+      }
+    },
+    "node-fetch": {
+      "globals": {
+        "Headers": true,
+        "Request": true,
+        "Response": true,
+        "fetch": true
       }
     },
     "eth-lattice-keyring>gridplus-sdk>cbor>nofilter": {
@@ -6582,6 +6708,7 @@
     },
     "react-dom": {
       "globals": {
+        "HTMLIFrameElement": true,
         "MSApp": true,
         "__REACT_DEVTOOLS_GLOBAL_HOOK__": true,
         "addEventListener": true,
@@ -6589,7 +6716,7 @@
         "clipboardData": true,
         "console.error": true,
         "document": true,
-        "event": true,
+        "event": false,
         "queueMicrotask": true,
         "removeEventListener": true,
         "reportError": true,
@@ -6700,7 +6827,7 @@
         "addEventListener": true,
         "confirm": true,
         "document": true,
-        "history.scrollRestoration": true,
+        "history": true,
         "location.href": true,
         "removeEventListener": true,
         "scrollTo": true,
@@ -6771,10 +6898,12 @@
     },
     "react-toggle-button": {
       "globals": {
+        "cancelAnimationFrame": true,
         "clearTimeout": true,
         "console.warn": true,
         "define": true,
         "performance": true,
+        "requestAnimationFrame": true,
         "setTimeout": true
       },
       "packages": {
@@ -7067,8 +7196,8 @@
     },
     "@ledgerhq/device-management-kit>reflect-metadata": {
       "globals": {
-        "crypto": true,
-        "msCrypto": true
+        "crypto": false,
+        "msCrypto": false
       }
     },
     "react-markdown>remark-parse": {
@@ -7259,6 +7388,7 @@
     "react-dom>scheduler": {
       "globals": {
         "MessageChannel": true,
+        "SharedArrayBuffer": true,
         "clearTimeout": true,
         "console.error": true,
         "navigator": true,
@@ -7523,7 +7653,8 @@
     },
     "@trezor/connect-web>@trezor/connect-common>@trezor/env-utils>ua-parser-js": {
       "globals": {
-        "define": true
+        "define": true,
+        "navigator.userAgentData": true
       }
     },
     "@ensdomains/content-hash>cids>uint8arrays": {
@@ -7556,6 +7687,7 @@
     "@metamask/keyring-controller>ulid": {
       "globals": {
         "console.error": true,
+        "crypto": true,
         "require": true
       }
     },
@@ -7615,6 +7747,13 @@
         "tslib": true
       }
     },
+    "@tanstack/react-query>use-sync-external-store": {
+      "globals": {
+        "__REACT_DEVTOOLS_GLOBAL_HOOK__": false,
+        "document": false,
+        "document.createElement": true
+      }
+    },
     "react-redux>use-sync-external-store": {
       "globals": {
         "document": true
@@ -7632,6 +7771,7 @@
     },
     "browserify>util": {
       "globals": {
+        "SharedArrayBuffer": true,
         "console.error": true,
         "console.log": true,
         "console.trace": true,
@@ -7896,11 +8036,13 @@
       "globals": {
         "AbortController": true,
         "Blob": true,
+        "DOMException": true,
         "FileReader": true,
         "FormData": true,
         "URLSearchParams.prototype.isPrototypeOf": true,
         "XMLHttpRequest": true,
         "console.warn": true,
+        "fetch": true,
         "setTimeout": true
       }
     },
@@ -7927,8 +8069,8 @@
       "globals": {
         "File": true,
         "URL": true,
-        "__zod_globalConfig": true,
-        "__zod_globalRegistry": true,
+        "__zod_globalConfig": "write",
+        "__zod_globalRegistry": "write",
         "atob": true,
         "btoa": true,
         "navigator": true
