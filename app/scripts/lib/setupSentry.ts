@@ -668,7 +668,9 @@ function markSessionForDroppedError(report: SentryReport): void {
 }
 
 /**
- * Samples errors at the remote `errorSampleRate`, tagging kept ones.
+ * Samples errors at the rate `getErrorSampleRate` returns for the outermost
+ * exception message, so an `errorSampleRates` entry beats `errorSampleRate`.
+ * Kept errors carry the applied rate in the `error.sample_rate` tag.
  * @param report - The rewritten error event.
  * @returns The tagged report, or null when sampled out.
  */
