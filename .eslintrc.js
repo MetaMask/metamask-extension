@@ -33,11 +33,6 @@ module.exports = defineConfig([
     'test/e2e/send-eth-with-private-key-test/**/*',
     // snapshots
     '**/__snapshots__/**/*',
-    // TEMPORARY: Storybook stories and their helper directories are dead code
-    // awaiting deletion in follow-up PRs, and their Storybook-specific lint
-    // config is gone. Removed by the final cleanup PR.
-    '**/*.stories.*',
-    '**/stories/**',
   ]),
   {
     languageOptions: {
@@ -150,12 +145,6 @@ module.exports = defineConfig([
    */
   {
     files: ['**/*.{cts,mts,ts,tsx}'],
-    ignores: [
-      // Stories currently excluded from tsconfig due to type errors.
-      // Ignore TypeScript lint rules for these until types are fixed.
-      '**/*.stories.tsx',
-      '**/*.stories.ts',
-    ],
     languageOptions: {
       parserOptions: {
         // https://github.com/typescript-eslint/typescript-eslint/issues/251#issuecomment-463943250
@@ -518,15 +507,11 @@ module.exports = defineConfig([
    * Tailwind CSS
    *
    * Applies the full tailwindcss rule set to all UI source that renders
-   * Tailwind classes. Tests, stories and mocks are excluded.
+   * Tailwind classes. Tests and mocks are excluded.
    */
   {
     files: ['ui/**/*.{js,jsx,ts,tsx}'],
-    ignores: [
-      '**/*.test.{js,jsx,ts,tsx}',
-      '**/*.stories.{js,jsx,ts,tsx}',
-      '**/__mocks__/**/*',
-    ],
+    ignores: ['**/*.test.{js,jsx,ts,tsx}', '**/__mocks__/**/*'],
     plugins: {
       tailwindcss: tailwindCssPlugin,
     },
