@@ -44,7 +44,9 @@ import {
 import {
   priceV1ExchangeRates,
   priceV3Spot,
+  suggestedGasFees,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../../mock-response-data/api-responses';
 
 /** Accountant `getRate()`. A zero rate makes share math divide by zero. */
@@ -185,10 +187,9 @@ async function mockGasApis(server: Mockttp): Promise<void> {
     }));
 
   for (const chainIdDecimal of [1, MONAD_CHAIN_ID_DECIMAL]) {
-    await server
-      .forGet(`${GAS_API_BASE_URL}/networks/${chainIdDecimal}/suggestedGasFees`)
-      .always()
-      .thenCallback(() => ({ statusCode: 200, json: SUGGESTED_GAS_FEES }));
+    await suggestedGasFees.mock(server, SUGGESTED_GAS_FEES, {
+      chainId: chainIdDecimal,
+    });
   }
 }
 
@@ -660,16 +661,10 @@ async function mockDepositSettlement(
     sendBundle: false,
   };
 
-  await server
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        '1': mainnetSentinelNetwork,
-        [String(MONAD_CHAIN_ID_DECIMAL)]: monadSentinelNetwork,
-      },
-    }));
+  await txSentinelNetworks.mockRaw(server, {
+    '1': mainnetSentinelNetwork,
+    [String(MONAD_CHAIN_ID_DECIMAL)]: monadSentinelNetwork,
+  });
 
   // Per-chain flags (relay support, signers) are read from each network's
   // own `/network` endpoint.

@@ -17,10 +17,12 @@ import { enLocale as messages } from '../../../../../../../../test/lib/i18n-help
 import * as DappSwapContext from '../../../../../context/dapp-swap';
 import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFailed';
 import { useIsGaslessSupported } from '../../../../../hooks/gas/useIsGaslessSupported';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { EditGasFeesRow } from './edit-gas-fees-row';
 
 jest.mock('../../../../../hooks/gas/useEstimationFailed');
 jest.mock('../../../../../hooks/gas/useIsGaslessSupported');
+jest.mock('../../../../../hooks/send/useIsMaxTokenFeePending');
 jest.mock('../../../../../../../hooks/usePolling', () => jest.fn());
 
 jest.mock('../../../../simulation-details/useBalanceChanges', () => ({
@@ -38,6 +40,7 @@ jest.mock(
 
 const mockUseEstimationFailed = jest.mocked(useEstimationFailed);
 const mockUseIsGaslessSupported = jest.mocked(useIsGaslessSupported);
+const mockUseIsMaxTokenFeePending = jest.mocked(useIsMaxTokenFeePending);
 
 function render({
   chainId = CHAIN_IDS.GOERLI,
@@ -113,6 +116,10 @@ function render({
 }
 
 describe('<EditGasFeesRow />', () => {
+  beforeEach(() => {
+    mockUseIsMaxTokenFeePending.mockReturnValue(false);
+  });
+
   it('does not render added protection network fee when fiat is hidden on testnets', () => {
     const { container, queryByTestId } = render({
       chainId: CHAIN_IDS.SEPOLIA,
@@ -321,5 +328,14 @@ describe('<EditGasFeesRow />', () => {
     });
 
     expect(queryByTestId('paid-by-meta-mask')).toBeNull();
+  });
+
+  it('renders a skeleton instead of the fee while a max token amount is being adjusted', () => {
+    mockUseIsMaxTokenFeePending.mockReturnValue(true);
+
+    const { queryByTestId, queryByText } = render({ fiatFee: '$12.34' });
+
+    expect(queryByTestId('edit-gas-fee-icon')).toBeNull();
+    expect(queryByText('$12.34')).toBeNull();
   });
 });

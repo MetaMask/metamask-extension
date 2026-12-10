@@ -121,6 +121,7 @@ import {
 import { ExtensionLazyListener } from './lib/extension-lazy-listener/extension-lazy-listener';
 import { DeepLinkRouter } from './lib/deep-links/deep-link-router';
 import { getRequestSafeReload } from './lib/safe-reload';
+import { reloadOnMissingBuildFile } from './lib/reload-on-missing-build-file';
 import {
   readCriticalErrorRepairSession,
   clearCriticalErrorRepairSession,
@@ -1286,6 +1287,15 @@ async function initBackground(backup: Backup | null) {
  */
 async function initOrRestoreBackground() {
   if (process.env.SKIP_BACKGROUND_INITIALIZATION) {
+    return;
+  }
+
+  // SWC inlines the version into `build-version.ts`, and webpack emits this as a content-hashed asset.
+  const buildProbeUrl = new URL(
+    './constants/build-version.ts',
+    import.meta.url,
+  );
+  if (await reloadOnMissingBuildFile(buildProbeUrl, requestSafeReload)) {
     return;
   }
 

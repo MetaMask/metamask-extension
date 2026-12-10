@@ -83,6 +83,10 @@ jest.mock('../../store/actions', () => ({
   rejectPendingApproval: jest.fn().mockReturnValue({ type: 'test' }),
 }));
 
+jest.mock('../../hooks/useFetchedTokenBalance', () => ({
+  useFetchedTokenBalance: () => ({ balance: undefined, error: false }),
+}));
+
 const renderComponent = (tokens = []) => {
   mockNavigate.mockClear();
   mockUseLocation.mockReturnValue({

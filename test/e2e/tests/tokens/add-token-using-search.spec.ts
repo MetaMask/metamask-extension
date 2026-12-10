@@ -113,11 +113,12 @@ describe('Add existing token using search', function () {
   ): Promise<MockedEndpoint[]> {
     const supportedNetworks = {
       fullSupport: ['eip155:56'],
+      partialSupport: [],
     };
 
     return [
-      await tokenSupportedNetworks.mockRaw(mockServer, supportedNetworks),
-      await tokensSupportedNetworks.mockRaw(mockServer, supportedNetworks),
+      await tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+      await tokensSupportedNetworks.mock(mockServer, supportedNetworks),
     ];
   }
 
