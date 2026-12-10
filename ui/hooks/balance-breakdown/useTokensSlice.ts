@@ -8,8 +8,7 @@ import { useAssetsHaveLoaded } from '../../components/app/assets/hooks/useAssets
 const selectBalanceChange1d = selectBalanceChangeBySelectedAccountGroup('1d');
 
 /**
- * The Tokens slice: the same live account group total and 1-day change the
- * wallet overview shows today, scoped to the enabled networks.
+ * The same live account group total and 1-day change the wallet overview shows today.
  *
  * @returns The Tokens slice.
  */

@@ -16,9 +16,7 @@ import {
 } from '../../selectors/perps-controller';
 
 /**
- * Status of the Perps slice. Trading eligibility must not hide funds, because
- * geo-blocked users can still view and withdraw their Perps balance, so only
- * the feature flag makes the slice ineligible.
+ * Status of the Perps slice.
  *
  * @param params - The status inputs.
  * @param params.isEnabled - The Perps feature flag is on.
