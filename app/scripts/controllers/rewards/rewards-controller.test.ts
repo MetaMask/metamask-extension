@@ -6981,4 +6981,336 @@ describe('Hardware Wallet Support for Rewards', () => {
       );
     });
   });
+
+  describe('opt-in status deduplication and launch batching', () => {
+    const createAccount = (
+      address: string,
+      id: string,
+      type: InternalAccount['type'] = 'eip155:eoa',
+    ): InternalAccount => ({
+      address,
+      type,
+      id,
+      scopes:
+        type === 'eip155:eoa'
+          ? ['eip155:1']
+          : ['solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'],
+      options: {},
+      methods: ['personal_sign'],
+      metadata: {
+        name: id,
+        keyring: { type: 'HD Key Tree' },
+        importTime: 0,
+      },
+    });
+
+    it('shares one OIS batch across launch trigger, candidate lookup, and subsequent account switch when unsubscribed', async () => {
+      const group1Account = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'group-1-account',
+      );
+      const group2Account = createAccount(
+        '0x2222222222222222222222222222222222222222',
+        'group-2-account',
+      );
+
+      let selectedGroupAccounts: InternalAccount[] = [group1Account];
+      let resolveOis: (value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void = () => undefined;
+      const oisCalls: string[][] = [];
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType, payload) => {
+            if (
+              actionType ===
+              'AccountTreeController:getAccountsFromSelectedAccountGroup'
+            ) {
+              return selectedGroupAccounts;
+            }
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [group1Account, group2Account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              oisCalls.push(
+                (payload as { addresses?: string[] })?.addresses ?? [],
+              );
+              return new Promise((resolve) => {
+                resolveOis = resolve;
+              });
+            }
+            return undefined;
+          });
+
+          const launchTrigger = controller.handleAuthenticationTrigger(
+            'KeyringController unlocked',
+          );
+          const candidateLookup = controller.getCandidateSubscriptionId();
+
+          resolveOis({ ois: [false, false], sids: [null, null] });
+          const [, candidateId] = await Promise.all([
+            launchTrigger,
+            candidateLookup,
+          ]);
+
+          selectedGroupAccounts = [group2Account];
+          await controller.handleAuthenticationTrigger('Account Group changed');
+
+          expect(candidateId).toBeNull();
+          expect(oisCalls).toEqual([
+            [group1Account.address, group2Account.address],
+          ]);
+          expect(controller.state.rewardsActiveAccount?.account).toBe(
+            `eip155:1:${group2Account.address}`,
+          );
+        },
+      );
+    });
+
+    it('checks only the selected account group when a subscription is already stored', async () => {
+      const selectedAccount = createAccount(
+        '0x2222222222222222222222222222222222222222',
+        'selected-account',
+      );
+      const otherAccount = createAccount(
+        '0x3333333333333333333333333333333333333333',
+        'other-account',
+      );
+
+      await withController(
+        {
+          isDisabled: false,
+          state: {
+            rewardsSubscriptions: {
+              [MOCK_SUBSCRIPTION_ID]: MOCK_SUBSCRIPTION,
+            },
+          },
+        },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (
+              actionType ===
+              'AccountTreeController:getAccountsFromSelectedAccountGroup'
+            ) {
+              return [selectedAccount];
+            }
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [selectedAccount, otherAccount];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              return Promise.resolve({ ois: [false], sids: [null] });
+            }
+            return undefined;
+          });
+
+          await controller.handleAuthenticationTrigger('Account Group changed');
+
+          expect(mockMessengerCall).toHaveBeenCalledWith(
+            'RewardsDataService:getOptInStatus',
+            { addresses: [selectedAccount.address] },
+          );
+        },
+      );
+    });
+
+    it('shares one in-flight request across concurrent calls for the same EVM addresses regardless of case', async () => {
+      const account = createAccount(
+        '0xAbCdEf0123456789AbCdEf0123456789AbCdEf01',
+        'account-1',
+      );
+      let resolveOis: (value: {
+        ois: boolean[];
+        sids: (string | null)[];
+      }) => void = () => undefined;
+      let oisCallCount = 0;
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              oisCallCount += 1;
+              return new Promise((resolve) => {
+                resolveOis = resolve;
+              });
+            }
+            return undefined;
+          });
+
+          const first = controller.getOptInStatus({
+            addresses: [account.address],
+          });
+          const second = controller.getOptInStatus({
+            addresses: [account.address.toLowerCase()],
+          });
+
+          expect(oisCallCount).toBe(1);
+
+          resolveOis({ ois: [true], sids: ['sub_abc'] });
+          const [firstResult, secondResult] = await Promise.all([
+            first,
+            second,
+          ]);
+
+          expect(firstResult).toEqual({ ois: [true], sids: ['sub_abc'] });
+          expect(secondResult).toEqual({ ois: [true], sids: ['sub_abc'] });
+        },
+      );
+    });
+
+    it('fetches only addresses not already in flight when concurrent calls partially overlap', async () => {
+      const account1 = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'account-1',
+      );
+      const account2 = createAccount(
+        '0x2222222222222222222222222222222222222222',
+        'account-2',
+      );
+      const oisCalls: string[][] = [];
+      const resolvers: Array<
+        (value: { ois: boolean[]; sids: (string | null)[] }) => void
+      > = [];
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType, payload) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account1, account2];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              oisCalls.push(
+                (payload as { addresses?: string[] })?.addresses ?? [],
+              );
+              return new Promise((resolve) => {
+                resolvers.push(resolve);
+              });
+            }
+            return undefined;
+          });
+
+          const first = controller.getOptInStatus({
+            addresses: [account1.address],
+          });
+          const second = controller.getOptInStatus({
+            addresses: [account1.address, account2.address],
+          });
+
+          expect(oisCalls).toEqual([[account1.address], [account2.address]]);
+
+          resolvers[0]({ ois: [true], sids: ['sub_1'] });
+          resolvers[1]({ ois: [false], sids: [null] });
+
+          const [firstResult, secondResult] = await Promise.all([
+            first,
+            second,
+          ]);
+
+          expect(firstResult).toEqual({ ois: [true], sids: ['sub_1'] });
+          expect(secondResult).toEqual({
+            ois: [true, false],
+            sids: ['sub_1', null],
+          });
+        },
+      );
+    });
+
+    it('re-reads OIS and avoids overwriting state when resetState invalidates an in-flight read', async () => {
+      const account = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'account-1',
+      );
+      const resolvers: Array<
+        (value: { ois: boolean[]; sids: (string | null)[] }) => void
+      > = [];
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              return new Promise((resolve) => {
+                resolvers.push(resolve);
+              });
+            }
+            return undefined;
+          });
+
+          const pending = controller.getOptInStatus({
+            addresses: [account.address],
+          });
+
+          controller.resetState();
+
+          // Settle the invalidated first read with stale data
+          resolvers[0]({ ois: [false], sids: [null] });
+
+          // Wait for the stale retry to be issued
+          await new Promise((resolve) => setTimeout(resolve, 0));
+
+          expect(resolvers).toHaveLength(2);
+          resolvers[1]({ ois: [true], sids: ['sub_fresh'] });
+
+          const result = await pending;
+          expect(result).toEqual({ ois: [true], sids: ['sub_fresh'] });
+          expect(
+            controller.state.rewardsAccounts[`eip155:1:${account.address}`]
+              ?.hasOptedIn,
+          ).toBe(true);
+          expect(
+            controller.state.rewardsAccounts[`eip155:1:${account.address}`]
+              ?.subscriptionId,
+          ).toBe('sub_fresh');
+        },
+      );
+    });
+
+    it('retries after an in-flight OIS request fails', async () => {
+      const account = createAccount(
+        '0x1111111111111111111111111111111111111111',
+        'account-1',
+      );
+      let callCount = 0;
+
+      await withController(
+        { isDisabled: false },
+        async ({ controller, mockMessengerCall }) => {
+          mockMessengerCall.mockImplementation((actionType) => {
+            if (actionType === 'AccountsController:listMultichainAccounts') {
+              return [account];
+            }
+            if (actionType === 'RewardsDataService:getOptInStatus') {
+              callCount += 1;
+              if (callCount === 1) {
+                return Promise.reject(new Error('Network error'));
+              }
+              return Promise.resolve({ ois: [true], sids: ['sub_retry'] });
+            }
+            return undefined;
+          });
+
+          await expect(
+            controller.getOptInStatus({ addresses: [account.address] }),
+          ).rejects.toThrow('Network error');
+
+          const retryResult = await controller.getOptInStatus({
+            addresses: [account.address],
+          });
+
+          expect(callCount).toBe(2);
+          expect(retryResult).toEqual({ ois: [true], sids: ['sub_retry'] });
+        },
+      );
+    });
+  });
 });
