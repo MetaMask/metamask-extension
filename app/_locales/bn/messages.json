@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "QR কোড স্ক্যান করুন"
   },
-  "about": {
-    "message": "সম্পর্কে"
-  },
   "accessingYourCamera": {
     "message": "আপনার ক্যামেরা অ্যাক্সেস করছে..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "স্বয়ংক্রিয়-লগ আউট টাইমার (মিনিট)"
-  },
-  "average": {
-    "message": "গড়"
   },
   "back": {
     "message": "ফিরুন"

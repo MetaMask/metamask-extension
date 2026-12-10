@@ -76,7 +76,7 @@ export type FeatureFlagRegistryEntry = {
  * Remote flag values are stored in the exact format returned by the production
  * client-config API, so they can be served directly by mock-e2e.js.
  *
- * Production defaults last synced: 2026-12-01
+ * Production defaults last synced: 2026-12-08
  * Source: https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod
  */
 /* eslint-disable @typescript-eslint/naming-convention -- production API flag names */
@@ -342,9 +342,12 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   },
 
   brazeBannerHomeMinVersion: {
-    inProd: false,
+    inProd: true,
     name: 'brazeBannerHomeMinVersion',
-    productionDefault: false,
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '0.0.0',
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -1333,6 +1336,9 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
         moneyAccountDeposit: 500000,
       },
       excludeChainIdsFromInfura: ['0x8f'],
+      maxBalanceRefreshInterval: {
+        perpsWithdraw: 7000,
+      },
       payStrategies: {
         relay: {
           atomicMaxEnabled: {
@@ -2863,7 +2869,26 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   coreCEUX1492AbtestWideScreenRedesign: {
     inProd: true,
     name: 'coreCEUX1492AbtestWideScreenRedesign',
-    productionDefault: {},
+    productionDefault: {
+      versions: {
+        '13.59.0': [
+          {
+            name: 'control',
+            scope: {
+              type: 'threshold',
+              value: 1,
+            },
+          },
+          {
+            name: 'treatment',
+            scope: {
+              type: 'threshold',
+              value: 0,
+            },
+          },
+        ],
+      },
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -2934,6 +2959,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'corePlatformRpcFailoverMode',
     productionDefault: 'enabled',
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  coreUxBalanceBreakdown: {
+    inProd: true,
+    name: 'coreUxBalanceBreakdown',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.60.0',
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -4139,6 +4175,9 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'sentry',
     productionDefault: {
       persistenceWriteSampleRate: 0.0001,
+      transactionSampleRates: {
+        'Swap Quote Fetch': 0.005,
+      },
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

@@ -2,6 +2,7 @@ import {
   AccountsControllerGetSelectedAccountAction,
   AccountsControllerGetStateAction,
 } from '@metamask/accounts-controller';
+import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { ApprovalControllerActions } from '@metamask/approval-controller';
 import {
   BridgeStatusControllerActions,
@@ -72,6 +73,7 @@ export type TransactionControllerInitMessengerActions =
   | ApprovalControllerActions
   | AppStateControllerGetStateAction
   | AppStateControllerSetDefaultHomeActiveTabNameAction
+  | AssetsContractControllerGetTokenStandardAndDetailsAction
   | AuthenticationController.AuthenticationControllerGetBearerTokenAction
   | BridgeStatusControllerActions
   | DelegationControllerSignDelegationAction
@@ -158,6 +160,7 @@ export function getTransactionControllerInitMessenger(
       'ApprovalController:startFlow',
       'ApprovalController:updateRequestState',
       'AppStateController:getState',
+      'AssetsContractController:getTokenStandardAndDetails',
       'AuthenticationController:getBearerToken',
       'BridgeStatusController:getState',
       'BridgeStatusController:submitTx',

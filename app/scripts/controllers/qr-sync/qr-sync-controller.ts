@@ -153,7 +153,16 @@ export class QrSyncController extends BaseController<
   }
 
   async #createSession(): Promise<void> {
-    await this.#initialize();
+    try {
+      await this.#initialize();
+    } catch (error) {
+      // Initialization runs before the relay request, so a failure here never
+      // reaches the connection handler below. Surface it as a failed session so
+      // the UI shows the error state with a retry instead of an empty QR.
+      await this.#setError({ error });
+      log.error('QrSyncController: failed to initialize session', error);
+      return;
+    }
     this.#assertDappClientInitialized(this.#mwpDappClient);
 
     const mwpDappClient = this.#mwpDappClient;

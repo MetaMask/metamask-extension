@@ -22,6 +22,20 @@ export const SOLANA_LOCAL_NODE_HOST = '127.0.0.1';
 export const SOLANA_LOCAL_NODE_RPC_PORT = 8899;
 export const SOLANA_LOCAL_NODE_URL = `http://${SOLANA_LOCAL_NODE_HOST}:${SOLANA_LOCAL_NODE_RPC_PORT}`;
 
+/**
+ * An arbitrary account created at genesis, e.g. an SPL token mint or token
+ * account.
+ */
+export type SolanaGenesisAccount = {
+  address: string;
+  /** Base64-encoded account data. */
+  dataBase64: string;
+  executable?: boolean;
+  lamports: number;
+  /** Address of the program that owns the account. */
+  owner: string;
+};
+
 export type SolanaLocalNodeOptions = {
   faucetPort?: number;
   /**
@@ -30,6 +44,11 @@ export type SolanaLocalNodeOptions = {
    * activity history.
    */
   genesisBalances?: Record<string, number>;
+  /**
+   * Accounts with arbitrary owner and data created at genesis, such as SPL
+   * token mints and token accounts.
+   */
+  genesisAccounts?: SolanaGenesisAccount[];
   /** Accounts funded after startup with `requestAirdrop`. */
   initialBalances?: Record<string, number>;
   rpcPort?: number;
@@ -51,6 +70,8 @@ type SolanaRpcResponse<Result> = {
 };
 
 const PROCESS_OUTPUT_LIMIT = 8_000;
+
+const SYSTEM_PROGRAM_ID = '11111111111111111111111111111111';
 
 /**
  * Without an explicit `--dynamic-port-range`, `solana-test-validator` assigns
@@ -217,7 +238,17 @@ export class SolanaNode {
     );
     const genesisAccountArgs = await writeGenesisAccountFiles(
       genesisDirectory,
-      options.genesisBalances ?? {},
+      [
+        ...Object.entries(options.genesisBalances ?? {}).map(
+          ([address, lamports]): SolanaGenesisAccount => ({
+            address,
+            dataBase64: '',
+            lamports,
+            owner: SYSTEM_PROGRAM_ID,
+          }),
+        ),
+        ...(options.genesisAccounts ?? []),
+      ],
     );
 
     this.#genesisDirectory = genesisDirectory;
@@ -281,23 +312,26 @@ export class SolanaNode {
   }
 }
 
-const SYSTEM_PROGRAM_ID = '11111111111111111111111111111111';
-
 /**
  * Writes one account dump per genesis account and returns the matching
- * `--account <address> <file>` validator arguments. Accounts are owned by the
- * System Program, with no data and no executable flag.
+ * `--account <address> <file>` validator arguments.
  *
  * @param directory - Directory the dump files are written to.
- * @param balances - Lamports per address. Zero balances are skipped.
+ * @param accounts - Genesis accounts. Accounts without lamports are skipped.
  * @returns The validator arguments for the dump files.
  */
 async function writeGenesisAccountFiles(
   directory: string,
-  balances: Record<string, number>,
+  accounts: SolanaGenesisAccount[],
 ): Promise<string[]> {
   const args: string[] = [];
-  for (const [address, lamports] of Object.entries(balances)) {
+  for (const {
+    address,
+    dataBase64,
+    executable = false,
+    lamports,
+    owner,
+  } of accounts) {
     if (lamports <= 0) {
       continue;
     }
@@ -308,11 +342,11 @@ async function writeGenesisAccountFiles(
         pubkey: address,
         account: {
           lamports,
-          data: ['', 'base64'],
-          owner: SYSTEM_PROGRAM_ID,
-          executable: false,
+          data: [dataBase64, 'base64'],
+          owner,
+          executable,
           rentEpoch: 0,
-          space: 0,
+          space: Buffer.from(dataBase64, 'base64').length,
         },
       }),
     );

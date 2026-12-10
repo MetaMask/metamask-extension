@@ -3126,6 +3126,41 @@ export async function getBalancesInSingleCall(
 }
 
 /**
+ * Fetches an ERC-20 balance. The `BN` result is a hex string, or its plain
+ * fields where messages are structured cloned (Firefox).
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param userAddress - The account address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20BalanceOf(
+  tokenAddress: string,
+  userAddress: string,
+  networkClientId: string,
+): Promise<unknown> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20BalanceOf',
+    [tokenAddress, userAddress, networkClientId],
+  );
+}
+
+/**
+ * Fetches the decimals of an ERC-20 token.
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20TokenDecimals(
+  tokenAddress: string,
+  networkClientId: string,
+): Promise<string> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20TokenDecimals',
+    [tokenAddress, networkClientId],
+  );
+}
+
+/**
  * Find networkClientId for the chainId passed.
  *
  * @param chainId - chainId of the network
@@ -3245,19 +3280,6 @@ export function removeAndIgnoreNft(
       await forceUpdateMetamaskState(dispatch);
       dispatch(hideLoadingIndication());
     }
-  };
-}
-
-export function getAssets(
-  accounts: InternalAccount[],
-  options: GetAssetsOptions,
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('LegacyBackgroundApiService:getAssets', [
-      accounts,
-      options,
-    ]);
-    await forceUpdateMetamaskState(dispatch);
   };
 }
 

@@ -13,7 +13,7 @@ import { enLocale as messages } from '../../../../../../../../test/lib/i18n-help
 import { QuotedSwapTransactionData } from './quoted-transaction-data';
 
 jest.mock('../../../../../../../store/actions', () => ({
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
   decodeTransactionData: jest.fn(),
 }));
 
