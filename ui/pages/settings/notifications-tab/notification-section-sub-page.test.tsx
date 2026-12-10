@@ -6,7 +6,6 @@ import thunk from 'redux-thunk';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { getIsPerpsIncludedInBuild } from '../../../../shared/lib/environment';
-import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import {
   NOTIFICATIONS_SETTINGS_SECTION_ROUTES,
   NOTIFICATIONS_SETTINGS_WALLET_ACTIVITY_ROUTE,
