@@ -30,7 +30,7 @@
         "process": false
       },
       "packages": {
-        "process": false
+        "process": true
       }
     },
     "@metamask/keyring-controller>ulid": {
