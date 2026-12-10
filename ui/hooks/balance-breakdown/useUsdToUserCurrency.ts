@@ -6,10 +6,6 @@ import { getCurrentCurrency } from '../../ducks/metamask/metamask';
 
 const ETH_TICKER = 'ETH';
 
-/**
- * A `CurrencyRateController` entry. Only the fields used for conversion are
- * required.
- */
 export type CurrencyRateEntryLike = {
   conversionRate?: number | null;
   usdConversionRate?: number | null;
@@ -61,8 +57,7 @@ export function resolveCurrencyRateEntry(
 
 /**
  * USD → user's selected fiat rate, derived as (currency per ETH) ÷ (USD per
- * ETH). Returns `1` implicitly when the selected currency already is USD (the
- * two ETH rates match).
+ * ETH). Returns `1` implicitly when the selected currency already is USD.
  *
  * @param currencyRates - `CurrencyRateController` `currencyRates`.
  * @returns The rate, or `undefined` when rates are not available.
@@ -78,8 +73,7 @@ export function getUsdToFiatConversionRate(
 }
 
 /**
- * Creates a converter from USD-denominated balances (Money, Perps) into the
- * user's display currency.
+ * Creates a converter from USD balances into user's display currency.
  *
  * @param params - The converter inputs.
  * @param params.userCurrency - The user's display currency.
@@ -109,10 +103,6 @@ export function createUsdToUserCurrencyConverter({
   };
 }
 
-/**
- * @returns The user's display currency and a converter from USD into it,
- * using the same rate resolution as mobile.
- */
 export function useUsdToUserCurrency(): {
   userCurrency: string;
   toUserCurrency: FiatConverter;

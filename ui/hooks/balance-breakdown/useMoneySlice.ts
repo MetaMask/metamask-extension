@@ -8,7 +8,7 @@ import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
 
 /**
- * Status of the Money slice before currency conversion.
+ * Status of the Money slice.
  *
  * @param params - The status inputs.
  * @param params.hasMoneyAccount - The user has a Money account.
@@ -42,10 +42,6 @@ export function getMoneySliceStatus({
 
 /**
  * The Money slice, with mobile's status rules.
- *
- * The extension's availability gate folds the geo check into
- * `hasMoneyAccount`, so the slice is hidden for any user who should not see
- * Money. Unlike mobile, that includes a geo-blocked user who still holds funds.
  *
  * @param toUserCurrency - Converts the USD-pegged Money balance into the
  * user's currency.
