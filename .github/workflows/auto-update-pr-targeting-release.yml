@@ -5,14 +5,16 @@ on:
     branches:
       - release/*
 
-# PR-controlled Yarn scripts run here, so do not grant write or OIDC permissions.
+# This job runs PR-controlled code. Do not grant repository write or OIDC
+# permissions.
 permissions:
   contents: read
 
 jobs:
   auto-update:
     name: Auto-update
-    # Skip the dedicated writer's follow-up, not other release automation.
+    # Skip this job when the bot that commits generated files pushes to the PR.
+    # Other bots can still trigger this job.
     if: >-
       ${{
         github.event.pull_request.head.repo.id == github.event.repository.id &&
