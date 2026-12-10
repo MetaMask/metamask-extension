@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
+import log from 'loglevel';
 import { getDataCollectionForMarketing } from '../../selectors/metametrics';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
 import {
@@ -87,7 +88,7 @@ export function useMarketingOptOut({
       await onOptedOut();
       setIsOpen(false);
     } catch (turnOffError) {
-      console.error('Failed to turn off marketing consent:', turnOffError);
+      log.error('Failed to turn off marketing consent:', turnOffError);
       setError(t('notificationsSettingsBoxError'));
     } finally {
       setIsSubmitting(false);
