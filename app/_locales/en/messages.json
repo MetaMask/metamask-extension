@@ -1924,6 +1924,16 @@
   "balance": {
     "message": "Balance"
   },
+  "balanceBreakdownErrorAccessibilityLabel": {
+    "message": "Balance data unavailable"
+  },
+  "balanceBreakdownErrorDescription": {
+    "message": "There was an error fetching data for $1. Please try again later.",
+    "description": "$1 is the name of the product whose balance failed to load, such as Money, Tokens or Perps"
+  },
+  "balanceBreakdownErrorTitle": {
+    "message": "Unable to load balance"
+  },
   "balanceOutdated": {
     "message": "Balance may be outdated"
   },

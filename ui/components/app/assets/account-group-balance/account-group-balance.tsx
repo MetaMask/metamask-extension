@@ -40,6 +40,11 @@ export type AccountGroupBalanceProps = {
   balance: string;
   chainId: CaipChainId | Hex;
   /**
+   * Replaces the account group total with a total across products (the
+   * homepage balance breakdown). Formatting is unchanged.
+   */
+  totalOverride?: number;
+  /**
    * Shows the loading placeholder even when a total is available, e.g. while
    * the overview waits to confirm that a zero balance is real.
    */
@@ -52,6 +57,7 @@ export const AccountGroupBalance = ({
   handleSensitiveToggle,
   balance,
   chainId,
+  totalOverride,
   isLoading: isLoadingProp = false,
 }: AccountGroupBalanceProps) => {
   const { privacyMode, showNativeTokenAsMainBalance } =
@@ -61,10 +67,12 @@ export const AccountGroupBalance = ({
   const locale = useSelector(getIntlLocale);
 
   const {
-    total,
+    total: liveTotal,
     currency: liveTotalCurrency,
-    hasBalance,
+    hasBalance: hasLiveBalance,
   } = useAccountGroupLiveTotal();
+  const total = totalOverride ?? liveTotal;
+  const hasBalance = hasLiveBalance || totalOverride !== undefined;
   const fallbackCurrency = useSelector(getCurrentCurrency);
   const anyEnabledNetworksAreAvailable = useSelector(
     selectAnyEnabledNetworksAreAvailable,

@@ -10,6 +10,10 @@ import {
   AccountOverviewEthProps,
 } from './account-overview-eth';
 
+jest.mock('../../app/money/money-account-balance', () => ({
+  MoneyAccountBalance: () => <div data-testid="money-account-balance-card" />,
+}));
+
 jest.mock('../../../store/actions', () => {
   return {
     ...jest.requireActual('../../../store/actions'),
@@ -123,5 +127,32 @@ describe('AccountOverviewEth', () => {
     expect(queryByTestId('account-overview__asset-tab')).toBeInTheDocument();
     expect(queryByTestId('account-overview__nfts-tab')).toBeInTheDocument();
     expect(queryByTestId('account-overview__defi-tab')).not.toBeInTheDocument();
+  });
+
+  it('shows the standalone Money balance card when the balance breakdown is off', () => {
+    const { queryByTestId } = render({
+      setBasicFunctionalityModalOpen: jest.fn(),
+      onSupportLinkClick: jest.fn(),
+    });
+
+    expect(queryByTestId('money-account-balance-card')).toBeInTheDocument();
+  });
+
+  it('replaces the Money balance card with the balance breakdown when it is on', () => {
+    const { queryByTestId } = render(
+      {
+        setBasicFunctionalityModalOpen: jest.fn(),
+        onSupportLinkClick: jest.fn(),
+      },
+      {
+        remoteFeatureFlags: {
+          assetsDefiPositionsEnabled: true,
+          coreUxBalanceBreakdown: true,
+        },
+      },
+    );
+
+    expect(queryByTestId('money-account-balance-card')).not.toBeInTheDocument();
+    expect(queryByTestId('eth-overview__primary-currency')).toBeInTheDocument();
   });
 });
