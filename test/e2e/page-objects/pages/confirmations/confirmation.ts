@@ -168,16 +168,32 @@ class Confirmation {
    * @param options - Footer click options
    * @param options.button - Which footer button to click
    * @param options.waitUntil - Optional wait after click. Omitted uses a plain click.
+   * @param options.waitForStablyEnabled - Wait until the button stays enabled
+   * before clicking. The confirmation can briefly disable it while it updates
+   * the transaction after loading, for example when a max send subtracts the
+   * gas fee, and a click in that window is ignored.
    */
   async clickFooterButton({
     button,
     waitUntil,
+    waitForStablyEnabled = false,
   }: {
     button: FooterButton;
     waitUntil?: ClickWaitUntil;
+    waitForStablyEnabled?: boolean;
   }): Promise<void> {
     const locator =
       button === 'confirm' ? this.footerConfirmButton : this.footerCancelButton;
+    if (waitForStablyEnabled) {
+      await this.driver.waitUntil(
+        async () =>
+          await this.driver.isElementPresentAndVisible(
+            `${locator}:not([disabled])`,
+            1000,
+          ),
+        { timeout: 10000, interval: 500, stableFor: 2000 },
+      );
+    }
     await this.clickFooterButtonAndWait(locator, waitUntil);
   }
 

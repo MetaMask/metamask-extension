@@ -206,8 +206,10 @@ describe('EIP-2780 transfer gas', function (this: Suite) {
             recipientAddress: NEW_ADDRESS,
           });
           const transactionConfirmation = new TransactionConfirmation(driver);
+          await transactionConfirmation.checkPageIsLoaded();
           await transactionConfirmation.clickFooterButton({
             button: 'confirm',
+            waitForStablyEnabled: true,
             waitUntil: 'disappear',
           });
 
