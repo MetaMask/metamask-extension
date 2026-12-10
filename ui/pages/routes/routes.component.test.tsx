@@ -35,11 +35,7 @@ import { eagerRouteBrand, mmLazyBrand } from '../../helpers/utils/mm-lazy';
 import { contactsRoutes } from '../contacts/contacts-router';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 import { ROUTE_PAGES } from './routes.component';
-import Routes, {
-  routeConfig,
-  TokenManagementFeatureRoute,
-  PageNotFound,
-} from '.';
+import Routes, { routeConfig, TokenManagementFeatureRoute } from '.';
 
 const middlewares = [thunk];
 
@@ -259,7 +255,7 @@ describe('Routes Component', () => {
     expect(fallbackRoute).toMatchObject({
       path: '*',
       element: expect.objectContaining({
-        type: PageNotFound,
+        type: ROUTE_PAGES.PageNotFound,
       }),
     });
   });

@@ -162,11 +162,6 @@ import { NetworkHandler } from './network-handler';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 
 // Begin Lazy Routes
-const PerpsLayout = mmLazy(() => import('../perps/perps-layout.tsx'));
-export const PageNotFound = mmLazy(
-  () => import('../../components/app/page-not-found/page-not-found.tsx'),
-);
-
 const TokenManagementPage = mmLazy(
   () => import('../token-management/index.ts'),
 );
@@ -365,7 +360,9 @@ export const ROUTE_PAGES = {
     () =>
       import('../../components/multichain-accounts/permissions/permission-review-page/multichain-review-permissions-page'),
   ),
-  PageNotFound,
+  PageNotFound: mmLazy(
+    () => import('../../components/app/page-not-found/page-not-found.tsx'),
+  ),
   Home: eagerRoute(
     Home,
     'Default route; kept in the main bundle so first render does not wait on a chunk.',
@@ -391,6 +388,15 @@ export const ROUTE_PAGES = {
     'Redirect only; it renders no page.',
   ),
 } as const satisfies RoutePages;
+
+/**
+ * Layouts in `routeConfig` that load through `mmLazy`, rendered as
+ * `<ROUTE_LAYOUTS.Name />`. Add a new lazy layout here as
+ * `mmLazy(() => import('<path>'))`.
+ */
+const ROUTE_LAYOUTS = {
+  PerpsLayout: mmLazy(() => import('../perps/perps-layout.tsx')),
+} as const satisfies Record<string, MMLazyComponent>;
 
 /**
  * Overlays, modals and listeners that `Routes` mounts beside the pages. Add a
@@ -785,7 +791,7 @@ export const routeConfig = [
             element: <ROUTE_PAGES.RewardsPage />,
           },
           {
-            element: <PerpsLayout />,
+            element: <ROUTE_LAYOUTS.PerpsLayout />,
             children: [
               {
                 path: `${PERPS_MARKET_DETAIL_ROUTE}/:symbol`,
