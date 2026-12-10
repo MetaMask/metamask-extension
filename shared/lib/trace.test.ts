@@ -2,6 +2,10 @@ import * as Sentry from '@sentry/browser';
 import { SPAN_STATUS_ERROR, SPAN_STATUS_OK } from '@sentry/core';
 import { it as jestIt } from '@jest/globals';
 import {
+  expectNested,
+  type SpanWindow,
+} from '../../test/e2e/helpers/span-nesting';
+import {
   annotateTrace,
   continueTraceContext,
   endTrace,
@@ -18,10 +22,6 @@ import {
   traceBackgroundPoll,
   TraceName,
 } from './trace';
-import {
-  expectNested,
-  type SpanWindow,
-} from '../../test/e2e/helpers/span-nesting';
 
 // Canonical W3C traceparent fields (32-hex trace id, 16-hex span id, sampled).
 const TRACE_ID_MOCK = '4bf92f3577b34da6a3ce929d0e0e4736';
