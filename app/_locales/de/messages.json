@@ -4669,6 +4669,9 @@
   "honeypotTitle": {
     "message": "Honey Pot"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid-Kontostand"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Zahlen Sie jedes beliebige Token ein. Wir tauschen es um und überweisen es automatisch auf Ihr Hyperliquid-Konto – ganz ohne MetaMask-Gebühr.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5262,6 +5265,14 @@
   "marketDetails": {
     "message": "Marktdetails"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Überschriften pausieren",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Überschriften für Lebenslauf",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Diese Zusammenfassung wurde von einer Drittpartei durch KI-generiert und könnte nicht genau oder personalisiert sein. Verwenden Sie diese Informationen nicht für Trading-, Investitions-, Rechts- oder Steuerentscheidungen. Vergangene Wertentwicklung ist keine Prognose für zukünftige Ergebnisse.",
     "description": "Body of the market insights disclaimer modal"
@@ -5277,6 +5288,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Wie können wir uns verbessern?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "Noch $1 Zeichen verfügbar",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Ihre Antwort trägt zur Verbesserung unserer KI-Zusammenfassungen bei.",
@@ -5313,6 +5328,18 @@
   "marketInsightsFooterDisclaimer": {
     "message": "KI-generiert",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "Vor $1 Tag",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "Vor $1 Std.",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "Vor $1 Min.",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "gerade eben",
@@ -5507,6 +5534,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Bestätigen Sie dies über Ihr Gerät oder Ihren Passwortmanager"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "In Ihrem Passwort-Manager gespeichert."
+  },
   "mfaIntroTitle": {
     "message": "Richten Sie die 2-Stufen-Verifizierung ein"
   },
@@ -5595,6 +5625,9 @@
   },
   "mfaPickerPasskey": {
     "message": "Mit Passwort verifizieren"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Ihr Passkey konnte nicht verwendet werden. Bitte versuchen Sie es erneut oder nutzen Sie eine andere Methode."
   },
   "mfaPickerTitle": {
     "message": "Mit 2-Stufen-Verifizierung bestätigen"
@@ -6058,6 +6091,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Wie viel kann ich mit einem MetaMask Money Account verdienen?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Das tun Sie. MetaMask ist eine selbstverwaltete Lösung, daher kann MetaMask nicht auf Ihr Geld zugreifen, es sperren oder es bewegen. Dadurch unterscheiden wir uns von Banken und Krypto-Plattformen mit Verwahrungsfunktion. Kein Drittanbieter verwahrt Ihr Geld. MetaMask Money ist an Ihre primäre geheime Wiederherstellungsphrase gebunden; sichern Sie diese daher ab und bewahren Sie sie an einem sicheren Ort auf. Der Import eines Kontos mit einem privaten Schlüssel stellt Ihr MetaMask Money nicht wieder her. Bei Verlust Ihrer primären geheimen Wiederherstellungsphrase verlieren Sie jeden Zugriff auf Ihr MetaMask-Money-Guthaben."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Wer verwaltet mein Guthaben in MetaMask Money?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "An den meisten Orten! Derzeit sind wir im Vereinigten Königreich sowie in Ländern, die auf der US-Sanktionsliste stehen, nicht verfügbar."
   },
@@ -6088,6 +6127,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Was ist MetaMask Money Account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money ist an Ihre primäre geheime Wiederherstellungsphrase gebunden. Das ist die erste Phrase Ihrer Wallet: jene, die Sie bei der Einrichtung von MetaMask erstellt haben, oder die Sie als Erstes importiert haben. Eine Einzahlung von einem Konto mit einer anderen geheimen Wiederherstellungsphrase ändert daran nichts. Sichern Sie Ihre primäre geheime Wiederherstellungsphrase und bewahren Sie sie an einem sicheren Ort auf. Bei Verlust dieser Phrase verlieren Sie den Zugriff auf Ihr MetaMask-Money-Guthaben.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "Mit welcher geheimen Wiederherstellungsphrase ist „MetaMask Money“ verknüpft?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money gibt nur das Guthaben Ihrer primären geheimen Wiederherstellungsphrase an. Sollten Sie Ihre Wallet zuvor mit einer anderen Phrase wiederhergestellt haben, wird Ihnen ein anderes MetaMask Money angezeigt. Um Ihr Guthaben wiederherzustellen, installieren Sie MetaMask bitte neu und importieren Sie zunächst Ihre primäre geheime Wiederherstellungsphrase. Das Importieren eines Kontos mit einem privaten Schlüssel stellt MetaMask Money nicht wieder her.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Ich habe MetaMask neu installiert, aber mein Guthaben bei MetaMask Money ist verschwunden. Was ist passiert?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Ja, aber wie alle DeFi-Produkte ist auch dieses mit Risiken verbunden. Es handelt sich um eine Wallet zur Eigenverwahrung; das bedeutet, dass Sie mithilfe Ihrem privaten Schlüssel die volle Kontrolle über Ihr Konto haben.\n\nZu den Risiken gehören Ausfälle von Smart Contracts, Exploits des Protokolls, Liquiditätsengpässe, Ausfälle bei Drittanbietern sowie rechtliche oder regulatorische Beschränkungen. Das Money Account ist weder durch die FDIC noch durch eine staatliche Behörde versichert. Es besteht ein Verlustrisiko."
@@ -6507,6 +6562,18 @@
   },
   "networkFeeExplanation": {
     "message": "Die Netzwerkgebühren richten sich nach der Netzwerkauslastung und der Komplexität Ihrer Transaktion."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Diese Gebühr beträgt $1 und wird von Ihrem Swap abgezogen, sodass Sie auch mit weniger als $2 swappen können. Die Netzwerkgebühren hängen von der Auslastung des Netzwerks und der Komplexität Ihrer Transaktion ab.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Diese Gebühr beträgt $1 und wird von Ihrem Swap abgezogen, sodass Sie auch ohne $2 swappen können. Sie beläuft sich auf $3 % des Betrags, den Sie erhalten werden. Wenn Sie einen höheren Betrag swappen, verringert sich dieser Anteil.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Die Netzwerkgebühren hängen von der Auslastung des Netzwerks und der Komplexität Ihrer Transaktion ab. Diese Gebühr beträgt $1 % des Betrags, den Sie erhalten werden. Wenn Sie einen höheren Betrag umtauschen, sinkt dieser Prozentsatz.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Netzwerkgebühr"
@@ -9467,6 +9534,14 @@
     "message": "$1 entfernen",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Ihre Konten und Guthaben verbleiben auf Ihrer Hardware-Wallet. Um sie wieder in MetaMask nutzen zu können, verbinden Sie Ihr Gerät erneut.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Diese Wallet entfernen",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Umbenennen",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9561,6 +9636,10 @@
   "reusedTokenNameWarning": {
     "message": "Ein Token hier verwendet ein Symbol von einem anderen Token, das Sie beobachten. Dies kann verwirrend oder trügerisch sein."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Dieser Schlüssel gewährt Ihnen die vollständige Kontrolle über Ihr Konto für die zugehörige Blockchain. Keine Website benötigt Ihren privaten Schlüssel, um Sie anzumelden. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Ihren privaten Schlüssel nicht mit anderen teilen",
     "description": "Title for the banner warning users not to share their private key"
@@ -9583,6 +9662,9 @@
   },
   "revealSeedWordsText": {
     "message": "Text"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Stellen Sie sicher, dass niemand auf Ihren Bildschirm schaut. Der MetaMask-Support wird Sie niemals danach fragen. Keine Website benötigt Ihre geheime Wiederherstellungsphrase, um Sie anzumelden."
   },
   "revealSensitiveContent": {
     "message": "Sensible Inhalte anzeigen"

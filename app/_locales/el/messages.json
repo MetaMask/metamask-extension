@@ -4669,6 +4669,9 @@
   "honeypotTitle": {
     "message": "Απάτη"
   },
+  "hyperliquidBalance": {
+    "message": "Υπόλοιπο στο Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Καταθέστε οποιοδήποτε token. Θα το ανταλλάξουμε και θα το στείλουμε αυτόματα στον λογαριασμό σας στο Hyperliquid — χωρίς χρέωση από το MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5262,6 +5265,14 @@
   "marketDetails": {
     "message": "Λεπτομέρειες της αγοράς"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Παύση επικεφαλίδων",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Συνέχιση επικεφαλίδων",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Αυτή η σύνοψη έχει δημιουργηθεί από AI τρίτου μέρους και ενδέχεται να μην είναι ακριβής ή εξατομικευμένη. Μην τη χρησιμοποιείτε για αποφάσεις σχετικά με συναλλαγές, επενδύσεις, νομικά ή φορολογικά ζητήματα. Οι προηγούμενες αποδόσεις δεν αποτελούν ένδειξη των μελλοντικών αποτελεσμάτων.",
     "description": "Body of the market insights disclaimer modal"
@@ -5277,6 +5288,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Πώς μπορούμε να βελτιωθούμε;",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "Απομένουν $1 χαρακτήρες",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Οι απαντήσεις σας βοηθούν στη βελτίωση των περιλήψεών μας με AI.",
@@ -5313,6 +5328,18 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Παράχθηκε από ΤΝ",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "Πριν από $1 ημέρες",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "Πριν από $1 ώρες",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "Πριν από $1 λεπτά",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "μόλις τώρα",
@@ -5507,6 +5534,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Επιβεβαιώστε με τη συσκευή σας ή τον διαχειριστή κωδικών πρόσβασης"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Αποθηκεύτηκε στον διαχειριστή κωδικών πρόσβασής σας."
+  },
   "mfaIntroTitle": {
     "message": "Ρυθμίστε την διαδικασία επαλήθευσης σε 2 βήματα"
   },
@@ -5596,6 +5626,9 @@
   "mfaPickerPasskey": {
     "message": "Επαλήθευση με κλειδί πρόσβασης"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "Δεν ήταν δυνατή η χρήση του κλειδιού πρόσβασής σας. Προσπαθήστε ξανά ή χρησιμοποιήστε διαφορετική μέθοδο."
+  },
   "mfaPickerTitle": {
     "message": "Επιβεβαιώστε την διαδικασία επαλήθευσης σε 2 βήματα"
   },
@@ -5636,7 +5669,7 @@
     "message": "Αυτές οι μέθοδοι προσθέτουν προστασία στις συναλλαγές του λογαριασμού Money και στην ανάκτηση του πορτοφολιού σας."
   },
   "mfaSettingsOn": {
-    "message": "Ενεργοποίηση"
+    "message": "Ενεργό"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Οι άλλες μέθοδοι επαλήθευσης λειτουργούν μόνο στην εφαρμογή MetaMask για κινητά. Αφαιρέστε το email σας από εκεί."
@@ -6058,6 +6091,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Πόσα μπορώ να κερδίσω με έναν Money Account στο MetaMask;"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Εσείς έχετε τον έλεγχο. Το MetaMask είναι πλατφόρμα αυτοδιαχείρισης, επομένως το MetaMask δεν έχει πρόσβαση στα χρήματά σας, να τα δεσμεύσει ή να τα μεταφέρει. Κανένας τρίτος δεν διαχειρίζεται τα χρήματά σας. Το MetaMask Money συνδέεται με την κύρια Μυστική Φράση Ανάκτησης, γι’ αυτό δημιουργήστε αντίγραφο ασφαλείας και φυλάξτε το σε ασφαλές μέρος. Η εισαγωγή λογαριασμού με ιδιωτικό κλειδί δεν θα επαναφέρει το MetaMask Money. Αν χάσετε την κύρια Μυστική Φράση Ανάκτησης, δεν θα έχετε πρόσβαση στα χρήματά σας στο MetaMask Money."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Ποιος έχει τον έλεγχο των χρημάτων μου στο MetaMask Money;"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Στις περισσότερες χώρες! Προς το παρόν δεν υποστηρίζεται στο Ηνωμένο Βασίλειο και σε χώρες της λίστας κυρώσεων των ΗΠΑ."
   },
@@ -6088,6 +6127,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Τι είναι ένας Money Account στο MetaMask;"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "Το MetaMask Money συνδέεται με την κύρια Μυστική Φράση Ανάκτησής σας. Είναι η πρώτη φράση στο πορτοφόλι σας: αυτή που δημιουργήσατε κατά τη ρύθμιση του MetaMask ή η πρώτη που εισαγάγατε. Η προσθήκη χρημάτων από λογαριασμό που συνδέεται με διαφορετική Μυστική Φράση Ανάκτησης δεν αλλάζει αυτό. Δημιουργήστε αντίγραφο ασφαλείας της κύριας Μυστικής Φράσης Ανάκτησής σας και φυλάξτε το σε ασφαλές μέρος. Αν τη χάσετε, δεν θα έχετε πρόσβαση στα χρήματά σας στο MetaMask Money.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "Με ποια Μυστική Φράση Ανάκτησης συνδέεται το MetaMask Money;",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "Το MetaMask Money εμφανίζει μόνο τα χρήματα που συνδέονται με την κύρια Μυστική Φράση Ανάκτησής σας. Αν ανακτήσατε πρώτα το πορτοφόλι σας χρησιμοποιώντας διαφορετική Μυστική Φράση Ανάκτησης, θα εμφανίζεται διαφορετικός λογαριασμός MetaMask Money. Για να επαναφέρετε το υπόλοιπό σας, εγκαταστήστε ξανά το MetaMask και εισαγάγετε πρώτα την κύρια Μυστική Φράση Ανάκτησής σας. Η εισαγωγή λογαριασμού με ιδιωτικό κλειδί δεν θα επαναφέρει το MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Εγκατέστησα ξανά το MetaMask και το υπόλοιπό μου στο MetaMask Money εξαφανίστηκε. Τι συνέβη;",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Ναι, αλλά όπως όλα τα προϊόντα με αποκεντρωμένη χρηματοδότηση (DeFi), ενέχει κινδύνους. Είναι ένα πορτοφόλι με αυτοδιαχείριση κεφαλαίων, δηλαδή εσείς έχετε τον πλήρη έλεγχο του λογαριασμού σας με τα ιδιωτικά σας κλειδιά.\n\nΟι κίνδυνοι περιλαμβάνουν σφάλματα έξυπνων συμβολαίων, παραβιάσεις πρωτοκόλλου, περιορισμένη ρευστότητα, αστοχίες τρίτων και νομικούς ή κανονιστικούς περιορισμούς. Ο Money Account δεν προστατεύεται από την FDIC ή κάποια άλλη κρατική αρχή. Υπάρχει κίνδυνος απώλειας κεφαλαίων."
@@ -6507,6 +6562,18 @@
   },
   "networkFeeExplanation": {
     "message": "Τα τέλη δικτύου εξαρτώνται από το φόρτο του δικτύου και από το πόσο περίπλοκη είναι η συναλλαγή σας."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Τα τέλη καταβάλλονται σε $1 και αφαιρούνται από το ποσό της ανταλλαγής σας, ώστε να μπορείτε να κάνετε ανταλλαγές χωρίς να χρειάζεστε $2. Τα τέλη δικτύου διαμορφώνονται ανάλογα με την κίνηση στο δίκτυο και την πολυπλοκότητα της συναλλαγής σας.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Τα τέλη καταβάλλονται σε $1 και αφαιρούνται από το ποσό της ανταλλαγής σας, ώστε να μπορείτε να κάνετε ανταλλαγές χωρίς να χρειάζεστε $2. Αντιστοιχεί στο $3% της αξίας που θα λάβετε. Αν ανταλλάξετε μεγαλύτερο ποσό, το ποσοστό αυτό μειώνεται.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Τα τέλη δικτύου διαμορφώνονται ανάλογα με την κίνηση στο δίκτυο και την πολυπλοκότητα της συναλλαγής σας. Τα τέλη αντιστοιχούν στο $1% του ποσού που θα λάβετε. Αν ανταλλάξετε μεγαλύτερο ποσό, το ποσοστό αυτό μειώνεται.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Τέλη δικτύου"
@@ -9467,6 +9534,14 @@
     "message": "Αφαίρεση του $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Οι λογαριασμοί και τα χρήματά σας παραμένουν στο πορτοφόλι υλικού σας. Για να τα χρησιμοποιήσετε ξανά στο MetaMask, συνδέστε ξανά τη συσκευή σας.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Κατάργηση αυτού του πορτοφολιού",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Μετονομασία",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9561,6 +9636,10 @@
   "reusedTokenNameWarning": {
     "message": "Ένα token εδώ επαναχρησιμοποιεί ένα σύμβολο από ένα άλλο token που παρακολουθείτε, αυτό μπορεί να προκαλέσει σύγχυση ή να είναι παραπλανητικό."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Αυτό το κλειδί παρέχει πλήρη έλεγχο του λογαριασμού σας στο αντίστοιχο blockchain. Κανένας ιστότοπος δεν χρειάζεται το ιδιωτικό σας κλειδί για να συνδεθείτε. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Μην κοινοποιείτε το ιδιωτικό σας κλειδί.",
     "description": "Title for the banner warning users not to share their private key"
@@ -9583,6 +9662,9 @@
   },
   "revealSeedWordsText": {
     "message": "Κείμενο"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Βεβαιωθείτε ότι κανείς δεν βλέπει την οθόνη σας. Η Υποστήριξη του MetaMask δεν θα σας ζητήσει ποτέ αυτές τις πληροφορίες. Κανένας ιστότοπος δεν χρειάζεται τη Μυστική Φράση Ανάκτησής σας για να συνδεθείτε."
   },
   "revealSensitiveContent": {
     "message": "Αποκάλυψη ευαίσθητου περιεχομένου"

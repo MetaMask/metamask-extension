@@ -4669,6 +4669,9 @@
   "honeypotTitle": {
     "message": "Honey pot"
   },
+  "hyperliquidBalance": {
+    "message": "Balanse ng Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Magdeposito ng kahit anong token. Awtomatiko naming isu-swap namin ito at ipapadala ito sa iyong Hyperliquid account —walang bayad sa MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5262,6 +5265,14 @@
   "marketDetails": {
     "message": "Mga detalye ng market"
   },
+  "marketInsightsCarouselPause": {
+    "message": "I-pause ang mga headline",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Ipagpatuloy ang mga headline",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Ang buod na ito ay gawa ng AI ng third party at maaaring hindi tumpak o iniangkop. Huwag itong gamitin para sa mga desisyon sa pag-trade, pamumuhunan, legal, o buwis. Hindi ginagarantiyahan ng performance sa nakalipas ang mga resulta ng hinaharap.",
     "description": "Body of the market insights disclaimer modal"
@@ -5277,6 +5288,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Paano kami mas huhusay?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 na karakter ang natitira",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Tinutulungan ng sagot mo na mapahusay ang mga buod ng aming AI.",
@@ -5313,6 +5328,18 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Gawa ng AI",
     "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 araw ang nakalipas",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 oras ang nakalipas",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 minuto ang nakalipas",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "ngayon lang",
@@ -5507,6 +5534,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Kumpirmahin ang iyong device o password manager"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Na-save sa password manager mo."
+  },
   "mfaIntroTitle": {
     "message": "Magtakda ng 2-step verification"
   },
@@ -5595,6 +5625,9 @@
   },
   "mfaPickerPasskey": {
     "message": "I-verify gamit ang Passkey"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Hindi magamit ang iyong passkey. Subukan muli o gumamit ng ibang pamamaraan."
   },
   "mfaPickerTitle": {
     "message": "Kumpirmahin ang 2-step verification"
@@ -6058,6 +6091,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Magkano ang maaari kong kitain sa MetaMask Money account?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Magagawa mo. Ang MetaMask ay self-custodial, kaya hindi maaaring i-access, i-freeze, o ilipat ng MetaMask ang iyong mga pondo. Iyan ang kaibahan namin sa mga bangko at mga custodial crypto platform. Walang third party na may hawak sa iyong mga pondo. Ang MetaMask Money ay nakatali sa iyong Lihim na Parirala sa Pagbawi (Secret Recovery Phrase), kaya i-back up ito at panatilihing ligtas sa isang lugar. Ang pag-import ng account gamit ang Private Key ay hindi makapagbabalik ng MetaMask Money. Kapag nawala ang iyong Secret Recovery Phrase, mawawalan ka ng access sa iyong mga pondo sa MetaMask Money."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Sino ang kumukontrol sa aking pondo sa MetaMask Money?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Sa halos lahat ng lugar! Sa kasalukuyan, hindi kami available sa UK at sa mga bansa na nasa listahan ng walang pahintulot ng USA."
   },
@@ -6088,6 +6127,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Ano ang MetaMask Money account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "Naka-link ang MetaMask Money sa iyong pangunahing Lihim na Parirala sa Pagbawi (Secret Recovery Phrase). Ito ang unang recovery phrase sa iyong wallet: ang ginawa mo noong unang i-set up ang MetaMask o ang unang recovery phrase na in-import mo. Hindi ito magbabago kahit magdagdag ka ng pondo mula sa isang account na gumagamit ng ibang Lihim na Parirala sa Pagbawi (Secret Recovery Phrase). Gumawa ng backup ng iyong pangunahing Secret Recovery Phrase at itago ito sa isang ligtas na lugar. Kapag nawala mo ito, mawawalan ka rin ng access sa iyong mga pondo sa MetaMask Money.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "Sa aling Lihim na Parirala sa Pagbawi (Secret Recovery Phrase) nakatali ang MetaMask Money?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "Ipinapakita lamang ng MetaMask Money ang mga pondong naka-link sa iyong pangunahing Lihim na Parirala sa Pagbawi (Secret Recovery Phrase). Kung gumamit ka muna ng ibang recovery phrase sa pag-restore ng iyong wallet, ibang MetaMask Money account ang makikita mo. Para maibalik ang iyong balanse, i-install muli ang MetaMask at i-import muna ang iyong pangunahing Lihim na Parirala sa Pagbawi (Secret Recovery Phrase). Hindi maibabalik ang MetaMask Money sa pamamagitan ng pag-import ng account gamit ang Private Key.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Na-reinstall ko ang MetaMask at nawala ang balanse ko sa MetaMask Money. Ano ang nangyari?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Oo, ngunit kagaya ng lahat ng produkto ng DeFi, may dala itong panganib. Ito ay isang self-custodial na wallet, ibig sabihin tanging ikaw ang may ganap na kontrol sa iyong account gamit ang iyong mga Private Key.\n\nKabilang sa mga panganib ang mga pagpalya ng smart-contract, pagsasamantala sa protocol, kakulangan ng liquidity, pagpalya ng third-party, at mga legal o regulatoryong paghihigpit. Ang Money account ay hindi naka-insure sa FDIC o anumang ahensiya ng gobyerno. Mayroong panganib ng pagkalugi."
@@ -6507,6 +6562,18 @@
   },
   "networkFeeExplanation": {
     "message": "Nagbabago ang bayad sa network depende kung gaano karami ang gumagamit at kung gaano kahirap ang transaksyon mo."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Ang bayarin na ito ay binayaran sa $1 at kinuha sa iyong swap, kaya maaari kang mag-swap nang walang $2. Ang mga bayarin sa network ay depende kung gaano kaabala ang network at kung gaano kakumplikado ang iyong transaksyon.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Ang bayarin na ito ay binayaran sa $1 at kinuha sa iyong swap, kaya maaari kang mag-swap nang walang $2. $3% ito ng matatanggap mo. Ang pagsu-swap ng mas malaking halaga ay nagpapababa sa share na iyon.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Ang mga bayarin sa network ay depende kung gaano kaabala ang network at kung gaano kakumplikado ang iyong transaksyon. Ang bayad na ito ay $1% ng matatanggap mo. Ang pagsu-swap ng mas malaking halaga ay nagpapababa sa share na iyon.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Bayad sa network"
@@ -9467,6 +9534,14 @@
     "message": "Alisin ang $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Ang mga account at pondo mo ay nananatili sa iyong wallet na hardware. Para magamit muli ang mga iyon sa MetaMask, ikonektang muli ang device mo.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Alisin ang wallet na ito",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Palitan ang pangalan",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9561,6 +9636,10 @@
   "reusedTokenNameWarning": {
     "message": "Ang isang token dito ay muling ginagamit ang isang simbolo mula sa ibang token na tinitingnan mo, maaari itong maging nakakalito."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Ibinibigay ng key na ito ang ganap na kontrol sa iyong account para sa nauugnay na chain. Walang website ang may kailangan sa iyong Pribadong Key para mai-sign in ka. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Huwag ibahagi ang iyong pribadong key",
     "description": "Title for the banner warning users not to share their private key"
@@ -9583,6 +9662,9 @@
   },
   "revealSeedWordsText": {
     "message": "Text"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Tiyaking walang nakatingin sa iyong screen. Hindi ito kailanman hihingin ng MetaMask Support. Walang website ang may kailangan sa iyong Lihim na Parirala sa Pagbawi para mai-sign in ka."
   },
   "revealSensitiveContent": {
     "message": "Ipakita ang sensitibong nilalaman"
