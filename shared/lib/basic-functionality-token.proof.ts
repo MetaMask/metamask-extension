@@ -4,6 +4,7 @@ import {
   gateOnBasicFunctionality,
   getBasicFunctionalityToken,
   type BasicFunctionalityToken,
+  type WithGatedCallbacks,
 } from './basic-functionality-token';
 import { EXTERNAL_SERVICE_CLIENTS } from './external-service-clients';
 
@@ -32,6 +33,27 @@ const takesFlag = (flag: boolean) => flag;
 
 // @ts-expect-error: the gated function must accept a token.
 gateOnBasicFunctionality(() => undefined, takesFlag, false);
+
+type ControllerOptions = { assertOptedIn: () => boolean; interval: number };
+
+declare function constructController(
+  options: WithGatedCallbacks<ControllerOptions, 'assertOptedIn'>,
+): void;
+
+constructController({
+  assertOptedIn: gateOnBasicFunctionality(
+    () => undefined,
+    () => true,
+    false,
+  ),
+  interval: 1,
+});
+
+constructController({
+  // @ts-expect-error: the callback must come from gateOnBasicFunctionality.
+  assertOptedIn: () => true,
+  interval: 1,
+});
 
 type Describe_Producer = [
   Expect<

@@ -61,13 +61,13 @@ const confirmationsRestrictedSyntax = [
 
 // Matches `x as BasicFunctionalityToken`, `<BasicFunctionalityToken>x` and
 // `x as unknown as BasicFunctionalityToken` (the outer node is the one cast to
-// the token). Exempt files are listed in the entries that follow the
+// the token), and the same casts to `GatedOnBasicFunctionality`. Exempt files are listed in the entries that follow the
 // TypeScript and confirmations entries.
 const basicFunctionalityTokenCastRestriction = {
   selector:
-    ":matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name='BasicFunctionalityToken']",
+    ':matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name=/^(BasicFunctionalityToken|GatedOnBasicFunctionality)$/]',
   message:
-    'Get a BasicFunctionalityToken from getBasicFunctionalityToken; a cast skips the Basic Functionality check.',
+    'Get a BasicFunctionalityToken from getBasicFunctionalityToken and a gated callback from gateOnBasicFunctionality; a cast skips the Basic Functionality check.',
 };
 
 module.exports = defineConfig([

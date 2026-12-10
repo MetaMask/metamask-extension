@@ -31,6 +31,30 @@ export function getBasicFunctionalityToken(preferences: {
     : undefined;
 }
 
+// Type-level only, like the token's brand: only `gateOnBasicFunctionality`
+// returns a callback carrying it, and lint rejects a cast to it elsewhere.
+declare const gatedCallbackBrand: unique symbol;
+
+/**
+ * A zero-argument callback built by `gateOnBasicFunctionality`, so it returns
+ * the off value whenever Basic Functionality is off.
+ */
+export type GatedOnBasicFunctionality<Result> = (() => Result) &
+  Readonly<{ [gatedCallbackBrand]: true }>;
+
+/**
+ * A core controller's options with each callback in `Keys` required to come
+ * from `gateOnBasicFunctionality`. Apply it with `satisfies` at the init site.
+ */
+export type WithGatedCallbacks<Options, Keys extends keyof Options> = Omit<
+  Options,
+  Keys
+> & {
+  [Key in Keys]: Options[Key] extends () => infer Result
+    ? GatedOnBasicFunctionality<Result>
+    : never;
+};
+
 /**
  * For core controllers that take a zero-argument callback. Reads the token at
  * call time, since the setting can change after the controller is built.
@@ -39,9 +63,10 @@ export function gateOnBasicFunctionality<Result>(
   readToken: () => BasicFunctionalityToken | undefined,
   run: (token: BasicFunctionalityToken) => Result,
   whenOff: Result,
-): () => Result {
-  return () => {
+): GatedOnBasicFunctionality<Result> {
+  const gated = () => {
     const token = readToken();
     return token === undefined ? whenOff : run(token);
   };
+  return gated as GatedOnBasicFunctionality<Result>;
 }
