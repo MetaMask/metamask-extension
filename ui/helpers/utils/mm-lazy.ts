@@ -6,7 +6,11 @@ import {
   trace,
   TraceName,
 } from '../../../shared/lib/trace';
-import type { IsNever, IsUnion } from '../../../shared/types/type-level-utils';
+import type {
+  AssertNever,
+  IsNever,
+  IsUnion,
+} from '../../../shared/types/type-level-utils';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- required due to contravariant parameter bound
 export type AnyComponent = React.ComponentType<React.PropsWithChildren<any>>;
@@ -43,21 +47,16 @@ export type EagerRoute<
 > = Component & { readonly [eagerRouteBrand]: Reason };
 
 /**
- * `never` for a lazy component, so `eagerRoute` cannot mark one as eager: a lazy
- * component in `ROOT_COMPONENTS` would have no `Suspense` boundary above it.
- */
-type NotLazy<Component> =
-  Component extends React.LazyExoticComponent<AnyComponent> ? never : unknown;
-
-/**
  * Marks a route component as deliberately eager, recording why in `reason`.
- * A lazy component is rejected; load an overlay through `mmLazyOverlay` instead.
+ * A lazy component is rejected, since in `ROOT_COMPONENTS` it would have no
+ * `Suspense` boundary above it; load an overlay through `mmLazyOverlay` instead.
  */
 export function eagerRoute<
   Component extends AnyComponent,
   const Reason extends string = string,
 >(
-  component: Component & NotLazy<Component>,
+  component: Component &
+    AssertNever<Component, React.LazyExoticComponent<AnyComponent>>,
   reason: Reason,
 ): EagerRoute<Component, Reason> {
   return Object.assign(component, { [eagerRouteBrand]: reason });
