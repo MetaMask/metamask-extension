@@ -67,6 +67,8 @@ class TestDapp {
 
   private readonly eip5792SendCallsError = '#eip5792SendCallsError';
 
+  private readonly eip6963ProvidersSection = '#eip6963:not([hidden])';
+
   private readonly eip747ContractAddressInput = '#eip747ContractAddress';
 
   private readonly encryptButton = '#encryptButton';
@@ -584,6 +586,12 @@ class TestDapp {
       throw e;
     }
     console.log('Test Dapp page is loaded');
+  }
+
+  async checkProviderIsAttached(): Promise<void> {
+    console.log('Wait for MetaMask provider to be attached to the test dapp');
+    await this.driver.waitForSelector(this.eip6963ProvidersSection);
+    await this.driver.waitForSelector({ css: '#chainId', text: '0x' });
   }
 
   /**

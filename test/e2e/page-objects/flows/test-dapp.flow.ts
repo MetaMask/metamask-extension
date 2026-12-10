@@ -39,6 +39,7 @@ export const connectAccountToTestDapp = async (
   const testDapp = new TestDapp(driver);
 
   // Step 1: Click connect account button in TestDApp
+  await testDapp.checkProviderIsAttached();
   await testDapp.connectAccount();
 
   // Step 2: Handle Dialog interaction
