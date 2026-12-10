@@ -1,8 +1,9 @@
 name: Write generated release PR updates
 
 on:
-  # GitHub loads this workflow from the default branch, not from the PR.
-  workflow_run: # zizmor: ignore[dangerous-triggers] Validated generated files are data; no upstream code is executed.
+  # GitHub reads this workflow from the default branch. Edits on the PR
+  # branch don't change what runs here.
+  workflow_run: # zizmor: ignore[dangerous-triggers] We use the artifact as data and don't run code from the PR.
     workflows: ['Auto-update for PR targeting release branch']
     types: [completed]
 
@@ -15,7 +16,8 @@ defaults:
 jobs:
   write:
     name: Write generated files to the PR branch
-    # The trigger matches by name; check the actual workflow path and repository too.
+    # Workflow names aren't unique, so check the actual file. We only write
+    # to branches in this repo, not forks.
     if: >-
       ${{
         github.event.workflow_run.conclusion == 'success' &&
@@ -25,7 +27,8 @@ jobs:
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Token issuance must be restricted to this environment and the trusted workflow identity.
+    # The token exchange service must check that this workflow is running
+    # from the default branch in this environment before issuing a write token.
     environment: release-pr-update
     permissions:
       actions: read
@@ -39,7 +42,8 @@ jobs:
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       HEAD_REF: ${{ github.event.workflow_run.head_branch }}
     steps:
-      # Run metadata can omit the PR association. Resolve it from the head ref and SHA.
+      # GitHub doesn't always tell us which PR started the run. Find the open
+      # PR using the source branch and commit SHA.
       - name: Validate source run and PR destination
         id: source
         env:
@@ -92,7 +96,10 @@ jobs:
 
       - name: Validate file updates and prepare commit
         if: ${{ steps.source.outputs.eligible == 'true' }}
-        # The untrusted artifact supplies file contents, not the destination or executable code.
+        env:
+          RELEASE_PR_UPDATE_BOT_LOGIN: ${{ vars.RELEASE_PR_UPDATE_BOT_LOGIN }}
+        # The PR controls the artifact, so use it only for file paths and
+        # contents. Get the destination branch and expected SHA from GitHub.
         run: |
           artifact="$RUNNER_TEMP/release-pr-update/$ARTIFACT_NAME"
           [[ -f "$artifact" && ! -L "$artifact" && $(stat --format=%s "$artifact") -le 16777216 ]]
@@ -100,36 +107,38 @@ jobs:
             def allowed_path:
               . == "yarn.lock" or . == "attribution.txt" or
               test("\\Alavamoat/webpack/(build|mv[23]/(beta|experimental|flask|main))/policy\\.json\\z");
-            if length == 1 and
-              (.[0] | type == "array" and length > 0 and
-                all(.[]; type == "object" and (.path | type == "string" and allowed_path) and
-                  (.contents | type == "string")) and
-                ([.[].path] | unique | length) == length)
-            then {
+
+            def valid_update:
+              type == "object" and
+              (.path | type == "string" and allowed_path) and
+              (.contents | type == "string");
+
+            def valid_updates:
+              type == "array" and length > 0 and all(.[]; valid_update) and
+              (map(.path) | unique | length) == length;
+
+            if length == 1 and (.[0] | valid_updates) then .[0]
+            else error("Unexpected release PR update artifact")
+            end
+            | {
               query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
               variables: {input: {
                 branch: {repositoryNameWithOwner: $repo, branchName: $ref},
                 expectedHeadOid: $sha,
                 message: {headline: "release: dedupe, update LavaMoat policies, update attributions"},
-                fileChanges: {additions: (.[0] | map({path, contents: (.contents | @base64)}))}
+                fileChanges: {additions: map({path, contents: (.contents | @base64)})}
               }}
             }
-            else error("Unexpected release PR update artifact")
-            end
           ' "$artifact" > "$RUNNER_TEMP/release-pr-commit.json"
 
-      # "Auto-update for PR targeting release branch" uses RELEASE_PR_UPDATE_BOT_LOGIN
-      # to avoid running again after this workflow commits. Require it before
-      # requesting a write token.
-      - name: Require a configured writer login
-        if: ${{ steps.source.outputs.eligible == 'true' && vars.RELEASE_PR_UPDATE_BOT_LOGIN == '' }}
-        run: |
-          echo '::error::Set RELEASE_PR_UPDATE_BOT_LOGIN to the bot username of the GitHub App that commits release PR updates.'
-          exit 1
+          if [[ -z "$RELEASE_PR_UPDATE_BOT_LOGIN" ]]; then
+            echo '::error::Set RELEASE_PR_UPDATE_BOT_LOGIN to the bot username of the GitHub App that commits release PR updates.'
+            exit 1
+          fi
 
-      # The token exchange service must issue a token for the GitHub App whose bot
-      # login matches RELEASE_PR_UPDATE_BOT_LOGIN. That app must not be allowed to
-      # bypass branch protection rules.
+      # The exchange service must use the app whose bot login matches
+      # RELEASE_PR_UPDATE_BOT_LOGIN so the generator skips the bot's commits.
+      # The app must not be able to bypass branch protections.
       - name: Get narrowly scoped write token
         id: token
         if: ${{ steps.source.outputs.eligible == 'true' }}
@@ -143,7 +152,8 @@ jobs:
         if: ${{ steps.source.outputs.eligible == 'true' }}
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-        # expectedHeadOid makes GitHub reject a write if the branch moved after validation.
+        # The branch can move after we check it. expectedHeadOid tells GitHub
+        # to reject the commit if that happens.
         run: |
           gh api graphql --input "$RUNNER_TEMP/release-pr-commit.json" \
             --jq '.data.createCommitOnBranch.commit.oid'

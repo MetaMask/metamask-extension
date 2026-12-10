@@ -141,7 +141,7 @@ describeOnLinux('release PR writer', () => {
   const ghStub = `
     gh() {
       case "$*" in
-        *'/artifacts?'*) echo 1 ;;
+        *'/artifacts?'*) echo "$ARTIFACT_COUNT" ;;
         *'/pulls '*) printf '%s\n' "$PR_RESPONSE" ;;
         *'/branches/'*) printf '%s\n' "$BRANCH_RESPONSE" ;;
         *) return 1 ;;
@@ -179,11 +179,17 @@ describeOnLinux('release PR writer', () => {
     });
   }
 
-  function runSource(sha: string, branchName: string, isProtected: boolean) {
+  function runSource(
+    sha: string,
+    branchName: string,
+    isProtected: boolean,
+    artifactCount = 1,
+  ) {
     const output = join(directory, 'output');
     writeFileSync(output, '');
     runStep(`${ghStub}\n${source ?? ''}`, {
       GITHUB_OUTPUT: output,
+      ARTIFACT_COUNT: String(artifactCount),
       DEFAULT_BRANCH: 'main',
       REPOSITORY_ID: '99',
       OWNER: 'example',
@@ -206,12 +212,18 @@ describeOnLinux('release PR writer', () => {
     return readFileSync(output, 'utf8');
   }
 
-  function runPrepare(updates: { path: string; contents: string }[]) {
+  function runPrepare(
+    updates: { path: string; contents: string }[],
+    writerBotLogin = 'example-writer[bot]',
+  ) {
     writeFileSync(
       join(directory, 'release-pr-update', artifactName),
       JSON.stringify(updates),
     );
-    runStep(prepare, { HEAD_REF: 'fix/updates' });
+    runStep(prepare, {
+      HEAD_REF: 'fix/updates',
+      RELEASE_PR_UPDATE_BOT_LOGIN: writerBotLogin,
+    });
   }
 
   it.each([
@@ -220,6 +232,10 @@ describeOnLinux('release PR writer', () => {
     ['a release branch', headSha, 'release/1.2.4', false],
   ])('does not select %s', (_description, sha, branchName, isProtected) => {
     expect(runSource(sha, branchName, isProtected)).toBe('');
+  });
+
+  it('skips write-back when there is no matching artifact', () => {
+    expect(runSource(headSha, 'fix/updates', false, 0)).toBe('');
   });
 
   it('prepares an atomic update to the current PR head with unchanged file contents', () => {
@@ -244,6 +260,10 @@ describeOnLinux('release PR writer', () => {
         ],
       },
     });
+  });
+
+  it('fails with valid updates when the writer bot login is not configured', () => {
+    expect(() => runPrepare([generated], '')).toThrow();
   });
 
   it.each([
