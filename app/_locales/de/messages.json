@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Kontostand könnte veraltet sein"
   },
-  "balanceUnavailable": {
-    "message": "Kontostand nicht verfügbar"
-  },
   "baseFee": {
     "message": "Grundgebühr"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "KI-generiert",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Nachrichtenquellen",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "Vor $1 Tag",

@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Maaaring hindi updated ang balanse"
   },
-  "balanceUnavailable": {
-    "message": "Hindi available ang balanse"
-  },
   "baseFee": {
     "message": "Batayang bayad"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Gawa ng AI",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Mga mapagkukunan ng balita",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1 araw ang nakalipas",

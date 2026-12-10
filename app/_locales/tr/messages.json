@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Bakiye güncel olmayabilir"
   },
-  "balanceUnavailable": {
-    "message": "Bakiye kullanılamıyor"
-  },
   "baseFee": {
     "message": "Baz ücret"
   },

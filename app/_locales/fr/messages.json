@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Le solde n’est peut-être pas à jour"
   },
-  "balanceUnavailable": {
-    "message": "Solde non disponible"
-  },
   "baseFee": {
     "message": "Frais de base"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Généré par l’IA",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Sources d’information",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "Il y a $1 j",

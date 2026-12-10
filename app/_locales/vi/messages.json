@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Số dư có thể đã cũ"
   },
-  "balanceUnavailable": {
-    "message": "Số dư không khả dụng"
-  },
   "baseFee": {
     "message": "Phí cơ sở"
   },
@@ -5335,10 +5332,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Được tạo bởi AI",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Nguồn tin tức",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1 ngày trước",

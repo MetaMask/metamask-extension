@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Saldo mungkin sudah hilang"
   },
-  "balanceUnavailable": {
-    "message": "Saldo tidak tersedia"
-  },
   "baseFee": {
     "message": "Biaya dasar"
   },
@@ -5335,10 +5332,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Dihasilkan oleh AI",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Sumber berita",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1 hari lalu",

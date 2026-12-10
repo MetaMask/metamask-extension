@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Баланс мог устареть"
   },
-  "balanceUnavailable": {
-    "message": "Баланс недоступен"
-  },
   "baseFee": {
     "message": "Базовая комиссия"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Сгенерировано ИИ",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Источники новостей",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1 дн. назад",

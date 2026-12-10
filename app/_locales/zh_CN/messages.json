@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "余额可能已过期"
   },
-  "balanceUnavailable": {
-    "message": "余额不可用"
-  },
   "baseFee": {
     "message": "基础费用"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI 生成",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "新闻来源",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1 天前",

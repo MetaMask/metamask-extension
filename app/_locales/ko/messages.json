@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "최종 잔액이 아닐 수도 있습니다."
   },
-  "balanceUnavailable": {
-    "message": "잔액을 확인할 수 없음"
-  },
   "baseFee": {
     "message": "기본 요금"
   },
@@ -5335,10 +5332,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI 생성",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "뉴스 출처",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1일 전",

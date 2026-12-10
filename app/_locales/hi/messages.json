@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "बैलेंस पुराना दिख सकता है"
   },
-  "balanceUnavailable": {
-    "message": "बैलेंस अनुपलब्ध है"
-  },
   "baseFee": {
     "message": "बेस फी"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "AI से बनाया गया",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "समाचार सूत्र",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "$1दिन पहले",

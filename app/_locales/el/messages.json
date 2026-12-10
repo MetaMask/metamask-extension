@@ -1849,9 +1849,6 @@
   "balanceOutdated": {
     "message": "Το υπόλοιπο μπορεί να μην είναι ενημερωμένο"
   },
-  "balanceUnavailable": {
-    "message": "Το υπόλοιπο δεν είναι διαθέσιμο"
-  },
   "baseFee": {
     "message": "Βασικό τέλος"
   },
@@ -5331,10 +5328,6 @@
   "marketInsightsFooterDisclaimer": {
     "message": "Παράχθηκε από ΤΝ",
     "description": "Footer disclaimer on the market insights entry card"
-  },
-  "marketInsightsSourcesTitle": {
-    "message": "Πηγές ειδήσεων",
-    "description": "Title of the trend sources section in the market insights sources modal"
   },
   "marketInsightsTimeAgoDays": {
     "message": "Πριν από $1 ημέρες",
