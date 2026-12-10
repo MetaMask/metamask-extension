@@ -359,4 +359,64 @@ describe('useNotificationPreferences', () => {
     expect(result.current.preferences).toBeUndefined();
     expect(mockGetNotificationPreferences).not.toHaveBeenCalled();
   });
+
+  it('synchronously restores cached preferences on failure before refetch settles so immediate retries send the intended change', async () => {
+    const initial = createMockNotificationPreferences({
+      marketing: {
+        pushNotificationsEnabled: false,
+        inAppNotificationsEnabled: false,
+      },
+    });
+    const enabled = createMockNotificationPreferences({
+      marketing: {
+        pushNotificationsEnabled: true,
+        inAppNotificationsEnabled: false,
+      },
+    });
+    const pendingRefetch = createDeferred<NotificationPreferences>();
+    let readCount = 0;
+    let updateCount = 0;
+
+    const { result } = await renderPreferencesHook({
+      read: async () => {
+        readCount += 1;
+        return readCount === 1 ? initial : pendingRefetch.promise;
+      },
+      update: async () => {
+        updateCount += 1;
+        if (updateCount === 1) {
+          throw new Error('AUS unavailable');
+        }
+        return enabled;
+      },
+    });
+
+    await act(async () => {
+      await expect(
+        result.current.updatePreference(
+          'marketing',
+          'pushNotificationsEnabled',
+          true,
+        ),
+      ).rejects.toThrow('AUS unavailable');
+    });
+
+    expect(result.current.preferences?.marketing.pushNotificationsEnabled).toBe(
+      false,
+    );
+
+    await act(async () => {
+      await result.current.updatePreference(
+        'marketing',
+        'pushNotificationsEnabled',
+        true,
+      );
+    });
+
+    expect(mockUpdateNotificationPreferences).toHaveBeenCalledTimes(2);
+    expect(mockUpdateNotificationPreferences).toHaveBeenNthCalledWith(2, {
+      marketing: { pushNotificationsEnabled: true },
+    });
+    expect(result.current.preferences).toStrictEqual(enabled);
+  });
 });

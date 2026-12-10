@@ -51,6 +51,9 @@ const SheetWithTranslatedHint = (
   );
 };
 
+const flattenArgs = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value.flatMap(flattenArgs) : [value];
+
 describe('MarketingConsentSheet', () => {
   let submitRequestToBackgroundSpy: jest.SpyInstance;
 
@@ -144,11 +147,11 @@ describe('MarketingConsentSheet', () => {
       expect(onConfirm).toHaveBeenCalledTimes(1);
     });
 
-    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-      ([method]) => method,
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
     );
-    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
-    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
   });
 
   it('disables buttons and prevents closing while submitting', () => {
