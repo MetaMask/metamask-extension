@@ -22,7 +22,7 @@ import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import { getIsPasskeyFeatureEnabled } from '../../../../shared/lib/environment';
 import { TraceName, TraceOperation } from '../../../../shared/lib/trace';
 import * as Actions from '../../../store/actions';
-import { setBackgroundConnection } from '../../../store/background-connection';
+import * as BackgroundConnection from '../../../store/background-connection';
 import { MetaMetricsContext } from '../../../contexts/metametrics';
 import CreatePassword from './create-password';
 
@@ -109,9 +109,16 @@ describe('Onboarding Create Password', () => {
 
   const mockCreateNewAccount = jest.fn().mockResolvedValue('');
   const mockImportWithRecoveryPhrase = jest.fn().mockResolvedValue('');
+  let submitRequestToBackgroundSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    setBackgroundConnection(backgroundConnectionMock as never);
+    submitRequestToBackgroundSpy = jest.spyOn(
+      BackgroundConnection,
+      'submitRequestToBackground',
+    );
+    BackgroundConnection.setBackgroundConnection(
+      backgroundConnectionMock as never,
+    );
   });
 
   afterEach(() => {
@@ -467,6 +474,19 @@ describe('Onboarding Create Password', () => {
         expect(mockCreateNewAccount).toHaveBeenCalled();
         expect(optOutOfMarketingSpy).toHaveBeenCalled();
       });
+
+      const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+        ([method]) => method,
+      );
+      expect(backgroundMethods).toContain(
+        'AnalyticsController:optOutOfMarketing',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:setMarketingConsent',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:getMarketingConsent',
+      );
     });
 
     it('should opt in locally when marketing is checked in social login flow', async () => {
@@ -504,6 +524,19 @@ describe('Onboarding Create Password', () => {
         expect(mockCreateNewAccount).toHaveBeenCalled();
         expect(optInToMarketingSpy).toHaveBeenCalled();
       });
+
+      const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+        ([method]) => method,
+      );
+      expect(backgroundMethods).toContain(
+        'AnalyticsController:optInToMarketing',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:setMarketingConsent',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:getMarketingConsent',
+      );
     });
   });
 

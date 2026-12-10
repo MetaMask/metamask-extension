@@ -6,7 +6,7 @@ import mockState from '../../../../test/data/mock-state.json';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import { getIsSocialLoginFlow } from '../../../selectors/first-time-flow';
-import { setBackgroundConnection } from '../../../store/background-connection';
+import * as BackgroundConnection from '../../../store/background-connection';
 import {
   MetaMetricsEventName,
   MetaMetricsUserTrait,
@@ -79,9 +79,17 @@ const createMockStore = (overrides = {}) =>
   });
 
 describe('DataCollectionToggleItem', () => {
+  let submitRequestToBackgroundSpy: jest.SpyInstance;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    setBackgroundConnection(backgroundConnectionMock as never);
+    submitRequestToBackgroundSpy = jest.spyOn(
+      BackgroundConnection,
+      'submitRequestToBackground',
+    );
+    BackgroundConnection.setBackgroundConnection(
+      backgroundConnectionMock as never,
+    );
     (getIsSocialLoginFlow as jest.Mock).mockReturnValue(false);
   });
 
@@ -178,6 +186,11 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+      ([method]) => method,
+    );
+    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMessengerCall).not.toHaveBeenCalled();
   });
 
@@ -189,6 +202,11 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
+    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+      ([method]) => method,
+    );
+    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMessengerCall).not.toHaveBeenCalled();
   });
 });
