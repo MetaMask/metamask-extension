@@ -123,6 +123,9 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
     queryClient,
   ]);
 
+  // Read the cache entry directly: gcTime only starts after the last observer
+  // unmounts, so it cannot tell us how old the result is. A missing timestamp
+  // means there is no result yet, so treat it as stale.
   const isStale =
     !dataUpdatedAt ||
     Boolean(
@@ -134,6 +137,8 @@ export function useMoneyAccountPlusAccessState(): MoneyAccountPlusAccessState {
         })
         ?.isStaleByTime(SUBSCRIPTIONS_CACHE_TTL_MS),
     );
+  // While signed out the query cannot refetch, so an expired result must not
+  // count as verified. Signed-in sessions refresh on their own.
   const isSubscriptionsSettled = Boolean(
     canUseResult &&
     fetchStatus === 'idle' &&
