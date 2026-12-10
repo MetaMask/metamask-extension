@@ -83,11 +83,12 @@ export type GatedMetric = (typeof GATED_METRIC_VALUES)[number];
 /**
  * GATED_METRICS — runtime mirror of `GATED_METRIC_VALUES`.
  *
- * Metrics in this set: a `fail`-severity threshold breach blocks the PR
- * (`compare-benchmarks` exits 1). Metrics NOT in this set: any `fail`
- * breach is degraded to `warn` in output and does not affect exit status.
+ * Metrics in this set: a `fail`-severity threshold breach fails the benchmark
+ * job (`compare-benchmarks` exits 1) without blocking the PR. Metrics NOT in
+ * this set: any `fail` breach is degraded to `warn` in output and does not
+ * affect exit status.
  * `THRESHOLD_REGISTRY` is the source of truth for what is a regression;
- * `GatedMetric` (and this set) defines which regressions block PRs.
+ * `GatedMetric` (and this set) defines which regressions fail the job.
  */
 export const GATED_METRICS: ReadonlySet<GatedMetric> = new Set(
   GATED_METRIC_VALUES,
