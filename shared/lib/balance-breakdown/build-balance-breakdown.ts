@@ -139,7 +139,9 @@ export function buildBalanceBreakdown({
       userCurrency,
       delta: computeAggregateHero24hDelta({
         totalFiat,
-        tokensDelta: slicesRaw.tokens.delta,
+        tokensDelta: hasBalanceSliceValue[slicesRaw.tokens.status]
+          ? slicesRaw.tokens.delta
+          : undefined,
         perpsFiatContribution,
         includePerpsContribution,
       }),
