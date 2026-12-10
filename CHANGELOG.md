@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added FAQs explaining which Secret Recovery Phrase MetaMask Money is tied to (#48587)
 - Allowed hardware wallet users to remove a hardware wallet from the manage accounts screen via the accounts list (#48441)
 - Allowed adding a hardware wallet account from the accounts list (#47093)
 - Added a note to the Secret Recovery Phrase and Private Key reveal warnings that no website needs your secrets to sign you in (#48286)
@@ -30,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Arc tokens not appearing in global token search results (#48609)
+- Fixed transactions failing with a "current network does not support EIP-1559" error on networks that support EIP-1559 (#48568)
 - Hid irrelevant non-EVM testnets when importing an account using a private key (#48457)
 - Prevented MetaMask Pay confirmations from submitting without an available quote (#48456)
 - Fixed MetaMask Pay confirmations to show "You'll receive" for input-based and subsidized quotes (#48338)
