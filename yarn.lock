@@ -9362,7 +9362,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/network-controller@npm:38.0.2, @metamask/network-controller@npm:^38.0.2":
+"@metamask/network-controller@npm:38.0.2":
   version: 38.0.2
   resolution: "@metamask/network-controller@npm:38.0.2"
   dependencies:
