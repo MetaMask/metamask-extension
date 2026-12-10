@@ -7,8 +7,14 @@ import { createProjectLogger } from '@metamask/utils';
 import type { Hex } from 'viem';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import { enforceSimulations } from './enforced-simulations';
+import { revokeApprovals } from './revoke-approval';
 
 const log = createProjectLogger('transaction-containers');
+
+const CONTAINER_ORDER = [
+  TransactionContainerType.RevokeApproval,
+  TransactionContainerType.EnforcedSimulations,
+];
 
 export async function applyTransactionContainers({
   isApproved,
@@ -33,6 +39,24 @@ export async function applyTransactionContainers({
 
   if (txParamsOriginal) {
     finalMetadata.txParams = cloneDeep(txParamsOriginal);
+  }
+
+  for (const type of CONTAINER_ORDER.filter((containerType) =>
+    types.includes(containerType),
+  )) {
+    if (type === TransactionContainerType.RevokeApproval) {
+      if (!hasEnforcedSimulations) {
+        log('Skipping RevokeApproval without EnforcedSimulations');
+        continue;
+      }
+
+      const { updateTransaction } = await revokeApprovals({
+        messenger,
+        transactionMeta: finalMetadata,
+      });
+
+      updateTransaction(finalMetadata);
+    }
   }
 
   if (hasEnforcedSimulations) {
