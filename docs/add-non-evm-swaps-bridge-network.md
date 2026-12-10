@@ -80,8 +80,6 @@ Update these files:
   - Add send type handling for the network.
 - `ui/selectors/multichain.ts`
   - Add relevant testnet chain IDs to multichain detection logic.
-- `ui/hooks/bridge/useTokensWithFiltering.ts`
-  - Filter out non-tradeable resources for this network when applicable.
 
 ### 3) Gating and rollout model
 
