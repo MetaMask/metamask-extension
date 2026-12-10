@@ -345,7 +345,6 @@
       "subjectMetadata": "object"
     },
     "SubscriptionController": "object",
-    "TokensController": {},
     "TransactionController": {
       "lastFetchedBlockNumbers": "object",
       "methodData": "object",
@@ -363,6 +362,6 @@
   },
   "meta": {
     "storageKind": "split",
-    "version": 238
+    "version": 241
   }
 }

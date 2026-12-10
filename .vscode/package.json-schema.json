@@ -33,6 +33,14 @@
             }
           }
         },
+        "dependencies": {
+          "properties": {
+            "@lavamoat/webpack": {
+              "type": "string",
+              "description": "Sorts generated Webpack policy optimization notes so traversal order cannot cause policy validation diffs. Remove the patch once https://github.com/LavaMoat/LavaMoat/pull/2172 is released."
+            }
+          }
+        },
         "devDependencies": {
           "required": ["lavamoat"],
           "properties": {

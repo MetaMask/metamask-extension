@@ -86,14 +86,16 @@ describe('SideNavAccounts', () => {
   });
 
   describe('manage button', () => {
-    it('navigates to the accounts page', () => {
+    it('opens the accounts page in manage mode', () => {
       renderSideNavAccounts();
 
       fireEvent.click(
         screen.getByRole('button', { name: messages.manageAccounts.message }),
       );
 
-      expect(mockNavigate).toHaveBeenCalledWith(ACCOUNT_LIST_PAGE_ROUTE);
+      expect(mockNavigate).toHaveBeenCalledWith(ACCOUNT_LIST_PAGE_ROUTE, {
+        state: { editMode: true },
+      });
     });
   });
 
