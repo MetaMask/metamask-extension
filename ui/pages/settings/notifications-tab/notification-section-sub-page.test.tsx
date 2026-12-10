@@ -103,6 +103,9 @@ jest.mock('../../../store/actions', () => ({
 
 const mockStore = configureMockStore([thunk]);
 
+const flattenArgs = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value.flatMap(flattenArgs) : [value];
+
 const createInternalAccount = ({
   id,
   address,
@@ -1237,15 +1240,11 @@ describe('NotificationSectionSubPage', () => {
           true,
         );
       });
-      const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-        ([method]) => method,
+      const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+        (call) => flattenArgs(call),
       );
-      expect(backgroundMethods).not.toContain(
-        'OAuthService:setMarketingConsent',
-      );
-      expect(backgroundMethods).not.toContain(
-        'OAuthService:getMarketingConsent',
-      );
+      expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+      expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
     });
 
     it('skips the consent sheet on subsequent channel toggles once consent is saved', async () => {

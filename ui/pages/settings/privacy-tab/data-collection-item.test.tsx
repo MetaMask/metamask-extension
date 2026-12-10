@@ -14,6 +14,9 @@ import {
 } from '../../../../shared/constants/metametrics';
 import { DataCollectionToggleItem } from './data-collection-item';
 
+const flattenArgs = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value.flatMap(flattenArgs) : [value];
+
 const mockSetDataCollectionForMarketing = jest.fn();
 const mockSaveMarketingConsent = jest.fn();
 const mockOptInToMarketing = jest.fn();
@@ -324,11 +327,11 @@ describe('DataCollectionToggleItem', () => {
         screen.queryByTestId('marketing-consent-opt-out-sheet'),
       ).not.toBeInTheDocument();
     });
-    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-      ([method]) => method,
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
     );
-    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
-    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
   });
 
   it('clears the cached marketing channels and completes the opt-out when the refresh fails', async () => {
@@ -475,11 +478,11 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
-    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-      ([method]) => method,
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
     );
-    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
-    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMessengerCall).not.toHaveBeenCalled();
   });
 
@@ -493,11 +496,11 @@ describe('DataCollectionToggleItem', () => {
     await waitFor(() => {
       expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
     });
-    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-      ([method]) => method,
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
     );
-    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
-    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMessengerCall).not.toHaveBeenCalled();
   });
 
@@ -520,11 +523,11 @@ describe('DataCollectionToggleItem', () => {
     await waitFor(() => {
       expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
     });
-    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-      ([method]) => method,
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
     );
-    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
-    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMessengerCall).not.toHaveBeenCalled();
   });
 

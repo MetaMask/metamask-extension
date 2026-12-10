@@ -34,6 +34,9 @@ jest.mock('./useNotificationPreferences', () => ({
 
 const mockStore = configureMockStore([thunk]);
 
+const flattenArgs = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value.flatMap(flattenArgs) : [value];
+
 const backgroundConnectionMock = new Proxy(
   {},
   {
@@ -133,11 +136,11 @@ describe('useMarketingOptOut', () => {
       'MarketingConsentSyncService:setMarketingConsent',
       [false],
     ]);
-    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
-      ([method]) => method,
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
     );
-    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
-    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
     expect(mockMarkMarketingChannelsOff).toHaveBeenCalledTimes(1);
     expect(mockRefetchPreferences).toHaveBeenCalledTimes(1);
     expect(mockListNotifications).toHaveBeenCalledTimes(1);

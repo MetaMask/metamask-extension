@@ -75,9 +75,11 @@ export function useNotificationPreferences({
   const queryClient = useQueryClient();
   const [pendingWrites, setPendingWrites] = useState(0);
   const pendingWritesRef = useRef(0);
-  // What NotificationServicesController saved last, and whether any update
-  // failed, since the last time no update was pending.
+  // What NotificationServicesController saved last, the pre-batch cache
+  // snapshot for synchronous rollback, and whether any update failed since the
+  // last time no update was pending.
   const lastSavedPreferencesRef = useRef<NotificationPreferences | null>(null);
+  const preBatchPreferencesRef = useRef<NotificationPreferences | null>(null);
   const lastSavedSequenceRef = useRef(0);
   const hadFailedWriteRef = useRef(false);
   const writeSequenceRef = useRef(0);
@@ -151,6 +153,14 @@ export function useNotificationPreferences({
       return;
     }
     if (hadFailedWriteRef.current) {
+      const rollbackPreferences =
+        lastSavedPreferencesRef.current ?? preBatchPreferencesRef.current;
+      if (rollbackPreferences) {
+        queryClient.setQueryData<NotificationPreferencesQueryData>(
+          NOTIFICATION_PREFERENCES_QUERY_KEY_ARRAY,
+          rollbackPreferences,
+        );
+      }
       queryClient
         .invalidateQueries({
           queryKey: NOTIFICATION_PREFERENCES_QUERY_KEY_ARRAY,
@@ -164,6 +174,7 @@ export function useNotificationPreferences({
     }
     hadFailedWriteRef.current = false;
     lastSavedPreferencesRef.current = null;
+    preBatchPreferencesRef.current = null;
   }, [queryClient]);
 
   const updatePreferencesSection = useCallback(
@@ -197,6 +208,9 @@ export function useNotificationPreferences({
       // Show the change straight away; NotificationServicesController queues
       // updates and merges each one over the stored preferences.
       // The cache update must not wait, so a quick second toggle reads it.
+      if (pendingWritesRef.current === 0) {
+        preBatchPreferencesRef.current = currentPreferences;
+      }
       writeSequenceRef.current += 1;
       const sequence = writeSequenceRef.current;
       beginWrite();
