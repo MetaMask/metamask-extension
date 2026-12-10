@@ -18,6 +18,8 @@ import { getBooleanFlag } from '../../lib/util';
 import { OnboardingControllerState } from '../../controllers/onboarding';
 import { getMnemonicSeed } from '../../controllers/permissions/snaps/utils';
 import { isFlask } from '../../../../shared/lib/build-types';
+import { gateOnBasicFunctionality } from '../../../../shared/lib/basic-functionality-token';
+import { createBasicFunctionalityTokenReader } from '../../lib/basic-functionality-token';
 import { getClientConfig } from './utils';
 
 /**
@@ -53,18 +55,17 @@ export const SnapControllerInit: MessengerClientInitFunction<
   const forcePreinstalledSnaps =
     isFlask() && getBooleanFlag(process.env.FORCE_PREINSTALLED_SNAPS);
 
-  /**
-   * Get the feature flags for the `SnapController.
-   *
-   * @returns The feature flags.
-   */
-  function getFeatureFlags() {
-    const preferences = initMessenger.call('PreferencesController:getState');
+  const readBasicFunctionalityToken = createBasicFunctionalityTokenReader(() =>
+    initMessenger.call('PreferencesController:getState'),
+  );
 
-    return {
-      disableSnaps: preferences.useExternalServices === false,
-    };
-  }
+  // Snaps open their own network connections, so the platform gate must see
+  // `disableSnaps` as soon as Basic Functionality is off.
+  const getFeatureFlags = gateOnBasicFunctionality(
+    readBasicFunctionalityToken,
+    () => ({ disableSnaps: false }),
+    { disableSnaps: true },
+  );
 
   /**
    * Async function that resolves when onboarding has been completed.
@@ -163,10 +164,7 @@ export const SnapControllerInit: MessengerClientInitFunction<
           // Basic functionality may have been re-enabled while Snaps were
           // stopping, in which case sockets are kept and their next message
           // restarts the Snap.
-          if (
-            initMessenger.call('PreferencesController:getState')
-              .useExternalServices
-          ) {
+          if (readBasicFunctionalityToken()) {
             return;
           }
           for (const { id: snapId } of Object.values(

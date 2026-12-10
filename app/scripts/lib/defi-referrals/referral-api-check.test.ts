@@ -1,5 +1,13 @@
 import { HYPERLIQUID_INFO_API_URL } from '../../../../shared/constants/defi-referrals';
+import {
+  getBasicFunctionalityToken,
+  type BasicFunctionalityToken,
+} from '../../../../shared/lib/basic-functionality-token';
 import { checkHyperliquidHasReferralCode } from './referral-api-check';
+
+const token = getBasicFunctionalityToken({
+  useExternalServices: true,
+}) as BasicFunctionalityToken;
 
 const WALLET_ADDRESS = '0x1234567890abcdef1234567890abcdef12345678';
 
@@ -30,7 +38,7 @@ describe('checkHyperliquidHasReferralCode', () => {
       rewardHistory: [],
     });
 
-    const result = await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    const result = await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(result).toBe(true);
   });
@@ -43,7 +51,7 @@ describe('checkHyperliquidHasReferralCode', () => {
       rewardHistory: [],
     });
 
-    const result = await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    const result = await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(result).toBe(false);
   });
@@ -51,7 +59,7 @@ describe('checkHyperliquidHasReferralCode', () => {
   it('returns false when referredBy is absent from the response', async () => {
     mockFetchResponse({ cumVlm: '0.0', rewardHistory: [] });
 
-    const result = await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    const result = await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(result).toBe(false);
   });
@@ -61,7 +69,7 @@ describe('checkHyperliquidHasReferralCode', () => {
       .spyOn(global, 'fetch')
       .mockRejectedValueOnce(new Error('Network error'));
 
-    const result = await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    const result = await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(result).toBe(false);
   });
@@ -69,7 +77,7 @@ describe('checkHyperliquidHasReferralCode', () => {
   it('returns false when the API responds with a non-200 status', async () => {
     mockFetchResponse(null, { ok: false, status: 500 });
 
-    const result = await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    const result = await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(result).toBe(false);
   });
@@ -81,7 +89,7 @@ describe('checkHyperliquidHasReferralCode', () => {
       json: jest.fn().mockRejectedValue(new SyntaxError('Unexpected token')),
     } as unknown as Response);
 
-    const result = await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    const result = await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(result).toBe(false);
   });
@@ -89,7 +97,7 @@ describe('checkHyperliquidHasReferralCode', () => {
   it('calls the correct endpoint with the wallet address', async () => {
     mockFetchResponse({ referredBy: null });
 
-    await checkHyperliquidHasReferralCode(WALLET_ADDRESS);
+    await checkHyperliquidHasReferralCode(token, WALLET_ADDRESS);
 
     expect(global.fetch).toHaveBeenCalledWith(HYPERLIQUID_INFO_API_URL, {
       method: 'POST',

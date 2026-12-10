@@ -341,6 +341,7 @@ import {
 } from '../../../shared/constants/defi-referrals';
 import { checkGmxHasReferralCode } from '../lib/defi-referrals/referral-onchain-check';
 import { checkHyperliquidHasReferralCode } from '../lib/defi-referrals/referral-api-check';
+import { getBasicFunctionalityToken } from '../../../shared/lib/basic-functionality-token';
 import { ReferralTriggerType } from '../lib/defi-referrals/createDefiReferralMiddleware';
 import { createSentryError } from '../../../shared/lib/error';
 import {
@@ -2373,8 +2374,8 @@ export class LegacyBackgroundApiService {
     const { enforcedSimulationsSlippage, updateTransaction } =
       await applyTransactionContainers({
         isApproved: false,
-        messenger:
-          this.#messenger as unknown as TransactionControllerInitMessenger,
+        messenger: this
+          .#messenger as unknown as TransactionControllerInitMessenger,
         transactionMeta,
         types: containerTypes,
       });
@@ -4013,13 +4014,16 @@ export class LegacyBackgroundApiService {
     // We should redirect to the referral url if the account is approved
     const shouldRedirect = permittedAccountStatus === ReferralStatus.Approved;
 
+    const basicFunctionalityToken =
+      getBasicFunctionalityToken(preferencesState);
     const checkExistingCodeMap: Partial<
       Record<DefiReferralPartner, (account: string) => Promise<boolean>>
     > = {
       [DefiReferralPartner.GMX]: (account) =>
         this.#checkGmxHasReferralCode(account),
-      [DefiReferralPartner.Hyperliquid]: preferencesState.useExternalServices
-        ? checkHyperliquidHasReferralCode
+      [DefiReferralPartner.Hyperliquid]: basicFunctionalityToken
+        ? (account) =>
+            checkHyperliquidHasReferralCode(basicFunctionalityToken, account)
         : undefined,
     };
 

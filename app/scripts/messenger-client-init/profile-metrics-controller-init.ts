@@ -2,8 +2,10 @@ import {
   ProfileMetricsController,
   ProfileMetricsControllerMessenger,
 } from '@metamask/profile-metrics-controller';
+import { gateOnBasicFunctionality } from '../../../shared/lib/basic-functionality-token';
 import { getIsBasicFunctionalityConsolidationGateEnabled } from '../../../shared/lib/basic-functionality-consolidation-gate';
 import { getRemoteFeatureFlags } from '../../../shared/lib/selectors/remote-feature-flags';
+import { createBasicFunctionalityTokenReader } from '../lib/basic-functionality-token';
 import type { ProfileMetricsControllerInitMessenger } from './messengers';
 import type { MessengerClientInitFunction } from './types';
 
@@ -53,10 +55,16 @@ export const ProfileMetricsControllerInit: MessengerClientInitFunction<
     });
   };
 
-  const assertUserOptedIn = () =>
-    appStateController.state.pna25Acknowledged === true &&
-    preferencesController.state.useExternalServices === true &&
-    (isBftcGateOn() || analyticsController.state.optedIn === true);
+  // The controller polls on its own timer, so the only per-request hook is
+  // this callback; the token wrapper keeps it from approving requests while
+  // Basic Functionality is off.
+  const assertUserOptedIn = gateOnBasicFunctionality(
+    createBasicFunctionalityTokenReader(() => preferencesController.state),
+    () =>
+      appStateController.state.pna25Acknowledged === true &&
+      (isBftcGateOn() || analyticsController.state.optedIn === true),
+    false,
+  );
 
   const messengerClient = new ProfileMetricsController({
     messenger: controllerMessenger,
