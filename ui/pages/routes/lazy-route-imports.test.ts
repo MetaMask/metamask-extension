@@ -11,13 +11,14 @@ const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx'];
 const NOT_SHIPPED =
   /(\.test\.|\.spec\.|\.stories\.|\/__mocks__\/|\/__snapshots__\/|\/stories\/)/u;
 
-// Importers that load only inside another lazy route's chunk: the copy of
-// the imported module lands in that chunk, not at startup.
+// Static imports of a lazy route module that are allowed.
 const ALLOWED = new Set([
+  // These importers load only inside another lazy route's chunk, so the
+  // imported module lands in that chunk, not at startup.
   'ui/pages/deep-link/deep-link.tsx -> ui/components/app/page-not-found/page-not-found.tsx',
   'ui/pages/onboarding-flow/onboarding-flow.tsx -> ui/pages/unlock-page/index.ts',
-  // The confirmation page is eager on purpose; its route still lazy-loads the
-  // same module.
+  // This importer is eager, so the confirmation page does load at startup even
+  // though its route uses `mmLazy`: `NetworkConfirmationPopover` renders it.
   'ui/components/multichain/network-list-menu/network-confirmation-popover/network-confirmation-popover.tsx -> ui/pages/confirmations/confirmation/confirmation.js',
 ]);
 
@@ -161,9 +162,12 @@ describe('modules loaded through mmLazy in the route tables', () => {
   });
 
   it('are not statically imported by the route files', () => {
+    const carriers = new Set(
+      lazyTargets.flatMap((target) => [target, ...reExportedBy(target)]),
+    );
     const violations = ROUTE_FILES.flatMap((routeFile) =>
       (importsOf.get(path.join(ROOT, routeFile)) ?? [])
-        .filter((imported) => lazyTargets.includes(imported))
+        .filter((imported) => carriers.has(imported))
         .map((imported) => `${routeFile} -> ${relative(imported)}`),
     );
 
