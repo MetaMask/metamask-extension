@@ -11,6 +11,7 @@ import {
 import {
   LEAN_SPHINCS_KEYRING_TYPE,
   ML_DSA_44_KEYRING_TYPE,
+  SLH_DSA_KEYRING_TYPE,
 } from '@metamask/keyring-controller';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 
@@ -25,7 +26,18 @@ const PQ_ALGORITHM_OPTIONS = [
     label: 'leanSPHINCS',
     testId: 'lean-sphincs',
   },
+  {
+    keyringType: SLH_DSA_KEYRING_TYPE,
+    label: 'SLH-DSA',
+    testId: 'slh-dsa',
+  },
 ];
+
+const PQ_ALGORITHM_DESCRIPTIONS: Record<string, string> = {
+  [LEAN_SPHINCS_KEYRING_TYPE]: 'postQuantumAlgorithmLeanSPHINCSDescription',
+  [ML_DSA_44_KEYRING_TYPE]: 'postQuantumAlgorithmMLDSA44Description',
+  [SLH_DSA_KEYRING_TYPE]: 'postQuantumAlgorithmSLHDSADescription',
+};
 
 /**
  * EXPERIMENTAL. Pill toggle choosing the post-quantum signature algorithm, as
@@ -77,9 +89,8 @@ export function PQAlgorithmToggle({
       </Box>
       <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
         {t(
-          selectedKeyringType === LEAN_SPHINCS_KEYRING_TYPE
-            ? 'postQuantumAlgorithmLeanSPHINCSDescription'
-            : 'postQuantumAlgorithmMLDSA44Description',
+          PQ_ALGORITHM_DESCRIPTIONS[selectedKeyringType] ??
+            'postQuantumAlgorithmMLDSA44Description',
         )}
       </Text>
     </Box>

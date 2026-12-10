@@ -9191,10 +9191,13 @@
     "message": "Popular networks"
   },
   "postQuantumAlgorithmLeanSPHINCSDescription": {
-    "message": "Hash-based. Relies only on hash function security. 7.7 KB signatures."
+    "message": "Hash-based, verified by the reference EVM contract. Relies only on hash function security. 5.6 KB signatures."
   },
   "postQuantumAlgorithmMLDSA44Description": {
     "message": "Lattice-based (FIPS 204). 2.4 KB signatures."
+  },
+  "postQuantumAlgorithmSLHDSADescription": {
+    "message": "Hash-based (FIPS 205). 7.9 KB signatures."
   },
   "postQuantumAlgorithmTitle": {
     "message": "Signature algorithm"

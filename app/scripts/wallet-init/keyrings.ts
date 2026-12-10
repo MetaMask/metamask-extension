@@ -3,6 +3,8 @@ import {
   LeanSPHINCSKeyring,
   MLDSA44Keyring,
   ML_DSA_44_KEYRING_TYPE,
+  SLHDSAKeyring,
+  SLH_DSA_KEYRING_TYPE,
   keyringBuilderFactory,
   type KeyringV2Builder,
 } from '@metamask/keyring-controller';
@@ -215,10 +217,12 @@ export function getKeyringBuilders(
     Object.assign(() => new MLDSA44Keyring(), {
       type: ML_DSA_44_KEYRING_TYPE,
     }),
-    Object.assign(
-      () => new LeanSPHINCSKeyring({ loadWasm: loadLeanSPHINCSWasm }),
-      { type: LEAN_SPHINCS_KEYRING_TYPE },
-    ),
+    Object.assign(() => new LeanSPHINCSKeyring(), {
+      type: LEAN_SPHINCS_KEYRING_TYPE,
+    }),
+    Object.assign(() => new SLHDSAKeyring(), {
+      type: SLH_DSA_KEYRING_TYPE,
+    }),
   );
 
   // @ts-expect-error: `addAccounts` is missing in `SnapKeyring` type.
@@ -244,18 +248,4 @@ export function getKeyringBuilders(
   }
 
   return keyrings;
-}
-
-/**
- * EXPERIMENTAL. Load the leanSPHINCS WebAssembly module bundled with the
- * extension.
- *
- * @returns Module bytes.
- */
-async function loadLeanSPHINCSWasm(): Promise<ArrayBuffer> {
-  const response = await fetch(
-    new URL('../lib/pq/lean-sphincs.wasm', import.meta.url),
-  );
-
-  return await response.arrayBuffer();
 }
