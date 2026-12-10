@@ -4543,8 +4543,6 @@
         "@zxing/library>ts-custom-error": true
       }
     },
-    "^ background; v popup": {
-    },
     "openai>abort-controller": {
       "globals": {
         "AbortController": true
