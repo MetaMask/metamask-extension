@@ -24,24 +24,19 @@ export function computeBalanceSlicePercentages(
   slices: Record<BalanceSliceKey, BalanceSliceData>;
   totalFiat: number;
 } {
-  // A `partial` slice still contributes real money to the total; only its
-  // completeness claim is degraded.
-  const ready = BALANCE_SLICE_ORDER.filter(
+  const readySlices = BALANCE_SLICE_ORDER.filter(
     (key) => hasBalanceSliceValue[slices[key].status],
   );
-  // Money vault accounts are not part of account groups, so the Money and
-  // Tokens slice sources are disjoint and can be summed directly.
-  const totalFiat = ready.reduce((sum, key) => sum + slices[key].valueFiat, 0);
-  // Allocation represents positive holdings. Debt still reduces the hero's net
-  // total, but cannot be used as the denominator for a proportional asset bar.
-  const allocationTotalFiat = ready.reduce(
+  const totalFiat = readySlices.reduce((sum, key) => sum + slices[key].valueFiat, 0);
+  // Allocation total is the sum of the positive values - this is the base for the % calculations
+  const allocationTotalFiat = readySlices.reduce(
     (sum, key) => sum + Math.max(slices[key].valueFiat, 0),
     0,
   );
 
-  const updated = {} as Record<BalanceSliceKey, BalanceSliceData>;
+  const slicesWithPercentages = {} as Record<BalanceSliceKey, BalanceSliceData>;
   for (const key of BALANCE_SLICE_ORDER) {
-    updated[key] = {
+    slicesWithPercentages[key] = {
       ...slices[key],
       percentOfTotal:
         allocationTotalFiat > 0 &&
@@ -51,7 +46,7 @@ export function computeBalanceSlicePercentages(
           : 0,
     };
   }
-  return { slices: updated, totalFiat };
+  return { slices: slicesWithPercentages, totalFiat };
 }
 
 /**
