@@ -18,7 +18,10 @@ import { getBooleanFlag } from '../../lib/util';
 import { OnboardingControllerState } from '../../controllers/onboarding';
 import { getMnemonicSeed } from '../../controllers/permissions/snaps/utils';
 import { isFlask } from '../../../../shared/lib/build-types';
-import { gateOnBasicFunctionality } from '../../../../shared/lib/basic-functionality-token';
+import {
+  gateOnBasicFunctionality,
+  type WithGatedCallbacks,
+} from '../../../../shared/lib/basic-functionality-token';
 import { createBasicFunctionalityTokenReader } from '../../lib/basic-functionality-token';
 import { getClientConfig } from './utils';
 
@@ -129,7 +132,10 @@ export const SnapControllerInit: MessengerClientInitFunction<
     getFeatureFlags,
 
     ensureOnboardingComplete,
-  });
+  } satisfies WithGatedCallbacks<
+    ConstructorParameters<typeof SnapController>[0],
+    'getFeatureFlags'
+  >);
 
   // SnapController lists `clearState` in MESSENGER_EXPOSED_METHODS but still uses
   // a legacy manual registration list that omits it. Register so vault wipe /

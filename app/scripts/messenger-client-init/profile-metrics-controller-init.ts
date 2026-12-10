@@ -2,7 +2,10 @@ import {
   ProfileMetricsController,
   ProfileMetricsControllerMessenger,
 } from '@metamask/profile-metrics-controller';
-import { gateOnBasicFunctionality } from '../../../shared/lib/basic-functionality-token';
+import {
+  gateOnBasicFunctionality,
+  type WithGatedCallbacks,
+} from '../../../shared/lib/basic-functionality-token';
 import { getIsBasicFunctionalityConsolidationGateEnabled } from '../../../shared/lib/basic-functionality-consolidation-gate';
 import { getRemoteFeatureFlags } from '../../../shared/lib/selectors/remote-feature-flags';
 import { createBasicFunctionalityTokenReader } from '../lib/basic-functionality-token';
@@ -73,7 +76,10 @@ export const ProfileMetricsControllerInit: MessengerClientInitFunction<
     initialDelayDuration,
     assertUserOptedIn,
     getMetaMetricsId: () => analyticsController.state.analyticsId,
-  });
+  } satisfies WithGatedCallbacks<
+    ConstructorParameters<typeof ProfileMetricsController>[0],
+    'assertUserOptedIn'
+  >);
 
   return {
     messengerClient,
