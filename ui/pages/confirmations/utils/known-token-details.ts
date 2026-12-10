@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js';
-import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import type { Hex } from '@metamask/utils';
+import { toAssetId } from '../../../../shared/lib/asset-utils';
 import { getInternalAccountByAddress } from '../../../selectors/accounts';
 import { getAssetsBalance, getAssetsInfo } from '../../../selectors/assets';
 
@@ -13,17 +13,6 @@ export type KnownErc20Details = {
 
 type KnownTokenState = Parameters<typeof getInternalAccountByAddress>[0] &
   Parameters<typeof getAssetsInfo>[0];
-
-function findCaseInsensitive<Value>(
-  map: Record<string, Value> | undefined,
-  key: string,
-): Value | undefined {
-  const lowerKey = key.toLowerCase();
-  const match = Object.keys(map ?? {}).find(
-    (candidate) => candidate.toLowerCase() === lowerKey,
-  );
-  return match === undefined ? undefined : map?.[match];
-}
 
 /**
  * Reads an ERC-20 the wallet already knows about from AssetsController state.
@@ -45,11 +34,14 @@ export function selectKnownErc20Details(
     return undefined;
   }
 
-  const assetId = `${toEvmCaipChainId(chainId as Hex)}/erc20:${tokenAddress}`;
-  const info = findCaseInsensitive(getAssetsInfo(state), assetId);
+  const assetId = toAssetId(tokenAddress, chainId as Hex);
+  if (!assetId) {
+    return undefined;
+  }
+  const info = getAssetsInfo(state)[assetId];
   const account = getInternalAccountByAddress(state, userAddress);
   const balance = account
-    ? findCaseInsensitive(getAssetsBalance(state)[account.id], assetId)
+    ? getAssetsBalance(state)[account.id]?.[assetId]
     : undefined;
 
   if (
