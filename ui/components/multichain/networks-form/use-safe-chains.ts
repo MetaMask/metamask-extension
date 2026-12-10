@@ -34,7 +34,7 @@ const notifySafeChainsSubscribers = () => {
   }
 };
 
-const loadSafeChains = (_token: BasicFunctionalityToken) => {
+export const loadSafeChains = (_token: BasicFunctionalityToken) => {
   if (
     safeChainsCacheTime &&
     Date.now() - safeChainsCacheTime < DAY &&

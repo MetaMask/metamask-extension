@@ -36,7 +36,7 @@ const getToastId = (surveyId: number) => `${toastIdPrefix}-${surveyId}`;
 const surveyQueryKey = 'survey-toast';
 
 // The survey endpoint is a MetaMask-hosted external service.
-const fetchSurveys = async (
+export const fetchSurveys = async (
   _token: BasicFunctionalityToken,
   url: string,
   signal: AbortSignal,
