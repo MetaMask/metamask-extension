@@ -56,6 +56,14 @@
         "event": false
       }
     },
+    "@metamask/eth-json-rpc-middleware>safe-stable-stringify": {
+      "globals": {
+        "process": false
+      },
+      "packages": {
+        "process": false
+      }
+    },
     "@metamask/keyring-controller>ulid": {
       "globals": {
         "crypto": true
