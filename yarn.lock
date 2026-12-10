@@ -8207,9 +8207,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-json-rpc-middleware@npm:^26.0.1, @metamask/eth-json-rpc-middleware@npm:^26.1.0":
-  version: 26.1.0
-  resolution: "@metamask/eth-json-rpc-middleware@npm:26.1.0"
+"@metamask/eth-json-rpc-middleware@npm:@metamask-previews/eth-json-rpc-middleware@26.1.0-preview-54d1c0ddb":
+  version: 26.1.0-preview-54d1c0ddb
+  resolution: "@metamask-previews/eth-json-rpc-middleware@npm:26.1.0-preview-54d1c0ddb"
   dependencies:
     "@metamask/eth-block-tracker": "npm:^16.0.0"
     "@metamask/eth-json-rpc-provider": "npm:^7.0.0"
@@ -8221,7 +8221,7 @@ __metadata:
     "@metamask/utils": "npm:^12.1.0"
     klona: "npm:^2.0.6"
     safe-stable-stringify: "npm:^3.0.1"
-  checksum: 10/b8e07b48c2c642a4acf4b3c8ebd49f3e49a1f567a0da173382661cde2731ea23f95606f765f90c57ac5fe35b1b0bb3146ba537e24efc989a8c517543f687a3f5
+  checksum: 10/c605fad8f60b0cf1e86ec9a662efecc53e75db45c1b7d6acd4556c58facaf702b38512d13c66956de80271b6f49eefe8cbf08db7a631c7d97950f9583ca911cc
   languageName: node
   linkType: hard
 
@@ -8339,6 +8339,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/eth-sig-util@npm:@metamask-previews/eth-sig-util@11.0.0-preview-54d1c0ddb":
+  version: 11.0.0-preview-54d1c0ddb
+  resolution: "@metamask-previews/eth-sig-util@npm:11.0.0-preview-54d1c0ddb"
+  dependencies:
+    "@ethereumjs/rlp": "npm:^10.1.3"
+    "@ethereumjs/util": "npm:^10.1.3"
+    "@metamask/abi-utils": "npm:^3.0.0"
+    "@metamask/cryptography": "npm:^1.1.2"
+    "@metamask/utils": "npm:^12.1.0"
+    "@noble/ciphers": "npm:^1.3.0"
+    ethereum-cryptography: "npm:^3.2.0"
+  checksum: 10/87b538d69b9d6742bf44e0ad0a18ca0d48b7bdb579956fa92d205a62b6884198993b4705d8cba1ad68c3434c796e8e04610ee934728b32e6830d015e8e7d6f00
+  languageName: node
+  linkType: hard
+
 "@metamask/eth-sig-util@npm:^10.0.0":
   version: 10.0.1
   resolution: "@metamask/eth-sig-util@npm:10.0.1"
@@ -8351,21 +8366,6 @@ __metadata:
     "@noble/ciphers": "npm:^1.3.0"
     ethereum-cryptography: "npm:^3.2.0"
   checksum: 10/0f3b3dff80e507f89ecba47150b17c9639f8de70dd535615db43a3e13f2f80e9c1c70bd26a4aa3e691f9ce04fa7572e4b4022bf5bdd2e4176477c5d6ded4aa3e
-  languageName: node
-  linkType: hard
-
-"@metamask/eth-sig-util@npm:^11.0.0":
-  version: 11.0.0
-  resolution: "@metamask/eth-sig-util@npm:11.0.0"
-  dependencies:
-    "@ethereumjs/rlp": "npm:^10.1.3"
-    "@ethereumjs/util": "npm:^10.1.3"
-    "@metamask/abi-utils": "npm:^3.0.0"
-    "@metamask/cryptography": "npm:^1.1.2"
-    "@metamask/utils": "npm:^12.1.0"
-    "@noble/ciphers": "npm:^1.3.0"
-    ethereum-cryptography: "npm:^3.2.0"
-  checksum: 10/db44014ab787c676f665669b50109d990b8272f90b655d7f1af9dbbd59ac7c2b4c946e488ee51d6501db7e24a16d2885554d3d5f21cc59126e820459d5a42412
   languageName: node
   linkType: hard
 
