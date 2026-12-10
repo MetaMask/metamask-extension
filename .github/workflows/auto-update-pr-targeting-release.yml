@@ -5,32 +5,40 @@ on:
     branches:
       - release/*
 
+# PR-controlled Yarn scripts run here, so do not grant write or OIDC permissions.
+permissions:
+  contents: read
+
 jobs:
   auto-update:
     name: Auto-update
+    # Skip the dedicated writer's follow-up, not other release automation.
+    if: >-
+      ${{
+        github.event.pull_request.head.repo.id == github.event.repository.id &&
+        (
+          github.event.action != 'synchronize' ||
+          vars.RELEASE_PR_UPDATE_BOT_LOGIN == '' ||
+          github.event.sender.login != vars.RELEASE_PR_UPDATE_BOT_LOGIN
+        )
+      }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
       YARN_ENABLE_HARDENED_MODE: false
       INFURA_PROJECT_ID: 00000000000
-    permissions:
-      id-token: write
+      # Match the writer to this attempt even when the run is retried.
+      ARTIFACT_NAME: release-pr-update-${{ github.run_attempt }}.json
     steps:
-      - name: Get token
-        id: token
-        uses: MetaMask/github-tools/.github/actions/get-token@v1
-        with:
-          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
-          permissions: |
-            contents: write
-
       # We don't want to use action-checkout-and-setup here because it forces `yarn --immutable`
       - name: Checkout code
         uses: actions/checkout@v6
         with:
-          token: ${{ steps.token.outputs.token }}
-          ref: ${{ github.event.pull_request.head.ref }}
+          # Keep Git credentials away from commands run from the PR checkout.
+          persist-credentials: false
+          # Generate from the commit that triggered this run, not a moving branch.
+          ref: ${{ github.event.pull_request.head.sha }}
 
       # Prevent loops on this action by checking if the last commit author is the bot itself
       - name: Prevent loops
@@ -68,16 +76,29 @@ jobs:
         env:
           FORCE_CLEANUP: true # We want it to restore the allow-scripts plugin and development dependencies
 
-      - name: Commit if there are changes
+      # Pass only generated file contents as data to the separate writer.
+      - name: Package generated file updates
+        id: updates
         if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
+        shell: bash
+        env:
+          OUTPUT: ${{ runner.temp }}/${{ env.ARTIFACT_NAME }}
         run: |
-          if git diff --exit-code
-          then
-            echo "No changes detected"
-          else
-            echo "Changes detected, committing..."
-            git config --global user.name 'metamask-ci[bot]'
-            git config --global user.email '271559518+metamask-ci[bot]@users.noreply.github.com'
-            git commit -am "release: dedupe, update LavaMoat policies, update attributions"
-            git push
+          git diff --name-only --diff-filter=M -z HEAD -- yarn.lock attribution.txt ':(glob)lavamoat/webpack/**/policy.json' |
+            while IFS= read -r -d '' file; do
+              [[ -f "$file" && ! -L "$file" ]] || exit 1
+              jq --null-input --compact-output --arg path "$file" --rawfile contents "$file" \
+                '{path: $path, contents: $contents}'
+            done | jq --slurp '.' > "$OUTPUT"
+          if jq --exit-status 'length > 0' "$OUTPUT" > /dev/null; then
+            echo 'has_changes=true' >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Upload generated file updates
+        if: ${{ steps.updates.outputs.has_changes == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/${{ env.ARTIFACT_NAME }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
