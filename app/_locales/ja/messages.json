@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "ウォレットを追加"
   },
-  "add_device_error_connection": {
-    "message": "お使いのスマートフォンとの安全な接続を維持できませんでした。インターネット接続を確認して、もう一度お試しください。"
-  },
-  "add_device_error_expired": {
-    "message": "この同期セッションは期限切れになりました。もう一度やり直して、新しいQRコードを生成してください。"
-  },
-  "add_device_error_generic": {
-    "message": "スマートフォンとの同期中に問題が発生しました。再試行してください。"
-  },
   "add_device_error_invalid_code": {
-    "message": "確認コードが正しくありませんでした。もう一度やり直して、スマートフォンを同期してみてください。"
-  },
-  "add_device_error_rejected": {
-    "message": "お使いのスマートフォンで同期がキャンセルされました。もう一度同期してみてください。"
-  },
-  "add_device_error_sync_failed": {
-    "message": "アカウントとスマートフォンの同期を完了できませんでした。再試行してください。"
-  },
-  "add_device_error_title": {
-    "message": "同期を完了できませんでした"
-  },
-  "add_device_success_title": {
-    "message": "デバイスがペアリングされました"
-  },
-  "add_device_syncing_desc": {
-    "message": "選択したアカウントを携帯電話に送信します。"
+    "message": "コードが正しくありません。もう一度お試しください。"
   },
   "add_device_syncing_title": {
     "message": "アカウントのインポート"
   },
   "add_device_try_again": {
-    "message": "もう一度お試しください"
-  },
-  "add_wallets": {
-    "message": "同期する項目を選択"
-  },
-  "add_wallets_desc": {
-    "message": "携帯電話にインポートするウォレットとアカウントを選択します。これは後で変更できます。"
+    "message": "新しいコードを取得"
   },
   "added": {
     "message": "追加されました"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "コントラクトインタラクション"
   },
+  "convert": {
+    "message": "変換",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "このアセットはNFTであることが検出されました。MetaMaskでは現在、NFTが完全にネイティブでサポートされています。トークンリストから削除して、NFTとして追加しますか？"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "確認コードを入力"
   },
-  "enter_verification_code_desc": {
-    "message": "セキュリティ確保のため、デバイスのMetaMaskアプリ内に表示されているコードを入力してください。"
-  },
   "enter_verification_code_error": {
     "message": "コードが正しくありません。もう一度お試しください。"
   },
-  "enter_verification_code_expired": {
-    "message": "認証コードの有効期限が切れました"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "間違った試行が多すぎます。新しいQRコードを使ってやり直してください。"
+  "enter_verification_code_try_again": {
+    "message": "もう一度お試しください"
   },
   "enter_your_password": {
     "message": "パスワードを入力"
-  },
-  "enter_your_password_desc": {
-    "message": "アカウントのセキュリティ確保のため、QRコードを表示するにはパスワードを入力してください。"
   },
   "enteredMalicious": {
     "message": "入力したアドレス"
@@ -4708,6 +4673,9 @@
   "honeypotTitle": {
     "message": "ハニーポット"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquidの残高"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "任意のトークンを入金してください。当社側でトークンを交換して、Hyperliquidアカウントに自動で送金します。MetaMask側では手数料は発生しません。",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5301,6 +5269,90 @@
   "marketDetails": {
     "message": "マーケットの詳細"
   },
+  "marketInsightsCarouselPause": {
+    "message": "ヘッドラインを一時停止",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "ヘッドラインを再開",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "このサマリーはサードパーティのAIにより生成されており、正確ではなく、パーソナライズされていない可能性があります。取引、投資、法務、税務の意思決定には使用しないでください。過去の結果は未来の結果を予測するものではありません。",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "AI生成コンテンツ",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "その他のフィードバック",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "どのような改善が必要ですか？",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "残り$1文字",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "皆様からの回答は、当社のAIサマリーの改善に役立ちます。",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "わかりにくい",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "有害または不快",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "正確でない",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "関連性が低い",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "その他",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "送信",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "フィードバック",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "AI生成",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1日前",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1時間前",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1分前",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "たった今",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "市場分析情報",
+    "description": "Title of the AI market insights entry card on the asset page"
+  },
   "marketRate": {
     "message": "市場レート"
   },
@@ -5487,7 +5539,7 @@
     "message": "デバイスまたはパスワードマネージャーを使って確認します"
   },
   "mfaIntroPasskeyDone": {
-    "message": "このデバイスに保存されました"
+    "message": "パスワードマネージャーに保存しました。"
   },
   "mfaIntroTitle": {
     "message": "2段階認証の設定"
@@ -5578,6 +5630,9 @@
   "mfaPickerPasskey": {
     "message": "パスキーで認証"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "パスキーを使用できませんでした。もう一度試すか、別の方法をご利用ください。"
+  },
   "mfaPickerTitle": {
     "message": "2段階認証で本人確認"
   },
@@ -5616,6 +5671,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "これらの認証方法により、Money Accountのトランザクションとウォレットの復元をより安全に行えます。"
+  },
+  "mfaSettingsOn": {
+    "message": "オン"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "設定したその他の認証方法は、MetaMask Mobileアプリでのみ機能します。そちらからメールアドレスを削除してください。"
@@ -5732,9 +5790,15 @@
     "message": "$1を交換",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "推定所要時間"
+  },
   "moneyAccountDepositHeader": {
     "message": "MetaMask Moneyに追加",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "ロックアップなし"
   },
   "moneyAccountProjectedBalance": {
     "message": "1年後の予想残高:"
@@ -5950,9 +6014,6 @@
   "moneyExploreBenefits": {
     "message": "特典を確認"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "追加した資金は1対1の比率でMetaMask USDに交換され、手数料はかかりません。"
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "1対1の比率でMetaMask USDに交換"
   },
@@ -5961,9 +6022,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "自動で報酬がもらえる"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "お好きなウォレットや銀行に送金できるほか、MetaMask Cardで支払いに利用すれば、最大3%の還元を受けられます。"
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "どこでも送金や支払いが可能"
@@ -5974,11 +6032,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "同じ残高を多様な取引に使える"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "ロックアップ、通知期間、ペナルティは一切なし。自分のお金をいつでも自由に取り出せます。"
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "いつでも出金可能"
+    "message": "ロックアップなし"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Moneyは最大$1のAPYを獲得できるステーブルコインアカウントで、取引・送金・支払いの機能が組み込まれています。",
@@ -6041,10 +6096,10 @@
     "message": "MetaMask Money Accountでどの程度の収益を得られますか？"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "ユーザー自身です。MetaMaskはセルフカストディウォレットであるため、アカウント所有者の秘密鍵でのみ管理できます。MetaMaskがユーザーの資金にアクセスしたり、凍結したり、移動させたりすることはできません。これが、第三者がユーザーの資金を保管する従来の銀行口座やカストディ型暗号資産プラットフォームとの違いです。"
+    "message": "ご自身で管理します。MetaMaskは自己管理型（セルフカストディアル）であるため、MetaMaskがユーザーの資金にアクセスしたり、凍結したり、移動させたりすることはできません。これが、銀行やカストディアル型暗号資産プラットフォームとの違いです。第三者がユーザーの資金を預かることはありません。MetaMask Moneyはメインのシークレットリカバリーフレーズと紐付けられているため、必ずバックアップを取り、安全な場所に保管してください。秘密鍵を使ってアカウントをインポートしても、MetaMask Moneyは復元されません。メインのシークレットリカバリーフレーズを紛失すると、MetaMask Moneyの資金にアクセスできなくなります。"
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "私のMetaMask Money Accountは誰が管理しますか？"
+    "message": "MetaMask Moneyの資金を管理するのは誰ですか？"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "ほとんどの国でご利用いただけます。英国内、および米国の制裁対象国内では現在ご利用いただけません。"
@@ -6076,6 +6131,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Accountとは何ですか？"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Moneyはメインのシークレットリカバリーフレーズに紐付けられています。これは、ウォレット内で最初に設定されたフレーズ（MetaMaskのセットアップ時に作成したものか、または最初にインポートしたもの）を指します。別のシークレットリカバリーフレーズに紐付けられたアカウントから資金を追加しても、これは変わりません。メインのシークレットリカバリーフレーズをバックアップし、安全な場所に保管してください。このフレーズを紛失すると、MetaMask Moneyの資金にアクセスできなくなります。",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Moneyはどのシークレットリカバリーフレーズに紐付けられていますか？",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Moneyには、メインのシークレットリカバリーフレーズに関連する資金のみが表示されます。最初に別のシークレットリカバリーフレーズでウォレットを復元した場合は、別のMetaMask Moneyが表示されます。残高を元に戻すには、MetaMaskを再インストールし、まずメインのシークレットリカバリーフレーズをインポートしてください。秘密鍵を使用してアカウントをインポートしてもMetaMask Moneyは復元されません。",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "MetaMaskを再インストールしたら、MetaMask Moneyの残高が消えてしまいました。これはどういうことですか？",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "はい、安全です。ただし、すべてのDeFiプロダクト同様、リスクが存在します。Money Accountはセルフカストディウォレットで、ユーザー自身が秘密鍵を使ってアカウントを完全に管理します。\n\n具体的なリスクとしては、スマートコントラクトの欠陥、プロトコルの悪用、流動性不足、サードパーティの不具合、法令上の制限が挙げられます。Money Accountは、FDICをはじめ、いかなる政府機関の保険制度によっても保護されていません。損失発生のリスクが存在します。"
@@ -6495,6 +6566,18 @@
   },
   "networkFeeExplanation": {
     "message": "ネットワーク手数料は、ネットワークの混雑状況とトランザクションの複雑さによって異なります。"
+  },
+  "networkFeeExplanationGasless": {
+    "message": "この手数料は$1で支払われ、スワップから差し引かれるため、$2を持たなくてもスワップが可能です。ネットワーク手数料は、ネットワークの混雑状況とトランザクションの複雑さによって決まります。",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "この手数料は$1で支払われ、スワップから差し引かれるため、$2を持たなくてもスワップが可能です。手数料は受取額の$3%です。スワップの金額が大きくなると、手数料率は下がります。",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "ネットワーク手数料は、ネットワークの混雑状況とトランザクションの複雑さによって決まります。この手数料は受取額の$1%です。スワップの金額が大きくなると、手数料率は下がります。",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "ネットワーク手数料"
@@ -8051,6 +8134,10 @@
   "perpsIncludesPnl": {
     "message": "損益込み $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "この操作を完了するには残高が不足しています。利用可能な資金を確認してください。",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "この注文に十分な証拠金がありません。"
   },
@@ -8072,6 +8159,10 @@
   },
   "perpsLeverage": {
     "message": "レバレッジ"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "レバレッジを下げることはできません.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "リミット"
@@ -8107,6 +8198,10 @@
   },
   "perpsMargin": {
     "message": "証拠金"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "証拠金を調整できませんでした。もう一度お試しください。",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "証拠金を減額すると、清算価格が近づきます。十分な余裕を確保するようにしてください。"
@@ -8313,8 +8408,24 @@
   "perpsPosition": {
     "message": "ポジション"
   },
+  "perpsPositionNotFound": {
+    "message": "ポジションが見つかりません.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "この注文をするとポジションの方向が逆になります。まずは既存のポジションをクローズしてください。",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "ポジション"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "ネットワークのアップグレード後、取引が一時的に制限されており、まもなく再開される予定です。数分後に再度お試しください。",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "この価格はスプレッドを超えるため、Post-only注文を出すことはできませんでした。価格を調整するか、Post-only以外の注文を使用してください。",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "価格が$1%変動し、$2%のスリッページ許容範囲を超過しました。更新された価格を確認し、もう一度お試しください。",
@@ -8348,6 +8459,10 @@
   },
   "perpsReduceOnly": {
     "message": "リデュースオンリー"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "この注文をするとポジションが拡大します。ポジション縮小の注文のみが許可されています。",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "お気に入りから削除"
@@ -8678,6 +8793,10 @@
   "perpsTopMoversLosers": {
     "message": "下落銘柄",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "利益確定/ストップロスを更新できませんでした。もう一度お試しください。",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "取引"
@@ -9037,6 +9156,14 @@
     "message": "次のQRコードをスキャン",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1件のアカウント",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1件のアカウント",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "キュー待ち"
   },
@@ -9341,6 +9468,12 @@
   "relayerFee": {
     "message": "リレイヤー手数料"
   },
+  "rememberSupportPreference": {
+    "message": "サポートに関する設定を保存"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "有効にした場合、MetaMaskはユーザーIDとアプリのバージョンをサポートセンターと共有するかどうかを記憶します。この情報を共有することで、問題をよりスムーズに解決できます。"
+  },
   "remindMeLater": {
     "message": "了解",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9400,6 +9533,18 @@
   },
   "removeSnapDescription": {
     "message": "この操作により、Snapとそのデータが削除され、与えられた許可が取り消されます。"
+  },
+  "removeWalletAriaLabel": {
+    "message": "$1を削除",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "アカウントと資金は、そのままハードウェアウォレット上に残ります。MetaMaskで再度使用する場合は、デバイスを再接続してください。",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "このウォレットを削除します",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
   },
   "rename": {
     "message": "名前の変更",
@@ -9496,7 +9641,7 @@
     "message": "ここのトークンは、監視する別のトークンのシンボルを再使用します。これは混乱を招いたり紛らわしい場合があります。"
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "この鍵を使用すると、関連付けられたチェーンのアカウントを完全にコントロールできるようになります。$1",
+    "message": "この鍵があれば、関連付けられたチェーンのアカウントを完全にコントロールできます。Webサイトへのサインインで秘密鍵が必要になることは絶対にありません。$1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -9523,7 +9668,7 @@
     "message": "テキスト"
   },
   "revealSeedWordsWarning": {
-    "message": "誰にも画面を見られていないことを確認してください。MetaMaskサポートがフレーズをお尋ねすることはありません。"
+    "message": "誰にも画面を見られていないことを確認してください。MetaMaskサポートがフレーズをお尋ねすることはありません。Webサイトへのサインインでシークレットリカバリーフレーズが必要になることは絶対にありません。"
   },
   "revealSensitiveContent": {
     "message": "機密コンテンツを確認"
@@ -9812,9 +9957,6 @@
   },
   "scanQrCode": {
     "message": "QRコードをスキャン"
-  },
-  "scan_qr_code_desc": {
-    "message": "追加したいデバイス上でMetaMaskアプリを使ってこのコードをスキャンします。"
   },
   "scrollDown": {
     "message": "下にスクロール"
@@ -11977,9 +12119,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "シンボルは11文字以下でなければなりません."
   },
-  "syncAccounts": {
-    "message": "モバイルと同期"
-  },
   "syncing": {
     "message": "同期中..."
   },
@@ -12543,16 +12682,19 @@
     "message": "サイトにアクセス"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "確定"
+    "message": "続行"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "MetaMaskの識別子とアプリのバージョンをサポートセンターと共有しますか？これにより問題を解決しやすくなりますが、あくまでもオプションです。"
+    "message": "続行した場合、ユーザーIDおよびアプリのバージョンをサポートセンターと共有することに同意したものとみなされます。よりスムーズな問題解決につながります。"
   },
   "visitSupportDataConsentModalReject": {
     "message": "共有しない"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "設定を保存"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "デバイス情報をサポートと共有する"
+    "message": "ユーザーIDをサポートと共有する"
   },
   "visitWebSite": {
     "message": "弊社Webサイトにアクセス"
