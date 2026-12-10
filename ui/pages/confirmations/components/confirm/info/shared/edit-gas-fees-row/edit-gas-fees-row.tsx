@@ -35,6 +35,7 @@ import { useGasSponsorshipPreference } from '../../../../../hooks/gas/useGasSpon
 import { selectConfirmationAdvancedDetailsOpen } from '../../../../../selectors/preferences';
 import { useBalanceChanges } from '../../../../simulation-details/useBalanceChanges';
 import { useTransactionNativeTicker } from '../../../../../hooks/transactions/useTransactionNativeTicker';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { useSelectedGasFeeToken } from '../../hooks/useGasFeeToken';
 import { EditGasIconButton } from '../edit-gas-icon/edit-gas-icon-button';
 import { SelectedGasFeeToken } from '../selected-gas-fee-token';
@@ -86,7 +87,9 @@ export const EditGasFeesRow = ({
   const nativeTokenSymbol = useTransactionNativeTicker() ?? '';
 
   const balanceChangesResult = useBalanceChanges({ chainId, simulationData });
-  const isLoadingGasUsed = !simulationData || balanceChangesResult.pending;
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
+  const isLoadingGasUsed =
+    !simulationData || balanceChangesResult.pending || isMaxTokenFeePending;
 
   // This prevents the gas fee row from showing as sponsored if stx is disabled
   // by the user and 7702 is not supported in the chain.
