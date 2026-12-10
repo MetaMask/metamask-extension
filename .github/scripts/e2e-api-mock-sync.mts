@@ -19,6 +19,7 @@ const REPORT_PATH = 'sync-report.json';
 const DIFF_PATH = 'e2e-api-mock-drift.diff';
 const FIXTURES_DIR = 'test/e2e/mock-response-data/api-responses';
 const SYNC_COMMAND = 'yarn test:e2e:sync-api-mocks';
+const UPDATE_COMMAND = '@metamaskbot update-api-mocks';
 
 const WEEKLY_BRANCH = 'sync/e2e-api-mocks';
 const WEEKLY_TITLE = 'test: align E2E API mocks with live response shapes';
@@ -64,7 +65,7 @@ export function findFailures(report: SyncReport, mode: SyncMode): string[] {
     }
     if (row.status === 'changed' && mode === 'pull_request') {
       failures.push(
-        `${row.id}: the fixture differs from the live response (${row.change}). Run \`${SYNC_COMMAND}\` and commit the result.`,
+        `${row.id}: the fixture differs from the live response (${row.change}). Run \`${SYNC_COMMAND}\` and commit the result, or comment \`${UPDATE_COMMAND}\` on the pull request.`,
       );
     } else if (row.status === 'refused') {
       failures.push(`${row.id}: write refused. ${row.warning}`);
@@ -135,7 +136,7 @@ export function formatSummary(
   }
   if (mode === 'pull_request' && changed.length > 0) {
     sections.push(
-      `Run \`${SYNC_COMMAND}\`, review the placeholder values and commit the result. The full diff is the \`e2e-api-mock-drift\` artifact.`,
+      `Run \`${SYNC_COMMAND}\`, review the placeholder values and commit the result, or comment \`${UPDATE_COMMAND}\` and the bot commits it. The full diff is the \`e2e-api-mock-drift\` artifact.`,
     );
   }
   return sections.join('\n\n');

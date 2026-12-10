@@ -23,14 +23,12 @@ import PrivacySettings from '../../page-objects/pages/settings/privacy/privacy-s
 import { closeSettings } from '../../page-objects/flows/settings.flow';
 import { switchToNetworkFromNetworkSelect } from '../../page-objects/flows/network.flow';
 import { login } from '../../page-objects/flows/login.flow';
+import { moneyPositions } from '../../mock-response-data/api-responses';
 import {
   NonRpcRequests,
   assertNoNewNonRpcRequests,
   recordNonRpcRequests,
 } from './helpers';
-
-const MONEY_POSITIONS_URL =
-  /^https:\/\/money\.api\.cx\.metamask\.io\/v1\/positions\//u;
 
 const ACCOUNT_SNAP_IDS = [
   BITCOIN_WALLET_SNAP_ID,
@@ -79,7 +77,7 @@ describe('Onboarded wallet with basic functionality off', function () {
         fixtures: new FixtureBuilderV2().build(),
         title: this.test?.fullTitle(),
         testSpecificMock: async (server: Mockttp) => [
-          await server.forGet(MONEY_POSITIONS_URL).thenReply(200),
+          await moneyPositions.rule(server).thenReply(200),
         ],
       },
       async ({ driver, mockServer, mockedEndpoint }) => {

@@ -19,6 +19,7 @@ import { mockSpotPrices } from '../../tokens/utils/mocks';
 import {
   swapsFeatureFlags,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../../mock-response-data/api-responses';
 
 const UUID = '1234-5678';
@@ -50,14 +51,14 @@ describe('Gas Fee Tokens - EIP-7702 - Sponsored', function (this: Suite) {
         unifiedEvmAccountsApiBalances: {
           mainnetNativeEthHuman: MAINNET_NATIVE_ETH_BALANCE,
         },
-        testSpecificMock: (mockServer: MockttpServer) => {
-          mockSimulationResponse(mockServer);
-          mockEip7702FeatureFlag(mockServer);
-          mockTransactionRelayNetworks(mockServer);
-          mockTransactionRelaySubmit(mockServer);
-          mockTransactionRelayStatus(mockServer);
-          mockSmartTransactionFeatureFlags(mockServer);
-          mockSpotPrices(mockServer, {
+        testSpecificMock: async (mockServer: MockttpServer) => {
+          await mockSimulationResponse(mockServer);
+          await mockEip7702FeatureFlag(mockServer);
+          await mockTransactionRelayNetworks(mockServer);
+          await mockTransactionRelaySubmit(mockServer);
+          await mockTransactionRelayStatus(mockServer);
+          await mockSmartTransactionFeatureFlags(mockServer);
+          await mockSpotPrices(mockServer, {
             'eip155:1/slip44:60': {
               id: 'ethereum',
               price: 1700,
@@ -124,14 +125,14 @@ describe('Gas Fee Tokens - EIP-7702 - Sponsored', function (this: Suite) {
         unifiedEvmAccountsApiBalances: {
           mainnetNativeEthHuman: MAINNET_NATIVE_ETH_BALANCE,
         },
-        testSpecificMock: (mockServer: MockttpServer) => {
-          mockSimulationResponse(mockServer);
-          mockEip7702FeatureFlag(mockServer);
-          mockTransactionRelayNetworks(mockServer);
-          mockTransactionRelaySubmit(mockServer);
-          mockTransactionRelayStatus(mockServer, { success: false });
-          mockSmartTransactionFeatureFlags(mockServer);
-          mockSpotPrices(mockServer, {
+        testSpecificMock: async (mockServer: MockttpServer) => {
+          await mockSimulationResponse(mockServer);
+          await mockEip7702FeatureFlag(mockServer);
+          await mockTransactionRelayNetworks(mockServer);
+          await mockTransactionRelaySubmit(mockServer);
+          await mockTransactionRelayStatus(mockServer, { success: false });
+          await mockSmartTransactionFeatureFlags(mockServer);
+          await mockSpotPrices(mockServer, {
             'eip155:1/slip44:60': {
               id: 'ethereum',
               price: 1700,
@@ -224,16 +225,7 @@ async function mockTransactionRelayNetworks(mockServer: MockttpServer) {
     smartTransactions: true,
   };
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: { '1': network },
-      };
-    });
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 
   await txSentinelNetwork
     .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
