@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import { renderHook } from '@testing-library/react';
 import { useSelector } from 'react-redux';
 import type { AccountState } from '@metamask/perps-controller';
