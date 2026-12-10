@@ -6,6 +6,7 @@ import mockState from '../../../../test/data/mock-state.json';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import type { useNotificationPreferences } from '../../../hooks/metamask-notifications/useNotificationPreferences';
+import { getIsSocialLoginFlow } from '../../../selectors/first-time-flow';
 import * as BackgroundConnection from '../../../store/background-connection';
 import {
   MetaMetricsEventName,
@@ -42,6 +43,16 @@ jest.mock('../../../hooks/useAnalytics', () => {
       trackEvent: mockTrackAnalyticsEvent,
       createEventBuilder,
     }),
+  };
+});
+
+jest.mock('../../../selectors/first-time-flow', () => {
+  const actual = jest.requireActual<
+    typeof import('../../../selectors/first-time-flow')
+  >('../../../selectors/first-time-flow');
+  return {
+    ...actual,
+    getIsSocialLoginFlow: jest.fn().mockReturnValue(false),
   };
 });
 
@@ -130,6 +141,7 @@ describe('DataCollectionToggleItem', () => {
     BackgroundConnection.setBackgroundConnection(
       backgroundConnectionMock as never,
     );
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(false);
     mockMarketingPreferences = {
       pushNotificationsEnabled: false,
       inAppNotificationsEnabled: false,
@@ -457,6 +469,156 @@ describe('DataCollectionToggleItem', () => {
         }),
       }),
     );
+  });
+
+  it('writes marketing consent through OAuth without reading it when social login opts in', () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    const mockStore = createMockStore({ optedInToMarketing: false });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    expect(mockOptInToMarketing).not.toHaveBeenCalled();
+    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [true],
+    );
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
+    );
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    expect(mockMessengerCall).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [true],
+    );
+    expect(mockMessengerCall).not.toHaveBeenCalledWith(
+      'OAuthService:getMarketingConsent',
+      expect.anything(),
+    );
+  });
+
+  it('keeps local toggle opt-in when OAuth marketing consent write fails for social login', async () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    mockMessengerCall.mockImplementation((method: string) => {
+      if (method === 'OAuthService:setMarketingConsent') {
+        return Promise.reject(new Error('OAuth unavailable'));
+      }
+      return Promise.resolve(undefined);
+    });
+    const mockStore = createMockStore({ optedInToMarketing: false });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    await waitFor(() => {
+      expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    });
+    expect(mockMessengerCall).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [true],
+    );
+    expect(mockTrackAnalyticsEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes the confirmed opt-out through both AUS and OAuth for social login', async () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    mockMarketingPreferences = {
+      pushNotificationsEnabled: true,
+      inAppNotificationsEnabled: false,
+    };
+    const mockStore = createMockStore({ optedInToMarketing: true });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+    fireEvent.click(
+      await screen.findByTestId('marketing-consent-opt-out-sheet-confirm'),
+    );
+
+    await waitFor(() => {
+      expect(mockSaveMarketingConsent).toHaveBeenCalledWith(false);
+    });
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [false],
+    );
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
+    );
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+  });
+
+  it('does not write OAuth opt-out when the confirmed AUS opt-out fails for social login', async () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    mockMarketingPreferences = {
+      pushNotificationsEnabled: true,
+      inAppNotificationsEnabled: false,
+    };
+    mockConsentWrite = jest
+      .fn()
+      .mockRejectedValueOnce(
+        new Error('Marketing consent was not saved to AUS'),
+      );
+    const mockStore = createMockStore({ optedInToMarketing: true });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+    fireEvent.click(
+      await screen.findByTestId('marketing-consent-opt-out-sheet-confirm'),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.notificationsSettingsBoxError.message,
+    );
+    expect(submitRequestToBackgroundSpy).not.toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      expect.anything(),
+    );
+  });
+
+  it('writes marketing consent through OAuth without reading it when social login opts out without a sheet', async () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    const mockStore = createMockStore({ optedInToMarketing: true });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    await waitFor(() => {
+      expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
+    });
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [false],
+    );
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
+    );
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    expect(mockMessengerCall).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [false],
+    );
+    expect(mockMessengerCall).not.toHaveBeenCalledWith(
+      'OAuthService:getMarketingConsent',
+      expect.anything(),
+    );
+  });
+
+  it('does not write marketing consent through OAuth when social login flow is inactive', () => {
+    const mockStore = createMockStore({ optedInToMarketing: false });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
+    );
+    expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    expect(mockMessengerCall).not.toHaveBeenCalled();
   });
 
   it('toggles marketing consent locally without calling the OAuth consent API', async () => {

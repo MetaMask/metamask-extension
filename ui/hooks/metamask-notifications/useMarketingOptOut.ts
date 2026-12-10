@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import log from 'loglevel';
+import { getIsSocialLoginFlow } from '../../selectors';
 import { selectIsSignedIn } from '../../selectors/identity/authentication';
-import { saveMarketingConsent } from '../../store/actions';
+import { saveMarketingConsent, setMarketingConsent } from '../../store/actions';
 import { useDispatch } from '../../store/hooks';
 import { useI18nContext } from '../useI18nContext';
 import { useMetamaskNotificationsContext } from '../../contexts/metamask-notifications/metamask-notifications';
@@ -29,6 +30,7 @@ export function useMarketingOptOut({
   const dispatch = useDispatch();
   const { listNotifications } = useMetamaskNotificationsContext();
   const isSignedIn = useSelector(selectIsSignedIn);
+  const isSocialLoginFlow = useSelector(getIsSocialLoginFlow);
   // The privacy tab renders while signed out (e.g. with basic functionality
   // off), where reading AUS would sign the user in.
   const { ensurePreferences, markMarketingChannelsOff, refetchPreferences } =
@@ -65,6 +67,9 @@ export function useMarketingOptOut({
     setError(null);
     try {
       await dispatch(saveMarketingConsent(false));
+      if (isSocialLoginFlow) {
+        dispatch(setMarketingConsent(false));
+      }
       // The consent sync turned the channels off in AUS. Mirror that in the
       // cache first, so a failed refresh cannot leave a channel-on snapshot
       // that a later preferences write would send back to AUS.
@@ -81,6 +86,7 @@ export function useMarketingOptOut({
     }
   }, [
     dispatch,
+    isSocialLoginFlow,
     listNotifications,
     markMarketingChannelsOff,
     onOptedOut,

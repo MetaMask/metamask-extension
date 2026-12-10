@@ -6,6 +6,7 @@ import thunk from 'redux-thunk';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { getIsPerpsIncludedInBuild } from '../../../../shared/lib/environment';
+import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import {
   NOTIFICATIONS_SETTINGS_SECTION_ROUTES,
   NOTIFICATIONS_SETTINGS_WALLET_ACTIVITY_ROUTE,
@@ -1256,6 +1257,117 @@ describe('NotificationSectionSubPage', () => {
       );
       expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
       expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    });
+
+    it('also writes OAuth marketing consent for social login users after AUS consent opt-in succeeds', async () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+        expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+          'OAuthService:setMarketingConsent',
+          [true],
+        );
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+      });
+      const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+        (call) => flattenArgs(call),
+      );
+      expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    });
+
+    it('still enables the channel and closes the sheet when OAuth consent write fails for social login users', async () => {
+      submitRequestToBackgroundSpy.mockImplementation((method) => {
+        if (method === 'OAuthService:setMarketingConsent') {
+          return Promise.reject(new Error('OAuth unavailable'));
+        }
+        return Promise.resolve(undefined);
+      });
+
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+        expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+          'OAuthService:setMarketingConsent',
+          [true],
+        );
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('does not write OAuth marketing consent when AUS consent opt-in fails for social login users', async () => {
+      jest
+        .mocked(saveMarketingConsent)
+        .mockReturnValueOnce(() =>
+          Promise.reject(new Error('AUS write failed')),
+        );
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          messages.notificationsSettingsBoxError.message,
+        );
+      });
+      expect(submitRequestToBackgroundSpy).not.toHaveBeenCalledWith(
+        'OAuthService:setMarketingConsent',
+        expect.anything(),
+      );
+      expect(updatePreference).not.toHaveBeenCalled();
     });
 
     it('skips the consent sheet on subsequent channel toggles once consent is saved', async () => {

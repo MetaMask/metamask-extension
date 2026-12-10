@@ -5,6 +5,7 @@ import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import mockState from '../../../test/data/mock-state.json';
 import { enLocale as messages } from '../../../test/lib/i18n-helpers';
+import { FirstTimeFlowType } from '../../../shared/constants/onboarding';
 import { renderWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MetaMetricsEventName } from '../../../shared/constants/metametrics';
 import { useI18nContext } from '../../hooks/useI18nContext';
@@ -262,5 +263,105 @@ describe('NotificationSettingsSection with real preferences hook', () => {
     expect(allBackgroundArgs).not.toContain('OAuthService:getMarketingConsent');
 
     resolvePendingRefetch(initialPreferences);
+  });
+
+  it('writes OAuth marketing consent on social login opt-in without failing when OAuth rejects', async () => {
+    const initialPreferences = createMockNotificationPreferences({
+      marketing: {
+        pushNotificationsEnabled: false,
+        inAppNotificationsEnabled: false,
+      },
+    });
+    const savedPreferences = createMockNotificationPreferences({
+      marketing: {
+        pushNotificationsEnabled: true,
+        inAppNotificationsEnabled: false,
+      },
+    });
+
+    let getPreferencesCalls = 0;
+    submitRequestToBackgroundSpy = jest
+      .spyOn(BackgroundConnection, 'submitRequestToBackground')
+      .mockImplementation((method, args) => {
+        if (method === 'getState') {
+          return Promise.resolve({});
+        }
+        if (method === 'getStatePatches') {
+          return Promise.resolve([]);
+        }
+        if (method === 'OAuthService:setMarketingConsent') {
+          return Promise.reject(new Error('OAuth unavailable'));
+        }
+        if (
+          method === 'messengerCall' &&
+          Array.isArray(args) &&
+          args[0] === 'MarketingConsentSyncService:setMarketingConsent'
+        ) {
+          return Promise.resolve(undefined);
+        }
+        if (
+          method ===
+          'AuthenticatedUserStorageService:getNotificationPreferences'
+        ) {
+          getPreferencesCalls += 1;
+          return Promise.resolve(
+            getPreferencesCalls === 1 ? initialPreferences : savedPreferences,
+          );
+        }
+        if (
+          method === 'messengerCall' &&
+          Array.isArray(args) &&
+          args[0] ===
+            'NotificationServicesController:updateNotificationPreferences'
+        ) {
+          return Promise.resolve(savedPreferences);
+        }
+        return Promise.resolve(undefined);
+      });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const store = mockStore({
+      ...mockState,
+      metamask: {
+        ...mockState.metamask,
+        firstTimeFlowType: FirstTimeFlowType.socialCreate,
+        dataCollectionForMarketing: false,
+      },
+    });
+
+    renderWithProvider(
+      <QueryClientProvider client={queryClient}>
+        <MarketingSectionWithRealPreferences />
+      </QueryClientProvider>,
+      store,
+    );
+
+    const pushToggle = await screen.findByTestId(
+      'marketing-push-notifications-toggle-input',
+    );
+    fireEvent.click(pushToggle);
+    fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('marketing-consent-sheet'),
+      ).not.toBeInTheDocument();
+      expect(pushToggle).toBeChecked();
+    });
+
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith('messengerCall', [
+      'MarketingConsentSyncService:setMarketingConsent',
+      [true],
+    ]);
+    expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [true],
+    );
+    const allBackgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+      (call) => flattenArgs(call),
+    );
+    expect(allBackgroundArgs).not.toContain('OAuthService:getMarketingConsent');
   });
 });
