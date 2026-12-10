@@ -1254,44 +1254,14 @@
   "addWallet": {
     "message": "Cüzdan ekle"
   },
-  "add_device_error_connection": {
-    "message": "Telefonunuzla güvenli bir bağlantı sürdüremedik. İnternet bağlantınızı kontrol edip tekrar deneyin."
-  },
-  "add_device_error_expired": {
-    "message": "Bu senkronizasyon oturumunun süresi doldu. Yeni bir QR kodu oluşturmak için yeniden başlatın."
-  },
-  "add_device_error_generic": {
-    "message": "Telefonunuzla senkronizasyon gerçekleştirilirken bir şeyler ters gitti. Tekrar deneyin."
-  },
   "add_device_error_invalid_code": {
-    "message": "Doğrulama kodu yanlıştı. Telefonunuzla senkronizasyonu denemek için yeniden başlatın."
-  },
-  "add_device_error_rejected": {
-    "message": "Senkronizasyon telefonunuzda iptal edildi. Senkronizasyonu denemek için yeniden başlatın."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Hesaplarınızı telefonunuza senkronize etme işlemini tamamlayamadık. Tekrar deneyin."
-  },
-  "add_device_error_title": {
-    "message": "Senkronizasyon tamamlanamadı"
-  },
-  "add_device_success_title": {
-    "message": "Cihaz eşleştirildi"
-  },
-  "add_device_syncing_desc": {
-    "message": "Seçili hesaplarınız telefonunuza gönderiliyor."
+    "message": "Bu kod yanlış. Tekrar deneyin."
   },
   "add_device_syncing_title": {
     "message": "Hesaplar içe aktarılıyor"
   },
   "add_device_try_again": {
-    "message": "Tekrar deneyin"
-  },
-  "add_wallets": {
-    "message": "Nelerin senkronize edileceğini seçin"
-  },
-  "add_wallets_desc": {
-    "message": "Telefonunuza aktarılacak cüzdanları ve hesapları seçin. Bunu daha sonra değiştirebilirsiniz."
+    "message": "Yeni kod al"
   },
   "added": {
     "message": "Eklendi"
@@ -3100,6 +3070,10 @@
   "contractInteraction": {
     "message": "Sözleşme Etkileşimi"
   },
+  "convert": {
+    "message": "Dönüştür",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "Bu varlığın bir NFT olduğunu tespit ettik. MetaMask artık NFT'ler için tam yerel desteğe sahiptir. Bunu token listenizden çıkarmak ve NFT olarak eklemek ister misiniz?"
   },
@@ -3940,23 +3914,14 @@
   "enter_verification_code": {
     "message": "Doğrulama kodunu girin"
   },
-  "enter_verification_code_desc": {
-    "message": "Güvenlik için cihazınızda MetaMask uygulamasında gösterilen kodu girin."
-  },
   "enter_verification_code_error": {
-    "message": "Kod yanlış. Tekrar deneyin."
+    "message": "Bu kod yanlış. Tekrar deneyin."
   },
-  "enter_verification_code_expired": {
-    "message": "Doğrulama kodunun süresi doldu"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Çok sayıda yanlış deneme yapıldı. Yeni bir QR kodu ile başlayın."
+  "enter_verification_code_try_again": {
+    "message": "Tekrar deneyin"
   },
   "enter_your_password": {
     "message": "Şifrenizi girin"
-  },
-  "enter_your_password_desc": {
-    "message": "Hesap güvenliği için şifrenizi girerek QR kodunu görüntüleyin."
   },
   "enteredMalicious": {
     "message": "Girdiğiniz Adres"
@@ -4708,6 +4673,9 @@
   "honeypotTitle": {
     "message": "Bal tuzağı"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid bakiyesi"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Dilediğiniz tokenı yatırın. Tokenınızı otomatik olarak takas edip Hyperliquid hesabınıza gönderelim; üstelik MetaMask ücreti ödemeden.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5301,6 +5269,94 @@
   "marketDetails": {
     "message": "Piyasa bilgileri"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Başlıkları duraklat",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Başlıkları sürdür",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Bu özet, üçüncü bir tarafça yapay zeka ile oluşturulmuştur ve doğru veya kişiselleştirilmiş olmayabilir. İşlem, yatırım, hukuk veya vergi kararları için kullanmayın. Geçmiş performans, gelecekteki sonuçlara yönelik tahmin teşkil etmez.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Yapay zeka ile oluşturulmuş içerik",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Daha fazla geri bildirim",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "Nasıl gelişebiliriz?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 karakter kaldı",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Cevabınız yapay zeka özetlerimizi iyileştirmemize yardımcı olur.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Anlaşılması zor",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Zararlı veya rahatsız edici",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Doğru değil",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "İlgili değil",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Başka bir şey",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Gönder",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Geri Bildirim",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Yapay zeka ile oluşturulmuş",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Haber kaynakları",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1g önce",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1sa önce",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1ay önce",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "az önce",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Piyasa içgörüleri",
+    "description": "Title of the AI market insights entry card on the asset page"
+  },
   "marketRate": {
     "message": "Piyasa fiyatı"
   },
@@ -5487,7 +5543,7 @@
     "message": "Cihazınızla veya şifre yöneticisi ile doğrulayın"
   },
   "mfaIntroPasskeyDone": {
-    "message": "Bu cihaza kaydedildi"
+    "message": "Şifre yöneticinize kaydedildi."
   },
   "mfaIntroTitle": {
     "message": "2 aşamalı doğrulama ayarlayın"
@@ -5578,6 +5634,9 @@
   "mfaPickerPasskey": {
     "message": "Geçiş Anahtarı ile doğrula"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "Geçiş anahtarınız kullanılamadı. Tekrar deneyin veya başka bir yöntem kullanın."
+  },
   "mfaPickerTitle": {
     "message": "2 aşamalı doğrulama ile doğrula"
   },
@@ -5616,6 +5675,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "Bu yöntemler, Money account işlemlerine ve cüzdanınızın kurtarılmasına yönelik ek koruma sağlar."
+  },
+  "mfaSettingsOn": {
+    "message": "Açık"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Diğer yöntemleriniz yalnızca MetaMask mobil uygulamasında çalışır. E-postanızı oradan kaldırabilirsiniz."
@@ -5732,9 +5794,15 @@
     "message": "$1 dönüştür",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "Tah. süre"
+  },
   "moneyAccountDepositHeader": {
     "message": "MetaMask Money'ye ekle",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Kilitleme yok"
   },
   "moneyAccountProjectedBalance": {
     "message": "Öngörülen 1 yıllık bakiye:"
@@ -5950,9 +6018,6 @@
   "moneyExploreBenefits": {
     "message": "Faydalarınızı keşfedin"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "Eklediğiniz fonlar hiçbir ücret kesilmeden 1:1 oranda olmak üzere MetaMask USD'ye dönüşür."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "1:1 oranda olmak üzere MetaMask USD'ye dönüştürür"
   },
@@ -5961,9 +6026,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "Otomatik kazanın"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "Dilediğiniz cüzdana veya bankaya gönderin veya MetaMask Card ile harcama yaparak %3'e varan iade kazanın."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "Dilediğiniz yere gönderin veya dilediğiniz yerde harcayın"
@@ -5974,11 +6036,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "Aynı bakiyeden işlem yapın"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "Kilitleme, ihbar süresi veya para cezası yok. Paranız her zaman çekilmeye hazırdır."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "Dilediğiniz zaman çekin"
+    "message": "Kilitleme yok"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money, işlem, gönderim ve harcama özelliklerini bünyesinde bulunduran, $1 APY tutara kadar kazanç sağlayan bir stabil kripto para hesabıdır.",
@@ -6041,10 +6100,10 @@
     "message": "MetaMask Money account ile ne kadar kazanabilirsiniz?"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "Sizin! MetaMask, self-custodial bir cüzdandır, yani yalnızca hesap sahibinin Özel Anahtarları ile kontrol edilir. MetaMask fonlarınıza erişemez, donduramaz veya taşıyamaz. Bu, bizi geleneksel banka hesaplarından ve custodial kripto platformlarından ayıran özelliktir. Fonlarınızı tutan üçüncü taraf yoktur."
+    "message": "Siz kontrol edersiniz. MetaMask kendi gözetiminizdedir (self-custodial); bu nedenle MetaMask fonlarınıza erişemez, onları donduramaz veya taşıyamaz. Bizi bankalardan ve saklama hizmeti sunan kripto platformlarından ayıran özellik budur. Hiçbir üçüncü taraf fonlarınızı elinde tutmaz. MetaMask Para, ana Gizli Kurtarma İfadenize bağlıdır; bu nedenle onu yedekleyin ve güvenli bir yerde saklayın. MetaMask Para, Özel Anahtar ile hesap içe aktarılarak geri yüklenemez. Ana Gizli Kurtarma İfadenizi kaybederseniz MetaMask Para fonlarınıza erişiminizi de kaybedersiniz."
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "MetaMask Money account hesabım kimin kontrolünde?"
+    "message": "MetaMask Para'daki fonlarımı kim kontrol eder?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Çoğu yerde! Şu anda Birleşik Krallık'ta ve ABD'nin yaptırım listesinde yer alan ülkelerde hizmet sunamıyoruz."
@@ -6076,6 +6135,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money account nedir?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Para, ana Gizli Kurtarma İfadenize bağlıdır. Bu, cüzdanınızdaki ilk ifadedir: MetaMask'i kurduğunuzda oluşturduğunuz veya içe aktardığınız ilk ifade. Farklı bir Gizli Kurtarma İfadesine bağlı olan bir hesaptan fon eklemek bunu değiştirmez. Ana Gizli Kurtarma İfadenizi yedekleyin ve güvenli bir yerde saklayın. Bunu kaybederseniz MetaMask Para fonlarınıza erişiminizi de kaybedersiniz.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Para, hangi Gizli Kurtarma İfadesi'ne bağlıdır?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Para, yalnızca ana Gizli Kurtarma İfadenize ait fonları gösterir. Cüzdanınızı ilk olarak farklı bir ifadeyle geri yüklediyseniz farklı bir MetaMask Para görürsünüz. Bakiyenizi geri almak için MetaMask'ı yeniden yükleyin ve ilk olarak ana Gizli Kurtarma İfadenizi içe aktarın. MetaMask Para, bir hesabı Özel Anahtar ile içe aktararak geri yüklenemez.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "MetaMask'i yeniden yükledim ve MetaMask Para bakiyem kayboldu. Ne oldu?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Evet ama tüm DeFi ürünleri gibi risk taşır. Self-custodial bir cüzdandır, yani Özel Anahtarlarınızla hesabınızın tüm kontrolü sizdedir.\n\nRiskler arasında akıllı sözleşme hataları, protokol suistimalleri, likidite sıkıntıları, üçüncü taraf kaynaklı aksaklıklar ile yasal veya düzenleyici kısıtlamalar yer alır. Money account, FDIC veya herhangi bir devlet kurumu tarafından sigortalanmamıştır. Zarar riski bulunmaktadır."
@@ -6495,6 +6570,18 @@
   },
   "networkFeeExplanation": {
     "message": "Ağ ücretleri, ağın yoğunluğuna ve işlemin karmaşıklığına bağlıdır."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Bu ücret $1 olarak ödenir ve takas işleminizden karşılanır, bu nedenle $2 olmadan takas işlemi yapabilirsiniz. Ağ ücretleri, ağın ne kadar yoğun olduğuna ve işleminizin ne kadar karmaşık olduğuna bağlıdır.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Bu ücret $1 olarak ödenir ve takas işleminizden karşılanır, bu nedenle $2 olmadan takas işlemi yapabilirsiniz. Alacağınız miktarın %$3 oranındadır. Daha yüksek bir miktarda takas yapıldığında bu oran düşer.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Ağ ücretleri, ağın ne kadar yoğun olduğuna ve işleminizin ne kadar karmaşık olduğuna bağlıdır. Bu ücret, alacağınız miktarın %$1 oranındadır. Daha yüksek bir miktarda takas yapıldığında bu oran düşer.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Ağ ücreti"
@@ -8057,6 +8144,10 @@
   "perpsIncludesPnl": {
     "message": "K&Z dahil $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Bu işlemi tamamlamak için bakiye yetersiz. Kullanılabilir fonlarınızı kontrol edin.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Bu emri vermek için yeterli marj yok."
   },
@@ -8078,6 +8169,10 @@
   },
   "perpsLeverage": {
     "message": "Kaldıraç"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Kaldıracınızı düşüremezsiniz.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Limit"
@@ -8113,6 +8208,10 @@
   },
   "perpsMargin": {
     "message": "Marj"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Marj ayarlanamıyor. Tekrar deneyin.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "Marjı kaldırmak likidasyon fiyatınızı yaklaştırır. Yeterli güvenlik payınızın bulunduğundan emin olun."
@@ -8319,8 +8418,24 @@
   "perpsPosition": {
     "message": "Pozisyon"
   },
+  "perpsPositionNotFound": {
+    "message": "Pozisyon bulunamadı.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Bu emir pozisyonunuzun yönünü çevirecektir. Lütfen önce mevcut pozisyonunuzu kapatın.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Pozisyonlar"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "Ağ yükseltmesi sonrasında işlemler geçici olarak kısıtlandı ve kısa süre içinde yeniden başlayacak. Birkaç dakika sonra tekrar deneyin.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Bu fiyat spread'i aşacağı için post-only emir verilmedi. Fiyatı ayarlayın veya post-only olmayan bir emir kullanın.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "Fiyat %$1 hareket ederek %$2 kayma toleransınızı aştı. Güncellenmiş fiyatı inceleyip tekrar deneyin.",
@@ -8354,6 +8469,10 @@
   },
   "perpsReduceOnly": {
     "message": "Yalnızca azalt"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Bu emir pozisyonunuzu artıracaktır. Yalnızca azaltılabilen emirlere izin verilir.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Favorilerden kaldır"
@@ -8688,6 +8807,10 @@
   "perpsTopMoversLosers": {
     "message": "Kaybedenler",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Kazancı al/zararda durdur güncellenemiyor. Tekrar deneyin.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "İşlemler"
@@ -9047,6 +9170,14 @@
     "message": "Bir sonraki QR kodunu tara",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 hesap",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 hesap",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "Kuyruğa alındı"
   },
@@ -9351,6 +9482,12 @@
   "relayerFee": {
     "message": "Relayer ücreti"
   },
+  "rememberSupportPreference": {
+    "message": "Destek tercihimi hatırla"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Etkinleştirildiğinde, MetaMask, Kullanıcı Kimliğinizin ve uygulama sürümünün Destek Merkezimizle paylaşılmasını istediğinizi hatırlar. Bu bilgilerin paylaşılması sorununuzu daha iyi çözmemize yardımcı olacaktır."
+  },
   "remindMeLater": {
     "message": "Daha sonra hatırlat",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9410,6 +9547,18 @@
   },
   "removeSnapDescription": {
     "message": "Bu eylem, snapi, verilerini siler ve verdiğin izinleri iptal eder."
+  },
+  "removeWalletAriaLabel": {
+    "message": "Kaldır: $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "Hesaplarınız ve fonlarınız donanım cüzdanınızda kalır. Bunları MetaMask'te tekrar kullanmak için cihazınızı yeniden bağlayın.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Bu cüzdanı kaldır",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
   },
   "rename": {
     "message": "Yeniden Adlandır",
@@ -9506,7 +9655,7 @@
     "message": "Buradaki bir token izlediğiniz başka bir tokenden sembol kullanıyor, bu kafa karıştırıcı veya aldatıcı olabilir."
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Bu anahtar, ilişkili zincir için hesabınızın tüm kontrolünü verir. $1",
+    "message": "Bu anahtar, ilişkili zincirdeki hesabınız üzerinde tam kontrol sağlar. Hiçbir web sitesi oturumunuzu açmak için Özel Anahtarınıza ihtiyaç duymaz. $1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -9533,7 +9682,7 @@
     "message": "Metin"
   },
   "revealSeedWordsWarning": {
-    "message": "Hiç kimsenin ekranınıza bakmadığından emin olun. MetaMask Destek ekibi asla bunu istemez."
+    "message": "Ekranınıza hiç kimsenin bakmadığından emin olun. MetaMask Destek sizden asla bunu istemez. Hiçbir web sitesi oturumunuzu açmak için Gizli Kurtarma İfadenize ihtiyaç duymaz."
   },
   "revealSensitiveContent": {
     "message": "Hassas içeriği göster"
@@ -9822,9 +9971,6 @@
   },
   "scanQrCode": {
     "message": "QR kodunu tara"
-  },
-  "scan_qr_code_desc": {
-    "message": "Bunu, eklemek istediğiniz cihazda MetaMask uygulaması ile tarayın."
   },
   "scrollDown": {
     "message": "Aşağı kaydır"
@@ -11987,9 +12133,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Sembol en fazla 11 karakter olmalıdır."
   },
-  "syncAccounts": {
-    "message": "Mobil ile senkronize et"
-  },
   "syncing": {
     "message": "Senkronize ediliyor..."
   },
@@ -12553,16 +12696,19 @@
     "message": "Siteyi ziyaret edin"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Onayla"
+    "message": "Devam Et"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "MetaMask Tanımlayıcınızı ve uygulama sürümünüzü Destek Merkezimizle paylaşmak ister misiniz? Probleminizi daha iyi bir şekilde çözmemize yardımcı olabilir ancak isteğe bağlıdır."
+    "message": "Devam ederek Kullanıcı Kimliğinizin ve uygulama sürümünün Destek Merkezimizle paylaşılmasını kabul edersiniz. Sorunu daha iyi çözmemize yardımcı olacaktır."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Paylaşma"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Tercihimi kaydet"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Cihaz bilgilerini destek ile paylaş"
+    "message": "Kullanıcı Kimliğinizi Destek ile paylaşın"
   },
   "visitWebSite": {
     "message": "Web sitemizi ziyaret et"
