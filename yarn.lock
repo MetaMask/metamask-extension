@@ -7158,7 +7158,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0, @metamask/accounts-controller@npm:^40.2.1, @metamask/accounts-controller@npm:^40.2.2":
+"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0, @metamask/accounts-controller@npm:^40.2.2":
   version: 40.2.2
   resolution: "@metamask/accounts-controller@npm:40.2.2"
   dependencies:
@@ -10016,17 +10016,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/sentinel-api-service@npm:^2.3.0, @metamask/sentinel-api-service@npm:^2.4.0":
-  version: 2.4.0
-  resolution: "@metamask/sentinel-api-service@npm:2.4.0"
+"@metamask/sentinel-api-service@npm:^2.3.0, @metamask/sentinel-api-service@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "@metamask/sentinel-api-service@npm:2.5.0"
   dependencies:
     "@metamask/base-data-service": "npm:^2.1.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/messenger": "npm:^3.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^12.1.0"
     "@tanstack/query-core": "npm:^5.108.4"
-  checksum: 10/a1998c0db77e8402cf1a28c5c49e312fb29e4adb47b182a16db1f8e06e4df3a33a0c5591ce583d37801be0b0034633b09ad19b37e5bd460e59129649f540217a
+  checksum: 10/df2175b6e1cb8b89ac0d3d9262283943d0c0774108e71dadcd3587571eb7ab42e55adfb190d2fb635edadefa92a41116be03f8b69ceee3039a2c2511299d0135
   languageName: node
   linkType: hard
 
@@ -10490,9 +10490,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@npm:^74.0.0, @metamask/transaction-controller@npm:^74.2.0, @metamask/transaction-controller@npm:^74.3.0, @metamask/transaction-controller@npm:^74.4.1, @metamask/transaction-controller@npm:^74.5.0, @metamask/transaction-controller@npm:^74.5.1, @metamask/transaction-controller@npm:^74.6.0, @metamask/transaction-controller@npm:^74.7.0, @metamask/transaction-controller@npm:^74.8.0":
-  version: 74.8.0
-  resolution: "@metamask/transaction-controller@npm:74.8.0"
+"@metamask/transaction-controller@npm:^74.0.0, @metamask/transaction-controller@npm:^74.2.0, @metamask/transaction-controller@npm:^74.3.0, @metamask/transaction-controller@npm:^74.4.1, @metamask/transaction-controller@npm:^74.5.0, @metamask/transaction-controller@npm:^74.5.1, @metamask/transaction-controller@npm:^74.6.0, @metamask/transaction-controller@npm:^74.7.0, @metamask/transaction-controller@npm:^74.8.0, @metamask/transaction-controller@npm:^74.9.0":
+  version: 74.9.0
+  resolution: "@metamask/transaction-controller@npm:74.9.0"
   dependencies:
     "@ethereumjs/common": "npm:^4.4.0"
     "@ethereumjs/rlp": "npm:^10.1.3"
@@ -10501,7 +10501,7 @@ __metadata:
     "@ethersproject/abi": "npm:^5.8.0"
     "@ethersproject/contracts": "npm:^5.8.0"
     "@ethersproject/wallet": "npm:^5.8.0"
-    "@metamask/accounts-controller": "npm:^40.2.1"
+    "@metamask/accounts-controller": "npm:^40.2.2"
     "@metamask/approval-controller": "npm:^10.0.0"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/controller-utils": "npm:^13.1.0"
@@ -10509,11 +10509,11 @@ __metadata:
     "@metamask/gas-fee-controller": "npm:^27.1.1"
     "@metamask/messenger": "npm:^3.0.0"
     "@metamask/metamask-eth-abis": "npm:^3.1.1"
-    "@metamask/network-controller": "npm:^38.0.1"
+    "@metamask/network-controller": "npm:^38.0.2"
     "@metamask/nonce-tracker": "npm:^6.1.0"
     "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
     "@metamask/rpc-errors": "npm:^7.0.3"
-    "@metamask/sentinel-api-service": "npm:^2.4.0"
+    "@metamask/sentinel-api-service": "npm:^2.5.0"
     "@metamask/utils": "npm:^12.1.0"
     async-mutex: "npm:^0.5.0"
     bignumber.js: "npm:^9.1.2"
@@ -10526,7 +10526,7 @@ __metadata:
   peerDependencies:
     "@babel/runtime": ^7.0.0
     "@metamask/eth-block-tracker": ">=9"
-  checksum: 10/793f4fbaf251e25928b10ce712222621d75f52d8dc3ffa0927b9379bc9997ac5ef6beaa8d93a3db57547dd80f497a03c2aa0fed607bf1d3504a1efb795e250bb
+  checksum: 10/76fa41495db574ca773f36a82cbb1f5a7b4b0b6c2acca7945f0150db64c886be259b63ca1fd557a229d62f8727d25155aba2e4592e5286c9292268d6d052921b
   languageName: node
   linkType: hard
 
@@ -33962,7 +33962,7 @@ __metadata:
     "@metamask/scure-bip39": "npm:^2.0.3"
     "@metamask/seedless-onboarding-controller": "npm:^13.0.0"
     "@metamask/selected-network-controller": "npm:^27.1.2"
-    "@metamask/sentinel-api-service": "npm:^2.3.0"
+    "@metamask/sentinel-api-service": "npm:^2.5.0"
     "@metamask/shield-controller": "npm:^7.1.1"
     "@metamask/signature-controller": "npm:^40.1.3"
     "@metamask/skills": "npm:^0.6.0"
@@ -33988,7 +33988,7 @@ __metadata:
     "@metamask/test-dapp-solana": "npm:^1.0.0"
     "@metamask/test-dapp-tron": "npm:^0.3.1"
     "@metamask/test-snaps": "npm:^3.6.0"
-    "@metamask/transaction-controller": "npm:^74.8.0"
+    "@metamask/transaction-controller": "npm:^74.9.0"
     "@metamask/transaction-pay-controller": "npm:^33.5.0"
     "@metamask/transaction-pay-middleware": "npm:^2.0.4"
     "@metamask/tron-wallet-snap": "npm:^4.6.0"
