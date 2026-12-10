@@ -4,6 +4,7 @@ import { FontWeight, Text } from '@metamask/design-system-react';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import { useI18nContext } from '../../../hooks/useI18nContext';
+import * as BackgroundConnection from '../../../store/background-connection';
 import {
   MarketingConsentSheet,
   type MarketingConsentSheetProps,
@@ -51,6 +52,19 @@ const SheetWithTranslatedHint = (
 };
 
 describe('MarketingConsentSheet', () => {
+  let submitRequestToBackgroundSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    submitRequestToBackgroundSpy = jest
+      .spyOn(BackgroundConnection, 'submitRequestToBackground')
+      .mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    submitRequestToBackgroundSpy.mockRestore();
+    jest.clearAllMocks();
+  });
+
   it('renders title, paragraphs, and action buttons when open', () => {
     renderWithProvider(<MarketingConsentSheet {...createDefaultProps()} />);
 
@@ -118,7 +132,7 @@ describe('MarketingConsentSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('calls onConfirm when confirm button is clicked', async () => {
+  it('calls onConfirm without calling OAuth marketing consent background methods', async () => {
     const onConfirm = jest.fn().mockResolvedValue(undefined);
     renderWithProvider(
       <MarketingConsentSheet {...createDefaultProps({ onConfirm })} />,
@@ -129,6 +143,12 @@ describe('MarketingConsentSheet', () => {
     await waitFor(() => {
       expect(onConfirm).toHaveBeenCalledTimes(1);
     });
+
+    const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+      ([method]) => method,
+    );
+    expect(backgroundMethods).not.toContain('OAuthService:setMarketingConsent');
+    expect(backgroundMethods).not.toContain('OAuthService:getMarketingConsent');
   });
 
   it('disables buttons and prevents closing while submitting', () => {
@@ -144,7 +164,9 @@ describe('MarketingConsentSheet', () => {
       screen.getByTestId('marketing-consent-sheet-confirm'),
     ).toBeDisabled();
 
+    fireEvent.click(screen.getByTestId('marketing-consent-sheet-cancel'));
     fireEvent.click(screen.getByTestId('marketing-consent-sheet-close'));
+
     expect(onClose).not.toHaveBeenCalled();
   });
 });

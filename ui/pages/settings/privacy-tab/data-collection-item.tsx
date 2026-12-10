@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
@@ -51,15 +51,26 @@ export const DataCollectionToggleItem = () => {
     },
   });
 
-  const handleToggle = async (currentValue: boolean) => {
-    const newValue = !currentValue;
+  const isTogglingRef = useRef(false);
 
-    if (!newValue && (await requestOptOut())) {
+  const handleToggle = async (currentValue: boolean) => {
+    if (isTogglingRef.current) {
       return;
     }
 
-    dispatch(newValue ? optInToMarketing() : optOutOfMarketing());
-    trackPreference(newValue);
+    isTogglingRef.current = true;
+    try {
+      const newValue = !currentValue;
+
+      if (!newValue && (await requestOptOut())) {
+        return;
+      }
+
+      dispatch(newValue ? optInToMarketing() : optOutOfMarketing());
+      trackPreference(newValue);
+    } finally {
+      isTogglingRef.current = false;
+    }
   };
 
   return (
