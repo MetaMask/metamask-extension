@@ -13,5 +13,7 @@ import { rectifyConfusion } from 'unicode-confusables';
  * @returns The skeleton of `name`.
  */
 export function getChainNameSkeleton(name: string): string {
-  return rectifyConfusion(name.toLowerCase());
+  // Map before lowercasing so capital "I" (which looks like "l") is caught, then
+  // map again so lowercase lookalikes such as "m" (which looks like "rn") are too.
+  return rectifyConfusion(rectifyConfusion(name).toLowerCase());
 }

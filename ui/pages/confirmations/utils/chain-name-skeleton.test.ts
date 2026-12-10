@@ -13,6 +13,12 @@ describe('getChainNameSkeleton', () => {
     );
   });
 
+  it('gives the same skeleton for capital "I" in place of lowercase "l"', () => {
+    expect(getChainNameSkeleton('PoIygon')).toBe(
+      getChainNameSkeleton('Polygon'),
+    );
+  });
+
   it('gives the same skeleton for names that differ only in case', () => {
     expect(getChainNameSkeleton('ETHEREUM')).toBe(
       getChainNameSkeleton('ethereum'),
