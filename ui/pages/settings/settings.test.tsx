@@ -1,6 +1,8 @@
+import { it } from '@jest/globals';
 import { screen, render, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
+import { PRODUCT_TYPES } from '@metamask/subscription-controller';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import mockState from '../../../test/data/mock-state.json';
@@ -23,6 +25,7 @@ import {
 } from '../../../shared/constants/app';
 import Settings from './settings';
 
+const shieldBuildSetting = process.env.METAMASK_SHIELD_ENABLED;
 const mockNavigate = jest.fn();
 const mockGetEnvironmentType = jest.fn(() => ENVIRONMENT_TYPE_POPUP);
 
@@ -85,6 +88,15 @@ describe('Settings', () => {
     setBackgroundConnection(backgroundConnectionMock as never);
     mockPathname = SETTINGS_ROUTE;
     mockGetEnvironmentType.mockReturnValue(ENVIRONMENT_TYPE_POPUP);
+    process.env.METAMASK_SHIELD_ENABLED = 'true';
+  });
+
+  afterEach(() => {
+    if (shieldBuildSetting === undefined) {
+      delete process.env.METAMASK_SHIELD_ENABLED;
+    } else {
+      process.env.METAMASK_SHIELD_ENABLED = shieldBuildSetting;
+    }
   });
 
   it('keeps the Basic Functionality toggle interactive on direct entry in Strict Mode', () => {
@@ -117,6 +129,67 @@ describe('Settings', () => {
       type: 'SHOW_BASIC_FUNCTIONALITY_MODAL_OPEN',
     });
   });
+
+  it.each([
+    [false, true, false],
+    [true, false, false],
+    [true, true, true],
+  ])(
+    'handles the Shield entry query with Shield %s and Basic Functionality %s',
+    (shieldEnabled, useExternalServices, showsModal) => {
+      process.env.METAMASK_SHIELD_ENABLED = String(shieldEnabled);
+      mockPathname = `${SETTINGS_ROUTE}?showShieldEntryModal=true`;
+      renderSettings(
+        configureMockStore([thunk])({
+          ...mockState,
+          metamask: {
+            ...mockState.metamask,
+            subscriptions: [],
+            lastSubscription: undefined,
+            useExternalServices,
+          },
+        }),
+      );
+
+      expect(
+        Boolean(screen.queryByTestId('shield-illustration-animation')),
+      ).toBe(showsModal);
+    },
+  );
+
+  it.each([
+    [ENVIRONMENT_TYPE_POPUP, 'root', false],
+    [ENVIRONMENT_TYPE_POPUP, 'root', true],
+    [ENVIRONMENT_TYPE_FULLSCREEN, 'tab', false],
+    [ENVIRONMENT_TYPE_FULLSCREEN, 'tab', true],
+  ])(
+    'shows the Shield entry in %s layout with Shield off only for subscribers (%s, %s)',
+    async (environmentType, itemType, hasSubscription) => {
+      process.env.METAMASK_SHIELD_ENABLED = 'false';
+      mockGetEnvironmentType.mockReturnValue(environmentType);
+      renderSettings(
+        configureMockStore([thunk])({
+          ...mockState,
+          metamask: {
+            ...mockState.metamask,
+            subscriptions: hasSubscription
+              ? [{ products: [{ name: PRODUCT_TYPES.SHIELD }] }]
+              : [],
+            lastSubscription: undefined,
+          },
+        }),
+      );
+
+      await screen.findByTestId(
+        `settings-${itemType}-item-preferences-and-display`,
+      );
+      expect(
+        Boolean(
+          screen.queryByTestId(`settings-${itemType}-item-transaction-shield`),
+        ),
+      ).toBe(hasSubscription);
+    },
+  );
 
   describe('navigation', () => {
     it('renders transaction shield on the settings root page', () => {

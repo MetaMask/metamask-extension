@@ -1,15 +1,11 @@
-import { Anvil } from '@viem/anvil';
 import { Suite } from 'mocha';
 import { MockttpServer } from 'mockttp';
+import { Anvil } from '../../../seeder/anvil';
 import { RelayStatus } from '../../../../../app/scripts/lib/transaction/transaction-relay';
 import { TX_SENTINEL_URL } from '../../../../../shared/constants/transaction';
 import { decimalToHex } from '../../../../../shared/lib/conversion.utils';
 import FixtureBuilderV2 from '../../../fixtures/fixture-builder-v2';
-import {
-  DEFAULT_FIXTURE_ACCOUNT,
-  DEFAULT_FIXTURE_ACCOUNT_ID,
-  WINDOW_TITLES,
-} from '../../../constants';
+import { DEFAULT_FIXTURE_ACCOUNT_ID, WINDOW_TITLES } from '../../../constants';
 import { withFixtures } from '../../../helpers';
 import { createDappTransaction } from '../../../page-objects/flows/transaction.flow';
 import GasFeeTokenModal from '../../../page-objects/pages/confirmations/gas-fee-token-modal';
@@ -20,6 +16,14 @@ import { Driver } from '../../../webdriver/driver';
 import { mockEip7702FeatureFlag } from '../helpers';
 import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
+import {
+  swapsFeatureFlags,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
+  tokensV3Assets,
+  txSentinelNetwork,
+  txSentinelNetworks,
+} from '../../../mock-response-data/api-responses';
 import {
   GAS_FEE_DAI_ADDRESS,
   GAS_FEE_DAI_ASSET_ID,
@@ -46,34 +50,10 @@ const SPOT_PRICES = GAS_FEE_SPOT_PRICES;
 
 const MAINNET_NATIVE_ETH_BALANCE = '0';
 
-const MAINNET_ACCOUNT_TRACKER_CHAIN_IDS = [
-  '0x1',
-  '0x38',
-  '0x89',
-  '0xa',
-  '0xa4b1',
-  '0xe708',
-] as const;
-
 function buildGasFeeTokenFixtures() {
-  const zeroAccountTrackerBalances = Object.fromEntries(
-    MAINNET_ACCOUNT_TRACKER_CHAIN_IDS.map((chainId) => [
-      chainId,
-      {
-        [DEFAULT_FIXTURE_ACCOUNT]: {
-          balance: '0x0',
-          stakedBalance: '0x0',
-        },
-      },
-    ]),
-  );
-
   return new FixtureBuilderV2()
     .withEnabledNetworks({ eip155: { '0x1': true } })
     .withPermissionControllerConnectedToTestDapp({ chainIds: [1] })
-    .withAccountTracker({
-      accountsByChainId: zeroAccountTrackerBalances,
-    })
     .withAssetsController(
       getGasFeeTokenAssetsControllerPatch(MAINNET_NATIVE_ETH_BALANCE),
     );
@@ -96,16 +76,16 @@ describe('Gas Fee Tokens - EIP-7702', function (this: Suite) {
           mainnetAdditionalBalances:
             GAS_FEE_UNIFIED_MAINNET_ADDITIONAL_BALANCES,
         },
-        testSpecificMock: (mockServer: MockttpServer) => {
-          mockSimulationResponse(mockServer);
-          mockEip7702FeatureFlag(mockServer);
-          mockTransactionRelayNetworks(mockServer);
-          mockTransactionRelaySubmit(mockServer);
-          mockTransactionRelayStatus(mockServer);
-          mockSmartTransactionFeatureFlags(mockServer);
-          mockTokenAssets(mockServer);
-          mockTokensSupportedNetworks(mockServer);
-          mockSpotPrices(mockServer, SPOT_PRICES);
+        testSpecificMock: async (mockServer: MockttpServer) => {
+          await mockSimulationResponse(mockServer);
+          await mockEip7702FeatureFlag(mockServer);
+          await mockTransactionRelayNetworks(mockServer);
+          await mockTransactionRelaySubmit(mockServer);
+          await mockTransactionRelayStatus(mockServer);
+          await mockSmartTransactionFeatureFlags(mockServer);
+          await mockTokenAssets(mockServer);
+          await mockTokensSupportedNetworks(mockServer);
+          await mockSpotPrices(mockServer, SPOT_PRICES);
         },
         title: this.test?.fullTitle(),
       },
@@ -165,16 +145,16 @@ describe('Gas Fee Tokens - EIP-7702', function (this: Suite) {
           mainnetAdditionalBalances:
             GAS_FEE_UNIFIED_MAINNET_ADDITIONAL_BALANCES,
         },
-        testSpecificMock: (mockServer: MockttpServer) => {
-          mockSimulationResponse(mockServer);
-          mockEip7702FeatureFlag(mockServer);
-          mockTransactionRelayNetworks(mockServer);
-          mockTransactionRelaySubmit(mockServer);
-          mockTransactionRelayStatus(mockServer, { success: false });
-          mockSmartTransactionFeatureFlags(mockServer);
-          mockSpotPrices(mockServer, SPOT_PRICES);
-          mockTokenAssets(mockServer);
-          mockTokensSupportedNetworks(mockServer);
+        testSpecificMock: async (mockServer: MockttpServer) => {
+          await mockSimulationResponse(mockServer);
+          await mockEip7702FeatureFlag(mockServer);
+          await mockTransactionRelayNetworks(mockServer);
+          await mockTransactionRelaySubmit(mockServer);
+          await mockTransactionRelayStatus(mockServer, { success: false });
+          await mockSmartTransactionFeatureFlags(mockServer);
+          await mockSpotPrices(mockServer, SPOT_PRICES);
+          await mockTokenAssets(mockServer);
+          await mockTokensSupportedNetworks(mockServer);
         },
         title: this.test?.fullTitle(),
       },
@@ -287,19 +267,10 @@ async function mockTransactionRelayNetworks(mockServer: MockttpServer) {
     smartTransactions: true,
   };
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: { '1': network },
-      };
-    });
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/network`)
+  await txSentinelNetwork
+    .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
     .always()
     .thenCallback(() => {
       return {
@@ -352,23 +323,15 @@ async function mockTransactionRelayStatus(
 }
 
 async function mockSmartTransactionFeatureFlags(mockServer: MockttpServer) {
-  await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/featureFlags')
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: {},
-      };
-    });
+  await swapsFeatureFlags.mockRaw(mockServer, {});
 }
 
 // Test-only DAI/USDC token addresses are not in any real registry, so the
 // global `/v3/assets` mock returns nothing for them. Provide metadata here so
 // the AssetsController can resolve symbols/decimals for the gas-fee tokens.
 async function mockTokenAssets(mockServer: MockttpServer) {
-  await mockServer
-    .forGet('https://tokens.api.cx.metamask.io/v3/assets')
+  await tokensV3Assets
+    .rule(mockServer)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);
@@ -411,12 +374,6 @@ async function mockTokensSupportedNetworks(mockServer: MockttpServer) {
     partialSupport: [],
   };
 
-  await mockServer
-    .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-    .always()
-    .thenJson(200, supportedNetworks);
-  await mockServer
-    .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-    .always()
-    .thenJson(200, supportedNetworks);
+  await tokenSupportedNetworks.mock(mockServer, supportedNetworks);
+  await tokensSupportedNetworks.mock(mockServer, supportedNetworks);
 }

@@ -1,6 +1,8 @@
 import {
+  containsBidiControlCharacters,
   isEqualCaseInsensitive,
   prependZero,
+  stripBidiControlCharacters,
   toCamelCase,
   toSnakeCase,
 } from './string-utils';
@@ -47,6 +49,50 @@ describe('string-utils', () => {
     it('converts camelCase to snake_case', () => {
       expect(toSnakeCase('walletAddress')).toBe('wallet_address');
       expect(toSnakeCase('traceId')).toBe('trace_id');
+    });
+  });
+
+  describe('containsBidiControlCharacters', () => {
+    it.each([
+      ['LRE', '\u202A'],
+      ['RLE', '\u202B'],
+      ['PDF', '\u202C'],
+      ['LRO', '\u202D'],
+      ['RLO', '\u202E'],
+      ['LRI', '\u2066'],
+      ['RLI', '\u2067'],
+      ['FSI', '\u2068'],
+      ['PDI', '\u2069'],
+    ])('detects %s control character', (_label, char) => {
+      expect(containsBidiControlCharacters(`${char}Ethereum Mainnet`)).toBe(
+        true,
+      );
+    });
+
+    it('detects the same control character on repeated calls', () => {
+      const value = '\u202EtenniaM muerehtE';
+
+      expect(containsBidiControlCharacters(value)).toBe(true);
+      expect(containsBidiControlCharacters(value)).toBe(true);
+    });
+
+    it('returns false for plain ASCII and legitimate non-ASCII strings', () => {
+      expect(containsBidiControlCharacters('Ethereum Mainnet')).toBe(false);
+      expect(containsBidiControlCharacters('Réseau Français 日本語')).toBe(
+        false,
+      );
+    });
+  });
+
+  describe('stripBidiControlCharacters', () => {
+    it('strips BiDi control characters without altering legitimate text', () => {
+      expect(stripBidiControlCharacters('\u202EtenniaM muerehtE\u202C')).toBe(
+        'tenniaM muerehtE',
+      );
+      expect(stripBidiControlCharacters('\u2067spoof\u2069')).toBe('spoof');
+      expect(stripBidiControlCharacters('Ethereum Mainnet')).toBe(
+        'Ethereum Mainnet',
+      );
     });
   });
 });

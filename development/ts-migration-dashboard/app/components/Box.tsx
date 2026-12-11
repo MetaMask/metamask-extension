@@ -16,7 +16,6 @@ export default function Box({
   areConnectionsVisible: boolean;
 }) {
   const isTest = /\.test\.(?:js|tsx?)/u.test(module.id);
-  const isStorybookModule = /\.stories\.(?:js|tsx?)/u.test(module.id);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +59,6 @@ export default function Box({
           'module--has-been-converted': module.hasBeenConverted,
           'module--to-be-converted': !module.hasBeenConverted,
           'module--test': isTest,
-          'module--storybook': isStorybookModule,
           'module--active': areConnectionsVisible,
         })}
       />
