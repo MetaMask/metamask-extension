@@ -31,7 +31,6 @@ import { LegacyLayout } from '../../layouts/legacy-layout';
 import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
 import { RouteMessengerProvider } from '../../contexts/route-messenger';
-import { eagerRouteBrand, mmLazyBrand } from '../../helpers/utils/mm-lazy';
 import { contactsRoutes } from '../contacts/contacts-router';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 import { ROUTE_PAGES } from './routes.component';
@@ -111,9 +110,7 @@ jest.mock('../../helpers/utils/mm-lazy', () => {
         const { default: TokenManagementMock } = jest.requireMock(
           '../token-management/index.ts',
         );
-        return Object.assign(TokenManagementMock, {
-          [actualMmLazy.mmLazyBrand]: true,
-        });
+        return TokenManagementMock;
       }
 
       return actualMmLazy.mmLazy(importFn);
@@ -444,22 +441,6 @@ describe('page routes', () => {
 
     expect(leaves.length).toBeGreaterThan(50);
     expect(leaves.filter(({ type }) => !pages.has(type))).toStrictEqual([]);
-  });
-
-  it('brands every `ROUTE_PAGES` entry as lazy or as eager with a reason', () => {
-    const unbranded = Object.entries(ROUTE_PAGES)
-      .filter(([, page]) => {
-        const brands: { [mmLazyBrand]?: unknown; [eagerRouteBrand]?: unknown } =
-          page;
-        const reason = brands[eagerRouteBrand];
-        return (
-          brands[mmLazyBrand] !== true &&
-          !(typeof reason === 'string' && reason.length > 0)
-        );
-      })
-      .map(([name]) => name);
-
-    expect(unbranded).toStrictEqual([]);
   });
 });
 

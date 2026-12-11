@@ -8,7 +8,7 @@ import type {
   InferComponent,
   MMLazyComponent,
 } from './mm-lazy';
-import { eagerRoute, eagerRouteBrand, mmLazy } from './mm-lazy';
+import { eagerRoute, mmLazy } from './mm-lazy';
 
 /**
  * Fixtures
@@ -265,8 +265,13 @@ type Describe_Brands = [
    */
   Expect<
     ReturnType<typeof eagerRoute<ButtonComponent, 'Startup path.'>>,
-    ButtonComponent & { readonly [eagerRouteBrand]: 'Startup path.' }
+    EagerRoute<ButtonComponent, 'Startup path.'>
   >,
+
+  /**
+   * An empty reason is rejected: the parameter resolves to `never`
+   */
+  Expect<Parameters<typeof eagerRoute<ButtonComponent, ''>>[1], never>,
 
   /**
    * An eager component is not a lazy one, and the reverse

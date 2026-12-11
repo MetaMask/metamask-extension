@@ -16,10 +16,10 @@ import type {
 export type AnyComponent = React.ComponentType<React.PropsWithChildren<any>>;
 
 /**
- * Runtime and type-level brand carried only by components `mmLazy` returns.
+ * Type-only brand carried by components `mmLazy` returns.
  * It tells an `mmLazy` component apart from a plain `React.lazy` one.
  */
-export const mmLazyBrand = Symbol('mmLazy');
+declare const mmLazyBrand: unique symbol;
 
 /**
  * A lazy-loaded component created by `mmLazy`.
@@ -30,10 +30,10 @@ export type MMLazyComponent<Component extends AnyComponent = AnyComponent> =
   React.LazyExoticComponent<Component> & { readonly [mmLazyBrand]: true };
 
 /**
- * Brand carried by components that a route keeps eagerly imported on purpose.
- * Its value is the written reason.
+ * Type-only brand carried by components that a route keeps eagerly imported on
+ * purpose. Its type is the written reason.
  */
-export const eagerRouteBrand = Symbol('eagerRoute');
+declare const eagerRouteBrand: unique symbol;
 
 /**
  * A component a route keeps in the main bundle, marked by {@link eagerRoute}.
@@ -47,7 +47,8 @@ export type EagerRoute<
 > = Component & { readonly [eagerRouteBrand]: Reason };
 
 /**
- * Marks a route component as deliberately eager, recording why in `reason`.
+ * Marks a route component as deliberately eager, recording why in `reason`,
+ * which must not be empty.
  * A lazy component is rejected, since in `ROOT_COMPONENTS` it would have no
  * `Suspense` boundary above it; load an overlay through `mmLazyOverlay` instead.
  */
@@ -57,9 +58,11 @@ export function eagerRoute<
 >(
   component: Component &
     AssertNever<Component, React.LazyExoticComponent<AnyComponent>>,
-  reason: Reason,
+  reason: Reason & AssertNever<Reason, ''>,
 ): EagerRoute<Component, Reason> {
-  return Object.assign(component, { [eagerRouteBrand]: reason });
+  // Annotated first: TypeScript rejects an assertion from the `AssertNever` intersection.
+  const eagerComponent: Component = component;
+  return eagerComponent as EagerRoute<Component, Reason>;
 }
 
 /**
@@ -221,7 +224,7 @@ export function mmLazy<
     return component;
   });
 
-  return Object.assign(lazyComponent, { [mmLazyBrand]: true } as const);
+  return lazyComponent as MMLazyComponent<Component>;
 }
 
 /**
