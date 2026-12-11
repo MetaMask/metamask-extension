@@ -22,8 +22,14 @@ GECKO_VERSION="${GECKO_VERSION:-0.36.0}"
 GECKO_DIR="${RUNNER_TEMP:?RUNNER_TEMP is required}/geckodriver-${GECKO_VERSION}"
 
 mkdir -p "$GECKO_DIR"
-curl -fsSL "https://github.com/mozilla/geckodriver/releases/download/v${GECKO_VERSION}/geckodriver-v${GECKO_VERSION}-linux64.tar.gz" \
-  | tar -xz -C "$GECKO_DIR"
+# GitHub's release download fails transiently (an HTTP error status with no body),
+# so retry it. Download to a file first: a retry after a partial transfer would
+# append to a piped stream and corrupt the archive.
+GECKO_TARBALL="$GECKO_DIR/geckodriver.tar.gz"
+curl -fsSL --retry 5 --retry-all-errors -o "$GECKO_TARBALL" \
+  "https://github.com/mozilla/geckodriver/releases/download/v${GECKO_VERSION}/geckodriver-v${GECKO_VERSION}-linux64.tar.gz"
+tar -xzf "$GECKO_TARBALL" -C "$GECKO_DIR"
+rm "$GECKO_TARBALL"
 chmod +x "$GECKO_DIR/geckodriver"
 
 echo "GECKODRIVER_PATH=$GECKO_DIR/geckodriver" >> "${GITHUB_ENV:?GITHUB_ENV is required}"
