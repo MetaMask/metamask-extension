@@ -38,7 +38,9 @@ const selectors = {
   marketingConsentToggleInput: 'data-collection-for-marketing-input',
 };
 
-const baseBackgroundMock = createMockImplementation({});
+const baseBackgroundMock = createMockImplementation({
+  'AuthenticatedUserStorageService:getNotificationPreferences': null,
+});
 
 const setupSubmitRequestToBackgroundMocks = ({
   marketingConsentWriteFails = false,

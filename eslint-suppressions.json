@@ -3991,11 +3991,6 @@
       "count": 1
     }
   },
-  "ui/pages/notifications-settings/notification-settings-section.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/notifications/notifications-list-disabled-notifications.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 2
