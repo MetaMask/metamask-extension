@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# EXPERIMENTAL. Builds the extension for the pq-poc image (see Dockerfile): a dev build whose wallet already exists on
+# first run, imported from TEST_SRP with PASSWORD, with 5 accounts and PQ Devnet selected.
+#
+# Usage: development/pq-poc/build-extension.sh (from the root of the extension, after link.mjs and yarn install)
+# Env: PASSWORD, TEST_SRP
+set -euo pipefail
+
+WITH_STATE='{"withAccounts":5,"withConfirmedTransactions":0,"withContacts":0,"withErc20Tokens":false,"withNetworks":false,"withNfts":0,"withPreferences":true,"withUnreadNotifications":0,"withNetwork":{"blockExplorerUrl":"http://127.0.0.1:8780/#","chainId":"0x539","name":"PQ Devnet","rpcUrl":"http://127.0.0.1:8545"}}'
+
+[[ -f .metamaskrc ]] || cp .metamaskrc.dist .metamaskrc
+
+# The build reads the commit from git.
+[[ -d .git ]] || { git init -q && git -c user.name=pq-poc -c user.email=pq-poc@localhost commit -q --allow-empty -m pq-poc; }
+
+# The dev build makes SLH-DSA signing ~10x slower through webpack's module getters, so it uses a pre-bundled copy.
+echo "export * from '@noble/post-quantum/slh-dsa.js';" |
+  node_modules/.bin/esbuild --bundle --format=esm --outfile=.pq-packages/slh-dsa.mjs --log-level=warning
+node - << 'EOF'
+const fs = require('fs');
+const file = 'development/webpack/webpack.config.ts';
+const marker = '// #endregion conditionally remove developer tooling';
+const config = fs.readFileSync(file, 'utf8');
+if (!config.includes(marker)) throw new Error(`${marker} not found in ${file}`);
+const alias = `'@noble/post-quantum/slh-dsa.js$': join(projectRoot, '.pq-packages/slh-dsa.mjs'),`;
+fs.writeFileSync(file, config.replace(`${marker}\n`, () => `${marker}\n      ${alias}\n`));
+EOF
+
+NODE_OPTIONS=--max-old-space-size=6144 WITH_STATE=$WITH_STATE yarn build:dev
+
+find dist/chrome -name '*.map' -delete
+[[ -f dist/chrome/manifest.json ]] || { echo "dist/chrome/manifest.json is missing" >&2; exit 1; }
+grep -rqs "SLH-DSA-SHA2-128s" dist/chrome || { echo "The build has no PQ keyrings" >&2; exit 1; }
+grep -rqs "PQ Devnet" dist/chrome || { echo "The build has no PQ Devnet wallet state" >&2; exit 1; }
+du -sh dist/chrome

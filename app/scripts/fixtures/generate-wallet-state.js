@@ -49,7 +49,11 @@ export async function generateWalletState(withState, fromTest) {
     )
     .withPreferencesController(generatePreferencesControllerState())
     .withTransactionController(generateTransactionControllerState(accounts[0]))
-    .withEnabledNetworks(ALL_POPULAR_NETWORKS)
+    .withEnabledNetworks(
+      FIXTURES_CONFIG.withNetwork
+        ? { eip155: { [FIXTURES_CONFIG.withNetwork.chainId]: true } }
+        : ALL_POPULAR_NETWORKS,
+    )
     .withNftController(generateNftControllerState(accounts));
 
   if (FIXTURES_CONFIG.withErc20Tokens) {
@@ -243,6 +247,10 @@ function generateNetworkControllerState() {
     selectedNetworkClientId: 'sepolia',
   };
 
+  if (FIXTURES_CONFIG.withNetwork) {
+    return withSelectedNetwork(defaultNetworkState, FIXTURES_CONFIG.withNetwork);
+  }
+
   if (FIXTURES_CONFIG.withNetworks) {
     return {
       ...defaultNetworkState,
@@ -250,6 +258,44 @@ function generateNetworkControllerState() {
     };
   }
   return defaultNetworkState;
+}
+
+/**
+ * Adds a custom network and selects it.
+ *
+ * @param {object} networkState - The NetworkController state.
+ * @param {object} network - The network to add.
+ * @param {string} network.blockExplorerUrl - The block explorer URL.
+ * @param {string} network.chainId - The chain ID, as hex.
+ * @param {string} network.name - The network name.
+ * @param {string} network.rpcUrl - The RPC URL.
+ * @returns {object} The NetworkController state.
+ */
+function withSelectedNetwork(
+  networkState,
+  { blockExplorerUrl, chainId, name, rpcUrl },
+) {
+  const networkClientId = 'with-state-network';
+
+  return {
+    ...networkState,
+    networkConfigurationsByChainId: {
+      ...networkState.networkConfigurationsByChainId,
+      [chainId]: {
+        blockExplorerUrls: [blockExplorerUrl],
+        chainId,
+        defaultBlockExplorerUrlIndex: 0,
+        defaultRpcEndpointIndex: 0,
+        name,
+        nativeCurrency: 'ETH',
+        rpcEndpoints: [{ name, networkClientId, type: 'custom', url: rpcUrl }],
+      },
+    },
+    networksMetadata: {
+      [networkClientId]: { EIPS: { 1559: true }, status: 'available' },
+    },
+    selectedNetworkClientId: networkClientId,
+  };
 }
 
 /**

@@ -1,0 +1,51 @@
+// EXPERIMENTAL. A codespace with the MetaMask post-quantum accounts proof of concept, ready to use in a browser
+// desktop: the PQ devnet and Frame Scan in Docker, and Chromium with MetaMask unlocked on PQ Devnet. It runs the
+// prebuilt pq-poc image (see development/pq-poc), so it starts in a few minutes without building anything.
+//
+// Open: https://codespaces.new/MetaMask/metamask-extension/tree/poc-post-quantum?devcontainer_path=.devcontainer/pq-poc/devcontainer.json
+{
+  "name": "MetaMask PQ accounts PoC",
+
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "password": "noPassword",
+      "webPort": "6080"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" }
+  },
+
+  "hostRequirements": { "cpus": 4 },
+
+  "containerEnv": {
+    "CHROMIUM_FLAGS": "--disable-dev-shm-usage --disable-gpu",
+    "DISPLAY": ":1",
+    "VNC_RESOLUTION": "1600x1000x24"
+  },
+
+  "runArgs": ["--shm-size=1g"],
+
+  "forwardPorts": [6080, 8780],
+
+  "portsAttributes": {
+    "6080": { "label": "Desktop (MetaMask)", "onAutoForward": "openBrowser" },
+    "8780": { "label": "Frame Scan", "onAutoForward": "silent" }
+  },
+
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+
+  "postCreateCommand": "bash .devcontainer/pq-poc/setup.sh",
+
+  "postStartCommand": "bash .devcontainer/pq-poc/start.sh",
+
+  "customizations": {
+    "codespaces": {
+      "openFiles": [".devcontainer/pq-poc/README.md"]
+    },
+    "vscode": {
+      "extensions": []
+    }
+  }
+}
