@@ -13,17 +13,7 @@ permissions:
 jobs:
   auto-update:
     name: Auto-update
-    # This generator and write-release-pr-updates.yml must see the same
-    # RELEASE_PR_UPDATE_BOT_LOGIN. Skip the writer bot's synchronize events
-    # to prevent a write-back loop.
-    if: >-
-      ${{
-        github.event.pull_request.head.repo.id == github.event.repository.id &&
-        (
-          github.event.action != 'synchronize' ||
-          github.event.sender.login != vars.RELEASE_PR_UPDATE_BOT_LOGIN
-        )
-      }}
+    if: ${{ github.event.pull_request.head.repo.id == github.event.repository.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

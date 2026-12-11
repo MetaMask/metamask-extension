@@ -114,8 +114,6 @@ jobs:
 
       - name: Validate file updates and prepare commit
         if: ${{ steps.source.outputs.eligible == 'true' }}
-        env:
-          RELEASE_PR_UPDATE_BOT_LOGIN: ${{ vars.RELEASE_PR_UPDATE_BOT_LOGIN }}
         # The PR controls the artifact, so use it only for file paths and
         # contents. Get the destination branch and expected SHA from GitHub.
         run: |
@@ -149,14 +147,7 @@ jobs:
             }
           ' "$artifact" > "$RUNNER_TEMP/release-pr-commit.json"
 
-          if [[ -z "$RELEASE_PR_UPDATE_BOT_LOGIN" ]]; then
-            echo '::error::Set RELEASE_PR_UPDATE_BOT_LOGIN to the bot username of the GitHub App that commits release PR updates.'
-            exit 1
-          fi
-
-      # The exchange service must use the app whose bot login matches
-      # RELEASE_PR_UPDATE_BOT_LOGIN so the generator skips the bot's commits.
-      # The app must not be able to bypass branch protections.
+      # The exchange service must use an app that cannot bypass branch protections.
       - name: Get narrowly scoped write token
         id: token
         if: ${{ steps.source.outputs.eligible == 'true' }}

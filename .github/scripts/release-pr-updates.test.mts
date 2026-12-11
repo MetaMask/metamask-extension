@@ -243,17 +243,13 @@ describeWithShellDependencies('release PR writer', () => {
     return readFileSync(output, 'utf8');
   }
 
-  function runPrepare(
-    updates: { path: string; contents: string }[],
-    writerBotLogin = 'example-writer[bot]',
-  ) {
+  function runPrepare(updates: { path: string; contents: string }[]) {
     writeFileSync(
       join(directory, 'release-pr-update', artifactName),
       JSON.stringify(updates),
     );
     runStep(prepare, {
       HEAD_REF: 'fix/updates',
-      RELEASE_PR_UPDATE_BOT_LOGIN: writerBotLogin,
     });
   }
 
@@ -291,10 +287,6 @@ describeWithShellDependencies('release PR writer', () => {
         ],
       },
     });
-  });
-
-  it('fails with valid updates when the writer bot login is not configured', () => {
-    expect(() => runPrepare([generated], '')).toThrow();
   });
 
   it.each([
