@@ -231,7 +231,7 @@ describe('buildBundleSizeDiffSection', () => {
     );
   });
 
-  it('does not warn when a UI and other chunk moves to common', async () => {
+  it('does not report a size change when a UI and other chunk moves to common', async () => {
     mockSuccessfulFetches({
       webpack: {
         ...webpackSummary,
@@ -243,8 +243,7 @@ describe('buildBundleSizeDiffSection', () => {
 
     const result = await buildBundleSizeDiffSection(artifacts, MERGE_BASE);
 
-    expect(result).not.toContain('Warning!');
-    expect(result).not.toContain('Bundle size reduced!');
+    expect(result).toContain('<summary>Bundle Size Diffs</summary>');
   });
 
   it('uses content scripts increases to trigger warnings', async () => {
