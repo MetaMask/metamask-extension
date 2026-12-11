@@ -171,47 +171,47 @@
   "previewBuilds": {
     "@metamask/eth-hd-keyring": {
       "type": "non-breaking",
-      "previewVersion": "16.0.1-preview-f79e552"
+      "previewVersion": "16.0.1-preview-ec8e0d7"
     },
     "@metamask/eth-ledger-bridge-keyring": {
       "type": "non-breaking",
-      "previewVersion": "13.2.1-preview-f79e552"
+      "previewVersion": "13.2.1-preview-ec8e0d7"
     },
     "@metamask/eth-qr-keyring": {
       "type": "non-breaking",
-      "previewVersion": "3.0.3-preview-f79e552"
+      "previewVersion": "3.0.3-preview-ec8e0d7"
     },
     "@metamask/eth-snap-keyring": {
       "type": "non-breaking",
-      "previewVersion": "24.2.0-preview-f79e552"
+      "previewVersion": "24.2.0-preview-ec8e0d7"
     },
     "@metamask/eth-trezor-keyring": {
       "type": "non-breaking",
-      "previewVersion": "11.0.3-preview-f79e552"
+      "previewVersion": "11.0.3-preview-ec8e0d7"
     },
     "@metamask/keyring-sdk": {
       "type": "non-breaking",
-      "previewVersion": "4.3.1-preview-f79e552"
+      "previewVersion": "4.3.1-preview-ec8e0d7"
     },
     "@metamask/keyring-utils": {
       "type": "non-breaking",
-      "previewVersion": "5.0.0-preview-f79e552"
+      "previewVersion": "5.0.0-preview-ec8e0d7"
     },
     "@metamask/keyring-controller": {
       "type": "non-breaking",
-      "previewVersion": "28.3.0-preview-1a03916fe"
+      "previewVersion": "28.3.0-preview-d18b9a30f"
     },
     "@metamask/transaction-controller": {
       "type": "non-breaking",
-      "previewVersion": "74.9.0-preview-1a03916fe"
+      "previewVersion": "74.9.0-preview-d18b9a30f"
     },
     "@metamask/utils": {
       "type": "non-breaking",
-      "previewVersion": "12.1.0-preview-1a03916fe"
+      "previewVersion": "12.1.0-preview-d18b9a30f"
     }
   },
   "resolutions": {
-    "@metamask/eth-simple-keyring@npm:^13.0.3": "npm:@metamask-previews/eth-simple-keyring@13.0.4-preview-f79e552",
+    "@metamask/eth-simple-keyring@npm:^13.0.3": "npm:@metamask-previews/eth-simple-keyring@13.0.4-preview-ec8e0d7",
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
     "@fastify/otel@npm:0.16.0/minimatch": "^11.0.11",
