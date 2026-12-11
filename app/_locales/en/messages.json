@@ -6297,7 +6297,7 @@
     "message": "What is a MetaMask Money account?"
   },
   "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money is tied to your primary Secret Recovery Phrase. That's the first one in your wallet: the one you created when you set up MetaMask, or the first one you imported. Adding funds from an account on a different Secret Recovery Phrase doesn't change this. Back up your primary Secret Recovery Phrase and keep it somewhere safe. If you lose it, you lose access to your MetaMask Money funds.",
+    "message": "MetaMask Money is tied to your primary Secret Recovery Phrase. That's the first one in your wallet: the one you created or imported when you first set up MetaMask. Adding funds from an account on a different Secret Recovery Phrase doesn't change this. Back up your primary Secret Recovery Phrase and keep it somewhere safe. If you lose it, you lose access to your MetaMask Money funds.",
     "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
   },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
