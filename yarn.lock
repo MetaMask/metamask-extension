@@ -10642,9 +10642,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/wallet@npm:^24.1.0":
-  version: 24.1.0
-  resolution: "@metamask/wallet@npm:24.1.0"
+"@metamask/wallet@npm:@metamask-previews/wallet@24.1.0-preview-152debbe5":
+  version: 24.1.0-preview-152debbe5
+  resolution: "@metamask-previews/wallet@npm:24.1.0-preview-152debbe5"
   dependencies:
     "@metamask/accounts-controller": "npm:^40.2.0"
     "@metamask/address-book-controller": "npm:^8.0.0"
@@ -10659,14 +10659,18 @@ __metadata:
     "@metamask/connectivity-controller": "npm:^1.0.0"
     "@metamask/controller-utils": "npm:^13.0.0"
     "@metamask/core-backend": "npm:^15.0.0"
+    "@metamask/eth-json-rpc-filters": "npm:^9.0.0"
     "@metamask/gas-fee-controller": "npm:^27.1.1"
     "@metamask/geolocation-controller": "npm:^2.0.0"
     "@metamask/json-rpc-engine": "npm:^11.0.0"
+    "@metamask/json-rpc-middleware-stream": "npm:^9.0.0"
     "@metamask/keyring-controller": "npm:^28.2.2"
     "@metamask/logging-controller": "npm:^10.0.0"
     "@metamask/messenger": "npm:^3.0.0"
+    "@metamask/multichain-api-middleware": "npm:^5.1.3"
     "@metamask/network-controller": "npm:^38.0.1"
     "@metamask/network-enablement-controller": "npm:^7.1.4"
+    "@metamask/object-multiplex": "npm:^2.1.0"
     "@metamask/passkey-controller": "npm:^4.1.0"
     "@metamask/permission-controller": "npm:^16.0.0"
     "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
@@ -10681,7 +10685,7 @@ __metadata:
     "@metamask/transaction-controller": "npm:^74.6.0"
     "@metamask/utils": "npm:^12.1.0"
     readable-stream: "npm:^4.8.0"
-  checksum: 10/eafea007dfbe3a704268a503da26bc441d4da1d5c57a0b6d4138934ffb096fcf920b59ded2c835d1004f795aaddac5e6ae8b391e0de7445cea74507be6c4c7fb
+  checksum: 10/865a62c8066a1f98cd2026bfeaa382b1fc219520afc55c7302f5ea63d9d2c35bf86f1fb758ed8e813d13ac5b4989125bb98f52978a1ecef17dafd321984857fd
   languageName: node
   linkType: hard
 
