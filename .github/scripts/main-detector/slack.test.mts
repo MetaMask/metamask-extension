@@ -1,4 +1,5 @@
-import type { BatchScores, Decision, Finding } from './score.mts';
+import type { BatchResults, Decision, Finding } from './score.mts';
+import { perPreset } from './report.mts';
 import { buildSlackMessage } from './slack.mts';
 
 // Ten ms to the percent, as on a series of about one second.
@@ -13,7 +14,7 @@ const summary = (shiftPct: number) => ({
   upperMs: (shiftPct + 1) * 10,
 });
 
-const batch = (logRatios: Record<string, number[]>): BatchScores => {
+const presetScores = (logRatios: Record<string, number[]>) => {
   const score = {
     jobsTotal: 5,
     jobsUsable: 5,
@@ -29,7 +30,17 @@ const batch = (logRatios: Record<string, number[]>): BatchScores => {
   return { chrome: score, firefox: score };
 };
 
+// Power-user home moves like standard home unless given its own ratios.
+const batch = (
+  logRatios: Record<string, number[]>,
+  powerUser = logRatios,
+): BatchResults => ({
+  startupStandardHome: presetScores(logRatios),
+  startupPowerUserHome: presetScores(powerUser),
+});
+
 const finding = (overrides: Partial<Finding> = {}): Finding => ({
+  preset: 'startupStandardHome',
   browser: 'chrome',
   metric: 'uiStartup',
   direction: 'slower',
@@ -104,7 +115,7 @@ describe('buildSlackMessage', () => {
     );
 
     expect(text).toContain(
-      'Chrome, UI Startup* (`uiStartup`, time from opening the UI until it is ready): 25 ms slower (2.5%)',
+      'Standard user, Chrome, UI Startup* (`startupStandardHome`, `uiStartup`, time from opening the UI until it is ready): 25 ms slower (2.5%)',
     );
     expect(text).toContain('per job: +2.0, +3.0, +3.0 %');
     expect(text).toContain('Load Scripts');
@@ -235,13 +246,92 @@ describe('buildSlackMessage', () => {
   it('notes a range of commits and unmeasured browsers', () => {
     const text = render(
       build(
-        { ping: 'quiet', findings: [finding()], unmeasured: ['firefox'] },
+        {
+          ping: 'quiet',
+          findings: [finding()],
+          unmeasured: [{ preset: 'startupPowerUserHome', browser: 'firefox' }],
+        },
         3,
       ),
     );
 
     expect(text).toContain('3 commits back');
-    expect(text).toContain('Could not measure: Firefox');
+    expect(text).toContain('Could not measure: Power user Firefox');
+  });
+
+  it('names the preset in the measured line and in the headline text', () => {
+    const payload = build({
+      ping: 'quiet',
+      findings: [finding({ preset: 'startupPowerUserHome' })],
+      unmeasured: [],
+    });
+    const text = render(payload);
+
+    expect(text).toContain('Benchmark `startupStandardHome`: Standard user');
+    expect(text).toContain('Benchmark `startupPowerUserHome`: Power user');
+    expect(text).toContain('Chrome and Firefox, 2 batches of 5 paired jobs');
+    expect(payload.text).toContain('UI Startup (power user) +2.5%');
+  });
+
+  it('shows a power-user finding with its own per-job shifts and breakdown', () => {
+    const payload = buildSlackMessage({
+      plan: {
+        headSha: 'a'.repeat(40),
+        headSubject: 'feat: x (#42)',
+        baseSha: 'b'.repeat(40),
+        canary: false,
+        rangeSize: 1,
+      },
+      first: batch(
+        { uiStartup: [0.02], loadScripts: [0.01] },
+        { uiStartup: [0.05, 0.06], loadScripts: [0.07] },
+      ),
+      second: batch(
+        { uiStartup: [0.03], loadScripts: [0.01] },
+        { uiStartup: [0.07], loadScripts: [0.07] },
+      ),
+      decision: {
+        ping: 'quiet',
+        findings: [finding({ preset: 'startupPowerUserHome' })],
+        unmeasured: [],
+      },
+      repository: 'MetaMask/metamask-extension',
+      runUrl: 'https://github.com/MetaMask/metamask-extension/actions/runs/1',
+      author: 'someone',
+    });
+    const text = render(payload);
+
+    expect(text).toContain(
+      'Power user, Chrome, UI Startup* (`startupPowerUserHome`, `uiStartup`',
+    );
+    expect(text).toContain('per job: +5.1, +6.2, +7.3 %');
+    expect(text).toContain('Power user, Chrome* — Load Scripts +7.3%');
+    expect(text).not.toContain('Standard user, Chrome* —');
+  });
+
+  it('names the preset of each finding when both presets have one', () => {
+    const text = render(
+      build({
+        ping: 'quiet',
+        findings: [
+          finding(),
+          finding({ preset: 'startupPowerUserHome', metric: 'load' }),
+        ],
+        unmeasured: [],
+      }),
+    );
+
+    expect(text).toContain('Standard user, Chrome, UI Startup*');
+    expect(text).toContain('Power user, Chrome, Page load*');
+  });
+
+  it('states the floors once while both presets have the same ones', () => {
+    const text = render(
+      build({ ping: 'quiet', findings: [finding()], unmeasured: [] }),
+    );
+
+    expect(text.match(/Chrome page load 13\.5 ms/gu)).toHaveLength(1);
+    expect(text).not.toContain('Power user: Chrome page load');
   });
 });
 
@@ -377,5 +467,19 @@ describe('buildSlackMessage improvements and teams', () => {
     expect(render(canary)).not.toContain('subteam');
     expect(render(injected)).not.toContain('subteam');
     expect(canary.blocks.length).toBe(base);
+  });
+});
+
+describe('perPreset', () => {
+  it('prints one text when every preset reads the same', () => {
+    expect(perPreset(() => '13.5 ms')).toBe('13.5 ms');
+  });
+
+  it('labels each preset when the texts differ', () => {
+    expect(
+      perPreset((preset) =>
+        preset === 'startupStandardHome' ? '13.5 ms' : '20.0 ms',
+      ),
+    ).toBe('startupStandardHome: 13.5 ms; startupPowerUserHome: 20.0 ms');
   });
 });

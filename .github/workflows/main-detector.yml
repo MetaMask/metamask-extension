@@ -88,7 +88,7 @@ permissions:
   statuses: read
 
 env:
-  # Must equal the number of shards in main-detector-measure.yml.
+  # Must equal the number of shards of one preset and browser in main-detector-measure.yml.
   DETECTOR_SHARDS: 5
 
 jobs:
@@ -501,7 +501,7 @@ jobs:
         if: ${{ needs.score-first.result == 'success' }}
         run: |
           if jq -e '.decision.unmeasured | length > 0' result.json > /dev/null; then
-            echo "::error::Could not measure: $(jq -r '.decision.unmeasured | join(", ")' result.json)"
+            echo "::error::Could not measure: $(jq -r '.decision.unmeasured | map("\(.preset) \(.browser)") | join(", ")' result.json)"
             exit 1
           fi
 

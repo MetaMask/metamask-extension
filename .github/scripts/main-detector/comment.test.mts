@@ -2,9 +2,13 @@ import { buildPullRequestComment, explain, toMarkdown } from './comment.mts';
 import { parseMarker } from './pr-request.mts';
 import {
   BREAKDOWN_METRICS,
+  BROWSERS,
+  PRESETS,
   VERDICT_METRICS,
+  type BatchResults,
   type BatchScores,
   type Finding,
+  type Unmeasured,
 } from './score.mts';
 
 const summary = (shiftPct: number) => ({
@@ -18,7 +22,7 @@ const summary = (shiftPct: number) => ({
   upperMs: (shiftPct + 1) * 10,
 });
 
-const batch = (shiftPct: number): BatchScores => {
+const presetBatch = (shiftPct: number): BatchScores => {
   const metrics = Object.fromEntries(
     [...VERDICT_METRICS, ...BREAKDOWN_METRICS].map((metric) => [
       metric,
@@ -41,7 +45,13 @@ const batch = (shiftPct: number): BatchScores => {
   return { chrome: score, firefox: score };
 };
 
+const batch = (shiftPct: number): BatchResults => ({
+  startupStandardHome: presetBatch(shiftPct),
+  startupPowerUserHome: presetBatch(shiftPct),
+});
+
 const finding = (overrides: Partial<Finding> = {}): Finding => ({
+  preset: 'startupStandardHome',
   browser: 'chrome',
   metric: 'uiStartup',
   direction: 'slower',
@@ -57,7 +67,12 @@ const base = 'b'.repeat(40);
 
 const build = (
   findings: Finding[],
-  options: { subject?: string; baseSha?: string; unmeasured?: boolean } = {},
+  options: {
+    subject?: string;
+    baseSha?: string;
+    unmeasured?: Unmeasured[];
+    first?: BatchResults;
+  } = {},
 ) =>
   buildPullRequestComment({
     repository: 'MetaMask/metamask-extension',
@@ -71,12 +86,12 @@ const build = (
         canary: false,
         rangeSize: 1,
       },
-      first: batch(2),
+      first: options.first ?? batch(2),
       second: batch(3),
       decision: {
         ping: findings.some((f) => f.level === 'loud') ? 'loud' : 'quiet',
         findings,
-        unmeasured: options.unmeasured ? ['firefox'] : [],
+        unmeasured: options.unmeasured ?? [],
       },
     },
   });
@@ -157,7 +172,11 @@ describe('buildPullRequestComment', () => {
   });
 
   it('explains a result with nothing measured and allows a retry', () => {
-    const empty = { ...batch(0).chrome, jobsUsable: 0, measurable: false };
+    const empty = {
+      ...presetBatch(0).chrome,
+      jobsUsable: 0,
+      measurable: false,
+    };
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
@@ -170,21 +189,157 @@ describe('buildPullRequestComment', () => {
           canary: false,
           rangeSize: 1,
         },
-        first: { chrome: empty, firefox: empty },
+        first: {
+          startupStandardHome: { chrome: empty, firefox: empty },
+          startupPowerUserHome: { chrome: empty, firefox: empty },
+        },
         decision: {
           ping: 'none',
           findings: [],
-          unmeasured: ['chrome', 'firefox'],
+          unmeasured: PRESETS.flatMap((preset) =>
+            BROWSERS.map((browser) => ({ preset, browser })),
+          ),
         },
       },
     });
 
     expect(text).toContain('Performance test: could not measure');
-    expect(text).toContain('(Chrome 0 of 5, Firefox 0 of 5)');
+    expect(text).toContain(
+      '(Standard user Chrome 0 of 5, Standard user Firefox 0 of 5, Power user Chrome 0 of 5, Power user Firefox 0 of 5)',
+    );
     expect(text).toContain('Merge `main` and ask again');
     expect(text).not.toContain('No metric moved');
     expect(text).not.toContain('| n/a |');
     expect(text).not.toContain('Breakdown');
+    expect(parseMarker(text)?.status).toBe('failed');
+  });
+
+  const sectionOf = (text: string, heading: string) => {
+    const start = text.indexOf(heading);
+    const rest = text.slice(start + heading.length);
+    const end = rest.search(/^### |^<details>/mu);
+    return end < 0 ? rest : rest.slice(0, end);
+  };
+
+  it('has a section per preset, each with its own table when nothing moved', () => {
+    const text = build([]);
+    const standard = sectionOf(
+      text,
+      '### Standard user (`startupStandardHome`)',
+    );
+    const power = sectionOf(text, '### Power user (`startupPowerUserHome`)');
+
+    expect(text.indexOf('### Standard user')).toBeLessThan(
+      text.indexOf('### Power user'),
+    );
+    for (const section of [standard, power]) {
+      expect(section).toContain('| chrome | uiStartup | +2.0%');
+      expect(section).toContain('| firefox | load | +2.0%');
+      expect(section).toContain('Breakdown');
+    }
+  });
+
+  it('puts a power-user finding under the power-user heading only', () => {
+    const text = build([
+      finding({ preset: 'startupPowerUserHome', level: 'loud' }),
+    ]);
+    const standard = sectionOf(
+      text,
+      '### Standard user (`startupStandardHome`)',
+    );
+    const power = sectionOf(text, '### Power user (`startupPowerUserHome`)');
+
+    expect(text).toContain('Performance test: a large slowdown');
+    expect(power).toContain(':red_circle: **Large regression**');
+    expect(power).toContain(
+      'Power user, Chrome, UI Startup** (`startupPowerUserHome`',
+    );
+    expect(power).not.toContain('| chrome | uiStartup | +2.0%');
+    expect(standard).not.toContain('Large regression');
+    expect(standard).toContain('| chrome | uiStartup | +2.0%');
+  });
+
+  it('puts a standard-home finding under the standard heading only', () => {
+    const text = build([finding()]);
+    const standard = sectionOf(
+      text,
+      '### Standard user (`startupStandardHome`)',
+    );
+    const power = sectionOf(text, '### Power user (`startupPowerUserHome`)');
+
+    expect(standard).toContain('Measurable slowdown');
+    expect(power).not.toContain('Measurable slowdown');
+    expect(power).toContain('| chrome | uiStartup | +2.0%');
+  });
+
+  const empty = { ...presetBatch(0).chrome, jobsUsable: 0, measurable: false };
+  const powerUserUnmeasured = (
+    browsers: readonly (typeof BROWSERS)[number][],
+  ) => ({
+    first: {
+      startupStandardHome: presetBatch(2),
+      startupPowerUserHome: {
+        chrome: browsers.includes('chrome') ? empty : presetBatch(2).chrome,
+        firefox: browsers.includes('firefox') ? empty : presetBatch(2).firefox,
+      },
+    },
+    unmeasured: browsers.map((browser) => ({
+      preset: 'startupPowerUserHome' as const,
+      browser,
+    })),
+  });
+  const headOf = (text: string) => text.slice(0, text.indexOf('### '));
+
+  it('keeps a clean standard home readable when only power user is unmeasured', () => {
+    const text = build([], powerUserUnmeasured(BROWSERS));
+    const standard = sectionOf(
+      text,
+      '### Standard user (`startupStandardHome`)',
+    );
+    const power = sectionOf(text, '### Power user (`startupPowerUserHome`)');
+
+    expect(text).toContain(
+      'Performance test: no change above the noise where it could be measured',
+    );
+    expect(text).not.toContain('Performance test: could not measure');
+    expect(headOf(text)).not.toMatch(/ask again|Merge `main`/iu);
+    expect(headOf(text)).toContain('in what was measured');
+    expect(standard).toContain('| chrome | uiStartup | +2.0%');
+    expect(standard).not.toContain('Could not measure');
+    expect(power).toContain(
+      'Could not measure: too few benchmark jobs gave usable results (Power user Chrome 0 of 5, Power user Firefox 0 of 5)',
+    );
+    expect(power).not.toContain('|');
+    expect(power).not.toContain('Breakdown');
+    expect(parseMarker(text)?.status).toBe('failed');
+  });
+
+  it('names only the unmeasured browser and still shows the one that measured', () => {
+    const text = build([], powerUserUnmeasured(['firefox']));
+    const power = sectionOf(text, '### Power user (`startupPowerUserHome`)');
+
+    expect(power).toContain('(Power user Firefox 0 of 5)');
+    expect(power).not.toContain('Power user Chrome 0 of 5');
+    expect(power).toContain('| chrome | uiStartup | +2.0%');
+    expect(parseMarker(text)?.status).toBe('failed');
+  });
+
+  it('reports a standard-home finding next to an unmeasured power user', () => {
+    const text = build(
+      [finding({ level: 'loud' })],
+      powerUserUnmeasured(BROWSERS),
+    );
+    const standard = sectionOf(
+      text,
+      '### Standard user (`startupStandardHome`)',
+    );
+    const power = sectionOf(text, '### Power user (`startupPowerUserHome`)');
+
+    expect(text).toContain('Performance test: a large slowdown');
+    expect(headOf(text)).not.toMatch(/ask again|Merge `main`/iu);
+    expect(standard).toContain(':red_circle: **Large regression**');
+    expect(power).toContain('Could not measure');
+    expect(power).toContain('Power user Chrome 0 of 5');
     expect(parseMarker(text)?.status).toBe('failed');
   });
 

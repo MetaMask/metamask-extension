@@ -1,6 +1,6 @@
 /**
  * Usage: node .github/scripts/main-detector/score-cli.mts --stage first|final --dir ARTIFACTS --plan plan.json --out result.json [--summary FILE] [--github-output FILE] --shards N
- * Reads the artifacts of batch 1 (and 2) from detector-b<batch>-<browser>-s<shard> folders and scores them.
+ * Reads the artifacts of batch 1 (and 2) from detector-b<batch>-<preset>-<browser>-s<shard> folders and scores them.
  */
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -10,7 +10,7 @@ import {
   DEFAULT_CONFIG,
   decide,
   needsConfirmation,
-  type BatchScores,
+  type BatchResults,
 } from './score.mts';
 
 function setOutputs(file: string | undefined, values: Record<string, string>) {
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   }
 
   const plan: PlanInfo = JSON.parse(fs.readFileSync(planFile, 'utf8'));
-  const first = loadBatch(dir, 1, shards) as BatchScores;
+  const first = loadBatch(dir, 1, shards) as BatchResults;
 
   if (stage === 'first') {
     const confirm = needsConfirmation(first);

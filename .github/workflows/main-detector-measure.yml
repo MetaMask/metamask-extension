@@ -1,7 +1,7 @@
 name: Main detector measure
 
-# One batch of paired base/head benchmark jobs, 5 per browser, each job
-# alternating the two builds on one runner. Called by main-detector.yml.
+# One batch of paired base/head benchmark jobs, 5 per preset and browser, each
+# job alternating the two builds on one runner. Called by main-detector.yml.
 
 on:
   workflow_call:
@@ -35,13 +35,16 @@ env:
 
 jobs:
   measure:
-    name: b${{ inputs.batch }}-${{ matrix.browser }}-s${{ matrix.shard }}
+    name: b${{ inputs.batch }}-${{ matrix.preset }}-${{ matrix.browser }}-s${{ matrix.shard }}
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
+        # Presets in score.mts (PRESETS) must match.
+        preset: [startupStandardHome, startupPowerUserHome]
         browser: [chrome, firefox]
-        # DETECTOR_SHARDS in main-detector.yml must equal the number of shards.
+        # DETECTOR_SHARDS in main-detector.yml must equal the number of shards
+        # of one preset and browser.
         shard: [1, 2, 3, 4, 5]
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -120,16 +123,16 @@ jobs:
         timeout-minutes: 35
         run: >-
           yarn test:e2e:benchmark
-          --preset startupStandardHome
+          --preset ${{ matrix.preset }}
           --browserLoads 10 --pageLoads 10
           --retries 2
-          --out test-artifacts/benchmarks/benchmark-${{ matrix.browser }}-webpack-startupStandardHome-s${{ matrix.shard }}.json
+          --out test-artifacts/benchmarks/benchmark-${{ matrix.browser }}-webpack-${{ matrix.preset }}-s${{ matrix.shard }}.json
 
       - name: Upload batch result
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: detector-b${{ inputs.batch }}-${{ matrix.browser }}-s${{ matrix.shard }}
+          name: detector-b${{ inputs.batch }}-${{ matrix.preset }}-${{ matrix.browser }}-s${{ matrix.shard }}
           path: test-artifacts/benchmarks/*.json
           # A re-run of failed jobs uploads the same names again.
           overwrite: true

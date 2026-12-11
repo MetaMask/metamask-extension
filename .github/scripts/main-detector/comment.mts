@@ -3,16 +3,25 @@ import { renderSummary, type PlanInfo } from './report.mts';
 import {
   BROWSERS,
   DEFAULT_CONFIG,
+  PRESETS,
   VERDICT_METRICS,
-  type BatchScores,
+  type BatchResults,
   type Decision,
+  type Preset,
+  type Unmeasured,
 } from './score.mts';
-import { browserName, floorsText, pct, resultSections } from './slack.mts';
+import {
+  browserName,
+  floorsText,
+  pct,
+  presetName,
+  resultSections,
+} from './slack.mts';
 
 export type ResultFile = {
   plan: PlanInfo;
-  first: BatchScores;
-  second?: BatchScores;
+  first: BatchResults;
+  second?: BatchResults;
   decision: Decision;
 };
 
@@ -29,7 +38,7 @@ export type CommentInput = {
 
 // What the detector decides on; the other metrics only explain it.
 const SCOPE_LINE =
-  'Only `uiStartup` and `load` decide the verdict, in Chrome and Firefox; the breakdown is for context. This is a startup benchmark and never blocks a pull request.';
+  'Only `uiStartup` and `load` decide the verdict, in Chrome and Firefox, for each benchmark; the breakdown is for context. This is a startup benchmark and never blocks a pull request.';
 
 /**
  * Turns the Slack mrkdwn the shared sections are written in into Markdown:
@@ -49,6 +58,10 @@ const shortSha = (sha: string) => sha.slice(0, 7);
 // The subject is typed by the author, so it goes in a code span, not into Markdown.
 const codeSpan = (text: string) => `\`${text.replace(/`/gu, "'")}\``;
 
+// Nothing to compare at all: every preset and browser is unmeasured.
+const nothingMeasured = ({ decision }: ResultFile) =>
+  decision.unmeasured.length === PRESETS.length * BROWSERS.length;
+
 function headlineOf(result: ResultFile): { icon: string; text: string } {
   const { decision } = result;
   const slower = decision.findings.filter((f) => f.direction === 'slower');
@@ -65,39 +78,61 @@ function headlineOf(result: ResultFile): { icon: string; text: string } {
       ? { icon: ':star2:', text: 'a large speed-up' }
       : { icon: ':star:', text: 'a speed-up' };
   }
-  if (decision.unmeasured.length > 0) {
+  if (nothingMeasured(result)) {
     return { icon: ':grey_question:', text: 'could not measure' };
+  }
+  if (decision.unmeasured.length > 0) {
+    return {
+      icon: ':grey_question:',
+      text: 'no change above the noise where it could be measured',
+    };
   }
   return { icon: ':white_check_mark:', text: 'no change above the noise' };
 }
 
 // The first batch decides whether a browser can be measured; the confirmation batch only when the first looked suspicious.
+function unmeasuredCounts(result: ResultFile, entries: Unmeasured[]): string {
+  return entries
+    .map(({ preset, browser }) => {
+      const score = result.first[preset][browser].measurable
+        ? result.second?.[preset][browser]
+        : result.first[preset][browser];
+      return `${presetName(preset)} ${browserName(browser)} ${score?.jobsUsable ?? 0} of ${score?.jobsTotal ?? 0}`;
+    })
+    .join(', ');
+}
+
+// The whole comment, when nothing was measured.
 function unmeasuredLine(result: ResultFile): string {
-  const counts = result.decision.unmeasured.map((browser) => {
-    const score = result.first[browser].measurable
-      ? result.second?.[browser]
-      : result.first[browser];
-    return `${browserName(browser)} ${score?.jobsUsable ?? 0} of ${score?.jobsTotal ?? 0}`;
-  });
-  return `Could not measure: too few benchmark jobs gave usable results (${counts.join(', ')}), so there is nothing to compare. The benchmark runs the harness from \`main\`, so a pull request that has not merged a recent \`main\` can fail it. Merge \`main\` and ask again.`;
+  return `Could not measure: too few benchmark jobs gave usable results (${unmeasuredCounts(result, result.decision.unmeasured)}), so there is nothing to compare. The benchmark runs the harness from \`main\`, so a pull request that has not merged a recent \`main\` can fail it. Merge \`main\` and ask again.`;
+}
+
+// One preset's section, when only part of it was measured.
+function presetUnmeasuredLine(result: ResultFile, preset: Preset): string {
+  const entries = result.decision.unmeasured.filter(
+    (entry) => entry.preset === preset,
+  );
+  return entries.length === 0
+    ? ''
+    : `:grey_question: Could not measure: too few benchmark jobs gave usable results (${unmeasuredCounts(result, entries)}). Ask again after merging a recent \`main\`.`;
 }
 
 function policyLine(result: ResultFile): string {
   const { decision } = result;
-  if (decision.unmeasured.length > 0 && decision.findings.length === 0) {
+  if (nothingMeasured(result)) {
     return unmeasuredLine(result);
   }
   if (decision.findings.length > 0) {
     return `At least one metric moved by more than the noise (${floorsText('floorMs')}), and a second batch of runs agreed.`;
   }
-  return `No metric moved by more than the noise (${floorsText('floorMs')}), or a second batch of runs did not confirm it.`;
+  return `No metric moved by more than the noise (${floorsText('floorMs')}) in what was measured, or a second batch of runs did not confirm it.`;
 }
 
-// The shift of each deciding metric in the first batch, for a result with no finding to show.
-function verdictTable(result: ResultFile): string {
+// The shift of each deciding metric of one preset in the first batch, for a preset with no finding to show.
+function verdictTable(result: ResultFile, preset: Preset): string {
   const rows = BROWSERS.flatMap((browser) =>
     VERDICT_METRICS.map((metric) => {
-      const summary = result.first[browser].metrics[metric]?.summary;
+      const summary = result.first[preset][browser].metrics[metric]?.summary;
       return summary
         ? `| ${browser} | ${metric} | ${pct(summary.shiftPct)} [${pct(summary.lowerPct)}, ${pct(summary.upperPct)}] | ${Math.round(summary.shiftMs)} ms |`
         : `| ${browser} | ${metric} | n/a | |`;
@@ -183,7 +218,6 @@ export function buildPullRequestComment(input: CommentInput): string {
   const { icon, text } = headlineOf(result);
   const sections = resultSections(result);
   const { unmeasured } = result.decision;
-  const nothingMeasured = unmeasured.length === BROWSERS.length;
   // A result with an unmeasured browser can be asked for again.
   const status = unmeasured.length > 0 ? 'failed' : 'done';
 
@@ -200,22 +234,32 @@ export function buildPullRequestComment(input: CommentInput): string {
     toMarkdown(sections.measured),
     '',
   ];
-  if (result.decision.findings.length === 0 && !nothingMeasured) {
-    lines.push(verdictTable(result), '');
-  }
-  for (const { emoji, title, note, lines: findings } of sections.groups) {
-    lines.push(
-      toMarkdown(`${emoji} *${title}* (${note})`),
-      toMarkdown(findings.join('\n')),
-      '',
-    );
-  }
-  if (!nothingMeasured) {
-    lines.push(
-      toMarkdown(':large_blue_circle: *Breakdown* (pooled, for context)'),
-      toMarkdown(sections.breakdown.join('\n')),
-      '',
-    );
+  for (const { preset, groups, breakdown } of sections.presets) {
+    lines.push(`### ${presetName(preset)} (\`${preset}\`)`, '');
+    const presetNothingMeasured =
+      unmeasured.filter((entry) => entry.preset === preset).length ===
+      BROWSERS.length;
+    const unmeasuredNote = presetUnmeasuredLine(result, preset);
+    if (unmeasuredNote) {
+      lines.push(unmeasuredNote, '');
+    }
+    if (groups.length === 0 && !presetNothingMeasured) {
+      lines.push(verdictTable(result, preset), '');
+    }
+    for (const { emoji, title, note, lines: findings } of groups) {
+      lines.push(
+        toMarkdown(`${emoji} *${title}* (${note})`),
+        toMarkdown(findings.join('\n')),
+        '',
+      );
+    }
+    if (!presetNothingMeasured && breakdown.length > 0) {
+      lines.push(
+        toMarkdown(':large_blue_circle: *Breakdown* (pooled, for context)'),
+        toMarkdown(breakdown.join('\n')),
+        '',
+      );
+    }
   }
   if (sections.notes.length > 0) {
     lines.push(toMarkdown(sections.notes.join('\n')), '');

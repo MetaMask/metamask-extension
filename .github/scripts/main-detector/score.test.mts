@@ -5,7 +5,7 @@ import {
   jobShifts,
   needsConfirmation,
   scoreBatch,
-  type BatchScores,
+  type BatchResults,
   type JobResult,
 } from './score.mts';
 import { summarizeJobShifts, summarizeShifts, tCritical95 } from './stats.mts';
@@ -47,11 +47,37 @@ function makeJobs(factors: number[]): JobResult[] {
   return factors.map((factor) => makeJob(factor));
 }
 
-const scores = (chrome: JobResult[], firefox = makeJobs([1, 1, 1, 1, 1])) =>
-  ({
-    chrome: scoreBatch('chrome', chrome, DEFAULT_CONFIG),
-    firefox: scoreBatch('firefox', firefox, DEFAULT_CONFIG),
-  }) as BatchScores;
+// Standard home takes the two browsers' jobs, power-user home an unchanged
+// build unless given its own.
+const scores = (
+  chrome: JobResult[],
+  firefox = makeJobs([1, 1, 1, 1, 1]),
+  powerUser: { chrome?: JobResult[]; firefox?: JobResult[] } = {},
+): BatchResults => ({
+  startupStandardHome: {
+    chrome: scoreBatch('startupStandardHome', 'chrome', chrome, DEFAULT_CONFIG),
+    firefox: scoreBatch(
+      'startupStandardHome',
+      'firefox',
+      firefox,
+      DEFAULT_CONFIG,
+    ),
+  },
+  startupPowerUserHome: {
+    chrome: scoreBatch(
+      'startupPowerUserHome',
+      'chrome',
+      powerUser.chrome ?? makeJobs([1, 1, 1, 1, 1]),
+      DEFAULT_CONFIG,
+    ),
+    firefox: scoreBatch(
+      'startupPowerUserHome',
+      'firefox',
+      powerUser.firefox ?? makeJobs([1, 1, 1, 1, 1]),
+      DEFAULT_CONFIG,
+    ),
+  },
+});
 
 describe('stats', () => {
   it('uses the one-sided 95% t value and falls back to the normal one', () => {
@@ -154,7 +180,7 @@ describe('classify', () => {
     upperMs,
   });
 
-  const floor = DEFAULT_CONFIG.floors.chrome.load;
+  const floor = DEFAULT_CONFIG.floors.startupStandardHome.chrome.load;
 
   it('is quiet at the floor with a positive lower bound', () => {
     expect(classify(summary(14, 4, 24), floor)).toStrictEqual({
@@ -232,8 +258,10 @@ describe('detector decisions', () => {
   it('does not ping when the second batch moves the same way but its own bound includes zero', () => {
     const first = scores(makeJobs([1.03, 1.032, 1.028, 1.031, 1.029]));
     const noisy = scores(makeJobs([1.12, 0.98, 1.04, 1, 1]));
-    expect(noisy.chrome.metrics.uiStartup.summary?.shiftMs).toBeGreaterThan(
-      DEFAULT_CONFIG.floors.chrome.uiStartup.floorMs,
+    expect(
+      noisy.startupStandardHome.chrome.metrics.uiStartup.summary?.shiftMs,
+    ).toBeGreaterThan(
+      DEFAULT_CONFIG.floors.startupStandardHome.chrome.uiStartup.floorMs,
     );
     expect(decide(first, noisy, DEFAULT_CONFIG).ping).toBe('none');
   });
@@ -265,16 +293,18 @@ describe('detector decisions', () => {
       undefined,
       DEFAULT_CONFIG,
     );
-    expect(decision.unmeasured).toStrictEqual(['firefox']);
+    expect(decision.unmeasured).toStrictEqual([
+      { preset: 'startupStandardHome', browser: 'firefox' },
+    ]);
   });
 
   it('does not count jobs without the verdict metrics as usable', () => {
     const renamed = makeJobs(same).map((job) => ({ ...job, samples: {} }));
     const first = scores(makeJobs(same), renamed);
-    expect(first.firefox.jobsUsable).toBe(0);
-    expect(first.firefox.measurable).toBe(false);
+    expect(first.startupStandardHome.firefox.jobsUsable).toBe(0);
+    expect(first.startupStandardHome.firefox.measurable).toBe(false);
     expect(decide(first, undefined, DEFAULT_CONFIG).unmeasured).toStrictEqual([
-      'firefox',
+      { preset: 'startupStandardHome', browser: 'firefox' },
     ]);
   });
 
@@ -283,16 +313,18 @@ describe('detector decisions', () => {
       ...job,
       samples: { uiStartup: job.samples.uiStartup },
     }));
-    expect(scores(partial).chrome.measurable).toBe(false);
+    expect(scores(partial).startupStandardHome.chrome.measurable).toBe(false);
   });
 
   it('never raises a verdict for a metric with no floor', () => {
-    const { uiStartup } = DEFAULT_CONFIG.floors.chrome;
+    const { uiStartup } = DEFAULT_CONFIG.floors.startupStandardHome.chrome;
+    const floors = { chrome: { uiStartup }, firefox: {} };
     const config = {
       ...DEFAULT_CONFIG,
-      floors: { chrome: { uiStartup }, firefox: {} },
+      floors: { startupStandardHome: floors, startupPowerUserHome: floors },
     };
     const batch = scoreBatch(
+      'startupStandardHome',
       'chrome',
       makeJobs([1.06, 1.062, 1.058, 1.061]),
       config,
@@ -305,15 +337,19 @@ describe('detector decisions', () => {
   it('reports a confirmation batch without summaries as unmeasured', () => {
     const slower = [1.03, 1.032, 1.028, 1.031, 1.029];
     const second = scores(makeJobs(slower));
-    second.chrome.metrics.uiStartup.summary = undefined;
+    second.startupStandardHome.chrome.metrics.uiStartup.summary = undefined;
     const decision = decide(scores(makeJobs(slower)), second, DEFAULT_CONFIG);
-    expect(decision.unmeasured).toStrictEqual(['chrome']);
+    expect(decision.unmeasured).toStrictEqual([
+      { preset: 'startupStandardHome', browser: 'chrome' },
+    ]);
   });
 
   it('reports a needed confirmation that could not be measured', () => {
     const first = scores(makeJobs([1.03, 1.032, 1.028, 1.031, 1.029]));
     const decision = decide(first, undefined, DEFAULT_CONFIG);
-    expect(decision.unmeasured).toStrictEqual(['chrome']);
+    expect(decision.unmeasured).toStrictEqual([
+      { preset: 'startupStandardHome', browser: 'chrome' },
+    ]);
     expect(decision.ping).toBe('none');
   });
 
@@ -333,5 +369,138 @@ describe('detector decisions', () => {
     );
     expect(decision.ping).toBe('quiet');
     expect(decision.findings[0].direction).toBe('faster');
+  });
+
+  describe('with a power-user preset', () => {
+    const slower = [1.03, 1.032, 1.028, 1.031, 1.029];
+    const big = [1.06, 1.062, 1.058, 1.061, 1.059];
+    const powerUser = (chrome: number[]) => ({ chrome: makeJobs(chrome) });
+
+    it('starts both presets on the same floors, keyed by preset', () => {
+      expect(DEFAULT_CONFIG.floors.startupPowerUserHome).toStrictEqual(
+        DEFAULT_CONFIG.floors.startupStandardHome,
+      );
+    });
+
+    it('raises a ping for a power-user-only finding', () => {
+      const first = scores(makeJobs(same), undefined, powerUser(slower));
+      const second = scores(makeJobs(same), undefined, powerUser(slower));
+      expect(needsConfirmation(first)).toBe(true);
+      const decision = decide(first, second, DEFAULT_CONFIG);
+      expect(decision.ping).toBe('quiet');
+      expect(
+        decision.findings.map(({ preset, browser, metric }) => [
+          preset,
+          browser,
+          metric,
+        ]),
+      ).toStrictEqual([
+        ['startupPowerUserHome', 'chrome', 'uiStartup'],
+        ['startupPowerUserHome', 'chrome', 'load'],
+      ]);
+    });
+
+    it('still raises a ping for a standard-home-only finding', () => {
+      const decision = decide(
+        scores(makeJobs(slower)),
+        scores(makeJobs(slower)),
+        DEFAULT_CONFIG,
+      );
+      expect(decision.ping).toBe('quiet');
+      expect(decision.findings.map(({ preset }) => preset)).toStrictEqual([
+        'startupStandardHome',
+        'startupStandardHome',
+      ]);
+    });
+
+    it('takes the loudest level of any preset as the ping', () => {
+      const decision = decide(
+        scores(makeJobs(slower), undefined, powerUser(big)),
+        scores(makeJobs(slower), undefined, powerUser(big)),
+        DEFAULT_CONFIG,
+      );
+      expect(decision.ping).toBe('loud');
+      expect(
+        decision.findings.map(({ preset, level }) => [preset, level]),
+      ).toStrictEqual([
+        ['startupStandardHome', 'quiet'],
+        ['startupStandardHome', 'quiet'],
+        ['startupPowerUserHome', 'loud'],
+        ['startupPowerUserHome', 'loud'],
+      ]);
+    });
+
+    it('does not let one preset confirm the other', () => {
+      const decision = decide(
+        scores(makeJobs(slower)),
+        scores(makeJobs(same), undefined, powerUser(slower)),
+        DEFAULT_CONFIG,
+      );
+      expect(decision.findings).toStrictEqual([]);
+      expect(decision.ping).toBe('none');
+    });
+
+    it('judges each preset against its own floors', () => {
+      const wider = {
+        ...DEFAULT_CONFIG,
+        floors: {
+          ...DEFAULT_CONFIG.floors,
+          startupPowerUserHome: {
+            chrome: {
+              load: { floorMs: 500, loudMs: 900 },
+              uiStartup: { floorMs: 500, loudMs: 900 },
+            },
+            firefox: DEFAULT_CONFIG.floors.startupPowerUserHome.firefox,
+          },
+        },
+      };
+      const batch = (preset: 'startupStandardHome' | 'startupPowerUserHome') =>
+        scoreBatch(preset, 'chrome', makeJobs(slower), wider);
+      expect(batch('startupStandardHome').metrics.load.verdict.level).toBe(
+        'quiet',
+      );
+      expect(batch('startupPowerUserHome').metrics.load.verdict.level).toBe(
+        'none',
+      );
+    });
+
+    it('reports an unmeasurable power-user browser without touching standard home', () => {
+      const decision = decide(
+        scores(makeJobs(same), undefined, {
+          firefox: [makeJob(1), makeJob(1, 0, false)],
+        }),
+        undefined,
+        DEFAULT_CONFIG,
+      );
+      expect(decision.unmeasured).toStrictEqual([
+        { preset: 'startupPowerUserHome', browser: 'firefox' },
+      ]);
+      expect(decision.ping).toBe('none');
+    });
+
+    it('reports both presets of a browser as unmeasured when neither has usable jobs', () => {
+      const broken = [makeJob(1), makeJob(1, 0, false)];
+      const decision = decide(
+        scores(makeJobs(same), broken, { firefox: broken }),
+        undefined,
+        DEFAULT_CONFIG,
+      );
+      expect(decision.unmeasured).toStrictEqual([
+        { preset: 'startupStandardHome', browser: 'firefox' },
+        { preset: 'startupPowerUserHome', browser: 'firefox' },
+      ]);
+    });
+
+    it('reports a power-user confirmation that could not be measured', () => {
+      const decision = decide(
+        scores(makeJobs(same), undefined, powerUser(slower)),
+        undefined,
+        DEFAULT_CONFIG,
+      );
+      expect(decision.unmeasured).toStrictEqual([
+        { preset: 'startupPowerUserHome', browser: 'chrome' },
+      ]);
+      expect(decision.ping).toBe('none');
+    });
   });
 });

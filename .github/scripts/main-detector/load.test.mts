@@ -62,16 +62,44 @@ describe('detector artifacts', () => {
   });
 
   it('counts a shard whose artifact is missing as an unusable job', () => {
-    for (const browser of ['chrome', 'firefox']) {
-      writeJob(`detector-b1-${browser}-s1`, goodJob);
+    for (const preset of ['startupStandardHome', 'startupPowerUserHome']) {
+      for (const browser of ['chrome', 'firefox']) {
+        writeJob(`detector-b1-${preset}-${browser}-s1`, goodJob);
+      }
     }
     const scores = loadBatch(root, 1, 2);
-    expect(scores?.chrome).toMatchObject({ jobsTotal: 2, jobsUsable: 1 });
-    expect(scores?.firefox).toMatchObject({ jobsTotal: 2, jobsUsable: 1 });
+    for (const preset of ['startupStandardHome', 'startupPowerUserHome']) {
+      expect(scores?.[preset as 'startupStandardHome'].chrome).toMatchObject({
+        jobsTotal: 2,
+        jobsUsable: 1,
+      });
+      expect(scores?.[preset as 'startupStandardHome'].firefox).toMatchObject({
+        jobsTotal: 2,
+        jobsUsable: 1,
+      });
+    }
+  });
+
+  it('reads each preset from its own folders', () => {
+    for (const browser of ['chrome', 'firefox']) {
+      writeJob(`detector-b1-startupPowerUserHome-${browser}-s1`, goodJob);
+    }
+    const scores = loadBatch(root, 1, 1);
+    expect(scores?.startupPowerUserHome.chrome.jobsUsable).toBe(1);
+    expect(scores?.startupPowerUserHome.firefox.jobsUsable).toBe(1);
+    expect(scores?.startupStandardHome.chrome.jobsUsable).toBe(0);
+    expect(scores?.startupStandardHome.firefox.jobsUsable).toBe(0);
+  });
+
+  it('does not read a folder without a preset in its name', () => {
+    writeJob('detector-b1-chrome-s1', goodJob);
+    expect(loadBatch(root, 1, 1)?.startupStandardHome.chrome.jobsUsable).toBe(
+      0,
+    );
   });
 
   it('returns nothing for an optional batch that was not run', () => {
-    writeJob('detector-b1-chrome-s1', goodJob);
+    writeJob('detector-b1-startupStandardHome-chrome-s1', goodJob);
     expect(loadBatch(root, 2, 2, true)).toBeUndefined();
     expect(loadBatch(root, 1, 2, true)).toBeDefined();
   });
