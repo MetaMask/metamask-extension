@@ -17,6 +17,7 @@ import {
   isPrefixedFormattedHexString,
   isSafeChainId,
 } from '../../../../../shared/lib/network.utils';
+import { containsBidiControlCharacters } from '../../../../../shared/lib/string-utils';
 import { UNKNOWN_TICKER_SYMBOL } from '../../../../../shared/constants/app';
 import { getValidUrl } from '../../util';
 
@@ -204,6 +205,12 @@ export function validateAddEthereumChainParams(
     });
   }
 
+  if (containsBidiControlCharacters(chainName)) {
+    throw rpcErrors.invalidParams({
+      message: `Invalid 'chainName': must not contain bidirectional control characters.`,
+    });
+  }
+
   const validatedChainName =
     chainName.length > 100 ? chainName.substring(0, 100) : chainName;
 
@@ -224,11 +231,27 @@ export function validateAddEthereumChainParams(
     }
 
     if (
+      'name' in nativeCurrency &&
+      typeof nativeCurrency.name === 'string' &&
+      containsBidiControlCharacters(nativeCurrency.name)
+    ) {
+      throw rpcErrors.invalidParams({
+        message: `Invalid 'nativeCurrency.name': must not contain bidirectional control characters.`,
+      });
+    }
+
+    if (
       !('symbol' in nativeCurrency) ||
       typeof nativeCurrency.symbol !== 'string'
     ) {
       throw rpcErrors.invalidParams({
         message: `Expected a string 'nativeCurrency.symbol'. Received: ${'symbol' in nativeCurrency ? String(nativeCurrency.symbol) : 'undefined'}`,
+      });
+    }
+
+    if (containsBidiControlCharacters(nativeCurrency.symbol)) {
+      throw rpcErrors.invalidParams({
+        message: `Invalid 'nativeCurrency.symbol': must not contain bidirectional control characters.`,
       });
     }
   }
