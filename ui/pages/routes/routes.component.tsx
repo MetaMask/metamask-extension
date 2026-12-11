@@ -12,9 +12,6 @@ import { ContentLayout } from '#ui/layouts/content-layout';
 import { usePerpsPreload } from '../../hooks/perps/usePerpsPreload';
 import { useAppSelector, useDispatch } from '../../store/hooks';
 import Loading from '../../components/ui/loading-screen';
-import { Modal } from '../../components/app/modals';
-import Alert from '../../components/ui/alert';
-import Alerts from '../../components/app/alerts';
 
 import {
   ASSET_ACTIVATION_LOADER_ROUTE,
@@ -119,7 +116,6 @@ import { pageChanged } from '../../ducks/history/history';
 import { getCompletedOnboarding } from '../../ducks/metamask/metamask';
 import { getIsUnlocked } from '../../ducks/metamask/base-selectors';
 import { useI18nContext } from '../../hooks/useI18nContext';
-import RewardsPage from '../rewards';
 import Home from '../home/home.tsx';
 import { DEFAULT_AUTO_LOCK_TIME_LIMIT } from '../../../shared/constants/preferences';
 import {
@@ -128,34 +124,24 @@ import {
   SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES,
 } from '../../../shared/constants/app';
 import { getEnvironmentType } from '../../../shared/lib/environment-type';
-import QRHardwarePopover from '../../components/app/qr-hardware-popover';
-import { ToggleIpfsModal } from '../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal';
-import { BasicConfigurationModal } from '../../components/app/basic-configuration-modal';
-import { BasicFunctionalityMigrationModal } from '../../components/app/basic-functionality-migration-modal';
-import KeyringSnapRemovalResult from '../../components/app/modals/keyring-snap-removal-modal';
 
-import { DeprecatedNetworkModal } from '../../components/app/deprecated-network-modal/DeprecatedNetworkModal';
-import { MoneyFtueSplash } from '../../components/app/money/money-ftue-splash';
-import NetworkConfirmationPopover from '../../components/multichain/network-list-menu/network-confirmation-popover/network-confirmation-popover';
-import { ToastMaster } from '../../components/app/toast-master/toast-master';
-import { mmLazy } from '../../helpers/utils/mm-lazy';
-import { MultichainAccountAddressListPage } from '../multichain-accounts/multichain-account-address-list-page';
-import { MultichainAccountPrivateKeyListPage } from '../multichain-accounts/multichain-account-private-key-list-page';
-import MultichainAccountIntroModalContainer from '../../components/app/modals/multichain-accounts/intro-modal';
+import {
+  eagerRoute,
+  mmLazy,
+  type EagerRoute,
+  type MMLazyComponent,
+  type MMLazyOverlay,
+  mmLazyOverlay,
+} from '../../helpers/utils/mm-lazy';
 import { useMultichainAccountsIntroModal } from '../../hooks/useMultichainAccountsIntroModal';
 import { useCloseSidePanelOnWalletReset } from '../../hooks/useCloseSidePanelOnWalletReset';
 import { useNavigateRouteListener } from '../../hooks/useNavigateRouteListener';
 import { useSpinDelay } from '../../hooks/useSpinDelay';
 import { useBasicFunctionalityConsolidation } from '../../hooks/useBasicFunctionalityConsolidation';
-import { AccountList } from '../multichain-accounts/account-list';
-import { AddWalletPage } from '../multichain-accounts/add-wallet-page';
-import { ChooseNewWalletTypePage } from '../multichain-accounts/choose-new-wallet-type';
-import { WalletDetailsPage } from '../multichain-accounts/wallet-details-page';
-import { MultichainReviewPermissions } from '../../components/multichain-accounts/permissions/permission-review-page/multichain-review-permissions-page';
 import { LegacyLayout } from '../../layouts/legacy-layout';
 import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import { RequireOnboarded } from '../../layouts/require-onboarded';
-import { contactsRoutes } from '../contacts';
+import { contactsRoutes } from '../contacts/contacts-router';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
 import { Toaster } from '../../components/ui/toast/toast';
 import { ToastListener } from '../../components/app/toast-listener/toast-listener';
@@ -168,27 +154,14 @@ import { UNLOCK_ROUTE_CAPABILITIES } from '../unlock-page/messenger';
 import { RESTORE_VAULT_ROUTE_CAPABILITIES } from '../keychains/restore-vault-messenger';
 import { REVEAL_SEED_ROUTE_CAPABILITIES } from '../keychains/reveal-seed-messenger';
 import { PRIVATE_KEY_LIST_ROUTE_CAPABILITIES } from '../multichain-accounts/multichain-account-private-key-list-page/messenger';
-import BatchSell from '../batch-sell/batch-sell-page';
 import { RampsFlowLayout } from '../ramps/context/ramps-flow-context';
+import NetworkConfirmationPopover from '../../components/multichain/network-list-menu/network-confirmation-popover/network-confirmation-popover';
 import { getConnectingLabel, setTheme } from './utils';
 import { ConfirmationRouter } from './confirmation-router';
-import { Modals } from './modals';
 import { NetworkHandler } from './network-handler';
 import { GlobalMenuRouteTransition } from './global-menu-route-transition';
 
 // Begin Lazy Routes
-const OnboardingFlow = mmLazy(() => import('../onboarding-flow/index.ts'));
-const Lock = mmLazy(() => import('../lock/index.ts'));
-const UnlockPage = mmLazy(() => import('../unlock-page/index.ts'));
-const RestoreVaultPage = mmLazy(() => import('../keychains/restore-vault.tsx'));
-const ImportSrpPage = mmLazy(() => import('../multi-srp/import-srp/index.ts'));
-const RevealSeedConfirmation = mmLazy(
-  () => import('../keychains/reveal-seed.tsx'),
-);
-const Settings = mmLazy(() => import('../settings/index.ts'));
-const SyncAccounts = mmLazy(() => import('../settings/sync-accounts/index.ts'));
-const MfaFlowHost = mmLazy(() => import('../mfa/mfa-flow-host.tsx'));
-const NetworksPage = mmLazy(() => import('../networks/index.ts'));
 const TokenManagementPage = mmLazy(
   () => import('../token-management/index.ts'),
 );
@@ -197,137 +170,6 @@ const CustomTokenImportPage = mmLazy(
   () => import('../custom-token-import/index.ts'),
 );
 const ImportNftsPage = mmLazy(() => import('../import-nfts/index.ts'));
-const NotificationDetails = mmLazy(
-  () => import('../notification-details/index.js'),
-);
-const Notifications = mmLazy(() => import('../notifications/index.js'));
-const SnapList = mmLazy(() => import('../snaps/snaps-list/index.js'));
-const SnapView = mmLazy(() => import('../snaps/snap-view/index.js'));
-const ConfirmEncryptionPublicKey = mmLazy(
-  () => import('../confirm-encryption-public-key/index.js'),
-);
-const ConfirmDecryptMessage = mmLazy(
-  () => import('../confirm-decrypt-message/index.js'),
-);
-const Confirm = mmLazy(() => import('../confirmations/confirm/confirm.tsx'));
-const SendPage = mmLazy(() => import('../confirmations/send/index.ts'));
-const CrossChainSwap = mmLazy(() => import('../bridge/index.tsx'));
-const HardwareWalletSignaturesPage = mmLazy(
-  () => import('../hardware-wallets/swap/hardware-wallet-signatures-page.tsx'),
-);
-const PermissionsConnect = mmLazy(
-  () => import('../permissions-connect/index.js'),
-);
-const ConfirmAddSuggestedTokenPage = mmLazy(
-  () => import('../confirm-add-suggested-token/index.js'),
-);
-const ConfirmAddSuggestedNftPage = mmLazy(
-  () => import('../confirm-add-suggested-nft/index.js'),
-);
-const ConfirmationPage = mmLazy(
-  () => import('../confirmations/confirmation/index.js'),
-);
-const CreateAccountPage = mmLazy(
-  () => import('../create-account/create-account.component.js'),
-);
-const NftFullImage = mmLazy(
-  () =>
-    import('../../components/app/assets/nfts/nft-details/nft-full-image.tsx'),
-);
-const Asset = mmLazy(() => import('../asset/index.js'));
-const AssetActivationLoader = mmLazy(
-  () => import('../asset/components/asset-activation-loader/index.ts'),
-);
-const SecurityTrustPage = mmLazy(
-  () => import('../asset/security-trust/index.ts'),
-);
-const DeFiPage = mmLazy(
-  () => import('../defi/components/defi-details-page.tsx'),
-);
-const RampsBuildQuote = mmLazy(() => import('../ramps/build-quote/index.ts'));
-const RampsTokenSelection = mmLazy(
-  () => import('../ramps/token-selection/index.ts'),
-);
-const RampsPaymentMethod = mmLazy(
-  () => import('../ramps/payment-method/index.ts'),
-);
-const BuyInterstitial = mmLazy(
-  () => import('../ramps/buy-interstitial/index.ts'),
-);
-const RampsCompleteBuy = mmLazy(() => import('../ramps/complete-buy/index.ts'));
-const PermissionsPage = mmLazy(
-  () =>
-    import('../../components/multichain/pages/permissions-page/permissions-page.js'),
-);
-const GatorPermissionsPage = mmLazy(
-  () =>
-    import('../../components/multichain/pages/gator-permissions/gator-permissions-page.tsx'),
-);
-const GatorPermissionsTokenTransferPermissionsPage = mmLazy(
-  () =>
-    import('../../components/multichain/pages/gator-permissions/token-transfer/token-transfer-page.tsx'),
-);
-const GatorPermissionsReviewPermissionsPage = mmLazy(
-  () =>
-    import('../../components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx'),
-);
-const DeepLink = mmLazy(() => import('../deep-link/deep-link.tsx'));
-export const PageNotFound = mmLazy(
-  () => import('../../components/app/page-not-found/page-not-found.tsx'),
-);
-const BasicFunctionalityOff = mmLazy(
-  () =>
-    import('../basic-functionality-required/basic-functionality-required.tsx'),
-);
-const MultichainAccountDetailsPage = mmLazy(
-  () =>
-    import('../multichain-accounts/multichain-account-details-page/index.ts'),
-);
-const SmartAccountPage = mmLazy(
-  () => import('../multichain-accounts/smart-account-page/index.ts'),
-);
-const ShieldPlan = mmLazy(() => import('../shield/plan/index.ts'));
-const PerpsMarketDetailPage = mmLazy(
-  () => import('../perps/perps-market-detail-page.tsx'),
-);
-const MarketListView = mmLazy(() => import('../perps/market-list/index.tsx'));
-const PerpsActivityPage = mmLazy(
-  () => import('../perps/perps-activity-page.tsx'),
-);
-const PerpsTransactionDetailsPage = mmLazy(
-  () => import('../perps/perps-transaction-details-page.tsx'),
-);
-const ActivityPage = mmLazy(() => import('../activity/activity-page.tsx'));
-const PerpsPage = mmLazy(() => import('../perps/perps-home-page.tsx'));
-const MoneyHomePage = mmLazy(() => import('../money/index.ts'));
-const MoneyActivityPage = mmLazy(
-  () => import('../money/money-activity-page.tsx'),
-);
-const MoneyHowItWorksPage = mmLazy(
-  () => import('../money/money-how-it-works-page.tsx'),
-);
-const MoneyTransactionDetailsPage = mmLazy(
-  () => import('../money/money-transaction-details-page.tsx'),
-);
-const MoneyEarnPage = mmLazy(() => import('../money/money-earn-page.tsx'));
-const MoneyDepositInterstitialPage = mmLazy(
-  () => import('../money/money-deposit-interstitial-page.tsx'),
-);
-const PerpsWithdrawPage = mmLazy(
-  () => import('../perps/perps-withdraw-page.tsx'),
-);
-const PerpsOrderEntryPage = mmLazy(
-  () => import('../perps/perps-order-entry-page.tsx'),
-);
-const MusdConversionPage = mmLazy(() => import('../musd/index.tsx'));
-const PerpsLayout = mmLazy(() => import('../perps/perps-layout.tsx'));
-const HardwareWalletRepair = mmLazy(
-  () => import('../hardware-wallet-repair/index.ts'),
-);
-const TransactionDetailsRoute = mmLazy(
-  () => import('../details/transaction-details-route.tsx'),
-);
-// End Lazy Routes
 
 const SettingsV2LegacyRedirect = () => {
   const { pathname, search, hash } = useLocation();
@@ -361,45 +203,312 @@ export const ImportNftsFeatureRoute = () => {
   return <ImportNftsPage />;
 };
 
+/**
+ * Components a route may render: each is lazy-loaded through `mmLazy`, or kept
+ * in the main bundle on purpose through `eagerRoute`.
+ */
+export type RoutePages = Record<string, MMLazyComponent | EagerRoute>;
+
+/**
+ * What `ROOT_COMPONENTS` accepts: an overlay that renders inside its own
+ * `Suspense` boundary, or a component kept eager with a reason.
+ */
+export type RootComponents = Record<string, MMLazyOverlay | EagerRoute>;
+
+/**
+ * Every page `routeConfig` renders, as `<ROUTE_PAGES.Name />`. Add a new one as
+ * `mmLazy(() => import('<path>'))`, or as `eagerRoute(Component, '<reason>')`
+ * only when it must render without waiting for its chunk.
+ */
+export const ROUTE_PAGES = {
+  OnboardingFlow: mmLazy(() => import('../onboarding-flow/index.ts')),
+  Lock: mmLazy(() => import('../lock/index.ts')),
+  UnlockPage: mmLazy(() => import('../unlock-page/index.ts')),
+  RestoreVaultPage: mmLazy(() => import('../keychains/restore-vault.tsx')),
+  ImportSrpPage: mmLazy(() => import('../multi-srp/import-srp/index.ts')),
+  RevealSeedConfirmation: mmLazy(() => import('../keychains/reveal-seed.tsx')),
+  Settings: mmLazy(() => import('../settings/index.ts')),
+  SyncAccounts: mmLazy(() => import('../settings/sync-accounts/index.ts')),
+  MfaFlowHost: mmLazy(() => import('../mfa/mfa-flow-host.tsx')),
+  NetworksPage: mmLazy(() => import('../networks/index.ts')),
+  TokenManagementPage,
+  DiscoverSearchPage,
+  CustomTokenImportPage,
+  ImportNftsPage,
+  NotificationDetails: mmLazy(() => import('../notification-details/index.js')),
+  Notifications: mmLazy(() => import('../notifications/index.js')),
+  SnapList: mmLazy(() => import('../snaps/snaps-list/index.js')),
+  SnapView: mmLazy(() => import('../snaps/snap-view/index.js')),
+  ConfirmEncryptionPublicKey: mmLazy(
+    () => import('../confirm-encryption-public-key/index.js'),
+  ),
+  ConfirmDecryptMessage: mmLazy(
+    () => import('../confirm-decrypt-message/index.js'),
+  ),
+  Confirm: mmLazy(() => import('../confirmations/confirm/confirm.tsx')),
+  SendPage: mmLazy(() => import('../confirmations/send/index.ts')),
+  CrossChainSwap: mmLazy(() => import('../bridge/index.tsx')),
+  HardwareWalletSignaturesPage: mmLazy(
+    () =>
+      import('../hardware-wallets/swap/hardware-wallet-signatures-page.tsx'),
+  ),
+  PermissionsConnect: mmLazy(() => import('../permissions-connect/index.js')),
+  ConfirmAddSuggestedTokenPage: mmLazy(
+    () => import('../confirm-add-suggested-token/index.js'),
+  ),
+  ConfirmAddSuggestedNftPage: mmLazy(
+    () => import('../confirm-add-suggested-nft/index.js'),
+  ),
+  ConfirmationPage: mmLazy(
+    () => import('../confirmations/confirmation/index.js'),
+  ),
+  CreateAccountPage: mmLazy(
+    () => import('../create-account/create-account.component.js'),
+  ),
+  NftFullImage: mmLazy(
+    () =>
+      import('../../components/app/assets/nfts/nft-details/nft-full-image.tsx'),
+  ),
+  Asset: mmLazy(() => import('../asset/index.js')),
+  AssetActivationLoader: mmLazy(
+    () => import('../asset/components/asset-activation-loader/index.ts'),
+  ),
+  SecurityTrustPage: mmLazy(() => import('../asset/security-trust/index.ts')),
+  DeFiPage: mmLazy(() => import('../defi/components/defi-details-page.tsx')),
+  RampsBuildQuote: mmLazy(() => import('../ramps/build-quote/index.ts')),
+  RampsTokenSelection: mmLazy(
+    () => import('../ramps/token-selection/index.ts'),
+  ),
+  RampsPaymentMethod: mmLazy(() => import('../ramps/payment-method/index.ts')),
+  BuyInterstitial: mmLazy(() => import('../ramps/buy-interstitial/index.ts')),
+  RampsCompleteBuy: mmLazy(() => import('../ramps/complete-buy/index.ts')),
+  PermissionsPage: mmLazy(
+    () =>
+      import('../../components/multichain/pages/permissions-page/permissions-page.js'),
+  ),
+  GatorPermissionsPage: mmLazy(
+    () =>
+      import('../../components/multichain/pages/gator-permissions/gator-permissions-page.tsx'),
+  ),
+  GatorPermissionsTokenTransferPermissionsPage: mmLazy(
+    () =>
+      import('../../components/multichain/pages/gator-permissions/token-transfer/token-transfer-page.tsx'),
+  ),
+  GatorPermissionsReviewPermissionsPage: mmLazy(
+    () =>
+      import('../../components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx'),
+  ),
+  DeepLink: mmLazy(() => import('../deep-link/deep-link.tsx')),
+  BasicFunctionalityOff: mmLazy(
+    () =>
+      import('../basic-functionality-required/basic-functionality-required.tsx'),
+  ),
+  MultichainAccountDetailsPage: mmLazy(
+    () =>
+      import('../multichain-accounts/multichain-account-details-page/index.ts'),
+  ),
+  SmartAccountPage: mmLazy(
+    () => import('../multichain-accounts/smart-account-page/index.ts'),
+  ),
+  ShieldPlan: mmLazy(() => import('../shield/plan/index.ts')),
+  PerpsMarketDetailPage: mmLazy(
+    () => import('../perps/perps-market-detail-page.tsx'),
+  ),
+  MarketListView: mmLazy(() => import('../perps/market-list/index.tsx')),
+  PerpsActivityPage: mmLazy(() => import('../perps/perps-activity-page.tsx')),
+  PerpsTransactionDetailsPage: mmLazy(
+    () => import('../perps/perps-transaction-details-page.tsx'),
+  ),
+  ActivityPage: mmLazy(() => import('../activity/activity-page.tsx')),
+  PerpsPage: mmLazy(() => import('../perps/perps-home-page.tsx')),
+  MoneyHomePage: mmLazy(() => import('../money/index.ts')),
+  MoneyActivityPage: mmLazy(() => import('../money/money-activity-page.tsx')),
+  MoneyHowItWorksPage: mmLazy(
+    () => import('../money/money-how-it-works-page.tsx'),
+  ),
+  MoneyTransactionDetailsPage: mmLazy(
+    () => import('../money/money-transaction-details-page.tsx'),
+  ),
+  MoneyEarnPage: mmLazy(() => import('../money/money-earn-page.tsx')),
+  MoneyDepositInterstitialPage: mmLazy(
+    () => import('../money/money-deposit-interstitial-page.tsx'),
+  ),
+  PerpsWithdrawPage: mmLazy(() => import('../perps/perps-withdraw-page.tsx')),
+  PerpsOrderEntryPage: mmLazy(
+    () => import('../perps/perps-order-entry-page.tsx'),
+  ),
+  MusdConversionPage: mmLazy(() => import('../musd/index.tsx')),
+  HardwareWalletRepair: mmLazy(
+    () => import('../hardware-wallet-repair/index.ts'),
+  ),
+  TransactionDetailsRoute: mmLazy(
+    () => import('../details/transaction-details-route.tsx'),
+  ),
+  RewardsPage: mmLazy(() => import('../rewards')),
+  BatchSell: mmLazy(() => import('../batch-sell/batch-sell-page')),
+  MultichainAccountAddressListPage: mmLazy(
+    () =>
+      import('../multichain-accounts/multichain-account-address-list-page/multichain-account-address-list-page'),
+  ),
+  MultichainAccountPrivateKeyListPage: mmLazy(
+    () =>
+      import('../multichain-accounts/multichain-account-private-key-list-page'),
+  ),
+  AccountList: mmLazy(() => import('../multichain-accounts/account-list')),
+  AddWalletPage: mmLazy(() => import('../multichain-accounts/add-wallet-page')),
+  ChooseNewWalletTypePage: mmLazy(
+    () => import('../multichain-accounts/choose-new-wallet-type'),
+  ),
+  WalletDetailsPage: mmLazy(
+    () => import('../multichain-accounts/wallet-details-page'),
+  ),
+  MultichainReviewPermissions: mmLazy(
+    () =>
+      import('../../components/multichain-accounts/permissions/permission-review-page/multichain-review-permissions-page'),
+  ),
+  PageNotFound: mmLazy(
+    () => import('../../components/app/page-not-found/page-not-found.tsx'),
+  ),
+  Home: eagerRoute(
+    Home,
+    'Default route; kept in the main bundle so first render does not wait on a chunk.',
+  ),
+  TokenManagementFeatureRoute: eagerRoute(
+    TokenManagementFeatureRoute,
+    'Feature-flag wrapper that only chooses between lazy pages.',
+  ),
+  DiscoverSearchFeatureRoute: eagerRoute(
+    DiscoverSearchFeatureRoute,
+    'Feature-flag wrapper that only chooses between a redirect and a lazy page.',
+  ),
+  CustomTokenImportFeatureRoute: eagerRoute(
+    CustomTokenImportFeatureRoute,
+    'Thin wrapper around a lazy page.',
+  ),
+  ImportNftsFeatureRoute: eagerRoute(
+    ImportNftsFeatureRoute,
+    'Thin wrapper around a lazy page.',
+  ),
+  SettingsV2LegacyRedirect: eagerRoute(
+    SettingsV2LegacyRedirect,
+    'Redirect only; it renders no page.',
+  ),
+} as const satisfies RoutePages;
+
+/**
+ * Layouts in `routeConfig` that load through `mmLazy`, rendered as
+ * `<ROUTE_LAYOUTS.Name />`. Add a new lazy layout here as
+ * `mmLazy(() => import('<path>'))`.
+ */
+const ROUTE_LAYOUTS = {
+  PerpsLayout: mmLazy(() => import('../perps/perps-layout.tsx')),
+} as const satisfies Record<string, MMLazyComponent>;
+
+/**
+ * Overlays, modals and listeners that `Routes` mounts beside the pages. Add a
+ * new one as `mmLazyOverlay(...)`, which brings its own `Suspense` boundary, or
+ * as `eagerRoute(Component, '<reason>')` only when it must mount on first render.
+ */
+const ROOT_COMPONENTS = {
+  ConfirmationRouter: eagerRoute(
+    ConfirmationRouter,
+    'Renders nothing; its effect redirects pending approvals from the first render.',
+  ),
+  NetworkHandler: eagerRoute(
+    NetworkHandler,
+    'Renders nothing; its effect reacts to the unlock and confirmation-count transition, which a late mount would miss.',
+  ),
+  ToastListener: eagerRoute(
+    ToastListener,
+    'Renders no UI of its own; it mounts the listeners that react to transaction, Perps, Ramps and Money events.',
+  ),
+  MfaFlowLauncher: eagerRoute(
+    MfaFlowLauncher,
+    'Renders nothing; its effect opens the MFA page when a flow starts.',
+  ),
+  Toaster: eagerRoute(
+    Toaster,
+    'Its module also exports `toast` and `ToastContent`, so `mmLazy` cannot load the component alone.',
+  ),
+  QRHardwarePopover: mmLazyOverlay(
+    () => import('../../components/app/qr-hardware-popover'),
+  ),
+  Modal: mmLazyOverlay(() => import('../../components/app/modals')),
+  Alert: mmLazyOverlay(() => import('../../components/ui/alert')),
+  NetworkConfirmationPopover: eagerRoute(
+    NetworkConfirmationPopover,
+    'The app needs confirmations at startup.',
+  ),
+  ToggleIpfsModal: mmLazyOverlay(
+    () =>
+      import('../../components/app/assets/nfts/nft-default-image/toggle-ipfs-modal'),
+  ),
+  BasicConfigurationModal: mmLazyOverlay(
+    () => import('../../components/app/basic-configuration-modal'),
+  ),
+  BasicFunctionalityMigrationModal: mmLazyOverlay(
+    () => import('../../components/app/basic-functionality-migration-modal'),
+  ),
+  DeprecatedNetworkModal: mmLazyOverlay(
+    () =>
+      import('../../components/app/deprecated-network-modal/DeprecatedNetworkModal'),
+  ),
+  KeyringSnapRemovalResult: mmLazyOverlay(
+    () => import('../../components/app/modals/keyring-snap-removal-modal'),
+  ),
+  MultichainAccountIntroModalContainer: mmLazyOverlay(
+    () => import('../../components/app/modals/multichain-accounts/intro-modal'),
+  ),
+  MoneyFtueSplash: mmLazyOverlay(
+    () => import('../../components/app/money/money-ftue-splash'),
+  ),
+  Alerts: mmLazyOverlay(() => import('../../components/app/alerts')),
+  ToastMaster: mmLazyOverlay(
+    () => import('../../components/app/toast-master/toast-master'),
+  ),
+  Modals: mmLazyOverlay(() => import('./modals')),
+} as const satisfies RootComponents;
+// End Lazy Routes
+
 export const routeConfig = [
   {
     element: <LegacyLayout />,
     children: [
       {
         path: `${ONBOARDING_ROUTE}/*`,
-        element: <OnboardingFlow />,
+        element: <ROUTE_PAGES.OnboardingFlow />,
       },
       {
         path: LOCK_ROUTE,
-        element: <Lock />,
+        element: <ROUTE_PAGES.Lock />,
       },
       {
         element: <RequireOnboarded />,
         children: [
           createRouteWithMessenger({
             path: UNLOCK_ROUTE,
-            element: <UnlockPage />,
+            element: <ROUTE_PAGES.UnlockPage />,
             capabilities: UNLOCK_ROUTE_CAPABILITIES,
           }),
         ],
       },
       {
         path: DEEP_LINK_ROUTE,
-        element: <DeepLink />,
+        element: <ROUTE_PAGES.DeepLink />,
       },
       {
         path: BASIC_FUNCTIONALITY_OFF_ROUTE,
-        element: <BasicFunctionalityOff />,
+        element: <ROUTE_PAGES.BasicFunctionalityOff />,
       },
       // Not behind `RequireAuthenticated`: social login recovery runs it while
       // the wallet is locked. The page sends any other flow to unlock.
       {
         path: MFA_FLOW_ROUTE,
-        element: <MfaFlowHost />,
+        element: <ROUTE_PAGES.MfaFlowHost />,
       },
       createRouteWithMessenger({
         path: RESTORE_VAULT_ROUTE,
-        element: <RestoreVaultPage />,
+        element: <ROUTE_PAGES.RestoreVaultPage />,
         capabilities: RESTORE_VAULT_ROUTE_CAPABILITIES,
       }),
     ],
@@ -409,22 +518,22 @@ export const routeConfig = [
     children: [
       createRouteWithMessenger({
         path: `${REVEAL_SEED_ROUTE}/:keyringId?`,
-        element: <RevealSeedConfirmation />,
+        element: <ROUTE_PAGES.RevealSeedConfirmation />,
         capabilities: REVEAL_SEED_ROUTE_CAPABILITIES,
       }),
       {
         path: HARDWARE_WALLET_REPAIR_ROUTE,
-        element: <HardwareWalletRepair />,
+        element: <ROUTE_PAGES.HardwareWalletRepair />,
       },
       {
         path: IMPORT_SRP_ROUTE,
-        element: <ImportSrpPage />,
+        element: <ROUTE_PAGES.ImportSrpPage />,
       },
       {
         path: NETWORKS_ROUTE,
         element: (
           <GlobalMenuRouteTransition>
-            <NetworksPage />
+            <ROUTE_PAGES.NetworksPage />
           </GlobalMenuRouteTransition>
         ),
       },
@@ -432,23 +541,23 @@ export const routeConfig = [
         path: TOKEN_MANAGEMENT_ROUTE,
         element: (
           <GlobalMenuRouteTransition>
-            <TokenManagementFeatureRoute />
+            <ROUTE_PAGES.TokenManagementFeatureRoute />
           </GlobalMenuRouteTransition>
         ),
       },
       {
         path: CUSTOM_TOKEN_IMPORT_ROUTE,
-        element: <CustomTokenImportFeatureRoute />,
+        element: <ROUTE_PAGES.CustomTokenImportFeatureRoute />,
       },
       {
         path: IMPORT_NFTS_ROUTE,
-        element: <ImportNftsFeatureRoute />,
+        element: <ROUTE_PAGES.ImportNftsFeatureRoute />,
       },
       {
         path: `${SETTINGS_ROUTE}/*`,
         element: (
           <GlobalMenuRouteTransition>
-            <Settings />
+            <ROUTE_PAGES.Settings />
           </GlobalMenuRouteTransition>
         ),
       },
@@ -456,78 +565,78 @@ export const routeConfig = [
         ? [
             {
               path: SYNC_ACCOUNTS_ROUTE,
-              element: <SyncAccounts />,
+              element: <ROUTE_PAGES.SyncAccounts />,
             },
           ]
         : []),
       {
         path: `${LEGACY_SETTINGS_V2_ROUTE}/*`,
-        element: <SettingsV2LegacyRedirect />,
+        element: <ROUTE_PAGES.SettingsV2LegacyRedirect />,
       },
       {
         path: SEND_PAGE_ROUTE,
-        element: <SendPage />,
+        element: <ROUTE_PAGES.SendPage />,
       },
       {
         path: `${CONFIRM_TRANSACTION_ROUTE}/:id?${DECRYPT_MESSAGE_REQUEST_PATH}`,
-        element: <ConfirmDecryptMessage />,
+        element: <ROUTE_PAGES.ConfirmDecryptMessage />,
       },
       {
         path: `${CONFIRM_TRANSACTION_ROUTE}/:id?${ENCRYPTION_PUBLIC_KEY_REQUEST_PATH}`,
-        element: <ConfirmEncryptionPublicKey />,
+        element: <ROUTE_PAGES.ConfirmEncryptionPublicKey />,
       },
       {
         path: `${CONFIRM_TRANSACTION_ROUTE}/:id?/*`,
-        element: <Confirm />,
+        element: <ROUTE_PAGES.Confirm />,
       },
       {
         path: `${CROSS_CHAIN_SWAP_ROUTE}${HARDWARE_WALLET_SIGNATURES_ROUTE}`,
-        element: <HardwareWalletSignaturesPage />,
+        element: <ROUTE_PAGES.HardwareWalletSignaturesPage />,
       },
       {
         path: CONFIRM_ADD_SUGGESTED_TOKEN_ROUTE,
-        element: <ConfirmAddSuggestedTokenPage />,
+        element: <ROUTE_PAGES.ConfirmAddSuggestedTokenPage />,
       },
       {
         path: CONFIRM_ADD_SUGGESTED_NFT_ROUTE,
-        element: <ConfirmAddSuggestedNftPage />,
+        element: <ROUTE_PAGES.ConfirmAddSuggestedNftPage />,
       },
       {
         path: `${CONFIRMATION_V_NEXT_ROUTE}/:id?`,
-        element: <ConfirmationPage />,
+        element: <ROUTE_PAGES.ConfirmationPage />,
       },
       {
         path: `${NEW_ACCOUNT_ROUTE}/*`,
-        element: <CreateAccountPage />,
+        element: <ROUTE_PAGES.CreateAccountPage />,
       },
       {
         path: `${CONNECT_ROUTE}/:id/*`,
-        element: <PermissionsConnect />,
+        element: <ROUTE_PAGES.PermissionsConnect />,
       },
       {
         path: ASSET_IMAGE_ROUTE,
-        element: <NftFullImage />,
+        element: <ROUTE_PAGES.NftFullImage />,
       },
       {
         path: ASSET_SECURITY_TRUST_ROUTE,
-        element: <SecurityTrustPage />,
+        element: <ROUTE_PAGES.SecurityTrustPage />,
       },
       {
         // Static path must be registered before ASSET_DETAILS_ROUTE so
         // `/asset/activation/loader` is not captured as `:chainId`.
         path: ASSET_ACTIVATION_LOADER_ROUTE,
-        element: <AssetActivationLoader />,
+        element: <ROUTE_PAGES.AssetActivationLoader />,
       },
       createRouteWithMessenger({
         path: ASSET_DETAILS_ROUTE,
         capabilities: ASSET_ROUTE_ALLOWED_CAPABILITIES,
-        element: <Asset />,
+        element: <ROUTE_PAGES.Asset />,
       }),
       {
         path: PERMISSIONS,
         element: (
           <GlobalMenuRouteTransition>
-            <PermissionsPage />
+            <ROUTE_PAGES.PermissionsPage />
           </GlobalMenuRouteTransition>
         ),
       },
@@ -535,54 +644,54 @@ export const routeConfig = [
         path: GATOR_PERMISSIONS,
         element: (
           <GlobalMenuRouteTransition>
-            <GatorPermissionsPage />
+            <ROUTE_PAGES.GatorPermissionsPage />
           </GlobalMenuRouteTransition>
         ),
       },
       {
         path: TOKEN_TRANSFER_DETAILS_ROUTE,
-        element: <GatorPermissionsTokenTransferPermissionsPage />,
+        element: <ROUTE_PAGES.GatorPermissionsTokenTransferPermissionsPage />,
       },
       {
         path: REVIEW_GATOR_PERMISSIONS_DETAILS_ROUTE,
-        element: <GatorPermissionsReviewPermissionsPage />,
+        element: <ROUTE_PAGES.GatorPermissionsReviewPermissionsPage />,
       },
       {
         path: REVIEW_PERMISSIONS,
-        element: <MultichainReviewPermissions />,
+        element: <ROUTE_PAGES.MultichainReviewPermissions />,
       },
       {
         path: ACCOUNT_LIST_PAGE_ROUTE,
-        element: <AccountList />,
+        element: <ROUTE_PAGES.AccountList />,
       },
       {
         path: MULTICHAIN_ACCOUNT_ADDRESS_LIST_PAGE_ROUTE,
-        element: <MultichainAccountAddressListPage />,
+        element: <ROUTE_PAGES.MultichainAccountAddressListPage />,
       },
       createRouteWithMessenger({
         path: MULTICHAIN_ACCOUNT_PRIVATE_KEY_LIST_PAGE_ROUTE,
-        element: <MultichainAccountPrivateKeyListPage />,
+        element: <ROUTE_PAGES.MultichainAccountPrivateKeyListPage />,
         capabilities: PRIVATE_KEY_LIST_ROUTE_CAPABILITIES,
       }),
       {
         path: ADD_WALLET_PAGE_ROUTE,
-        element: <AddWalletPage />,
+        element: <ROUTE_PAGES.AddWalletPage />,
       },
       {
         path: CHOOSE_NEW_WALLET_TYPE_PAGE_ROUTE,
-        element: <ChooseNewWalletTypePage />,
+        element: <ROUTE_PAGES.ChooseNewWalletTypePage />,
       },
       {
         path: MULTICHAIN_ACCOUNT_DETAILS_PAGE_ROUTE,
-        element: <MultichainAccountDetailsPage />,
+        element: <ROUTE_PAGES.MultichainAccountDetailsPage />,
       },
       {
         path: `${MULTICHAIN_SMART_ACCOUNT_PAGE_ROUTE}/:address`,
-        element: <SmartAccountPage />,
+        element: <ROUTE_PAGES.SmartAccountPage />,
       },
       {
         path: MULTICHAIN_WALLET_DETAILS_PAGE_ROUTE,
-        element: <WalletDetailsPage />,
+        element: <ROUTE_PAGES.WalletDetailsPage />,
       },
       {
         path: CONTACTS_ROUTE,
@@ -595,7 +704,7 @@ export const routeConfig = [
       },
       {
         path: `${TX_DETAILS_ROUTE}/:caipChainId/:txIdentifier`,
-        element: <TransactionDetailsRoute />,
+        element: <ROUTE_PAGES.TransactionDetailsRoute />,
       },
       {
         element: <RequireBasicFunctionality />,
@@ -604,7 +713,7 @@ export const routeConfig = [
             path: DISCOVER_SEARCH_ROUTE,
             element: (
               <GlobalMenuRouteTransition>
-                <DiscoverSearchFeatureRoute />
+                <ROUTE_PAGES.DiscoverSearchFeatureRoute />
               </GlobalMenuRouteTransition>
             ),
           },
@@ -614,13 +723,13 @@ export const routeConfig = [
           },
           {
             path: `${NOTIFICATIONS_ROUTE}/:uuid`,
-            element: <NotificationDetails />,
+            element: <ROUTE_PAGES.NotificationDetails />,
           },
           {
             path: NOTIFICATIONS_ROUTE,
             element: (
               <GlobalMenuRouteTransition>
-                <Notifications />
+                <ROUTE_PAGES.Notifications />
               </GlobalMenuRouteTransition>
             ),
           },
@@ -628,91 +737,91 @@ export const routeConfig = [
             path: SNAPS_ROUTE,
             element: (
               <GlobalMenuRouteTransition>
-                <SnapList />
+                <ROUTE_PAGES.SnapList />
               </GlobalMenuRouteTransition>
             ),
           },
           createRouteWithMessenger({
             path: SNAPS_VIEW_ROUTE,
             capabilities: SNAP_VIEW_ROUTE_ALLOWED_CAPABILITIES,
-            element: <SnapView />,
+            element: <ROUTE_PAGES.SnapView />,
           }),
           {
             path: `${BATCH_SELL_ROOT_ROUTE}/*`,
-            element: <BatchSell />,
+            element: <ROUTE_PAGES.BatchSell />,
           },
           {
             path: `${CROSS_CHAIN_SWAP_ROUTE}/*`,
-            element: <CrossChainSwap />,
+            element: <ROUTE_PAGES.CrossChainSwap />,
           },
           {
             path: `${DEFI_ROUTE}/:chainId/:protocolId`,
-            element: <DeFiPage />,
+            element: <ROUTE_PAGES.DeFiPage />,
           },
           {
             element: <RampsFlowLayout />,
             children: [
               {
                 path: RAMPS_BUILD_QUOTE_ROUTE,
-                element: <RampsBuildQuote />,
+                element: <ROUTE_PAGES.RampsBuildQuote />,
               },
               {
                 path: RAMPS_TOKEN_SELECTION_ROUTE,
-                element: <RampsTokenSelection />,
+                element: <ROUTE_PAGES.RampsTokenSelection />,
               },
               {
                 path: RAMPS_PAYMENT_METHOD_ROUTE,
-                element: <RampsPaymentMethod />,
+                element: <ROUTE_PAGES.RampsPaymentMethod />,
               },
             ],
           },
           {
             // Resolves the intent and redirects; no flow chrome to show.
             path: RAMPS_BUY_INTERSTITIAL_ROUTE,
-            element: <BuyInterstitial />,
+            element: <ROUTE_PAGES.BuyInterstitial />,
           },
           {
             path: RAMPS_COMPLETE_BUY_ROUTE,
-            element: <RampsCompleteBuy />,
+            element: <ROUTE_PAGES.RampsCompleteBuy />,
           },
           {
             path: `${MUSD_CONVERSION_ROUTE}/*`,
-            element: <MusdConversionPage />,
+            element: <ROUTE_PAGES.MusdConversionPage />,
           },
           {
             path: SHIELD_PLAN_ROUTE,
-            element: <ShieldPlan />,
+            element: <ROUTE_PAGES.ShieldPlan />,
           },
           {
             path: REWARDS_ROUTE,
-            element: <RewardsPage />,
+            element: <ROUTE_PAGES.RewardsPage />,
           },
           {
-            element: <PerpsLayout />,
+            element: <ROUTE_LAYOUTS.PerpsLayout />,
             children: [
               {
                 path: `${PERPS_MARKET_DETAIL_ROUTE}/:symbol`,
-                element: <PerpsMarketDetailPage />,
+                element: <ROUTE_PAGES.PerpsMarketDetailPage />,
               },
               {
                 path: `${PERPS_ORDER_ENTRY_ROUTE}/:symbol`,
-                element: <PerpsOrderEntryPage />,
+                element: <ROUTE_PAGES.PerpsOrderEntryPage />,
               },
               {
                 path: PERPS_ACTIVITY_ROUTE,
-                element: <PerpsActivityPage />,
+                element: <ROUTE_PAGES.PerpsActivityPage />,
               },
               {
                 path: PERPS_TRANSACTION_DETAILS_ROUTE,
-                element: <PerpsTransactionDetailsPage />,
+                element: <ROUTE_PAGES.PerpsTransactionDetailsPage />,
               },
               {
                 path: PERPS_MARKET_LIST_ROUTE,
-                element: <MarketListView />,
+                element: <ROUTE_PAGES.MarketListView />,
               },
               {
                 path: PERPS_WITHDRAW_ROUTE,
-                element: <PerpsWithdrawPage />,
+                element: <ROUTE_PAGES.PerpsWithdrawPage />,
               },
             ],
           },
@@ -724,23 +833,23 @@ export const routeConfig = [
           createRouteWithMessenger({
             path: DEFAULT_ROUTE,
             capabilities: HOME_ROUTE_ALLOWED_CAPABILITIES,
-            element: <Home />,
+            element: <ROUTE_PAGES.Home />,
           }),
           {
             element: <RequireBasicFunctionality />,
             children: [
               {
                 path: ACTIVITY_ROUTE,
-                element: <ActivityPage />,
+                element: <ROUTE_PAGES.ActivityPage />,
               },
               {
                 path: PERPS_HOME_PAGE_ROUTE,
-                element: <PerpsPage />,
+                element: <ROUTE_PAGES.PerpsPage />,
               },
               createRouteWithMessenger({
                 path: MONEY_HOME_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyHomePage />,
+                element: <ROUTE_PAGES.MoneyHomePage />,
               }),
             ],
           },
@@ -755,27 +864,27 @@ export const routeConfig = [
               createRouteWithMessenger({
                 path: MONEY_ACTIVITY_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyActivityPage />,
+                element: <ROUTE_PAGES.MoneyActivityPage />,
               }),
               createRouteWithMessenger({
                 path: MONEY_HOW_IT_WORKS_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyHowItWorksPage />,
+                element: <ROUTE_PAGES.MoneyHowItWorksPage />,
               }),
               createRouteWithMessenger({
                 path: MONEY_TRANSACTION_DETAILS_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyTransactionDetailsPage />,
+                element: <ROUTE_PAGES.MoneyTransactionDetailsPage />,
               }),
               createRouteWithMessenger({
                 path: MONEY_EARN_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyEarnPage />,
+                element: <ROUTE_PAGES.MoneyEarnPage />,
               }),
               createRouteWithMessenger({
                 path: MONEY_DEPOSIT_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyDepositInterstitialPage />,
+                element: <ROUTE_PAGES.MoneyDepositInterstitialPage />,
               }),
             ],
           },
@@ -787,7 +896,7 @@ export const routeConfig = [
   // and render the missing-page screen instead of the crash page.
   {
     path: '*',
-    element: <PageNotFound />,
+    element: <ROUTE_PAGES.PageNotFound />,
   },
 ];
 
@@ -960,35 +1069,39 @@ export default function Routes() {
       })}
       dir={textDirection}
     >
-      <ConfirmationRouter />
-      <NetworkHandler />
-      <ToastListener />
-      <MfaFlowLauncher />
+      <ROOT_COMPONENTS.ConfirmationRouter />
+      <ROOT_COMPONENTS.NetworkHandler />
+      <ROOT_COMPONENTS.ToastListener />
+      <ROOT_COMPONENTS.MfaFlowLauncher />
 
-      <QRHardwarePopover />
-      {isUnlocked ? <Modal /> : null}
-      <Alert visible={alertOpen} msg={alertMessage} />
+      <ROOT_COMPONENTS.QRHardwarePopover />
+      {isUnlocked ? <ROOT_COMPONENTS.Modal /> : null}
+      <ROOT_COMPONENTS.Alert visible={alertOpen} msg={alertMessage} />
 
-      <NetworkConfirmationPopover />
+      <ROOT_COMPONENTS.NetworkConfirmationPopover />
       {isIpfsModalOpen ? (
-        <ToggleIpfsModal onClose={() => dispatch(hideIpfsModal())} />
+        <ROOT_COMPONENTS.ToggleIpfsModal
+          onClose={() => dispatch(hideIpfsModal())}
+        />
       ) : null}
-      {isBasicConfigurationModalOpen ? <BasicConfigurationModal /> : null}
-      {isUnlocked ? <BasicFunctionalityMigrationModal /> : null}
+      {isBasicConfigurationModalOpen ? (
+        <ROOT_COMPONENTS.BasicConfigurationModal />
+      ) : null}
+      {isUnlocked ? <ROOT_COMPONENTS.BasicFunctionalityMigrationModal /> : null}
       {isDeprecatedNetworkModalOpen ? (
-        <DeprecatedNetworkModal
+        <ROOT_COMPONENTS.DeprecatedNetworkModal
           onClose={() => dispatch(hideDeprecatedNetworkModal())}
         />
       ) : null}
       {isShowKeyringSnapRemovalResultModal && (
-        <KeyringSnapRemovalResult
+        <ROOT_COMPONENTS.KeyringSnapRemovalResult
           isOpen={isShowKeyringSnapRemovalResultModal}
           onClose={hideShowKeyringSnapRemovalResultModal}
         />
       )}
 
       {showMultichainIntroModal ? (
-        <MultichainAccountIntroModalContainer
+        <ROOT_COMPONENTS.MultichainAccountIntroModalContainer
           onClose={() => setShowMultichainIntroModal(false)}
         />
       ) : null}
@@ -997,13 +1110,13 @@ export default function Routes() {
 
       {renderRoutes()}
 
-      {isUnlocked ? <MoneyFtueSplash /> : null}
+      {isUnlocked ? <ROOT_COMPONENTS.MoneyFtueSplash /> : null}
 
-      {isUnlocked ? <Alerts /> : null}
-      <ToastMaster />
+      {isUnlocked ? <ROOT_COMPONENTS.Alerts /> : null}
+      <ROOT_COMPONENTS.ToastMaster />
 
-      {isUnlocked ? <Toaster /> : null}
-      {isUnlocked ? <Modals /> : null}
+      {isUnlocked ? <ROOT_COMPONENTS.Toaster /> : null}
+      {isUnlocked ? <ROOT_COMPONENTS.Modals /> : null}
     </div>
   );
 }
