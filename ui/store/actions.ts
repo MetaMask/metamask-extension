@@ -4554,21 +4554,6 @@ export function setMarketingConsent(
   };
 }
 
-/**
- * Gets marketing consent with OAuth service for social login users.
- */
-export async function getMarketingConsent() {
-  try {
-    const res = await submitRequestToBackground(
-      'OAuthService:getMarketingConsent',
-    );
-    return Boolean(res);
-  } catch (error) {
-    logErrorWithMessage(getErrorMessage(error));
-    return false;
-  }
-}
-
 export function setAvatarType(value: string) {
   return setPreference('avatarType', value);
 }

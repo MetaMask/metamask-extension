@@ -45,7 +45,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'getNewRefreshToken',
   'revokeRefreshToken',
   'renewRefreshToken',
-  'getMarketingConsent',
   'setMarketingConsent',
 ] as const;
 
@@ -763,45 +762,6 @@ export class OAuthService {
 
       // rethrow the original error
       throw error;
-    }
-  }
-
-  async getMarketingConsent(): Promise<boolean> {
-    try {
-      const accessToken = await this.#messenger.call(
-        'SeedlessOnboardingController:getAccessToken',
-      );
-      if (!accessToken) {
-        throw new Error('No access token found');
-      }
-
-      const res = await fetch(
-        `${this.#config.authServerUrl}${AUTH_SERVER_MARKETING_OPT_IN_STATUS_PATH}`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
-
-      if (!res.ok) {
-        throw new Error('Failed to get marketing opt in status');
-      }
-
-      const data = await res.json();
-
-      return Boolean(data?.is_opt_in ?? false);
-    } catch (error) {
-      this.#messenger.captureException?.(
-        createSentryError(
-          'Failed to get marketing opt in status',
-          error as Error,
-        ),
-      );
-
-      return false;
     }
   }
 

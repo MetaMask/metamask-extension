@@ -169,6 +169,17 @@ describe('MetaMetricsConsentContainer', () => {
     expect(mockSetMarketingConsent).toHaveBeenCalledWith(false);
   });
 
+  it('posts marketing consent to OAuth for social login users when modal is closed', () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    renderWithProvider(<MetaMetricsConsentContainer />, createMockStore());
+
+    fireEvent.click(
+      screen.getByRole('button', { name: messages.close.message }),
+    );
+
+    expect(mockSetMarketingConsent).toHaveBeenCalledWith(false);
+  });
+
   it('does not post marketing consent to OAuth for non-social login users', () => {
     renderWithProvider(<MetaMetricsConsentContainer />, createMockStore());
 

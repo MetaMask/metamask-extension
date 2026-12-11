@@ -449,7 +449,7 @@ describe('Actions', () => {
       sinon.restore();
     });
 
-    it('returns the seed phrase without reading marketing consent from OAuth', async () => {
+    it('returns the seed phrase without changing marketing consent', async () => {
       const store = mockStore();
       const mnemonic = 'seed phrase';
       const messengerCallStub = sinon.stub();
@@ -476,9 +476,6 @@ describe('Actions', () => {
           ['password'],
         ),
       ).toBe(true);
-      expect(
-        messengerCallStub.calledWith('OAuthService:getMarketingConsent'),
-      ).toBe(false);
       expect(
         messengerCallStub.calledWith('AnalyticsController:optInToMarketing'),
       ).toBe(false);
@@ -3666,6 +3663,49 @@ describe('Actions', () => {
           value: false,
         },
       ]);
+    });
+  });
+
+  describe('#setMarketingConsent', () => {
+    it('calls OAuthService:setMarketingConsent and returns true on success', async () => {
+      const store = mockStore();
+      const messengerCallStub = sinon.stub().resolves(true);
+      setBackgroundConnection({
+        ...background,
+        messengerCall: messengerCallStub,
+      });
+
+      const result = await store.dispatch(actions.setMarketingConsent(true));
+
+      expect(result).toBe(true);
+      expect(
+        messengerCallStub.calledOnceWithExactly(
+          'OAuthService:setMarketingConsent',
+          [true],
+        ),
+      ).toBe(true);
+    });
+
+    it('catches OAuthService:setMarketingConsent failures and returns false without throwing', async () => {
+      const store = mockStore();
+      const messengerCallStub = sinon
+        .stub()
+        .rejects(new Error('OAuth write failed'));
+      setBackgroundConnection({
+        ...background,
+        messengerCall: messengerCallStub,
+      });
+
+      const result = await store.dispatch(actions.setMarketingConsent(false));
+
+      expect(result).toBe(false);
+      expect(
+        messengerCallStub.calledOnceWithExactly(
+          'OAuthService:setMarketingConsent',
+          [false],
+        ),
+      ).toBe(true);
+      expect(store.getActions()).toStrictEqual([]);
     });
   });
 
