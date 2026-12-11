@@ -34,7 +34,6 @@ import {
   TYPESCRIPT_FILE_RE,
   UI_COMPONENT_RE,
   SNOW_MODULE_RE,
-  TREZOR_MODULE_RE,
   UI_DIR_PREFIXES,
 } from './utils/helpers.ts';
 import { transformManifest } from './utils/plugins/ManifestPlugin/helpers.ts';
@@ -577,10 +576,6 @@ const config = {
             exclude: [
               // security team requires that we never process `@lavamoat/snow/**.*`
               SNOW_MODULE_RE,
-
-              // these trezor libraries are .js files with CJS exports, they
-              // must be processed with the CJS loader
-              TREZOR_MODULE_RE,
             ],
             use: npmLoader,
           },

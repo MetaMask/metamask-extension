@@ -175,8 +175,31 @@ export const TREZOR_DESKTOP_CONNECTION_MISSING_CODE =
  * Timeout (in milliseconds) for Trezor bridge operations that require a
  * response back from the device. Prevents requests from hanging indefinitely
  * when the device never responds (e.g. it is disconnected mid-operation).
+ *
+ * Only the MV2 (Firefox) bridge uses this. MV3 requests are held until Trezor
+ * Suite settles them; see `TrezorConnectSession`.
  */
 export const TREZOR_DEVICE_OPERATION_TIMEOUT_MS = 2 * 60 * 1000;
+
+/**
+ * Upper bound (in milliseconds) on initializing Trezor Connect (MV3).
+ *
+ * Initializing tries Trezor Suite Desktop's WebSocket first, which gives up
+ * after 20 seconds, then falls back to Trezor Suite Web.
+ */
+export const TREZOR_CONNECT_INIT_TIMEOUT_MS = 30 * 1000;
+
+/**
+ * Minimum time (in milliseconds) between one Trezor Suite request settling
+ * and the next one being sent.
+ *
+ * Trezor Suite Web opens a tab per request and releases the device when that
+ * tab closes. A request sent while the previous tab is still releasing the
+ * device is answered with `Failure_ActionCancelled`, and the device then
+ * rejects every request until it is reconnected. This affects flows that sign
+ * twice in a row, such as a send that pays the network fee with a token.
+ */
+export const TREZOR_SUITE_REQUEST_GAP_MS = 3000;
 
 export const LEDGER_ERRORS_CODES = {
   '0x650f': 'ledgerErrorConnectionIssue',
