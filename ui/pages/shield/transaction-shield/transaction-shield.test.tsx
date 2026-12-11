@@ -178,6 +178,22 @@ describe('Transaction Shield Page', () => {
     },
   );
 
+  it('shows the fiat price and no payment details for a crypto payment method without crypto details', () => {
+    const cryptoSubscription: Subscription = {
+      ...STATE_MOCK.metamask.subscriptions[0],
+      paymentMethod: { type: PAYMENT_TYPES.byCrypto },
+    };
+    stubLoadedSubscriptionHooks([cryptoSubscription]);
+    const { getByTestId } = renderPage({
+      subscriptions: [cryptoSubscription],
+    });
+
+    expect(getByTestId('shield-detail-charges')).toHaveTextContent(
+      tEn('shieldPlanMonthlyPrice', ['$1']),
+    );
+    expect(getByTestId('shield-detail-payment-method')).toBeEmptyDOMElement();
+  });
+
   it.each([
     ['loaded', {}, [[SETTINGS_ROUTE, { replace: true }]]],
     ['loading', { loading: true }, []],

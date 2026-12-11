@@ -3,7 +3,17 @@ import { getRootMessenger } from '../../lib/messenger';
 import {
   getMoneyAccountLifecycleControllerInitMessenger,
   getMoneyAccountLifecycleControllerMessenger,
+  getMoneyAccountPlusPayerMigratorMessenger,
 } from './money-account-lifecycle-controller-messenger';
+
+const MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ACTIONS = [
+  'ChompApiService:getDerivedIdentityByAddress',
+  'SubscriptionController:getPricing',
+  'SubscriptionController:getState',
+  'SubscriptionController:getSubscriptions',
+  'SubscriptionController:replacePaymentMethod',
+  'SubscriptionDelegationService:prepareDelegation',
+];
 
 describe('getMoneyAccountLifecycleControllerMessenger', () => {
   it('returns a restricted messenger', () => {
@@ -30,15 +40,10 @@ describe('getMoneyAccountLifecycleControllerMessenger', () => {
           'MoneyAccountController:createMoneyAccount',
           'MoneyAccountController:getMoneyAccount',
           'MoneyAccountController:setDefaultMoneyAccount',
-          'MoneyAccountUpgradeController:getRegistrationStatus',
           'MoneyAccountUpgradeController:registerMigrationIntents',
           'MoneyAccountUpgradeController:upgradeAccount',
           'MoneyAccountUpgradeController:upgradeSuccessorAccount',
           'RemoteFeatureFlagController:getState',
-          'SubscriptionController:getPricing',
-          'SubscriptionController:getSubscriptions',
-          'SubscriptionController:updatePaymentMethod',
-          'SubscriptionDelegationService:prepareDelegation',
         ],
         events: [
           'KeyringController:stateChange',
@@ -59,7 +64,7 @@ describe('getMoneyAccountLifecycleControllerInitMessenger', () => {
     ).toBeInstanceOf(Messenger);
   });
 
-  it('delegates the actions and events the client gates need', () => {
+  it('delegates the actions and events the client gates and binding migrators need', () => {
     const messenger = getRootMessenger<never, never>();
     const delegateSpy = jest.spyOn(messenger, 'delegate');
 
@@ -68,6 +73,7 @@ describe('getMoneyAccountLifecycleControllerInitMessenger', () => {
     expect(delegateSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         actions: [
+          ...MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ACTIONS,
           'OnboardingController:getState',
           'PreferencesController:getState',
         ],
@@ -75,6 +81,35 @@ describe('getMoneyAccountLifecycleControllerInitMessenger', () => {
           'OnboardingController:stateChange',
           'PreferencesController:stateChange',
         ],
+      }),
+    );
+  });
+});
+
+describe('getMoneyAccountPlusPayerMigratorMessenger', () => {
+  it('returns a restricted messenger', () => {
+    const initMessenger =
+      getMoneyAccountLifecycleControllerInitMessenger(
+        getRootMessenger<never, never>(),
+      );
+
+    expect(
+      getMoneyAccountPlusPayerMigratorMessenger(initMessenger),
+    ).toBeInstanceOf(Messenger);
+  });
+
+  it('delegates the actions the Money Account Plus payer migrator needs', () => {
+    const initMessenger =
+      getMoneyAccountLifecycleControllerInitMessenger(
+        getRootMessenger<never, never>(),
+      );
+    const delegateSpy = jest.spyOn(initMessenger, 'delegate');
+
+    getMoneyAccountPlusPayerMigratorMessenger(initMessenger);
+
+    expect(delegateSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actions: MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ACTIONS,
       }),
     );
   });

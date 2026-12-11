@@ -275,18 +275,18 @@ const TransactionShield = () => {
     }
     const isYearly =
       displayedShieldSubscription.interval === RECURRING_INTERVALS.year;
-    const price = isCryptoPaymentMethod(
-      displayedShieldSubscription.paymentMethod,
-    )
-      ? `${getProductPrice(productInfo as Product)} ${displayedShieldSubscription.paymentMethod.crypto.tokenSymbol}`
-      : formatCurrency(
-          getProductPrice(productInfo as Product),
-          productInfo?.currency.toUpperCase(),
-          {
-            maximumFractionDigits: 2,
-            minimumFractionDigits: 0,
-          },
-        );
+    const price =
+      isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) &&
+      displayedShieldSubscription.paymentMethod.crypto
+        ? `${getProductPrice(productInfo as Product)} ${displayedShieldSubscription.paymentMethod.crypto.tokenSymbol}`
+        : formatCurrency(
+            getProductPrice(productInfo as Product),
+            productInfo?.currency.toUpperCase(),
+            {
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 0,
+            },
+          );
     return t(isYearly ? 'shieldPlanAnnualPrice' : 'shieldPlanMonthlyPrice', [
       price,
     ]);
@@ -307,6 +307,9 @@ const TransactionShield = () => {
       return '';
     }
     if (isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod)) {
+      if (!displayedShieldSubscription.paymentMethod.crypto) {
+        return '';
+      }
       return (
         <Text
           asChild
@@ -702,7 +705,8 @@ const TransactionShield = () => {
       {currentToken &&
         isAddFundsModalOpen &&
         currentShieldSubscription &&
-        isCryptoPaymentMethod(currentShieldSubscription.paymentMethod) && (
+        isCryptoPaymentMethod(currentShieldSubscription.paymentMethod) &&
+        currentShieldSubscription.paymentMethod.crypto && (
           <AddFundsModal
             onClose={() => {
               setIsAddFundsModalOpen(false);
