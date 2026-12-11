@@ -58,6 +58,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
   statuses: read
   actions: read
 
@@ -158,6 +159,33 @@ jobs:
           fi
           echo "Runway sender verified (YAML quick-fail; cloud trust remains authoritative)."
 
+      - name: Resolve release PR into stable
+        id: resolve-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # Only the release PR into stable from this repository; --head matches the branch name alone,
+          # so a fork PR from a branch with the same name would otherwise be picked up.
+          PR_NUMBER=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base stable --state open \
+            --json number,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)] | .[0].number // empty')
+          if [[ -z "$PR_NUMBER" ]]; then
+            echo "::error::No open release PR from ${BRANCH} into stable."
+            exit 1
+          fi
+
+          echo "pr_number=${PR_NUMBER}" >> "${GITHUB_OUTPUT}"
+
+      - name: Require the release PR to meet the stable branch rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.resolve-pr.outputs.pr_number }}
+          EXPECTED_SHA: ${{ steps.resolve-sha.outputs.release_sha }}
+        run: .github/scripts/verify-release-pr-mergeable.sh
+
       - name: Verify required CI checks
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -197,6 +225,7 @@ jobs:
     # cover the whole callee (top-level plus its publish-release job).
     permissions:
       contents: read
+      pull-requests: read # Required by verify-release-pr-mergeable.sh in the callee
       statuses: read
       actions: read
       id-token: write
