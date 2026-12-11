@@ -276,9 +276,9 @@ export function scaleThresholdsForBrowser(
  * Applies the GATED_METRICS allowlist policy to a comparison entry.
  *
  * THRESHOLD_REGISTRY decides what is a regression; GATED_METRICS decides
- * which regressions block PRs. For each `Fail`-severity violation whose
- * `<benchmarkName>.<metricId>` key is not in `gatedMetrics`, downgrade to
- * `Warn`. `absoluteFailed` and `hasWarning` are recomputed accordingly.
+ * which regressions fail the benchmark job. For each `Fail`-severity violation
+ * whose `<benchmarkName>.<metricId>` key is not in `gatedMetrics`, downgrade
+ * to `Warn`. `absoluteFailed` and `hasWarning` are recomputed accordingly.
  * `Warn`-severity violations and `relativeMetrics` are never modified.
  *
  * Returns a new comparison object — does not mutate the input.
