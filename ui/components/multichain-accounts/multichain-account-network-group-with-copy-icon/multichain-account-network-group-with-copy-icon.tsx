@@ -2,10 +2,6 @@ import React from 'react';
 import classnames from 'clsx';
 import { type AccountGroupId } from '@metamask/account-api';
 import {
-  Box,
-  BoxAlignItems,
-  BoxBackgroundColor,
-  BoxFlexDirection,
   Icon,
   IconName,
   IconSize,
@@ -22,23 +18,16 @@ import { MultichainAccountNetworkGroup } from '../multichain-account-network-gro
 import { DEFAULT_ADDRESS_DISPLAY_KEY_BY_SCOPE } from '../../../../shared/constants/default-address';
 import { useDefaultAddress } from '../hooks/useDefaultAddress';
 
-const MAX_NETWORK_AVATARS = 4;
-
-export type MultichainAccountNetworkGroupWithCopyIconProps = {
+type Props = {
   groupId: AccountGroupId;
+  style?: React.CSSProperties;
+  interestfor?: string;
 };
 
-/**
- * Displays network avatars with a copy icon. When a default address
- * is available, also displays the shortened default address.
- * Click copies the default address and shows a message.
- *
- * @param options0
- * @param options0.groupId
- */
-export const MultichainAccountNetworkGroupWithCopyIcon = ({
+export function MultichainAccountNetworkGroupWithCopyIcon({
   groupId,
-}: MultichainAccountNetworkGroupWithCopyIconProps) => {
+  ...invokerProps
+}: Props) {
   const t = useI18nContext();
   const {
     defaultAddress,
@@ -48,51 +37,62 @@ export const MultichainAccountNetworkGroupWithCopyIcon = ({
     handleDefaultAddressClick,
   } = useDefaultAddress(groupId);
 
+  const address = displayDefaultAddress ? defaultAddress : null;
+  let visibleText = '';
+  let ariaLabel = t('openMultichainAccountAddressMenu');
+  if (address) {
+    visibleText = addressCopied
+      ? `${t(DEFAULT_ADDRESS_DISPLAY_KEY_BY_SCOPE[defaultAddressScope])} ${t('addressCopied').toLowerCase()}`
+      : shortenAddress(normalizeSafeAddress(address));
+    ariaLabel = addressCopied
+      ? visibleText
+      : `${visibleText}, ${t('copyAddress')}`;
+  }
+
   return (
-    <Box
-      onClick={displayDefaultAddress ? handleDefaultAddressClick : undefined}
-      flexDirection={BoxFlexDirection.Row}
-      alignItems={BoxAlignItems.Center}
-      backgroundColor={
-        addressCopied
-          ? BoxBackgroundColor.SuccessMuted
-          : BoxBackgroundColor.BackgroundMuted
-      }
-      padding={1}
-      gap={1}
-      className={classnames('rounded-lg h-6', {
-        'cursor-pointer': displayDefaultAddress,
-        'hover:bg-muted-hover': !addressCopied,
-      })}
-      data-testid="network-group-with-copy-icon"
-    >
-      <MultichainAccountNetworkGroup
-        groupId={groupId}
-        limit={MAX_NETWORK_AVATARS}
-      />
-      {displayDefaultAddress && defaultAddress && (
-        <Text
-          ellipsis
-          variant={TextVariant.BodySm}
-          fontWeight={FontWeight.Medium}
+    <>
+      <button
+        type="button"
+        {...invokerProps}
+        onClick={address ? handleDefaultAddressClick : undefined}
+        className={classnames(
+          'flex h-6 flex-row items-center gap-1 rounded-lg border-0 p-1',
+          addressCopied
+            ? 'bg-success-muted'
+            : 'bg-background-muted hover:bg-muted-hover',
+          { 'cursor-default': !address },
+        )}
+        aria-label={ariaLabel}
+        data-testid="network-group-with-copy-icon"
+      >
+        <MultichainAccountNetworkGroup groupId={groupId} limit={4} />
+        {address && (
+          <Text
+            ellipsis
+            variant={TextVariant.BodySm}
+            fontWeight={FontWeight.Medium}
+            color={
+              addressCopied
+                ? TextColor.SuccessDefault
+                : TextColor.TextAlternative
+            }
+            className="flex-1"
+            data-testid="default-address-container"
+          >
+            {visibleText}
+          </Text>
+        )}
+        <Icon
+          name={addressCopied ? IconName.CopySuccess : IconName.Copy}
+          size={IconSize.Sm}
           color={
-            addressCopied ? TextColor.SuccessDefault : TextColor.TextAlternative
+            addressCopied ? IconColor.SuccessDefault : IconColor.IconAlternative
           }
-          className="flex-1"
-          data-testid="default-address-container"
-        >
-          {addressCopied
-            ? `${t(DEFAULT_ADDRESS_DISPLAY_KEY_BY_SCOPE[defaultAddressScope])} ${t('addressCopied').toLowerCase()}`
-            : shortenAddress(normalizeSafeAddress(defaultAddress))}
-        </Text>
-      )}
-      <Icon
-        name={addressCopied ? IconName.CopySuccess : IconName.Copy}
-        size={IconSize.Sm}
-        color={
-          addressCopied ? IconColor.SuccessDefault : IconColor.IconAlternative
-        }
-      />
-    </Box>
+        />
+      </button>
+      <span className="sr-only" role="status">
+        {addressCopied ? t('addressCopied') : null}
+      </span>
+    </>
   );
-};
+}
