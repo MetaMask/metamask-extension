@@ -135,6 +135,7 @@ export const ReversePositionModal = ({
     isLoading: isFeeLoading,
     hasError: hasFeeError,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
   } = usePerpsOrderFees({
     symbol: position.symbol,
     orderType: 'market',
@@ -199,6 +200,7 @@ export const ReversePositionModal = ({
               marketPrice: currentPrice,
               vipTier,
               vipDiscount: metamaskFeeRateDiscountPercentage,
+              feeSource: feeResult?.feeSource,
               hlFeeRate: protocolFeeRate,
             }),
           },
@@ -269,6 +271,7 @@ export const ReversePositionModal = ({
     currentPrice,
     vipTier,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
     protocolFeeRate,
     buildTrackingData,
   ]);
@@ -353,6 +356,7 @@ export const ReversePositionModal = ({
                       ? undefined
                       : metamaskFeeRateDiscountPercentage
                   }
+                  feeSource={feeResult?.feeSource}
                   originalFee={originalEstimatedFees}
                   fee={shouldShowFeePlaceholder ? undefined : estimatedFees}
                   placeholder="--"
@@ -362,7 +366,7 @@ export const ReversePositionModal = ({
               </Box>
               {error && (
                 <Box
-                  className="bg-error-muted rounded-lg px-3 py-2"
+                  className="rounded-lg bg-error-muted px-3 py-2"
                   flexDirection={BoxFlexDirection.Row}
                   alignItems={BoxAlignItems.Center}
                 >
