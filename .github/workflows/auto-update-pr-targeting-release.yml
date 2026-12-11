@@ -21,7 +21,6 @@ jobs:
         github.event.pull_request.head.repo.id == github.event.repository.id &&
         (
           github.event.action != 'synchronize' ||
-          vars.RELEASE_PR_UPDATE_BOT_LOGIN == '' ||
           github.event.sender.login != vars.RELEASE_PR_UPDATE_BOT_LOGIN
         )
       }}
@@ -44,38 +43,20 @@ jobs:
           # Use the commit that started the run, even if the PR branch has moved.
           ref: ${{ github.event.pull_request.head.sha }}
 
-      # Prevent loops on this action by checking if the last commit author is the bot itself
-      - name: Prevent loops
-        id: prevent-loops
-        run: |
-          author_name=$(git log -1 --pretty=format:'%an')
-          if [ "$author_name" = "metamask-ci[bot]" ]; then
-            echo "The author of the most recent commit is metamask-ci. Exiting the workflow."
-            echo "stop_loop=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "The author of the most recent commit is *not* metamask-ci, continuing..."
-            echo "stop_loop=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - run: corepack enable
-        if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
 
       - name: Set up Node.js
-        if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: yarn
 
       - run: yarn dedupe
-        if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
 
       - name: Update all LavaMoat policies
-        if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
         run: yarn lavamoat:auto
 
       - name: Update attributions
-        if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
         run: yarn attributions:generate
         env:
           FORCE_CLEANUP: true # We want it to restore the allow-scripts plugin and development dependencies
@@ -83,7 +64,6 @@ jobs:
       # Send the writer the generated file paths and contents, not code to run.
       - name: Package generated file updates
         id: updates
-        if: ${{ steps.prevent-loops.outputs.stop_loop != 'true' }}
         shell: bash
         env:
           OUTPUT: ${{ runner.temp }}/${{ env.ARTIFACT_NAME }}
