@@ -62,17 +62,19 @@ describe('release PR update workflows', () => {
 
   it('requests approval only after a read-only eligibility check', () => {
     const { preflight, write } = writer.jobs;
-    const preflightSource = preflight.steps.find(
-      (step) => step.id === 'source',
-    );
-    const writerSource = write.steps.find((step) => step.id === 'source');
 
     expect(preflight).not.toHaveProperty('environment');
-    expect(Object.values(preflight.permissions ?? {})).toStrictEqual([
-      'read',
-      'read',
-      'read',
-    ]);
+    expect(preflight.permissions).toStrictEqual({
+      actions: 'read',
+      contents: 'read',
+      'pull-requests': 'read',
+    });
+    expect(preflight).toHaveProperty(
+      'outputs.eligible',
+      expect.stringMatching(
+        /^\$\{\{\s*steps\.source\.outputs\.eligible\s*\}\}$/u,
+      ),
+    );
     expect(write).toMatchObject({
       environment: 'release-pr-update',
       if: expect.stringMatching(
@@ -80,8 +82,9 @@ describe('release PR update workflows', () => {
       ),
       needs: 'preflight',
     });
-    expect(preflightSource?.run).toBeDefined();
-    expect(writerSource?.run).toBe(preflightSource?.run);
+    expect(write.steps[0]).toStrictEqual(
+      preflight.steps.find((step) => step.id === 'source'),
+    );
   });
 
   it('passes generated updates as a single file without archive extraction', () => {
