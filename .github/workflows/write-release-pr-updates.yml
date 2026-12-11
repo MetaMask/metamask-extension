@@ -1,0 +1,168 @@
+name: Write generated release PR updates
+
+on:
+  # GitHub reads this workflow from the default branch. Edits on the PR
+  # branch don't change what runs here.
+  workflow_run: # zizmor: ignore[dangerous-triggers] We use the artifact as data and don't run code from the PR.
+    workflows: ['Auto-update for PR targeting release branch']
+    types: [completed]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  REPO: ${{ github.repository }}
+  RUN_ID: ${{ github.event.workflow_run.id }}
+  ARTIFACT_NAME: release-pr-update-${{ github.event.workflow_run.run_attempt }}.json
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+  HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  preflight:
+    name: Check release PR update eligibility
+    # Workflow names aren't unique, so check the actual file. We only write
+    # to branches in this repo, not forks.
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.path == '.github/workflows/auto-update-pr-targeting-release.yml' &&
+        github.event.workflow_run.head_repository.id == github.event.repository.id
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      eligible: ${{ steps.source.outputs.eligible }}
+    steps:
+      # GitHub doesn't always tell us which PR started the run. Find the open
+      # PR using the source branch and commit SHA.
+      - &validate-source
+        name: Validate source run and PR destination
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+          OWNER: ${{ github.repository_owner }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          count=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts?name=$ARTIFACT_NAME" \
+            --jq '[.artifacts[] | select(.expired | not)] | length')
+          if [[ "$count" == 0 ]]; then
+            exit 0
+          fi
+          [[ "$count" == 1 ]]
+
+          if [[ "$HEAD_REF" == "$DEFAULT_BRANCH" || "$HEAD_REF" == stable || "$HEAD_REF" == release/* ]]; then
+            echo '::notice::PR branch is a release or default branch.'
+            exit 0
+          fi
+          git check-ref-format "refs/heads/$HEAD_REF"
+          prs=$(gh api --paginate --slurp --method GET "repos/$REPO/pulls" \
+            --field state=open --field "head=$OWNER:$HEAD_REF" --field per_page=100)
+          # Skip multiple matching release PRs: these fields don't identify which one started the run.
+          if ! jq --exit-status --argjson repo "$REPOSITORY_ID" --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" '
+            [ .[][] | select(
+              .state == "open" and .head.repo.id == $repo and .base.repo.id == $repo and
+              (.base.ref | startswith("release/")) and .head.sha == $sha and .head.ref == $ref
+            ) ] | length == 1
+          ' <<< "$prs" > /dev/null; then
+            echo '::notice::PR is no longer eligible for automated updates.'
+            exit 0
+          fi
+
+          encoded_ref=$(jq --null-input --raw-output --arg ref "$HEAD_REF" '$ref | @uri')
+          branch=$(gh api "repos/$REPO/branches/$encoded_ref")
+          if ! jq --exit-status --arg sha "$HEAD_SHA" '.protected == false and .commit.sha == $sha' <<< "$branch" > /dev/null; then
+            echo '::notice::PR branch is protected or its head has changed.'
+            exit 0
+          fi
+          echo 'eligible=true' >> "$GITHUB_OUTPUT"
+
+  write:
+    name: Write generated files to the PR branch
+    needs: preflight
+    if: ${{ needs.preflight.outputs.eligible == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The token exchange service must check that this workflow is running
+    # from the default branch in this environment before issuing a write token.
+    environment: release-pr-update
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - *validate-source
+
+      - name: Download generated file updates
+        if: ${{ steps.source.outputs.eligible == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/release-pr-update
+          skip-decompress: true
+
+      - name: Validate file updates and prepare commit
+        if: ${{ steps.source.outputs.eligible == 'true' }}
+        # The PR controls the artifact, so use it only for file paths and
+        # contents. Get the destination branch and expected SHA from GitHub.
+        run: |
+          artifact="$RUNNER_TEMP/release-pr-update/$ARTIFACT_NAME"
+          [[ -f "$artifact" && ! -L "$artifact" ]]
+          jq --slurp --exit-status --arg repo "$REPO" --arg ref "$HEAD_REF" --arg sha "$HEAD_SHA" '
+            def allowed_path:
+              . == "yarn.lock" or . == "attribution.txt" or
+              test("\\Alavamoat/webpack/(build|mv[23]/(beta|experimental|flask|main))/policy\\.json\\z");
+
+            def valid_update:
+              type == "object" and
+              (.path | type == "string" and allowed_path) and
+              (.contents | type == "string");
+
+            def valid_updates:
+              type == "array" and length > 0 and all(.[]; valid_update) and
+              (map(.path) | unique | length) == length;
+
+            if length == 1 and (.[0] | valid_updates) then .[0]
+            else error("Unexpected release PR update artifact")
+            end
+            | {
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $ref},
+                expectedHeadOid: $sha,
+                message: {headline: "release: dedupe, update LavaMoat policies, update attributions"},
+                fileChanges: {additions: map({path, contents: (.contents | @base64)})}
+              }}
+            }
+          ' "$artifact" > "$RUNNER_TEMP/release-pr-commit.json"
+
+      # The exchange service must use an app that cannot bypass branch protections.
+      - name: Get narrowly scoped write token
+        id: token
+        if: ${{ steps.source.outputs.eligible == 'true' }}
+        uses: MetaMask/github-tools/.github/actions/get-token@b7854360b165e38c0b243b2c4b575b746adf291c # v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          permissions: |
+            contents: write
+
+      - name: Commit only if the PR head is unchanged
+        if: ${{ steps.source.outputs.eligible == 'true' }}
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        # The branch can move after we check it. expectedHeadOid tells GitHub
+        # to reject the commit if that happens.
+        run: |
+          gh api graphql --input "$RUNNER_TEMP/release-pr-commit.json" \
+            --jq '.data.createCommitOnBranch.commit.oid'
