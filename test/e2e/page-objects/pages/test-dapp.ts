@@ -44,6 +44,8 @@ class TestDapp {
 
   private readonly approveTokensButtonWithoutGas = '#approveTokensWithoutGas';
 
+  private readonly chainIdHexValue = { css: '#chainId', text: '0x' };
+
   private readonly connectAccountButton = '#connectButton';
 
   private readonly connectDappButton = {
@@ -591,7 +593,7 @@ class TestDapp {
   async checkProviderIsAttached(): Promise<void> {
     console.log('Wait for MetaMask provider to be attached to the test dapp');
     await this.driver.waitForSelector(this.eip6963ProvidersSection);
-    await this.driver.waitForSelector({ css: '#chainId', text: '0x' });
+    await this.driver.waitForSelector(this.chainIdHexValue);
   }
 
   /**
