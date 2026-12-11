@@ -141,6 +141,8 @@ import { getProfileMetricsServiceMessenger } from './profile-metrics-service-mes
 import { getProofOfOwnershipServiceMessenger } from './proof-of-ownership-service-messenger';
 import { getComplianceControllerMessenger } from './compliance-controller-messenger';
 import { getComplianceServiceMessenger } from './compliance-service-messenger';
+import { getDataLakeApiServiceMessenger } from './data-lake-api-service-messenger';
+import { getLighterNotificationApiServiceMessenger } from './lighter-notification-api-service-messenger';
 import { getPerpsControllerMessenger } from './perps-controller-messenger';
 import { getDataDeletionServiceMessenger } from './data-deletion-service-messenger';
 import { getBrazeServiceMessenger } from './braze-service-messenger';
@@ -309,6 +311,14 @@ export const MESSENGER_FACTORIES = {
   ChompApiService: {
     getMessenger: getChompApiServiceMessenger,
     getInitMessenger: getChompApiServiceInitMessenger,
+  },
+  DataLakeApiService: {
+    getMessenger: getDataLakeApiServiceMessenger,
+    getInitMessenger: noop,
+  },
+  LighterNotificationApiService: {
+    getMessenger: getLighterNotificationApiServiceMessenger,
+    getInitMessenger: noop,
   },
   ComplianceService: {
     getMessenger: getComplianceServiceMessenger,
