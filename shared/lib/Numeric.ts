@@ -414,7 +414,12 @@ export class Numeric {
    * but with a new value.
    */
   shiftedBy(decimals: number) {
-    const powerOf = new Numeric(Math.pow(10, decimals), 10);
+    // Math.pow(10, n) is not exact in floating point for several n (e.g. 26,
+    // 29, 34, 36, -4, -5, -17), which leaks tiny fractional errors into the
+    // result. For integer shifts build the power of ten exactly instead.
+    const powerOf = Number.isInteger(decimals)
+      ? new Numeric(new BigNumber(`1e${decimals}`, 10), 10)
+      : new Numeric(Math.pow(10, decimals), 10);
     return this.divide(powerOf);
   }
 
