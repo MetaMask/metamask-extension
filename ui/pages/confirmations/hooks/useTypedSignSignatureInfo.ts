@@ -1,12 +1,14 @@
 import { useMemo } from 'react';
 
 import {
-  getEip712TokenId,
   isOrderSignatureRequest,
   isPermitSignatureRequest,
   isSignatureTransactionType,
-  parseSanitizeTypedDataMessage,
 } from '../utils';
+import {
+  getPermitTokenId,
+  parsePermitTypedData,
+} from '../utils/permit-typed-data';
 import { SignatureRequestType } from '../types/confirm';
 import { TokenStandard } from '../../../../shared/constants/transaction';
 import { MESSAGE_TYPE } from '../../../../shared/constants/app';
@@ -36,16 +38,13 @@ export const useTypedSignSignatureInfo = (
       return undefined;
     }
 
-    const {
-      message,
-      types,
-      primaryType: messagePrimaryType,
-    } = parseSanitizeTypedDataMessage(confirmation?.msgParams?.data as string);
+    const permit = parsePermitTypedData(
+      confirmation?.msgParams?.data as string,
+    );
 
-    if (getEip712TokenId(message, types, messagePrimaryType) !== undefined) {
-      return TokenStandard.ERC721;
-    }
-    return undefined;
+    return permit && getPermitTokenId(permit) !== undefined
+      ? TokenStandard.ERC721
+      : undefined;
   }, [confirmation, primaryType]);
 
   return {

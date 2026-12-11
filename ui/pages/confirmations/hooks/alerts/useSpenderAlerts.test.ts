@@ -15,6 +15,7 @@ import { useAsyncResult } from '../../../../hooks/useAsync';
 import { DAI_CONTRACT_ADDRESS } from '../../components/confirm/info/shared/constants';
 import {
   buildApproveTransactionData,
+  buildIncreaseApprovalTransactionData,
   buildPermit2ApproveTransactionData,
 } from '../../../../../test/data/confirmations/token-approve';
 import { buildSetApproveForAllTransactionData } from '../../../../../test/data/confirmations/set-approval-for-all';
@@ -432,6 +433,32 @@ describe('useSpenderAlerts', () => {
       expect(result.current).toHaveLength(0);
     });
 
+    it('returns empty array for a legacy increaseApproval of zero on an ERC20 token with malicious spender', () => {
+      setupDefaultMocks();
+      setupConfirmContext({
+        id: MOCK_TRANSACTION_ID,
+        type: TransactionType.tokenMethodIncreaseAllowance,
+        chainId: '0x1',
+        txParams: {
+          to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
+          data: buildIncreaseApprovalTransactionData(MOCK_SPENDER_ADDRESS, 0),
+        },
+      });
+      mockUseAsyncResult.mockReturnValue({
+        value: { standard: 'ERC20' },
+        pending: false,
+        error: undefined,
+      } as ReturnType<typeof useAsyncResult>);
+      setupTrustSignal(
+        TrustSignalDisplayState.Malicious,
+        'Known malicious address',
+      );
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(0);
+    });
+
     it('returns alert for zero-value approval when token lookup fails', () => {
       setupDefaultMocks();
       const mockTransaction = buildApproveTransaction({
@@ -629,6 +656,146 @@ describe('useSpenderAlerts', () => {
 
       expect(result.current).toHaveLength(1);
       expect(result.current[0]).toEqual(expectedMaliciousAlert);
+    });
+  });
+
+  describe('zero-value skip is limited to the Permit primary type', () => {
+    const TOKEN_ADDRESS = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+    const TOKEN_AMOUNT = { token: TOKEN_ADDRESS, amount: '1000' };
+    const DETAILS_TYPE = [
+      { name: 'token', type: 'address' },
+      { name: 'amount', type: 'uint160' },
+    ];
+    const PERMITTED_TYPE = [
+      { name: 'token', type: 'address' },
+      { name: 'amount', type: 'uint256' },
+    ];
+
+    // Each fixture is a well-formed Permit2 message that also declares a
+    // `value` field, which the requesting site is free to add.
+    const PERMIT2_FIXTURES = {
+      PermitSingle: {
+        types: {
+          PermitSingle: [
+            { name: 'details', type: 'PermitDetails' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          PermitDetails: DETAILS_TYPE,
+        },
+        message: { details: TOKEN_AMOUNT, spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitBatch: {
+        types: {
+          PermitBatch: [
+            { name: 'details', type: 'PermitDetails[]' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          PermitDetails: DETAILS_TYPE,
+        },
+        message: { details: [TOKEN_AMOUNT], spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitTransferFrom: {
+        types: {
+          PermitTransferFrom: [
+            { name: 'permitted', type: 'TokenPermissions' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          TokenPermissions: PERMITTED_TYPE,
+        },
+        message: { permitted: TOKEN_AMOUNT, spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitBatchTransferFrom: {
+        types: {
+          PermitBatchTransferFrom: [
+            { name: 'permitted', type: 'TokenPermissions[]' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          TokenPermissions: PERMITTED_TYPE,
+        },
+        message: { permitted: [TOKEN_AMOUNT], spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitWitnessTransferFrom: {
+        types: {
+          PermitWitnessTransferFrom: [
+            { name: 'permitted', type: 'TokenPermissions' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          TokenPermissions: PERMITTED_TYPE,
+        },
+        message: { permitted: TOKEN_AMOUNT, spender: MOCK_SPENDER_ADDRESS },
+      },
+    };
+
+    const PERMIT2_PRIMARY_TYPES = Object.keys(
+      PERMIT2_FIXTURES,
+    ) as (keyof typeof PERMIT2_FIXTURES)[];
+
+    function buildPermit2Request(
+      primaryType: keyof typeof PERMIT2_FIXTURES,
+      extraMessage: Record<string, unknown>,
+      domain: Record<string, unknown> = {
+        name: 'Permit2',
+        verifyingContract: '0x000000000022d473030f116ddee9f6b43ac78ba3',
+      },
+    ) {
+      const fixture = PERMIT2_FIXTURES[primaryType];
+      return {
+        id: MOCK_TRANSACTION_ID,
+        type: 'eth_signTypedData',
+        msgParams: {
+          data: JSON.stringify({
+            primaryType,
+            domain,
+            message: { ...fixture.message, ...extraMessage },
+            types: {
+              EIP712Domain: [
+                { name: 'name', type: 'string' },
+                { name: 'verifyingContract', type: 'address' },
+              ],
+              ...fixture.types,
+            },
+          }),
+        },
+      };
+    }
+
+    PERMIT2_PRIMARY_TYPES.forEach((primaryType) => {
+      it(`still alerts for a ${primaryType} whose declared value field is zero`, () => {
+        setupDefaultMocks();
+        setupConfirmContext(buildPermit2Request(primaryType, { value: '0' }));
+        setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+        const { result } = renderHook(() => useSpenderAlerts());
+
+        expect(result.current).toHaveLength(1);
+        expect(result.current[0]).toEqual(expectedMaliciousAlert);
+      });
+    });
+
+    PERMIT2_PRIMARY_TYPES.forEach((primaryType) => {
+      it(`still alerts for a ${primaryType} that mimics a DAI permit revocation`, () => {
+        setupDefaultMocks();
+        const request = buildPermit2Request(
+          primaryType,
+          { allowed: false },
+          { name: 'Dai', verifyingContract: DAI_CONTRACT_ADDRESS },
+        );
+        const data = JSON.parse(request.msgParams.data);
+        data.types[primaryType].push({ name: 'allowed', type: 'bool' });
+        request.msgParams.data = JSON.stringify(data);
+        setupConfirmContext(request);
+        setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+        const { result } = renderHook(() => useSpenderAlerts());
+
+        expect(result.current).toHaveLength(1);
+        expect(result.current[0]).toEqual(expectedMaliciousAlert);
+      });
     });
   });
 });

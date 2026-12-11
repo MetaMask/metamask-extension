@@ -10,6 +10,10 @@ import {
   isSignatureTransactionType,
   parseSanitizeTypedDataMessage,
 } from '../../utils';
+import {
+  isZeroValuePermit,
+  parsePermitTypedData,
+} from '../../utils/permit-typed-data';
 import { SignatureRequestType } from '../../types/confirm';
 import {
   parseApprovalTransactionData,
@@ -20,7 +24,6 @@ import { PRIMARY_TYPES_PERMIT } from '../../../../../shared/constants/signatures
 import { Alert } from '../../../../ducks/confirm-alerts/confirm-alerts';
 import { RowAlertKey } from '../../../../components/app/confirm/info/row/constants';
 import { useTrustSignals } from '../../../../hooks/useTrustSignals';
-import { DAI_CONTRACT_ADDRESS } from '../../components/confirm/info/shared/constants';
 import { useAsyncResult } from '../../../../hooks/useAsync';
 import { getTokenStandardAndDetailsByChain } from '../../../../store/actions';
 import { TokenStandard } from '../../../../../shared/constants/transaction';
@@ -29,10 +32,6 @@ import {
   buildTrustSignalRequests,
   TrustSignalAlertTarget,
 } from './utils';
-
-function isZeroAmount(amount: string | number | undefined): boolean {
-  return amount === '0' || amount === 0;
-}
 
 enum AlertSkipReason {
   None = 'none',
@@ -76,36 +75,16 @@ function getAlertSkipReason(
     return AlertSkipReason.None;
   }
 
-  const { primaryType } = parseTypedDataMessage(msgData);
-  const isPermit = PRIMARY_TYPES_PERMIT.some((type) => type === primaryType);
-  if (!isPermit) {
+  // `undefined` means not a permit, or a permit whose message does not have the
+  // shape its primary type requires. Neither may suppress the alert.
+  const permit = parsePermitTypedData(msgData);
+  if (!permit) {
     return AlertSkipReason.None;
   }
 
-  const { message, domain, types } = parseSanitizeTypedDataMessage(msgData);
-  const isDaiPermit =
-    isEip712PrimaryTypeField(types, primaryType, 'allowed', 'bool') &&
-    isEip712PrimaryTypeField(
-      types,
-      'EIP712Domain',
-      'verifyingContract',
-      'address',
-    ) &&
-    typeof domain.verifyingContract === 'string' &&
-    domain.verifyingContract.toLowerCase() ===
-      DAI_CONTRACT_ADDRESS.toLowerCase();
-  const hasErc2612Value = isEip712PrimaryTypeField(
-    types,
-    primaryType,
-    'value',
-    'uint256',
-  );
-
-  const isZeroValuePermit = isDaiPermit
-    ? message.allowed === false // DAI uses `allowed` boolean
-    : hasErc2612Value && isZeroAmount(message.value); // Standard EIP-2612 uses `value`
-
-  return isZeroValuePermit ? AlertSkipReason.ZeroValue : AlertSkipReason.None;
+  return isZeroValuePermit(permit)
+    ? AlertSkipReason.ZeroValue
+    : AlertSkipReason.None;
 }
 
 /**
