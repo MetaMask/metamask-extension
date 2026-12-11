@@ -199,44 +199,22 @@ describe('getApprovalResets', () => {
       expect(resets).toStrictEqual([]);
     });
 
-    it('does not reset an approve whose token is not spent', async () => {
-      const getTokenStandard = getTokenStandardMock('ERC20');
-
+    it('resets an approve whose token is not spent', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 100)],
         simulationData: decreaseSimulation(OTHER_TOKEN_MOCK),
-        getTokenStandard,
-      });
-
-      expect(resets).toStrictEqual([]);
-      expect(getTokenStandard).not.toHaveBeenCalled();
-    });
-
-    it('does not reset when the token balance only increases', async () => {
-      const simulationData: SimulationData = {
-        tokenBalanceChanges: [
-          {
-            ...decreaseSimulation(TOKEN_MOCK).tokenBalanceChanges[0],
-            isDecrease: false,
-          },
-        ],
-      };
-
-      const resets = await getApprovalResets({
-        nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 100)],
-        simulationData,
         getTokenStandard: getTokenStandardMock('ERC20'),
       });
 
-      expect(resets).toStrictEqual([]);
+      expect(resets).toStrictEqual([
+        expect.objectContaining({ kind: 'erc20', tokenAddress: TOKEN_MOCK }),
+      ]);
     });
 
-    it('matches the spent token address case-insensitively', async () => {
+    it('resets an approve when the simulation has no balance changes', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [ERC20_APPROVE_MOCK(SPENDER_MOCK, 100)],
-        simulationData: decreaseSimulation(
-          TOKEN_MOCK.toUpperCase().replace('0X', '0x') as Hex,
-        ),
+        simulationData: { tokenBalanceChanges: [] },
         getTokenStandard: getTokenStandardMock('ERC20'),
       });
 
@@ -326,10 +304,21 @@ describe('getApprovalResets', () => {
       expect(resets).toStrictEqual([]);
     });
 
-    it('does not reset when the collection is not spent', async () => {
+    it('resets when the collection is not spent', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 5)],
         simulationData: decreaseSimulation(TOKEN_MOCK),
+        getTokenStandard: getTokenStandardMock('ERC721'),
+      });
+
+      expect(resets).toStrictEqual([
+        expect.objectContaining({ kind: 'erc721', tokenId: '0x5' }),
+      ]);
+    });
+
+    it('does not reset when there is no simulation', async () => {
+      const resets = await getApprovalResets({
+        nestedTransactions: [ERC721_APPROVE_MOCK(SPENDER_MOCK, 5)],
         getTokenStandard: getTokenStandardMock('ERC721'),
       });
 
@@ -338,7 +327,7 @@ describe('getApprovalResets', () => {
   });
 
   describe('Permit2 approve', () => {
-    it('resets a non-zero Permit2 approve of a spent token', async () => {
+    it('resets a non-zero Permit2 approve', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [
           PERMIT2_APPROVE_MOCK(TOKEN_MOCK, SPENDER_MOCK, 100),
@@ -374,7 +363,7 @@ describe('getApprovalResets', () => {
       expect(resets).toStrictEqual([]);
     });
 
-    it('does not reset a Permit2 approve whose token is not spent', async () => {
+    it('resets a Permit2 approve whose token is not spent', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [
           PERMIT2_APPROVE_MOCK(TOKEN_MOCK, SPENDER_MOCK, 100),
@@ -383,7 +372,9 @@ describe('getApprovalResets', () => {
         getTokenStandard: getTokenStandardMock('ERC20'),
       });
 
-      expect(resets).toStrictEqual([]);
+      expect(resets).toStrictEqual([
+        expect.objectContaining({ kind: 'permit2', tokenAddress: TOKEN_MOCK }),
+      ]);
     });
 
     it('does not check the token standard for Permit2 approves', async () => {
@@ -403,7 +394,7 @@ describe('getApprovalResets', () => {
   });
 
   describe('setApprovalForAll', () => {
-    it('resets setApprovalForAll(operator, true) on a spent collection', async () => {
+    it('resets setApprovalForAll(operator, true)', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [SET_APPROVAL_FOR_ALL_MOCK(OPERATOR_MOCK, true)],
         simulationData: decreaseSimulation(COLLECTION_MOCK),
@@ -435,14 +426,16 @@ describe('getApprovalResets', () => {
       expect(resets).toStrictEqual([]);
     });
 
-    it('does not reset setApprovalForAll on a collection that is not spent', async () => {
+    it('resets setApprovalForAll on a collection that is not spent', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [SET_APPROVAL_FOR_ALL_MOCK(OPERATOR_MOCK, true)],
         simulationData: decreaseSimulation(TOKEN_MOCK),
         getTokenStandard: getTokenStandardMock('ERC721'),
       });
 
-      expect(resets).toStrictEqual([]);
+      expect(resets).toStrictEqual([
+        expect.objectContaining({ kind: 'approvalForAll' }),
+      ]);
     });
   });
 
@@ -483,8 +476,10 @@ describe('getApprovalResets', () => {
 
       expect(resets).toStrictEqual([]);
     });
+  });
 
-    it('returns no resets for an approve-only batch', async () => {
+  describe('approve-only batch', () => {
+    it('resets every approval', async () => {
       const resets = await getApprovalResets({
         nestedTransactions: [
           ERC20_APPROVE_MOCK(SPENDER_MOCK, 100),
@@ -494,7 +489,10 @@ describe('getApprovalResets', () => {
         getTokenStandard: getTokenStandardMock('ERC20'),
       });
 
-      expect(resets).toStrictEqual([]);
+      expect(resets.map(({ kind }) => kind)).toStrictEqual([
+        'permit2',
+        'erc20',
+      ]);
     });
   });
 
@@ -552,9 +550,9 @@ describe('getApprovalResets', () => {
         getTokenStandard: getTokenStandardMock('ERC20'),
       });
 
-      expect(resets).toStrictEqual([
-        expect.objectContaining({ nestedTransactionIndex: 1, kind: 'erc20' }),
-      ]);
+      expect(
+        resets.map(({ nestedTransactionIndex }) => nestedTransactionIndex),
+      ).toStrictEqual([1, 0]);
     });
   });
 });

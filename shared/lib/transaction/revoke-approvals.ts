@@ -58,14 +58,15 @@ export function isRevokeApprovalsEnabled(): boolean {
 }
 
 /**
- * Builds the reset calls for the approvals granted in a batch whose token is
- * spent by the same transaction.
+ * Builds the reset calls for every approval granted in a batch, so no
+ * approval granted by the transaction is left behind.
  *
  * Resets are returned in reverse grant order, so the last grant is reset
  * first. ERC-20 and ERC-721 share the `approve` selector, so the token
  * standard decides which reset is built. An ERC-721 approval is only reset
  * when the approved token stays in the account, because the transfer of the
- * token already clears it and a reset would then revert the batch.
+ * token already clears it and a reset would then revert the batch. Without a
+ * simulation that can't be known, so no resets are built.
  *
  * @param args - The arguments object.
  * @param args.nestedTransactions - The nested calls of the batch.
@@ -83,6 +84,10 @@ export async function getApprovalResets({
   getTokenStandard: (address: Hex) => Promise<string | undefined>;
 }): Promise<ApprovalReset[]> {
   const resets: ApprovalReset[] = [];
+
+  if (!simulationData) {
+    return resets;
+  }
 
   for (const [nestedTransactionIndex, nested] of nestedTransactions.entries()) {
     const reset = await getApprovalReset({
@@ -126,10 +131,7 @@ async function getApprovalReset({
   const { amountOrTokenId, isApproveAll, name, spender, tokenAddress } = parsed;
 
   if (name === 'approve' && tokenAddress) {
-    if (
-      !isPositive(amountOrTokenId) ||
-      !isSpent(tokenAddress, simulationData)
-    ) {
+    if (!isPositive(amountOrTokenId)) {
       return undefined;
     }
 
@@ -144,10 +146,6 @@ async function getApprovalReset({
   }
 
   if (name === 'approve') {
-    if (!isSpent(to, simulationData)) {
-      return undefined;
-    }
-
     const standard = await lookupTokenStandard(getTokenStandard, to);
 
     if (standard === ERC721_STANDARD) {
@@ -182,7 +180,7 @@ async function getApprovalReset({
     };
   }
 
-  if (isApproveAll && isSpent(to, simulationData)) {
+  if (isApproveAll) {
     return {
       data: buildApprovalForAllResetData(spender),
       kind: 'approvalForAll',
@@ -234,15 +232,6 @@ function getErc721ApprovalReset({
 
 function isPositive(amount: BigNumber | undefined): boolean {
   return amount?.gt(0) ?? false;
-}
-
-function isSpent(token: string, simulationData?: SimulationData): boolean {
-  const normalized = token.toLowerCase();
-
-  return (simulationData?.tokenBalanceChanges ?? []).some(
-    ({ address, isDecrease }) =>
-      isDecrease && address.toLowerCase() === normalized,
-  );
 }
 
 function isTokenIdSpent(
