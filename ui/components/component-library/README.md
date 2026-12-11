@@ -1,4 +1,6 @@
-# Component Library
+# Component Library (Deprecated)
+
+> **Deprecated:** Do not add new components or files to `ui/components/component-library/`. This directory is being phased out — use [`@metamask/design-system-react`](https://github.com/MetaMask/metamask-extension/blob/main/docs/design-system.md) for design system components, or move/add extension-specific components under `ui/components/ui/`. New file additions in this directory are blocked by CI fitness functions.
 
 This folder contains design system components that are built 1:1 with the Figma [DS Components](https://www.figma.com/file/HKpPKij9V3TpsyMV1TpV7C/DS-Components?node-id=16-6) UI kit and should be used where possible in all UI feature work. If you are a designer you can visit the [MetaMask Design System Guides (Design)](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940?pvs=4).
 

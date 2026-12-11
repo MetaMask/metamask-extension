@@ -2,6 +2,7 @@ import { preventSinonAssertSyntax } from './sinon-assert-syntax';
 import { preventJavaScriptFileAdditions } from './javascript-additions';
 import { preventDeprecatedImports } from './prevent-deprecated-imports';
 import { preventScssFileAdditions } from './scss-additions';
+import { preventComponentLibraryFileAdditions } from './component-library-additions';
 
 const RULES: IRule[] = [
   {
@@ -27,6 +28,12 @@ const RULES: IRule[] = [
     fn: preventScssFileAdditions,
     errorMessage:
       'The diff includes a newly created SCSS file. Please use Tailwind CSS utility classes instead. See: https://github.com/MetaMask/metamask-extension/blob/main/docs/tailwind-css-guide.md',
+  },
+  {
+    name: "Don't add new files to ui/components/component-library",
+    fn: preventComponentLibraryFileAdditions,
+    errorMessage:
+      'The diff includes a newly created file in ui/components/component-library/, which is deprecated. Please use @metamask/design-system-react or add extension-specific components under ui/components/ui/ instead.',
   },
 ];
 
