@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -100,9 +100,13 @@ describe('release PR update workflows', () => {
   });
 });
 
-const describeOnLinux = process.platform === 'linux' ? describe : describe.skip;
+const describeWithShellDependencies =
+  process.platform === 'linux' &&
+  spawnSync('jq', ['--version'], { stdio: 'ignore' }).status === 0
+    ? describe
+    : describe.skip;
 
-describeOnLinux('release PR generator', () => {
+describeWithShellDependencies('release PR generator', () => {
   it('packages generated updates without including unrelated tracked changes', () => {
     const directory = mkdtempSync(join(tmpdir(), 'release-pr-generator-'));
     const output = join(directory, artifactName);
@@ -154,7 +158,7 @@ describeOnLinux('release PR generator', () => {
   });
 });
 
-describeOnLinux('release PR writer', () => {
+describeWithShellDependencies('release PR writer', () => {
   const headSha = 'a'.repeat(40);
   const otherSha = 'b'.repeat(40);
   const shell = writer.jobs.write.steps;
@@ -299,10 +303,6 @@ describeOnLinux('release PR writer', () => {
       [{ ...generated, path: '.github/workflows/main.yml' }],
     ],
     ['duplicate paths', [generated, generated]],
-    [
-      'artifacts larger than 16 MiB',
-      [{ ...generated, contents: 'x'.repeat(16 * 1024 * 1024) }],
-    ],
   ])('rejects %s instead of preparing a commit', (_description, updates) => {
     expect(() => runPrepare(updates)).toThrow();
   });

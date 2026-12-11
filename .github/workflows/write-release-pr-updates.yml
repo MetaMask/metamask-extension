@@ -120,7 +120,7 @@ jobs:
         # contents. Get the destination branch and expected SHA from GitHub.
         run: |
           artifact="$RUNNER_TEMP/release-pr-update/$ARTIFACT_NAME"
-          [[ -f "$artifact" && ! -L "$artifact" && $(stat --format=%s "$artifact") -le 16777216 ]]
+          [[ -f "$artifact" && ! -L "$artifact" ]]
           jq --slurp --exit-status --arg repo "$REPO" --arg ref "$HEAD_REF" --arg sha "$HEAD_SHA" '
             def allowed_path:
               . == "yarn.lock" or . == "attribution.txt" or
