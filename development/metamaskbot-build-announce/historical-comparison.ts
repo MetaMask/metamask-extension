@@ -2,7 +2,7 @@
  * Historical data fetch and aggregation for performance benchmarks.
  *
  * Retrieves benchmark data from MetaMask/extension_benchmark_stats
- * and aggregates it into a mean-of-means reference for PR comment comparisons.
+ * and aggregates it into a mean-of-means reference for the `quality-gate` comparison.
  */
 import { calculateMean } from '../../test/e2e/benchmarks/utils/statistics';
 import { STAT_KEY } from '../../shared/constants/benchmarks';
