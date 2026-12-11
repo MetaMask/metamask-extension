@@ -6532,17 +6532,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lavamoat/snow@npm:2.0.4":
-  version: 2.0.4
-  resolution: "@lavamoat/snow@npm:2.0.4"
-  checksum: 10/6502e7dc367e65023b3ccdc69500c269dba039995fb195f7fbdd998fa26a462bb008e16c6bba75a5a7bca6ba8036c78a33191d42e5e5b04bf53ae43cdca196fc
+"@lavamoat/snow@npm:2.1.0":
+  version: 2.1.0
+  resolution: "@lavamoat/snow@npm:2.1.0"
+  checksum: 10/23e7f8bda3821c671eb9c85ec62974e4d8d12b2246ff4bf03d1963c1393f81f3b2a5b20d1b1cd72a487f16a8ae5cf3a06ba08112b4c1a73e270b193b26c915b2
   languageName: node
   linkType: hard
 
-"@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch":
-  version: 2.0.4
-  resolution: "@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch::version=2.0.4&hash=ac5e99"
-  checksum: 10/742598fbdf2e583643a0ea34ed5c42ec2e382c3ad657de45dbcfe03a465a60d38207790ace9c14762baca91f8713a5a545210c80ea93a6e484fc47b57fdb344a
+"@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch":
+  version: 2.1.0
+  resolution: "@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch::version=2.1.0&hash=12c52a"
+  checksum: 10/e53ecead724c9d51a5a092608e551383936459fecb51f12a6ff98a89949d14386ab01e35d72039e4c81a8aa24d8c74df0114fb473c243c9fa0fb5fa4ef23e517
   languageName: node
   linkType: hard
 
@@ -33822,7 +33822,7 @@ __metadata:
     "@lavamoat/allow-scripts": "npm:^5.0.1"
     "@lavamoat/lavadome-react": "npm:0.0.20"
     "@lavamoat/lavapack": "npm:^7.0.22"
-    "@lavamoat/snow": "patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch"
+    "@lavamoat/snow": "patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch"
     "@lavamoat/webpack": "patch:@lavamoat/webpack@npm%3A3.0.2#~/.yarn/patches/@lavamoat-webpack-npm-3.0.2-162402d7e8.patch"
     "@ledgerhq/device-management-kit": "npm:^1.7.1"
     "@ledgerhq/device-transport-kit-web-hid": "npm:^1.2.4"
