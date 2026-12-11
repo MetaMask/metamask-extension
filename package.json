@@ -170,7 +170,7 @@
   },
   "resolutions": {
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
-    "@metamask/transaction-controller": "npm:@metamask-previews/transaction-controller@74.9.0-preview-153945b",
+    "@metamask/transaction-controller": "npm:@metamask-previews/transaction-controller@74.9.0-preview-5293365",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
     "@fastify/otel@npm:0.16.0/minimatch": "^11.0.11",
     "@typescript-eslint/typescript-estree@npm:7.18.0/minimatch": "^11.0.11",
@@ -885,11 +885,11 @@
   "previewBuilds": {
     "@metamask/transaction-controller": {
       "type": "breaking",
-      "previewVersion": "74.9.0-preview-153945b"
+      "previewVersion": "74.9.0-preview-5293365"
     },
     "@metamask/transaction-pay-controller": {
       "type": "breaking",
-      "previewVersion": "35.0.1-preview-153945b"
+      "previewVersion": "35.0.2-preview-5293365"
     }
   },
   "packageManager": "yarn@4.14.1+sha256.5c7a0c5ea1c5b690df603c8e16b3742f87169b814d56bb5e63881145e8a84033",
