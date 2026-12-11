@@ -455,23 +455,6 @@ describe('PayWithModal', () => {
       expect(clearOverrideMock).toHaveBeenCalled();
     });
 
-    it('keeps the Money Account override when selecting a Solana source on a Money Account deposit', async () => {
-      useConfirmContextMock.mockReturnValue({
-        currentConfirmation: {
-          type: TransactionType.moneyAccountDeposit,
-        },
-      } as ReturnType<typeof useConfirmContext>);
-      renderModal({ isOpen: true, onClose: onCloseMock });
-
-      fireEvent.click(screen.getByTestId('select-solana-token'));
-
-      await waitFor(() => expect(onCloseMock).toHaveBeenCalled());
-      expect(clearOverrideMock).not.toHaveBeenCalled();
-      expect(setPayTokenMock).toHaveBeenCalledWith({
-        assetId: SOLANA_TOKEN.assetId,
-      });
-    });
-
     it('does not reselect the Solana source that is already selected', () => {
       useTransactionPayTokenMock.mockReturnValue({
         payToken: {

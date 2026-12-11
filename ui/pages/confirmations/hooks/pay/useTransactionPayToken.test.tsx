@@ -3,10 +3,7 @@ import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import React from 'react';
 import { TransactionType } from '@metamask/transaction-controller';
-import {
-  PaymentOverride,
-  type TransactionPaymentToken,
-} from '@metamask/transaction-pay-controller';
+import type { TransactionPaymentToken } from '@metamask/transaction-pay-controller';
 import * as controllerActions from '../../../../store/controller-actions/transaction-pay-controller';
 import { ConfirmContext } from '../../context/confirm';
 import { useTransactionPayToken } from './useTransactionPayToken';
@@ -14,7 +11,7 @@ import { useTransactionPayToken } from './useTransactionPayToken';
 jest.mock(
   '../../../../store/controller-actions/transaction-pay-controller',
   () => ({
-    setPaymentOverride: jest.fn(),
+    setTransactionPayNonEvmSource: jest.fn(),
     updateTransactionPaymentToken: jest.fn(),
   }),
 );
@@ -120,27 +117,27 @@ describe('useTransactionPayToken', () => {
   describe('Money Account deposit', () => {
     const SOLANA_ASSET_ID =
       'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501' as const;
-    const setPaymentOverrideMock = jest.mocked(
-      controllerActions.setPaymentOverride,
+    const setNonEvmSourceMock = jest.mocked(
+      controllerActions.setTransactionPayNonEvmSource,
     );
 
-    it('sets the non-atomic Money Account override before selecting a Solana source', async () => {
+    it('makes the deposit non-atomic, without a payment override, before selecting a Solana source', async () => {
       const { result } = renderHookWithProvider({
         transactionType: TransactionType.moneyAccountDeposit,
       });
 
       await result.current.setPayToken({ assetId: SOLANA_ASSET_ID });
 
-      expect(setPaymentOverrideMock).toHaveBeenCalledWith(TRANSACTION_ID_MOCK, {
-        atomic: false,
-        paymentOverride: PaymentOverride.MoneyAccount,
-      });
-      expect(setPaymentOverrideMock.mock.invocationCallOrder[0]).toBeLessThan(
+      expect(setNonEvmSourceMock).toHaveBeenCalledWith(
+        TRANSACTION_ID_MOCK,
+        true,
+      );
+      expect(setNonEvmSourceMock.mock.invocationCallOrder[0]).toBeLessThan(
         updatePaymentTokenMock.mock.invocationCallOrder[0],
       );
     });
 
-    it('clears the override when switching from a Solana source to an EVM token', async () => {
+    it('restores the atomic hint when switching from a Solana source to an EVM token', async () => {
       const { result } = renderHookWithProvider({
         payToken: { ...PAY_TOKEN_MOCK, assetId: SOLANA_ASSET_ID },
         transactionType: TransactionType.moneyAccountDeposit,
@@ -148,12 +145,13 @@ describe('useTransactionPayToken', () => {
 
       await result.current.setPayToken({ assetId: PAY_TOKEN_MOCK.assetId });
 
-      expect(setPaymentOverrideMock).toHaveBeenCalledWith(TRANSACTION_ID_MOCK, {
-        paymentOverride: undefined,
-      });
+      expect(setNonEvmSourceMock).toHaveBeenCalledWith(
+        TRANSACTION_ID_MOCK,
+        false,
+      );
     });
 
-    it('does not change the override when switching between EVM tokens', async () => {
+    it('does not change atomic when switching between EVM tokens', async () => {
       const { result } = renderHookWithProvider({
         payToken: PAY_TOKEN_MOCK,
         transactionType: TransactionType.moneyAccountDeposit,
@@ -161,17 +159,17 @@ describe('useTransactionPayToken', () => {
 
       await result.current.setPayToken({ assetId: 'eip155:1/slip44:60' });
 
-      expect(setPaymentOverrideMock).not.toHaveBeenCalled();
+      expect(setNonEvmSourceMock).not.toHaveBeenCalled();
     });
 
-    it('does not set the override for a Solana source on another transaction type', async () => {
+    it('does not change atomic for a Solana source on another transaction type', async () => {
       const { result } = renderHookWithProvider({
         transactionType: TransactionType.perpsDeposit,
       });
 
       await result.current.setPayToken({ assetId: SOLANA_ASSET_ID });
 
-      expect(setPaymentOverrideMock).not.toHaveBeenCalled();
+      expect(setNonEvmSourceMock).not.toHaveBeenCalled();
     });
   });
 

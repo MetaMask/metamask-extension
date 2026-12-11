@@ -3,6 +3,7 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
+import { PaymentOverride } from '@metamask/transaction-pay-controller';
 import { useSelector } from 'react-redux';
 import { BigNumber } from 'bignumber.js';
 import { createFormatters } from '@metamask/client-utils';
@@ -22,7 +23,6 @@ import {
 } from '../../../../selectors/transactionPayController';
 import { useConfirmContext } from '../../context/confirm';
 import { PayWithModal } from '../../components/modals/pay-with-modal';
-import { isMoneyAccountFunding } from '../../utils/transaction-pay';
 import { useMoneyAccountWithdrawableFiat } from '../../../../hooks/money/useMoneyAccountWithdrawableFiat';
 import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 import { useIsMoneyAccountFlagDefault } from './useIsMoneyAccountFlagDefault';
@@ -88,11 +88,7 @@ export function usePayWithToken(): PayWithToken {
   const isDefaultMoneyAccount = useIsMoneyAccountFlagDefault();
   const isMoneyAccountPerpsDeposit = useIsMoneyAccountPerpsNavigation();
   const isMoneyAccountSelected =
-    isMoneyAccountFunding({
-      paymentOverride,
-      payToken,
-      transactionMeta: currentConfirmation,
-    }) ||
+    paymentOverride === PaymentOverride.MoneyAccount ||
     (isDefaultMoneyAccount && !payToken);
   const { withdrawableFiatFormatted } = useMoneyAccountWithdrawableFiat(
     isMoneyAccountSelected,

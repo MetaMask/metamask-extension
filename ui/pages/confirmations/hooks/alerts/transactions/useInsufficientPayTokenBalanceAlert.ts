@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { BigNumber } from 'bignumber.js';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import type { TransactionMeta } from '@metamask/transaction-controller';
+import { PaymentOverride } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/utils';
 import { Alert } from '../../../../../ducks/confirm-alerts/confirm-alerts';
 import { Severity } from '../../../../../helpers/constants/design-system';
@@ -22,7 +23,6 @@ import { getInternalAccountByAddress } from '../../../../../selectors/accounts';
 import { isHardwareAccount } from '../../../../../components/app/rewards/utils/isHardwareAccount';
 import { useTransactionPayingAccount } from '../../transactions/useTransactionPayingAccount';
 import { useTransactionPayToken } from '../../pay/useTransactionPayToken';
-import { isMoneyAccountFunding } from '../../../utils/transaction-pay';
 import { decodePaymentTokenAssetId } from '../../../../../../shared/lib/transaction/pay-token';
 import { usePayTokenAccountBalance } from '../../pay/usePayTokenAccountBalance';
 import { useIsFundingAccountBalanceSettling } from '../../pay/useIsFundingAccountBalanceSettling';
@@ -64,11 +64,8 @@ export function useInsufficientPayTokenBalanceAlert({
   const paymentOverride = useSelector((state: TransactionPayState) =>
     selectPaymentOverrideByTransactionId(state, transactionId),
   );
-  const isMoneyPaymentOverride = isMoneyAccountFunding({
-    paymentOverride,
-    payToken,
-    transactionMeta: currentConfirmation,
-  });
+  const isMoneyPaymentOverride =
+    paymentOverride === PaymentOverride.MoneyAccount;
   const isMoneyAccountDeposit =
     getMoneyAccountFlow(currentConfirmation) === MoneyAccountFlow.Deposit;
   const { withdrawableFiatRaw } = useMoneyAccountWithdrawableFiat(

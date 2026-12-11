@@ -117,12 +117,7 @@ export const PayWithModal = ({ isOpen, onClose }: PayWithModalProps) => {
       }
 
       if (isSolanaPaySource(token)) {
-        // A Money Account deposit paid from Solana keeps the Money Account
-        // override for its vault second leg, which setPayToken sets, so only
-        // other flows clear the override.
-        if (!isMoneyAccountDeposit) {
-          clearOverride();
-        }
+        clearOverride();
         await setPayToken({ assetId: token.assetId });
         handleClose();
         return;
@@ -187,7 +182,6 @@ export const PayWithModal = ({ isOpen, onClose }: PayWithModalProps) => {
       currentConfirmation,
       dispatch,
       handleClose,
-      isMoneyAccountDeposit,
       isPostQuoteWithdraw,
       onMusdPaymentTokenChange,
       payToken,

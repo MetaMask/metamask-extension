@@ -159,6 +159,7 @@
     "setTransactionPayAccountOverride",
     "setTransactionPayAtomic",
     "setTransactionPayIsMaxAmount",
+    "setTransactionPayNonEvmSource",
     "setTransactionPayPaymentOverride",
     "setTransactionPayPostQuote",
     "startRampsLifecycle",

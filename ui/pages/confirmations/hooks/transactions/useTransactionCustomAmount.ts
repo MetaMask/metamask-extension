@@ -13,6 +13,7 @@ import {
   TransactionType,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
+import { PaymentOverride } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/utils';
 import {
   setTransactionPayAtomic,
@@ -45,7 +46,6 @@ import {
 import {
   getPaymentTokenKey,
   getTokenAddress,
-  isMoneyAccountFunding,
 } from '../../utils/transaction-pay';
 import { decodePaymentTokenAssetId } from '../../../../../shared/lib/transaction/pay-token';
 import {
@@ -981,12 +981,8 @@ function usePayTokenBalanceUsd(balanceUsdOverride?: number) {
   const paymentOverride = useSelector((state: TransactionPayState) =>
     selectPaymentOverrideByTransactionId(state, transactionId),
   );
-  const { payToken } = useTransactionPayToken();
-  const isMoneyPaymentOverride = isMoneyAccountFunding({
-    paymentOverride,
-    payToken,
-    transactionMeta,
-  });
+  const isMoneyPaymentOverride =
+    paymentOverride === PaymentOverride.MoneyAccount;
   const { withdrawableFiatRaw } = useMoneyAccountWithdrawableFiat(
     isMoneyPaymentOverride,
   );

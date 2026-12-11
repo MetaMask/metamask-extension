@@ -513,7 +513,76 @@ describe('TransactionPayControllerInit', () => {
     });
   });
 
+  describe('api.setTransactionPayNonEvmSource', () => {
+    function initApi() {
+      const { api, messengerClient } =
+        TransactionPayControllerInit(getInitRequestMock());
+      if (!api) {
+        throw new Error('Expected init result to expose an api');
+      }
+      const setTransactionConfigMock = jest.mocked(
+        messengerClient.setTransactionConfig,
+      );
+      return { api, setTransactionConfigMock };
+    }
+
+    function applyUpdater(
+      setTransactionConfigMock: jest.Mock,
+      config: { atomic?: boolean; isMaxAmount?: boolean },
+    ) {
+      setTransactionConfigMock.mock.calls[0][1](config);
+      return config;
+    }
+
+    it('makes the deposit non-atomic for a non-EVM source without a payment override', () => {
+      const { api, setTransactionConfigMock } = initApi();
+
+      api.setTransactionPayNonEvmSource('tx-1', true);
+
+      expect(applyUpdater(setTransactionConfigMock, {})).toEqual({
+        atomic: false,
+      });
+    });
+
+    it('restores the atomic hint when switching back to an EVM token', () => {
+      const { api, setTransactionConfigMock } = initApi();
+
+      api.setTransactionPayNonEvmSource('tx-1', false);
+
+      expect(applyUpdater(setTransactionConfigMock, { atomic: false })).toEqual(
+        { atomic: undefined },
+      );
+    });
+
+    it('keeps the hint of an armed max when switching back to an EVM token', () => {
+      const { api, setTransactionConfigMock } = initApi();
+
+      api.setTransactionPayNonEvmSource('tx-1', false);
+
+      expect(
+        applyUpdater(setTransactionConfigMock, {
+          atomic: false,
+          isMaxAmount: true,
+        }),
+      ).toEqual({ atomic: false, isMaxAmount: true });
+    });
+  });
+
   describe('api.setTransactionPayPaymentOverride', () => {
+    function initApiWithClient(transactions: TransactionMeta[] = []) {
+      const { api, messengerClient } = TransactionPayControllerInit(
+        getInitRequestMock(transactions),
+      );
+      if (!api) {
+        throw new Error('Expected init result to expose an api');
+      }
+      setControllerStateMock(messengerClient);
+      const setTransactionConfigMock = jest.mocked(
+        messengerClient.setTransactionConfig,
+      );
+      return { api, messengerClient, setTransactionConfigMock };
+    }
+
     function initApi(transactions: TransactionMeta[] = []) {
       const { api, messengerClient } = TransactionPayControllerInit(
         getInitRequestMock(transactions),
@@ -606,6 +675,37 @@ describe('TransactionPayControllerInit', () => {
         refundTo: undefined,
         atomic: false,
         isMaxAmount: true,
+      });
+    });
+
+    it('keeps a money-account deposit paid with a Solana token non-atomic when clearing the override', () => {
+      const { api, messengerClient, setTransactionConfigMock } =
+        initApiWithClient([
+          {
+            id: 'tx-deposit',
+            type: TransactionType.moneyAccountDeposit,
+          } as TransactionMeta,
+        ]);
+      setControllerStateMock(messengerClient, {
+        'tx-deposit': { paymentToken: { assetId: SOL_ASSET_ID_MOCK } },
+      });
+
+      api.setTransactionPayPaymentOverride('tx-deposit', {
+        paymentOverride: undefined,
+      });
+
+      const updater = setTransactionConfigMock.mock.calls[0][1];
+      const config: {
+        paymentOverride?: string;
+        refundTo?: string;
+        atomic?: boolean;
+      } = { atomic: false };
+      updater(config as never);
+
+      expect(config).toEqual({
+        paymentOverride: undefined,
+        refundTo: undefined,
+        atomic: false,
       });
     });
 
