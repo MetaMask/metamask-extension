@@ -887,19 +887,8 @@
   "swapDecentralizedExchange": {
     "message": "Sito di scambio decentralizzato"
   },
-  "swapEditLimit": {
-    "message": "Modifica limite"
-  },
-  "swapEnableDescription": {
-    "message": "Questo è richiesto e darà a MetaMask il permesso di scambiare $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Errore recuperando le quotazioni"
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Troviamo i migliori prezzi dalle sorgenti di liquidità migliori, sempre. Una tassa del $1% è automaticamente aggiunta ad ogni quotazione, ciò serve a supportare lo sviluppo in modo da rendere MetaMask sempre migliore.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Nessuna quotazione disponibile"
@@ -924,9 +913,6 @@
   },
   "terms": {
     "message": "Termini di Uso"
-  },
-  "termsOfService": {
-    "message": "Termini di Servizio"
   },
   "to": {
     "message": "A"

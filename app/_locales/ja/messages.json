@@ -2026,10 +2026,6 @@
     "message": "アセット",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "スワップ",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "ブロックエクスプローラーURL"
   },
@@ -3819,10 +3815,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "対応ネットワーク上で、より高速なトランザクション、お得なネットワーク手数料、強化されたセキュリティをご利用いただけます。"
-  },
-  "enableToken": {
-    "message": "$1を有効にする",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "有効にしました"
@@ -11861,45 +11853,14 @@
   "swapDirectContract": {
     "message": "ダイレクトコントラクト"
   },
-  "swapEditLimit": {
-    "message": "限度額を編集"
-  },
-  "swapEnableDescription": {
-    "message": "これは必須であり、MetaMaskに$1をスワップする許可を付与します。",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "これはスワップ用に$1",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "見積もり取得エラー"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMaskはネットワーク手数料から収益を得ません。これらの手数料は見積もりであり、ネットワークの混雑状況やトランザクションの複雑さによって変わる可能性があります。詳細は$1をご覧ください。",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "こちら",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "MetaMaskが負担"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "このネットワーク手数料はMetaMaskが負担するため、アカウントに$1がなくても取引できます。"
-  },
-  "swapIncludesMMFee": {
-    "message": "$1%のMetaMask手数料が含まれています.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "このクォートには、$1%の手数料が自動的に含まれています。この手数料は、MetaMaskの流動性プロバイダーの情報集積ソフトウェアの使用ライセンスの代金として支払うものです。",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 の見積もり.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "見積もりを取得できません"
@@ -12004,9 +11965,6 @@
   },
   "terms": {
     "message": "利用規約"
-  },
-  "termsOfService": {
-    "message": "サービス規約"
   },
   "termsOfUseAgree": {
     "message": "同意"
@@ -12156,9 +12114,6 @@
   },
   "transactionDataFunction": {
     "message": "関数"
-  },
-  "transactionDetailGasHeading": {
-    "message": "推定ネットワーク手数料"
   },
   "transactionError": {
     "message": "トランザクションエラー。コントラクトコードで例外がスローされました。"
@@ -12519,10 +12474,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "ブロックエクスプローラーで表示"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "$1を$2で表示",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "$1をEtherscanで表示",
