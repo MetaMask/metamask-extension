@@ -10,12 +10,7 @@ import {
 } from '../../../../helpers/constants/design-system';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 
-export const ShowMore = ({
-  children,
-  className = '',
-  buttonBackground,
-  ...props
-}) => {
+export const ShowMore = ({ children, className = '', ...props }) => {
   const t = useI18nContext();
   const { contentRef, isOverflowing } = useIsOverflowing();
   const [isOpen, setIsOpen] = useState(false);
@@ -66,6 +61,5 @@ export const ShowMore = ({
 
 ShowMore.propTypes = {
   children: PropTypes.node,
-  buttonBackground: PropTypes.string,
   className: PropTypes.string,
 };
