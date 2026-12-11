@@ -102,13 +102,30 @@ describe('reloadOnMissingBuildFile', () => {
       expect(requestSafeReload).not.toHaveBeenCalled();
     });
 
-    it('clears the record of a previous reload attempt', async () => {
+    it('clears the record of a previous reload attempt for the same file', async () => {
+      mockStorageGet.mockResolvedValue({
+        [BUILD_PROBE_RELOAD_KEY]: MISSING_FILE,
+      });
+
       await reloadOnMissingBuildFile(PROBE_URL, jest.fn());
 
       expect(mockStorageRemove).toHaveBeenCalledWith(BUILD_PROBE_RELOAD_KEY);
     });
 
+    it('keeps the record of a previous reload attempt for a different file', async () => {
+      mockStorageGet.mockResolvedValue({
+        [BUILD_PROBE_RELOAD_KEY]: '/other-file.json',
+      });
+
+      await reloadOnMissingBuildFile(PROBE_URL, jest.fn());
+
+      expect(mockStorageRemove).not.toHaveBeenCalled();
+    });
+
     it('lets startup continue when clearing the record fails', async () => {
+      mockStorageGet.mockResolvedValue({
+        [BUILD_PROBE_RELOAD_KEY]: MISSING_FILE,
+      });
       mockStorageRemove.mockRejectedValue(new Error('storage unavailable'));
 
       const result = await reloadOnMissingBuildFile(PROBE_URL, jest.fn());

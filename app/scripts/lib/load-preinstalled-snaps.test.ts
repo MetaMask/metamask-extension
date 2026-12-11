@@ -1,9 +1,16 @@
 import {
   loadPreinstalledSnaps,
+  loadPreinstalledSnapsOrReload,
   PreinstalledSnapLoadError,
 } from './load-preinstalled-snaps';
 
 const mockFetchWithTimeout = jest.fn();
+const mockReloadOnMissingBuildFile = jest.fn();
+
+jest.mock('./reload-on-missing-build-file', () => ({
+  reloadOnMissingBuildFile: (...args: unknown[]) =>
+    mockReloadOnMissingBuildFile(...args),
+}));
 
 jest.mock('../../../shared/lib/fetch-with-timeout', () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention -- Jest ESM interop
@@ -69,6 +76,7 @@ describe('loadPreinstalledSnaps', () => {
     globalThis.Response = originalResponse;
     globalThis.DecompressionStream = originalDecompressionStream;
     mockFetchWithTimeout.mockReset();
+    mockReloadOnMissingBuildFile.mockReset();
   });
 
   it('fetches every preinstalled snap url', async () => {
@@ -103,5 +111,51 @@ describe('loadPreinstalledSnaps', () => {
     expect(error).toBeInstanceOf(PreinstalledSnapLoadError);
     expect(error.url.href).toBe('https://example.test/plain.json');
     expect(error.cause).toBe(cause);
+  });
+
+  describe('loadPreinstalledSnapsOrReload', () => {
+    it('returns the snaps without reloading when every bundle loads', async () => {
+      const requestSafeReload = jest.fn();
+
+      const snaps = await loadPreinstalledSnapsOrReload(requestSafeReload);
+
+      expect(snaps).toHaveLength(2);
+      expect(mockReloadOnMissingBuildFile).not.toHaveBeenCalled();
+    });
+
+    it('runs the guarded reload for the failing url and rethrows', async () => {
+      const requestSafeReload = jest.fn();
+      mockFetchWithTimeout.mockRejectedValue(new TypeError('Failed to fetch'));
+
+      await expect(
+        loadPreinstalledSnapsOrReload(requestSafeReload),
+      ).rejects.toBeInstanceOf(PreinstalledSnapLoadError);
+
+      expect(mockReloadOnMissingBuildFile).toHaveBeenCalledTimes(1);
+      const [url, reload] = mockReloadOnMissingBuildFile.mock.calls[0];
+      expect(url.href).toMatch(/^https:\/\/example\.test\//u);
+      expect(reload).toBe(requestSafeReload);
+    });
+
+    it('does not reload for errors that are not fetch failures', async () => {
+      mockFetchWithTimeout.mockImplementation(
+        async (requestInfo: RequestInfo) => {
+          if (String(requestInfo).endsWith('.json.gz')) {
+            return { body: { pipeThrough } };
+          }
+          return {
+            json: async () => {
+              throw new SyntaxError('Unexpected token');
+            },
+          };
+        },
+      );
+
+      await expect(
+        loadPreinstalledSnapsOrReload(jest.fn()),
+      ).rejects.toBeInstanceOf(SyntaxError);
+
+      expect(mockReloadOnMissingBuildFile).not.toHaveBeenCalled();
+    });
   });
 });

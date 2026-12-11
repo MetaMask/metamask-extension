@@ -107,10 +107,7 @@ import {
 } from './lib/phishing';
 import { setupLedgerModeOffscreenBridge } from './lib/offscreen-bridge/ledger-mode-offscreen-bridge';
 import { CriticalErrorHandler } from './lib/critical-error/critical-error-recovery';
-import {
-  loadPreinstalledSnaps,
-  PreinstalledSnapLoadError,
-} from './lib/load-preinstalled-snaps';
+import { loadPreinstalledSnapsOrReload } from './lib/load-preinstalled-snaps';
 import {
   handleOnInstalled,
   onUpdateAvailable,
@@ -691,17 +688,8 @@ async function initialize(backup: Backup | null) {
     await browser.storage.session.set({ isFirstMetaMaskControllerSetup });
   }
 
-  const preinstalledSnaps = await loadPreinstalledSnaps().catch(
-    async (error) => {
-      if (error instanceof PreinstalledSnapLoadError) {
-        // A bundled file that cannot be read means the installed build is
-        // inconsistent (e.g. a stale service worker after an update). Reload
-        // once, guarded against loops, instead of staying uninitialized.
-        await reloadOnMissingBuildFile(error.url, requestSafeReload);
-      }
-      throw error;
-    },
-  );
+  const preinstalledSnaps =
+    await loadPreinstalledSnapsOrReload(requestSafeReload);
   const cronjobControllerStorageManager = new CronjobControllerStorageManager();
   await cronjobControllerStorageManager.init();
 

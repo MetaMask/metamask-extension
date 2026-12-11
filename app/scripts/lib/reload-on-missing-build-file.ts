@@ -21,9 +21,20 @@ export const BUILD_PROBE_TIMEOUT_MS = 5 * SECOND;
 /**
  * Removes the record of a previous reload attempt. This is best effort, as a
  * failure only means a later attempt might be skipped.
+ *
+ * @param onlyForFile - When set, the record is only removed if it refers to
+ * this file. Several files are probed with the same record, and a successful
+ * read of one must not erase the guard of another that is still missing, or
+ * that file would be reloaded for forever.
  */
-async function clearReloadAttempt(): Promise<void> {
+async function clearReloadAttempt(onlyForFile?: string): Promise<void> {
   try {
+    if (onlyForFile !== undefined) {
+      const stored = await browser.storage.local.get(BUILD_PROBE_RELOAD_KEY);
+      if (stored[BUILD_PROBE_RELOAD_KEY] !== onlyForFile) {
+        return;
+      }
+    }
     await browser.storage.local.remove(BUILD_PROBE_RELOAD_KEY);
   } catch (error) {
     log.warn('Failed to clear the build probe reload attempt', error);
@@ -37,7 +48,8 @@ async function clearReloadAttempt(): Promise<void> {
  *
  * To avoid reload loops, a reload is attempted at most once per missing file.
  * The attempt is recorded in `storage.local` before reloading, and cleared as
- * soon as the file can be read, or if the reload request fails. If storage is
+ * soon as that same file can be read, or if the reload request fails. A
+ * successful read of a different file leaves the record untouched. If storage is
  * unavailable, or if reading the file times out, no reload is requested.
  *
  * @param probeUrl - The URL of the build-specific probe file to read.
@@ -62,7 +74,7 @@ export async function reloadOnMissingBuildFile(
   }
 
   if (response?.ok) {
-    await clearReloadAttempt();
+    await clearReloadAttempt(probeUrl.pathname);
     return false;
   }
 

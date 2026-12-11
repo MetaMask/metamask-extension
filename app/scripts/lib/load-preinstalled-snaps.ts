@@ -1,6 +1,7 @@
 import type { PreinstalledSnap } from '@metamask/snaps-controllers';
 import getFetchWithTimeout from '../../../shared/lib/fetch-with-timeout';
 import { PREINSTALLED_SNAPS_URLS } from '../constants/snaps';
+import { reloadOnMissingBuildFile } from './reload-on-missing-build-file';
 
 /**
  * Thrown when a preinstalled Snap bundle cannot be fetched. Carries the URL of
@@ -47,4 +48,28 @@ export async function loadPreinstalledSnaps(): Promise<PreinstalledSnap[]> {
   });
 
   return Promise.all(promises) as Promise<PreinstalledSnap[]>;
+}
+
+/**
+ * Loads the preinstalled snaps, and when a bundle cannot be read, reloads the
+ * extension once (guarded against reload loops) before rethrowing. A bundled
+ * file that cannot be read means the installed build is inconsistent, e.g. a
+ * stale service worker after an update, so staying uninitialized is worse than
+ * reloading.
+ *
+ * @param requestSafeReload - Reloads the extension after flushing pending
+ * persistence operations.
+ * @returns The loaded preinstalled snaps.
+ */
+export async function loadPreinstalledSnapsOrReload(
+  requestSafeReload: () => Promise<void>,
+): Promise<PreinstalledSnap[]> {
+  try {
+    return await loadPreinstalledSnaps();
+  } catch (error) {
+    if (error instanceof PreinstalledSnapLoadError) {
+      await reloadOnMissingBuildFile(error.url, requestSafeReload);
+    }
+    throw error;
+  }
 }
