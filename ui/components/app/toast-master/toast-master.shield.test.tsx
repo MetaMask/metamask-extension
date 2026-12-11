@@ -75,6 +75,15 @@ const pausedCryptoAllowanceShieldSubscription = {
   interval: RECURRING_INTERVALS.month,
 } as unknown as Subscription;
 
+const pausedCryptoWithoutDetailsShieldSubscription = {
+  status: SUBSCRIPTION_STATUSES.paused,
+  products: [{ name: PRODUCT_TYPES.SHIELD }],
+  paymentMethod: {
+    type: PAYMENT_TYPES.byCrypto,
+  },
+  interval: RECURRING_INTERVALS.month,
+} as unknown as Subscription;
+
 describe('ToastMaster Shield paused toast', () => {
   const previousShieldEnabled = process.env.METAMASK_SHIELD_ENABLED;
   let consoleWarnSpy: jest.SpyInstance;
@@ -213,6 +222,43 @@ describe('ToastMaster Shield paused toast', () => {
       expect.objectContaining({
         paymentType: PAYMENT_TYPES.byCrypto,
         type: ShieldErrorStateClickedTypeEnum.AddFunds,
+      }),
+    );
+  });
+
+  it('shows the unexpected error toast for a crypto payment method without crypto details', () => {
+    jest.mocked(useUserSubscriptions).mockReturnValue({
+      subscriptions: [pausedCryptoWithoutDetailsShieldSubscription],
+    } as unknown as ReturnType<typeof useUserSubscriptions>);
+    jest
+      .mocked(useUserSubscriptionByProduct)
+      .mockReturnValue(pausedCryptoWithoutDetailsShieldSubscription);
+
+    const { getByRole } = renderWithProvider(
+      <ToastMaster />,
+      configureStore({
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          isUnlocked: true,
+          shieldPausedToastLastClickedOrClosed: null,
+        },
+      }),
+      '/',
+    );
+
+    fireEvent.click(
+      getByRole('button', {
+        name: messages.shieldPaymentPausedActionUnexpectedError.message,
+      }),
+    );
+
+    expect(mockCaptureShieldErrorStateClickedEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        paymentType: PAYMENT_TYPES.byCrypto,
+        cryptoPaymentChain: undefined,
+        cryptoPaymentCurrency: undefined,
+        type: ShieldErrorStateClickedTypeEnum.UpdateCard,
       }),
     );
   });
