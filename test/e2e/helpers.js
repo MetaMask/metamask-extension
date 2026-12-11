@@ -352,8 +352,7 @@ async function withFixtures(options, testSuite) {
       }
       const contractsNormalized = normalizeSmartContracts(smartContract);
 
-      const hardfork =
-        localNodeOptsNormalized[0].options.hardfork || 'amsterdam';
+      const hardfork = localNodes[0].getHardfork();
       for (const contract of contractsNormalized) {
         await seeder.deploySmartContract(
           contract.name,
