@@ -1,5 +1,6 @@
 import {
   applySentryRemoteRates,
+  getErrorSampleRate,
   getPersistenceWriteTelemetrySampleRate,
   getRemoteTransactionSampleRates,
   getRemoteWrapperSampleRate,
@@ -32,7 +33,9 @@ function mockPersistedState(sentryFlag: unknown) {
 }
 
 function mockClient() {
-  const options: { tracesSampleRate?: number } = { tracesSampleRate: 0.0075 };
+  const options: { tracesSampleRate?: number; sampleRate?: number } = {
+    tracesSampleRate: 0.0075,
+  };
   return { getOptions: () => options, options };
 }
 
@@ -40,6 +43,7 @@ const EMPTY_APPLIED_RATES = {
   tracesSampleRate: undefined,
   wrapperSampleRate: undefined,
   transactionSampleRates: undefined,
+  errorSampleRate: undefined,
   persistenceWriteSampleRate: undefined,
 };
 
@@ -65,6 +69,7 @@ describe('applySentryRemoteRates', () => {
       tracesSampleRate: 0.02,
       wrapperSampleRate: 0.5,
       transactionSampleRates: undefined,
+      errorSampleRate: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.02);
@@ -101,6 +106,7 @@ describe('applySentryRemoteRates', () => {
         tracesSampleRate: undefined,
         wrapperSampleRate: undefined,
         transactionSampleRates: undefined,
+        errorSampleRate: undefined,
         persistenceWriteSampleRate: undefined,
       });
       expect(client.options.tracesSampleRate).toBe(0.0075);
@@ -128,6 +134,7 @@ describe('applySentryRemoteRates', () => {
       tracesSampleRate: undefined,
       wrapperSampleRate: undefined,
       transactionSampleRates: undefined,
+      errorSampleRate: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.0075);
@@ -161,6 +168,7 @@ describe('applySentryRemoteRates', () => {
       tracesSampleRate: 0.03,
       wrapperSampleRate: undefined,
       transactionSampleRates: undefined,
+      errorSampleRate: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.03);
@@ -183,6 +191,7 @@ describe('applySentryRemoteRates', () => {
       tracesSampleRate: 0.04,
       wrapperSampleRate: undefined,
       transactionSampleRates: undefined,
+      errorSampleRate: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.04);
@@ -413,4 +422,68 @@ describe('applySentryRemoteRates', () => {
       expect(shouldSampleWrappers(UNSAMPLED_TRACE_ID)).toBe(false);
     });
   });
+});
+
+describe('error sample rate', () => {
+  beforeEach(() => {
+    globalThis.stateHooks = {} as typeof globalThis.stateHooks;
+  });
+
+  afterEach(() => {
+    resetSentryRemoteRates();
+    mockedGetManifestFlags.mockReturnValue({});
+    // @ts-expect-error test cleanup of the global hook
+    delete globalThis.stateHooks;
+  });
+
+  it('defaults to 1', async () => {
+    mockPersistedState({ tracesSampleRate: 0.02 });
+    const client = mockClient();
+
+    await applySentryRemoteRates(client);
+
+    expect(getErrorSampleRate()).toBe(1);
+  });
+
+  it('reads errorSampleRate without setting the client sampleRate', async () => {
+    mockPersistedState({ errorSampleRate: 0.1 });
+    const client = mockClient();
+
+    await applySentryRemoteRates(client);
+
+    expect(client.options.sampleRate).toBeUndefined();
+    expect(getErrorSampleRate()).toBe(0.1);
+  });
+
+  it('accepts 0', async () => {
+    mockPersistedState({ errorSampleRate: 0 });
+    const client = mockClient();
+
+    await applySentryRemoteRates(client);
+
+    expect(getErrorSampleRate()).toBe(0);
+  });
+
+  it('reads errorSampleRate from manifest overrides over the persisted flag', async () => {
+    mockPersistedState({ errorSampleRate: 0.5 });
+    mockedGetManifestFlags.mockReturnValue({
+      remoteFeatureFlags: { sentry: { errorSampleRate: 0.25 } },
+    });
+    const client = mockClient();
+
+    await applySentryRemoteRates(client);
+
+    expect(getErrorSampleRate()).toBe(0.25);
+  });
+
+  for (const value of [1.5, -1, '0.5', Number.NaN]) {
+    it(`ignores the invalid value ${String(value)}`, async () => {
+      mockPersistedState({ errorSampleRate: value });
+      const client = mockClient();
+
+      await applySentryRemoteRates(client);
+
+      expect(getErrorSampleRate()).toBe(1);
+    });
+  }
 });
