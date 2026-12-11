@@ -383,23 +383,6 @@ ${Object.entries(env)
     assert(progressPlugin, 'Progress plugin should present');
   });
 
-  it('describes an MV2 development build with LavaMoat enabled', async () => {
-    mockOptionalRcFiles();
-    const config = await getWebpackConfig([
-      '--browser',
-      'firefox',
-      '--manifestVersion',
-      '2',
-      '--lavamoat',
-    ]);
-
-    const manifestPlugin = config.plugins?.find(
-      (plugin) => plugin instanceof ManifestPlugin,
-    );
-    assert(manifestPlugin?.options.description);
-    assert.match(manifestPlugin.options.description, /\(MV2, LavaMoat on\)$/u);
-  });
-
   it('includes existing optional rc files in cache dependencies', async () => {
     mockOptionalRcFiles({ metamaskrc: true });
 
@@ -522,15 +505,22 @@ ${Object.entries(env)
     });
   }
 
-  it('loads the self-injection plugin for Firefox MV2', async () => {
+  it('configures the Firefox MV2 development build', async () => {
     mockOptionalRcFiles();
     const config = await getWebpackConfig([
       '--browser',
       'firefox',
       '--manifestVersion',
       '2',
+      '--lavamoat',
     ]);
+
     assert(getPluginNames(config).includes('SelfInjectPlugin'));
+    const manifestPlugin = config.plugins?.find(
+      (plugin) => plugin instanceof ManifestPlugin,
+    );
+    assert(manifestPlugin?.options.description);
+    assert.match(manifestPlugin.options.description, /\(MV2, LavaMoat on\)$/u);
   });
 
   it('loads the React Compiler reporting plugin when verbose output is enabled', async () => {

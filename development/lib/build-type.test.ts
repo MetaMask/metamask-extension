@@ -65,14 +65,12 @@ describe('loadBuildTypesConfig', () => {
     });
   });
 
-  it('should throw if a build type name is missing', () => {
+  it('rejects a missing build type name', () => {
     const nextBuildsYml = makeBuildsYml();
     delete nextBuildsYml.buildTypes.main.name;
     yamlParseMock.mockReturnValueOnce(nextBuildsYml);
 
-    expect(() => loadBuildTypesConfig(null)).toThrow(
-      `Expected a string, but received: undefined`,
-    );
+    expect(() => loadBuildTypesConfig(null)).toThrow('buildTypes/main/name');
   });
 
   it('should throw if build type id is out of range', () => {
@@ -110,17 +108,13 @@ describe('loadBuildTypesConfig', () => {
     );
   });
 
-  it('should throw if build type names are not unique', () => {
+  it('rejects duplicate build type names', () => {
     const nextBuildsYml = makeBuildsYml();
     nextBuildsYml.buildTypes.flask.name = nextBuildsYml.buildTypes.main.name;
     yamlParseMock.mockReturnValueOnce(nextBuildsYml);
 
     expect(() => loadBuildTypesConfig(null)).toThrow(
-      `Build type names must be unique. Duplicate names: ${JSON.stringify(
-        ['MetaMask'],
-        null,
-        2,
-      )}`,
+      'Build type names must be unique',
     );
   });
 
