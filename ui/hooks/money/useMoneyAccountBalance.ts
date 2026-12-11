@@ -62,17 +62,20 @@ export type UseMoneyAccountBalanceResult = {
 export type UseMoneyAccountBalanceOptions = {
   enabled?: boolean;
   refetchInterval?: number;
+  includeApy?: boolean;
 };
 
 /**
  * @param options - Query controls.
  * @param options.enabled - Whether to fetch at all. Defaults to true.
  * @param options.refetchInterval - Balance poll interval in ms.
+ * @param options.includeApy - Whether to subscribe to `useMoneyVaultApy`. Defaults to true.
  * @returns The balance, the APY, and their loading/error/degraded state.
  */
 export function useMoneyAccountBalance({
   enabled = true,
   refetchInterval = DEFAULT_REFETCH_INTERVAL,
+  includeApy = true,
 }: UseMoneyAccountBalanceOptions = {}): UseMoneyAccountBalanceResult {
   const dispatch = useDispatch();
   const { primaryMoneyAccount } = useMoneyAccountInfo();
@@ -95,7 +98,7 @@ export function useMoneyAccountBalance({
   });
 
   const { isApyLoading, apyDecimal, apyPercent, apyPercentFormatted } =
-    useMoneyVaultApy({ enabled: enabled && hasAddress });
+    useMoneyVaultApy({ enabled: enabled && includeApy && hasAddress });
 
   /**
    * True while the balance query is loading with no cached data (even if stale).
