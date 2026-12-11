@@ -13,9 +13,16 @@ defaults:
   run:
     shell: bash
 
+env:
+  REPO: ${{ github.repository }}
+  RUN_ID: ${{ github.event.workflow_run.id }}
+  ARTIFACT_NAME: release-pr-update-${{ github.event.workflow_run.run_attempt }}.json
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+  HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+
 jobs:
-  write:
-    name: Write generated files to the PR branch
+  preflight:
+    name: Check release PR update eligibility
     # Workflow names aren't unique, so check the actual file. We only write
     # to branches in this repo, not forks.
     if: >-
@@ -27,24 +34,17 @@ jobs:
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # The token exchange service must check that this workflow is running
-    # from the default branch in this environment before issuing a write token.
-    environment: release-pr-update
     permissions:
       actions: read
       contents: read
       pull-requests: read
-      id-token: write
-    env:
-      REPO: ${{ github.repository }}
-      RUN_ID: ${{ github.event.workflow_run.id }}
-      ARTIFACT_NAME: release-pr-update-${{ github.event.workflow_run.run_attempt }}.json
-      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-      HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+    outputs:
+      eligible: ${{ steps.source.outputs.eligible }}
     steps:
       # GitHub doesn't always tell us which PR started the run. Find the open
       # PR using the source branch and commit SHA.
-      - name: Validate source run and PR destination
+      - &validate-source
+        name: Validate source run and PR destination
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,6 +66,7 @@ jobs:
           git check-ref-format "refs/heads/$HEAD_REF"
           prs=$(gh api --paginate --slurp --method GET "repos/$REPO/pulls" \
             --field state=open --field "head=$OWNER:$HEAD_REF" --field per_page=100)
+          # Skip multiple matching release PRs: these fields don't identify which one started the run.
           if ! jq --exit-status --argjson repo "$REPOSITORY_ID" --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" '
             [ .[][] | select(
               .state == "open" and .head.repo.id == $repo and .base.repo.id == $repo and
@@ -83,6 +84,23 @@ jobs:
             exit 0
           fi
           echo 'eligible=true' >> "$GITHUB_OUTPUT"
+
+  write:
+    name: Write generated files to the PR branch
+    needs: preflight
+    if: ${{ needs.preflight.outputs.eligible == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The token exchange service must check that this workflow is running
+    # from the default branch in this environment before issuing a write token.
+    environment: release-pr-update
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - *validate-source
 
       - name: Download generated file updates
         if: ${{ steps.source.outputs.eligible == 'true' }}

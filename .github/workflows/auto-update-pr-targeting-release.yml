@@ -13,8 +13,9 @@ permissions:
 jobs:
   auto-update:
     name: Auto-update
-    # Skip this job when the bot pushes generated files to the PR, so its
-    # commit doesn't start another update. Other bots can still trigger it.
+    # This generator and write-release-pr-updates.yml must see the same
+    # RELEASE_PR_UPDATE_BOT_LOGIN. Skip the writer bot's synchronize events
+    # to prevent a write-back loop.
     if: >-
       ${{
         github.event.pull_request.head.repo.id == github.event.repository.id &&
@@ -104,4 +105,4 @@ jobs:
           path: ${{ runner.temp }}/${{ env.ARTIFACT_NAME }}
           archive: false
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 31

@@ -60,6 +60,33 @@ describe('release PR update workflows', () => {
     expect(Object.keys(writer.on)).toStrictEqual(['workflow_run']);
   });
 
+  it('requests approval only after a read-only eligibility check', () => {
+    const { preflight, write } = writer.jobs;
+
+    expect(preflight).not.toHaveProperty('environment');
+    expect(preflight.permissions).toStrictEqual({
+      actions: 'read',
+      contents: 'read',
+      'pull-requests': 'read',
+    });
+    expect(preflight).toHaveProperty(
+      'outputs.eligible',
+      expect.stringMatching(
+        /^\$\{\{\s*steps\.source\.outputs\.eligible\s*\}\}$/u,
+      ),
+    );
+    expect(write).toMatchObject({
+      environment: 'release-pr-update',
+      if: expect.stringMatching(
+        /^\$\{\{\s*needs\.preflight\.outputs\.eligible\s*==\s*'true'\s*\}\}$/u,
+      ),
+      needs: 'preflight',
+    });
+    expect(write.steps[0]).toStrictEqual(
+      preflight.steps.find((step) => step.id === 'source'),
+    );
+  });
+
   it('passes generated updates as a single file without archive extraction', () => {
     const upload = generator.jobs['auto-update'].steps.find((step) =>
       step.uses?.startsWith('actions/upload-artifact@'),
