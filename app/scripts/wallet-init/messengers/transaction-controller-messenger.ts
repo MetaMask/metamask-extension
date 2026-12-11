@@ -2,11 +2,8 @@ import {
   AccountsControllerGetSelectedAccountAction,
   AccountsControllerGetStateAction,
 } from '@metamask/accounts-controller';
+import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { ApprovalControllerActions } from '@metamask/approval-controller';
-import {
-  AccountTrackerControllerGetStateAction,
-  CurrencyRateControllerActions,
-} from '@metamask/assets-controllers';
 import {
   BridgeStatusControllerActions,
   BridgeStatusControllerStateChangeEvent,
@@ -56,7 +53,7 @@ import {
   TransactionControllerUpdateTransactionAction,
 } from '@metamask/transaction-controller';
 import { TransactionPayControllerActions } from '@metamask/transaction-pay-controller';
-import { RootMessenger } from '../../lib/messenger';
+import type { RootMessenger } from '../../lib/messenger';
 import { AppStateControllerGetStateAction } from '../../controllers/app-state-controller';
 import { AppStateControllerSetDefaultHomeActiveTabNameAction } from '../../controllers/app-state-controller-method-action-types';
 import { ShieldSubscriptionServiceSubmitSubscriptionSponsorshipIntentAction } from '../../services/subscription/types';
@@ -73,13 +70,12 @@ export type TransactionControllerInitMessenger = ReturnType<
 export type TransactionControllerInitMessengerActions =
   | AccountsControllerGetSelectedAccountAction
   | AccountsControllerGetStateAction
-  | AccountTrackerControllerGetStateAction
   | ApprovalControllerActions
   | AppStateControllerGetStateAction
   | AppStateControllerSetDefaultHomeActiveTabNameAction
+  | AssetsContractControllerGetTokenStandardAndDetailsAction
   | AuthenticationController.AuthenticationControllerGetBearerTokenAction
   | BridgeStatusControllerActions
-  | CurrencyRateControllerActions
   | DelegationControllerSignDelegationAction
   | GasFeeControllerFetchGasFeeEstimatesAction
   | InstitutionalSnapControllerPublishHookAction
@@ -157,7 +153,6 @@ export function getTransactionControllerInitMessenger(
       'TransactionController:unapprovedTransactionAdded',
     ],
     actions: [
-      'AccountTrackerController:getState',
       'AccountsController:getState',
       'ApprovalController:acceptRequest',
       'ApprovalController:addRequest',
@@ -165,11 +160,10 @@ export function getTransactionControllerInitMessenger(
       'ApprovalController:startFlow',
       'ApprovalController:updateRequestState',
       'AppStateController:getState',
-      'AppStateController:setDefaultHomeActiveTabName',
+      'AssetsContractController:getTokenStandardAndDetails',
       'AuthenticationController:getBearerToken',
       'BridgeStatusController:getState',
       'BridgeStatusController:submitTx',
-      'CurrencyRateController:getState',
       'DelegationController:signDelegation',
       'InstitutionalSnapController:beforeCheckPendingTransactionHook',
       'InstitutionalSnapController:publishHook',

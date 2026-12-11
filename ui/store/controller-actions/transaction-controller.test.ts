@@ -1,5 +1,6 @@
 import { submitRequestToBackground } from '../background-connection';
 import {
+  getGasFeeTokens,
   isAtomicBatchSupported,
   updateAtomicBatchData,
   updateBatchTransactions,
@@ -48,9 +49,29 @@ describe('transaction controller actions', () => {
     await updateBatchTransactions(args);
 
     expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-      'updateBatchTransactions',
+      'TransactionController:updateBatchTransactions',
       [args],
     );
+  });
+
+  it('gets gas fee tokens through the transaction controller messenger action', async () => {
+    const request = {
+      chainId: '0x1',
+      data: '0x1234',
+      from: '0x0000000000000000000000000000000000000001',
+      to: '0x0000000000000000000000000000000000000002',
+      value: '0x0',
+    } as const;
+    const gasFeeTokens = [{ tokenAddress: request.to }];
+    mockSubmitRequestToBackground.mockResolvedValue(gasFeeTokens);
+
+    const result = await getGasFeeTokens(request);
+
+    expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+      'TransactionController:getGasFeeTokens',
+      [request],
+    );
+    expect(result).toStrictEqual(gasFeeTokens);
   });
 
   it('updates the selected gas fee token through the transaction controller messenger action', async () => {

@@ -190,6 +190,7 @@ import {
 import { getSelectedInternalAccount } from '../../shared/lib/selectors/accounts';
 import { HARDWARE_WALLET_ERROR_MODAL_NAME } from '../contexts/hardware-wallets/constants';
 import { UTM_PARAMETERS } from '../../shared/types/metametrics';
+import { getChainIdToNativeTokenImageUrlMap } from './config-registry/config-registry';
 import { EMPTY_ARRAY, EMPTY_OBJECT } from './shared';
 import {
   getUnapprovedTransactions,
@@ -320,14 +321,6 @@ export function getExternalServicesOnboardingToggleState(state) {
 
 export function getBackupAndSyncOnboardingToggleState(state) {
   return state.appState.backupAndSyncOnboardingToggleState;
-}
-
-export function getShowDeleteMetaMetricsDataModal(state) {
-  return state.appState.showDeleteMetaMetricsDataModal;
-}
-
-export function getShowDataDeletionErrorModal(state) {
-  return state.appState.showDataDeletionErrorModal;
 }
 
 export function getKeyringSnapRemovalResult(state) {
@@ -912,12 +905,14 @@ export const getTokensAcrossChainsByAccountAddressSelector = createSelector(
     (state, accountAddress) =>
       getNativeTokenCachedBalanceByChainIdSelector(state, accountAddress),
     (_state, accountAddress) => accountAddress,
+    getChainIdToNativeTokenImageUrlMap,
   ],
   (
     allTokens,
     networkConfigurationsByChainId,
     nativeTokenBalancesByChainId,
     selectedAddress,
+    nativeTokenImageUrls,
   ) => {
     const tokensByChain = {};
 
@@ -950,7 +945,8 @@ export const getTokensAcrossChainsByAccountAddressSelector = createSelector(
           balance: nativeBalance,
           chainId,
           isNative: true,
-          image: getNativeCurrencyForChain(chainId),
+          image:
+            nativeTokenImageUrls[chainId] ?? getNativeCurrencyForChain(chainId),
         });
       }
     });
@@ -1280,12 +1276,16 @@ export const getNetworkConfigurationIdByChainId = createResultEqualSelector(
 );
 
 /**
+ * Mirrors the NetworkController: RPC failover is on unless the
+ * `corePlatformRpcFailoverMode` flag is `disabled`. An absent or unrecognized
+ * value falls back to the controller default (`enabled`).
+ *
  * @type (state: RemoteFeatureFlagsState) => boolean
  */
 export const getIsRpcFailoverEnabled = createSelector(
   getRemoteFeatureFlags,
   (remoteFeatureFlags) =>
-    remoteFeatureFlags.walletFrameworkRpcFailoverEnabled ?? false,
+    remoteFeatureFlags.corePlatformRpcFailoverMode !== 'disabled',
 );
 
 /**
@@ -4109,13 +4109,13 @@ export function getDeferredDeepLink(state) {
 export const getDeferredDeepLinkParameters = createResultEqualSelector(
   getDeferredDeepLink,
   (deferredDeepLink) => {
-    if (!deferredDeepLink?.referringLink) {
+    if (!deferredDeepLink?.originalUrl) {
       return null;
     }
 
     const utmProperties = {};
     try {
-      const url = new URL(deferredDeepLink.referringLink);
+      const url = new URL(deferredDeepLink.originalUrl);
 
       for (const utmParam of UTM_PARAMETERS) {
         const value = url.searchParams.get(utmParam);

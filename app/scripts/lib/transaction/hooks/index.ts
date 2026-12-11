@@ -11,10 +11,10 @@ import {
 import {
   TransactionPayControllerMessenger,
   TransactionPayPublishHook,
+  TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
 import { Hex } from '@metamask/utils';
 
-import { AccountOverviewTabKey } from '../../../../../shared/constants/app-state';
 import { getEip7702SupportedChains } from '../../../../../shared/lib/eip7702-support-utils';
 import {
   getInternalEvmAddresses,
@@ -152,6 +152,19 @@ function publishHook({
       return payResult;
     }
 
+    // Fail closed until TransactionPayPublishHook enforces this in core.
+    const payData = messenger.call('TransactionPayController:getState')
+      ?.transactionData?.[transactionMeta.id];
+    const hasNoOpQuote = payData?.quotes?.some(
+      (quote) => quote.strategy === TransactionPayStrategy.None,
+    );
+
+    if (payData?.paymentToken && !hasNoOpQuote) {
+      throw new Error(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
+      );
+    }
+
     const { isExternalSign } = transactionMeta;
 
     const keyringSupports7702 = await accountSupports7702ForRelay(
@@ -164,8 +177,6 @@ function publishHook({
 
     const isSwapGasIncluded7702 = transactionMeta.isGasFeeIncluded;
 
-    let attemptedHook = false;
-
     if (
       keyringSupports7702 &&
       !isRevokeDelegation &&
@@ -174,7 +185,6 @@ function publishHook({
         !sendBundleSupport ||
         isExternalSign)
     ) {
-      attemptedHook = true;
       const hook = new Delegation7702PublishHook({
         messenger,
       }).getHook();
@@ -202,8 +212,6 @@ function publishHook({
       isSmartTransaction &&
       (sendBundleSupport || transactionMeta.selectedGasFeeToken === undefined)
     ) {
-      attemptedHook = true;
-
       const result = await submitSmartTransactionHook({
         transactionMeta,
         signedTransactionInHex: signedTx as Hex,
@@ -247,20 +255,6 @@ function publishHook({
           console.error('Failed to record sentinel_stx metrics fragment', e);
         }
         return result;
-      }
-    }
-
-    if (attemptedHook) {
-      try {
-        await messenger.call(
-          'AppStateController:setDefaultHomeActiveTabName',
-          AccountOverviewTabKey.Activity,
-        );
-      } catch (error) {
-        console.error(
-          'Failed to set default home active tab for fallback transaction',
-          error,
-        );
       }
     }
 

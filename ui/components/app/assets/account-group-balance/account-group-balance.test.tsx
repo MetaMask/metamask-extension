@@ -14,8 +14,9 @@ import {
 } from '../../../../selectors';
 import { getPreferences } from '../../../../../shared/lib/selectors/preferences';
 import {
+  getAccountGroupLiveTotalState,
   getMultichainNativeTokenBalance,
-  selectIsAssetsLoadingForSelectedAccountGroup,
+  selectAssetsHaveLoadedForSelectedAccountGroup,
   selectUnifiedBalanceBySelectedAccountGroup,
 } from '../../../../selectors/assets';
 import * as useMultichainSelectorHook from '../../../../hooks/useMultichainSelector';
@@ -51,7 +52,7 @@ describe('AccountGroupBalance', () => {
     anyEnabledNetworksAreAvailable?: boolean;
     showFiatInTestnets?: boolean;
     privacyMode?: boolean;
-    isAssetsLoading?: boolean;
+    assetsHaveLoaded?: boolean;
   };
 
   const arrange = ({
@@ -61,15 +62,22 @@ describe('AccountGroupBalance', () => {
     anyEnabledNetworksAreAvailable = true,
     showFiatInTestnets = false,
     privacyMode = false,
-    isAssetsLoading = false,
+    assetsHaveLoaded = true,
   }: ArrangeOptions = {}) => {
     jest
       .mocked(selectUnifiedBalanceBySelectedAccountGroup)
       .mockReturnValue(selectedGroupBalance);
 
     jest
-      .mocked(selectIsAssetsLoadingForSelectedAccountGroup)
-      .mockReturnValue(isAssetsLoading);
+      .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
+      .mockReturnValue(assetsHaveLoaded);
+
+    jest.mocked(getAccountGroupLiveTotalState).mockReturnValue({
+      assets: [],
+      polledTotal: selectedGroupBalance?.totalBalanceInUserCurrency,
+      currency: selectedGroupBalance?.userCurrency,
+      hasBalance: selectedGroupBalance !== null,
+    });
 
     jest
       .mocked(selectAnyEnabledNetworksAreAvailable)
@@ -125,9 +133,9 @@ describe('AccountGroupBalance', () => {
       mockStore,
     );
 
-  const actAssertSkeletonPresent = () => {
+  const actAssertLoadingPresent = () => {
     const { getByTestId } = renderComponent();
-    expect(getByTestId('account-group-balance-skeleton')).toBeInTheDocument();
+    expect(getByTestId('account-group-balance-loading')).toBeInTheDocument();
   };
 
   const actAssertBalanceContent = (props: {
@@ -148,9 +156,9 @@ describe('AccountGroupBalance', () => {
     jest.clearAllMocks();
   });
 
-  it('renders a skeleton when no selected group balance and no networks available', () => {
+  it('renders a loading placeholder when no selected group balance and no networks available', () => {
     arrange({ anyEnabledNetworksAreAvailable: false });
-    actAssertSkeletonPresent();
+    actAssertLoadingPresent();
   });
 
   it('renders formatted balance and currency when data available', () => {
@@ -245,9 +253,9 @@ describe('AccountGroupBalance', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders a skeleton instead of a zero balance while assets are first loading', () => {
+  it('renders a loading placeholder instead of a zero balance before assets finish loading', () => {
     arrange({
-      isAssetsLoading: true,
+      assetsHaveLoaded: false,
       selectedGroupBalance: {
         ...createMockBalance(),
         totalBalanceInUserCurrency: 0,
@@ -256,26 +264,54 @@ describe('AccountGroupBalance', () => {
 
     const { getByTestId } = renderComponent();
 
-    expect(getByTestId('account-group-balance-skeleton')).toBeInTheDocument();
+    expect(getByTestId('account-group-balance-loading')).toBeInTheDocument();
   });
 
-  it('renders a non-zero balance while assets are first loading', () => {
+  it('renders a non-zero balance before assets finish loading', () => {
     arrange({
-      isAssetsLoading: true,
+      assetsHaveLoaded: false,
       selectedGroupBalance: createMockBalance(),
     });
 
     const { getByText, queryByTestId } = renderComponent();
 
     expect(
-      queryByTestId('account-group-balance-skeleton'),
+      queryByTestId('account-group-balance-loading'),
     ).not.toBeInTheDocument();
     expect(getByText(/123\.45/u)).toBeInTheDocument();
   });
 
-  it('renders skeleton when no networks available and no balance', () => {
+  it('shows a shimmering placeholder that screen readers skip while loading', () => {
+    arrange({
+      assetsHaveLoaded: false,
+      selectedGroupBalance: {
+        ...createMockBalance(),
+        totalBalanceInUserCurrency: 0,
+      },
+    });
+
+    const { getByTestId, queryByTestId } = renderComponent();
+
+    const placeholder = getByTestId('account-group-balance-loading');
+    expect(placeholder).toHaveTextContent('$0.00');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(queryByTestId('account-value-and-suffix')).not.toBeInTheDocument();
+  });
+
+  it('shows a known balance without a roll or shimmer', () => {
+    arrange({ selectedGroupBalance: createMockBalance() });
+
+    const { getByTestId, queryByTestId } = renderComponent();
+
+    const balance = getByTestId('account-value-and-suffix');
+    expect(balance.textContent).toBe('$123.45');
+    expect(balance).not.toHaveAttribute('aria-hidden');
+    expect(queryByTestId('animated-slot-text-digit')).not.toBeInTheDocument();
+  });
+
+  it('renders loading placeholder when no networks available and no balance', () => {
     arrange({ anyEnabledNetworksAreAvailable: false });
-    actAssertSkeletonPresent();
+    actAssertLoadingPresent();
   });
 
   it('renders known zero non-EVM fiat balance when no networks are available', () => {

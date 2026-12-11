@@ -58,9 +58,7 @@ import { getNetworkConfigurationsByChainId } from '../../../shared/lib/selectors
 import {
   addNetwork,
   addCustomAsset,
-  addImportedTokens,
   hideAsset,
-  ignoreTokens as ignoreTokensAction,
   importCustomAssetsBatch,
   multichainAddAssets,
   multichainIgnoreAssets,
@@ -1009,17 +1007,6 @@ export const TokenManagementPage = () => {
       await Promise.allSettled(
         entries.map(async ([, entry]) => {
           if (entry.kind === 'evm') {
-            const { networkClientId } = getNetworkMeta(entry.hexChainId);
-            if (!networkClientId) {
-              return;
-            }
-            await dispatch(
-              ignoreTokensAction({
-                tokensToIgnore: [entry.address],
-                dontShowLoadingIndicator: true,
-                networkClientId,
-              }),
-            );
             if (entry.caipAssetId) {
               await dispatch(hideAsset(entry.caipAssetId));
             }
@@ -1032,7 +1019,7 @@ export const TokenManagementPage = () => {
         }),
       );
     };
-  }, [addCommittedHideKeys, dispatch, getNetworkMeta]);
+  }, [addCommittedHideKeys, dispatch]);
 
   useEffect(() => {
     return () => {
@@ -1240,26 +1227,9 @@ export const TokenManagementPage = () => {
           if (!evmAccount?.id) {
             return;
           }
-          await Promise.all([
-            dispatch(
-              addImportedTokens(
-                [
-                  {
-                    address: payload.assetReference,
-                    symbol: payload.symbol,
-                    decimals: payload.decimals,
-                    isERC721: false,
-                    name: payload.name,
-                    ...(payload.iconUrl ? { image: payload.iconUrl } : {}),
-                  },
-                ],
-                networkClientIdForImport,
-              ),
-            ),
-            dispatch(
-              importEvmSearchResultToUnifiedAssets(evmAccount.id, payload),
-            ),
-          ]);
+          await dispatch(
+            importEvmSearchResultToUnifiedAssets(evmAccount.id, payload),
+          );
 
           trackEvent(tokenAddedEvent);
           if (addedNetwork) {
@@ -1481,11 +1451,6 @@ export const TokenManagementPage = () => {
     ],
   );
 
-  const getSearchResultKey = useCallback(
-    (result: TokenSearchResult) => `search-${result.assetId.toLowerCase()}`,
-    [],
-  );
-
   const tokenListResult = useMemo(() => {
     const order = new Map(tokenListOrder);
     let orderChanged = false;
@@ -1700,16 +1665,11 @@ export const TokenManagementPage = () => {
     >
       <Header startAccessory={startAccessory}>{t('manageTokens')}</Header>
 
-      <Box
-        flexDirection={BoxFlexDirection.Row}
-        alignItems={BoxAlignItems.Center}
-        paddingHorizontal={4}
-        paddingTop={2}
-        paddingBottom={2}
-      >
+      <search className="px-4 py-2">
         <TextFieldSearch
           className="w-full"
           clearButtonOnClick={handleSearchClear}
+          inputAriaLabel={t('enterTokenNameOrAddressManageTokens')}
           inputProps={
             {
               'data-testid': 'token-management-search-input',
@@ -1720,7 +1680,7 @@ export const TokenManagementPage = () => {
           placeholder={t('enterTokenNameOrAddressManageTokens')}
           value={searchQuery}
         />
-      </Box>
+      </search>
 
       <Box
         flexDirection={BoxFlexDirection.Row}

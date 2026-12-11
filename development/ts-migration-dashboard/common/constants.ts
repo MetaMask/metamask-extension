@@ -29,7 +29,6 @@ export const ENTRYPOINT_PATTERNS = [
   'app/scripts/phishing-detect',
   'app/scripts/sentry-install',
   'app/scripts/ui',
-  '**/*.stories',
   '**/*.test',
 ];
 export const FILES_TO_CONVERT_PATH = path.join(

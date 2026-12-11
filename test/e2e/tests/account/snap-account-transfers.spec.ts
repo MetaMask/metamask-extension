@@ -19,6 +19,7 @@ import { installSnapSimpleKeyring } from '../../page-objects/flows/snap-simple-k
 import { login } from '../../page-objects/flows/login.flow';
 import { sendTransactionWithSnapAccount } from '../../page-objects/flows/transaction.flow';
 import { mockPriceApi } from '../tokens/utils/mocks';
+import { openAccountMenu } from '../../page-objects/flows/account-menu.flow';
 import { mockSnapSimpleKeyringAndSite } from './snap-keyring-site-mocks';
 
 async function mockSnapSimpleKeyringAndSiteWithSpotPrices(
@@ -81,12 +82,13 @@ describe.skip('Snap Account Transfers', function (this: Suite) {
           recipientAddress: DEFAULT_FIXTURE_ACCOUNT,
           amount: '1',
         });
+        await homePage.goToActivityList();
         const activityTab = new ActivityTab(driver);
         await activityTab.checkTxAmountInActivity('-1 ETH');
         await activityTab.waitPendingTxToNotBeVisible();
 
         await headerNavbar.checkPageIsLoaded();
-        await headerNavbar.openAccountMenu();
+        await openAccountMenu(driver);
         const accountList = new AccountListPage(driver);
         await accountList.checkPageIsLoaded();
 
@@ -112,10 +114,7 @@ describe.skip('Snap Account Transfers', function (this: Suite) {
           })
           .withEnabledNetworks({ eip155: { '0x1': true } })
           .build(),
-        testSpecificMock: async (mockServer: Mockttp) => {
-          await mockSnapSimpleKeyringAndSiteWithSpotPrices(mockServer);
-          return [await mockPriceApi(mockServer)];
-        },
+        testSpecificMock: mockSnapSimpleKeyringAndSiteWithSpotPrices,
         dappOptions: {
           customDappPaths: [DAPP_PATH.SNAP_SIMPLE_KEYRING_SITE],
         },
@@ -154,11 +153,12 @@ describe.skip('Snap Account Transfers', function (this: Suite) {
         // intended delay to allow for network requests to complete
         await driver.delay(1000);
         const activityTab = new ActivityTab(driver);
+        await activityTab.goToActivityList();
         await activityTab.checkTxAmountInActivity('-1 ETH');
         await activityTab.waitPendingTxToNotBeVisible();
 
         await headerNavbar.checkPageIsLoaded();
-        await headerNavbar.openAccountMenu();
+        await openAccountMenu(driver);
         const accountList = new AccountListPage(driver);
         await accountList.checkPageIsLoaded();
 

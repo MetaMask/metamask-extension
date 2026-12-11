@@ -4,13 +4,15 @@ import {
   type SupportedCurrency,
   type V3SpotPricesResponse,
 } from '@metamask/core-backend';
-import { CaipAssetType, Hex, isCaipChainId } from '@metamask/utils';
+import { isCaipChainId } from '@metamask/utils';
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { toChecksumHexAddress } from '../../../../shared/lib/hexstring-utils';
+import { getCachedSpotPrice } from '../../../../shared/lib/token-price';
 import { getCurrencyRates, getMarketData } from '../../../selectors';
 import { getAssetsRates } from '../../../selectors/assets';
 import { getCurrentCurrency } from '../../../ducks/metamask/metamask';
+import { useMarketStatsSubscription } from '../../../hooks/assets/market-stats';
 import { apiClient } from '../../../helpers/api-client';
 import { Asset } from '../types/asset';
 import { isEvmChainId, toAssetId } from '../../../../shared/lib/asset-utils';
@@ -44,56 +46,24 @@ type SpotPriceEntry = NonNullable<V3SpotPricesResponse[string]> &
  * @param asset - The asset to get the cached price of
  * @returns The cached price of the asset, or undefined if it is not in state.
  */
-const useCachedPrice = (asset: Asset): { currentPrice?: number } => {
-  const isEvm = isEvmChainId(asset.chainId);
+export const useCachedPrice = (asset: Asset): { currentPrice?: number } => {
   const evmMarketData = useSelector(getMarketData);
   const evmCurrencyRates = useSelector(getCurrencyRates);
   const nonEvmConversionRates = useSelector(getAssetsRates);
 
   const { chainId, type } = asset;
 
-  if (isEvm) {
-    if (type === AssetType.native) {
-      return {
-        currentPrice:
-          evmCurrencyRates[asset.symbol]?.conversionRate ?? undefined,
-      };
-    }
-
-    // Market and conversion rate data
-    const address = toChecksumHexAddress(asset.address) as Hex;
-    const tokenMarketPrice = evmMarketData[chainId]?.[address]?.price;
-    const baseCurrency = evmMarketData[chainId]?.[address]?.currency;
-    const tokenExchangeRate =
-      evmCurrencyRates[baseCurrency]?.conversionRate ?? undefined;
-
-    const currentPrice =
-      tokenExchangeRate !== undefined && tokenMarketPrice !== undefined
-        ? tokenExchangeRate * tokenMarketPrice
-        : undefined;
-
-    return { currentPrice };
-  }
-
-  // Format normalization in isEvmChainId should prevent most errors, but using safe wrapper as defensive fallback
-  const assetId =
-    type === AssetType.token
-      ? asset.address
-      : getNativeAssetForChainIdSafe(chainId)?.assetId;
-
-  // If we can't get the assetId for a native token (unsupported chain), return undefined price
-  if (!assetId && type === AssetType.native) {
-    return { currentPrice: undefined };
-  }
-
-  const currentPriceAsString =
-    nonEvmConversionRates?.[assetId as CaipAssetType]?.rate;
-
-  const currentPrice = currentPriceAsString
-    ? parseFloat(currentPriceAsString)
-    : undefined;
-
-  return { currentPrice };
+  return {
+    currentPrice: getCachedSpotPrice({
+      isNative: type === AssetType.native,
+      symbol: asset.symbol,
+      chainId,
+      address: type === AssetType.token ? asset.address : undefined,
+      marketData: evmMarketData,
+      currencyRates: evmCurrencyRates,
+      conversionRates: nonEvmConversionRates,
+    }),
+  };
 };
 
 /**
@@ -106,7 +76,12 @@ const useCachedPrice = (asset: Asset): { currentPrice?: number } => {
 const useSpotPrice = (
   asset: Asset,
   enabled: boolean,
-): { currentPrice?: number; marketData?: AssetMarketData } => {
+): {
+  currentPrice?: number;
+  marketData?: AssetMarketData;
+  pricePercentChange1d?: number;
+  assetId?: string;
+} => {
   const currency = useSelector(getCurrentCurrency);
   const isEvm = isEvmChainId(asset.chainId);
   const { chainId, type } = asset;
@@ -156,16 +131,28 @@ const useSpotPrice = (
         (value) => value !== undefined,
       );
 
+      const pricePercentChange1d = entry?.pricePercentChange1d;
+
       return {
         currentPrice:
           response?.[assetId]?.price ??
           response?.[assetId.toLowerCase()]?.price,
         marketData: hasMarketData ? marketData : undefined,
+        pricePercentChange1d:
+          typeof pricePercentChange1d === 'number' &&
+          Number.isFinite(pricePercentChange1d)
+            ? pricePercentChange1d
+            : undefined,
       };
     },
   });
 
-  return { currentPrice: data?.currentPrice, marketData: data?.marketData };
+  return {
+    currentPrice: data?.currentPrice,
+    marketData: data?.marketData,
+    pricePercentChange1d: data?.pricePercentChange1d,
+    assetId,
+  };
 };
 
 /**
@@ -181,12 +168,29 @@ const useSpotPrice = (
  */
 export const useCurrentPrice = (
   asset: Asset,
-): { currentPrice?: number; marketData?: AssetMarketData } => {
+): {
+  currentPrice?: number;
+  marketData?: AssetMarketData;
+  pricePercentChange1d?: number;
+} => {
   const { currentPrice: cachedPrice } = useCachedPrice(asset);
-  const { currentPrice: spotPrice, marketData } = useSpotPrice(
-    asset,
-    cachedPrice === undefined,
+  const {
+    currentPrice: spotPrice,
+    marketData,
+    pricePercentChange1d,
+    assetId,
+  } = useSpotPrice(asset, cachedPrice === undefined);
+  // The price poll only opens channels for holdings. This covers a token
+  // opened from search or trending, and a holding whose poll has not ticked.
+  const marketStatsAssetIds = useMemo(
+    () => (assetId ? [assetId] : []),
+    [assetId],
   );
+  useMarketStatsSubscription(marketStatsAssetIds);
 
-  return { currentPrice: cachedPrice ?? spotPrice, marketData };
+  return {
+    currentPrice: cachedPrice ?? spotPrice,
+    marketData,
+    pricePercentChange1d,
+  };
 };

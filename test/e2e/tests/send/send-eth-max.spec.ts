@@ -19,6 +19,7 @@ import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import GasFeeModal from '../../page-objects/pages/confirmations/gas-fee-modal';
 import SendPage from '../../page-objects/pages/send/send-page';
 import TransactionConfirmation from '../../page-objects/pages/confirmations/transaction-confirmation';
+import { suggestedGasFees } from '../../mock-response-data/api-responses';
 
 const PREFERENCES_STATE_MOCK = {
   preferences: {
@@ -235,8 +236,9 @@ describe('Send ETH - Max Amount', function () {
 
         await createInternalTransactionWithMaxAmount({ driver });
 
-        mockServer
-          .forGet(`${GAS_API_BASE_URL}/networks/1337/suggestedGasFees`)
+        await suggestedGasFees
+          .rule(mockServer, { chainId: 1337 })
+          .always()
           .thenCallback(() => {
             return {
               json: {
@@ -275,7 +277,7 @@ describe('Send ETH - Max Amount', function () {
         await transactionConfirmation.checkGasFeeFiat('$1.46');
 
         // verify initial max amount
-        await transactionConfirmation.checkSendAmount('25 ETH');
+        await transactionConfirmation.checkSendAmount('24.9989');
         await transactionConfirmation.checkSendAmountConversion('$42,498.19');
 
         // confirms the transaction

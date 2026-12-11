@@ -2,17 +2,20 @@ import type { CaipAssetType, CaipChainId } from '@metamask/utils';
 import { priceApiBaseUrl } from '#shared/constants/price-api';
 import { TOKEN_API_METASWAP_CODEFI_URL } from '#shared/constants/tokens';
 import { getCaipAssetImageUrl } from '#shared/lib/asset-utils';
-import { byMarketCap } from '#shared/lib/token-search/token-search-api';
 import type { AssetData, PricePoint, ResolvedTicker } from './types';
 
 const tokenSearchUrl = `${TOKEN_API_METASWAP_CODEFI_URL}search`;
 const historicalPricesUrl = `${priceApiBaseUrl}/v3/historical-prices`;
-const clientIdHeader = { 'X-Client-Id': 'extension' };
+const clientIdHeader = {
+  'X-Client-Id': 'extension',
+  'x-mm-service-profile': 'assets--cashtag-widget',
+};
 
 type SearchHit = {
   assetId: CaipAssetType;
   symbol: string;
   name: string;
+  rwaData?: { ticker?: string | null } | null;
   securityData?: { resultType?: string };
   price?: string | number | null;
   marketCap?: string | number | null;
@@ -61,6 +64,7 @@ async function searchBySymbol(symbol: string): Promise<SearchHit[]> {
     query: symbol,
     first: '25',
     includeMarketData: 'true',
+    includeRwaData: 'true',
     includeTokenSecurityData: 'true',
   });
   const response = await globalThis.fetch(`${tokenSearchUrl}?${params}`, {
@@ -132,16 +136,29 @@ export async function resolveTicker(
   }
 
   const matches = await searchBySymbol(ticker);
-  const symbolMatches = matches.filter((match) =>
-    match.symbol.trim().toUpperCase().startsWith(ticker),
+  const symbolMatches = matches.filter(
+    (match) =>
+      match.symbol.trim().toUpperCase() === ticker ||
+      match.rwaData?.ticker?.trim().toUpperCase() === ticker,
   );
   if (symbolMatches.length === 0) {
     return null;
   }
 
-  const assets = symbolMatches.map(toAssetData).toSorted(byMarketCap);
+  const assets = symbolMatches.map(toAssetData);
+  if (assets.every((asset) => (asset.marketCap ?? 0) <= 0)) {
+    return null;
+  }
+
+  const exactRwaIndex = symbolMatches.findIndex(
+    (match) =>
+      match.symbol.trim().toUpperCase() === ticker &&
+      match.rwaData?.ticker?.trim().toUpperCase() === ticker,
+  );
+  const primaryIndex = exactRwaIndex === -1 ? 0 : exactRwaIndex;
+
   return {
-    primary: assets[0],
-    similar: assets.slice(1),
+    primary: assets[primaryIndex],
+    similar: assets.filter((_, index) => index !== primaryIndex),
   };
 }

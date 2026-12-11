@@ -7,6 +7,322 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.61.0]
+
+### Added
+
+- Added FAQs explaining which Secret Recovery Phrase MetaMask Money is tied to (#48587)
+- Allowed hardware wallet users to remove a hardware wallet from the manage accounts screen via the accounts list (#48441)
+- Allowed adding a hardware wallet account from the accounts list (#47093)
+- Added a note to the Secret Recovery Phrase and Private Key reveal warnings that no website needs your secrets to sign you in (#48286)
+- Added balance refreshes after swap or bridge transactions (#48300)
+- Added real-time token prices, 24-hour changes and balances to the token list, asset page and account balance (#47604)
+- Added automatic retries for eligible Money Account Plus subscription payments after the account is funded (#48343)
+- Added a Hyperliquid bar on the home page with Add funds and Withdraw actions when connected to Hyperliquid (#48284)
+
+### Changed
+
+- Updated the Hyperliquid connection bar layout and made it remember whether it was collapsed or expanded (#48423)
+- Automatically focused the recipient address field when the Send screen opens (#48117)
+- Updated Hyperliquid connection bar actions to navigate to Perps Home after a transaction is submitted (#48398)
+- Updated 2-step verification passkey copy and displayed "On" status for configured authenticator apps (#48400)
+- Updated the swap Network fee tooltip to explain gasless fees and when the fee is a large share of what you receive (#48392)
+- Updated the account cell layout and copy button in the wide-screen view (#48308)
+
+### Fixed
+
+- Fixed Arc tokens not appearing in global token search results (#48609)
+- Fixed transactions failing with a "current network does not support EIP-1559" error on networks that support EIP-1559 (#48568)
+- Hid irrelevant non-EVM testnets when importing an account using a private key (#48457)
+- Prevented MetaMask Pay confirmations from submitting without an available quote (#48456)
+- Fixed MetaMask Pay confirmations to show "You'll receive" for input-based and subsidized quotes (#48338)
+- Fixed a bug where unlimited token approvals could show as an NFT withdrawal with a raw number when token details failed to load (#48421)
+- Fixed the time shown next to the price on the token chart's line view so it shows the current time instead of the start of a candle (#48484)
+- Fixed a crash when opening a token or the Activity tab for wallets that still had transactions from 2018–2019 saved (#48471)
+- Fixed referral links with hyphenated codes, like DATA-NERD, being ignored (#48312)
+- Fixed tokenized stock assets not showing the perps Long / Short actions (#48023)
+- Fixed gas estimation for transactions that remove or replace an account's smart account delegation on networks without EIP-2780 (#48340)
+- Fixed a confusing error message shown when reconnecting a Ledger device while the Ethereum app is closed (#48277)
+- Fixed a bug that could show a second "Confirm plan" screen after changing the crypto payment method for Shield (#48307)
+
+## [13.60.0]
+
+### Added
+
+- Added a disabled loading state to network pills during network switches (#48183)
+- Added support for preventing the advanced price chart from sending too many requests and stalling when switching to shorter intervals (#48285)
+
+### Changed
+
+- Reduced wallet startup time (#48438)
+- Disabled Money Account deposits and withdrawals in the extension for users who are migrating or have migrated to MFA on MetaMask Mobile (#48014)
+- Updated the wide-screen layout with larger network icons, revised pill styling, and corrected logo visibility (#48227)
+- Moved the send currency toggle next to the fiat amount and hid it when the amount is invalid (#48150)
+- Updated Smart Transactions dependencies and their service integration (#47995)
+- Updated the MetaMask Money and Perps deposit confirmations with To rows, Convert labels, and info dialogs (#48013)
+- Updated the Money vault APY to come from the Money API (#48157)
+- Updated the Abstract, EDU Chain, Kaia, Flare, Songbird, and KONET network logos to square (#47871)
+- Updated the MetaMask Money intro splash copy describing its benefits (#48046)
+- Updated the authenticator setup QR code styling (#48142)
+- Changed Discover to hide risky tokens only from the default trending list; typed search results now show all matches (#48080)
+
+### Fixed
+
+- Fixed Money Account withdrawals appearing under the wrong accounts by showing them in the recipient account's activity when the recipient can be identified (#48060)
+- Fixed the network fee token badge on gas-included swap quotes showing the source token instead of the token the fee is paid in, and added the badge to non-sponsored swap quotes (#48322)
+- Fixed stale live candles after switching intervals and added support for displaying low-liquidity token candles at the selected interval on the advanced chart (#48318)
+- Fixed referral invites being cleared or replaced when completing onboarding after opening a newer referral deep link (#47887)
+- Fixed hidden imported private-key accounts so they can be unhidden and then removed from the account list (#48288)
+- Fixed Perps order, margin, and TP/SL failures so traders see why the action failed instead of a generic message or raw error code (#47686)
+- Fixed some network logos looking washed out or clipped in network and token avatars (#48177)
+- Fixed keyboard navigation so Chainlist and dropdown options can be reached with the arrow keys as well as Tab (#47163)
+- Fixed a performance issue where switching chart intervals rapidly could result in missing or truncated chart data (#48190)
+- Fixed a bug where the advanced chart price header was blank when OHLCV data was empty (#48196)
+- Fixed Perps order size using leverage twice, misreading amounts with commas, and ignoring the limit price for limit orders (#48175)
+- Fixed MetaMask Pay amount entry so that typing your full displayed balance is treated as Max instead of failing to quote (#48100)
+- Fixed the Buy screen pre-selecting the top-ranked provider instead of the provider you last bought with (#48123)
+
+## [13.59.0]
+
+### Added
+
+- Added an option to remember support consent preferences (#46854)
+- Added a link to the referral invite terms on the invite sheet (#47892)
+- Added an APY tag next to Money Account when withdrawing from Perps (#47865)
+- Added a mobile QR fallback for unsupported deep links with `share=1` (#47770)
+- Added tracking for background asset loading per account (#47792)
+
+### Changed
+
+- Restored the previous handling of referral codes in deep links (#48140)
+- Moved the Money CTA under the token name on the wide token table (#48098)
+- Changed the wide-screen redesign from a feature flag to an A/B test (#48057)
+- Changed the gated wide layout to start at 900px instead of 768px (#47840)
+- Updated Permit2 approval screens to show the token, amount, spender, and expiration before confirmation (#47797)
+- Updated marketing consent and data-deletion copy (#47941)
+
+### Fixed
+
+- Fixed a bug that could make the full screen view unresponsive after adding an account or forgetting a hardware wallet when the wallet had many accounts (#48186)
+- Fixed the Solana token logo showing on a white background in token avatars (#48176)
+- Fixed a bug that prevented custom token changes from syncing to Authenticated User Storage (#48163)
+- Restored support for the MPCVault custodian in the institutional wallet snap (#48074)
+- Fixed dapp confirmation popups not opening after switching the preferred view from the side panel to the popup (#48048)
+- Fixed the wallet-home carousel and DeFi tab remaining visible when Basic Functionality was turned off (#48021)
+- Fixed the wallet total and native-token warnings flashing transient states during initial loading (#48053)
+- Fixed preinstalled Snaps receiving an unauthorized error when requesting execution permissions (#48056)
+- Fixed referral invitations accepting codes excluded from a deep link signature (#47901)
+- Fixed zero-value asset rows and funding prompts flashing while wallet balances loaded (#48005)
+- Fixed the token details page advanced chart so the candlestick price change always reflects the last 24 hours regardless of the selected interval, and the price and percentage no longer go blank when candle data fails to load (#47979)
+- Fixed Snaps continuing to make network requests after turning off Basic Functionality (#47876)
+- Fixed added protection being offered for transactions whose simulation failed (#47951)
+- Fixed the explorer link for Money withdrawals to another chain to open the destination chain's explorer (#47968)
+- Fixed the total balance loading skeleton so it matches the balance size (#47271)
+- Fixed Money card activity showing vault share amounts instead of historical mUSD values when historical valuations are enabled (#47881)
+- Fixed a bug where Stellar trustline activation and removal confirmations did not appear in fullscreen (#47886)
+- Fixed the transaction fee row to show Paid by MetaMask when all fees are zero, including Money Account Perps deposits and withdrawals, except when a fiat payment method is selected (#47867)
+
+### Security
+
+- Hid tokens with Warning, Spam, or Malicious security verdicts from the Discover Trending list and Discover token search by default (#48033)
+
+## [13.58.0]
+
+### Added
+
+- Added referral invitations to deep links, including links restored after onboarding (#47665)
+- Added the Money CTA to the wide-screen token table (#47870)
+- Added loading of older historical data when scrolling back on the token details page chart, behind a feature flag (#47753)
+- Added advanced candlestick charts on the token details page, behind a feature flag (#47751)
+- Added a "No deposit fee" label next to the Money account when depositing into Perps (#47831)
+- Added sort controls to the wide-screen token table (#47835)
+- Added a new wide-screen layout for viewports over 768px, behind a feature flag (#47614)
+- Added a Money deposit deep link (#47592)
+
+### Changed
+
+- Increased spacing in the wide-layout account overview and padding around network selector pills (#47863)
+- Routed Buy deep links into the in-app Buy flow with the token preselected; users who previously connected to Portfolio are still redirected there (#46498)
+- Moved the network filter and asset controls onto the account tab row in the wide layout (#47747)
+- Stacked the token price and 24h change in the narrow wide-layout token table (#47757)
+- Updated the MetaMask Money deposit confirmation to say where funds are added and which token is converted (#47805)
+- Improved address display in confirmations and the Send flow so addresses use the available width and keep their end visible (#47726)
+- Updated the Stellar network logo to a square icon (#47824)
+- Updated bridge dependencies, transaction submission integration, and location values (#47426)
+- Improved the first Money visit by loading the home page behind the intro splash (#47799)
+- Updated the wide-screen network list with a pill-shaped toggle to show more or fewer networks (#47791)
+- Updated the Add wallet screen design and fixed the back button on the Import a wallet screen, which closed the whole flow (#47780)
+- Updated the account rename dialog to show "Rename account", prefill the current name, and include a clear button (#47738)
+- Updated the token contract address copy confirmation on the token details page to read "Token contract address copied" (#47656)
+- Updated the Swap form with separate source and destination cards, a new flip button, and a token tag for gas-included network fees (#47725)
+- Updated the Money account splash with the new hero artwork and heading styling (#47716)
+- Updated the Cronos network and native CRO token logos to the new brand mark (#47714)
+- Updated the Perps withdraw amount input to the Grotzec typeface (#47560)
+
+### Removed
+
+- Removed outdated mUSD fee wording from the Perps withdraw transaction fee tooltip (#47723)
+- Removed support for Chrome versions below 137 and Firefox versions below 140 (#47531)
+
+### Fixed
+
+- Fixed a crash when opening a MetaMask Pay confirmation with a token balance that has many decimal places (#47932)
+- Fixed a bug that blocked custom token imports on chains that forked Ethereum Mainnet (such as PulseChain) whenever the token address matched a known Ethereum Mainnet token (#47928)
+- Hid the X widget when all matching tokens have a missing or zero market cap (#47914)
+- Fixed Perps token logo backgrounds so light logos remained visible in dark mode (#47599)
+- Fixed navigation after submitting a swap or bridge so users stayed on the Swaps page instead of returning to Home (#47591)
+- Fixed Discover Search crypto results to show the order provided by the search API (#47699)
+- Fixed native token prices and charts on Matchain and Nomina (#47728)
+- Fixed referral dialogs losing focus behind destination dialogs while preserving Terms of Use priority (#47682)
+- Fixed marketing consent for social login users failing to save and snapping back in Settings (#47808)
+- Fixed content jumping when dismissing the last banner on the home screen (#47769)
+- Fixed JSON account import showing a wrong-password error under the file picker instead of the password field (#47802)
+- Fixed transactions losing the dapp-provided or buffered gas limit when Added protection was not enabled (#47807)
+- Fixed Pay with for Perps and Predict deposits so it defaults to Money Account when that balance is the highest (#47836)
+- Fixed direct deep-link destinations being lost during onboarding and removed the extra pre-onboarding warning for validly signed links (#47678)
+- Fixed referral invitations allowing dismissal or duplicate submission while acceptance was pending (#47668)
+- Fixed the insufficient funds alert not appearing after switching from sponsored gas to paying with the native token (#47795)
+- Fixed network, token and site favicon avatars so non-square images fill the avatar instead of being letterboxed (#47774)
+- Fixed the Money Account splash so closing it cancels the pending deposit instead of opening MetaMask Pay (#47798)
+- Fixed Perps close amounts, closed PnL and TP/SL prices so they match the MetaMask mobile app (#47777)
+- Fixed a bug where a Perps position could stay visible after it closed right after its TP/SL was edited (#47796)
+- Fixed a bug where a money account deposit funded from another network could be submitted without enough native token to pay for gas, causing the transaction to fail (#47689)
+- Fixed the Back button leaving the extension when Swap was opened from a link (#47664)
+- Fixed TP/SL and close on a perps position that had already closed: the trader is now told it is closed instead of seeing a generic failure (#47473)
+- Fixed a bug where the Send network list only showed non-EVM networks after a non-EVM network was selected on the Home page (#47652)
+
+## [13.57.0]
+
+### Added
+
+- Added support for withdrawing from a Money Account to hardware wallet accounts (#47111)
+- Added a first-visit Money Account splash that introduces earning, trading, sending, and spending (#47626)
+- Added a fee rebate banner in Swaps for users eligible for a MetaMask fee rebate (#47618)
+
+### Changed
+
+- Updated the Money onboarding splash with new hero artwork, heading styles, and card layout (#47716)
+- Updated the Perps withdrawal amount input to the Grotzec typeface (#47560)
+- Updated the MetaMask Pay amount input to the Grotzec typeface (#47565)
+- Made bottom navigation available by default (#47206)
+- Showed more of recipient addresses in Send (#47533)
+- Updated the Money home layout for the fullscreen redesign when enabled (#47581)
+- Increased the precision of send confirmation and estimated change amounts to up to eight decimal places (#47532)
+- Updated Swap and Bridge amount inputs to the Grotzec typeface (#47558)
+- Updated the Buy amount input to the Grotzec typeface (#47559)
+- Updated warnings for outdated browsers ahead of ending support in the following release (#47451)
+- Updated Terms of Use, Privacy Policy, and related legal links to use metamask.com instead of metamask.io (#47571)
+- Updated onboarding card corners to match modal corners (#47550)
+
+### Fixed
+
+- Fixed a bug where the close button on the Transaction Shield intro modal in Settings could not be clicked (#47916)
+- Fixed the nickname modal address field appearing disabled while keeping it read-only (#47593)
+- Fixed the token details header to show the token name with its ticker beneath it (#47552)
+- Fixed Tron balances being ignored when determining whether to show the wallet empty state (#47570)
+- Fixed the order of the "Minimum received" row and typos in Swap quote card tooltips (#47642)
+- Fixed Perps outage banner links so the FAQ opens the troubleshooting article and contact support opens the help center (#47617)
+- Fixed a bug where a just-closed Perps trade could be missing from Perps Activity (#47643)
+- Fixed spam tokens not being removed from the token list on unlock (#47609)
+- Fixed Money Account deposits and withdrawals on Monad failing after opting out of gas sponsorship (#47616)
+- Fixed HyperLiquid live fills stopping after a WebSocket reconnect (#47600)
+- Fixed Money Account withdrawals being rejected as "Insufficient funds" when the displayed available balance was rounded up (#47569)
+- Fixed native token icons for Fraxtal and Katana (#47583)
+- Fixed missing error messages when non-EVM sends failed after confirmation (#47528)
+- Fixed the home network filter remaining on a non-EVM network after Basic Functionality was turned off (#47494)
+
+## [13.56.0]
+
+### Added
+
+- Added sponsor names to sponsored network fees in transaction confirmations (#47350)
+- Enabled Rewards for Bitcoin and Tron accounts when basic functionality is enabled (#46963)
+
+### Changed
+
+- Updated the perpetuals market price to use the larger Hero typeface (#47503)
+- Updated the stablecoin education, wallet-ready, and Transaction Shield screens to use the shared marketing layout (#47423, #47424, #47425)
+- Recorded account hide and removal metrics from the Manage Accounts screen (#46403)
+- Set OUSD as the default gas token on Tempo when available (#47342)
+- Updated self-onboarding to accept a vault password (#47201)
+- Updated the Stellar wallet integration from version 1.3.0 to 2.0.0 (#47381)
+- Updated the hero typeface to Grotzec Cond Bold (#47128)
+- Updated Terms of Use, Privacy Policy, and related legal links to use metamask.com instead of consensys.io (#46389)
+- Improved authenticator app setup and one-time-code verification feedback (#47257)
+
+### Removed
+
+- Removed the Discover link from the home balance header (#47458)
+- Removed the referral code field from Rewards onboarding (#46957)
+
+### Fixed
+
+- Fixed cashtag resolution to match exact token symbols or real-world asset tickers. (#47602)
+- Automatically removed detected NFTs when they are identified as spam, while preserving manually imported and dapp-added NFTs (#47436)
+- Hid inaccurate "No fee" labels for Money Account deposits from hardware wallet accounts (#47276)
+- Fixed the OUSD icon in Tempo network fee errors (#47396)
+- Fixed missing asset icons in asset details headers (#47376)
+- Fixed NFTs not appearing when switching from a non-EVM network to All networks (#47320)
+- Fixed Perps withdrawals not finding a quote when Money Account was preselected as the receive option (#47383)
+- Fixed a typo in the hardware wallet error modal (#47253)
+- Fixed malicious nested transactions not displaying transaction warnings (#47236)
+
+## [13.55.0]
+
+### Added
+
+- Added a link to supported passkey providers when passkey setup fails because the provider is unsupported (#47275)
+- Added Stellar as a default address option (#47134)
+- Added a mobile QR code for Limit Order deeplinks (#47181)
+- Added friendly names for known contract addresses in Activity (#47149)
+
+### Changed
+
+- Made marketing data collection independent of MetaMetrics and corrected the default marketing opt-in for social login users in the US (#47039)
+- Disconnected the backend WebSocket when Basic functionality is turned off (#47068)
+- Displayed the Money header while content loads and aligned its spacing with other pages (#47202)
+- Listed networks with logos first in Chainlist dropdowns (#47205)
+- Reorganized default onboarding settings into Privacy, Backup and sync, and Networks sections (#47192)
+- Updated error monitoring for swap and batch-sell flows (#47183)
+- Added self-onboarding support for development tooling (#46916)
+- Updated how Stellar spendable balances use asset decimals (#47263)
+- Updated the bundled Stellar wallet (#47198)
+- Improved transaction simulation accuracy for verified contracts (#47025)
+- Updated the preinstalled Stellar wallet. (#47080)
+
+### Removed
+
+- Removed the Speed up action from pending swap and bridge activity rows (#47152)
+
+### Fixed
+
+- Fixed Perps order and close failures to clearly explain slippage-related rejections (#47264)
+- Fixed MetaMask Pay quotes not loading for some users with outdated token data saved from older versions (#47233)
+- Fixed the token list loading state to show skeleton rows until assets load (#47248)
+- Kept default test networks visible in Chainlist when Show test networks is off and enabled the setting when one is opened (#47213)
+- Fixed Money balances and earnings remaining visible when privacy mode is enabled (#47139)
+- Fixed duplicate native token entries in Manage Tokens (#47038)
+- Added a Max option for Money account deposits using non-native tokens (#47115)
+- Updated the wallet recovery completion screen and prevented onboarding content from flashing after Secret Recovery Phrase backup (#45879)
+- Fixed Stellar contract-token sends showing a memo field when memos are not supported. (#46973)
+- Fixed the bottom navigation bar and account header appearing on Money subpages. (#47268)
+- Fixed Perps order and position-close failures to show clear slippage errors for immediate-or-cancel and price-movement rejections. (#47182, #47264)
+- Fixed MetaMask Pay quotes not loading for some users with outdated token data saved from older versions. (#47233, #47272)
+- Fixed errors when changing a Money Account deposit amount. (#47194)
+- Fixed Bitcoin price charts showing another network's history when that network was selected. (#47109)
+- Fixed Swap Back returning to Home instead of the previous page. (#46888)
+- Fixed Flask builds remaining on the loading screen when Perps was not included in the build. (#47171)
+- Fixed errors when opening unknown wallet pages by showing a Page Not Found screen. (#46749)
+- Fixed missing native-token icons for sends in Activity on networks not supported by Bridge. (#47145)
+- Fixed transaction nonce reuse when the network transaction count lagged behind a confirmed transaction. (#47085)
+- Fixed Money deposits confirming the previous Max amount when Add funds was pressed before the typed amount finished updating. (#47018)
+- Fixed Money routes becoming a dead end when the bottom navbar was unavailable (#47321)
+- Fixed Money Account deposits on Monad being incorrectly blocked by a reserve balance alert (#47395)
+
+### Security
+
+- Fixed malicious and suspicious token warnings not appearing in Swaps when destination tokens were opened from deeplinks, asset pages, and other entry points. (#47097)
+
 ## [13.54.0]
 
 ### Added
@@ -3544,7 +3860,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This changelog was split off with 12.22.0
 - All older changes can be found in [docs/CHANGELOG_older.md](https://github.com/MetaMask/metamask-extension/blob/main/docs/CHANGELOG_older.md)
 
-[Unreleased]: https://github.com/MetaMask/metamask-extension/compare/v13.54.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-extension/compare/v13.61.0...HEAD
+[13.61.0]: https://github.com/MetaMask/metamask-extension/compare/v13.60.0...v13.61.0
+[13.60.0]: https://github.com/MetaMask/metamask-extension/compare/v13.59.0...v13.60.0
+[13.59.0]: https://github.com/MetaMask/metamask-extension/compare/v13.58.0...v13.59.0
+[13.58.0]: https://github.com/MetaMask/metamask-extension/compare/v13.57.0...v13.58.0
+[13.57.0]: https://github.com/MetaMask/metamask-extension/compare/v13.56.0...v13.57.0
+[13.56.0]: https://github.com/MetaMask/metamask-extension/compare/v13.55.0...v13.56.0
+[13.55.0]: https://github.com/MetaMask/metamask-extension/compare/v13.54.0...v13.55.0
 [13.54.0]: https://github.com/MetaMask/metamask-extension/compare/v13.53.0...v13.54.0
 [13.53.0]: https://github.com/MetaMask/metamask-extension/compare/v13.52.0...v13.53.0
 [13.52.0]: https://github.com/MetaMask/metamask-extension/compare/v13.51.0...v13.52.0

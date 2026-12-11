@@ -2,6 +2,8 @@ import {
   EthScope,
   SolAccountType,
   SolScope,
+  TrxAccountType,
+  TrxScope,
   XlmAccountType,
   XlmScope,
 } from '@metamask/keyring-api';
@@ -18,6 +20,7 @@ import type {
   AllWalletsBalance,
   BalanceChangeResult,
 } from '@metamask/assets-controller';
+import { MultichainNativeAssets } from '../../shared/constants/multichain/assets';
 import type { MetaMaskReduxState } from '../store/store';
 import { createMockInternalAccount } from '../../test/jest/mocks';
 import {
@@ -43,15 +46,23 @@ import {
   type BalanceCalculationState,
   selectBalanceChangeBySelectedAccountGroup,
   selectAccountGroupBalanceForEmptyState,
+  selectUnifiedBalanceGetterBySelectedAccountGroup,
   selectAccountGroupBalanceIsLoadedForEmptyState,
+  selectAssetsHaveLoadedForSelectedAccountGroup,
   selectIsAssetsLoadingForSelectedAccountGroup,
   getAssetsByAccountGroupId,
   getAssetsBySelectedAccountGroup,
+  getEnabledAssetsBySelectedAccountGroup,
+  getAssetsByAccountGroupForLiveTotals,
+  getAccountGroupLiveTotalState,
   getAssetsBySelectedAccountGroupIncludingHidden,
   getAsset,
   getFungibleAssetForRoute,
   getAssetsBySelectedAccountGroupWithTronSpecialAssets,
+  getAssetsByAllAccountGroups,
+  selectUnifiedBalanceBySelectedAccountGroup,
 } from './assets';
+import { getSelectedAccountGroup } from './multichain-accounts/account-tree';
 
 /**
  * Override the global jest setup mock so migration selectors resolve
@@ -100,6 +111,12 @@ jest.mock('@metamask/assets-controller', () => ({
     mockCalculateBalanceForAllWalletsFromUnified(...args),
   calculateBalanceChangeForAccountGroup: (...args: unknown[]) =>
     mockCalculateBalanceChangeForAccountGroupFromUnified(...args),
+  getAccountGroupLoadingStatus: jest.requireActual(
+    '@metamask/assets-controller',
+  ).getAccountGroupLoadingStatus,
+  getIsAssetsBackgroundLoadingForSelectedAccountGroup: jest.requireActual(
+    '@metamask/assets-controller',
+  ).getIsAssetsBackgroundLoadingForSelectedAccountGroup,
   getIsAssetsLoadingForSelectedAccountGroup: jest.requireActual(
     '@metamask/assets-controller',
   ).getIsAssetsLoadingForSelectedAccountGroup,
@@ -1538,6 +1555,44 @@ describe('selectAccountGroupBalanceForEmptyState', () => {
     );
   };
 
+  const createMockStateWithTronNetworks = (
+    includeTestnets: boolean = false,
+  ): BalanceCalculationState => {
+    const multichainNetworks: Record<string, unknown> = {
+      [TrxScope.Mainnet]: {
+        chainId: TrxScope.Mainnet,
+        type: 'mainnet',
+      },
+    };
+
+    if (includeTestnets) {
+      multichainNetworks[TrxScope.Nile] = {
+        chainId: TrxScope.Nile,
+        type: 'testnet',
+      };
+    }
+
+    const baseState = createBaseMockState(
+      'tron-account',
+      TrxAccountType.Eoa,
+      [TrxScope.Mainnet],
+      {
+        snap: { id: 'npm:@metamask/tron-wallet-snap', enabled: true },
+      },
+    );
+
+    return {
+      metamask: {
+        ...baseState,
+        networkConfigurationsByChainId: {},
+        multichainNetworkConfigurationsByChainId: multichainNetworks,
+        snaps: {
+          'npm:@metamask/tron-wallet-snap': { enabled: true },
+        },
+      } as unknown as BalanceCalculationState['metamask'],
+    };
+  };
+
   const ethNativeAssetId = 'eip155:1/slip44:60' as CaipAssetType;
   const ethSepoliaNativeAssetId = 'eip155:11155111/slip44:60' as CaipAssetType;
   const usdcAssetId =
@@ -1547,6 +1602,8 @@ describe('selectAccountGroupBalanceForEmptyState', () => {
   const xlmNativeAssetId = `${XlmScope.Pubnet}/slip44:148` as CaipAssetType;
   const xlmTestnetNativeAssetId =
     `${XlmScope.Testnet}/slip44:148` as CaipAssetType;
+  const trxNativeAssetId = MultichainNativeAssets.TRON;
+  const trxNileNativeAssetId = MultichainNativeAssets.TRON_NILE;
 
   const ethNativeInfo = {
     type: 'native' as const,
@@ -1608,6 +1665,28 @@ describe('selectAccountGroupBalanceForEmptyState', () => {
     state.metamask.assetsBalance = {
       'stellar-account': {
         [xlmNativeAssetId]: { amount: '25.5' },
+      },
+    };
+
+    const result = selectAccountGroupBalanceForEmptyState(state);
+
+    expect(result).toBe(true);
+  });
+
+  it('returns true when balance is greater than 0 for Tron mainnet', () => {
+    const state = createMockStateWithTronNetworks();
+
+    state.metamask.assetsInfo = {
+      [trxNativeAssetId]: {
+        type: 'native',
+        symbol: 'TRX',
+        decimals: 6,
+        name: 'Tron',
+      },
+    };
+    state.metamask.assetsBalance = {
+      'tron-account': {
+        [trxNativeAssetId]: { amount: '30' },
       },
     };
 
@@ -1740,6 +1819,82 @@ describe('selectAccountGroupBalanceForEmptyState', () => {
     expect(selectIsAssetsLoadingForSelectedAccountGroup(state)).toBe(false);
   });
 
+  describe('selectAssetsHaveLoadedForSelectedAccountGroup', () => {
+    it('returns false before the first asset load starts', () => {
+      const state = createMockStateWithEVMNetworks();
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(false);
+    });
+
+    it('returns false while the account tree is syncing after an SRP import', () => {
+      const state = createMockStateWithEVMNetworks();
+      state.metamask.isAccountTreeSyncingInProgress = true;
+      state.metamask.assetsLoadingStatus = {
+        account1: 'loaded',
+      };
+      state.metamask.assetsBackgroundLoadingStatus = {
+        account1: 'loaded',
+      };
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(false);
+    });
+
+    it('returns false while the first asset load is in progress', () => {
+      const state = createMockStateWithEVMNetworks();
+      state.metamask.assetsLoadingStatus = {
+        account1: 'loading',
+      };
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(false);
+    });
+
+    it('returns true after the first asset load settles', () => {
+      const state = createMockStateWithEVMNetworks();
+      state.metamask.assetsLoadingStatus = {
+        account1: 'loaded',
+      };
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(true);
+    });
+
+    it('returns false when any selected group account is still loading', () => {
+      const state = createMockStateWithEVMNetworks();
+      state.metamask.accountTree.wallets['entropy:wallet1'].groups[
+        'entropy:wallet1/group1'
+      ].accounts.push('account2');
+      state.metamask.assetsLoadingStatus = {
+        account1: 'loaded',
+        account2: 'loading',
+      };
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(false);
+    });
+
+    it('returns false while the background asset load is in progress', () => {
+      const state = createMockStateWithEVMNetworks();
+      state.metamask.assetsLoadingStatus = {
+        account1: 'loaded',
+      };
+      state.metamask.assetsBackgroundLoadingStatus = {
+        account1: 'loading',
+      };
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(false);
+    });
+
+    it('returns true after the background asset load settles', () => {
+      const state = createMockStateWithEVMNetworks();
+      state.metamask.assetsLoadingStatus = {
+        account1: 'loaded',
+      };
+      state.metamask.assetsBackgroundLoadingStatus = {
+        account1: 'loaded',
+      };
+
+      expect(selectAssetsHaveLoadedForSelectedAccountGroup(state)).toBe(true);
+    });
+  });
+
   it('should return true for loaded state when a non-EVM mainnet zero balance record exists', () => {
     const state = createMockStateWithNonEVMNetworks();
 
@@ -1776,6 +1931,28 @@ describe('selectAccountGroupBalanceForEmptyState', () => {
     state.metamask.assetsBalance = {
       'stellar-account': {
         [xlmNativeAssetId]: { amount: '0' },
+      },
+    };
+
+    const result = selectAccountGroupBalanceIsLoadedForEmptyState(state);
+
+    expect(result).toBe(true);
+  });
+
+  it('returns true for loaded state when a Tron mainnet zero balance record exists', () => {
+    const state = createMockStateWithTronNetworks();
+
+    state.metamask.assetsInfo = {
+      [trxNativeAssetId]: {
+        type: 'native',
+        symbol: 'TRX',
+        decimals: 6,
+        name: 'Tron',
+      },
+    };
+    state.metamask.assetsBalance = {
+      'tron-account': {
+        [trxNativeAssetId]: { amount: '0' },
       },
     };
 
@@ -1899,6 +2076,35 @@ describe('selectAccountGroupBalanceForEmptyState', () => {
     };
 
     const result = selectAccountGroupBalanceIsLoadedForEmptyState(state);
+
+    expect(result).toBe(false);
+  });
+
+  it('excludes Tron testnet from balance calculation', () => {
+    const state = createMockStateWithTronNetworks(true);
+
+    state.metamask.assetsInfo = {
+      [trxNativeAssetId]: {
+        type: 'native',
+        symbol: 'TRX',
+        decimals: 6,
+        name: 'Tron',
+      },
+      [trxNileNativeAssetId]: {
+        type: 'native',
+        symbol: 'TRX',
+        decimals: 6,
+        name: 'Tron',
+      },
+    };
+    state.metamask.assetsBalance = {
+      'tron-account': {
+        [trxNativeAssetId]: { amount: '0' },
+        [trxNileNativeAssetId]: { amount: '30' },
+      },
+    };
+
+    const result = selectAccountGroupBalanceForEmptyState(state);
 
     expect(result).toBe(false);
   });
@@ -2182,7 +2388,7 @@ const emptyPreparedAssetListState = {
   tokenBalances: {},
   marketData: {},
   currencyRates: {},
-  currentCurrency: undefined,
+  currentCurrency: 'usd',
   networkConfigurationsByChainId: 'mockNetworkConfigurationsByChainId',
   accountsByChainId: {},
   accountsAssets: {},
@@ -2297,6 +2503,172 @@ describe('getAssetsBySelectedAccountGroupIncludingHidden', () => {
     const result = getAssetsBySelectedAccountGroupIncludingHidden(mockState);
 
     expect(result['0x13b2']).toStrictEqual([arcNative]);
+  });
+});
+
+describe('getEnabledAssetsBySelectedAccountGroup', () => {
+  beforeEach(() => {
+    getEnabledAssetsBySelectedAccountGroup.clearCache();
+    getAssetsBySelectedAccountGroup.clearCache();
+    getAssetsBySelectedAccountGroup.memoizedResultFunc.clearCache();
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReset();
+  });
+
+  it('returns only assets from enabled networks', () => {
+    const ethAsset = { assetId: 'eth-asset', chainId: '0x1' };
+    const polygonAsset = { assetId: 'pol-asset', chainId: '0x89' };
+    const optimismAsset = { assetId: 'op-asset', chainId: '0xa' };
+
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReturnValue({
+      '0x1': [ethAsset],
+      '0x89': [polygonAsset],
+      '0xa': [optimismAsset],
+    });
+
+    const mockState = {
+      metamask: {
+        ...createUnifiedAssetListMockMetamask(),
+        enabledNetworkMap: {
+          'eip155:1': { '0x1': true, '0xa': true },
+        },
+      },
+    };
+
+    const result = getEnabledAssetsBySelectedAccountGroup(mockState);
+
+    expect(result).toStrictEqual([ethAsset, optimismAsset]);
+
+    const result2 = getEnabledAssetsBySelectedAccountGroup(mockState);
+    expect(result2).toBe(result);
+  });
+
+  it('returns all assets when all networks are enabled', () => {
+    const ethAsset = { assetId: 'eth-asset', chainId: '0x1' };
+    const polygonAsset = { assetId: 'pol-asset', chainId: '0x89' };
+
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReturnValue({
+      '0x1': [ethAsset],
+      '0x89': [polygonAsset],
+    });
+
+    const mockState = {
+      metamask: {
+        ...createUnifiedAssetListMockMetamask(),
+        enabledNetworkMap: {
+          'eip155:1': { '0x1': true, '0x89': true },
+        },
+      },
+    };
+
+    const result = getEnabledAssetsBySelectedAccountGroup(mockState);
+
+    expect(result).toStrictEqual([ethAsset, polygonAsset]);
+
+    const result2 = getEnabledAssetsBySelectedAccountGroup(mockState);
+    expect(result2).toBe(result);
+  });
+
+  it('returns empty array when no assets match enabled networks', () => {
+    const polygonAsset = { assetId: 'pol-asset', chainId: '0x89' };
+
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReturnValue({
+      '0x89': [polygonAsset],
+    });
+
+    const mockState = {
+      metamask: {
+        ...createUnifiedAssetListMockMetamask(),
+        enabledNetworkMap: {
+          'eip155:1': { '0x1': true },
+        },
+      },
+    };
+
+    const result = getEnabledAssetsBySelectedAccountGroup(mockState);
+
+    expect(result).toStrictEqual([]);
+
+    const result2 = getEnabledAssetsBySelectedAccountGroup(mockState);
+    expect(result2).toBe(result);
+  });
+});
+
+describe('getAccountGroupLiveTotalState', () => {
+  beforeEach(() => {
+    getAccountGroupLiveTotalState.clearCache();
+    getEnabledAssetsBySelectedAccountGroup.clearCache();
+    getAssetsBySelectedAccountGroup.clearCache();
+    getAssetsBySelectedAccountGroup.memoizedResultFunc.clearCache();
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReset();
+  });
+
+  it('returns consolidated state for live total calculation', () => {
+    const ethAsset = { assetId: 'eth-asset', chainId: '0x1' };
+
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReturnValue({
+      '0x1': [ethAsset],
+    });
+
+    const mockState = {
+      metamask: {
+        ...createUnifiedAssetListMockMetamask({
+          selectedCurrency: 'usd',
+        }),
+        selectedAccountGroup: 'wallet-1/group-1',
+        accountTree: {
+          'wallet-1': {
+            id: 'wallet-1',
+            accountIds: ['account-1'],
+            groups: {
+              'wallet-1/group-1': {
+                id: 'wallet-1/group-1',
+                accountIds: ['account-1'],
+              },
+            },
+          },
+        },
+        internalAccounts: {
+          accounts: {
+            'account-1': { id: 'account-1', address: '0xabc' },
+          },
+        },
+        enabledNetworkMap: {
+          'eip155:1': { '0x1': true },
+        },
+      },
+    };
+
+    const result = getAccountGroupLiveTotalState(mockState);
+
+    expect(result.assets).toStrictEqual([ethAsset]);
+    expect(result.currency).toBe('usd');
+
+    const result2 = getAccountGroupLiveTotalState(mockState);
+    expect(result2).toBe(result);
+  });
+
+  it('returns hasBalance false when balance is null', () => {
+    jest.mocked(selectAssetsBySelectedAccountGroup).mockReturnValue({});
+
+    const mockState = {
+      metamask: {
+        ...createUnifiedAssetListMockMetamask(),
+        enabledNetworkMap: {},
+        unifiedBalanceByAccountGroup: {
+          selectedAccountGroup: null,
+        },
+      },
+    };
+
+    const result = getAccountGroupLiveTotalState(mockState);
+
+    expect(result.hasBalance).toBe(false);
+    expect(result.polledTotal).toBeUndefined();
+    expect(result.currency).toBeUndefined();
+    expect(result.assets).toStrictEqual([]);
+
+    const result2 = getAccountGroupLiveTotalState(mockState);
+    expect(result2).toBe(result);
   });
 });
 
@@ -2471,5 +2843,92 @@ describe('getAsset', () => {
         currency: 'USD',
       },
     });
+  });
+});
+
+describe('selectUnifiedBalanceGetterBySelectedAccountGroup', () => {
+  const walletId = 'entropy:wallet1';
+  const groupId = 'entropy:wallet1/group1';
+  const accountIds = ['account1', 'account2'];
+
+  const buildState = (
+    selectedAccountGroup: string | null = groupId,
+  ): AssetSelectorTestState => ({
+    metamask: {
+      selectedAccountGroup,
+      accountTree: {
+        wallets: {
+          [walletId]: {
+            id: walletId,
+            type: 'entropy',
+            groups: {
+              [groupId]: {
+                id: groupId,
+                type: 'multichain-account',
+                accounts: accountIds,
+                metadata: { name: 'Account 1' },
+              },
+            },
+            metadata: { name: 'Wallet 1' },
+          },
+        },
+      },
+      selectedCurrency: 'eur',
+    },
+  });
+
+  beforeEach(() => {
+    mockGetAggregatedBalanceForAccount.mockReset();
+  });
+
+  it('returns a getter that is null when no account group is selected', () => {
+    const getBalance = selectUnifiedBalanceGetterBySelectedAccountGroup(
+      buildState(null),
+    );
+
+    expect(getBalance({ eip155: { '0x1': true } })).toBeNull();
+    expect(mockGetAggregatedBalanceForAccount).not.toHaveBeenCalled();
+  });
+
+  it('computes the selected group balance for the given enabled networks', () => {
+    mockGetAggregatedBalanceForAccount.mockImplementation(((
+      _assetsState: unknown,
+      _account: unknown,
+      enabledNetworkMap: Record<string, Record<string, boolean>>,
+    ) => ({
+      totalBalanceInFiat: enabledNetworkMap.eip155?.['0x89'] ? 30 : 10,
+    })) as never);
+    const getBalance =
+      selectUnifiedBalanceGetterBySelectedAccountGroup(buildState());
+
+    expect(getBalance({ eip155: { '0x1': true } })).toStrictEqual({
+      walletId,
+      groupId,
+      totalBalanceInUserCurrency: 10,
+      userCurrency: 'eur',
+    });
+    expect(getBalance({ eip155: { '0x1': true, '0x89': true } })).toStrictEqual(
+      {
+        walletId,
+        groupId,
+        totalBalanceInUserCurrency: 30,
+        userCurrency: 'eur',
+      },
+    );
+    expect(mockGetAggregatedBalanceForAccount).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ id: accountIds[0] }),
+      { eip155: { '0x1': true, '0x89': true } },
+      undefined,
+      accountIds,
+    );
+  });
+
+  it('returns the same getter while the balance state is unchanged', () => {
+    const state = buildState();
+
+    expect(selectUnifiedBalanceGetterBySelectedAccountGroup(state)).toBe(
+      selectUnifiedBalanceGetterBySelectedAccountGroup(state),
+    );
   });
 });

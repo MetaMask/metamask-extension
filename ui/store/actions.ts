@@ -23,6 +23,7 @@ import {
   AssetsContractController,
   BalanceMap,
   Nft,
+  Source,
   Token,
 } from '@metamask/assets-controllers';
 import { PayloadAction } from '@reduxjs/toolkit';
@@ -158,7 +159,6 @@ import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
   MetaMetricsEventAccountType,
-  MetaMetricsUserTrait,
 } from '../../shared/constants/metametrics';
 import {
   createEventBuilder,
@@ -198,6 +198,7 @@ import {
   TraceName,
   TraceOperation,
   TraceRequest,
+  withoutTraceContext,
 } from '../../shared/lib/trace';
 import type { SerializedTraceContext } from '../../shared/lib/trace';
 import { SortCriteria } from '../components/app/assets/util/sort';
@@ -528,7 +529,7 @@ export function subscriptionsStartPolling(): ThunkAction<
   return async (dispatch: MetaMaskReduxDispatch) => {
     try {
       const pollingToken = await submitRequestToBackground(
-        'subscriptionsStartPolling',
+        'SubscriptionController:startPolling',
         // We need to provide the polling input when start polling
         // Otherwise, stop polling won't work with `undefined` input.
         [SUBSCRIPTIONS_POLLING_INPUT],
@@ -979,36 +980,17 @@ export async function setShieldSubscriptionError(
  * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
  *
  * @param password - The password.
- * @param trackEvent - The track event function from MetaMetrics context.
  * @returns The seed phrase.
  */
 export function restoreSocialBackupAndGetSeedPhrase(
   password: string,
-  trackEvent?: (
-    payload: MetaMetricsEventPayload,
-    options?: MetaMetricsEventOptions,
-  ) => Promise<void>,
 ): ThunkAction<Promise<string>, MetaMaskReduxState, unknown, AnyAction> {
   return async (dispatch: MetaMaskReduxDispatch) => {
     // restore the vault using the seed phrase
     const mnemonic = await submitRequestToBackground(
-      'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+      'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
       [password],
     );
-
-    // sync marketing consent with metametrics
-    const marketingConsent = await getMarketingConsent();
-    dispatch(setDataCollectionForMarketing(marketingConsent));
-
-    await trackEvent?.({
-      category: MetaMetricsEventCategory.Onboarding,
-      event: MetaMetricsEventName.AnalyticsPreferenceSelected,
-      properties: {
-        [MetaMetricsUserTrait.IsMetricsOptedIn]: true,
-        [MetaMetricsUserTrait.HasMarketingConsent]: marketingConsent,
-        location: 'onboarding_social_login_rehydration',
-      },
-    });
 
     await forceUpdateMetamaskState(dispatch);
     return mnemonic;
@@ -1024,7 +1006,7 @@ export function syncSeedPhrases(): ThunkAction<
   return async (dispatch: MetaMaskReduxDispatch) => {
     try {
       await submitRequestToBackground(
-        'LegacyBackgroundApiService:syncSeedPhrases',
+        'SeedlessOnboardingService:syncSeedPhrases',
       );
       await forceUpdateMetamaskState(dispatch);
     } catch (error) {
@@ -1052,7 +1034,7 @@ export function changePassword(
 ): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
   return async (dispatch: MetaMaskReduxDispatch) => {
     await submitRequestToBackground(
-      'LegacyBackgroundApiService:changePassword',
+      'SeedlessOnboardingService:changePassword',
       [newPassword, oldPassword],
     );
   };
@@ -1075,7 +1057,7 @@ export function tryUnlockMetamask(
     log.debug(`background.syncPasswordAndUnlockWallet`);
 
     return submitRequestToBackground(
-      'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+      'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
       [password],
     )
       .then(() => {
@@ -1142,7 +1124,7 @@ export function checkIsSeedlessPasswordOutdated(
     let isPasswordOutdated = false;
     try {
       isPasswordOutdated = await submitRequestToBackground(
-        'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+        'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
         [{ skipCache, captureSentryError }],
       );
       if (isPasswordOutdated) {
@@ -1277,7 +1259,7 @@ export async function createSeedPhraseBackup(
 ): Promise<void> {
   const encodedSeedPhrase = encodeSeedPhraseForBackground(seedPhrase);
   await submitRequestToBackground(
-    'LegacyBackgroundApiService:createSeedPhraseBackup',
+    'SeedlessOnboardingService:createSeedPhraseBackup',
     [password, encodedSeedPhrase, keyringId],
   );
 }
@@ -1744,32 +1726,17 @@ export function updateEditableParams(
 }
 
 export async function backupUserData(): Promise<{
-  filename: string;
+  fileName: string;
   data: string;
 }> {
-  let backedupData;
   try {
-    backedupData = await submitRequestToBackground<{
-      filename: string;
-      data: string;
-    }>('backupUserData');
+    return await submitRequestToBackground(
+      'LegacyBackgroundApiService:backupUserData',
+    );
   } catch (error) {
     logErrorWithMessage(error);
     throw error;
   }
-
-  return backedupData;
-}
-
-export async function restoreUserData(jsonString: Json): Promise<true> {
-  try {
-    await submitRequestToBackground('restoreUserData', [jsonString]);
-  } catch (error) {
-    logErrorWithMessage(error);
-    throw error;
-  }
-
-  return true;
 }
 
 export function updateSlides(
@@ -2149,8 +2116,8 @@ export async function checkFirstTimeInteraction(request: {
   to: string;
   chainId: number;
 }): Promise<boolean | undefined> {
-  return submitRequestToBackground<boolean | undefined>(
-    'checkFirstTimeInteraction',
+  return submitRequestToBackground(
+    'LegacyBackgroundApiService:checkFirstTimeInteraction',
     [request],
   );
 }
@@ -2929,30 +2896,6 @@ export function addToken(
 }
 
 /**
- * To add the tokens user selected to state
- *
- * @param tokensToImport
- * @param networkClientId
- */
-export function addImportedTokens(
-  tokensToImport: Token[],
-  networkClientId?: NetworkClientId,
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    try {
-      await submitRequestToBackground('TokensController:addTokens', [
-        tokensToImport,
-        networkClientId,
-      ]);
-    } catch (error) {
-      logErrorWithMessage(error);
-    } finally {
-      await forceUpdateMetamaskState(dispatch);
-    }
-  };
-}
-
-/**
  * To add multichain assets (non-EVM tokens like Solana, Bitcoin)
  *
  * @param assetIds - The CAIP asset IDs (includes chain information)
@@ -2972,45 +2915,6 @@ export function multichainAddAssets(
       logErrorWithMessage(error);
     } finally {
       await forceUpdateMetamaskState(dispatch);
-    }
-  };
-}
-
-/**
- * To add ignored token addresses to state
- *
- * @param options
- * @param options.tokensToIgnore
- * @param options.networkClientId
- * @param options.dontShowLoadingIndicator
- */
-export function ignoreTokens({
-  tokensToIgnore,
-  dontShowLoadingIndicator = false,
-  networkClientId = null,
-}: {
-  tokensToIgnore: string[];
-  dontShowLoadingIndicator: boolean;
-  networkClientId?: NetworkClientId;
-}): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  const _tokensToIgnore = Array.isArray(tokensToIgnore)
-    ? tokensToIgnore
-    : [tokensToIgnore];
-
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    if (!dontShowLoadingIndicator) {
-      dispatch(showLoadingIndication());
-    }
-    try {
-      await submitRequestToBackground('TokensController:ignoreTokens', [
-        _tokensToIgnore,
-        networkClientId,
-      ]);
-    } catch (error) {
-      logErrorWithMessage(error);
-    } finally {
-      await forceUpdateMetamaskState(dispatch);
-      dispatch(hideLoadingIndication());
     }
   };
 }
@@ -3222,6 +3126,41 @@ export async function getBalancesInSingleCall(
 }
 
 /**
+ * Fetches an ERC-20 balance. The `BN` result is a hex string, or its plain
+ * fields where messages are structured cloned (Firefox).
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param userAddress - The account address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20BalanceOf(
+  tokenAddress: string,
+  userAddress: string,
+  networkClientId: string,
+): Promise<unknown> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20BalanceOf',
+    [tokenAddress, userAddress, networkClientId],
+  );
+}
+
+/**
+ * Fetches the decimals of an ERC-20 token.
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20TokenDecimals(
+  tokenAddress: string,
+  networkClientId: string,
+): Promise<string> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20TokenDecimals',
+    [tokenAddress, networkClientId],
+  );
+}
+
+/**
  * Find networkClientId for the chainId passed.
  *
  * @param chainId - chainId of the network
@@ -3252,10 +3191,11 @@ export function addNft(
       dispatch(showLoadingIndication());
     }
     try {
-      await submitRequestToBackground('addNft', [
+      await submitRequestToBackground('NftController:addNft', [
         address,
         tokenID,
         networkClientId,
+        { source: Source.Custom },
       ]);
     } catch (error) {
       logErrorWithMessage(error);
@@ -3286,10 +3226,11 @@ export function addNftVerifyOwnership(
       dispatch(showLoadingIndication());
     }
     try {
-      await submitRequestToBackground('addNftVerifyOwnership', [
+      await submitRequestToBackground('NftController:addNftVerifyOwnership', [
         address,
         tokenID,
         networkClientId,
+        { source: Source.Custom },
       ]);
     } catch (error) {
       if (isErrorWithMessage(error)) {
@@ -3327,7 +3268,7 @@ export function removeAndIgnoreNft(
       dispatch(showLoadingIndication());
     }
     try {
-      await submitRequestToBackground('removeAndIgnoreNft', [
+      await submitRequestToBackground('NftController:removeAndIgnoreNft', [
         address,
         tokenID,
         networkClientId,
@@ -3339,19 +3280,6 @@ export function removeAndIgnoreNft(
       await forceUpdateMetamaskState(dispatch);
       dispatch(hideLoadingIndication());
     }
-  };
-}
-
-export function getAssets(
-  accounts: InternalAccount[],
-  options: GetAssetsOptions,
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('LegacyBackgroundApiService:getAssets', [
-      accounts,
-      options,
-    ]);
-    await forceUpdateMetamaskState(dispatch);
   };
 }
 
@@ -3372,7 +3300,7 @@ export function removeNft(
       dispatch(showLoadingIndication());
     }
     try {
-      await submitRequestToBackground('removeNft', [
+      await submitRequestToBackground('NftController:removeNft', [
         address,
         tokenID,
         networkClientId,
@@ -3389,9 +3317,10 @@ export function removeNft(
 export async function checkAndUpdateAllNftsOwnershipStatus(
   networkClientId: NetworkClientId,
 ) {
-  await submitRequestToBackground('checkAndUpdateAllNftsOwnershipStatus', [
-    networkClientId,
-  ]);
+  await submitRequestToBackground(
+    'NftController:checkAndUpdateAllNftsOwnershipStatus',
+    [networkClientId],
+  );
 }
 
 export async function isNftOwner(
@@ -3400,7 +3329,7 @@ export async function isNftOwner(
   nftId: string,
   networkClientId: NetworkClientId,
 ): Promise<boolean> {
-  return await submitRequestToBackground('isNftOwner', [
+  return await submitRequestToBackground('NftController:isNftOwner', [
     ownerAddress,
     nftAddress,
     nftId,
@@ -3412,10 +3341,10 @@ export async function checkAndUpdateSingleNftOwnershipStatus(
   nft: Nft,
   networkClientId: NetworkClientId,
 ) {
-  await submitRequestToBackground('checkAndUpdateSingleNftOwnershipStatus', [
-    nft,
-    networkClientId,
-  ]);
+  await submitRequestToBackground(
+    'NftController:checkAndUpdateSingleNftOwnershipStatus',
+    [nft, networkClientId],
+  );
 }
 
 // When we upgrade to TypeScript 4.5 this is part of the language. It will get
@@ -3729,7 +3658,10 @@ export function removeNetwork(
 ): ThunkAction<Promise<void>, MetaMaskReduxState, unknown, AnyAction> {
   return async () => {
     try {
-      await submitRequestToBackground('removeNetwork', [chainId]);
+      await submitRequestToBackground(
+        'MultichainNetworkController:removeNetwork',
+        [chainId],
+      );
     } catch (error) {
       logErrorWithMessage(error);
     }
@@ -4521,8 +4453,8 @@ export function setParticipateInMetaMetrics(
   return async (dispatch: MetaMaskReduxDispatch) => {
     log.debug(`background.setParticipateInMetaMetrics`);
     try {
-      const metaMetricsId = await submitRequestToBackground<string>(
-        'setParticipateInMetaMetrics',
+      const metaMetricsId = await submitRequestToBackground(
+        'LegacyBackgroundApiService:setParticipateInMetaMetrics',
         [participationPreference],
       );
 
@@ -4539,22 +4471,32 @@ export function setParticipateInMetaMetrics(
   };
 }
 
-export function setDataCollectionForMarketing(
-  dataCollectionPreference: boolean,
-): ThunkAction<
-  Promise<[boolean, string]>,
+export function optInToMarketing(): ThunkAction<
+  Promise<void>,
   MetaMaskReduxState,
   unknown,
   AnyAction
 > {
   return async (dispatch: MetaMaskReduxDispatch) => {
-    log.debug(`background.setDataCollectionForMarketing`);
-    await submitRequestToBackground('setDataCollectionForMarketing', [
-      dataCollectionPreference,
-    ]);
+    await submitRequestToBackground('AnalyticsController:optInToMarketing');
     dispatch({
       type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-      value: dataCollectionPreference,
+      value: true,
+    });
+  };
+}
+
+export function optOutOfMarketing(): ThunkAction<
+  Promise<void>,
+  MetaMaskReduxState,
+  unknown,
+  AnyAction
+> {
+  return async (dispatch: MetaMaskReduxDispatch) => {
+    await submitRequestToBackground('AnalyticsController:optOutOfMarketing');
+    dispatch({
+      type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
+      value: false,
     });
   };
 }
@@ -4761,21 +4703,6 @@ export function setUseCurrencyRateCheck(
   };
 }
 
-// TokenDetectionController
-export function detectTokens(
-  chainIds?: string[],
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    dispatch(showLoadingIndication());
-    log.debug(`background.detectTokens`);
-    await submitRequestToBackground('TokenDetectionController:detectTokens', [
-      { chainIds },
-    ]);
-    dispatch(hideLoadingIndication());
-    await forceUpdateMetamaskState(dispatch);
-  };
-}
-
 // TODO: with support of non EVM, check if possible to refactor this and get chainIds from the state in the fct instead of passing it as a param
 export function detectNfts(
   chainIds: string[],
@@ -4784,7 +4711,9 @@ export function detectNfts(
     dispatch(showNftStillFetchingIndication());
     log.debug(`background.detectNfts`);
     try {
-      await submitRequestToBackground('detectNfts', [chainIds]);
+      await submitRequestToBackground('NftDetectionController:detectNfts', [
+        chainIds,
+      ]);
     } finally {
       dispatch(hideNftStillFetchingIndication());
     }
@@ -5743,6 +5672,29 @@ export function setLastActiveTime(): ThunkAction<
   };
 }
 
+/**
+ * Forwards a trusted UI click or keypress to the background for state-write
+ * telemetry. Failures are ignored so activity tracking never breaks the UI.
+ *
+ * @returns A thunk that reports the interaction.
+ */
+export function recordUiInteraction(): ThunkAction<
+  void,
+  MetaMaskReduxState,
+  unknown,
+  AnyAction
+> {
+  return async () => {
+    try {
+      await withoutTraceContext(() =>
+        submitRequestToBackground('AppStateController:recordUiInteraction'),
+      );
+    } catch {
+      // Telemetry must not surface background failures in the UI.
+    }
+  };
+}
+
 export function setDismissSeedBackUpReminder(
   value: boolean,
 ): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
@@ -6117,19 +6069,6 @@ export function estimateGas(params: TransactionParams): Promise<Hex> {
   ]);
 }
 
-export async function updateTokenType(
-  tokenAddress: string,
-): Promise<Token | undefined> {
-  try {
-    return await submitRequestToBackground('TokensController:updateTokenType', [
-      tokenAddress,
-    ]);
-  } catch (error) {
-    logErrorWithMessage(error);
-  }
-  return undefined;
-}
-
 export async function addPollingTokenToAppState(pollingToken: string) {
   return submitRequestToBackground('AppStateController:addPollingToken', [
     pollingToken,
@@ -6142,71 +6081,6 @@ export async function removePollingTokenFromAppState(pollingToken: string) {
     pollingToken,
     POLLING_TOKEN_ENVIRONMENT_TYPES[getEnvironmentType()],
   ]);
-}
-
-/**
- * Informs the CurrencyRateController that the UI requires currency rate polling
- *
- * @param nativeCurrencies - An array of native currency symbols
- * @returns polling token that can be used to stop polling
- */
-export async function currencyRateStartPolling(
-  nativeCurrencies: string[],
-): Promise<string> {
-  const pollingToken = await submitRequestToBackground(
-    'currencyRateStartPolling',
-    [{ nativeCurrencies }],
-  );
-  await addPollingTokenToAppState(pollingToken);
-  return pollingToken;
-}
-
-/**
- * Informs the CurrencyRateController that the UI no longer requires currency rate polling
- * for the given network client.
- * If all network clients unsubscribe, the controller stops polling.
- *
- * @param pollingToken - Poll token received from calling currencyRateStartPolling
- */
-export async function currencyRateStopPollingByPollingToken(
-  pollingToken: string,
-) {
-  await submitRequestToBackground('currencyRateStopPollingByPollingToken', [
-    pollingToken,
-  ]);
-  await removePollingTokenFromAppState(pollingToken);
-}
-
-/**
- * Informs the TokenDetectionController that the UI requires token detection polling
- *
- * @param chainIds - An array of chain ids to poll token detection on.
- * @returns polling token that can be used to stop polling.
- */
-export async function tokenDetectionStartPolling(
-  chainIds: string[],
-): Promise<string> {
-  const pollingToken = await submitRequestToBackground(
-    'tokenDetectionStartPolling',
-    [{ chainIds }],
-  );
-
-  await addPollingTokenToAppState(pollingToken);
-  return pollingToken;
-}
-
-/**
- * Informs the TokenDetectionController that the UI no longer token detection polling
- *
- * @param pollingToken - Poll token received from calling tokenDetectionStartPolling
- */
-export async function tokenDetectionStopPollingByPollingToken(
-  pollingToken: string,
-) {
-  await submitRequestToBackground('tokenDetectionStopPollingByPollingToken', [
-    pollingToken,
-  ]);
-  await removePollingTokenFromAppState(pollingToken);
 }
 
 /**
@@ -6225,7 +6099,7 @@ export async function staticAssetsStartPolling(params: {
   selectedAccountId: string;
 }): Promise<string> {
   const pollingToken = await submitRequestToBackground(
-    'staticAssetsStartPolling',
+    'StaticAssetsController:startPolling',
     [params],
   );
   await addPollingTokenToAppState(pollingToken);
@@ -6235,23 +6109,10 @@ export async function staticAssetsStartPolling(params: {
 export async function staticAssetsStopPollingByPollingToken(
   pollingToken: string,
 ) {
-  await submitRequestToBackground('staticAssetsStopPollingByPollingToken', [
-    pollingToken,
-  ]);
-  await removePollingTokenFromAppState(pollingToken);
-}
-
-/**
- * Stops polling on the account tracker controller.
- *
- * @param pollingToken - polling token to use to stop polling.
- */
-export async function accountTrackerStopPollingByPollingToken(
-  pollingToken: string,
-) {
-  await submitRequestToBackground('accountTrackerStopPollingByPollingToken', [
-    pollingToken,
-  ]);
+  await submitRequestToBackground(
+    'StaticAssetsController:stopPollingByPollingToken',
+    [pollingToken],
+  );
   await removePollingTokenFromAppState(pollingToken);
 }
 
@@ -6264,9 +6125,10 @@ export async function accountTrackerStopPollingByPollingToken(
 export async function gasFeeStartPollingByNetworkClientId(
   networkClientId: string,
 ) {
-  const pollingToken = await submitRequestToBackground('gasFeeStartPolling', [
-    { networkClientId },
-  ]);
+  const pollingToken = await submitRequestToBackground(
+    'GasFeeController:startPolling',
+    [{ networkClientId }],
+  );
   await addPollingTokenToAppState(pollingToken);
   return pollingToken;
 }
@@ -6279,9 +6141,10 @@ export async function gasFeeStartPollingByNetworkClientId(
  * @param pollingToken - Poll token received from calling gasFeeStartPolling
  */
 export async function gasFeeStopPollingByPollingToken(pollingToken: string) {
-  await submitRequestToBackground('gasFeeStopPollingByPollingToken', [
-    pollingToken,
-  ]);
+  await submitRequestToBackground(
+    'GasFeeController:stopPollingByPollingToken',
+    [pollingToken],
+  );
   await removePollingTokenFromAppState(pollingToken);
 }
 
@@ -6369,6 +6232,36 @@ export function trackAnalyticsEvent(
   return submitRequestToBackground('trackAnalyticsEvent', [payload, options]);
 }
 
+export async function trackErrorAsAnalytics(
+  error: unknown,
+  options: {
+    source: string;
+    volumeControls?: object;
+    excludeMetaMetricsId?: boolean;
+    environmentType?: string;
+  },
+  properties?: Record<string, unknown>,
+) {
+  const { excludeMetaMetricsId, environmentType, ...controllerOptions } =
+    options;
+  const controllerProperties: Record<string, unknown> = {
+    ...properties,
+    ...(excludeMetaMetricsId ? { anonymous: true } : {}),
+  };
+  if (environmentType) {
+    controllerProperties.environment_type = environmentType;
+  }
+
+  try {
+    await submitRequestToBackground(
+      'AnalyticsController:trackErrorAsAnalytics',
+      [getErrorMessage(error), controllerOptions, controllerProperties],
+    );
+  } catch {
+    // Swallow background RPC failures. Error reporting must not break UI.
+  }
+}
+
 export function upsertTransactionUIMetricsFragment(
   transactionId: string,
   payload: MetaMetricsEventFragmentPayload,
@@ -6397,13 +6290,13 @@ export function trackMetaMetricsPage(payload: MetaMetricsPagePayload) {
 }
 
 export function resetViewedNotifications() {
-  return submitRequestToBackground('resetViewedNotifications');
+  return submitRequestToBackground('AnnouncementController:resetViewed');
 }
 
 export function updateViewedNotifications(notificationIdViewedStatusMap: {
   [notificationId: string]: boolean;
 }) {
-  return submitRequestToBackground('updateViewedNotifications', [
+  return submitRequestToBackground('AnnouncementController:updateViewed', [
     notificationIdViewedStatusMap,
   ]);
 }
@@ -7190,7 +7083,9 @@ export function requestProfilePairing(): ThunkAction<
 > {
   return async () => {
     try {
-      await submitRequestToBackground('requestProfilePairing');
+      await submitRequestToBackground(
+        'AuthenticationController:requestProfilePairing',
+      );
     } catch (error) {
       logErrorWithMessage(error);
       throw error;
@@ -7263,7 +7158,7 @@ export async function getUserProfileLineage(): Promise<
 > {
   try {
     const userProfileLineage = await submitRequestToBackground(
-      'getUserProfileLineage',
+      'AuthenticationController:getUserProfileLineage',
     );
     return userProfileLineage;
   } catch (error) {
@@ -7755,6 +7650,20 @@ export function setMusdConversionEducationSeen(value: boolean) {
 }
 
 /**
+ * Persist that the Money account FTUE splash has been seen.
+ * Stored in AppStateController until uninstall.
+ *
+ * @param value
+ */
+export function setMoneyFtueSeen(value: boolean) {
+  return async () => {
+    await submitRequestToBackground('AppStateController:setMoneyFtueSeen', [
+      value,
+    ]);
+  };
+}
+
+/**
  * Persist that the user has seen (and dismissed) the Perps tab "New" badge.
  * Stored in AppStateController until uninstall.
  *
@@ -7913,6 +7822,27 @@ export async function getSentinelNetworkFlags(
  */
 export function setSkipDeepLinkInterstitial(value: boolean) {
   return setPreference('skipDeepLinkInterstitial', value, false);
+}
+
+/**
+ * Sets whether the support data sharing consent modal is shown every time,
+ * or the saved `supportDataSharingPreference` is applied instead.
+ *
+ * @param value - Whether to show the consent modal every time.
+ * @returns A promise that resolves when the preference is set.
+ */
+export function setShouldShowSupportConsent(value: boolean) {
+  return setPreference('shouldShowSupportConsent', value, false);
+}
+
+/**
+ * Saves the user's support data sharing choice.
+ *
+ * @param value - Whether to share the user ID and app version with support.
+ * @returns A promise that resolves when the preference is set.
+ */
+export function setSupportDataSharingPreference(value: boolean) {
+  return setPreference('supportDataSharingPreference', value, false);
 }
 
 /**

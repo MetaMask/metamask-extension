@@ -1,6 +1,9 @@
 import { isHexAddress, isObject, isStrictHexString } from '@metamask/utils';
 import type { Hex } from '@metamask/utils';
-import { validatedVersionGatedFeatureFlag } from '../remote-feature-flag-utils';
+import {
+  getBooleanFeatureFlag,
+  validatedVersionGatedFeatureFlag,
+} from '../remote-feature-flag-utils';
 
 /**
  * The LaunchDarkly flag that gates the Money Account surface. The same flag
@@ -35,6 +38,10 @@ const UNKNOWN_LOCATION = 'UNKNOWN';
 export const MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME =
   'moneyHomeScreenCardEnabled';
 
+/** The LaunchDarkly flag that gates the Pro subscription for Money Account. */
+export const SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME =
+  'subscriptionMoneyAccountOrangeEnabled';
+
 /**
  * The LaunchDarkly flag that gates the realized Earnings section on Money
  * Home.
@@ -55,6 +62,13 @@ export const MONEY_ACTIVITY_MOCK_DATA_ENABLED_FLAG_NAME =
  */
 export const MONEY_ENABLE_ACTIVITY_DETAILS_FLAG_NAME =
   'moneyEnableActivityDetails';
+
+/**
+ * The LaunchDarkly flag that gates historical vault-share valuations for card
+ * spend and cashback rows. Same name and version-gated shape as mobile.
+ */
+export const MONEY_ENABLE_HISTORICAL_VAULT_SHARE_VALUATIONS_FLAG_NAME =
+  'moneyEnableHistoricalVaultShareValuations';
 
 /**
  * The LaunchDarkly flag that gates the "Get X% APY" Money deposit CTA on
@@ -193,6 +207,24 @@ export function isMoneyHomeScreenCardEnabled(
 }
 
 /**
+ * Whether the Pro subscription for Money Account is enabled.
+ *
+ * Boolean flags are used as-is. Other values are validated as version-gated
+ * flags and default to false when missing or invalid.
+ *
+ * @param remoteFeatureFlags - The remote feature flags.
+ * @returns Whether the Pro subscription flag is enabled.
+ */
+export function isProSubscriptionEnabled(
+  remoteFeatureFlags: Record<string, unknown> | undefined,
+): boolean {
+  return getBooleanFeatureFlag(
+    remoteFeatureFlags?.[SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME],
+    false,
+  );
+}
+
+/**
  * Whether the realized Earnings section on Money Home is enabled.
  *
  * The flag is version-gated and fails closed when absent, malformed, or below
@@ -252,6 +284,28 @@ export function isMoneyActivityDetailsEnabled(
   }
 
   return process.env.MM_MONEY_ENABLE_ACTIVITY_DETAILS?.toString() === 'true';
+}
+
+/**
+ * Whether card spend and cashback rows should use historical vault-share
+ * valuations instead of treating the raw share amount as mUSD.
+ *
+ * The flag is version-gated and fails closed when absent, malformed, or below
+ * the current extension version.
+ *
+ * @param remoteFeatureFlags - The remote feature flags.
+ * @returns Whether historical vault-share valuations are enabled.
+ */
+export function isMoneyHistoricalVaultShareValuationsEnabled(
+  remoteFeatureFlags: Record<string, unknown> | undefined,
+): boolean {
+  return (
+    validatedVersionGatedFeatureFlag(
+      remoteFeatureFlags?.[
+        MONEY_ENABLE_HISTORICAL_VAULT_SHARE_VALUATIONS_FLAG_NAME
+      ],
+    ) ?? false
+  );
 }
 
 const isMoneyAccountSubFeatureEnabled = (

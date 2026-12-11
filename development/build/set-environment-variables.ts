@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
-import phishingWarningPackageJson from '@metamask/phishing-warning/package.json';
-import { ENVIRONMENT, type BuildEnvironment } from './constants';
+import phishingWarningPackageJson from '@metamask/phishing-warning/package.json' with { type: 'json' };
+import { ENVIRONMENT, type BuildEnvironment } from './constants.ts';
 
 export type { BuildEnvironment };
 
@@ -49,9 +49,6 @@ export function setEnvironmentVariables({
 }: SetEnvironmentVariablesOptions): void {
   variables.set({
     DEBUG: isDevBuild || isTestBuild ? variables.getMaybe('DEBUG') : undefined,
-    EIP_4337_ENTRYPOINT: isTestBuild
-      ? '0x18b06605539dc02ecD3f7AB314e38eB7c1dA5c9b'
-      : variables.getMaybe('EIP_4337_ENTRYPOINT'),
     IN_TEST: isTestBuild,
     INFURA_PROJECT_ID: getInfuraProjectId({
       buildType,
@@ -102,6 +99,15 @@ export function setEnvironmentVariables({
       'MM_MONEY_MPC_KEYRING_ENABLED',
     ),
     COMPLIANCE_API_URL: variables.getMaybe('COMPLIANCE_API_URL'),
+    BRAZE_WEB_API_KEY: getBrazeWebApiKey({
+      buildType,
+      variables,
+      environment,
+      testing: isTestBuild,
+    }),
+    BRAZE_SDK_ENDPOINT: isTestBuild
+      ? null
+      : variables.getMaybe('BRAZE_SDK_ENDPOINT'),
   });
 }
 
@@ -226,4 +232,35 @@ function getPhishingWarningPageUrl({
   }
 
   return phishingWarningPageUrlObject.toString();
+}
+
+function getBrazeWebApiKey({
+  buildType,
+  variables,
+  environment,
+  testing,
+}: {
+  buildType: string;
+  variables: SetEnvironmentVariablesVariables;
+  environment: BuildEnvironment;
+  testing: boolean;
+}): string | null {
+  if (testing) {
+    return null;
+  }
+
+  if (variables.isDefined('BRAZE_WEB_API_KEY')) {
+    return (variables.get('BRAZE_WEB_API_KEY') as string | null) ?? null;
+  }
+
+  const isProdBuild =
+    buildType === 'main' &&
+    (environment === ENVIRONMENT.PRODUCTION ||
+      environment === ENVIRONMENT.RELEASE_CANDIDATE);
+
+  const keyVariable = isProdBuild
+    ? 'BRAZE_PROD_WEB_API_KEY'
+    : 'BRAZE_DEV_WEB_API_KEY';
+
+  return (variables.get(keyVariable) as string | null) ?? null;
 }

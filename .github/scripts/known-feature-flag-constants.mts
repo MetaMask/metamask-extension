@@ -59,6 +59,11 @@ const FILE_SOURCES: {
     exportName: 'ENABLE_DMK_FEATURE_FLAG',
   },
   {
+    key: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
+    file: 'ui/selectors/multichain/feature-flags.ts',
+    exportName: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
+  },
+  {
     key: 'PAY_EXTENDED_FEATURE_FLAG',
     file: 'shared/lib/transaction/pay-prefill.ts',
     exportName: 'PAY_EXTENDED_FEATURE_FLAG',
@@ -84,6 +89,11 @@ const FILE_SOURCES: {
     exportName: 'TOKEN_DETAILS_ADVANCED_CHARTS_FLAG',
   },
   {
+    key: 'TOKEN_DETAILS_ADVANCED_CHARTS_THEMING_FLAG',
+    file: 'shared/lib/assets/advanced-charts-feature-flags.ts',
+    exportName: 'TOKEN_DETAILS_ADVANCED_CHARTS_THEMING_FLAG',
+  },
+  {
     key: 'MONEY_ENABLE_MONEY_ACCOUNT_FLAG_NAME',
     file: 'shared/lib/money/feature-flags.ts',
     exportName: 'MONEY_ENABLE_MONEY_ACCOUNT_FLAG_NAME',
@@ -97,6 +107,11 @@ const FILE_SOURCES: {
     key: 'MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME',
     file: 'shared/lib/money/feature-flags.ts',
     exportName: 'MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME',
+  },
+  {
+    key: 'SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME',
+    file: 'shared/lib/money/feature-flags.ts',
+    exportName: 'SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME',
   },
   {
     key: 'MONEY_EARNING_SECTION_ENABLED_FLAG_NAME',
@@ -114,6 +129,11 @@ const FILE_SOURCES: {
     exportName: 'MONEY_ENABLE_ACTIVITY_DETAILS_FLAG_NAME',
   },
   {
+    key: 'MONEY_ENABLE_HISTORICAL_VAULT_SHARE_VALUATIONS_FLAG_NAME',
+    file: 'shared/lib/money/feature-flags.ts',
+    exportName: 'MONEY_ENABLE_HISTORICAL_VAULT_SHARE_VALUATIONS_FLAG_NAME',
+  },
+  {
     key: 'MONEY_TOKEN_LIST_ITEM_CTA_ENABLED_FLAG_NAME',
     file: 'shared/lib/money/feature-flags.ts',
     exportName: 'MONEY_TOKEN_LIST_ITEM_CTA_ENABLED_FLAG_NAME',
@@ -127,6 +147,11 @@ const FILE_SOURCES: {
     key: 'MONEY_ACCOUNT_VAULT_CONFIG_FLAG_NAME',
     file: 'shared/lib/money/vault-config.ts',
     exportName: 'MONEY_ACCOUNT_VAULT_CONFIG_FLAG_NAME',
+  },
+  {
+    key: 'MONEY_ACCOUNT_PREMIUM_VAULT_CONFIG_FLAG_NAME',
+    file: 'shared/lib/money/vault-config.ts',
+    exportName: 'MONEY_ACCOUNT_PREMIUM_VAULT_CONFIG_FLAG_NAME',
   },
   {
     key: 'MONEY_ACCOUNT_CHOMP_CONFIG_FLAG_NAME',

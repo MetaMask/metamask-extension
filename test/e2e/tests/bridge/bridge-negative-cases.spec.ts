@@ -1,11 +1,12 @@
 import { Suite } from 'mocha';
 import { withFixtures } from '../../helpers';
+import { enterBridgeQuote } from '../../page-objects/flows/bridge.flow';
 import { login } from '../../page-objects/flows/login.flow';
 import HomePage from '../../page-objects/pages/home/homepage';
-import BridgeQuotePage from '../../page-objects/pages/bridge/quote-page';
+import SwapPage from '../../page-objects/pages/swap/swap-page';
 import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import {
-  enterBridgeQuote,
+  enterEthToLineaBridgeQuote,
   getBridgeNegativeCasesFixtures,
   getInsufficientFundsFixtures,
   getQuoteNegativeCasesFixtures,
@@ -16,8 +17,11 @@ import {
   FAILED_DEST_TRANSACTION,
   BRIDGE_FEATURE_FLAGS_WITH_SSE_ENABLED,
 } from './constants';
+import { BRIDGE_MAINNET_ETH_BALANCE_AFTER_HST } from './bridge-unified-assets-config';
 
-const DEFAULT_LOCAL_NODE_USD_BALANCE = '24.998';
+const DEFAULT_LOCAL_NODE_USD_BALANCE = String(
+  BRIDGE_MAINNET_ETH_BALANCE_AFTER_HST,
+);
 
 describe('Bridge functionality', function (this: Suite) {
   it('should show that more funds are needed to execute the Bridge', async function () {
@@ -38,16 +42,16 @@ describe('Bridge functionality', function (this: Suite) {
         );
         await homePage.startSwapFlow();
 
-        const bridgePage = new BridgeQuotePage(driver);
-        await bridgePage.enterBridgeQuote({
+        const swapPage = new SwapPage(driver);
+        await enterBridgeQuote(driver, {
           amount: '24.9950',
           tokenFrom: 'ETH',
           tokenTo: 'WETH',
           fromChain: 'Ethereum',
           toChain: 'Linea',
         });
-        await bridgePage.checkInsufficientFundsButtonIsDisplayed();
-        await bridgePage.checkMoreETHneededIsDisplayed();
+        await swapPage.checkInsufficientFundsButtonIsDisplayed();
+        await swapPage.checkMoreETHneededIsDisplayed();
       },
     );
   });
@@ -74,8 +78,8 @@ describe('Bridge functionality', function (this: Suite) {
         );
         await homePage.startSwapFlow();
 
-        const bridgePage = await enterBridgeQuote(driver);
-        await bridgePage.checkNoTradeRouteMessageIsDisplayed();
+        const swapPage = await enterEthToLineaBridgeQuote(driver);
+        await swapPage.checkNoTradeRouteMessageIsDisplayed();
       },
     );
   });
@@ -101,8 +105,8 @@ describe('Bridge functionality', function (this: Suite) {
         );
         await homePage.startSwapFlow();
 
-        const bridgePage = await enterBridgeQuote(driver);
-        await bridgePage.checkNoTradeRouteMessageIsDisplayed();
+        const swapPage = await enterEthToLineaBridgeQuote(driver);
+        await swapPage.checkNoTradeRouteMessageIsDisplayed();
       },
     );
   });
@@ -130,8 +134,8 @@ describe('Bridge functionality', function (this: Suite) {
 
         await homePage.startSwapFlow();
 
-        const bridgePage = await enterBridgeQuote(driver);
-        await bridgePage.checkNoTradeRouteMessageIsDisplayed();
+        const swapPage = await enterEthToLineaBridgeQuote(driver);
+        await swapPage.checkNoTradeRouteMessageIsDisplayed();
       },
     );
   });
@@ -160,11 +164,11 @@ describe('Bridge functionality', function (this: Suite) {
         );
         await homePage.startSwapFlow();
 
-        const bridgePage = await enterBridgeQuote(driver);
+        const swapPage = await enterEthToLineaBridgeQuote(driver);
 
-        await bridgePage.submitQuote();
-        await bridgePage.approveModalIfPresent();
-        await driver.clickElementSafe({ text: 'View activity' });
+        await swapPage.submitQuote();
+        await swapPage.approveModalIfPresent();
+        await swapPage.goBackAfterSubmit();
         await homePage.goToActivityList();
 
         const activityTab = new ActivityTab(driver);
@@ -204,8 +208,9 @@ describe('Bridge functionality', function (this: Suite) {
         );
         await homePage.startSwapFlow();
 
-        const bridgePage = await enterBridgeQuote(driver);
-        await bridgePage.submitQuoteAndDismiss();
+        const swapPage = await enterEthToLineaBridgeQuote(driver);
+        await swapPage.submitQuoteAndDismiss();
+        await swapPage.goBackAfterSubmit();
         await homePage.goToActivityList();
 
         const activityTab = new ActivityTab(driver);
@@ -245,8 +250,9 @@ describe('Bridge functionality', function (this: Suite) {
         );
         await homePage.startSwapFlow();
 
-        const bridgePage = await enterBridgeQuote(driver);
-        await bridgePage.submitQuoteAndDismiss();
+        const swapPage = await enterEthToLineaBridgeQuote(driver);
+        await swapPage.submitQuoteAndDismiss();
+        await swapPage.goBackAfterSubmit();
         await homePage.goToActivityList();
 
         const activityTab = new ActivityTab(driver);

@@ -83,6 +83,7 @@ function buildState({
   selectedNetworkClientId,
   chainId,
   remoteFeatureFlags,
+  gasSponsorshipOptOutByChainId,
 }: {
   balance?: number;
   currentConfirmation?: Partial<TransactionMeta>;
@@ -90,6 +91,7 @@ function buildState({
   selectedNetworkClientId?: string;
   chainId?: string;
   remoteFeatureFlags?: Record<string, unknown>;
+  gasSponsorshipOptOutByChainId?: Record<string, boolean>;
 } = {}) {
   let pendingApprovals = {};
   if (currentConfirmation) {
@@ -108,6 +110,9 @@ function buildState({
       selectedNetworkClientId: selectedNetworkClientId ?? 'goerli',
       pendingApprovals,
       ...(remoteFeatureFlags ? { remoteFeatureFlags } : {}),
+      ...(gasSponsorshipOptOutByChainId
+        ? { preferences: { gasSponsorshipOptOutByChainId } }
+        : {}),
       ...buildNativeEvmBalancePatch({
         hexChainId: resolvedChainId,
         amountWei: balance ?? 0,
@@ -167,6 +172,52 @@ describe('useInsufficientBalanceAlerts', () => {
         ...TRANSACTION_MOCK,
         isGasFeeSponsored: true,
       },
+    });
+
+    expect(alerts).toEqual([]);
+  });
+
+  it('returns alert if transaction is gas fee sponsored but user opted out of sponsorship on the chain', () => {
+    useIsGaslessSupportedMock.mockReturnValue({
+      isSmartTransaction: false,
+      isSupported: true,
+      pending: false,
+    });
+
+    const alerts = runHook({
+      balance: 7,
+      currentConfirmation: {
+        ...TRANSACTION_MOCK,
+        isGasFeeSponsored: true,
+      },
+      transaction: {
+        ...TRANSACTION_MOCK,
+        isGasFeeSponsored: true,
+      },
+      gasSponsorshipOptOutByChainId: { '0x5': true },
+    });
+
+    expect(alerts).toEqual(ALERT);
+  });
+
+  it('returns no alerts if transaction is gas fee sponsored and user opted out of sponsorship on another chain', () => {
+    useIsGaslessSupportedMock.mockReturnValue({
+      isSmartTransaction: false,
+      isSupported: true,
+      pending: false,
+    });
+
+    const alerts = runHook({
+      balance: 7,
+      currentConfirmation: {
+        ...TRANSACTION_MOCK,
+        isGasFeeSponsored: true,
+      },
+      transaction: {
+        ...TRANSACTION_MOCK,
+        isGasFeeSponsored: true,
+      },
+      gasSponsorshipOptOutByChainId: { '0x1': true },
     });
 
     expect(alerts).toEqual([]);
@@ -354,6 +405,66 @@ describe('useInsufficientBalanceAlerts', () => {
       balance: 7,
       currentConfirmation: TRANSACTION_MOCK,
       transaction: { ...TRANSACTION_MOCK, selectedGasFeeToken: '0x123' },
+    });
+
+    expect(alerts).toEqual([]);
+  });
+
+  it('returns alert if insufficient balance and selected gas fee token is not in gasFeeTokens', () => {
+    const transaction = {
+      ...TRANSACTION_MOCK,
+      gasFeeTokens: [
+        {
+          tokenAddress: '0x6b175474e89094c44da98b954eedeac495271d0f',
+          symbol: 'DAI',
+          decimals: 18,
+          amount: '0x10',
+          balance: '0x0',
+          gas: '0x0',
+          maxFeePerGas: '0x0',
+          maxPriorityFeePerGas: '0x0',
+        } as unknown as GasFeeToken,
+      ],
+      selectedGasFeeToken: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+    } as TransactionMeta;
+
+    const alerts = runHook({
+      balance: 7,
+      currentConfirmation: transaction,
+      transaction,
+    });
+
+    expect(alerts).toEqual(ALERT);
+  });
+
+  it('returns no alerts if selected gas fee token is not in gasFeeTokens but excludeNativeTokenForFee is set (Tempo)', () => {
+    const transaction = {
+      ...TRANSACTION_MOCK,
+      excludeNativeTokenForFee: true,
+      gasFeeTokens: [
+        {
+          tokenAddress: '0x6b175474e89094c44da98b954eedeac495271d0f',
+          symbol: 'DAI',
+          decimals: 18,
+          amount: '0x10',
+          balance: '0x0',
+          gas: '0x0',
+          maxFeePerGas: '0x0',
+          maxPriorityFeePerGas: '0x0',
+        } as unknown as GasFeeToken,
+      ],
+      selectedGasFeeToken: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+    } as TransactionMeta;
+    useIsGaslessSupportedMock.mockReturnValue({
+      isSmartTransaction: false,
+      isSupported: true,
+      pending: false,
+    });
+
+    const alerts = runHook({
+      balance: 7,
+      currentConfirmation: transaction,
+      transaction,
     });
 
     expect(alerts).toEqual([]);

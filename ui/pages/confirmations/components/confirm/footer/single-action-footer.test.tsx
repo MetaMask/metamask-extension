@@ -1,22 +1,35 @@
 import React from 'react';
 import { act, fireEvent } from '@testing-library/react';
 import { TransactionType } from '@metamask/transaction-controller';
+import {
+  PaymentOverride,
+  type TransactionPaymentToken,
+  type TransactionPayQuote,
+  TransactionPayStrategy,
+} from '@metamask/transaction-pay-controller';
+import type { Json } from '@metamask/utils';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
-import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
+import {
+  enLocale as messages,
+  tEn,
+} from '../../../../../../test/lib/i18n-helpers';
 import configureStore from '../../../../../store/store';
 import { Severity } from '../../../../../helpers/constants/design-system';
 import {
   useIsTransactionPayQuotePending,
   useTransactionPayHasExecutableQuote,
   useTransactionPayPrimaryRequiredToken,
+  useTransactionPayQuotes,
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
+import { useTransactionPayToken } from '../../../hooks/pay/useTransactionPayToken';
 import { useLastMoneyAccountWithdrawAmount } from '../../../hooks/transactions/useLastMoneyAccountWithdrawAmount';
 import { SingleActionFooter } from './single-action-footer';
 
 jest.mock('../../../hooks/pay/useTransactionPayData');
+jest.mock('../../../hooks/pay/useTransactionPayToken');
 jest.mock('../../../hooks/transactions/useLastMoneyAccountWithdrawAmount');
 
 jest.mock('react-router-dom', () => ({
@@ -25,6 +38,14 @@ jest.mock('react-router-dom', () => ({
 }));
 
 const MOCK_ON_SUBMIT = jest.fn();
+
+const NO_OP_QUOTE_MOCK = {
+  strategy: TransactionPayStrategy.None,
+} as TransactionPayQuote<Json>;
+
+const RELAY_QUOTE_MOCK = {
+  strategy: TransactionPayStrategy.Relay,
+} as TransactionPayQuote<Json>;
 
 function genMusdConversion() {
   const base = genUnapprovedContractInteractionConfirmation({ chainId: '0x1' });
@@ -84,8 +105,10 @@ function render({
   }[],
   pathname,
   isMoneyAccountPayEnabled = false,
+  isPostQuoteWithdrawEnabled = false,
   quotes,
   isAmountPending = false,
+  paymentOverride,
 }: {
   isGaslessLoading?: boolean;
   confirmation?:
@@ -104,7 +127,9 @@ function render({
   }[];
   pathname?: string;
   isMoneyAccountPayEnabled?: boolean;
+  isPostQuoteWithdrawEnabled?: boolean;
   isAmountPending?: boolean;
+  paymentOverride?: PaymentOverride;
   quotes?: {
     strategy: string;
     request?: {
@@ -128,11 +153,22 @@ function render({
             perpsDeposit: isMoneyAccountPayEnabled,
           },
         },
+        ...(isPostQuoteWithdrawEnabled
+          ? {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              confirmations_pay_post_quote: {
+                moneyAccountWithdraw: { enabled: true },
+              },
+            }
+          : {}),
       },
-      ...(quotes
+      ...(quotes || paymentOverride
         ? {
             transactionData: {
-              [confirmation.id]: { quotes },
+              [confirmation.id]: {
+                ...(quotes ? { quotes } : {}),
+                ...(paymentOverride ? { paymentOverride } : {}),
+              },
             },
           }
         : {}),
@@ -160,9 +196,14 @@ describe('<SingleActionFooter />', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(false);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([RELAY_QUOTE_MOCK]);
     jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(true);
     jest.mocked(useTransactionPayTotals).mockReturnValue(undefined);
     jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue(undefined);
+    jest.mocked(useTransactionPayToken).mockReturnValue({
+      payToken: undefined,
+      setPayToken: jest.fn(),
+    } as ReturnType<typeof useTransactionPayToken>);
     jest.mocked(useTransactionPayPrimaryRequiredToken).mockReturnValue({
       amountUsd: '10.00',
       skipIfBalance: false,
@@ -407,7 +448,7 @@ describe('<SingleActionFooter />', () => {
     );
   });
 
-  it('shows Add funds label for moneyAccountDeposit transaction type', () => {
+  it('keeps Add funds for moneyAccountDeposit until a pay token is selected', () => {
     const { getByTestId } = render({ confirmation: genMoneyAccountDeposit() });
 
     expect(getByTestId('confirm-footer-button')).toHaveTextContent(
@@ -415,13 +456,60 @@ describe('<SingleActionFooter />', () => {
     );
   });
 
-  it('shows Add funds label for moneyAccountDeposit nested in a batch', () => {
+  it('shows Convert [symbol] for moneyAccountDeposit when a pay token is selected', () => {
+    jest.mocked(useTransactionPayToken).mockReturnValue({
+      payToken: { symbol: 'USDC' } as TransactionPaymentToken,
+      setPayToken: jest.fn(),
+    });
+
+    const { getByTestId } = render({ confirmation: genMoneyAccountDeposit() });
+
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      tEn('moneyAccountDepositConvert', ['USDC']),
+    );
+  });
+
+  it('shows Convert [symbol] for perpsDeposit when a pay token is selected', () => {
+    jest.mocked(useTransactionPayToken).mockReturnValue({
+      payToken: { symbol: 'USDC' } as TransactionPaymentToken,
+      setPayToken: jest.fn(),
+    });
+
+    const { getByTestId } = render({ confirmation: genPerpsDeposit() });
+
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      tEn('moneyAccountDepositConvert', ['USDC']),
+    );
+  });
+
+  it('keeps Add funds for perpsDeposit when Money Account override is active', () => {
+    jest.mocked(useTransactionPayToken).mockReturnValue({
+      payToken: { symbol: 'USDC' } as TransactionPaymentToken,
+      setPayToken: jest.fn(),
+    });
+
+    const { getByTestId } = render({
+      confirmation: genPerpsDeposit(),
+      paymentOverride: PaymentOverride.MoneyAccount,
+    });
+
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      messages.addFunds.message,
+    );
+  });
+
+  it('shows Convert [symbol] for moneyAccountDeposit nested in a batch', () => {
+    jest.mocked(useTransactionPayToken).mockReturnValue({
+      payToken: { symbol: 'ETH' } as TransactionPaymentToken,
+      setPayToken: jest.fn(),
+    });
+
     const { getByTestId } = render({
       confirmation: genMoneyAccountDepositBatch(),
     });
 
     expect(getByTestId('confirm-footer-button')).toHaveTextContent(
-      messages.addFunds.message,
+      tEn('moneyAccountDepositConvert', ['ETH']),
     );
   });
 
@@ -574,5 +662,103 @@ describe('<SingleActionFooter />', () => {
     const button = getByTestId('confirm-footer-button');
     expect(button).toBeEnabled();
     expect(button).not.toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('disables confirm when no quote is available', () => {
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+
+    const { getByTestId } = render({
+      confirmation: genPerpsDeposit(),
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeDisabled();
+  });
+
+  it('enables confirm when a dummy no-op quote is available', () => {
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([NO_OP_QUOTE_MOCK]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+
+    const { getByTestId } = render({
+      confirmation: genPerpsDeposit(),
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeEnabled();
+  });
+
+  it('disables Send for a post-quote withdraw without a quote', () => {
+    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeDisabled();
+  });
+
+  it('shows loading on Send for a post-quote withdraw while quote is pending', () => {
+    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(true);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+    jest
+      .mocked(useTransactionPayPrimaryRequiredToken)
+      .mockReturnValue(undefined);
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
+    });
+
+    const button = getByTestId('confirm-footer-button');
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('does not show loading on Send for a post-quote withdraw before an amount is entered', () => {
+    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('0');
+    jest.mocked(useIsTransactionPayQuotePending).mockReturnValue(true);
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+    jest
+      .mocked(useTransactionPayPrimaryRequiredToken)
+      .mockReturnValue(undefined);
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
+    });
+
+    const button = getByTestId('confirm-footer-button');
+    expect(button).toBeDisabled();
+    expect(button).not.toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('enables Send for a post-quote withdraw with an executable quote', () => {
+    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([RELAY_QUOTE_MOCK]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(true);
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeEnabled();
+  });
+
+  it('enables Send for a post-quote withdraw with a dummy no-op quote', () => {
+    jest.mocked(useLastMoneyAccountWithdrawAmount).mockReturnValue('10');
+    jest.mocked(useTransactionPayQuotes).mockReturnValue([NO_OP_QUOTE_MOCK]);
+    jest.mocked(useTransactionPayHasExecutableQuote).mockReturnValue(false);
+
+    const { getByTestId } = render({
+      confirmation: genMoneyAccountWithdraw(),
+      isPostQuoteWithdrawEnabled: true,
+    });
+
+    expect(getByTestId('confirm-footer-button')).toBeEnabled();
   });
 });

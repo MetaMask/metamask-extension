@@ -1,6 +1,7 @@
 import { errorCodes } from '@metamask/rpc-errors';
 import { detectSIWE } from '@metamask/controller-utils';
 import { MOCK_ANY_NAMESPACE, Messenger } from '@metamask/messenger';
+import { bytesToHex, stringToBytes } from '@metamask/utils';
 
 import { MESSAGE_TYPE } from '../../../shared/constants/app';
 import {
@@ -36,6 +37,22 @@ jest.mock('./snap-keyring/metrics', () => {
 const MockSnapKeyringMetrics = jest.mocked(snapKeyringMetrics);
 
 const MOCK_ID = '123';
+
+const SIWE_ADDRESS_MOCK = '0x935E73EDb9fF52E23BaC7F7e043A1ecD06d05477';
+
+// Sign-In With Ethereum message for a domain other than the requesting origin.
+const SIWE_MESSAGE_MOCK = [
+  'metamask.github.io wants you to sign in with your Ethereum account:',
+  SIWE_ADDRESS_MOCK,
+  '',
+  'I accept the MetaMask Terms of Service: https://community.metamask.io/tos',
+  '',
+  'URI: https://metamask.github.io',
+  'Version: 1',
+  'Chain ID: 1',
+  'Nonce: 32891757',
+  'Issued At: 2021-09-30T16:25:24.000Z',
+].join('\n');
 
 const appStateController = {
   state: {
@@ -227,6 +244,27 @@ messenger.registerActionHandler('MultichainNetworkController:getState', () => ({
 messenger.registerActionHandler('RemoteFeatureFlagController:getState', () => ({
   remoteFeatureFlags: {},
 }));
+
+// This is a straight copy of the actual implementation of this action.
+messenger.registerActionHandler(
+  'LegacyBackgroundApiService:setParticipateInMetaMetrics',
+  async (participateInMetaMetrics) => {
+    const { analyticsId } = messenger.call('AnalyticsController:getState');
+
+    if (participateInMetaMetrics === true) {
+      await messenger.call('AnalyticsController:optIn');
+      messenger.call('SentryTracingService:trackTracesAfterMetricsOptIn');
+      messenger.call('SentryTracingService:clearTracesAfterMetricsOptIn');
+    } else if (participateInMetaMetrics === false) {
+      messenger.call('AnalyticsController:optOut');
+      messenger.call('SentryTracingService:clearTracesAfterMetricsOptIn');
+    } else {
+      messenger.call('AnalyticsController:resetConsentDecision');
+    }
+
+    return analyticsId;
+  },
+);
 
 configureAnalytics({
   messenger: getAnalyticsControllerInitMessenger(messenger),
@@ -447,49 +485,6 @@ describe('createRPCMethodTrackingMiddleware', () => {
           security_alert_reason: BlockaidReason.maliciousDomain,
           security_alert_description: 'some_description',
           address_alert_response: ResultType.Loading,
-        },
-        referrer: { url: 'some.dapp' },
-      });
-    });
-
-    it(`should track an event with correct blockaid parameters when providerRequestsCount is provided`, async () => {
-      const req = {
-        id: MOCK_ID,
-        method: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
-        origin: 'some.dapp',
-        securityAlertResponse: {
-          result_type: BlockaidResultType.Malicious,
-          reason: BlockaidReason.maliciousDomain,
-          providerRequestsCount: {
-            eth_call: 5,
-            eth_getCode: 3,
-          },
-          securityAlertId: 1,
-        },
-      };
-
-      const res = {
-        error: null,
-      };
-      const { next } = getNext();
-      const handler = createHandler();
-      await handler(req, res, next);
-      expect(trackEventSpy).toHaveBeenCalledTimes(1);
-      expect(getTrackedEventCall(0)).toMatchObject({
-        category: MetaMetricsEventCategory.InpageProvider,
-        event: MetaMetricsEventName.SignatureRequested,
-        properties: {
-          signature_type: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
-          security_alert_response: BlockaidResultType.Malicious,
-          security_alert_reason: BlockaidReason.maliciousDomain,
-          address_alert_response: ResultType.Loading,
-          ppom_eth_call_count: 5,
-          ppom_eth_getCode_count: 3,
-          api_source: MetaMetricsRequestedThrough.EthereumProvider,
-          is_iframe: false,
-          is_cross_origin_iframe: false,
-          iframe_origin: null,
-          top_level_origin: null,
         },
         referrer: { url: 'some.dapp' },
       });
@@ -872,6 +867,7 @@ describe('createRPCMethodTrackingMiddleware', () => {
         id: MOCK_ID,
         method: MESSAGE_TYPE.PERSONAL_SIGN,
         origin: 'some.dapp',
+        params: ['0xdeadbeef', SIWE_ADDRESS_MOCK],
       };
       const res = {
         error: null,
@@ -898,6 +894,41 @@ describe('createRPCMethodTrackingMiddleware', () => {
         referrer: { url: 'some.dapp' },
       });
     });
+
+    it.each([
+      ['plain text', SIWE_MESSAGE_MOCK],
+      ['hex', bytesToHex(stringToBytes(SIWE_MESSAGE_MOCK))],
+    ])(
+      'tracks a SIWE message sent as %s from a mismatched origin as SIWE',
+      async (_, data) => {
+        const req = {
+          id: MOCK_ID,
+          method: MESSAGE_TYPE.PERSONAL_SIGN,
+          origin: 'https://malicious.example',
+          params: [data, SIWE_ADDRESS_MOCK],
+        };
+        const res = {
+          error: null,
+        };
+        const { next, executeMiddlewareStack } = getNext();
+        const handler = createHandler();
+
+        detectSIWE.mockImplementation(
+          jest.requireActual('@metamask/controller-utils').detectSIWE,
+        );
+
+        await handler(req, res, next);
+        await executeMiddlewareStack();
+
+        expect(getTrackedEventCall(1)).toMatchObject({
+          event: MetaMetricsEventName.SignatureApproved,
+          properties: {
+            signature_type: MESSAGE_TYPE.PERSONAL_SIGN,
+            ui_customizations: [MetaMetricsEventUiCustomization.Siwe],
+          },
+        });
+      },
+    );
 
     it('should track when message is not SIWE if detected', async () => {
       const req = {

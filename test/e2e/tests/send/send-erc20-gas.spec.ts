@@ -18,10 +18,15 @@ import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import TokensTab from '../../page-objects/pages/home/tokens-tab';
 import HomePage from '../../page-objects/pages/home/homepage';
 import TestDapp from '../../page-objects/pages/test-dapp';
-import { TxToastNotification } from '../../page-objects/components/tx-toast-notification';
 import TokenTransferTransactionConfirmation from '../../page-objects/pages/confirmations/token-transfer-confirmation';
 import GasFeeModal from '../../page-objects/pages/confirmations/gas-fee-modal';
 import SendPage from '../../page-objects/pages/send/send-page';
+import {
+  accountsSupportedNetworksV2,
+  priceV1ExchangeRates,
+  priceV3Spot,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 const recipientAddress = '0x2f318C334780961FB129D2a6c30D0763d9a5C970';
 
@@ -57,7 +62,6 @@ describe('Send ERC20 - Gas Customization', function () {
           new TokenTransferTransactionConfirmation(driver);
         const gasFeeModal = new GasFeeModal(driver);
         const activityTab = new ActivityTab(driver);
-        const txToastNotification = new TxToastNotification(driver);
 
         await homePage.checkPageIsLoaded();
         await tokensTab.importCustomTokenByChain(
@@ -94,7 +98,6 @@ describe('Send ERC20 - Gas Customization', function () {
         await homePage.goToActivityList();
         await activityTab.checkTxAction({ action: `Sent ${symbol}` });
         await activityTab.checkTxAmountInActivity(valueWithSymbol('-1'));
-        await txToastNotification.closeToastNotification();
 
         // check token amount is correct after transaction
         await homePage.goToTokensTab();
@@ -135,7 +138,6 @@ describe('Send ERC20 - Gas Customization', function () {
           new TokenTransferTransactionConfirmation(driver);
         const gasFeeModal = new GasFeeModal(driver);
         const activityTab = new ActivityTab(driver);
-        const txToastNotification = new TxToastNotification(driver);
 
         await homePage.checkPageIsLoaded();
         await tokensTab.importCustomTokenByChain(
@@ -173,7 +175,6 @@ describe('Send ERC20 - Gas Customization', function () {
         await homePage.goToActivityList();
         await activityTab.checkTxAction({ action: `Sent ${symbol}` });
         await activityTab.checkTxAmountInActivity(valueWithSymbol('-1.5'));
-        await txToastNotification.closeToastNotification();
 
         // check token amount is correct after transaction
         await homePage.goToTokensTab();
@@ -214,7 +215,6 @@ describe('Send ERC20 - Gas Customization', function () {
         const tokenTransferRedesignedConfirmPage =
           new TokenTransferTransactionConfirmation(driver);
         const activityTab = new ActivityTab(driver);
-        const txToastNotification = new TxToastNotification(driver);
 
         await homePage.checkPageIsLoaded();
         await tokensTab.importCustomTokenByChain(
@@ -230,7 +230,7 @@ describe('Send ERC20 - Gas Customization', function () {
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
         // check transaction details and confirm
-        const expectedNetworkFee = '0.001';
+        const expectedNetworkFee = '0.0028';
         await tokenTransferRedesignedConfirmPage.checkTokenTransferPageIsLoaded(
           '1.5',
           symbol,
@@ -246,7 +246,6 @@ describe('Send ERC20 - Gas Customization', function () {
         await homePage.goToActivityList();
         await activityTab.checkTxAction({ action: `Sent ${symbol}` });
         await activityTab.checkTxAmountInActivity(valueWithSymbol('-1.5'));
-        await txToastNotification.closeToastNotification();
 
         // check token amount is correct after transaction
         await homePage.goToTokensTab();
@@ -261,8 +260,8 @@ describe('Send ERC20 - Gas Customization', function () {
   async function mocks(server: Mockttp) {
     return [
       await mockedSourcifyTokenSend(server),
-      await server
-        .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
+      await priceV3Spot
+        .rule(server)
         .always()
         .thenCallback(() => ({
           statusCode: 200,
@@ -282,8 +281,8 @@ describe('Send ERC20 - Gas Customization', function () {
             },
           },
         })),
-      await server
-        .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+      await priceV1ExchangeRates
+        .rule(server)
         .always()
         .thenCallback(() => ({
           statusCode: 200,
@@ -302,13 +301,10 @@ describe('Send ERC20 - Gas Customization', function () {
             },
           },
         })),
-      await server
-        .forGet('https://accounts.api.cx.metamask.io/v2/supportedNetworks')
-        .always()
-        .thenJson(200, {
-          fullSupport: [],
-          partialSupport: [],
-        }),
+      await accountsSupportedNetworksV2.rule(server).always().thenJson(200, {
+        fullSupport: [],
+        partialSupport: [],
+      }),
       // Browse list on the token management page. Without this the catch-all
       // answers with an empty body, which `browseTokens` fails to parse.
       await server
@@ -322,8 +318,8 @@ describe('Send ERC20 - Gas Customization', function () {
           totalCount: 0,
           pageInfo: { hasNextPage: false, endCursor: '' },
         }),
-      await server
-        .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+      await tokensV3Assets
+        .rule(server)
         .always()
         .thenCallback((request) => {
           const url = new URL(request.url);

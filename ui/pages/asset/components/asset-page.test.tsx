@@ -92,7 +92,21 @@ const mockUseAssetPerpsMarket = jest.fn(
   }),
 );
 jest.mock('../hooks/useAssetPerpsMarket', () => ({
-  useAssetPerpsMarket: () => mockUseAssetPerpsMarket(),
+  useAssetPerpsMarket: (symbol: string, options?: { isRwa?: boolean }) =>
+    (mockUseAssetPerpsMarket as jest.Mock)(symbol, options),
+}));
+
+type MockTokenAssetQueryResult = {
+  data?: { rwaData?: { ticker: string } } | null;
+};
+const mockUseTokenAssetQuery = jest.fn(
+  (): MockTokenAssetQueryResult => ({
+    data: null,
+  }),
+);
+jest.mock('../../../hooks/token-asset/useTokenAssetQuery', () => ({
+  useTokenAssetQuery: (props: { enabled?: boolean }) =>
+    (mockUseTokenAssetQuery as jest.Mock)(props),
 }));
 
 const mockUsePerpsPositionForAsset = jest.fn(() => ({
@@ -209,6 +223,16 @@ jest.mock('../../../hooks/ramps/useRamps/useRamps', () => ({
   __esModule: true,
   default: jest.fn(() => ({
     openBuyCryptoInPdapp: mockOpenBuyCryptoInPdapp,
+  })),
+}));
+
+const mockGoToBuy = jest.fn().mockResolvedValue('native');
+jest.mock('../../../hooks/ramps/useRampsNavigation/useRampsNavigation', () => ({
+  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  __esModule: true,
+  default: jest.fn(() => ({
+    goToBuy: mockGoToBuy,
   })),
 }));
 
@@ -443,6 +467,7 @@ describe('AssetPage', () => {
 
     mockUseMoneyEarnBanner.mockReturnValue({
       isVisible: false,
+      isCtaDisabled: false,
       apyPercentFormatted: undefined,
       onBannerClick: jest.fn(),
       onCtaClick: jest.fn(),
@@ -450,6 +475,7 @@ describe('AssetPage', () => {
     });
     mockUseMoneyAssetOverviewBalanceCta.mockReturnValue({
       display: undefined,
+      isStartEarningDisabled: false,
       isLoading: false,
       onStartEarning: mockOnStartEarning,
       onProjectionTooltipOpen: mockOnProjectionTooltipOpen,
@@ -463,6 +489,7 @@ describe('AssetPage', () => {
       position: undefined,
       isLoading: false,
     });
+    mockUseTokenAssetQuery.mockReturnValue({ data: null });
 
     // Return a stable (same-reference) default so Reselect's input stability
     // check does not trigger a warning when getAsset calls this selector twice.
@@ -596,7 +623,7 @@ describe('AssetPage', () => {
     expect(buyButton).not.toBeDisabled();
 
     fireEvent.click(buyButton as HTMLElement);
-    expect(mockOpenBuyCryptoInPdapp).toHaveBeenCalledTimes(1);
+    expect(mockGoToBuy).toHaveBeenCalledTimes(1);
   });
 
   it('hides the Send button when token balance is zero', () => {
@@ -706,6 +733,23 @@ describe('AssetPage', () => {
     expect(getByTestId('asset-name')).toHaveTextContent(native.symbol);
   });
 
+  it('renders the token name with the ticker and compact address under it', () => {
+    const { getByTestId, queryByTestId } = renderWithProvider(
+      <AssetPage
+        asset={{ ...token, name: 'Test Token' }}
+        optionsButton={null}
+      />,
+      store,
+    );
+
+    expect(getByTestId('asset-name')).toHaveTextContent('Test Token');
+    expect(getByTestId('asset-page-header-ticker')).toHaveTextContent('TEST');
+    expect(getByTestId('asset-page-header-address')).toHaveTextContent(
+      '0x..25C0',
+    );
+    expect(queryByTestId('asset-page-header-subtitle')).toBeInTheDocument();
+  });
+
   describe('Perps actions on the native asset page', () => {
     const renderNative = () =>
       renderWithProvider(
@@ -811,6 +855,51 @@ describe('AssetPage', () => {
         queryByTestId('asset-perps-position-section'),
       ).not.toBeInTheDocument();
       expect(queryByTestId('coin-overview-buy')).toBeInTheDocument();
+    });
+  });
+
+  describe('Perps actions on an RWA token asset page', () => {
+    const msft = {
+      ...token,
+      address: '0xe93237c50d904957cf27e7b1133b510c669c2e74',
+      symbol: 'MSFT',
+    };
+
+    it('looks the market up by the token API rwaData ticker', () => {
+      mockUseTokenAssetQuery.mockReturnValue({
+        data: { rwaData: { ticker: 'MSFT' } },
+      });
+      mockUseAssetPerpsMarket.mockReturnValue({
+        market: { name: 'xyz:MSFT' },
+        isLoading: false,
+      });
+
+      const { queryByTestId } = renderWithProvider(
+        <AssetPage asset={msft} optionsButton={null} />,
+        store,
+      );
+
+      expect(mockUseAssetPerpsMarket).toHaveBeenCalledWith('MSFT', {
+        isRwa: true,
+      });
+      expect(queryByTestId('perps-trade-buttons')).toHaveAttribute(
+        'data-market',
+        'xyz:MSFT',
+      );
+    });
+
+    it('does not fetch rwaData when external services are off', () => {
+      renderWithProvider(
+        <AssetPage asset={msft} optionsButton={null} />,
+        configureMockStore([thunk])({
+          ...mockStore,
+          metamask: { ...mockStore.metamask, useExternalServices: false },
+        }),
+      );
+
+      expect(mockUseTokenAssetQuery).toHaveBeenCalledWith(
+        expect.objectContaining({ enabled: false }),
+      );
     });
   });
 
@@ -943,6 +1032,7 @@ describe('AssetPage', () => {
     it('renders the earn banner when eligible', () => {
       mockUseMoneyEarnBanner.mockReturnValue({
         isVisible: true,
+        isCtaDisabled: false,
         apyPercentFormatted: '6%',
         onBannerClick: jest.fn(),
         onCtaClick: jest.fn(),
@@ -968,6 +1058,7 @@ describe('AssetPage', () => {
       } as const;
       mockUseMoneyEarnBanner.mockReturnValue({
         isVisible: true,
+        isCtaDisabled: false,
         apyPercentFormatted: '6%',
         onBannerClick: jest.fn(),
         onCtaClick: jest.fn(),
@@ -1006,6 +1097,7 @@ describe('AssetPage', () => {
     it('renders placeholders while the APY loads', () => {
       mockUseMoneyAssetOverviewBalanceCta.mockReturnValue({
         display: undefined,
+        isStartEarningDisabled: false,
         isLoading: true,
         onStartEarning: mockOnStartEarning,
         onProjectionTooltipOpen: mockOnProjectionTooltipOpen,
@@ -1037,6 +1129,7 @@ describe('AssetPage', () => {
           apyPercentFormatted: '6.2%',
           projectedEarningsFormatted: '+$74.34',
         },
+        isStartEarningDisabled: false,
         isLoading: false,
         onStartEarning: mockOnStartEarning,
         onProjectionTooltipOpen: mockOnProjectionTooltipOpen,
@@ -1107,10 +1200,9 @@ describe('AssetPage', () => {
 
       expect(getByText(messages.yourBalance.message)).toBeInTheDocument();
       expect(queryByTestId('musd-position-section')).not.toBeInTheDocument();
-      expect(queryByTestId('musd-convert-section')).not.toBeInTheDocument();
     });
 
-    it('renders the position, but never the convert section, when the conversion flow is on', () => {
+    it('renders the position section when the conversion flow is on', () => {
       const { queryByTestId } = renderWithProvider(
         <AssetPage asset={musdToken} optionsButton={null} />,
         configureMockStore([thunk])({
@@ -1123,7 +1215,6 @@ describe('AssetPage', () => {
       );
 
       expect(queryByTestId('musd-position-section')).toBeInTheDocument();
-      expect(queryByTestId('musd-convert-section')).not.toBeInTheDocument();
     });
 
     it('disables the Money balance CTA when the position replaces the balance section', () => {

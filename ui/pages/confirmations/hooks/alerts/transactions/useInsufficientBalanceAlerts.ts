@@ -14,6 +14,7 @@ import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { getUseTransactionSimulations } from '../../../../../selectors';
 import { hasTransactionType } from '../../../../../../shared/lib/transactions.utils';
 import { useConfirmContext } from '../../../context/confirm';
+import { useGasSponsorshipPreference } from '../../gas/useGasSponsorshipPreference';
 import { useIsGaslessSupported } from '../../gas/useIsGaslessSupported';
 import { useHasInsufficientBalance } from '../../useHasInsufficientBalance';
 import { useTransactionPayHasSourceAmount } from '../../pay/useTransactionPayHasSourceAmount';
@@ -29,8 +30,8 @@ export function useInsufficientBalanceAlerts({
 } = {}): Alert[] {
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
-  const { selectedGasFeeToken, gasFeeTokens, excludeNativeTokenForFee } =
-    currentConfirmation ?? {};
+  const { gasFeeTokens, excludeNativeTokenForFee } = currentConfirmation ?? {};
+  const selectedGasFeeToken = getActiveSelectedGasFeeToken(currentConfirmation);
   // Post-quote withdraw flows don't use the user's native balance for gas the
   // same way as standard txs, so suppress the "insufficient balance" alert
   // even when native balance is low. Gate on the post-quote flag rather than
@@ -46,6 +47,9 @@ export function useInsufficientBalanceAlerts({
     isSupported: isGaslessSupported,
     pending: isGaslessSupportedPending,
   } = useIsGaslessSupported();
+  const { isSponsorshipOptedOut } = useGasSponsorshipPreference(
+    currentConfirmation?.chainId,
+  );
 
   const isUsingPay = useTransactionPayHasSourceAmount();
   const { payToken } = useTransactionPayToken();
@@ -72,8 +76,11 @@ export function useInsufficientBalanceAlerts({
   // Check if gasless check has completed (regardless of result)
   const isGaslessCheckComplete = !isGaslessSupportedPending;
 
-  // Transaction is sponsored only if it's marked as sponsored AND gasless is supported
-  const isSponsoredTransaction = isSponsored && isGaslessSupported;
+  // Transaction is sponsored only if it's marked as sponsored, gasless is
+  // supported AND the user has not opted out of sponsorship on this chain
+  // (in which case the transaction is submitted unsponsored on confirm).
+  const isSponsoredTransaction =
+    isSponsored && isGaslessSupported && !isSponsorshipOptedOut;
 
   // Simulation is complete if it's disabled, or if enabled and gasFeeTokens is loaded
   const isSimulationComplete = !isSimulationEnabled || Boolean(gasFeeTokens);
@@ -135,4 +142,26 @@ export function useInsufficientBalanceAlerts({
       },
     ];
   }, [nativeCurrency, showAlert, t]);
+}
+
+// A selected token that is missing from the loaded gasFeeTokens list is stale
+// and is not used for the fee, so the native balance check still applies.
+// With `excludeNativeTokenForFee` (Tempo) the fee falls back to the first
+// available token instead, so the selection is kept.
+function getActiveSelectedGasFeeToken(
+  transactionMeta: TransactionMeta | undefined,
+): string | undefined {
+  const selectedGasFeeToken = transactionMeta?.selectedGasFeeToken;
+  const { gasFeeTokens, excludeNativeTokenForFee } = transactionMeta ?? {};
+
+  const isStale =
+    Boolean(selectedGasFeeToken) &&
+    !excludeNativeTokenForFee &&
+    Array.isArray(gasFeeTokens) &&
+    !gasFeeTokens.some(
+      ({ tokenAddress }) =>
+        tokenAddress.toLowerCase() === selectedGasFeeToken?.toLowerCase(),
+    );
+
+  return isStale ? undefined : selectedGasFeeToken;
 }

@@ -22,7 +22,19 @@ export async function updateAtomicBatchData(
 export async function updateBatchTransactions(
   ...args: Parameters<TransactionController['updateBatchTransactions']>
 ) {
-  return await submitRequestToBackground<void>('updateBatchTransactions', args);
+  return await submitRequestToBackground(
+    'TransactionController:updateBatchTransactions',
+    args,
+  );
+}
+
+export async function getGasFeeTokens(
+  ...args: Parameters<TransactionController['getGasFeeTokens']>
+) {
+  return await submitRequestToBackground(
+    'TransactionController:getGasFeeTokens',
+    args,
+  );
 }
 
 export async function updateSelectedGasFeeToken(
