@@ -1,4 +1,4 @@
-import { RampsEnvironment } from '@metamask/ramps-controller';
+import { RampsClientBuild, RampsEnvironment } from '@metamask/ramps-controller';
 import {
   ENVIRONMENT,
   type MetaMaskBuildEnvironment,
@@ -34,4 +34,18 @@ export function getRampsEnvironment(): RampsEnvironment {
     default:
       return RampsEnvironment.Staging;
   }
+}
+
+/**
+ * Determines the client build channel sent to the ramps API, so it can tell
+ * release-candidate builds apart from every other build of the same version.
+ * Other builds send none, so the API uses the flags of whichever environment
+ * it serves.
+ *
+ * @returns `rc` for release-candidate builds, `undefined` otherwise.
+ */
+export function getRampsClientBuild(): RampsClientBuild | undefined {
+  return process.env.METAMASK_ENVIRONMENT === ENVIRONMENT.RELEASE_CANDIDATE
+    ? RampsClientBuild.ReleaseCandidate
+    : undefined;
 }
