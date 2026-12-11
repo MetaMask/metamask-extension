@@ -32,26 +32,45 @@ export type TrezorSuiteMethod =
 // The Trezor Connect 9 -> 10 work was developed on one branch and is meant to
 // be split into smaller pull requests. The pieces, in dependency order:
 //
+// 0. `hasKeyring` fix in `LegacyBackgroundApiService#withKeyringForDevice`
+//    (`app/scripts/services/legacy-background-api-service.ts` and its test).
+//    Independent of Trezor Connect 10: it fixes a bug on `main` where every
+//    hardware wallet connect attempt added another keyring. Land it first.
 // 1. Dependency upgrade and bridges. `package.json`, LavaMoat policies, build
 //    config, the removal of the offscreen Trezor handler, and this folder
-//    without the queue or the cancel (`trezor-suite-bridge.ts`,
-//    `trezor-mv2-bridge.ts`, `trezor-mv3-bridge.ts`,
+//    (`trezor-suite-bridge.ts`, `trezor-mv2-bridge.ts`, `trezor-mv3-bridge.ts`,
 //    `with-trezor-device-timeout.ts`), plus `wallet-init/keyrings.ts`.
+//    Include the lifecycle half of `trezor-connect-session.ts` (register,
+//    lazy initialization with `TREZOR_CONNECT_INIT_TIMEOUT_MS`, dispose on
+//    the last unregister): without it, a new keyring's bridge restarts
+//    Trezor Connect under the `KeyringController` lock and can freeze the
+//    wallet. A plain one-request-at-a-time queue can come with it.
 // 2. UI changes for "Trezor Suite owns the device". No WebUSB preflight or
 //    device events for Trezor: `ui/contexts/hardware-wallets/*`
 //    (`TrezorAdapter`, `useHardwareFooter`, `useHardwareWalletAutoConnect`,
 //    `webConnectionUtils`), `select-hardware.tsx`, `bridge-cta-button.tsx`.
-// 3. Request queue and gap (workaround for back-to-back signatures failing on
-//    Trezor Suite Web). `TrezorMv3Bridge.callSuite`, the static fields above
-//    it, `TREZOR_SUITE_REQUEST_GAP_MS`, and the move of the timeout from this
-//    class into each bridge.
+// 3. Request queue behaviour (workaround for back-to-back signatures failing
+//    on Trezor Suite Web, and no MV3 timeout). In `trezor-connect-session.ts`:
+//    the gap (`TREZOR_SUITE_REQUEST_GAP_MS`) and holding the queue until
+//    Trezor Connect settles instead of timing out.
 // 4. Dead-code cleanup, not started: WebUSB helpers no longer used for
 //    Trezor, legacy Trezor assets and copy, OneKey-over-Trezor wiring.
 //
 // Piece 3 depends on 1 only.
 //
+// Follow-ups found in QA, not done on this branch:
+// - Timeouts are reported as user cancellations: the MV2 timeout error reads
+//   "Operation cancelled by timeout", and `@metamask/hw-wallet-sdk` treats
+//   any message containing "cancelled" as `UserCancelled`. Reword it and use
+//   `ErrorCode.ConnectionTimeout`.
+// - `Method_Interrupted` ("Popup closed") shows "Connect your Trezor /
+//   Reconnect and try again", which does not describe a closed Suite tab.
+// - Report to Trezor: `WebsocketClient.dispose()` leaves Connect unable to
+//   reconnect (see `trezor-connect-session.ts`), and Connect sends a request
+//   into a Suite Web tab that is still busy, where Suite drops it.
+//
 // Forwarding MetaMask's Cancel to Trezor Suite was tried and removed, see the
-// comment in `trezor-mv3-bridge.ts`.
+// comment in `trezor-connect-session.ts`.
 
 /**
  * Base class for the bridges handed to the Trezor (and OneKey) keyring.
@@ -79,8 +98,9 @@ export abstract class TrezorSuiteBridge implements TrezorBridge {
   /**
    * Forward a request to Trezor Suite.
    *
-   * Implementations must make sure the request settles, by applying
-   * `withTrezorDeviceTimeout` to the request they send.
+   * The MV2 bridge bounds requests with `withTrezorDeviceTimeout`. The MV3
+   * bridge does not: its requests settle when Trezor Suite settles them (see
+   * `trezor-connect-session.ts`).
    *
    * @param method - The Trezor Connect method to call.
    * @param params - The parameters of the method.

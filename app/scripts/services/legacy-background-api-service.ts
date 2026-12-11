@@ -3218,9 +3218,18 @@ export class LegacyBackgroundApiService {
       await this.#messenger.call(
         'KeyringController:withController',
         async (controller) => {
+          // `controller.keyrings` holds entries (`{ keyring, keyringV2,
+          // metadata }`), not keyrings: the type is on `entry.keyring`.
+          // Reading `entry.type` (always `undefined`) made this check always
+          // fail, so every connect attempt added another hardware keyring.
+          // On the Trezor Connect 10 branch, each new Trezor keyring also
+          // restarted the shared Trezor Connect while the controller lock was
+          // held, which could hang the whole wallet.
+          //
+          // SPLIT NOTE: this fix is independent of the Trezor work and is
+          // meant to land on `main` first, as its own pull request.
           const hasKeyring = controller.keyrings.some(
-            (entry) =>
-              (entry as unknown as { type: string }).type === keyringType,
+            ({ keyring }) => keyring.type === keyringType,
           );
           if (!hasKeyring) {
             await controller.addNewKeyring(keyringType);

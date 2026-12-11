@@ -1710,40 +1710,6 @@
         "ethereum-cryptography": true
       }
     },
-    "@metamask/eth-trezor-keyring>@metamask/eth-sig-util": {
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/eth-trezor-keyring>@metamask/eth-sig-util>@ethereumjs/util": true,
-        "@metamask/abi-utils": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "ethereum-cryptography": true
-      }
-    },
-    "@metamask/keyring-sdk>@metamask/eth-sig-util": {
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/keyring-sdk>@metamask/eth-sig-util>ethereum-cryptography' reexports from '@metamask/keyring-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/curves' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/keyring-sdk>@metamask/eth-sig-util>@ethereumjs/util": true,
-        "@metamask/abi-utils": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@metamask/keyring-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/curves": true,
-        "@metamask/keyring-sdk>@metamask/eth-sig-util>ethereum-cryptography": true
-      }
-    },
     "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util": {
       "globals": {
         "Buffer.byteLength": true,
@@ -1826,7 +1792,7 @@
         "@ethereumjs/tx": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/eth-trezor-keyring>@metamask/eth-sig-util": true,
+        "@metamask/eth-sig-util": true,
         "@metamask/hw-wallet-sdk": true,
         "@metamask/keyring-api": true,
         "@metamask/keyring-sdk": true,
@@ -2112,7 +2078,7 @@
       "packages": {
         "@ethereumjs/tx": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/keyring-sdk>@metamask/eth-sig-util": true,
+        "@metamask/eth-sig-util": true,
         "@metamask/keyring-api": true,
         "@metamask/keyring-utils": true,
         "@metamask/scure-bip39": true,
