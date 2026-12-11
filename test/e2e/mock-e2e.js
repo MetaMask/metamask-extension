@@ -1529,6 +1529,48 @@ async function setupMocking(
     });
   }
 
+  // Geolocation API v2 (GeolocationController -> GeolocationApiService).
+  // Mirrors the legacy on-ramp mock above (US-TX) but in the v2 JSON shape.
+  for (const host of [
+    'geolocation.api.cx.metamask.io',
+    'geolocation.dev-api.cx.metamask.io',
+  ]) {
+    await server.forGet(`https://${host}/v2/geolocation`).thenCallback(() => {
+      return {
+        statusCode: 200,
+        json: { country: 'US', region: 'TX', timezone: 'America/Chicago' },
+      };
+    });
+  }
+
+  // AUS marketing consent (MarketingConsentSyncService).
+  // GET responds 404 (no stored consent) so reconciliation deterministically
+  // seeds AUS with the local value; without this mock the real endpoint
+  // rejects the request, and consecutive failures open the AUS service's
+  // shared circuit breaker, blocking unrelated requests such as the
+  // notification-preferences read.
+  for (const host of [
+    'user-storage.api.cx.metamask.io',
+    'user-storage.dev-api.cx.metamask.io',
+  ]) {
+    await server
+      .forGet(`https://${host}/api/v1/preferences/marketing-consent`)
+      .always()
+      .thenCallback(() => {
+        return {
+          statusCode: 404,
+        };
+      });
+    await server
+      .forPut(`https://${host}/api/v1/preferences/marketing-consent`)
+      .always()
+      .thenCallback(() => {
+        return {
+          statusCode: 200,
+        };
+      });
+  }
+
   // On Ramp: Countries list (RampsController.init on startup)
   await rampsCountries.rule(server).thenCallback(() => {
     return {

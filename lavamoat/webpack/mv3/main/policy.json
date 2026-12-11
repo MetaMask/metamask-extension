@@ -552,16 +552,18 @@
     "@metamask/notification-services-controller>firebase>@firebase/app": {
       "globals": {
         "FinalizationRegistry": true,
-        "console.warn": true
+        "console.error": true,
+        "console.warn": true,
+        "trustedTypes": true
       },
       "packages": {
-        "@metamask/notification-services-controller>firebase>@firebase/app>@firebase/component": true,
-        "@metamask/notification-services-controller>firebase>@firebase/app>@firebase/logger": true,
+        "@metamask/notification-services-controller>firebase>@firebase/ai>@firebase/component": true,
+        "@metamask/notification-services-controller>firebase>@firebase/ai>@firebase/logger": true,
         "@metamask/notification-services-controller>firebase>@firebase/util": true,
         "@metamask/notification-services-controller>firebase>@firebase/app>idb": true
       }
     },
-    "@metamask/notification-services-controller>firebase>@firebase/app>@firebase/component": {
+    "@metamask/notification-services-controller>firebase>@firebase/ai>@firebase/component": {
       "packages": {
         "@metamask/notification-services-controller>firebase>@firebase/util": true
       }
@@ -580,12 +582,12 @@
       },
       "packages": {
         "@metamask/notification-services-controller>firebase>@firebase/app": true,
-        "@metamask/notification-services-controller>firebase>@firebase/app>@firebase/component": true,
+        "@metamask/notification-services-controller>firebase>@firebase/ai>@firebase/component": true,
         "@metamask/notification-services-controller>firebase>@firebase/util": true,
         "@metamask/notification-services-controller>firebase>@firebase/app>idb": true
       }
     },
-    "@metamask/notification-services-controller>firebase>@firebase/app>@firebase/logger": {
+    "@metamask/notification-services-controller>firebase>@firebase/ai>@firebase/logger": {
       "globals": {
         "console": true
       }
@@ -609,16 +611,17 @@
         "document": true,
         "fetch": true,
         "indexedDB": true,
+        "location.host": true,
         "location.href": true,
         "location.origin": true,
         "navigator": true,
         "origin.replace": true,
-        "registration.showNotification": true,
+        "registration": true,
         "setTimeout": true
       },
       "packages": {
         "@metamask/notification-services-controller>firebase>@firebase/app": true,
-        "@metamask/notification-services-controller>firebase>@firebase/app>@firebase/component": true,
+        "@metamask/notification-services-controller>firebase>@firebase/ai>@firebase/component": true,
         "@metamask/notification-services-controller>firebase>@firebase/installations": true,
         "@metamask/notification-services-controller>firebase>@firebase/util": true,
         "@metamask/notification-services-controller>firebase>@firebase/app>idb": true
@@ -626,13 +629,17 @@
     },
     "@metamask/notification-services-controller>firebase>@firebase/util": {
       "globals": {
+        "TextEncoder": true,
+        "URL": true,
         "WorkerGlobalScope": true,
         "atob": true,
         "browser": true,
         "btoa": true,
         "chrome": true,
         "console": true,
+        "crypto.subtle.digest": true,
         "document": true,
+        "fetch": true,
         "indexedDB": true,
         "navigator": true,
         "process": true,
@@ -2345,6 +2352,14 @@
       "packages": {
         "@metamask/logo>gl-mat4": true,
         "@metamask/logo>gl-vec3": true
+      }
+    },
+    "@metamask/marketing-consent-sync-service": {
+      "globals": {
+        "console.error": true
+      },
+      "packages": {
+        "@metamask/analytics-controller": true
       }
     },
     "@metamask/message-manager": {
@@ -7834,7 +7849,8 @@
     },
     "@metamask/notification-services-controller>uuid": {
       "globals": {
-        "crypto": true
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
       }
     },
     "@metamask/perps-controller>uuid": {
