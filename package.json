@@ -324,7 +324,7 @@
     "jiti@npm:^2.5.1": "npm:npm-empty-package@1.0.0",
     "esbuild": "0.28.1",
     "valibot": "^1.4.2",
-    "@metamask/snaps-controllers": "^24.0.1",
+    "@metamask/snaps-controllers": "^24.0.2",
     "@ecies/ciphers@npm:^0.2.6": "patch:@ecies/ciphers@npm%3A0.2.6#~/.yarn/patches/@ecies-ciphers-npm-0.2.6-9a4b96d70b.patch",
     "@metamask/keyring-api": "^24.4.0",
     "@pmmmwh/react-refresh-webpack-plugin@npm:^0.5.11": "patch:@pmmmwh/react-refresh-webpack-plugin@npm%3A0.5.13#~/.yarn/patches/@pmmmwh-react-refresh-webpack-plugin-npm-0.5.13-25d13d4186.patch",
