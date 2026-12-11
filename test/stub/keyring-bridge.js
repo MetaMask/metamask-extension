@@ -100,8 +100,8 @@ export class FakeTrezorBridge extends FakeKeyringBridge {
     };
   }
 
-  // Added specific getPublicKey for Trezor
-  async getPublicKey() {
+  // Added specific ethereumGetPublicKey for Trezor
+  async ethereumGetPublicKey() {
     return this.#trezorPublicKeyPayload;
   }
 
