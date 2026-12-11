@@ -101,6 +101,56 @@ describe('getAssetDetails', () => {
     expect(result.standard).toStrictEqual(ERC20);
   });
 
+  describe('when the token details are already known', () => {
+    const knownTokenDetails = {
+      decimals: '4',
+      symbol: 'TST',
+      balance: '100000',
+    };
+
+    it('skips the on-chain details lookup', async () => {
+      parseStandardTokenTransactionData.mockReturnValue({
+        args: { to: '0xtoAddRess' },
+      });
+
+      await getAssetDetails(
+        '0xAddrEssToken',
+        '0xAccouNtAddress',
+        '0xTransactionData',
+        [],
+        '0x1',
+        knownTokenDetails,
+      );
+
+      expect(getTokenStandardAndDetails).not.toHaveBeenCalled();
+      expect(getTokenStandardAndDetailsByChain).not.toHaveBeenCalled();
+    });
+
+    it('returns the known details with the amount from the transaction', async () => {
+      parseStandardTokenTransactionData.mockReturnValue({
+        args: { to: '0xtoAddRess', _value: { toString: () => '70000' } },
+      });
+
+      const result = await getAssetDetails(
+        '0xAddrEssToken',
+        '0xAccouNtAddress',
+        '0xTransactionData',
+        [],
+        '0x1',
+        knownTokenDetails,
+      );
+
+      expect(result).toStrictEqual(
+        expect.objectContaining({
+          standard: ERC20,
+          decimals: '4',
+          symbol: 'TST',
+          balance: '100000',
+        }),
+      );
+    });
+  });
+
   it('throws an error with the token address if token data cannot be parsed', async () => {
     const tokenAddress = '0xAddrEssToken';
     const currentUserAddress = '0xAccouNtAddress';

@@ -1840,6 +1840,9 @@
   "balanceOutdated": {
     "message": "Le solde n’est peut-être pas à jour"
   },
+  "balanceUnavailable": {
+    "message": "Solde non disponible"
+  },
   "baseFee": {
     "message": "Frais de base"
   },
@@ -2022,10 +2025,6 @@
   "blockExplorerAssetAction": {
     "message": "Actif",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "Swap",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "URL de l’explorateur de blocs"
@@ -3817,10 +3816,6 @@
   "enableSmartContractAccountDescription": {
     "message": "Bénéficiez de transactions plus rapides, de frais de réseau réduits et d’une sécurité renforcée sur les réseaux pris en charge."
   },
-  "enableToken": {
-    "message": "activer $1",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
   "enabled": {
     "message": "Activé"
   },
@@ -4657,6 +4652,9 @@
   "honeypotTitle": {
     "message": "Pot de miel"
   },
+  "hyperliquidBalance": {
+    "message": "Solde Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Déposez n’importe quel jeton. Nous l’échangerons et l’enverrons automatiquement sur votre compte Hyperliquid. Aucun frais MetaMask ne vous sera facturé.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5247,6 +5245,14 @@
   "marketDetails": {
     "message": "Détails du marché"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Mettre les titres en pause",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Reprendre les titres",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Ce résumé est généré par une IA tierce et peut ne pas être exact ou personnalisé. Toute utilisation de ces informations à des fins de trading, d’investissement, juridiques ou fiscales est strictement déconseillée et relève de votre seule responsabilité. Les performances passées ne préjugent pas des résultats futurs.",
     "description": "Body of the market insights disclaimer modal"
@@ -5262,6 +5268,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Quelles améliorations suggérez-vous ?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 caractères restants",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Votre réponse nous aidera à améliorer nos résumés générés par l’IA.",
@@ -5302,6 +5312,18 @@
   "marketInsightsSourcesTitle": {
     "message": "Sources d’information",
     "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "Il y a $1 j",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "Il y a $1 h",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "Il y a $1 min",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "à l'instant",
@@ -5493,6 +5515,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Confirmez à l'aide de votre appareil ou de votre gestionnaire de mots de passe"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Enregistré dans votre gestionnaire de mots de passe."
+  },
   "mfaIntroTitle": {
     "message": "Configurer la vérification en deux étapes"
   },
@@ -5582,6 +5607,9 @@
   "mfaPickerPasskey": {
     "message": "Vérifier avec la clé d'accès"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "Impossible d'utiliser votre clé d'accès. Réessayez ou utilisez une autre méthode."
+  },
   "mfaPickerTitle": {
     "message": "Confirmer avec la vérification en deux étapes"
   },
@@ -5622,7 +5650,7 @@
     "message": "Ces méthodes permettent de sécuriser les transactions effectuées sur votre Money Account et de récupérer votre portefeuille."
   },
   "mfaSettingsOn": {
-    "message": "Activer"
+    "message": "Activé"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "Vos autres méthodes d'authentification ne fonctionnent que dans l’application mobile MetaMask. Supprimez votre adresse e-mail de l’application mobile."
@@ -5736,7 +5764,7 @@
     "description": "$1 is the formatted Money Account vault withdrawable balance"
   },
   "moneyAccountDepositConvert": {
-    "message": "Convertir en $1",
+    "message": "Convertir $1",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
   "moneyAccountDepositEstTime": {
@@ -6044,6 +6072,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Combien puis-je gagner avec un MetaMask Money Account ?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "C'est vous. MetaMask est un portefeuille de détention en propre ; MetaMask ne peut donc pas accéder à vos fonds, les bloquer ni les transférer. C'est ce qui nous distingue des banques et des plateformes crypto de conservation de fonds. Aucun tiers ne détient vos fonds. MetaMask Money est lié à votre phrase secrète de récupération principale ; veillez donc à la conserver en lieu sûr. L'importation d'un compte à l'aide d'une clé privée ne permettra pas de restaurer MetaMask Money. Si vous perdez votre phrase secrète de récupération principale, vous perdrez l'accès à vos fonds MetaMask Money."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Qui contrôle mes fonds dans MetaMask Money ?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Dans la plupart des pays ! Les comptes MetaMask Money ne sont pas disponibles au Royaume-Uni ni dans les pays figurant sur la liste des sanctions américaines."
   },
@@ -6074,6 +6108,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Qu’est-ce qu’un MetaMask Money Account ?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money est lié à votre phrase secrète de récupération principale. Il s’agit de la première phrase de votre portefeuille : celle que vous avez créée lors de la configuration de MetaMask, ou la première que vous avez importée. L’ajout de fonds provenant d’un compte associé à une autre phrase secrète de récupération ne change rien à cela. Sauvegardez votre phrase secrète de récupération principale et conservez-la en lieu sûr. Si vous la perdez, vous perdrez l’accès à vos fonds MetaMask Money.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "À quelle phrase secrète de récupération MetaMask Money est-il lié ?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money n’affiche que les fonds associés à votre phrase secrète de récupération principale. Si vous avez d’abord restauré votre portefeuille avec une autre phrase, vous verrez un MetaMask Money différent. Pour récupérer votre solde, réinstallez MetaMask et importez d’abord votre phrase secrète de récupération principale. L’importation d’un compte à l’aide d’une clé privée ne restaurera pas MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "J’ai réinstallé MetaMask et mon solde MetaMask Money a disparu. Que s’est-il passé ?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Oui, mais comme tous les produits basés sur la DeFi, il comporte des risques. Il s’agit d’un portefeuille de détention en propre, ce qui signifie que vous avez le contrôle total de votre compte grâce à vos clés privées.\n\nLes risques comprennent les défaillances des contrats intelligents, les failles de protocole, les insuffisances de liquidité, les défaillances de tiers, ainsi que les restrictions légales ou réglementaires. Le Money Account n’est pas assuré par la FDIC ni par aucune autre agence gouvernementale. Il existe un risque de perte de fonds."
@@ -6493,6 +6543,18 @@
   },
   "networkFeeExplanation": {
     "message": "Les frais de réseau dépendent du trafic sur le réseau et de la complexité de votre transaction."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Ces frais sont payés en $1 et prélevés sur votre swap, ce qui vous permet d’effectuer un swap sans disposer de $2. Les frais de réseau dépendent de l’activité du réseau et de la complexité de votre transaction.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Ces frais sont payés en $1 et prélevés sur votre swap, ce qui vous permet d’effectuer un swap sans disposers de $2. Ils représentent $3 % du montant que vous recevrez. Échanger un montant plus important réduit ce pourcentage.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Les frais de réseau dépendent de l’activité du réseau et de la complexité de votre transaction. Ces frais s’élèvent à $1 % du montant que vous recevrez. Échanger un montant plus important réduit ce pourcentage.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Frais de réseau"
@@ -9446,6 +9508,14 @@
     "message": "Supprimer $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Vos comptes et vos fonds restent sur votre portefeuille matériel. Pour les utiliser à nouveau dans MetaMask, reconnectez votre appareil.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Supprimer ce portefeuille",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Renommer",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9540,6 +9610,10 @@
   "reusedTokenNameWarning": {
     "message": "L’un de ces jetons réutilise le symbole d’un autre jeton que vous surveillez, ce qui peut être déroutant ou trompeur."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Cette clé vous donne le contrôle total de votre compte sur la chaîne associée. Aucun site web n’a besoin de votre clé privée pour vous connecter. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Ne communiquez votre clé privée à personne",
     "description": "Title for the banner warning users not to share their private key"
@@ -9562,6 +9636,9 @@
   },
   "revealSeedWordsText": {
     "message": "Texte"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Assurez-vous que personne ne regarde votre écran. Le service d’assistance de MetaMask ne vous demandera jamais cette information. Aucun site web n’a besoin de votre phrase secrète de récupération pour vous connecter."
   },
   "revealSensitiveContent": {
     "message": "Révéler un contenu sensible"
@@ -11772,45 +11849,14 @@
   "swapDirectContract": {
     "message": "Contrat direct"
   },
-  "swapEditLimit": {
-    "message": "Modifier la limite"
-  },
-  "swapEnableDescription": {
-    "message": "Cette information est nécessaire et autorise MetaMask à effectuer le swap de vos $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Ce sera $1 pour le swap",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Erreur lors de la récupération des cotations"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask ne tire aucun profit des frais de réseau. Ces frais sont des estimations et peuvent changer en fonction de l’activité du réseau et de la complexité de la transaction. En savoir plus $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "ici",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Payé par MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "Ces frais de réseau sont pris en charge par MetaMask, vous pouvez donc effectuer des transactions sans avoir de $1 sur votre compte."
-  },
-  "swapIncludesMMFee": {
-    "message": "Comprend des frais MetaMask à hauteur de $1 %.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Des frais de $1 % sont automatiquement ajoutés à ce devis. Ces frais vous sont facturés en échange d'une licence d'utilisation du logiciel d'agrégation d'informations sur les fournisseurs de liquidités de MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 cotations.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Aucune cotation disponible"
@@ -11915,9 +11961,6 @@
   },
   "terms": {
     "message": "Conditions d’utilisation"
-  },
-  "termsOfService": {
-    "message": "Conditions de service"
   },
   "termsOfUseAgree": {
     "message": "J’accepte"
@@ -12067,9 +12110,6 @@
   },
   "transactionDataFunction": {
     "message": "Fonction"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Frais de réseau estimés"
   },
   "transactionError": {
     "message": "Erreur de transaction. Une exception a été rencontrée dans l’exécution du code du contrat."
@@ -12430,10 +12470,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Afficher sur l’explorateur de blocs"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Afficher $1 à $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Afficher $1 sur Etherscan",
