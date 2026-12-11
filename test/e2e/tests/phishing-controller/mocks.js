@@ -1,5 +1,5 @@
+const { phishingStalelist } = require('../../mock-response-data/api-responses');
 const {
-  METAMASK_STALELIST_URL,
   METAMASK_HOTLIST_DIFF_URL,
   C2_DOMAIN_BLOCKLIST_URL,
   BlockProvider,
@@ -16,6 +16,7 @@ const defaultC2DomainBlocklist = {
   lastFetchedAt: '2024-08-27T15:30:45Z',
 };
 const defaultStalelist = {
+  ...phishingStalelist.body.data,
   version: 2,
   tolerance: 2,
   lastUpdated,
@@ -77,7 +78,7 @@ async function setupPhishingDetectionMocks(
           },
         };
 
-  await mockServer.forGet(METAMASK_STALELIST_URL).thenCallback(() => {
+  await phishingStalelist.rule(mockServer).thenCallback(() => {
     return response;
   });
 
@@ -144,7 +145,7 @@ async function mockConfigLookupOnWarningPage(
  */
 
 async function mockEmptyStalelistAndHotlist(mockServer) {
-  await mockServer.forGet(METAMASK_STALELIST_URL).thenCallback(() => {
+  await phishingStalelist.rule(mockServer).thenCallback(() => {
     return {
       statusCode: 200,
       json: { ...defaultStalelist },

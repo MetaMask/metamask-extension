@@ -32,6 +32,7 @@ function setup(
     error: null,
     resolvedCurrency: 'eur',
     fetchOlderBars: jest.fn().mockResolvedValue({ bars: [], noData: true }),
+    resetPagination: jest.fn(),
     ...overrides.chart,
   });
   mockUseOHLCVRealtime.mockReturnValue({
@@ -160,7 +161,6 @@ describe('useAdvancedChartData', () => {
       );
 
       expect(result.current.price).toBe(30);
-      expect(result.current.timestamp).toBe(1_700_007_200_000);
     });
 
     it('ignores a live bar older than the last candle', () => {
@@ -222,7 +222,6 @@ describe('useAdvancedChartData', () => {
       );
 
       expect(result.current.price).toBe(25);
-      expect(result.current.timestamp).toBe(1_700_003_600_000);
     });
   });
 

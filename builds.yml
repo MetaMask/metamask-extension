@@ -199,11 +199,6 @@ env:
   - METAMASK_REACT_REDUX_DEVTOOLS: null
   - SUPPORT_LINK: https://support.metamask.com/?utm_source=extension
   - SKIP_BACKGROUND_INITIALIZATION: false
-  - PPOM_URI: ./ppom_bg.wasm
-  # CDN for blockaid files
-  - BLOCKAID_FILE_CDN: static.cx.metamask.io/api/v1/confirmations/ppom
-  # Blockaid public key for verifying signatures of data files downloaded from CDN
-  - BLOCKAID_PUBLIC_KEY: 066ad3e8af5583385e312c156d238055215d5f25247c1e91055afa756cb98a88
   - ENABLE_MV3: true
   # These are exclusively used for MV3
   - USE_SNOW
@@ -216,12 +211,6 @@ env:
   - COMMITHASH: null
   - VERSION: null
   - IS_CODESIGN_BUILD: null
-
-  ###
-  # Storybook
-  ###
-  - STORYBOOK: false
-  - INFURA_STORYBOOK_PROJECT_ID
 
   ###
   # Core Backend Services
@@ -300,6 +289,12 @@ env:
 
   - SEGMENT_HOST: null
   - SENTRY_DSN: null
+  # Braze Web SDK, run by the preinstalled Braze snap (not secrets; resolved
+  # in development/build/set-environment-variables.ts:@getBrazeWebApiKey)
+  - BRAZE_WEB_API_KEY
+  - BRAZE_DEV_WEB_API_KEY: 08ba0dad-971b-40fb-98ad-4db2fcc481d9
+  - BRAZE_PROD_WEB_API_KEY: 2a7bbe23-0317-4017-a7d6-7f85d39cf888
+  - BRAZE_SDK_ENDPOINT: sdk.iad-07.braze.com
   - SENTRY_DSN_DEV: null
   - SENTRY_DSN_PERFORMANCE: null
   # JSON map of Sentry transaction name -> sample rate (0..1), merged over the
@@ -365,8 +360,6 @@ env:
   - PORTFOLIO_VIEW: 'true'
   # Enables use of test gas fee flow to debug gas fee estimation
   - TEST_GAS_FEE_FLOWS: false
-  # Temporary mechanism to enable security alerts API prior to release
-  - SECURITY_ALERTS_API_ENABLED: 'true'
   # URL of security alerts API used to validate dApp requests
   - SECURITY_ALERTS_API_URL: 'https://security-alerts.api.cx.metamask.io'
 
@@ -458,6 +451,11 @@ env:
   # changes, bypassing the trust signal check. Intended for local
   # development and QA only; must remain false for production builds.
   - FORCE_ENFORCED_SIMULATIONS: false
+
+  # Enable the RevokeApproval transaction container, which resets approvals a
+  # batch protected by enforced simulations grants and spends. Intended for
+  # local development until the user-facing option is designed.
+  - REVOKE_APPROVALS: false
 
   - SEEDLESS_ONBOARDING_ENABLED: 'true'
 

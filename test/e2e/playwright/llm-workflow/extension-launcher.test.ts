@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
-import { chromium, type BrowserContext } from '@playwright/test';
+import { chromium, type BrowserContext, type Page } from '@playwright/test';
 import {
   MetaMaskExtensionLauncher,
   buildChromiumLaunchArgs,
@@ -10,6 +10,12 @@ import {
 jest.mock('@playwright/test', () => ({
   chromium: { launchPersistentContext: jest.fn() },
 }));
+
+jest.mock('sharp', () =>
+  jest.fn(() => ({
+    metadata: async () => ({ width: 640, height: 480 }),
+  })),
+);
 
 jest.mock('@metamask/client-mcp-core', () => ({
   ConsoleErrorBuffer: jest.fn(() => ({ add: jest.fn() })),
@@ -193,5 +199,70 @@ describe('MetaMaskExtensionLauncher headless window size', () => {
     session.send.mockRejectedValue(new Error('CDP call failed'));
 
     await expect(launch(context, true)).resolves.toBeDefined();
+  });
+});
+
+describe('MetaMaskExtensionLauncher screenshot', () => {
+  it('runs explicit screenshots while the screencast recorder is paused', async () => {
+    const page = {
+      screenshot: jest.fn().mockResolvedValue(Buffer.from('png')),
+      locator: jest.fn(),
+    };
+    const withPaused = jest.fn(async (fn: () => Promise<unknown>) => fn());
+    const launcher = new MetaMaskExtensionLauncher({
+      screenshotDir: path.join(tempDir, 'screenshots'),
+    });
+    (launcher as unknown as { screencast?: unknown }).screencast = {
+      withPaused,
+    };
+
+    const result = await launcher.screenshot({
+      name: 'check',
+      page: page as unknown as Page,
+    });
+
+    expect(withPaused).toHaveBeenCalledTimes(1);
+    expect(page.screenshot).toHaveBeenCalledTimes(1);
+    expect(result.width).toBe(640);
+    expect(result.height).toBe(480);
+  });
+});
+
+describe('MetaMaskExtensionLauncher cleanup', () => {
+  it('closes the browser context even when the screencast recorder never stops', async () => {
+    const { context } = createContext([createPage(EXTENSION_URL)]);
+    jest
+      .mocked(chromium.launchPersistentContext)
+      .mockResolvedValue(context as unknown as BrowserContext);
+    const launcher = new MetaMaskExtensionLauncher({
+      headless: true,
+      userDataDir: path.join(tempDir, 'user-data'),
+      screenshotDir: path.join(tempDir, 'screenshots'),
+    });
+    await launcher.launch();
+
+    jest.useFakeTimers();
+    try {
+      const stop = jest.fn(() => new Promise<void>(() => undefined));
+      (launcher as unknown as { screencast?: unknown }).screencast = {
+        stop,
+      };
+
+      let cleanedUp = false;
+      const cleanupPromise = launcher.cleanup().then(() => {
+        cleanedUp = true;
+      });
+      await jest.advanceTimersByTimeAsync(0);
+      expect(context.close).not.toHaveBeenCalled();
+      expect(cleanedUp).toBe(false);
+
+      await jest.advanceTimersByTimeAsync(3_000);
+      await cleanupPromise;
+
+      expect(stop).toHaveBeenCalledTimes(1);
+      expect(context.close).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
