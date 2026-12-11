@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   TransactionContainerType,
   TransactionMeta,
@@ -9,11 +9,16 @@ import {
   getApprovalResets,
 } from '../../../../shared/lib/transaction/revoke-approvals';
 import { useConfirmContext } from '../context/confirm';
-import { useAsyncResult } from '../../../hooks/useAsync';
 import { getTokenStandardAndDetailsByChain } from '../../../store/actions';
 import { useDeepMemo } from './useDeepMemo';
 
 const EMPTY_RESETS: ApprovalReset[] = [];
+
+type ResetsRequest = {
+  chainId?: Hex;
+  nestedTransactions?: TransactionMeta['nestedTransactions'];
+  simulationData?: TransactionMeta['simulationData'];
+};
 
 export function useApprovalResets(): {
   isApplied: boolean;
@@ -39,42 +44,67 @@ export function useApprovalResets(): {
     [simulationData],
   );
 
-  const { value, pending } = useAsyncResult(async () => {
+  const request = useMemo<ResetsRequest>(
+    () => ({
+      chainId,
+      nestedTransactions: stableNestedTransactions,
+      simulationData: stableSimulationData,
+    }),
+    [chainId, stableNestedTransactions, stableSimulationData],
+  );
+
+  const [result, setResult] = useState<{
+    request: ResetsRequest;
+    resets: ApprovalReset[];
+  }>();
+
+  // Only look up when the revoke is applied, so other confirmations get no
+  // extra state update.
+  useEffect(() => {
     if (!isRevokeApplied) {
-      return EMPTY_RESETS;
+      return undefined;
     }
 
-    return await getApprovalResets({
-      nestedTransactions: stableNestedTransactions ?? [],
-      simulationData: stableSimulationData,
+    let cancelled = false;
+
+    getApprovalResets({
+      nestedTransactions: request.nestedTransactions ?? [],
+      simulationData: request.simulationData,
       getTokenStandard: async (address: Hex) =>
         (
           await getTokenStandardAndDetailsByChain(
             address,
             undefined,
             undefined,
-            chainId,
+            request.chainId,
           )
         )?.standard,
-    });
-  }, [
-    chainId,
-    isRevokeApplied,
-    stableNestedTransactions,
-    stableSimulationData,
-  ]);
+    })
+      .catch(() => EMPTY_RESETS)
+      .then((resets) => {
+        if (!cancelled) {
+          setResult({ request, resets });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isRevokeApplied, request]);
 
   return useMemo(() => {
     if (!isRevokeApplied) {
       return { isApplied: false, resets: EMPTY_RESETS, pending: false };
     }
 
-    const resets = value ?? EMPTY_RESETS;
+    if (result?.request !== request) {
+      return { isApplied: false, resets: EMPTY_RESETS, pending: true };
+    }
 
     return {
-      isApplied: resets.length > 0,
-      resets,
-      pending: pending ?? false,
+      isApplied: result.resets.length > 0,
+      resets: result.resets,
+      pending: false,
     };
-  }, [isRevokeApplied, pending, value]);
+  }, [isRevokeApplied, request, result]);
 }
