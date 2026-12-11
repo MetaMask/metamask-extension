@@ -60,8 +60,8 @@ export async function revokeApprovals({
 /**
  * Whether approvals may be revoked for the transaction.
  *
- * Every transaction is allowed for now. Some dapps legitimately keep an
- * approval after spending part of it, so this is where a dapp allowlist or a
+ * Every transaction is allowed for now. Some dapps legitimately need an
+ * approval to outlive the transaction, so this is where ignored domains or a
  * trust signal check will go once one is chosen.
  *
  * @param _transactionMeta - The transaction metadata.

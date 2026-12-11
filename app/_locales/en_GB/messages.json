@@ -1370,7 +1370,7 @@
     "message": "If the final transaction doesn't match this preview, it won't go through. You only pay the network fee."
   },
   "addedProtectionTooltipRevoke": {
-    "message": "If the final transaction doesn't match this preview, it won't go through. Approvals this transaction grants and uses are reset to zero at the end. You only pay the network fee."
+    "message": "If the final transaction doesn't match this preview, it won't go through. Approvals this transaction grants are reset to zero at the end. You only pay the network fee."
   },
   "additionalNetworks": {
     "message": "Additional networks"

@@ -179,7 +179,7 @@ describe('useApprovalResets', () => {
     );
   });
 
-  it('is not applied when the approved token is not spent', async () => {
+  it('is applied when the approved token is not spent', async () => {
     const { result } = await renderAndSettle({
       containerTypes: [
         TransactionContainerType.EnforcedSimulations,
@@ -189,11 +189,7 @@ describe('useApprovalResets', () => {
     });
 
     expect(result.current.pending).toBe(false);
-
-    expect(result.current).toStrictEqual({
-      isApplied: false,
-      resets: [],
-      pending: false,
-    });
+    expect(result.current.isApplied).toBe(true);
+    expect(result.current.resets).toHaveLength(1);
   });
 });
