@@ -7904,7 +7904,7 @@ export async function applyTransactionContainersExisting(
  * @param transactionId - The ID of the upgrade transaction.
  * @param enabled - Whether to register the post-quantum key.
  * @param disableECDSA - Whether to also permanently disable the account's
- * ECDSA authority, by adopting the DeleGator's code with SETCODEFROM.
+ * ECDSA authority with EIP-7851 SETSELFDELEGATE.
  * @param keyringType - Type of the post-quantum keyring, which determines the
  * signature algorithm.
  */

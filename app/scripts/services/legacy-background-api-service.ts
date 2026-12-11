@@ -113,7 +113,6 @@ import {
   getPQ7702DelegatorAddress,
   getPQ7702KeyRegistrationHash,
   getPQ7702KeystoreAddress,
-  getPQ7702MigratorAddress,
   getPQ7702RegisterKeyData,
   getPQ7702RegisterKeyKeyringType,
   getPQ7702RegisterKeyRecipient,
@@ -2147,10 +2146,7 @@ export class LegacyBackgroundApiService {
       !authorizationAddress ||
       (to !== txParams.from.toLowerCase() &&
         to !== getPQ7702KeystoreAddress(chainId)?.toLowerCase()) ||
-      ![
-        getPQ7702DelegatorAddress(chainId),
-        getPQ7702MigratorAddress(chainId),
-      ].some((address) => address?.toLowerCase() === authorizationAddress)
+      getPQ7702DelegatorAddress(chainId)?.toLowerCase() !== authorizationAddress
     ) {
       return;
     }
@@ -3021,9 +3017,9 @@ export class LegacyBackgroundApiService {
    * @param transactionId - The ID of the upgrade transaction.
    * @param enabled - Whether to register the post-quantum key.
    * @param disableECDSA - Whether to also permanently disable the account's
-   * ECDSA authority, by revoking its ECDSA Keystore actor and delegating to
-   * the PQ ECDSA migrator which adopts the DeleGator's code with SETCODEFROM.
-   * Ignored unless the key is registered.
+   * ECDSA authority, by revoking its ECDSA Keystore actor and calling the
+   * DeleGator's `registerAndDisableECDSA` on the account, which runs EIP-7851
+   * SETSELFDELEGATE. Ignored unless the key is registered.
    * @param keyringType - Type of the post-quantum keyring, which determines
    * the signature algorithm.
    */
@@ -3120,9 +3116,7 @@ export class LegacyBackgroundApiService {
       to = recipient;
     }
 
-    const authorizationAddress = shouldDisableECDSA
-      ? getPQ7702MigratorAddress(chainId)
-      : getPQ7702DelegatorAddress(chainId);
+    const authorizationAddress = getPQ7702DelegatorAddress(chainId);
 
     if (!authorizationAddress) {
       throw new Error(`Post-quantum upgrades are not supported on ${chainId}`);

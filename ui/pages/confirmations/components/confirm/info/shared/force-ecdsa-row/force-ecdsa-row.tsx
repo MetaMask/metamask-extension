@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import {
-  isPQ7702AdoptedCode,
   isPQ7702Delegator,
   TransactionMeta,
 } from '@metamask/transaction-controller';
@@ -37,20 +36,11 @@ export function ForceECDSARow() {
 
     const code = ((await getCode(from, networkClientId)) ?? '').toLowerCase();
 
-    if (code.length === 48) {
-      return (
-        DELEGATION_PREFIXES.some((prefix) => code.startsWith(prefix)) &&
-        isPQ7702Delegator(chainId, `0x${code.slice(8)}`)
-      );
-    }
-
-    // Accounts that disabled ECDSA adopted the DeleGator's code.
-    return await isPQ7702AdoptedCode({
-      chainId,
-      code: code as Hex,
-      getCode: async (address) =>
-        ((await getCode(address, networkClientId)) ?? '0x') as Hex,
-    });
+    return (
+      code.length === 48 &&
+      DELEGATION_PREFIXES.some((prefix) => code.startsWith(prefix)) &&
+      isPQ7702Delegator(chainId, `0x${code.slice(8)}`)
+    );
   }, [chainId, from, hasAuthorizationList, networkClientId]);
 
   const handleToggle = useCallback(

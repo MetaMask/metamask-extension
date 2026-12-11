@@ -3696,7 +3696,7 @@
     "message": "Disable"
   },
   "disableECDSAKeyDescription": {
-    "message": "Experimental and irreversible. Permanently replaces this account's delegation with the smart account code (EIP-8298), so its original key can no longer sign transactions and only the post-quantum key can authorize them."
+    "message": "Experimental and irreversible. Permanently disables this account's original key with EIP-7851, so it can no longer sign transactions and only the post-quantum key can authorize them."
   },
   "disableECDSAKeyTitle": {
     "message": "Disable original key"

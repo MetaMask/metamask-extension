@@ -20,7 +20,7 @@ for _ in $(seq 1 60); do cast chain-id > /dev/null 2>&1 && break; sleep 1; done
 fund() {
   local address=$1 ether=$2 label=$3 tx
   tx=$(cast send --json --private-key $KEY "$address" --value "${ether}ether" |
-    grep -o '"transactionHash":"0x[0-9a-f]*"' | cut -d'"' -f4)
+    grep -o '"transactionHash":"0x[0-9a-f]*"' | head -1 | cut -d'"' -f4)
   [[ "$(cast balance --ether "$address")" == "$ether.000000000000000000" ]] ||
     { echo "$label $address was not funded" >&2; exit 1; }
   echo "$address $ether $tx $label" | tee -a "$DATADIR/accounts.txt"

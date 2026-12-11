@@ -1,6 +1,5 @@
 import {
   getPQ7702DelegatorAddress,
-  getPQ7702MigratorAddress,
   getPQ7702RegisterKeyKeyringType,
   isPQ7702DisableECDSAData,
   isPQ7702RegisterKeyData,
@@ -27,9 +26,8 @@ export function useIsUpgradeTransaction() {
 
 /**
  * EXPERIMENTAL. Whether the transaction upgrades to the PQ EIP-7702 DeleGator,
- * or to the PQ ECDSA migrator which also disables the account's ECDSA
- * authority, whether it registers a post-quantum key, and the type of the
- * keyring holding the key.
+ * whether it registers a post-quantum key and disables the account's ECDSA
+ * authority, and the type of the keyring holding the key.
  *
  * @returns Post-quantum upgrade state.
  */
@@ -41,14 +39,9 @@ export function usePQUpgradeTransaction() {
 
   const isPQUpgrade = Boolean(
     chainId &&
-    authorizationAddress &&
-    [
-      getPQ7702DelegatorAddress(chainId),
-      getPQ7702MigratorAddress(chainId),
-    ].some(
-      (address) =>
-        address?.toLowerCase() === authorizationAddress.toLowerCase(),
-    ),
+      authorizationAddress &&
+      getPQ7702DelegatorAddress(chainId)?.toLowerCase() ===
+        authorizationAddress.toLowerCase(),
   );
 
   return {

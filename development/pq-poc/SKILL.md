@@ -11,7 +11,7 @@ You'll take the user from nothing to a Chromium window with MetaMask, unlocked o
 ready to try quantum-safe accounts (ML-DSA-44, leanSPHINCS and SLH-DSA). Everything comes prebuilt in one Docker
 image:
 
-- a local [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) devnet (geth `bogota-devnet-1` with PQ precompiles) with
+- a local [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) devnet (geth `hegota-devnet-0` with PQ protocol verifiers) with
   the PQ contracts deployed;
 - the Frame Scan block explorer, to inspect transactions and their frames;
 - MetaMask built from the PoC branches, with a wallet already on PQ Devnet.

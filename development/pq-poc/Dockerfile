@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # EXPERIMENTAL. The MetaMask post-quantum accounts proof of concept in one image: the pq-devnet image (geth
-# bogota-devnet-1, the PQ contracts and Frame Scan) plus a dev build of this extension with the unreleased core and
+# hegota-devnet-0, the PQ contracts and Frame Scan) plus a dev build of this extension with the unreleased core and
 # EthereumJS packages, a wallet already on PQ Devnet, and its accounts funded on the chain.
 #
 # Build from the root of this repository:

@@ -3,6 +3,7 @@
 //
 // Usage: node pq-accounts.mjs <srp> <count>
 // Prints lines of: <label> <address>
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -20,7 +21,9 @@ const seed = mnemonicToSeedSync(mnemonic);
 
 for (const [algorithm, keyringName] of Object.entries(ALGORITHMS)) {
   for (let index = 0; index < Number(count); index++) {
-    const keyring = new keyrings[keyringName]();
+    const keyring = new keyrings[keyringName]({
+      loadWasm: () => fs.readFile('packages/keyring-controller/tests/fixtures/lean-sphincs.wasm'),
+    });
     keyring.addRoot('primary', seed);
     await keyring.deserialize({ accounts: [{ entropySource: 'primary', index, version: 0 }] });
     const [address] = await keyring.getAccounts();

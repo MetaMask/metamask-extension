@@ -652,8 +652,9 @@ export type LegacyBackgroundApiServiceSetECDSAForcedAction = {
  * @param transactionId - The ID of the upgrade transaction.
  * @param enabled - Whether to register the post-quantum key.
  * @param disableECDSA - Whether to also permanently disable the account's
- * ECDSA authority, by delegating to the PQ ECDSA migrator which adopts the
- * DeleGator's code with SETCODEFROM. Ignored unless the key is registered.
+ * ECDSA authority, by calling the DeleGator's `registerAndDisableECDSA` on
+ * the account, which runs EIP-7851 SETSELFDELEGATE. Ignored unless the key is
+ * registered.
  * @param keyringType - Type of the post-quantum keyring, which determines
  * the signature algorithm.
  */
