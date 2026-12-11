@@ -40,7 +40,12 @@ const finding = (overrides: Partial<Finding> = {}): Finding => ({
   ...overrides,
 });
 
-const build = (decision: Decision, rangeSize = 1, subject = 'feat: x (#42)') =>
+const build = (
+  decision: Decision,
+  rangeSize = 1,
+  subject = 'feat: x (#42)',
+  extra: Partial<Parameters<typeof buildSlackMessage>[0]> = {},
+) =>
   buildSlackMessage({
     plan: {
       headSha: 'a'.repeat(40),
@@ -55,6 +60,7 @@ const build = (decision: Decision, rangeSize = 1, subject = 'feat: x (#42)') =>
     repository: 'MetaMask/metamask-extension',
     runUrl: 'https://github.com/MetaMask/metamask-extension/actions/runs/1',
     author: 'someone',
+    ...extra,
   });
 
 const render = (payload: ReturnType<typeof build>) =>
@@ -236,5 +242,140 @@ describe('buildSlackMessage', () => {
 
     expect(text).toContain('3 commits back');
     expect(text).toContain('Could not measure: Firefox');
+  });
+});
+
+describe('buildSlackMessage improvements and teams', () => {
+  const teams = [
+    { name: 'Extension Platform team', groupId: 'S0EXTPLAT1' },
+    { name: 'Bots team' },
+  ];
+  const faster = (level: 'quiet' | 'loud') =>
+    finding({ direction: 'faster', level, pooled: summary(-7) });
+
+  it('uses a star for a faster change and two for a large one', () => {
+    const medium = build({
+      ping: 'quiet',
+      findings: [faster('quiet')],
+      unmeasured: [],
+    });
+    const large = build({
+      ping: 'loud',
+      findings: [faster('loud')],
+      unmeasured: [],
+    });
+
+    expect(render(medium)).toContain(':star: *Measurable speed-up*');
+    expect(medium.text).toContain('a performance improvement');
+    expect(render(medium)).not.toContain('warning');
+    expect(render(large)).toContain(':star2: *Large improvement*');
+    expect(large.text).toContain('a large performance improvement');
+  });
+
+  it('shows a regression and an improvement together, with the warning icon', () => {
+    const payload = build({
+      ping: 'quiet',
+      findings: [finding(), faster('quiet')],
+      unmeasured: [],
+    });
+
+    expect(render(payload)).toContain('large_yellow_circle');
+    expect(render(payload)).toContain(':star: *Measurable speed-up*');
+    expect(render(payload)).toContain(':warning:');
+  });
+
+  it('tags the teams, a group by mention and others by name, on a large slowdown', () => {
+    const text = render(
+      build(
+        {
+          ping: 'loud',
+          findings: [finding({ level: 'loud' })],
+          unmeasured: [],
+        },
+        1,
+        'feat: x (#42)',
+        { teams },
+      ),
+    );
+
+    expect(text).toContain('<!subteam^S0EXTPLAT1>');
+    expect(text).toContain('*Bots team*');
+  });
+
+  it('names at most three teams and counts the rest', () => {
+    const many = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ name }));
+    const text = render(
+      build(
+        {
+          ping: 'loud',
+          findings: [finding({ level: 'loud' })],
+          unmeasured: [],
+        },
+        1,
+        'feat: x (#42)',
+        { teams: many },
+      ),
+    );
+
+    expect(text).toContain('*A*, *B*, *C* and 2 more');
+    expect(text).not.toContain('*D*');
+  });
+
+  describe('does not tag teams for', () => {
+    const noTags = (
+      level: 'quiet' | 'loud',
+      direction: 'slower' | 'faster',
+    ) => {
+      const text = render(
+        build(
+          {
+            ping: level,
+            findings: [finding({ level, direction })],
+            unmeasured: [],
+          },
+          1,
+          'feat: x (#42)',
+          { teams },
+        ),
+      );
+
+      expect(text).not.toContain('subteam');
+      expect(text).not.toContain('Bots team');
+    };
+
+    it('a medium slowdown', () => {
+      noTags('quiet', 'slower');
+    });
+
+    it('a large improvement', () => {
+      noTags('loud', 'faster');
+    });
+  });
+
+  it('does not tag teams for a canary or an injected dry run', () => {
+    const decision: Decision = {
+      ping: 'loud',
+      findings: [finding({ level: 'loud' })],
+      unmeasured: [],
+    };
+    const base = build(decision, 1, 'feat: x (#42)').blocks.length;
+    const plan = {
+      headSha: 'a'.repeat(40),
+      headSubject: 'feat: x (#42)',
+      baseSha: 'b'.repeat(40),
+      rangeSize: 1,
+    };
+    const canary = build(decision, 1, 'feat: x (#42)', {
+      plan: { ...plan, canary: true },
+      teams,
+    });
+    const injected = build(decision, 1, 'feat: x (#42)', {
+      plan: { ...plan, canary: false, injectMs: 40 },
+      teams,
+    });
+
+    expect(render(canary)).not.toContain('subteam');
+    expect(render(injected)).not.toContain('subteam');
+    expect(canary.blocks.length).toBe(base);
   });
 });

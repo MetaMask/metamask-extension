@@ -1,8 +1,8 @@
+import { Hex } from '@metamask/utils';
 import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
 import React, { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -19,13 +19,14 @@ import {
   TextColor,
   TextVariant,
 } from '@metamask/design-system-react';
-import { TEST_CHAINS } from '../../../../../../../../shared/constants/network';
 import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm/info/row/alert-row/alert-row';
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
 import Tooltip from '../../../../../../../components/ui/tooltip';
+import { TEST_CHAINS } from '../../../../../../../../shared/constants/network';
+import { getPreferences } from '../../../../../../../../shared/lib/selectors/preferences';
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../../../hooks/useFiatFormatter';
-import { getPreferences } from '../../../../../../../../shared/lib/selectors/preferences';
+import { getUseCurrencyRateCheck } from '../../../../../../../selectors';
 import { useConfirmContext } from '../../../../../context/confirm';
 import { useDappSwapContext } from '../../../../../context/dapp-swap';
 import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFailed';
@@ -241,14 +242,17 @@ export const EditGasFeesRow = ({
                 : ' '}
             </Text>
           </Box>
-          {showAdvancedDetails && !estimationFailed && hasFiatValue && (
-            <FiatValue
-              fullValue={fiatFeeWith18SignificantDigits}
-              roundedValue={fiatValue}
-              variant={TextVariant.BodySm}
-              color={TextColor.TextAlternative}
-            />
-          )}
+          {showFiat &&
+            showAdvancedDetails &&
+            !estimationFailed &&
+            hasFiatValue && (
+              <FiatValue
+                fullValue={fiatFeeWith18SignificantDigits}
+                roundedValue={fiatValue}
+                variant={TextVariant.BodySm}
+                color={TextColor.TextAlternative}
+              />
+            )}
         </Box>
       )}
     </Box>
@@ -321,6 +325,7 @@ function useShowFiat(chainId: Hex): boolean {
 
   const isTestnet = TEST_CHAINS.includes(chainId as TestNetChainId);
   const { showFiatInTestnets } = useSelector(getPreferences);
+  const useCurrencyRateCheck = useSelector(getUseCurrencyRateCheck);
 
-  return !isTestnet || Boolean(showFiatInTestnets);
+  return useCurrencyRateCheck && (!isTestnet || Boolean(showFiatInTestnets));
 }

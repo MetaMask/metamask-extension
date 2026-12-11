@@ -28,7 +28,9 @@ import {
   bridgeGetTokensSearch,
   gasPrices,
   priceV3Spot,
+  suggestedGasFees,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../mock-response-data/api-responses';
 import {
   AMOUNT_TOLERANCE,
@@ -362,20 +364,18 @@ async function mockGasApi(
   mockServer: Mockttp,
   network: MaxAmountNetwork,
 ): Promise<void> {
-  await mockServer
-    .forGet(
-      `${GAS_API_BASE_URL}/networks/${network.chainIdDecimal}/suggestedGasFees`,
-    )
-    .always()
-    .thenJson(200, SUGGESTED_GAS_FEES);
-  await gasPrices
-    .rule(mockServer, { chainId: network.chainIdDecimal })
-    .always()
-    .thenJson(200, {
+  await suggestedGasFees.mock(mockServer, SUGGESTED_GAS_FEES, {
+    chainId: network.chainIdDecimal,
+  });
+  await gasPrices.mock(
+    mockServer,
+    {
       SafeGasPrice: '2000',
       ProposeGasPrice: '2000',
       FastGasPrice: '2000',
-    });
+    },
+    { chainId: network.chainIdDecimal },
+  );
 }
 
 async function mockAccountsApi(
@@ -396,13 +396,10 @@ async function mockAccountsApi(
     ];
   };
 
-  await accountsSupportedNetworksV2
-    .rule(mockServer)
-    .always()
-    .thenJson(200, {
-      fullSupport: [`eip155:${network.chainIdDecimal}`],
-      partialSupport: [],
-    });
+  await accountsSupportedNetworksV2.mock(mockServer, {
+    fullSupport: [`eip155:${network.chainIdDecimal}`],
+    partialSupport: [],
+  });
 
   await accountsBalancesV5
     .rule(mockServer)
@@ -460,7 +457,7 @@ async function mockSpotPrice(
  * @param mockServer - Mockttp server for this test.
  */
 async function mockBridgeApis(mockServer: Mockttp): Promise<void> {
-  await bridgeGetTokensPopular.rule(mockServer).always().thenJson(200, []);
+  await bridgeGetTokensPopular.mock(mockServer, []);
   await bridgeGetTokensSearch
     .rule(mockServer)
     .always()
@@ -493,11 +490,10 @@ async function mockSentinelNetwork(
     smartTransactions: false,
   };
 
-  await txSentinelNetwork.rule(mockServer).always().thenJson(200, flags);
-  await mockServer
-    .forGet(/https:\/\/tx-sentinel-[\w-]+\.api\.cx\.metamask\.io\/networks$/u)
-    .always()
-    .thenJson(200, { [String(network.chainIdDecimal)]: flags });
+  await txSentinelNetwork.mockRaw(mockServer, flags);
+  await txSentinelNetworks.mockRaw(mockServer, {
+    [String(network.chainIdDecimal)]: flags,
+  });
 }
 
 function rpcResult(
