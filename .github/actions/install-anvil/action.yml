@@ -87,15 +87,11 @@ runs:
       if: inputs.maintain-fallback-cache != 'true'
       continue-on-error: true
       shell: bash
-      run: timeout --kill-after=10s 60s yarn mm-foundryup
-
-    - name: Clean up failed direct download
-      if: >-
-        inputs.maintain-fallback-cache != 'true' &&
-        steps.direct-install.outcome == 'failure'
-      continue-on-error: true
-      shell: bash
-      run: yarn mm-foundryup cache clean
+      run: |
+        timeout --kill-after=10s 60s yarn mm-foundryup || {
+          yarn mm-foundryup cache clean
+          exit 1
+        }
 
     - name: Restore Anvil fallback cache
       id: fallback-cache
@@ -108,8 +104,8 @@ runs:
         path: .metamask/cache
         key: ${{ steps.cache-metadata.outputs.cache-key }}
 
-    - name: Verify cached Anvil checksum
-      id: verify-cache
+    - name: Install Anvil from verified fallback cache
+      id: fallback-install
       if: steps.fallback-cache.outputs.cache-hit == 'true'
       continue-on-error: true
       shell: bash
@@ -130,27 +126,13 @@ runs:
           exit 1
         fi
 
-    - name: Install Anvil from fallback cache
-      id: cached-install
-      if: steps.verify-cache.outcome == 'success'
-      continue-on-error: true
-      shell: bash
-      run: yarn mm-foundryup
-
-    - name: Clean up unusable fallback cache
-      if: >-
-        inputs.maintain-fallback-cache != 'true' &&
-        steps.direct-install.outcome == 'failure' &&
-        steps.cached-install.outcome != 'success'
-      continue-on-error: true
-      shell: bash
-      run: yarn mm-foundryup cache clean
+        yarn mm-foundryup
 
     - name: Retry direct Anvil installation
       if: >-
         inputs.maintain-fallback-cache != 'true' &&
         steps.direct-install.outcome == 'failure' &&
-        steps.cached-install.outcome != 'success'
+        steps.fallback-install.outcome != 'success'
       uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
       with:
         timeout_minutes: 1
