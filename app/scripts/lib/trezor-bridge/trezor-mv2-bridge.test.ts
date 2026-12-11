@@ -1,7 +1,10 @@
 // The `exports` map of these packages only resolves paths with an extension.
 // eslint-disable-next-line import-x/extensions
 import { VERSION } from '@trezor/connect-common/lib/data/version.js';
-import { TREZOR_DESKTOP_CONNECTION_MISSING_CODE } from '../../../../shared/constants/hardware-wallets';
+import {
+  TREZOR_DESKTOP_CONNECTION_MISSING_CODE,
+  TREZOR_DEVICE_OPERATION_TIMEOUT_MS,
+} from '../../../../shared/constants/hardware-wallets';
 import { TrezorMv2Bridge } from './trezor-mv2-bridge';
 
 const mockSuiteDesktop = {
@@ -153,6 +156,21 @@ describe('TrezorMv2Bridge', () => {
           code: TREZOR_DESKTOP_CONNECTION_MISSING_CODE,
         },
       });
+    });
+
+    it('rejects when Trezor Suite Desktop does not respond in time', async () => {
+      jest.useFakeTimers();
+      mockSuiteDesktop.call.mockReturnValue(new Promise(() => undefined));
+      const bridge = new TrezorMv2Bridge();
+
+      const promise = bridge.ethereumGetPublicKey({ path: `m/44'/60'/0'/0` });
+      const result = expect(promise).rejects.toThrow(
+        `Operation cancelled by timeout after ${TREZOR_DEVICE_OPERATION_TIMEOUT_MS} ms`,
+      );
+      await jest.advanceTimersByTimeAsync(TREZOR_DEVICE_OPERATION_TIMEOUT_MS);
+
+      await result;
+      jest.useRealTimers();
     });
 
     it('returns other unsuccessful responses unchanged', async () => {

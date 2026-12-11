@@ -9,6 +9,7 @@ import {
   type TrezorInitSettings,
   type TrezorSuiteMethod,
 } from './trezor-suite-bridge';
+import { withTrezorDeviceTimeout } from './with-trezor-device-timeout';
 
 type SuiteDesktopCallPayload = Parameters<CoreInSuiteDesktop['call']>[0];
 
@@ -105,10 +106,12 @@ export class TrezorMv2Bridge extends TrezorSuiteBridge {
     method: TrezorSuiteMethod,
     params?: object,
   ): Promise<unknown> {
-    const response = await this.#suiteDesktop.call({
-      ...params,
-      method,
-    } as SuiteDesktopCallPayload);
+    const response = await withTrezorDeviceTimeout(
+      this.#suiteDesktop.call({
+        ...params,
+        method,
+      } as SuiteDesktopCallPayload),
+    );
 
     return mapSuiteDesktopMissing(response);
   }

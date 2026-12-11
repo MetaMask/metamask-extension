@@ -178,6 +178,21 @@ export const TREZOR_DESKTOP_CONNECTION_MISSING_CODE =
  */
 export const TREZOR_DEVICE_OPERATION_TIMEOUT_MS = 2 * 60 * 1000;
 
+/**
+ * Minimum time (in milliseconds) between one Trezor Suite request settling
+ * and the next one being sent.
+ *
+ * Trezor Suite Web opens a tab per request and releases the device when that
+ * tab closes. A request sent while the previous tab is still releasing the
+ * device is answered with `Failure_ActionCancelled`, and the device then
+ * rejects every request until it is reconnected. This affects flows that sign
+ * twice in a row, such as a send that pays the network fee with a token.
+ *
+ * The value was found by testing with a Trezor Safe 5; shorter gaps have not
+ * been tried.
+ */
+export const TREZOR_SUITE_REQUEST_GAP_MS = 3000;
+
 export const LEDGER_ERRORS_CODES = {
   '0x650f': 'ledgerErrorConnectionIssue',
   '0x5515': 'ledgerErrorDevicedLocked',
