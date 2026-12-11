@@ -28,8 +28,8 @@ import {
   buildMpcMoneyKeyringV2Builder,
 } from '../lib/mpc-money-keyring/mpc-money-keyring-builder';
 import { qrKeyringBuilderFactory } from '../lib/qr-keyring-builder-factory';
-import { TrezorOffscreenBridge } from '../lib/offscreen-bridge/trezor-offscreen-bridge';
-import { TrezorMv2Bridge } from '../lib/offscreen-bridge/trezor-mv2-bridge';
+import { TrezorMv3Bridge } from '../lib/trezor-bridge/trezor-mv3-bridge';
+import { TrezorMv2Bridge } from '../lib/trezor-bridge/trezor-mv2-bridge';
 import { LedgerOffscreenBridge } from '../lib/offscreen-bridge/ledger-offscreen-bridge';
 import { LatticeKeyringOffscreen } from '../lib/offscreen-bridge/lattice-offscreen-keyring';
 import { LatticeKeyringV2 } from '../lib/offscreen-bridge/lattice-keyring-v2';
@@ -187,11 +187,11 @@ export function getKeyringBuilders(
     keyrings.push(
       hardwareKeyringBuilderFactory(
         TrezorKeyring as unknown as KeyringClass,
-        overrides?.trezorBridge || TrezorOffscreenBridge,
+        overrides?.trezorBridge || TrezorMv3Bridge,
       ),
       hardwareKeyringBuilderFactory(
         OneKeyKeyring as unknown as KeyringClass,
-        TrezorOffscreenBridge,
+        TrezorMv3Bridge,
       ),
       hardwareKeyringBuilderFactory(
         LedgerKeyring as unknown as KeyringClass,
