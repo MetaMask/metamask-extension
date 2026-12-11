@@ -12,9 +12,14 @@ import {
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { getAccountTree } from '../../../../selectors/multichain-accounts/account-tree';
+import { selectQrSyncIsOnboardingCompleted } from '../../../../selectors/qr-sync/qr-sync';
 import { ScrollContainer } from '../../../../contexts/scroll-container';
 import type { AddDeviceSyncRequest } from '../types';
-import { filterSyncableWallets, getSyncSummaryCounts } from '../utils';
+import {
+  filterSyncableWallets,
+  getSyncSummaryCounts,
+  hasSelectedHdWallet,
+} from '../utils';
 import { WalletSelectionList } from './wallet-selection-list';
 
 type AddWalletsProps = {
@@ -24,6 +29,7 @@ type AddWalletsProps = {
 const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
   const t = useI18nContext();
   const { wallets } = useSelector(getAccountTree);
+  const isOnboardingCompleted = useSelector(selectQrSyncIsOnboardingCompleted);
 
   const syncableWallets = useMemo(
     () => filterSyncableWallets(wallets),
@@ -67,6 +73,17 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
   } else if (selectedAccountGroups.length === 1) {
     selectionSummaryKey = 'qrSyncSelectionSummaryOneAccount';
   }
+
+  const isHdWalletSelected = useMemo(
+    () => hasSelectedHdWallet(sortedWallets, selectedAccountGroups),
+    [selectedAccountGroups, sortedWallets],
+  );
+  const requiresHdWallet = !isOnboardingCompleted;
+  const isMissingRequiredHdWallet =
+    requiresHdWallet && selectedAccountGroups.length > 0 && !isHdWalletSelected;
+  const isSyncDisabled =
+    selectedAccountGroups.length === 0 ||
+    (requiresHdWallet && !isHdWalletSelected);
 
   const handleSyncWallets = useCallback(async () => {
     const { syncedAccountCount, syncedWalletCount } = getSyncSummaryCounts(
@@ -129,10 +146,20 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
             selectedAccountGroups.length,
           ])}
         </Text>
+        {isMissingRequiredHdWallet ? (
+          <Text
+            variant={TextVariant.BodySm}
+            color={TextColor.ErrorDefault}
+            className="text-center"
+            data-testid="qr-sync-hd-wallet-required"
+          >
+            {t('qrSyncSelectHdWalletRequired')}
+          </Text>
+        ) : null}
         <Button
           className="w-full"
           onClick={handleSyncWallets}
-          isDisabled={selectedAccountGroups.length === 0}
+          isDisabled={isSyncDisabled}
           data-testid="qr-sync-sync-button"
         >
           {t('qrSyncImportAccountsCta')}

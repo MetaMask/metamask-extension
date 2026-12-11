@@ -9392,6 +9392,10 @@
     "message": "Import accounts",
     "description": "Primary action on the account selection screen"
   },
+  "qrSyncSelectHdWalletRequired": {
+    "message": "Select at least one wallet to continue.",
+    "description": "Shown on the QR sync account selection screen when the mobile device has not completed onboarding and only private-key accounts are selected"
+  },
   "qrSyncSelectionSummary": {
     "message": "$1 wallets · $2 accounts selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"

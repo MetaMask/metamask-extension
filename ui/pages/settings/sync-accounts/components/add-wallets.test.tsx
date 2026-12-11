@@ -9,12 +9,22 @@ import AddWallets from './add-wallets';
 
 const mockWalletId = toAccountWalletId(AccountWalletType.Entropy, 'entropy1');
 const mockGroupId = `${mockWalletId}/0`;
+const mockImportedWalletId = toAccountWalletId(
+  AccountWalletType.Keyring,
+  'imported',
+);
+const mockImportedGroupId = `${mockImportedWalletId}/0`;
 
 const mockStableAccountTree = (() => {
   const { AccountWalletType: WalletType, toAccountWalletId: toWalletId } =
     jest.requireActual('@metamask/account-api');
+  const { KeyringTypes: ActualKeyringTypes } = jest.requireActual(
+    '@metamask/keyring-controller',
+  );
   const walletId = toWalletId(WalletType.Entropy, 'entropy1');
   const groupId = `${walletId}/0`;
+  const importedWalletId = toWalletId(WalletType.Keyring, 'imported');
+  const importedGroupId = `${importedWalletId}/0`;
   return {
     wallets: {
       [walletId]: {
@@ -25,6 +35,20 @@ const mockStableAccountTree = (() => {
           [groupId]: {
             id: groupId,
             metadata: { name: 'Account 1' },
+          },
+        },
+      },
+      [importedWalletId]: {
+        id: importedWalletId,
+        type: WalletType.Keyring,
+        metadata: {
+          name: 'Imported',
+          keyring: { type: ActualKeyringTypes.simple },
+        },
+        groups: {
+          [importedGroupId]: {
+            id: importedGroupId,
+            metadata: { name: 'Imported Account 1' },
           },
         },
       },
@@ -51,8 +75,15 @@ jest.mock('./wallet-selection-list', () => ({
   },
 }));
 
-const render = (onAddWallets = jest.fn()) => {
-  const store = configureStore({ metamask: {} });
+const render = (onAddWallets = jest.fn(), isOnboardingCompleted = true) => {
+  const store = configureStore({
+    metamask: {
+      syncOffer: {
+        sessionId: 'session-1',
+        isOnboardingCompleted,
+      },
+    },
+  });
   return renderWithProvider(<AddWallets onAddWallets={onAddWallets} />, store);
 };
 
@@ -76,7 +107,7 @@ describe('AddWallets', () => {
     render();
 
     expect(screen.getByTestId('qr-sync-selection-summary')).toHaveTextContent(
-      '1 wallet · 1 account selected',
+      '2 wallets · 2 accounts selected',
     );
   });
 
@@ -94,6 +125,34 @@ describe('AddWallets', () => {
     );
   });
 
+  it('disables the import button and shows a message when onboarding is not completed and only private-key accounts are selected', () => {
+    render(jest.fn(), false);
+    const { onSelectionChange } = mockSelectionList;
+
+    act(() => {
+      onSelectionChange?.([mockImportedGroupId]);
+    });
+
+    expect(screen.getByTestId('qr-sync-sync-button')).toBeDisabled();
+    expect(screen.getByTestId('qr-sync-hd-wallet-required')).toHaveTextContent(
+      messages.qrSyncSelectHdWalletRequired.message,
+    );
+  });
+
+  it('allows syncing only private-key accounts when onboarding is completed', () => {
+    render(jest.fn(), true);
+    const { onSelectionChange } = mockSelectionList;
+
+    act(() => {
+      onSelectionChange?.([mockImportedGroupId]);
+    });
+
+    expect(screen.getByTestId('qr-sync-sync-button')).toBeEnabled();
+    expect(
+      screen.queryByTestId('qr-sync-hd-wallet-required'),
+    ).not.toBeInTheDocument();
+  });
+
   it('calls onAddWallets with the selected sync summary when import is clicked', () => {
     const onAddWallets = jest.fn();
     render(onAddWallets);
@@ -101,8 +160,8 @@ describe('AddWallets', () => {
     fireEvent.click(screen.getByText(messages.qrSyncImportAccountsCta.message));
 
     expect(onAddWallets).toHaveBeenCalledWith({
-      selectedAccountGroupIds: [mockGroupId],
-      syncedAccountCount: 0,
+      selectedAccountGroupIds: [mockGroupId, mockImportedGroupId],
+      syncedAccountCount: 1,
       syncedWalletCount: 1,
     });
   });

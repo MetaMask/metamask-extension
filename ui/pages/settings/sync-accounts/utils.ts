@@ -107,3 +107,33 @@ export function getSyncSummaryCounts(
 
   return { syncedWalletCount, syncedAccountCount };
 }
+
+/**
+ * Whether a wallet is an HD/SRP wallet (Entropy or HD keyring).
+ *
+ * @param wallet - Account tree wallet to check.
+ */
+export function isHdWallet(wallet: AccountWalletObject): boolean {
+  return (
+    wallet.type === AccountWalletType.Entropy ||
+    (wallet.type === AccountWalletType.Keyring &&
+      wallet.metadata.keyring.type === KeyringTypes.hd)
+  );
+}
+
+/**
+ * Whether the selected account groups include at least one HD/SRP wallet.
+ *
+ * @param wallets - Syncable wallets shown in the wallet picker.
+ * @param selectedAccountGroupIds - Selected account group IDs.
+ */
+export function hasSelectedHdWallet(
+  wallets: AccountTreeWallets,
+  selectedAccountGroupIds: AccountGroupId[],
+): boolean {
+  return selectedAccountGroupIds.some((accountGroupId) => {
+    const walletId = extractWalletIdFromGroupId(accountGroupId);
+    const wallet = wallets[walletId];
+    return Boolean(wallet && isHdWallet(wallet));
+  });
+}

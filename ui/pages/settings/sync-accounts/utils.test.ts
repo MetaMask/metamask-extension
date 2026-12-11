@@ -5,6 +5,8 @@ import type { AccountTreeWallets } from '../../../selectors/multichain-accounts/
 import {
   filterSyncableWallets,
   getSyncSummaryCounts,
+  hasSelectedHdWallet,
+  isHdWallet,
   isPrivateKeyWallet,
   isSyncableWallet,
 } from './utils';
@@ -201,6 +203,49 @@ describe('add-device-tab utils', () => {
         syncedWalletCount: 2,
         syncedAccountCount: 1,
       });
+    });
+  });
+
+  describe('isHdWallet', () => {
+    it('returns true for entropy wallets', () => {
+      expect(isHdWallet(mockWallets[entropyWalletId])).toBe(true);
+    });
+
+    it('returns true for HD keyring wallets', () => {
+      expect(isHdWallet(mockWallets[hdKeyringWalletId])).toBe(true);
+    });
+
+    it('returns false for imported private-key wallets', () => {
+      expect(isHdWallet(mockWallets[importedWalletId])).toBe(false);
+    });
+
+    it('returns false for hardware and snap wallets', () => {
+      expect(isHdWallet(mockWallets[ledgerWalletId])).toBe(false);
+      expect(isHdWallet(mockWallets[snapWalletId])).toBe(false);
+    });
+  });
+
+  describe('hasSelectedHdWallet', () => {
+    const entropyGroupId = `${entropyWalletId}/0` as const;
+    const importedGroupId = `${importedWalletId}/0` as const;
+    const hdKeyringGroupId = `${hdKeyringWalletId}/0` as const;
+
+    it('returns false when selection is empty', () => {
+      expect(hasSelectedHdWallet(mockWallets, [])).toBe(false);
+    });
+
+    it('returns false when only private-key accounts are selected', () => {
+      expect(hasSelectedHdWallet(mockWallets, [importedGroupId])).toBe(false);
+    });
+
+    it('returns true when an entropy wallet group is selected', () => {
+      expect(
+        hasSelectedHdWallet(mockWallets, [importedGroupId, entropyGroupId]),
+      ).toBe(true);
+    });
+
+    it('returns true when an HD keyring wallet group is selected', () => {
+      expect(hasSelectedHdWallet(mockWallets, [hdKeyringGroupId])).toBe(true);
     });
   });
 });
