@@ -3,18 +3,18 @@ export const PasswordChangeItemId = 'PW_BACKUP';
 export const AuthServer = {
   // Request JWT Token from Auth Server in exchange for OAuth2 Authorization Code
   RequestToken:
-    'https://auth-service.dev-api.cx.metamask.io/api/v1/oauth/token',
+    'https://auth-service.dev-api.cx.metamask.com/api/v1/oauth/token',
   // Revoke current JWT Token from Auth Server
   RevokeToken:
-    'https://auth-service.dev-api.cx.metamask.io/api/v2/oauth/revoke',
+    'https://auth-service.dev-api.cx.metamask.com/api/v2/oauth/revoke',
   RenewRefreshToken:
-    'https://auth-service.dev-api.cx.metamask.io/api/v2/oauth/renew_refresh_token',
+    'https://auth-service.dev-api.cx.metamask.com/api/v2/oauth/renew_refresh_token',
 
   MarketingOptInStatus:
-    'https://auth-service.dev-api.cx.metamask.io/api/v1/oauth/marketing_opt_in_status',
+    'https://auth-service.dev-api.cx.metamask.com/api/v1/oauth/marketing_opt_in_status',
 
   // Mint token from Profile Sync OIDC server to Auth Service
-  MintToken: 'https://auth-service.dev-api.cx.metamask.io/api/v1/oauth/mint',
+  MintToken: 'https://auth-service.dev-api.cx.metamask.com/api/v1/oauth/mint',
 
   // Pair the social login identifier to the profile, authorised with the social access token (`social_jwt`)
   PairSocialIdentifier:
