@@ -366,16 +366,15 @@ describe('webConnectionUtils', () => {
       expect(result).toBe(HardwareConnectionPermissionState.Granted);
     });
 
-    it('returns Granted when Trezor devices are paired', async () => {
-      (window.navigator.usb.getDevices as jest.Mock).mockResolvedValue([
-        createMockUSBDevice(),
-      ]);
+    it('returns Granted for Trezor without checking for paired devices', async () => {
+      (window.navigator.usb.getDevices as jest.Mock).mockResolvedValue([]);
 
       const result = await checkHardwareWalletPermission(
         HardwareWalletType.Trezor,
       );
 
       expect(result).toBe(HardwareConnectionPermissionState.Granted);
+      expect(window.navigator.usb.getDevices).not.toHaveBeenCalled();
     });
 
     it('returns Denied for unsupported wallet type', async () => {
@@ -701,17 +700,13 @@ describe('webConnectionUtils', () => {
       expect(result).toBe(true);
     });
 
-    it('returns true when user selects Trezor device', async () => {
-      const mockDevice = createMockUSBDevice();
-      (window.navigator.usb.requestDevice as jest.Mock).mockResolvedValue(
-        mockDevice,
-      );
-
+    it('returns true for Trezor without prompting for a device', async () => {
       const result = await requestHardwareWalletPermission(
         HardwareWalletType.Trezor,
       );
 
       expect(result).toBe(true);
+      expect(window.navigator.usb.requestDevice).not.toHaveBeenCalled();
     });
 
     it('returns false for unsupported wallet type', async () => {
@@ -1016,7 +1011,7 @@ describe('webConnectionUtils', () => {
       expect(result).toEqual([ledgerDevice]);
     });
 
-    it('returns Trezor devices for Trezor wallet type', async () => {
+    it('returns no devices for Trezor wallet type', async () => {
       const trezorDevice = createMockUSBDevice();
       (window.navigator.usb.getDevices as jest.Mock).mockResolvedValue([
         trezorDevice,
@@ -1024,7 +1019,7 @@ describe('webConnectionUtils', () => {
 
       const result = await getConnectedDevices(HardwareWalletType.Trezor);
 
-      expect(result).toEqual([trezorDevice]);
+      expect(result).toEqual([]);
     });
 
     it('returns empty array for unsupported wallet type', async () => {
@@ -1480,6 +1475,17 @@ describe('webConnectionUtils', () => {
   });
 
   describe('subscribeToHardwareWalletEvents', () => {
+    it('returns a no-op unsubscribe for Trezor wallet type', () => {
+      const unsubscribe = subscribeToHardwareWalletEvents(
+        HardwareWalletType.Trezor,
+        jest.fn(),
+        jest.fn(),
+      );
+
+      expect(() => unsubscribe()).not.toThrow();
+      expect(getMockedUsb().addEventListener).not.toHaveBeenCalled();
+    });
+
     it('returns a no-op unsubscribe for QR wallet type', () => {
       const mockOnConnect = jest.fn();
       const mockOnDisconnect = jest.fn();

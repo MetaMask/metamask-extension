@@ -35,16 +35,6 @@ export const SNOW_MODULE_RE = new RegExp(
 );
 
 /**
- * Regular expression to match files in the `@trezor` node_modules directory.
- * This is used to match Trezor libraries that are CJS modules and need to be
- * processed with the CJS loader.
- */
-export const TREZOR_MODULE_RE = new RegExp(
-  `^.*${slash}node_modules${slash}@trezor${slash}.*$`,
-  'u',
-);
-
-/**
  * Directory prefixes for React source under the top-level `ui/` directory.
  * Each prefix ends with a separator so sibling directory names do not match.
  */

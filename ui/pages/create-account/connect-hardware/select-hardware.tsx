@@ -23,10 +23,7 @@ import {
   Header,
   Page,
 } from '../../../components/multichain/pages/page';
-import {
-  HardwareDeviceNames,
-  TREZOR_USB_VENDOR_IDS,
-} from '../../../../shared/constants/hardware-wallets';
+import { HardwareDeviceNames } from '../../../../shared/constants/hardware-wallets';
 import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import { useI18nContext } from '../../../hooks/useI18nContext';
@@ -35,13 +32,6 @@ import {
   CHOOSE_NEW_WALLET_TYPE_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
 import ZENDESK_URLS from '../../../helpers/constants/zendesk-url';
-
-// Not all browsers support WebUSB (e.g. Firefox does not).
-// When unavailable, Trezor connection falls back to the Trezor Connect screen
-// which relies on Trezor Bridge software.
-// Disabled in test environments to avoid uncontrolled USB prompts.
-// See: https://mozilla.github.io/standards-positions/#webusb
-const isUSBSupported = !process.env.IN_TEST && window.navigator.usb;
 
 type WalletOptionBase = {
   id: string;
@@ -137,8 +127,6 @@ const SelectHardware = ({
   const navigate = useNavigate();
   const location = useLocation();
   const { trackEvent, createEventBuilder } = useAnalytics();
-  const [trezorRequestDevicePending, setTrezorRequestDevicePending] =
-    useState(false);
   const [showFirefoxWarning, setShowFirefoxWarning] = useState(false);
 
   // When opened in a fresh tab (e.g. redirected from side panel/popup for
@@ -158,10 +146,6 @@ const SelectHardware = ({
 
   const handleWalletSelect = useCallback(
     async (option: WalletOption) => {
-      if (trezorRequestDevicePending) {
-        return;
-      }
-
       trackEvent(
         createEventBuilder(
           MetaMetricsEventName.HardwareWalletMarketingButtonClicked,
@@ -182,29 +166,9 @@ const SelectHardware = ({
 
       setShowFirefoxWarning(false);
 
-      if (option.device === HardwareDeviceNames.trezor && isUSBSupported) {
-        setTrezorRequestDevicePending(true);
-        try {
-          await window.navigator.usb.requestDevice({
-            filters: TREZOR_USB_VENDOR_IDS,
-          });
-        } catch (e) {
-          if (!(e instanceof Error) || !e.message.match('No device selected')) {
-            throw e;
-          }
-        } finally {
-          setTrezorRequestDevicePending(false);
-        }
-      }
-
       connectToHardwareWallet(option.device);
     },
-    [
-      connectToHardwareWallet,
-      isFirefox,
-      trackEvent,
-      trezorRequestDevicePending,
-    ],
+    [connectToHardwareWallet, isFirefox, trackEvent],
   );
 
   const renderWalletIcon = (option: WalletOption) => {
@@ -296,7 +260,6 @@ const SelectHardware = ({
               className="select-hardware__wallet-option"
               data-testid={option.testId}
               onClick={() => handleWalletSelect(option)}
-              disabled={trezorRequestDevicePending}
             >
               {renderWalletIcon(option)}
               <Text variant={TextVariant.BodyMd} fontWeight={FontWeight.Medium}>
