@@ -3219,8 +3219,7 @@ export class LegacyBackgroundApiService {
         'KeyringController:withController',
         async (controller) => {
           const hasKeyring = controller.keyrings.some(
-            (entry) =>
-              (entry as unknown as { type: string }).type === keyringType,
+            ({ keyring }) => keyring.type === keyringType,
           );
           if (!hasKeyring) {
             await controller.addNewKeyring(keyringType);
