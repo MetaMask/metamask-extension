@@ -1,12 +1,7 @@
 import React from 'react';
 import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import {
-  MemoryRouter,
-  type MemoryRouterProps,
-  Route,
-  Routes,
-} from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import {
   type TransactionMeta,
   TransactionType,
@@ -43,20 +38,10 @@ function createHookWrapper(
   initialPath: string,
   routePath = '*',
 ) {
-  const memoryRouterFuture = {
-    ['v7_startTransition' as keyof NonNullable<MemoryRouterProps['future']>]:
-      true,
-    ['v7_relativeSplatPath' as keyof NonNullable<MemoryRouterProps['future']>]:
-      true,
-  } as NonNullable<MemoryRouterProps['future']>;
-
   function hookTestWrapper({ children }: { children: React.ReactNode }) {
     return (
       <Provider store={store}>
-        <MemoryRouter
-          initialEntries={[initialPath]}
-          future={memoryRouterFuture}
-        >
+        <MemoryRouter initialEntries={[initialPath]}>
           <Routes>
             <Route path={routePath} element={<>{children}</>} />
           </Routes>

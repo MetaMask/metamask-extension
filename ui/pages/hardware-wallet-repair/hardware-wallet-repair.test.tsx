@@ -7,7 +7,7 @@ import {
   Severity,
 } from '@metamask/hw-wallet-sdk';
 import { Provider } from 'react-redux';
-import { MemoryRouter, type MemoryRouterProps } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import configureStore from '../../store/store';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { useHardwareWalletConfig } from '../../contexts/hardware-wallets';
@@ -45,15 +45,6 @@ jest.mock(
   }),
 );
 
-const memoryRouterFuture = {
-  // MemoryRouterProps only exposes this flag after React Router's types split it
-  // by router component, but the runtime supports it and it keeps tests quiet.
-  ['v7_startTransition' as keyof NonNullable<MemoryRouterProps['future']>]:
-    true,
-  ['v7_relativeSplatPath' as keyof NonNullable<MemoryRouterProps['future']>]:
-    true,
-} as NonNullable<MemoryRouterProps['future']>;
-
 function renderRepairPage(
   walletType: HardwareWalletType | null = HardwareWalletType.Ledger,
   initialEntries = ['/hardware-wallet-repair'],
@@ -65,7 +56,7 @@ function renderRepairPage(
   const store = configureStore({ metamask: {} });
   return render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={initialEntries} future={memoryRouterFuture}>
+      <MemoryRouter initialEntries={initialEntries}>
         <HardwareWalletRepair />
       </MemoryRouter>
     </Provider>,

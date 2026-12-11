@@ -83,7 +83,7 @@ export const getScuttleGlobalThisExceptions = (args: Args) => [
   // gets trace headers; scuttled, the lookup throws and none are attached. The
   // service worker has no `location.href`, so it skips that branch.
   'URL',
-  // needed by Sentry and react-router-dom v6 HashRouter
+  // needed by Sentry and the React Router hash router
   'history',
   // globals used by react-dom
   'getSelection',

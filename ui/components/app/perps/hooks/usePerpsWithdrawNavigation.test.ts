@@ -85,12 +85,6 @@ function renderUsePerpsWithdrawNavigation(
         MemoryRouter,
         {
           initialEntries: [pathname],
-          future: {
-            /* eslint-disable @typescript-eslint/naming-convention */
-            v7_relativeSplatPath: true,
-            v7_startTransition: true,
-            /* eslint-enable @typescript-eslint/naming-convention */
-          },
         },
         children,
       ),

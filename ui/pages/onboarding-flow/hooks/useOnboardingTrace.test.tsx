@@ -72,13 +72,7 @@ describe('useOnboardingTrace', () => {
       } as never);
 
       return (
-        <MemoryRouter
-          initialEntries={[initialEntry]}
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
-        >
+        <MemoryRouter initialEntries={[initialEntry]}>
           <Provider store={store}>
             <UIMessengerProvider value={uiMessenger}>
               <RouteMessengerProvider
