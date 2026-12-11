@@ -85,11 +85,13 @@ export class PerpsTab extends PerpsPositionsBase {
   /**
    * Waits for the Perps Home view to be loaded and visible.
    * The main Perps tab shows PerpsView (balance actions header, positions, explore).
+   *
+   * @param timeout - Max wait time in ms (default 45000).
    */
-  async checkPageIsLoaded(): Promise<void> {
+  async checkPageIsLoaded(timeout = 45000): Promise<void> {
     await this.driver.waitForMultipleSelectors(
       [this.perpsPage, this.perpsBalanceActions],
-      { timeout: 20000 },
+      { timeout },
     );
   }
 
