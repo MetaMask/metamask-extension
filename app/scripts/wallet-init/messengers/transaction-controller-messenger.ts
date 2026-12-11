@@ -26,6 +26,11 @@ import {
 } from '@metamask/network-controller';
 import type { AuthenticationController } from '@metamask/profile-sync-controller';
 import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
+import type { SnapControllerHandleRequestAction } from '@metamask/snaps-controllers';
+import type {
+  MultichainTransactionsControllerGetStateAction,
+  MultichainTransactionsControllerStateChange,
+} from '@metamask/multichain-transactions-controller';
 import {
   SmartTransactionsControllerGetFeesAction,
   SmartTransactionsControllerSmartTransactionEvent,
@@ -82,6 +87,7 @@ export type TransactionControllerInitMessengerActions =
   | InstitutionalSnapControllerBeforeCheckPendingTransactionHookAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetStateAction
+  | MultichainTransactionsControllerGetStateAction
   | KeyringControllerSignEip7702AuthorizationAction
   | KeyringControllerSignTransactionAction
   | KeyringControllerSignTypedMessageAction
@@ -93,6 +99,7 @@ export type TransactionControllerInitMessengerActions =
   | RemoteFeatureFlagControllerGetStateAction
   | SmartTransactionsControllerGetFeesAction
   | SmartTransactionsControllerSubmitSignedTransactionsAction
+  | SnapControllerHandleRequestAction
   | SubscriptionControllerActions
   | ShieldSubscriptionServiceSubmitSubscriptionSponsorshipIntentAction
   | TransactionControllerAddTransactionAction
@@ -106,6 +113,7 @@ export type TransactionControllerInitMessengerActions =
 
 export type TransactionControllerInitMessengerEvents =
   | BridgeStatusControllerStateChangeEvent
+  | MultichainTransactionsControllerStateChange
   | SmartTransactionsControllerSmartTransactionEvent
   | TransactionControllerPostTransactionBalanceUpdatedEvent
   | TransactionControllerStateChangeEvent
@@ -139,6 +147,7 @@ export function getTransactionControllerInitMessenger(
     messenger: controllerInitMessenger,
     events: [
       'BridgeStatusController:stateChange',
+      'MultichainTransactionsController:stateChange',
       'SmartTransactionsController:smartTransaction',
       'TransactionController:postTransactionBalanceUpdated',
       'TransactionController:stateChange',
@@ -169,6 +178,7 @@ export function getTransactionControllerInitMessenger(
       'InstitutionalSnapController:publishHook',
       'KeyringController:getKeyringForAccount',
       'KeyringController:getState',
+      'MultichainTransactionsController:getState',
       'KeyringController:signEip7702Authorization',
       'KeyringController:signTypedMessage',
       'NetworkController:findNetworkClientIdByChainId',
@@ -179,6 +189,7 @@ export function getTransactionControllerInitMessenger(
       'RemoteFeatureFlagController:getState',
       'SmartTransactionsController:getFees',
       'SmartTransactionsController:submitSignedTransactions',
+      'SnapController:handleRequest',
       'SubscriptionController:getSubscriptionByProduct',
       'ShieldSubscriptionService:submitSubscriptionSponsorshipIntent',
       'TransactionController:addTransaction',

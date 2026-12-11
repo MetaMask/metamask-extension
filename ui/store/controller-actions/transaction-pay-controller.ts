@@ -70,6 +70,25 @@ export async function setIsMaxAmount(
 }
 
 /**
+ * Makes a Money Account deposit non-atomic for a non-EVM source, or restores
+ * its atomic hint when switching back to an EVM token. Core cannot embed the
+ * vault calls in a quote from a non-EVM source, so a non-atomic request runs
+ * them as a second leg once the funds settle.
+ *
+ * @param transactionId - Confirmation transaction id.
+ * @param isNonEvmSource - Whether the newly selected payment token is non-EVM.
+ */
+export async function setTransactionPayNonEvmSource(
+  transactionId: string,
+  isNonEvmSource: boolean,
+): Promise<void> {
+  return await submitRequestToBackground('setTransactionPayNonEvmSource', [
+    transactionId,
+    isNonEvmSource,
+  ]);
+}
+
+/**
  * Refreshes the atomic hint for an already-armed Money Account deposit Max,
  * without disturbing the recorded Max source balance. Used when the
  * `atomicMaxEnabled` gate changes while Max is active.

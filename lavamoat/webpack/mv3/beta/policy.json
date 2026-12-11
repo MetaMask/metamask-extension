@@ -1147,7 +1147,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/rpc-errors": true,
-        "nanoid": true
+        "@metamask/approval-controller>nanoid": true
       }
     },
     "@metamask/assets-controller": {
@@ -1376,7 +1376,7 @@
         "@metamask/polling-controller": true,
         "@metamask/superstruct": true,
         "@metamask/transaction-controller": true,
-        "@metamask/transaction-pay-controller": true,
+        "@metamask/bridge-status-controller>@metamask/transaction-pay-controller": true,
         "@metamask/utils": true,
         "@metamask/bridge-status-controller>bignumber.js": true,
         "@metamask/bridge-status-controller>uuid": true
@@ -3059,7 +3059,7 @@
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/remote-feature-flag-controller>uuid": true
       }
     },
     "@metamask/rpc-errors": {
@@ -3499,7 +3499,8 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -3512,10 +3513,18 @@
         "@metamask/network-controller": true,
         "@metamask/transaction-pay-controller>@metamask/ramps-controller": true,
         "@metamask/sentinel-api-service": true,
+        "@metamask/snaps-utils": true,
         "@metamask/transaction-controller": true,
+        "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@metamask/transaction-pay-controller>bignumber.js": true,
-        "@metamask/controller-utils>lodash-es": true
+        "@metamask/controller-utils>lodash-es": true,
+        "@metamask/transaction-pay-controller>uuid": true
+      }
+    },
+    "@metamask/bridge-status-controller>@metamask/transaction-pay-controller": {
+      "packages": {
+        "@metamask/transaction-controller": true
       }
     },
     "@metamask/transaction-pay-middleware": {
@@ -6394,6 +6403,11 @@
         "crypto.getRandomValues": true
       }
     },
+    "@metamask/approval-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
     "@metamask/permission-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
@@ -7861,6 +7875,12 @@
       }
     },
     "@metamask/transaction-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
+      }
+    },
+    "@metamask/transaction-pay-controller>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true

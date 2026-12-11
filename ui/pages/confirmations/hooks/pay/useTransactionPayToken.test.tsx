@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import React from 'react';
+import { TransactionType } from '@metamask/transaction-controller';
 import type { TransactionPaymentToken } from '@metamask/transaction-pay-controller';
 import * as controllerActions from '../../../../store/controller-actions/transaction-pay-controller';
 import { ConfirmContext } from '../../context/confirm';
@@ -10,6 +11,7 @@ import { useTransactionPayToken } from './useTransactionPayToken';
 jest.mock(
   '../../../../store/controller-actions/transaction-pay-controller',
   () => ({
+    setTransactionPayNonEvmSource: jest.fn(),
     updateTransactionPaymentToken: jest.fn(),
   }),
 );
@@ -49,14 +51,16 @@ function createMockState({
 
 function renderHookWithProvider({
   payToken,
+  transactionType,
 }: {
   payToken?: TransactionPaymentToken;
+  transactionType?: TransactionType;
 } = {}) {
   const state = createMockState({ payToken });
   const store = mockStore(state);
 
   const confirmContextValue = {
-    currentConfirmation: { id: TRANSACTION_ID_MOCK },
+    currentConfirmation: { id: TRANSACTION_ID_MOCK, type: transactionType },
     isScrollToBottomCompleted: true,
     setIsScrollToBottomCompleted: jest.fn(),
   };
@@ -108,6 +112,91 @@ describe('useTransactionPayToken', () => {
       transactionId: TRANSACTION_ID_MOCK,
       assetId: `eip155:1/erc20:${TOKEN_ADDRESS_MOCK}`,
     });
+  });
+
+  describe('Money Account deposit', () => {
+    const SOLANA_ASSET_ID =
+      'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501' as const;
+    const setNonEvmSourceMock = jest.mocked(
+      controllerActions.setTransactionPayNonEvmSource,
+    );
+
+    it('makes the deposit non-atomic, without a payment override, before selecting a Solana source', async () => {
+      const { result } = renderHookWithProvider({
+        transactionType: TransactionType.moneyAccountDeposit,
+      });
+
+      await result.current.setPayToken({ assetId: SOLANA_ASSET_ID });
+
+      expect(setNonEvmSourceMock).toHaveBeenCalledWith(
+        TRANSACTION_ID_MOCK,
+        true,
+      );
+      expect(setNonEvmSourceMock.mock.invocationCallOrder[0]).toBeLessThan(
+        updatePaymentTokenMock.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('restores the atomic hint when switching from a Solana source to an EVM token', async () => {
+      const { result } = renderHookWithProvider({
+        payToken: { ...PAY_TOKEN_MOCK, assetId: SOLANA_ASSET_ID },
+        transactionType: TransactionType.moneyAccountDeposit,
+      });
+
+      await result.current.setPayToken({ assetId: PAY_TOKEN_MOCK.assetId });
+
+      expect(setNonEvmSourceMock).toHaveBeenCalledWith(
+        TRANSACTION_ID_MOCK,
+        false,
+      );
+    });
+
+    it('does not change atomic when switching between EVM tokens', async () => {
+      const { result } = renderHookWithProvider({
+        payToken: PAY_TOKEN_MOCK,
+        transactionType: TransactionType.moneyAccountDeposit,
+      });
+
+      await result.current.setPayToken({ assetId: 'eip155:1/slip44:60' });
+
+      expect(setNonEvmSourceMock).not.toHaveBeenCalled();
+    });
+
+    it('does not change atomic for a Solana source on another transaction type', async () => {
+      const { result } = renderHookWithProvider({
+        transactionType: TransactionType.perpsDeposit,
+      });
+
+      await result.current.setPayToken({ assetId: SOLANA_ASSET_ID });
+
+      expect(setNonEvmSourceMock).not.toHaveBeenCalled();
+    });
+  });
+
+  it('returns isNative from the CAIP asset namespace for non-EVM tokens', () => {
+    const solanaPayToken: TransactionPaymentToken = {
+      assetId: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501',
+      balanceFiat: '150',
+      balanceHuman: '1.5',
+      balanceRaw: '1500000000',
+      balanceUsd: '150',
+      decimals: 9,
+      symbol: 'SOL',
+    };
+
+    const { result: nativeResult } = renderHookWithProvider({
+      payToken: solanaPayToken,
+    });
+    const { result: splResult } = renderHookWithProvider({
+      payToken: {
+        ...solanaPayToken,
+        assetId:
+          'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      },
+    });
+
+    expect(nativeResult.current.isNative).toBe(true);
+    expect(splResult.current.isNative).toBe(false);
   });
 
   it('returns isNative true when pay token is an EVM native asset', () => {

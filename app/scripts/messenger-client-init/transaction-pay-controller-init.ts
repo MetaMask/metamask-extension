@@ -3,7 +3,6 @@ import {
   TransactionPayClientId,
   TransactionPayController,
   TransactionPayControllerMessenger,
-  TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import type { Hex } from '@metamask/utils';
@@ -82,7 +81,6 @@ export const TransactionPayControllerInit: MessengerClientInitFunction<
         paymentOverrideRequest,
         initMessenger as PaymentOverrideMessenger,
       ),
-    getStrategy,
     messenger: controllerMessenger,
     state: persistedState.TransactionPayController,
   });
@@ -169,9 +167,25 @@ function getApi(
         if (options.isMoneyAccountDeposit) {
           // Leave `atomic` unset when Core may quote Max atomically: the route
           // match only predicts the subsidy, and Core verifies it and re-quotes
-          // non-atomically when the response is unsubsidized.
+          // non-atomically when the response is unsubsidized. A non-EVM source
+          // always runs the vault deposit as a non-atomic second leg.
           config.atomic =
-            isMaxAmount && !options.isAtomicMaxAllowed ? false : undefined;
+            hasNonEvmPaymentToken(messengerClient, transactionId) ||
+            (isMaxAmount && !options.isAtomicMaxAllowed)
+              ? false
+              : undefined;
+        }
+      });
+    },
+    setTransactionPayNonEvmSource: (
+      transactionId: string,
+      isNonEvmSource: boolean,
+    ) => {
+      messengerClient.setTransactionConfig(transactionId, (config) => {
+        // An armed Max deposit keeps its own hint when switching back to an
+        // EVM token.
+        if (isNonEvmSource || !config.isMaxAmount) {
+          config.atomic = isNonEvmSource ? false : undefined;
         }
       });
     },
@@ -291,11 +305,13 @@ function getApi(
             .call('TransactionController:getState')
             .transactions.find(({ id }) => id === transactionId);
           // An armed Max deposit already holds the correct hint (`false`, or
-          // `undefined` when Core may quote it atomically). Clearing the
-          // override must not re-derive it.
+          // `undefined` when Core may quote it atomically), and a deposit paid
+          // with a non-EVM token stays non-atomic. Clearing the override must
+          // not re-derive it.
           const keepAtomicHint =
-            config.isMaxAmount &&
-            getMoneyAccountFlow(transaction) === MoneyAccountFlow.Deposit;
+            getMoneyAccountFlow(transaction) === MoneyAccountFlow.Deposit &&
+            (config.isMaxAmount ||
+              hasNonEvmPaymentToken(messengerClient, transactionId));
           if (!keepAtomicHint) {
             config.atomic = undefined;
           }
@@ -358,6 +374,25 @@ function subscribeWithdrawTransferSync(
       }
     },
   );
+}
+
+/**
+ * Whether the transaction pays with a non-EVM token, such as SOL. Core can
+ * only fund a Money Account deposit from one non-atomically, running the
+ * vault deposit as a second leg once the funds settle.
+ *
+ * @param messengerClient - TransactionPayController to read the token from.
+ * @param transactionId - ID of the transaction.
+ * @returns True if the selected payment token is not an EVM asset.
+ */
+function hasNonEvmPaymentToken(
+  messengerClient: TransactionPayController,
+  transactionId: string,
+): boolean {
+  const paymentToken =
+    messengerClient.state.transactionData[transactionId]?.paymentToken;
+
+  return paymentToken !== undefined && !decodeEvmAssetId(paymentToken.assetId);
 }
 
 function getWithdrawPaymentToken(
@@ -437,8 +472,4 @@ function seedDepositPayConfig(
     config.accountOverride = accountOverride;
     config.isQuoteRequired = true;
   });
-}
-
-function getStrategy(_transaction: TransactionMeta): TransactionPayStrategy {
-  return TransactionPayStrategy.Relay;
 }

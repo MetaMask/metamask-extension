@@ -46,10 +46,14 @@ export function useInsufficientPayTokenBalanceAlert({
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { payToken } = useTransactionPayToken();
+  // Core checks a non-EVM source against its network fee and rent reserve and
+  // reports a shortfall as the quote error, so only EVM tokens run the fee and
+  // native gas checks below.
   const payTokenAsset = useMemo(
     () => decodePaymentTokenAssetId(payToken),
     [payToken],
   );
+  const isNonEvmPayToken = Boolean(payToken) && !payTokenAsset;
   const requiredTokens = useTransactionPayRequiredTokens();
   const totals = useTransactionPayTotals();
   const isLoading = useIsTransactionPayLoading();
@@ -247,7 +251,7 @@ export function useInsufficientPayTokenBalanceAlert({
       // commits after a funding-account switch, so neither branch below can
       // be trusted yet.
       isFundingAccountBalanceSettling ||
-      !payToken
+      !payTokenAsset
     ) {
       return false;
     }
@@ -285,7 +289,7 @@ export function useInsufficientPayTokenBalanceAlert({
     isPendingAlert,
     isPostQuote,
     isSourceGasFeeToken,
-    payToken,
+    payTokenAsset,
     totalSourceAmountRaw,
     totals,
   ]);
@@ -372,6 +376,7 @@ export function useInsufficientPayTokenBalanceAlert({
     () =>
       !isMoneyAccountGasPaidByOtherAccount &&
       !isMoneyPaymentOverride &&
+      !isNonEvmPayToken &&
       (payToken || isPostQuote) &&
       !isPayTokenNative &&
       !isPendingAlert &&
@@ -380,6 +385,7 @@ export function useInsufficientPayTokenBalanceAlert({
     [
       isMoneyAccountGasPaidByOtherAccount,
       isMoneyPaymentOverride,
+      isNonEvmPayToken,
       isPayTokenNative,
       isPendingAlert,
       isPostQuote,

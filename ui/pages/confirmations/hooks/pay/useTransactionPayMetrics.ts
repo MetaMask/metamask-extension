@@ -16,7 +16,7 @@ import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import { BigNumber } from 'bignumber.js';
 import { useConfirmContext } from '../../context/confirm';
 import { hasTransactionType } from '../../../../../shared/lib/transactions.utils';
-import { decodePaymentTokenAssetId } from '../../../../../shared/lib/transaction/pay-token';
+import { getPaymentTokenChainId } from '../../../../../shared/lib/transaction/pay-token';
 import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 import { useSendTokens } from '../send/useSendTokens';
 import { usePayRecipientAccountMetrics } from './usePayRecipientAccountMetrics';
@@ -102,7 +102,7 @@ export function useTransactionPayMetrics({
     setPresentedPayToken(payToken);
   }
 
-  const payTokenAsset = decodePaymentTokenAssetId(payToken);
+  const payTokenChainId = payToken ? getPaymentTokenChainId(payToken) : null;
 
   const quoteErrors = useQuoteErrorMetrics({
     amountInputType,
@@ -134,13 +134,14 @@ export function useTransactionPayMetrics({
     if (payToken) {
       props.mm_pay = true;
       props.mm_pay_token_selected = payToken.symbol;
-      props.mm_pay_chain_selected = payTokenAsset?.chainId ?? null;
+      props.mm_pay_chain_selected = payTokenChainId;
       props.mm_pay_chain_highest_balance_caip = highestBalanceChainId;
       props.mm_pay_transaction_step_total = (quotes?.length ?? 0) + 1;
       props.mm_pay_transaction_step = props.mm_pay_transaction_step_total;
       props.mm_pay_token_presented = presentedPayToken?.symbol ?? null;
-      props.mm_pay_chain_presented =
-        decodePaymentTokenAssetId(presentedPayToken)?.chainId ?? null;
+      props.mm_pay_chain_presented = presentedPayToken
+        ? getPaymentTokenChainId(presentedPayToken)
+        : null;
       props.mm_pay_payment_token_list_size = availableTokens.length;
       props.mm_pay_quote_loaded = hasQuotes || hasLoadedQuote;
       props.mm_pay_account_type_source_presented = sourcePresented ?? null;
@@ -201,7 +202,7 @@ export function useTransactionPayMetrics({
     sourcePresented,
     sourceSelected,
     highestBalanceChainId,
-    payTokenAsset?.chainId,
+    payTokenChainId,
     quoteErrors,
     recipient.presented,
     recipient.selected,
