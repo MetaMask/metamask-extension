@@ -20,6 +20,8 @@ export type BundleSizeSummary = {
   background: number;
   ui: number;
   common: number;
+  backgroundTotal?: number;
+  uiTotal?: number;
   other?: number;
   contentScripts?: number;
   unzipped?: number;
@@ -41,6 +43,11 @@ export type BundleSizeDebugEntrypoint = {
 };
 
 type BundleSizeCategoryAssets = Record<BundleSizeCategory, Set<string>>;
+
+type BundlePartSizes = Record<BundlePart, number> & {
+  backgroundTotal: number;
+  uiTotal: number;
+};
 
 const bundleSizeCategories = [
   'background',
@@ -79,7 +86,7 @@ export function createBundleSizeCategoryAssets(): BundleSizeCategoryAssets {
 export function getBundlePartSizes(
   categoryAssets: BundleSizeCategoryAssets,
   assetSizes: ReadonlyMap<string, number>,
-): Record<BundlePart, number> {
+): BundlePartSizes {
   const backgroundUiAssets = categoryAssets.background
     // @ts-expect-error - Node types need to be updated.
     .intersection(categoryAssets.ui) as Set<string>;
@@ -112,6 +119,14 @@ export function getBundlePartSizes(
     background: sumAssetSizes(backgroundAssets, assetSizes),
     ui: sumAssetSizes(uiAssets, assetSizes),
     common: sumAssetSizes(commonAssets, assetSizes),
+    backgroundTotal: sumAssetSizes(
+      categoryAssets.background.difference(categoryAssets.contentScripts),
+      assetSizes,
+    ),
+    uiTotal: sumAssetSizes(
+      categoryAssets.ui.difference(categoryAssets.contentScripts),
+      assetSizes,
+    ),
     other: sumAssetSizes(otherAssets, assetSizes),
     contentScripts: sumAssetSizes(categoryAssets.contentScripts, assetSizes),
   };
@@ -126,7 +141,7 @@ export function mapBundleParts<TResult>(
 }
 
 export function createBundleSizeSummary(
-  partSizes: Record<BundlePart, number>,
+  partSizes: BundlePartSizes,
   {
     unzipped,
     zip,
@@ -139,6 +154,8 @@ export function createBundleSizeSummary(
 ): BundleSizeSummary {
   return {
     ...mapBundleParts((part) => partSizes[part]),
+    backgroundTotal: partSizes.backgroundTotal,
+    uiTotal: partSizes.uiTotal,
     unzipped,
     zip,
     timestamp,

@@ -74,6 +74,8 @@ describe('buildBundleSizeDiffSection', () => {
     background: 1600,
     ui: 2500,
     common: 400,
+    backgroundTotal: 2000,
+    uiTotal: 2900,
     other: 100,
     contentScripts: 60,
     unzipped: 6000,
@@ -86,6 +88,8 @@ describe('buildBundleSizeDiffSection', () => {
       background: 1500,
       ui: 2400,
       common: 400,
+      backgroundTotal: 1900,
+      uiTotal: 2800,
       other: 90,
       contentScripts: 50,
       unzipped: 5800,
@@ -216,6 +220,7 @@ describe('buildBundleSizeDiffSection', () => {
       webpack: {
         ...webpackSummary,
         background: 3000,
+        backgroundTotal: 3400,
       },
     });
 
@@ -224,6 +229,22 @@ describe('buildBundleSizeDiffSection', () => {
     expect(result).toContain(
       '<summary><strong>Bundle Size Diffs [🚨 Warning! Bundle size has increased!]</strong></summary>',
     );
+  });
+
+  it('does not warn when a UI and other chunk moves to common', async () => {
+    mockSuccessfulFetches({
+      webpack: {
+        ...webpackSummary,
+        ui: 500,
+        common: 2400,
+        uiTotal: 2800,
+      },
+    });
+
+    const result = await buildBundleSizeDiffSection(artifacts, MERGE_BASE);
+
+    expect(result).not.toContain('Warning!');
+    expect(result).not.toContain('Bundle size reduced!');
   });
 
   it('uses content scripts increases to trigger warnings', async () => {

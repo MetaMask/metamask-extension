@@ -332,21 +332,28 @@ function buildBundleSizeSection({
     }),
   );
 
-  const getDiff = (part: BundlePart) =>
-    baselineSummary[part] === undefined
+  const getDiff = (current?: number, baseline?: number) =>
+    current === undefined || baseline === undefined
       ? undefined
-      : currentSizes[part] - baselineSummary[part];
-  const commonDiff = getDiff('common');
-  const backgroundDiff = getDiff('background');
-  const uiDiff = getDiff('ui');
+      : current - baseline;
+  const getEffectiveCategoryDiff = (part: 'background' | 'ui') => {
+    const total = `${part}Total` as const;
+    const currentTotal = currentSummary[total];
+    const baselineTotal = baselineSummary[total];
+
+    if ((currentTotal === undefined) !== (baselineTotal === undefined)) {
+      return undefined;
+    }
+
+    return (
+      (currentTotal ?? currentSizes[part] + currentSizes.common) -
+      (baselineTotal ?? baselineSummary[part] + baselineSummary.common)
+    );
+  };
   const sizeDiffsForWarning = [
-    backgroundDiff === undefined || commonDiff === undefined
-      ? undefined
-      : backgroundDiff + commonDiff,
-    uiDiff === undefined || commonDiff === undefined
-      ? undefined
-      : uiDiff + commonDiff,
-    getDiff('contentScripts'),
+    getEffectiveCategoryDiff('background'),
+    getEffectiveCategoryDiff('ui'),
+    getDiff(currentSizes.contentScripts, baselineSummary.contentScripts),
   ].filter((diff): diff is number => diff !== undefined);
 
   let sizeDiffWarning: string | undefined;
