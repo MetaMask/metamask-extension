@@ -10158,9 +10158,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/snaps-controllers@npm:^24.0.1":
-  version: 24.0.1
-  resolution: "@metamask/snaps-controllers@npm:24.0.1"
+"@metamask/snaps-controllers@npm:^24.0.2":
+  version: 24.0.2
+  resolution: "@metamask/snaps-controllers@npm:24.0.2"
   dependencies:
     "@metamask/analytics-controller": "npm:^1.2.1"
     "@metamask/approval-controller": "npm:^10.0.0"
@@ -10175,10 +10175,10 @@ __metadata:
     "@metamask/snaps-registry": "npm:^4.0.0"
     "@metamask/snaps-rpc-methods": "npm:^20.0.0"
     "@metamask/snaps-sdk": "npm:^13.1.0"
-    "@metamask/snaps-utils": "npm:^12.6.5"
+    "@metamask/snaps-utils": "npm:^12.6.6"
     "@metamask/storage-service": "npm:^2.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.2"
+    "@metamask/utils": "npm:^12.1.0"
     "@xstate/fsm": "npm:^2.0.0"
     async-mutex: "npm:^0.5.0"
     concat-stream: "npm:^2.0.0"
@@ -10197,7 +10197,7 @@ __metadata:
   peerDependenciesMeta:
     "@metamask/snaps-execution-environments":
       optional: true
-  checksum: 10/e32c65366e43484954626b7bcc9b738f1b5705b41e9f915c8290e9e6cf1ee17f0871d0b4a4d52af351a23872709c3065cda1752ca9972c17d531195acd209cce
+  checksum: 10/b405351b0c012191d7e82ee4bcfcafd798fedcab9691d3165ad5d26f7cab3e86955fc0c74ec6a30f1b07588cddf2a4a412ac0c782db828f06354eb40dd8928eb
   languageName: node
   linkType: hard
 
@@ -10263,9 +10263,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/snaps-utils@npm:^12.1.2, @metamask/snaps-utils@npm:^12.2.1, @metamask/snaps-utils@npm:^12.6.2, @metamask/snaps-utils@npm:^12.6.4, @metamask/snaps-utils@npm:^12.6.5":
-  version: 12.6.5
-  resolution: "@metamask/snaps-utils@npm:12.6.5"
+"@metamask/snaps-utils@npm:^12.1.2, @metamask/snaps-utils@npm:^12.2.1, @metamask/snaps-utils@npm:^12.6.2, @metamask/snaps-utils@npm:^12.6.4, @metamask/snaps-utils@npm:^12.6.6":
+  version: 12.6.6
+  resolution: "@metamask/snaps-utils@npm:12.6.6"
   dependencies:
     "@babel/core": "npm:^7.23.2"
     "@babel/types": "npm:^7.23.0"
@@ -10278,7 +10278,7 @@ __metadata:
     "@metamask/snaps-registry": "npm:^4.0.0"
     "@metamask/snaps-sdk": "npm:^13.1.0"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.2"
+    "@metamask/utils": "npm:^12.1.0"
     "@scure/base": "npm:^1.1.1"
     chalk: "npm:^4.1.2"
     cron-parser: "npm:^4.5.0"
@@ -10292,7 +10292,7 @@ __metadata:
     semver: "npm:^7.5.4"
     ses: "npm:^2.3.0"
     validate-npm-package-name: "npm:^5.0.0"
-  checksum: 10/134247c5038f63a2510f58da5d849ac26fae2cb53f0c273f8a6e5d29881678235cdf830e5f1f35d6b8fa41b6788fbe605089dc7863c323b6839989ed3164e53e
+  checksum: 10/3ceaa9b882842d59f31dfe38cacfc28c76047ca5f34e089b45aaab283dca32fe38df1b37d647844559e2c0165b401daffe4bc8a10bba52c4965fe4af125fe3e8
   languageName: node
   linkType: hard
 
@@ -33969,12 +33969,12 @@ __metadata:
     "@metamask/smart-transactions-controller": "npm:^28.0.0"
     "@metamask/snap-account-service": "npm:^4.0.0"
     "@metamask/snap-simple-keyring-site": "npm:^2.1.1"
-    "@metamask/snaps-controllers": "npm:^24.0.1"
+    "@metamask/snaps-controllers": "npm:^24.0.2"
     "@metamask/snaps-execution-environments": "npm:^11.3.4"
     "@metamask/snaps-registry": "npm:^4.0.0"
     "@metamask/snaps-rpc-methods": "npm:^20.0.0"
     "@metamask/snaps-sdk": "npm:^13.0.1"
-    "@metamask/snaps-utils": "npm:^12.6.5"
+    "@metamask/snaps-utils": "npm:^12.6.6"
     "@metamask/solana-test-validator-up": "npm:^2.0.0"
     "@metamask/solana-wallet-snap": "npm:^7.3.0"
     "@metamask/solana-wallet-standard": "npm:^1.0.0"
