@@ -6098,7 +6098,7 @@
     "description": "$1 is the current mUSD APY (e.g. ~4.2% APY)."
   },
   "moneyBenefitLiquidity": {
-    "message": "Get full liquidity with no lockups, so you can trade or withdraw anytime"
+    "message": "Get full liquidity with no lockups, so you can trade anytime"
   },
   "moneyBenefitSend": {
     "message": "Send to any of your wallets across MetaMask"
@@ -6284,13 +6284,13 @@
     "message": "Do I need to complete identity verification to use MetaMask Money account?"
   },
   "moneyHowItWorksFaqLockedAnswer": {
-    "message": "Yes. You can send or withdraw your full balance at any time with no notice periods, no penalties, and no withdrawal fees from MetaMask. If liquidity is tight, there may be temporary delays."
+    "message": "Your balance has no lockups, no notice periods, no penalties, and no withdrawal fees from MetaMask. If liquidity is tight, there may be temporary delays."
   },
   "moneyHowItWorksFaqLockedQuestion": {
     "message": "Can I withdraw from the MetaMask Money account anytime?"
   },
   "moneyHowItWorksFaqMoneyAccountAnswer": {
-    "message": "An account that earns up to $1 variable APY. You deposit funds, which are held in the account as mUSD, and earn up to $1 APY. mUSD is MetaMask's dollar-backed stablecoin. You can use or withdraw your funds anytime with no penalties.",
+    "message": "An account that earns up to $1 variable APY. You deposit funds, which are held in the account as mUSD, and earn up to $1 APY. mUSD is MetaMask's dollar-backed stablecoin. You can use your funds with no penalties.",
     "description": "$1 is the current mUSD APY, including the percent sign."
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
