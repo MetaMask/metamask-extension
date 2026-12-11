@@ -1,4 +1,7 @@
-import { loadPreinstalledSnaps } from './load-preinstalled-snaps';
+import {
+  loadPreinstalledSnaps,
+  PreinstalledSnapLoadError,
+} from './load-preinstalled-snaps';
 
 const mockFetchWithTimeout = jest.fn();
 
@@ -82,5 +85,23 @@ describe('loadPreinstalledSnaps', () => {
     expect(pipeThrough).toHaveBeenCalledTimes(1);
     expect(pipeThrough.mock.calls[0][0]).toHaveProperty('format', 'gzip');
     expect(snaps[1]).toEqual(DECOMPRESSED_SNAP);
+  });
+
+  it('throws a PreinstalledSnapLoadError naming the url that failed to fetch', async () => {
+    const cause = new TypeError('Failed to fetch');
+    mockFetchWithTimeout.mockImplementation(
+      async (requestInfo: RequestInfo) => {
+        if (String(requestInfo).endsWith('/plain.json')) {
+          throw cause;
+        }
+        return { json: async () => ({}) };
+      },
+    );
+
+    const error = await loadPreinstalledSnaps().catch((e) => e);
+
+    expect(error).toBeInstanceOf(PreinstalledSnapLoadError);
+    expect(error.url.href).toBe('https://example.test/plain.json');
+    expect(error.cause).toBe(cause);
   });
 });
