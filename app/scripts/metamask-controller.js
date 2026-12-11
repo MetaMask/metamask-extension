@@ -10,7 +10,10 @@ import { asLegacyMiddleware } from '@metamask/json-rpc-engine/v2';
 import { createEngineStream } from '@metamask/json-rpc-middleware-stream';
 import { ObservableStore } from '@metamask/obs-store';
 import { storeAsStream } from '@metamask/obs-store/dist/asStream';
-import { providerAsMiddleware } from '@metamask/eth-json-rpc-middleware';
+import {
+  createTypedDataNormalizationMiddleware,
+  providerAsMiddleware,
+} from '@metamask/eth-json-rpc-middleware';
 import { debounce, uniq } from 'lodash';
 import createFilterMiddleware from '@metamask/eth-json-rpc-filters';
 import createSubscriptionManager from '@metamask/eth-json-rpc-filters/subscriptionManager';
@@ -3849,6 +3852,11 @@ export default class MetamaskController extends EventEmitter {
     // Append selectedNetworkClientId to each request
     engine.push(createSelectedNetworkMiddleware(this.controllerMessenger));
 
+    // Replace typed data with the values that are signed for it, before any
+    // middleware reads it, so that the typed data that is displayed and
+    // validated is the typed data that is signed.
+    engine.push(asLegacyMiddleware(createTypedDataNormalizationMiddleware()));
+
     // If the origin is not in the selectedNetworkController's `domains` state
     // when the provider engine is created, the selectedNetworkController will
     // fetch the globally selected networkClient from the networkController and wrap
@@ -4516,6 +4524,11 @@ export default class MetamaskController extends EventEmitter {
         }),
       );
     }
+
+    // Replace the typed data of requests unwrapped by `wallet_invokeMethod`
+    // with the values that are signed for it, before any middleware below
+    // reads it.
+    engine.push(asLegacyMiddleware(createTypedDataNormalizationMiddleware()));
 
     // Handles RPC methods (e.g., `wallet_addEthereumChain`,
     // `wallet_watchAsset`) invoked via `wallet_invokeMethod` and unwrapped by
