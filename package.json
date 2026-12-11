@@ -624,7 +624,7 @@
     "@metamask/bitcoin-regtest-up": "^2.0.0",
     "@metamask/browser-playground": "0.8.1",
     "@metamask/client-mcp-core": "0.17.0",
-    "@metamask/design-system-shared": "^0.48.0",
+    "@metamask/design-system-shared": "^0.49.0",
     "@metamask/eslint-config": "^14.1.1",
     "@metamask/eslint-config-jest": "^14.1.1",
     "@metamask/eslint-config-mocha": "^14.0.1",
