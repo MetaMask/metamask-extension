@@ -14,6 +14,13 @@ To learn how to contribute to the MetaMask codebase, visit our [Contributor Docs
 
 To learn how to contribute to the MetaMask Extension project itself, visit our [Extension Docs](https://github.com/MetaMask/metamask-extension/tree/main/docs).
 
+## Project documentation
+
+- [Developer Guide](./DEVELOPER.md): local setup, code structure, environment variables, build/test/lint commands and debugging tips
+- [Contributing Guide](./CONTRIBUTING.md): forking, branch naming, commit messages and the pull request process
+- [Code of Conduct](./CODE_OF_CONDUCT.md): the standards we expect from everyone in our community
+- [Changelog](./CHANGELOG.md): notable changes in each release
+
 ## GitHub Codespaces quickstart
 
 As an alternative to building on your local machine, there is a new option to get a development environment up and running in less than 5 minutes by using GitHub Codespaces. Please note that there is a [Limited Free Monthly Quota](https://docs.github.com/en/billing/managing-billing-for-github-codespaces/about-billing-for-github-codespaces), and after that GitHub will start charging you.
