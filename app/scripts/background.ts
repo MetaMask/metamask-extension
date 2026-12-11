@@ -107,7 +107,7 @@ import {
 } from './lib/phishing';
 import { setupLedgerModeOffscreenBridge } from './lib/offscreen-bridge/ledger-mode-offscreen-bridge';
 import { CriticalErrorHandler } from './lib/critical-error/critical-error-recovery';
-import { loadPreinstalledSnaps } from './lib/load-preinstalled-snaps';
+import { loadPreinstalledSnapsOrReload } from './lib/load-preinstalled-snaps';
 import {
   handleOnInstalled,
   onUpdateAvailable,
@@ -688,7 +688,8 @@ async function initialize(backup: Backup | null) {
     await browser.storage.session.set({ isFirstMetaMaskControllerSetup });
   }
 
-  const preinstalledSnaps = await loadPreinstalledSnaps();
+  const preinstalledSnaps =
+    await loadPreinstalledSnapsOrReload(requestSafeReload);
   const cronjobControllerStorageManager = new CronjobControllerStorageManager();
   await cronjobControllerStorageManager.init();
 
