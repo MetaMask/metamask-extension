@@ -200,7 +200,7 @@ export async function detectCurrentScreen(
  * @returns The route path pattern, or `undefined`.
  */
 function findRoute(hashPath: string): string | undefined {
-  if (hashPath === '' || hashPath === DEFAULT_ROUTE) {
+  if (hashPath === DEFAULT_ROUTE) {
     return DEFAULT_ROUTE;
   }
   for (
@@ -221,7 +221,7 @@ export function detectScreenFromUrl(
 ): ExtensionState['currentScreen'] {
   const hash = url.split('#')[1] ?? '';
   const hashPath = hash.split(/[?#]/u)[0] || hash;
-  const route = findRoute(hashPath);
+  const route = findRoute(hashPath.startsWith('/') ? hashPath : `/${hashPath}`);
 
   if (
     /notification\.html/u.test(url) &&
