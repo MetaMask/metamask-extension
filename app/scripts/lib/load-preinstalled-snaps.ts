@@ -1,7 +1,10 @@
 import type { PreinstalledSnap } from '@metamask/snaps-controllers';
 import getFetchWithTimeout from '../../../shared/lib/fetch-with-timeout';
 import { PREINSTALLED_SNAPS_URLS } from '../constants/snaps';
-import { reloadOnMissingBuildFile } from './reload-on-missing-build-file';
+import {
+  clearReloadAttemptsFor,
+  reloadOnMissingBuildFile,
+} from './reload-on-missing-build-file';
 
 /**
  * Thrown when a preinstalled Snap bundle cannot be fetched. Carries the URL of
@@ -65,7 +68,11 @@ export async function loadPreinstalledSnapsOrReload(
   requestSafeReload: () => Promise<void>,
 ): Promise<PreinstalledSnap[]> {
   try {
-    return await loadPreinstalledSnaps();
+    const snaps = await loadPreinstalledSnaps();
+    // Every bundle is readable, so forget any earlier reload for them. Without
+    // this, a later failure of the same file would not reload again.
+    await clearReloadAttemptsFor(PREINSTALLED_SNAPS_URLS);
+    return snaps;
   } catch (error) {
     if (error instanceof PreinstalledSnapLoadError) {
       await reloadOnMissingBuildFile(error.url, requestSafeReload);

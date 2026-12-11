@@ -5,7 +5,7 @@ import { captureException, captureMessage } from '../../../shared/lib/sentry';
 import { SECOND } from '../../../shared/constants/time';
 
 /**
- * `storage.local` key remembering the missing file we already reloaded for.
+ * `storage.local` key remembering the missing files we already reloaded for.
  * `storage.local` is used because it survives `runtime.reload()`, whereas
  * `storage.session` does not.
  */
@@ -19,26 +19,56 @@ export const BUILD_PROBE_RELOAD_KEY = 'buildProbeReloadAttempt';
 export const BUILD_PROBE_TIMEOUT_MS = 5 * SECOND;
 
 /**
- * Removes the record of a previous reload attempt. This is best effort, as a
- * failure only means a later attempt might be skipped.
+ * Normalizes the stored record to a list of file paths. Older versions stored a
+ * single path string.
  *
- * @param onlyForFile - When set, the record is only removed if it refers to
- * this file. Several files are probed with the same record, and a successful
- * read of one must not erase the guard of another that is still missing, or
- * that file would be reloaded for forever.
+ * @param value - The raw value read from `storage.local`.
+ * @returns The paths of the files a reload was already attempted for.
  */
-async function clearReloadAttempt(onlyForFile?: string): Promise<void> {
+function toAttemptedFiles(value: unknown): string[] {
+  if (typeof value === 'string') {
+    return [value];
+  }
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === 'string')
+    : [];
+}
+
+/**
+ * Removes the record of a previous reload attempt for the given files, leaving
+ * the records of other files untouched. Several files share the record, and a
+ * successful read of one must not erase the guard of another that is still
+ * missing, or the two could keep reloading the extension in turn forever. This
+ * is best effort, as a failure only means a later attempt might be skipped.
+ *
+ * @param files - The paths of the files to forget.
+ */
+async function clearReloadAttempts(files: string[]): Promise<void> {
   try {
-    if (onlyForFile !== undefined) {
-      const stored = await browser.storage.local.get(BUILD_PROBE_RELOAD_KEY);
-      if (stored[BUILD_PROBE_RELOAD_KEY] !== onlyForFile) {
-        return;
-      }
+    const stored = await browser.storage.local.get(BUILD_PROBE_RELOAD_KEY);
+    const attempted = toAttemptedFiles(stored[BUILD_PROBE_RELOAD_KEY]);
+    const remaining = attempted.filter((file) => !files.includes(file));
+    if (remaining.length === attempted.length) {
+      return;
     }
-    await browser.storage.local.remove(BUILD_PROBE_RELOAD_KEY);
+    if (remaining.length === 0) {
+      await browser.storage.local.remove(BUILD_PROBE_RELOAD_KEY);
+    } else {
+      await browser.storage.local.set({ [BUILD_PROBE_RELOAD_KEY]: remaining });
+    }
   } catch (error) {
     log.warn('Failed to clear the build probe reload attempt', error);
   }
+}
+
+/**
+ * Forgets any recorded reload attempt for files that were just read
+ * successfully, so a later failure of the same file can trigger a reload again.
+ *
+ * @param probeUrls - The URLs of the files that were read successfully.
+ */
+export async function clearReloadAttemptsFor(probeUrls: URL[]): Promise<void> {
+  await clearReloadAttempts(probeUrls.map((url) => url.pathname));
 }
 
 /**
@@ -74,7 +104,7 @@ export async function reloadOnMissingBuildFile(
   }
 
   if (response?.ok) {
-    await clearReloadAttempt(probeUrl.pathname);
+    await clearReloadAttempts([probeUrl.pathname]);
     return false;
   }
 
@@ -82,7 +112,8 @@ export async function reloadOnMissingBuildFile(
 
   try {
     const stored = await browser.storage.local.get(BUILD_PROBE_RELOAD_KEY);
-    if (stored[BUILD_PROBE_RELOAD_KEY] === missingFile) {
+    const attempted = toAttemptedFiles(stored[BUILD_PROBE_RELOAD_KEY]);
+    if (attempted.includes(missingFile)) {
       // A reload did not fix it, so reloading again won't help.
       captureMessage(
         'Build file is still missing after the extension was reloaded',
@@ -90,7 +121,9 @@ export async function reloadOnMissingBuildFile(
       );
       return false;
     }
-    await browser.storage.local.set({ [BUILD_PROBE_RELOAD_KEY]: missingFile });
+    await browser.storage.local.set({
+      [BUILD_PROBE_RELOAD_KEY]: [...attempted, missingFile],
+    });
   } catch (error) {
     // Without a reliable loop guard, do not reload. Let startup continue.
     captureException(error);
@@ -107,7 +140,7 @@ export async function reloadOnMissingBuildFile(
     // Never block startup on a failed reload request.
     captureException(error);
     // No reload was scheduled, so the next startup must be allowed to attempt one.
-    await clearReloadAttempt();
+    await clearReloadAttempts([missingFile]);
     return false;
   }
   return true;

@@ -6,10 +6,13 @@ import {
 
 const mockFetchWithTimeout = jest.fn();
 const mockReloadOnMissingBuildFile = jest.fn();
+const mockClearReloadAttemptsFor = jest.fn();
 
 jest.mock('./reload-on-missing-build-file', () => ({
   reloadOnMissingBuildFile: (...args: unknown[]) =>
     mockReloadOnMissingBuildFile(...args),
+  clearReloadAttemptsFor: (...args: unknown[]) =>
+    mockClearReloadAttemptsFor(...args),
 }));
 
 jest.mock('../../../shared/lib/fetch-with-timeout', () => ({
@@ -77,6 +80,7 @@ describe('loadPreinstalledSnaps', () => {
     globalThis.DecompressionStream = originalDecompressionStream;
     mockFetchWithTimeout.mockReset();
     mockReloadOnMissingBuildFile.mockReset();
+    mockClearReloadAttemptsFor.mockReset();
   });
 
   it('fetches every preinstalled snap url', async () => {
@@ -121,6 +125,24 @@ describe('loadPreinstalledSnaps', () => {
 
       expect(snaps).toHaveLength(2);
       expect(mockReloadOnMissingBuildFile).not.toHaveBeenCalled();
+    });
+
+    it('forgets earlier reload attempts for the snap urls once they all load', async () => {
+      await loadPreinstalledSnapsOrReload(jest.fn());
+
+      const [urls] = mockClearReloadAttemptsFor.mock.calls[0];
+      expect(urls.map((url: URL) => url.href)).toStrictEqual([
+        'https://example.test/plain.json',
+        'https://example.test/compressed.json.gz',
+      ]);
+    });
+
+    it('keeps earlier reload attempts when a bundle fails to load', async () => {
+      mockFetchWithTimeout.mockRejectedValue(new TypeError('Failed to fetch'));
+
+      await loadPreinstalledSnapsOrReload(jest.fn()).catch(() => undefined);
+
+      expect(mockClearReloadAttemptsFor).not.toHaveBeenCalled();
     });
 
     it('runs the guarded reload for the failing url and rethrows', async () => {
