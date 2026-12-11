@@ -133,15 +133,50 @@ const RangeStruct = (min: number, max: number) => {
 
 const BuildTypeStruct = object({
   id: RangeStruct(10, 64),
+  name: string(),
   extends: optional(string()),
   features: optional(unique(array(string()))),
   env: optional(EnvObjectStruct),
   isPrerelease: optional(boolean()),
   manifestOverrides: optional(union([string(), literal(false)])),
-  buildNameOverride: optional(union([string(), literal(false)])),
 });
 
 export type BuildType = Infer<typeof BuildTypeStruct>;
+
+/**
+ * Ensures a build type property value is unique across all build types.
+ *
+ * @param buildTypes - The configured build types.
+ * @param property - The property to check for duplicates.
+ * @returns True if the values are unique, or a validation error message.
+ */
+function validateUniqueBuildTypeProperty(
+  buildTypes: Record<string, BuildType>,
+  property: 'id' | 'name',
+): true | string {
+  const seen = new Set<number | string>();
+  const duplicates: (number | string)[] = [];
+
+  for (const buildType of Object.values(buildTypes)) {
+    const value = buildType[property];
+    if (seen.has(value)) {
+      duplicates.push(value);
+    } else {
+      seen.add(value);
+    }
+  }
+
+  if (duplicates.length === 0) {
+    return true;
+  }
+
+  const pluralProperty = `${property}s`;
+  return `Build type ${pluralProperty} must be unique. Duplicate ${pluralProperty}: ${JSON.stringify(
+    duplicates,
+    null,
+    2,
+  )}`;
+}
 
 const CopyAssetStruct = object({ src: string(), dest: string() });
 
@@ -176,16 +211,12 @@ const BuildTypesStruct = refine(
       return `Default build type "${value.default}" does not exist in builds declarations`;
     }
 
-    const buildTypeIds = Object.values(value.buildTypes).map(
-      (buildType) => buildType.id,
-    );
-    const uniqueBuildTypeIds = new Set(buildTypeIds);
-    if (uniqueBuildTypeIds.size !== buildTypeIds.length) {
-      return `Build type ids must be unique. Duplicate ids: ${JSON.stringify(
-        getDuplicates(buildTypeIds, uniqueBuildTypeIds),
-        null,
-        2,
-      )}`;
+    const uniquenessErrors = [
+      validateUniqueBuildTypeProperty(value.buildTypes, 'id'),
+      validateUniqueBuildTypeProperty(value.buildTypes, 'name'),
+    ].filter((result) => result !== true);
+    if (uniquenessErrors.length > 0) {
+      return uniquenessErrors.join('\n');
     }
     return true;
   },

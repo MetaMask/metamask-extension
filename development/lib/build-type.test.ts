@@ -53,6 +53,7 @@ describe('loadBuildTypesConfig', () => {
     nextBuildsYml.buildTypes.foo = {
       id: 63,
       extends: 'main',
+      name: 'MetaMask Foo',
     };
     yamlParseMock.mockReturnValueOnce(nextBuildsYml);
     const buildTypes = loadBuildTypesConfig(null);
@@ -60,7 +61,16 @@ describe('loadBuildTypesConfig', () => {
       ...buildTypes.buildTypes.main,
       id: 63,
       extends: 'main',
+      name: 'MetaMask Foo',
     });
+  });
+
+  it('rejects a missing build type name', () => {
+    const nextBuildsYml = makeBuildsYml();
+    delete nextBuildsYml.buildTypes.main.name;
+    yamlParseMock.mockReturnValueOnce(nextBuildsYml);
+
+    expect(() => loadBuildTypesConfig(null)).toThrow('buildTypes/main/name');
   });
 
   it('should throw if build type id is out of range', () => {
@@ -95,6 +105,16 @@ describe('loadBuildTypesConfig', () => {
         null,
         2,
       )}`,
+    );
+  });
+
+  it('rejects duplicate build type names', () => {
+    const nextBuildsYml = makeBuildsYml();
+    nextBuildsYml.buildTypes.flask.name = nextBuildsYml.buildTypes.main.name;
+    yamlParseMock.mockReturnValueOnce(nextBuildsYml);
+
+    expect(() => loadBuildTypesConfig(null)).toThrow(
+      'Build type names must be unique',
     );
   });
 

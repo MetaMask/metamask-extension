@@ -347,7 +347,7 @@ ${Object.entries(env)
     ]);
     assert.deepStrictEqual(
       manifestPlugin.options.description,
-      `main build for development from git id: ${getLatestCommit().hash()}`,
+      `main build for development from git id: ${getLatestCommit().hash()} (MV3, LavaMoat off)`,
     );
     assert(manifestPlugin.options.transform);
     const transformedManifest = manifestPlugin.options.transform(
@@ -505,15 +505,22 @@ ${Object.entries(env)
     });
   }
 
-  it('loads the self-injection plugin for Firefox MV2', async () => {
+  it('configures the Firefox MV2 development build', async () => {
     mockOptionalRcFiles();
     const config = await getWebpackConfig([
       '--browser',
       'firefox',
       '--manifestVersion',
       '2',
+      '--lavamoat',
     ]);
+
     assert(getPluginNames(config).includes('SelfInjectPlugin'));
+    const manifestPlugin = config.plugins?.find(
+      (plugin) => plugin instanceof ManifestPlugin,
+    );
+    assert(manifestPlugin?.options.description);
+    assert.match(manifestPlugin.options.description, /\(MV2, LavaMoat on\)$/u);
   });
 
   it('loads the React Compiler reporting plugin when verbose output is enabled', async () => {
