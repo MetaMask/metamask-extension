@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { BigNumber } from 'bignumber.js';
+import { PaymentOverride } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/utils';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import {
@@ -23,7 +24,6 @@ import type {
 } from '../../../components/modals/pay-with-modal/pay-with-modal.types';
 import { useTransactionPayToken } from '../useTransactionPayToken';
 import { useClearPaymentOverride } from '../useClearPaymentOverride';
-import { isMoneyAccountFunding } from '../../../utils/transaction-pay';
 import {
   decodePaymentTokenAssetId,
   getPaymentTokenChainId,
@@ -54,11 +54,8 @@ export function usePayWithCryptoSection({
   const paymentOverride = useSelector((state: TransactionPayState) =>
     selectPaymentOverrideByTransactionId(state, transactionId),
   );
-  const isMoneyAccountSelected = isMoneyAccountFunding({
-    paymentOverride,
-    payToken,
-    transactionMeta: currentConfirmation,
-  });
+  const isMoneyAccountSelected =
+    paymentOverride === PaymentOverride.MoneyAccount;
 
   const handleSelectedTokenPress = useCallback(() => {
     if (!payToken) {
@@ -73,7 +70,7 @@ export function usePayWithCryptoSection({
       console.error('Failed to set the pay token', error);
     });
     onClose();
-  }, [clearOverride, isMoneyAccountSelected, onClose, payToken, setPayToken]);
+  }, [clearOverride, isMoneyAccountSelected, payToken, onClose, setPayToken]);
 
   const handleOtherAssetsPress = useCallback(() => {
     onOtherAssetsPress();

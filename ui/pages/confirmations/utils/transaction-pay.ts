@@ -17,7 +17,6 @@ import {
   isPostQuoteWithdrawTransaction,
 } from '../../../../shared/lib/transactions.utils';
 import {
-  decodePaymentTokenAssetId,
   encodeEvmAssetId,
   isSameAssetId,
 } from '../../../../shared/lib/transaction/pay-token';
@@ -241,39 +240,6 @@ export function getAvailableTokens({
  */
 export function getPaymentTokenKey(payToken?: TransactionPaymentToken): string {
   return payToken?.assetId ?? '';
-}
-
-/**
- * Whether the confirmation is funded from the Money Account. A Money Account
- * deposit funded from Solana also carries the Money Account override so Core
- * runs the vault deposit as a second leg, but the funds come from the Solana
- * account.
- *
- * @param options - Options.
- * @param options.paymentOverride - Payment override on the transaction.
- * @param options.payToken - Selected payment token, if any.
- * @param options.transactionMeta - Current confirmation metadata.
- * @returns True if the Money Account funds the confirmation.
- */
-export function isMoneyAccountFunding({
-  paymentOverride,
-  payToken,
-  transactionMeta,
-}: {
-  paymentOverride?: PaymentOverride;
-  payToken?: TransactionPaymentToken;
-  transactionMeta?: TransactionMeta;
-}): boolean {
-  if (paymentOverride !== PaymentOverride.MoneyAccount) {
-    return false;
-  }
-
-  const isSolanaPayDeposit =
-    payToken !== undefined &&
-    !decodePaymentTokenAssetId(payToken) &&
-    hasTransactionType(transactionMeta, [TransactionType.moneyAccountDeposit]);
-
-  return !isSolanaPayDeposit;
 }
 
 /**

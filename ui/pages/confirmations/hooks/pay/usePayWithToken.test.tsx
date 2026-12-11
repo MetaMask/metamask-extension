@@ -271,9 +271,6 @@ describe('usePayWithToken', () => {
         txParams: { from: FROM_ADDRESS },
       } as TransactionMeta,
     } as ReturnType<typeof useConfirmContext>);
-    selectPaymentOverrideByTransactionIdMock.mockReturnValue(
-      PaymentOverride.MoneyAccount,
-    );
     useTransactionPayTokenMock.mockReturnValue({
       payToken: {
         assetId: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501',

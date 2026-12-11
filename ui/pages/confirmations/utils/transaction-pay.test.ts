@@ -1,12 +1,8 @@
-import {
-  TransactionMeta,
-  TransactionType,
-} from '@metamask/transaction-controller';
+import { TransactionMeta } from '@metamask/transaction-controller';
 import { hexToNumber, toCaipAssetType, type Hex } from '@metamask/utils';
-import {
-  PaymentOverride,
-  type TransactionPayRequiredToken,
-  type TransactionPaymentToken,
+import type {
+  TransactionPayRequiredToken,
+  TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { updateAtomicBatchData } from '../../../store/controller-actions/transaction-controller';
@@ -16,7 +12,6 @@ import {
   getTokenAddress,
   getAvailableTokens,
   getPaymentTokenKey,
-  isMoneyAccountFunding,
   isPaymentTokenSelected,
   isSolanaPaySource,
   isTokenBlocked,
@@ -592,41 +587,6 @@ describe('transaction-pay utils', () => {
         `eip155:1/erc20:${TOKEN_ADDRESS_MOCK}`,
       );
       expect(getPaymentTokenKey(undefined)).toBe('');
-    });
-  });
-
-  describe('isMoneyAccountFunding', () => {
-    const depositTransaction = {
-      type: TransactionType.moneyAccountDeposit,
-    } as TransactionMeta;
-
-    it('returns true for the Money Account override', () => {
-      expect(
-        isMoneyAccountFunding({
-          paymentOverride: PaymentOverride.MoneyAccount,
-          payToken: createMockPaymentToken(),
-          transactionMeta: depositTransaction,
-        }),
-      ).toBe(true);
-    });
-
-    it('returns false for a Money Account deposit funded from Solana', () => {
-      expect(
-        isMoneyAccountFunding({
-          paymentOverride: PaymentOverride.MoneyAccount,
-          payToken: createMockSolanaPaymentToken(),
-          transactionMeta: depositTransaction,
-        }),
-      ).toBe(false);
-    });
-
-    it('returns false without the Money Account override', () => {
-      expect(
-        isMoneyAccountFunding({
-          payToken: createMockPaymentToken(),
-          transactionMeta: depositTransaction,
-        }),
-      ).toBe(false);
     });
   });
 

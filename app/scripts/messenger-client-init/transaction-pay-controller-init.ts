@@ -177,6 +177,18 @@ function getApi(
         }
       });
     },
+    setTransactionPayNonEvmSource: (
+      transactionId: string,
+      isNonEvmSource: boolean,
+    ) => {
+      messengerClient.setTransactionConfig(transactionId, (config) => {
+        // An armed Max deposit keeps its own hint when switching back to an
+        // EVM token.
+        if (isNonEvmSource || !config.isMaxAmount) {
+          config.atomic = isNonEvmSource ? false : undefined;
+        }
+      });
+    },
     setTransactionPayAtomic: (transactionId: string, isAllowed: boolean) => {
       messengerClient.setTransactionConfig(transactionId, (config) => {
         if (config.isMaxAmount) {
@@ -293,11 +305,13 @@ function getApi(
             .call('TransactionController:getState')
             .transactions.find(({ id }) => id === transactionId);
           // An armed Max deposit already holds the correct hint (`false`, or
-          // `undefined` when Core may quote it atomically). Clearing the
-          // override must not re-derive it.
+          // `undefined` when Core may quote it atomically), and a deposit paid
+          // with a non-EVM token stays non-atomic. Clearing the override must
+          // not re-derive it.
           const keepAtomicHint =
-            config.isMaxAmount &&
-            getMoneyAccountFlow(transaction) === MoneyAccountFlow.Deposit;
+            getMoneyAccountFlow(transaction) === MoneyAccountFlow.Deposit &&
+            (config.isMaxAmount ||
+              hasNonEvmPaymentToken(messengerClient, transactionId));
           if (!keepAtomicHint) {
             config.atomic = undefined;
           }
@@ -364,7 +378,8 @@ function subscribeWithdrawTransferSync(
 
 /**
  * Whether the transaction pays with a non-EVM token, such as SOL. Core can
- * only fund a Money Account deposit from one non-atomically.
+ * only fund a Money Account deposit from one non-atomically, running the
+ * vault deposit as a second leg once the funds settle.
  *
  * @param messengerClient - TransactionPayController to read the token from.
  * @param transactionId - ID of the transaction.
