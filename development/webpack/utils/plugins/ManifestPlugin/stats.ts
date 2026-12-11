@@ -120,10 +120,12 @@ export function getBundlePartSizes(
     ui: sumAssetSizes(uiAssets, assetSizes),
     common: sumAssetSizes(commonAssets, assetSizes),
     backgroundTotal: sumAssetSizes(
+      // @ts-expect-error - Node types need to be updated.
       categoryAssets.background.difference(categoryAssets.contentScripts),
       assetSizes,
     ),
     uiTotal: sumAssetSizes(
+      // @ts-expect-error - Node types need to be updated.
       categoryAssets.ui.difference(categoryAssets.contentScripts),
       assetSizes,
     ),
