@@ -69,6 +69,13 @@ describe('string-utils', () => {
       );
     });
 
+    it('detects the same control character on repeated calls', () => {
+      const value = '\u202EtenniaM muerehtE';
+
+      expect(containsBidiControlCharacters(value)).toBe(true);
+      expect(containsBidiControlCharacters(value)).toBe(true);
+    });
+
     it('returns false for plain ASCII and legitimate non-ASCII strings', () => {
       expect(containsBidiControlCharacters('Ethereum Mainnet')).toBe(false);
       expect(containsBidiControlCharacters('Réseau Français 日本語')).toBe(

@@ -77,8 +77,12 @@ export const AddEthereumChain = () => {
     ? stripBidiControlCharacters(networkConfig.name)
     : undefined;
 
-  const title = sanitizedNetworkConfigName
-    ? t('updateNetworkConfirmationTitle', [sanitizedNetworkConfigName])
+  // Choose Add vs Update from networkConfig, not the sanitized name, so an
+  // existing network whose name sanitizes to empty still shows Update.
+  const title = networkConfig
+    ? t('updateNetworkConfirmationTitle', [
+        sanitizedNetworkConfigName || sanitizedChainName,
+      ])
     : t('addNetworkConfirmationTitle', [sanitizedChainName]);
 
   const networkImageUrl =

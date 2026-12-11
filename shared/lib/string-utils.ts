@@ -53,8 +53,17 @@ export function toSnakeCase(value: string): string {
 /**
  * Matches Unicode bidirectional embedding, override, and isolate control
  * characters (U+202A–U+202E, U+2066–U+2069) that can spoof visual text order.
+ * Non-global so `.test()` is stateless.
  */
-const BIDI_CONTROL_CHARACTERS_REGEX = /[\u202A-\u202E\u2066-\u2069]/gu;
+const BIDI_CONTROL_CHARACTERS_PATTERN = /[\u202A-\u202E\u2066-\u2069]/u;
+
+/**
+ * Global variant derived from the same source, used only for stripping.
+ */
+const BIDI_CONTROL_CHARACTERS_GLOBAL_REGEX = new RegExp(
+  BIDI_CONTROL_CHARACTERS_PATTERN.source,
+  'gu',
+);
 
 /**
  * Returns true if `value` contains any Unicode bidirectional override,
@@ -64,7 +73,7 @@ const BIDI_CONTROL_CHARACTERS_REGEX = /[\u202A-\u202E\u2066-\u2069]/gu;
  * @returns Whether `value` contains disallowed BiDi control characters.
  */
 export function containsBidiControlCharacters(value: string): boolean {
-  return /[\u202A-\u202E\u2066-\u2069]/u.test(value);
+  return BIDI_CONTROL_CHARACTERS_PATTERN.test(value);
 }
 
 /**
@@ -75,5 +84,5 @@ export function containsBidiControlCharacters(value: string): boolean {
  * @returns The string with BiDi control characters removed.
  */
 export function stripBidiControlCharacters(value: string): string {
-  return value.replace(BIDI_CONTROL_CHARACTERS_REGEX, '');
+  return value.replace(BIDI_CONTROL_CHARACTERS_GLOBAL_REGEX, '');
 }
