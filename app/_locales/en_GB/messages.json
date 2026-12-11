@@ -4116,6 +4116,9 @@
   "etherscanViewOn": {
     "message": "View on Etherscan"
   },
+  "exceedsSpendableBalance": {
+    "message": "Exceeds spendable balance"
+  },
   "existingChainId": {
     "message": "The information you have entered is associated with an existing chain ID."
   },

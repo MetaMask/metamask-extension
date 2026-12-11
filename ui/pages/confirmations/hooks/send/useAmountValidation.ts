@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useSelector } from 'react-redux';
 
 import { Numeric } from '../../../../../shared/lib/Numeric';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
+import { getSpendableForAccount } from '../../../../selectors/stellar-assets';
 import {
   fromTokenMinUnitsNumeric,
   isValidPositiveNumericString,
@@ -23,9 +25,19 @@ const AMOUNT_VALIDATION_DEBOUNCE_MS = 300;
 export const useAmountValidation = () => {
   const t = useI18nContext();
   const { isNonEvmSendType } = useSendType();
-  const { asset, toResolved, value } = useSendContext();
+  const { asset, fromAccount, toResolved, value } = useSendContext();
   const { validateAmountWithSnap } = useSnapAmountOnInput();
   const { rawBalanceNumeric } = useBalance();
+  // Spendable balance (total minus the network reserve) is only provided for
+  // assets that support it, e.g. native XLM on Stellar.
+  const spendableInfo = useSelector((state) =>
+    asset?.assetId
+      ? getSpendableForAccount(state, {
+          accountId: fromAccount?.id,
+          assetId: asset.assetId,
+        })
+      : undefined,
+  );
   const [asyncAmountErrorState, setAsyncAmountErrorState] = useState<{
     key: string;
     error: string | undefined;
@@ -73,14 +85,26 @@ export const useAmountValidation = () => {
         )) as SnapOnAmountInputResult;
 
         if (result.errors?.length > 0) {
-          return mapSnapErrorCodeIntoTranslation(result.errors[0].code, t);
+          const errorCode = result.errors[0].code;
+          // The amount is within the total balance (checked synchronously) but
+          // above the spendable balance, so the network reserve is the cause.
+          if (errorCode === 'InsufficientBalance' && spendableInfo) {
+            return t('exceedsSpendableBalance');
+          }
+          return mapSnapErrorCodeIntoTranslation(errorCode, t);
         }
         return undefined;
       } catch (error) {
         return t('invalidValue');
       }
     },
-    [t, validateAmountWithSnap, isNonEvmSendType, rawBalanceNumeric],
+    [
+      t,
+      validateAmountWithSnap,
+      isNonEvmSendType,
+      rawBalanceNumeric,
+      spendableInfo,
+    ],
   );
 
   const validationRequestIdRef = useRef(0);
