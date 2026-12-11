@@ -2,7 +2,12 @@ import React from 'react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { fireEvent, waitFor } from '@testing-library/react';
-import { EthAccountType, EthScope } from '@metamask/keyring-api';
+import {
+  BtcScope,
+  EthAccountType,
+  EthScope,
+  SolScope,
+} from '@metamask/keyring-api';
 import nock from 'nock';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
 import {
@@ -23,7 +28,11 @@ import useMultiPolling from '../../../hooks/useMultiPolling';
 import { getAssetsBySelectedAccountGroup } from '../../../selectors/assets';
 import { MUSD_TOKEN_ADDRESS } from '../../../components/app/musd/constants';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
-import { MOCK_ACCOUNT_STELLAR_PUBNET } from '../../../../test/data/mock-accounts';
+import {
+  MOCK_ACCOUNT_BIP122_P2WPKH,
+  MOCK_ACCOUNT_SOLANA_MAINNET,
+  MOCK_ACCOUNT_STELLAR_PUBNET,
+} from '../../../../test/data/mock-accounts';
 import type { Asset } from '../types/asset';
 import {
   useMoneyAssetOverviewBalanceCta,
@@ -1360,6 +1369,125 @@ describe('AssetPage', () => {
       expect(
         getByTestId('spendable-balance-spendable-balance'),
       ).toHaveTextContent('7.5 XLM');
+    });
+  });
+
+  describe('non-EVM native asset balance', () => {
+    const btcNativeAssetId = `${BtcScope.Mainnet}/slip44:0`;
+    const solNativeAssetId = `${SolScope.Mainnet}/slip44:501`;
+    const walletId = 'entropy:01JKAF3DSGM3AB87EM9N0K41AJ';
+    const groupId = 'entropy:01JKAF3DSGM3AB87EM9N0K41AJ/0';
+
+    const btcNative = {
+      type: AssetType.native,
+      chainId: BtcScope.Mainnet,
+      symbol: 'BTC',
+      image: '',
+      isOriginalNativeSymbol: true,
+      decimals: 8,
+    } as unknown as Asset;
+
+    // Selected account and network point at Solana while viewing the BTC page.
+    const createSolanaSelectedStore = () => {
+      const wallet = mockStore.metamask.accountTree.wallets[walletId];
+
+      return configureMockStore([thunk])({
+        ...mockStore,
+        metamask: {
+          ...mockStore.metamask,
+          isEvmSelected: false,
+          selectedMultichainNetworkChainId: SolScope.Mainnet,
+          // Legacy (MultichainAssetsController) and unified (AssetsController)
+          // shapes, so the test holds regardless of the assets-unify flag.
+          accountsAssets: {
+            [MOCK_ACCOUNT_SOLANA_MAINNET.id]: [solNativeAssetId],
+            [MOCK_ACCOUNT_BIP122_P2WPKH.id]: [btcNativeAssetId],
+          },
+          assetsBalance: {
+            ...mockStore.metamask.assetsBalance,
+            [MOCK_ACCOUNT_SOLANA_MAINNET.id]: {
+              [solNativeAssetId]: { amount: '1' },
+            },
+            [MOCK_ACCOUNT_BIP122_P2WPKH.id]: {
+              [btcNativeAssetId]: { amount: '0.005' },
+            },
+          },
+          accountTree: {
+            wallets: {
+              [walletId]: {
+                ...wallet,
+                groups: {
+                  ...wallet.groups,
+                  [groupId]: {
+                    ...wallet.groups[groupId],
+                    accounts: [
+                      selectedAccountAddress,
+                      MOCK_ACCOUNT_BIP122_P2WPKH.id,
+                      MOCK_ACCOUNT_SOLANA_MAINNET.id,
+                    ],
+                  },
+                },
+              },
+            },
+          },
+          internalAccounts: {
+            accounts: {
+              ...mockStore.metamask.internalAccounts.accounts,
+              [MOCK_ACCOUNT_BIP122_P2WPKH.id]: MOCK_ACCOUNT_BIP122_P2WPKH,
+              [MOCK_ACCOUNT_SOLANA_MAINNET.id]: MOCK_ACCOUNT_SOLANA_MAINNET,
+            },
+            selectedAccount: MOCK_ACCOUNT_SOLANA_MAINNET.id,
+          },
+        },
+      });
+    };
+
+    beforeEach(() => {
+      (getAssetsBySelectedAccountGroup as unknown as jest.Mock).mockReturnValue(
+        {
+          [BtcScope.Mainnet]: [
+            {
+              assetId: btcNativeAssetId,
+              chainId: BtcScope.Mainnet,
+              isNative: true,
+              symbol: 'BTC',
+              decimals: 8,
+              rawBalance: '0x7a120',
+              balance: '0.005',
+              fiat: { balance: 1.58 },
+            },
+          ],
+        },
+      );
+    });
+
+    it('shows the BTC balance when a different non-EVM network is globally selected', () => {
+      mockUseParams.mockReturnValue({
+        chainId: BtcScope.Mainnet,
+        asset: btcNativeAssetId,
+      });
+
+      const { getByTestId } = renderWithProvider(
+        <AssetPage asset={btcNative} optionsButton={null} />,
+        createSolanaSelectedStore(),
+      );
+
+      expect(getByTestId('multichain-token-list-item-value')).toHaveTextContent(
+        '0.005',
+      );
+    });
+
+    it('falls back to the chain native asset when the route has no CAIP asset id', () => {
+      mockUseParams.mockReturnValue({});
+
+      const { getByTestId } = renderWithProvider(
+        <AssetPage asset={btcNative} optionsButton={null} />,
+        createSolanaSelectedStore(),
+      );
+
+      expect(getByTestId('multichain-token-list-item-value')).toHaveTextContent(
+        '0.005',
+      );
     });
   });
 });

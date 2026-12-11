@@ -24,7 +24,9 @@ import {
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import {
   type CaipAssetType,
+  type CaipChainId,
   Hex,
+  isCaipAssetType,
   isCaipChainId,
   parseCaipAssetType,
 } from '@metamask/utils';
@@ -39,7 +41,11 @@ import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { AssetType } from '../../../../shared/constants/transaction';
 import { DEFAULT_ROUTE } from '../../../helpers/constants/routes';
-import { isEvmChainId, toAssetId } from '../../../../shared/lib/asset-utils';
+import {
+  isEvmChainId,
+  isNativeCaipAssetId,
+  toAssetId,
+} from '../../../../shared/lib/asset-utils';
 import { endTrace, TraceName } from '../../../../shared/lib/trace';
 import { hexToDecimal } from '../../../../shared/lib/conversion.utils';
 import { toChecksumHexAddress } from '../../../../shared/lib/hexstring-utils';
@@ -75,7 +81,6 @@ import {
   getAsset,
   getAssetsBySelectedAccountGroup,
   getAssetsPrice,
-  getMultichainNativeAssetType,
 } from '../../../selectors/assets';
 import {
   getMultichainIsTestnet,
@@ -156,6 +161,30 @@ const MaybePerpsViewStreamBoundary = ({
   return <PerpsViewStreamBoundary>{children}</PerpsViewStreamBoundary>;
 };
 
+/**
+ * Returns the route CAIP-19 id when it is the native asset of the page chain.
+ * Returns an empty string otherwise, so callers fall back to the first native
+ * asset of the chain.
+ *
+ * @param decodedAsset - The decoded asset route param.
+ * @param caipChainId - The CAIP-2 chain id of the asset page.
+ */
+const getRouteNativeAssetId = (
+  decodedAsset: string | undefined,
+  caipChainId: CaipChainId,
+): string => {
+  if (
+    !decodedAsset ||
+    !isCaipAssetType(decodedAsset) ||
+    !isNativeCaipAssetId(decodedAsset)
+  ) {
+    return '';
+  }
+  return parseCaipAssetType(decodedAsset).chainId === caipChainId
+    ? decodedAsset
+    : '';
+};
+
 // TODO BIP44 Refactor: BIP-44 has been enabled and is stable, this page needs a significant refactor to remove confusing branching logic
 const AssetPage = ({
   asset,
@@ -169,8 +198,6 @@ const AssetPage = ({
   const currency = useSelector(getCurrentCurrency);
   const isAdvancedChartsEnabled = useSelector(getIsAdvancedChartsEnabled);
   const isEvm = isEvmChainId(asset.chainId);
-  // TODO BIP44 Refactor: This selector does not work with BIP44 enabled, pass the information in the asset object
-  const nativeAssetType = useSelector(getMultichainNativeAssetType);
   const accountGroupIdAssets = useSelector(getAssetsBySelectedAccountGroup);
   const caipChainId = useMemo(
     () =>
@@ -252,7 +279,12 @@ const AssetPage = ({
       if (tokenAddress) {
         return isEvm ? toChecksumHexAddress(tokenAddress) : tokenAddress;
       }
-      return isEvm ? getNativeTokenAddress(chainId) : nativeAssetType;
+      if (isEvm) {
+        return getNativeTokenAddress(chainId);
+      }
+      // Resolve the non-EVM native asset from the route, not from the globally
+      // selected account/network, which may point at a different chain.
+      return getRouteNativeAssetId(decodedAsset, caipChainId);
     })() ?? '';
 
   const shouldShowContractAddress = type === AssetType.token;
