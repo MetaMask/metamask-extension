@@ -62,11 +62,6 @@
         "top": true
       }
     },
-    "@trezor/connect-web>@trezor/connect-common>@trezor/env-utils>ua-parser-js": {
-      "globals": {
-        "navigator.userAgentData": true
-      }
-    },
     "^ background; v popup": {},
     "@slack/webhook>axios": {
       "globals": {
