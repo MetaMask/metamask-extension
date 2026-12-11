@@ -5,7 +5,6 @@ import {
   checkHardwareWalletPermission,
   getConnectedDevices,
   subscribeToWebHidEvents,
-  subscribeToWebUsbEvents,
 } from './webConnectionUtils';
 import {
   HardwareWalletType,
@@ -41,7 +40,6 @@ export const useHardwareWalletAutoConnect = ({
   updateConnectionState,
   hardwareConnectionPermissionState,
   isWebHidAvailable,
-  isWebUsbAvailable,
   handleDisconnect,
   resetAutoConnectState,
   setAutoConnected,
@@ -73,14 +71,11 @@ export const useHardwareWalletAutoConnect = ({
         return undefined;
       }
 
+      // Only Ledger exposes native device events to the extension. Trezor
+      // devices are owned by Trezor Suite.
       const isLedger = walletType === HardwareWalletType.Ledger;
-      const isTrezor = walletType === HardwareWalletType.Trezor;
 
-      const isSupportedWalletType = isLedger || isTrezor;
-      const hasRequiredWebAPI =
-        (isLedger && isWebHidAvailable) || (isTrezor && isWebUsbAvailable);
-
-      if (!isSupportedWalletType || !hasRequiredWebAPI) {
+      if (!isLedger || !isWebHidAvailable) {
         return undefined;
       }
 
@@ -181,22 +176,7 @@ export const useHardwareWalletAutoConnect = ({
         });
       };
 
-      const getSubscriptionFunction = (type: HardwareWalletType) => {
-        switch (type) {
-          case HardwareWalletType.Ledger:
-            return subscribeToWebHidEvents;
-          case HardwareWalletType.Trezor:
-            return subscribeToWebUsbEvents;
-          default:
-            return () => {
-              // return noop for unsupported
-            };
-        }
-      };
-
-      const subscribeToEvents = getSubscriptionFunction(walletType);
-
-      const unsubscribe = subscribeToEvents(
+      const unsubscribe = subscribeToWebHidEvents(
         walletType,
         handleNativeConnect,
         handleNativeDisconnect,
@@ -230,7 +210,6 @@ export const useHardwareWalletAutoConnect = ({
       walletType,
       hardwareConnectionPermissionState,
       isWebHidAvailable,
-      isWebUsbAvailable,
       handleDisconnect,
       isOnRepairRoute,
       isOnAutoConnectRoute,

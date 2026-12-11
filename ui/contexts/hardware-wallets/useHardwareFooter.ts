@@ -4,7 +4,6 @@ import {
 } from '@metamask/transaction-controller';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isCorrectDeveloperTransactionType } from '../../../shared/lib/confirmation.utils';
-import { isFirefoxBrowser } from '../../../shared/lib/browser-runtime.utils';
 import { isInE2eTest } from '../../../shared/lib/environment';
 import { isEqualCaseInsensitive } from '../../../shared/lib/string-utils';
 import { isSignatureTransactionType } from '../../pages/confirmations/utils';
@@ -152,10 +151,11 @@ export const useHardwareFooter = ({
       return true;
     }
 
-    // Trezor on Firefox uses a different connection flow and does not require
-    // the "Connect Trezor" preflight step before the Confirm CTA.
+    // Trezor devices are owned by Trezor Suite, so there is no device
+    // connection for the extension to establish in a "Connect Trezor"
+    // preflight step before the Confirm CTA.
     // ensureDeviceReady still runs on submit to establish the session.
-    if (walletType === HardwareWalletType.Trezor && isFirefoxBrowser()) {
+    if (walletType === HardwareWalletType.Trezor) {
       return true;
     }
 
