@@ -8207,9 +8207,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-json-rpc-middleware@npm:@metamask-previews/eth-json-rpc-middleware@26.1.0-preview-54d1c0ddb":
-  version: 26.1.0-preview-54d1c0ddb
-  resolution: "@metamask-previews/eth-json-rpc-middleware@npm:26.1.0-preview-54d1c0ddb"
+"@metamask/eth-json-rpc-middleware@npm:@metamask-previews/eth-json-rpc-middleware@26.1.0-preview-b18a273f3":
+  version: 26.1.0-preview-b18a273f3
+  resolution: "@metamask-previews/eth-json-rpc-middleware@npm:26.1.0-preview-b18a273f3"
   dependencies:
     "@metamask/eth-block-tracker": "npm:^16.0.0"
     "@metamask/eth-json-rpc-provider": "npm:^7.0.0"
@@ -8221,7 +8221,7 @@ __metadata:
     "@metamask/utils": "npm:^12.1.0"
     klona: "npm:^2.0.6"
     safe-stable-stringify: "npm:^3.0.1"
-  checksum: 10/c605fad8f60b0cf1e86ec9a662efecc53e75db45c1b7d6acd4556c58facaf702b38512d13c66956de80271b6f49eefe8cbf08db7a631c7d97950f9583ca911cc
+  checksum: 10/0ef17d4eec66432c1da65b19ad3d2ccc43c5166f00245809671d1b1a58897d8731bb3f6886df73cbf203173df83b07a12e30f863600275222a3011eebf9129eb
   languageName: node
   linkType: hard
 
@@ -8339,9 +8339,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-sig-util@npm:@metamask-previews/eth-sig-util@11.0.0-preview-54d1c0ddb":
-  version: 11.0.0-preview-54d1c0ddb
-  resolution: "@metamask-previews/eth-sig-util@npm:11.0.0-preview-54d1c0ddb"
+"@metamask/eth-sig-util@npm:@metamask-previews/eth-sig-util@11.0.0-preview-b18a273f3":
+  version: 11.0.0-preview-b18a273f3
+  resolution: "@metamask-previews/eth-sig-util@npm:11.0.0-preview-b18a273f3"
   dependencies:
     "@ethereumjs/rlp": "npm:^10.1.3"
     "@ethereumjs/util": "npm:^10.1.3"
@@ -8350,7 +8350,7 @@ __metadata:
     "@metamask/utils": "npm:^12.1.0"
     "@noble/ciphers": "npm:^1.3.0"
     ethereum-cryptography: "npm:^3.2.0"
-  checksum: 10/87b538d69b9d6742bf44e0ad0a18ca0d48b7bdb579956fa92d205a62b6884198993b4705d8cba1ad68c3434c796e8e04610ee934728b32e6830d015e8e7d6f00
+  checksum: 10/c4f6414a62f0462cf2157d75ae01e62a80961131381e3a47cc79dbdd4bdfb679109b039447877230e848dabed6f579864dd417f957195ffe402639401016da8e
   languageName: node
   linkType: hard
 
