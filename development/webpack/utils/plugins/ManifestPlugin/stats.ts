@@ -20,6 +20,8 @@ export type BundleSizeSummary = {
   background: number;
   ui: number;
   common: number;
+  backgroundTotal?: number;
+  uiTotal?: number;
   other?: number;
   contentScripts?: number;
   unzipped?: number;
@@ -41,6 +43,11 @@ export type BundleSizeDebugEntrypoint = {
 };
 
 type BundleSizeCategoryAssets = Record<BundleSizeCategory, Set<string>>;
+
+type BundlePartSizes = Record<BundlePart, number> & {
+  backgroundTotal: number;
+  uiTotal: number;
+};
 
 const bundleSizeCategories = [
   'background',
@@ -79,29 +86,49 @@ export function createBundleSizeCategoryAssets(): BundleSizeCategoryAssets {
 export function getBundlePartSizes(
   categoryAssets: BundleSizeCategoryAssets,
   assetSizes: ReadonlyMap<string, number>,
-): Record<BundlePart, number> {
-  const commonAssets = categoryAssets.background
+): BundlePartSizes {
+  const backgroundUiAssets = categoryAssets.background
     // @ts-expect-error - Node types need to be updated.
-    .intersection(categoryAssets.ui)
+    .intersection(categoryAssets.ui) as Set<string>;
+  const backgroundOtherAssets = categoryAssets.background
+    // @ts-expect-error - Node types need to be updated.
+    .intersection(categoryAssets.other) as Set<string>;
+  const uiOtherAssets = categoryAssets.ui
+    // @ts-expect-error - Node types need to be updated.
+    .intersection(categoryAssets.other) as Set<string>;
+
+  const commonAssets = backgroundUiAssets
+    // @ts-expect-error - Node types need to be updated.
+    .union(backgroundOtherAssets)
+    .union(uiOtherAssets)
     .difference(categoryAssets.contentScripts) as Set<string>;
   const backgroundAssets = categoryAssets.background
     // @ts-expect-error - Node types need to be updated.
-    .difference(categoryAssets.ui)
+    .difference(commonAssets)
     .difference(categoryAssets.contentScripts) as Set<string>;
   const uiAssets = categoryAssets.ui
     // @ts-expect-error - Node types need to be updated.
-    .difference(categoryAssets.background)
+    .difference(commonAssets)
     .difference(categoryAssets.contentScripts) as Set<string>;
   const otherAssets = categoryAssets.other
     // @ts-expect-error - Node types need to be updated.
-    .difference(categoryAssets.background)
-    .difference(categoryAssets.ui)
+    .difference(commonAssets)
     .difference(categoryAssets.contentScripts) as Set<string>;
 
   return {
     background: sumAssetSizes(backgroundAssets, assetSizes),
     ui: sumAssetSizes(uiAssets, assetSizes),
     common: sumAssetSizes(commonAssets, assetSizes),
+    backgroundTotal: sumAssetSizes(
+      // @ts-expect-error - Node types need to be updated.
+      categoryAssets.background.difference(categoryAssets.contentScripts),
+      assetSizes,
+    ),
+    uiTotal: sumAssetSizes(
+      // @ts-expect-error - Node types need to be updated.
+      categoryAssets.ui.difference(categoryAssets.contentScripts),
+      assetSizes,
+    ),
     other: sumAssetSizes(otherAssets, assetSizes),
     contentScripts: sumAssetSizes(categoryAssets.contentScripts, assetSizes),
   };
@@ -116,7 +143,7 @@ export function mapBundleParts<TResult>(
 }
 
 export function createBundleSizeSummary(
-  partSizes: Record<BundlePart, number>,
+  partSizes: BundlePartSizes,
   {
     unzipped,
     zip,
@@ -129,6 +156,8 @@ export function createBundleSizeSummary(
 ): BundleSizeSummary {
   return {
     ...mapBundleParts((part) => partSizes[part]),
+    backgroundTotal: partSizes.backgroundTotal,
+    uiTotal: partSizes.uiTotal,
     unzipped,
     zip,
     timestamp,
