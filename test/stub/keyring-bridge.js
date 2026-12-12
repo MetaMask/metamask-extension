@@ -1,7 +1,8 @@
+import { Mainnet, createCustomCommon } from '@ethereumjs/common';
 import {
-  FeeMarketEIP1559Transaction,
-  LegacyTransaction,
-  TransactionFactory,
+  create1559FeeMarketTxFromBytesArray,
+  createLegacyTxFromBytesArray,
+  createTx,
 } from '@ethereumjs/tx';
 import {
   signTypedData,
@@ -17,7 +18,6 @@ import {
 } from '@metamask/utils';
 import { rlp } from 'ethereumjs-util';
 import { utils as EthersUtils } from 'ethers';
-import { Common } from './keyring-utils';
 
 // BIP32 Public Key: xpub6ELgkkwgfoky9h9fFu4Auvx6oHvJ6XfwiS1NE616fe9Uf4H3JHtLGjCePVkb6RFcyDCqVvjXhNXbDNDqs6Kjoxw7pTAeP1GSEiLHmA5wYa9
 // BIP32 Private Key: xprvA1MLMFQnqSCfwD5C9sXAYo1NFG5oh4x6MD5mRhbV7JcVnFwtkka5ivtAYDYJsr9GS242p3QZMbsMZC1GZ2uskNeTj9VhYxrCqRG6U5UPXp5
@@ -142,17 +142,17 @@ export class FakeTrezorBridge extends FakeKeyringBridge {
       default:
         throw new Error(`Unsupported transaction type: ${txType}`);
     }
-    const common = Common.custom({
-      chain: {
+    const common = createCustomCommon(
+      {
         name: 'localhost',
-        chainId: transaction.chainId,
-        networkId: transaction.chainId,
+        chainId: Number(transaction.chainId),
+        networkId: Number(transaction.chainId),
       },
-      chainId: transaction.chainId,
-      hardfork,
-    });
+      Mainnet,
+      { hardfork },
+    );
 
-    const signedTransaction = TransactionFactory.fromTxData(transaction, {
+    const signedTransaction = createTx(transaction, {
       common,
     }).sign(Buffer.from(KNOWN_PRIVATE_KEYS[0], 'hex'));
 
@@ -280,17 +280,17 @@ export class FakeLedgerBridge extends FakeKeyringBridge {
       parsedChainId = bytesToBigInt(decodedRlp[6]);
     }
 
-    const common = Common.custom({
-      chain: {
+    const common = createCustomCommon(
+      {
         name: 'localhost',
         // Use the parsed chainId. networkId can be the same.
-        chainId: parsedChainId,
-        networkId: parsedChainId,
+        chainId: Number(parsedChainId),
+        networkId: Number(parsedChainId),
       },
-      chainId: parsedChainId,
+      Mainnet,
       // Ensure hardfork is appropriate for the transaction type
-      hardfork: txType === 2 ? 'london' : 'muirGlacier',
-    });
+      { hardfork: txType === 2 ? 'london' : 'muirGlacier' },
+    );
 
     // removing r, s, v values from the unsigned tx
     // Ledger uses v to communicate the chain ID, but we're removing it because these values are not a valid signature at this point.
@@ -306,7 +306,7 @@ export class FakeLedgerBridge extends FakeKeyringBridge {
       // or [nonce, gasPrice, gasLimit, to, value, data, v, r, s]
       // Since our rlpTx is [nonce, gasPrice, gasLimit, to, value, data, chainId, 0, 0],
       // we should pass the first 6 elements, and `common` will handle EIP-155.
-      const signedTx = LegacyTransaction.fromValuesArray(rlpTx.slice(0, 6), {
+      const signedTx = createLegacyTxFromBytesArray(rlpTx.slice(0, 6), {
         common,
       }).sign(Buffer.from(KNOWN_PRIVATE_KEYS[0], 'hex'));
       return {
@@ -320,7 +320,7 @@ export class FakeLedgerBridge extends FakeKeyringBridge {
       // For EIP-1559 tx, fromValuesArray expects:
       // [chainId, nonce, maxPriorityFeePerGas, maxFeePerGas, gasLimit, to, value, data, accessList]
       // or with v, r, s. Our rlpTx matches the unsigned form.
-      const signedTx = FeeMarketEIP1559Transaction.fromValuesArray(rlpTx, {
+      const signedTx = create1559FeeMarketTxFromBytesArray(rlpTx, {
         common,
       }).sign(Buffer.from(KNOWN_PRIVATE_KEYS[0], 'hex'));
       return {
