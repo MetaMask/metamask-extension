@@ -169,7 +169,7 @@ export const revealAndConfirmSrp = async (
  * @param options.password - The password to create. Defaults to WALLET_PASSWORD.
  * @param options.optedIn - Whether the user has opted in to MetaMetrics. Defaults to false.
  * @param options.needNavigateToNewPage - Indicates whether to navigate to a new page before starting the onboarding flow. Defaults to true.
- * @param options.dataCollectionForMarketing - Whether to opt in to data collection for marketing. Defaults to false.
+ * @param options.dataCollectionForMarketing - Whether to opt in to data collection for marketing. On Chrome the social flow decides this via the password-page terms checkbox (the metrics page is skipped); the checkbox is set state-aware so the US auto-check is preserved. Defaults to false.
  * @param options.authConnection - The authentication connection to use. Defaults to AuthConnection.Google.
  */
 export const createNewWalletWithSocialLoginOnboardingFlow = async ({
@@ -214,7 +214,16 @@ export const createNewWalletWithSocialLoginOnboardingFlow = async ({
 
   await onboardingPasswordPage.checkPageIsLoaded();
 
-  await onboardingPasswordPage.createWalletPassword(password);
+  await onboardingPasswordPage.createWalletPassword(password, {
+    // On Chrome the social flow skips the metrics page, so the marketing
+    // consent is decided here via the password-page terms checkbox. The
+    // checkbox auto-checks for US social-login users, so target the state
+    // explicitly instead of toggling it (an unconditional click would undo
+    // the auto-check).
+    ...(dataCollectionForMarketing
+      ? { dataCollectionForMarketing: 'checked' as const }
+      : {}),
+  });
 };
 
 /**

@@ -38,6 +38,8 @@ import { useOpenMoneyFtueOnFirstVisit } from '../../hooks/money/use-open-money-f
 import { useUpgradeMoneyAccount } from '../../hooks/money/use-upgrade-money-account';
 import { useMoneyDepositTokens } from '../../hooks/money/use-money-deposit-tokens';
 import { useMoneyAccountBalance } from '../../hooks/money/useMoneyAccountBalance';
+import { useMoneyVaultState } from '../../hooks/money/useMoneyVaultState';
+import { MoneyVaultStatus } from '../../helpers/money/money-vault-state';
 import { useMoneyAddDepositToken } from '../../hooks/money/use-money-add-deposit-token';
 import { useMoneyAccountInterest } from '../../hooks/money/useMoneyAccountInterest';
 import { useMoneyAccountWithdrawal } from '../../hooks/money/useMoneyAccountWithdrawal';
@@ -74,6 +76,7 @@ import {
 import { MoneyMoreMenu } from './components/money-more-menu';
 import { MoneyPotentialEarnings } from './components/money-potential-earnings';
 import { MoneyEarnings } from './components/money-earnings';
+import { MoneyMemberBadge } from './components/money-member-badge';
 import { MoneySectionDivider } from './components/money-section-divider';
 import { MoneyActivityFilter } from './utils/money-activity-filters';
 import { MoneyTransferSheet } from './components/money-transfer-sheet';
@@ -181,9 +184,6 @@ export function MoneyHomePage() {
   });
   useUpgradeMoneyAccount();
   const {
-    apyDecimal,
-    apyPercent,
-    apyPercentFormatted,
     isBalanceFetchError,
     isBalanceLoading,
     lastKnownTotalFiatFormatted,
@@ -191,8 +191,19 @@ export function MoneyHomePage() {
     tokenTotal,
     totalFiatFormatted,
     totalFiatRaw,
-    isApyLoading,
-  } = useMoneyAccountBalance({ enabled: availability.isAvailable });
+  } = useMoneyAccountBalance({
+    enabled: availability.isAvailable,
+    includeApy: false,
+  });
+  const {
+    status: vaultStatus,
+    apyDecimal,
+    apyPercent,
+    apyPercentFormatted,
+    isLoading: isApyLoading,
+    isPositionsError,
+    refetchPositions,
+  } = useMoneyVaultState({ enabled: availability.isAvailable });
   const isMoneyEarningSectionEnabled = useSelector(
     selectMoneyEarningSectionEnabled,
   );
@@ -404,7 +415,7 @@ export function MoneyHomePage() {
 
   const header = (
     <header
-      className="flex items-center justify-between pl-4 pt-4 pb-2"
+      className="flex items-center justify-between pb-2 pl-4 pt-4"
       style={{ paddingRight: `calc(1rem - ${scrollbarGutterWidth}px)` }}
     >
       <Text variant={TextVariant.HeadingLg} fontWeight={FontWeight.Bold}>
@@ -508,6 +519,9 @@ export function MoneyHomePage() {
               description={t('moneyBalanceUnavailableBannerDescription')}
               actionButtonLabel={t('moneyBalanceRetry')}
               actionButtonOnClick={() => {
+                if (isPositionsError) {
+                  refetchPositions();
+                }
                 refetchBalance().catch((error) => {
                   reportMoneyError(
                     '[Money Account] Balance retry failed',
@@ -522,7 +536,7 @@ export function MoneyHomePage() {
         ) : null}
 
         <div className="mb-5 flex flex-col items-center gap-2 px-4 pt-2 wide-layout:items-start">
-          <div className="flex w-full max-w-[784px] flex-col gap-1 sm:items-center wide-layout:max-w-none wide-layout:items-start">
+          <div className="flex w-full max-w-[784px] flex-col gap-1 wide-layout:max-w-none wide-layout:items-start sm:items-center">
             <SensitiveText
               variant={TextVariant.AmountDisplayLg}
               fontFamily={FontFamily.Hero}
@@ -540,46 +554,85 @@ export function MoneyHomePage() {
                 {t('moneyBalanceLastKnown')}
               </Text>
             ) : null}
-            <div className="flex h-6 items-center gap-1">
-              {isApyLoading && !apyDisplay ? (
-                <Skeleton className="h-4 w-24" />
-              ) : (
-                <>
-                  {apyDisplay ? (
-                    <TooltipText
-                      text={t('moneyApy', [apyDisplay])}
+            <div className="flex flex-col items-center gap-1">
+              <div className="flex h-6 items-center gap-1">
+                {isApyLoading && !apyDisplay ? (
+                  <Skeleton className="h-4 w-24" />
+                ) : (
+                  <>
+                    {apyDisplay ? (
+                      <TooltipText
+                        text={t('moneyApy', [apyDisplay])}
+                        variant={TextVariant.BodyMd}
+                        className="text-success-default"
+                        position={PopoverPosition.Auto}
+                        popoverStyle={{ maxWidth: 315 }}
+                        onOpen={handleApyTooltipOpen}
+                        data-testid="money-home-apy"
+                      >
+                        <div className="flex flex-col gap-4">
+                          <Text variant={TextVariant.BodyMd}>
+                            {vaultStatus === MoneyVaultStatus.Premium
+                              ? t('moneyHomeApyTooltipEarningPremium', [
+                                  apyDisplay,
+                                ])
+                              : t('moneyHomeApyTooltipEarning', [apyDisplay])}
+                          </Text>
+                          {vaultStatus === MoneyVaultStatus.Upgrading ||
+                          vaultStatus === MoneyVaultStatus.Downgrading ? (
+                            <Text variant={TextVariant.BodyMd}>
+                              {vaultStatus === MoneyVaultStatus.Upgrading
+                                ? t('moneyHomeApyTooltipUpgrading')
+                                : t('moneyHomeApyTooltipDowngrading')}
+                            </Text>
+                          ) : null}
+                          <Text variant={TextVariant.BodyMd}>
+                            {t('moneyHomeApyTooltip')}
+                          </Text>
+                          <Text variant={TextVariant.BodyMd}>
+                            {t('moneyHomeApyTooltipPoweredBy')}
+                          </Text>
+                        </div>
+                      </TooltipText>
+                    ) : null}
+                    {vaultStatus === MoneyVaultStatus.Premium ? (
+                      <MoneyMemberBadge testId="money-home-premium-tag" />
+                    ) : null}
+                    <Text
                       variant={TextVariant.BodyMd}
-                      className="text-success-default"
-                      position={PopoverPosition.Auto}
-                      popoverStyle={{ maxWidth: 315 }}
-                      onOpen={handleApyTooltipOpen}
-                      data-testid="money-home-apy"
+                      color={TextColor.TextAlternative}
                     >
-                      <div className="flex flex-col gap-4">
-                        <Text variant={TextVariant.BodyMd}>
-                          {t('moneyHomeApyTooltipEarning', [apyDisplay])}
-                        </Text>
-                        <Text variant={TextVariant.BodyMd}>
-                          {t('moneyHomeApyTooltip')}
-                        </Text>
-                        <Text variant={TextVariant.BodyMd}>
-                          {t('moneyHomeApyTooltipPoweredBy')}
-                        </Text>
-                      </div>
-                    </TooltipText>
-                  ) : null}
+                      {apyDisplay ? `• ${t('moneyMusd')}` : t('moneyMusd')}
+                    </Text>
+                  </>
+                )}
+              </div>
+              {vaultStatus === MoneyVaultStatus.Upgrading ||
+              vaultStatus === MoneyVaultStatus.Downgrading ? (
+                <div
+                  className="inline-flex items-center gap-1 rounded-full bg-background-alternative px-2 py-0.5"
+                  data-testid="money-home-vault-transition-pill"
+                >
+                  <Icon
+                    name={IconName.Loading}
+                    size={IconSize.Xs}
+                    color={IconColor.IconAlternative}
+                    className="animate-spin"
+                  />
                   <Text
-                    variant={TextVariant.BodyMd}
+                    variant={TextVariant.BodyXs}
                     color={TextColor.TextAlternative}
                   >
-                    {apyDisplay ? `• ${t('moneyMusd')}` : t('moneyMusd')}
+                    {vaultStatus === MoneyVaultStatus.Upgrading
+                      ? t('moneyApyUpgradingPill')
+                      : t('moneyApyDowngradingPill')}
                   </Text>
-                </>
-              )}
+                </div>
+              ) : null}
             </div>
           </div>
 
-          <div className="mt-2 flex w-full max-w-[389px] gap-2 self-start pt-2 sm:self-center wide-layout:mb-2 wide-layout:max-w-sm wide-layout:self-auto">
+          <div className="mt-2 flex w-full max-w-[389px] gap-2 self-start pt-2 wide-layout:mb-2 wide-layout:max-w-sm wide-layout:self-auto sm:self-center">
             <MoneyActionButton
               icon={IconName.Add}
               label={t('moneyAdd')}
@@ -670,7 +723,7 @@ export function MoneyHomePage() {
                 <Link
                   to={MONEY_HOW_IT_WORKS_ROUTE}
                   onClick={handleHowItWorksHeaderClick}
-                  className="flex items-center gap-1 text-left no-underline text-inherit"
+                  className="flex items-center gap-1 text-left text-inherit no-underline"
                   data-testid="money-how-it-works-header"
                 >
                   <Text

@@ -127,6 +127,10 @@ jest.mock('../../hooks/money/use-money-account-lifecycle', () => ({
 jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
   useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
 }));
+const mockUseMoneyVaultState = jest.fn();
+jest.mock('../../hooks/money/useMoneyVaultState', () => ({
+  useMoneyVaultState: () => mockUseMoneyVaultState(),
+}));
 jest.mock('../../hooks/money/useMoneyAccountInterest', () => ({
   useMoneyAccountInterest: (options: unknown) =>
     mockUseMoneyAccountInterest(options),
@@ -200,6 +204,19 @@ describe('MoneyHomePage', () => {
       isLifecycleUnavailable: false,
       isReadOnly: false,
       isLoading: false,
+    });
+    mockUseMoneyVaultState.mockImplementation(() => {
+      const balance = mockUseMoneyAccountBalance() ?? {};
+      return {
+        currentVault: 'base',
+        status: 'base',
+        apyDecimal: balance.apyDecimal,
+        apyPercent: balance.apyPercent,
+        apyPercentFormatted: balance.apyPercentFormatted,
+        isLoading: Boolean(balance.isApyLoading),
+        isPositionsError: false,
+        refetchPositions: jest.fn(),
+      };
     });
     mockUseMoneyAccountBalance.mockReturnValue({
       apyDecimal: 0.042,
@@ -1660,6 +1677,71 @@ describe('MoneyHomePage', () => {
       expect(
         screen.getByTestId('money-balance-unavailable-banner'),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('vault status display', () => {
+    it('renders the Member badge when vault status is Premium', () => {
+      mockUseMoneyVaultState.mockReturnValue({
+        currentVault: 'premium',
+        status: 'premium',
+        apyDecimal: 0.09,
+        apyPercent: 9,
+        apyPercentFormatted: '9%',
+        isLoading: false,
+        isPositionsError: false,
+        refetchPositions: jest.fn(),
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(screen.getByTestId('money-home-premium-tag')).toHaveTextContent(
+        'Member',
+      );
+      expect(
+        screen.queryByTestId('money-home-vault-transition-pill'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('renders the Upgrading pill when vault status is Upgrading', () => {
+      mockUseMoneyVaultState.mockReturnValue({
+        currentVault: 'base',
+        status: 'upgrading',
+        apyDecimal: 0.042,
+        apyPercent: 4.2,
+        apyPercentFormatted: '4.2%',
+        isLoading: false,
+        isPositionsError: false,
+        refetchPositions: jest.fn(),
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(
+        screen.getByTestId('money-home-vault-transition-pill'),
+      ).toHaveTextContent('Upgrading to Premium APY');
+      expect(
+        screen.queryByTestId('money-home-premium-tag'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('renders the Downgrading pill when vault status is Downgrading', () => {
+      mockUseMoneyVaultState.mockReturnValue({
+        currentVault: 'premium',
+        status: 'downgrading',
+        apyDecimal: 0.09,
+        apyPercent: 9,
+        apyPercentFormatted: '9%',
+        isLoading: false,
+        isPositionsError: false,
+        refetchPositions: jest.fn(),
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(
+        screen.getByTestId('money-home-vault-transition-pill'),
+      ).toHaveTextContent('Moving to standard APY');
     });
   });
 });

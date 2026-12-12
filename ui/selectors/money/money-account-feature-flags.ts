@@ -28,6 +28,10 @@ export type MoneyVaultApyRemoteConfig = {
   vaultApyFallback: number | undefined;
   /** When configured, always shown instead of the live APY. */
   vaultApyOverride: number | undefined;
+  /** Used when the live premium APY is unavailable (outage or pre-position). */
+  premiumVaultApyFallback: number | undefined;
+  /** When configured, always shown instead of the live premium APY. */
+  premiumVaultApyOverride: number | undefined;
 };
 
 export const FALLBACK_MONEY_DEPOSIT_MIN_BALANCE = 0.01;
@@ -146,6 +150,12 @@ export const selectMoneyVaultApyRemoteConfig = createSelector(
     return {
       vaultApyFallback: parseNonNegativeFinite(control?.vaultApyFallback),
       vaultApyOverride: parseNonNegativeFinite(control?.vaultApyOverride),
+      premiumVaultApyFallback: parseNonNegativeFinite(
+        control?.premiumVaultApyFallback,
+      ),
+      premiumVaultApyOverride: parseNonNegativeFinite(
+        control?.premiumVaultApyOverride,
+      ),
     };
   },
 );

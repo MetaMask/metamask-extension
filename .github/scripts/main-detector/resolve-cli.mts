@@ -1,13 +1,22 @@
 /**
- * Usage: node .github/scripts/main-detector/resolve-cli.mts --head SHA --out resolve.json [--depth 40]
+ * Usage: node .github/scripts/main-detector/resolve-cli.mts --head SHA --out resolve.json [--base SHA] [--depth 40]
  * Resolves the head build and its base from main.yml push runs and CloudFront.
+ * With --base, the head is compared with the build of exactly that commit
+ * instead of with its own first-parent ancestor (a pull request against the
+ * main commit its build was made on). A base with no build is reported as
+ * no-base, not replaced by an older one.
  * Needs a checkout with enough first-parent history and the `gh` CLI.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { REPOSITORY, buildZipUrl } from './build-source.mts';
-import { parseStatusLines, resolveBuilds, type BuildRef } from './resolve.mts';
+import {
+  parseStatusLines,
+  resolveAgainst,
+  resolveBuilds,
+  type BuildRef,
+} from './resolve.mts';
 
 const run = (command: string, args: string[]) =>
   execFileSync(command, args, {
@@ -93,6 +102,7 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       head: { type: 'string', default: 'HEAD' },
+      base: { type: 'string' },
       depth: { type: 'string', default: '40' },
       out: { type: 'string' },
     },
@@ -101,14 +111,18 @@ async function main(): Promise<void> {
     throw new Error('--out is required');
   }
 
-  const commits = run('git', [
-    'log',
-    '--first-parent',
-    '--format=%H',
-    `-n${values.depth}`,
-    values.head,
-  ]).split('\n');
-  const result = await resolveBuilds(commits, lookup);
+  const history = (ref: string) =>
+    run('git', [
+      'log',
+      '--first-parent',
+      '--format=%H',
+      `-n${values.depth}`,
+      ref,
+    ]).split('\n');
+  const commits = history(values.head);
+  const result = values.base
+    ? await resolveAgainst(commits[0], values.base, lookup)
+    : await resolveBuilds(commits, lookup);
   const subjects = Object.fromEntries(
     ('range' in result ? result.range : [commits[0]]).map((sha) => [
       sha,

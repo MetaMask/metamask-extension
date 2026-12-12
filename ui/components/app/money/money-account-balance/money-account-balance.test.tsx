@@ -11,6 +11,12 @@ import type { UseMoneyAccountBalanceResult } from '../../../../hooks/money/useMo
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
 import type { UseMoneyAccountInfoResult } from '../../../../hooks/money/useMoneyAccountInfo';
+import { useMoneyVaultState } from '../../../../hooks/money/useMoneyVaultState';
+import type { UseMoneyVaultStateResult } from '../../../../hooks/money/useMoneyVaultState';
+import {
+  MoneyVaultKind,
+  MoneyVaultStatus,
+} from '../../../../helpers/money/money-vault-state';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../../hooks/money/useMoneyAnalytics.mock';
 import {
@@ -47,6 +53,10 @@ jest.mock('../../../../hooks/money/useMoneyAccountDeposit', () => ({
   useMoneyAccountDeposit: jest.fn(),
 }));
 
+jest.mock('../../../../hooks/money/useMoneyVaultState', () => ({
+  useMoneyVaultState: jest.fn(),
+}));
+
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
 jest.mock('../../../../hooks/money/useMoneyAnalytics', () => ({
   useMoneyAnalytics: jest.fn(),
@@ -56,6 +66,7 @@ const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
 const mockUseMoneyAccountBalance = jest.mocked(useMoneyAccountBalance);
 const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
 const mockUseMoneyAccountDeposit = jest.mocked(useMoneyAccountDeposit);
+const mockUseMoneyVaultState = jest.mocked(useMoneyVaultState);
 const mockInitiateDeposit = jest.fn();
 const mockNavigate = jest.fn();
 
@@ -134,6 +145,17 @@ const arrange = ({
     apyPercentFormatted,
     isApyLoading: isVaultApyLoading,
   } as UseMoneyAccountBalanceResult);
+
+  mockUseMoneyVaultState.mockReturnValue({
+    currentVault: MoneyVaultKind.Base,
+    status: MoneyVaultStatus.Base,
+    apyDecimal: undefined,
+    apyPercent: undefined,
+    apyPercentFormatted,
+    isLoading: isVaultApyLoading,
+    isPositionsError: false,
+    refetchPositions: jest.fn(),
+  } satisfies UseMoneyVaultStateResult);
 };
 
 const render = ({ privacyMode = false, isHomeCardEnabled = true } = {}) =>

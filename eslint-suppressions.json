@@ -772,11 +772,6 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/hooks/usePerpsWithdrawNavigation.ts": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 1
-    }
-  },
   "ui/components/app/perps/order-book/order-book-skeleton.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -3396,11 +3391,6 @@
       "count": 2
     }
   },
-  "ui/pages/confirmations/external/add-ethereum-chain/add-ethereum-chain.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    }
-  },
   "ui/pages/confirmations/hooks/alerts/transactions/useContractCode.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -3881,11 +3871,6 @@
   "ui/pages/money/money-earn-page.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 3
-    }
-  },
-  "ui/pages/money/money-home-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
     }
   },
   "ui/pages/money/money-how-it-works-page.tsx": {

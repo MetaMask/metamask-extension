@@ -135,14 +135,7 @@ export const Copyable = ({
               minWidth: 0,
             }}
           >
-            <ShowMore
-              marginRight={2}
-              buttonBackground={
-                isVisible && sensitive
-                  ? BackgroundColor.errorMuted
-                  : BackgroundColor.backgroundAlternative
-              }
-            >
+            <ShowMore marginRight={2}>
               <Text
                 color={
                   isVisible && sensitive

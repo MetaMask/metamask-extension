@@ -27,6 +27,7 @@ import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { useMoneyAccountBalance } from '../../../../hooks/money/useMoneyAccountBalance';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
+import { useMoneyVaultState } from '../../../../hooks/money/useMoneyVaultState';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../../../hooks/useTrackOnce';
 import {
@@ -213,9 +214,10 @@ export const MoneyAccountBalance = () => {
     totalFiatFormatted,
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
-    apyPercentFormatted,
-    isApyLoading,
-  } = useMoneyAccountBalance();
+  } = useMoneyAccountBalance({ includeApy: false });
+  const { apyPercentFormatted, isLoading: isApyLoading } = useMoneyVaultState({
+    enabled: isHomeCardEnabled && hasMoneyAccount,
+  });
   const {
     initiateDeposit,
     isDisabled: isDepositDisabled,
