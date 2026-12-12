@@ -1007,7 +1007,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/rpc-errors": true,
-        "nanoid": true
+        "@metamask/approval-controller>nanoid": true
       }
     },
     "@metamask/assets-controller": {
@@ -2916,7 +2916,7 @@
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/remote-feature-flag-controller>uuid": true
       }
     },
     "@metamask/rpc-errors": {
@@ -6159,6 +6159,11 @@
       }
     },
     "nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/approval-controller>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
