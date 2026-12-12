@@ -14,6 +14,7 @@ import { withBitcoinFixtures } from '../../btc/fixtures/with-bitcoin-fixtures';
 import {
   bitcoinSendActivityTransaction,
   seedBitcoinActivityTransactions,
+  synchronizeBitcoinAccounts,
 } from './bitcoin-activity-fixtures';
 
 const RECIPIENT_ADDRESS = 'bc1qsqvczpxkgvp3lw230p7jffuuqnw9pp4j5tawmf';
@@ -83,10 +84,10 @@ describe('Bitcoin - Activity status', function (this: Suite) {
         );
 
         await bitcoinNode.mineBlocks();
+        await synchronizeBitcoinAccounts(driver);
         await activityTab.checkWaitForTransactionStatusByAmount(
           confirmedAmount,
           'confirmed',
-          { timeout: 20_000 },
         );
         await seedBitcoinActivityTransactions(driver, [failedTransaction]);
 
