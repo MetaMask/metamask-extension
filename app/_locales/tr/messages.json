@@ -5326,7 +5326,7 @@
     "description": "Relative age of a market insights report in hours. $1 is the number of hours"
   },
   "marketInsightsTimeAgoMinutes": {
-    "message": "$1ay önce",
+    "message": "$1dk önce",
     "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
@@ -6027,7 +6027,7 @@
     "message": "Kazanmaya başlayın"
   },
   "moneyFtueTitle": {
-    "message": "MetaMask Para"
+    "message": "MetaMask Money"
   },
   "moneyFundDescription": {
     "message": "Money account hesabınıza fon ekleyin ve bakiyenizin yükselişini izleyin."
@@ -6080,7 +6080,7 @@
     "message": "Siz kontrol edersiniz. MetaMask kendi gözetiminizdedir (self-custodial); bu nedenle MetaMask fonlarınıza erişemez, onları donduramaz veya taşıyamaz. Bizi bankalardan ve saklama hizmeti sunan kripto platformlarından ayıran özellik budur. Hiçbir üçüncü taraf fonlarınızı elinde tutmaz. MetaMask Money, ana Gizli Kurtarma İfadenize bağlıdır; bu nedenle onu yedekleyin ve güvenli bir yerde saklayın. MetaMask Money, Özel Anahtar ile hesap içe aktarılarak geri yüklenemez. Ana Gizli Kurtarma İfadenizi kaybederseniz MetaMask Money fonlarınıza erişiminizi de kaybedersiniz."
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "MetaMask Para'daki fonlarımı kim kontrol eder?"
+    "message": "MetaMask Money'deki fonlarımı kim kontrol eder?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Çoğu yerde! Şu anda Birleşik Krallık'ta ve ABD'nin yaptırım listesinde yer alan ülkelerde hizmet sunamıyoruz."
@@ -6114,19 +6114,19 @@
     "message": "MetaMask Money account nedir?"
   },
   "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Para, ana Gizli Kurtarma İfadenize bağlıdır. Bu, cüzdanınızdaki ilk ifadedir: MetaMask'i kurduğunuzda oluşturduğunuz veya içe aktardığınız ilk ifade. Farklı bir Gizli Kurtarma İfadesine bağlı olan bir hesaptan fon eklemek bunu değiştirmez. Ana Gizli Kurtarma İfadenizi yedekleyin ve güvenli bir yerde saklayın. Bunu kaybederseniz MetaMask Para fonlarınıza erişiminizi de kaybedersiniz.",
+    "message": "MetaMask Money, ana Gizli Kurtarma İfadenize bağlıdır. Bu, cüzdanınızdaki ilk ifadedir: MetaMask'i kurduğunuzda oluşturduğunuz veya içe aktardığınız ilk ifade. Farklı bir Gizli Kurtarma İfadesine bağlı olan bir hesaptan fon eklemek bunu değiştirmez. Ana Gizli Kurtarma İfadenizi yedekleyin ve güvenli bir yerde saklayın. Bunu kaybederseniz MetaMask Money fonlarınıza erişiminizi de kaybedersiniz.",
     "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
   },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
-    "message": "MetaMask Para, hangi Gizli Kurtarma İfadesi'ne bağlıdır?",
+    "message": "MetaMask Money, hangi Gizli Kurtarma İfadesi'ne bağlıdır?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
   },
   "moneyHowItWorksFaqReinstallAnswer": {
-    "message": "MetaMask Para, yalnızca ana Gizli Kurtarma İfadenize ait fonları gösterir. Cüzdanınızı ilk olarak farklı bir ifadeyle geri yüklediyseniz farklı bir MetaMask Para görürsünüz. Bakiyenizi geri almak için MetaMask'ı yeniden yükleyin ve ilk olarak ana Gizli Kurtarma İfadenizi içe aktarın. MetaMask Para, bir hesabı Özel Anahtar ile içe aktararak geri yüklenemez.",
+    "message": "MetaMask Money, yalnızca ana Gizli Kurtarma İfadenize ait fonları gösterir. Cüzdanınızı ilk olarak farklı bir ifadeyle geri yüklediyseniz farklı bir MetaMask Money görürsünüz. Bakiyenizi geri almak için MetaMask'ı yeniden yükleyin ve ilk olarak ana Gizli Kurtarma İfadenizi içe aktarın. MetaMask Money, bir hesabı Özel Anahtar ile içe aktararak geri yüklenemez.",
     "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
   },
   "moneyHowItWorksFaqReinstallQuestion": {
-    "message": "MetaMask'i yeniden yükledim ve MetaMask Para bakiyem kayboldu. Ne oldu?",
+    "message": "MetaMask'i yeniden yükledim ve MetaMask Money bakiyem kayboldu. Ne oldu?",
     "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
