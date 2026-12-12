@@ -7294,16 +7294,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/approval-controller@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "@metamask/approval-controller@npm:10.0.0"
+"@metamask/approval-controller@npm:^10.0.0, @metamask/approval-controller@npm:^10.1.0":
+  version: 10.1.0
+  resolution: "@metamask/approval-controller@npm:10.1.0"
   dependencies:
-    "@metamask/base-controller": "npm:^10.0.0"
+    "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.2"
-    "@metamask/utils": "npm:^11.12.0"
-    nanoid: "npm:^3.3.8"
-  checksum: 10/8a1a0ee2f449699e1d4050b88ff210fc00d393c671c252b2d610adbbe49c78f39e76ca86da598079ea732a1d191d9ab40eadac231550235c4f6cae9da5af7d1a
+    "@metamask/rpc-errors": "npm:^7.0.3"
+    "@metamask/utils": "npm:^12.1.0"
+    nanoid: "npm:^6.0.2"
+  checksum: 10/ec6a8d481f7e62240c9c6285eb1e94967df2ff400a7857c6ed583f22799a4d90a435c7b650bab9fa6227afcd94a67ffe64dc0b104b9cb2c348858294eef61d9a
   languageName: node
   linkType: hard
 
@@ -8188,22 +8188,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-hd-keyring@npm:@metamask-previews/eth-hd-keyring@16.0.1-preview-ec8e0d7":
-  version: 16.0.1-preview-ec8e0d7
-  resolution: "@metamask-previews/eth-hd-keyring@npm:16.0.1-preview-ec8e0d7"
+"@metamask/eth-hd-keyring@npm:@metamask-previews/eth-hd-keyring@17.0.0-preview-633ed78":
+  version: 17.0.0-preview-633ed78
+  resolution: "@metamask-previews/eth-hd-keyring@npm:17.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@ethereumjs/util": "npm:^9.1.0"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/key-tree": "npm:^11.0.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/scure-bip39": "npm:^2.1.1"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^11.11.0"
     ethereum-cryptography: "npm:^2.2.1"
-  checksum: 10/c48ce5d3bee2899e40e84d3ec585870aca95dab42eb20627499af00d416010d39c9939c608c687a138d63db62861c619837d194ea1e913f15d9948bf4d009240
+  checksum: 10/2c94e674c5eb0a4fbb8ea0fdbc60a1a97e3e20b251b868c40cae682cc814e8b681162cd0a4bf26988ebd3d5cd875e89d43a7ce9a72f9a11ef2d9fdfbead9fc54
   languageName: node
   linkType: hard
 
@@ -8277,9 +8277,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-ledger-bridge-keyring@npm:@metamask-previews/eth-ledger-bridge-keyring@13.2.1-preview-ec8e0d7":
-  version: 13.2.1-preview-ec8e0d7
-  resolution: "@metamask-previews/eth-ledger-bridge-keyring@npm:13.2.1-preview-ec8e0d7"
+"@metamask/eth-ledger-bridge-keyring@npm:@metamask-previews/eth-ledger-bridge-keyring@14.0.0-preview-633ed78":
+  version: 14.0.0-preview-633ed78
+  resolution: "@metamask-previews/eth-ledger-bridge-keyring@npm:14.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/rlp": "npm:^5.0.2"
     "@ethereumjs/tx": "npm:^10.1.3"
@@ -8291,11 +8291,11 @@ __metadata:
     "@ledgerhq/hw-transport": "npm:^6.31.3"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/hw-wallet-sdk": "npm:^1.0.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
     hdkey: "npm:^2.1.0"
     rxjs: "npm:^7.8.2"
-  checksum: 10/234ecce24ceb0c6e335af5f0445d3c6d3b4a35777469c5ec7df15ce9d27be5cc178302aa6d474bb6fff809f90d88ad8472222901e397e17f886b5b9587b9f8d2
+  checksum: 10/27413c44b7c60618525277eb4c5dff55b0279af33ba381851281c328b9e38e658c5cc3602011e2896ce84aa43936fc660a1d48bb0bf5c2f7dcff281d8a1fb638
   languageName: node
   linkType: hard
 
@@ -8334,23 +8334,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-qr-keyring@npm:@metamask-previews/eth-qr-keyring@3.0.3-preview-ec8e0d7":
-  version: 3.0.3-preview-ec8e0d7
-  resolution: "@metamask-previews/eth-qr-keyring@npm:3.0.3-preview-ec8e0d7"
+"@metamask/eth-qr-keyring@npm:@metamask-previews/eth-qr-keyring@4.0.0-preview-633ed78":
+  version: 4.0.0-preview-633ed78
+  resolution: "@metamask-previews/eth-qr-keyring@npm:4.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/rlp": "npm:^5.0.2"
     "@ethereumjs/tx": "npm:^10.1.3"
     "@ethereumjs/util": "npm:^9.1.0"
     "@keystonehq/bc-ur-registry-eth": "npm:^0.19.1"
     "@metamask/eth-sig-util": "npm:^11.0.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/utils": "npm:^11.11.0"
     async-mutex: "npm:^0.5.0"
     hdkey: "npm:^2.1.0"
     uuid: "npm:^9.0.1"
-  checksum: 10/588a0da2055ea262470c90b482a78b0a45108e9fb945e83537bebac39dd90c2430e36fd88be878be998031bf15879610179196b21bff0fb1fa542e266bd25392
+  checksum: 10/5d8fc4baefe85ec792eb9fa9443c4d3f8c7f6bc0e38ee4a6eb2d419418ce169ad646437c51850441b9d51a1a4f15e1a6d6a0279a27cf2a741972ee4778fd1d88
   languageName: node
   linkType: hard
 
@@ -8409,33 +8409,33 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-simple-keyring@npm:@metamask-previews/eth-simple-keyring@13.0.4-preview-ec8e0d7":
-  version: 13.0.4-preview-ec8e0d7
-  resolution: "@metamask-previews/eth-simple-keyring@npm:13.0.4-preview-ec8e0d7"
+"@metamask/eth-simple-keyring@npm:@metamask-previews/eth-simple-keyring@14.0.0-preview-633ed78":
+  version: 14.0.0-preview-633ed78
+  resolution: "@metamask-previews/eth-simple-keyring@npm:14.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@ethereumjs/util": "npm:^9.1.0"
     "@metamask/eth-sig-util": "npm:^11.0.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
     "@metamask/utils": "npm:^11.11.0"
     ethereum-cryptography: "npm:^2.2.1"
     randombytes: "npm:^2.1.0"
-  checksum: 10/ecb9ddc674c7955bbefe495f34fcdf270fcf3bc50cb7cba89c750650eeb1352869301714ff7c0f92268f74a5a641f45a4db0d61a254bf0bc34d9c65f3325ccbe
+  checksum: 10/29f336baed9165660557da3aa04ee68723827a907848bdc532bff97f6a70c157752df6b91e96e4831fdc551843bb9ea7b9c90d82f62a1cb5fad890a2f3f46300
   languageName: node
   linkType: hard
 
-"@metamask/eth-snap-keyring@npm:@metamask-previews/eth-snap-keyring@24.2.0-preview-ec8e0d7":
-  version: 24.2.0-preview-ec8e0d7
-  resolution: "@metamask-previews/eth-snap-keyring@npm:24.2.0-preview-ec8e0d7"
+"@metamask/eth-snap-keyring@npm:@metamask-previews/eth-snap-keyring@25.0.0-preview-633ed78":
+  version: 25.0.0-preview-633ed78
+  resolution: "@metamask-previews/eth-snap-keyring@npm:25.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@metamask/eth-sig-util": "npm:^11.0.0"
-    "@metamask/keyring-internal-api": "npm:^12.2.0"
-    "@metamask/keyring-internal-snap-client": "npm:^11.1.2"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
-    "@metamask/keyring-snap-sdk": "npm:^10.0.1"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-internal-api": "npm:^12.2.1"
+    "@metamask/keyring-internal-snap-client": "npm:^11.1.3"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-snap-sdk": "npm:^10.0.2"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/messenger": "npm:^2.0.0"
     "@metamask/snaps-controllers": "npm:^19.0.1"
     "@metamask/snaps-sdk": "npm:^11.2.0"
@@ -8447,26 +8447,26 @@ __metadata:
     uuid: "npm:^9.0.1"
   peerDependencies:
     "@metamask/keyring-api": ^24.0.0
-  checksum: 10/7e96ed05c7331afc6fb9287f79f721e85d29a377e4a2b735fd0cd2b3ced2ba847681776792a2956b21f3e3e2906926d5d8f85773739f7b3e45e8e0f3a7e74db0
+  checksum: 10/01ade935b8003943ae5108586809061c2d49921e66555b7fe6d85fcb883ded56e69f6b357be6c4d4ae16df43df5d7963c9d608b644d96a367b8837104120d34b
   languageName: node
   linkType: hard
 
-"@metamask/eth-trezor-keyring@npm:@metamask-previews/eth-trezor-keyring@11.0.3-preview-ec8e0d7":
-  version: 11.0.3-preview-ec8e0d7
-  resolution: "@metamask-previews/eth-trezor-keyring@npm:11.0.3-preview-ec8e0d7"
+"@metamask/eth-trezor-keyring@npm:@metamask-previews/eth-trezor-keyring@12.0.0-preview-633ed78":
+  version: 12.0.0-preview-633ed78
+  resolution: "@metamask-previews/eth-trezor-keyring@npm:12.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@ethereumjs/util": "npm:^9.1.0"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/hw-wallet-sdk": "npm:^1.0.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/utils": "npm:^11.11.0"
     "@trezor/connect-web": "npm:^9.6.0"
     hdkey: "npm:^2.1.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/34b179746146fa66ee5f8de22bfdeb5b4a6651bc1ec86c2600c09327771a0ed196cad2f8f032a5099ab4da6cef819dcd9641e5fcc158e6142d2e836cd01af7a2
+  checksum: 10/2e46c6aeccb17a7329749d65d9d06da916880502763fe1ea463f1586a1b44e1c8cbe71210edcd391240df6765dbb19978d5e57d33e228b43283b16515c0f1dea
   languageName: node
   linkType: hard
 
@@ -8816,17 +8816,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-controller@npm:@metamask-previews/keyring-controller@28.3.0-preview-d18b9a30f":
-  version: 28.3.0-preview-d18b9a30f
-  resolution: "@metamask-previews/keyring-controller@npm:28.3.0-preview-d18b9a30f"
+"@metamask/keyring-controller@npm:@metamask-previews/keyring-controller@28.3.0-preview-d902f6aca":
+  version: 28.3.0-preview-d902f6aca
+  resolution: "@metamask-previews/keyring-controller@npm:28.3.0-preview-d902f6aca"
   dependencies:
     "@ethereumjs/util": "npm:^10.1.3"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/browser-passworder": "npm:^6.0.0"
     "@metamask/controller-utils": "npm:^13.1.0"
-    "@metamask/eth-hd-keyring": "npm:^16.0.0"
+    "@metamask/eth-hd-keyring": "npm:^16.0.1"
     "@metamask/eth-sig-util": "npm:^11.0.0"
-    "@metamask/eth-simple-keyring": "npm:^13.0.3"
+    "@metamask/eth-simple-keyring": "npm:^13.0.4"
     "@metamask/keyring-api": "npm:^24.4.0"
     "@metamask/keyring-internal-api": "npm:^12.2.0"
     "@metamask/keyring-sdk": "npm:^4.3.1"
@@ -8837,44 +8837,44 @@ __metadata:
     immer: "npm:^11.2.14"
     lodash-es: "npm:^4.18.1"
     ulid: "npm:^2.4.0"
-  checksum: 10/bfaaa7833ed245b0defee6dc333aea097e923c2e5370abbab98eb6054251d3c80d9934fae8448e8ad9badf4af34718ca194677487f97443551e548e3614df8f0
+  checksum: 10/9d22410e51194ab594b9827c5ce4dd4bb196f69ddd45de541501853633a3e33b035eae9f42c482cd8eacb55a936b2c0c5b6735c4fff16a8087255e173950cbaf
   languageName: node
   linkType: hard
 
-"@metamask/keyring-internal-api@npm:^12.0.0, @metamask/keyring-internal-api@npm:^12.1.2, @metamask/keyring-internal-api@npm:^12.2.0":
-  version: 12.2.0
-  resolution: "@metamask/keyring-internal-api@npm:12.2.0"
+"@metamask/keyring-internal-api@npm:@metamask-previews/keyring-internal-api@12.2.1-preview-633ed78":
+  version: 12.2.1-preview-633ed78
+  resolution: "@metamask-previews/keyring-internal-api@npm:12.2.1-preview-633ed78"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
-  checksum: 10/6d369278a1497f28808a2b9e1dc6377006f6942218e474cbf03894d581ea6c4944c975dc8c3232947ff9753d384ff8ee7449ee162e81423c954919457b10362a
+  checksum: 10/b1f7301a17239ce016977bd57a418f094ae0de7f40eeb9e6c6274db0d42013f607c246e88377504e7a74520249c8ecbbf38d1038b3270050b1d4978fb019b216
   languageName: node
   linkType: hard
 
-"@metamask/keyring-internal-snap-client@npm:^11.0.0, @metamask/keyring-internal-snap-client@npm:^11.1.2":
-  version: 11.1.2
-  resolution: "@metamask/keyring-internal-snap-client@npm:11.1.2"
+"@metamask/keyring-internal-snap-client@npm:@metamask-previews/keyring-internal-snap-client@11.1.3-preview-633ed78":
+  version: 11.1.3-preview-633ed78
+  resolution: "@metamask-previews/keyring-internal-snap-client@npm:11.1.3-preview-633ed78"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-internal-api": "npm:^12.2.0"
-    "@metamask/keyring-snap-client": "npm:^10.0.2"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-internal-api": "npm:^12.2.1"
+    "@metamask/keyring-snap-client": "npm:^10.0.3"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/messenger": "npm:^2.0.0"
-  checksum: 10/a51a5debd48259fcda3d378642b0c64aa4eabfc74856a6d731ec4a3ba1d00de8d3c1c62797fd6554460f09088c219ffc1400a96b77b32c3c1dc39f327cb4cece
+  checksum: 10/d7444e25e92e3108e25988890f65fc1b473d7647ba159cf7501e43df069314b1ca2e1fe021cbc83be7d657db6ce4df3880e6fc5654130cf64863c051a399d8e2
   languageName: node
   linkType: hard
 
-"@metamask/keyring-sdk@npm:@metamask-previews/keyring-sdk@4.3.1-preview-ec8e0d7":
-  version: 4.3.1-preview-ec8e0d7
-  resolution: "@metamask-previews/keyring-sdk@npm:4.3.1-preview-ec8e0d7"
+"@metamask/keyring-sdk@npm:@metamask-previews/keyring-sdk@5.0.0-preview-633ed78":
+  version: 5.0.0-preview-633ed78
+  resolution: "@metamask-previews/keyring-sdk@npm:5.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/common": "npm:^10.1.3"
     "@ethereumjs/tx": "npm:^10.1.3"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/key-derivation-purposes": "npm:^0.1.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/scure-bip39": "npm:^2.1.1"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^11.11.0"
@@ -8882,23 +8882,23 @@ __metadata:
     async-mutex: "npm:^0.5.0"
     ethereum-cryptography: "npm:^2.2.1"
     uuid: "npm:^9.0.1"
-  checksum: 10/52b549c67b33bfd72716efff0e26a8dc45572452844d833c39a42e3d77f4d8f1e24262e17386e79235d26398e9adc5aa99771cd6a6327455d0956f06c86c7dab
+  checksum: 10/47c91a222806ee24d48b4f8b1a58c76438b872210efb9c85cd082072bad778446d97c19005c81661a30589ab5a7781e09415ca14a5d723aed1efef1306719bfa
   languageName: node
   linkType: hard
 
-"@metamask/keyring-snap-client@npm:^10.0.0, @metamask/keyring-snap-client@npm:^10.0.1, @metamask/keyring-snap-client@npm:^10.0.2":
-  version: 10.0.2
-  resolution: "@metamask/keyring-snap-client@npm:10.0.2"
+"@metamask/keyring-snap-client@npm:@metamask-previews/keyring-snap-client@10.0.3-preview-633ed78":
+  version: 10.0.3-preview-633ed78
+  resolution: "@metamask-previews/keyring-snap-client@npm:10.0.3-preview-633ed78"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@types/uuid": "npm:^9.0.8"
     uuid: "npm:^9.0.1"
     webextension-polyfill: "npm:^0.12.0"
   peerDependencies:
     "@metamask/providers": ^19.0.0
-  checksum: 10/3f2e226c9d7ddfcea9a71aa8073d46ac459e4943cf51eeeb7edc697399bd2ab30066014a32dc9e90c11408220be8a1a4134efe7239baa29df510c6a87b636d96
+  checksum: 10/96ab2f1ce32ca5bc596f27aaac6f89bd0d807211d6f1955b97e4017d86fa162402a076900b62360dc023d1eb74abcaeb6800a213211c6e585b2626cc938ce319
   languageName: node
   linkType: hard
 
@@ -8918,11 +8918,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-snap-sdk@npm:^10.0.0, @metamask/keyring-snap-sdk@npm:^10.0.1":
-  version: 10.0.1
-  resolution: "@metamask/keyring-snap-sdk@npm:10.0.1"
+"@metamask/keyring-snap-sdk@npm:@metamask-previews/keyring-snap-sdk@10.0.2-preview-633ed78":
+  version: 10.0.2-preview-633ed78
+  resolution: "@metamask-previews/keyring-snap-sdk@npm:10.0.2-preview-633ed78"
   dependencies:
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/snaps-sdk": "npm:^11.2.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^11.11.0"
@@ -8930,19 +8930,19 @@ __metadata:
   peerDependencies:
     "@metamask/keyring-api": ^24.0.0
     "@metamask/providers": ^19.0.0
-  checksum: 10/6905cbe9aad4c7252cee1d27c216e3d3c35c7bd1bf6b8a9939e8e6e92e1af93b9c581b7b21c5fbbfb1261d760a0fa1c50ddbf82424592dae71e75d7d6e9191fc
+  checksum: 10/41c7d6acadd1348dab0d5521c13b37a9bf17b94b269717a11b430fb11d60831b4171c52acb7e655700161b568fc56a791ae7302da6fdc26b558e1d244794d894
   languageName: node
   linkType: hard
 
-"@metamask/keyring-utils@npm:@metamask-previews/keyring-utils@5.0.0-preview-ec8e0d7":
-  version: 5.0.0-preview-ec8e0d7
-  resolution: "@metamask-previews/keyring-utils@npm:5.0.0-preview-ec8e0d7"
+"@metamask/keyring-utils@npm:@metamask-previews/keyring-utils@6.0.0-preview-633ed78":
+  version: 6.0.0-preview-633ed78
+  resolution: "@metamask-previews/keyring-utils@npm:6.0.0-preview-633ed78"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^11.11.0"
     bitcoin-address-validation: "npm:^2.2.3"
-  checksum: 10/5fca20c8050652d9629378bd25a9bf1765582d727f9e1b93c204fbc487b554c60bca24d3b88fe4dc08eaa9f1283d0f82842c3d333bf55478f899e954018a5122
+  checksum: 10/b1617c909253f23bb251f718c3b818f8a82da7485610b9671e3e380411cecd6c8c6bf5e83f35a0477d81641399b3b3da1188e16e5cee742a874ab4b5816b837a
   languageName: node
   linkType: hard
 
@@ -9967,16 +9967,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/remote-feature-flag-controller@npm:^7.0.0":
-  version: 7.0.0
-  resolution: "@metamask/remote-feature-flag-controller@npm:7.0.0"
+"@metamask/remote-feature-flag-controller@npm:^7.0.0, @metamask/remote-feature-flag-controller@npm:^7.1.0":
+  version: 7.1.0
+  resolution: "@metamask/remote-feature-flag-controller@npm:7.1.0"
   dependencies:
-    "@metamask/base-controller": "npm:^10.0.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/utils": "npm:^11.12.0"
-    uuid: "npm:^8.3.2"
-  checksum: 10/facedb1fbb1a75bc4db4b4b04e124ca5df98aae31dc9a786d5bff28b1be04196a8bd37560dabcb9b3c04c8e8040cd37143156d5a2ecdcfbec00515f1416bd285
+    "@metamask/utils": "npm:^12.1.0"
+    uuid: "npm:^14.0.3"
+  checksum: 10/ab87fb3fae755926123bd83a1b62d970ee115330a5b6501fefae31a0d030eec7cd9c5c31ebc15da9a658df925f0ad3f591b6e90fe12a0d28494d5ee18c1854be
   languageName: node
   linkType: hard
 
@@ -10517,9 +10517,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@npm:@metamask-previews/transaction-controller@74.9.0-preview-d18b9a30f":
-  version: 74.9.0-preview-d18b9a30f
-  resolution: "@metamask-previews/transaction-controller@npm:74.9.0-preview-d18b9a30f"
+"@metamask/transaction-controller@npm:@metamask-previews/transaction-controller@74.9.0-preview-d902f6aca":
+  version: 74.9.0-preview-d902f6aca
+  resolution: "@metamask-previews/transaction-controller@npm:74.9.0-preview-d902f6aca"
   dependencies:
     "@ethereumjs/common": "npm:^10.1.3"
     "@ethereumjs/rlp": "npm:^10.1.3"
@@ -10529,7 +10529,7 @@ __metadata:
     "@ethersproject/contracts": "npm:^5.8.0"
     "@ethersproject/wallet": "npm:^5.8.0"
     "@metamask/accounts-controller": "npm:^40.2.2"
-    "@metamask/approval-controller": "npm:^10.0.0"
+    "@metamask/approval-controller": "npm:^10.1.0"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/core-backend": "npm:^15.0.0"
@@ -10538,7 +10538,7 @@ __metadata:
     "@metamask/metamask-eth-abis": "npm:^3.1.1"
     "@metamask/network-controller": "npm:^38.0.2"
     "@metamask/nonce-tracker": "npm:^6.1.0"
-    "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
+    "@metamask/remote-feature-flag-controller": "npm:^7.1.0"
     "@metamask/rpc-errors": "npm:^7.0.3"
     "@metamask/sentinel-api-service": "npm:^2.5.0"
     "@metamask/utils": "npm:^12.1.0"
@@ -10553,7 +10553,7 @@ __metadata:
   peerDependencies:
     "@babel/runtime": ^7.0.0
     "@metamask/eth-block-tracker": ">=9"
-  checksum: 10/145937102797dade3571dea8ad11865864b2dbff45895c4f0fefa4fff611527936213f4b90f03a8a92af8f886bcb409c69ee242d3d3f2dafa22eaaafdbc07edc
+  checksum: 10/92fd97a994fe0bd57f081433105eaf1a4eda17acf1d13f926ca1eaaa1bcbf8ec3a4f07a714d69fe5c150523e3d9284b8cde66e8c3235b30ff6ecbc0a9b2d437f
   languageName: node
   linkType: hard
 
@@ -10648,9 +10648,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/utils@npm:@metamask-previews/utils@12.1.0-preview-d18b9a30f":
-  version: 12.1.0-preview-d18b9a30f
-  resolution: "@metamask-previews/utils@npm:12.1.0-preview-d18b9a30f"
+"@metamask/utils@npm:@metamask-previews/utils@12.1.0-preview-d902f6aca":
+  version: 12.1.0-preview-d902f6aca
+  resolution: "@metamask-previews/utils@npm:12.1.0-preview-d902f6aca"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@metamask/byte-utils": "npm:^0.1.0"
@@ -10665,7 +10665,7 @@ __metadata:
     debug: "npm:^4.4.3"
     lodash: "npm:^4.18.1"
     semver: "npm:^7.8.6"
-  checksum: 10/2dc05acd0402093ca82446df01dbe87fc1cc2bb7cf039490155e143ce7285d59c91f1898f032fc622f6416b8a0e6aa54b30f70d764ae4c96b2b9c7d4cddd95a4
+  checksum: 10/b17b362320c86908fb82facec4d9a1feae77c8b3127dd415f5df37dacf0019b8df9d362d60a6c332d608b6b6a37cc98e7cf52c5851c2ca186d20e79c1c17d77b
   languageName: node
   linkType: hard
 
