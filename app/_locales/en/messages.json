@@ -1927,6 +1927,9 @@
   "balanceOutdated": {
     "message": "Balance may be outdated"
   },
+  "balanceUnavailable": {
+    "message": "Balance unavailable"
+  },
   "baseFee": {
     "message": "Base fee"
   },
@@ -2109,10 +2112,6 @@
   "blockExplorerAssetAction": {
     "message": "Asset",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "Swap",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "Block explorer URL"
@@ -3906,10 +3905,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Unlock faster transactions, lower network fees, and added security on supported networks."
-  },
-  "enableToken": {
-    "message": "enable $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Enabled"
@@ -6287,10 +6282,10 @@
     "message": "How much can I earn with a MetaMask Money account?"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "You! MetaMask is a self-custodial wallet, meaning only the account holder's Private Keys control it. MetaMask can't access, freeze, or move your funds. This is what distinguishes us from traditional bank accounts and custodial crypto platforms—there's no third party holding your funds."
+    "message": "You do. MetaMask is self-custodial, so MetaMask can't access, freeze, or move your funds. That's what sets us apart from banks and custodial crypto platforms. No third party holds your funds. MetaMask Money is tied to your primary Secret Recovery Phrase, so back it up and keep it somewhere safe. Importing an account with a Private Key won't restore MetaMask Money. If you lose your primary Secret Recovery Phrase, you lose access to your MetaMask Money funds."
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "Who controls my MetaMask Money account?"
+    "message": "Who controls my funds in MetaMask Money?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Most places! We currently aren't available in the UK and countries on the USA sanctions list."
@@ -6322,6 +6317,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "What is a MetaMask Money account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money is tied to your primary Secret Recovery Phrase. That's the first one in your wallet: the one you created when you set up MetaMask, or the first one you imported. Adding funds from an account on a different Secret Recovery Phrase doesn't change this. Back up your primary Secret Recovery Phrase and keep it somewhere safe. If you lose it, you lose access to your MetaMask Money funds.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "Which Secret Recovery Phrase is MetaMask Money tied to?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money only shows funds for your primary Secret Recovery Phrase. If you restored your wallet with a different one first, you'll see a different MetaMask Money. To get your balance back, reinstall MetaMask and import your primary Secret Recovery Phrase first. Importing an account with a Private Key won't restore MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "I reinstalled MetaMask and my MetaMask Money balance is gone. What happened?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Yes, but like all DeFi products, it carries risk. It's a self-custodial wallet, meaning you have full control over your account with your Private Keys.\n\nRisks include smart-contract failures, protocol exploits, liquidity shortages, third-party failures, and legal or regulatory restrictions. The Money account isn't insured by the FDIC or any government agency. There is a risk of loss."
@@ -12141,45 +12152,14 @@
   "swapDirectContract": {
     "message": "Direct contract"
   },
-  "swapEditLimit": {
-    "message": "Edit limit"
-  },
-  "swapEnableDescription": {
-    "message": "This is required and gives MetaMask permission to swap your $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "This will $1 for swapping",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Error fetching quotes"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask doesn't make money from network fees. These fees are estimates and can change based on how busy the network is and how complex a transaction is. Learn more $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "here",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Paid by MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "This network fee is paid by MetaMask, so you can transact without $1 in your account."
-  },
-  "swapIncludesMMFee": {
-    "message": "Includes a $1% MetaMask fee.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "The fee of $1% is automatically factored into this quote. You pay it in exchange for a license to use MetaMask's liquidity provider information aggregation software.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 quotes.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "No quotes available"
@@ -12287,9 +12267,6 @@
   },
   "terms": {
     "message": "Terms of Use"
-  },
-  "termsOfService": {
-    "message": "Terms of service"
   },
   "termsOfUseAgree": {
     "message": "Agree"
@@ -12439,9 +12416,6 @@
   },
   "transactionDataFunction": {
     "message": "Function"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Estimated network fee"
   },
   "transactionError": {
     "message": "Transaction error. Exception thrown in contract code."
@@ -12802,10 +12776,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "View on block explorer"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "View $1 at $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "View $1 on Etherscan",

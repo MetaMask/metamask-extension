@@ -346,6 +346,7 @@
     "previousMigrationVersion": 0,
     "proLayoutPreferences": "object",
     "productTour": "accountIcon",
+    "profileMetricsSyncStatus": "string",
     "proofBackfillEnqueued": "boolean",
     "providerAutoSelected": "boolean",
     "providers": "object",

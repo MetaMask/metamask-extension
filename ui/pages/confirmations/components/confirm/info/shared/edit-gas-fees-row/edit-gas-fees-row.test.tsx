@@ -17,10 +17,12 @@ import { enLocale as messages } from '../../../../../../../../test/lib/i18n-help
 import * as DappSwapContext from '../../../../../context/dapp-swap';
 import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFailed';
 import { useIsGaslessSupported } from '../../../../../hooks/gas/useIsGaslessSupported';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { EditGasFeesRow } from './edit-gas-fees-row';
 
 jest.mock('../../../../../hooks/gas/useEstimationFailed');
 jest.mock('../../../../../hooks/gas/useIsGaslessSupported');
+jest.mock('../../../../../hooks/send/useIsMaxTokenFeePending');
 jest.mock('../../../../../../../hooks/usePolling', () => jest.fn());
 
 jest.mock('../../../../simulation-details/useBalanceChanges', () => ({
@@ -38,6 +40,7 @@ jest.mock(
 
 const mockUseEstimationFailed = jest.mocked(useEstimationFailed);
 const mockUseIsGaslessSupported = jest.mocked(useIsGaslessSupported);
+const mockUseIsMaxTokenFeePending = jest.mocked(useIsMaxTokenFeePending);
 
 function render({
   chainId = CHAIN_IDS.GOERLI,
@@ -53,6 +56,7 @@ function render({
   isSponsorshipOptedOut = false,
   showFiatInTestnets = false,
   transactionType,
+  useCurrencyRateCheck = true,
 }: {
   addedProtectionFeeFiat?: string;
   showAddedProtectionFee?: boolean;
@@ -67,6 +71,7 @@ function render({
   isSponsorshipOptedOut?: boolean;
   showFiatInTestnets?: boolean;
   transactionType?: TransactionType;
+  useCurrencyRateCheck?: boolean;
 } = {}) {
   mockUseEstimationFailed.mockReturnValue(estimationFailed);
   mockUseIsGaslessSupported.mockReturnValue({
@@ -95,6 +100,7 @@ function render({
         showFiatInTestnets,
         gasSponsorshipOptOutByChainId: { [chainId]: isSponsorshipOptedOut },
       },
+      useCurrencyRateCheck,
     },
   });
 
@@ -113,6 +119,10 @@ function render({
 }
 
 describe('<EditGasFeesRow />', () => {
+  beforeEach(() => {
+    mockUseIsMaxTokenFeePending.mockReturnValue(false);
+  });
+
   it('does not render added protection network fee when fiat is hidden on testnets', () => {
     const { container, queryByTestId } = render({
       chainId: CHAIN_IDS.SEPOLIA,
@@ -122,6 +132,16 @@ describe('<EditGasFeesRow />', () => {
 
     expect(queryByTestId('added-protection-network-fee')).toBeNull();
     expect(container).toMatchSnapshot();
+  });
+
+  it('does not render added protection network fee when currency-rate checks are disabled', () => {
+    const { queryByTestId } = render({
+      chainId: CHAIN_IDS.MAINNET,
+      showAddedProtectionFee: true,
+      useCurrencyRateCheck: false,
+    });
+
+    expect(queryByTestId('added-protection-network-fee')).toBeNull();
   });
 
   it('renders metamask fee and falls back to transaction fiat fee when selected gas fee token fiat is empty', () => {
@@ -152,11 +172,11 @@ describe('<EditGasFeesRow />', () => {
 
   it('renders edit gas fee button', () => {
     const { getByTestId, getByText } = render({
+      chainId: CHAIN_IDS.MAINNET,
       gasFeeTokens: undefined,
       selectedGasFeeToken: undefined,
       fiatFee: '$12.34',
       showAddedProtectionFee: true,
-      showFiatInTestnets: true,
     });
 
     expect(getByTestId('edit-gas-fee-icon')).toBeInTheDocument();
@@ -321,5 +341,14 @@ describe('<EditGasFeesRow />', () => {
     });
 
     expect(queryByTestId('paid-by-meta-mask')).toBeNull();
+  });
+
+  it('renders a skeleton instead of the fee while a max token amount is being adjusted', () => {
+    mockUseIsMaxTokenFeePending.mockReturnValue(true);
+
+    const { queryByTestId, queryByText } = render({ fiatFee: '$12.34' });
+
+    expect(queryByTestId('edit-gas-fee-icon')).toBeNull();
+    expect(queryByText('$12.34')).toBeNull();
   });
 });

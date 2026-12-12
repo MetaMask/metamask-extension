@@ -12,6 +12,11 @@ import {
 import { genUnapprovedContractInteractionConfirmation } from '../../../../test/data/confirmations/contract-interaction';
 import { useHasInsufficientBalance } from './useHasInsufficientBalance';
 
+jest.mock('../../../store/background-connection', () => ({
+  ...jest.requireActual('../../../store/background-connection'),
+  submitRequestToBackground: jest.fn(),
+}));
+
 const TRANSACTION_ID_MOCK = '123-456';
 const ACCOUNT_ADDRESS = '0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc';
 const TRANSACTION_MOCK = {
@@ -102,6 +107,29 @@ describe('useHasInsufficientBalance', () => {
     const result = runHook({ balance: 0 });
     expect(result.hasInsufficientBalance).toBe(true);
     expect(result.isNativeBalanceKnown).toBe(true);
+  });
+
+  it('uses original value when enforced simulations wraps the transaction', () => {
+    const transaction = {
+      ...TRANSACTION_MOCK,
+      containerTypes: ['enforcedSimulations'],
+      txParams: {
+        ...TRANSACTION_MOCK.txParams,
+        value: '0x0',
+      },
+      txParamsOriginal: {
+        ...TRANSACTION_MOCK.txParams,
+        value: '0x1f438daa06000',
+      },
+    } as TransactionMeta;
+
+    const result = runHook({
+      balance: 500000000000000,
+      currentConfirmation: transaction,
+      transaction,
+    });
+
+    expect(result.hasInsufficientBalance).toBe(true);
   });
 
   it('uses submitted gas limit instead of simulation gas for balance check', () => {

@@ -1,6 +1,7 @@
 import { Mockttp } from 'mockttp';
 import { DEFAULT_BTC_CONVERSION_RATE } from '../../../constants';
 import {
+  priceSupportedNetworks,
   priceV1Btc,
   priceV1ExchangeRates,
   priceV3Spot,
@@ -260,7 +261,7 @@ export const mockSupportedVsCurrencies = (mockServer: Mockttp) =>
 
 // Mock for price API supported networks (/v2/supportedNetworks)
 export const mockPriceApiSupportedNetworks = (mockServer: Mockttp) =>
-  mockServer.forGet(`${PRICE_API_URL}/v2/supportedNetworks`).thenJson(200, {
+  priceSupportedNetworks.mock(mockServer, {
     fullSupport: [
       'eip155:1',
       'eip155:10',

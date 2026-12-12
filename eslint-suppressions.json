@@ -772,11 +772,6 @@
       "count": 1
     }
   },
-  "ui/components/app/perps/hooks/usePerpsWithdrawNavigation.ts": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 1
-    }
-  },
   "ui/components/app/perps/order-book/order-book-skeleton.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -3394,11 +3389,6 @@
   "ui/pages/confirmations/confirmation/confirmation.js": {
     "tailwindcss/no-custom-classname": {
       "count": 2
-    }
-  },
-  "ui/pages/confirmations/external/add-ethereum-chain/add-ethereum-chain.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
     }
   },
   "ui/pages/confirmations/hooks/alerts/transactions/useContractCode.ts": {

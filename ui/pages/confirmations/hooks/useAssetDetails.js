@@ -1,15 +1,13 @@
 import { isEqual } from 'lodash';
 import { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { getTokensByChainId } from '../../../ducks/metamask/metamask';
 import { getAssetDetails } from '../../../helpers/utils/token-util';
+import { selectKnownErc20Details } from '../utils/known-token-details';
 import {
   hideLoadingIndication,
   showLoadingIndication,
 } from '../../../store/actions';
-import { isEqualCaseInsensitive } from '../../../../shared/lib/string-utils';
 import { usePrevious } from '../../../hooks/usePrevious';
-import { useTokenTracker } from '../../../hooks/useTokenTracker';
 import { selectNftsByChainId } from '../../../selectors';
 import { useDispatch } from '../../../store/hooks';
 
@@ -24,25 +22,19 @@ export function useAssetDetails(
 
   // state selectors
   const nfts = useSelector((state) => selectNftsByChainId(state, chainId));
-  const tokens = useSelector(
-    (state) => getTokensByChainId(state, chainId),
+  const knownTokenDetails = useSelector(
+    (state) =>
+      selectKnownErc20Details(state, tokenAddress, userAddress, chainId),
     isEqual,
-  );
-  const currentToken = tokens.find((token) =>
-    isEqualCaseInsensitive(token.address, tokenAddress),
   );
 
   // in-hook state
   const [currentAsset, setCurrentAsset] = useState(null);
-  const { tokensWithBalances } = useTokenTracker({
-    tokens: currentToken ? [currentToken] : [],
-  });
 
   // previous state checkers
   const prevTokenAddress = usePrevious(tokenAddress);
   const prevUserAddress = usePrevious(userAddress);
   const prevTransactionData = usePrevious(transactionData);
-  const prevTokenBalance = usePrevious(tokensWithBalances);
 
   useEffect(() => {
     isMounted.current = true;
@@ -65,6 +57,7 @@ export function useAssetDetails(
           transactionData,
           nfts,
           chainId,
+          knownTokenDetails,
         );
         if (isMounted.current) {
           setCurrentAsset(assetDetails);
@@ -80,8 +73,7 @@ export function useAssetDetails(
     if (
       tokenAddress !== prevTokenAddress ||
       userAddress !== prevUserAddress ||
-      transactionData !== prevTransactionData ||
-      (prevTokenBalance && prevTokenBalance !== tokensWithBalances)
+      transactionData !== prevTransactionData
     ) {
       getAndSetAssetDetails();
     }
@@ -95,8 +87,7 @@ export function useAssetDetails(
     userAddress,
     transactionData,
     nfts,
-    tokensWithBalances,
-    prevTokenBalance,
+    knownTokenDetails,
   ]);
 
   if (!tokenAddress && !userAddress && !transactionData) {

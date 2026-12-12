@@ -7,11 +7,13 @@ import { mockServerJsonRpc } from '../ppom/mocks/mock-server-json-rpc';
 import { SSE_RESPONSE_HEADER } from '../bridge/constants';
 import { TX_SENTINEL_URL } from '../../../../shared/constants/transaction';
 import {
+  accountsTransactions,
   bridgeGetTokensPopular,
   bridgeGetTokensSearch,
   txSentinelBatchStatus,
   txSentinelGetFees,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../mock-response-data/api-responses';
 
 const STX_UUID = '0d506aaa-5e38-4cab-ad09-2039cb7a0f33';
@@ -878,16 +880,7 @@ export async function mockSentinelNetworks(mockServer: MockttpServer) {
     smartTransactions: true,
   };
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: { '1': network },
-      };
-    });
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 
   await txSentinelNetwork
     .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
@@ -1149,8 +1142,8 @@ const MOCK_ACCOUNTS_API_SWAP_TX = {
 export async function mockAccountsApiSwapTransaction(
   mockServer: MockttpServer,
 ): Promise<void> {
-  await mockServer
-    .forGet('https://accounts.api.cx.metamask.io/v5/multiaccount/transactions')
+  await accountsTransactions
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
