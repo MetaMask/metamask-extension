@@ -154,20 +154,7 @@ export async function seedBitcoinActivityTransactions(
   driver: Driver,
   transactions: BitcoinActivityTransaction[],
 ): Promise<string> {
-  await driver.wait(async () => {
-    const accountIdentity = await driver.executeScript(
-      findBitcoinAccountIdentityInAppState,
-      DEFAULT_BTC_ADDRESS,
-      BTC_CHAIN_ID,
-    );
-    return accountIdentity !== undefined;
-  });
-
-  const { accountId, snapId } = (await driver.executeScript(
-    findBitcoinAccountIdentityInAppState,
-    DEFAULT_BTC_ADDRESS,
-    BTC_CHAIN_ID,
-  )) as BitcoinAccountIdentity;
+  const { accountId, snapId } = await getBitcoinAccountIdentity(driver);
 
   const result = (await driver.executeAsyncScript(
     callBackgroundMessenger,
@@ -217,25 +204,18 @@ export async function seedBitcoinActivityTransactions(
  * Use it after mining a block so the wallet picks up the new state without
  * waiting for the next cronjob tick.
  *
+ * The Snap's cronjob handler returns early without an error when the wallet is
+ * locked or the client is inactive, and it only synchronizes the selected
+ * accounts. Call this with the wallet unlocked and the Bitcoin account
+ * selected, otherwise it does nothing and the wallet falls back to the
+ * 30 second timer.
+ *
  * @param driver - The WebDriver instance.
  */
 export async function synchronizeBitcoinAccounts(
   driver: Driver,
 ): Promise<void> {
-  await driver.wait(async () => {
-    const accountIdentity = await driver.executeScript(
-      findBitcoinAccountIdentityInAppState,
-      DEFAULT_BTC_ADDRESS,
-      BTC_CHAIN_ID,
-    );
-    return accountIdentity !== undefined;
-  });
-
-  const { snapId } = (await driver.executeScript(
-    findBitcoinAccountIdentityInAppState,
-    DEFAULT_BTC_ADDRESS,
-    BTC_CHAIN_ID,
-  )) as BitcoinAccountIdentity;
+  const { snapId } = await getBitcoinAccountIdentity(driver);
 
   const result = (await driver.executeAsyncScript(
     callBackgroundMessenger,
@@ -253,6 +233,23 @@ export async function synchronizeBitcoinAccounts(
   if (result?.error) {
     throw new Error(`Failed to synchronize Bitcoin accounts: ${result.error}`);
   }
+}
+
+async function getBitcoinAccountIdentity(
+  driver: Driver,
+): Promise<BitcoinAccountIdentity> {
+  let accountIdentity: BitcoinAccountIdentity | undefined;
+
+  await driver.wait(async () => {
+    accountIdentity = (await driver.executeScript(
+      findBitcoinAccountIdentityInAppState,
+      DEFAULT_BTC_ADDRESS,
+      BTC_CHAIN_ID,
+    )) as BitcoinAccountIdentity | undefined;
+    return accountIdentity !== undefined;
+  });
+
+  return accountIdentity as BitcoinAccountIdentity;
 }
 
 async function findBitcoinAccountIdentityInAppState(
