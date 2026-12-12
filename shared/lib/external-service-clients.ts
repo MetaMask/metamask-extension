@@ -254,10 +254,6 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetchWithCache',
     'Chainlist lookup behind useSafeChainsListValidation only. JavaScript file, not converted.',
   ),
-  'ui/hooks/bridge/useTokensWithFiltering.ts': notYetMigrated(
-    'fetchWithCache',
-    'Bridge token search.',
-  ),
   'shared/lib/asset-utils.ts': notYetMigrated(
     'getFetchWithTimeout',
     'Token API v3 and static.cx.metamask.io metadata.',
