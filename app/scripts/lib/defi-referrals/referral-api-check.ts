@@ -1,12 +1,16 @@
 import { HYPERLIQUID_INFO_API_URL } from '../../../../shared/constants/defi-referrals';
+import type { BasicFunctionalityToken } from '../../../../shared/lib/basic-functionality-token';
 
 /**
  * Checks if an address already has a referral code set on Hyperliquid.
  *
+ * @param _token - Proof that Basic Functionality is on; Hyperliquid is a
+ * third-party host.
  * @param address - The address to check
  * @returns Whether the address already has a Hyperliquid referral code set
  */
 export async function checkHyperliquidHasReferralCode(
+  _token: BasicFunctionalityToken,
   address: string,
 ): Promise<boolean> {
   try {

@@ -1,8 +1,16 @@
 import { captureException } from '../../../shared/lib/sentry';
 import {
+  getBasicFunctionalityToken,
+  type BasicFunctionalityToken,
+} from '../../../shared/lib/basic-functionality-token';
+import {
   fetchCarouselSlidesFromContentful,
   UnknownLocaleError,
 } from './fetchCarouselSlidesFromContentful';
+
+const token = getBasicFunctionalityToken({
+  useExternalServices: true,
+}) as BasicFunctionalityToken;
 
 jest.mock('../../../shared/lib/sentry', () => ({
   captureException: jest.fn(),
@@ -72,14 +80,14 @@ describe('fetchCarouselSlidesFromContentful', () => {
   });
 
   it('passes locale param to Contentful API', async () => {
-    await fetchCarouselSlidesFromContentful('fr');
+    await fetchCarouselSlidesFromContentful(token, 'fr');
 
     const calledUrl = new URL(fetchSpy.mock.calls[0][0]);
     expect(calledUrl.searchParams.get('locale')).toBe('fr');
   });
 
   it('omits locale param when not provided', async () => {
-    await fetchCarouselSlidesFromContentful();
+    await fetchCarouselSlidesFromContentful(token);
 
     const calledUrl = new URL(fetchSpy.mock.calls[0][0]);
     expect(calledUrl.searchParams.has('locale')).toBe(false);
@@ -96,7 +104,7 @@ describe('fetchCarouselSlidesFromContentful', () => {
         json: async () => makeBannerResponse(),
       } as Response);
 
-    const result = await fetchCarouselSlidesFromContentful('fr-B');
+    const result = await fetchCarouselSlidesFromContentful(token, 'fr-B');
 
     expect(fetchSpy).toHaveBeenCalledTimes(2);
 
@@ -122,9 +130,9 @@ describe('fetchCarouselSlidesFromContentful', () => {
       json: async () => ({ message: 'Something went wrong' }),
     } as Response);
 
-    await expect(fetchCarouselSlidesFromContentful('en')).rejects.toThrow(
-      'Contentful error: Something went wrong',
-    );
+    await expect(
+      fetchCarouselSlidesFromContentful(token, 'en'),
+    ).rejects.toThrow('Contentful error: Something went wrong');
 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(mockCaptureException).not.toHaveBeenCalled();

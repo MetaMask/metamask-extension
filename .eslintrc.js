@@ -23,6 +23,65 @@ const typescriptCompatConfig = require('./.eslintrc.typescript-compat');
 const reactVersion = reactPackageJson.version;
 const gitignorePath = path.resolve(__dirname, '.gitignore');
 
+/**
+ * `no-restricted-syntax` replaces, not merges, its options when a later config
+ * entry sets it for the same file, so each list is a constant that entries
+ * compose.
+ */
+const typescriptRestrictedSyntax = [
+  {
+    selector: 'WithStatement',
+    message: 'With statements are not allowed',
+  },
+  {
+    selector: 'SequenceExpression',
+    message: 'Sequence expressions are not allowed',
+  },
+];
+
+const confirmationsRestrictedSyntax = [
+  {
+    selector: `ImportSpecifier[imported.name=/${[
+      'getConversionRate',
+      'getCurrentChainId',
+      'getNativeCurrency',
+      'getNetworkIdentifier',
+      'getNftContracts',
+      'getNfts',
+      'getProviderConfig',
+      'getRpcPrefsForCurrentProvider',
+      'getUSDConversionRate',
+      'isCurrentProviderCustom',
+    ]
+      .map((method) => `(${method})`)
+      .join('|')}/]`,
+    message: 'Avoid using global network selectors in confirmations',
+  },
+];
+
+// Matches `x as BasicFunctionalityToken`, `<BasicFunctionalityToken>x` and
+// `x as unknown as BasicFunctionalityToken` (the outer node is the one cast to
+// the token), and the same casts to `GatedOnBasicFunctionality`. Exempt files are listed in the entries that follow the
+// TypeScript and confirmations entries.
+const basicFunctionalityTokenCastRestriction = {
+  selector:
+    ':matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name=/^(BasicFunctionalityToken|GatedOnBasicFunctionality)$/]',
+  message:
+    'Read a BasicFunctionalityToken with createBasicFunctionalityTokenReader (background) or getBasicFunctionalityTokenSelector (UI), and get a gated callback from gateOnBasicFunctionality; a cast skips the Basic Functionality check.',
+};
+
+// Only the background reader, the UI selector, `shared/lib/basic-functionality-token*`,
+// tests and proofs may mint a token. `no-restricted-imports` replaces, not
+// merges, its options when a later entry sets it, so add to this list.
+const basicFunctionalityTokenImportRestrictions = [
+  {
+    group: ['**/basic-functionality-token', '**/basic-functionality-token.*'],
+    importNames: ['getBasicFunctionalityToken'],
+    message:
+      'Read the token with createBasicFunctionalityTokenReader (background) or getBasicFunctionalityTokenSelector (UI); minting one elsewhere skips the Basic Functionality check.',
+  },
+];
+
 module.exports = defineConfig([
   includeIgnoreFile(gitignorePath),
   globalIgnores([
@@ -306,14 +365,8 @@ module.exports = defineConfig([
       'import-x/no-named-as-default': 'off',
       'no-restricted-syntax': [
         'error',
-        {
-          selector: 'WithStatement',
-          message: 'With statements are not allowed',
-        },
-        {
-          selector: 'SequenceExpression',
-          message: 'Sequence expressions are not allowed',
-        },
+        ...typescriptRestrictedSyntax,
+        basicFunctionalityTokenCastRestriction,
         // {
         //   selector: "BinaryExpression[operator='in']",
         //   message: 'The "in" operator is not allowed',
@@ -770,24 +823,47 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: `ImportSpecifier[imported.name=/${[
-            'getConversionRate',
-            'getCurrentChainId',
-            'getNativeCurrency',
-            'getNetworkIdentifier',
-            'getNftContracts',
-            'getNfts',
-            'getProviderConfig',
-            'getRpcPrefsForCurrentProvider',
-            'getUSDConversionRate',
-            'isCurrentProviderCustom',
-          ]
-            .map((method) => `(${method})`)
-            .join('|')}/]`,
-          message: 'Avoid using global network selectors in confirmations',
-        },
+        ...confirmationsRestrictedSyntax,
+        basicFunctionalityTokenCastRestriction,
       ],
+    },
+  },
+  /**
+   * A BasicFunctionalityToken is minted in one file; tests build fakes by
+   * casting. These entries restore each list without the cast restriction, and
+   * must stay after the TypeScript and confirmations entries.
+   */
+  {
+    files: ['shared/lib/basic-functionality-token.ts', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...typescriptRestrictedSyntax],
+    },
+  },
+  {
+    files: ['ui/pages/confirmations/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...confirmationsRestrictedSyntax],
+    },
+  },
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: basicFunctionalityTokenImportRestrictions },
+      ],
+    },
+  },
+  {
+    files: [
+      'app/scripts/lib/basic-functionality-token.ts',
+      'ui/selectors/basic-functionality-token.ts',
+      'shared/lib/basic-functionality-token*.ts',
+      '**/*.test.{ts,tsx}',
+      '**/*.proof.ts',
+    ],
+    rules: {
+      'no-restricted-imports': 'off',
     },
   },
   /**
