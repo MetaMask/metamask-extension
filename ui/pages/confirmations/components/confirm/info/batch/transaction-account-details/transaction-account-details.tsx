@@ -1,8 +1,4 @@
 import React, { useCallback, useState } from 'react';
-import {
-  LEAN_SPHINCS_KEYRING_TYPE,
-  ML_DSA_44_KEYRING_TYPE,
-} from '@metamask/keyring-controller';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import {
   Box,
@@ -33,6 +29,7 @@ import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
 import { setPQ7702KeyRegistration } from '../../../../../../../store/actions';
 import { PQAlgorithmToggle } from '../../../../../../../components/app/pq-algorithm-toggle';
+import { usePQAlgorithmSupport } from '../../../../../../../hooks/usePQAlgorithmSupport';
 import {
   useIsDowngradeTransaction,
   useIsUpgradeTransaction,
@@ -48,6 +45,9 @@ export function TransactionAccountDetails() {
   const { isPQDisableECDSA, isPQKeyRegistration, isPQUpgrade, pqKeyringType } =
     usePQUpgradeTransaction();
   const { chainId, nestedTransactions, txParams, id } = currentConfirmation;
+  const { supported: supportedPQKeyringTypes } = usePQAlgorithmSupport(
+    isPQUpgrade ? chainId : undefined,
+  );
   const { from } = txParams;
   const isBatch = isBatchTransaction(nestedTransactions);
 
@@ -90,7 +90,8 @@ export function TransactionAccountDetails() {
         <PostQuantumRows
           isDisableECDSA={isPQDisableECDSA}
           isEnabled={isPQKeyRegistration}
-          keyringType={pqKeyringType ?? ML_DSA_44_KEYRING_TYPE}
+          keyringType={pqKeyringType ?? supportedPQKeyringTypes?.[0]}
+          supportedKeyringTypes={supportedPQKeyringTypes}
           transactionId={id}
         />
       )}
@@ -113,11 +114,13 @@ function PostQuantumRows({
   isDisableECDSA,
   isEnabled,
   keyringType,
+  supportedKeyringTypes,
   transactionId,
 }: Readonly<{
   isDisableECDSA: boolean;
   isEnabled: boolean;
-  keyringType: string;
+  keyringType?: string;
+  supportedKeyringTypes?: string[];
   transactionId: string;
 }>) {
   const t = useI18nContext();
@@ -153,7 +156,8 @@ function PostQuantumRows({
         <>
           <PostQuantumAlgorithmToggle
             isDisableECDSA={isDisableECDSA}
-            keyringType={keyringType}
+            keyringType={keyringType ?? ''}
+            supportedKeyringTypes={supportedKeyringTypes}
             transactionId={transactionId}
           />
           <OptionRow
@@ -173,10 +177,12 @@ function PostQuantumRows({
 function PostQuantumAlgorithmToggle({
   isDisableECDSA,
   keyringType,
+  supportedKeyringTypes,
   transactionId,
 }: Readonly<{
   isDisableECDSA: boolean;
   keyringType: string;
+  supportedKeyringTypes?: string[];
   transactionId: string;
 }>) {
   const t = useI18nContext();
@@ -228,6 +234,7 @@ function PostQuantumAlgorithmToggle({
         keyringType={keyringType}
         onSelect={handleSelect}
         pendingKeyringType={pendingKeyringType}
+        supportedKeyringTypes={supportedKeyringTypes}
       />
     </Box>
   );

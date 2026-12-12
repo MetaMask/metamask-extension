@@ -42,26 +42,37 @@ const PQ_ALGORITHM_DESCRIPTIONS: Record<string, string> = {
 /**
  * EXPERIMENTAL. Pill toggle choosing the post-quantum signature algorithm, as
  * the type of the keyring holding the key, with a description of the selected
- * algorithm.
+ * algorithm. Algorithms not supported on the network are disabled.
  *
  * @param props - Component props.
  * @param props.keyringType - Type of the selected keyring.
  * @param props.onSelect - Called with the type of the keyring selected.
  * @param props.pendingKeyringType - Type of a keyring being applied, shown as
  * selected and loading while the toggle is disabled.
+ * @param props.supportedKeyringTypes - Types of the keyrings whose algorithms
+ * are supported on the network, all if undefined.
  * @returns The toggle.
  */
 export function PQAlgorithmToggle({
   keyringType,
   onSelect,
   pendingKeyringType,
+  supportedKeyringTypes,
 }: Readonly<{
   keyringType: string;
   onSelect: (keyringType: string) => void;
   pendingKeyringType?: string | null;
+  supportedKeyringTypes?: string[];
 }>) {
   const t = useI18nContext();
   const selectedKeyringType = pendingKeyringType ?? keyringType;
+
+  const isSupported = (optionKeyringType: string) =>
+    !supportedKeyringTypes || supportedKeyringTypes.includes(optionKeyringType);
+
+  const unsupportedLabels = PQ_ALGORITHM_OPTIONS.filter(
+    (option) => !isSupported(option.keyringType),
+  ).map((option) => option.label);
 
   return (
     <Box flexDirection={BoxFlexDirection.Column} gap={2}>
@@ -73,8 +84,15 @@ export function PQAlgorithmToggle({
             size={ButtonBaseSize.Sm}
             data-testid={`pq-algorithm-${option.testId}`}
             isActive={selectedKeyringType === option.keyringType}
-            isDisabled={Boolean(pendingKeyringType)}
+            isDisabled={
+              Boolean(pendingKeyringType) || !isSupported(option.keyringType)
+            }
             isLoading={pendingKeyringType === option.keyringType}
+            title={
+              isSupported(option.keyringType)
+                ? undefined
+                : t('postQuantumAlgorithmNotSupported')
+            }
             onClick={(event: React.MouseEvent) => {
               event.stopPropagation();
 
@@ -87,6 +105,15 @@ export function PQAlgorithmToggle({
           </ButtonFilter>
         ))}
       </Box>
+      {unsupportedLabels.length > 0 && (
+        <Text
+          variant={TextVariant.BodySm}
+          color={TextColor.TextAlternative}
+          data-testid="pq-algorithm-not-supported"
+        >
+          {`${unsupportedLabels.join(', ')}: ${t('postQuantumAlgorithmNotSupported')}`}
+        </Text>
+      )}
       <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
         {t(
           PQ_ALGORITHM_DESCRIPTIONS[selectedKeyringType] ??

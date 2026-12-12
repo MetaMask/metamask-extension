@@ -9196,6 +9196,9 @@
   "postQuantumAlgorithmMLDSA44Description": {
     "message": "Lattice-based (FIPS 204). 2.4 KB signatures."
   },
+  "postQuantumAlgorithmNotSupported": {
+    "message": "Not supported on this network"
+  },
   "postQuantumAlgorithmSLHDSADescription": {
     "message": "Hash-based (FIPS 205). 7.9 KB signatures."
   },

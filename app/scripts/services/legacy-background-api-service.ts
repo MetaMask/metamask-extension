@@ -79,7 +79,6 @@ import {
   KeyringControllerSubmitPasswordAction,
   KeyringControllerVerifyPasswordAction,
   KeyringControllerWithKeyringAction,
-  ML_DSA_44_KEYRING_TYPE,
 } from '@metamask/keyring-controller';
 import {
   AccountsControllerClearStateAction,
@@ -112,10 +111,10 @@ import {
   getPQ7702ChangeSequence,
   getPQ7702DelegatorAddress,
   getPQ7702KeyRegistrationHash,
-  getPQ7702KeystoreAddress,
   getPQ7702RegisterKeyData,
   getPQ7702RegisterKeyKeyringType,
   getPQ7702RegisterKeyRecipient,
+  getPQ7702SupportedKeyringTypes,
   isPQ7702DisableECDSAData,
   isPQ7702RegisterKeyData,
   TransactionContainerType,
@@ -552,6 +551,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'getNextNonce',
   'getOpenMetamaskTabsIds',
   'getPhishingResult',
+  'getPQAlgorithmSupport',
   'getRequestAccountTabIds',
   'getSeedPhrase',
   'getSentinelNetworkFlags',
@@ -896,6 +896,9 @@ export class LegacyBackgroundApiService {
   readonly #offscreenPromise: Promise<void>;
 
   #passkeyAutoUnlockSuppressedResetTimeoutId: NodeJS.Timeout | null = null;
+
+  /** Keyring types of the post-quantum algorithms supported, by chain ID. */
+  readonly #pqAlgorithmSupportCache = new Map<Hex, string[]>();
 
   /**
    * Creates a new instance of the LegacyBackgroundApiService.
@@ -2083,13 +2086,17 @@ export class LegacyBackgroundApiService {
   /**
    * Create an experimental post-quantum (EIP-8141 frame) account and select it.
    *
-   * @param keyringType - Type of the post-quantum keyring, which determines
-   * the signature algorithm.
+   * @param requestedKeyringType - Type of the post-quantum keyring, which
+   * determines the signature algorithm. Defaults to the first supported on
+   * the current network.
    * @returns The new account address.
    */
-  async addPQAccount(
-    keyringType: string = ML_DSA_44_KEYRING_TYPE,
-  ): Promise<Hex> {
+  async addPQAccount(requestedKeyringType?: string): Promise<Hex> {
+    const keyringType = await this.#getSupportedPQKeyringType(
+      this.getGlobalChainId(),
+      requestedKeyringType,
+    );
+
     await this.#getOrCreatePQKeyring(keyringType);
 
     const [address] = (await this.#messenger.call(
@@ -2108,6 +2115,61 @@ export class LegacyBackgroundApiService {
     }
 
     return address;
+  }
+
+  /**
+   * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose
+   * algorithms are supported on a chain, as their EIP-8130 Keystore,
+   * PQ DeleGator and authenticator are deployed.
+   *
+   * @param chainId - Chain ID.
+   * @returns Supported keyring types.
+   */
+  async getPQAlgorithmSupport(chainId: Hex): Promise<string[]> {
+    const cached = this.#pqAlgorithmSupportCache.get(chainId);
+
+    if (cached) {
+      return cached;
+    }
+
+    const networkClientId = this.#messenger.call(
+      'NetworkController:findNetworkClientIdByChainId',
+      chainId,
+    );
+
+    const supported = await getPQ7702SupportedKeyringTypes({
+      chainId,
+      getCode: async (address) => await this.getCode(address, networkClientId),
+    });
+
+    // Not caching unsupported chains, in case the RPC request was flaky.
+    if (supported.length) {
+      this.#pqAlgorithmSupportCache.set(chainId, supported);
+    }
+
+    return supported;
+  }
+
+  /**
+   * Get a post-quantum keyring type supported on a chain.
+   *
+   * @param chainId - Chain ID.
+   * @param keyringType - Requested keyring type, if any.
+   * @returns The requested keyring type, or the first supported one.
+   * @throws If the keyring type is not supported on the chain.
+   */
+  async #getSupportedPQKeyringType(
+    chainId: Hex,
+    keyringType?: string,
+  ): Promise<string> {
+    const supported = await this.getPQAlgorithmSupport(chainId);
+    const supportedKeyringType = keyringType ?? supported[0];
+
+    if (!supportedKeyringType || !supported.includes(supportedKeyringType)) {
+      throw new Error('PQ algorithm not supported on this network');
+    }
+
+    return supportedKeyringType;
   }
 
   /**
@@ -2144,8 +2206,7 @@ export class LegacyBackgroundApiService {
     if (
       !keyringType ||
       !authorizationAddress ||
-      (to !== txParams.from.toLowerCase() &&
-        to !== getPQ7702KeystoreAddress(chainId)?.toLowerCase()) ||
+      to !== txParams.from.toLowerCase() ||
       getPQ7702DelegatorAddress(chainId)?.toLowerCase() !== authorizationAddress
     ) {
       return;
@@ -3009,10 +3070,11 @@ export class LegacyBackgroundApiService {
   /**
    * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
    * DeleGator also registers a post-quantum key for the account, derived from
-   * the SRP, as an actor in the EIP-8130 Keystore, so that later transactions
-   * are sent as post-quantum frame transactions. The account signs the
-   * Keystore changes with ECDSA. The account is linked to the keyring once
-   * confirmed.
+   * the SRP, as an EIP-8130 Keystore actor in the account's own storage, so
+   * that later transactions are sent as post-quantum frame transactions. The
+   * account signs the Keystore changes with ECDSA, and applies them by
+   * calling the DeleGator on itself. The account is linked to the keyring
+   * once confirmed.
    *
    * @param transactionId - The ID of the upgrade transaction.
    * @param enabled - Whether to register the post-quantum key.
@@ -3020,14 +3082,15 @@ export class LegacyBackgroundApiService {
    * ECDSA authority, by revoking its ECDSA Keystore actor and calling the
    * DeleGator's `registerAndDisableECDSA` on the account, which runs EIP-7851
    * SETSELFDELEGATE. Ignored unless the key is registered.
-   * @param keyringType - Type of the post-quantum keyring, which determines
-   * the signature algorithm.
+   * @param requestedKeyringType - Type of the post-quantum keyring, which
+   * determines the signature algorithm. Defaults to the first supported on
+   * the transaction's chain.
    */
   async setPQ7702KeyRegistration(
     transactionId: string,
     enabled: boolean,
     disableECDSA = false,
-    keyringType: string = ML_DSA_44_KEYRING_TYPE,
+    requestedKeyringType?: string,
   ): Promise<void> {
     const { transactions } = this.#messenger.call(
       'TransactionController:getState',
@@ -3040,6 +3103,11 @@ export class LegacyBackgroundApiService {
     }
 
     const { chainId, txParams } = transactionMeta;
+
+    const keyringType = enabled
+      ? await this.#getSupportedPQKeyringType(chainId, requestedKeyringType)
+      : undefined;
+
     const isEnabled = isPQ7702RegisterKeyData(txParams.data);
     const isECDSADisabled = isPQ7702DisableECDSAData(txParams.data);
     const shouldDisableECDSA = enabled && disableECDSA;
@@ -3056,7 +3124,7 @@ export class LegacyBackgroundApiService {
     let data: Hex = '0x';
     let to = txParams.from as Hex;
 
-    if (enabled) {
+    if (keyringType) {
       await this.#getOrCreatePQKeyring(keyringType);
 
       const publicKey = await this.#messenger.call(
@@ -3073,12 +3141,12 @@ export class LegacyBackgroundApiService {
 
       const sequence = await getPQ7702ChangeSequence({
         account,
-        call: async (params) =>
-          (await provider.request({
-            method: 'eth_call',
-            params: [params, 'latest'],
-          })) as Hex,
         chainId,
+        getStorageAt: async (address, slot) =>
+          (await provider.request({
+            method: 'eth_getStorageAt',
+            params: [address, slot, 'latest'],
+          })) as Hex,
       });
 
       const registration = {
@@ -3103,7 +3171,6 @@ export class LegacyBackgroundApiService {
 
       const recipient = getPQ7702RegisterKeyRecipient({
         chainId,
-        disableECDSA: shouldDisableECDSA,
         from: account,
       });
 

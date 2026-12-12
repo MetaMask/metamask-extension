@@ -5,7 +5,6 @@
 import fs from 'node:fs';
 
 const EXPLORER = `http://127.0.0.1:${process.env.EXPLORER_PORT}`;
-const KEYSTORE = '0x813012Bd8D971928475235BBac6F0488c4A100AC';
 const RPC = `http://127.0.0.1:${process.env.RPC_PORT}`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -31,7 +30,8 @@ await test('Frame Scan', async (check) => {
   check(page.ok && (await page.text()).includes('Frame Scan'), `Explorer page loads at ${EXPLORER}`);
   const home = await get('/api/home');
   check(home.chainId === 1337, `Explorer follows the devnet (block ${home.latest})`);
-  check((await get(`/api/address/${KEYSTORE}`)).label === 'EIP-8130 Keystore', 'Explorer recognises the Keystore contract');
+  const [, keystore] = lines('contracts.txt').map((line) => line.split(' ')).find(([name]) => name === 'Keystore') ?? [];
+  check(Boolean(keystore) && (await get(`/api/address/${keystore}`)).label === 'EIP-8130 Keystore', 'Explorer recognises the Keystore contract');
   const [address, ether, hash] = lines('accounts.txt')[0].split(' ');
   const tx = await get(`/api/tx/${hash}`);
   check(

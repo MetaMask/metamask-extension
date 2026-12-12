@@ -1374,7 +1374,7 @@ export function importNewAccount(
 }
 
 export function addPQAccount(
-  keyringType: string,
+  keyringType?: string,
 ): ThunkAction<
   Promise<MetaMaskReduxState['metamask']>,
   MetaMaskReduxState,
@@ -7906,13 +7906,13 @@ export async function applyTransactionContainersExisting(
  * @param disableECDSA - Whether to also permanently disable the account's
  * ECDSA authority with EIP-7851 SETSELFDELEGATE.
  * @param keyringType - Type of the post-quantum keyring, which determines the
- * signature algorithm.
+ * signature algorithm. Defaults to the first supported on the chain.
  */
 export async function setPQ7702KeyRegistration(
   transactionId: string,
   enabled: boolean,
   disableECDSA: boolean,
-  keyringType: string,
+  keyringType?: string,
 ) {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:setPQ7702KeyRegistration',
@@ -7932,6 +7932,20 @@ export async function setECDSAForced(transactionId: string, enabled: boolean) {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:setECDSAForced',
     [transactionId, enabled],
+  );
+}
+
+/**
+ * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose algorithms
+ * are supported on a chain.
+ *
+ * @param chainId - Chain ID.
+ * @returns Supported keyring types.
+ */
+export async function getPQAlgorithmSupport(chainId: Hex): Promise<string[]> {
+  return await submitRequestToBackground<string[]>(
+    'LegacyBackgroundApiService:getPQAlgorithmSupport',
+    [chainId],
   );
 }
 

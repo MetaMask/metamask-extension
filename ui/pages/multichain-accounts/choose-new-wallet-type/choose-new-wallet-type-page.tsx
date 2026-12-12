@@ -58,8 +58,9 @@ import {
   // eslint-disable-next-line import-x/no-restricted-paths
 } from '../../../../app/scripts/lib/snap-keyring/account-watcher-snap';
 import { getSnapRoute } from '../../../helpers/utils/util';
-import { ML_DSA_44_KEYRING_TYPE } from '@metamask/keyring-controller';
 import { PQAlgorithmToggle } from '../../../components/app/pq-algorithm-toggle';
+import { getCurrentChainId } from '../../../../shared/lib/selectors/networks';
+import { usePQAlgorithmSupport } from '../../../hooks/usePQAlgorithmSupport';
 import { addPQAccount } from '../../../store/actions';
 import type { MetaMaskReduxDispatch } from '../../../store/store';
 import type { WalletTypeOption } from './choose-new-wallet-type-page.types';
@@ -194,9 +195,17 @@ export const ChooseNewWalletTypePage = () => {
     navigate(getSnapRoute(ACCOUNT_WATCHER_SNAP_ID));
   }, [trackEvent, createEventBuilder, navigate]);
 
-  const [pqKeyringType, setPQKeyringType] = useState<string>(
-    ML_DSA_44_KEYRING_TYPE,
-  );
+  const chainId = useSelector(getCurrentChainId);
+  const { supported: supportedPQKeyringTypes } = usePQAlgorithmSupport(chainId);
+  const [selectedPQKeyringType, setPQKeyringType] = useState<string>();
+
+  // The selected algorithm if supported on the network, else the first
+  // supported.
+  const pqKeyringType =
+    selectedPQKeyringType &&
+    supportedPQKeyringTypes?.includes(selectedPQKeyringType)
+      ? selectedPQKeyringType
+      : supportedPQKeyringTypes?.[0];
 
   const handleAddPQAccount = useCallback(async () => {
     await dispatch(addPQAccount(pqKeyringType));
@@ -234,8 +243,9 @@ export const ChooseNewWalletTypePage = () => {
         onClick: handleAddPQAccount,
         children: (
           <PQAlgorithmToggle
-            keyringType={pqKeyringType}
+            keyringType={pqKeyringType ?? ''}
             onSelect={setPQKeyringType}
+            supportedKeyringTypes={supportedPQKeyringTypes}
           />
         ),
       },
@@ -279,6 +289,7 @@ export const ChooseNewWalletTypePage = () => {
       handleConnectHardwareWallet,
       handleAddPQAccount,
       pqKeyringType,
+      supportedPQKeyringTypes,
       handleManageInstitutionalWallets,
       handleAddSnapAccount,
       handleAddWatchAccount,

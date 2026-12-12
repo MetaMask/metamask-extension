@@ -437,13 +437,27 @@ export type LegacyBackgroundApiServiceRemovePermissionsForAction = {
 /**
  * Create an experimental post-quantum (EIP-8141 frame) account and select it.
  *
- * @param keyringType - Type of the post-quantum keyring, which determines
- * the signature algorithm.
+ * @param requestedKeyringType - Type of the post-quantum keyring, which
+ * determines the signature algorithm. Defaults to the first supported on
+ * the current network.
  * @returns The new account address.
  */
 export type LegacyBackgroundApiServiceAddPQAccountAction = {
   type: `LegacyBackgroundApiService:addPQAccount`;
   handler: LegacyBackgroundApiService['addPQAccount'];
+};
+
+/**
+ * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose
+ * algorithms are supported on a chain, as their EIP-8130 Keystore,
+ * PQ DeleGator and authenticator are deployed.
+ *
+ * @param chainId - Chain ID.
+ * @returns Supported keyring types.
+ */
+export type LegacyBackgroundApiServiceGetPQAlgorithmSupportAction = {
+  type: `LegacyBackgroundApiService:getPQAlgorithmSupport`;
+  handler: LegacyBackgroundApiService['getPQAlgorithmSupport'];
 };
 
 export type LegacyBackgroundApiServiceImportAccountWithStrategyAction = {
@@ -646,17 +660,21 @@ export type LegacyBackgroundApiServiceSetECDSAForcedAction = {
 /**
  * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
  * DeleGator also registers a post-quantum key for the account, derived from
- * the SRP, so that later transactions are sent as post-quantum frame
- * transactions. The account is linked to the keyring once confirmed.
+ * the SRP, as an EIP-8130 Keystore actor in the account's own storage, so
+ * that later transactions are sent as post-quantum frame transactions. The
+ * account signs the Keystore changes with ECDSA, and applies them by
+ * calling the DeleGator on itself. The account is linked to the keyring
+ * once confirmed.
  *
  * @param transactionId - The ID of the upgrade transaction.
  * @param enabled - Whether to register the post-quantum key.
  * @param disableECDSA - Whether to also permanently disable the account's
- * ECDSA authority, by calling the DeleGator's `registerAndDisableECDSA` on
- * the account, which runs EIP-7851 SETSELFDELEGATE. Ignored unless the key is
- * registered.
- * @param keyringType - Type of the post-quantum keyring, which determines
- * the signature algorithm.
+ * ECDSA authority, by revoking its ECDSA Keystore actor and calling the
+ * DeleGator's `registerAndDisableECDSA` on the account, which runs EIP-7851
+ * SETSELFDELEGATE. Ignored unless the key is registered.
+ * @param requestedKeyringType - Type of the post-quantum keyring, which
+ * determines the signature algorithm. Defaults to the first supported on
+ * the transaction's chain.
  */
 export type LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction = {
   type: `LegacyBackgroundApiService:setPQ7702KeyRegistration`;
@@ -1276,6 +1294,7 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceRejectPermissionsRequestAction
   | LegacyBackgroundApiServiceRemovePermissionsForAction
   | LegacyBackgroundApiServiceAddPQAccountAction
+  | LegacyBackgroundApiServiceGetPQAlgorithmSupportAction
   | LegacyBackgroundApiServiceImportAccountWithStrategyAction
   | LegacyBackgroundApiServiceGetAccountsBySnapIdAction
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
