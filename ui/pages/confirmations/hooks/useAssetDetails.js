@@ -1,6 +1,8 @@
+import { isEqual } from 'lodash';
 import { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { getAssetDetails } from '../../../helpers/utils/token-util';
+import { selectKnownErc20Details } from '../utils/known-token-details';
 import {
   hideLoadingIndication,
   showLoadingIndication,
@@ -20,6 +22,11 @@ export function useAssetDetails(
 
   // state selectors
   const nfts = useSelector((state) => selectNftsByChainId(state, chainId));
+  const knownTokenDetails = useSelector(
+    (state) =>
+      selectKnownErc20Details(state, tokenAddress, userAddress, chainId),
+    isEqual,
+  );
 
   // in-hook state
   const [currentAsset, setCurrentAsset] = useState(null);
@@ -50,6 +57,7 @@ export function useAssetDetails(
           transactionData,
           nfts,
           chainId,
+          knownTokenDetails,
         );
         if (isMounted.current) {
           setCurrentAsset(assetDetails);
@@ -79,6 +87,7 @@ export function useAssetDetails(
     userAddress,
     transactionData,
     nfts,
+    knownTokenDetails,
   ]);
 
   if (!tokenAddress && !userAddress && !transactionData) {

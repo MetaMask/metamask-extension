@@ -260,6 +260,8 @@ export function getTokenFiatAmount(
  * @param {string} transactionData
  * @param {unknown[]} existingNfts
  * @param {string} chainId
+ * @param {{ decimals: string, symbol: string, balance: string }} [knownTokenDetails] - ERC-20 details already in
+ * state. When given, the on-chain details lookup is skipped.
  * @returns Token or NFT details
  */
 export async function getAssetDetails(
@@ -268,6 +270,7 @@ export async function getAssetDetails(
   transactionData,
   existingNfts,
   chainId,
+  knownTokenDetails,
 ) {
   const tokenData = parseStandardTokenTransactionData(transactionData);
   if (!tokenData) {
@@ -305,23 +308,27 @@ export async function getAssetDetails(
     }
   }
 
-  try {
-    tokenDetails = chainId
-      ? await getTokenStandardAndDetailsByChain(
-          tokenAddress,
-          currentUserAddress,
-          tokenId,
-          chainId,
-        )
-      : await getTokenStandardAndDetails(
-          tokenAddress,
-          currentUserAddress,
-          tokenId,
-        );
-  } catch (error) {
-    log.warn(error);
-    // if we can't determine any token standard or details return the data we can extract purely from the parsed transaction data
-    return { toAddress, tokenId };
+  if (knownTokenDetails) {
+    tokenDetails = { ...knownTokenDetails, standard: ERC20 };
+  } else {
+    try {
+      tokenDetails = chainId
+        ? await getTokenStandardAndDetailsByChain(
+            tokenAddress,
+            currentUserAddress,
+            tokenId,
+            chainId,
+          )
+        : await getTokenStandardAndDetails(
+            tokenAddress,
+            currentUserAddress,
+            tokenId,
+          );
+    } catch (error) {
+      log.warn(error);
+      // if we can't determine any token standard or details return the data we can extract purely from the parsed transaction data
+      return { toAddress, tokenId };
+    }
   }
   const tokenValue = getTokenValueParam(tokenData);
   const tokenDecimals = tokenDetails?.decimals;

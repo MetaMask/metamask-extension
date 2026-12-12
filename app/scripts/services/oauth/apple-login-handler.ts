@@ -68,10 +68,11 @@ export class AppleLoginHandler extends BaseLoginHandler {
   /**
    * Get the JWT Token from the Web3Auth Authentication Server.
    *
+   * @param code - The Authorization Code from the social login provider.
    * @returns The JWT Token from the Web3Auth Authentication Server.
    */
-  async getAuthIdToken(): Promise<AuthTokenResponse> {
-    const requestData = this.generateAuthTokenRequestData();
+  async getAuthIdToken(code?: string): Promise<AuthTokenResponse> {
+    const requestData = this.generateAuthTokenRequestData(code);
     const res = await this.requestVerifyAuthToken(requestData);
     return res;
   }
@@ -79,11 +80,15 @@ export class AppleLoginHandler extends BaseLoginHandler {
   /**
    * Generate the request body data to get the JWT Token from the Web3Auth Authentication Server.
    *
+   * @param code - The Authorization Code from the social login provider.
    * @returns The request data for the Web3Auth Authentication Server.
    */
-  generateAuthTokenRequestData(): string {
+  generateAuthTokenRequestData(code?: string): string {
     const { web3AuthNetwork } = this.options;
+
+    const codeOptional = code ? { code } : {};
     const requestData = {
+      ...codeOptional,
       // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
       // eslint-disable-next-line @typescript-eslint/naming-convention
       code_verifier: this.codeVerifier,

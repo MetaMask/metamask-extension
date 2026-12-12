@@ -1251,41 +1251,14 @@
   "addWallet": {
     "message": "지갑 추가"
   },
-  "add_device_error_connection": {
-    "message": "휴대전화와의 안전한 연결을 유지할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요."
-  },
-  "add_device_error_expired": {
-    "message": "동기화 세션이 만료되었습니다. 새 QR 코드를 생성하려면 다시 시작하세요."
-  },
-  "add_device_error_generic": {
-    "message": "휴대폰과 동기화하는 중 문제가 발생했습니다. 다시 시도하세요."
-  },
   "add_device_error_invalid_code": {
-    "message": "인증 코드가 정확하지 않습니다. 휴대전화를 동기화하려면 다시 시작하세요."
-  },
-  "add_device_error_rejected": {
-    "message": "휴대전화에서 동기화가 취소되었습니다. 동기화하려면 다시 시작하세요."
-  },
-  "add_device_error_sync_failed": {
-    "message": "계정을 휴대폰과 동기화할 수 없습니다. 다시 시도하세요."
-  },
-  "add_device_error_title": {
-    "message": "동기화를 완료할 수 없습니다"
-  },
-  "add_device_syncing_desc": {
-    "message": "선택한 계정을 휴대전화로 전송하고 있습니다."
+    "message": "코드가 잘못되었습니다. 다시 시도하세요."
   },
   "add_device_syncing_title": {
     "message": "계정 가져오기"
   },
   "add_device_try_again": {
-    "message": "다시 시도"
-  },
-  "add_wallets": {
-    "message": "동기화할 항목 선택"
-  },
-  "add_wallets_desc": {
-    "message": "휴대전화에 가져올 지갑과 계정을 선택하세요. 이후에 선택한 항목을 변경할 수 있습니다."
+    "message": "새 코드 받기"
   },
   "added": {
     "message": "추가함"
@@ -1867,6 +1840,9 @@
   "balanceOutdated": {
     "message": "최종 잔액이 아닐 수도 있습니다."
   },
+  "balanceUnavailable": {
+    "message": "잔액을 확인할 수 없음"
+  },
   "baseFee": {
     "message": "기본 요금"
   },
@@ -2049,10 +2025,6 @@
   "blockExplorerAssetAction": {
     "message": "자산",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "스왑",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "블록 탐색기 URL"
@@ -3088,6 +3060,10 @@
   "contractInteraction": {
     "message": "계약 인터렉션"
   },
+  "convert": {
+    "message": "전환",
+    "description": "Label for the source token row in deposit confirmations"
+  },
   "convertTokenToNFTDescription": {
     "message": "이 자산은 NFT입니다. Metamask는 이제 NFT의 본래 기능에 따라 완전히 지원합니다. 이를 토큰 목록에서 제거하고 NFT로 추가하시겠습니까?"
   },
@@ -3840,10 +3816,6 @@
   "enableSmartContractAccountDescription": {
     "message": "지원되는 네트워크에서 빠른 트랜잭션, 낮은 네트워크 수수료, 강화된 보안과 같은 혜택을 누려보세요."
   },
-  "enableToken": {
-    "message": "$1 활성화",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
   "enabled": {
     "message": "활성화됨"
   },
@@ -3925,23 +3897,14 @@
   "enter_verification_code": {
     "message": "인증 코드 입력"
   },
-  "enter_verification_code_desc": {
-    "message": "보안을 위해 기기의 MetaMask 앱에 표시된 코드를 입력하세요."
-  },
   "enter_verification_code_error": {
-    "message": "잘못된 코드입니다. 다시 시도하세요."
+    "message": "코드가 잘못되었습니다. 다시 시도하세요."
   },
-  "enter_verification_code_expired": {
-    "message": "인증 코드 만료됨"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "입력 가능 횟수를 초과했습니다. 새 QR 코드로 다시 시작하세요."
+  "enter_verification_code_try_again": {
+    "message": "다시 시도"
   },
   "enter_your_password": {
     "message": "비밀번호 입력"
-  },
-  "enter_your_password_desc": {
-    "message": "계정 보안을 위해 비밀번호를 입력하여 QR 코드를 확인하세요."
   },
   "enteredMalicious": {
     "message": "입력하신 주소"
@@ -4693,6 +4656,9 @@
   "honeypotTitle": {
     "message": "허니팟"
   },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid 잔액"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "원하는 토큰을 입금하세요. 해당 토큰을 스왑하여 Hyperliquid 계정으로 보내드립니다. MetaMask 수수료는 없습니다.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5283,6 +5249,94 @@
   "marketDetails": {
     "message": "시장 상세 정보"
   },
+  "marketInsightsCarouselPause": {
+    "message": "헤드라인 일시 정지",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "헤드라인 재개",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "이 요약은 제3자가 생성한 AI 콘텐츠이므로 정확하지 않거나 본인의 상황에 맞지 않을 수 있습니다. 거래, 투자, 법률 또는 세무 관련 결정에 사용하지 마시기 바랍니다. 과거 실적으로 미래 결과를 예측할 수는 없습니다.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "AI 생성 콘텐츠",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "추가 피드백",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "개선을 위한 의견을 남겨 주세요.",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1자 남음",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "귀하의 답변은 AI 요약 개선에 도움이 됩니다.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "이해하기 어려움",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "유해하거나 모욕적임",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "정확하지 않음",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "관련 없음",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "기타",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "제출",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "피드백",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "AI 생성",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "뉴스 출처",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1일 전",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1시간 전",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1분 전",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "지금",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "시장 인사이트",
+    "description": "Title of the AI market insights entry card on the asset page"
+  },
   "marketRate": {
     "message": "시장 환율"
   },
@@ -5466,7 +5520,7 @@
     "message": "장치 또는 비밀번호 매니저를 통해 확인하기"
   },
   "mfaIntroPasskeyDone": {
-    "message": "이 장치에 저장됨"
+    "message": "비밀번호 매니저에 저장됨"
   },
   "mfaIntroTitle": {
     "message": "2단계 인증 설정"
@@ -5557,6 +5611,9 @@
   "mfaPickerPasskey": {
     "message": "패스키로 인증"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "패스키를 사용할 수 없습니다. 다시 시도하거나 다른 방법을 사용하세요."
+  },
   "mfaPickerTitle": {
     "message": "2단계 인증으로 컨펌"
   },
@@ -5595,6 +5652,9 @@
   },
   "mfaSettingsNoticeSocialLogin": {
     "message": "이러한 방식은 Money Account 트랜잭션 및 지갑 복구에 대한 보안을 강화합니다."
+  },
+  "mfaSettingsOn": {
+    "message": "켜기"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "다른 보안 수단은 MetaMask 모바일 앱에서만 사용할 수 있습니다. 모바일 앱에서 이메일 주소를 제거하세요."
@@ -5711,9 +5771,15 @@
     "message": "$1 전환",
     "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
   },
+  "moneyAccountDepositEstTime": {
+    "message": "예상 시간"
+  },
   "moneyAccountDepositHeader": {
     "message": "MetaMask Money에 추가",
     "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "예치 기간 없음"
   },
   "moneyAccountProjectedBalance": {
     "message": "1년 후 예상 잔액:"
@@ -5929,9 +5995,6 @@
   "moneyExploreBenefits": {
     "message": "혜택 살펴보기"
   },
-  "moneyFtueBenefitConvertDescription": {
-    "message": "입금한 자금은 수수료 없이 MetaMask USD로 1:1 전환됩니다."
-  },
   "moneyFtueBenefitConvertTitle": {
     "message": "MetaMask USD로 1:1 전환"
   },
@@ -5940,9 +6003,6 @@
   },
   "moneyFtueBenefitEarnTitle": {
     "message": "자동으로 수익 얻기"
-  },
-  "moneyFtueBenefitSpendDescription": {
-    "message": "모든 지갑이나 은행으로 송금하거나, MetaMask Card로 결제하고 최대 3% 캐시백을 받으세요."
   },
   "moneyFtueBenefitSpendTitle": {
     "message": "어디서나 송금 및 결제"
@@ -5953,11 +6013,8 @@
   "moneyFtueBenefitTradeTitle": {
     "message": "동일한 잔고로 바로 거래"
   },
-  "moneyFtueBenefitWithdrawDescription": {
-    "message": "락업이나 사전 신청 기간, 위약금이 없습니다. 자금을 언제든 자유롭게 출금할 수 있습니다."
-  },
   "moneyFtueBenefitWithdrawTitle": {
-    "message": "언제든지 출금 가능"
+    "message": "예치 기간 없음"
   },
   "moneyFtueDescription": {
     "message": "MetaMask Money는 거래, 송금, 결제 기능이 기본 내장되어 있으며 최대 $1 APY의 수익을 제공하는 스테이블코인 계정입니다.",
@@ -6020,10 +6077,10 @@
     "message": "MetaMask Money Account로 얼마나 수익을 얻을 수 있나요?"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "사용자 본인입니다! MetaMask는 셀프 커스터디 지갑이므로, 계정 소유자의 개인 키만이 계정을 제어할 수 있습니다. MetaMask는 머니 계정 잔액에 액세스하거나 이를 동결 또는 이동할 수 없습니다. 이 점이 바로 기존 은행 계좌 및 커스터디형 암호화폐 플랫폼과 MetaMask를 구분하는 차이점입니다. 사용자의 자금을 보관하는 제삼자는 없습니다."
+    "message": "회원님이 직접 관리합니다. MetaMask는 자가 보관형 지갑이므로 MetaMask 측에서 회원님의 자금에 접근하거나 동결하거나 다른 곳으로 옮길 수 없습니다. 이것이 은행이나 수탁형 암호화폐 플랫폼과의 차이점입니다. 제3자가 회원님 대신 자금을 보관하지 않습니다. MetaMask Money는 회원님의 기본 비밀복구구문과 연결되므로 해당 구문을 백업해 안전한 곳에 보관하세요. 개인 키를 사용해 계정을 가져오는 방법으로는 MetaMask Money를 복원할 수 없습니다. 기본 비밀복구구문을 잃어버리면 MetaMask Money 자금을 사용할 수 없게 됩니다."
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "내 MetaMask Money Account는 누가 관리하나요?"
+    "message": "MetaMask Money의 내 자금은 누가 관리하나요?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "대부분의 지역에서 사용할 수 있습니다! 현재 영국 및 미국 제재 목록에 포함된 국가에서는 사용할 수 없습니다."
@@ -6055,6 +6112,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account란 무엇인가요?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money는 기본 비밀복구구문과 연결됩니다. 기본 비밀복구구문은 지갑에 처음 등록된 비밀복구구문으로, MetaMask를 설정할 때 생성했거나 가장 먼저 가져온 비밀복구구문입니다. 다른 비밀복구구문과 연결된 계정에서 MetaMask Money로 자금을 보내도 연결된 기본 비밀복구구문은 바뀌지 않습니다. 기본 비밀복구구문을 백업하고 안전한 곳에 보관하세요. 이 비밀복구구문을 잃어버리면 MetaMask Money에 있는 자금을 사용할 수 없게 됩니다.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "어느 비밀복구구문이 MetaMask Money와 연결되나요?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money에는 기본 비밀복구구문과 연결된 자금만 표시됩니다. 다른 비밀복구구문을 사용하여 지갑을 복원했다면 해당 비밀복구구문과 연결된 MetaMask Money가 표시됩니다. 기존 잔액을 다시 보려면 MetaMask를 재설치한 후 기본 비밀복구구문을 먼저 가져오세요. 개인 키로 계정을 가져오는 방법으로는 MetaMask Money를 복원할 수 없습니다.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "MetaMask를 다시 설치했더니 MetaMask Money 잔액이 보이지 않습니다. 왜 그런가요?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "예, 하지만 모든 디파이 상품과 마찬가지로 위험이 따릅니다. 이 계정은 셀프 커스터디 지갑으로, 사용자가 개인 키를 통해 계정에 대한 모든 권한을 보유한다는 뜻입니다.\n\n위험으로는 스마트 계약 실패, 프로토콜 악용, 유동성 부족, 제삼자 실패, 법적 또는 규제상 제한이 있습니다. Money Account에는 FDIC 또는 어떠한 정부 기관의 보험도 적용되지 않습니다. 손실 위험이 있습니다."
@@ -6474,6 +6547,18 @@
   },
   "networkFeeExplanation": {
     "message": "네트워크 수수료는 네트워크의 혼잡도와 트랜잭션의 복잡성에 따라 달라집니다."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "이 수수료는 $1(으)로 지불되며 스왑 금액에서 차감되므로 $2 없이도 스왑할 수 있습니다. 네트워크 수수료는 네트워크의 혼잡도와 트랜잭션의 복잡도에 따라 달라집니다.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "이 수수료는 $1(으)로 지불되며 스왑 금액에서 차감되므로 $2 없이도 스왑할 수 있습니다. 이 수수료는 스왑으로 받을 금액의 $3%에 해당합니다. 스왑 금액이 클수록 수수료 비율이 낮아집니다.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "네트워크 수수료는 네트워크의 혼잡도와 트랜잭션의 복잡도에 따라 달라집니다. 이 수수료는 스왑으로 받을 금액의 $1%에 해당합니다. 스왑 금액이 클수록 수수료 비율이 낮아집니다.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "네트워크 수수료"
@@ -8027,6 +8112,10 @@
   "perpsIncludesPnl": {
     "message": "손익 $1 포함"
   },
+  "perpsInsufficientBalance": {
+    "message": "잔액이 부족해 이 작업을 완료할 수 없습니다. 사용 가능한 자금을 확인하세요.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "이 주문을 제출하기에 마진이 부족합니다."
   },
@@ -8048,6 +8137,10 @@
   },
   "perpsLeverage": {
     "message": "레버리지"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "레버리지를 줄일 수 없습니다.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "한도"
@@ -8083,6 +8176,10 @@
   },
   "perpsMargin": {
     "message": "증거금"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "마진을 조정할 수 없습니다. 다시 시도해 주세요.",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "마진을 줄이면 청산가가 더 가까워집니다. 충분한 여유가 있는지 확인하세요."
@@ -8289,8 +8386,24 @@
   "perpsPosition": {
     "message": "포지션"
   },
+  "perpsPositionNotFound": {
+    "message": "포지션을 찾을 수 없음.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "이 주문으로 인해 포지션 방향이 반대로 바뀝니다. 먼저 기존 포지션을 종료하세요.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "포지션"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "네트워크 업그레이드 후 거래가 일시적으로 제한되었으며 곧 재개됩니다. 몇 분 후에 다시 시도하세요.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "이 가격은 스프레드를 교차하므로 포스트 온리 주문이 접수되지 않았습니다. 가격을 조정하거나 포스트 온리 옵션을 해제하고 주문하세요.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "가격이 $1% 변동하여 설정한 슬리피지 허용 범위인 $2%를 초과했습니다. 변경된 가격을 확인하고 다시 시도하세요.",
@@ -8324,6 +8437,10 @@
   },
   "perpsReduceOnly": {
     "message": "청산 전용"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "이 주문은 포지션을 증가시킵니다. 감소 주문만 허용됩니다.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "즐겨찾기에서 제거"
@@ -8658,6 +8775,10 @@
   "perpsTopMoversLosers": {
     "message": "하락",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "익절/손절을 업데이트할 수 없습니다. 다시 시도해 주세요.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "거래하기"
@@ -9013,6 +9134,14 @@
     "message": "다음 QR 코드 스캔",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "계정 $1개",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "계정 $1개",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "대기열에 지정됨"
   },
@@ -9317,6 +9446,12 @@
   "relayerFee": {
     "message": "릴레이어 수수료"
   },
+  "rememberSupportPreference": {
+    "message": "지원 설정 기억"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "활성화하면 사용자 ID와 앱 버전을 지원 센터와 공유할지 여부를 MetaMask가 기억합니다. 이 정보를 공유하면 문제를 더 효과적으로 해결하는 데 도움이 됩니다."
+  },
   "remindMeLater": {
     "message": "확인",
     "description": "Secondary action to postpone replacing a legacy passkey."
@@ -9376,6 +9511,18 @@
   },
   "removeSnapDescription": {
     "message": "이렇게 하면 스냅과 데이터가 삭제되고 허용된 권한이 취소됩니다."
+  },
+  "removeWalletAriaLabel": {
+    "message": "$1 제거하기",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "계정과 자금은 하드웨어 지갑에 그대로 유지됩니다. MetaMask에서 다시 사용하려면 장치를 다시 연결하세요.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "지갑 제거",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
   },
   "rename": {
     "message": "이름 바꾸기",
@@ -9472,7 +9619,7 @@
     "message": "여기에 있는 토큰은 사용자가 주시 중인 다른 토큰의 기호를 재사용하기 때문에 혼동되거나 속기 쉽습니다."
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "이 키는 연결된 체인에 대한 계정의 전체 제어 권한을 부여합니다. $1",
+    "message": "이 키를 사용하면 연결된 체인의 계정을 완전히 제어할 수 있습니다. 어떤 웹사이트에 로그인할 때도 개인 키를 제공할 필요는 없습니다. $1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -9499,7 +9646,7 @@
     "message": "텍스트"
   },
   "revealSeedWordsWarning": {
-    "message": "다른 사람에게 화면을 보여주지 마세요. MetaMask 지원팀은 해당 정보를 절대 요구하지 않습니다."
+    "message": "다른 사람이 화면을 보고 있지 않은지 확인하세요. MetaMask 고객 지원팀은 이 정보를 절대 요청하지 않습니다. 어떤 웹사이트도 로그인 시 비밀복구구문을 요구하지 않습니다."
   },
   "revealSensitiveContent": {
     "message": "민감한 내용 표시"
@@ -9788,9 +9935,6 @@
   },
   "scanQrCode": {
     "message": "QR 코드 스캔"
-  },
-  "scan_qr_code_desc": {
-    "message": "추가하려는 기기의 MetaMask 앱으로 이 코드를 스캔하세요."
   },
   "scrollDown": {
     "message": "화면을 아래로 내리세요"
@@ -11713,45 +11857,14 @@
   "swapDirectContract": {
     "message": "직접 계약"
   },
-  "swapEditLimit": {
-    "message": "한도 편집"
-  },
-  "swapEnableDescription": {
-    "message": "이는 MetaMask에게 $1 스왑 권한을 부여하는 것으로, 필수 사항입니다.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "스왑하려면 $1이(가) 필요합니다.",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "견적을 가져오는 중 오류 발생"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask는 네트워크 수수료로 수익을 얻지 않습니다. 이 수수료는 추정치이며 네트워크 혼잡도와 트랜잭션 복잡성에 따라 변동될 수 있습니다. 자세히 알아보기 $1",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "확인하세요",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "MetaMask가 지불함"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "이 네트워크 수수료는 MetaMask가 지불하므로 계정에 $1이(가) 없어도 거래할 수 있습니다."
-  },
-  "swapIncludesMMFee": {
-    "message": "$1%의 MetaMask 요금이 포함됩니다.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "$1%의 수수료는 자동으로 각 견적에 반영됩니다. 이는 MetaMask의 유동성 공급자 정보 집계용 소프트웨어 사용 라이선스 비용입니다.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 견적.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "사용 가능한 견적 없음"
@@ -11842,9 +11955,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "기호는 11자 이하여야 합니다."
   },
-  "syncAccounts": {
-    "message": "모바일과 동기화"
-  },
   "syncing": {
     "message": "동기화 중..."
   },
@@ -11858,9 +11968,6 @@
     "message": "10% 인상"
   },
   "terms": {
-    "message": "이용약관"
-  },
-  "termsOfService": {
     "message": "이용약관"
   },
   "termsOfUseAgree": {
@@ -12011,9 +12118,6 @@
   },
   "transactionDataFunction": {
     "message": "기능"
-  },
-  "transactionDetailGasHeading": {
-    "message": "예상 네트워크 수수료"
   },
   "transactionError": {
     "message": "트랜잭션 오류입니다. 계약 코드에 예외가 발생했습니다."
@@ -12375,10 +12479,6 @@
   "viewOnBlockExplorer": {
     "message": "블록 탐색기에서 보기"
   },
-  "viewOnCustomBlockExplorer": {
-    "message": "$2에서 $1 보기",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
-  },
   "viewOnEtherscan": {
     "message": "Etherscan에서 $1 보기",
     "description": "$1 is the action type. e.g (Account, Transaction, Swap)"
@@ -12408,16 +12508,19 @@
     "message": "사이트 방문"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "컨펌"
+    "message": "계속"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "MetaMask 식별자와 앱 버전을 지원 센터에 공유하시겠습니까? 문제 해결에 도움이 될 수 있으며, 선택 사항입니다."
+    "message": "계속하면 사용자 ID와 앱 버전을 지원 센터와 공유하는 데 동의하게 됩니다. 이 정보는 문제를 더 효과적으로 해결하는 데 도움이 됩니다."
   },
   "visitSupportDataConsentModalReject": {
     "message": "공유하지 않기"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "내 설정 저장"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "지원팀과 장치 세부정보 공유"
+    "message": "지원팀과 사용자 ID 공유"
   },
   "visitWebSite": {
     "message": "웹사이트를 방문하세요"
