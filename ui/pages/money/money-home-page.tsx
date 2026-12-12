@@ -17,7 +17,6 @@ import {
   IconSize,
   SensitiveText,
   Skeleton,
-  Tag,
   Text,
   TextColor,
   TextVariant,
@@ -77,6 +76,7 @@ import {
 import { MoneyMoreMenu } from './components/money-more-menu';
 import { MoneyPotentialEarnings } from './components/money-potential-earnings';
 import { MoneyEarnings } from './components/money-earnings';
+import { MoneyMemberBadge } from './components/money-member-badge';
 import { MoneySectionDivider } from './components/money-section-divider';
 import { MoneyActivityFilter } from './utils/money-activity-filters';
 import { MoneyTransferSheet } from './components/money-transfer-sheet';
@@ -596,9 +596,7 @@ export function MoneyHomePage() {
                       </TooltipText>
                     ) : null}
                     {vaultStatus === MoneyVaultStatus.Premium ? (
-                      <Tag data-testid="money-home-premium-tag">
-                        {t('moneyApyPremiumTag')}
-                      </Tag>
+                      <MoneyMemberBadge testId="money-home-premium-tag" />
                     ) : null}
                     <Text
                       variant={TextVariant.BodyMd}

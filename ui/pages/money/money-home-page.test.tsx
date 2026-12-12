@@ -1681,7 +1681,7 @@ describe('MoneyHomePage', () => {
   });
 
   describe('vault status display', () => {
-    it('renders the Premium tag when vault status is Premium', () => {
+    it('renders the Member badge when vault status is Premium', () => {
       mockUseMoneyVaultState.mockReturnValue({
         currentVault: 'premium',
         status: 'premium',
@@ -1696,7 +1696,7 @@ describe('MoneyHomePage', () => {
       renderWithLocalization(<MoneyHomePage />);
 
       expect(screen.getByTestId('money-home-premium-tag')).toHaveTextContent(
-        'Premium',
+        'Member',
       );
       expect(
         screen.queryByTestId('money-home-vault-transition-pill'),

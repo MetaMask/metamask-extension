@@ -6076,10 +6076,6 @@
     "message": "Moving to standard APY",
     "description": "Status pill shown on Money Home while funds are migrating from the Premium vault back to the standard vault."
   },
-  "moneyApyPremiumTag": {
-    "message": "Premium",
-    "description": "Badge label shown next to Money Account APY when funds are earning Premium APY."
-  },
   "moneyApyUpgradingPill": {
     "message": "Upgrading to Premium APY",
     "description": "Status pill shown on Money Home while subscriber funds are migrating from the standard vault to the Premium vault."
@@ -10081,6 +10077,10 @@
   "rewardsPointsIcon": {
     "message": "Rewards points",
     "description": "Alt text for the rewards points icon"
+  },
+  "rewardsProMemberBadgeLabel": {
+    "message": "Member",
+    "description": "Badge label shown for MetaMask Plus / Pro subscribers."
   },
   "rewardsQRCodeDescription": {
     "message": "To access MetaMask Rewards, scan the QR code with your mobile device."

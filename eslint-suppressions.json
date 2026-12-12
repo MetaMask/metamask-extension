@@ -3873,11 +3873,6 @@
       "count": 3
     }
   },
-  "ui/pages/money/money-home-page.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 4
-    }
-  },
   "ui/pages/money/money-how-it-works-page.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 2
