@@ -10,7 +10,10 @@ export const StockBadge = ({ isMarketClosed }: StockBadgeProps) => {
   const t = useI18nContext();
 
   return (
-    <Tag {...(isMarketClosed ? { startIconName: IconName.AfterHours } : {})}>
+    <Tag
+      className="self-center shrink-0"
+      {...(isMarketClosed ? { startIconName: IconName.AfterHours } : {})}
+    >
       {t('tokenStock')}
     </Tag>
   );
