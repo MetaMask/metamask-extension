@@ -899,5 +899,35 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/money-account-lifecycle-controller": {
+      "type": "breaking",
+      "previewVersion": "3.0.0-preview-524d8aa"
+    },
+    "@metamask/money-account-upgrade-controller": {
+      "type": "breaking",
+      "previewVersion": "8.0.0-preview-524d8aa"
+    },
+    "@metamask/passkey-controller": {
+      "type": "non-breaking",
+      "previewVersion": "4.1.0-preview-524d8aa"
+    },
+    "@metamask/phishing-controller": {
+      "type": "non-breaking",
+      "previewVersion": "18.3.2-preview-524d8aa"
+    },
+    "@metamask/profile-sync-controller": {
+      "type": "non-breaking",
+      "previewVersion": "36.3.1-preview-524d8aa"
+    },
+    "@metamask/seedless-onboarding-controller": {
+      "type": "non-breaking",
+      "previewVersion": "13.0.1-preview-524d8aa"
+    },
+    "@metamask/utils": {
+      "type": "non-breaking",
+      "previewVersion": "12.1.0-preview-524d8aa"
+    }
   }
 }
