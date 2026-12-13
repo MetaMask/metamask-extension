@@ -1250,28 +1250,6 @@
         "cockatiel": true
       }
     },
-    "@metamask/money-account-lifecycle-controller>@metamask/chomp-api-service": {
-      "globals": {
-        "URL": true,
-        "fetch": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/base-data-service": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/controller-utils": true,
-        "@metamask/superstruct": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "cockatiel": true
-      }
-    },
     "@metamask/claims-controller": {
       "globals": {
         "fetch": true
@@ -1439,19 +1417,6 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/utils": true,
         "@noble/hashes": true
-      }
-    },
-    "@metamask/money-account-upgrade-controller>@metamask/delegation-core": {
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/abi-utils": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/utils": true,
-        "@metamask/money-account-upgrade-controller>@metamask/delegation-core>@noble/hashes": true
       }
     },
     "@metamask/design-system-react": {
@@ -1739,7 +1704,7 @@
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@noble/ciphers": true,
+        "@metamask/eth-sig-util>@noble/ciphers": true,
         "ethereum-cryptography>@noble/curves": true,
         "buffer": true,
         "ethereum-cryptography": true
@@ -2285,26 +2250,13 @@
     },
     "@metamask/money-account-lifecycle-controller": {
       "globals": {
-        "clearTimeout": true,
-        "queueMicrotask": true,
         "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
       },
       "packages": {
         "@metamask/base-controller": true,
-        "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/money-account-lifecycle-controller>@metamask/chomp-api-service": true,
-        "@metamask/utils>@metamask/error-utils": true,
+        "@metamask/chomp-api-service": true,
         "@metamask/keyring-controller": true,
-        "@metamask/utils>@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@metamask/money-account-lifecycle-controller>@noble/hashes": true,
+        "@metamask/subscription-controller": true,
         "eslint>fast-deep-equal": true
       }
     },
@@ -2322,13 +2274,13 @@
         "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/money-account-upgrade-controller>@metamask/delegation-core": true,
-        "@metamask/delegation-deployments": true,
+        "@metamask/delegation-core": true,
+        "@metamask/money-account-upgrade-controller>@metamask/delegation-deployments": true,
         "@metamask/keyring-controller": true,
         "@metamask/money-account-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@metamask/money-account-upgrade-controller>@noble/hashes": true
+        "@noble/hashes": true
       }
     },
     "@metamask/money-account-utils": {
@@ -2593,8 +2545,8 @@
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/utils": true,
-        "@noble/ciphers": true,
-        "@noble/curves": true,
+        "@metamask/passkey-controller>@noble/ciphers": true,
+        "@metamask/passkey-controller>@noble/curves": true,
         "@metamask/passkey-controller>@noble/hashes": true,
         "async-mutex": true
       }
@@ -2799,7 +2751,7 @@
         "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@noble/curves": true,
+        "@metamask/profile-sync-controller>@noble/curves": true,
         "@metamask/profile-sync-controller>@noble/hashes": true,
         "@metamask/profile-sync-controller>@signinwithethereum/siwe": true,
         "buffer": true,
@@ -2948,7 +2900,7 @@
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@noble/curves": true,
-        "@metamask/seedless-onboarding-controller>@noble/hashes": true,
+        "@noble/hashes": true,
         "async-mutex": true
       }
     },
@@ -3637,6 +3589,21 @@
         "crypto": true
       }
     },
+    "@metamask/eth-sig-util>@noble/ciphers": {
+      "globals": {
+        "Float64Array": true,
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/passkey-controller>@noble/ciphers": {
+      "globals": {
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@noble/curves": {
       "packages": {
         "@noble/hashes": true
@@ -3644,17 +3611,27 @@
     },
     "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves>@noble/hashes": true
+        "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
       }
     },
     "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/keyring-controller>@ethereumjs/util>@noble/curves>@noble/hashes": true
+        "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
     "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves>@noble/hashes": true
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/passkey-controller>@noble/curves": {
+      "packages": {
+        "@metamask/passkey-controller>@noble/hashes": true
+      }
+    },
+    "@metamask/profile-sync-controller>@noble/curves": {
+      "packages": {
+        "@metamask/profile-sync-controller>@noble/hashes": true
       }
     },
     "ethereum-cryptography>@noble/curves": {
@@ -3752,24 +3729,6 @@
         "crypto": true
       }
     },
-    "@metamask/money-account-upgrade-controller>@metamask/delegation-core>@noble/hashes": {
-      "globals": {
-        "TextDecoder": true,
-        "TextEncoder": true
-      }
-    },
-    "@metamask/money-account-lifecycle-controller>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/money-account-upgrade-controller>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
     "@metamask/passkey-controller>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -3794,12 +3753,6 @@
         "crypto": true
       }
     },
-    "@metamask/seedless-onboarding-controller>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
     "@metamask/utils>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -3807,24 +3760,6 @@
       }
     },
     "@metamask/perps-controller>@nktkas/hyperliquid>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/keyring-controller>@ethereumjs/util>@noble/curves>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
