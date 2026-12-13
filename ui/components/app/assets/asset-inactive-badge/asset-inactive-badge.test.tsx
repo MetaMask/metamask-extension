@@ -6,40 +6,37 @@ jest.mock('../../../../hooks/useI18nContext', () => ({
   useI18nContext: () => (key: string) => key,
 }));
 
-jest.mock('../../../component-library', () => ({
+jest.mock('@metamask/design-system-react', () => ({
+  TagSeverity: { Warning: 'warning' },
   Tag: ({
-    label,
-    backgroundColor,
-    borderRadius,
-    iconName,
+    severity,
+    className,
+    children,
     'data-testid': dataTestId,
   }: {
-    label: string;
-    backgroundColor?: string;
-    borderRadius?: string;
-    iconName?: string;
+    severity?: string;
+    className?: string;
+    children: React.ReactNode;
     'data-testid'?: string;
   }) => (
     <span
       data-testid={dataTestId}
-      data-label={label}
-      data-background-color={backgroundColor}
-      data-border-radius={borderRadius}
-      data-icon-name={iconName}
+      data-severity={severity}
+      className={className}
     >
-      {label}
+      {children}
     </span>
   ),
 }));
 
 describe('AssetInactiveBadge', () => {
-  it('renders inactive label with warning styling', () => {
+  it('renders inactive label with warning severity', () => {
     const { getByTestId } = render(<AssetInactiveBadge />);
     const badge = getByTestId('asset-inactive-badge');
 
-    expect(badge).toHaveAttribute('data-label', 'assetInactive');
-    expect(badge).toHaveAttribute('data-background-color', 'warning-muted');
-    expect(badge).toHaveAttribute('data-border-radius', 'pill');
-    expect(badge).not.toHaveAttribute('data-icon-name');
+    expect(badge).toHaveTextContent('assetInactive');
+    expect(badge).toHaveAttribute('data-severity', 'warning');
+    expect(badge).toHaveClass('self-center');
+    expect(badge).toHaveClass('shrink-0');
   });
 });
