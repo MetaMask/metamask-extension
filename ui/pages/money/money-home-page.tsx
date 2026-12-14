@@ -592,7 +592,7 @@ export function MoneyHomePage() {
                       {apyDisplay ? `• ${t('moneyMusd')}` : t('moneyMusd')}
                     </Text>
                     {vaultStatus === MoneyVaultStatus.Premium ? (
-                      <MoneyMemberBadge testId="money-home-premium-tag" />
+                      <MoneyMemberBadge />
                     ) : null}
                   </>
                 )}

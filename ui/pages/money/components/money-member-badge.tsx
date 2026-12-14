@@ -38,7 +38,7 @@ export const MoneyMemberBadge = ({
             fontWeight={FontWeight.Medium}
             className={MEMBER_LABEL_CLASS_NAME}
           >
-            {t('rewardsProMemberBadgeLabel')}
+            {t('moneyMemberBadgeLabel')}
           </Text>
         </Box>
       </Box>

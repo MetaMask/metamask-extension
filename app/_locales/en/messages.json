@@ -6373,6 +6373,9 @@
   "moneyMeetMusd": {
     "message": "Meet mUSD"
   },
+  "moneyMemberBadgeLabel": {
+    "message": "Member"
+  },
   "moneyMfaReadOnlyBannerDescription": {
     "message": "You turned on extra security in MetaMask mobile. To add funds or withdraw, use your mobile app."
   },
