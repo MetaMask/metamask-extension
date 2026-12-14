@@ -146,16 +146,18 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
             selectedAccountGroups.length,
           ])}
         </Text>
-        {isMissingRequiredHdWallet ? (
-          <Text
-            variant={TextVariant.BodySm}
-            color={TextColor.ErrorDefault}
-            className="text-center"
-            data-testid="qr-sync-hd-wallet-required"
-          >
-            {t('qrSyncSelectHdWalletRequired')}
-          </Text>
-        ) : null}
+        <Box aria-live="polite" role="status">
+          {isMissingRequiredHdWallet ? (
+            <Text
+              variant={TextVariant.BodySm}
+              color={TextColor.ErrorDefault}
+              className="text-center"
+              data-testid="qr-sync-hd-wallet-required"
+            >
+              {t('qrSyncSelectHdWalletRequired')}
+            </Text>
+          ) : null}
+        </Box>
         <Button
           className="w-full"
           onClick={handleSyncWallets}

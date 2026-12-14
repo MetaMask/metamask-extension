@@ -109,16 +109,13 @@ export function getSyncSummaryCounts(
 }
 
 /**
- * Whether a wallet is an HD/SRP wallet (Entropy or HD keyring).
+ * Whether a wallet is an HD/SRP wallet exported as a mnemonic payload.
+ * Only Entropy wallets are exported as `mnemonic` by AccountTreeController.
  *
  * @param wallet - Account tree wallet to check.
  */
 export function isHdWallet(wallet: AccountWalletObject): boolean {
-  return (
-    wallet.type === AccountWalletType.Entropy ||
-    (wallet.type === AccountWalletType.Keyring &&
-      wallet.metadata.keyring.type === KeyringTypes.hd)
-  );
+  return wallet.type === AccountWalletType.Entropy;
 }
 
 /**

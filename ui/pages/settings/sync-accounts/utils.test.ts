@@ -211,8 +211,8 @@ describe('add-device-tab utils', () => {
       expect(isHdWallet(mockWallets[entropyWalletId])).toBe(true);
     });
 
-    it('returns true for HD keyring wallets', () => {
-      expect(isHdWallet(mockWallets[hdKeyringWalletId])).toBe(true);
+    it('returns false for HD keyring wallets', () => {
+      expect(isHdWallet(mockWallets[hdKeyringWalletId])).toBe(false);
     });
 
     it('returns false for imported private-key wallets', () => {
@@ -244,8 +244,8 @@ describe('add-device-tab utils', () => {
       ).toBe(true);
     });
 
-    it('returns true when an HD keyring wallet group is selected', () => {
-      expect(hasSelectedHdWallet(mockWallets, [hdKeyringGroupId])).toBe(true);
+    it('returns false when only an HD keyring wallet group is selected', () => {
+      expect(hasSelectedHdWallet(mockWallets, [hdKeyringGroupId])).toBe(false);
     });
   });
 });
