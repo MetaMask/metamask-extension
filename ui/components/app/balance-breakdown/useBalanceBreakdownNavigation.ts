@@ -14,18 +14,10 @@ import {
 } from '../../../pages/money/constants/money-events';
 import { transitionForward } from '../../ui/transition';
 
-export const BALANCE_BREAKDOWN_SECTION_NAMES: Record<BalanceSliceKey, string> =
-  {
-    money: 'money',
-    tokens: 'tokens',
-    perps: 'perpetuals',
-  };
-
 const TOKENS_TAB_SELECTOR = '[data-testid="account-overview__asset-tab"]';
 
 /**
- * @returns `openSlice`, which records the row tap and opens the product the
- * row summarises.
+ * @returns `openSlice`, which opens the product the row summarises.
  */
 export function useBalanceBreakdownNavigation() {
   const navigate = useNavigate();
@@ -36,7 +28,7 @@ export function useBalanceBreakdownNavigation() {
   });
 
   const openSlice = useCallback(
-    (key: BalanceSliceKey, position: number) => {
+    (key: BalanceSliceKey) => {
       switch (key) {
         case 'money':
           trackSurfaceClicked({ redirectTarget: MoneyScreenName.MoneyHome });

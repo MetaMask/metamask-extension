@@ -118,9 +118,7 @@ export const BalanceBreakdownRows = ({
                   shouldAnimate={
                     sawLoading.has(key) && slices[key].status !== 'loading'
                   }
-                  onClick={() =>
-                    openSlice(key, BALANCE_SLICE_ORDER.indexOf(key))
-                  }
+                  onClick={() => openSlice(key)}
                 />
               ) : null}
             </div>
