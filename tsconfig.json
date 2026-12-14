@@ -33,10 +33,7 @@
     "development/ts-migration-dashboard/build/",
     "test/e2e/send-eth-with-private-key-test/ethereumjs-tx.js",
     "test/e2e/send-eth-with-private-key-test/web3js.js",
-    "test/test-results/",
-    // don't typecheck stories, as they don't yet pass the type checker.
-    "**/*.stories.tsx",
-    "**/*.stories.ts"
+    "test/test-results/"
   ],
   // Compiler baseline compatible with the supported Node.js runtimes.
   "extends": "@tsconfig/node24/tsconfig.json",

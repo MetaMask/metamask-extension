@@ -25,6 +25,14 @@
         "Weakmap": true
       }
     },
+    "@metamask/eth-json-rpc-middleware>safe-stable-stringify": {
+      "globals": {
+        "process": false
+      },
+      "packages": {
+        "process": true
+      }
+    },
     "@metamask/keyring-controller>ulid": {
       "globals": {
         "crypto": true

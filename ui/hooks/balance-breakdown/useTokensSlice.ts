@@ -17,11 +17,9 @@ export function useTokensSlice(): BalanceSlice {
   const balanceChange1d = useSelector(selectBalanceChange1d);
   const assetsHaveLoaded = useAssetsHaveLoaded();
 
-  const status =
-    !hasBalance || total === undefined || !assetsHaveLoaded
-      ? 'loading'
-      : 'ready';
-  const valueFiat = status === 'ready' ? (total ?? 0) : 0;
+  const isReady = hasBalance && total !== undefined && assetsHaveLoaded;
+  const status = isReady ? 'ready' : 'loading';
+  const valueFiat = isReady ? total : 0;
 
   return useMemo(
     () => ({

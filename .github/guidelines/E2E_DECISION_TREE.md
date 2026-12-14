@@ -100,14 +100,14 @@ The "builds from base branch" condition (rule #5) deserves special attention:
 These file types, when they are the ONLY changes in a PR, allow E2E to be
 skipped via rule #6:
 
-| Category               | Patterns                                                                                  |
-| ---------------------- | ----------------------------------------------------------------------------------------- |
-| Documentation          | `**/*.{md,mdx,txt}`, `docs/**`, `LICENSE`                                                 |
-| Unit/integration tests | `**/*.test.*`, `**/*.snap`, `**/*.stories.*`, `test/{jest,lib,mocks,stub,unit-global}/**` |
-| Config files           | `.eslint*`, `.prettierrc*`, `codecov.yml`, `stylelint.config.js`, etc.                    |
-| Dev tools              | `development/{attributions,fitness-functions,lint-*,ts-migration-dashboard}/**`           |
-| CI/GitHub              | `.github/**` (with build-affecting exception below)                                       |
-| Editor/Agent           | `.agents/**`, `.claude/**`, `.cursor/**`, `.vscode/**`                                    |
+| Category               | Patterns                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| Documentation          | `**/*.{md,mdx,txt}`, `docs/**`, `LICENSE`                                       |
+| Unit/integration tests | `**/*.test.*`, `**/*.snap`, `test/{jest,lib,mocks,stub,unit-global}/**`         |
+| Config files           | `.eslint*`, `.prettierrc*`, `codecov.yml`, `stylelint.config.js`, etc.          |
+| Dev tools              | `development/{attributions,fitness-functions,lint-*,ts-migration-dashboard}/**` |
+| CI/GitHub              | `.github/**` (with build-affecting exception below)                             |
+| Editor/Agent           | `.agents/**`, `.claude/**`, `.cursor/**`, `.vscode/**`                          |
 
 ### Exception: build-affecting CI files
 

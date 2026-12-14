@@ -33,7 +33,6 @@ jobs:
             '**/*.test.ts'
             '**/*.test.jsx'
             '**/*.test.tsx'
-            '**/*.stories.tsx'
             development/chromereload.js
             node_modules
           rules_excluded: example

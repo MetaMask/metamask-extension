@@ -66,14 +66,15 @@ export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
   });
 
   const convertedValue =
-    moneyStatus === 'ready'
-      ? toUserCurrency(tokenTotal?.toNumber() ?? 0)
+    moneyStatus === 'ready' && tokenTotal !== undefined
+      ? toUserCurrency(tokenTotal.toNumber())
       : undefined;
   const status =
     moneyStatus === 'ready' && convertedValue === undefined
       ? 'error'
       : moneyStatus;
-  const valueFiat = status === 'ready' ? (convertedValue ?? 0) : 0;
+  const valueFiat =
+    status === 'ready' && convertedValue !== undefined ? convertedValue : 0;
   const apyLoading = hasMoneyAccount && isApyLoading;
   const visibleApyPercent =
     hasMoneyAccount && !apyLoading && apyPercent !== undefined

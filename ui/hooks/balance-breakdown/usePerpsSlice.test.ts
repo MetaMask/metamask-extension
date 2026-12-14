@@ -138,13 +138,13 @@ describe('usePerpsSlice', () => {
   });
 
   it.each(['--', 'NaN', ''])(
-    'treats an unparsable total %s as zero without a 1-day-ago baseline',
+    'errors when the live total %s cannot be parsed',
     (totalBalance) => {
       arrange({ account: { totalBalance } });
 
       const { result } = renderHook(() => usePerpsSlice(identity));
 
-      expect(result.current.status).toBe('ready');
+      expect(result.current.status).toBe('error');
       expect(result.current.valueFiat).toBe(0);
       expect(result.current.value1dAgoFiat).toBeUndefined();
     },
