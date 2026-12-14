@@ -6287,7 +6287,7 @@
     "message": "Your balance has no lockups, no notice periods, no penalties, and no withdrawal fees from MetaMask. If liquidity is tight, there may be temporary delays."
   },
   "moneyHowItWorksFaqLockedQuestion": {
-    "message": "Can I withdraw from the MetaMask Money account anytime?"
+    "message": "Are there lockups or withdrawal restrictions on MetaMask Money?"
   },
   "moneyHowItWorksFaqMoneyAccountAnswer": {
     "message": "An account that earns up to $1 variable APY. You deposit funds, which are held in the account as mUSD, and earn up to $1 APY. mUSD is MetaMask's dollar-backed stablecoin. You can use your funds with no penalties.",
