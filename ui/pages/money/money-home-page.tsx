@@ -595,15 +595,15 @@ export function MoneyHomePage() {
                         </div>
                       </TooltipText>
                     ) : null}
-                    {vaultStatus === MoneyVaultStatus.Premium ? (
-                      <MoneyMemberBadge testId="money-home-premium-tag" />
-                    ) : null}
                     <Text
                       variant={TextVariant.BodyMd}
                       color={TextColor.TextAlternative}
                     >
                       {apyDisplay ? `• ${t('moneyMusd')}` : t('moneyMusd')}
                     </Text>
+                    {vaultStatus === MoneyVaultStatus.Premium ? (
+                      <MoneyMemberBadge testId="money-home-premium-tag" />
+                    ) : null}
                   </>
                 )}
               </div>
