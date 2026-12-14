@@ -130,6 +130,9 @@ class TransactionConfirmation extends Confirmation {
   private readonly nativeAmountHeadingSelector =
     '[data-testid="confirm-send-amount"]';
 
+  private readonly networkFeeInlineAlert: RawLocator =
+    '[data-testid="edit-gas-fees-row"] [data-testid="inline-alert"]';
+
   private readonly networkName: RawLocator =
     '[data-testid="confirmation__details-network-name"]';
 
@@ -307,6 +310,11 @@ class TransactionConfirmation extends Confirmation {
   async checkInlineAlertIsDisplayed(): Promise<void> {
     console.log('Checking if inline alert is displayed');
     await this.driver.waitForSelector(this.inlineAlert);
+  }
+
+  async checkNetworkFeeAlertIsDisplayed(): Promise<void> {
+    console.log('Checking if the network fee row shows an inline alert');
+    await this.driver.waitForSelector(this.networkFeeInlineAlert);
   }
 
   async checkNetworkIsDisplayed(network: string): Promise<void> {
