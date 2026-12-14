@@ -9193,8 +9193,8 @@
   "postQuantumAlgorithmLeanSPHINCSDescription": {
     "message": "Hash-based, verified by the reference EVM contract. Relies only on hash function security. 5.6 KB signatures."
   },
-  "postQuantumAlgorithmMLDSA44Description": {
-    "message": "Lattice-based (FIPS 204). 2.4 KB signatures."
+  "postQuantumAlgorithmMLDSA65Description": {
+    "message": "Lattice-based (FIPS 204). 3.3 KB signatures."
   },
   "postQuantumAlgorithmNotSupported": {
     "message": "Not supported on this network"

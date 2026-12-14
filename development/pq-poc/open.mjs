@@ -1,8 +1,9 @@
 // EXPERIMENTAL. `pq-poc.sh open`: opens Playwright's Chromium with MetaMask from extension/, unlocks the wallet and
-// leaves the browser open. The wallet already exists in a new profile, on PQ Devnet with funded accounts. If Chromium is
-// already open, it opens MetaMask in a new tab instead.
+// leaves the browser open. The wallet already exists in a new profile, on PQ Devnet with funded accounts, and has the
+// Base PQ and Monad PQ devnets too. If Chromium is already open, it opens MetaMask in a new tab instead.
 //
-// Env: CDP_PORT, EXPLORER_PORT, RPC_PORT, CHROMIUM_FLAGS (more Chromium flags, space separated)
+// Env: CDP_PORT, RPC_PORT, EXPLORER_PORT, BASE_RPC_PORT, BASE_EXPLORER_PORT, MONAD_RPC_PORT, MONAD_EXPLORER_PORT,
+// CHROMIUM_FLAGS (more Chromium flags, space separated)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,11 +73,12 @@ async function open() {
 
   console.log(`
 Ready to test
-  MetaMask:  on PQ Devnet, with 5 funded accounts
+  MetaMask:  on PQ Devnet (Frame PQ), with Base PQ Devnet and Monad PQ Devnet, and 5 accounts funded on each
   Password:  ${password}
   SRP:       ${srp} (public test SRP)
-  RPC:       http://127.0.0.1:${process.env.RPC_PORT} (chain ID 1337)
-  Explorer:  http://127.0.0.1:${process.env.EXPLORER_PORT}`);
+  Frame PQ:  RPC http://127.0.0.1:${process.env.RPC_PORT} (chain ID 1337), explorer http://127.0.0.1:${process.env.EXPLORER_PORT}
+  Base PQ:   RPC http://127.0.0.1:${process.env.BASE_RPC_PORT} (chain ID 84531337), explorer http://127.0.0.1:${process.env.BASE_EXPLORER_PORT}
+  Monad PQ:  RPC http://127.0.0.1:${process.env.MONAD_RPC_PORT} (chain ID 20143), explorer http://127.0.0.1:${process.env.MONAD_EXPLORER_PORT}`);
 }
 
 function launch() {

@@ -10,34 +10,35 @@ import {
 } from '@metamask/design-system-react';
 import {
   LEAN_SPHINCS_KEYRING_TYPE,
-  ML_DSA_44_KEYRING_TYPE,
+  ML_DSA_65_KEYRING_TYPE,
+  ML_DSA_65_MONAD_KEYRING_TYPE,
   SLH_DSA_KEYRING_TYPE,
+  SLH_DSA_MONAD_KEYRING_TYPE,
 } from '@metamask/keyring-controller';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 
+// Each algorithm is held by a keyring per account type, such as frame and
+// Monad accounts.
 const PQ_ALGORITHM_OPTIONS = [
   {
-    keyringType: ML_DSA_44_KEYRING_TYPE,
-    label: 'ML-DSA-44',
-    testId: 'ml-dsa-44',
+    descriptionKey: 'postQuantumAlgorithmMLDSA65Description',
+    keyringTypes: [ML_DSA_65_KEYRING_TYPE, ML_DSA_65_MONAD_KEYRING_TYPE],
+    label: 'ML-DSA-65',
+    testId: 'ml-dsa-65',
   },
   {
-    keyringType: LEAN_SPHINCS_KEYRING_TYPE,
+    descriptionKey: 'postQuantumAlgorithmLeanSPHINCSDescription',
+    keyringTypes: [LEAN_SPHINCS_KEYRING_TYPE],
     label: 'leanSPHINCS',
     testId: 'lean-sphincs',
   },
   {
-    keyringType: SLH_DSA_KEYRING_TYPE,
+    descriptionKey: 'postQuantumAlgorithmSLHDSADescription',
+    keyringTypes: [SLH_DSA_KEYRING_TYPE, SLH_DSA_MONAD_KEYRING_TYPE],
     label: 'SLH-DSA',
     testId: 'slh-dsa',
   },
 ];
-
-const PQ_ALGORITHM_DESCRIPTIONS: Record<string, string> = {
-  [LEAN_SPHINCS_KEYRING_TYPE]: 'postQuantumAlgorithmLeanSPHINCSDescription',
-  [ML_DSA_44_KEYRING_TYPE]: 'postQuantumAlgorithmMLDSA44Description',
-  [SLH_DSA_KEYRING_TYPE]: 'postQuantumAlgorithmSLHDSADescription',
-};
 
 /**
  * EXPERIMENTAL. Pill toggle choosing the post-quantum signature algorithm, as
@@ -67,11 +68,28 @@ export function PQAlgorithmToggle({
   const t = useI18nContext();
   const selectedKeyringType = pendingKeyringType ?? keyringType;
 
-  const isSupported = (optionKeyringType: string) =>
-    !supportedKeyringTypes || supportedKeyringTypes.includes(optionKeyringType);
+  // The option's keyring type supported on the network, if any.
+  const getSupportedKeyringType = (
+    option: (typeof PQ_ALGORITHM_OPTIONS)[number],
+  ) =>
+    supportedKeyringTypes
+      ? option.keyringTypes.find((type) => supportedKeyringTypes.includes(type))
+      : option.keyringTypes[0];
+
+  const isSupported = (option: (typeof PQ_ALGORITHM_OPTIONS)[number]) =>
+    Boolean(getSupportedKeyringType(option));
+
+  const isSelected = (
+    option: (typeof PQ_ALGORITHM_OPTIONS)[number],
+    type?: string | null,
+  ) => Boolean(type && option.keyringTypes.includes(type));
+
+  const selectedOption = PQ_ALGORITHM_OPTIONS.find((option) =>
+    isSelected(option, selectedKeyringType),
+  );
 
   const unsupportedLabels = PQ_ALGORITHM_OPTIONS.filter(
-    (option) => !isSupported(option.keyringType),
+    (option) => !isSupported(option),
   ).map((option) => option.label);
 
   return (
@@ -79,25 +97,25 @@ export function PQAlgorithmToggle({
       <Box flexDirection={BoxFlexDirection.Row} gap={2} className="flex-wrap">
         {PQ_ALGORITHM_OPTIONS.map((option) => (
           <ButtonFilter
-            key={option.keyringType}
+            key={option.testId}
             className="whitespace-nowrap px-3"
             size={ButtonBaseSize.Sm}
             data-testid={`pq-algorithm-${option.testId}`}
-            isActive={selectedKeyringType === option.keyringType}
-            isDisabled={
-              Boolean(pendingKeyringType) || !isSupported(option.keyringType)
-            }
-            isLoading={pendingKeyringType === option.keyringType}
+            isActive={isSelected(option, selectedKeyringType)}
+            isDisabled={Boolean(pendingKeyringType) || !isSupported(option)}
+            isLoading={isSelected(option, pendingKeyringType)}
             title={
-              isSupported(option.keyringType)
+              isSupported(option)
                 ? undefined
                 : t('postQuantumAlgorithmNotSupported')
             }
             onClick={(event: React.MouseEvent) => {
               event.stopPropagation();
 
-              if (option.keyringType !== selectedKeyringType) {
-                onSelect(option.keyringType);
+              const optionKeyringType = getSupportedKeyringType(option);
+
+              if (optionKeyringType && optionKeyringType !== selectedKeyringType) {
+                onSelect(optionKeyringType);
               }
             }}
           >
@@ -116,8 +134,8 @@ export function PQAlgorithmToggle({
       )}
       <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
         {t(
-          PQ_ALGORITHM_DESCRIPTIONS[selectedKeyringType] ??
-            'postQuantumAlgorithmMLDSA44Description',
+          selectedOption?.descriptionKey ??
+            'postQuantumAlgorithmMLDSA65Description',
         )}
       </Text>
     </Box>

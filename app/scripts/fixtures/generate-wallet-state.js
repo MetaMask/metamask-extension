@@ -51,7 +51,14 @@ export async function generateWalletState(withState, fromTest) {
     .withTransactionController(generateTransactionControllerState(accounts[0]))
     .withEnabledNetworks(
       FIXTURES_CONFIG.withNetwork
-        ? { eip155: { [FIXTURES_CONFIG.withNetwork.chainId]: true } }
+        ? {
+            eip155: Object.fromEntries(
+              [
+                FIXTURES_CONFIG.withNetwork,
+                ...(FIXTURES_CONFIG.withExtraNetworks ?? []),
+              ].map(({ chainId }) => [chainId, true]),
+            ),
+          }
         : ALL_POPULAR_NETWORKS,
     )
     .withNftController(generateNftControllerState(accounts));
@@ -248,7 +255,11 @@ function generateNetworkControllerState() {
   };
 
   if (FIXTURES_CONFIG.withNetwork) {
-    return withSelectedNetwork(defaultNetworkState, FIXTURES_CONFIG.withNetwork);
+    return (FIXTURES_CONFIG.withExtraNetworks ?? []).reduce(
+      (state, network, index) =>
+        withNetwork(state, network, `with-state-network-${index + 1}`),
+      withSelectedNetwork(defaultNetworkState, FIXTURES_CONFIG.withNetwork),
+    );
   }
 
   if (FIXTURES_CONFIG.withNetworks) {
@@ -271,12 +282,34 @@ function generateNetworkControllerState() {
  * @param {string} network.rpcUrl - The RPC URL.
  * @returns {object} The NetworkController state.
  */
-function withSelectedNetwork(
+function withSelectedNetwork(networkState, network) {
+  const networkClientId = 'with-state-network';
+  const state = withNetwork(
+    { ...networkState, networksMetadata: {} },
+    network,
+    networkClientId,
+  );
+
+  return { ...state, selectedNetworkClientId: networkClientId };
+}
+
+/**
+ * Adds a custom network.
+ *
+ * @param {object} networkState - The NetworkController state.
+ * @param {object} network - The network to add.
+ * @param {string} network.blockExplorerUrl - The block explorer URL.
+ * @param {string} network.chainId - The chain ID, as hex.
+ * @param {string} network.name - The network name.
+ * @param {string} network.rpcUrl - The RPC URL.
+ * @param {string} networkClientId - The ID of the network's client.
+ * @returns {object} The NetworkController state.
+ */
+function withNetwork(
   networkState,
   { blockExplorerUrl, chainId, name, rpcUrl },
+  networkClientId,
 ) {
-  const networkClientId = 'with-state-network';
-
   return {
     ...networkState,
     networkConfigurationsByChainId: {
@@ -292,9 +325,9 @@ function withSelectedNetwork(
       },
     },
     networksMetadata: {
+      ...networkState.networksMetadata,
       [networkClientId]: { EIPS: { 1559: true }, status: 'available' },
     },
-    selectedNetworkClientId: networkClientId,
   };
 }
 

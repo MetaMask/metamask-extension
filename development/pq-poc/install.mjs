@@ -1,7 +1,8 @@
 // EXPERIMENTAL. `install` command of the pq-poc image: copies the extension, its wallet and the host scripts to /out,
 // a host folder, and points the extension at the host ports.
 //
-// Env: IMAGE (the image, for pq-poc.sh), RPC_PORT (8545), EXPLORER_PORT (8780), CDP_PORT (9242)
+// Env: IMAGE (the image, for pq-poc.sh), RPC_PORT (8545), EXPLORER_PORT (8780), BASE_RPC_PORT (8546),
+// BASE_EXPLORER_PORT (8781), MONAD_RPC_PORT (8547), MONAD_EXPLORER_PORT (8782), CDP_PORT (9242)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,13 +10,18 @@ import path from 'node:path';
 const FILES = ['check.mjs', 'open.mjs', 'pq-poc.sh', 'SKILL.md', 'wallet.json'];
 const OUT = '/out';
 const PLAYWRIGHT_VERSION = '1.59.1';
+const SNAPSHOT_CHAINS = ['base', 'frame', 'monad'];
 const SNAPSHOT_FILES = ['accounts.txt', 'contracts.txt'];
 const SOURCE = '/pq-poc';
 
 const config = {
+  BASE_EXPLORER_PORT: process.env.BASE_EXPLORER_PORT ?? '8781',
+  BASE_RPC_PORT: process.env.BASE_RPC_PORT ?? '8546',
   CDP_PORT: process.env.CDP_PORT ?? '9242',
   EXPLORER_PORT: process.env.EXPLORER_PORT ?? '8780',
   IMAGE: process.env.IMAGE ?? 'ghcr.io/matthewwalsh0/pq-poc:latest',
+  MONAD_EXPLORER_PORT: process.env.MONAD_EXPLORER_PORT ?? '8782',
+  MONAD_RPC_PORT: process.env.MONAD_RPC_PORT ?? '8547',
   RPC_PORT: process.env.RPC_PORT ?? '8545',
 };
 const tick = (message) => console.log(`✓ ${message}`);
@@ -38,13 +44,20 @@ function install() {
   execFileSync('cp', ['-R', path.join(SOURCE, 'extension'), extension]);
   const changed = pointAtPorts(extension);
   tick(
-    `MetaMask with a wallet on PQ Devnet (RPC port ${config.RPC_PORT}, explorer port ${config.EXPLORER_PORT}${
-      changed ? `, ${changed} files updated` : ''
-    })`,
+    `MetaMask with a wallet on PQ Devnet, Base PQ Devnet and Monad PQ Devnet (RPC ports ${config.RPC_PORT}, ${
+      config.BASE_RPC_PORT
+    } and ${config.MONAD_RPC_PORT}, explorer ports ${config.EXPLORER_PORT}, ${config.BASE_EXPLORER_PORT} and ${
+      config.MONAD_EXPLORER_PORT
+    }${changed ? `, ${changed} files updated` : ''})`,
   );
 
   for (const file of FILES) fs.copyFileSync(path.join(SOURCE, file), path.join(OUT, file));
-  for (const file of SNAPSHOT_FILES) fs.copyFileSync(path.join(SOURCE, 'snapshot', file), path.join(OUT, file));
+  for (const chain of SNAPSHOT_CHAINS) {
+    fs.mkdirSync(path.join(OUT, chain), { recursive: true });
+    for (const file of SNAPSHOT_FILES) {
+      fs.copyFileSync(path.join(SOURCE, 'snapshot', chain, file), path.join(OUT, chain, file));
+    }
+  }
   fs.chmodSync(path.join(OUT, 'pq-poc.sh'), 0o755);
   fs.writeFileSync(
     path.join(OUT, 'package.json'),
@@ -62,18 +75,33 @@ function install() {
 // The wallet state in the build, a JSON string in the bundle, points at the standard ports.
 function pointAtPorts(directory) {
   const replacements = [
-    ['rpcUrl\\":\\"http://127.0.0.1:8545', `rpcUrl\\":\\"http://127.0.0.1:${config.RPC_PORT}`],
-    ['blockExplorerUrl\\":\\"http://127.0.0.1:8780', `blockExplorerUrl\\":\\"http://127.0.0.1:${config.EXPLORER_PORT}`],
-  ].filter(([from, to]) => from !== to);
+    ['8545', config.RPC_PORT],
+    ['8546', config.BASE_RPC_PORT],
+    ['8547', config.MONAD_RPC_PORT],
+  ]
+    .map(([from, to]) => [`rpcUrl\\":\\"http://127.0.0.1:${from}`, `rpcUrl\\":\\"http://127.0.0.1:${to}`])
+    .concat(
+      [
+        ['8780', config.EXPLORER_PORT],
+        ['8781', config.BASE_EXPLORER_PORT],
+        ['8782', config.MONAD_EXPLORER_PORT],
+      ].map(([from, to]) => [
+        `blockExplorerUrl\\":\\"http://127.0.0.1:${from}`,
+        `blockExplorerUrl\\":\\"http://127.0.0.1:${to}`,
+      ]),
+    )
+    .filter(([from, to]) => from !== to);
   let changed = 0;
   if (!replacements.length) return changed;
+  // One pass, so a port moved to another standard port isn't moved again.
+  const targets = new Map(replacements);
+  const pattern = new RegExp([...targets.keys()].map((from) => from.replace(/[.\\]/gu, '\\$&')).join('|'), 'gu');
 
   for (const entry of fs.readdirSync(directory, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
     const file = path.join(entry.parentPath, entry.name);
     const content = fs.readFileSync(file, 'utf8');
-    let updated = content;
-    for (const [from, to] of replacements) updated = updated.split(from).join(to);
+    const updated = content.replace(pattern, (from) => targets.get(from));
     if (updated !== content) {
       fs.writeFileSync(file, updated);
       changed += 1;

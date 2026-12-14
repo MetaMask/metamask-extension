@@ -196,7 +196,10 @@ export const ChooseNewWalletTypePage = () => {
   }, [trackEvent, createEventBuilder, navigate]);
 
   const chainId = useSelector(getCurrentChainId);
-  const { supported: supportedPQKeyringTypes } = usePQAlgorithmSupport(chainId);
+  const { supported: supportedPQKeyringTypes } = usePQAlgorithmSupport(
+    chainId,
+    true,
+  );
   const [selectedPQKeyringType, setPQKeyringType] = useState<string>();
 
   // The selected algorithm if supported on the network, else the first

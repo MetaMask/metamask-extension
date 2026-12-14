@@ -1,10 +1,14 @@
 import {
   LEAN_SPHINCS_KEYRING_TYPE,
   LeanSPHINCSKeyring,
-  MLDSA44Keyring,
-  ML_DSA_44_KEYRING_TYPE,
+  MLDSA65Keyring,
+  MLDSA65MonadKeyring,
+  ML_DSA_65_KEYRING_TYPE,
+  ML_DSA_65_MONAD_KEYRING_TYPE,
   SLHDSAKeyring,
+  SLHDSAMonadKeyring,
   SLH_DSA_KEYRING_TYPE,
+  SLH_DSA_MONAD_KEYRING_TYPE,
   keyringBuilderFactory,
   type KeyringV2Builder,
 } from '@metamask/keyring-controller';
@@ -214,8 +218,11 @@ export function getKeyringBuilders(
   );
 
   keyrings.push(
-    Object.assign(() => new MLDSA44Keyring(), {
-      type: ML_DSA_44_KEYRING_TYPE,
+    Object.assign(() => new MLDSA65Keyring(), {
+      type: ML_DSA_65_KEYRING_TYPE,
+    }),
+    Object.assign(() => new MLDSA65MonadKeyring(), {
+      type: ML_DSA_65_MONAD_KEYRING_TYPE,
     }),
     Object.assign(
       () => new LeanSPHINCSKeyring({ loadWasm: loadLeanSPHINCSWasm }),
@@ -223,6 +230,9 @@ export function getKeyringBuilders(
     ),
     Object.assign(() => new SLHDSAKeyring(), {
       type: SLH_DSA_KEYRING_TYPE,
+    }),
+    Object.assign(() => new SLHDSAMonadKeyring(), {
+      type: SLH_DSA_MONAD_KEYRING_TYPE,
     }),
   );
 

@@ -7940,12 +7940,17 @@ export async function setECDSAForced(transactionId: string, enabled: boolean) {
  * are supported on a chain.
  *
  * @param chainId - Chain ID.
+ * @param isAccount - Whether to get the keyrings of post-quantum accounts,
+ * rather than of keys registered by upgrades.
  * @returns Supported keyring types.
  */
-export async function getPQAlgorithmSupport(chainId: Hex): Promise<string[]> {
+export async function getPQAlgorithmSupport(
+  chainId: Hex,
+  isAccount = false,
+): Promise<string[]> {
   return await submitRequestToBackground<string[]>(
     'LegacyBackgroundApiService:getPQAlgorithmSupport',
-    [chainId],
+    [chainId, isAccount],
   );
 }
 

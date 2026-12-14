@@ -56,16 +56,17 @@ import {
 } from '@metamask/keyring-api';
 import {
   AccountImportStrategy,
+  ML_DSA_65_MONAD_KEYRING_TYPE,
+  SLH_DSA_MONAD_KEYRING_TYPE,
   KeyringControllerAddNewKeyringAction,
   KeyringControllerChangePasswordAction,
   KeyringControllerExportAccountAction,
   KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
-  KeyringControllerGetFramePublicKeyAction,
-  KeyringControllerSignFrameTransactionHashAction,
+  KeyringControllerGetSigningPublicKeyAction,
+  KeyringControllerSignTransactionHashAction,
   KeyringControllerSignMessageAction,
   KeyringControllerGetKeyringForAccountAction,
-  KeyringControllerLinkFrameAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
   KeyringControllerGetStateAction,
   KeyringControllerImportAccountWithStrategyAction,
@@ -115,10 +116,11 @@ import {
   getPQ7702RegisterKeyKeyringType,
   getPQ7702RegisterKeyRecipient,
   getPQ7702SupportedKeyringTypes,
+  getPQTransactionType,
   isPQ7702DisableECDSAData,
   isPQ7702RegisterKeyData,
+  PQTransactionType,
   TransactionContainerType,
-  TransactionControllerTransactionConfirmedEvent,
   TransactionControllerAddTransactionAction,
   TransactionControllerAddTransactionBatchAction,
   TransactionControllerClearUnapprovedTransactionsAction,
@@ -677,10 +679,9 @@ type AllowedActions =
   | KeyringControllerExportAccountAction
   | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
-  | KeyringControllerGetFramePublicKeyAction
-  | KeyringControllerSignFrameTransactionHashAction
+  | KeyringControllerGetSigningPublicKeyAction
+  | KeyringControllerSignTransactionHashAction
   | KeyringControllerSignMessageAction
-  | KeyringControllerLinkFrameAccountAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
   | KeyringControllerGetStateAction
@@ -812,7 +813,6 @@ type AllowedActions =
  */
 type AllowedEvents =
   | NetworkEnablementControllerStateChangeEvent
-  | TransactionControllerTransactionConfirmedEvent
   | TransactionControllerUnapprovedTransactionAddedEvent
   | SignatureStateChange;
 
@@ -962,15 +962,6 @@ export class LegacyBackgroundApiService {
     this.#messenger.registerMethodActionHandlers(
       this,
       MESSENGER_EXPOSED_METHODS,
-    );
-
-    this.#messenger.subscribe(
-      'TransactionController:transactionConfirmed',
-      (transactionMeta) => {
-        this.#linkPQ7702Account(transactionMeta).catch((error) =>
-          console.error('Failed to link post-quantum account', error),
-        );
-      },
     );
   }
 
@@ -2095,6 +2086,7 @@ export class LegacyBackgroundApiService {
     const keyringType = await this.#getSupportedPQKeyringType(
       this.getGlobalChainId(),
       requestedKeyringType,
+      true,
     );
 
     await this.#getOrCreatePQKeyring(keyringType);
@@ -2119,13 +2111,34 @@ export class LegacyBackgroundApiService {
 
   /**
    * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose
-   * algorithms are supported on a chain, as their EIP-8130 Keystore,
-   * PQ DeleGator and authenticator are deployed.
+   * algorithms are supported on a chain.
+   *
+   * Upgrades registering a key on an EOA are supported on frame and Base
+   * chains, if their EIP-8130 Keystore, PQ DeleGator and the algorithm's
+   * authenticator are deployed. Post-quantum accounts are supported on frame
+   * chains, likewise, and on Monad chains natively, by the Monad keyrings.
    *
    * @param chainId - Chain ID.
+   * @param isAccount - Whether to get the keyrings of post-quantum accounts,
+   * rather than of keys registered by upgrades.
    * @returns Supported keyring types.
    */
-  async getPQAlgorithmSupport(chainId: Hex): Promise<string[]> {
+  async getPQAlgorithmSupport(
+    chainId: Hex,
+    isAccount = false,
+  ): Promise<string[]> {
+    const transactionType = getPQTransactionType(chainId);
+
+    if (transactionType === PQTransactionType.FlexAuth) {
+      return isAccount
+        ? [ML_DSA_65_MONAD_KEYRING_TYPE, SLH_DSA_MONAD_KEYRING_TYPE]
+        : [];
+    }
+
+    if (transactionType === PQTransactionType.EIP8430 && isAccount) {
+      return [];
+    }
+
     const cached = this.#pqAlgorithmSupportCache.get(chainId);
 
     if (cached) {
@@ -2155,14 +2168,17 @@ export class LegacyBackgroundApiService {
    *
    * @param chainId - Chain ID.
    * @param keyringType - Requested keyring type, if any.
+   * @param isAccount - Whether the keyring is of a post-quantum account,
+   * rather than of a key registered by an upgrade.
    * @returns The requested keyring type, or the first supported one.
    * @throws If the keyring type is not supported on the chain.
    */
   async #getSupportedPQKeyringType(
     chainId: Hex,
     keyringType?: string,
+    isAccount = false,
   ): Promise<string> {
-    const supported = await this.getPQAlgorithmSupport(chainId);
+    const supported = await this.getPQAlgorithmSupport(chainId, isAccount);
     const supportedKeyringType = keyringType ?? supported[0];
 
     if (!supportedKeyringType || !supported.includes(supportedKeyringType)) {
@@ -2187,35 +2203,6 @@ export class LegacyBackgroundApiService {
     }
 
     await this.#messenger.call('KeyringController:addNewKeyring', keyringType);
-  }
-
-  /**
-   * Link an account to the post-quantum keyring of the key it registered in a
-   * confirmed EIP-7702 upgrade, so the keyring signs its frame transactions.
-   *
-   * @param transactionMeta - Confirmed transaction.
-   */
-  async #linkPQ7702Account(transactionMeta: TransactionMeta): Promise<void> {
-    const { chainId, txParams } = transactionMeta;
-    const keyringType = getPQ7702RegisterKeyKeyringType(txParams.data);
-    const authorizationAddress =
-      txParams.authorizationList?.[0]?.address?.toLowerCase();
-
-    const to = txParams.to?.toLowerCase();
-
-    if (
-      !keyringType ||
-      !authorizationAddress ||
-      to !== txParams.from.toLowerCase() ||
-      getPQ7702DelegatorAddress(chainId)?.toLowerCase() !== authorizationAddress
-    ) {
-      return;
-    }
-
-    await this.#messenger.call('KeyringController:linkFrameAccount', {
-      from: txParams.from,
-      keyringType,
-    });
   }
 
   async importAccountWithStrategy(
@@ -3073,8 +3060,8 @@ export class LegacyBackgroundApiService {
    * the SRP, as an EIP-8130 Keystore actor in the account's own storage, so
    * that later transactions are sent as post-quantum frame transactions. The
    * account signs the Keystore changes with ECDSA, and applies them by
-   * calling the DeleGator on itself. The account is linked to the keyring
-   * once confirmed.
+   * calling the DeleGator on itself, or on Base chains by calling the
+   * Keystore. The transaction controller then detects the key when signing.
    *
    * @param transactionId - The ID of the upgrade transaction.
    * @param enabled - Whether to register the post-quantum key.
@@ -3128,7 +3115,7 @@ export class LegacyBackgroundApiService {
       await this.#getOrCreatePQKeyring(keyringType);
 
       const publicKey = await this.#messenger.call(
-        'KeyringController:getFramePublicKey',
+        'KeyringController:getSigningPublicKey',
         { from: txParams.from, keyringType },
       );
 
@@ -3167,7 +3154,11 @@ export class LegacyBackgroundApiService {
         },
       )) as Hex;
 
-      data = getPQ7702RegisterKeyData({ ...registration, signature });
+      data = getPQ7702RegisterKeyData({
+        ...registration,
+        chainId,
+        signature,
+      });
 
       const recipient = getPQ7702RegisterKeyRecipient({
         chainId,

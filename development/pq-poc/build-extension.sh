@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # EXPERIMENTAL. Builds the extension for the pq-poc image (see Dockerfile): a dev build whose wallet already exists on
-# first run, imported from TEST_SRP with PASSWORD, with 5 accounts and PQ Devnet selected.
+# first run, imported from TEST_SRP with PASSWORD, with 5 accounts, the Base PQ and Monad PQ devnets, and PQ Devnet
+# (the frame devnet) selected.
 #
 # Usage: development/pq-poc/build-extension.sh (from the root of the extension, after link.mjs and yarn install)
 # Env: PASSWORD, TEST_SRP
 set -euo pipefail
 
-WITH_STATE='{"withAccounts":5,"withConfirmedTransactions":0,"withContacts":0,"withErc20Tokens":false,"withNetworks":false,"withNfts":0,"withPreferences":true,"withUnreadNotifications":0,"withNetwork":{"blockExplorerUrl":"http://127.0.0.1:8780/#","chainId":"0x539","name":"PQ Devnet","rpcUrl":"http://127.0.0.1:8545"}}'
+WITH_STATE='{"withAccounts":5,"withConfirmedTransactions":0,"withContacts":0,"withErc20Tokens":false,"withNetworks":false,"withNfts":0,"withPreferences":true,"withUnreadNotifications":0,"withNetwork":{"blockExplorerUrl":"http://127.0.0.1:8780/#","chainId":"0x539","name":"PQ Devnet","rpcUrl":"http://127.0.0.1:8545"},"withExtraNetworks":[{"blockExplorerUrl":"http://127.0.0.1:8781/#","chainId":"0x509d889","name":"Base PQ Devnet","rpcUrl":"http://127.0.0.1:8546"},{"blockExplorerUrl":"http://127.0.0.1:8782/#","chainId":"0x4eaf","name":"Monad PQ Devnet","rpcUrl":"http://127.0.0.1:8547"}]}'
 
 [[ -f .metamaskrc ]] || cp .metamaskrc.dist .metamaskrc
 
@@ -31,5 +32,7 @@ NODE_OPTIONS=--max-old-space-size=6144 WITH_STATE=$WITH_STATE yarn build:dev
 find dist/chrome -name '*.map' -delete
 [[ -f dist/chrome/manifest.json ]] || { echo "dist/chrome/manifest.json is missing" >&2; exit 1; }
 grep -rqs "SLH-DSA-SHA2-128s" dist/chrome || { echo "The build has no PQ keyrings" >&2; exit 1; }
-grep -rqs "PQ Devnet" dist/chrome || { echo "The build has no PQ Devnet wallet state" >&2; exit 1; }
+for network in "PQ Devnet" "Base PQ Devnet" "Monad PQ Devnet"; do
+  grep -rqs "$network" dist/chrome || { echo "The build has no $network wallet state" >&2; exit 1; }
+done
 du -sh dist/chrome

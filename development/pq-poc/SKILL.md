@@ -1,20 +1,24 @@
 ---
 name: pq-poc
-description: Run the MetaMask post-quantum (PQ) accounts proof of concept locally with Docker, from nothing to a browser with MetaMask on a local devnet with funded accounts. Use when asked to set up, start, open, check, stop or reset the PQ PoC, or to "follow" this file.
+description: Run the MetaMask post-quantum (PQ) accounts proof of concept locally with Docker, from nothing to a browser with MetaMask on local Frame PQ, Base PQ and Monad PQ devnets with funded accounts. Use when asked to set up, start, open, check, stop or reset the PQ PoC, or to "follow" this file.
 ---
 
 # MetaMask post-quantum accounts PoC
 
-_⚠️ **Experimental proof of concept only.** Everything runs locally on a throwaway devnet with a public test SRP._
+_⚠️ **Experimental proof of concept only.** Everything runs locally on throwaway devnets with a public test SRP._
 
 You'll take the user from nothing to a Chromium window with MetaMask, unlocked on **PQ Devnet** with funded accounts,
-ready to try quantum-safe accounts (ML-DSA-44, leanSPHINCS and SLH-DSA). Everything comes prebuilt in one Docker
-image:
+ready to try quantum-safe accounts (ML-DSA-65, leanSPHINCS and SLH-DSA) on three local chains. Everything comes
+prebuilt in one Docker image:
 
-- a local [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) devnet (geth `hegota-devnet-0` with PQ protocol verifiers) with
-  the PQ contracts deployed;
-- the Frame Scan block explorer, to inspect transactions and their frames;
-- MetaMask built from the PoC branches, with a wallet already on PQ Devnet.
+- **PQ Devnet** (Frame PQ, chain ID 1337, port 8545): an [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) frame
+  transaction devnet (geth `hegota-devnet-0` with PQ protocol verifiers) with the PQ contracts deployed;
+- **Base PQ Devnet** (chain ID 84531337, port 8546): emulates Base with
+  [EIP-8130](https://eips.ethereum.org/EIPS/eip-8130) transactions, where an upgraded EOA signs with a PQ key
+  registered in the Keystore (ML-DSA-65 and SLH-DSA);
+- **Monad PQ Devnet** (chain ID 20143, port 8547): emulates Monad's native PQ accounts (ML-DSA-65 and SLH-DSA);
+- a Frame Scan block explorer per chain (ports 8780, 8781 and 8782), to inspect transactions and their frames;
+- MetaMask built from the PoC branches, with a wallet already on all three devnets.
 
 ## How to run it
 
@@ -49,17 +53,18 @@ mkdir -p pq-poc && docker run --rm --pull always --user "$(id -u):$(id -g)" -v "
 
 This downloads the image and copies MetaMask and the scripts to `pq-poc/`. Run everything else from there.
 
-If the user already runs something on port 8545 (RPC) or 8780 (explorer), add `-e RPC_PORT=<port>` and/or
-`-e EXPLORER_PORT=<port>` before the image name. Step 3 tells you if a port is busy.
+If the user already runs something on ports 8545-8547 (RPCs) or 8780-8782 (explorers), add `-e <VARIABLE>=<port>`
+before the image name for each busy port: `RPC_PORT`, `BASE_RPC_PORT`, `MONAD_RPC_PORT`, `EXPLORER_PORT`,
+`BASE_EXPLORER_PORT` or `MONAD_EXPLORER_PORT`. Step 3 tells you if a port is busy.
 
-### 3. Start the devnet
+### 3. Start the devnets
 
 ```sh
 pq-poc/pq-poc.sh start
 ```
 
-Starts the devnet and Frame Scan in a container, checking each part as it comes up: chain ID, new blocks, each
-contract, the explorer and the funded accounts. Ends with a `Ready` block.
+Starts the three devnets and their Frame Scans in one container, checking each part as it comes up: chain ID, new
+blocks, each contract, the explorer and the funded accounts. Ends with a `Ready` block.
 
 ### 4. Test it
 
@@ -67,8 +72,9 @@ contract, the explorer and the funded accounts. Ends with a `Ready` block.
 pq-poc/pq-poc.sh check
 ```
 
-Tests everything the way MetaMask and the browser reach it: the devnet answers and makes blocks, the contracts exist,
-the explorer page loads and shows a real transaction, each account has its ETH, and MetaMask points at this devnet.
+Tests everything the way MetaMask and the browser reach it, for each chain: the devnet answers and makes blocks, the
+contracts exist, the explorer page loads and shows a real transaction, each account has its ETH, and MetaMask points at
+these devnets.
 Relay the groups and their `✓` lines. It ends with `All checks passed`.
 
 ### 5. Open MetaMask
@@ -82,14 +88,17 @@ the wallet. The window stays open.
 
 ## Hand over
 
-Relay the `Ready to test` block (password, SRP, RPC and explorer URLs), then suggest what to try:
+Relay the `Ready to test` block (password, SRP, RPC and explorer URLs), then suggest what to try. Algorithms a network
+doesn't support are greyed out.
 
-- **Upgrade an account:** account details → Smart account → switch PQ Devnet on. On the confirmation, tick
-  "Post-quantum", choose the algorithm, and optionally disable the ECDSA key.
-- **New PQ account:** account list → Add wallet → "Create post-quantum account", choosing the algorithm. The first 5 of
-  each algorithm are already funded.
-- **Send:** send ETH from an upgraded or PQ account; it's sent as a PQ frame transaction.
-- **Inspect:** open a transaction in the block explorer (Frame Scan) to see its frames and verified signatures.
+- **Upgrade an account:** account details → Smart account → switch PQ Devnet or Base PQ Devnet on. On the
+  confirmation, tick "Post-quantum", choose the algorithm, and optionally disable the ECDSA key.
+- **New PQ account:** select PQ Devnet or Monad PQ Devnet as the network, then account list → Add wallet → "Create
+  post-quantum account", choosing the algorithm. The first 5 of each algorithm are already funded on their chain.
+- **Send:** send ETH from an upgraded or PQ account. On PQ Devnet it's a frame transaction, on Base PQ Devnet an
+  EIP-8130 transaction (type 0x79), and on Monad PQ Devnet a native PQ transaction (type 0x40). Tick "Sign with
+  original key" on the confirmation to force an ECDSA signature instead.
+- **Inspect:** open a transaction in the chain's block explorer (Frame Scan) to see its frames and signatures.
 
 ## Later
 
@@ -97,11 +106,11 @@ All from the `pq-poc` folder:
 
 | Command | What it does |
 |---|---|
-| `./pq-poc.sh start` then `./pq-poc.sh open` | Start again, e.g. after a reboot; the chain and wallet are kept |
+| `./pq-poc.sh start` then `./pq-poc.sh open` | Start again, e.g. after a reboot; the chains and wallet are kept |
 | `./pq-poc.sh check` | Test that everything works |
 | `./pq-poc.sh status` | What's running, plus the password and SRP |
-| `./pq-poc.sh stop` | Close Chromium and stop the devnet |
-| `./pq-poc.sh reset` | Stop, then delete the chain and the browser profile; the next start is fresh |
+| `./pq-poc.sh stop` | Close Chromium and stop the devnets |
+| `./pq-poc.sh reset` | Stop, then delete the chains and the browser profile; the next start is fresh |
 | `./pq-poc.sh logs` | The devnet and explorer logs, to debug |
 
 To update to a newer image, run `./pq-poc.sh reset`, then step 2 again.

@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
-# EXPERIMENTAL. The MetaMask post-quantum accounts proof of concept in one image: the pq-devnet image (geth
-# hegota-devnet-0, the PQ contracts and Frame Scan) plus a dev build of this extension with the unreleased core and
-# EthereumJS packages, a wallet already on PQ Devnet, and its accounts funded on the chain.
+# EXPERIMENTAL. The MetaMask post-quantum accounts proof of concept in one image: the pq-devnet image (the Frame PQ,
+# Base PQ and Monad PQ devnets on geth with the PQ contracts, and a Frame Scan each) plus a dev build of this extension
+# with the unreleased core and EthereumJS packages, a wallet already on PQ Devnet with the Base PQ and Monad PQ devnets,
+# and its accounts funded on every chain.
 #
 # Build from the root of this repository:
 #   docker build -f development/pq-poc/Dockerfile -t pq-poc .
@@ -9,7 +10,7 @@
 # --build-context ethereumjs=<path>, and --build-arg DEVNET_IMAGE=<image> for a local devnet image.
 #
 # Run `docker run --rm -v "$PWD/pq-poc:/out" pq-poc install` to copy the extension and the scripts to start it to the
-# host, then see SKILL.md. Run without arguments to start the devnet as in the pq-devnet image.
+# host, then see SKILL.md. Run without arguments to start the devnets as in the pq-devnet image.
 
 ARG DEVNET_IMAGE=ghcr.io/matthewwalsh0/pq-devnet:latest
 
@@ -52,7 +53,7 @@ ARG WALLET_PASSWORD=pq-poc-password
 ARG TEST_SRP="spread raise short crane omit tent fringe mandate neglect detail suspect cradle"
 RUN PASSWORD="$WALLET_PASSWORD" TEST_SRP="$TEST_SRP" development/pq-poc/build-extension.sh
 
-# Funds the wallet's accounts on a copy of the devnet chain, which new chains then start from.
+# Funds the wallet's accounts on a copy of each devnet chain, which new chains then start from.
 FROM --platform=$BUILDPLATFORM ${DEVNET_IMAGE} AS devnet-native
 FROM --platform=$BUILDPLATFORM ghcr.io/foundry-rs/foundry:v1.5.1 AS funded
 USER root
