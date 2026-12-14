@@ -49,6 +49,8 @@ export const GatorPermissionDetailRow = ({
   isLoading = false,
   tooltip,
 }: GatorPermissionDetailRowProps): JSX.Element => {
+  const isStringValue = typeof value === 'string';
+
   return (
     <Box
       flexDirection={BoxFlexDirection.Row}
@@ -84,13 +86,15 @@ export const GatorPermissionDetailRow = ({
         alignItems={BoxAlignItems.Center}
       >
         <Skeleton hideChildren={isLoading} width="100px" height="16px">
+          {/* Non-string values may be block content (e.g. a <ul>), which can't nest in Text's <p>. */}
           <Text
+            asChild={!isStringValue}
             variant={TextVariant.BodyMd}
             color={TextColor.TextAlternative}
             textAlign={TextAlign.Right}
             data-testid={testId}
           >
-            {value}
+            {isStringValue ? value : <div>{value}</div>}
           </Text>
         </Skeleton>
       </Box>

@@ -16,7 +16,7 @@ import {
 } from '../../../../../../../components/app/confirm/info/row';
 import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm/info/row/alert-row/alert-row';
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
-import { getTokenStandardAndDetails } from '../../../../../../../store/actions';
+import { getTokenStandardAndDetailsByChain } from '../../../../../../../store/actions';
 import { useAsyncResult } from '../../../../../../../hooks/useAsync';
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { Box } from '../../../../../../../components/component-library';
@@ -31,6 +31,7 @@ const getBatchedApprovalDisplayValue = async (
   t: TranslateFunction,
   data?: Hex,
   to?: Hex,
+  chainId?: Hex,
 ) => {
   const parseResult = data ? parseApprovalTransactionData(data) : undefined;
 
@@ -51,7 +52,12 @@ const getBatchedApprovalDisplayValue = async (
     return { spender, amount: t('all') };
   }
 
-  const tokenData = await getTokenStandardAndDetails(tokenAddress);
+  const tokenData = await getTokenStandardAndDetailsByChain(
+    tokenAddress,
+    undefined,
+    undefined,
+    chainId,
+  );
 
   if (!tokenData?.standard) {
     return undefined;
@@ -117,8 +123,9 @@ export function BatchedApprovalFunction({
   const { data, to } = transaction ?? {};
 
   const { value, pending } = useAsyncResult(
-    () => getBatchedApprovalDisplayValue(t as TranslateFunction, data, to),
-    [data, to],
+    () =>
+      getBatchedApprovalDisplayValue(t as TranslateFunction, data, to, chainId),
+    [data, to, chainId],
   );
 
   if (pending || !value) {

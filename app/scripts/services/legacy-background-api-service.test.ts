@@ -21,25 +21,12 @@ import {
   TransactionContainerType,
   TransactionMeta,
 } from '@metamask/transaction-controller';
-import {
-  add0x,
-  hexToBytes,
-  parseCaipChainId,
-  toCaipAccountId,
-  type Hex,
-} from '@metamask/utils';
+import { parseCaipChainId, toCaipAccountId, type Hex } from '@metamask/utils';
 import {
   AddNetworkFields,
   NetworkConfiguration,
 } from '@metamask/network-controller';
 import { NetworkEnablementControllerState } from '@metamask/network-enablement-controller';
-import {
-  EncAccountDataType,
-  SecretType,
-  RecoveryError,
-  SeedlessOnboardingControllerErrorMessage,
-  PasswordSyncInstruction,
-} from '@metamask/seedless-onboarding-controller';
 import {
   BtcAccountType,
   EthAccountType,
@@ -52,7 +39,6 @@ import {
 } from '@metamask/chain-agnostic-permission';
 import {
   MethodNames,
-  PermissionDoesNotExistError,
   PermissionsRequestNotFoundError,
 } from '@metamask/permission-controller';
 import { ApprovalRequestNotFoundError } from '@metamask/approval-controller';
@@ -65,11 +51,10 @@ import { Category, ErrorCode, Severity } from '@metamask/hw-wallet-sdk';
 import { SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES } from '../../../shared/constants/app';
 import { HardwareDeviceNames } from '../../../shared/constants/hardware-wallets';
 import { MetaMetricsEventCategory } from '../../../shared/constants/metametrics';
-import { createSentryError } from '../../../shared/lib/error';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
-import { trace, TraceName, TraceOperation } from '../../../shared/lib/trace';
+import { trace, TraceName } from '../../../shared/lib/trace';
 import { PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS } from '../../../shared/constants/passkey';
 import { DecodedTransactionDataSource } from '../../../shared/types/transaction-decode';
 import { enforceSimulations } from '../lib/transaction/containers/enforced-simulations';
@@ -3159,27 +3144,13 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:addNewSecretData',
-          jest.fn(),
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
+          jest.fn().mockResolvedValue(undefined),
         );
 
         rootMessenger.registerActionHandler(
           'AccountsController:setSelectedAccount',
           jest.fn(),
-        );
-
-        const runMigrationsHandler = jest.fn().mockResolvedValue(false);
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:runMigrations',
-          runMigrationsHandler,
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:getState',
-          jest.fn().mockReturnValue({ migrationVersion: 0 }),
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -3198,18 +3169,11 @@ describe('LegacyBackgroundApiService', () => {
           expect.any(Function),
         );
 
-        // Migrations run before adding the new secret data.
-        expect(runMigrationsHandler).toHaveBeenCalledTimes(1);
-
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:addNewSecretData',
-          hexToBytes(
-            add0x(
-              '0000000000000000000000000000000000000000000000000000000000000001',
-            ),
-          ),
-          EncAccountDataType.ImportedPrivateKey,
-          { keyringId: 'foo' },
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
+          '0000000000000000000000000000000000000000000000000000000000000001',
+          'foo',
+          true,
         );
 
         expect(callSpy).toHaveBeenCalledWith(
@@ -3254,7 +3218,7 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
-    it('throws an error if it fails to add new secret data for a social login account', async () => {
+    it('throws an error if the private key backup fails for a social login account', async () => {
       const mockError = new Error('Failed to add new secret data');
 
       await withService(async ({ rootMessenger, serviceMessenger }) => {
@@ -3290,19 +3254,13 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:addNewSecretData',
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
           jest.fn().mockRejectedValue(mockError),
         );
 
         rootMessenger.registerActionHandler(
           'KeyringController:removeAccount',
           jest.fn(),
-        );
-
-        // Onboarding is not yet complete, so migrations are skipped.
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: false }),
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -3322,7 +3280,7 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
-    it('does not sync with server if shouldCreateSocialBackup is false', async () => {
+    it('passes shouldCreateSocialBackup to the private key backup', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
         rootMessenger.registerActionHandler(
           'KeyringController:importAccountWithStrategy',
@@ -3356,7 +3314,7 @@ describe('LegacyBackgroundApiService', () => {
         );
 
         rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:updateBackupMetadataState',
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
           jest.fn(),
         );
 
@@ -3377,27 +3335,10 @@ describe('LegacyBackgroundApiService', () => {
         ).resolves.toBeUndefined();
 
         expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:updateBackupMetadataState',
-          {
-            keyringId: 'foo',
-            data: hexToBytes(
-              add0x(
-                '0000000000000000000000000000000000000000000000000000000000000001',
-              ),
-            ),
-            type: SecretType.PrivateKey,
-          },
-        );
-
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingController:addNewSecretData',
-          hexToBytes(
-            add0x(
-              '0000000000000000000000000000000000000000000000000000000000000001',
-            ),
-          ),
-          SecretType.PrivateKey,
-          { keyringId: 'foo' },
+          'SeedlessOnboardingService:addNewPrivateKeyBackup',
+          '0000000000000000000000000000000000000000000000000000000000000001',
+          'foo',
+          false,
         );
       });
     });
@@ -3971,173 +3912,6 @@ describe('LegacyBackgroundApiService', () => {
     });
   });
 
-  describe('checkIsSeedlessPasswordOutdated', () => {
-    it("returns false if it's a social login flow", async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: false }),
-        );
-
-        const result = await rootMessenger.call(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-        );
-
-        expect(result).toStrictEqual(false);
-      });
-    });
-
-    it('returns false if the user has not completed onboarding', async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(false),
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: false }),
-        );
-
-        const result = await rootMessenger.call(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-        );
-
-        expect(result).toStrictEqual(false);
-      });
-    });
-
-    it('returns true if the password is outdated', async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-
-        const result = await rootMessenger.call(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-        );
-
-        expect(result).toStrictEqual(true);
-      });
-    });
-
-    it('returns false if the password is not outdated', async () => {
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.InSync),
-        );
-
-        const result = await rootMessenger.call(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-        );
-
-        expect(result).toStrictEqual(false);
-      });
-    });
-
-    it('skips the cache if specified', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.InSync),
-        );
-
-        const result = await rootMessenger.call(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          { skipCache: true },
-        );
-
-        expect(result).toStrictEqual(false);
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          { skipCache: true },
-        );
-      });
-    });
-
-    it('captures and throws an error', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        const error = new Error('Test error');
-
-        const captureExceptionSpy = jest.spyOn(
-          serviceMessenger,
-          'captureException',
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockRejectedValue(error),
-        );
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-            {
-              captureSentryError: true,
-            },
-          ),
-        ).rejects.toThrow(error);
-
-        expect(captureExceptionSpy).toHaveBeenCalledWith(
-          createSentryError(
-            'Failed to check if seedless password is outdated',
-            error,
-          ),
-        );
-      });
-    });
-  });
-
   describe('submitPasswordOrEncryptionKey', () => {
     it('submits the encryption key to the keyring controller', async () => {
       await withService(async ({ rootMessenger, serviceMessenger }) => {
@@ -4347,7 +4121,7 @@ describe('LegacyBackgroundApiService', () => {
       });
     });
 
-    it('serializes the change through the shared seedless operation mutex', async () => {
+    it('serializes the change through the vault mutex', async () => {
       const runExclusiveSpy = jest.spyOn(Mutex.prototype, 'runExclusive');
 
       await withService(async ({ rootMessenger }) => {
@@ -4423,223 +4197,6 @@ describe('LegacyBackgroundApiService', () => {
     });
   });
 
-  describe('changePassword', () => {
-    it('changes the keyring password and releases the lock for a non-social login flow', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(false),
-        );
-        const changePasswordHandler = jest.fn().mockResolvedValue(undefined);
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          changePasswordHandler,
-        );
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:changePassword',
-            'new-password',
-            'old-password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(changePasswordHandler).toHaveBeenCalledTimes(1);
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:changePassword',
-          'new-password',
-        );
-        // No seedless onboarding controller calls for a non-social login flow.
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingController:changePassword',
-          expect.anything(),
-          expect.anything(),
-        );
-      });
-    });
-
-    it('releases the seedless operation mutex after a successful change', async () => {
-      const releaseLock = jest.fn();
-      const acquireSpy = jest
-        .spyOn(Mutex.prototype, 'acquire')
-        .mockResolvedValue(releaseLock);
-
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(false),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-
-        await rootMessenger.call(
-          'LegacyBackgroundApiService:changePassword',
-          'new-password',
-          'old-password',
-        );
-
-        expect(acquireSpy).toHaveBeenCalledTimes(1);
-        expect(releaseLock).toHaveBeenCalledTimes(1);
-      });
-
-      acquireSpy.mockRestore();
-    });
-
-    it('also changes the seedless onboarding password and stores the new keyring encryption key for a social login flow', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:changePassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:completePasswordChange',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('new-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('new-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:changePassword',
-            'new-password',
-            'old-password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:changePassword',
-          'new-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:changePassword',
-          'new-password',
-          'old-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:exportEncryptionKey',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'new-encryption-key',
-        );
-      });
-    });
-
-    it('should lock the wallet and captures the error when the seedless onboarding password change fails', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        const error = new Error('seedless change failed');
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:changePassword',
-          jest.fn().mockRejectedValue(error),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SubscriptionController:stopAllPolling',
-          jest.fn(),
-        );
-        rootMessenger.registerActionHandler(
-          'AuthenticationController:getState',
-          jest.fn().mockReturnValue({ isSignedIn: false }),
-        );
-        rootMessenger.registerActionHandler(
-          'AppStateController:setPasskeyAutoUnlockSuppressed',
-          jest.fn(),
-        );
-
-        const captureExceptionSpy = jest.spyOn(
-          serviceMessenger,
-          'captureException',
-        );
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:changePassword',
-            'new-password',
-            'old-password',
-          ),
-        ).rejects.toThrow(error);
-        expect(captureExceptionSpy).toHaveBeenCalledWith(
-          createSentryError(
-            'error while changing password for social login flow',
-            error,
-          ),
-        );
-      });
-    });
-
-    it('releases the lock and rethrows when the keyring password change fails', async () => {
-      const releaseLock = jest.fn();
-      const acquireSpy = jest
-        .spyOn(Mutex.prototype, 'acquire')
-        .mockResolvedValue(releaseLock);
-
-      await withService(async ({ rootMessenger }) => {
-        const error = new Error('keyring change failed');
-
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(false),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          jest.fn().mockRejectedValue(error),
-        );
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:changePassword',
-            'new-password',
-            'old-password',
-          ),
-        ).rejects.toThrow(error);
-
-        expect(releaseLock).toHaveBeenCalledTimes(1);
-      });
-
-      acquireSpy.mockRestore();
-    });
-  });
-
   describe('setLocked', () => {
     beforeEach(() => {
       jest.useFakeTimers();
@@ -4670,6 +4227,11 @@ describe('LegacyBackgroundApiService', () => {
         rootMessenger.registerActionHandler(
           'AppStateController:setPasskeyAutoUnlockSuppressed',
           jest.fn(),
+        );
+
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
         );
 
         const callSpy = jest.spyOn(serviceMessenger, 'call');
@@ -4730,6 +4292,11 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn(),
         );
 
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
         const callSpy = jest.spyOn(serviceMessenger, 'call');
 
         await rootMessenger.call('LegacyBackgroundApiService:setLocked');
@@ -4737,44 +4304,6 @@ describe('LegacyBackgroundApiService', () => {
         expect(callSpy).toHaveBeenCalledWith(
           'AuthenticationController:performSignOut',
         );
-      });
-    });
-
-    it('locks the seedless onboarding controller during a social login flow', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SubscriptionController:stopAllPolling',
-          jest.fn(),
-        );
-        rootMessenger.registerActionHandler(
-          'AuthenticationController:getState',
-          jest.fn().mockReturnValue({ isSignedIn: false }),
-        );
-        rootMessenger.registerActionHandler(
-          'AppStateController:setPasskeyAutoUnlockSuppressed',
-          jest.fn(),
-        );
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await rootMessenger.call('LegacyBackgroundApiService:setLocked');
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:setLocked',
-        );
-        expect(callSpy).toHaveBeenCalledWith('KeyringController:setLocked');
       });
     });
 
@@ -4791,6 +4320,11 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockRejectedValue(error),
         );
 
+        rootMessenger.registerActionHandler(
+          'SeedlessOnboardingService:setLocked',
+          jest.fn().mockResolvedValue(undefined),
+        );
+
         const callSpy = jest.spyOn(serviceMessenger, 'call');
 
         await expect(
@@ -4801,964 +4335,6 @@ describe('LegacyBackgroundApiService', () => {
           'AppStateController:setPasskeyAutoUnlockSuppressed',
           true,
         );
-      });
-    });
-  });
-
-  describe('syncKeyringEncryptionKey', () => {
-    it('stores the keyring encryption key in the seedless onboarding controller', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncKeyringEncryptionKey',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:exportEncryptionKey',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'encryption-key',
-        );
-      });
-    });
-  });
-
-  describe('syncPasswordAndUnlockWallet', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
-
-    afterEach(() => {
-      jest.useRealTimers();
-    });
-
-    it('unlocks the vault with the password when it is not a social login flow', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(false),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:submitPassword',
-          'password',
-        );
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'KeyringController:verifyPassword',
-          expect.anything(),
-        );
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingController:revokePendingRefreshTokens',
-        );
-      });
-    });
-
-    it('unlocks and revokes pending refresh tokens for a social login flow when the password is not outdated', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.InSync),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:revokePendingRefreshTokens',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:submitPassword',
-          'password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:submitPassword',
-          'password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:revokePendingRefreshTokens',
-        );
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'KeyringController:changePassword',
-          expect.anything(),
-        );
-      });
-    });
-
-    it('syncs the global password and re-encrypts the vault when the password is outdated', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        // Messenger mocks
-        // registered in the correct order called by `syncPasswordAndUnlockWallet`
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockRejectedValue(new Error('Incorrect password')),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest
-            .fn()
-            .mockResolvedValueOnce('keyring-encryption-key')
-            .mockResolvedValueOnce('new-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('new-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:completePasswordChange',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:revokePendingRefreshTokens',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:verifyPassword',
-          'global-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:reconcilePassword',
-          {
-            globalPassword: 'global-password',
-            maxKeyChainLength: 20,
-          },
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:submitEncryptionKey',
-          'keyring-encryption-key',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SentryTracingService:bufferedTrace',
-          {
-            name: TraceName.OnboardingSocialLoginPasswordSync,
-            op: TraceOperation.OnboardingSecurityOp,
-          },
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:changePassword',
-          'global-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:exportEncryptionKey',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'new-encryption-key',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:revokePendingRefreshTokens',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
-          'global-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SentryTracingService:bufferedEndTrace',
-          {
-            name: TraceName.OnboardingSocialLoginPasswordSync,
-            data: { success: true },
-          },
-        );
-      });
-    });
-
-    it('unlocks the Keyring before syncing its encryption key for KEY_SYNC_PENDING recovery', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.SyncKey),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('current-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('current-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:completePasswordChange',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:submitPassword',
-          'global-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:submitPassword',
-          'global-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:exportEncryptionKey',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:completePasswordChange',
-        );
-      });
-    });
-
-    it('unlocks with the password and skips the stored key when the Keyring already uses the new password for LOCAL_PASSWORD_PENDING recovery', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:submitPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:exportEncryptionKey',
-          jest.fn().mockResolvedValue('new-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('new-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:completePasswordChange',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:revokePendingRefreshTokens',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).resolves.toBeUndefined();
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:submitPassword',
-          'global-password',
-        );
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'KeyringController:submitEncryptionKey',
-          expect.anything(),
-        );
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'KeyringController:changePassword',
-          expect.anything(),
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:storeKeyringEncryptionKey',
-          'new-encryption-key',
-        );
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:completePasswordChange',
-        );
-      });
-    });
-
-    it('locks the wallet and rethrows when KeyringController:changePassword fails', async () => {
-      const error = new Error('Failed to change password');
-
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockRejectedValue(new Error('Incorrect password')),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('keyring-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitEncryptionKey',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:changePassword',
-          jest.fn().mockRejectedValue(error),
-        );
-        // Handlers used while re-locking the wallet on failure.
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SubscriptionController:stopAllPolling',
-          jest.fn(),
-        );
-        rootMessenger.registerActionHandler(
-          'AuthenticationController:getState',
-          jest.fn().mockReturnValue({ isSignedIn: false }),
-        );
-        rootMessenger.registerActionHandler(
-          'AppStateController:setPasskeyAutoUnlockSuppressed',
-          jest.fn(),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:getState',
-          // we did the `KeyringController:submitEncryptionKey` in above,
-          // so the wallet is now unlocked
-          jest.fn().mockReturnValue({ isUnlocked: true }),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-        const captureExceptionSpy = jest.spyOn(
-          serviceMessenger,
-          'captureException',
-        );
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).rejects.toThrow(error);
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'KeyringController:changePassword',
-          'global-password',
-        );
-        expect(callSpy).toHaveBeenCalledWith('KeyringController:setLocked');
-        expect(callSpy).toHaveBeenCalledWith(
-          'SentryTracingService:bufferedEndTrace',
-          {
-            name: TraceName.OnboardingSocialLoginPasswordSync,
-            data: { success: false },
-          },
-        );
-        expect(captureExceptionSpy).toHaveBeenCalledWith(
-          createSentryError(
-            TraceName.OnboardingSocialLoginPasswordSyncError,
-            error,
-          ),
-        );
-      });
-    });
-
-    it('locks the seedless controller and rethrows when the keyring is still locked after reconcilePassword', async () => {
-      const error = new Error('Failed to submit encryption key');
-
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockRejectedValue(new Error('Incorrect password')),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('keyring-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitEncryptionKey',
-          jest.fn().mockRejectedValue(error),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:setLocked',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:getState',
-          // The Keyring unlock failed, so the Keyring is still locked.
-          jest.fn().mockReturnValue({ isUnlocked: false }),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).rejects.toThrow(error);
-
-        expect(callSpy).toHaveBeenCalledWith(
-          'SeedlessOnboardingController:setLocked',
-        );
-        expect(callSpy).not.toHaveBeenCalledWith('KeyringController:setLocked');
-      });
-    });
-
-    it('rethrows the original error when locking the seedless controller fails', async () => {
-      const error = new Error('Failed to submit encryption key');
-
-      await withService(async ({ rootMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockRejectedValue(new Error('Incorrect password')),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          jest.fn().mockResolvedValue('keyring-encryption-key'),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:submitEncryptionKey',
-          jest.fn().mockRejectedValue(error),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:setLocked',
-          jest.fn().mockRejectedValue(new Error('Failed to lock')),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:getState',
-          jest.fn().mockReturnValue({ isUnlocked: false }),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).rejects.toThrow(error);
-      });
-    });
-
-    it('throws an outdated password error when the keyring password is valid but the global password is reported as incorrect', async () => {
-      await withService(async ({ rootMessenger, serviceMessenger }) => {
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getIsSocialLoginFlow',
-          jest.fn().mockReturnValue(true),
-        );
-        rootMessenger.registerActionHandler(
-          'OnboardingController:getState',
-          jest.fn().mockReturnValue({ completedOnboarding: true }),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:resolvePasswordSyncState',
-          jest.fn().mockResolvedValue(PasswordSyncInstruction.PasswordOutdated),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:verifyPassword',
-          jest.fn().mockResolvedValue(undefined),
-        );
-        rootMessenger.registerActionHandler(
-          'SeedlessOnboardingController:reconcilePassword',
-          jest
-            .fn()
-            .mockRejectedValue(
-              new RecoveryError(
-                SeedlessOnboardingControllerErrorMessage.IncorrectPassword,
-              ),
-            ),
-        );
-        rootMessenger.registerActionHandler(
-          'KeyringController:getState',
-          jest.fn().mockReturnValue({ isUnlocked: false }),
-        );
-        registerUnlockSideEffectHandlers(rootMessenger);
-
-        const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-        await expect(
-          rootMessenger.call(
-            'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-            'global-password',
-          ),
-        ).rejects.toThrow(
-          SeedlessOnboardingControllerErrorMessage.OutdatedPassword,
-        );
-
-        expect(callSpy).not.toHaveBeenCalledWith(
-          'SeedlessOnboardingController:loadKeyringEncryptionKey',
-        );
-        expect(callSpy).not.toHaveBeenCalledWith('KeyringController:setLocked');
-      });
-    });
-
-    /**
-     * Registers the handlers for a recovery attempt where
-     * `SeedlessOnboardingController:reconcilePassword` rejects.
-     *
-     * @param options - The options.
-     * @param options.rootMessenger - The root messenger.
-     * @param options.instruction - The instruction reported by the controller.
-     * @param options.isKeyringPasswordValid - Whether the submitted password
-     * unlocks the Keyring.
-     * @param options.reconcilePasswordError - The error `reconcilePassword`
-     * rejects with.
-     */
-    const registerRecoveryHandlers = ({
-      rootMessenger,
-      instruction,
-      isKeyringPasswordValid,
-      reconcilePasswordError,
-    }: {
-      rootMessenger: RootMessenger;
-      instruction: PasswordSyncInstruction;
-      isKeyringPasswordValid: boolean;
-      reconcilePasswordError: Error;
-    }) => {
-      rootMessenger.registerActionHandler(
-        'OnboardingController:getIsSocialLoginFlow',
-        jest.fn().mockReturnValue(true),
-      );
-      rootMessenger.registerActionHandler(
-        'OnboardingController:getState',
-        jest.fn().mockReturnValue({ completedOnboarding: true }),
-      );
-      rootMessenger.registerActionHandler(
-        'SeedlessOnboardingController:resolvePasswordSyncState',
-        jest.fn().mockResolvedValue(instruction),
-      );
-      rootMessenger.registerActionHandler(
-        'KeyringController:verifyPassword',
-        isKeyringPasswordValid
-          ? jest.fn().mockResolvedValue(undefined)
-          : jest.fn().mockRejectedValue(new Error('Incorrect password')),
-      );
-      rootMessenger.registerActionHandler(
-        'SeedlessOnboardingController:reconcilePassword',
-        jest.fn().mockRejectedValue(reconcilePasswordError),
-      );
-      rootMessenger.registerActionHandler(
-        'KeyringController:getState',
-        jest.fn().mockReturnValue({ isUnlocked: false }),
-      );
-      registerUnlockSideEffectHandlers(rootMessenger);
-    };
-
-    // Scenario E of the Seedless password-change test cases: the password
-    // change was interrupted at `LOCAL_PASSWORD_PENDING`. The Seedless vault
-    // is already on the new global password, but the Keyring still uses the
-    // previous one.
-    describe('when the password change was interrupted at LOCAL_PASSWORD_PENDING', () => {
-      it('throws an outdated password error when the previous password is submitted', async () => {
-        await withService(async ({ rootMessenger, serviceMessenger }) => {
-          // The previous password still unlocks the Keyring, but the Seedless
-          // vault (already on the new password) rejects it.
-          registerRecoveryHandlers({
-            rootMessenger,
-            instruction: PasswordSyncInstruction.ReconcileKeyring,
-            isKeyringPasswordValid: true,
-            reconcilePasswordError: new Error('Incorrect password'),
-          });
-
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'previous-password',
-            ),
-          ).rejects.toThrow(
-            SeedlessOnboardingControllerErrorMessage.OutdatedPassword,
-          );
-
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingSocialLoginPasswordSync,
-              data: { success: false },
-            },
-          );
-          expect(callSpy).not.toHaveBeenCalledWith(
-            'SeedlessOnboardingController:loadKeyringEncryptionKey',
-          );
-        });
-      });
-
-      it('rethrows the incorrect password error when the submitted password does not unlock the Keyring either', async () => {
-        const error = new Error('Incorrect password');
-
-        await withService(async ({ rootMessenger }) => {
-          registerRecoveryHandlers({
-            rootMessenger,
-            instruction: PasswordSyncInstruction.ReconcileKeyring,
-            isKeyringPasswordValid: false,
-            reconcilePasswordError: error,
-          });
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'wrong-password',
-            ),
-          ).rejects.toBe(error);
-        });
-      });
-
-      it('does not report a wrong password to Sentry', async () => {
-        await withService(async ({ rootMessenger, serviceMessenger }) => {
-          registerRecoveryHandlers({
-            rootMessenger,
-            instruction: PasswordSyncInstruction.ReconcileKeyring,
-            isKeyringPasswordValid: false,
-            reconcilePasswordError: new Error('Incorrect password'),
-          });
-
-          const captureExceptionSpy = jest.spyOn(
-            serviceMessenger,
-            'captureException',
-          );
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'wrong-password',
-            ),
-          ).rejects.toThrow('Incorrect password');
-
-          expect(captureExceptionSpy).not.toHaveBeenCalled();
-        });
-      });
-
-      it('reports an unrelated recovery error to Sentry', async () => {
-        const error = new Error('Something else went wrong');
-
-        await withService(async ({ rootMessenger, serviceMessenger }) => {
-          registerRecoveryHandlers({
-            rootMessenger,
-            instruction: PasswordSyncInstruction.ReconcileKeyring,
-            isKeyringPasswordValid: false,
-            reconcilePasswordError: error,
-          });
-
-          const captureExceptionSpy = jest.spyOn(
-            serviceMessenger,
-            'captureException',
-          );
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'global-password',
-            ),
-          ).rejects.toBe(error);
-
-          expect(captureExceptionSpy).toHaveBeenCalledWith(
-            createSentryError(
-              TraceName.OnboardingSocialLoginPasswordSyncError,
-              error,
-            ),
-          );
-        });
-      });
-
-      it('does not start the password sync trace when the keyring password check fails unexpectedly', async () => {
-        const error = new Error('Vault decryption failed');
-
-        await withService(async ({ rootMessenger, serviceMessenger }) => {
-          rootMessenger.registerActionHandler(
-            'OnboardingController:getIsSocialLoginFlow',
-            jest.fn().mockReturnValue(true),
-          );
-          rootMessenger.registerActionHandler(
-            'OnboardingController:getState',
-            jest.fn().mockReturnValue({ completedOnboarding: true }),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:resolvePasswordSyncState',
-            jest
-              .fn()
-              .mockResolvedValue(PasswordSyncInstruction.ReconcileKeyring),
-          );
-          rootMessenger.registerActionHandler(
-            'KeyringController:verifyPassword',
-            jest.fn().mockRejectedValue(error),
-          );
-          rootMessenger.registerActionHandler(
-            'KeyringController:getState',
-            jest.fn().mockReturnValue({ isUnlocked: false }),
-          );
-          registerUnlockSideEffectHandlers(rootMessenger);
-
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'global-password',
-            ),
-          ).rejects.toBe(error);
-
-          expect(callSpy).not.toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            expect.objectContaining({
-              name: TraceName.OnboardingSocialLoginPasswordSync,
-            }),
-          );
-          expect(callSpy).not.toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            expect.anything(),
-          );
-        });
-      });
-
-      it('rethrows unrelated errors without mapping them to an outdated password', async () => {
-        const error = new Error('Something else went wrong');
-
-        await withService(async ({ rootMessenger }) => {
-          registerRecoveryHandlers({
-            rootMessenger,
-            instruction: PasswordSyncInstruction.ReconcileKeyring,
-            isKeyringPasswordValid: true,
-            reconcilePasswordError: error,
-          });
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'global-password',
-            ),
-          ).rejects.toBe(error);
-        });
-      });
-    });
-
-    // Scenario F of the Seedless password-change test cases: the password
-    // change was interrupted at `KEY_SYNC_PENDING`. The Seedless vault and the
-    // Keyring are both on the new global password, so the previous password is
-    // indistinguishable from a mistyped one.
-    describe('when the password change was interrupted at KEY_SYNC_PENDING', () => {
-      it('rethrows the incorrect password error instead of reporting an outdated password', async () => {
-        const error = new Error('Incorrect password');
-
-        await withService(async ({ rootMessenger }) => {
-          registerRecoveryHandlers({
-            rootMessenger,
-            instruction: PasswordSyncInstruction.SyncKey,
-            isKeyringPasswordValid: false,
-            reconcilePasswordError: error,
-          });
-
-          await expect(
-            rootMessenger.call(
-              'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
-              'previous-password',
-            ),
-          ).rejects.toBe(error);
-        });
       });
     });
   });
@@ -6846,61 +5422,6 @@ describe('LegacyBackgroundApiService', () => {
     });
   });
 
-  describe('createSeedPhraseBackup', () => {
-    const mnemonic =
-      'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
-    const encodedSeedPhrase = Array.from(
-      Buffer.from(mnemonic, 'utf8').values(),
-    );
-
-    it('captures the error and rethrows when backup creation fails', async () => {
-      await withService(
-        async ({ rootMessenger, service, serviceMessenger }) => {
-          const error = new Error('backup failed');
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
-            jest.fn().mockRejectedValue(error),
-          );
-
-          const captureExceptionSpy = jest.spyOn(
-            serviceMessenger,
-            'captureException',
-          );
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await expect(
-            service.createSeedPhraseBackup(
-              'password',
-              encodedSeedPhrase,
-              'keyring-id',
-            ),
-          ).rejects.toThrow('backup failed');
-
-          expect(captureExceptionSpy).toHaveBeenCalledWith(
-            createSentryError(
-              TraceName.OnboardingCreateKeyAndBackupSrpError,
-              error,
-            ),
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            {
-              name: TraceName.OnboardingCreateKeyAndBackupSrp,
-              op: TraceOperation.OnboardingSecurityOp,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingCreateKeyAndBackupSrp,
-              data: { success: false },
-            },
-          );
-        },
-      );
-    });
-  });
-
   describe('createNewVaultAndKeychain', () => {
     it('clears wallet state when a wallet reset is in progress', async () => {
       await withService(async ({ rootMessenger, service }) => {
@@ -6984,109 +5505,6 @@ describe('LegacyBackgroundApiService', () => {
         expect(setIsWalletResetInProgress).toHaveBeenCalledWith(false);
         expect(result).toStrictEqual(primaryKeyring);
       });
-    });
-  });
-
-  describe('syncSeedPhrases', () => {
-    it('imports private key secrets that are not backed up locally', async () => {
-      await withService(
-        async ({ rootMessenger, service, serviceMessenger }) => {
-          const privateKeyData = new Uint8Array(32).fill(1);
-          rootMessenger.registerActionHandler(
-            'OnboardingController:getIsSocialLoginFlow',
-            jest.fn().mockReturnValue(true),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:fetchAllSecretData',
-            jest.fn().mockResolvedValue([
-              { data: new Uint8Array([1]), type: SecretType.Mnemonic },
-              { data: privateKeyData, type: SecretType.PrivateKey },
-            ]),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:getSecretDataBackupState',
-            jest.fn().mockReturnValue(null),
-          );
-          const importSpy = jest
-            .spyOn(service, 'importAccountWithStrategy')
-            .mockResolvedValue(undefined);
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await service.syncSeedPhrases();
-
-          expect(importSpy).toHaveBeenCalledWith(
-            AccountImportStrategy.privateKey,
-            [expect.any(String)],
-            {
-              shouldCreateSocialBackup: false,
-              shouldSelectAccount: false,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            {
-              name: TraceName.OnboardingFetchSrps,
-              op: TraceOperation.OnboardingSecurityOp,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingFetchSrps,
-              data: { success: true },
-            },
-          );
-        },
-      );
-    });
-  });
-
-  describe('addNewSeedPhraseBackup', () => {
-    const mnemonic =
-      'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
-
-    it('captures the error and rethrows when adding secret data fails', async () => {
-      await withService(
-        async ({ rootMessenger, service, serviceMessenger }) => {
-          const error = new Error('add failed');
-          rootMessenger.registerActionHandler(
-            'OnboardingController:getState',
-            jest.fn().mockReturnValue({ completedOnboarding: false }),
-          );
-          rootMessenger.registerActionHandler(
-            'SeedlessOnboardingController:addNewSecretData',
-            jest.fn().mockRejectedValue(error),
-          );
-
-          const captureExceptionSpy = jest.spyOn(
-            serviceMessenger,
-            'captureException',
-          );
-          const callSpy = jest.spyOn(serviceMessenger, 'call');
-
-          await expect(
-            service.addNewSeedPhraseBackup(mnemonic, 'keyring-id', true),
-          ).rejects.toThrow('add failed');
-
-          expect(captureExceptionSpy).toHaveBeenCalledWith(
-            createSentryError(TraceName.OnboardingAddSrpError, error),
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedTrace',
-            {
-              name: TraceName.OnboardingAddSrp,
-              op: TraceOperation.OnboardingSecurityOp,
-            },
-          );
-          expect(callSpy).toHaveBeenCalledWith(
-            'SentryTracingService:bufferedEndTrace',
-            {
-              name: TraceName.OnboardingAddSrp,
-              data: { success: false },
-            },
-          );
-        },
-      );
     });
   });
 
@@ -8289,12 +6707,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8306,24 +6719,6 @@ describe('LegacyBackgroundApiService', () => {
           ).toThrow(
             'Cannot add account permissions for origin "foo.com": no permission currently exists for this origin.',
           );
-        });
-      });
-
-      it('re-throws if getCaveat fails unexpectedly', async () => {
-        await withService(async ({ rootMessenger }) => {
-          registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new Error('unexpected getCaveat error');
-            }),
-          });
-
-          expect(() =>
-            rootMessenger.call(
-              'LegacyBackgroundApiService:addPermittedAccount',
-              'foo.com',
-              '0x1',
-            ),
-          ).toThrow('unexpected getCaveat error');
         });
       });
 
@@ -8498,12 +6893,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8523,12 +6913,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8618,12 +7003,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8673,12 +7053,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -8840,12 +7215,7 @@ describe('LegacyBackgroundApiService', () => {
       it('throws an error if there is no existing CAIP-25 caveat', async () => {
         await withService(async ({ rootMessenger }) => {
           registerPermissionHandlers(rootMessenger, {
-            getCaveat: jest.fn().mockImplementation(() => {
-              throw new PermissionDoesNotExistError(
-                'foo.com',
-                Caip25EndowmentPermissionName,
-              );
-            }),
+            getCaveat: jest.fn().mockReturnValue(undefined),
           });
 
           expect(() =>
@@ -9503,11 +7873,9 @@ function getMessenger(
       'AccountsController:listAccounts',
       'AccountsController:setAccountName',
       'AccountsController:setSelectedAccount',
-      'SeedlessOnboardingController:addNewSecretData',
-      'SeedlessOnboardingController:createToprfKeyAndBackupSeedPhrase',
-      'SeedlessOnboardingController:fetchAllSecretData',
-      'SeedlessOnboardingController:getSecretDataBackupState',
-      'SeedlessOnboardingController:updateBackupMetadataState',
+      'SeedlessOnboardingService:addNewPrivateKeyBackup',
+      'SeedlessOnboardingService:addNewSeedPhraseBackup',
+      'SeedlessOnboardingService:updateRestoredSeedPhraseBackup',
       'PermissionController:clearState',
       'PermissionController:rejectPermissionsRequest',
       'PermissionController:revokePermissions',
@@ -9530,26 +7898,13 @@ function getMessenger(
       'PasskeyController:changePasswordWithPasskeyVerification',
       'PasskeyController:exportSeedPhraseWithPasskey',
       'OnboardingController:getState',
-      'SeedlessOnboardingController:resolvePasswordSyncState',
-      'SeedlessOnboardingController:getState',
-      'SeedlessOnboardingController:runMigrations',
       'KeyringController:verifyPassword',
       'KeyringController:exportAccount',
-      'KeyringController:changePassword',
-      'KeyringController:exportEncryptionKey',
       'KeyringController:setLocked',
       'KeyringController:submitEncryptionKey',
       'KeyringController:submitPassword',
-      'SeedlessOnboardingController:changePassword',
-      'SeedlessOnboardingController:loadKeyringEncryptionKey',
-      'SeedlessOnboardingController:revokePendingRefreshTokens',
-      'SeedlessOnboardingController:identifyIncompleteMetadataBackup',
-      'SeedlessOnboardingController:setLocked',
-      'SeedlessOnboardingController:storeKeyringEncryptionKey',
-      'SeedlessOnboardingController:reconcilePassword',
+      'SeedlessOnboardingService:setLocked',
       'SeedlessOnboardingController:submitPassword',
-      'SeedlessOnboardingController:markPasswordChangeKeySyncPending',
-      'SeedlessOnboardingController:completePasswordChange',
       'AccountsController:updateAccounts',
       'AccountsController:clearState',
       'AccountOrderController:updateHiddenAccountsList',

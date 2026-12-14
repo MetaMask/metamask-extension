@@ -133,6 +133,7 @@ import { DataDeletionService } from '../services/data-deletion-service';
 import { BrazeService } from '../services/braze-service';
 import { UserTraitsService } from '../services/user-traits-service';
 import { LegacyBackgroundApiService } from '../services/legacy-background-api-service';
+import { SeedlessOnboardingService } from '../services/seedless-onboarding/seedless-onboarding-service';
 import { SentryTracingService } from '../services/sentry/sentry-tracing-service';
 
 /**
@@ -215,6 +216,7 @@ export type MessengerClient =
   | RewardsMoneyController
   | RewardsMoneyDataService
   | SeedlessOnboardingController<EncryptionKey>
+  | SeedlessOnboardingService
   | SentryTracingService
   | SelectedNetworkController
   | SentinelApiService

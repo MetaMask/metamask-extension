@@ -59,6 +59,11 @@ const FILE_SOURCES: {
     exportName: 'ENABLE_DMK_FEATURE_FLAG',
   },
   {
+    key: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
+    file: 'ui/selectors/multichain/feature-flags.ts',
+    exportName: 'CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME',
+  },
+  {
     key: 'PAY_EXTENDED_FEATURE_FLAG',
     file: 'shared/lib/transaction/pay-prefill.ts',
     exportName: 'PAY_EXTENDED_FEATURE_FLAG',
@@ -102,6 +107,11 @@ const FILE_SOURCES: {
     key: 'MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME',
     file: 'shared/lib/money/feature-flags.ts',
     exportName: 'MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME',
+  },
+  {
+    key: 'SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME',
+    file: 'shared/lib/money/feature-flags.ts',
+    exportName: 'SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME',
   },
   {
     key: 'MONEY_EARNING_SECTION_ENABLED_FLAG_NAME',

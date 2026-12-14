@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "סריקת קוד QR"
   },
-  "about": {
-    "message": "מידע כללי"
-  },
   "accessingYourCamera": {
     "message": "ניגש למצלמה שלך ..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "טיימר התנתקות אוטומטית (דקות)"
-  },
-  "average": {
-    "message": "ממוצע"
   },
   "back": {
     "message": "חזור"

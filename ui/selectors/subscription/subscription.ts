@@ -1,8 +1,14 @@
 import {
   CachedLastSelectedPaymentMethod,
   PricingResponse,
+  MoneyAccountFeature,
   PRODUCT_TYPES,
+  selectHasEntitlement,
+  selectIsActiveSubscriber,
+  SUBSCRIPTION_STATUSES,
+  type ProductType,
   Subscription,
+  type SubscriptionStatus,
   SubscriptionControllerState,
 } from '@metamask/subscription-controller';
 import { createSelector } from 'reselect';
@@ -39,6 +45,88 @@ export const getUserSubscriptions = createSelector(
     lastSubscription,
   }),
 );
+
+const hasProduct = (subscription: Subscription, product: ProductType) =>
+  subscription.products.some(({ name }) => name === product);
+
+export const getSubscriptionByProduct = (
+  state: SubscriptionState,
+  product: ProductType,
+) =>
+  state.metamask.subscriptions?.find((subscription) =>
+    hasProduct(subscription, product),
+  );
+
+export const getLastSubscriptionByProduct = (
+  state: SubscriptionState,
+  product: ProductType,
+) => {
+  const { lastSubscription } = state.metamask;
+  return lastSubscription && hasProduct(lastSubscription, product)
+    ? lastSubscription
+    : undefined;
+};
+
+export function getLastShieldSubscription(
+  state: SubscriptionState,
+): Subscription | undefined {
+  return getLastSubscriptionByProduct(state, PRODUCT_TYPES.SHIELD);
+}
+
+export const getLastSelectedPaymentMethodByProduct = (
+  state: SubscriptionState,
+  product: ProductType,
+) => state.metamask.lastSelectedPaymentMethod?.[product];
+
+export const getIsMoneyAccountPlusSubscriber = (state: SubscriptionState) =>
+  selectIsActiveSubscriber(state.metamask, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS);
+
+// Unlike paid access (getIsMoneyAccountPlusSubscriber), the hub also shows
+// unpaid states so the user can fund or fix the subscription.
+const MONEY_ACCOUNT_PLUS_HUB_STATUSES = new Set<SubscriptionStatus>([
+  SUBSCRIPTION_STATUSES.active,
+  SUBSCRIPTION_STATUSES.trialing,
+  SUBSCRIPTION_STATUSES.provisional,
+  SUBSCRIPTION_STATUSES.paused,
+  SUBSCRIPTION_STATUSES.unpaid,
+  SUBSCRIPTION_STATUSES.pastDue,
+  SUBSCRIPTION_STATUSES.awaitingFunds,
+]);
+
+export const findMoneyAccountPlusHubSubscription = (
+  subscriptions?: Subscription[],
+) =>
+  subscriptions?.find(
+    (subscription) =>
+      MONEY_ACCOUNT_PLUS_HUB_STATUSES.has(subscription.status) &&
+      hasProduct(subscription, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
+  );
+
+export const getHasMoneyAccountPlusHubMembership = (state: SubscriptionState) =>
+  Boolean(findMoneyAccountPlusHubSubscription(state.metamask.subscriptions));
+
+export const getHasAnyMoneyAccountPlusEntitlement = (
+  state: SubscriptionState,
+) =>
+  Object.values(MoneyAccountFeature).some((feature) =>
+    selectHasEntitlement(
+      state.metamask,
+      PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+      feature,
+    ),
+  );
+
+export const getHasMoneyAccountPremiumApyEntitlement = (
+  state: SubscriptionState,
+) =>
+  selectHasEntitlement(
+    state.metamask,
+    PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+    MoneyAccountFeature.PremiumApy,
+  );
+
+export const getSubscriptionBenefits = (state: SubscriptionState) =>
+  state.metamask.benefits;
 
 export function getIsActiveShieldSubscription(
   state: SubscriptionState,

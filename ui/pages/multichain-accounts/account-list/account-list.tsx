@@ -55,7 +55,6 @@ import {
   Header,
   Page,
 } from '../../../components/multichain/pages/page';
-import { useAssetsUpdateAllAccountBalances } from '../../../hooks/useAssetsUpdateAllAccountBalances';
 import { useSyncSRPs } from '../../../hooks/social-sync/useSyncSRPs';
 import { ScrollContainer } from '../../../contexts/scroll-container';
 import {
@@ -91,10 +90,6 @@ export const AccountList = () => {
     }
     return t('addWallet');
   }, [isAccountTreeSyncingInProgress, accountOperationLoadingMessage, t]);
-  // Update balances for all accounts when component mounts
-  // This ensures all account balances are visible without requiring user interaction
-  useAssetsUpdateAllAccountBalances();
-
   // Sync SRPs for social login flow
   // TODO: Move this logic on the background side, so we don't trigger this sync
   // every time the account list is being opened.

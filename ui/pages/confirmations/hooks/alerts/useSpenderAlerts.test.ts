@@ -417,7 +417,11 @@ describe('useSpenderAlerts', () => {
         to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
       });
       setupConfirmContext(mockTransaction);
-      mockUseIsNFT.mockReturnValue({ isNFT: false, pending: false });
+      mockUseAsyncResult.mockReturnValue({
+        value: { standard: 'ERC20' },
+        pending: false,
+        error: undefined,
+      } as ReturnType<typeof useAsyncResult>);
       setupTrustSignal(
         TrustSignalDisplayState.Malicious,
         'Known malicious address',
@@ -426,6 +430,29 @@ describe('useSpenderAlerts', () => {
       const { result } = renderHook(() => useSpenderAlerts());
 
       expect(result.current).toHaveLength(0);
+    });
+
+    it('returns alert for zero-value approval when token lookup fails', () => {
+      setupDefaultMocks();
+      const mockTransaction = buildApproveTransaction({
+        amount: 0,
+        to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
+      });
+      setupConfirmContext(mockTransaction);
+      mockUseAsyncResult.mockReturnValue({
+        value: undefined,
+        pending: false,
+        error: new Error('lookup failed'),
+      } as ReturnType<typeof useAsyncResult>);
+      setupTrustSignal(
+        TrustSignalDisplayState.Malicious,
+        'Known malicious address',
+      );
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(1);
+      expect(result.current[0]).toEqual(expectedMaliciousAlert);
     });
 
     it('returns empty array for permit signature revocation with malicious spender', () => {

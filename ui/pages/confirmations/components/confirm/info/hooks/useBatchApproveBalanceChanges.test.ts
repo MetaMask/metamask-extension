@@ -11,7 +11,7 @@ import {
   genUnapprovedContractInteractionConfirmation,
 } from '../../../../../../../test/data/confirmations/contract-interaction';
 import { useBalanceChanges } from '../../../simulation-details/useBalanceChanges';
-import { getTokenStandardAndDetails } from '../../../../../../store/actions';
+import { getTokenStandardAndDetailsByChain } from '../../../../../../store/actions';
 import { TokenStandard } from '../../../../../../../shared/constants/transaction';
 import { renderHookWithConfirmContextProvider } from '../../../../../../../test/lib/confirmations/render-helpers';
 import { BalanceChange } from '../../../simulation-details/types';
@@ -29,7 +29,7 @@ jest.mock('../../../simulation-details/useBalanceChanges', () => ({
 
 jest.mock('../../../../../../store/actions', () => ({
   ...jest.requireActual('../../../../../../store/actions'),
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
 }));
 
 const TO_MOCK = '0x1234567891234567891234567891234567891234';
@@ -73,15 +73,15 @@ async function runHook({
 
 describe('useBatchApproveBalanceChanges', () => {
   const useBalanceChangesMock = jest.mocked(useBalanceChanges);
-  const getTokenStandardAndDetailsMock = jest.mocked(
-    getTokenStandardAndDetails,
+  const getTokenStandardAndDetailsByChainMock = jest.mocked(
+    getTokenStandardAndDetailsByChain,
   );
 
   beforeEach(() => {
     jest.resetAllMocks();
 
     useBalanceChangesMock.mockReturnValue({ value: [], pending: false });
-    getTokenStandardAndDetailsMock.mockResolvedValue({
+    getTokenStandardAndDetailsByChainMock.mockResolvedValue({
       standard: TokenStandard.ERC20,
     });
   });
@@ -181,8 +181,11 @@ describe('useBatchApproveBalanceChanges', () => {
       },
     });
 
-    expect(getTokenStandardAndDetailsMock).toHaveBeenCalledWith(
+    expect(getTokenStandardAndDetailsByChainMock).toHaveBeenCalledWith(
       TOKEN_ADDRESS_MOCK,
+      undefined,
+      undefined,
+      CHAIN_ID,
     );
   });
 
@@ -221,7 +224,7 @@ describe('useBatchApproveBalanceChanges', () => {
   });
 
   it('generates ERC-721 token balance changes', async () => {
-    getTokenStandardAndDetailsMock.mockResolvedValue({
+    getTokenStandardAndDetailsByChainMock.mockResolvedValue({
       standard: TokenStandard.ERC721,
     });
 
@@ -256,7 +259,7 @@ describe('useBatchApproveBalanceChanges', () => {
   });
 
   it('generates all ERC-721 token balance changes', async () => {
-    getTokenStandardAndDetailsMock.mockResolvedValue({
+    getTokenStandardAndDetailsByChainMock.mockResolvedValue({
       standard: TokenStandard.ERC721,
     });
 
@@ -291,7 +294,7 @@ describe('useBatchApproveBalanceChanges', () => {
   });
 
   it('generates all ERC-1155 token balance changes', async () => {
-    getTokenStandardAndDetailsMock.mockResolvedValue({
+    getTokenStandardAndDetailsByChainMock.mockResolvedValue({
       standard: TokenStandard.ERC1155,
     });
 
@@ -337,7 +340,7 @@ describe('useBatchApproveBalanceChanges', () => {
   });
 
   it('generates no token balance changes if no standard', async () => {
-    getTokenStandardAndDetailsMock.mockResolvedValue({
+    getTokenStandardAndDetailsByChainMock.mockResolvedValue({
       standard: undefined as never,
     });
 

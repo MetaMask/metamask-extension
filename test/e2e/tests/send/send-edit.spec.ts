@@ -10,6 +10,7 @@ import { MockttpServer } from 'mockttp';
 import { login } from '../../page-objects/flows/login.flow';
 import { createInternalTransaction } from '../../page-objects/flows/transaction.flow';
 import { withFixtures } from '../../helpers';
+import { ACCOUNT_2 } from '../../constants';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import GasFeeModal from '../../page-objects/pages/confirmations/gas-fee-modal';
 import TransactionConfirmation from '../../page-objects/pages/confirmations/transaction-confirmation';
@@ -126,7 +127,10 @@ describe('Send - Edit Transaction', function () {
       async ({ driver }) => {
         await login(driver);
 
-        await createInternalTransaction({ driver });
+        await createInternalTransaction({
+          driver,
+          recipientAddress: ACCOUNT_2,
+        });
 
         const transactionConfirmation = new TransactionConfirmation(driver);
         const gasFeeModal = new GasFeeModal(driver);

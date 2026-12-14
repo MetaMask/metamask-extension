@@ -182,8 +182,8 @@ describe('Send ETH - Advanced', function () {
             priorityFee: '1',
           });
 
-          await transactionConfirmation.checkGasFee('0.045');
-          await transactionConfirmation.checkGasFeeFiat('$76.59');
+          await transactionConfirmation.checkGasFee('0.3075');
+          await transactionConfirmation.checkGasFeeFiat('$522.73');
 
           await transactionConfirmation.clickFooterButton({
             button: 'confirm',

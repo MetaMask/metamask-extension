@@ -1,6 +1,7 @@
 import { errorCodes } from '@metamask/rpc-errors';
 import { detectSIWE } from '@metamask/controller-utils';
 import { MOCK_ANY_NAMESPACE, Messenger } from '@metamask/messenger';
+import { bytesToHex, stringToBytes } from '@metamask/utils';
 
 import { MESSAGE_TYPE } from '../../../shared/constants/app';
 import {
@@ -36,6 +37,22 @@ jest.mock('./snap-keyring/metrics', () => {
 const MockSnapKeyringMetrics = jest.mocked(snapKeyringMetrics);
 
 const MOCK_ID = '123';
+
+const SIWE_ADDRESS_MOCK = '0x935E73EDb9fF52E23BaC7F7e043A1ecD06d05477';
+
+// Sign-In With Ethereum message for a domain other than the requesting origin.
+const SIWE_MESSAGE_MOCK = [
+  'metamask.github.io wants you to sign in with your Ethereum account:',
+  SIWE_ADDRESS_MOCK,
+  '',
+  'I accept the MetaMask Terms of Service: https://community.metamask.io/tos',
+  '',
+  'URI: https://metamask.github.io',
+  'Version: 1',
+  'Chain ID: 1',
+  'Nonce: 32891757',
+  'Issued At: 2021-09-30T16:25:24.000Z',
+].join('\n');
 
 const appStateController = {
   state: {
@@ -850,6 +867,7 @@ describe('createRPCMethodTrackingMiddleware', () => {
         id: MOCK_ID,
         method: MESSAGE_TYPE.PERSONAL_SIGN,
         origin: 'some.dapp',
+        params: ['0xdeadbeef', SIWE_ADDRESS_MOCK],
       };
       const res = {
         error: null,
@@ -876,6 +894,41 @@ describe('createRPCMethodTrackingMiddleware', () => {
         referrer: { url: 'some.dapp' },
       });
     });
+
+    it.each([
+      ['plain text', SIWE_MESSAGE_MOCK],
+      ['hex', bytesToHex(stringToBytes(SIWE_MESSAGE_MOCK))],
+    ])(
+      'tracks a SIWE message sent as %s from a mismatched origin as SIWE',
+      async (_, data) => {
+        const req = {
+          id: MOCK_ID,
+          method: MESSAGE_TYPE.PERSONAL_SIGN,
+          origin: 'https://malicious.example',
+          params: [data, SIWE_ADDRESS_MOCK],
+        };
+        const res = {
+          error: null,
+        };
+        const { next, executeMiddlewareStack } = getNext();
+        const handler = createHandler();
+
+        detectSIWE.mockImplementation(
+          jest.requireActual('@metamask/controller-utils').detectSIWE,
+        );
+
+        await handler(req, res, next);
+        await executeMiddlewareStack();
+
+        expect(getTrackedEventCall(1)).toMatchObject({
+          event: MetaMetricsEventName.SignatureApproved,
+          properties: {
+            signature_type: MESSAGE_TYPE.PERSONAL_SIGN,
+            ui_customizations: [MetaMetricsEventUiCustomization.Siwe],
+          },
+        });
+      },
+    );
 
     it('should track when message is not SIWE if detected', async () => {
       const req = {

@@ -18,7 +18,6 @@ const EXCLUDE_PHRASES = [
   'eslint',
   'prettier',
   'changelog',
-  'storybook',
   'ci/cd',
   'github actions',
   'github workflow',

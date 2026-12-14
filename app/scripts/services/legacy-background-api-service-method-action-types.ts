@@ -473,44 +473,6 @@ export type LegacyBackgroundApiServiceGetNextNonceAction = {
 };
 
 /**
- * Changes the password for the wallet.
- *
- * If the flow is social login flow, it will also change the password for the seedless onboarding controller.
- *
- * @param newPassword - The new password.
- * @param oldPassword - The old password.
- */
-export type LegacyBackgroundApiServiceChangePasswordAction = {
-  type: `LegacyBackgroundApiService:changePassword`;
-  handler: LegacyBackgroundApiService['changePassword'];
-};
-
-/**
- * Checks if the seedless password is outdated.
- *
- * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
- * @param args.skipCache - whether to skip the cache @default false
- * @param args.captureSentryError - whether to capture the sentry error. @default false
- * @returns true if the password is outdated, false otherwise, undefined if the flow is not seedless
- */
-export type LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction = {
-  type: `LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated`;
-  handler: LegacyBackgroundApiService['checkIsSeedlessPasswordOutdated'];
-};
-
-/**
- * Sync latest global seedless password and override the current device password with latest global password.
- * Unlock the vault with the latest global password.
- *
- * @param password - latest global seedless password
- * @returns
- */
-export type LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction = {
-  type: `LegacyBackgroundApiService:syncPasswordAndUnlockWallet`;
-  handler: LegacyBackgroundApiService['syncPasswordAndUnlockWallet'];
-};
-
-/**
  * Attempts to unlock the vault using either the user's password or encryption
  * key. Also synchronizes the preferencesController, to ensure its schema is
  * up to date with known accounts once the vault is decrypted.
@@ -529,12 +491,10 @@ export type LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction = {
  *
  * Delegates the actual password change and vault-key renewal to
  * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
- * in the shared `seedlessOperationMutex` so it stays serialized against the
- * other keyring/seedless operations (password change, SRP backups, keyring
- * encryption key sync) that mutate the same keyring encryption key and vault.
- * The PasskeyController has its own internal mutex, which only serializes
- * passkey operations against each other, so the extension-level lock is still
- * required to avoid interleaving with those flows.
+ * in the vault mutex so it stays serialized against the other vault
+ * operations. The PasskeyController has its own internal mutex, which only
+ * serializes passkey operations against each other, so the extension-level
+ * lock is still required to avoid interleaving with those flows.
  *
  * @param params - Passkey password-change parameters.
  * @param params.newPassword - The new wallet password.
@@ -579,31 +539,20 @@ export type LegacyBackgroundApiServiceUnlockWithPasskeyAction = {
 };
 
 /**
- * Locks MetaMask
+ * Locks MetaMask.
+ *
+ * The vault mutex is held for the whole call. For Social Login wallets, the
+ * Seedless onboarding service locks the Seedless controller while it holds
+ * the Seedless operation lock. The Keyring and session steps below do not
+ * use the Seedless operation lock.
  *
  * @param options - The options for setting the locked state.
- * @param options.skipSeedlessOperationLock - If true, the seedless operation
- * mutex will not be locked. Recovery callers must set this when they already
- * hold that mutex; the vault mutex is still acquired before locking either
- * controller.
+ * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+ * lock is not taken. Recovery callers must set this when they already hold it.
  */
 export type LegacyBackgroundApiServiceSetLockedAction = {
   type: `LegacyBackgroundApiService:setLocked`;
   handler: LegacyBackgroundApiService['setLocked'];
-};
-
-/**
- * Stores the current keyring encryption key in the Seedless onboarding
- * controller state.
- *
- * The recovery coordinator is responsible for lifecycle advancement and
- * verifying any remote synchronization after this local state update.
- *
- * @returns
- */
-export type LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction = {
-  type: `LegacyBackgroundApiService:syncKeyringEncryptionKey`;
-  handler: LegacyBackgroundApiService['syncKeyringEncryptionKey'];
 };
 
 /**
@@ -885,32 +834,6 @@ export type LegacyBackgroundApiServiceThrowTestErrorAction = {
 };
 
 /**
- * Creates a PRIMARY seed phrase backup for the user.
- *
- * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
- * Save the encrypted seed phrase in the metadata store.
- *
- * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
- * backups, so a separate `setMigrationVersion` call is unnecessary.
- *
- * @param password - The user's password.
- * @param encodedSeedPhrase - The seed phrase to backup.
- * @param keyringId - The keyring id of the backup seed phrase.
- */
-export type LegacyBackgroundApiServiceCreateSeedPhraseBackupAction = {
-  type: `LegacyBackgroundApiService:createSeedPhraseBackup`;
-  handler: LegacyBackgroundApiService['createSeedPhraseBackup'];
-};
-
-/**
- * Syncs the seed phrases with the social login flow.
- */
-export type LegacyBackgroundApiServiceSyncSeedPhrasesAction = {
-  type: `LegacyBackgroundApiService:syncSeedPhrases`;
-  handler: LegacyBackgroundApiService['syncSeedPhrases'];
-};
-
-/**
  * Creates a new Vault and create a new keychain.
  *
  * @param password - The password used to encrypt the vault.
@@ -970,18 +893,6 @@ export type LegacyBackgroundApiServiceImportMnemonicToVaultAction = {
   type: `LegacyBackgroundApiService:importMnemonicToVault`;
   handler: LegacyBackgroundApiService['importMnemonicToVault'];
 };
-
-/**
- * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
- *
- * @param password - The password.
- * @returns The seed phrase.
- */
-export type LegacyBackgroundApiServiceRestoreSocialBackupAndGetSeedPhraseAction =
-  {
-    type: `LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase`;
-    handler: LegacyBackgroundApiService['restoreSocialBackupAndGetSeedPhrase'];
-  };
 
 /**
  * Create a new Vault and restore an existent keyring.
@@ -1234,15 +1145,11 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceGetAccountsBySnapIdAction
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
   | LegacyBackgroundApiServiceGetNextNonceAction
-  | LegacyBackgroundApiServiceChangePasswordAction
-  | LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction
-  | LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
   | LegacyBackgroundApiServiceChangePasswordWithPasskeyVerificationAction
   | LegacyBackgroundApiServiceExportSeedPhraseWithPasskeyAction
   | LegacyBackgroundApiServiceUnlockWithPasskeyAction
   | LegacyBackgroundApiServiceSetLockedAction
-  | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | LegacyBackgroundApiServiceExportAccountAction
   | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
@@ -1265,14 +1172,11 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceUnlockHardwareWalletAccountAction
   | LegacyBackgroundApiServiceCaptureTestErrorAction
   | LegacyBackgroundApiServiceThrowTestErrorAction
-  | LegacyBackgroundApiServiceCreateSeedPhraseBackupAction
-  | LegacyBackgroundApiServiceSyncSeedPhrasesAction
   | LegacyBackgroundApiServiceCreateNewVaultAndKeychainAction
   | LegacyBackgroundApiServiceCreateNewVaultAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceUnlockAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceDiscoverAndCreateAccountsAction
   | LegacyBackgroundApiServiceImportMnemonicToVaultAction
-  | LegacyBackgroundApiServiceRestoreSocialBackupAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceCreateNewVaultAndRestoreAction
   | LegacyBackgroundApiServiceIsRelaySupportedAction
   | LegacyBackgroundApiServiceGetSentinelNetworkFlagsAction
