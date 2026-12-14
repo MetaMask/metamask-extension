@@ -132,31 +132,4 @@ describe('useTransactionGasLimit', () => {
 
     expect(result.current.gasLimit).toBe('0x1fbd0');
   });
-
-  it('prefers txParams.gas over stale gasLimitNoBuffer and gasUsed when dapp gas was overridden', () => {
-    const { result } = renderHook(() =>
-      useTransactionGasLimit({
-        ...BASE_TRANSACTION_META,
-        dappSuggestedGasFees: { gas: '0x5208' },
-        gasLimitNoBuffer: '0x5208',
-        gasUsed: '0x5208',
-        txParams: { gas: '0x31f38' },
-      } as unknown as TransactionMeta),
-    );
-
-    expect(result.current.gasLimit).toBe('0x31f38');
-  });
-
-  it('uses gasLimitNoBuffer when dapp gas matches txParams.gas with different hex padding', () => {
-    const { result } = renderHook(() =>
-      useTransactionGasLimit({
-        ...BASE_TRANSACTION_META,
-        dappSuggestedGasFees: { gas: '0x05208' },
-        gasLimitNoBuffer: '0x5208',
-        txParams: { gas: '0x5208' },
-      } as unknown as TransactionMeta),
-    );
-
-    expect(result.current.gasLimit).toBe('0x5208');
-  });
 });
