@@ -33,8 +33,13 @@ export function resolveCurrencyRateEntry(
     return undefined;
   }
   const preferredEntry = currencyRates[preferredTicker];
+  const isPositiveFiniteRate = (
+    value: number | null | undefined,
+  ): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0;
   const hasValidRates = (entry: CurrencyRateEntryLike | undefined): boolean =>
-    Boolean(entry?.conversionRate && entry?.usdConversionRate);
+    isPositiveFiniteRate(entry?.conversionRate) &&
+    isPositiveFiniteRate(entry?.usdConversionRate);
 
   const rateEntry = hasValidRates(preferredEntry)
     ? preferredEntry
@@ -91,7 +96,7 @@ export function createUsdToUserCurrencyConverter({
   const usdToFiatRate = getUsdToFiatConversionRate(currencyRates);
   return (amount: number): number | undefined => {
     if (!Number.isFinite(amount)) {
-      return 0;
+      return undefined;
     }
     if (userCurrency.toLowerCase() === 'usd') {
       return amount;

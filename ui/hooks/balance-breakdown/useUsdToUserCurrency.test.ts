@@ -50,6 +50,26 @@ describe('resolveCurrencyRateEntry', () => {
   it('returns undefined when currencyRates are missing', () => {
     expect(resolveCurrencyRateEntry(undefined, 'ETH')).toBeUndefined();
   });
+
+  it('rejects negative and non-finite rates', () => {
+    expect(
+      resolveCurrencyRateEntry(
+        {
+          ETH: { conversionRate: -2300, usdConversionRate: 2500 },
+          POL: { conversionRate: 0.5, usdConversionRate: -0.55 },
+          BNB: {
+            conversionRate: Number.POSITIVE_INFINITY,
+            usdConversionRate: 500,
+          },
+          AVAX: {
+            conversionRate: 30,
+            usdConversionRate: Number.NEGATIVE_INFINITY,
+          },
+        },
+        'ETH',
+      ),
+    ).toBeUndefined();
+  });
 });
 
 describe('getUsdToFiatConversionRate', () => {
@@ -112,13 +132,34 @@ describe('createUsdToUserCurrencyConverter', () => {
     expect(toUserCurrency(0)).toBe(0);
   });
 
-  it('returns 0 for non-finite input', () => {
+  it('returns undefined for non-finite input', () => {
     const toUserCurrency = createUsdToUserCurrencyConverter({
       userCurrency: 'eur',
-      currencyRates: {},
+      currencyRates: mockRatesEur,
     });
 
-    expect(toUserCurrency(Number.NaN)).toBe(0);
-    expect(toUserCurrency(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(toUserCurrency(Number.NaN)).toBeUndefined();
+    expect(toUserCurrency(Number.POSITIVE_INFINITY)).toBeUndefined();
+  });
+
+  it('returns undefined when rates are negative or non-finite', () => {
+    const withNegativeRate = createUsdToUserCurrencyConverter({
+      userCurrency: 'eur',
+      currencyRates: {
+        ETH: { conversionRate: -2300, usdConversionRate: 2500 },
+      },
+    });
+    const withInfiniteRate = createUsdToUserCurrencyConverter({
+      userCurrency: 'eur',
+      currencyRates: {
+        ETH: {
+          conversionRate: Number.POSITIVE_INFINITY,
+          usdConversionRate: 2500,
+        },
+      },
+    });
+
+    expect(withNegativeRate(100)).toBeUndefined();
+    expect(withInfiniteRate(100)).toBeUndefined();
   });
 });
