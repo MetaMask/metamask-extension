@@ -2,12 +2,20 @@
  * Transaction Failure Reason Mapping
  *
  * Maps common transaction failure errors to user-friendly categories and messages.
- * Error categories: gas, nonce, revert, slippage, rpc
+ * Error categories: gas, nonce, revert, slippage, rpc, user, unknown
  *
- * TODO: Implement full error parsing logic and integrate with transaction flow
+ * TODO: Integrate with the transaction flow; the mapper itself is intentionally
+ * standalone so it can be unit tested without importing the wallet runtime.
  */
 
-export type FailureCategory = 'gas' | 'nonce' | 'revert' | 'slippage' | 'rpc' | 'unknown';
+export type FailureCategory =
+  | 'gas'
+  | 'nonce'
+  | 'revert'
+  | 'slippage'
+  | 'rpc'
+  | 'user'
+  | 'unknown';
 
 export interface FailureReason {
   category: FailureCategory;
@@ -26,6 +34,11 @@ export const FAILURE_REASONS: Record<string, FailureReason> = {
     category: 'gas',
     userMessage: 'Gas limit too low',
     suggestion: 'Increase the gas limit and try again',
+  },
+  'block-gas-limit-exceeded': {
+    category: 'gas',
+    userMessage: 'Transaction exceeds the block gas limit',
+    suggestion: 'Lower the gas limit or retry in a later block',
   },
   'out-of-gas': {
     category: 'gas',
@@ -51,8 +64,11 @@ export const FAILURE_REASONS: Record<string, FailureReason> = {
     userMessage: 'Transaction reverted by contract',
     suggestion: 'Contract execution failed. Check contract state or try again',
   },
+
+  // User rejection: the transaction never reaches the contract, so this is
+  // explicitly NOT a revert.
   'user-rejected': {
-    category: 'revert',
+    category: 'user',
     userMessage: 'User rejected transaction',
     suggestion: '',
   },
@@ -78,22 +94,41 @@ export const FAILURE_REASONS: Record<string, FailureReason> = {
 };
 
 /**
- * Maps a raw error to a structured FailureReason.
- * TODO: Implement proper error parsing logic.
+ * Maps a raw error (Error, string, or EIP-1193 provider error) to a structured
+ * FailureReason, or null when the message is not recognised.
+ *
+ * Order matters: more specific patterns must be checked before generic ones,
+ * otherwise a slippage revert or a timeout is swallowed by the generic
+ * 'revert' / 'rpc' branch.
  */
 export function mapFailureReason(error: unknown): FailureReason | null {
   if (!error) {
     return null;
   }
 
-  const message =
-    (error as { message?: string })?.message?.toLowerCase() ??
-    String(error).toLowerCase();
+  const err = error as { message?: string; code?: number | string };
+  const message = err?.message?.toLowerCase() ?? String(error).toLowerCase();
+  const code = err?.code;
 
+  // EIP-1193 4001 and its common message spellings.
+  if (
+    code === 4001 ||
+    code === '4001' ||
+    message.includes('user rejected') ||
+    message.includes('user denied')
+  ) {
+    return FAILURE_REASONS['user-rejected'];
+  }
   if (message.includes('insufficient funds')) {
     return FAILURE_REASONS['insufficient-funds'];
   }
-  if (message.includes('gas limit') || message.includes('out of gas')) {
+  if (message.includes('intrinsic gas too low') || message.includes('gas limit too low')) {
+    return FAILURE_REASONS['gas-limit-too-low'];
+  }
+  if (message.includes('exceeds block gas limit')) {
+    return FAILURE_REASONS['block-gas-limit-exceeded'];
+  }
+  if (message.includes('out of gas')) {
     return FAILURE_REASONS['out-of-gas'];
   }
   if (message.includes('nonce too low')) {
@@ -102,13 +137,23 @@ export function mapFailureReason(error: unknown): FailureReason | null {
   if (message.includes('nonce too high')) {
     return FAILURE_REASONS['nonce-too-high'];
   }
-  if (message.includes('revert') || message.includes('execution reverted')) {
-    return FAILURE_REASONS['execution-reverted'];
-  }
-  if (message.includes('slippage')) {
+
+  // On-chain slippage failures arrive as revert strings, so they must be
+  // matched before the generic revert branch.
+  if (
+    message.includes('slippage') ||
+    message.includes('insufficient_output_amount') ||
+    message.includes('too little received')
+  ) {
     return FAILURE_REASONS['slippage-too-high'];
   }
-  if (message.includes('timeout') || message.includes('rpc')) {
+  if (message.includes('revert')) {
+    return FAILURE_REASONS['execution-reverted'];
+  }
+  if (message.includes('timeout') || message.includes('timed out')) {
+    return FAILURE_REASONS['rpc-timeout'];
+  }
+  if (message.includes('rpc')) {
     return FAILURE_REASONS['rpc-error'];
   }
 
