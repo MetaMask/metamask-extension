@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import BigNumber from 'bignumber.js';
 import type {
   BalanceSlice,
   BalanceSliceStatus,
@@ -105,8 +104,9 @@ export function getPerpsBaselineVenueIds(
  * rules.
  *
  * The extension stream does not forward the aggregated-provider summary, so
- * the slice is never `partial` here. An unparsable live total is shown as
- * zero and it does not carry the 1-day-ago baseline.
+ * the slice is never `partial` here. Unlike mobile, an unparsable live total
+ * (`--`, `NaN`, or empty) is treated as an error rather than `$0`, matching
+ * the rest of the extension's Perps UI.
  *
  * @param toUserCurrency - Converts the USD Perps balance into the user's
  * currency.
@@ -124,7 +124,8 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
   const parsedTotalUsd = account
     ? parsePerpsTotalBalance(account.totalBalance ?? '')
     : null;
-  const convertedValue = toUserCurrency(parsedTotalUsd ?? 0);
+  const convertedValue =
+    parsedTotalUsd === null ? undefined : toUserCurrency(parsedTotalUsd);
 
   const totalBalance1dAgoFiat = useMemo(() => {
     const venueIds = getPerpsBaselineVenueIds(account, activeProvider);
@@ -133,15 +134,15 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
     }
     let totalUsd = 0;
     for (const providerId of venueIds) {
-      const row = perpsBalances[providerId];
-      const value1dAgo =
-        row?.accountValue1dAgo === undefined
-          ? undefined
-          : new BigNumber(row.accountValue1dAgo);
-      if (!value1dAgo?.isFinite()) {
+      const rawValue = perpsBalances[providerId]?.accountValue1dAgo;
+      if (rawValue === undefined || rawValue.trim() === '') {
         return undefined;
       }
-      totalUsd += value1dAgo.toNumber();
+      const value1dAgo = Number(rawValue);
+      if (!Number.isFinite(value1dAgo)) {
+        return undefined;
+      }
+      totalUsd += value1dAgo;
     }
     return toUserCurrency(totalUsd);
   }, [account, perpsBalances, activeProvider, toUserCurrency]);
@@ -160,13 +161,13 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
       key: 'perps',
       isVisible: isEnabled,
       valueFiat:
-        status === 'ready' || status === 'partial' ? (convertedValue ?? 0) : 0,
+        (status === 'ready' || status === 'partial') &&
+        convertedValue !== undefined
+          ? convertedValue
+          : 0,
       status,
-      value1dAgoFiat:
-        status === 'ready' && parsedTotalUsd !== null
-          ? totalBalance1dAgoFiat
-          : undefined,
+      value1dAgoFiat: status === 'ready' ? totalBalance1dAgoFiat : undefined,
     }),
-    [convertedValue, isEnabled, parsedTotalUsd, status, totalBalance1dAgoFiat],
+    [convertedValue, isEnabled, status, totalBalance1dAgoFiat],
   );
 }
