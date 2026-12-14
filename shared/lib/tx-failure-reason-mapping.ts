@@ -4,8 +4,8 @@
  * Maps common transaction failure errors to user-friendly categories and messages.
  * Error categories: gas, nonce, revert, slippage, rpc, user, unknown
  *
- * TODO: Integrate with the transaction flow; the mapper itself is intentionally
- * standalone so it can be unit tested without importing the wallet runtime.
+ * The mapper is intentionally standalone: it can be consumed by the transaction
+ * flow or a tool/agent harness without importing the wallet runtime.
  */
 
 export type FailureCategory =
