@@ -69,3 +69,29 @@ export function parseStatusLines(text: string): Record<string, string> {
   }
   return result;
 }
+
+/**
+ * Pairs a head that is not on main (a pull request) with a chosen base commit.
+ * An older build is not used in its place, because the commits between them
+ * would show up as the head's change. The head is one unit, so the range is
+ * the head alone.
+ *
+ * @param headSha - The commit to measure.
+ * @param baseSha - The commit the head's build was made on.
+ * @param lookup - Finds the build of one commit, if any.
+ */
+export async function resolveAgainst(
+  headSha: string,
+  baseSha: string,
+  lookup: BuildLookup,
+): Promise<ResolveResult> {
+  const head = await lookup(headSha);
+  if (!head) {
+    return { status: 'no-build', headSha };
+  }
+  const base = await lookup(baseSha);
+  if (!base) {
+    return { status: 'no-base', head, checked: 1 };
+  }
+  return { status: 'measure', head, base, range: [headSha] };
+}

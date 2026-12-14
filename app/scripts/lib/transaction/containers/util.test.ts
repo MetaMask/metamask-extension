@@ -4,6 +4,7 @@ import {
   TransactionControllerGetStateAction,
   TransactionMeta,
 } from '@metamask/transaction-controller';
+import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { cloneDeep } from 'lodash';
 import {
   MOCK_ANY_NAMESPACE,
@@ -295,6 +296,182 @@ describe('Container Utils', () => {
       expect(transactionToUpdate.containerTypes).toStrictEqual([
         TransactionContainerType.EnforcedSimulations,
       ]);
+    });
+
+    describe('with RevokeApproval', () => {
+      const APPROVE_TOKEN_MOCK = '0x1111111111111111111111111111111111111111';
+      const APPROVE_SPENDER_MOCK = '0x3333333333333333333333333333333333333333';
+      const REVOKE_TRANSACTION_META_MOCK = {
+        ...TRANSACTION_META_MOCK,
+        networkClientId: 'mainnet',
+        nestedTransactions: [
+          {
+            data: `0x095ea7b3${APPROVE_SPENDER_MOCK.slice(2).padStart(64, '0')}${'0'.repeat(63)}1`,
+            to: APPROVE_TOKEN_MOCK,
+          },
+        ],
+        simulationData: {
+          tokenBalanceChanges: [
+            {
+              address: APPROVE_TOKEN_MOCK,
+              difference: '0x1',
+              isDecrease: true,
+              newBalance: '0x0',
+              previousBalance: '0x1',
+              standard: 'erc20',
+            },
+          ],
+        },
+      } as unknown as TransactionMeta;
+
+      let revokeMessenger: TransactionControllerInitMessenger;
+      let getTokenStandardAndDetailsMock: jest.Mock;
+
+      afterEach(() => {
+        delete process.env.REVOKE_APPROVALS;
+      });
+
+      beforeEach(() => {
+        process.env.REVOKE_APPROVALS = 'true';
+        getTokenStandardAndDetailsMock = jest
+          .fn()
+          .mockResolvedValue({ standard: 'ERC20' });
+
+        const rootMessenger = new Messenger<
+          MockAnyNamespace,
+          | TransactionControllerEstimateGasAction
+          | TransactionControllerGetStateAction
+          | AssetsContractControllerGetTokenStandardAndDetailsAction,
+          never
+        >({
+          namespace: MOCK_ANY_NAMESPACE,
+        });
+
+        rootMessenger.registerActionHandler(
+          'TransactionController:estimateGas',
+          estimateGasMock,
+        );
+        rootMessenger.registerActionHandler(
+          'AssetsContractController:getTokenStandardAndDetails',
+          getTokenStandardAndDetailsMock,
+        );
+
+        revokeMessenger = new Messenger<
+          'TransactionControllerInitMessenger',
+          | TransactionControllerEstimateGasAction
+          | AssetsContractControllerGetTokenStandardAndDetailsAction,
+          never,
+          typeof rootMessenger
+        >({
+          namespace: 'TransactionControllerInitMessenger',
+          parent: rootMessenger,
+        }) as unknown as TransactionControllerInitMessenger;
+        rootMessenger.delegate({
+          messenger: revokeMessenger,
+          actions: [
+            'AssetsContractController:getTokenStandardAndDetails',
+            'TransactionController:estimateGas',
+          ],
+        });
+      });
+
+      it('applies resets before enforcing simulations, after the original calls', async () => {
+        await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [
+            TransactionContainerType.RevokeApproval,
+            TransactionContainerType.EnforcedSimulations,
+          ],
+        });
+
+        const enforcedMetadata = enforceSimulationsMock.mock.calls[0][0]
+          .transactionMeta as TransactionMeta;
+        expect(enforcedMetadata.nestedTransactions).toStrictEqual([
+          REVOKE_TRANSACTION_META_MOCK.nestedTransactions?.[0],
+          {
+            data: expect.stringMatching(/^0x095ea7b3/u),
+            to: APPROVE_TOKEN_MOCK,
+            value: '0x0',
+          },
+        ]);
+        expect(enforcedMetadata.nestedTransactions?.[1].data).toMatch(
+          /0{64}$/u,
+        );
+      });
+
+      it('applies RevokeApproval even when listed after EnforcedSimulations', async () => {
+        await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [
+            TransactionContainerType.EnforcedSimulations,
+            TransactionContainerType.RevokeApproval,
+          ],
+        });
+
+        const enforcedMetadata = enforceSimulationsMock.mock.calls[0][0]
+          .transactionMeta as TransactionMeta;
+        expect(enforcedMetadata.nestedTransactions).toHaveLength(2);
+      });
+
+      it('does not write the resets back to the stored transaction', async () => {
+        const storedMeta = cloneDeep(REVOKE_TRANSACTION_META_MOCK);
+
+        const { updateTransaction } = await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: storedMeta,
+          types: [
+            TransactionContainerType.RevokeApproval,
+            TransactionContainerType.EnforcedSimulations,
+          ],
+        });
+
+        updateTransaction(storedMeta);
+
+        expect(storedMeta.nestedTransactions).toHaveLength(1);
+      });
+
+      it('skips RevokeApproval without EnforcedSimulations', async () => {
+        const { updateTransaction } = await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [TransactionContainerType.RevokeApproval],
+        });
+
+        const transactionToUpdate = cloneDeep(REVOKE_TRANSACTION_META_MOCK);
+        updateTransaction(transactionToUpdate);
+
+        expect(enforceSimulationsMock).not.toHaveBeenCalled();
+        expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+        expect(transactionToUpdate.nestedTransactions).toHaveLength(1);
+        expect(transactionToUpdate.containerTypes).toStrictEqual([
+          TransactionContainerType.RevokeApproval,
+        ]);
+      });
+
+      it('does not add resets when REVOKE_APPROVALS is not true', async () => {
+        delete process.env.REVOKE_APPROVALS;
+
+        await applyTransactionContainers({
+          isApproved: false,
+          messenger: revokeMessenger,
+          transactionMeta: REVOKE_TRANSACTION_META_MOCK,
+          types: [
+            TransactionContainerType.RevokeApproval,
+            TransactionContainerType.EnforcedSimulations,
+          ],
+        });
+
+        const enforcedMetadata = enforceSimulationsMock.mock.calls[0][0]
+          .transactionMeta as TransactionMeta;
+        expect(enforcedMetadata.nestedTransactions).toHaveLength(1);
+        expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+      });
     });
   });
 });

@@ -1840,6 +1840,9 @@
   "balanceOutdated": {
     "message": "Es posible que el saldo esté desactualizado"
   },
+  "balanceUnavailable": {
+    "message": "Saldo no disponible"
+  },
   "baseFee": {
     "message": "Tarifa base"
   },
@@ -2022,10 +2025,6 @@
   "blockExplorerAssetAction": {
     "message": "Activo",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "Canjear",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "Dirección URL del explorador de bloques"
@@ -3817,10 +3816,6 @@
   "enableSmartContractAccountDescription": {
     "message": "Desbloquea transacciones más rápidas, tarifas de red más bajas y mayor seguridad en redes compatibles."
   },
-  "enableToken": {
-    "message": "activar $1",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
   "enabled": {
     "message": "Activada"
   },
@@ -4661,6 +4656,9 @@
   "honeypotTitle": {
     "message": "Honeypot"
   },
+  "hyperliquidBalance": {
+    "message": "Saldo de Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Deposita cualquier token. Lo canjearemos y lo enviaremos automáticamente a tu cuenta de Hyperliquid, sin tarifa de MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5251,6 +5249,14 @@
   "marketDetails": {
     "message": "Detalles del mercado"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Pausar titulares",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Reanudar titulares",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Este resumen lo ha generado una IA de un tercero y es posible que no sea preciso ni esté personalizado. No lo uses para tomar decisiones comerciales, de inversión, legales o fiscales. El rendimiento pasado no garantiza resultados futuros.",
     "description": "Body of the market insights disclaimer modal"
@@ -5266,6 +5272,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "¿Cómo podemos mejorar?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 caracteres restantes",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Tu respuesta ayuda a mejorar nuestros resúmenes generados por IA.",
@@ -5306,6 +5316,18 @@
   "marketInsightsSourcesTitle": {
     "message": "Fuentes de noticias",
     "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "Hace $1 día",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "Hace $1 hora",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "Hace $1 mes",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "en este momento",
@@ -5497,6 +5519,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Confirma con tu dispositivo o gestor de contraseñas"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Guardado en tu gestor de contraseñas."
+  },
   "mfaIntroTitle": {
     "message": "Configura la verificación en 2 pasos"
   },
@@ -5585,6 +5610,9 @@
   },
   "mfaPickerPasskey": {
     "message": "Verificar con la clave de acceso"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "No se pudo usar tu clave de acceso. Inténtalo de nuevo o utiliza otro método."
   },
   "mfaPickerTitle": {
     "message": "Confirmar con la verificación en 2 pasos"
@@ -6048,6 +6076,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "¿Cuánto puedo ganar con una MetaMask Money Account?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Tú tienes el control. MetaMask es de autocustodia, por lo que MetaMask no puede acceder a tus fondos, congelarlos ni transferirlos. Esto es lo que nos diferencia de los bancos y las plataformas de criptomonedas de custodia. Ningún tercero tiene tus fondos. MetaMask Money está vinculado a tu frase secreta de recuperación principal, así que haz una copia de seguridad y guárdala en un lugar seguro. Importar una cuenta con una clave privada no restaurará MetaMask Money. Si pierdes tu frase secreta de recuperación principal, perderás el acceso a tus fondos de MetaMask Money."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "¿Quién controla mis fondos en MetaMask Money?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "¡En la mayoría! Actualmente no está disponible en el Reino Unido ni en los países incluidos en la lista de sanciones de EE. UU."
   },
@@ -6078,6 +6112,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "¿Qué es una MetaMask Money Account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money está vinculado a tu frase secreta de recuperación principal. Es la primera frase de tu billetera: la que creaste cuando configuraste MetaMask o la primera que importaste. Agregar fondos desde una cuenta con una frase secreta de recuperación distinta no cambia esto. Haz una copia de seguridad de tu frase secreta de recuperación principal y guárdala en un lugar seguro. Si la pierdes, perderás el acceso a tus fondos de MetaMask Money.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "¿A qué frase secreta de recuperación está vinculado MetaMask Money?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money solo muestra los fondos correspondientes a tu frase de recuperación secreta principal. Si restauraste tu billetera primero con una frase distinta, verás un MetaMask Money diferente. Para recuperar tu saldo, reinstala MetaMask e importa primero tu frase secreta de recuperación principal. Importar una cuenta con una clave privada no restaurará MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Reinstalé MetaMask y mi saldo de MetaMask Money desapareció. ¿Qué sucedió?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Sí, pero, como todos los productos DeFi, conlleva riesgos. Es una billetera de autocustodia, lo que significa que tienes el control total de tu cuenta mediante tus claves privadas.\n\nEntre los riesgos se incluyen fallas en los contratos inteligentes, vulnerabilidades de los protocolos, escasez de liquidez, fallas de terceros y restricciones legales o regulatorias. La Money Account no está asegurada por la FDIC ni por ningún organismo gubernamental. Existe el riesgo de perder fondos."
@@ -6497,6 +6547,18 @@
   },
   "networkFeeExplanation": {
     "message": "Las tarifas de red dependen de qué tan ocupada esté la red y de qué tan compleja sea tu transacción."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Esta tarifa se paga en $1 y se descuenta de tu canje, por lo que puedes realizar el canje sin necesidad de disponer de $2. Las tarifas de red dependen del nivel de congestión de la red y de la complejidad de tu transacción.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Esta tarifa se paga en $1 y se deduce de tu canje, por lo que puede canjear sin $2. Es el $3 % de lo que recibirás. Canjear una cantidad mayor reduce esa participación.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Las tarifas de red dependen del nivel de congestión de la red y de la complejidad de tu transacción. Esta tarifa equivale al $1 % de lo que recibirás. Al canjear una cantidad mayor, ese porcentaje disminuye.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Tarifa de red"
@@ -9460,6 +9522,14 @@
     "message": "Eliminar $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Tus cuentas y fondos permanecen en tu billetera física. Para usarlos nuevamente en MetaMask, vuelve a conectar tu dispositivo.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Eliminar esta billetera",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Renombrar",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9554,6 +9624,10 @@
   "reusedTokenNameWarning": {
     "message": "Un token reutiliza un símbolo de otro token que se le muestra. Esto puede ser confuso o engañoso."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Esta clave otorga control total de tu cuenta para la cadena asociada. Ningún sitio web necesita tu clave privada para iniciar sesión. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "No compartas tu clave privada",
     "description": "Title for the banner warning users not to share their private key"
@@ -9576,6 +9650,9 @@
   },
   "revealSeedWordsText": {
     "message": "Texto"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Asegúrate de que nadie esté mirando tu pantalla. El equipo de ayuda de MetaMask nunca te pedirá esto. Ningún sitio web necesita tu frase secreta de recuperación para iniciar sesión."
   },
   "revealSensitiveContent": {
     "message": "Revelar contenido sensible"
@@ -11786,45 +11863,14 @@
   "swapDirectContract": {
     "message": "Contrato directo"
   },
-  "swapEditLimit": {
-    "message": "Editar límite"
-  },
-  "swapEnableDescription": {
-    "message": "Esta acción es obligatoria y le da permiso a MetaMask para intercambiar su $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Esto será $1 por intercambiar",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Error al capturar cotizaciones"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask no gana dinero con las tarifas de red. Estas tarifas son estimaciones y pueden cambiar según el nivel de tráfico de la red y la complejidad de la transacción. Más información $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "aquí",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Pagado por MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "MetaMask paga esta tarifa de red, por lo que puedes realizar transacciones sin tener $1 en tu cuenta."
-  },
-  "swapIncludesMMFee": {
-    "message": "Incluye una tasa de MetaMask del $1%.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "La tarifa de $1% se incluye automáticamente en esta cotización. Lo paga a cambio de una licencia para usar el software de agregación de información del proveedor de liquidez de MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 cotizaciones.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "No hay cotizaciones disponibles"
@@ -11929,9 +11975,6 @@
   },
   "terms": {
     "message": "Términos de uso"
-  },
-  "termsOfService": {
-    "message": "Términos de servicio"
   },
   "termsOfUseAgree": {
     "message": "Acepto"
@@ -12081,9 +12124,6 @@
   },
   "transactionDataFunction": {
     "message": "Función"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Tarifa de red estimada"
   },
   "transactionError": {
     "message": "Error de transacción. Excepción generada en el código de contrato."
@@ -12444,10 +12484,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Ver en el explorador de bloques"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Ver $1 en $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Ver $1 en Etherscan",

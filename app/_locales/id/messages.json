@@ -1840,6 +1840,9 @@
   "balanceOutdated": {
     "message": "Saldo mungkin sudah hilang"
   },
+  "balanceUnavailable": {
+    "message": "Saldo tidak tersedia"
+  },
   "baseFee": {
     "message": "Biaya dasar"
   },
@@ -2022,10 +2025,6 @@
   "blockExplorerAssetAction": {
     "message": "Aset",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "Swap",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "URL block explorer"
@@ -3817,10 +3816,6 @@
   "enableSmartContractAccountDescription": {
     "message": "Buka transaksi yang lebih cepat, biaya jaringan yang lebih rendah, dan keamanan tambahan pada jaringan yang didukung."
   },
-  "enableToken": {
-    "message": "aktifkan $1",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
   "enabled": {
     "message": "Diaktifkan"
   },
@@ -4661,6 +4656,9 @@
   "honeypotTitle": {
     "message": "Honey pot"
   },
+  "hyperliquidBalance": {
+    "message": "Saldo Hyperliquid"
+  },
   "hyperliquidDepositPromptDescription": {
     "message": "Depositkan token apa pun. Kami akan menukarnya dan mengirimkannya ke akun Hyperliquid Anda secara otomatis—tanpa biaya MetaMask.",
     "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
@@ -5251,6 +5249,14 @@
   "marketDetails": {
     "message": "Detail pasar"
   },
+  "marketInsightsCarouselPause": {
+    "message": "Jeda berita utama",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Lanjutkan berita utama",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
   "marketInsightsDisclaimerBody": {
     "message": "Ringkasan ini dihasilkan oleh AI pihak ketiga dan mungkin tidak akurat atau personal. Jangan gunakan ringkasan ini untuk keputusan perdagangan, investasi, hukum, atau pajak. Performa masa lalu tidak memprediksi hasil di masa mendatang.",
     "description": "Body of the market insights disclaimer modal"
@@ -5266,6 +5272,10 @@
   "marketInsightsFeedbackAdditionalPlaceholder": {
     "message": "Apa yang dapat kami tingkatkan?",
     "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 karakter tersisa",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
   },
   "marketInsightsFeedbackDescription": {
     "message": "Jawaban Anda membantu meningkatkan ringkasan AI kami.",
@@ -5306,6 +5316,18 @@
   "marketInsightsSourcesTitle": {
     "message": "Sumber berita",
     "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 hari lalu",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 jam lalu",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 menit lalu",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
     "message": "baru saja",
@@ -5497,6 +5519,9 @@
   "mfaIntroPasskeyDescription": {
     "message": "Konfirmasikan melalui perangkat atau pengelola kata sandi Anda"
   },
+  "mfaIntroPasskeyDone": {
+    "message": "Disimpan ke pengelola kata sandi Anda."
+  },
   "mfaIntroTitle": {
     "message": "Atur verifikasi 2 langkah"
   },
@@ -5585,6 +5610,9 @@
   },
   "mfaPickerPasskey": {
     "message": "Verifikasi dengan Kode sandi"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Tidak dapat menggunakan kode sandi Anda. Coba lagi atau gunakan metode lain."
   },
   "mfaPickerTitle": {
     "message": "Konfirmasikan dengan verifikasi 2 langkah"
@@ -6048,6 +6076,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "Berapa penghasilan yang bisa saya peroleh dengan Money Account MetaMask?"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Anda sendiri. MetaMask merupakan dompet penyimpanan mandiri, sehingga MetaMask tidak dapat mengakses, membekukan, atau memindahkan dana Anda. Inilah yang membedakan kami dari bank maupun platform kripto kustodian. Tidak ada pihak ketiga yang memegang dana Anda. MetaMask Money terhubung dengan Frasa Pemulihan Rahasia utama Anda. Oleh karena itu, buatlah cadangan dan simpan di tempat yang aman. Mengimpor akun menggunakan Kunci Pribadi tidak akan memulihkan MetaMask Money. Jika Anda kehilangan Frasa Pemulihan Rahasia utama, Anda akan kehilangan akses ke dana Anda di MetaMask Money."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "Siapa yang mengendalikan dana saya di MetaMask Money?"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Di berbagai negara! Saat ini kami belum tersedia di Britania Raya dan negara-negara yang masuk dalam daftar sanksi AS."
   },
@@ -6078,6 +6112,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Apa itu Money Account MetaMask?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money terhubung dengan Frasa Pemulihan Rahasia utama Anda. Ini adalah frasa pertama di dompet Anda: frasa yang Anda buat saat mengatur MetaMask, atau frasa pertama yang Anda impor. Menambahkan dana dari akun yang menggunakan Frasa Pemulihan Rahasia berbeda tidak akan mengubah ketentuan ini. Cadangkan Frasa Pemulihan Rahasia utama Anda dan simpan di tempat yang aman. Jika hilang, Anda akan kehilangan akses ke dana MetaMask Money Anda.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "Frasa Pemulihan Rahasia manakah yang terhubung dengan MetaMask Money?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money hanya menampilkan dana untuk Frasa Pemulihan Rahasia utama Anda. Jika Anda memulihkan dompet menggunakan frasa yang berbeda, Anda akan melihat MetaMask Money yang berbeda pula. Untuk mendapatkan kembali saldo Anda, instal ulang MetaMask dan impor terlebih dahulu Frasa Pemulihan Rahasia utama Anda. Mengimpor akun menggunakan Kunci Pribadi tidak akan memulihkan MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "Saya menginstal ulang MetaMask dan saldo MetaMask Money saya hilang. Apa yang terjadi?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Ya, tetapi seperti halnya semua produk DeFi, produk ini memiliki risiko. Ini merupakan dompet penyimpanan mandiri, artinya Anda memiliki kontrol penuh atas akun Anda dengan Kunci Pribadi.\n\nRisiko meliputi kegagalan kontrak cerdas, eksploitasi protokol, kekurangan likuiditas, kegagalan pihak ketiga, serta pembatasan hukum atau peraturan. Money Account tidak diasuransikan oleh FDIC atau lembaga pemerintah mana pun. Ada risiko kehilangan."
@@ -6497,6 +6547,18 @@
   },
   "networkFeeExplanation": {
     "message": "Biaya jaringan bergantung pada seberapa sibuk jaringan dan seberapa rumit transaksi Anda."
+  },
+  "networkFeeExplanationGasless": {
+    "message": "Biaya ini dibayarkan dalam $1 dan diambil dari swap Anda, sehingga Anda dapat melakukan swap tanpa $2. Biaya jaringan bergantung pada tingkat kesibukan jaringan serta kompleksitas transaksi Anda.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Biaya ini dibayarkan dalam $1 dan diambil dari swap Anda, sehingga Anda dapat melakukan swap tanpa $2. Biayanya setara dengan $3% dari jumlah yang akan Anda terima. Melakukan swap dalam jumlah yang lebih besar akan menurunkan persentase biaya tersebut.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Biaya jaringan bergantung pada tingkat kesibukan jaringan serta kompleksitas transaksi Anda. Biayanya setara dengan $1% dari jumlah yang akan Anda terima. Melakukan swap dalam jumlah yang lebih besar akan menurunkan persentase biaya tersebut.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "Biaya jaringan"
@@ -9454,6 +9516,14 @@
     "message": "Hapus $1",
     "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
   },
+  "removeWalletConfirmDescription": {
+    "message": "Akun dan dana Anda tetap berada di dompet perangkat keras Anda. Untuk menggunakannya kembali di MetaMask, hubungkan kembali perangkat Anda.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Hapus dompet ini",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Ganti nama",
     "description": "Multichain account menu item for triggering account rename action modal"
@@ -9548,6 +9618,10 @@
   "reusedTokenNameWarning": {
     "message": "Token di sini menggunakan kembali simbol dari token lain yang Anda lihat, ini bisa jadi membingungkan atau menipu."
   },
+  "revealMultichainPrivateKeysBannerDescription": {
+    "message": "Kunci ini memberikan kendali penuh atas akun Anda untuk chain terkait. Tidak ada situs web yang memerlukan Kunci Pribadi Anda untuk masuk. $1",
+    "description": "Description for the banner warning users not to share their private key"
+  },
   "revealMultichainPrivateKeysBannerTitle": {
     "message": "Jangan bagikan kunci pribadi Anda",
     "description": "Title for the banner warning users not to share their private key"
@@ -9570,6 +9644,9 @@
   },
   "revealSeedWordsText": {
     "message": "Teks"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Pastikan tidak ada yang melihat layar Anda. Dukungan MetaMask tidak akan pernah meminta hal ini. Tidak ada situs web yang memerlukan Frasa Pemulihan Rahasia Anda untuk masuk."
   },
   "revealSensitiveContent": {
     "message": "Tampilkan konten sensitif"
@@ -11780,45 +11857,14 @@
   "swapDirectContract": {
     "message": "Kontrak langsung"
   },
-  "swapEditLimit": {
-    "message": "Edit batas"
-  },
-  "swapEnableDescription": {
-    "message": "Ini diwajibkan dan memberikan MetaMask izin untuk menukar $1 Anda.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Ini akan $1 untuk menukar",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Terjadi kesalahan saat mengambil kuota"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask tidak memperoleh keuntungan dari biaya jaringan. Biaya ini merupakan estimasi dan dapat berubah tergantung seberapa sibuk jaringan dan seberapa rumit transaksi tersebut. Pelajari selengkapnya $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "di sini",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Dibayar oleh MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "Biaya jaringan ini dibayar oleh MetaMask, jadi Anda dapat bertransaksi tanpa $1 di akun Anda."
-  },
-  "swapIncludesMMFee": {
-    "message": "Termasuk $1% biaya MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Biaya sebesar $1% otomatis diperhitungkan ke dalam kuotasi ini. Anda membayarnya sebagai ganti lisensi untuk menggunakan perangkat lunak pengumpul informasi penyedia likuiditas MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 kuota.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Kuotasi tidak tersedia"
@@ -11923,9 +11969,6 @@
   },
   "terms": {
     "message": "Ketentuan penggunaan"
-  },
-  "termsOfService": {
-    "message": "Ketentuan layanan"
   },
   "termsOfUseAgree": {
     "message": "Setuju"
@@ -12075,9 +12118,6 @@
   },
   "transactionDataFunction": {
     "message": "Fungsi"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Estimasi biaya jaringan"
   },
   "transactionError": {
     "message": "Kesalahan transaksi. Pengecualian diberikan dalam kode kontrak."
@@ -12438,10 +12478,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Lihat di block explorer"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Lihat $1 di $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Lihat $1 di Etherscan",
