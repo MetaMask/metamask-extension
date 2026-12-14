@@ -12,7 +12,7 @@ import { getMockConfirmStateForTransaction } from '../../../../../../../../test/
 import { renderWithConfirmContextProvider } from '../../../../../../../../test/lib/confirmations/render-helpers';
 import {
   decodeTransactionData,
-  getTokenStandardAndDetails,
+  getTokenStandardAndDetailsByChain,
 } from '../../../../../../../store/actions';
 import {
   TRANSACTION_DECODE_FOUR_BYTE,
@@ -44,7 +44,7 @@ const TO_2_MOCK = '0x5678';
 jest.mock('../../../../../../../store/actions', () => ({
   ...jest.requireActual('../../../../../../../store/actions'),
   decodeTransactionData: jest.fn(),
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
 }));
 
 async function renderTransactionData({
@@ -253,7 +253,7 @@ describe('TransactionData', () => {
       data: [{ name: 'approve' } as DecodedTransactionDataMethod],
       source: '' as DecodedTransactionDataSource,
     });
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',

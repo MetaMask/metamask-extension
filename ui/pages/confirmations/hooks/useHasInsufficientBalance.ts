@@ -22,8 +22,16 @@ export function useHasInsufficientBalance(): {
   const {
     chainId,
     excludeNativeTokenForFee,
-    txParams: { value = ZERO_HEX_FALLBACK, from: fromAddress = '' } = {},
+    txParams: {
+      value: wrappedValue = ZERO_HEX_FALLBACK,
+      from: fromAddress = '',
+    } = {},
+    txParamsOriginal,
   } = currentConfirmation ?? {};
+
+  // Enforced simulations wraps the transaction and sets `txParams.value` to 0x0,
+  // so use the original value the user will actually spend.
+  const value = txParamsOriginal?.value ?? wrappedValue;
 
   const batchTransactionValues =
     currentConfirmation?.nestedTransactions?.map(

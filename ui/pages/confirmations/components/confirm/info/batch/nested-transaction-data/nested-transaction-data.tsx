@@ -1,4 +1,6 @@
 import React from 'react';
+import { BigNumber } from 'bignumber.js';
+import { Hex } from '@metamask/utils';
 import {
   BatchTransactionParams,
   TransactionMeta,
@@ -69,7 +71,7 @@ function NestedTransaction({
             {to && (
               <RecipientRow recipient={to} nestedTransactionIndex={index} />
             )}
-            {value && (
+            {hasNativeValue(value) && (
               <ConfirmInfoRow label={t('amount')}>
                 <ConfirmInfoRowCurrency value={value} chainId={chainId} />
               </ConfirmInfoRow>
@@ -89,4 +91,17 @@ function NestedTransaction({
       </ConfirmInfoExpandableRow>
     </ConfirmInfoSection>
   );
+}
+
+function hasNativeValue(value?: Hex): value is Hex {
+  if (!value) {
+    return false;
+  }
+
+  try {
+    return !new BigNumber(value).isZero();
+  } catch {
+    // Values such as `0x` can't be parsed and carry no native amount.
+    return false;
+  }
 }

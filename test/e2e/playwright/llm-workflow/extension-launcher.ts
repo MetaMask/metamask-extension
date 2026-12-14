@@ -34,11 +34,14 @@ import {
   ScreencastRecorder,
   isOnboardingUrl,
   resolveScreencastDir,
+  settleWithin,
 } from './launcher/screencast-recorder';
 
 const DEFAULT_PASSWORD = 'correct horse battery staple';
 const DEFAULT_CHAIN_ID = 1337;
 const UI_READY_TIMEOUT_MS = 30_000;
+/** `stopScreencast` must never block `cleanup()` from closing the context. */
+const SCREENCAST_STOP_TIMEOUT_MS = 3_000;
 const REPO_ROOT = resolveRepoRoot();
 
 // Routes that indicate a confirmation screen when matched against the sidepanel URL hash.
@@ -471,17 +474,21 @@ export class MetaMaskExtensionLauncher {
     const filename = `${options.name}${timestamp}.png`;
     const filepath = path.join(this.options.screenshotDir, filename);
 
-    let screenshotBuffer: Buffer;
-
-    if (options.selector) {
-      const element = page.locator(options.selector);
-      screenshotBuffer = await element.screenshot({ path: filepath });
-    } else {
-      screenshotBuffer = await page.screenshot({
+    // Playwright and the screencast recorder both take CDP screenshots.
+    // Pause the recorder so the two captures never overlap.
+    const capture = async (): Promise<Buffer> => {
+      if (options.selector) {
+        const element = page.locator(options.selector);
+        return element.screenshot({ path: filepath });
+      }
+      return page.screenshot({
         path: filepath,
         fullPage: options.fullPage !== false,
       });
-    }
+    };
+    const screenshotBuffer = this.screencast
+      ? await this.screencast.withPaused(capture)
+      : await capture();
 
     const sharp = await import('sharp').then((m) => m.default);
     const metadata = await sharp(screenshotBuffer).metadata();
@@ -693,9 +700,18 @@ export class MetaMaskExtensionLauncher {
   private async stopScreencast(): Promise<void> {
     const recorder = this.screencast;
     this.screencast = undefined;
-    await recorder?.stop().catch((error) => {
-      console.warn('Failed to stop screencast recording:', error);
-    });
+    if (!recorder) {
+      return;
+    }
+
+    // `cleanup()` must always reach `context.close()`, even if the recorder
+    // wedges.
+    await settleWithin(
+      recorder.stop().catch((error) => {
+        console.warn('Failed to stop screencast recording:', error);
+      }),
+      SCREENCAST_STOP_TIMEOUT_MS,
+    );
   }
 
   async cleanup(): Promise<void> {

@@ -58,11 +58,11 @@ export const UI_DIR_PREFIXES = [
 
 /**
  * Regular expression to match UI component source files, excluding test files,
- * stories, container files, type declarations, mocks, and spec files.
+ * container files, type declarations, mocks, and spec files.
  * Used with `UI_DIR_PREFIXES` to scope thread-loader and React Compiler.
  */
 export const UI_COMPONENT_RE = new RegExp(
-  `^(?!.*(?:\\.(?:test|spec|stories|container)\\.|__mocks__${slash}|\\.d\\.[jt]s$)).*\\.(?:m?[jt]s|[jt]sx)$`,
+  `^(?!.*(?:\\.(?:test|spec|container)\\.|__mocks__${slash}|\\.d\\.[jt]s$)).*\\.(?:m?[jt]s|[jt]sx)$`,
   'u',
 );
 

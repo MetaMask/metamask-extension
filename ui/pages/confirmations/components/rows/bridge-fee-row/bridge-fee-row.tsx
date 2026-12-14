@@ -219,9 +219,9 @@ function FeeValue({
         <Icon
           name={IconName.Check}
           size={IconSize.Sm}
-          color={IconColor.SuccessDefault}
+          color={IconColor.IconAlternative}
         />
-        <Text variant={TextVariant.BodyMd} color={TextColor.SuccessDefault}>
+        <Text variant={TextVariant.BodyMd} color={TextColor.TextAlternative}>
           {t('paidByMetaMask')}
         </Text>
       </Box>

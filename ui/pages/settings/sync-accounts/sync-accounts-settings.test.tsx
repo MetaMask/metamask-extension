@@ -37,10 +37,25 @@ jest.mock('./components', () => {
 
   return {
     ...actual,
-    QrCodeScan: ({ onRestart }: { onRestart: () => void }) => (
-      <button type="button" data-testid="qr-code-scan" onClick={onRestart}>
-        restart
-      </button>
+    QrCodeScan: ({
+      onRestart,
+      onRefreshExpired,
+    }: {
+      onRestart: () => void;
+      onRefreshExpired: () => void;
+    }) => (
+      <div>
+        <button type="button" data-testid="qr-code-scan" onClick={onRestart}>
+          restart
+        </button>
+        <button
+          type="button"
+          data-testid="qr-code-scan-refresh-expired"
+          onClick={onRefreshExpired}
+        >
+          refresh
+        </button>
+      </div>
     ),
     EnterVerificationCode: ({
       isAwaitingSyncOffer,
@@ -335,11 +350,11 @@ describe('SyncAccountsSettings', () => {
     expect(screen.queryByTestId('sync-error')).not.toBeInTheDocument();
   });
 
-  it('does not start a new session on its own when the QR code expires', async () => {
-    let currentState: QrSyncTestState = qrSyncState;
-    const store = configureMockStore([thunk])(() => currentState);
-    renderWithProvider(<SyncAccountsSettings />, store);
-
+  it('creates a new session without cancelling when an expired QR code is refreshed', async () => {
+    renderWithProvider(
+      <SyncAccountsSettings />,
+      configureMockStore([thunk])(qrSyncState),
+    );
     await waitFor(() => {
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
         'QrSyncController:createSession',
@@ -348,24 +363,20 @@ describe('SyncAccountsSettings', () => {
     });
     mockSubmitRequestToBackground.mockClear();
 
-    currentState = {
-      ...qrSyncState,
-      metamask: {
-        ...qrSyncState.metamask,
-        qrSyncPhase: QR_SYNC_PHASES.FAILED,
-        qrSyncQrPayload: null,
-        qrSyncError: {
-          code: QrSyncErrorCodes.QR_EXPIRED,
-          message: 'QR code expired.',
-        },
-      },
-    };
-    act(() => {
-      store.dispatch({ type: 'QR_SYNC_TEST_EXPIRED' });
-    });
+    fireEvent.click(screen.getByTestId('qr-code-scan-refresh-expired'));
 
-    expect(screen.getByTestId('qr-code-scan')).toBeInTheDocument();
-    expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+        'QrSyncController:createSession',
+        [],
+      );
+    });
+    // The controller already ended the expired session. Cancelling here could
+    // tear down the session another open surface just created.
+    expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
+      'QrSyncController:cancelSync',
+      [],
+    );
   });
 
   it('starts a new session when restart is clicked on the QR step', async () => {

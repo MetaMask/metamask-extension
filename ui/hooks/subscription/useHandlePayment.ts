@@ -25,6 +25,7 @@ import {
   ShieldErrorStateClickedTypeEnum,
 } from '../../../shared/constants/subscriptions';
 import { SHIELD_PLAN_ROUTE } from '../../helpers/constants/routes';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../shared/lib/environment';
 import { isCryptoPaymentMethod } from '../../pages/shield/transaction-shield/types';
 import { useAsyncResult } from '../useAsync';
 import { getSubscriptionCryptoApprovalAmount } from '../../store/actions';
@@ -305,6 +306,9 @@ export const useHandlePayment = ({
     }
 
     if (isCancelled) {
+      if (!getIsMetaMaskShieldFeatureEnabled()) {
+        return;
+      }
       // go to shield plan page to renew subscription for cancelled subscription
       navigate({
         pathname: SHIELD_PLAN_ROUTE,

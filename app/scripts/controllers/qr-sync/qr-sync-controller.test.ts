@@ -448,6 +448,33 @@ describe('QrSyncController', () => {
       });
     });
 
+    it('marks the session as failed when the sync channel cannot be initialized', async () => {
+      const { controller } = setupController();
+      const { WebSocketTransport } = jest.requireMock(
+        '@metamask/mobile-wallet-protocol-core',
+      ) as {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        WebSocketTransport: {
+          create: jest.Mock;
+        };
+      };
+      WebSocketTransport.create.mockRejectedValueOnce(
+        new Error('Transport unavailable'),
+      );
+
+      await controller.createSession();
+      await flushAsyncWork();
+
+      expect(mockMwp.connect).not.toHaveBeenCalled();
+      expect(controller.state.qrSyncPhase).toBe(QR_SYNC_PHASES.FAILED);
+      expect(controller.state.qrSyncConnectionStatus).toBe('errored');
+      expect(controller.state.qrSyncQrPayload).toBeNull();
+      expect(controller.state.qrSyncError).toStrictEqual({
+        code: QrSyncErrorCodes.UNKNOWN,
+        message: QrSyncErrorMessages.UNKNOWN,
+      });
+    });
+
     it('cancels OTP and cleans up when connect fails during handshake', async () => {
       const cancelOtp = jest.fn();
       const { controller } = setupController();

@@ -15,17 +15,14 @@ const WalletOverview = ({
   return (
     <div
       className={classnames(
-        'flex min-w-0 w-full flex-1 flex-col items-center justify-between gap-4 wide-layout:items-start',
+        'flex w-full min-w-0 flex-1 flex-col items-start gap-4',
         className,
       )}
     >
-      <div className="flex w-full flex-1 flex-col gap-1 max-[490px]:items-start">
+      <div className="flex w-full flex-1 flex-col items-start gap-1">
         {balance}
       </div>
-      {/* 458px = 490px - 32px */}
-      <div className="flex h-full w-full max-w-[458px] self-center wide-layout:max-w-none wide-layout:self-start">
-        {buttons}
-      </div>
+      <div className="flex h-full w-full">{buttons}</div>
     </div>
   );
 };
