@@ -2026,10 +2026,6 @@
     "message": "एसेट",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "स्वैप करें",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "एक्सप्लोरर URL को ब्लॉक करें"
   },
@@ -3819,10 +3815,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "तेज़ ट्रांसेक्शन, कम नेटवर्क फीस, और सपोर्टेड नेटवर्क पर अतिरिक्त सुरक्षा अनलॉक करें।"
-  },
-  "enableToken": {
-    "message": "$1 इनेबल करें",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "चालू किया गया"
@@ -11849,45 +11841,14 @@
   "swapDirectContract": {
     "message": "प्रत्यक्ष कॉन्ट्रैक्ट"
   },
-  "swapEditLimit": {
-    "message": "सीमा बदलें"
-  },
-  "swapEnableDescription": {
-    "message": "यह आवश्यक है और MetaMask को आपके $1 को स्वैप करने की अनुमति देता है।",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "विनिमय के लिए यह $1 होगा",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "उद्धरण प्राप्त करने में गड़बड़ी"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask नेटवर्क फीस से पैसे नहीं कमाता है। ये शुल्क अनुमानित हैं और इस आधार पर बदल सकते हैं कि नेटवर्क कितना व्यस्त है और ट्रांसेक्शन कितना जटिल है। अधिक जानें $1।",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "यहाँ",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "MetaMask द्वारा भुगतान किया गया"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "यह नेटवर्क फीस MetaMask देता है, इसलिए आप अपने अकाउंट में $1 के बिना भी ट्रांसेक्ट कर सकते हैं।"
-  },
-  "swapIncludesMMFee": {
-    "message": "$1% MetaMask फ़ीस शामिल है।",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "$1% का फ़ीस ऑटोमेटिक तरीके से इस उद्धरण में समाविष्ट हो जाता है। आप इसे MetaMask's के तरलता प्रोवाइडर सूचना एकत्रीकरण सॉफ़्टवेयर का इस्तेमाल करने के लिए लाइसेंस के बदले में पेमेंट करते हैं।",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 उद्धरण.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "कोई भी उद्धरण उपलब्ध नहीं हैं"
@@ -11992,9 +11953,6 @@
   },
   "terms": {
     "message": "उपयोग की शर्तें"
-  },
-  "termsOfService": {
-    "message": "सेवा की शर्तें"
   },
   "termsOfUseAgree": {
     "message": "सहमत हूं"
@@ -12144,9 +12102,6 @@
   },
   "transactionDataFunction": {
     "message": "फंक्शन"
-  },
-  "transactionDetailGasHeading": {
-    "message": "अनुमानित नेटवर्क शुल्क"
   },
   "transactionError": {
     "message": "ट्रांसेक्शन में गड़बड़ी। कॉन्ट्रैक्ट कोड में अपवाद डाला गया।"
@@ -12507,10 +12462,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "ब्लॉक एक्सप्लोरर पर देखें"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "$1 को $2 पर देखें",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Etherscan पर $1 देखें",

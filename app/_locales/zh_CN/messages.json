@@ -2026,10 +2026,6 @@
     "message": "资产",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "兑换",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "区块浏览器 URL"
   },
@@ -3819,10 +3815,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "在支持的网络上，解锁更快的交易速度、更低的网络费用及增强的安全性。"
-  },
-  "enableToken": {
-    "message": "启用 $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "已启用"
@@ -11863,45 +11855,14 @@
   "swapDirectContract": {
     "message": "直接合约"
   },
-  "swapEditLimit": {
-    "message": "编辑限制"
-  },
-  "swapEnableDescription": {
-    "message": "这是必须的，并且允许 MetaMask 兑换您的 $1。",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "这将 $1 进行交换",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "获取报价出错"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask 不会从网络费用中获利。这些费用仅为估算值，可能会根据网络繁忙程度和交易复杂程度发生变化。通过$1了解更多信息。",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "参见此处",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "由 MetaMask 支付"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "该网络费用由 MetaMask 支付，因此即使您账户中没有 $1 也可进行交易。"
-  },
-  "swapIncludesMMFee": {
-    "message": "包括 $1% 的 MetaMask 费用。",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "该报价中会自动计入一笔 $1% 的费用。您支付该费用以换取使用 MetaMask 流动性提供商信息聚合软件的许可证。",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 报价。",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "无可用报价"
@@ -12006,9 +11967,6 @@
   },
   "terms": {
     "message": "使用条款"
-  },
-  "termsOfService": {
-    "message": "服务条款"
   },
   "termsOfUseAgree": {
     "message": "同意"
@@ -12158,9 +12116,6 @@
   },
   "transactionDataFunction": {
     "message": "功能"
-  },
-  "transactionDetailGasHeading": {
-    "message": "预估网络费用"
   },
   "transactionError": {
     "message": "交易出错。合约代码中抛出异常。"
@@ -12521,10 +12476,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "在区块浏览器上查看"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "在 $2 上查看 $1",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "在 Etherscan 上查看 $1",
