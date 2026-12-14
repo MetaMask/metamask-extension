@@ -169,53 +169,9 @@
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
   "previewBuilds": {
-    "@metamask/account-tree-controller": {
-      "type": "non-breaking",
-      "previewVersion": "11.2.0-preview-98f3ccbfa"
-    },
-    "@metamask/accounts-controller": {
-      "type": "non-breaking",
-      "previewVersion": "40.2.2-preview-98f3ccbfa"
-    },
-    "@metamask/approval-controller": {
-      "type": "non-breaking",
-      "previewVersion": "10.1.0-preview-98f3ccbfa"
-    },
-    "@metamask/base-data-service": {
-      "type": "non-breaking",
-      "previewVersion": "2.1.0-preview-98f3ccbfa"
-    },
-    "@metamask/eth-sig-util": {
-      "type": "non-breaking",
-      "previewVersion": "11.0.0-preview-98f3ccbfa"
-    },
     "@metamask/keyring-controller": {
       "type": "non-breaking",
       "previewVersion": "28.3.0-preview-98f3ccbfa"
-    },
-    "@metamask/money-account-controller": {
-      "type": "non-breaking",
-      "previewVersion": "3.0.1-preview-98f3ccbfa"
-    },
-    "@metamask/multichain-account-service": {
-      "type": "non-breaking",
-      "previewVersion": "14.1.0-preview-98f3ccbfa"
-    },
-    "@metamask/polling-controller": {
-      "type": "non-breaking",
-      "previewVersion": "17.1.0-preview-98f3ccbfa"
-    },
-    "@metamask/profile-sync-controller": {
-      "type": "non-breaking",
-      "previewVersion": "36.3.1-preview-98f3ccbfa"
-    },
-    "@metamask/react-data-query": {
-      "type": "non-breaking",
-      "previewVersion": "2.1.0-preview-98f3ccbfa"
-    },
-    "@metamask/snap-account-service": {
-      "type": "non-breaking",
-      "previewVersion": "4.0.0-preview-98f3ccbfa"
     },
     "@metamask/transaction-controller": {
       "type": "non-breaking",
@@ -227,6 +183,9 @@
     }
   },
   "resolutions": {
+    "@metamask/eth-snap-keyring@npm:^24.0.0": "npm:^25.0.0",
+    "@metamask/eth-snap-keyring@npm:^24.1.2": "npm:^25.0.0",
+    "@metamask/keyring-sdk@npm:^4.3.0": "npm:^5.0.0",
     "@metamask/eth-hd-keyring@npm:^16.0.1": "npm:^17.0.0",
     "@metamask/keyring-sdk@npm:^4.0.0": "npm:^5.0.0",
     "@metamask/keyring-sdk@npm:^4.2.1": "npm:^5.0.0",
