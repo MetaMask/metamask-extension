@@ -655,14 +655,6 @@
       "count": 1
     }
   },
-  "ui/components/app/money/money-ftue-splash/money-ftue-splash.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    },
-    "tailwindcss/enforces-shorthand": {
-      "count": 1
-    }
-  },
   "ui/components/app/money/tooltip-text/tooltip-text.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -3866,16 +3858,6 @@
   "ui/pages/money/money-activity-page.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 3
-    }
-  },
-  "ui/pages/money/money-earn-page.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 3
-    }
-  },
-  "ui/pages/money/money-how-it-works-page.tsx": {
-    "tailwindcss/enforces-shorthand": {
-      "count": 2
     }
   },
   "ui/pages/money/money-transaction-details-page.tsx": {

@@ -127,6 +127,10 @@ jest.mock('../../hooks/money/use-money-account-lifecycle', () => ({
 jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
   useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
 }));
+const mockUseMoneyDepositApy = jest.fn();
+jest.mock('../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: () => mockUseMoneyDepositApy(),
+}));
 const mockUseMoneyVaultState = jest.fn();
 jest.mock('../../hooks/money/useMoneyVaultState', () => ({
   useMoneyVaultState: () => mockUseMoneyVaultState(),
@@ -204,6 +208,10 @@ describe('MoneyHomePage', () => {
       isLifecycleUnavailable: false,
       isReadOnly: false,
       isLoading: false,
+    });
+    mockUseMoneyDepositApy.mockReturnValue({
+      apyDecimal: 0.042,
+      apyPercent: 4.2,
     });
     mockUseMoneyVaultState.mockImplementation(() => {
       const balance = mockUseMoneyAccountBalance() ?? {};
@@ -1060,6 +1068,34 @@ describe('MoneyHomePage', () => {
     ).toBeInTheDocument();
   });
 
+  it.each<[string | undefined, number | undefined, string]>([
+    ['120', undefined, '—'],
+    [undefined, 0.04, '—'],
+    ['Infinity', 0.04, '—'],
+    ['120', 0, '$0.00'],
+  ])(
+    'shows monthly earnings for balance %s at rate %s as %s',
+    (totalFiatRaw, apyDecimal, expected) => {
+      mockUseMoneyAccountBalance.mockReturnValue({
+        tokenTotal:
+          totalFiatRaw === undefined ? undefined : new BigNumber(totalFiatRaw),
+        totalFiatFormatted: totalFiatRaw === undefined ? undefined : '$120.00',
+        lastKnownTotalFiatFormatted: '$120.00',
+      });
+      mockUseMoneyVaultState.mockReturnValue({ apyDecimal, isLoading: false });
+      mockUseMoneyAccountInterest.mockReturnValue({
+        last30DaysQuery: { data: undefined, isLoading: false },
+        sinceInceptionQuery: { data: undefined, isLoading: false },
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(
+        screen.getByTestId('money-earnings-monthly-value'),
+      ).toHaveTextContent(expected);
+    },
+  );
+
   it('uses the monthly fallback and hides lifetime earnings when lifetime data is invalid', () => {
     mockUseMoneyAccountBalance.mockReturnValue({
       apyDecimal: 0.06917567309149253,
@@ -1506,11 +1542,11 @@ describe('MoneyHomePage', () => {
     ).toHaveTextContent('+$0.50');
   });
 
-  it('previews eligible wallet assets on a funded Money account', () => {
+  it('previews deposits at the destination rate rather than the funded account rate', () => {
     mockUseMoneyAccountBalance.mockReturnValue({
-      apyDecimal: 0.042,
-      apyPercent: 4.2,
-      apyPercentFormatted: '4.2%',
+      apyDecimal: 0.09,
+      apyPercent: 9,
+      apyPercentFormatted: '9%',
       isBalanceFetchError: false,
       isBalanceLoading: false,
       tokenTotal: new BigNumber('3475.45'),
@@ -1533,6 +1569,9 @@ describe('MoneyHomePage', () => {
     expect(
       screen.getByTestId('money-potential-earnings-projection-trigger'),
     ).toHaveTextContent('+$0.50');
+    expect(screen.getByTestId('money-home-apy-trigger')).toHaveTextContent(
+      '9% APY',
+    );
   });
 
   describe('fullscreen design', () => {

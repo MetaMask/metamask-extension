@@ -96,7 +96,7 @@ const ONBOARDING_TOTAL_STEPS = 2;
 const MONEY_ONBOARDING_ARTWORK = './images/money-onboarding-stepper-step-1.png';
 const FORMATTED_ZERO = moneyFormatUsd(new BigNumber(0));
 
-const formatInterestEarned = (value: string | undefined) => {
+const formatInterestEarned = (value: string | BigNumber | undefined) => {
   if (value === undefined) {
     return undefined;
   }
@@ -190,7 +190,6 @@ export function MoneyHomePage() {
     refetchBalance,
     tokenTotal,
     totalFiatFormatted,
-    totalFiatRaw,
   } = useMoneyAccountBalance({
     enabled: availability.isAvailable,
     includeApy: false,
@@ -198,7 +197,6 @@ export function MoneyHomePage() {
   const {
     status: vaultStatus,
     apyDecimal,
-    apyPercent,
     apyPercentFormatted,
     isLoading: isApyLoading,
     isPositionsError,
@@ -213,20 +211,14 @@ export function MoneyHomePage() {
       availability.isAvailable && isMoneyEarningSectionEnabled && isFunded,
   });
   const projectedMonthlyEarnings = useMemo(() => {
-    if (totalFiatRaw === undefined || apyDecimal === undefined) {
-      return FORMATTED_ZERO;
+    if (tokenTotal === undefined || apyDecimal === undefined) {
+      return undefined;
     }
 
-    const earnings = new BigNumber(totalFiatRaw)
-      .times(apyDecimal.toString())
-      .dividedBy(12);
-    if (earnings.isNaN() || !earnings.isFinite()) {
-      return FORMATTED_ZERO;
-    }
-
-    const formatted = moneyFormatUsd(earnings);
-    return formatted === FORMATTED_ZERO ? formatted : `+${formatted}`;
-  }, [apyDecimal, totalFiatRaw]);
+    return formatInterestEarned(
+      tokenTotal.times(apyDecimal.toString()).dividedBy(12),
+    );
+  }, [apyDecimal, tokenTotal]);
   const monthlyEarnings =
     formatInterestEarned(last30DaysQuery.data?.interest_earned_usd) ??
     projectedMonthlyEarnings;
@@ -457,8 +449,6 @@ export function MoneyHomePage() {
       <>
         <MoneyPotentialEarnings
           tokens={depositTokens}
-          apyDecimal={apyDecimal}
-          apyPercent={apyPercent}
           isNoFeeToken={isNoFeeToken}
           privacyMode={privacyMode}
           onAddToken={handleAddToken}
