@@ -12,10 +12,11 @@ import {
   reportMoneyQueryErrorOnce,
 } from '../../helpers/money/report-money-error';
 import { submitRequestToBackground } from '../../store/background-connection';
-import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
 import { useMoneyVaultApy } from './useMoneyVaultApy';
 import { useMoneyVaultState } from './useMoneyVaultState';
+
+const mockUseMoneyAccountAvailability = jest.fn();
 
 jest.mock('react-redux', () => ({
   useSelector: jest.fn(),
@@ -27,7 +28,8 @@ jest.mock('../../store/background-connection', () => ({
   submitRequestToBackground: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('./use-money-account-availability', () => ({
-  useMoneyAccountAvailability: jest.fn(),
+  useMoneyAccountAvailability: (...args: unknown[]) =>
+    mockUseMoneyAccountAvailability(...args),
 }));
 jest.mock('./useMoneyVaultApy', () => ({
   useMoneyVaultApy: jest.fn(),
@@ -43,9 +45,6 @@ jest.mock('../../helpers/money/report-money-error', () => ({
 const mockUseSelector = jest.mocked(useSelector);
 const mockUseQuery = jest.mocked(useQuery);
 const mockSubmitRequestToBackground = jest.mocked(submitRequestToBackground);
-const mockUseMoneyAccountAvailability = jest.mocked(
-  useMoneyAccountAvailability,
-);
 const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
 const mockUseMoneyPremiumVaultRate = jest.mocked(useMoneyPremiumVaultRate);
 
@@ -80,7 +79,7 @@ describe('useMoneyVaultState', () => {
     mockUseMoneyAccountAvailability.mockReturnValue({
       availability: { isAvailable: true, address: ACCOUNT_ADDRESS },
       isLoading: false,
-    } as ReturnType<typeof useMoneyAccountAvailability>);
+    });
     mockUseMoneyVaultApy.mockReturnValue({
       isApyLoading: false,
       apyDecimal: 0.04,

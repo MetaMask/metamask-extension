@@ -3,8 +3,9 @@ import { renderHook } from '@testing-library/react';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@metamask/react-data-query';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
-import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
+
+const mockUseMoneyAccountAvailability = jest.fn();
 
 jest.mock('react-redux', () => ({
   useSelector: jest.fn(),
@@ -13,7 +14,8 @@ jest.mock('@metamask/react-data-query', () => ({
   useQuery: jest.fn(),
 }));
 jest.mock('./use-money-account-availability', () => ({
-  useMoneyAccountAvailability: jest.fn(),
+  useMoneyAccountAvailability: (...args: unknown[]) =>
+    mockUseMoneyAccountAvailability(...args),
 }));
 jest.mock('../../helpers/money/report-money-error', () => ({
   reportMoneyQueryErrorOnce: jest.fn(),
@@ -22,9 +24,6 @@ jest.mock('../../helpers/money/report-money-error', () => ({
 
 const mockUseSelector = jest.mocked(useSelector);
 const mockUseQuery = jest.mocked(useQuery);
-const mockUseMoneyAccountAvailability = jest.mocked(
-  useMoneyAccountAvailability,
-);
 
 const ACCOUNT_ADDRESS = '0xAbCdEf0123456789012345678901234567890123';
 const PREMIUM_VAULT = '0x1111111111111111111111111111111111111111';
@@ -48,7 +47,7 @@ describe('useMoneyPremiumVaultRate', () => {
     mockUseMoneyAccountAvailability.mockReturnValue({
       availability: { isAvailable: true, address: ACCOUNT_ADDRESS },
       isLoading: false,
-    } as ReturnType<typeof useMoneyAccountAvailability>);
+    });
     setupSelectors();
     mockUseQuery.mockReturnValue({
       data: undefined,
