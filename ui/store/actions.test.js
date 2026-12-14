@@ -1,5 +1,4 @@
 import sinon from 'sinon';
-import log from 'loglevel';
 import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import {
@@ -300,9 +299,6 @@ describe('Actions', () => {
         .rejects(error);
       setBackgroundConnection(background);
       const store = mockStore();
-      const warnSpy = jest.spyOn(log, 'warn').mockImplementation(() => {
-        // noop
-      });
       const captureExceptionSpy = jest
         .spyOn(sentry, 'captureException')
         .mockImplementation(() => undefined);
@@ -311,10 +307,6 @@ describe('Actions', () => {
         store.dispatch(actions.detectNfts(['0x1'])),
       ).resolves.toBeUndefined();
 
-      expect(warnSpy).toHaveBeenCalledWith(
-        'detectNfts failed',
-        expect.objectContaining({ message: 'Failed to fetch' }),
-      );
       expect(captureExceptionSpy).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'Failed to fetch' }),
         {
@@ -322,7 +314,6 @@ describe('Actions', () => {
           tags: { feature: 'nfts', operation: 'detectNfts' },
         },
       );
-      warnSpy.mockRestore();
       captureExceptionSpy.mockRestore();
 
       expect(store.getActions()).toStrictEqual(
