@@ -15,13 +15,16 @@ import {
   SHIELD_PLAN_ROUTE,
   TRANSACTION_SHIELD_ROUTE,
   BATCH_SELL_ROOT_ROUTE,
+  SYNC_ACCOUNTS_ROUTE,
   DEFAULT_ROUTE,
 } from '../../helpers/constants/routes';
 import { getConfirmationRoute } from '../confirmations/hooks/useConfirmationNavigation';
 import { getEnvironmentType } from '../../../shared/lib/environment-type';
+import { getIsQrSyncEnabled } from '../../../shared/lib/environment';
 import {
   ENVIRONMENT_TYPE_FULLSCREEN,
   ENVIRONMENT_TYPE_POPUP,
+  ENVIRONMENT_TYPE_SIDEPANEL,
   SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES,
 } from '../../../shared/constants/app';
 import {
@@ -31,6 +34,7 @@ import {
   selectHasBridgeQuotes,
   selectPendingApprovalsForNavigation,
 } from '../../selectors';
+import { selectIsQrSyncResumable } from '../../selectors/qr-sync/qr-sync';
 import { useModalState } from '../../hooks/useModalState';
 import { isMusdConversionTransaction } from '../../components/app/musd/utils';
 import { resetBridgeController } from '../../ducks/bridge/actions';
@@ -49,6 +53,7 @@ const EXEMPTED_ROUTES = [
   SHIELD_PLAN_ROUTE,
   TRANSACTION_SHIELD_ROUTE,
   BATCH_SELL_ROOT_ROUTE,
+  SYNC_ACCOUNTS_ROUTE,
 ];
 
 const SNAP_APPROVAL_TYPES = [
@@ -68,23 +73,35 @@ export const ConfirmationRouter = () => {
   const envType = getEnvironmentType();
   const isFullscreen = envType === ENVIRONMENT_TYPE_FULLSCREEN;
   const isPopup = envType === ENVIRONMENT_TYPE_POPUP;
+  const isSidePanel = envType === ENVIRONMENT_TYPE_SIDEPANEL;
 
+  const isQrSyncEnabled = getIsQrSyncEnabled();
+  const isQrSyncResumable = useSelector(selectIsQrSyncResumable);
   const hasBridgeQuotes = useSelector(selectHasBridgeQuotes);
   const hasBatchSellQuotes = useSelector(selectHasBatchSellQuotes);
   const pendingApprovals = useSelector(selectPendingApprovalsForNavigation);
   const hasApprovalFlows = useSelector(selectHasApprovalFlows);
   const isUnlocked = useSelector(getIsUnlocked);
 
-  // Only resume a leftover swap or batch sell on the first screen we check
+  // Only resume a leftover QR sync, swap, or batch sell on the first screen we check
   const hasCheckedResumeRef = useRef(false);
   const transactions = useSelector(getTransactions) as TransactionMeta[];
 
   // Ported from home.component - checkStatusAndNavigate()
   const checkStatusAndNavigate = useCallback(() => {
-    const canResume = isPopup && !hasCheckedResumeRef.current;
+    const isInitialCheck = !hasCheckedResumeRef.current;
+    const canResume = isPopup && isInitialCheck;
+    const canResumeQrSync =
+      (isPopup || isSidePanel) &&
+      isInitialCheck &&
+      isQrSyncEnabled &&
+      isQrSyncResumable;
     hasCheckedResumeRef.current = true;
 
-    if (canResume && hasBatchSellQuotes) {
+    if (canResumeQrSync) {
+      closeModals();
+      navigate(SYNC_ACCOUNTS_ROUTE, { replace: true });
+    } else if (canResume && hasBatchSellQuotes) {
       closeModals();
       navigate(DEFAULT_ROUTE, { replace: true });
       dispatch(resetBridgeController());
@@ -110,9 +127,12 @@ export const ConfirmationRouter = () => {
     hasApprovalFlows,
     hasBatchSellQuotes,
     hasBridgeQuotes,
+    isPopup,
+    isQrSyncEnabled,
+    isQrSyncResumable,
+    isSidePanel,
     navigate,
     pendingApprovals,
-    isPopup,
   ]);
 
   // Runs on all routes (not just home), so skip navigation on exempted routes

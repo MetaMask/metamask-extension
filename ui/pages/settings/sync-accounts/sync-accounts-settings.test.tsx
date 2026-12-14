@@ -289,6 +289,29 @@ describe('SyncAccountsSettings', () => {
     );
   });
 
+  it('reuses the active QR sync session when mounted in the awaiting-otp-input phase', async () => {
+    const store = configureMockStore([thunk])({
+      ...qrSyncState,
+      metamask: {
+        ...qrSyncState.metamask,
+        qrSyncPhase: QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      },
+    });
+    renderWithProvider(<SyncAccountsSettings />, store);
+
+    expect(screen.getByTestId('enter-verification-code')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+        'QrSyncController:createSession',
+        [],
+      );
+    });
+    expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
+      'QrSyncController:cancelSync',
+      [],
+    );
+  });
+
   it('does not cancel the shared session when another extension surface unmounts', async () => {
     const store = configureMockStore([thunk])(qrSyncState);
     const { unmount } = renderWithProvider(<SyncAccountsSettings />, store);

@@ -6,11 +6,18 @@ import configureStore from '../../store/store';
 import { renderWithProvider } from '../../../test/lib/render-helpers-navigate';
 import mockState from '../../../test/data/mock-state.json';
 import { getEnvironmentType } from '../../../shared/lib/environment-type';
+import { getIsQrSyncEnabled } from '../../../shared/lib/environment';
 import {
   ENVIRONMENT_TYPE_FULLSCREEN,
+  ENVIRONMENT_TYPE_NOTIFICATION,
   ENVIRONMENT_TYPE_POPUP,
   ENVIRONMENT_TYPE_SIDEPANEL,
 } from '../../../shared/constants/app';
+import {
+  QR_SYNC_PHASES,
+  QR_SYNC_RESUMABLE_PHASES,
+  type QrSyncPhase,
+} from '../../../shared/constants/qr-sync';
 import {
   BATCH_SELL_REVIEW_ROUTE,
   BATCH_SELL_SELECT_ROUTE,
@@ -18,6 +25,7 @@ import {
   CROSS_CHAIN_SWAP_ROUTE,
   DEFAULT_ROUTE,
   PREPARE_SWAP_ROUTE,
+  SYNC_ACCOUNTS_ROUTE,
 } from '../../helpers/constants/routes';
 import { resetBridgeController } from '../../ducks/bridge/actions';
 import { UPDATE_METAMASK_STATE } from '../../store/actionConstants';
@@ -27,6 +35,11 @@ import { ConfirmationRouter } from './confirmation-router';
 jest.mock('../../../shared/lib/environment-type', () => ({
   ...jest.requireActual('../../../shared/lib/environment-type'),
   getEnvironmentType: jest.fn(),
+}));
+
+jest.mock('../../../shared/lib/environment', () => ({
+  ...jest.requireActual('../../../shared/lib/environment'),
+  getIsQrSyncEnabled: jest.fn(),
 }));
 
 jest.mock('../../ducks/bridge/actions', () => ({
@@ -65,6 +78,8 @@ const renderConfirmationRouter = ({
   hasPendingApproval = false,
   environmentType = ENVIRONMENT_TYPE_POPUP,
   isUnlocked = true,
+  isQrSyncEnabled = true,
+  qrSyncPhase = QR_SYNC_PHASES.IDLE,
 }: {
   pathname: string;
   hasQuotes?: boolean;
@@ -72,14 +87,18 @@ const renderConfirmationRouter = ({
   hasPendingApproval?: boolean;
   environmentType?: string;
   isUnlocked?: boolean;
+  isQrSyncEnabled?: boolean;
+  qrSyncPhase?: QrSyncPhase;
 }) => {
   (getEnvironmentType as jest.Mock).mockReturnValue(environmentType);
+  (getIsQrSyncEnabled as jest.Mock).mockReturnValue(isQrSyncEnabled);
 
   const store = configureStore({
     ...mockState,
     metamask: {
       ...mockState.metamask,
       isUnlocked,
+      qrSyncPhase,
       ...(hasPendingApproval
         ? {}
         : { pendingApprovals: {}, pendingApprovalCount: 0, approvalFlows: [] }),
@@ -278,6 +297,114 @@ describe('ConfirmationRouter', () => {
       });
 
       expect(getByTestId('pathname').textContent).toBe(SWAP_ROUTE);
+    });
+
+    it('resumes QR sync after unlocking', () => {
+      const { getByTestId, store } = renderConfirmationRouter({
+        pathname: DEFAULT_ROUTE,
+        qrSyncPhase: QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+        isUnlocked: false,
+      });
+
+      expect(getByTestId('pathname').textContent).toBe(DEFAULT_ROUTE);
+
+      act(() => {
+        store.dispatch({
+          type: UPDATE_METAMASK_STATE,
+          value: { isUnlocked: true },
+        });
+      });
+
+      expect(getByTestId('pathname').textContent).toBe(SYNC_ACCOUNTS_ROUTE);
+    });
+  });
+
+  describe('with an active QR sync session in state', () => {
+    for (const qrSyncPhase of QR_SYNC_RESUMABLE_PHASES) {
+      it(`resumes to the sync accounts page in the popup when qrSyncPhase is ${qrSyncPhase}`, () => {
+        const { getByTestId } = renderConfirmationRouter({
+          pathname: DEFAULT_ROUTE,
+          environmentType: ENVIRONMENT_TYPE_POPUP,
+          qrSyncPhase,
+        });
+
+        expect(getByTestId('pathname').textContent).toBe(SYNC_ACCOUNTS_ROUTE);
+      });
+
+      it(`resumes to the sync accounts page in the side panel when qrSyncPhase is ${qrSyncPhase}`, () => {
+        const { getByTestId } = renderConfirmationRouter({
+          pathname: DEFAULT_ROUTE,
+          environmentType: ENVIRONMENT_TYPE_SIDEPANEL,
+          qrSyncPhase,
+        });
+
+        expect(getByTestId('pathname').textContent).toBe(SYNC_ACCOUNTS_ROUTE);
+      });
+    }
+
+    const nonResumablePhases: QrSyncPhase[] = [
+      QR_SYNC_PHASES.IDLE,
+      QR_SYNC_PHASES.DISPLAYING_QR,
+      QR_SYNC_PHASES.COMPLETED,
+      QR_SYNC_PHASES.CANCELLED,
+      QR_SYNC_PHASES.FAILED,
+    ];
+
+    for (const qrSyncPhase of nonResumablePhases) {
+      it(`stays on the default route in the popup when qrSyncPhase is ${qrSyncPhase}`, () => {
+        const { getByTestId } = renderConfirmationRouter({
+          pathname: DEFAULT_ROUTE,
+          environmentType: ENVIRONMENT_TYPE_POPUP,
+          qrSyncPhase,
+        });
+
+        expect(getByTestId('pathname').textContent).toBe(DEFAULT_ROUTE);
+      });
+    }
+
+    it('does not redirect when QR sync is disabled', () => {
+      const { getByTestId } = renderConfirmationRouter({
+        pathname: DEFAULT_ROUTE,
+        environmentType: ENVIRONMENT_TYPE_POPUP,
+        isQrSyncEnabled: false,
+        qrSyncPhase: QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      });
+
+      expect(getByTestId('pathname').textContent).toBe(DEFAULT_ROUTE);
+    });
+
+    it('does not redirect in fullscreen', () => {
+      const { getByTestId } = renderConfirmationRouter({
+        pathname: DEFAULT_ROUTE,
+        environmentType: ENVIRONMENT_TYPE_FULLSCREEN,
+        qrSyncPhase: QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      });
+
+      expect(getByTestId('pathname').textContent).toBe(DEFAULT_ROUTE);
+    });
+
+    it('does not hijack a notification window with a pending approval', () => {
+      const { getByTestId } = renderConfirmationRouter({
+        pathname: DEFAULT_ROUTE,
+        environmentType: ENVIRONMENT_TYPE_NOTIFICATION,
+        hasPendingApproval: true,
+        qrSyncPhase: QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      });
+
+      expect(getByTestId('pathname').textContent).toBe(
+        `${CONFIRM_TRANSACTION_ROUTE}/${PENDING_APPROVAL_ID}`,
+      );
+    });
+
+    it('stays on the sync accounts page when already there', () => {
+      const { getByTestId } = renderConfirmationRouter({
+        pathname: SYNC_ACCOUNTS_ROUTE,
+        hasQuotes: true,
+        hasPendingApproval: true,
+        qrSyncPhase: QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      });
+
+      expect(getByTestId('pathname').textContent).toBe(SYNC_ACCOUNTS_ROUTE);
     });
   });
 });

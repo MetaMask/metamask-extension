@@ -1,6 +1,7 @@
 import { createSelector } from 'reselect';
 // eslint-disable-next-line import-x/no-restricted-paths
 import type { QrSyncControllerState } from '../../../app/scripts/controllers/qr-sync/types';
+import { QR_SYNC_RESUMABLE_PHASES } from '../../../shared/constants/qr-sync';
 
 type AppState = {
   metamask: QrSyncControllerState;
@@ -17,6 +18,11 @@ export const selectQrSyncPhase = createSelector(
   [selectQrSyncState],
   (qrSyncState) => qrSyncState.qrSyncPhase,
 );
+
+export function selectIsQrSyncResumable(state: AppState): boolean {
+  const { qrSyncPhase } = state.metamask;
+  return Boolean(qrSyncPhase && QR_SYNC_RESUMABLE_PHASES.includes(qrSyncPhase));
+}
 
 export const selectQrSyncQrPayload = createSelector(
   [selectQrSyncState],

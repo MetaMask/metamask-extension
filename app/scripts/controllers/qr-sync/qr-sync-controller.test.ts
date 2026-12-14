@@ -432,6 +432,38 @@ describe('QrSyncController', () => {
       expect(controller.state.qrSyncSessionId).toBe(TEST_SESSION_ID);
     });
 
+    it('preserves an active OTP session when a reopened surface calls createSession', async () => {
+      const { controller } = setupController();
+      const otpSubmit = jest.fn().mockResolvedValue(undefined);
+      const otpCancel = jest.fn();
+
+      await mockStartSession(controller);
+      mockEmitOtpRequired(otpSubmit, otpCancel);
+      await flushAsyncWork();
+
+      const otpExpiresAt = controller.state.qrSyncExpiresAt;
+      expect(controller.state.qrSyncPhase).toBe(
+        QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      );
+
+      await controller.createSession();
+
+      expect(mockMwp.connect).toHaveBeenCalledTimes(1);
+      expect(controller.state.qrSyncPhase).toBe(
+        QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+      );
+      expect(controller.state.qrSyncExpiresAt).toBe(otpExpiresAt);
+
+      await controller.submitOtp('123456');
+
+      expect(otpSubmit).toHaveBeenCalledWith('123456');
+      expect(controller.state.qrSyncPhase).toBe(
+        QR_SYNC_PHASES.AWAITING_SYNC_OFFER,
+      );
+
+      await controller.cancelSync();
+    });
+
     it('marks the session as failed when the relay connection fails', async () => {
       const { controller } = setupController();
       mockMwp.connect.mockRejectedValueOnce(new Error('Relay unavailable'));

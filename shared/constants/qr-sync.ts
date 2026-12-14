@@ -25,6 +25,18 @@ export const QR_SYNC_TERMINAL_PHASES = [
   QR_SYNC_PHASES.FAILED,
 ] as const;
 
+/**
+ * Active QR sync phases where mobile has already scanned the QR code and is
+ * waiting on the extension, so reopening the popup or side panel should resume
+ * the flow instead of dropping the user on the home screen.
+ */
+export const QR_SYNC_RESUMABLE_PHASES: readonly QrSyncPhase[] = [
+  QR_SYNC_PHASES.AWAITING_OTP_INPUT,
+  QR_SYNC_PHASES.AWAITING_SYNC_OFFER,
+  QR_SYNC_PHASES.REVIEWING_SYNC_OFFER,
+  QR_SYNC_PHASES.AWAITING_SYNC_COMPLETION,
+];
+
 const QR_SYNC_TIMEOUT_MS_PRODUCTION = {
   SYNC_OFFER_TIMEOUT: 5_000, // 5 seconds
   SYNC_COMPLETION_TIMEOUT: 5_000, // 5 seconds
