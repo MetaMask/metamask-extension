@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { useQuery } from '@metamask/react-data-query';
 import { PAYMENT_TYPES } from '@metamask/subscription-controller';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
-import { useMoneyAccountInfo } from './useMoneyAccountInfo';
+import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
 
 jest.mock('react-redux', () => ({
@@ -13,8 +13,8 @@ jest.mock('react-redux', () => ({
 jest.mock('@metamask/react-data-query', () => ({
   useQuery: jest.fn(),
 }));
-jest.mock('./useMoneyAccountInfo', () => ({
-  useMoneyAccountInfo: jest.fn(),
+jest.mock('./use-money-account-availability', () => ({
+  useMoneyAccountAvailability: jest.fn(),
 }));
 jest.mock('../../helpers/money/report-money-error', () => ({
   reportMoneyQueryErrorOnce: jest.fn(),
@@ -23,7 +23,9 @@ jest.mock('../../helpers/money/report-money-error', () => ({
 
 const mockUseSelector = jest.mocked(useSelector);
 const mockUseQuery = jest.mocked(useQuery);
-const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
+const mockUseMoneyAccountAvailability = jest.mocked(
+  useMoneyAccountAvailability,
+);
 
 const ACCOUNT_ADDRESS = '0xAbCdEf0123456789012345678901234567890123';
 const PREMIUM_VAULT = '0x1111111111111111111111111111111111111111';
@@ -51,11 +53,10 @@ function setupSelectors({
 describe('useMoneyPremiumVaultRate', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUseMoneyAccountInfo.mockReturnValue({
-      isMoneyAccountFeatureEnabled: true,
-      hasMoneyAccount: true,
-      primaryMoneyAccount: { address: ACCOUNT_ADDRESS },
-    });
+    mockUseMoneyAccountAvailability.mockReturnValue({
+      availability: { isAvailable: true, address: ACCOUNT_ADDRESS },
+      isLoading: false,
+    } as ReturnType<typeof useMoneyAccountAvailability>);
     setupSelectors();
     mockUseQuery.mockReturnValue({
       data: undefined,
@@ -77,6 +78,9 @@ describe('useMoneyPremiumVaultRate', () => {
       useMoneyPremiumVaultRate({ enabled: false }),
     );
 
+    expect(mockUseMoneyAccountAvailability).toHaveBeenCalledWith({
+      enabled: false,
+    });
     expect(result.current).toStrictEqual({
       apyDecimal: 0.12,
       isLoading: false,

@@ -15,7 +15,7 @@ import {
 } from '../../helpers/money/report-money-error';
 import { selectMoneyVaultApyRemoteConfig } from '../../selectors/money/money-account-feature-flags';
 import { getSubscriptionByProduct } from '../../selectors/subscription';
-import { useMoneyAccountInfo } from './useMoneyAccountInfo';
+import { useMoneyAccountAvailability } from './use-money-account-availability';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
@@ -45,8 +45,6 @@ export function useMoneyPremiumVaultRate({
   vaultAddress: fallbackVaultAddress,
   refetchInterval = FIVE_MINUTES_MS,
 }: UseMoneyPremiumVaultRateOptions = {}): UseMoneyPremiumVaultRateResult {
-  const { primaryMoneyAccount } = useMoneyAccountInfo();
-  const normalizedAddress = primaryMoneyAccount?.address?.toLowerCase();
   const plusSubscription = useSelector(
     (state: Parameters<typeof getSubscriptionByProduct>[0]) =>
       getSubscriptionByProduct(state, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
@@ -54,6 +52,15 @@ export function useMoneyPremiumVaultRate({
   const { premiumVaultApyFallback, premiumVaultApyOverride } = useSelector(
     selectMoneyVaultApyRemoteConfig,
   );
+  // Use background availability rather than useMoneyAccountInfo so callers
+  // outside a RouteMessengerProvider (FTUE splash, confirmation rows) work.
+  const { availability, isLoading: isAvailabilityLoading } =
+    useMoneyAccountAvailability({
+      enabled: enabled && premiumVaultApyOverride === undefined,
+    });
+  const normalizedAddress = availability.isAvailable
+    ? availability.address.toLowerCase()
+    : undefined;
 
   const vaultAddress =
     readVaultAddress(plusSubscription?.paymentMethod) ?? fallbackVaultAddress;
@@ -89,16 +96,19 @@ export function useMoneyPremiumVaultRate({
     };
   }
 
+  const isLoading = Boolean(
+    enabled &&
+    (isAvailabilityLoading || (shouldFetch && positionsQuery.isLoading)),
+  );
   const positions = positionsQuery.data?.positions;
   const premiumPosition = findVault(positions, vaultAddress, 'premium');
   const liveApyDecimal = parseCurrentApy(premiumPosition?.current_apy);
 
   const apyDecimal =
-    liveApyDecimal ??
-    (positionsQuery.isLoading ? undefined : premiumVaultApyFallback);
+    liveApyDecimal ?? (isLoading ? undefined : premiumVaultApyFallback);
 
   return {
     apyDecimal,
-    isLoading: shouldFetch && positionsQuery.isLoading,
+    isLoading,
   };
 }

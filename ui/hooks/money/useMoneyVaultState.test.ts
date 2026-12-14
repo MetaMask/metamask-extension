@@ -8,7 +8,7 @@ import {
   MoneyVaultStatus,
 } from '../../helpers/money/money-vault-state';
 import { submitRequestToBackground } from '../../store/background-connection';
-import { useMoneyAccountInfo } from './useMoneyAccountInfo';
+import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
 import { useMoneyVaultApy } from './useMoneyVaultApy';
 import { useMoneyVaultState } from './useMoneyVaultState';
@@ -22,8 +22,8 @@ jest.mock('@metamask/react-data-query', () => ({
 jest.mock('../../store/background-connection', () => ({
   submitRequestToBackground: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock('./useMoneyAccountInfo', () => ({
-  useMoneyAccountInfo: jest.fn(),
+jest.mock('./use-money-account-availability', () => ({
+  useMoneyAccountAvailability: jest.fn(),
 }));
 jest.mock('./useMoneyVaultApy', () => ({
   useMoneyVaultApy: jest.fn(),
@@ -39,7 +39,9 @@ jest.mock('../../helpers/money/report-money-error', () => ({
 const mockUseSelector = jest.mocked(useSelector);
 const mockUseQuery = jest.mocked(useQuery);
 const mockSubmitRequestToBackground = jest.mocked(submitRequestToBackground);
-const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
+const mockUseMoneyAccountAvailability = jest.mocked(
+  useMoneyAccountAvailability,
+);
 const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
 const mockUseMoneyPremiumVaultRate = jest.mocked(useMoneyPremiumVaultRate);
 
@@ -71,11 +73,10 @@ describe('useMoneyVaultState', () => {
       configurable: true,
       value: true,
     });
-    mockUseMoneyAccountInfo.mockReturnValue({
-      isMoneyAccountFeatureEnabled: true,
-      hasMoneyAccount: true,
-      primaryMoneyAccount: { address: ACCOUNT_ADDRESS },
-    });
+    mockUseMoneyAccountAvailability.mockReturnValue({
+      availability: { isAvailable: true, address: ACCOUNT_ADDRESS },
+      isLoading: false,
+    } as ReturnType<typeof useMoneyAccountAvailability>);
     mockUseMoneyVaultApy.mockReturnValue({
       isApyLoading: false,
       apyDecimal: 0.04,

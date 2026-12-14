@@ -21,7 +21,7 @@ import {
 } from '../../selectors/money/money-account-feature-flags';
 import { getHasMoneyAccountPremiumApyEntitlement } from '../../selectors/subscription';
 import { submitRequestToBackground } from '../../store/background-connection';
-import { useMoneyAccountInfo } from './useMoneyAccountInfo';
+import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
 import { useMoneyVaultApy } from './useMoneyVaultApy';
 
@@ -79,8 +79,11 @@ export function useMoneyVaultState({
   enabled = true,
 }: UseMoneyVaultStateOptions = {}): UseMoneyVaultStateResult {
   const isEntitled = useSelector(getHasMoneyAccountPremiumApyEntitlement);
-  const { primaryMoneyAccount } = useMoneyAccountInfo();
-  const normalizedAddress = primaryMoneyAccount?.address?.toLowerCase();
+  const { availability, isLoading: isAvailabilityLoading } =
+    useMoneyAccountAvailability({ enabled });
+  const normalizedAddress = availability.isAvailable
+    ? availability.address.toLowerCase()
+    : undefined;
   const baseVaultAddress = useSelector(
     selectMoneyAccountVaultConfig,
   )?.boringVault;
@@ -187,6 +190,7 @@ export function useMoneyVaultState({
   const apyPercentFormatted = formatApyPercent(apyPercent);
 
   const isLoading =
+    (enabled && isAvailabilityLoading) ||
     (shouldFetch && positionsQuery.isLoading) ||
     (vaultState.usesBaseApy && isBaseApyLoading) ||
     ((isEntitled || hasPremiumPosition) &&
