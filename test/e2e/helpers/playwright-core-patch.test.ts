@@ -90,6 +90,21 @@ describe('playwright-core patch', () => {
     ).toStrictEqual({ result: 42 });
   });
 
+  it('rejects statement strings when globals are scuttled instead of returning undefined', () => {
+    expect(
+      evaluateInPage({
+        scuttled: true,
+        isFunction: false,
+        expression: 'const a = 2; a * 3',
+        args: [],
+      }),
+    ).toStrictEqual({
+      error: expect.stringContaining(
+        'This page blocks eval, so string expressions must be a single expression',
+      ),
+    });
+  });
+
   it('keeps native eval semantics when globals are not scuttled', () => {
     expect(
       evaluateInPage({

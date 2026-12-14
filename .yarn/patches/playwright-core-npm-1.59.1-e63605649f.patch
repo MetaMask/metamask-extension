@@ -1,5 +1,5 @@
 diff --git a/lib/server/javascript.js b/lib/server/javascript.js
-index b72cc8f7be168e4df9127df8e4fdd83b2ffd994a..2206c5728330c6695a15466070b7c8eb558e426c 100644
+index b72cc8f7be168e4df9127df8e4fdd83b2ffd994a..fcf3dc7efdefd86c497e17ed9641e55518be5d07 100644
 --- a/lib/server/javascript.js
 +++ b/lib/server/javascript.js
 @@ -44,6 +44,46 @@ var rawUtilityScriptSource = __toESM(require("../generated/utilityScriptSource")
@@ -31,7 +31,7 @@ index b72cc8f7be168e4df9127df8e4fdd83b2ffd994a..2206c5728330c6695a15466070b7c8eb
 +    try {
 +      compiled = new FunctionConstructor("return (" + expression + "\\n);");
 +    } catch (e) {
-+      compiled = new FunctionConstructor(expression);
++      throw new Error("This page blocks eval, so string expressions must be a single expression; pass a function instead. " + e.message);
 +    }
 +    return compiled();
 +  };
