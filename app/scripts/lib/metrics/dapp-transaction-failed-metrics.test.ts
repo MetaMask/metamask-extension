@@ -132,6 +132,15 @@ describe('classifyNonEvmDappTransactionError', () => {
     );
   });
 
+  it('uses unknown when the code is an object', () => {
+    expect(
+      classifyNonEvmDappTransactionError({ code: { reason: 'boom' } }),
+    ).toStrictEqual({
+      failurePhase: 'snap_rpc',
+      errorCode: 'unknown',
+    });
+  });
+
   it('classifies an SEP-43 error envelope like a thrown error', () => {
     expect(
       classifyNonEvmDappTransactionError({

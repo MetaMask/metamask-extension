@@ -16,13 +16,13 @@ import { createEventBuilder, trackEvent } from '../../controllers/analytics';
  * Non-EVM `wallet_invokeMethod` methods that put a transaction on chain, whose
  * failures are reported as `Dapp Transaction Failed`.
  */
-const TransactionMethods = [
+const TransactionMethods: Set<string> = new Set([
   'signTransaction',
   'signAndSendTransaction',
   'signPsbt',
   'sendTransfer',
   'broadcastPsbt',
-];
+]);
 
 /**
  * Stage of the non-EVM dapp transaction lifecycle at which a failure occurred.
@@ -55,10 +55,10 @@ const FailurePhases: Set<string> = new Set(
  * reaches a Snap: no account was found for the scope (`invalidParams`) or no
  * Snap can service the request (`methodNotFound`).
  */
-const PreSnapErrorCodes: readonly number[] = [
+const PreSnapErrorCodes: Set<number> = new Set([
   errorCodes.rpc.methodNotFound,
   errorCodes.rpc.invalidParams,
-];
+]);
 
 export type NonEvmDappTransactionErrorClassification = {
   /** Lifecycle stage the failure occurred at. */
@@ -112,10 +112,12 @@ export function classifyNonEvmDappTransactionError(
   let errorCode: string;
   if (typeof taggedErrorCode === 'string') {
     errorCode = taggedErrorCode;
-  } else if (code === undefined || code === null) {
-    errorCode = NonEvmDappTransactionErrorCode.Unknown;
-  } else {
+  } else if (typeof code === 'number') {
     errorCode = String(code);
+  } else if (typeof code === 'string' && code.length > 0) {
+    errorCode = code;
+  } else {
+    errorCode = NonEvmDappTransactionErrorCode.Unknown;
   }
 
   return { failurePhase, errorCode };
@@ -157,7 +159,7 @@ export function wrapHandleNonEvmRequestForOrigin({
 }): HandleNonEvmRequestForOrigin {
   return async (params) => {
     const { scope, request } = params;
-    const isTransactionMethod = TransactionMethods.includes(request.method);
+    const isTransactionMethod = TransactionMethods.has(request.method);
 
     try {
       const result = await handleRequest(params);
@@ -191,7 +193,7 @@ function isFailurePhase(
 }
 
 function isPreSnapErrorCode(code: unknown): boolean {
-  return typeof code === 'number' && PreSnapErrorCodes.includes(code);
+  return typeof code === 'number' && PreSnapErrorCodes.has(code);
 }
 
 /**
