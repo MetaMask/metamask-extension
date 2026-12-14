@@ -6240,10 +6240,6 @@
     "message": "Your Money account earns up to $1 APY automatically.",
     "description": "$1 is the current Money Account vault APY, e.g. \"6%\"."
   },
-  "moneyHomeApyTooltipEarningPremium": {
-    "message": "Your Money account earns up to $1 APY with Premium APY.",
-    "description": "$1 is the current Premium Money Account vault APY, e.g. \"9%\"."
-  },
   "moneyHomeApyTooltipPoweredBy": {
     "message": "Money account is powered by Monad."
   },

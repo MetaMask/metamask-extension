@@ -562,11 +562,7 @@ export function MoneyHomePage() {
                       >
                         <div className="flex flex-col gap-4">
                           <Text variant={TextVariant.BodyMd}>
-                            {vaultStatus === MoneyVaultStatus.Premium
-                              ? t('moneyHomeApyTooltipEarningPremium', [
-                                  apyDisplay,
-                                ])
-                              : t('moneyHomeApyTooltipEarning', [apyDisplay])}
+                            {t('moneyHomeApyTooltipEarning', [apyDisplay])}
                           </Text>
                           {vaultStatus === MoneyVaultStatus.Upgrading ||
                           vaultStatus === MoneyVaultStatus.Downgrading ? (
