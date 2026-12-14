@@ -1,0 +1,66 @@
+diff --git a/lib/server/javascript.js b/lib/server/javascript.js
+index b72cc8f7be168e4df9127df8e4fdd83b2ffd994a..2206c5728330c6695a15466070b7c8eb558e426c 100644
+--- a/lib/server/javascript.js
++++ b/lib/server/javascript.js
+@@ -44,6 +44,46 @@ var rawUtilityScriptSource = __toESM(require("../generated/utilityScriptSource")
+ var import_utils = require("../utils");
+ var import_utilityScriptSerializers = require("../utils/isomorphic/utilityScriptSerializers");
+ var import_manualPromise = require("../utils/isomorphic/manualPromise");
++// Pages hardened with LavaMoat "scuttling" replace globals such as `eval`,
++// `setInterval` or `Float32Array` with throwing getters. The UtilityScript
++// reads those while loading, so evaluate it against a view of the global
++// object where unreadable properties become `undefined`.
++const scuttlingSafeGlobalsPrelude = `
++  const safeRead = (name) => {
++    try {
++      return realGlobal[name];
++    } catch (e) {
++      return undefined;
++    }
++  };
++  const boundRead = (name) => {
++    const value = safeRead(name);
++    return typeof value === "function" ? value.bind(realGlobal) : value;
++  };
++  const evaluateInGlobalScope = (expression) => {
++    const nativeEval = safeRead("eval");
++    if (typeof nativeEval === "function")
++      return nativeEval(expression);
++    const FunctionConstructor = safeRead("Function");
++    let compiled;
++    try {
++      compiled = new FunctionConstructor("return (" + expression + "\\n);");
++    } catch (e) {
++      compiled = new FunctionConstructor(expression);
++    }
++    return compiled();
++  };
++  const globalThis = Object.create(null);
++  for (const name of ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "cancelIdleCallback"])
++    Object.defineProperty(globalThis, name, { get: () => boundRead(name) });
++  for (const name of ["__pwClock", "performance", "Intl", "Date", "AbortSignal", "Window", "Document", "Node"])
++    Object.defineProperty(globalThis, name, { get: () => safeRead(name) });
++  globalThis.eval = evaluateInGlobalScope;
++  const [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array] =
++    ["Int8Array", "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array", "Uint32Array", "Float32Array", "Float64Array", "BigInt64Array", "BigUint64Array"].map(safeRead);
++  const btoa = boundRead("btoa");
++  const atob = boundRead("atob") ?? (Uint8Array && Uint8Array.fromBase64 ? (base64) => Array.from(Uint8Array.fromBase64(base64), (byte) => String.fromCharCode(byte)).join("") : undefined);
++`;
+ class ExecutionContext extends import_instrumentation.SdkObject {
+   constructor(parent, delegate, worldNameForTest) {
+     super(parent, "execution-context");
+@@ -79,11 +119,12 @@ class ExecutionContext extends import_instrumentation.SdkObject {
+   utilityScript() {
+     if (!this._utilityScriptPromise) {
+       const source = `
+-      (() => {
++      ((realGlobal) => {
++        ${scuttlingSafeGlobalsPrelude}
+         const module = {};
+         ${rawUtilityScriptSource.source}
+         return new (module.exports.UtilityScript())(globalThis, ${(0, import_utils.isUnderTest)()});
+-      })();`;
++      })(globalThis);`;
+       this._utilityScriptPromise = this._raceAgainstContextDestroyed(this.delegate.rawEvaluateHandle(this, source)).then((handle) => {
+         handle._setPreview("UtilityScript");
+         return handle;
