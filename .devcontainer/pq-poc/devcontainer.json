@@ -27,11 +27,13 @@
 
   "runArgs": ["--shm-size=1g"],
 
-  "forwardPorts": [6080, 8780],
+  "forwardPorts": [6080, 8780, 8781, 8782],
 
   "portsAttributes": {
     "6080": { "label": "Desktop (MetaMask)", "onAutoForward": "openBrowser" },
-    "8780": { "label": "Frame Scan", "onAutoForward": "silent" }
+    "8780": { "label": "Frame Scan", "onAutoForward": "silent" },
+    "8781": { "label": "Frame Scan (Base PQ)", "onAutoForward": "silent" },
+    "8782": { "label": "Frame Scan (Monad PQ)", "onAutoForward": "silent" }
   },
 
   "otherPortsAttributes": { "onAutoForward": "ignore" },
