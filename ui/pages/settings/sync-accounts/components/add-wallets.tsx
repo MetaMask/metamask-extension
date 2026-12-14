@@ -19,6 +19,7 @@ import {
   filterSyncableWallets,
   getSyncSummaryCounts,
   hasSelectedHdWallet,
+  isHdWallet,
 } from '../utils';
 import { WalletSelectionList } from './wallet-selection-list';
 
@@ -58,10 +59,12 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
 
   const selectedWalletCount = useMemo(() => {
     const selectedGroupIds = new Set(selectedAccountGroups);
-    return Object.values(sortedWallets).filter((wallet) =>
-      Object.keys(wallet.groups).some((groupId) =>
-        selectedGroupIds.has(groupId as AccountGroupId),
-      ),
+    return Object.values(sortedWallets).filter(
+      (wallet) =>
+        isHdWallet(wallet) &&
+        Object.keys(wallet.groups).some((groupId) =>
+          selectedGroupIds.has(groupId as AccountGroupId),
+        ),
     ).length;
   }, [selectedAccountGroups, sortedWallets]);
 
