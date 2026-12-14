@@ -412,7 +412,8 @@ export class OAuthService {
 
     const authCode =
       authConnection === AuthConnection.Google ||
-      authConnection === AuthConnection.Telegram
+      authConnection === AuthConnection.Telegram ||
+      authConnection === AuthConnection.Apple
         ? (this.#getRedirectUrlAuthCode(redirectUrl) ?? '')
         : '';
 

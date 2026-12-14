@@ -64,7 +64,7 @@ const RECIPIENT_ACCOUNT_ROW_TRANSACTION_TYPES = [
 ];
 
 /**
- * "From <wallet>" / "To <wallet>" account selector row.
+ * "From" / "To" account selector row.
  *
  * Displays the account on the other end of the transfer and lets the user
  * switch to another EVM account via a modal. Selecting an account sets the
@@ -115,7 +115,7 @@ export function FromAccountRow({
   // a different funding account without mutating txParams.from.
   const from = accountOverride ?? txFrom;
 
-  const { name: fromName, subtitle: fromWalletName } = useDisplayName({
+  const { name: fromName } = useDisplayName({
     value: toChecksumHexAddress(from),
     type: NameType.ETHEREUM_ADDRESS,
     preferContractSymbol: true,
@@ -166,10 +166,7 @@ export function FromAccountRow({
     return null;
   }
 
-  const directionLabel = isRecipientRow ? t('to') : t('from');
-  const label = fromWalletName
-    ? `${directionLabel} ${fromWalletName}`
-    : directionLabel;
+  const label = isRecipientRow ? t('to') : t('from');
 
   return (
     <>
