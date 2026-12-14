@@ -64,6 +64,7 @@ export enum ConfirmationGoBackAction {
  * survive navigation to another pending confirmation via `getConfirmationRoute`.
  */
 const FLOW_SCOPED_SEARCH_PARAMS = [
+  'goToAfterSubmit',
   'payWithOption',
   'preferredPaymentTokenAddress',
   'preferredPaymentTokenChainId',
@@ -106,11 +107,21 @@ export type ConfirmationNavigationOptions = {
    * entry instead of replacing it with `goBackTo`.
    */
   goBackAction?: ConfirmationGoBackAction;
+  /**
+   * In-app route to show on exit after a submit or removal. Back still uses
+   * `goBackTo`, as does the fallback when omitted.
+   */
+  goToAfterSubmit?: string;
   payWithOption?: PayWithOption;
   /**
    * Token the confirmation should select as the source of funds.
    */
   preferredPaymentToken?: SetPayTokenRequest;
+  /**
+   * Replace the current history entry instead of pushing. Back then replaces
+   * the confirmation with `goBackTo` rather than popping to the current page.
+   */
+  replace?: boolean;
 };
 
 /**
@@ -126,10 +137,14 @@ export type ConfirmationNavigationOptions = {
  * The first history entry (`location.key === 'default'`) also replaces, so a
  * notification window does not call `history.back()` out of the extension.
  *
+ * `goToAfterSubmit` is an explicit destination, so it always replaces the
+ * current entry and takes priority over popping.
+ *
  * @param navigate - React Router navigate.
  * @param options - Captured return route, how the confirmation was opened, and the current history key.
  * @param options.goBackTo - In-app route to show when there is nothing to pop.
  * @param options.goBackAction - `pop` when the confirmation was pushed.
+ * @param options.goToAfterSubmit - In-app route to show after a submit or removal, instead of going back.
  * @param options.locationKey - React Router location key. `'default'` is the first entry.
  */
 export function navigateConfirmationExit(
@@ -137,13 +152,20 @@ export function navigateConfirmationExit(
   {
     goBackTo,
     goBackAction,
+    goToAfterSubmit,
     locationKey,
   }: {
     goBackTo?: string;
     goBackAction?: ConfirmationGoBackAction;
+    goToAfterSubmit?: string;
     locationKey: string;
   },
 ): void {
+  if (goToAfterSubmit) {
+    navigate(goToAfterSubmit, { replace: true });
+    return;
+  }
+
   if (
     goBackAction === ConfirmationGoBackAction.Pop &&
     locationKey !== 'default'
@@ -222,6 +244,10 @@ export function useConfirmationNavigation() {
         params.set('goBackTo', options.goBackTo);
       }
 
+      if (options.goToAfterSubmit) {
+        params.set('goToAfterSubmit', options.goToAfterSubmit);
+      }
+
       if (options.payWithOption) {
         params.set('payWithOption', options.payWithOption);
       }
@@ -237,14 +263,18 @@ export function useConfirmationNavigation() {
         );
       }
 
-      // This helper always pushes. Back must pop, or `goBackTo` is written
-      // on top of the page that is already the previous entry.
+      const pathname = `${CONFIRM_TRANSACTION_ROUTE}/${transactionId}`;
+
+      if (options.replace) {
+        navigate({ pathname, search: params.toString() }, { replace: true });
+        return;
+      }
+
+      // A pushed confirmation must pop on back, or `goBackTo` is written on
+      // top of the page that is already the previous entry.
       params.set('goBackAction', ConfirmationGoBackAction.Pop);
 
-      navigate({
-        pathname: `${CONFIRM_TRANSACTION_ROUTE}/${transactionId}`,
-        search: params.toString(),
-      });
+      navigate({ pathname, search: params.toString() });
     },
     [navigate],
   );
@@ -346,6 +376,10 @@ export function useConfirmationNavigationOptions(): ConfirmationNavigationOption
 
   const goBackTo = sanitizeRedirectUrl(searchParams.get('goBackTo'));
 
+  const goToAfterSubmit = sanitizeRedirectUrl(
+    searchParams.get('goToAfterSubmit'),
+  );
+
   const goBackAction =
     searchParams.get('goBackAction') === ConfirmationGoBackAction.Pop
       ? ConfirmationGoBackAction.Pop
@@ -376,6 +410,7 @@ export function useConfirmationNavigationOptions(): ConfirmationNavigationOption
     loader,
     goBackTo,
     goBackAction,
+    goToAfterSubmit,
     payWithOption,
     preferredPaymentToken,
   };

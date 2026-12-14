@@ -27,7 +27,7 @@ const ERROR_KEYS: Partial<Record<MfaFlowErrorCode, string>> = {
 };
 
 const ERROR_LINKS: Partial<Record<MfaFlowErrorCode, string>> = {
-  email_claimed: 'https://support.metamask.io/configure/wallet/email-in-use',
+  email_claimed: 'https://support.metamask.com/configure/wallet/email-in-use',
 };
 
 /**
@@ -61,7 +61,7 @@ export const getMethodLabelKey = (method: MfaMethod): string =>
  * @param method - The method the error is about, when its wording differs.
  * @returns The key, or `undefined` for the generic case.
  */
-export const getSpecificErrorMessageKey = (
+const getSpecificErrorMessageKey = (
   code: MfaFlowErrorCode,
   method?: MfaMethod,
 ): string | undefined =>

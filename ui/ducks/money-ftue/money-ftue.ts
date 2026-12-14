@@ -1,8 +1,30 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { Hex } from '@metamask/utils';
 import type { MoneyAccountDepositIntent } from '../../helpers/money/deposit-intent';
+import type {
+  MoneyComponentName,
+  MoneyScreenName,
+} from '../../helpers/money/money-event-names';
 
 export type MoneyFtueSource = 'moneyHome' | 'deposit';
+
+export enum MoneyDeeplinkName {
+  Deposit = 'money_deposit_deeplink',
+}
+
+export type MoneyFtueOrigin =
+  | {
+      kind: 'surface';
+      screenName: MoneyScreenName;
+      componentName?: MoneyComponentName;
+    }
+  | {
+      kind: 'deeplink';
+      deeplinkName: MoneyDeeplinkName;
+    }
+  | {
+      kind: 'unknown';
+    };
 
 export type MoneyFtuePendingDeposit = {
   preferredPaymentToken?: {
@@ -15,6 +37,7 @@ export type MoneyFtuePendingDeposit = {
 export type MoneyFtueState = {
   isOpen: boolean;
   source: MoneyFtueSource | null;
+  origin: MoneyFtueOrigin | null;
   pendingDeposit: MoneyFtuePendingDeposit | null;
   /**
    * Set for the rest of the UI session when the user acknowledges the splash,
@@ -27,6 +50,7 @@ export type MoneyFtueState = {
 export const initialState: MoneyFtueState = {
   isOpen: false,
   source: null,
+  origin: null,
   pendingDeposit: null,
   acknowledged: false,
 };
@@ -38,7 +62,10 @@ const moneyFtueSlice = createSlice({
     openMoneyFtue: (
       state,
       action: PayloadAction<
-        { source: MoneyFtueSource } & MoneyFtuePendingDeposit
+        {
+          source: MoneyFtueSource;
+          origin: MoneyFtueOrigin;
+        } & MoneyFtuePendingDeposit
       >,
     ) => {
       // A splash may already be open (for example a deposit intent opened from
@@ -48,10 +75,11 @@ const moneyFtueSlice = createSlice({
         return;
       }
 
-      const { source, preferredPaymentToken, intent } = action.payload;
+      const { source, origin, preferredPaymentToken, intent } = action.payload;
 
       state.isOpen = true;
       state.source = source;
+      state.origin = origin;
       state.pendingDeposit =
         source === 'deposit'
           ? {
@@ -63,6 +91,7 @@ const moneyFtueSlice = createSlice({
     closeMoneyFtue: (state) => {
       state.isOpen = false;
       state.source = null;
+      state.origin = null;
       state.pendingDeposit = null;
       state.acknowledged = true;
     },

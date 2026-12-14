@@ -8,12 +8,17 @@ import {
   isMoneyActivityDetailsEnabled,
   isMoneyActivityMockDataEnabled,
   isMoneyEarningSectionEnabled,
+  isMoneyHistoricalVaultShareValuationsEnabled,
   isMoneyHomeScreenCardEnabled,
   isMoneyTokenListItemCtaEnabled,
   isMoneyEarnBannerEnabled,
   isMoneyAssetOverviewBalanceCtaEnabled,
+  isProSubscriptionEnabled,
 } from '../../../shared/lib/money/feature-flags';
-import { getMoneyAccountVaultConfig } from '../../../shared/lib/money/vault-config';
+import {
+  getMoneyAccountPremiumVaultConfig,
+  getMoneyAccountVaultConfig,
+} from '../../../shared/lib/money/vault-config';
 
 /**
  * The APY controls from the `earnMoneyVaultApyControl` remote feature flag.
@@ -81,6 +86,17 @@ export const selectMoneyHomeScreenCardEnabled = createSelector(
 );
 
 /**
+ * Selects whether the `subscriptionMoneyAccountOrangeEnabled` flag is on.
+ *
+ * @param state - The MetaMask state object.
+ * @returns Whether the Pro subscription flag is enabled.
+ */
+export const selectProSubscriptionEnabled = createSelector(
+  getRemoteFeatureFlags,
+  isProSubscriptionEnabled,
+);
+
+/**
  * Selects whether the realized Earnings section on Money Home is enabled.
  *
  * @param state - The MetaMask state object.
@@ -101,6 +117,18 @@ export const selectMoneyEarningSectionEnabled = createSelector(
 export const selectMoneyAccountVaultConfig = createSelector(
   getRemoteFeatureFlags,
   getMoneyAccountVaultConfig,
+);
+
+/**
+ * Selects the Money Account premium vault config, or `undefined` when the
+ * flag is unserved or malformed.
+ *
+ * @param state - The MetaMask state object.
+ * @returns The parsed premium vault config, or `undefined`.
+ */
+export const selectMoneyAccountPremiumVaultConfig = createSelector(
+  getRemoteFeatureFlags,
+  getMoneyAccountPremiumVaultConfig,
 );
 
 /**
@@ -176,6 +204,18 @@ export const selectMoneyActivityMockDataEnabled = createSelector(
 export const selectMoneyActivityDetailsEnabled = createSelector(
   getRemoteFeatureFlags,
   isMoneyActivityDetailsEnabled,
+);
+
+/**
+ * Selects whether card spend and cashback rows use historical vault-share
+ * valuations.
+ *
+ * @param state - The MetaMask state object.
+ * @returns Whether historical vault-share valuations are enabled.
+ */
+export const selectMoneyEnableHistoricalVaultShareValuations = createSelector(
+  getRemoteFeatureFlags,
+  isMoneyHistoricalVaultShareValuationsEnabled,
 );
 
 /**

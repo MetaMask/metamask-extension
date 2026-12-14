@@ -194,7 +194,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   );
   if (!hasHandledShieldEntryQuery && shouldShowShieldEntryFromQuery) {
     setHasHandledShieldEntryQuery(true);
-    if (!hasSubscribedToShield) {
+    if (shouldInterceptShieldTab) {
       setShowShieldEntryModal(true);
     }
   }
@@ -266,25 +266,32 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     [snapsMetadata],
   );
 
+  const visibleTabs = useMemo(
+    () =>
+      isShieldFeatureEnabled || hasSubscribedToShield
+        ? SETTINGS_TABS
+        : SETTINGS_TABS.filter(({ path }) => path !== TRANSACTION_SHIELD_ROUTE),
+    [isShieldFeatureEnabled, hasSubscribedToShield],
+  );
   const itemTabs = useMemo(
     () =>
-      SETTINGS_TABS.map((item) => ({
+      visibleTabs.map((item) => ({
         key: item.path,
         content: t(item.labelKey),
         iconName: item.iconName,
       })),
-    [t],
+    [t, visibleTabs],
   );
   const groupedItemTabs = useMemo(() => {
     const sections = SETTINGS_ROOT_SECTIONS.map(({ titleKeys, paths }) => {
-      const items = SETTINGS_TABS.filter((item) =>
-        paths.includes(item.path),
-      ).map((item) => ({
-        key: item.path,
-        content: t(item.labelKey),
-        iconName: item.iconName,
-        dataTestId: `settings-tab-item-${item.id}`,
-      }));
+      const items = visibleTabs
+        .filter((item) => paths.includes(item.path))
+        .map((item) => ({
+          key: item.path,
+          content: t(item.labelKey),
+          iconName: item.iconName,
+          dataTestId: `settings-tab-item-${item.id}`,
+        }));
 
       return {
         key: titleKeys.join('-'),
@@ -307,7 +314,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     }
 
     return sections;
-  }, [t, settingsPageSnapIds, snapNameGetter]);
+  }, [t, settingsPageSnapIds, snapNameGetter, visibleTabs]);
 
   const handleCloseSearch = () => {
     setIsSearchOpen(false);
@@ -336,7 +343,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   } else if (showRootLandingPage) {
     mainContent = (
       <Box className="flex-1 overflow-y-auto">
-        <SettingsRoot onBeforeNavigate={handleTabClick} />
+        <SettingsRoot tabs={visibleTabs} onBeforeNavigate={handleTabClick} />
       </Box>
     );
   } else {

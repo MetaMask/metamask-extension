@@ -47,3 +47,46 @@ export function isBrowserShuttingDownError(error: unknown): error is Error {
     error instanceof Error && error.message === BROWSER_SHUTTING_DOWN_ERROR
   );
 }
+
+/**
+ * Chrome storage error substring for a device that is out of disk space.
+ * Appears in browser storage write/read failure messages.
+ */
+export const FILE_ERROR_NO_SPACE = 'FILE_ERROR_NO_SPACE';
+
+/**
+ * Type of storage write error that occurred.
+ * Used to show specific error messages in the storage error toast.
+ */
+export enum StorageWriteErrorType {
+  /** A general storage write error */
+  Default = 'default',
+  /** Device is out of disk space */
+  FileErrorNoSpace = 'file-error-no-space',
+}
+
+/**
+ * Checks whether a storage error message indicates that the device is out of
+ * disk space. Such errors are expected and are not reported to Sentry.
+ *
+ * @param errorMessage - The error message from the failed operation.
+ * @returns Whether the message represents a missing disk space error.
+ */
+export function isFileErrorNoSpaceError(errorMessage: string): boolean {
+  return errorMessage.includes(FILE_ERROR_NO_SPACE);
+}
+
+/**
+ * Determines the storage write error type from an error message.
+ *
+ * @param errorMessage - The error message from the failed operation.
+ * @returns The appropriate StorageWriteErrorType.
+ */
+export function getStorageWriteErrorType(
+  errorMessage: string,
+): StorageWriteErrorType {
+  if (isFileErrorNoSpaceError(errorMessage)) {
+    return StorageWriteErrorType.FileErrorNoSpace;
+  }
+  return StorageWriteErrorType.Default;
+}

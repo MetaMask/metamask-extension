@@ -40,6 +40,7 @@ describe('useMoneyAddDepositToken', () => {
     mockUseMoneyAnalytics.mockReturnValue(moneyAnalytics);
     mockUseMoneyAccountDeposit.mockReturnValue({
       initiateDeposit: mockInitiateDeposit,
+      isDisabled: false,
       isLoading: false,
     } as unknown as ReturnType<typeof useMoneyAccountDeposit>);
   });
@@ -72,6 +73,11 @@ describe('useMoneyAddDepositToken', () => {
     });
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       preferredPaymentToken: { address: token.address, chainId: '0xe708' },
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyPotentialEarnings,
+        componentName: MoneyComponentName.PotentialEarningsTokenRow,
+      },
     });
   });
 
@@ -90,6 +96,21 @@ describe('useMoneyAddDepositToken', () => {
     );
     expect(mockInitiateDeposit).toHaveBeenCalledWith({
       preferredPaymentToken: { address: token.address, chainId: '0xe708' },
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.MoneyPotentialEarnings,
+        componentName: MoneyComponentName.ConvertCryptoButton,
+      },
     });
+  });
+
+  it('forwards the disabled state from the deposit hook', () => {
+    mockUseMoneyAccountDeposit.mockReturnValue({
+      initiateDeposit: mockInitiateDeposit,
+      isDisabled: true,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useMoneyAccountDeposit>);
+
+    expect(renderAddDepositToken().isDepositDisabled).toBe(true);
   });
 });

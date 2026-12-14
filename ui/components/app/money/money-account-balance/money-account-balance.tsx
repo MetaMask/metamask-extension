@@ -38,7 +38,6 @@ import {
   MoneyTooltipType,
 } from '../../../../pages/money/constants/money-events';
 import { TooltipText } from '../tooltip-text';
-import { useFullScreenDesign } from '../../../../hooks/useFullScreenDesign';
 
 export const MONEY_ACCOUNT_BALANCE_TEST_ID = 'money-account-balance';
 export const MONEY_ACCOUNT_BALANCE_SUMMARY_TEST_ID =
@@ -74,10 +73,10 @@ const Balance = ({
   return (
     <>
       {isLoading ? (
-        // 22px matches the bodyMd line-height of the balance text so
+        // 24px matches the HeadingMd line-height of the balance text so
         // the row doesn't shift when the figure arrives.
         <Skeleton
-          height={22}
+          height={24}
           width={100}
           data-testid={MONEY_ACCOUNT_BALANCE_SKELETON_TEST_ID}
         />
@@ -117,10 +116,12 @@ const Balance = ({
 const Add = ({
   onAddClick,
   isDepositLoading,
+  isDisabled,
   moneyAccountEmpty,
 }: {
   onAddClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   isDepositLoading: boolean;
+  isDisabled: boolean;
   moneyAccountEmpty: boolean;
 }) => {
   const t = useI18nContext();
@@ -134,6 +135,7 @@ const Add = ({
       }
       className="w-full"
       isLoading={isDepositLoading}
+      isDisabled={isDisabled || isDepositLoading}
       data-testid={MONEY_ACCOUNT_BALANCE_ADD_BUTTON_TEST_ID}
       onClick={onAddClick}
     >
@@ -203,7 +205,6 @@ const Add = ({
 export const MoneyAccountBalance = () => {
   const t = useI18nContext();
   const navigate = useNavigate();
-  const isFullScreenDesign = useFullScreenDesign();
   const { privacyMode } = useSelector(getPreferences);
   const isHomeCardEnabled = useSelector(selectMoneyHomeScreenCardEnabled);
   const { hasMoneyAccount } = useMoneyAccountInfo();
@@ -213,10 +214,13 @@ export const MoneyAccountBalance = () => {
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
     apyPercentFormatted,
-    vaultApyQuery,
+    isApyLoading,
   } = useMoneyAccountBalance();
-  const { initiateDeposit, isLoading: isDepositLoading } =
-    useMoneyAccountDeposit();
+  const {
+    initiateDeposit,
+    isDisabled: isDepositDisabled,
+    isLoading: isDepositLoading,
+  } = useMoneyAccountDeposit();
   const {
     trackButtonClicked,
     trackSurfaceClicked,
@@ -230,13 +234,14 @@ export const MoneyAccountBalance = () => {
   const fiatBalance = totalFiatFormatted ?? lastKnownTotalFiatFormatted;
   const isLoading = isBalanceLoading && fiatBalance === undefined;
   const isLastKnown = totalFiatFormatted === undefined && !isLoading;
-  const isApyLoading = vaultApyQuery.isLoading && !apyPercentFormatted;
+  const showApySkeleton = isApyLoading && !apyPercentFormatted;
   const isVisible =
     isHomeCardEnabled &&
     hasMoneyAccount &&
     (fiatBalance !== undefined || isLoading);
   const moneyAccountEmpty =
-    tokenTotal !== undefined && !isMoneyBalanceFunded(tokenTotal);
+    isLoading ||
+    (tokenTotal !== undefined && !isMoneyBalanceFunded(tokenTotal));
 
   useTrackOnce(isVisible, trackComponentViewed);
 
@@ -267,7 +272,7 @@ export const MoneyAccountBalance = () => {
   };
 
   const startDeposit = () => {
-    if (isDepositLoading) {
+    if (isDepositLoading || isDepositDisabled) {
       return;
     }
     trackButtonClicked({
@@ -276,7 +281,13 @@ export const MoneyAccountBalance = () => {
       labelKey: 'moneyAdd',
       redirectTarget: MoneyScreenName.MoneyDeposit,
     });
-    initiateDeposit();
+    initiateDeposit({
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
+        componentName: MoneyComponentName.BalanceCard,
+      },
+    });
   };
 
   const handleAddClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -297,9 +308,7 @@ export const MoneyAccountBalance = () => {
       alignItems={BoxAlignItems.Stretch}
       justifyContent={BoxJustifyContent.Between}
       backgroundColor={BoxBackgroundColor.BackgroundSection}
-      // 458px matches the max width of the WalletOverview action buttons (490px - 32px)
-      // so this row lines up with the action buttons above it.
-      className={`w-full ${isFullScreenDesign ? 'max-w-none' : 'max-w-[458px]'} self-center rounded-2xl`}
+      className="w-full rounded-2xl"
       data-testid={MONEY_ACCOUNT_BALANCE_TEST_ID}
     >
       <Box
@@ -343,7 +352,7 @@ export const MoneyAccountBalance = () => {
             </Box>
           </TooltipText>
 
-          {isApyLoading ? (
+          {showApySkeleton ? (
             // 22px matches the bodyMd line-height of the APY text so the
             // row doesn't shift when the figure arrives.
             <Skeleton
@@ -384,6 +393,7 @@ export const MoneyAccountBalance = () => {
           moneyAccountEmpty={moneyAccountEmpty}
           onAddClick={handleAddClick}
           isDepositLoading={isDepositLoading}
+          isDisabled={isDepositDisabled}
         />
       </Box>
     </Box>

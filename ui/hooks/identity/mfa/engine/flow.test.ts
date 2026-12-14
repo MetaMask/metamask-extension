@@ -1,21 +1,36 @@
 /* eslint-disable @typescript-eslint/naming-convention -- Segment properties are snake_case */
+import { it } from '@jest/globals';
 import {
   MfaError,
   getMfaErrorCode,
   type EnrolledCredential,
   type EnrollmentChallenge,
+  type MfaErrorCode,
   type VerificationToken,
 } from '@metamask/profile-sync-controller/sdk';
 import { MfaFlowError } from './errors';
 import { createMfaFlow } from './flow';
 import type {
   MfaControllerAdapter,
+  MfaFlowErrorCode,
   MfaFlow,
   MfaFlowOptions,
   MfaFlowRequest,
   MfaMethod,
   PasskeyAdapter,
 } from './types';
+
+// The sheet was closed, or the passkey refused.
+const PASSKEY_FAILURES: MfaFlowErrorCode[] = [
+  'passkey_ceremony_cancelled',
+  'invalid_assertion',
+];
+
+const DEAD_EMAIL_CODE_ERRORS: MfaErrorCode[] = [
+  'flow_expired',
+  'invalid_flow',
+  'too_many_attempts',
+];
 
 const NOW = 1_800_000_000_000;
 
@@ -199,14 +214,6 @@ describe('createMfaFlow', () => {
     const fake = createFakeController([]);
     const { flow, outcome } = await startFlow(EMAIL_ONLY, fake.controller);
 
-    expect(flow.getState().step).toStrictEqual({
-      name: 'intro',
-      methods: ['email_otp'],
-      missing: ['email_otp'],
-      email: undefined,
-    });
-
-    await act(flow, { type: 'continue' });
     expect(flow.getState()).toMatchObject({
       step: { name: 'emailEntry' },
       progress: { current: 1, total: 1 },
@@ -226,7 +233,8 @@ describe('createMfaFlow', () => {
       email: 'new@b.co',
       codeSent: true,
     });
-    expect(flow.getState().resendAvailableAt).toBe(NOW + 60_000);
+    // No countdown of our own: the server's resend limit decides.
+    expect(flow.getState().resendAvailableAt).toBeUndefined();
 
     await act(flow, { type: 'back' });
     expect(flow.getState().step).toStrictEqual({
@@ -242,8 +250,6 @@ describe('createMfaFlow', () => {
       codeSent: true,
     });
     expect(fake.controller.beginCredentialEnrollment).toHaveBeenCalledTimes(1);
-    // Still the countdown of the code already sent.
-    expect(flow.getState().resendAvailableAt).toBe(NOW + 60_000);
 
     await act(flow, { type: 'submitCode', code: '111111' });
     expect(fake.controller.completeCredentialEnrollment).toHaveBeenCalledWith({
@@ -500,6 +506,33 @@ describe('createMfaFlow', () => {
       await expect(flow.result).resolves.toBeDefined();
     });
 
+    it('asks the user for a new code after too many wrong ones, instead of sending one', async () => {
+      const fake = createFakeController([activeEmail]);
+      fake.controller.completeCredentialVerification.mockRejectedValueOnce(
+        new MfaError('too_many_attempts', 'too many'),
+      );
+      const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
+
+      await act(flow, { type: 'submitCode', code: '111111' });
+      expect(fake.controller.beginCredentialVerification).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(flow.getState()).toMatchObject({
+        step: { name: 'otp', codeSent: true },
+        busy: false,
+        error: 'too_many_attempts',
+      });
+
+      await act(flow, { type: 'resend' });
+      expect(fake.controller.beginCredentialVerification).toHaveBeenCalledTimes(
+        2,
+      );
+      expect(flow.getState()).toMatchObject({
+        error: undefined,
+        codeResent: true,
+      });
+    });
+
     it('shows a countdown when a code was sent less than a minute ago', async () => {
       const fake = createFakeController([activeEmail]);
       fake.controller.beginCredentialVerification.mockRejectedValueOnce(
@@ -514,31 +547,42 @@ describe('createMfaFlow', () => {
       });
 
       await act(flow, { type: 'resend' });
-      // The sent code starts the next cooldown.
       expect(flow.getState()).toMatchObject({
         step: { name: 'otp', codeSent: true },
         error: undefined,
-        resendAvailableAt: NOW + 60_000,
+        resendAvailableAt: undefined,
       });
     });
 
-    it('sends a new code when the flow expired', async () => {
-      const fake = createFakeController([activeEmail]);
-      fake.controller.completeCredentialVerification.mockRejectedValueOnce(
-        new MfaError('flow_expired', 'expired'),
-      );
-      const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
+    it.each(DEAD_EMAIL_CODE_ERRORS)(
+      'shows a %s email code and sends a new one only when the user asks',
+      async (code) => {
+        const fake = createFakeController([activeEmail]);
+        fake.controller.completeCredentialVerification.mockRejectedValueOnce(
+          new MfaError(code, 'dead'),
+        );
+        const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
 
-      await act(flow, { type: 'submitCode', code: '123456' });
-      expect(fake.controller.beginCredentialVerification).toHaveBeenCalledTimes(
-        2,
-      );
-      expect(flow.getState()).toMatchObject({
-        step: { name: 'otp', codeSent: true },
-        codeResent: true,
-        error: undefined,
-      });
-    });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(1);
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', codeSent: true },
+          error: code,
+          busy: false,
+        });
+
+        await act(flow, { type: 'resend' });
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+        expect(flow.getState()).toMatchObject({
+          error: undefined,
+          codeResent: true,
+        });
+      },
+    );
 
     it('shows the error instead of resending when sending the code fails with too_many_attempts', async () => {
       const fake = createFakeController([activeEmail]);
@@ -553,28 +597,6 @@ describe('createMfaFlow', () => {
       expect(flow.getState()).toMatchObject({
         step: { name: 'otp', codeSent: false },
         error: 'too_many_attempts',
-        busy: false,
-      });
-    });
-
-    it('resends at most once when the code expired and the new send fails too', async () => {
-      const fake = createFakeController([]);
-      const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
-      await act(flow, { type: 'continue' });
-      await act(flow, { type: 'submitEmail', email: 'new@b.co' });
-      fake.controller.completeCredentialEnrollment.mockRejectedValueOnce(
-        new MfaError('flow_expired', 'expired'),
-      );
-      fake.controller.beginCredentialEnrollment.mockRejectedValue(
-        new MfaError('flow_expired', 'expired'),
-      );
-
-      await act(flow, { type: 'submitCode', code: '111111' });
-      expect(fake.controller.beginCredentialEnrollment).toHaveBeenCalledTimes(
-        2,
-      );
-      expect(flow.getState()).toMatchObject({
-        error: 'flow_expired',
         busy: false,
       });
     });
@@ -840,6 +862,55 @@ describe('createMfaFlow', () => {
     });
   });
 
+  it('announces a new code only once it was sent, not after recovering onto another method', async () => {
+    const fake = createFakeController([activeEmail, authenticatorApp]);
+    const { flow } = await startFlow(
+      {
+        kind: 'verifyOrEnroll',
+        methods: ['email_otp', 'totp'],
+        verifyWith: ['email_otp', 'totp'],
+        verifyOnly: true,
+      },
+      fake.controller,
+    );
+    await act(flow, { type: 'choose', method: 'email_otp' });
+    fake.controller.beginCredentialVerification.mockImplementationOnce(
+      async () => {
+        fake.setCredentials([authenticatorApp]);
+        throw new MfaError('credential_not_enrolled', 'stale');
+      },
+    );
+
+    await act(flow, { type: 'resend' });
+
+    expect(flow.getState().step).toMatchObject({
+      name: 'otp',
+      method: 'totp',
+    });
+    expect(flow.getState().codeResent).toBeUndefined();
+  });
+
+  it('sends a new setup code when the user returns to the same email after the code died', async () => {
+    const fake = createFakeController([]);
+    fake.controller.completeCredentialEnrollment.mockRejectedValueOnce(
+      new MfaError('flow_expired', 'expired'),
+    );
+    const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
+    await act(flow, { type: 'continue' });
+    await act(flow, { type: 'submitEmail', email: 'new@b.co' });
+    await act(flow, { type: 'submitCode', code: '111111' });
+    expect(flow.getState().error).toBe('flow_expired');
+
+    await act(flow, { type: 'back' });
+    await act(flow, { type: 'submitEmail', email: 'new@b.co' });
+
+    expect(fake.controller.beginCredentialEnrollment).toHaveBeenCalledTimes(2);
+    expect(flow.getState()).toMatchObject({
+      step: { name: 'otp', method: 'email_otp', codeSent: true },
+      error: undefined,
+    });
+  });
+
   it('ignores actions while a call is in flight', async () => {
     const fake = createFakeController([activeEmail]);
     const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
@@ -894,6 +965,31 @@ describe('createMfaFlow', () => {
       });
     });
 
+    it('offers to try again when the password manager already holds a passkey', async () => {
+      const fake = createFakeController([activeEmail]);
+      fake.setSession(buildToken('email_otp'));
+      passkeyAdapter.create.mockRejectedValueOnce(
+        Object.assign(new Error('exists'), {
+          mfaCode: 'passkey_already_exists',
+        }),
+      );
+      const { flow } = await startFlow(
+        { kind: 'enroll', method: 'passkey' },
+        fake.controller,
+      );
+
+      expect(flow.getState().step).toStrictEqual({
+        name: 'failure',
+        code: 'passkey_already_exists',
+        canRetry: true,
+      });
+
+      const attempts = passkeyAdapter.create.mock.calls.length;
+      await act(flow, { type: 'retry' });
+      expect(passkeyAdapter.create).toHaveBeenCalledTimes(attempts + 1);
+      await expect(flow.result).resolves.toBeDefined();
+    });
+
     it('drops a session the server refused and confirms it is the user first', async () => {
       const fake = createFakeController([activeEmail]);
       fake.setSession(buildToken('email_otp'));
@@ -914,13 +1010,30 @@ describe('createMfaFlow', () => {
       });
     });
 
-    it('shows the passkey screen only when the system sheet is dismissed', async () => {
+    it('ends the flow when the system sheet is cancelled before any kit screen', async () => {
       const fake = createFakeController([passkey]);
       passkeyAdapter.get.mockRejectedValueOnce(
         Object.assign(new Error('cancelled'), {
           mfaCode: 'passkey_ceremony_cancelled',
         }),
       );
+      const { flow, outcome } = await startFlow(
+        { kind: 'verifyOrEnroll', methods: ['passkey'], verifyWith: 'passkey' },
+        fake.controller,
+      );
+
+      expect(flow.getState().step).toStrictEqual({ name: 'idle' });
+      const result = await outcome;
+      expect(result.ok).toBe(false);
+      expect(result.ok ? undefined : result.error).toMatchObject({
+        mfaCode: 'flow_cancelled',
+      });
+    });
+
+    it('shows the passkey retry screen when the system sheet fails for a non-cancel reason', async () => {
+      const fake = createFakeController([passkey]);
+      passkeyAdapter.get.mockClear();
+      passkeyAdapter.get.mockRejectedValueOnce(new Error('hardware failed'));
       const { flow } = await startFlow(
         { kind: 'verifyOrEnroll', methods: ['passkey'], verifyWith: 'passkey' },
         fake.controller,
@@ -928,7 +1041,7 @@ describe('createMfaFlow', () => {
 
       expect(flow.getState()).toMatchObject({
         step: { name: 'passkey', purpose: 'verify' },
-        error: 'passkey_ceremony_cancelled',
+        error: 'server_error',
       });
 
       await act(flow, { type: 'continue' });
@@ -956,16 +1069,14 @@ describe('createMfaFlow', () => {
 
   it('does not offer a passkey to confirm with when the client has no passkey support', async () => {
     const fake = createFakeController([passkey]);
-    const { flow } = await startFlow(EMAIL_ONLY, fake.controller, {
+    const { outcome } = await startFlow(EMAIL_ONLY, fake.controller, {
       passkey: undefined,
     });
 
-    await act(flow, { type: 'continue' });
-    expect(flow.getState().step).toStrictEqual({
-      name: 'failure',
-      code: 'passkey_unsupported',
-      canRetry: false,
-    });
+    const result = await outcome;
+    expect(result.ok || getMfaErrorCode(result.error)).toBe(
+      'passkey_unsupported',
+    );
   });
 
   (
@@ -1427,17 +1538,14 @@ describe('createMfaFlow analytics', () => {
     ]);
   });
 
-  it('flags each code sent after an expiry anew, so the code screen empties its boxes each time', async () => {
+  it('flags each code the user asks for anew, so the code screen empties its boxes each time', async () => {
     const fake = createFakeController([activeEmail]);
-    fake.controller.completeCredentialVerification
-      .mockRejectedValueOnce(new MfaError('flow_expired', 'expired'))
-      .mockRejectedValueOnce(new MfaError('flow_expired', 'expired'));
     const { flow } = await startFlow(EMAIL_ONLY, fake.controller);
     const codeResent: (boolean | undefined)[] = [];
     flow.subscribe(() => codeResent.push(flow.getState().codeResent));
 
-    await act(flow, { type: 'submitCode', code: '111111' });
-    await act(flow, { type: 'submitCode', code: '222222' });
+    await act(flow, { type: 'resend' });
+    await act(flow, { type: 'resend' });
 
     const newCodes = codeResent.filter(
       (value, index) => value && !codeResent[index - 1],
@@ -1445,7 +1553,7 @@ describe('createMfaFlow analytics', () => {
     expect(newCodes).toHaveLength(2);
   });
 
-  it('tracks a code the user asked for, one the countdown asked for, and each one sent after an expiry', async () => {
+  it('tracks each code the user asks for, and none after an expiry', async () => {
     const trackEvent = jest.fn();
     const fake = createFakeController([activeEmail]);
     fake.controller.completeCredentialVerification
@@ -1456,44 +1564,12 @@ describe('createMfaFlow analytics', () => {
     });
 
     await act(flow, { type: 'resend' });
-    await act(flow, { type: 'resend', trigger: 'auto' });
     await act(flow, { type: 'submitCode', code: '111111' });
     await act(flow, { type: 'submitCode', code: '222222' });
 
     expect(
       sentEvents(trackEvent, 'MFA Code Resent').map(({ trigger }) => trigger),
-    ).toStrictEqual(['user', 'auto', 'auto', 'auto']);
-  });
-
-  it('tracks nothing after the flow ends while a new code is being sent', async () => {
-    const trackEvent = jest.fn();
-    const fake = createFakeController([activeEmail]);
-    fake.controller.completeCredentialVerification.mockRejectedValueOnce(
-      new MfaError('flow_expired', 'expired'),
-    );
-    const { flow } = await startFlow(EMAIL_ONLY, fake.controller, {
-      trackEvent,
-    });
-    let sendCode: () => void = () => undefined;
-    fake.controller.beginCredentialVerification.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          sendCode = () =>
-            resolve({ type: 'email_otp', flowId: 'verify-2', expiresAt: NOW });
-        }),
-    );
-
-    flow.dispatch({ type: 'submitCode', code: '111111' });
-    await flush();
-    await act(flow, { type: 'cancel' });
-    sendCode();
-    await flush();
-
-    expect(trackEvent.mock.calls.at(-1)).toStrictEqual([
-      'MFA Flow Status Updated',
-      expect.objectContaining({ status: 'cancelled' }),
-    ]);
-    expect(sentEvents(trackEvent, 'MFA Code Resent')).toHaveLength(0);
+    ).toStrictEqual(['user']);
   });
 
   it('keeps the flow running when analytics throws', async () => {
@@ -1505,5 +1581,372 @@ describe('createMfaFlow analytics', () => {
     });
 
     expect(flow.getState().step.name).toBe('otp');
+  });
+
+  describe('verify-only requests', () => {
+    const EVERY_METHOD: MfaMethod[] = ['passkey', 'totp', 'email_otp'];
+    const VERIFY_ONLY: MfaFlowRequest = {
+      kind: 'verifyOrEnroll',
+      methods: EVERY_METHOD,
+      verifyWith: EVERY_METHOD,
+      verifyOnly: true,
+    };
+
+    it('rejects upfront with no screen when the profile has nothing to verify with', async () => {
+      const fake = createFakeController([]);
+      const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+      expect(flow.getState().step).toStrictEqual({ name: 'idle' });
+      const result = await outcome;
+      expect(result.ok || getMfaErrorCode(result.error)).toBe(
+        'credential_not_enrolled',
+      );
+      expect(fake.controller.beginCredentialEnrollment).not.toHaveBeenCalled();
+    });
+
+    it('verifies with the one active method, fetching the credentials once and never setting anything up', async () => {
+      const fake = createFakeController([providerEmail]);
+      const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+      expect(flow.getState().step).toStrictEqual({
+        name: 'otp',
+        purpose: 'verify',
+        method: 'email_otp',
+        email: undefined,
+        codeSent: true,
+      });
+
+      await act(flow, { type: 'submitCode', code: '123456' });
+
+      expect((await outcome).ok).toBe(true);
+      expect(fake.controller.refreshEnrolledCredentials).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(fake.controller.beginCredentialEnrollment).not.toHaveBeenCalled();
+    });
+
+    it('does not need a passkey adapter when another method can verify', async () => {
+      const fake = createFakeController([providerEmail]);
+      const { flow } = await startFlow(VERIFY_ONLY, fake.controller, {
+        passkey: undefined,
+      });
+
+      expect(flow.getState().step).toMatchObject({
+        name: 'otp',
+        method: 'email_otp',
+      });
+    });
+
+    it('offers a picker when several methods are active', async () => {
+      const fake = createFakeController([activeEmail, authenticatorApp]);
+      const { flow } = await startFlow(VERIFY_ONLY, fake.controller);
+
+      expect(flow.getState().step).toMatchObject({
+        name: 'picker',
+        purpose: 'verify',
+        options: ['totp', 'email_otp'],
+      });
+    });
+
+    it('rejects with flow_cancelled and skips the passkey retry screen when the sheet is cancelled before any kit screen', async () => {
+      const fake = createFakeController([passkey]);
+      passkeyAdapter.get.mockRejectedValueOnce(
+        new MfaFlowError('passkey_ceremony_cancelled'),
+      );
+
+      const { flow, outcome } = await startFlow(
+        {
+          kind: 'verifyOrEnroll',
+          methods: ['passkey'],
+          verifyWith: ['passkey'],
+          verifyOnly: true,
+        },
+        fake.controller,
+      );
+
+      expect(flow.getState().step).toStrictEqual({ name: 'idle' });
+      const result = await outcome;
+      expect(result.ok).toBe(false);
+      expect(result.ok ? undefined : result.error).toMatchObject({
+        mfaCode: 'flow_cancelled',
+      });
+    });
+
+    it.each(PASSKEY_FAILURES)(
+      'returns to the picker when the passkey chosen there fails (%s), to try again or use another method',
+      async (code) => {
+        const fake = createFakeController([passkey, authenticatorApp]);
+        passkeyAdapter.get.mockClear();
+        passkeyAdapter.get.mockRejectedValueOnce(new MfaFlowError(code));
+
+        const { flow, outcome } = await startFlow(
+          {
+            kind: 'verifyOrEnroll',
+            methods: ['passkey', 'totp'],
+            verifyWith: ['passkey', 'totp'],
+            verifyOnly: true,
+          },
+          fake.controller,
+        );
+        expect(flow.getState().step).toMatchObject({ name: 'picker' });
+
+        await act(flow, { type: 'choose', method: 'passkey' });
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'picker', options: ['passkey', 'totp'] },
+          error: code,
+          busy: false,
+        });
+
+        await act(flow, { type: 'choose', method: 'passkey' });
+        expect(passkeyAdapter.get).toHaveBeenCalledTimes(2);
+        expect((await outcome).ok).toBe(true);
+      },
+    );
+
+    it('lets the user switch to another method after the passkey fails on the picker', async () => {
+      const fake = createFakeController([passkey, authenticatorApp]);
+      passkeyAdapter.get.mockRejectedValueOnce(
+        new MfaFlowError('passkey_ceremony_cancelled'),
+      );
+      const { flow } = await startFlow(
+        {
+          kind: 'verifyOrEnroll',
+          methods: ['passkey', 'totp'],
+          verifyWith: ['passkey', 'totp'],
+          verifyOnly: true,
+        },
+        fake.controller,
+      );
+
+      await act(flow, { type: 'choose', method: 'passkey' });
+      await act(flow, { type: 'choose', method: 'totp' });
+
+      expect(flow.getState()).toMatchObject({
+        step: { name: 'otp', method: 'totp' },
+        error: undefined,
+      });
+    });
+
+    describe('back from a code chosen on the picker', () => {
+      const CODE_METHODS: ('totp' | 'email_otp')[] = ['totp', 'email_otp'];
+
+      it.each(CODE_METHODS)(
+        'returns to the picker from the %s code, without ending the flow',
+        async (method) => {
+          const fake = createFakeController([activeEmail, authenticatorApp]);
+          const { flow, outcome } = await startFlow(
+            VERIFY_ONLY,
+            fake.controller,
+          );
+          const settled = jest.fn();
+          outcome.then(settled, settled);
+
+          await act(flow, { type: 'choose', method });
+          expect(flow.getState()).toMatchObject({
+            step: { name: 'otp', purpose: 'verify', method },
+            canGoBack: true,
+          });
+
+          await act(flow, { type: 'back' });
+          expect(flow.getState()).toMatchObject({
+            step: {
+              name: 'picker',
+              purpose: 'verify',
+              options: ['totp', 'email_otp'],
+            },
+            canGoBack: false,
+            busy: false,
+          });
+          await flush();
+          expect(settled).not.toHaveBeenCalled();
+        },
+      );
+
+      it('lets the user choose another method after going back', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'totp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+
+        expect(
+          fake.controller.completeCredentialVerification,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            flowId: 'verify-2',
+            proof: { type: 'totp', code: '123456' },
+          }),
+        );
+        expect((await outcome).ok).toBe(true);
+      });
+
+      it('returns to the code already sent when the same method is chosen again, without sending another email', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'email_otp' });
+
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(1);
+        expect(flow.getState()).toMatchObject({
+          step: {
+            name: 'otp',
+            purpose: 'verify',
+            method: 'email_otp',
+            email: activeEmail.email,
+            codeSent: true,
+          },
+          canGoBack: true,
+        });
+
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(
+          fake.controller.completeCredentialVerification,
+        ).toHaveBeenCalledWith(expect.objectContaining({ flowId: 'verify-1' }));
+        expect((await outcome).ok).toBe(true);
+      });
+
+      it('sends a new code when the one left behind had expired', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        fake.controller.completeCredentialVerification.mockRejectedValueOnce(
+          new MfaError('flow_expired', 'expired'),
+        );
+        const { flow } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(flow.getState().error).toBe('flow_expired');
+
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'email_otp' });
+
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', method: 'email_otp', codeSent: true },
+          error: undefined,
+        });
+      });
+
+      it('keeps the authenticator challenge that restarted after expiring', async () => {
+        const fake = createFakeController([activeEmail, authenticatorApp]);
+        fake.controller.completeCredentialVerification.mockRejectedValueOnce(
+          new MfaError('flow_expired', 'expired'),
+        );
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+        await act(flow, { type: 'choose', method: 'totp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(flow.getState().error).toBe('flow_expired');
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+
+        await act(flow, { type: 'back' });
+        await act(flow, { type: 'choose', method: 'totp' });
+        await act(flow, { type: 'submitCode', code: '654321' });
+
+        expect(
+          fake.controller.beginCredentialVerification,
+        ).toHaveBeenCalledTimes(2);
+        expect(
+          fake.controller.completeCredentialVerification,
+        ).toHaveBeenLastCalledWith(
+          expect.objectContaining({ flowId: 'verify-2' }),
+        );
+        expect((await outcome).ok).toBe(true);
+      });
+
+      it('returns to the "confirm it\'s you" picker the same way', async () => {
+        const fake = createFakeController([activeEmail, passkey]);
+        const { flow } = await startFlow(
+          { kind: 'enroll', method: 'totp' },
+          fake.controller,
+        );
+        expect(flow.getState().step).toMatchObject({
+          name: 'picker',
+          purpose: 'confirm',
+        });
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'back' });
+
+        expect(flow.getState().step).toMatchObject({
+          name: 'picker',
+          purpose: 'confirm',
+          options: ['passkey', 'email_otp'],
+        });
+      });
+
+      it('cannot go back from the code of the only method: leaving it cancels', async () => {
+        const fake = createFakeController([providerEmail]);
+        const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', purpose: 'verify' },
+          canGoBack: false,
+        });
+
+        await act(flow, { type: 'back' });
+        expect(flow.getState().step).toMatchObject({ name: 'otp' });
+
+        await act(flow, { type: 'cancel' });
+        const result = await outcome;
+        expect(result.ok || getMfaErrorCode(result.error)).toBe(
+          'flow_cancelled',
+        );
+      });
+
+      it('goes back from a setup code to its setup, not to an earlier picker', async () => {
+        const fake = createFakeController([activeEmail, passkey]);
+        const { flow } = await startFlow(
+          { kind: 'enroll', method: 'totp' },
+          fake.controller,
+        );
+
+        await act(flow, { type: 'choose', method: 'email_otp' });
+        await act(flow, { type: 'submitCode', code: '123456' });
+        expect(flow.getState().step).toMatchObject({ name: 'totpSetup' });
+
+        await act(flow, { type: 'continue' });
+        expect(flow.getState()).toMatchObject({
+          step: { name: 'otp', purpose: 'setup', method: 'totp' },
+          canGoBack: true,
+        });
+        await act(flow, { type: 'back' });
+        expect(flow.getState().step).toMatchObject({ name: 'totpSetup' });
+      });
+    });
+
+    it('fails instead of setting up when the profile loses its method mid-flow', async () => {
+      const fake = createFakeController([providerEmail]);
+      fake.controller.completeCredentialVerification.mockImplementationOnce(
+        async () => {
+          fake.setCredentials([]);
+          throw new MfaError('credential_not_enrolled', 'stale');
+        },
+      );
+      const { flow, outcome } = await startFlow(VERIFY_ONLY, fake.controller);
+
+      await act(flow, { type: 'submitCode', code: '123456' });
+
+      expect(flow.getState().step).toStrictEqual({
+        name: 'failure',
+        code: 'credential_not_enrolled',
+        canRetry: false,
+      });
+      expect(fake.controller.beginCredentialEnrollment).not.toHaveBeenCalled();
+
+      await act(flow, { type: 'dismiss' });
+      const result = await outcome;
+      expect(result.ok || getMfaErrorCode(result.error)).toBe(
+        'credential_not_enrolled',
+      );
+    });
   });
 });

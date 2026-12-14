@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skeniraj QR kodo"
   },
-  "about": {
-    "message": "O možnostih"
-  },
   "accessingYourCamera": {
     "message": "Dostopanje do vaše kamere ..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Časovnik za samodejno odjavo (minute)"
-  },
-  "average": {
-    "message": "Povprečje"
   },
   "back": {
     "message": "Nazaj"
@@ -211,18 +205,11 @@
   "fast": {
     "message": "Hiter"
   },
-  "fileImportFail": {
-    "message": "Uvoz z datoteko ne deluje? Kliknite tukaj!",
-    "description": "Helps user import their account from a JSON file"
-  },
   "forgetDevice": {
     "message": "Pozabi to napravo"
   },
   "from": {
     "message": "Od"
-  },
-  "gasUsed": {
-    "message": "Uporabljen gas"
   },
   "general": {
     "message": "Splošno"
@@ -338,9 +325,6 @@
   "newContract": {
     "message": "Nova pogodba"
   },
-  "newPassword": {
-    "message": "Novo geslo (min 8 znakov)"
-  },
   "next": {
     "message": "Naprej"
   },
@@ -380,10 +364,6 @@
   "passwordsDontMatch": {
     "message": "Gesli se ne ujemata"
   },
-  "pastePrivateKey": {
-    "message": "Tukaj prilepite vaš zasebni ključ:",
-    "description": "For importing an account from a private key"
-  },
   "pending": {
     "message": "v obdelavi"
   },
@@ -399,9 +379,6 @@
   "privateKey": {
     "message": "Zasebni lljuč",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Zasebno omrežje"
   },
   "readdToken": {
     "message": "Ta žeton lahko dodate tudi kasneje z uporabo gumba “Dodaj žeton” v možnostih vašega računa."
@@ -557,9 +534,6 @@
   "unapproved": {
     "message": "Neodobreno"
   },
-  "units": {
-    "message": "enote"
-  },
   "unknown": {
     "message": "Neznano"
   },
@@ -571,9 +545,6 @@
   },
   "urlErrorMsg": {
     "message": "URI zahtevajo ustrezno HTTP/HTTPS predpono."
-  },
-  "usedByClients": {
-    "message": "Uporabljen s strani večih različnih odjemalcev"
   },
   "visitWebSite": {
     "message": "Obiščite našo spletno stran"

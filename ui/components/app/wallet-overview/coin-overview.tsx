@@ -16,11 +16,6 @@ import { Box, Skeleton } from '@metamask/design-system-react';
 import { useCoordinatedTrace } from '#ui/hooks/useTraceCoordinator';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import { isEvmChainId } from '../../../../shared/lib/asset-utils';
-import { getEnvironmentType } from '../../../../shared/lib/environment-type';
-import {
-  ENVIRONMENT_TYPE_FULLSCREEN,
-  ENVIRONMENT_TYPE_SIDEPANEL,
-} from '../../../../shared/constants/app';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
@@ -62,13 +57,13 @@ import {
   selectAccountGroupBalanceForEmptyState,
   selectAccountGroupBalanceIsLoadedForEmptyState,
   selectBalanceBySelectedAccountGroup,
-  selectIsAssetsLoadingForSelectedAccountGroup,
 } from '../../../selectors/assets';
 import { getSelectedAccountGroup } from '../../../selectors/multichain-accounts/account-tree';
 import { useAccountGroupBalanceDisplay } from '../assets/account-group-balance-change/useAccountGroupBalanceDisplay';
 import { useDispatch } from '../../../store/hooks';
+import { useAppLayout } from '../../../contexts/app-layout';
+import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
 import WalletOverview from './wallet-overview';
-import { getBalanceAlignmentClassName } from './wallet-overview-layout';
 import CoinButtons from './coin-buttons';
 
 export type CoinOverviewProps = {
@@ -85,32 +80,15 @@ export type CoinOverviewProps = {
 
 const ZERO_FIAT_BALANCE_DELAY_MS = 1500;
 
-const BalanceOverviewSkeleton = () => {
-  const environmentType = getEnvironmentType();
-  const isFullscreenOrSidepanel =
-    environmentType === ENVIRONMENT_TYPE_FULLSCREEN ||
-    environmentType === ENVIRONMENT_TYPE_SIDEPANEL;
-
-  return (
-    <Box
-      className={classnames(
-        'flex w-full max-w-[400px] items-center gap-[10px] pb-4 pt-6',
-        isFullscreenOrSidepanel ? 'px-4' : 'px-2',
-      )}
-      data-testid="coin-overview-balance-skeleton"
-    >
-      <Box
-        className={classnames(
-          'flex w-full max-w-[368px] flex-col justify-center gap-[2px]',
-          getBalanceAlignmentClassName(),
-        )}
-      >
-        <Skeleton className="h-14 w-full rounded-lg md:h-[75px]" />
-        <Skeleton className="h-6 w-[180px] rounded-lg" />
-      </Box>
-    </Box>
-  );
-};
+// Keeps the balance change row's height while the balance shimmers.
+const BalanceChangeSkeleton = () => (
+  <Box
+    className="flex h-6 items-center"
+    data-testid="coin-overview-balance-change-skeleton"
+  >
+    <Skeleton className="h-4 w-52" />
+  </Box>
+);
 
 export const LegacyAggregatedBalance = ({
   classPrefix,
@@ -223,6 +201,7 @@ export const CoinOverview = ({
   isSigningEnabled,
 }: CoinOverviewProps) => {
   const t: ReturnType<typeof useI18nContext> = useContext(I18nContext);
+  const { isWideLayout } = useAppLayout();
 
   const { trackEvent, createEventBuilder } = useAnalytics();
 
@@ -247,9 +226,7 @@ export const CoinOverview = ({
   const balanceIsLoaded = useSelector(
     selectAccountGroupBalanceIsLoadedForEmptyState,
   );
-  const isAssetsLoading = useSelector(
-    selectIsAssetsLoadingForSelectedAccountGroup,
-  );
+  const assetsHaveLoaded = useAssetsHaveLoaded();
   const selectedGroupBalance = useSelector(selectBalanceBySelectedAccountGroup);
   const isTestnet = useSelector(getMultichainIsTestnet);
   const isEvm = isEvmChainId(chainId);
@@ -332,7 +309,7 @@ export const CoinOverview = ({
           !hasZeroFiatBalanceDelayElapsed)) ||
         (shouldCheckBalanceState &&
           !hasBalance &&
-          (balanceIsLoading || !balanceIsLoaded || isAssetsLoading))),
+          (balanceIsLoading || !balanceIsLoaded || !assetsHaveLoaded))),
     [
       isEvm,
       shouldDelayZeroFiatBalance,
@@ -342,7 +319,7 @@ export const CoinOverview = ({
       hasBalance,
       balanceIsLoading,
       balanceIsLoaded,
-      isAssetsLoading,
+      assetsHaveLoaded,
     ],
   );
 
@@ -406,6 +383,7 @@ export const CoinOverview = ({
       handleSensitiveToggle={handleSensitiveToggle}
       balance={balance}
       chainId={chainId}
+      isLoading={shouldShowBalanceLoadingState}
     />
   );
 
@@ -415,29 +393,25 @@ export const CoinOverview = ({
       title={t('balanceOutdated')}
       disabled={!balanceIsCached}
     >
-      <div
-        className={classnames(
-          `${classPrefix}-overview__balance`,
-          getBalanceAlignmentClassName(),
-        )}
-      >
+      <div className={`${classPrefix}-overview__balance items-start`}>
         <div className={`${classPrefix}-overview__primary-container`}>
           {balanceSection}
           {balanceIsCached && !shouldShowBalanceEmptyState && (
             <span className={`${classPrefix}-overview__cached-star`}>*</span>
           )}
         </div>
-        {!shouldShowBalanceEmptyState && renderPercentageAndAmountChange()}
+        {shouldShowBalanceLoadingState && <BalanceChangeSkeleton />}
+        {!shouldShowBalanceLoadingState &&
+          !shouldShowBalanceEmptyState &&
+          renderPercentageAndAmountChange()}
       </div>
     </Tooltip>
   );
 
-  if (shouldShowBalanceLoadingState) {
-    balanceContent = <BalanceOverviewSkeleton />;
-  } else if (shouldShowBalanceEmptyState) {
+  if (shouldShowBalanceEmptyState) {
     balanceContent = (
       <BalanceEmptyState
-        className="w-full max-w-[460px] self-center"
+        className="w-full"
         data-testid="coin-overview-balance-empty-state"
         onClickReceive={handleReceiveOnClick}
       />
@@ -458,6 +432,7 @@ export const CoinOverview = ({
             isBridgeChain,
             classPrefix,
           }}
+          showAsPills={isWideLayout}
         />
       }
       className={className}

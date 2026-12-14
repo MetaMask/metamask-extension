@@ -5,20 +5,17 @@ import {
   type CaipChainId,
   type Hex,
   isCaipAssetType,
-  isStrictHexString,
 } from '@metamask/utils';
-import type { Asset } from '@metamask/assets-controllers';
 import { NON_EVM_TESTNET_IDS } from '@metamask/multichain-network-controller';
 import { useTokenAssetSecurityResults } from '#ui/hooks/token-asset/useTokenAssetSecurityResults';
 import {
-  getNativeAssetId,
   isEvmChainId,
   isTronSpecialAsset,
   normalizeTokenAssetId,
 } from '#shared/lib/asset-utils';
-import { buildEvmCaip19AssetId } from '#shared/lib/multichain/buildEvmCaip19AssetId';
 import { useLowValueTokenPartition } from '#ui/components/app/assets/hooks/useLowValueTokenPartition';
 import { useCoordinatedTrace } from '#ui/hooks/useTraceCoordinator';
+import { assetToCaipId } from '#shared/lib/asset-utils';
 import {
   getShouldHideZeroBalanceTokens,
   getTokenSortConfig,
@@ -39,17 +36,22 @@ import {
 import {
   getAssetsBySelectedAccountGroup,
   selectAccountGroupBalanceForEmptyState,
-  selectIsAssetsLoadingForSelectedAccountGroup,
 } from '../../../../selectors/assets';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
 } from '../../../../../shared/constants/metametrics';
 import { useAnalytics } from '../../../../hooks/useAnalytics';
-import { sortAssetsWithPriority } from '../util/sortAssetsWithPriority';
+import {
+  sortTokenAssets,
+  type TokenTableSort,
+} from '../util/sortAssetsWithPriority';
 import { isMusdToken } from '../../musd/constants';
+import { isZeroAmount } from '../../../../helpers/utils/number-utils';
 import { useBoolean } from '../../../../hooks/useBoolean';
 import { useRWAToken } from '../../../../pages/bridge/hooks/useRWAToken';
+
+import { useAssetsHaveLoaded } from './useAssetsHaveLoaded';
 
 export type TokenListDisplayItem =
   | {
@@ -67,29 +69,12 @@ type UseTokenListDataOptions = {
     address: string,
     assetId?: CaipAssetType,
   ) => void;
+  // Table sort. Not used by token list, which uses the token sort config.
+  // Price and 24h overrides carry the value for each asset.
+  sortOverride?: TokenTableSort | null;
 };
 
 let lowValueAssetsExpandedSessionValue = false;
-
-const toCaipAssetId = (asset: Asset): CaipAssetType | undefined => {
-  const { assetId, chainId, isNative } = asset;
-
-  if (assetId && isCaipAssetType(assetId)) {
-    return normalizeTokenAssetId(assetId);
-  }
-
-  if (isNative) {
-    const nativeAssetId = getNativeAssetId(chainId as Hex | undefined);
-    return nativeAssetId ? normalizeTokenAssetId(nativeAssetId) : undefined;
-  }
-
-  const evmAddress = 'address' in asset ? asset.address : assetId;
-  if (evmAddress && isStrictHexString(chainId)) {
-    return buildEvmCaip19AssetId(evmAddress, chainId) as CaipAssetType;
-  }
-
-  return undefined;
-};
 
 export const getTokenListItemKey = (
   item: TokenListDisplayItem,
@@ -109,9 +94,13 @@ export const getTokenListItemKey = (
  *
  * @param options - The hook options.
  * @param options.onTokenClick - Called when a token is opened.
+ * @param options.sortOverride - Token table sort. The token list doesn't use this.
  * @returns The display items and the handlers to render them.
  */
-export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
+export function useTokenListData({
+  onTokenClick,
+  sortOverride = null,
+}: UseTokenListDataOptions) {
   const isEvm = useSelector(getIsEvmMultichainNetworkSelected);
   const currentNetwork = useSelector(getSelectedMultichainNetworkConfiguration);
   const { privacyMode } = useSelector(getPreferences);
@@ -120,9 +109,7 @@ export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
     getShouldHideZeroBalanceTokens,
   );
   const hasBalance = useSelector(selectAccountGroupBalanceForEmptyState);
-  const isAssetsLoading = useSelector(
-    selectIsAssetsLoadingForSelectedAccountGroup,
-  );
+  const assetsHaveLoaded = useAssetsHaveLoaded();
   const { trackEvent, createEventBuilder } = useAnalytics();
   const { value: isLowValueAssetsExpanded, toggle: toggleLowValueAssets } =
     useBoolean(lowValueAssetsExpandedSessionValue);
@@ -143,8 +130,8 @@ export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
     getAllEnabledNetworksForAllNamespaces,
   );
 
-  const sortedFilteredTokens = useMemo(() => {
-    const accountAssetsPreSort = Object.entries(accountGroupIdAssets).flatMap(
+  const filteredAssets = useMemo(() => {
+    const accountAssets = Object.entries(accountGroupIdAssets).flatMap(
       ([chainId, assets]) => {
         if (!allEnabledNetworksForAllNamespaces.includes(chainId)) {
           return [];
@@ -163,51 +150,57 @@ export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
       },
     );
 
-    const accountAssets = sortAssetsWithPriority(
-      accountAssetsPreSort,
-      tokenSortConfig,
-    );
-
     // Filter out non-EVM assets when basic functionality toggle is OFF
     // Exception: Keep assets for the currently selected non-EVM chain
-    const finalAccountAssets = useExternalServices
-      ? accountAssets
-      : accountAssets.filter(
-          (asset) =>
-            isEvmChainId(asset.chainId) ||
-            (!isEvm && asset.chainId === currentNetwork.chainId),
-        );
+    if (useExternalServices) {
+      return accountAssets;
+    }
 
-    return finalAccountAssets.map((asset) => {
-      const token: TokenWithFiatAmount = {
-        ...asset,
-        tokenFiatAmount: asset.fiat?.balance,
-        secondary: null,
-        title: asset.name,
-        address: 'address' in asset ? asset.address : (asset.assetId as Hex),
-        chainId: asset.chainId as Hex,
-        caipAssetId: toCaipAssetId(asset),
-      };
-
-      return token;
-    });
+    return accountAssets.filter(
+      (asset) =>
+        isEvmChainId(asset.chainId) ||
+        (!isEvm && asset.chainId === currentNetwork.chainId),
+    );
   }, [
-    isEvm,
-    currentNetwork.chainId,
-    tokenSortConfig,
     accountGroupIdAssets,
     allEnabledNetworksForAllNamespaces,
+    currentNetwork.chainId,
     deferredShouldHideZeroBalanceTokens,
+    isEvm,
     useExternalServices,
   ]);
 
-  // Skeletons stand in for the native gas token and mUSD that render before
-  // the rest of the account's tokens. Tokens already in state stay visible,
-  // including when a token-list request fails and the load never settles.
+  const sortedFilteredTokens = useMemo(
+    () =>
+      sortTokenAssets(filteredAssets, tokenSortConfig, sortOverride).map(
+        (asset) => {
+          const token: TokenWithFiatAmount = {
+            ...asset,
+            tokenFiatAmount: asset.fiat?.balance,
+            secondary: null,
+            title: asset.name,
+            address:
+              'address' in asset ? asset.address : (asset.assetId as Hex),
+            chainId: asset.chainId as Hex,
+            caipAssetId: assetToCaipId(asset),
+          };
+
+          return token;
+        },
+      ),
+    [filteredAssets, sortOverride, tokenSortConfig],
+  );
+
+  // The fast pipeline can populate zero-value gas tokens and mUSD before the
+  // background pipeline finishes the remaining tokens. Hide those placeholders,
+  // but keep real balances visible during subsequent refreshes.
   const showLoadingSkeleton =
-    isAssetsLoading &&
+    !assetsHaveLoaded &&
     sortedFilteredTokens.every(
-      (token) => token.isNative || isMusdToken(token.address),
+      (token) =>
+        (token.isNative || isMusdToken(token.address)) &&
+        isZeroAmount(token.balance) &&
+        isZeroAmount(token.tokenFiatAmount),
     );
 
   useCoordinatedTrace({
@@ -222,10 +215,11 @@ export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
   });
 
   // Low value collapse only applies to declining-balance sort.
-  const shouldPartitionLowValueTokens =
-    tokenSortConfig?.key === 'tokenFiatAmount' &&
-    tokenSortConfig?.order === 'dsc' &&
-    tokenSortConfig?.sortCallback === 'stringNumeric';
+  const shouldPartitionLowValueTokens = sortOverride
+    ? sortOverride.column === 'balance' && !sortOverride.reversed
+    : tokenSortConfig?.key === 'tokenFiatAmount' &&
+      tokenSortConfig?.order === 'dsc' &&
+      tokenSortConfig?.sortCallback === 'stringNumeric';
   const { visibleTokens, lowValueTokens } = useLowValueTokenPartition({
     tokens: sortedFilteredTokens,
     enabled: shouldPartitionLowValueTokens,
@@ -257,7 +251,7 @@ export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
         token: {
           ...token,
           safetyResult: token.caipAssetId
-            ? securityResultByAssetId[token.caipAssetId]
+            ? securityResultByAssetId[normalizeTokenAssetId(token.caipAssetId)]
             : undefined,
         },
       }),
@@ -279,7 +273,9 @@ export function useTokenListData({ onTokenClick }: UseTokenListDataOptions) {
             token: {
               ...token,
               safetyResult: token.caipAssetId
-                ? securityResultByAssetId[token.caipAssetId]
+                ? securityResultByAssetId[
+                    normalizeTokenAssetId(token.caipAssetId)
+                  ]
                 : undefined,
             },
           }))

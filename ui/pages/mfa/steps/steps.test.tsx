@@ -56,6 +56,7 @@ const buildState = <Step extends MfaFlowStep>(
   state: {
     step,
     busy: false,
+    canGoBack: false,
     progress: { current: 1, total: 1 },
     ...extra,
   },
@@ -154,6 +155,31 @@ describe('IntroStep', () => {
 });
 
 describe('PickerStep', () => {
+  const PASSKEY_FAILURES: MfaFlowErrorCode[] = [
+    'passkey_ceremony_cancelled',
+    'invalid_assertion',
+  ];
+
+  it.each(PASSKEY_FAILURES)(
+    'offers to try again or use another method when the passkey fails (%s)',
+    (error) => {
+      render(
+        <PickerStep
+          {...buildState(
+            { name: 'picker', purpose: 'verify', options: ['passkey', 'totp'] },
+            { error },
+          )}
+          reason={reason}
+          onAction={jest.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByText(messages.mfaPickerPasskeyFailed.message),
+      ).toBeInTheDocument();
+    },
+  );
+
   it('leads with the passkey, then the other methods below an "or"', () => {
     const onAction = jest.fn();
     render(
@@ -304,7 +330,7 @@ describe('EmailEntryStep', () => {
     );
     expect(screen.getByTestId(MfaFlowTestIds.ERROR_LINK)).toHaveAttribute(
       'href',
-      'https://support.metamask.io/configure/wallet/email-in-use',
+      'https://support.metamask.com/configure/wallet/email-in-use',
     );
     fireEvent.click(screen.getByTestId(MfaFlowTestIds.ERROR_LINK));
     expect(onAction).toHaveBeenCalledWith({
@@ -577,6 +603,29 @@ describe('CodeStep', () => {
     expect(onAction).not.toHaveBeenCalled();
   });
 
+  it('says the code is dead and counts down to a new one after too many attempts', () => {
+    const { onAction } = renderCode(otp(true), {
+      error: 'too_many_attempts',
+      resendAvailableAt: Date.now() + 30_000,
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      messages.mfaErrorTooManyAttempts.message,
+    );
+    expect(
+      screen.getByText(messages.mfaOtpGetNewCodeIn.message.replace('$1', '30')),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId(MfaFlowTestIds.RESEND_BUTTON)).toBeDisabled();
+    fireEvent.click(screen.getByTestId(MfaFlowTestIds.RESEND_BUTTON));
+    expect(onAction).not.toHaveBeenCalled();
+    act(() => {
+      jest.advanceTimersByTime(30_000);
+    });
+    expect(
+      screen.getByText(messages.mfaOtpGetNewCode.message),
+    ).toBeInTheDocument();
+  });
+
   it('lets the user resend once the cooldown ends, without its error', () => {
     const { onAction } = renderCode(otp(true), {
       error: 'rate_limited',
@@ -600,7 +649,7 @@ describe('CodeStep', () => {
     );
   });
 
-  it('sends the first code by itself once the cooldown ends', () => {
+  it('lets the user send the first code once the cooldown ends, never by itself', () => {
     const { onAction } = renderCode(otp(false), {
       error: 'otp_resend_cooldown',
       resendAvailableAt: Date.now() + 2_000,
@@ -609,11 +658,15 @@ describe('CodeStep', () => {
     expect(
       screen.getByText(messages.mfaOtpSendIn.message.replace('$1', '2')),
     ).toBeInTheDocument();
-    expect(onAction).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/^We'll send a 6-digit code to /u),
+    ).toBeInTheDocument();
     act(() => {
       jest.advanceTimersByTime(2_000);
     });
-    expect(onAction).toHaveBeenCalledWith({ type: 'resend', trigger: 'auto' });
+    expect(onAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(messages.mfaOtpSend.message));
+    expect(onAction).toHaveBeenCalledWith({ type: 'resend' });
   });
 
   it('waits out a new cooldown before sending again', () => {
@@ -888,8 +941,10 @@ describe('TotpSetupStep', () => {
     expect(qrCode).toHaveAttribute('src', 'data:image/png;base64,QR');
     expect(qrCode).toHaveAttribute('width', '184');
     expect(qrCode).toHaveAttribute('height', '184');
-    expect(qrCode).toHaveClass('mix-blend-multiply');
-    expect(qrCode.parentElement).toHaveClass('bg-muted');
+    expect(qrCode).not.toHaveClass('mix-blend-multiply');
+    expect(qrCode.parentElement).toHaveClass('bg-white');
+    expect(qrCode.parentElement).toHaveClass('border');
+    expect(qrCode.parentElement).toHaveClass('border-muted');
     expect(qrCode.parentElement).not.toHaveClass('p-4');
     expect(screen.getByTestId(MfaFlowTestIds.TOTP_SETUP_KEY)).toHaveTextContent(
       'JBSW Y3DP EHPK 3PXP',
@@ -907,13 +962,15 @@ describe('TotpSetupStep', () => {
     ).not.toHaveTextContent('Then enter the 6-digit code it shows.');
   });
 
-  it('keeps the QR card white without blending in dark mode', () => {
+  it('uses consistent styling in both light and dark mode', () => {
     mockTheme = ThemeType.dark;
     renderSetup();
 
     const qrCode = screen.getByTestId(MfaFlowTestIds.TOTP_QR_IMAGE);
     expect(qrCode).not.toHaveClass('mix-blend-multiply');
     expect(qrCode.parentElement).toHaveClass('bg-white');
+    expect(qrCode.parentElement).toHaveClass('border');
+    expect(qrCode.parentElement).toHaveClass('border-muted');
     expect(qrCode.parentElement).not.toHaveClass('p-4');
   });
 

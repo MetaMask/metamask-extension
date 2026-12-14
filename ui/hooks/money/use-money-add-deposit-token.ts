@@ -35,8 +35,11 @@ export function useMoneyAddDepositToken({
   screenName,
   tokenRowComponentName,
 }: UseMoneyAddDepositTokenOptions) {
-  const { initiateDeposit, isLoading: isDepositLoading } =
-    useMoneyAccountDeposit();
+  const {
+    initiateDeposit,
+    isDisabled: isDepositDisabled,
+    isLoading: isDepositLoading,
+  } = useMoneyAccountDeposit();
   const { trackTokenButtonClicked } = useMoneyAnalytics({ screenName });
 
   const handleAddToken = useCallback(
@@ -66,10 +69,21 @@ export function useMoneyAddDepositToken({
           address: token.address,
           chainId: token.chainId,
         },
+        ftueOrigin: { kind: 'surface', screenName, componentName },
       });
     },
-    [initiateDeposit, tokenRowComponentName, trackTokenButtonClicked],
+    [
+      initiateDeposit,
+      screenName,
+      tokenRowComponentName,
+      trackTokenButtonClicked,
+    ],
   );
 
-  return { handleAddToken, initiateDeposit, isDepositLoading };
+  return {
+    handleAddToken,
+    initiateDeposit,
+    isDepositDisabled,
+    isDepositLoading,
+  };
 }

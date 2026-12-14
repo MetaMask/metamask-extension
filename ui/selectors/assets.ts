@@ -5,6 +5,7 @@ import {
   selectAllAssets,
   selectAssetsBySelectedAccountGroup,
   type AccountGroupAssets,
+  type Asset,
   type TokenBalancesControllerState,
   type TokenRatesControllerState,
   type MultichainBalancesControllerState,
@@ -19,8 +20,10 @@ import {
   AssetsControllerState,
   calculateBalanceChangeForAccountGroup as calculateBalanceChangeForAccountGroupFromUnified,
   calculateBalanceForAllWallets as calculateBalanceForAllWalletsFromUnified,
+  getAccountGroupLoadingStatus,
   getAggregatedBalanceForAccount,
   getDefaultAssetsControllerState,
+  getIsAssetsBackgroundLoadingForSelectedAccountGroup,
   getIsAssetsLoadingForSelectedAccountGroup,
   type AccountGroupBalance,
   type EnabledNetworkMap,
@@ -151,7 +154,7 @@ export type BalanceCalculationState = {
     TokensControllerState &
     CurrencyRateState &
     MultichainAssetsControllerState &
-    AccountTrackerControllerState &
+    Pick<AccountTrackerControllerState, 'accountsByChainId'> &
     NetworkEnablementControllerState &
     RemoteFeatureFlagControllerState &
     AssetsControllerState &
@@ -276,6 +279,19 @@ export function getAssetsLoadingStatus(state: {
   metamask?: Pick<AssetsControllerState, 'assetsLoadingStatus'>;
 }) {
   return state.metamask?.assetsLoadingStatus;
+}
+
+/**
+ * Returns the per-account background-load status from AssetsController state.
+ *
+ * @param state - Redux state object.
+ * @param state.metamask - MetaMask slice.
+ * @returns Background loading status by account id, or undefined when no fetch has started.
+ */
+export function getAssetsBackgroundLoadingStatus(state: {
+  metamask?: Pick<AssetsControllerState, 'assetsBackgroundLoadingStatus'>;
+}) {
+  return state.metamask?.assetsBackgroundLoadingStatus;
 }
 
 /**
@@ -1369,6 +1385,55 @@ export const selectIsAssetsLoadingForSelectedAccountGroup = createSelector(
 );
 
 /**
+ * Whether the selected account group's complete asset load has settled.
+ *
+ * An absent status means the first load has not started yet. Treating that as
+ * loaded briefly exposes placeholder zero balances before the controller marks
+ * the accounts as loading. The account tree and background phase must also
+ * settle because SRP import discovers accounts asynchronously and the
+ * background phase supplies the remaining RPC/Snap assets, metadata, prices,
+ * and warnings.
+ *
+ * @param state - Redux state containing the account tree and AssetsController state.
+ * @returns True once the initial and background loads have settled.
+ */
+export const selectAssetsHaveLoadedForSelectedAccountGroup = createSelector(
+  [
+    getAssetsLoadingStatus,
+    getAssetsBackgroundLoadingStatus,
+    selectAccountTreeStateForBalances,
+  ],
+  (
+    assetsLoadingStatus,
+    assetsBackgroundLoadingStatus,
+    accountTreeState,
+  ): boolean => {
+    const selectedGroupId = accountTreeState.selectedAccountGroup;
+    if (!selectedGroupId || accountTreeState.isAccountTreeSyncingInProgress) {
+      return false;
+    }
+
+    const statuses = Object.values(
+      getAccountGroupLoadingStatus(
+        { assetsLoadingStatus },
+        accountTreeState,
+        selectedGroupId,
+      ),
+    );
+
+    const initialLoadHasSettled =
+      statuses.length > 0 && statuses.every((status) => status === 'loaded');
+    const backgroundLoadIsRunning =
+      getIsAssetsBackgroundLoadingForSelectedAccountGroup(
+        { assetsBackgroundLoadingStatus },
+        accountTreeState,
+      );
+
+    return initialLoadHasSettled && !backgroundLoadIsRunning;
+  },
+);
+
+/**
  * Selects the selected account group's balance entry from the aggregated
  * balances output, returning a minimal fallback when not present.
  *
@@ -1541,6 +1606,20 @@ export const getAssetsBySelectedAccountGroup = createDeepEqualSelector(
     filterExcludedAssets(selectAssetsBySelectedAccountGroup(assetListState)),
 );
 
+/**
+ * Assets for the selected account group, filtered to enabled networks only.
+ * The polled total only covers enabled networks, so the live delta must too,
+ * or moves on hidden networks drift the total from the network pill.
+ */
+export const getEnabledAssetsBySelectedAccountGroup = createSelector(
+  [getAssetsBySelectedAccountGroup, getAllEnabledNetworksForAllNamespaces],
+  (assetsByChain, enabledChainIds): Asset[] => {
+    return Object.entries(assetsByChain ?? {})
+      .filter(([chainId]) => enabledChainIds.includes(chainId))
+      .flatMap(([, chainAssets]) => chainAssets);
+  },
+);
+
 export const getSelectedAccountGroupNetworkGenerationKey = createSelector(
   [getSelectedAccountGroup, getAllEnabledNetworksForAllNamespaces],
   (selectedAccountGroup, allEnabledNetworksForAllNamespaces) =>
@@ -1569,6 +1648,70 @@ const EMPTY_ACCOUNT_GROUP_ASSETS: AccountGroupAssets = {};
 const selectAllAssetsGrouped = createSelector(
   getStateForAssetSelector,
   (assetListState: AssetListState) => selectAllAssets(assetListState),
+);
+
+const EMPTY_ASSETS_BY_GROUP: Record<string, AccountGroupAssets> = {};
+
+/**
+ * Assets for every account group, with excluded homonym tokens removed.
+ * Sidebar totals add a streamed-price delta computed from these rows.
+ *
+ * @returns Per-group, per-chain asset rows.
+ */
+export const getAssetsByAllAccountGroups = createDeepEqualSelector(
+  selectAllAssetsGrouped,
+  (allAssets): Record<string, AccountGroupAssets> => {
+    if (!allAssets || typeof allAssets !== 'object') {
+      return EMPTY_ASSETS_BY_GROUP;
+    }
+
+    const filtered: Record<string, AccountGroupAssets> = {};
+    for (const [groupId, assets] of Object.entries(
+      allAssets as Record<string, AccountGroupAssets>,
+    )) {
+      filtered[groupId] = filterExcludedAssets(
+        assets ?? EMPTY_ACCOUNT_GROUP_ASSETS,
+      );
+    }
+    return filtered;
+  },
+);
+
+/**
+ * Assets by account group, with the selected group using the same asset rows
+ * as the header total. Other groups use their own rows, so an account you are
+ * not viewing still moves when one of its assets ticks.
+ */
+export const getAssetsByAccountGroupForLiveTotals = createSelector(
+  [
+    getAssetsByAllAccountGroups,
+    getSelectedAccountGroup,
+    getAssetsBySelectedAccountGroup,
+  ],
+  (assetsByGroup, selectedGroupId, selectedGroupAssets) => {
+    return selectedGroupId
+      ? { ...assetsByGroup, [selectedGroupId]: selectedGroupAssets }
+      : assetsByGroup;
+  },
+);
+
+/**
+ * All state needed by useAccountGroupLiveTotal: enabled assets, polled balance,
+ * currency, and hasBalance flag. The hook only needs to read this selector and
+ * apply the live price delta.
+ */
+export const getAccountGroupLiveTotalState = createSelector(
+  [
+    getEnabledAssetsBySelectedAccountGroup,
+    selectUnifiedBalanceBySelectedAccountGroup,
+  ],
+  (assets, selectedGroupBalance) => ({
+    assets,
+    polledTotal: selectedGroupBalance?.totalBalanceInUserCurrency,
+    currency: selectedGroupBalance?.userCurrency,
+    hasBalance:
+      selectedGroupBalance !== null && selectedGroupBalance !== undefined,
+  }),
 );
 
 const selectAllAssetsGroupedIncludingHidden = createSelector(

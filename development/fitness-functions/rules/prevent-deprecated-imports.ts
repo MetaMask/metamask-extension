@@ -36,7 +36,6 @@ const DEPRECATED_COMPONENT_PATHS = [
   'ui/site-origin',
   'ui/textarea',
   'ui/text-field',
-  'ui/typography',
   'ui/url-icon',
 ];
 

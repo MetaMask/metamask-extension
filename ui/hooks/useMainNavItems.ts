@@ -87,8 +87,16 @@ export function useMainNavItems(): MainNavItem[] {
         : MoneyScreenName.MoneyFtue,
     });
     if (!hasSeenMoneyFtue) {
-      dispatch(openMoneyFtue({ source: 'moneyHome' }));
-      return;
+      dispatch(
+        openMoneyFtue({
+          source: 'moneyHome',
+          origin: {
+            kind: 'surface',
+            screenName: MoneyScreenName.MoneyTab,
+            componentName: MoneyComponentName.HomeTab,
+          },
+        }),
+      );
     }
 
     transitionForward(() => navigate(MONEY_HOME_ROUTE));

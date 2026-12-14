@@ -70,6 +70,8 @@ export const PERPS_EVENT_VALUE = {
     BOTTOM_NAV_BAR: 'bottom_nav_bar',
     /** Extension-only: source for Hyperliquid deposit prompt. */
     HYPERLIQUID_DEPOSIT_PROMPT: 'hyperliquid_deposit_prompt',
+    /** Extension-only: source for the Hyperliquid Connection Bar. */
+    HYPERLIQUID_CONNECTION_BAR: 'hyperliquid_connection_bar',
   },
   SCREEN_TYPE: {
     ...CONTROLLER_PERPS_EVENT_VALUE.SCREEN_TYPE,
@@ -95,6 +97,8 @@ export const PERPS_EVENT_VALUE = {
     AMOUNT_INPUT: 'amount_input',
     /** Extension trade-screen sticky-footer primary CTA. */
     ORDER_FORM_FOOTER: 'order_form_footer',
+    /** Add funds / Withdraw on the Hyperliquid Connection Bar above the dapp connection bar. */
+    HYPERLIQUID_CONNECTION_BAR: 'hyperliquid_connection_bar',
   },
   BUTTON_CLICKED: {
     ...CONTROLLER_PERPS_EVENT_VALUE.BUTTON_CLICKED,
