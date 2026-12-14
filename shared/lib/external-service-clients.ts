@@ -1,6 +1,6 @@
 // Every file in `app/scripts`, `shared` and `ui` that requests a host other
 // than the user's RPC, keyed by path; `external-service-clients.test.ts` fails
-// on a missing one. An `UNSURE:` reason waits on the product decision it names.
+// on a missing one.
 
 export type ExternalServiceClientKind =
   | 'fetch'
@@ -377,11 +377,11 @@ export const EXTERNAL_SERVICE_CLIENTS = {
   ),
   'app/scripts/services/oauth/oauth-service.ts': exempt(
     'fetch',
-    'UNSURE: product decision on whether the refresh-token renew and revoke that SeedlessOnboardingController starts on its own, and that social-login wallets cannot work without, should follow Basic Functionality.',
+    'The refresh-token renew and revoke that SeedlessOnboardingController starts on its own. Social-login wallets cannot work without them, so they run whatever Basic Functionality is set to.',
   ),
   'app/scripts/services/oauth/base-login-handler.ts': exempt(
     'fetch',
-    'UNSURE: product decision on whether the refresh-token renew and revoke requests that SeedlessOnboardingController starts on its own, and that social-login wallets cannot work without, should follow Basic Functionality.',
+    'The refresh-token renew and revoke requests that SeedlessOnboardingController starts on its own. Social-login wallets cannot work without them, so they run whatever Basic Functionality is set to.',
   ),
   'app/scripts/services/oauth/apple-login-handler.ts': exempt(
     'fetch',
