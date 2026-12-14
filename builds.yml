@@ -452,6 +452,11 @@ env:
   # development and QA only; must remain false for production builds.
   - FORCE_ENFORCED_SIMULATIONS: false
 
+  # Enable the RevokeApproval transaction container, which resets approvals a
+  # batch protected by enforced simulations grants and spends. Intended for
+  # local development until the user-facing option is designed.
+  - REVOKE_APPROVALS: false
+
   - SEEDLESS_ONBOARDING_ENABLED: 'true'
 
   # Metamask Shield

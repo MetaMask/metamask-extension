@@ -8,6 +8,7 @@ import {
   veryLargeDelayMs,
 } from '../../helpers';
 import { WINDOW_TITLES } from '../../constants';
+import { phishingStalelist } from '../../mock-response-data/api-responses';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import HomePage from '../../page-objects/pages/home/homepage';
 import MockedPage from '../../page-objects/pages/mocked-page';
@@ -30,10 +31,7 @@ describe('Phishing Detection', function (this: Suite) {
   describe('Phishing Detection Mock', function () {
     it('should be updated to use v1 of the API', function () {
       // Update the fixture in phishing-controller/mocks.js if this test fails
-      assert.equal(
-        METAMASK_STALELIST_URL,
-        'https://phishing-detection.api.cx.metamask.io/v1/stalelist',
-      );
+      assert.equal(METAMASK_STALELIST_URL, phishingStalelist.url);
       assert.equal(
         METAMASK_HOTLIST_DIFF_URL,
         'https://phishing-detection.api.cx.metamask.io/v2/diffsSince',
