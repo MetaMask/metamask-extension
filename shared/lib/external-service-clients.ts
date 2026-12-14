@@ -63,6 +63,15 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetch',
     'checkHyperliquidHasReferralCode',
   ),
+  'app/scripts/services/data-deletion-service.ts': requiresToken(
+    'getFetchWithTimeout',
+    'createDataDeletionRegulationTask',
+  ),
+  'app/scripts/lib/ens-ipfs/setup.ts': requiresToken(
+    'getFetchWithTimeout',
+    'headIpfsGateway',
+  ),
+  'ui/store/actions.ts': requiresToken('fetch', 'submitShieldClaim'),
   // Not yet migrated: needs the token, still checks the setting on its own or not at all.
   'app/scripts/messenger-client-init/assets/assets-controller-init.ts':
     notYetMigrated(
@@ -320,18 +329,6 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetch',
     'Fetches the NFT tokenURI, a host chosen by the NFT contract, when the NFT grid, details, full image or send heading render; none of those callers reads useExternalServices.',
   ),
-  'app/scripts/services/data-deletion-service.ts': notYetMigrated(
-    'getFetchWithTimeout',
-    'The Delete MetaMetrics data button in Privacy settings asks the Segment regulation API to delete data already collected, then checks the status of that request; the setting is not checked.',
-  ),
-  'app/scripts/lib/ens-ipfs/setup.ts': notYetMigrated(
-    'getFetchWithTimeout',
-    'Navigating to an ENS address resolves through the user RPC, and the one fetch is a HEAD request to the IPFS gateway chosen in settings; the setting is not checked.',
-  ),
-  'ui/store/actions.ts': notYetMigrated(
-    'fetch',
-    'Transaction Shield claim submission, started by the user; the setting is not checked.',
-  ),
 
   // Exempt: may run while Basic Functionality is off.
   'shared/lib/fetch-with-cache.ts': exempt(
@@ -344,7 +341,7 @@ export const EXTERNAL_SERVICE_CLIENTS = {
   ),
   'shared/lib/rpc.utils.ts': exempt(
     'getFetchWithTimeout',
-    'Sends JSON-RPC to the RPC URL the user configured.',
+    'Sends JSON-RPC to the RPC URL the user configured, or is adding in the network form.',
   ),
   'shared/lib/i18n.ts': exempt(
     'getFetchWithTimeout',
