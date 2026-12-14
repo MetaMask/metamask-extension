@@ -7138,18 +7138,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/account-api@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "@metamask/account-api@npm:2.2.0"
-  dependencies:
-    "@metamask/keyring-api": "npm:^24.3.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
-    uuid: "npm:^9.0.1"
-  checksum: 10/3fbc4fd55c6b9aadb53bb7a8cdd9f2f9850b3f7a9e4024bb5e00c706dad20529fedf5a98f7e8365d431f5e1664203d0db1d148fa405b3b24523d02bfc84f981a
-  languageName: node
-  linkType: hard
-
-"@metamask/account-api@npm:^2.2.1, @metamask/account-api@npm:^2.2.2":
+"@metamask/account-api@npm:^2.2.0, @metamask/account-api@npm:^2.2.1, @metamask/account-api@npm:^2.2.2":
   version: 2.2.2
   resolution: "@metamask/account-api@npm:2.2.2"
   dependencies:
@@ -7220,19 +7209,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/address-book-controller@npm:^8.0.0":
-  version: 8.0.0
-  resolution: "@metamask/address-book-controller@npm:8.0.0"
-  dependencies:
-    "@metamask/base-controller": "npm:^10.0.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
-    "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/utils": "npm:^11.12.0"
-  checksum: 10/fff4b6e358e6c0f92297d9599d684d557f32b24b241a09ee73504d28381b450044639388b413b63e929d584989857239243d238816e9228fa85709156a89e48f
-  languageName: node
-  linkType: hard
-
-"@metamask/address-book-controller@npm:^8.1.0":
+"@metamask/address-book-controller@npm:^8.0.0, @metamask/address-book-controller@npm:^8.1.0":
   version: 8.1.0
   resolution: "@metamask/address-book-controller@npm:8.1.0"
   dependencies:
@@ -8322,21 +8299,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-money-keyring@npm:^5.0.1":
-  version: 5.0.1
-  resolution: "@metamask/eth-money-keyring@npm:5.0.1"
-  dependencies:
-    "@metamask/eth-hd-keyring": "npm:^16.0.1"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
-    "@metamask/keyring-utils": "npm:^5.0.0"
-    "@metamask/superstruct": "npm:^3.4.1"
-    async-mutex: "npm:^0.5.0"
-  checksum: 10/6570ad5502a8c083afb9df14439427e864ab95bd09cc2ee5626651c13d9a02a2df58f04c85b3d27afba5e8438e871e4bbde3968cbd1699fe4a06095216b4abf9
-  languageName: node
-  linkType: hard
-
-"@metamask/eth-money-keyring@npm:^5.0.2":
+"@metamask/eth-money-keyring@npm:^5.0.1, @metamask/eth-money-keyring@npm:^5.0.2":
   version: 5.0.2
   resolution: "@metamask/eth-money-keyring@npm:5.0.2"
   dependencies:
@@ -10031,28 +9994,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/seedless-onboarding-controller@npm:^13.0.0":
-  version: 13.0.0
-  resolution: "@metamask/seedless-onboarding-controller@npm:13.0.0"
-  dependencies:
-    "@metamask/analytics-controller": "npm:^4.4.0"
-    "@metamask/auth-network-utils": "npm:^0.5.0"
-    "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/browser-passworder": "npm:^6.0.0"
-    "@metamask/cryptography": "npm:^1.1.2"
-    "@metamask/keyring-controller": "npm:^28.2.2"
-    "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/toprf-secure-backup": "npm:^2.0.0"
-    "@metamask/utils": "npm:^12.1.0"
-    "@noble/curves": "npm:^1.9.7"
-    "@noble/hashes": "npm:^1.8.0"
-    async-mutex: "npm:^0.5.0"
-  checksum: 10/bfde167fb1b4c1d4ad31d5c901ec973b8bf949d44567fb5ec52f9bac3b4758ab2db773d586b0795e75759686621580077f0021e868f8645b04ea4b4b2b770b7c
-  languageName: node
-  linkType: hard
-
-"@metamask/seedless-onboarding-controller@npm:^13.0.1":
+"@metamask/seedless-onboarding-controller@npm:^13.0.0, @metamask/seedless-onboarding-controller@npm:^13.0.1":
   version: 13.0.1
   resolution: "@metamask/seedless-onboarding-controller@npm:13.0.1"
   dependencies:
@@ -10421,17 +10363,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/storage-service@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "@metamask/storage-service@npm:2.0.0"
-  dependencies:
-    "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/utils": "npm:^11.12.0"
-  checksum: 10/d59320e5d40e249d4e4789f3bcd3817e8cff2ddceb5f673a274a613313c9cc42280885358e519006067f37c011e754ce522d7e7ffbfd318f1c282d3f072f5be1
-  languageName: node
-  linkType: hard
-
-"@metamask/storage-service@npm:^2.1.0":
+"@metamask/storage-service@npm:^2.0.0, @metamask/storage-service@npm:^2.1.0":
   version: 2.1.0
   resolution: "@metamask/storage-service@npm:2.1.0"
   dependencies:
