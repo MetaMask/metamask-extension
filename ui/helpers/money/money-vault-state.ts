@@ -101,25 +101,6 @@ export function formatApyPercent(
 }
 
 /**
- * Matches a vault record against a configured address (preferred) or `vault_key`.
- *
- * @param vault - Vault or position entry.
- * @param vaultAddress - Configured boringVault address.
- * @param vaultKey - Fallback vault key (`'standard'` or `'premium'`).
- * @returns Whether the entry matches.
- */
-export function matchesVault(
-  vault: VaultLike,
-  vaultAddress: string | undefined,
-  vaultKey: 'standard' | 'premium',
-): boolean {
-  if (vaultAddress && vault.vault_address) {
-    return isEqualCaseInsensitive(vault.vault_address, vaultAddress);
-  }
-  return vault.vault_key === vaultKey;
-}
-
-/**
  * Finds a vault or position entry, preferring an exact configured address match
  * over the `vault_key` fallback.
  *
@@ -174,21 +155,27 @@ export function getVaultPresence({
   GetMoneyVaultStateInput,
   'positions' | 'baseVaultAddress' | 'premiumVaultAddress'
 >): { inBase: boolean; inPremium: boolean } {
-  let inBase = false;
-  let inPremium = false;
+  const fundedPositions = (positions ?? []).filter((position) =>
+    hasPositiveUsd(position.current_value_usd),
+  );
+  const premiumPosition = findVault(
+    fundedPositions,
+    premiumVaultAddress,
+    'premium',
+  );
+  const remainingPositions = premiumPosition
+    ? fundedPositions.filter((position) => position !== premiumPosition)
+    : fundedPositions;
+  const basePosition = findVault(
+    remainingPositions,
+    baseVaultAddress,
+    'standard',
+  );
 
-  for (const position of positions ?? []) {
-    if (!hasPositiveUsd(position.current_value_usd)) {
-      continue;
-    }
-    if (matchesVault(position, premiumVaultAddress, 'premium')) {
-      inPremium = true;
-    } else if (matchesVault(position, baseVaultAddress, 'standard')) {
-      inBase = true;
-    }
-  }
-
-  return { inBase, inPremium };
+  return {
+    inBase: Boolean(basePosition),
+    inPremium: Boolean(premiumPosition),
+  };
 }
 
 /**

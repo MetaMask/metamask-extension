@@ -73,6 +73,19 @@ describe('money-vault-state helpers', () => {
         current_value_usd: '10',
       });
       expect(findVault([premium], undefined, 'premium')).toBe(premium);
+      expect(
+        findVault(
+          [
+            makePosition({
+              vault_key: 'premium',
+              vault_address: '0x3333333333333333333333333333333333333333',
+              current_value_usd: '10',
+            }),
+          ],
+          PREMIUM_VAULT_ADDRESS,
+          'premium',
+        )?.vault_key,
+      ).toBe('premium');
     });
   });
 
@@ -83,6 +96,27 @@ describe('money-vault-state helpers', () => {
       baseApyDecimal: 0.04,
       premiumApyDecimal: 0.09,
     };
+
+    it('falls back to vault_key when a funded premium position has a different vault_address', () => {
+      expect(
+        getMoneyVaultState({
+          ...baseInput,
+          isEntitled: false,
+          positions: [
+            makePosition({
+              vault_key: 'premium',
+              vault_address: '0x3333333333333333333333333333333333333333',
+              current_value_usd: '50',
+            }),
+          ],
+        }),
+      ).toStrictEqual({
+        currentVault: MoneyVaultKind.Premium,
+        status: MoneyVaultStatus.Downgrading,
+        effectiveApyDecimal: 0.09,
+        usesBaseApy: false,
+      });
+    });
 
     it('falls back to entitlement when positions are unavailable or undefined', () => {
       expect(
