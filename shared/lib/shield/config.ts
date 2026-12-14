@@ -5,9 +5,9 @@ import { ENVIRONMENT } from '../../constants/build';
 import { ShieldEnvConfig } from './type';
 
 const SHIELD_GATEWAY_URL = {
-  [ShieldEnv.DEV]: 'https://shield-gateway.dev-api.cx.metamask.io',
-  [ShieldEnv.UAT]: 'https://shield-gateway.uat-api.cx.metamask.io',
-  [ShieldEnv.PRD]: 'https://shield-gateway.api.cx.metamask.io',
+  [ShieldEnv.DEV]: 'https://shield-gateway.dev-api.cx.metamask.com',
+  [ShieldEnv.UAT]: 'https://shield-gateway.uat-api.cx.metamask.com',
+  [ShieldEnv.PRD]: 'https://shield-gateway.api.cx.metamask.com',
 } as const;
 
 const BUILD_TYPE = {
