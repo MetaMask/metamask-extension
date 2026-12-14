@@ -335,6 +335,11 @@
         "interestForPolyfillInstalled": false,
         "interestForUsePolyfillAlways": false
       }
+    },
+    "@metamask/profile-sync-controller>@noble/hashes": {
+      "globals": {
+        "setTimeout": true
+      }
     }
   }
 }
