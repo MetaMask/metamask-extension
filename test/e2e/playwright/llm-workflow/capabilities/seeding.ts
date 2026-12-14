@@ -41,8 +41,10 @@ export class MetaMaskContractSeedingCapability implements ContractSeedingCapabil
       );
     }
 
-    const provider = anvil.getProvider();
-    this.seeder = new AnvilSeederWrapper(provider);
+    this.seeder = new AnvilSeederWrapper(
+      anvil.getProvider(),
+      anvil.getHardfork(),
+    );
   }
 
   getSeeder(): AnvilSeederWrapper {
