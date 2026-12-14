@@ -78,6 +78,37 @@ describe('product subscription selectors', () => {
     },
   );
 
+  it('keeps management available for an active Money Plus member without entitlements', () => {
+    const state = makeState({
+      subscriptions: [{ ...money, status: SUBSCRIPTION_STATUSES.active }],
+      productEntitlements: {},
+    });
+
+    expect(getHasMoneyAccountPlusHubMembership(state)).toBe(true);
+    expect(getHasAnyMoneyAccountPlusEntitlement(state)).toBe(false);
+    expect(getHasMoneyAccountPremiumApyEntitlement(state)).toBe(false);
+  });
+
+  it.each([
+    [SUBSCRIPTION_STATUSES.active, SUBSCRIPTION_STATUSES.paused, true],
+    [SUBSCRIPTION_STATUSES.paused, SUBSCRIPTION_STATUSES.active, false],
+  ])(
+    'keeps Money Plus (%s) separate from Shield (%s)',
+    (moneyStatus, shieldStatus, activeMoney) => {
+      const moneySubscription = { ...money, status: moneyStatus };
+      const shieldSubscription = { ...shield, status: shieldStatus };
+      const state = makeState({
+        subscriptions: [shieldSubscription, moneySubscription],
+      });
+
+      expect(
+        findMoneyAccountPlusHubSubscription(state.metamask.subscriptions),
+      ).toBe(moneySubscription);
+      expect(getIsMoneyAccountPlusSubscriber(state)).toBe(activeMoney);
+      expect(getLatestShieldSubscription(state)).toBe(shieldSubscription);
+    },
+  );
+
   it('recognizes Money Plus members and entitlements with acquisition off', () => {
     const state = makeState({
       remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: false },
