@@ -12,10 +12,6 @@ import type {
   BalanceSliceStatus,
 } from '../../../../shared/lib/balance-breakdown/types';
 import {
-  MetaMetricsEventCategory,
-  MetaMetricsEventName,
-} from '../../../../shared/constants/metametrics';
-import {
   MONEY_HOME_ROUTE,
   PERPS_HOME_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
@@ -53,21 +49,12 @@ const createIneligibleBalanceSlice = (key: BalanceSliceKey): BalanceSlice => ({
   status: 'ineligible',
 });
 
-const mockTrackEvent = jest.fn();
 const mockNavigate = jest.fn();
 let mockActiveTab: string | undefined;
 const mockSetActiveTab = jest.fn();
 const mockInitiateDeposit = jest.fn();
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
 
-jest.mock('../../../hooks/useAnalytics', () => {
-  const { createEventBuilder } = jest.requireActual(
-    '../../../../shared/lib/analytics/create-event-builder',
-  );
-  return {
-    useAnalytics: () => ({ trackEvent: mockTrackEvent, createEventBuilder }),
-  };
-});
 jest.mock('../../../hooks/useTabState', () => ({
   useTabState: () => [mockActiveTab, mockSetActiveTab],
 }));
@@ -118,7 +105,6 @@ const render = (
 describe('BalanceBreakdownRows', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockTrackEvent.mockResolvedValue(undefined);
     jest.mocked(useMoneyAnalytics).mockReturnValue(mockMoneyAnalytics);
     jest.mocked(useMoneyAccountDeposit).mockReturnValue({
       initiateDeposit: mockInitiateDeposit,
@@ -274,7 +260,7 @@ describe('BalanceBreakdownRows', () => {
 
     expect(
       screen.getByTestId(BALANCE_BREAKDOWN_VALUE_TEST_ID('perps')),
-    ).toHaveTextContent('<$0.00');
+    ).toHaveTextContent('<$0.01');
     expect(
       screen.getByTestId(BALANCE_BREAKDOWN_PERCENTAGE_TEST_ID('perps')),
     ).toHaveTextContent('<1%');
@@ -302,20 +288,6 @@ describe('BalanceBreakdownRows', () => {
     expect(mockMoneyAnalytics.trackSurfaceClicked).toHaveBeenCalledWith({
       redirectTarget: MoneyScreenName.MoneyHome,
     });
-    expect(mockTrackEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: MetaMetricsEventName.HomeViewed,
-        properties: {
-          category: MetaMetricsEventCategory.Home,
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          interaction_type: 'balance_breakdown_row_tapped',
-          location: 'home',
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          section_name: 'money',
-          position: 0,
-        },
-      }),
-    );
   });
 
   it('selects the Tokens tab and scrolls it into view when the Tokens row is clicked', () => {
@@ -406,15 +378,6 @@ describe('BalanceBreakdownRows', () => {
     await user.keyboard('{Enter}');
 
     expect(mockNavigate).toHaveBeenCalledWith(PERPS_HOME_PAGE_ROUTE);
-    expect(mockTrackEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        properties: expect.objectContaining({
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          section_name: 'perpetuals',
-          position: 2,
-        }),
-      }),
-    );
   });
 
   it('starts a deposit from the Money row Add button without opening Money Home', () => {

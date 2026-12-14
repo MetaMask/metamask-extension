@@ -148,29 +148,6 @@ const getPercentageLabel = (
   return `<${formatNumber(ALLOCATION_THRESHOLD, ALLOCATION_FORMAT)}`;
 };
 
-/**
- * The balance text for a slice: a dash when there is none, and a threshold
- * for amounts that round to zero.
- *
- * @param slice - The slice.
- * @param formattedValue - The slice value in the user's currency.
- * @param zeroValue - Zero in the user's currency.
- * @returns The text to show.
- */
-const getDisplayValue = (
-  slice: BalanceSliceData,
-  formattedValue: string,
-  zeroValue: string,
-): string => {
-  if (slice.status === 'error' || slice.status === 'ineligible') {
-    return '—';
-  }
-  if (slice.valueFiat > 0 && formattedValue === zeroValue) {
-    return `<${formattedValue}`;
-  }
-  return formattedValue;
-};
-
 type BalanceBreakdownErrorModalProps = {
   sliceKey: BalanceSliceKey;
   label: string;
@@ -332,7 +309,7 @@ export const BalanceBreakdownRow = ({
 }: BalanceBreakdownRowProps) => {
   const t = useI18nContext();
   const { privacyMode } = useSelector(getPreferences);
-  const { formatCurrency, formatNumber } = useFormatters();
+  const { formatCurrencyWithMinThreshold, formatNumber } = useFormatters();
   const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
 
   const label = t(SLICE_LABEL_KEYS[slice.key]);
@@ -342,11 +319,11 @@ export const BalanceBreakdownRow = ({
 
   // A subtotal is displayable, but not a complete allocation percentage.
   const percentageLabel = getPercentageLabel(slice, formatNumber);
-  const displayValue = getDisplayValue(
-    slice,
-    formatCurrency(slice.valueFiat, userCurrency),
-    formatCurrency(0, userCurrency),
-  );
+  // A failed or unavailable balance is a dash.
+  const displayValue =
+    slice.status === 'error' || slice.status === 'ineligible'
+      ? '—'
+      : formatCurrencyWithMinThreshold(slice.valueFiat, userCurrency);
   const valueColor =
     hasBalanceSliceValue[slice.status] && slice.valueFiat === 0
       ? TextColor.TextAlternative
