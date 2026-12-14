@@ -357,13 +357,13 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetch',
     'Wraps the caller-supplied fetch for trace context; sends nothing itself.',
   ),
-  'app/scripts/lib/sentry-make-transport.ts': exempt(
+  'app/scripts/lib/sentry-make-transport.ts': notYetMigrated(
     'fetch',
-    'UNSURE: product decision on whether crash reports that the MetaMetrics opt-in permits should also stop when Basic Functionality is off.',
+    'Crash reports. They must stop when Basic Functionality is off.',
   ),
-  'ui/helpers/utils/display-critical-error.ts': exempt(
+  'ui/helpers/utils/display-critical-error.ts': notYetMigrated(
     'fetch',
-    'UNSURE: product decision on whether the crash report sent from the critical-error page (MetaMetrics opt-in, or the checkbox the user ticks) should also stop when Basic Functionality is off.',
+    'The crash report sent from the critical-error page. With Basic Functionality off it goes only with consent from the user.',
   ),
   'ui/store/actions.ts': exempt(
     'fetch',
