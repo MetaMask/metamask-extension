@@ -7210,14 +7210,14 @@ __metadata:
   linkType: hard
 
 "@metamask/address-book-controller@npm:^8.0.0":
-  version: 8.1.0
-  resolution: "@metamask/address-book-controller@npm:8.1.0"
+  version: 8.0.0
+  resolution: "@metamask/address-book-controller@npm:8.0.0"
   dependencies:
-    "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/base-controller": "npm:^10.0.0"
+    "@metamask/controller-utils": "npm:^13.0.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/utils": "npm:^12.1.0"
-  checksum: 10/e9f9a7028ef92981737ad43127b7a0f49e1cd3f7b74f228637bba299dbb7993daa42a7c2caa06f46572997d08b79867dfad95c544e833aa304eedcc0ea953aa4
+    "@metamask/utils": "npm:^11.12.0"
+  checksum: 10/fff4b6e358e6c0f92297d9599d684d557f32b24b241a09ee73504d28381b450044639388b413b63e929d584989857239243d238816e9228fa85709156a89e48f
   languageName: node
   linkType: hard
 
@@ -7507,7 +7507,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/base-data-service@npm:^2.1.0":
+"@metamask/base-data-service@npm:^2.0.0, @metamask/base-data-service@npm:^2.1.0":
   version: 2.1.0
   resolution: "@metamask/base-data-service@npm:2.1.0"
   dependencies:
@@ -9831,12 +9831,12 @@ __metadata:
   linkType: hard
 
 "@metamask/profile-sync-controller@npm:^36.1.3":
-  version: 36.3.1
-  resolution: "@metamask/profile-sync-controller@npm:36.3.1"
+  version: 36.2.0
+  resolution: "@metamask/profile-sync-controller@npm:36.2.0"
   dependencies:
     "@metamask/address-book-controller": "npm:^8.0.0"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/controller-utils": "npm:^13.0.0"
     "@metamask/cryptography": "npm:^1.1.2"
     "@metamask/key-tree": "npm:^11.0.0"
     "@metamask/keyring-controller": "npm:^28.2.2"
@@ -9847,12 +9847,12 @@ __metadata:
     "@noble/curves": "npm:^1.9.7"
     "@noble/hashes": "npm:^1.8.0"
     "@signinwithethereum/siwe": "npm:^4.2.1"
-    immer: "npm:^11.2.14"
+    immer: "npm:^11.2.13"
     loglevel: "npm:^1.9.2"
   peerDependencies:
     "@metamask/providers": ^22.0.0
     webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
-  checksum: 10/fded0e663a679c3496774f695c72ce9c553ca58e8f49dc29e12f563062fbe446d786576386b5ae66401b1493e958f6a2243a2a85e3af04eef3719ed6475485e7
+  checksum: 10/bbe9bd5ba2896c1ebe5fd7d81701050d93b8a99ff770359486acf549f1e2d40a07b6f8c4ad23a457f00ceb699480f684adfb8e948a003bc7f2c2e6066190e50c
   languageName: node
   linkType: hard
 
@@ -9947,14 +9947,13 @@ __metadata:
   linkType: hard
 
 "@metamask/react-data-query@npm:^2.0.0":
-  version: 2.1.0
-  resolution: "@metamask/react-data-query@npm:2.1.0"
+  version: 2.0.0
+  resolution: "@metamask/react-data-query@npm:2.0.0"
   dependencies:
-    "@metamask/base-data-service": "npm:^2.1.0"
-    "@metamask/utils": "npm:^12.1.0"
-    "@tanstack/query-core": "npm:^5.108.4"
-    "@tanstack/react-query": "npm:^5.108.4"
-    uuid: "npm:^14.0.3"
+    "@metamask/base-data-service": "npm:^2.0.0"
+    "@metamask/utils": "npm:^11.12.0"
+    "@tanstack/query-core": "npm:^5.62.16"
+    "@tanstack/react-query": "npm:^5.62.16"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -9964,7 +9963,7 @@ __metadata:
       optional: true
     react-native:
       optional: true
-  checksum: 10/ed3541285c0334e4fdbe14e55e0ac8b422f92fb0c5fde57a4ccead1bf7e6eb9bb2d168eca6abc30f56ccc62f3d058104e0b2c8d3b4475dbfd94259fa8ffcf932
+  checksum: 10/d51062cee1d9fbc4d72a24c8d9085079cfc1b51420565a5d4ae167f75b1cb00bcc25364b1d4f667e76ce31e6e750c98ef8e7fb1680c0ef6530d61eac78422832
   languageName: node
   linkType: hard
 
@@ -10009,15 +10008,15 @@ __metadata:
   linkType: hard
 
 "@metamask/seedless-onboarding-controller@npm:^13.0.0":
-  version: 13.0.1
-  resolution: "@metamask/seedless-onboarding-controller@npm:13.0.1"
+  version: 13.0.0
+  resolution: "@metamask/seedless-onboarding-controller@npm:13.0.0"
   dependencies:
     "@metamask/analytics-controller": "npm:^4.4.0"
     "@metamask/auth-network-utils": "npm:^0.5.0"
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/browser-passworder": "npm:^6.0.0"
     "@metamask/cryptography": "npm:^1.1.2"
-    "@metamask/keyring-controller": "npm:^28.3.0"
+    "@metamask/keyring-controller": "npm:^28.2.2"
     "@metamask/messenger": "npm:^3.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/toprf-secure-backup": "npm:^2.0.0"
@@ -10025,7 +10024,7 @@ __metadata:
     "@noble/curves": "npm:^1.9.7"
     "@noble/hashes": "npm:^1.8.0"
     async-mutex: "npm:^0.5.0"
-  checksum: 10/1341be6c92d1d9fdb3ac506a18899a43339e9af1e5d74bb6ca711cd6f1c54e279b1b0b517dbc2930a52c9bed389d63c4ee3b425be7a5a2c2e5cc92b036370b6e
+  checksum: 10/bfde167fb1b4c1d4ad31d5c901ec973b8bf949d44567fb5ec52f9bac3b4758ab2db773d586b0795e75759686621580077f0021e868f8645b04ea4b4b2b770b7c
   languageName: node
   linkType: hard
 
@@ -10378,12 +10377,12 @@ __metadata:
   linkType: hard
 
 "@metamask/storage-service@npm:^2.0.0":
-  version: 2.1.0
-  resolution: "@metamask/storage-service@npm:2.1.0"
+  version: 2.0.0
+  resolution: "@metamask/storage-service@npm:2.0.0"
   dependencies:
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/utils": "npm:^12.1.0"
-  checksum: 10/6d5119efae5919a7faa8e75ad1fd15627423f35c004d19fb78173be22fe10d6bfebd3d6b93056f17df75eee957a9456b03ab6ecea18531e1e7ba8a9551fcef2b
+    "@metamask/utils": "npm:^11.12.0"
+  checksum: 10/d59320e5d40e249d4e4789f3bcd3817e8cff2ddceb5f673a274a613313c9cc42280885358e519006067f37c011e754ce522d7e7ffbfd318f1c282d3f072f5be1
   languageName: node
   linkType: hard
 
