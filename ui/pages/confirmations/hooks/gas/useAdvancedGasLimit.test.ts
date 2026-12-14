@@ -1,14 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
-import {
-  TransactionMeta,
-  UserFeeLevel,
-} from '@metamask/transaction-controller';
+import { UserFeeLevel } from '@metamask/transaction-controller';
 
+import { TransactionMetaWithDappGasFlag } from '../../types/gas';
 import { useAdvancedGasLimit } from './useAdvancedGasLimit';
 
 const createTransactionMeta = (
-  overrides: Partial<TransactionMeta> = {},
-): TransactionMeta =>
+  overrides: Partial<TransactionMetaWithDappGasFlag> = {},
+): TransactionMetaWithDappGasFlag =>
   ({
     id: 'transaction-id',
     chainId: '0x1',
@@ -20,7 +18,7 @@ const createTransactionMeta = (
       gas: '0x7530',
     },
     ...overrides,
-  }) as TransactionMeta;
+  }) as TransactionMetaWithDappGasFlag;
 
 describe('useAdvancedGasLimit', () => {
   it('uses the gas limit from the current transaction', () => {
@@ -218,5 +216,38 @@ describe('useAdvancedGasLimit', () => {
 
     expect(result.current.gasLimit).toBeUndefined();
     expect(result.current.isGasLimitAvailable).toBe(false);
+  });
+
+  it('uses originalGasEstimate when isDappGasLimitTooLow is true', () => {
+    const transactionMeta = createTransactionMeta({
+      isDappGasLimitTooLow: true,
+      originalGasEstimate: '0x4be6f',
+      txParams: {
+        from: '0x0000000000000000000000000000000000000001',
+        to: '0x0000000000000000000000000000000000000002',
+        gas: '0x5208',
+      },
+    });
+    const { result } = renderHook(() => useAdvancedGasLimit(transactionMeta));
+
+    expect(result.current.gasLimit).toBe('0x4be6f');
+    expect(result.current.isGasLimitAvailable).toBe(true);
+    expect(result.current.isGasLimitEditable).toBe(true);
+  });
+
+  it('falls back to txParams.gas when isDappGasLimitTooLow is true without originalGasEstimate', () => {
+    const transactionMeta = createTransactionMeta({
+      isDappGasLimitTooLow: true,
+      originalGasEstimate: undefined,
+      txParams: {
+        from: '0x0000000000000000000000000000000000000001',
+        to: '0x0000000000000000000000000000000000000002',
+        gas: '0x5208',
+      },
+    });
+    const { result } = renderHook(() => useAdvancedGasLimit(transactionMeta));
+
+    expect(result.current.gasLimit).toBe('0x5208');
+    expect(result.current.isGasLimitAvailable).toBe(true);
   });
 });

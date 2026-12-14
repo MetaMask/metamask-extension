@@ -1,7 +1,4 @@
-import {
-  TransactionMeta,
-  TransactionParams,
-} from '@metamask/transaction-controller';
+import { TransactionParams } from '@metamask/transaction-controller';
 import { toHex } from '@metamask/controller-utils';
 
 import {
@@ -17,13 +14,14 @@ import {
 } from '../../../../../components/app/confirm/info/row/constants';
 import { MIN_GAS_LIMIT_DEC } from '../../../send-utils/send.constants';
 import { Confirmation } from '../../../types/confirm';
+import { TransactionMetaWithDappGasFlag } from '../../../types/gas';
 import { useGasTooLowAlerts } from './useGasTooLowAlerts';
 
 const CONFIRMATION_MOCK = genUnapprovedContractInteractionConfirmation({
   chainId: '0x5',
-}) as TransactionMeta;
+}) as TransactionMetaWithDappGasFlag;
 
-function runHook(confirmation?: Confirmation) {
+function runHook(confirmation?: Confirmation | TransactionMetaWithDappGasFlag) {
   const state = confirmation
     ? getMockConfirmStateForTransaction(confirmation)
     : getMockConfirmState();
@@ -89,5 +87,45 @@ describe('useGasTooLowAlerts', () => {
         severity: Severity.Warning,
       },
     ]);
+  });
+
+  it('returns alert if isDappGasLimitTooLow is true', () => {
+    const alerts = runHook({
+      ...CONFIRMATION_MOCK,
+      isDappGasLimitTooLow: true,
+      txParams: {
+        gas: '0x5208',
+      } as TransactionParams,
+    });
+
+    expect(alerts).toEqual([
+      {
+        actions: [
+          {
+            key: AlertActionKey.ShowAdvancedGasFeeModal,
+            label: 'Update gas limit',
+          },
+        ],
+        field: RowAlertKey.EstimatedFee,
+        isBlocking: true,
+        key: 'gasTooLow',
+        message:
+          'This site is suggesting a gas limit below the estimated gas needed. Update the gas limit to avoid transaction failure.',
+        reason: 'Low gas limit',
+        severity: Severity.Warning,
+      },
+    ]);
+  });
+
+  it('returns no alerts if isDappGasLimitTooLow is falsy and gas meets minimum', () => {
+    expect(
+      runHook({
+        ...CONFIRMATION_MOCK,
+        isDappGasLimitTooLow: undefined,
+        txParams: {
+          gas: '0x5208',
+        } as TransactionParams,
+      }),
+    ).toEqual([]);
   });
 });

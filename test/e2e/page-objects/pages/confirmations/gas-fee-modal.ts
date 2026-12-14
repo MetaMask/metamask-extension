@@ -115,6 +115,22 @@ export default class GasFeeModal {
   }
 
   /**
+   * Checks that the gas limit input holds the expected decimal string.
+   *
+   * @param expectedValue - Expected decimal gas limit value.
+   */
+  async checkGasLimitValue(expectedValue: string): Promise<void> {
+    console.log(`Checking that gas limit input has value: ${expectedValue}`);
+    await this.driver.waitUntil(
+      async () => {
+        const input = await this.driver.findElement(this.gasLimitInput);
+        return (await input.getAttribute('value')) === expectedValue;
+      },
+      { timeout: 10_000, interval: 200 },
+    );
+  }
+
+  /**
    * Checks if a specific gas option is displayed.
    *
    * @param option - The gas option to check ('low' | 'medium' | 'high' | 'advanced' | 'site_suggested')
