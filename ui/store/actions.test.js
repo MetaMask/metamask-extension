@@ -1,4 +1,5 @@
 import sinon from 'sinon';
+import log from 'loglevel';
 import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import {
@@ -289,6 +290,35 @@ describe('Actions', () => {
           [['0x1']],
         ),
       ).toBe(true);
+    });
+
+    it('logs a warning instead of rejecting when NFT detection fails (e.g. network error)', async () => {
+      const error = new TypeError('Failed to fetch');
+      background.messengerCall
+        .withArgs('NftDetectionController:detectNfts')
+        .rejects(error);
+      setBackgroundConnection(background);
+      const store = mockStore();
+      const warnSpy = jest.spyOn(log, 'warn').mockImplementation(() => {
+        // noop
+      });
+
+      await expect(
+        store.dispatch(actions.detectNfts(['0x1'])),
+      ).resolves.toBeUndefined();
+
+      expect(warnSpy).toHaveBeenCalledWith(
+        'detectNfts failed',
+        expect.objectContaining({ message: 'Failed to fetch' }),
+      );
+      warnSpy.mockRestore();
+
+      expect(store.getActions()).toStrictEqual(
+        expect.arrayContaining([
+          { type: 'SHOW_NFT_STILL_FETCHING_INDICATION' },
+          { type: 'HIDE_NFT_STILL_FETCHING_INDICATION' },
+        ]),
+      );
     });
   });
 

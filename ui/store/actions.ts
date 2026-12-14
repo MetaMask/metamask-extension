@@ -4714,6 +4714,9 @@ export function detectNfts(
       await submitRequestToBackground('NftDetectionController:detectNfts', [
         chainIds,
       ]);
+    } catch (error) {
+      // Best-effort auto-detection (e.g. offline / flaky network); retried on next tab open, network change or poll.
+      log.warn('detectNfts failed', error);
     } finally {
       dispatch(hideNftStillFetchingIndication());
     }
