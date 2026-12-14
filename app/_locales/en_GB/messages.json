@@ -3416,12 +3416,6 @@
   "deepLinkQrPredictTitle": {
     "message": "Open Prediction Markets on mobile"
   },
-  "deepLinkQrRecurringSwapsDescription": {
-    "message": "Recurring swaps are available on MetaMask mobile. Scan this code with your mobile device to use them."
-  },
-  "deepLinkQrRecurringSwapsTitle": {
-    "message": "Open Recurring swaps on mobile"
-  },
   "deepLinkQrTrendingDescription": {
     "message": "Explore is available on MetaMask mobile. Scan this code with your mobile device to use it."
   },
