@@ -313,6 +313,26 @@ jobs:
     if: ${{ needs.get-requirements.outputs.needs-unit-and-integration == 'true' }}
     uses: ./.github/workflows/run-tests.yml
 
+  test-property:
+    name: Signature display property test
+    needs:
+      - get-requirements
+      - prep-deps
+    # Release branches only. A failure blocks the release through
+    # `ci-status-gate` and `publish-prerelease`.
+    if: ${{ needs.get-requirements.outputs.skip-everything != 'true' && startsWith(github.ref_name, 'release/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout and setup environment
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          is-high-risk-environment: false
+          skip-allow-scripts: true
+
+      - name: test:property
+        run: yarn test:property
+
   sonarcloud:
     name: SonarCloud
     needs:
@@ -515,7 +535,8 @@ jobs:
         contains(fromJson('["success","skipped"]'), needs.build-test-flask-webpack.result) &&
         contains(fromJson('["success","skipped"]'), needs.build-test-flask-mv2-webpack.result) &&
         contains(fromJson('["success","skipped"]'), needs.bundle-size.result) &&
-        contains(fromJson('["success","skipped"]'), needs.build-ts-migration-dashboard.result)
+        contains(fromJson('["success","skipped"]'), needs.build-ts-migration-dashboard.result) &&
+        contains(fromJson('["success","skipped"]'), needs.test-property.result)
       }}
     needs:
       - get-requirements
@@ -532,6 +553,7 @@ jobs:
       - run-benchmarks
       - bundle-size
       - build-ts-migration-dashboard
+      - test-property
     permissions:
       contents: read
       id-token: write
@@ -584,6 +606,7 @@ jobs:
       - build-test-flask-mv2-webpack
       - run-benchmarks
       - run-tests
+      - test-property
       - bundle-size
       - prep-e2e
       - e2e-chrome
