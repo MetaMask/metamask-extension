@@ -235,6 +235,8 @@ function captureDappTransactionFailed({
         method,
         client: 'extension',
       })
-      .build(),
+      .build({
+        excludeMetaMetricsId: true,
+      }),
   );
 }

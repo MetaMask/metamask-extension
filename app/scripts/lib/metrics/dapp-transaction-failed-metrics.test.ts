@@ -182,6 +182,7 @@ describe('wrapHandleNonEvmRequestForOrigin', () => {
       method: 'signAndSendTransaction',
       client: 'extension',
     });
+    expect(built.options).toStrictEqual({ excludeMetaMetricsId: true });
   });
 
   it('does not emit on success', async () => {
@@ -230,6 +231,7 @@ describe('wrapHandleNonEvmRequestForOrigin', () => {
       method: 'signAndSendTransaction',
       client: 'extension',
     });
+    expect(built.options).toStrictEqual({ excludeMetaMetricsId: true });
   });
 
   it('does not emit when a non-transaction method resolves with an error envelope', async () => {
