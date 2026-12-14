@@ -28,7 +28,28 @@ describe('swap deep link route', () => {
     ).toBe(`https://link.metamask.io/swap?${params.toString()}`);
   });
 
-  jestIt.each([undefined, 'Limit', 'market'])(
+  it('opens the default route with a mobile-compatible Recurring Swaps QR deeplink', () => {
+    const params = new URLSearchParams({
+      tab: 'recurring',
+      from: ETH_ASSET_ID,
+      to: USDC_ASSET_ID,
+      amount: '100000000000000000',
+      every: '2',
+      unit: 'week',
+      repeatCount: '8',
+    });
+    params.set('utm_source', 'twitter');
+
+    const destination = swap.handler(params);
+
+    expect(destination).toHaveProperty('path', DEFAULT_ROUTE);
+    expect(
+      'query' in destination &&
+        destination.query.get(HomeQueryParams.RecurringSwapsDeeplinkUrl),
+    ).toBe(`https://link.metamask.io/swap?${params.toString()}`);
+  });
+
+  jestIt.each([undefined, 'Limit', 'Recurring', 'market'])(
     'opens Extension Swaps when tab is %s',
     (tab) => {
       const params = new URLSearchParams({
