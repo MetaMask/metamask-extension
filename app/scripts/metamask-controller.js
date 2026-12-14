@@ -235,6 +235,7 @@ import {
   trackPage,
 } from './controllers/analytics';
 import { handleRampsOrderStatusChanged } from './lib/ramps/handleRampsOrderStatusChanged';
+import { wrapHandleNonEvmRequestForOrigin } from './lib/metrics/dapp-transaction-failed-metrics';
 import createMetaRPCHandler from './lib/createMetaRPCHandler';
 import { traceSubscriptionControllerPolls } from './wallet-init/subscription-controller-poll-trace';
 import {
@@ -4450,14 +4451,17 @@ export default class MetamaskController extends EventEmitter {
           this.controllerMessenger,
           'MultichainRoutingService:isSupportedScope',
         ),
-        handleNonEvmRequestForOrigin: (params) =>
-          this.controllerMessenger.call(
-            'MultichainRoutingService:handleRequest',
-            {
-              ...params,
-              origin,
-            },
-          ),
+        handleNonEvmRequestForOrigin: wrapHandleNonEvmRequestForOrigin({
+          origin,
+          handleRequest: (params) =>
+            this.controllerMessenger.call(
+              'MultichainRoutingService:handleRequest',
+              {
+                ...params,
+                origin,
+              },
+            ),
+        }),
         getNonEvmAccountAddresses: this.controllerMessenger.call.bind(
           this.controllerMessenger,
           'MultichainRoutingService:getSupportedAccounts',
