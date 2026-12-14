@@ -16,7 +16,7 @@ export const AccountOverviewUnknown = (props: AccountOverviewUnknownProps) => {
       showDefi={false}
       {...props}
     >
-      <Box className="account-overview-unknown__empty px-4 wide-layout:px-6">
+      <Box className="account-overview-unknown__empty">
         <Box className="account-overview-unknown__empty-text">
           <span>{t('accountTypeNotSupported')}</span>
         </Box>

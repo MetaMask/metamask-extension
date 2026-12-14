@@ -21,11 +21,11 @@ const WalletOverview = ({
         className,
       )}
     >
-      <div className="flex w-full flex-1 flex-col items-start gap-1 px-4 wide-layout:px-6">
+      <div className="flex w-full flex-1 flex-col items-start gap-1">
         {balance}
       </div>
-      <div className="flex size-full px-4 wide-layout:px-6">{buttons}</div>
-      {footer ? <div className="flex w-full">{footer}</div> : null}
+      <div className="flex h-full w-full">{buttons}</div>
+      {footer ? <div className="w-full">{footer}</div> : null}
     </div>
   );
 };

@@ -97,7 +97,7 @@ export const BalanceBreakdownRows = ({
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="w-full"
+      className="-mx-4 wide-layout:-mx-6"
       data-testid={BALANCE_BREAKDOWN_ROWS_TEST_ID}
     >
       {BALANCE_SLICE_ORDER.map((key) => {
