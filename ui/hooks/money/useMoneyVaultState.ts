@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@metamask/react-data-query';
 import type { PositionResponse } from '@metamask/money-account-api-data-service';
+import { useQueryClient } from '@tanstack/react-query';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import {
   formatApyPercent,
   getMoneyVaultState,
-  getVaultPresence,
   MoneyVaultKind,
   MoneyVaultStatus,
   toApyPercent,
@@ -20,9 +20,7 @@ import {
   selectMoneyAccountVaultConfig,
 } from '../../selectors/money/money-account-feature-flags';
 import { getHasMoneyAccountPremiumApyEntitlement } from '../../selectors/subscription';
-import { submitRequestToBackground } from '../../store/background-connection';
 import { useMoneyAccountAvailability } from './use-money-account-availability';
-import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
 import { useMoneyVaultApy } from './useMoneyVaultApy';
 
 const SETTLED_POLL_INTERVAL_MS = 5 * 60 * 1000;
@@ -43,26 +41,6 @@ export type UseMoneyVaultStateResult = {
   refetchPositions: () => void;
 };
 
-function useIsOnline(): boolean {
-  const [isOnline, setIsOnline] = useState(
-    typeof navigator === 'undefined' ? true : navigator.onLine,
-  );
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-
-  return isOnline;
-}
-
 /**
  * Reconciles subscriber `premiumApy` entitlement with live `FETCH_POSITIONS`
  * holdings to produce the authoritative vault status and effective APY.
@@ -78,9 +56,13 @@ function useIsOnline(): boolean {
 export function useMoneyVaultState({
   enabled = true,
 }: UseMoneyVaultStateOptions = {}): UseMoneyVaultStateResult {
+  const queryClient = useQueryClient();
   const isEntitled = useSelector(getHasMoneyAccountPremiumApyEntitlement);
-  const { availability, isLoading: isAvailabilityLoading } =
-    useMoneyAccountAvailability({ enabled });
+  const {
+    availability,
+    isLoading: isAvailabilityLoading,
+    isPaused: isAvailabilityPaused,
+  } = useMoneyAccountAvailability({ enabled });
   const normalizedAddress = availability.isAvailable
     ? availability.address.toLowerCase()
     : undefined;
@@ -90,86 +72,62 @@ export function useMoneyVaultState({
   const premiumVaultAddress = useSelector(
     selectMoneyAccountPremiumVaultConfig,
   )?.boringVault;
+  const { baseApyDecimal, premiumApyDecimal, isBaseApyLoading, isApyLoading } =
+    useMoneyVaultApy({ enabled });
 
-  const isOnline = useIsOnline();
-  const [isMigrating, setIsMigrating] = useState(false);
-
+  const resolveVault = (positions: PositionResponse['positions'] | undefined) =>
+    getMoneyVaultState({
+      isEntitled,
+      positions,
+      baseVaultAddress,
+      premiumVaultAddress,
+      baseApyDecimal,
+      premiumApyDecimal,
+    });
   const shouldFetch = Boolean(enabled && normalizedAddress);
-  let refetchInterval: number | false = false;
-  if (isOnline) {
-    refetchInterval = isMigrating
-      ? MIGRATING_POLL_INTERVAL_MS
-      : SETTLED_POLL_INTERVAL_MS;
-  }
-
-  const { baseApyDecimal, isBaseApyLoading } = useMoneyVaultApy({
-    enabled,
-    positionsRefetchInterval: false,
-  });
-
   const positionsQuery = useQuery<PositionResponse>({
     queryKey: [
       MoneyAccountApiDataServiceQueryKeys.FETCH_POSITIONS,
       normalizedAddress ?? '',
     ],
     enabled: shouldFetch,
-    refetchInterval,
+    refetchInterval: (query) => {
+      const { status } = resolveVault(query.state.data?.positions);
+      return status === MoneyVaultStatus.Upgrading ||
+        status === MoneyVaultStatus.Downgrading
+        ? MIGRATING_POLL_INTERVAL_MS
+        : SETTLED_POLL_INTERVAL_MS;
+    },
   });
-
-  const positions = positionsQuery.data?.positions;
-  const { inBase, inPremium } = getVaultPresence({
-    positions,
-    baseVaultAddress,
-    premiumVaultAddress,
-  });
-  const needsPremiumRate = isEntitled || (inPremium && !inBase);
-
-  const premiumRate = useMoneyPremiumVaultRate({
-    enabled: enabled && needsPremiumRate,
-    vaultAddress: premiumVaultAddress,
-    refetchInterval: false,
-  });
-
-  const vaultState = getMoneyVaultState({
-    isEntitled,
-    positions,
-    // Keep cached positions on transient refetch errors so APY does not flip
-    // to the target vault mid-migration.
-    positionsUnavailable: positions === undefined,
-    baseVaultAddress,
-    premiumVaultAddress,
-    baseApyDecimal,
-    premiumApyDecimal: premiumRate.apyDecimal,
-  });
-
-  const nextIsMigrating =
-    vaultState.status === MoneyVaultStatus.Upgrading ||
-    vaultState.status === MoneyVaultStatus.Downgrading;
-
-  if (isMigrating !== nextIsMigrating) {
-    setIsMigrating(nextIsMigrating);
-  }
 
   const prevEntitledRef = useRef(isEntitled);
   useEffect(() => {
-    if (prevEntitledRef.current === isEntitled) {
+    if (
+      !enabled ||
+      !normalizedAddress ||
+      prevEntitledRef.current === isEntitled
+    ) {
       return;
     }
     prevEntitledRef.current = isEntitled;
-    if (!normalizedAddress) {
-      return;
-    }
-    submitRequestToBackground('MoneyAccountApiDataService:invalidateQueries', [
-      {
-        queryKey: [
-          MoneyAccountApiDataServiceQueryKeys.FETCH_POSITIONS,
-          normalizedAddress,
-        ],
-      },
-    ]).catch(() => undefined);
-  }, [isEntitled, normalizedAddress]);
+    // The UI client forwards options over JSON-RPC; pass {} rather than null.
+    queryClient
+      .invalidateQueries(
+        {
+          queryKey: [
+            MoneyAccountApiDataServiceQueryKeys.FETCH_POSITIONS,
+            normalizedAddress,
+          ],
+        },
+        {},
+      )
+      .catch(() => undefined);
+  }, [enabled, isEntitled, normalizedAddress, queryClient]);
 
   useEffect(() => {
+    if (!shouldFetch) {
+      return;
+    }
     if (positionsQuery.isError) {
       reportMoneyQueryErrorOnce(
         'fetchVaultStatePositions',
@@ -177,35 +135,42 @@ export function useMoneyVaultState({
         positionsQuery.error,
         { query: 'fetchPositions' },
       );
-    } else if (positionsQuery.data !== undefined) {
+    } else if (
+      positionsQuery.isSuccess &&
+      positionsQuery.fetchStatus === 'idle'
+    ) {
       clearReportedMoneyQueryError('fetchVaultStatePositions');
     }
-  }, [positionsQuery.isError, positionsQuery.error, positionsQuery.data]);
+  }, [
+    shouldFetch,
+    positionsQuery.isError,
+    positionsQuery.error,
+    positionsQuery.isSuccess,
+    positionsQuery.fetchStatus,
+  ]);
 
+  // A refetch failure doesn't invalidate the last known holding.
+  const positions = positionsQuery.data?.positions;
+  const vaultState = resolveVault(positions);
   const isWaitingForPositions =
     positions === undefined &&
-    ((enabled && isAvailabilityLoading) ||
-      (shouldFetch && positionsQuery.isLoading));
+    ((enabled && (isAvailabilityLoading || isAvailabilityPaused)) ||
+      (shouldFetch && positionsQuery.isPending));
   const apyDecimal = isWaitingForPositions
     ? undefined
     : vaultState.effectiveApyDecimal;
   const apyPercent = toApyPercent(apyDecimal);
-  const apyPercentFormatted = formatApyPercent(apyPercent);
-
   const isLoading =
-    (enabled && isAvailabilityLoading) ||
-    (shouldFetch && positionsQuery.isLoading) ||
-    (vaultState.usesBaseApy && isBaseApyLoading) ||
-    (needsPremiumRate &&
-      premiumRate.isLoading &&
-      premiumRate.apyDecimal === undefined);
+    isWaitingForPositions ||
+    (apyDecimal === undefined &&
+      (vaultState.usesBaseApy ? isBaseApyLoading : isApyLoading));
 
   return {
     currentVault: vaultState.currentVault,
     status: vaultState.status,
     apyDecimal,
     apyPercent,
-    apyPercentFormatted,
+    apyPercentFormatted: formatApyPercent(apyPercent),
     isLoading,
     isPositionsError: positionsQuery.isError && positions === undefined,
     refetchPositions: () => {

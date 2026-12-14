@@ -19,13 +19,11 @@ import {
   selectMoneyVaultApyRemoteConfig,
 } from '../../selectors/money/money-account-feature-flags';
 import { getHasMoneyAccountPremiumApyEntitlement } from '../../selectors/subscription';
-import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 export type UseMoneyVaultApyOptions = {
   enabled?: boolean;
-  positionsRefetchInterval?: number | false;
 };
 
 export type UseMoneyVaultApyResult = {
@@ -34,83 +32,88 @@ export type UseMoneyVaultApyResult = {
   apyPercent: number | undefined;
   apyPercentFormatted: string | undefined;
   baseApyDecimal: number | undefined;
+  premiumApyDecimal: number | undefined;
   baseApyPercent: number | undefined;
   isBaseApyLoading: boolean;
 };
 
 /**
- * Returns the entitlement-aware Money vault APY along with the underlying base
- * vault APY. Entitled users resolve from the premium vault rate and never fall
- * back to base APY while loading.
+ * Reads both vault rates from the public catalog, independent of account funding.
+ * The advertised APY follows entitlement; balance views can select the rate for
+ * the vault that actually holds the funds.
  *
  * @param options - Query controls.
  * @param options.enabled - Whether to fetch live APY data.
- * @param options.positionsRefetchInterval - Optional polling override for premium positions.
- * @returns Effective and base vault APY values and loading states.
+ * @returns The advertised APY and the underlying vault rates.
  */
 export function useMoneyVaultApy({
   enabled = true,
-  positionsRefetchInterval,
 }: UseMoneyVaultApyOptions = {}): UseMoneyVaultApyResult {
   const isEntitled = useSelector(getHasMoneyAccountPremiumApyEntitlement);
-  const { vaultApyFallback, vaultApyOverride } = useSelector(
-    selectMoneyVaultApyRemoteConfig,
-  );
-  const configuredVaultAddress = useSelector(
+  const {
+    vaultApyFallback,
+    vaultApyOverride,
+    premiumVaultApyFallback,
+    premiumVaultApyOverride,
+  } = useSelector(selectMoneyVaultApyRemoteConfig);
+  const baseVaultAddress = useSelector(
     selectMoneyAccountVaultConfig,
   )?.boringVault;
   const premiumVaultAddress = useSelector(
     selectMoneyAccountPremiumVaultConfig,
   )?.boringVault;
 
-  const vaultApyQuery = useQuery<VaultsResponse>({
-    queryKey: [MoneyAccountApiDataServiceQueryKeys.FETCH_VAULTS],
-    enabled,
-    refetchInterval: FIVE_MINUTES_MS,
-  });
+  const { data, isLoading, isError, isSuccess, error } =
+    useQuery<VaultsResponse>({
+      queryKey: [MoneyAccountApiDataServiceQueryKeys.FETCH_VAULTS],
+      enabled,
+      refetchInterval: FIVE_MINUTES_MS,
+    });
 
   useEffect(() => {
-    if (vaultApyQuery.isError) {
+    if (!enabled) {
+      return;
+    }
+    if (isError) {
       reportMoneyQueryErrorOnce(
         'fetchVaults',
         '[Money Account] Vault APY fetch failed',
-        vaultApyQuery.error,
+        error,
         { query: 'fetchVaults' },
       );
-    } else if (vaultApyQuery.data !== undefined) {
+    } else if (isSuccess) {
       clearReportedMoneyQueryError('fetchVaults');
     }
-  }, [vaultApyQuery.isError, vaultApyQuery.error, vaultApyQuery.data]);
+  }, [enabled, isError, isSuccess, error]);
 
-  const premiumRate = useMoneyPremiumVaultRate({
-    enabled: enabled && isEntitled,
-    vaultAddress: premiumVaultAddress,
-    refetchInterval: positionsRefetchInterval,
-  });
-
-  const vault = findVault(
-    vaultApyQuery.data?.vaults,
-    configuredVaultAddress,
-    'standard',
-  );
-  const serviceApy = parseCurrentApy(vault?.current_apy);
-
-  // Override always wins when set; otherwise use the live vault APY, then the
-  // configured fallback so projected earnings remain available on load.
-  const baseApyDecimal = vaultApyOverride ?? serviceApy ?? vaultApyFallback;
-  const baseApyPercent = toApyPercent(baseApyDecimal);
-
-  const apyDecimal = isEntitled ? premiumRate.apyDecimal : baseApyDecimal;
+  const baseVault = findVault(data?.vaults, baseVaultAddress, 'standard');
+  const baseApyDecimal =
+    vaultApyOverride ??
+    parseCurrentApy(baseVault?.current_apy) ??
+    vaultApyFallback;
+  const premiumVault = findVault(data?.vaults, premiumVaultAddress, 'premium');
+  const livePremiumApy = parseCurrentApy(premiumVault?.current_apy);
+  // A catalog premium rate that displays as 0% is unavailable, unlike an explicit override.
+  const usableLivePremiumApy =
+    (toApyPercent(livePremiumApy) ?? 0) > 0 ? livePremiumApy : undefined;
+  const premiumFallback =
+    (!enabled || isSuccess || isError) &&
+    (toApyPercent(premiumVaultApyFallback) ?? 0) > 0
+      ? premiumVaultApyFallback
+      : undefined;
+  const premiumApyDecimal =
+    premiumVaultApyOverride ?? usableLivePremiumApy ?? premiumFallback;
+  const apyDecimal = isEntitled ? premiumApyDecimal : baseApyDecimal;
   const apyPercent = toApyPercent(apyDecimal);
-  const apyPercentFormatted = formatApyPercent(apyPercent);
 
   return {
-    isApyLoading: isEntitled ? premiumRate.isLoading : vaultApyQuery.isLoading,
+    isApyLoading: isLoading && (!isEntitled || premiumApyDecimal === undefined),
     apyDecimal,
     apyPercent,
-    apyPercentFormatted,
+    apyPercentFormatted: formatApyPercent(apyPercent),
     baseApyDecimal,
-    baseApyPercent,
-    isBaseApyLoading: vaultApyQuery.isLoading,
+    premiumApyDecimal,
+    baseApyPercent: toApyPercent(baseApyDecimal),
+    isBaseApyLoading: isLoading,
   };
 }
