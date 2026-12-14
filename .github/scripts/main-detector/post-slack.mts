@@ -1,22 +1,41 @@
 import type { SlackPayload } from './slack.mts';
 
 const SLACK_API_URL = 'https://slack.com/api/chat.postMessage';
+const PRODUCTION_REPOSITORY = 'MetaMask/metamask-extension';
+const PRODUCTION_CHANNEL = '#metamask-performance';
+
+/**
+ * SLACK_CHANNEL (from a repository variable) wins. Only the real repository
+ * has a default, so a test run on a fork can never reach the production
+ * channel by accident.
+ *
+ * @returns The channel, or undefined when this run must not post.
+ */
+export function slackChannel(): string | undefined {
+  const configured = process.env.SLACK_CHANNEL?.trim();
+  if (configured) {
+    return configured;
+  }
+  return process.env.GITHUB_REPOSITORY === PRODUCTION_REPOSITORY
+    ? PRODUCTION_CHANNEL
+    : undefined;
+}
 
 /**
  * Scheduled and workflow_run runs have no one watching the log, so a missing
- * bot token or channel there must fail the run instead of silently becoming a
- * dry run.
+ * bot token there must fail the run instead of silently becoming a dry run.
+ * A run with no channel posts nothing, so it needs no token.
  */
 export function requireSlackInCi(): void {
   const event = process.env.GITHUB_EVENT_NAME;
   if (event !== 'workflow_run' && event !== 'schedule') {
     return;
   }
+  if (!slackChannel()) {
+    return;
+  }
   if (!process.env.SLACK_BOT_TOKEN) {
     throw new Error('SLACK_BOT_TOKEN is not set; pings would be lost');
-  }
-  if (!process.env.SLACK_CHANNEL?.trim()) {
-    throw new Error('SLACK_CHANNEL is not set; pings would be lost');
   }
 }
 
@@ -35,9 +54,12 @@ export async function postOrPrint(payload: SlackPayload): Promise<void> {
     console.log(JSON.stringify(payload, null, 2));
     return;
   }
-  const channel = process.env.SLACK_CHANNEL?.trim();
+  const channel = slackChannel();
   if (!channel) {
-    throw new Error('SLACK_CHANNEL is required to post');
+    console.log(
+      'No Slack channel for this repository (a fork sets the SLACK_MAIN_DETECTOR_CHANNEL variable); not posting.',
+    );
+    return;
   }
   const response = await fetch(SLACK_API_URL, {
     method: 'POST',

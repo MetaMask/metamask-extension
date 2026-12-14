@@ -23,8 +23,8 @@ import {
   handleSidepanelPostOnboarding,
 } from '../../page-objects/flows/onboarding.flow';
 import { Driver } from '../../webdriver/driver';
-import { METAMASK_STALELIST_URL } from '../phishing-controller/helpers';
 import {
+  phishingStalelist,
   priceV3Spot,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
@@ -55,8 +55,8 @@ async function mockApis(mockServer: Mockttp): Promise<MockedEndpoint[]> {
       statusCode: 200,
       json: {},
     }));
-  const stalelistMock = await mockServer
-    .forGet(METAMASK_STALELIST_URL)
+  const stalelistMock = await phishingStalelist
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
