@@ -369,6 +369,94 @@ describe('Ethereum Chain Utils', () => {
         ticker: 'ETH',
       });
     });
+
+    const bidiChainNameCases: [string, string][] = [
+      ['RLO', '\u202EtenniaM muerehtE'],
+      ['LRO', '\u202DEthereum Mainnet'],
+      ['RLI/PDI', '\u2067Ethereum Mainnet\u2069'],
+      ['LRE/PDF', '\u202AEthereum Mainnet\u202C'],
+      ['FSI/PDI', '\u2068Ethereum Mainnet\u2069'],
+    ];
+
+    for (const [label, spoofedChainName] of bidiChainNameCases) {
+      it(`rejects chainName containing ${label} BiDi control characters`, () => {
+        expect(() => {
+          EthChainUtils.validateAddEthereumChainParams({
+            chainId: '0x1869f',
+            chainName: spoofedChainName,
+            rpcUrls: ['https://attacker.example/'],
+            nativeCurrency: {
+              name: 'Ether',
+              symbol: 'ETH',
+              decimals: 18,
+            },
+          });
+        }).toThrow(
+          rpcErrors.invalidParams({
+            message: `Invalid 'chainName': must not contain bidirectional control characters.`,
+          }),
+        );
+      });
+    }
+
+    it('rejects nativeCurrency.name containing BiDi control characters', () => {
+      expect(() => {
+        EthChainUtils.validateAddEthereumChainParams({
+          chainId: '0x1869f',
+          chainName: 'Custom Chain',
+          rpcUrls: ['https://attacker.example/'],
+          nativeCurrency: {
+            name: '\u202ErehtE',
+            symbol: 'ETH',
+            decimals: 18,
+          },
+        });
+      }).toThrow(
+        rpcErrors.invalidParams({
+          message: `Invalid 'nativeCurrency.name': must not contain bidirectional control characters.`,
+        }),
+      );
+    });
+
+    it('rejects nativeCurrency.symbol containing BiDi control characters', () => {
+      expect(() => {
+        EthChainUtils.validateAddEthereumChainParams({
+          chainId: '0x1869f',
+          chainName: 'Custom Chain',
+          rpcUrls: ['https://attacker.example/'],
+          nativeCurrency: {
+            name: 'Ether',
+            symbol: '\u202EHTE',
+            decimals: 18,
+          },
+        });
+      }).toThrow(
+        rpcErrors.invalidParams({
+          message: `Invalid 'nativeCurrency.symbol': must not contain bidirectional control characters.`,
+        }),
+      );
+    });
+
+    it('allows legitimate non-BiDi chainName values without alteration', () => {
+      expect(
+        EthChainUtils.validateAddEthereumChainParams({
+          chainId: '0x1869f',
+          chainName: 'Optimism Mainnet (L2)',
+          rpcUrls: ['https://mainnet.optimism.io'],
+          nativeCurrency: {
+            name: 'Ether',
+            symbol: 'ETH',
+            decimals: 18,
+          },
+        }),
+      ).toStrictEqual({
+        chainId: '0x1869f',
+        chainName: 'Optimism Mainnet (L2)',
+        firstValidBlockExplorerUrl: null,
+        firstValidRPCUrl: 'https://mainnet.optimism.io',
+        ticker: 'ETH',
+      });
+    });
   });
 
   describe('validateSwitchEthereumChainParams', () => {
