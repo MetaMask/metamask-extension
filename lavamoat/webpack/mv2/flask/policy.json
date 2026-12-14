@@ -295,13 +295,6 @@
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
-    "@metamask/multichain-account-service>@ethereumjs/util": {
-      "packages": {
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
-        "@metamask/multichain-account-service>@ethereumjs/util>@noble/curves": true,
-        "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": true
-      }
-    },
     "@metamask/transaction-controller>@ethereumjs/util": {
       "globals": {
         "TextDecoder": true
@@ -2386,7 +2379,7 @@
         ]
       },
       "packages": {
-        "@metamask/multichain-account-service>@ethereumjs/util": true,
+        "@metamask/eth-hd-keyring>@ethereumjs/util": true,
         "@metamask/account-api": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/eth-snap-keyring": true,
@@ -2904,8 +2897,7 @@
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
         "@tanstack/react-query>@tanstack/query-core": true,
-        "@tanstack/react-query": true,
-        "@metamask/react-data-query>uuid": true
+        "@tanstack/react-query": true
       }
     },
     "@metamask/remote-feature-flag-controller": {
@@ -3687,11 +3679,6 @@
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
-    "@metamask/multichain-account-service>@ethereumjs/util>@noble/curves": {
-      "packages": {
-        "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": true
-      }
-    },
     "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
         "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
@@ -3793,12 +3780,6 @@
       }
     },
     "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
@@ -7507,8 +7488,7 @@
     },
     "@metamask/base-data-service>uuid": {
       "globals": {
-        "crypto.getRandomValues": true,
-        "crypto.randomUUID": true
+        "crypto": true
       }
     },
     "@metamask/bridge-controller>uuid": {
@@ -7599,12 +7579,6 @@
       }
     },
     "@metamask/profile-metrics-controller>uuid": {
-      "globals": {
-        "crypto.getRandomValues": true,
-        "crypto.randomUUID": true
-      }
-    },
-    "@metamask/react-data-query>uuid": {
       "globals": {
         "crypto.getRandomValues": true,
         "crypto.randomUUID": true
