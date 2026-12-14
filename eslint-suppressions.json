@@ -3391,11 +3391,6 @@
       "count": 2
     }
   },
-  "ui/pages/confirmations/external/add-ethereum-chain/add-ethereum-chain.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 3
-    }
-  },
   "ui/pages/confirmations/hooks/alerts/transactions/useContractCode.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
