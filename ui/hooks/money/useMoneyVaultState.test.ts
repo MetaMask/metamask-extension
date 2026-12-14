@@ -7,6 +7,10 @@ import {
   MoneyVaultKind,
   MoneyVaultStatus,
 } from '../../helpers/money/money-vault-state';
+import {
+  clearReportedMoneyQueryError,
+  reportMoneyQueryErrorOnce,
+} from '../../helpers/money/report-money-error';
 import { submitRequestToBackground } from '../../store/background-connection';
 import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
@@ -162,6 +166,7 @@ describe('useMoneyVaultState', () => {
   });
 
   it('keeps cached positions on transient refetch error and reports error when positions are unavailable', () => {
+    const error = new Error('network');
     setupSelectors(true);
     mockUseQuery.mockReturnValue({
       data: {
@@ -176,24 +181,88 @@ describe('useMoneyVaultState', () => {
       },
       isLoading: false,
       isError: true,
-      error: new Error('network'),
+      error,
       refetch,
     } as unknown as ReturnType<typeof useQuery>);
 
     const { result, rerender } = renderHook(() => useMoneyVaultState());
     expect(result.current.status).toBe(MoneyVaultStatus.Upgrading);
     expect(result.current.isPositionsError).toBe(false);
+    expect(jest.mocked(reportMoneyQueryErrorOnce)).toHaveBeenCalledWith(
+      'fetchVaultStatePositions',
+      '[Money Account] Vault positions fetch failed',
+      error,
+      { query: 'fetchPositions' },
+    );
+    expect(jest.mocked(clearReportedMoneyQueryError)).not.toHaveBeenCalled();
 
     mockUseQuery.mockReturnValue({
       data: undefined,
       isLoading: false,
       isError: true,
-      error: new Error('network'),
+      error,
       refetch,
     } as unknown as ReturnType<typeof useQuery>);
 
     rerender();
     expect(result.current.status).toBe(MoneyVaultStatus.Premium);
     expect(result.current.isPositionsError).toBe(true);
+  });
+
+  it('hides fallback APY while positions are loading on cold load', () => {
+    setupSelectors(false);
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+      refetch,
+    } as unknown as ReturnType<typeof useQuery>);
+
+    const { result } = renderHook(() => useMoneyVaultState());
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.apyDecimal).toBeUndefined();
+    expect(result.current.apyPercentFormatted).toBeUndefined();
+  });
+
+  it('returns Base without fetching premium rate when non-entitled and funds appear in both vaults', () => {
+    setupSelectors(false);
+    mockUseQuery.mockReturnValue({
+      data: {
+        positions: [
+          {
+            vault_key: 'standard',
+            vault_address: BASE_VAULT,
+            current_value_usd: '25',
+            current_apy: '0.04',
+          },
+          {
+            vault_key: 'premium',
+            vault_address: PREMIUM_VAULT,
+            current_value_usd: '75',
+            current_apy: '0.09',
+          },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch,
+    } as unknown as ReturnType<typeof useQuery>);
+
+    const { result } = renderHook(() => useMoneyVaultState());
+
+    expect(mockUseMoneyPremiumVaultRate).toHaveBeenCalledWith({
+      enabled: false,
+      vaultAddress: PREMIUM_VAULT,
+      refetchInterval: false,
+    });
+    expect(mockUseQuery).toHaveBeenLastCalledWith(
+      expect.objectContaining({ refetchInterval: 300_000 }),
+    );
+    expect(result.current.status).toBe(MoneyVaultStatus.Base);
+    expect(result.current.apyPercentFormatted).toBe('4%');
+    expect(result.current.isLoading).toBe(false);
   });
 });

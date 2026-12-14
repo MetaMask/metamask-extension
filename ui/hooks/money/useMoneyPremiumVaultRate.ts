@@ -2,19 +2,16 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@metamask/react-data-query';
 import type { PositionResponse } from '@metamask/money-account-api-data-service';
-import { PRODUCT_TYPES } from '@metamask/subscription-controller';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import {
   findVault,
   parseCurrentApy,
-  readVaultAddress,
 } from '../../helpers/money/money-vault-state';
 import {
   clearReportedMoneyQueryError,
   reportMoneyQueryErrorOnce,
 } from '../../helpers/money/report-money-error';
 import { selectMoneyVaultApyRemoteConfig } from '../../selectors/money/money-account-feature-flags';
-import { getSubscriptionByProduct } from '../../selectors/subscription';
 import { useMoneyAccountAvailability } from './use-money-account-availability';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
@@ -34,21 +31,17 @@ export type UseMoneyPremiumVaultRateResult = {
  * Resolves the live premium vault APY from `FETCH_POSITIONS` with remote
  * override and post-load fallback controls.
  *
- * @param options - Query and fallback vault controls.
+ * @param options - Query and vault controls.
  * @param options.enabled - Whether to fetch positions.
- * @param options.vaultAddress - Fallback premium boringVault address.
+ * @param options.vaultAddress - Configured premium boringVault address.
  * @param options.refetchInterval - Polling interval, or `false` when the caller polls.
  * @returns The resolved premium APY decimal and loading flag.
  */
 export function useMoneyPremiumVaultRate({
   enabled = true,
-  vaultAddress: fallbackVaultAddress,
+  vaultAddress,
   refetchInterval = FIVE_MINUTES_MS,
 }: UseMoneyPremiumVaultRateOptions = {}): UseMoneyPremiumVaultRateResult {
-  const plusSubscription = useSelector(
-    (state: Parameters<typeof getSubscriptionByProduct>[0]) =>
-      getSubscriptionByProduct(state, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
-  );
   const { premiumVaultApyFallback, premiumVaultApyOverride } = useSelector(
     selectMoneyVaultApyRemoteConfig,
   );
@@ -61,9 +54,6 @@ export function useMoneyPremiumVaultRate({
   const normalizedAddress = availability.isAvailable
     ? availability.address.toLowerCase()
     : undefined;
-
-  const vaultAddress =
-    readVaultAddress(plusSubscription?.paymentMethod) ?? fallbackVaultAddress;
 
   const shouldFetch = Boolean(enabled && normalizedAddress);
 

@@ -2,7 +2,6 @@
 import { renderHook } from '@testing-library/react';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@metamask/react-data-query';
-import { PAYMENT_TYPES } from '@metamask/subscription-controller';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import { useMoneyAccountAvailability } from './use-money-account-availability';
 import { useMoneyPremiumVaultRate } from './useMoneyPremiumVaultRate';
@@ -31,7 +30,6 @@ const ACCOUNT_ADDRESS = '0xAbCdEf0123456789012345678901234567890123';
 const PREMIUM_VAULT = '0x1111111111111111111111111111111111111111';
 
 function setupSelectors({
-  subscription,
   remoteConfig = {
     vaultApyFallback: undefined,
     vaultApyOverride: undefined,
@@ -39,15 +37,9 @@ function setupSelectors({
     premiumVaultApyOverride: undefined,
   },
 }: {
-  subscription?: Record<string, unknown>;
   remoteConfig?: Record<string, number | undefined>;
 } = {}) {
-  let call = 0;
-  mockUseSelector.mockImplementation(() => {
-    const idx = call % 2;
-    call += 1;
-    return idx === 0 ? subscription : remoteConfig;
-  });
+  mockUseSelector.mockReturnValue(remoteConfig);
 }
 
 describe('useMoneyPremiumVaultRate', () => {
@@ -87,16 +79,8 @@ describe('useMoneyPremiumVaultRate', () => {
     });
   });
 
-  it('resolves live premium APY using paymentMethod tokenAddress before fallback vaultAddress', () => {
-    const paymentVault = '0x2222222222222222222222222222222222222222';
-    setupSelectors({
-      subscription: {
-        paymentMethod: {
-          type: PAYMENT_TYPES.byCrypto,
-          crypto: { tokenAddress: paymentVault },
-        },
-      },
-    });
+  it('resolves live premium APY from the configured vaultAddress', () => {
+    const standardVault = '0x2222222222222222222222222222222222222222';
     mockUseQuery.mockReturnValue({
       data: {
         positions: [
@@ -107,8 +91,8 @@ describe('useMoneyPremiumVaultRate', () => {
           },
           {
             vault_key: 'standard',
-            vault_address: paymentVault,
-            current_apy: '0.11',
+            vault_address: standardVault,
+            current_apy: '0.04',
           },
         ],
       },
@@ -131,7 +115,7 @@ describe('useMoneyPremiumVaultRate', () => {
       }),
     );
     expect(result.current).toStrictEqual({
-      apyDecimal: 0.11,
+      apyDecimal: 0.07,
       isLoading: false,
     });
   });

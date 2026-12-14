@@ -1,6 +1,5 @@
 import BigNumber from 'bignumber.js';
 import type { VaultPosition } from '@metamask/money-account-api-data-service';
-import type { SubscriptionPaymentMethod } from '@metamask/subscription-controller';
 import { isEqualCaseInsensitive } from '../../../shared/lib/string-utils';
 
 /** Percentage points per unit of a decimal rate. */
@@ -150,53 +149,54 @@ export function findVault<TVault extends VaultLike>(
   return vaults.find((vault) => vault.vault_key === vaultKey);
 }
 
-/**
- * Extracts the vault share token address from a crypto subscription payment method.
- *
- * @param paymentMethod - Subscription payment method.
- * @returns Token address, or `undefined` for non-crypto or missing address.
- */
-export function readVaultAddress(
-  paymentMethod: SubscriptionPaymentMethod | undefined,
-): string | undefined {
-  if (paymentMethod?.type !== 'crypto') {
-    return undefined;
-  }
-  const address = (
-    paymentMethod.crypto as { tokenAddress?: unknown } | undefined
-  )?.tokenAddress;
-  return typeof address === 'string' && address.length > 0
-    ? address
-    : undefined;
-}
-
-function parsePositiveUsd(value: string | undefined): number {
+function hasPositiveUsd(value: string | undefined): boolean {
   if (typeof value !== 'string' || value.trim().length === 0) {
-    return 0;
+    return false;
   }
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  return Number.isFinite(parsed) && parsed > 0;
 }
 
-function weightedApy(
-  baseUsd: number,
-  baseApyDecimal: number | undefined,
-  premiumUsd: number,
-  premiumApyDecimal: number | undefined,
-): number | undefined {
-  if (baseApyDecimal === undefined || premiumApyDecimal === undefined) {
-    return undefined;
+/**
+ * Checks whether positions hold positive USD in the base or premium vault.
+ *
+ * @param input - Positions payload and configured vault addresses.
+ * @param input.positions - Current Money vault positions from `FETCH_POSITIONS`.
+ * @param input.baseVaultAddress - Configured standard boringVault address.
+ * @param input.premiumVaultAddress - Configured premium boringVault address.
+ * @returns Flags indicating presence in each vault.
+ */
+export function getVaultPresence({
+  positions,
+  baseVaultAddress,
+  premiumVaultAddress,
+}: Pick<
+  GetMoneyVaultStateInput,
+  'positions' | 'baseVaultAddress' | 'premiumVaultAddress'
+>): { inBase: boolean; inPremium: boolean } {
+  let inBase = false;
+  let inPremium = false;
+
+  for (const position of positions ?? []) {
+    if (!hasPositiveUsd(position.current_value_usd)) {
+      continue;
+    }
+    if (matchesVault(position, premiumVaultAddress, 'premium')) {
+      inPremium = true;
+    } else if (matchesVault(position, baseVaultAddress, 'standard')) {
+      inBase = true;
+    }
   }
-  const totalUsd = baseUsd + premiumUsd;
-  if (totalUsd <= 0) {
-    return undefined;
-  }
-  return (baseUsd * baseApyDecimal + premiumUsd * premiumApyDecimal) / totalUsd;
+
+  return { inBase, inPremium };
 }
 
 /**
  * Reconciles subscriber entitlement with live vault positions to derive the
  * authoritative vault status and effective APY.
+ *
+ * CHOMP migrates funds atomically between vaults, so funds in the target vault
+ * mean migration is done even if a stale source-vault row remains in positions.
  *
  * @param input - Entitlement, positions, vault addresses, and base/premium APYs.
  * @param input.isEntitled - Whether the user has the `premiumApy` entitlement.
@@ -233,32 +233,18 @@ export function getMoneyVaultState({
         };
   }
 
-  let baseUsd = 0;
-  let premiumUsd = 0;
-
-  for (const position of positions) {
-    const usd = parsePositiveUsd(position.current_value_usd);
-    if (usd <= 0) {
-      continue;
-    }
-    if (matchesVault(position, premiumVaultAddress, 'premium')) {
-      premiumUsd += usd;
-    } else if (matchesVault(position, baseVaultAddress, 'standard')) {
-      baseUsd += usd;
-    }
-  }
-
-  const inBase = baseUsd > 0;
-  const inPremium = premiumUsd > 0;
+  const { inBase, inPremium } = getVaultPresence({
+    positions,
+    baseVaultAddress,
+    premiumVaultAddress,
+  });
 
   if (isEntitled) {
-    if (inBase) {
+    if (inBase && !inPremium) {
       return {
         currentVault: MoneyVaultKind.Base,
         status: MoneyVaultStatus.Upgrading,
-        effectiveApyDecimal: inPremium
-          ? weightedApy(baseUsd, baseApyDecimal, premiumUsd, premiumApyDecimal)
-          : baseApyDecimal,
+        effectiveApyDecimal: baseApyDecimal,
         usesBaseApy: true,
       };
     }
@@ -271,14 +257,12 @@ export function getMoneyVaultState({
     };
   }
 
-  if (inPremium) {
+  if (inPremium && !inBase) {
     return {
       currentVault: MoneyVaultKind.Premium,
       status: MoneyVaultStatus.Downgrading,
-      effectiveApyDecimal: inBase
-        ? weightedApy(baseUsd, baseApyDecimal, premiumUsd, premiumApyDecimal)
-        : premiumApyDecimal,
-      usesBaseApy: inBase,
+      effectiveApyDecimal: premiumApyDecimal,
+      usesBaseApy: false,
     };
   }
 

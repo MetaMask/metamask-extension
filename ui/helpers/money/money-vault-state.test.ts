@@ -1,17 +1,12 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import type { VaultPosition } from '@metamask/money-account-api-data-service';
 import {
-  PAYMENT_TYPES,
-  type SubscriptionPaymentMethod,
-} from '@metamask/subscription-controller';
-import {
   findVault,
   formatApyPercent,
   getMoneyVaultState,
   MoneyVaultKind,
   MoneyVaultStatus,
   parseCurrentApy,
-  readVaultAddress,
   toApyPercent,
 } from './money-vault-state';
 
@@ -78,25 +73,6 @@ describe('money-vault-state helpers', () => {
         current_value_usd: '10',
       });
       expect(findVault([premium], undefined, 'premium')).toBe(premium);
-    });
-  });
-
-  describe('readVaultAddress', () => {
-    it('returns tokenAddress for crypto payment methods', () => {
-      const method = {
-        type: PAYMENT_TYPES.byCrypto,
-        crypto: { tokenAddress: PREMIUM_VAULT_ADDRESS },
-      } as unknown as SubscriptionPaymentMethod;
-      expect(readVaultAddress(method)).toBe(PREMIUM_VAULT_ADDRESS);
-    });
-
-    it('returns undefined for card or missing payment methods', () => {
-      expect(readVaultAddress(undefined)).toBeUndefined();
-      expect(
-        readVaultAddress({
-          type: PAYMENT_TYPES.byCard,
-        } as unknown as SubscriptionPaymentMethod),
-      ).toBeUndefined();
     });
   });
 
@@ -207,44 +183,40 @@ describe('money-vault-state helpers', () => {
       });
     });
 
-    it('computes USD-weighted APY when funds are split across both vaults', () => {
-      const upgrading = getMoneyVaultState({
-        ...baseInput,
-        isEntitled: true,
-        positions: [
-          makePosition({ vault_key: 'standard', current_value_usd: '25' }),
-          makePosition({ vault_key: 'premium', current_value_usd: '75' }),
-        ],
+    it('returns the target vault and its APY when funds appear in both vaults', () => {
+      expect(
+        getMoneyVaultState({
+          ...baseInput,
+          baseApyDecimal: undefined,
+          isEntitled: true,
+          positions: [
+            makePosition({ vault_key: 'standard', current_value_usd: '8.00' }),
+            makePosition({ vault_key: 'premium', current_value_usd: '6.99' }),
+          ],
+        }),
+      ).toStrictEqual({
+        currentVault: MoneyVaultKind.Premium,
+        status: MoneyVaultStatus.Premium,
+        effectiveApyDecimal: 0.09,
+        usesBaseApy: false,
       });
-      expect(upgrading.status).toBe(MoneyVaultStatus.Upgrading);
-      expect(upgrading.usesBaseApy).toBe(true);
-      expect(upgrading.effectiveApyDecimal).toBeCloseTo(0.0775, 6);
 
-      const downgrading = getMoneyVaultState({
-        ...baseInput,
-        isEntitled: false,
-        positions: [
-          makePosition({ vault_key: 'standard', current_value_usd: '50' }),
-          makePosition({ vault_key: 'premium', current_value_usd: '50' }),
-        ],
+      expect(
+        getMoneyVaultState({
+          ...baseInput,
+          premiumApyDecimal: undefined,
+          isEntitled: false,
+          positions: [
+            makePosition({ vault_key: 'standard', current_value_usd: '50' }),
+            makePosition({ vault_key: 'premium', current_value_usd: '50' }),
+          ],
+        }),
+      ).toStrictEqual({
+        currentVault: MoneyVaultKind.Base,
+        status: MoneyVaultStatus.Base,
+        effectiveApyDecimal: 0.04,
+        usesBaseApy: true,
       });
-      expect(downgrading.status).toBe(MoneyVaultStatus.Downgrading);
-      expect(downgrading.usesBaseApy).toBe(true);
-      expect(downgrading.effectiveApyDecimal).toBeCloseTo(0.065, 6);
-    });
-
-    it('returns undefined effective APY for split funds if either leg APY is missing', () => {
-      const result = getMoneyVaultState({
-        ...baseInput,
-        premiumApyDecimal: undefined,
-        isEntitled: true,
-        positions: [
-          makePosition({ vault_key: 'standard', current_value_usd: '25' }),
-          makePosition({ vault_key: 'premium', current_value_usd: '75' }),
-        ],
-      });
-      expect(result.status).toBe(MoneyVaultStatus.Upgrading);
-      expect(result.effectiveApyDecimal).toBeUndefined();
     });
   });
 });

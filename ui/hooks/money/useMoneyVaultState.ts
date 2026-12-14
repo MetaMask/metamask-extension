@@ -6,7 +6,7 @@ import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/q
 import {
   formatApyPercent,
   getMoneyVaultState,
-  matchesVault,
+  getVaultPresence,
   MoneyVaultKind,
   MoneyVaultStatus,
   toApyPercent,
@@ -117,19 +117,15 @@ export function useMoneyVaultState({
   });
 
   const positions = positionsQuery.data?.positions;
-  const hasPremiumPosition = Boolean(
-    positions?.some((position) => {
-      const usd = Number(position.current_value_usd);
-      return (
-        Number.isFinite(usd) &&
-        usd > 0 &&
-        matchesVault(position, premiumVaultAddress, 'premium')
-      );
-    }),
-  );
+  const { inBase, inPremium } = getVaultPresence({
+    positions,
+    baseVaultAddress,
+    premiumVaultAddress,
+  });
+  const needsPremiumRate = isEntitled || (inPremium && !inBase);
 
   const premiumRate = useMoneyPremiumVaultRate({
-    enabled: enabled && (isEntitled || hasPremiumPosition),
+    enabled: enabled && needsPremiumRate,
     vaultAddress: premiumVaultAddress,
     refetchInterval: false,
   });
@@ -186,21 +182,28 @@ export function useMoneyVaultState({
     }
   }, [positionsQuery.isError, positionsQuery.error, positionsQuery.data]);
 
-  const apyPercent = toApyPercent(vaultState.effectiveApyDecimal);
+  const isWaitingForPositions =
+    positions === undefined &&
+    ((enabled && isAvailabilityLoading) ||
+      (shouldFetch && positionsQuery.isLoading));
+  const apyDecimal = isWaitingForPositions
+    ? undefined
+    : vaultState.effectiveApyDecimal;
+  const apyPercent = toApyPercent(apyDecimal);
   const apyPercentFormatted = formatApyPercent(apyPercent);
 
   const isLoading =
     (enabled && isAvailabilityLoading) ||
     (shouldFetch && positionsQuery.isLoading) ||
     (vaultState.usesBaseApy && isBaseApyLoading) ||
-    ((isEntitled || hasPremiumPosition) &&
+    (needsPremiumRate &&
       premiumRate.isLoading &&
       premiumRate.apyDecimal === undefined);
 
   return {
     currentVault: vaultState.currentVault,
     status: vaultState.status,
-    apyDecimal: vaultState.effectiveApyDecimal,
+    apyDecimal,
     apyPercent,
     apyPercentFormatted,
     isLoading,
