@@ -37,7 +37,9 @@ export function resolveCurrencyRateEntry(
     value: number | null | undefined,
   ): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0;
-  const hasValidRates = (entry: CurrencyRateEntryLike | undefined): boolean =>
+  const hasValidRates = (
+    entry: CurrencyRateEntryLike | undefined,
+  ): entry is { conversionRate: number; usdConversionRate: number } =>
     isPositiveFiniteRate(entry?.conversionRate) &&
     isPositiveFiniteRate(entry?.usdConversionRate);
 
@@ -45,12 +47,7 @@ export function resolveCurrencyRateEntry(
     ? preferredEntry
     : Object.values(currencyRates).find(hasValidRates);
 
-  if (
-    rateEntry?.conversionRate === null ||
-    rateEntry?.conversionRate === undefined ||
-    rateEntry.usdConversionRate === null ||
-    rateEntry.usdConversionRate === undefined
-  ) {
+  if (!rateEntry) {
     return undefined;
   }
 
