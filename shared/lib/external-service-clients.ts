@@ -320,6 +320,19 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetch',
     'Fetches the NFT tokenURI, a host chosen by the NFT contract, when the NFT grid, details, full image or send heading render; none of those callers reads useExternalServices.',
   ),
+  'app/scripts/services/data-deletion-service.ts': notYetMigrated(
+    'getFetchWithTimeout',
+    'The Delete MetaMetrics data button in Privacy settings asks the Segment regulation API to delete data already collected, then checks the status of that request; the setting is not checked.',
+  ),
+  'app/scripts/lib/ens-ipfs/setup.ts': notYetMigrated(
+    'getFetchWithTimeout',
+    'Navigating to an ENS address resolves through the user RPC, and the one fetch is a HEAD request to the IPFS gateway chosen in settings; the setting is not checked.',
+  ),
+  'ui/store/actions.ts': notYetMigrated(
+    'fetch',
+    'Transaction Shield claim submission, started by the user; the setting is not checked.',
+  ),
+
   // Exempt: may run while Basic Functionality is off.
   'shared/lib/fetch-with-cache.ts': exempt(
     'fetchWithCache',
@@ -364,18 +377,6 @@ export const EXTERNAL_SERVICE_CLIENTS = {
   'ui/helpers/utils/display-critical-error.ts': notYetMigrated(
     'fetch',
     'The crash report sent from the critical-error page. With Basic Functionality off it goes only with consent from the user.',
-  ),
-  'ui/store/actions.ts': exempt(
-    'fetch',
-    'Transaction Shield claim submission; the user starts each request.',
-  ),
-  'app/scripts/services/data-deletion-service.ts': exempt(
-    'getFetchWithTimeout',
-    'The user starts each request with the Delete MetaMetrics data button in Privacy settings; it asks the Segment regulation API to delete data already collected, then checks the status of that request.',
-  ),
-  'app/scripts/lib/ens-ipfs/setup.ts': exempt(
-    'getFetchWithTimeout',
-    'The user starts each request by navigating to an ENS address; ENS resolves through the user RPC, and the one fetch is a HEAD request to the IPFS gateway the user chose in settings.',
   ),
   'app/scripts/services/oauth/oauth-service.ts': exempt(
     'fetch',
