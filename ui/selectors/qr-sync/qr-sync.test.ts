@@ -1,11 +1,23 @@
-import { getDefaultQrSyncControllerState } from '../../../app/scripts/controllers/qr-sync/metadata';
 import { selectQrSyncIsOnboardingCompleted } from './qr-sync';
+
+const DefaultQrSyncState = {
+  qrSyncPhase: QR_SYNC_PHASES.IDLE,
+  qrSyncConnectionStatus: QrSyncConnectionStatus.DISCONNECTED,
+  qrSyncSessionId: null,
+  qrSyncCreatedAt: null,
+  qrSyncExpiresAt: null,
+  qrSyncUpdatedAt: null,
+  qrSyncQrPayload: null,
+  syncOffer: null,
+  qrSyncSelectedAccountGroupIds: [],
+  qrSyncError: null,
+};
 
 describe('qr-sync selectors', () => {
   describe('selectQrSyncIsOnboardingCompleted', () => {
     it('returns false when syncOffer is null', () => {
       const state = {
-        metamask: getDefaultQrSyncControllerState(),
+        metamask: DefaultQrSyncState,
       };
 
       expect(selectQrSyncIsOnboardingCompleted(state)).toBe(false);
@@ -14,7 +26,7 @@ describe('qr-sync selectors', () => {
     it('returns true when syncOffer.isOnboardingCompleted is true', () => {
       const state = {
         metamask: {
-          ...getDefaultQrSyncControllerState(),
+          ...DefaultQrSyncState,
           syncOffer: {
             sessionId: 'session-1',
             isOnboardingCompleted: true,
@@ -28,7 +40,7 @@ describe('qr-sync selectors', () => {
     it('returns false when syncOffer.isOnboardingCompleted is false', () => {
       const state = {
         metamask: {
-          ...getDefaultQrSyncControllerState(),
+          ...DefaultQrSyncState,
           syncOffer: {
             sessionId: 'session-1',
             isOnboardingCompleted: false,
