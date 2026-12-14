@@ -9400,9 +9400,17 @@
     "message": "$1 wallets · $2 accounts selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"
   },
+  "qrSyncSelectionSummaryAccountsOnly": {
+    "message": "$1 accounts selected",
+    "description": "$1 is the selected account count. Shown when only imported private-key accounts are selected and no wallet is counted"
+  },
   "qrSyncSelectionSummaryOneAccount": {
     "message": "$1 wallets · $2 account selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"
+  },
+  "qrSyncSelectionSummaryOneAccountOnly": {
+    "message": "$1 account selected",
+    "description": "$1 is the selected account count. Shown when only one imported private-key account is selected and no wallet is counted"
   },
   "qrSyncSelectionSummaryOneWallet": {
     "message": "$1 wallet · $2 accounts selected",

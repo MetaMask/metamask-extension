@@ -119,6 +119,41 @@ export function isHdWallet(wallet: AccountWalletObject): boolean {
 }
 
 /**
+ * Picks the selection summary message key and its values.
+ * The wallet count is left out when no HD/SRP wallet is selected.
+ *
+ * @param selectedWalletCount - Number of selected HD/SRP wallets.
+ * @param selectedAccountGroupCount - Number of selected account groups.
+ */
+export function getSelectionSummary(
+  selectedWalletCount: number,
+  selectedAccountGroupCount: number,
+): { key: string; values: number[] } {
+  if (selectedWalletCount === 0) {
+    return {
+      key:
+        selectedAccountGroupCount === 1
+          ? 'qrSyncSelectionSummaryOneAccountOnly'
+          : 'qrSyncSelectionSummaryAccountsOnly',
+      values: [selectedAccountGroupCount],
+    };
+  }
+
+  const values = [selectedWalletCount, selectedAccountGroupCount];
+
+  if (selectedWalletCount === 1 && selectedAccountGroupCount === 1) {
+    return { key: 'qrSyncSelectionSummaryOneWalletOneAccount', values };
+  }
+  if (selectedWalletCount === 1) {
+    return { key: 'qrSyncSelectionSummaryOneWallet', values };
+  }
+  if (selectedAccountGroupCount === 1) {
+    return { key: 'qrSyncSelectionSummaryOneAccount', values };
+  }
+  return { key: 'qrSyncSelectionSummary', values };
+}
+
+/**
  * Whether the selected account groups include at least one HD/SRP wallet.
  *
  * @param wallets - Syncable wallets shown in the wallet picker.

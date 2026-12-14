@@ -17,6 +17,7 @@ import { ScrollContainer } from '../../../../contexts/scroll-container';
 import type { AddDeviceSyncRequest } from '../types';
 import {
   filterSyncableWallets,
+  getSelectionSummary,
   getSyncSummaryCounts,
   hasSelectedHdWallet,
   isHdWallet,
@@ -68,14 +69,10 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
     ).length;
   }, [selectedAccountGroups, sortedWallets]);
 
-  let selectionSummaryKey = 'qrSyncSelectionSummary';
-  if (selectedWalletCount === 1 && selectedAccountGroups.length === 1) {
-    selectionSummaryKey = 'qrSyncSelectionSummaryOneWalletOneAccount';
-  } else if (selectedWalletCount === 1) {
-    selectionSummaryKey = 'qrSyncSelectionSummaryOneWallet';
-  } else if (selectedAccountGroups.length === 1) {
-    selectionSummaryKey = 'qrSyncSelectionSummaryOneAccount';
-  }
+  const selectionSummary = getSelectionSummary(
+    selectedWalletCount,
+    selectedAccountGroups.length,
+  );
 
   const isHdWalletSelected = useMemo(
     () => hasSelectedHdWallet(sortedWallets, selectedAccountGroups),
@@ -144,10 +141,7 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
           className="text-center"
           data-testid="qr-sync-selection-summary"
         >
-          {t(selectionSummaryKey, [
-            selectedWalletCount,
-            selectedAccountGroups.length,
-          ])}
+          {t(selectionSummary.key, selectionSummary.values)}
         </Text>
         <Box aria-live="polite" role="status">
           {isMissingRequiredHdWallet ? (

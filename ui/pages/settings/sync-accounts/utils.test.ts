@@ -4,6 +4,7 @@ import { KeyringTypes } from '@metamask/keyring-controller';
 import type { AccountTreeWallets } from '../../../selectors/multichain-accounts/account-tree.types';
 import {
   filterSyncableWallets,
+  getSelectionSummary,
   getSyncSummaryCounts,
   hasSelectedHdWallet,
   isHdWallet,
@@ -222,6 +223,50 @@ describe('add-device-tab utils', () => {
     it('returns false for hardware and snap wallets', () => {
       expect(isHdWallet(mockWallets[ledgerWalletId])).toBe(false);
       expect(isHdWallet(mockWallets[snapWalletId])).toBe(false);
+    });
+  });
+
+  describe('getSelectionSummary', () => {
+    it('uses the accounts-only key when no wallet is selected', () => {
+      expect(getSelectionSummary(0, 2)).toStrictEqual({
+        key: 'qrSyncSelectionSummaryAccountsOnly',
+        values: [2],
+      });
+    });
+
+    it('uses the one-account-only key when one account is selected and no wallet is', () => {
+      expect(getSelectionSummary(0, 1)).toStrictEqual({
+        key: 'qrSyncSelectionSummaryOneAccountOnly',
+        values: [1],
+      });
+    });
+
+    it('uses the one-wallet-one-account key when both counts are one', () => {
+      expect(getSelectionSummary(1, 1)).toStrictEqual({
+        key: 'qrSyncSelectionSummaryOneWalletOneAccount',
+        values: [1, 1],
+      });
+    });
+
+    it('uses the one-wallet key when one wallet and several accounts are selected', () => {
+      expect(getSelectionSummary(1, 3)).toStrictEqual({
+        key: 'qrSyncSelectionSummaryOneWallet',
+        values: [1, 3],
+      });
+    });
+
+    it('uses the one-account key when several wallets and one account are selected', () => {
+      expect(getSelectionSummary(2, 1)).toStrictEqual({
+        key: 'qrSyncSelectionSummaryOneAccount',
+        values: [2, 1],
+      });
+    });
+
+    it('uses the default key when several wallets and accounts are selected', () => {
+      expect(getSelectionSummary(2, 3)).toStrictEqual({
+        key: 'qrSyncSelectionSummary',
+        values: [2, 3],
+      });
     });
   });
 

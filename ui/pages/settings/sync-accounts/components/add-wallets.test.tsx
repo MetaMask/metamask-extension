@@ -121,7 +121,7 @@ describe('AddWallets', () => {
 
     expect(screen.getByTestId('qr-sync-sync-button')).toBeDisabled();
     expect(screen.getByTestId('qr-sync-selection-summary')).toHaveTextContent(
-      '0 wallets · 0 accounts selected',
+      '0 accounts selected',
     );
   });
 
@@ -135,7 +135,7 @@ describe('AddWallets', () => {
 
     expect(screen.getByTestId('qr-sync-sync-button')).toBeDisabled();
     expect(screen.getByTestId('qr-sync-selection-summary')).toHaveTextContent(
-      '0 wallets · 1 account selected',
+      '1 account selected',
     );
     expect(screen.getByTestId('qr-sync-hd-wallet-required')).toHaveTextContent(
       messages.qrSyncSelectHdWalletRequired.message,
