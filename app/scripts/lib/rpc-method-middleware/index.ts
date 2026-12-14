@@ -13,8 +13,6 @@ import {
   type EthAccountsHooks,
 } from './handlers';
 
-export * from './createUnsupportedMethodMiddleware';
-
 const onError = (error: unknown) => {
   if (process.env.METAMASK_DEBUG) {
     console.error(error);
@@ -62,32 +60,10 @@ export const createEthAccountsMethodMiddleware = (hooks: EthAccountsHooks) =>
   });
 
 /**
- * Handles methods specific to the MultiChain API (e.g., `wallet_createSession`,
- * `wallet_invokeMethod`).
- *
- * The `wallet_invokeMethod` handler unwraps the inner request, mutates `req`
- * in place, and forwards it via `next()`. The unwrapped request is intended
- * to be handled by {@link createMultichainInvokedMethodMiddleware}, which must be
- * pushed onto the engine immediately after the middleware returned here.
- *
- * @param hooks - The hooks required by the MultiChain API method handlers.
- * @returns A JSON-RPC middleware that handles MultiChain API methods.
- */
-export const createMultichainApiMethodMiddleware = (
-  hooks: MultichainHandlerHooks,
-) =>
-  createMethodMiddleware({
-    handlers: multichainMethodHandlers,
-    hooks,
-    onError,
-  });
-
-/**
  * Handles RPC methods invoked through the MultiChain API via
  * `wallet_invokeMethod` (e.g., `wallet_addEthereumChain`, `wallet_watchAsset`).
- * The returned middleware MUST be placed after
- * {@link createMultichainApiMethodMiddleware} so that requests unwrapped by
- * `wallet_invokeMethod` reach these handlers.
+ * The returned middleware MUST be placed after the multichain API handlers
+ * so that requests unwrapped by `wallet_invokeMethod` reach these handlers.
  *
  * @param hooks - The hooks required by the invoked method handlers.
  * @returns A JSON-RPC middleware that handles methods invoked through the
