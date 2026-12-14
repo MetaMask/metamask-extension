@@ -16,6 +16,7 @@ import { BACKUPANDSYNC_FEATURES } from '@metamask/profile-sync-controller/user-s
 import { SubscriptionUserEvent } from '@metamask/subscription-controller';
 import * as Sentry from '@sentry/browser';
 import { SUBSCRIPTIONS_POLLING_INPUT } from '../../shared/constants/subscriptions';
+import * as sentry from '../../shared/lib/sentry';
 // TODO: Remove restricted import
 // eslint-disable-next-line import-x/no-restricted-paths
 import enLocale from '../../app/_locales/en/messages.json';
@@ -292,7 +293,7 @@ describe('Actions', () => {
       ).toBe(true);
     });
 
-    it('logs a warning instead of rejecting when NFT detection fails (e.g. network error)', async () => {
+    it('reports to Sentry instead of rejecting when NFT detection fails (e.g. network error)', async () => {
       const error = new TypeError('Failed to fetch');
       background.messengerCall
         .withArgs('NftDetectionController:detectNfts')
@@ -302,6 +303,9 @@ describe('Actions', () => {
       const warnSpy = jest.spyOn(log, 'warn').mockImplementation(() => {
         // noop
       });
+      const captureExceptionSpy = jest
+        .spyOn(sentry, 'captureException')
+        .mockImplementation(() => undefined);
 
       await expect(
         store.dispatch(actions.detectNfts(['0x1'])),
@@ -311,7 +315,15 @@ describe('Actions', () => {
         'detectNfts failed',
         expect.objectContaining({ message: 'Failed to fetch' }),
       );
+      expect(captureExceptionSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Failed to fetch' }),
+        {
+          level: 'warning',
+          tags: { feature: 'nfts', operation: 'detectNfts' },
+        },
+      );
       warnSpy.mockRestore();
+      captureExceptionSpy.mockRestore();
 
       expect(store.getActions()).toStrictEqual(
         expect.arrayContaining([

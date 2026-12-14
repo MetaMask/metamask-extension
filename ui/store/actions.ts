@@ -4717,6 +4717,10 @@ export function detectNfts(
     } catch (error) {
       // Best-effort auto-detection (e.g. offline / flaky network); retried on next tab open, network change or poll.
       log.warn('detectNfts failed', error);
+      captureException(error, {
+        level: 'warning',
+        tags: { feature: 'nfts', operation: 'detectNfts' },
+      });
     } finally {
       dispatch(hideNftStillFetchingIndication());
     }
