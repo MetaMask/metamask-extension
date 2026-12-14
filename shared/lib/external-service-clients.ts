@@ -367,7 +367,7 @@ export const EXTERNAL_SERVICE_CLIENTS = {
   ),
   'ui/store/actions.ts': exempt(
     'fetch',
-    'User-submitted feedback; the user starts each request.',
+    'Transaction Shield claim submission; the user starts each request.',
   ),
   'app/scripts/services/data-deletion-service.ts': exempt(
     'getFetchWithTimeout',
