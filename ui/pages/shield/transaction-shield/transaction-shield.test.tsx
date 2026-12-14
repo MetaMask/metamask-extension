@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import React from 'react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
@@ -9,8 +10,14 @@ import {
   Subscription,
   SUBSCRIPTION_STATUSES,
 } from '@metamask/subscription-controller';
+import * as environment from '../../../../shared/lib/environment';
+import { SETTINGS_ROUTE } from '../../../helpers/constants/routes';
+import * as useSubscriptionHooks from '../../../hooks/subscription/useSubscription';
+import * as useSubscriptionPricingHooks from '../../../hooks/subscription/useSubscriptionPricing';
+import * as useHandlePaymentHooks from '../../../hooks/subscription/useHandlePayment';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../test/data/mock-state.json';
+import { tEn } from '../../../../test/lib/i18n-helpers';
 import { initialState as rewardsInitialState } from '../../../ducks/rewards';
 import TransactionShield from './transaction-shield';
 
@@ -83,10 +90,108 @@ describe('Transaction Shield Page', () => {
   };
   const store = configureMockStore([thunk])(STATE_MOCK);
 
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest
+      .spyOn(environment, 'getIsMetaMaskShieldFeatureEnabled')
+      .mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should render', () => {
     const { getByTestId } = renderWithProvider(<TransactionShield />, store);
 
     const transactionShieldPage = getByTestId('transaction-shield-page');
     expect(transactionShieldPage).toBeInTheDocument();
   });
+
+  const renderPage = (metamask: Record<string, unknown>) =>
+    renderWithProvider(
+      <TransactionShield />,
+      configureMockStore([thunk])({
+        ...STATE_MOCK,
+        metamask: { ...STATE_MOCK.metamask, ...metamask },
+      }),
+    );
+
+  const stubLoadedSubscriptionHooks = (
+    subscriptions: Subscription[],
+    { loading = false, error }: { loading?: boolean; error?: Error } = {},
+  ) => {
+    const idle = { pending: false, error: undefined };
+    jest.spyOn(useSubscriptionHooks, 'useUserSubscriptions').mockReturnValue({
+      customerId: '1',
+      subscriptions,
+      trialedProducts: [],
+      lastSubscription: undefined,
+      loading,
+      error,
+    });
+    jest
+      .spyOn(useSubscriptionPricingHooks, 'useSubscriptionPricing')
+      .mockReturnValue({
+        subscriptionPricing: undefined,
+        loading: false,
+        error: undefined,
+      });
+    jest.spyOn(useSubscriptionHooks, 'useShieldRewards').mockReturnValue({
+      pointsMonthly: 0,
+      pointsYearly: 0,
+      isRewardsSeason: false,
+      hasAccountOptedIn: false,
+      pending: false,
+    });
+    jest.spyOn(useHandlePaymentHooks, 'useHandlePayment').mockReturnValue({
+      handlePaymentError: jest.fn(),
+      resultTriggerSubscriptionCheckInsufficientFunds: idle,
+      updateSubscriptionCardPaymentMethodResult: idle,
+      updateSubscriptionCryptoPaymentMethodResult: idle,
+      currentToken: undefined,
+    } as never);
+  };
+
+  it.each([true, false])(
+    'only renders the renew button for cancelled plans when Shield is enabled (%s)',
+    (isShieldEnabled) => {
+      jest
+        .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+        .mockReturnValue(isShieldEnabled);
+      const cancelledSubscription: Subscription = {
+        ...STATE_MOCK.metamask.subscriptions[0],
+        status: SUBSCRIPTION_STATUSES.canceled,
+        endDate: '2024-04-18',
+      };
+      stubLoadedSubscriptionHooks([cancelledSubscription]);
+      const { queryByTestId, queryByText } = renderPage({
+        subscriptions: [cancelledSubscription],
+      });
+
+      expect(Boolean(queryByTestId('shield-detail-renew-button'))).toBe(
+        isShieldEnabled,
+      );
+      expect(Boolean(queryByText(tEn('shieldTxMembershipRenew')))).toBe(
+        isShieldEnabled,
+      );
+    },
+  );
+
+  it.each([
+    ['loaded', {}, [[SETTINGS_ROUTE, { replace: true }]]],
+    ['loading', { loading: true }, []],
+    ['error', { error: new Error('network error') }, []],
+  ])(
+    'only redirects non-subscribers to settings when subscriptions are %s with Shield off',
+    (_label, hookState, expectedCalls) => {
+      jest
+        .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+        .mockReturnValue(false);
+      stubLoadedSubscriptionHooks([], hookState);
+      renderPage({ subscriptions: [], lastSubscription: undefined });
+
+      expect(mockUseNavigate.mock.calls).toEqual(expectedCalls);
+    },
+  );
 });

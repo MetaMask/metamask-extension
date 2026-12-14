@@ -21,6 +21,7 @@ import {
   useTransactionPayIsPostQuote,
   useTransactionPayPrimaryRequiredToken,
   useTransactionPayQuotes,
+  useTransactionPayFiatPayment,
   useTransactionPayRequiredTokens,
   useTransactionPaySourceAmounts,
   useTransactionPayTotals,
@@ -96,6 +97,8 @@ function createWrapper(
     setIsScrollToBottomCompleted: jest.fn(),
     isAmountPending,
     setIsAmountPending: jest.fn(),
+    setMaxTokenFeeAdjustment: jest.fn(),
+    setMaxTokenFeeSettled: jest.fn(),
   };
 
   return ({ children }: { children: React.ReactNode }) => (
@@ -410,6 +413,17 @@ describe('useTransactionPayData', () => {
         { wrapper: createWrapper({ tokens: [GAS_TOKEN_MOCK] }) },
       );
       expect(result.current).toBeUndefined();
+    });
+  });
+
+  describe('useTransactionPayFiatPayment', () => {
+    it('returns the fiat payment stored for the confirmation', () => {
+      const fiatPayment = { selectedPaymentMethodId: 'card' };
+      const { result } = renderHook(() => useTransactionPayFiatPayment(), {
+        wrapper: createWrapper({ fiatPayment } as never),
+      });
+
+      expect(result.current).toStrictEqual(fiatPayment);
     });
   });
 });

@@ -80,14 +80,22 @@ class LoginPage {
     }
   }
 
-  async checkPageIsLoaded(): Promise<void> {
+  /**
+   * Waits for the login page to be visible.
+   *
+   * @param timeout - Maximum time in milliseconds to wait. Defaults to the driver timeout.
+   */
+  async checkPageIsLoaded(timeout?: number): Promise<void> {
     try {
-      await this.driver.waitForMultipleSelectors([
-        this.forgotPasswordButton,
-        this.parentSelector,
-        this.passwordInput,
-        this.unlockButton,
-      ]);
+      await this.driver.waitForMultipleSelectors(
+        [
+          this.forgotPasswordButton,
+          this.parentSelector,
+          this.passwordInput,
+          this.unlockButton,
+        ],
+        { timeout },
+      );
     } catch (e) {
       console.log('Timeout while waiting for login page to be loaded', e);
       throw e;

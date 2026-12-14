@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Kagua Msimbo wa QR"
   },
-  "about": {
-    "message": "Kuhusu"
-  },
   "accessingYourCamera": {
     "message": "Kufikia kamera yako..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Kihesabu Muda wa Kuondoka Kwenye Akaunti Kiotomatiki (dakika)"
-  },
-  "average": {
-    "message": "Wastani"
   },
   "back": {
     "message": "Nyuma"
@@ -214,9 +208,6 @@
   "gasLimit": {
     "message": "Kikomo cha Gesi"
   },
-  "gasUsed": {
-    "message": "Gesi iliyotumika"
-  },
   "general": {
     "message": "Jumla"
   },
@@ -328,9 +319,6 @@
   "newContract": {
     "message": "Mkataba Mpya"
   },
-  "newPassword": {
-    "message": "Nenosiri Jipya (kiwango cha chini herufi 8)"
-  },
   "next": {
     "message": "Inayofuata"
   },
@@ -385,9 +373,6 @@
   "privateKey": {
     "message": "Ufunguo Binafsi",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Mtandao Binafsi"
   },
   "readdToken": {
     "message": "Unaweza kuongeza tena kianzio hiki hapo baadaye kwa kwenda kwenye \"Ongeza kianzio\" kwenye machaguo yako ya menyu ya akaunti."
@@ -542,9 +527,6 @@
   },
   "unapproved": {
     "message": "Haijaidhinishwa"
-  },
-  "units": {
-    "message": "vizio"
   },
   "unknown": {
     "message": "Haijulikani"

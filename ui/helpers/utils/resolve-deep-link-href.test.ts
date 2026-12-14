@@ -1,5 +1,32 @@
 import { it as jestIt } from '@jest/globals';
-import { resolveTrustedDeepLinkHref } from './resolve-deep-link-href';
+import {
+  isInternalRouteHref,
+  resolveTrustedDeepLinkHref,
+} from './resolve-deep-link-href';
+
+describe('isInternalRouteHref', () => {
+  jestIt.each([
+    '/',
+    '/settings/privacy#basic-functionality',
+    '/swaps?url=https://example.com//path',
+    '/asset#//section',
+  ])('accepts the route path %s', (href) => {
+    expect(isInternalRouteHref(href)).toBe(true);
+  });
+
+  jestIt.each([
+    'https://metamask.io',
+    '//example.com',
+    'settings',
+    '/settings//privacy',
+  ])('refuses %s', (href) => {
+    expect(isInternalRouteHref(href)).toBe(false);
+  });
+
+  it('refuses a path with a long run of slashes, which stalls React Router matching', () => {
+    expect(isInternalRouteHref(`/x${'/'.repeat(40_000)}y`)).toBe(false);
+  });
+});
 
 describe('resolveTrustedDeepLinkHref', () => {
   jestIt.each(['link.metamask.io', 'link.metamask.com'])(

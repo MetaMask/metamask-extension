@@ -1,4 +1,5 @@
 import { it } from '@jest/globals';
+import { JsonRpcError, serializeError } from '@metamask/rpc-errors';
 import type {
   Position,
   PerpsMarketData,
@@ -660,6 +661,43 @@ describe('PerpsStreamManager', () => {
         jest.useFakeTimers();
       }
     });
+
+    it('does not log when an in-flight positions fetch rejects after teardown', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      try {
+        let rejectInFlight: (reason: Error) => void = () => undefined;
+        mockSubmitRequestToBackground.mockImplementation(
+          (method: string) =>
+            new Promise((_resolve, reject) => {
+              if (method === 'perpsGetPositions') {
+                rejectInFlight = reject;
+              }
+            }),
+        );
+
+        const unsubscribe = manager.positions.subscribe(jest.fn());
+
+        await jest.advanceTimersByTimeAsync(3_000);
+        unsubscribe();
+
+        rejectInFlight(new Error('network'));
+        await jest.advanceTimersByTimeAsync(0);
+
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsGetPositions',
+          [],
+        );
+        expect(consoleErrorSpy).not.toHaveBeenCalledWith(
+          '[PerpsStreamManager] Failed to fetch positions',
+          expect.anything(),
+        );
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
+    });
   });
 
   describe('orders channel', () => {
@@ -744,6 +782,140 @@ describe('PerpsStreamManager', () => {
         jest.useFakeTimers();
       }
     });
+
+    it('does not log when an in-flight orders fetch rejects after teardown', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      try {
+        let rejectInFlight: (reason: Error) => void = () => undefined;
+        mockSubmitRequestToBackground.mockImplementation(
+          (method: string) =>
+            new Promise((_resolve, reject) => {
+              if (method === 'perpsGetOpenOrders') {
+                rejectInFlight = reject;
+              }
+            }),
+        );
+
+        const unsubscribe = manager.orders.subscribe(jest.fn());
+
+        await jest.advanceTimersByTimeAsync(3_000);
+        unsubscribe();
+
+        rejectInFlight(new Error('network'));
+        await jest.advanceTimersByTimeAsync(0);
+
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsGetOpenOrders',
+          [],
+        );
+        expect(consoleErrorSpy).not.toHaveBeenCalledWith(
+          '[PerpsStreamManager] Failed to fetch orders',
+          expect.anything(),
+        );
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
+    });
+  });
+
+  describe('REST fallback rejections', () => {
+    const channels: ['positions' | 'orders' | 'account', string, string][] = [
+      ['positions', 'perpsGetPositions', 'positions'],
+      ['orders', 'perpsGetOpenOrders', 'orders'],
+      ['account', 'perpsGetAccountState', 'account'],
+    ];
+
+    const subscribeWithRejection = async (
+      channel: 'positions' | 'orders' | 'account',
+      method: string,
+      error: Error,
+    ) => {
+      mockSubmitRequestToBackground.mockImplementation((name: string) =>
+        name === method ? Promise.reject(error) : Promise.resolve(undefined),
+      );
+      const cb = jest.fn();
+      manager[channel].subscribe(cb);
+      await jest.advanceTimersByTimeAsync(3_000);
+      return cb;
+    };
+
+    let consoleErrorSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+      mockSubmitRequestToBackground.mockReset();
+      mockSubmitRequestToBackground.mockResolvedValue(undefined);
+    });
+
+    it.each(channels)(
+      'does not log a PROVIDER_LIFECYCLE_STALE rejection of the %s fetch',
+      async (channel, method) => {
+        await subscribeWithRejection(
+          channel,
+          method,
+          new Error('PROVIDER_LIFECYCLE_STALE'),
+        );
+
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(channels)(
+      'does not log a PROVIDER_LIFECYCLE_STALE rejection of the %s fetch after a background RPC round trip',
+      async (channel, method) => {
+        // Mirrors createMetaRPCHandler (serializeError) and
+        // metaRPCClientFactory (JsonRpcError), the path the UI error takes.
+        const { code, message, data } = serializeError(
+          new Error('PROVIDER_LIFECYCLE_STALE'),
+          { shouldIncludeStack: true },
+        );
+        await subscribeWithRejection(
+          channel,
+          method,
+          new JsonRpcError(code, message, data),
+        );
+
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(channels)(
+      'logs any other rejection of the %s fetch',
+      async (channel, method, label) => {
+        await subscribeWithRejection(channel, method, new Error('boom'));
+
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `[PerpsStreamManager] Failed to fetch ${label}`,
+          expect.objectContaining({ message: 'boom' }),
+        );
+      },
+    );
+
+    it.each([
+      ['positions', 'perpsGetPositions'],
+      ['orders', 'perpsGetOpenOrders'],
+    ] as ['positions' | 'orders', string][])(
+      'still pushes an empty %s list when the fetch is lifecycle-stale',
+      async (channel, method) => {
+        const cb = await subscribeWithRejection(
+          channel,
+          method,
+          new Error('PROVIDER_LIFECYCLE_STALE'),
+        );
+
+        expect(cb).toHaveBeenCalledWith([]);
+      },
+    );
   });
 
   describe('markets channel', () => {
@@ -1704,7 +1876,7 @@ describe('PerpsStreamManager', () => {
       expect(delivered[0].stopLossPrice).toBe('80');
     });
 
-    it('blocks WebSocket pushes during WEBSOCKET_BLOCK_MS window', () => {
+    it('holds WebSocket pushes during WEBSOCKET_BLOCK_MS window', () => {
       const cb = jest.fn();
       manager.positions.subscribe(cb);
 
@@ -1716,6 +1888,65 @@ describe('PerpsStreamManager', () => {
       });
 
       expect(cb).not.toHaveBeenCalled();
+    });
+
+    it('applies the latest held WebSocket push when the block window ends', () => {
+      const cb = jest.fn();
+      manager.positions.subscribe(cb);
+      manager.setOptimisticTPSL('BTC', '120', '80');
+
+      manager.handleBackgroundUpdate({
+        channel: 'positions',
+        data: [makePosition('BTC')],
+      });
+      jest.advanceTimersByTime(1000);
+      manager.handleBackgroundUpdate({ channel: 'positions', data: [] });
+
+      jest.advanceTimersByTime(1999);
+      expect(cb).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(1);
+      expect(cb).toHaveBeenCalledTimes(1);
+      expect(cb).toHaveBeenLastCalledWith([]);
+    });
+
+    it('keeps holding a WebSocket push while a newer optimistic update extends the block window', () => {
+      const cb = jest.fn();
+      manager.positions.subscribe(cb);
+      manager.setOptimisticTPSL('BTC', '120', '80');
+      manager.handleBackgroundUpdate({ channel: 'positions', data: [] });
+
+      jest.advanceTimersByTime(2000);
+      manager.setOptimisticTPSL('BTC', '130', '80');
+      jest.advanceTimersByTime(1000);
+      expect(cb).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(2000);
+      expect(cb).toHaveBeenCalledTimes(1);
+      expect(cb).toHaveBeenLastCalledWith([]);
+    });
+
+    it('drops a held WebSocket push when a REST snapshot is pushed after it', () => {
+      const cb = jest.fn();
+      manager.positions.subscribe(cb);
+      manager.setOptimisticTPSL('BTC', '120', '80');
+      manager.handleBackgroundUpdate({ channel: 'positions', data: [] });
+
+      manager.pushPositionsWithOverrides([makePosition('BTC')]);
+      jest.advanceTimersByTime(3000);
+
+      expect(cb).toHaveBeenCalledTimes(1);
+      expect((cb.mock.calls[0][0] as Position[])[0].symbol).toBe('BTC');
+    });
+
+    it('drops a held WebSocket push when the manager resets', () => {
+      manager.setOptimisticTPSL('BTC', '120', '80');
+      manager.handleBackgroundUpdate({ channel: 'positions', data: [] });
+
+      manager.reset();
+      jest.advanceTimersByTime(3000);
+
+      expect(manager.positions.hasCachedData()).toBe(false);
     });
 
     it('allows WebSocket pushes after WEBSOCKET_BLOCK_MS', () => {

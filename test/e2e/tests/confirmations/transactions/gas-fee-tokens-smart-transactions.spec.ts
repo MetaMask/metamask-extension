@@ -1,6 +1,6 @@
-import { Anvil } from '@viem/anvil';
 import { Suite } from 'mocha';
 import { MockttpServer } from 'mockttp';
+import { Anvil } from '../../../seeder/anvil';
 import { TX_SENTINEL_URL } from '../../../../../shared/constants/transaction';
 import { decimalToHex } from '../../../../../shared/lib/conversion.utils';
 import FixtureBuilderV2 from '../../../fixtures/fixture-builder-v2';
@@ -16,6 +16,10 @@ import { Driver } from '../../../webdriver/driver';
 import { mockSmartTransactionBatchRequests } from '../../smart-transactions/mocks';
 import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
+import {
+  txSentinelNetwork,
+  txSentinelNetworks,
+} from '../../../mock-response-data/api-responses';
 import {
   GAS_FEE_SPOT_PRICES,
   GAS_FEE_UNIFIED_MAINNET_ADDITIONAL_BALANCES,
@@ -69,7 +73,6 @@ describe('Gas Fee Tokens - Smart Transactions', function (this: Suite) {
       async ({ driver }: { driver: Driver; localNodes: Anvil }) => {
         await login(driver, {
           expectedBalance: '20 ETH',
-          waitForNonEvmAccounts: false,
         });
         await createDappTransaction(driver);
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
@@ -141,7 +144,6 @@ describe('Gas Fee Tokens - Smart Transactions', function (this: Suite) {
       async ({ driver }: { driver: Driver; localNodes: Anvil }) => {
         await login(driver, {
           expectedBalance: '20 ETH',
-          waitForNonEvmAccounts: false,
         });
         await createDappTransaction(driver);
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
@@ -246,19 +248,10 @@ async function mockSentinelNetworks(mockServer: MockttpServer) {
     smartTransactions: true,
   };
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: { '1': network },
-      };
-    });
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/network`)
+  await txSentinelNetwork
+    .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
     .always()
     .thenCallback(() => {
       return {

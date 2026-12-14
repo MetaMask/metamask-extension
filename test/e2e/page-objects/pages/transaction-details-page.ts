@@ -140,6 +140,17 @@ class TransactionDetailsPage {
     await this.waitForDetailsRouteToClose();
   }
 
+  /**
+   * Clicks the details back button without waiting for the `/tx/` route to
+   * clear. The back button is expected; use this only when the follow-up
+   * navigation (e.g. bottom nav) reloads the activity list — waiting on
+   * `!url.includes('/tx/')` is flaky for some CAIP chain ids in the hash.
+   * This is an E2E wait workaround, not a missing-UI product bug.
+   */
+  async clickBackButtonWithoutRouteWait(): Promise<void> {
+    await this.driver.clickElement(this.backButton);
+  }
+
   private async waitForDetailsRouteToClose(): Promise<void> {
     await this.driver.waitUntil(
       async () => !(await this.driver.getCurrentUrl()).includes('/tx/'),

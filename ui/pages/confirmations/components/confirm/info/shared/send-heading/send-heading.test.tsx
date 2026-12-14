@@ -7,11 +7,14 @@ import {
 } from '../../../../../../../../test/data/confirmations/helper';
 import { genUnapprovedTokenTransferConfirmation } from '../../../../../../../../test/data/confirmations/token-transfer';
 import { renderWithConfirmContextProvider } from '../../../../../../../../test/lib/confirmations/render-helpers';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import SendHeading from './send-heading';
 
 const KNOWN_TOKEN_ASSET_ID =
   'eip155:5/erc20:0x076146c765189d51be3160a2140cf80bfc73ad68';
 const KNOWN_TOKEN_SYMBOL = 'TST';
+
+jest.mock('../../../../../hooks/send/useIsMaxTokenFeePending');
 
 jest.mock('../../../../../hooks/useAssetDetails', () => ({
   useAssetDetails: jest.fn(() => ({
@@ -26,6 +29,22 @@ describe('<SendHeading />', () => {
   });
   const state = getMockConfirmStateForTransaction(transaction);
   const mockStore = configureMockStore(middleware)(state);
+  const useIsMaxTokenFeePendingMock = jest.mocked(useIsMaxTokenFeePending);
+
+  beforeEach(() => {
+    useIsMaxTokenFeePendingMock.mockReturnValue(false);
+  });
+
+  it('renders a skeleton instead of the amount while a max token amount is being adjusted', () => {
+    useIsMaxTokenFeePendingMock.mockReturnValue(true);
+
+    const { getByTestId } = renderWithConfirmContextProvider(
+      <SendHeading />,
+      mockStore,
+    );
+
+    expect(getByTestId('confirm-send-amount')).not.toHaveTextContent(/\d/u);
+  });
 
   it('renders component', () => {
     const { container } = renderWithConfirmContextProvider(

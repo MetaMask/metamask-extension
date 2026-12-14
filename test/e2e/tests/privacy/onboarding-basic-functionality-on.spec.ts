@@ -23,7 +23,11 @@ import {
   handleSidepanelPostOnboarding,
 } from '../../page-objects/flows/onboarding.flow';
 import { Driver } from '../../webdriver/driver';
-import { METAMASK_STALELIST_URL } from '../phishing-controller/helpers';
+import {
+  phishingStalelist,
+  priceV3Spot,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 import {
   OnboardingPrivacyMocks,
   assertNoInfuraRequestsBeforeOnboarding,
@@ -44,22 +48,22 @@ type BasicFunctionalityOnMocks = OnboardingPrivacyMocks & {
 };
 
 async function mockApis(mockServer: Mockttp): Promise<MockedEndpoint[]> {
-  const tokenPriceMock = await mockServer
-    .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
+  const tokenPriceMock = await priceV3Spot
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
       json: {},
     }));
-  const stalelistMock = await mockServer
-    .forGet(METAMASK_STALELIST_URL)
+  const stalelistMock = await phishingStalelist
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
       json: [{ fakedata: true }],
     }));
-  const tokenMetadataMock = await mockServer
-    .forGet('https://tokens.api.cx.metamask.io/v3/assets')
+  const tokenMetadataMock = await tokensV3Assets
+    .rule(mockServer)
     .always()
     .thenCallback((request) => ({
       statusCode: 200,

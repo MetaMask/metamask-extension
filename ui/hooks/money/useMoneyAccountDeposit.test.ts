@@ -19,6 +19,10 @@ import {
   ConfirmationLoader,
   useConfirmationNavigation,
 } from '../../pages/confirmations/hooks/useConfirmationNavigation';
+import {
+  MoneyComponentName,
+  MoneyScreenName,
+} from '../../pages/money/constants/money-events';
 import { createMoneyAccountDepositTransaction } from '../../store/controller-actions/transaction-pay-controller';
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyErrorReporter } from './useMoneyErrorReporter';
@@ -41,6 +45,12 @@ jest.mock('../../pages/confirmations/hooks/useConfirmationNavigation', () => ({
 jest.mock('../../ducks/money-ftue', () => ({
   ...jest.requireActual('../../ducks/money-ftue'),
   selectHasSeenMoneyFtue: jest.fn(() => true),
+}));
+
+const mockUseMoneyAccountLifecycle = jest.fn();
+
+jest.mock('./use-money-account-lifecycle', () => ({
+  useMoneyAccountLifecycle: () => mockUseMoneyAccountLifecycle(),
 }));
 
 const createDepositTransactionMock = jest.mocked(
@@ -179,6 +189,12 @@ describe('useMoneyAccountDeposit', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     selectHasSeenMoneyFtueMock.mockReturnValue(true);
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: false,
+      isReadOnly: false,
+      isLoading: false,
+    });
 
     useMoneyErrorReporterMock.mockReturnValue(reportErrorMock);
     useConfirmationNavigationMock.mockReturnValue({
@@ -203,12 +219,81 @@ describe('useMoneyAccountDeposit', () => {
 
     expect(createDepositTransactionMock).toHaveBeenCalledWith(
       expect.stringMatching(/^0x[0-9a-f]{32}$/u),
-      '0x1234567890123456789012345678901234567890',
+      ACCOUNT_ID,
     );
     expect(navigateToTransactionMock).toHaveBeenCalledWith(TRANSACTION_ID, {
       loader: ConfirmationLoader.CustomAmount,
       goBackTo: '/',
     });
+  });
+
+  it('does not start a deposit when the Money Account is read-only', async () => {
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      lifecycle: { type: 'mfa' },
+      isReadOnly: true,
+      isLoading: false,
+    });
+
+    const { result } = renderHookWithProvider(
+      () => useMoneyAccountDeposit(),
+      EVM_ACCOUNT_STATE,
+    );
+
+    let started: boolean | undefined;
+    await act(async () => {
+      started = await result.current.initiateDeposit();
+    });
+
+    expect(started).toBe(false);
+    expect(result.current.isDisabled).toBe(true);
+    expect(createDepositTransactionMock).not.toHaveBeenCalled();
+    expect(navigateToTransactionMock).not.toHaveBeenCalled();
+  });
+
+  it('does not start a deposit when the lifecycle is unavailable', async () => {
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      isLifecycleUnavailable: true,
+      isReadOnly: false,
+      isLoading: false,
+    });
+
+    const { result } = renderHookWithProvider(
+      () => useMoneyAccountDeposit(),
+      EVM_ACCOUNT_STATE,
+    );
+
+    let started: boolean | undefined;
+    await act(async () => {
+      started = await result.current.initiateDeposit();
+    });
+
+    expect(started).toBe(false);
+    expect(result.current.isDisabled).toBe(true);
+    expect(createDepositTransactionMock).not.toHaveBeenCalled();
+  });
+
+  it('does not start a deposit while the lifecycle read is pending', async () => {
+    mockUseMoneyAccountLifecycle.mockReturnValue({
+      lifecycle: undefined,
+      isReadOnly: false,
+      isLoading: true,
+    });
+
+    const { result } = renderHookWithProvider(
+      () => useMoneyAccountDeposit(),
+      EVM_ACCOUNT_STATE,
+    );
+
+    let started: boolean | undefined;
+    await act(async () => {
+      started = await result.current.initiateDeposit();
+    });
+
+    expect(started).toBe(false);
+    expect(result.current.isDisabled).toBe(true);
+    expect(result.current.isLifecycleLoading).toBe(true);
+    expect(createDepositTransactionMock).not.toHaveBeenCalled();
+    expect(navigateToTransactionMock).not.toHaveBeenCalled();
   });
 
   it('opens the FTUE splash instead of creating the batch when unseen', async () => {
@@ -236,9 +321,30 @@ describe('useMoneyAccountDeposit', () => {
     expect(store.getState().moneyFtue).toStrictEqual({
       isOpen: true,
       source: 'deposit',
+      origin: { kind: 'unknown' },
       pendingDeposit: { preferredPaymentToken, intent: 'addMusd' },
       acknowledged: false,
     });
+  });
+
+  it('forwards the FTUE origin when the splash opens', async () => {
+    selectHasSeenMoneyFtueMock.mockReturnValue(false);
+    const ftueOrigin = {
+      kind: 'surface',
+      screenName: MoneyScreenName.WalletHome,
+      componentName: MoneyComponentName.TokenListItemCta,
+    };
+
+    const { result, store } = renderHookWithProvider(
+      () => useMoneyAccountDeposit(),
+      EVM_ACCOUNT_STATE,
+    );
+
+    await act(async () => {
+      await result.current.initiateDeposit({ ftueOrigin });
+    });
+
+    expect(store.getState().moneyFtue.origin).toStrictEqual(ftueOrigin);
   });
 
   it('opens the FTUE splash for an option-less deposit when unseen', async () => {
@@ -257,6 +363,7 @@ describe('useMoneyAccountDeposit', () => {
     expect(store.getState().moneyFtue).toStrictEqual({
       isOpen: true,
       source: 'deposit',
+      origin: { kind: 'unknown' },
       pendingDeposit: {},
       acknowledged: false,
     });
@@ -527,7 +634,7 @@ describe('useMoneyAccountDeposit', () => {
 
     expect(createDepositTransactionMock).toHaveBeenCalledWith(
       expect.stringMatching(/^0x[0-9a-f]{32}$/u),
-      SOFTWARE_ADDRESS,
+      SOFTWARE_ACCOUNT.id,
     );
     expect(navigateToTransactionMock).toHaveBeenCalledWith(
       TRANSACTION_ID,
@@ -597,7 +704,7 @@ describe('useMoneyAccountDeposit', () => {
 
       expect(createDepositTransactionMock).toHaveBeenCalledWith(
         expect.stringMatching(/^0x[0-9a-f]{32}$/u),
-        '0x1234567890123456789012345678901234567890',
+        HARDWARE_ACCOUNT_ID,
       );
     });
 
@@ -622,7 +729,7 @@ describe('useMoneyAccountDeposit', () => {
 
       expect(createDepositTransactionMock).toHaveBeenCalledWith(
         expect.stringMatching(/^0x[0-9a-f]{32}$/u),
-        SOFTWARE_ADDRESS,
+        SOFTWARE_ACCOUNT.id,
       );
     });
 
@@ -638,7 +745,7 @@ describe('useMoneyAccountDeposit', () => {
 
       expect(createDepositTransactionMock).toHaveBeenCalledWith(
         expect.stringMatching(/^0x[0-9a-f]{32}$/u),
-        SOFTWARE_ADDRESS,
+        SOFTWARE_ACCOUNT.id,
       );
       expect(navigateToTransactionMock).toHaveBeenCalledWith(TRANSACTION_ID, {
         loader: ConfirmationLoader.CustomAmount,
@@ -667,7 +774,7 @@ describe('useMoneyAccountDeposit', () => {
 
       expect(createDepositTransactionMock).toHaveBeenCalledWith(
         expect.stringMatching(/^0x[0-9a-f]{32}$/u),
-        SOFTWARE_ADDRESS,
+        SOFTWARE_ACCOUNT.id,
       );
     });
 

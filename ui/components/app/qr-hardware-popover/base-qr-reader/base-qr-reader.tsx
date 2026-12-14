@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef } from 'react';
 import {
   Box,
   BoxAlignItems,
@@ -15,7 +15,9 @@ import {
   getMozExtensionOriginForDisplay,
   isFirefoxBrowser,
 } from '../../../../../shared/lib/browser-runtime.utils';
+import { mmLazy } from '../../../../helpers/utils/mm-lazy';
 import PageContainerFooter from '../../../ui/page-container/page-container-footer/page-container-footer.component';
+import Spinner from '../../../ui/spinner';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import {
   CameraAccessErrorContent,
@@ -28,7 +30,6 @@ import {
 } from '../qr-hooks';
 import { QrErrorContent, QrErrorFlowContext } from '../qr-error-content';
 import { scanCategoryToQrErrorType } from '../qr-utils/qr-utils';
-import EnhancedQrReader from '../enhanced-qr-reader';
 import {
   cameraReadyStateToErrorCode,
   buildQrCameraRecoveryTrackEventArgs,
@@ -39,6 +40,8 @@ import {
   WebcamErrorType,
   type BaseQrReaderProps,
 } from './base-qr-reader.types';
+
+const EnhancedQrReader = mmLazy(() => import('../enhanced-qr-reader'));
 
 /**
  * Low-level QR camera scanner used by `QRHardwarePopover` for both
@@ -389,7 +392,9 @@ const BaseQrReader = ({
     >
       <Box paddingLeft={5} paddingRight={5} className="qr-scanner__content">
         {readyState === CameraReadyState.Ready ? (
-          <EnhancedQrReader onFrame={handleScan} />
+          <Suspense fallback={<Spinner />}>
+            <EnhancedQrReader onFrame={handleScan} />
+          </Suspense>
         ) : null}
       </Box>
       {scanProgress > 0 && (

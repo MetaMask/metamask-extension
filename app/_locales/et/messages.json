@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skannige QR-koos"
   },
-  "about": {
-    "message": "Teave"
-  },
   "accessingYourCamera": {
     "message": "Kaamerale ligipääs..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Automaatse väljalogimise taimer (minutites)"
-  },
-  "average": {
-    "message": "Keskmine"
   },
   "back": {
     "message": "Tagasi"
@@ -220,9 +214,6 @@
   "gasLimit": {
     "message": "Gaasi ülemmäär"
   },
-  "gasUsed": {
-    "message": "Kasutatud gaasihulk"
-  },
   "general": {
     "message": "Üldine teave"
   },
@@ -340,9 +331,6 @@
   "newContract": {
     "message": "Uus kontakt"
   },
-  "newPassword": {
-    "message": "Uus parool (vähemalt 8 tähemärki)"
-  },
   "next": {
     "message": "Edasi"
   },
@@ -397,9 +385,6 @@
   "privateKey": {
     "message": "Privaatvõti",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Privaatvõrk"
   },
   "readdToken": {
     "message": "Saate selle loa tulevikus tagasi lisada, kui lähete oma kontovalikute menüüs vahelehele „Lisa luba“."
@@ -554,9 +539,6 @@
   },
   "unapproved": {
     "message": "Kinnitamata"
-  },
-  "units": {
-    "message": "ühikud"
   },
   "unknown": {
     "message": "Teadmata"

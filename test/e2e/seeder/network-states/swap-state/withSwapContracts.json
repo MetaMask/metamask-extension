@@ -43,5 +43,7 @@
       }
     }
   },
+  "best_block_number": null,
+  "block": null,
   "blockNumber": "0x150d46c"
 }

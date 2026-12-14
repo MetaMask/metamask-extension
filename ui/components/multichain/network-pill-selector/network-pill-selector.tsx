@@ -1,8 +1,15 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import classnames from 'clsx';
 import {
   AvatarNetwork,
   AvatarNetworkSize,
+  FontWeight,
   Icon,
   IconColor,
   IconName,
@@ -10,30 +17,45 @@ import {
   SensitiveText,
   Skeleton,
   Text,
-  TextButton,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-react';
 import { useSelector } from 'react-redux';
+import { useAccountGroupLiveTotal } from '#ui/hooks/assets/use-account-group-live-total';
 import { getNetworkIcon } from '../../../../shared/lib/network.utils';
 import { getPreferences } from '../../../../shared/lib/selectors/preferences';
+import { getChainIdToNetworkImageUrlMap } from '../../../selectors/config-registry/config-registry';
 import { useFormatters } from '../../../hooks/useFormatters';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   getSelectableChainId,
   useHomeNetworkFilter,
 } from '../../app/assets/asset-list/asset-list-control-bar/use-home-network-filter';
+import { getHiddenPillCount } from './get-hidden-pill-count';
 import { useNetworkPillBalances } from './use-network-pill-balances';
+
+const PILL_CLASS_NAME =
+  'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border-0 px-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-default transition-opacity disabled:cursor-default disabled:opacity-60 disabled:delay-75 motion-reduce:transition-none';
+
+const PILL_UNSELECTED_CLASS_NAME = 'bg-muted text-default hover:bg-muted-hover';
 
 type NetworkPillProps = {
   name: string;
   balance?: string;
   isSelected: boolean;
   isHidden?: boolean;
+  isDisabled?: boolean;
   privacyMode: boolean;
   icon: React.ReactNode;
   onClick: () => void;
   testId: string;
+};
+
+type ShowNetworksToggleProps = {
+  label: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+  buttonRef: Ref<HTMLButtonElement>;
 };
 
 const NetworkPill = ({
@@ -41,6 +63,7 @@ const NetworkPill = ({
   balance,
   isSelected,
   isHidden = false,
+  isDisabled = false,
   privacyMode,
   icon,
   onClick,
@@ -48,16 +71,17 @@ const NetworkPill = ({
 }: NetworkPillProps) => (
   <button
     type="button"
+    disabled={isDisabled}
     className={classnames(
-      'flex h-10 shrink-0 items-center gap-2 rounded-full border-0 px-4',
-      'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-default',
+      PILL_CLASS_NAME,
       isSelected
         ? 'bg-icon-default text-background-default'
-        : 'bg-muted text-default hover:bg-muted-hover',
-      'cursor-pointer',
+        : PILL_UNSELECTED_CLASS_NAME,
+      isHidden && 'order-1',
     )}
     aria-pressed={isSelected}
     onClick={onClick}
+    data-network-pill=""
     data-testid={testId}
     // React 18 has no `inert` prop; the empty attribute is what enables it
     {...(isHidden ? ({ inert: '' } as object) : {})}
@@ -81,17 +105,43 @@ const NetworkPill = ({
   </button>
 );
 
+const ShowNetworksToggle = ({
+  label,
+  isExpanded,
+  onToggle,
+  buttonRef,
+}: ShowNetworksToggleProps) => (
+  <button
+    ref={buttonRef}
+    type="button"
+    className={classnames(PILL_CLASS_NAME, PILL_UNSELECTED_CLASS_NAME)}
+    aria-expanded={isExpanded}
+    onClick={onToggle}
+    data-testid="network-pill-toggle"
+  >
+    <Text variant={TextVariant.BodySm} fontWeight={FontWeight.Medium}>
+      {label}
+    </Text>
+    <Icon
+      name={isExpanded ? IconName.ArrowUp : IconName.ArrowDown}
+      size={IconSize.Md}
+      color={IconColor.IconDefault}
+    />
+  </button>
+);
+
 /**
  * Network selector for the fullscreen design. Offers the same default networks
  * as the network filter dropdown, and selects them the same way, with each
  * pill showing the account's balance on that network. Networks the selected
- * account can't use are left out, including from the total.
- * Collapsed it shows one full row of pills; expanded it wraps.
+ * account can't use are excluded. Collapsed, it shows one row of pills with a
+ * "Show all" toggle. Expanded, it shows all pills with a "Show fewer" toggle.
  */
 export const NetworkPillSelector = () => {
   const t = useI18nContext();
   const { formatCurrency } = useFormatters();
   const { privacyMode } = useSelector(getPreferences);
+  const networkImageUrls = useSelector(getChainIdToNetworkImageUrlMap);
   const {
     defaultNetworks,
     handleSelectAllDefaultNetworks,
@@ -100,6 +150,7 @@ export const NetworkPillSelector = () => {
     isAllDefaultSelected,
     isNetworkDisabled,
     isNetworkSelected,
+    isPending,
   } = useHomeNetworkFilter();
   const networks = useMemo(
     () => defaultNetworks.filter((network) => !isNetworkDisabled(network)),
@@ -107,24 +158,39 @@ export const NetworkPillSelector = () => {
   );
   const { balanceByChainId, total, currency, isLoading } =
     useNetworkPillBalances(networks);
+  const { total: overviewTotal, currency: overviewCurrency } =
+    useAccountGroupLiveTotal();
+  // The selected All networks pill shows the wallet overview total.
+  const allNetworksBalance = isAllDefaultSelected
+    ? (overviewTotal ?? total)
+    : total;
+  const allNetworksCurrency = isAllDefaultSelected
+    ? (overviewCurrency ?? currency)
+    : currency;
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [hiddenCount, setHiddenCount] = useState(0);
   const pillsRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // Pills that wrap below the first row are the ones hidden when collapsed.
+  // How many trailing pills to drop so the rest plus the toggle, fit on one row
   useLayoutEffect(() => {
     const pills = pillsRef.current;
-    if (!pills) {
+    if (!pills || isExpanded) {
       return undefined;
     }
     const measure = () => {
-      const [first, ...rest] = Array.from(pills.children) as HTMLElement[];
-      setHiddenCount(
-        first
-          ? rest.filter((pill) => pill.offsetTop > first.offsetTop).length
-          : 0,
+      const gap = Number.parseFloat(getComputedStyle(pills).columnGap);
+      const next = getHiddenPillCount(
+        Array.from(
+          pills.querySelectorAll<HTMLElement>('[data-network-pill]'),
+          (pill) => pill.offsetWidth,
+        ),
+        pills.clientWidth,
+        Number.isFinite(gap) ? gap : 0,
+        toggleRef.current?.offsetWidth ?? 0,
       );
+      setHiddenCount((current) => (current === next ? current : next));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') {
@@ -132,9 +198,18 @@ export const NetworkPillSelector = () => {
     }
     const observer = new ResizeObserver(measure);
     observer.observe(pills);
-    Array.from(pills.children).forEach((pill) => observer.observe(pill));
+
+    // Watch each pill: a balance update can widen one without resizing the
+    // row, and a stale count would inert a visible pill or leave a clipped one
+    // in the tab order.
+    pills
+      .querySelectorAll<HTMLElement>('[data-network-pill]')
+      .forEach((pill) => observer.observe(pill));
+    if (toggleRef.current) {
+      observer.observe(toggleRef.current);
+    }
     return () => observer.disconnect();
-  }, [isLoading, networks]);
+  }, [isExpanded, isLoading, networks, hiddenCount]);
 
   // Wrapped pills are always the trailing ones. While collapsed they are only
   // clipped, so make them inert to keep them out of the tab order and out of
@@ -152,7 +227,7 @@ export const NetworkPillSelector = () => {
   if (isLoading) {
     return (
       <div
-        className="flex gap-2 px-4 py-2"
+        className="flex gap-2 p-4"
         data-testid="network-pill-selector-skeleton"
       >
         {[0, 1, 2].map((key) => (
@@ -163,14 +238,11 @@ export const NetworkPillSelector = () => {
   }
 
   return (
-    <div
-      className="flex flex-col gap-2 px-4 py-2"
-      data-testid="network-pill-selector"
-    >
+    <div className="p-4" data-testid="network-pill-selector">
       <div
         ref={pillsRef}
         className={classnames(
-          'flex flex-wrap gap-2',
+          'flex min-w-0 flex-wrap gap-2',
           !isExpanded && 'max-h-10 overflow-hidden',
         )}
       >
@@ -178,13 +250,17 @@ export const NetworkPillSelector = () => {
           name={
             hasOnlyDefaultNetworks ? t('allNetworks') : t('allDefaultNetworks')
           }
-          balance={format(total)}
+          balance={
+            allNetworksBalance === undefined
+              ? undefined
+              : formatCurrency(allNetworksBalance, allNetworksCurrency)
+          }
           isSelected={isAllDefaultSelected}
           privacyMode={privacyMode}
           icon={
             <Icon
               name={IconName.Global}
-              size={IconSize.Md}
+              size={IconSize.Lg}
               color={
                 isAllDefaultSelected
                   ? IconColor.IconInverse
@@ -193,6 +269,7 @@ export const NetworkPillSelector = () => {
             />
           }
           isHidden={isPillHidden(0)}
+          isDisabled={isPending}
           onClick={handleSelectAllDefaultNetworks}
           testId="network-pill-all-default"
         />
@@ -203,34 +280,31 @@ export const NetworkPillSelector = () => {
             balance={format(balanceByChainId[network.chainId])}
             isSelected={isNetworkSelected(network)}
             isHidden={isPillHidden(index + 1)}
+            isDisabled={isPending}
             privacyMode={privacyMode}
             icon={
               <AvatarNetwork
                 name={network.name}
-                src={getNetworkIcon(network)}
+                src={getNetworkIcon(network, networkImageUrls)}
                 size={AvatarNetworkSize.Sm}
-                className="rounded-full"
+                className="rounded-md"
               />
             }
-            onClick={() => handleSelectNetwork(network.chainId)}
+            onClick={() => handleSelectNetwork(network.chainId, 'Network Pill')}
             testId={`network-pill-${getSelectableChainId(network)}`}
           />
         ))}
+        {hiddenCount > 0 && (
+          <ShowNetworksToggle
+            label={
+              isExpanded ? t('showFewer') : t('showAllNetworks', [pillCount])
+            }
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((expanded) => !expanded)}
+            buttonRef={toggleRef}
+          />
+        )}
       </div>
-      {hiddenCount > 0 && (
-        <div className="flex justify-center">
-          <TextButton
-            className="w-auto py-1"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded((expanded) => !expanded)}
-            data-testid="network-pill-toggle"
-          >
-            {isExpanded
-              ? t('showFewerNetworks')
-              : t('showMoreNetworks', [hiddenCount])}
-          </TextButton>
-        </div>
-      )}
     </div>
   );
 };
