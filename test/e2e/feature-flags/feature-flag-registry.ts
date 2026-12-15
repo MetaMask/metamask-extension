@@ -3177,6 +3177,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  earnMoneyVaultApyControl: {
+    inProd: false,
+    name: 'earnMoneyVaultApyControl',
+    productionDefault: {},
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   earnMusdConversionAssetOverviewCtaEnabled: {
     inProd: true,
     name: 'earnMusdConversionAssetOverviewCtaEnabled',

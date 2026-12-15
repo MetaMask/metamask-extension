@@ -6532,17 +6532,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lavamoat/snow@npm:2.0.4":
-  version: 2.0.4
-  resolution: "@lavamoat/snow@npm:2.0.4"
-  checksum: 10/6502e7dc367e65023b3ccdc69500c269dba039995fb195f7fbdd998fa26a462bb008e16c6bba75a5a7bca6ba8036c78a33191d42e5e5b04bf53ae43cdca196fc
+"@lavamoat/snow@npm:2.1.0":
+  version: 2.1.0
+  resolution: "@lavamoat/snow@npm:2.1.0"
+  checksum: 10/23e7f8bda3821c671eb9c85ec62974e4d8d12b2246ff4bf03d1963c1393f81f3b2a5b20d1b1cd72a487f16a8ae5cf3a06ba08112b4c1a73e270b193b26c915b2
   languageName: node
   linkType: hard
 
-"@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch":
-  version: 2.0.4
-  resolution: "@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch::version=2.0.4&hash=ac5e99"
-  checksum: 10/742598fbdf2e583643a0ea34ed5c42ec2e382c3ad657de45dbcfe03a465a60d38207790ace9c14762baca91f8713a5a545210c80ea93a6e484fc47b57fdb344a
+"@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch":
+  version: 2.1.0
+  resolution: "@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch::version=2.1.0&hash=12c52a"
+  checksum: 10/e53ecead724c9d51a5a092608e551383936459fecb51f12a6ff98a89949d14386ab01e35d72039e4c81a8aa24d8c74df0114fb473c243c9fa0fb5fa4ef23e517
   languageName: node
   linkType: hard
 
@@ -7733,19 +7733,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/client-utils@npm:^3.4.1":
-  version: 3.4.1
-  resolution: "@metamask/client-utils@npm:3.4.1"
+"@metamask/client-utils@npm:^3.6.0":
+  version: 3.6.0
+  resolution: "@metamask/client-utils@npm:3.6.0"
   dependencies:
     "@metamask/contract-metadata": "npm:^2.5.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/core-backend": "npm:^15.0.0"
-    "@metamask/keyring-api": "npm:^24.3.0"
+    "@metamask/keyring-api": "npm:^24.4.0"
     "@metamask/slip44": "npm:^4.5.0"
-    "@metamask/transaction-controller": "npm:^74.5.0"
-    "@metamask/utils": "npm:^12.0.2"
-    eth-chainlist: "npm:^0.0.881"
-  checksum: 10/31ccd0786d2097464e90df7b884cc015fb6336f982e2a14a04ec20a591650e73f11c2a342deee7cfcd82a35c0d60acd68876c677a990967683b0425ba9382bc3
+    "@metamask/transaction-controller": "npm:^74.9.0"
+    "@metamask/utils": "npm:^12.1.0"
+    eth-chainlist: "npm:^0.0.892"
+  checksum: 10/bd3902134943340bab75b4cfd859bcda68dbc1bacea2fb7fcc87cbc52e57807d39516e05b2fac0ca2e9df2005fdec748b21d7149decd93f16006675a54e6698d
   languageName: node
   linkType: hard
 
@@ -26362,10 +26362,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eth-chainlist@npm:^0.0.881":
-  version: 0.0.881
-  resolution: "eth-chainlist@npm:0.0.881"
-  checksum: 10/ca5d988f15f2928953083a9fe329a217a5cf177b54c36f2715dfdaab9063d93f72436c69600fbca6703497bdd72b2c4c597eaa55b08e37f7db6a847946d33db4
+"eth-chainlist@npm:^0.0.892":
+  version: 0.0.892
+  resolution: "eth-chainlist@npm:0.0.892"
+  checksum: 10/f81c5ff7e91110cd8386471bd216f620cffd5851fc1f975fb4043066142ff0611422a39d7169c91361e75f73ce613d32338b46e472a3643213a97027c0e4ec60
   languageName: node
   linkType: hard
 
@@ -33816,7 +33816,7 @@ __metadata:
     "@lavamoat/allow-scripts": "npm:^5.0.1"
     "@lavamoat/lavadome-react": "npm:0.0.20"
     "@lavamoat/lavapack": "npm:^7.0.22"
-    "@lavamoat/snow": "patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch"
+    "@lavamoat/snow": "patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch"
     "@lavamoat/webpack": "patch:@lavamoat/webpack@npm%3A3.0.2#~/.yarn/patches/@lavamoat-webpack-npm-3.0.2-162402d7e8.patch"
     "@ledgerhq/device-management-kit": "npm:^1.7.1"
     "@ledgerhq/device-transport-kit-web-hid": "npm:^1.2.4"
@@ -33856,7 +33856,7 @@ __metadata:
     "@metamask/claims-controller": "npm:^2.0.0"
     "@metamask/client-controller": "npm:^2.0.0"
     "@metamask/client-mcp-core": "npm:0.17.0"
-    "@metamask/client-utils": "npm:^3.4.1"
+    "@metamask/client-utils": "npm:^3.6.0"
     "@metamask/compliance-controller": "npm:^3.0.0"
     "@metamask/config-registry-controller": "npm:^6.0.0"
     "@metamask/connectivity-controller": "npm:^1.0.0"
@@ -37444,6 +37444,15 @@ __metadata:
   bin:
     playwright-core: cli.js
   checksum: 10/d27857a6701587c2a9bfa26fed9a5d8c617a392299b99b187f2ddc198d012a1e296449806bc907220debea938152677e8b4d91d304ed00645f762f778de3abec
+  languageName: node
+  linkType: hard
+
+"playwright-core@patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch":
+  version: 1.59.1
+  resolution: "playwright-core@patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch::version=1.59.1&hash=fa1105"
+  bin:
+    playwright-core: cli.js
+  checksum: 10/c6e4e4a27c06a2fd3739a07062b24648e021f865bd290200e456584078a07d417b0a38a19afb19c1aefd6f53ef459978ef503b5238b5bee90c5bdaff04eed2df
   languageName: node
   linkType: hard
 
