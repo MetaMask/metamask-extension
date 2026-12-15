@@ -341,10 +341,6 @@ function buildBundleSizeSection({
     const currentTotal = currentSummary[total];
     const baselineTotal = baselineSummary[total];
 
-    if ((currentTotal === undefined) !== (baselineTotal === undefined)) {
-      return undefined;
-    }
-
     return (
       (currentTotal ?? currentSizes[part] + currentSizes.common) -
       (baselineTotal ?? baselineSummary[part] + baselineSummary.common)
