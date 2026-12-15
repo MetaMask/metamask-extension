@@ -140,7 +140,7 @@ const getPercentageLabel = (
     return null;
   }
   if (
-    slice.percentOfTotal === 0 ||
+    slice.percentOfTotal <= 0 ||
     slice.percentOfTotal >= ALLOCATION_THRESHOLD
   ) {
     return formatNumber(slice.percentOfTotal, ALLOCATION_FORMAT);
@@ -317,13 +317,16 @@ export const BalanceBreakdownRow = ({
   const hasError = slice.status === 'error';
   const isMoneyRow = slice.key === 'money';
 
+  if (!hasError && isErrorModalOpen) {
+    setIsErrorModalOpen(false);
+  }
+
   // A subtotal is displayable, but not a complete allocation percentage.
   const percentageLabel = getPercentageLabel(slice, formatNumber);
-  // A failed or unavailable balance is a dash.
-  const displayValue =
-    slice.status === 'error' || slice.status === 'ineligible'
-      ? '—'
-      : formatCurrencyWithMinThreshold(slice.valueFiat, userCurrency);
+  // A failed, unavailable, or loading balance has no displayable value.
+  const displayValue = hasBalanceSliceValue[slice.status]
+    ? formatCurrencyWithMinThreshold(slice.valueFiat, userCurrency)
+    : '—';
   const valueColor =
     hasBalanceSliceValue[slice.status] && slice.valueFiat === 0
       ? TextColor.TextAlternative

@@ -87,10 +87,13 @@ export const BalanceBreakdownRows = ({
 
   const visibleSliceKeys = getVisibleBalanceSliceKeys(slices);
   const visibleSliceSet = new Set(visibleSliceKeys);
+  const hasLoadingVisibleSlice = BALANCE_SLICE_ORDER.some(
+    (key) => slices[key].isVisible && slices[key].status === 'loading',
+  );
 
   useTrackOnce(visibleSliceKeys.includes('money'), trackComponentViewed);
 
-  if (visibleSliceKeys.length === 0) {
+  if (visibleSliceKeys.length === 0 && !hasLoadingVisibleSlice) {
     return null;
   }
 

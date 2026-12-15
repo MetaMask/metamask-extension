@@ -49,7 +49,10 @@ import { useAppLayout } from '../../../contexts/app-layout';
 import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
 import { selectCoreUxBalanceBreakdownEnabled } from '../../../selectors/multichain/feature-flags';
 import { useBalanceBreakdown } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
-import { hasBalanceSliceValue } from '../../../../shared/lib/balance-breakdown/constants';
+import {
+  BALANCE_SLICE_ORDER,
+  hasBalanceSliceValue,
+} from '../../../../shared/lib/balance-breakdown/constants';
 import type { BalanceBreakdown } from '../../../../shared/lib/balance-breakdown/types';
 import {
   BalanceBreakdownRows,
@@ -140,10 +143,18 @@ const CoinOverviewContent = ({
   const breakdownHasBalance =
     breakdownHero !== undefined && breakdownHero.totalFiat !== 0;
   const hasBalance = hasTokenBalance || breakdownHasBalance;
-  // An empty footer would still take a gap in the overview column.
+  // An empty footer would still take a gap in the overview column once settled.
+  const hasLoadingBreakdownSlice =
+    balanceBreakdown !== undefined &&
+    BALANCE_SLICE_ORDER.some(
+      (key) =>
+        balanceBreakdown.slices[key].isVisible &&
+        balanceBreakdown.slices[key].status === 'loading',
+    );
   const hasBreakdownRows =
     balanceBreakdown !== undefined &&
-    getVisibleBalanceSliceKeys(balanceBreakdown.slices).length > 0;
+    (getVisibleBalanceSliceKeys(balanceBreakdown.slices).length > 0 ||
+      hasLoadingBreakdownSlice);
 
   const { total: liveTotal, currency: liveTotalCurrency } =
     useAccountGroupLiveTotal();
