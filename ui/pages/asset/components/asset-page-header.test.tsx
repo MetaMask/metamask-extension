@@ -1,6 +1,5 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useSelector } from 'react-redux';
 import { toast } from '../../../components/ui/toast/toast';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
 import { AssetPageHeader } from './asset-page-header';
@@ -11,10 +10,6 @@ jest.mock('../../../hooks/useCopyToClipboard', () => ({
 
 jest.mock('../../../hooks/useI18nContext', () => ({
   useI18nContext: () => (key: string) => key,
-}));
-
-jest.mock('react-redux', () => ({
-  useSelector: jest.fn(),
 }));
 
 jest.mock('../../../components/ui/toast/toast', () => ({
@@ -45,7 +40,6 @@ describe('AssetPageHeader', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useCopyToClipboard as jest.Mock).mockReturnValue([false, mockHandleCopy]);
-    (useSelector as jest.Mock).mockReturnValue(false);
   });
 
   it('renders the token symbol as the title when no name is provided', () => {
@@ -276,8 +270,7 @@ describe('AssetPageHeader', () => {
       expect(mockHandleCopy).toHaveBeenCalledWith(CONTRACT_ADDRESS);
     });
 
-    it('shows the warning toast with the contract address copy when the copy guard flag is on', async () => {
-      (useSelector as jest.Mock).mockReturnValue(true);
+    it('shows the warning toast with the contract address copy when the copy succeeds', async () => {
       mockHandleCopy.mockResolvedValueOnce(true);
       renderHeader();
 
@@ -297,8 +290,8 @@ describe('AssetPageHeader', () => {
       expect(toastContent.props.dataTestId).toBe('copy-address-guard-toast');
     });
 
-    it('copies without a toast when the copy guard flag is off', async () => {
-      mockHandleCopy.mockResolvedValueOnce(true);
+    it('shows no toast when the copy fails', async () => {
+      mockHandleCopy.mockResolvedValueOnce(false);
       renderHeader();
 
       await act(async () => {
