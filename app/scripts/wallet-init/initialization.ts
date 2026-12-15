@@ -10,6 +10,8 @@ import {
 } from '../../../shared/constants/network';
 import { WeakRefObjectMap } from '../lib/WeakRefObjectMap';
 import { setupRemoteFeatureFlagToggle } from './remote-feature-flags';
+import { getAccountTreeControllerInstanceOptions } from './instance-options/account-tree-controller';
+import { getAccountTreeControllerInitMessenger } from './messengers/account-tree-controller-messenger';
 import { getAnalyticsControllerInstanceOptions } from './instance-options/analytics-controller';
 import { getApprovalControllerInstanceOptions } from './instance-options/approval-controller';
 import { getConnectivityControllerInstanceOptions } from './instance-options/connectivity-controller';
@@ -83,6 +85,9 @@ export function initializeWallet(request: InitializeWalletRequest) {
 
   const wallet = new Wallet({
     instanceOptions: {
+      accountTreeController: getAccountTreeControllerInstanceOptions(
+        getAccountTreeControllerInitMessenger(messenger),
+      ),
       analyticsController: getAnalyticsControllerInstanceOptions({
         initMessenger: getAnalyticsControllerInitMessenger(messenger),
         state,

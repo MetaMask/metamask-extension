@@ -79,7 +79,7 @@ import {
   AccountsControllerListAccountsAction,
   AccountsControllerSetAccountNameAction,
   AccountsControllerSetSelectedAccountAction,
-  AccountsControllerUpdateAccountsAction,
+  AccountsControllerEnsureReadyAction,
 } from '@metamask/accounts-controller';
 import { OneKeyKeyring, TrezorKeyring } from '@metamask/eth-trezor-keyring';
 import {
@@ -208,15 +208,15 @@ import {
   MultichainAccountServiceAlignWalletsAction,
   MultichainAccountServiceCreateMultichainAccountWalletAction,
   MultichainAccountServiceGetMultichainAccountWalletAction,
-  MultichainAccountServiceInitAction,
+  MultichainAccountServiceEnsureReadyAction,
   MultichainAccountServiceRemoveMultichainAccountWalletAction,
   MultichainAccountServiceResyncAccountsAction,
 } from '@metamask/multichain-account-service';
 import {
   AccountTreeControllerClearStateAction,
   AccountTreeControllerGetSelectedAccountGroupAction,
-  AccountTreeControllerInitAction,
-  AccountTreeControllerReinitAction,
+  AccountTreeControllerEnsureReadyAction,
+  AccountTreeControllerRefreshAction,
   AccountTreeControllerSyncWithUserStorageAction,
   AccountTreeControllerSyncWithUserStorageAtLeastOnceAction,
 } from '@metamask/account-tree-controller';
@@ -575,8 +575,8 @@ type AllowedActions =
   | AccountOrderControllerUpdateHiddenAccountsListAction
   | AccountTreeControllerClearStateAction
   | AccountTreeControllerGetSelectedAccountGroupAction
-  | AccountTreeControllerInitAction
-  | AccountTreeControllerReinitAction
+  | AccountTreeControllerEnsureReadyAction
+  | AccountTreeControllerRefreshAction
   | AccountTreeControllerSyncWithUserStorageAction
   | AccountTreeControllerSyncWithUserStorageAtLeastOnceAction
   | AccountsControllerClearStateAction
@@ -587,7 +587,7 @@ type AllowedActions =
   | AccountsControllerListAccountsAction
   | AccountsControllerSetAccountNameAction
   | AccountsControllerSetSelectedAccountAction
-  | AccountsControllerUpdateAccountsAction
+  | AccountsControllerEnsureReadyAction
   | AddressBookControllerClearAction
   | AddressBookControllerGetStateAction
   | ApprovalControllerAcceptRequestAction
@@ -649,7 +649,7 @@ type AllowedActions =
   | MultichainAccountServiceAlignWalletsAction
   | MultichainAccountServiceCreateMultichainAccountWalletAction
   | MultichainAccountServiceGetMultichainAccountWalletAction
-  | MultichainAccountServiceInitAction
+  | MultichainAccountServiceEnsureReadyAction
   | MultichainAccountServiceRemoveMultichainAccountWalletAction
   | MultichainAccountServiceResyncAccountsAction
   | MultichainNetworkControllerGetStateAction
@@ -2238,13 +2238,13 @@ export class LegacyBackgroundApiService {
    * tree, and (asynchronously) resyncs and aligns accounts.
    */
   async #initAccountsAfterUnlock(): Promise<void> {
-    await this.#messenger.call('AccountsController:updateAccounts');
+    await this.#messenger.call('AccountsController:ensureReady');
 
     // Init multichain accounts after creating internal accounts.
-    await this.#messenger.call('MultichainAccountService:init');
+    await this.#messenger.call('MultichainAccountService:ensureReady');
 
-    // Force account-tree refresh after all accounts have been updated.
-    this.#messenger.call('AccountTreeController:init');
+    // Ensure the account tree is ready after the account sources are ready.
+    await this.#messenger.call('AccountTreeController:ensureReady');
 
     // FIXME: We might wanna run discovery + alignment asynchronously here, like we do
     // for mobile.
@@ -3511,12 +3511,12 @@ export class LegacyBackgroundApiService {
     };
 
     // Once we have our first HD keyring available, we re-create the internal list of
-    // accounts (they should be up-to-date already, but we still run `updateAccounts` as
+    // accounts (they should be up-to-date already, but we still run `ensureReady` as
     // there are some account migration happening in that function).
-    await this.#messenger.call('AccountsController:updateAccounts');
+    await this.#messenger.call('AccountsController:ensureReady');
 
     // Then we can build the initial tree.
-    this.#messenger.call('AccountTreeController:reinit');
+    await this.#messenger.call('AccountTreeController:refresh');
 
     return primaryKeyring;
   }
@@ -3822,16 +3822,16 @@ export class LegacyBackgroundApiService {
       // keyring that has one default account.
       // TODO: Remove this once the `accounts-controller` once only
       // depends only on keyrings `:stateChange`.
-      await this.#messenger.call('AccountsController:updateAccounts');
+      await this.#messenger.call('AccountsController:ensureReady');
 
       // Init multichain accounts after creating internal accounts.
-      await this.#messenger.call('MultichainAccountService:init');
+      await this.#messenger.call('MultichainAccountService:ensureReady');
 
       // And we re-init the account tree controller too, to use the
       // newly created accounts.
       // TODO: Remove this once the `accounts-controller` once only
       // depends only on keyrings `:stateChange`.
-      this.#messenger.call('AccountTreeController:reinit');
+      await this.#messenger.call('AccountTreeController:refresh');
 
       if (completedOnboarding) {
         // check if external services are enabled
