@@ -1858,7 +1858,7 @@ describe('LegacyBackgroundApiService', () => {
         });
       });
 
-      it('does not create the keyring when it already exists', async () => {
+      it('does not create the Ledger keyring when it already exists', async () => {
         await withService(async ({ rootMessenger }) => {
           const addNewKeyring = jest.fn();
 
@@ -1866,7 +1866,12 @@ describe('LegacyBackgroundApiService', () => {
             'KeyringController:withController',
             jest.fn().mockImplementation(async (callback) =>
               callback({
-                keyrings: [{ type: LedgerKeyring.type }],
+                keyrings: [
+                  {
+                    keyring: { type: LedgerKeyring.type },
+                    metadata: { id: 'ledger', name: '' },
+                  },
+                ],
                 addNewKeyring,
               }),
             ),
@@ -1886,6 +1891,82 @@ describe('LegacyBackgroundApiService', () => {
           );
 
           expect(addNewKeyring).not.toHaveBeenCalled();
+        });
+      });
+
+      it('does not create the Trezor keyring when it already exists', async () => {
+        await withService(async ({ rootMessenger }) => {
+          const addNewKeyring = jest.fn();
+
+          rootMessenger.registerActionHandler(
+            'KeyringController:withController',
+            jest.fn().mockImplementation(async (callback) =>
+              callback({
+                keyrings: [
+                  {
+                    keyring: { type: TrezorKeyring.type },
+                    metadata: { id: 'trezor', name: '' },
+                  },
+                ],
+                addNewKeyring,
+              }),
+            ),
+          );
+          rootMessenger.registerActionHandler(
+            'AppStateController:setTrezorModel',
+            jest.fn(),
+          );
+
+          registerWithKeyringV2(rootMessenger, {
+            getModel: jest.fn().mockReturnValue(undefined),
+            getFirstPage: jest.fn().mockResolvedValue([]),
+            getNextPage: jest.fn(),
+            getPreviousPage: jest.fn(),
+          });
+
+          await rootMessenger.call(
+            'LegacyBackgroundApiService:connectHardware',
+            'trezor',
+            0,
+          );
+
+          expect(addNewKeyring).not.toHaveBeenCalled();
+        });
+      });
+
+      it('creates the keyring when only keyrings of other types exist', async () => {
+        await withService(async ({ rootMessenger }) => {
+          const addNewKeyring = jest.fn();
+
+          rootMessenger.registerActionHandler(
+            'KeyringController:withController',
+            jest.fn().mockImplementation(async (callback) =>
+              callback({
+                keyrings: [
+                  {
+                    keyring: { type: TrezorKeyring.type },
+                    metadata: { id: 'trezor', name: '' },
+                  },
+                ],
+                addNewKeyring,
+              }),
+            ),
+          );
+
+          registerWithKeyringV2(rootMessenger, {
+            bridge: { updateTransportMethod: jest.fn() },
+            getFirstPage: jest.fn().mockResolvedValue([]),
+            getNextPage: jest.fn(),
+            getPreviousPage: jest.fn(),
+          });
+
+          await rootMessenger.call(
+            'LegacyBackgroundApiService:connectHardware',
+            'ledger',
+            0,
+          );
+
+          expect(addNewKeyring).toHaveBeenCalledWith(LedgerKeyring.type);
         });
       });
     });
