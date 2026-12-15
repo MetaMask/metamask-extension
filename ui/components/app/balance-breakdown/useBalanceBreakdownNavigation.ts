@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { BalanceSliceKey } from '../../../../shared/lib/balance-breakdown/types';
 import { AccountOverviewTabKey } from '../../../../shared/constants/app-state';
+import { PERPS_EVENT_VALUE } from '../../../../shared/constants/perps-events';
 import {
   MONEY_HOME_ROUTE,
   PERPS_HOME_PAGE_ROUTE,
@@ -44,7 +45,13 @@ export function useBalanceBreakdownNavigation() {
           });
           break;
         case 'perps':
-          transitionForward(() => navigate(PERPS_HOME_PAGE_ROUTE));
+          transitionForward(() =>
+            navigate(PERPS_HOME_PAGE_ROUTE, {
+              state: {
+                source: PERPS_EVENT_VALUE.SOURCE.HOMEPAGE_BALANCE_BREAKDOWN,
+              },
+            }),
+          );
           break;
         default:
           break;
