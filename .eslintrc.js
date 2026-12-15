@@ -314,6 +314,16 @@ module.exports = defineConfig([
           selector: 'SequenceExpression',
           message: 'Sequence expressions are not allowed',
         },
+        // Matches `x as InterstitialCleared`, `<InterstitialCleared>x` and
+        // `x as unknown as InterstitialCleared`, and the same casts to the
+        // router's `DeepLinkPageURL`. Each brand has one mint site, which
+        // disables this rule on its line.
+        {
+          selector:
+            ':matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name=/^(InterstitialCleared|DeepLinkPageURL)$/]',
+          message:
+            'Get a deep link destination from clearDeepLinkDestination; a cast opens it without the interstitial policy deciding.',
+        },
         // {
         //   selector: "BinaryExpression[operator='in']",
         //   message: 'The "in" operator is not allowed',
