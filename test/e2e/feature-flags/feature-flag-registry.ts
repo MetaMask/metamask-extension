@@ -1878,6 +1878,7 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'confirmations_revoke_approvals',
     productionDefault: {
       enabled: false,
+      ignoredOrigins: [],
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

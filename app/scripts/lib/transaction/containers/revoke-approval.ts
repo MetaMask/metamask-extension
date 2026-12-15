@@ -4,6 +4,7 @@ import { TransactionControllerInitMessenger } from '../../../wallet-init/messeng
 import {
   ApprovalReset,
   getApprovalResets,
+  getIsRevokeApprovalsAllowedForOrigin,
   getIsRevokeApprovalsEnabled,
 } from '../../../../../shared/lib/transaction/revoke-approvals';
 
@@ -28,8 +29,13 @@ export async function revokeApprovals({
     return { resets: [], updateTransaction: () => undefined };
   }
 
-  if (!isRevokeApprovalAllowed(transactionMeta)) {
-    log('Skipping - not allowed for transaction');
+  if (
+    !getIsRevokeApprovalsAllowedForOrigin(
+      remoteFeatureFlagState,
+      transactionMeta.origin,
+    )
+  ) {
+    log('Skipping - ignored origin', { origin: transactionMeta.origin });
     return { resets: [], updateTransaction: () => undefined };
   }
 
@@ -59,18 +65,4 @@ export async function revokeApprovals({
       ];
     },
   };
-}
-
-/**
- * Whether approvals may be revoked for the transaction.
- *
- * Every transaction is allowed for now. Some dapps legitimately need an
- * approval to outlive the transaction, so this is where ignored domains or a
- * trust signal check will go once one is chosen.
- *
- * @param _transactionMeta - The transaction metadata.
- * @returns Whether approvals may be revoked.
- */
-function isRevokeApprovalAllowed(_transactionMeta: TransactionMeta): boolean {
-  return true;
 }

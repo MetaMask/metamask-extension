@@ -27,6 +27,13 @@ const log = createProjectLogger('revoke-approvals');
  */
 type RevokeApprovalsFeatureFlag = {
   enabled?: boolean;
+
+  /**
+   * Dapp hostnames whose transactions keep their approvals, for dapps that
+   * need an approval to outlive the transaction. An entry also covers its
+   * subdomains.
+   */
+  ignoredOrigins?: string[];
 };
 
 type RemoteFlagsWithRevokeApprovals = {
@@ -77,6 +84,38 @@ export function getIsRevokeApprovalsEnabled(
   source: FeatureFlagSource,
 ): boolean {
   return getRevokeApprovalsFlag(source)?.enabled ?? false;
+}
+
+/**
+ * Whether approvals may be revoked for a transaction from the given origin.
+ * Requires the `confirmations_revoke_approvals` remote flag to be enabled and
+ * the origin's hostname, or a parent domain of it, not to be listed in
+ * `ignoredOrigins`.
+ *
+ * @param source - An object holding the remote feature flags.
+ * @param origin - The origin of the transaction.
+ * @returns Whether approvals may be revoked.
+ */
+export function getIsRevokeApprovalsAllowedForOrigin(
+  source: FeatureFlagSource,
+  origin?: string,
+): boolean {
+  if (!getIsRevokeApprovalsEnabled(source)) {
+    return false;
+  }
+
+  const hostname = getHostname(origin);
+
+  if (!hostname) {
+    return true;
+  }
+
+  const ignoredOrigins = getRevokeApprovalsFlag(source)?.ignoredOrigins ?? [];
+
+  return !ignoredOrigins.some((entry) => {
+    const ignored = getHostname(entry) ?? entry.toLowerCase();
+    return hostname === ignored || hostname.endsWith(`.${ignored}`);
+  });
 }
 
 /**
@@ -258,6 +297,18 @@ function getRevokeApprovalsFlag({
   return (remoteFeatureFlags as RemoteFlagsWithRevokeApprovals)?.[
     REVOKE_APPROVALS_FEATURE_FLAG
   ];
+}
+
+function getHostname(value?: string): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  try {
+    return new URL(value).hostname.toLowerCase() || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function isPositive(amount: BigNumber | undefined): boolean {

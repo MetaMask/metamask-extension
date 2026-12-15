@@ -542,6 +542,22 @@ describe('EnforcedSimulationsRow', () => {
       });
     });
 
+    it('checks the flag for the transaction origin', async () => {
+      render({
+        isDefaultEnabled: true,
+        isRevokeApprovalsEnabled: true,
+        containerTypes: undefined,
+        origin: 'https://opensea.io',
+      });
+
+      await waitFor(() => {
+        expect(selectIsRevokeApprovalsEnabled).toHaveBeenCalledWith(
+          expect.anything(),
+          'https://opensea.io',
+        );
+      });
+    });
+
     it('does not add RevokeApproval on init when the flag is off', async () => {
       render({
         isDefaultEnabled: true,

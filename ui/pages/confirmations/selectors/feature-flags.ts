@@ -9,7 +9,7 @@ import {
   getEnforcedSimulationsSlippage,
   getIsEnforcedSimulationsEnabled,
 } from '../../../../shared/lib/transaction/enforced-simulations';
-import { getIsRevokeApprovalsEnabled } from '../../../../shared/lib/transaction/revoke-approvals';
+import { getIsRevokeApprovalsAllowedForOrigin } from '../../../../shared/lib/transaction/revoke-approvals';
 import { getIsPayAmountPrefillEnabled } from '../../../../shared/lib/transaction/pay-prefill';
 import { getRemoteFeatureFlags } from '../../../../shared/lib/selectors/remote-feature-flags';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
@@ -363,10 +363,17 @@ export const selectEnforcedSimulationsSlippage = createSelector(
     getEnforcedSimulationsSlippage({ remoteFeatureFlags }),
 );
 
+/**
+ * Whether the revoke of in-batch approvals is enabled for a transaction from
+ * the given origin, based on the `confirmations_revoke_approvals` flag.
+ *
+ * @param _state - The Redux state.
+ * @param origin - The origin of the transaction.
+ */
 export const selectIsRevokeApprovalsEnabled = createSelector(
-  getRemoteFeatureFlags,
-  (remoteFeatureFlags): boolean =>
-    getIsRevokeApprovalsEnabled({ remoteFeatureFlags }),
+  [getRemoteFeatureFlags, (_state, origin?: string) => origin],
+  (remoteFeatureFlags, origin): boolean =>
+    getIsRevokeApprovalsAllowedForOrigin({ remoteFeatureFlags }, origin),
 );
 
 /**

@@ -37,6 +37,7 @@ type EnforcedSimulationsFlag = {
 
 type RevokeApprovalsFlag = {
   enabled?: boolean;
+  ignoredOrigins?: string[];
 };
 
 type PayPostQuoteConfig = {
@@ -932,6 +933,26 @@ describe('Confirmations Enforced Simulations Feature Flags', () => {
     it('does not read the enforced simulations flag', () => {
       const state = getMockEnforcedSimulationsState({ enabled: true });
       expect(selectIsRevokeApprovalsEnabled(state)).toBe(false);
+    });
+
+    it('returns false for an ignored origin', () => {
+      const state = getMockRevokeApprovalsState({
+        enabled: true,
+        ignoredOrigins: ['opensea.io'],
+      });
+      expect(selectIsRevokeApprovalsEnabled(state, 'https://opensea.io')).toBe(
+        false,
+      );
+    });
+
+    it('returns true for an origin that is not ignored', () => {
+      const state = getMockRevokeApprovalsState({
+        enabled: true,
+        ignoredOrigins: ['opensea.io'],
+      });
+      expect(
+        selectIsRevokeApprovalsEnabled(state, 'https://app.uniswap.org'),
+      ).toBe(true);
     });
   });
 

@@ -7,6 +7,7 @@ import type {
 import { Hex } from '@metamask/utils';
 import {
   getApprovalResets,
+  getIsRevokeApprovalsAllowedForOrigin,
   getIsRevokeApprovalsEnabled,
 } from './revoke-approvals';
 
@@ -142,6 +143,82 @@ describe('getIsRevokeApprovalsEnabled', () => {
         remoteFeatureFlags: { confirmations_revoke_approvals: {} },
       } as never),
     ).toBe(false);
+  });
+});
+
+describe('getIsRevokeApprovalsAllowedForOrigin', () => {
+  const flags = (flag: Record<string, unknown> | undefined) =>
+    ({
+      remoteFeatureFlags: { confirmations_revoke_approvals: flag },
+    }) as never;
+
+  const IGNORED = flags({ enabled: true, ignoredOrigins: ['opensea.io'] });
+
+  it('returns false when the flag is disabled', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(
+        flags({ enabled: false }),
+        'https://app.uniswap.org',
+      ),
+    ).toBe(false);
+  });
+
+  it('returns true when no origins are ignored', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(
+        flags({ enabled: true }),
+        'https://opensea.io',
+      ),
+    ).toBe(true);
+  });
+
+  it('returns false for an ignored origin', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(IGNORED, 'https://opensea.io'),
+    ).toBe(false);
+  });
+
+  it('returns false for a subdomain of an ignored origin', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(IGNORED, 'https://pro.opensea.io'),
+    ).toBe(false);
+  });
+
+  it('matches the origin case-insensitively and ignores the port', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(
+        flags({ enabled: true, ignoredOrigins: ['OpenSea.io'] }),
+        'https://OPENSEA.io:8443',
+      ),
+    ).toBe(false);
+  });
+
+  it('accepts ignored entries written as full origins', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(
+        flags({ enabled: true, ignoredOrigins: ['https://opensea.io'] }),
+        'https://opensea.io',
+      ),
+    ).toBe(false);
+  });
+
+  it('returns true for a domain that only ends with the same text', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(IGNORED, 'https://notopensea.io'),
+    ).toBe(true);
+  });
+
+  it('returns true for an origin that is not ignored', () => {
+    expect(
+      getIsRevokeApprovalsAllowedForOrigin(IGNORED, 'https://app.uniswap.org'),
+    ).toBe(true);
+  });
+
+  it('returns true when the origin is missing or not a URL', () => {
+    expect(getIsRevokeApprovalsAllowedForOrigin(IGNORED, undefined)).toBe(true);
+    expect(getIsRevokeApprovalsAllowedForOrigin(IGNORED, 'metamask')).toBe(
+      true,
+    );
   });
 });
 

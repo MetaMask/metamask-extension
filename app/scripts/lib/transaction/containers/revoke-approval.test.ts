@@ -31,6 +31,7 @@ const NESTED_APPROVE_MOCK: NestedTransactionMetadata = {
 
 const TRANSACTION_META_MOCK = {
   id: '123-456',
+  origin: 'https://app.uniswap.org',
   networkClientId: NETWORK_CLIENT_ID_MOCK,
   nestedTransactions: [NESTED_APPROVE_MOCK],
   simulationData: {
@@ -175,6 +176,52 @@ describe('revokeApprovals', () => {
       NESTED_APPROVE_MOCK,
     ]);
     expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it('returns no resets and does not look up tokens for an ignored origin', async () => {
+    getRemoteFeatureFlagStateMock.mockReturnValue({
+      remoteFeatureFlags: {
+        confirmations_revoke_approvals: {
+          enabled: true,
+          ignoredOrigins: ['uniswap.org'],
+        },
+      },
+    });
+
+    const { resets, updateTransaction } = await revokeApprovals({
+      messenger,
+      transactionMeta: TRANSACTION_META_MOCK,
+    });
+
+    const transactionToUpdate = {
+      ...TRANSACTION_META_MOCK,
+      nestedTransactions: [NESTED_APPROVE_MOCK],
+    } as TransactionMeta;
+    updateTransaction(transactionToUpdate);
+
+    expect(resets).toStrictEqual([]);
+    expect(transactionToUpdate.nestedTransactions).toStrictEqual([
+      NESTED_APPROVE_MOCK,
+    ]);
+    expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it('returns the resets when other origins are ignored', async () => {
+    getRemoteFeatureFlagStateMock.mockReturnValue({
+      remoteFeatureFlags: {
+        confirmations_revoke_approvals: {
+          enabled: true,
+          ignoredOrigins: ['opensea.io'],
+        },
+      },
+    });
+
+    const { resets } = await revokeApprovals({
+      messenger,
+      transactionMeta: TRANSACTION_META_MOCK,
+    });
+
+    expect(resets).toHaveLength(1);
   });
 
   it('returns no resets when the transaction has no nested transactions', async () => {

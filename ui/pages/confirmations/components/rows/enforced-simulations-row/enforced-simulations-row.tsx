@@ -43,14 +43,20 @@ const ADDED_PROTECTION_LEARN_MORE_URL =
 export function EnforcedSimulationsRow() {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
 
-  const { containerTypes, id: transactionId } = currentConfirmation ?? {};
+  const {
+    containerTypes,
+    id: transactionId,
+    origin,
+  } = currentConfirmation ?? {};
 
   const { isEligible, isDefaultEnabled, hasPendingTrustSignals } =
     useEnforcedSimulationsEligibility();
   const { updateTransactionEventFragment } = useTransactionEventFragment();
   // Until design defines the user-facing revoke checkbox (CONF-820), the
-  // revoke is applied whenever the remote flag is on.
-  const isRevokeApprovalsEnabled = useSelector(selectIsRevokeApprovalsEnabled);
+  // revoke is applied whenever the remote flag is on for this origin.
+  const isRevokeApprovalsEnabled = useSelector((state) =>
+    selectIsRevokeApprovalsEnabled(state, origin),
+  );
   const [isUnavailable, setIsUnavailable] = useState(false);
   const initializationRequestId = useRef(0);
   const currentTransactionIdRef = useRef(transactionId);
@@ -208,7 +214,7 @@ export function EnforcedSimulationsRow() {
       padding={4}
       gap={2}
       marginBottom={4}
-      className="relative overflow-visible rounded-lg border-2 border-muted shadow-[0_2px_8px_0_rgba(0,0,0,0.04)] bg-[linear-gradient(180deg,var(--color-background-default)_0%,var(--color-background-alternative)_100%)]"
+      className="relative overflow-visible rounded-lg border-2 border-muted bg-[linear-gradient(180deg,var(--color-background-default)_0%,var(--color-background-alternative)_100%)] shadow-[0_2px_8px_0_rgba(0,0,0,0.04)]"
     >
       <Box
         flexDirection={BoxFlexDirection.Row}
