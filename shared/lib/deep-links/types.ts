@@ -1,3 +1,4 @@
+import type { InterstitialCleared } from './security-policy';
 import type { SignatureStatus } from './verify';
 
 /**
@@ -44,7 +45,7 @@ export type DeferredDeepLinkRoute =
        * External URL that can be opened without showing the interstitial.
        */
       type: DeferredDeepLinkRouteType.Redirect;
-      url: string;
+      url: InterstitialCleared;
       signature: SignatureStatus;
     }
   | {
@@ -52,7 +53,7 @@ export type DeferredDeepLinkRoute =
        * Internal app route that can be opened without showing the interstitial.
        */
       type: DeferredDeepLinkRouteType.Navigate;
-      route: string;
+      route: InterstitialCleared;
       signature: SignatureStatus;
     }
   | {
