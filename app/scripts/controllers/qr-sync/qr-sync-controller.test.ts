@@ -97,6 +97,29 @@ const secondaryEntropyFixture = createEntropyWalletFixture(
   'Wallet 2',
 );
 
+const PRIVATE_KEY_GROUP_ID = 'wallet:private-key/0xabc' as AccountGroupId;
+
+const privateKeyOnlyPayload = {
+  version: 1,
+  wallets: [
+    {
+      id: 'wallet:private-key',
+      type: 'private-key',
+      metadata: { name: 'Imported' },
+      groups: [
+        {
+          id: PRIVATE_KEY_GROUP_ID,
+          value: {
+            privateKey: new Uint8Array([1, 2, 3]),
+            encoding: 'hexadecimal',
+          },
+          metadata: { name: 'Imported 1', pinned: false, hidden: false },
+        },
+      ],
+    },
+  ],
+};
+
 const mockMwp = {
   dappClient: null as {
     disconnect: jest.Mock;
@@ -986,6 +1009,83 @@ describe('QrSyncController', () => {
       );
       // Primary wallet is first -- mobile uses position, not a flag
       expect(syncReadyPayload?.data?.wallets[0].metadata.name).toBe('Wallet 1');
+
+      mockEmitSyncCompleted();
+    });
+
+    it('rejects when syncOffer is missing before exporting secrets', async () => {
+      const { controller, mockExportState, primaryGroupId } = setupController();
+      // Force phase without a syncOffer to guard against missing offer state.
+      (
+        controller as unknown as { update: (cb: (s: unknown) => void) => void }
+      ).update((state) => {
+        (state as { qrSyncPhase: string; syncOffer: null }).qrSyncPhase =
+          QR_SYNC_PHASES.REVIEWING_SYNC_OFFER;
+        (state as { qrSyncPhase: string; syncOffer: null }).syncOffer = null;
+      });
+
+      await expect(
+        controller.syncAccounts(TEST_PASSWORD, [primaryGroupId]),
+      ).rejects.toThrow(QrSyncErrorMessages.MISSING_SYNC_OFFER);
+
+      expect(mockExportState).not.toHaveBeenCalled();
+    });
+
+    it('rejects a private-key-only selection for a new user without sending sync-ready', async () => {
+      const { controller, mockSnapshot } = setupController();
+      const privateKeyGroupId = PRIVATE_KEY_GROUP_ID;
+
+      mockSnapshot.serialize.mockReturnValue(privateKeyOnlyPayload);
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller, false);
+
+      await expect(
+        controller.syncAccounts(TEST_PASSWORD, [privateKeyGroupId]),
+      ).rejects.toThrow(QrSyncErrorMessages.NEW_USER_REQUIRES_HD_WALLET);
+
+      expect(mockMwp.dappClient?.sendRequest).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
+      expect(controller.state.qrSyncPhase).toBe(
+        QR_SYNC_PHASES.REVIEWING_SYNC_OFFER,
+      );
+    });
+
+    it('allows a private-key-only selection when onboarding is completed', async () => {
+      const { controller, mockSnapshot } = setupController();
+
+      mockSnapshot.serialize.mockReturnValue(privateKeyOnlyPayload);
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller, true);
+
+      await controller.syncAccounts(TEST_PASSWORD, [PRIVATE_KEY_GROUP_ID]);
+
+      expect(mockMwp.dappClient?.sendRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
+
+      mockEmitSyncCompleted();
+    });
+
+    it('allows an HD wallet selection for a new user', async () => {
+      const { controller, primaryGroupId } = setupController();
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller, false);
+
+      await controller.syncAccounts(TEST_PASSWORD, [primaryGroupId]);
+
+      expect(mockMwp.dappClient?.sendRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
 
       mockEmitSyncCompleted();
     });
