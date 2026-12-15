@@ -3252,11 +3252,6 @@
       "count": 1
     }
   },
-  "ui/pages/confirmations/components/rows/enforced-simulations-row/enforced-simulations-row.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/components/send/amount-recipient/amount-recipient.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
