@@ -8164,15 +8164,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-block-tracker@npm:^16.0.0":
-  version: 16.0.0
-  resolution: "@metamask/eth-block-tracker@npm:16.0.0"
+"@metamask/eth-block-tracker@npm:^16.0.0, @metamask/eth-block-tracker@npm:^16.1.0":
+  version: 16.1.0
+  resolution: "@metamask/eth-block-tracker@npm:16.1.0"
   dependencies:
-    "@metamask/eth-json-rpc-provider": "npm:^7.0.0"
+    "@metamask/eth-json-rpc-provider": "npm:^7.1.0"
     "@metamask/safe-event-emitter": "npm:^3.1.3"
-    "@metamask/utils": "npm:^11.12.0"
+    "@metamask/utils": "npm:^12.1.0"
     json-rpc-random-id: "npm:^1.0.1"
-  checksum: 10/475a95ef199ce445d342591a8aeeff481b654beca3f4b4b1cab72acc0741a329121ee2fc50dca5397522c7e78624da531fc85428c3a09e44d79569fe685dec5a
+  checksum: 10/ebcd21ef5e3661b5a240e1386f5cacb19536438eaacbad894417558f5e5e2cd6f7b2f0da7728f61b4972a95b364917dfb546645aca01fc9dbedf2166fd1a8ac6
   languageName: node
   linkType: hard
 
@@ -8195,16 +8195,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-json-rpc-filters@npm:^9.0.0":
-  version: 9.0.0
-  resolution: "@metamask/eth-json-rpc-filters@npm:9.0.0"
+"@metamask/eth-json-rpc-filters@npm:@metamask-previews/eth-json-rpc-filters@9.0.0-preview-59edcea":
+  version: 9.0.0-preview-59edcea
+  resolution: "@metamask-previews/eth-json-rpc-filters@npm:9.0.0-preview-59edcea"
   dependencies:
+    "@metamask/eth-block-tracker": "npm:^16.1.0"
     "@metamask/eth-query": "npm:^4.0.0"
-    "@metamask/json-rpc-engine": "npm:^10.0.0"
-    "@metamask/safe-event-emitter": "npm:^3.0.0"
+    "@metamask/json-rpc-engine": "npm:^11.1.0"
+    "@metamask/safe-event-emitter": "npm:^3.1.3"
+    "@metamask/utils": "npm:^12.1.0"
     async-mutex: "npm:^0.5.0"
-    pify: "npm:^5.0.0"
-  checksum: 10/12095db69902e267d568d67b4241677502558159691d47216f82701f8e2875a051636b8ff483351d17e01d090b7a1eb8d5dec4cc17a9e47c99aa6d2ec0a073b4
+  checksum: 10/cc35c945edcd0717a547b5df4164319a6a526757bea770fede8b3757f1a20dcc862c2d2ea3563042692f02649d56fa1a7ae96d76dd7d20a01355428a035a4454
   languageName: node
   linkType: hard
 
@@ -8251,17 +8252,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-json-rpc-provider@npm:^7.0.0":
-  version: 7.0.0
-  resolution: "@metamask/eth-json-rpc-provider@npm:7.0.0"
+"@metamask/eth-json-rpc-provider@npm:^7.0.0, @metamask/eth-json-rpc-provider@npm:^7.1.0":
+  version: 7.1.0
+  resolution: "@metamask/eth-json-rpc-provider@npm:7.1.0"
   dependencies:
-    "@metamask/json-rpc-engine": "npm:^11.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.2"
-    "@metamask/utils": "npm:^11.12.0"
-    "@types/lodash": "npm:^4.14.191"
-    lodash-es: "npm:^4.17.21"
-    nanoid: "npm:^3.3.8"
-  checksum: 10/77e270fffbafeb3742d17c382a5d24a315a1e2b218f5edf5fece0aea12c3ae120a1f2c9e230b5076979b45b44840734d935d5b6a5c50fbae56bc3d2d95063140
+    "@metamask/json-rpc-engine": "npm:^11.1.0"
+    "@metamask/rpc-errors": "npm:^7.0.3"
+    "@metamask/utils": "npm:^12.1.0"
+    "@types/lodash": "npm:^4.17.28"
+    lodash-es: "npm:^4.18.1"
+    nanoid: "npm:^6.0.2"
+  checksum: 10/a74046bdb9df61978490ee6e5b40ac71e799b2eadbe4400140dc2e038f68c96d17a282062c790a96dde76edca5cba3717aed1f25d8afa795b2d4eb177403b7b9
   languageName: node
   linkType: hard
 
@@ -8703,7 +8704,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/json-rpc-engine@npm:^10.0.0, @metamask/json-rpc-engine@npm:^10.0.2, @metamask/json-rpc-engine@npm:^10.1.0, @metamask/json-rpc-engine@npm:^10.1.1":
+"@metamask/json-rpc-engine@npm:^10.0.2, @metamask/json-rpc-engine@npm:^10.1.0, @metamask/json-rpc-engine@npm:^10.1.1":
   version: 10.5.0
   resolution: "@metamask/json-rpc-engine@npm:10.5.0"
   dependencies:
@@ -8718,18 +8719,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/json-rpc-engine@npm:^11.0.0":
-  version: 11.0.0
-  resolution: "@metamask/json-rpc-engine@npm:11.0.0"
+"@metamask/json-rpc-engine@npm:^11.0.0, @metamask/json-rpc-engine@npm:^11.1.0":
+  version: 11.1.0
+  resolution: "@metamask/json-rpc-engine@npm:11.1.0"
   dependencies:
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.2"
+    "@metamask/rpc-errors": "npm:^7.0.3"
     "@metamask/safe-event-emitter": "npm:^3.1.3"
-    "@metamask/utils": "npm:^11.12.0"
+    "@metamask/utils": "npm:^12.1.0"
     "@types/deep-freeze-strict": "npm:^1.1.0"
     deep-freeze-strict: "npm:^1.1.1"
     klona: "npm:^2.0.6"
-  checksum: 10/92ed14575019b84d0823324b001e115346633546213c200578a0ae59362aa7e5aa98d3e260a96fd9edf0c7fa14441d2a1a23088c9f3ec10a2ac3dc47e1abd920
+  checksum: 10/df002a2776bd92dc383a942572daad8f9a4425abb1e615cef1687cea30b6017ba88560c6109498c07c3646377021f6734f22e5325a5ddb06d8d4667881f97cfb
   languageName: node
   linkType: hard
 
@@ -17481,10 +17482,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/lodash@npm:^4.14.162, @types/lodash@npm:^4.14.191, @types/lodash@npm:^4.17.27":
-  version: 4.17.27
-  resolution: "@types/lodash@npm:4.17.27"
-  checksum: 10/ae02ef86268664e5a024fd1a7d907b676fe7cd9b58b52bdddc7c42c7ffb3d05e869f6bd13e3e6cbb4001cac1d072f5e2a6e5deed2ef7dc62d7853fc735a077be
+"@types/lodash@npm:^4.14.162, @types/lodash@npm:^4.17.27, @types/lodash@npm:^4.17.28":
+  version: 4.17.28
+  resolution: "@types/lodash@npm:4.17.28"
+  checksum: 10/8164e097e5439a891ce126de06aa917c40f7758902394d780ea9fac66c5d383dda70e79182cf682d0842dc6cc5f22aee3539fe813df2a368d25cc2944038c90d
   languageName: node
   linkType: hard
 
