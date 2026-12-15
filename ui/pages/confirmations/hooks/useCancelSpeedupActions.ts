@@ -35,10 +35,13 @@ export function useCancelSpeedupActions(
   isModalOpen = true,
 ) {
   const [error, setError] = useState<CancelSpeedupErrorState | null>(null);
-  const isModalOpenRef = useRef(isModalOpen);
+  const submissionGenerationRef = useRef(0);
   useEffect(() => {
-    isModalOpenRef.current = isModalOpen;
-  }, [isModalOpen]);
+    submissionGenerationRef.current += 1;
+    return () => {
+      submissionGenerationRef.current += 1;
+    };
+  }, [isModalOpen, transaction.id]);
 
   const { isHardwareWalletAccount } = useHardwareWalletConfig();
   const { ensureDeviceReadyOrError } = useHardwareWalletActions();
@@ -50,22 +53,27 @@ export function useCancelSpeedupActions(
   const submitTransaction = useCallback(
     async (action: () => unknown, isCancel: boolean) => {
       setError(null);
+      const generation = ++submissionGenerationRef.current;
+
+      // A speed-up re-signs the calldata; a cancel drops it.
+      const hasCalldata = !isEmptyHexString(
+        transaction.txParams?.data ?? '0x',
+      );
+      const ensureDeviceReadyOptions = {
+        requireBlindSigning: !isCancel && hasCalldata,
+      };
 
       // The replacement tx is signed right away in the background. The home
       // route doesn't auto-show hardware errors, so surface preflight failures.
       if (!inE2e && isHardwareWalletAccount) {
-        // A speed-up re-signs the calldata; a cancel drops it.
-        const hasCalldata = !isEmptyHexString(
-          transaction.txParams?.data ?? '0x',
+        const deviceError = await ensureDeviceReadyOrError(
+          ensureDeviceReadyOptions,
         );
-        const deviceError = await ensureDeviceReadyOrError({
-          requireBlindSigning: !isCancel && hasCalldata,
-        });
-        if (!isModalOpenRef.current) {
+        if (submissionGenerationRef.current !== generation) {
           return;
         }
         if (deviceError) {
-          showErrorModal(deviceError);
+          showErrorModal(deviceError, { ensureDeviceReadyOptions });
           return;
         }
       }
@@ -79,7 +87,7 @@ export function useCancelSpeedupActions(
           isHardwareWalletError(err) &&
           !isUserRejectedHardwareWalletError(err)
         ) {
-          showErrorModal(err);
+          showErrorModal(err, { ensureDeviceReadyOptions });
           return;
         }
         setError({ message: getErrorMessage(err), isCancel });

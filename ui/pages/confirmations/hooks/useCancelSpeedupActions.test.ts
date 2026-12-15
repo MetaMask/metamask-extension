@@ -3,10 +3,12 @@ import { type TransactionMeta } from '@metamask/transaction-controller';
 import { useCancelSpeedupActions } from './useCancelSpeedupActions';
 
 const MOCK_TRANSACTION = {
+  id: 'tx-1',
   txParams: { data: '0xa9059cbb' },
 } as unknown as TransactionMeta;
 
 const MOCK_PLAIN_TRANSFER = {
+  id: 'tx-2',
   txParams: {},
 } as unknown as TransactionMeta;
 
@@ -213,6 +215,99 @@ describe('useCancelSpeedupActions', () => {
       expect(mockOnClose).not.toHaveBeenCalled();
       expect(action).not.toHaveBeenCalled();
     });
+
+    it('abandons the stale submit when the modal closes and reopens before preflight resolves', async () => {
+      mockIsHardwareWalletAccount = true;
+      let resolvePreflight: (value: unknown) => void = () => undefined;
+      mockEnsureDeviceReadyOrError.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePreflight = resolve;
+        }),
+      );
+      const staleAction = jest.fn(() => Promise.resolve());
+      const { result, rerender } = renderHook(
+        ({ isModalOpen }) =>
+          useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION, isModalOpen),
+        { initialProps: { isModalOpen: true } },
+      );
+
+      let submit: Promise<void> = Promise.resolve();
+      act(() => {
+        submit = result.current.submitTransaction(staleAction, true);
+      });
+
+      rerender({ isModalOpen: false });
+      rerender({ isModalOpen: true });
+
+      await act(async () => {
+        resolvePreflight(null);
+        await submit;
+      });
+
+      expect(mockOnClose).not.toHaveBeenCalled();
+      expect(staleAction).not.toHaveBeenCalled();
+      expect(mockShowErrorModal).not.toHaveBeenCalled();
+    });
+
+    it('abandons the stale submit when the transaction changes during preflight', async () => {
+      mockIsHardwareWalletAccount = true;
+      let resolvePreflight: (value: unknown) => void = () => undefined;
+      mockEnsureDeviceReadyOrError.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePreflight = resolve;
+        }),
+      );
+      const staleAction = jest.fn(() => Promise.resolve());
+      const { result, rerender } = renderHook(
+        ({ transaction }) =>
+          useCancelSpeedupActions(mockOnClose, transaction, true),
+        { initialProps: { transaction: MOCK_TRANSACTION } },
+      );
+
+      let submit: Promise<void> = Promise.resolve();
+      act(() => {
+        submit = result.current.submitTransaction(staleAction, true);
+      });
+
+      rerender({ transaction: MOCK_PLAIN_TRANSFER });
+
+      await act(async () => {
+        resolvePreflight(null);
+        await submit;
+      });
+
+      expect(mockOnClose).not.toHaveBeenCalled();
+      expect(staleAction).not.toHaveBeenCalled();
+    });
+
+    it('abandons the submit when the component unmounts during preflight', async () => {
+      mockIsHardwareWalletAccount = true;
+      let resolvePreflight: (value: unknown) => void = () => undefined;
+      mockEnsureDeviceReadyOrError.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePreflight = resolve;
+        }),
+      );
+      const action = jest.fn(() => Promise.resolve());
+      const { result, unmount } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION, true),
+      );
+
+      let submit: Promise<void> = Promise.resolve();
+      act(() => {
+        submit = result.current.submitTransaction(action, true);
+      });
+
+      unmount();
+
+      await act(async () => {
+        resolvePreflight(null);
+        await submit;
+      });
+
+      expect(mockOnClose).not.toHaveBeenCalled();
+      expect(action).not.toHaveBeenCalled();
+    });
   });
 
   describe('hardware wallet', () => {
@@ -303,10 +398,29 @@ describe('useCancelSpeedupActions', () => {
         await result.current.submitTransaction(action, true);
       });
 
-      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError);
+      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError, {
+        ensureDeviceReadyOptions: { requireBlindSigning: false },
+      });
       expect(mockOnClose).not.toHaveBeenCalled();
       expect(action).not.toHaveBeenCalled();
       expect(result.current.error).toBeNull();
+    });
+
+    it('passes requireBlindSigning: true to the error modal when speeding up calldata fails preflight', async () => {
+      mockIsHardwareWalletAccount = true;
+      const deviceError = { code: 'DeviceDisconnected' };
+      mockEnsureDeviceReadyOrError.mockResolvedValue(deviceError);
+      const { result } = renderHook(() =>
+        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+      );
+
+      await act(async () => {
+        await result.current.submitTransaction(() => Promise.resolve(), false);
+      });
+
+      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError, {
+        ensureDeviceReadyOptions: { requireBlindSigning: true },
+      });
     });
 
     it('shows the hardware error modal when signing throws a hardware wallet error', async () => {
@@ -323,7 +437,9 @@ describe('useCancelSpeedupActions', () => {
         );
       });
 
-      expect(mockShowErrorModal).toHaveBeenCalledWith(hwError);
+      expect(mockShowErrorModal).toHaveBeenCalledWith(hwError, {
+        ensureDeviceReadyOptions: { requireBlindSigning: false },
+      });
       expect(result.current.error).toBeNull();
     });
 
