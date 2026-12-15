@@ -5,7 +5,7 @@ description: Run the MetaMask post-quantum (PQ) accounts proof of concept locall
 
 # MetaMask post-quantum accounts PoC
 
-_⚠️ **Experimental proof of concept only.** Everything runs locally on throwaway devnets with a public test SRP._
+_⚠️ **Experimental proof of concept only.** Everything runs locally on throwaway devnets with a random test SRP per install._
 
 You'll take the user from nothing to a Chromium window with MetaMask, unlocked on **PQ Devnet** with funded accounts,
 ready to try quantum-safe accounts (ML-DSA-65, leanSPHINCS and SLH-DSA) on three local chains. Everything comes
@@ -30,7 +30,7 @@ prebuilt in one Docker image:
   relay its `✓` lines as they are (or a short summary when there are many), then move on.
 - **On a `✗`,** stop and tell the user what failed and the fix the message suggests. Don't change any files to work
   around it.
-- **Only use the public test SRP the wallet comes with.** Never enter a real SRP or private key.
+- **Only use the random test SRP the wallet comes with.** Never enter a real SRP or private key.
 
 ## Steps
 
@@ -114,7 +114,7 @@ All from the `pq-poc` folder:
 | `./pq-poc.sh check` | Test that everything works |
 | `./pq-poc.sh status` | What's running, plus the password and SRP |
 | `./pq-poc.sh stop` | Close Chromium and stop the devnets |
-| `./pq-poc.sh reset` | Stop, then delete the chains and the browser profile; the next start is fresh |
+| `./pq-poc.sh reset` | Stop, then delete the chains and the browser profile, with a new random SRP; the next start is fresh |
 | `./pq-poc.sh logs` | The devnet and explorer logs, to debug |
 
 To update to a newer image, run `./pq-poc.sh reset`, then step 2 again.

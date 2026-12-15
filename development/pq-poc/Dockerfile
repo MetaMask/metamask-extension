@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 # EXPERIMENTAL. The MetaMask post-quantum accounts proof of concept in one image: the pq-devnet image (the Frame PQ,
 # Base PQ and Monad PQ devnets on geth with the PQ contracts, and a Frame Scan each) plus a dev build of this extension
-# with the unreleased core and EthereumJS packages, a wallet already on PQ Devnet with the Base PQ and Monad PQ devnets,
-# and its accounts funded on every chain.
+# with the unreleased core and EthereumJS packages, and a wallet on PQ Devnet with the Base PQ and Monad PQ devnets and
+# the public Hegota devnet-0. Each install and reset gets a random SRP, whose accounts are funded when the devnets start.
 #
 # Build from the root of this repository:
 #   docker build -f development/pq-poc/Dockerfile -t pq-poc .
@@ -35,14 +35,17 @@ RUN for package in rlp util common tx; do (cd packages/$package && npm run build
 FROM node AS core-build
 COPY --from=core / /core
 COPY --from=ethereumjs-build /yalc /yalc
-COPY development/pq-poc/link.mjs development/pq-poc/pq-accounts.mjs /pq-poc/
+COPY development/pq-poc/link.mjs /pq-poc/
 WORKDIR /core
 RUN node /pq-poc/link.mjs core && YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
 ARG CORE_PACKAGES="account-tree-controller accounts-controller keyring-controller transaction-controller wallet"
 RUN yarn tsc --build $(for package in $CORE_PACKAGES; do echo packages/$package/tsconfig.build.json; done) && \
     for package in $CORE_PACKAGES; do (cd packages/$package && yalc publish --no-scripts --store-folder /yalc) || exit 1; done
-ARG TEST_SRP="spread raise short crane omit tent fringe mandate neglect detail suspect cradle"
-RUN node /pq-poc/pq-accounts.mjs "$TEST_SRP" 5 > /pq-accounts.txt && cat /pq-accounts.txt
+COPY development/pq-poc/wallet.mjs /core/pq-wallet.mjs
+RUN mkdir /wallet && cp packages/keyring-controller/tests/fixtures/lean-sphincs.wasm /wallet/ && \
+    node_modules/.bin/esbuild pq-wallet.mjs --bundle --platform=node --format=esm --log-level=warning \
+      --banner:js="import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" \
+      --outfile=/wallet/wallet.mjs
 
 FROM node AS extension-build
 COPY --from=core-build /yalc /yalc
@@ -50,29 +53,18 @@ WORKDIR /extension
 COPY . .
 RUN node development/pq-poc/link.mjs extension && CI=true YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
 ARG WALLET_PASSWORD=pq-poc-password
+# A placeholder in the build, which `install` and `reset` replace with a random SRP.
 ARG TEST_SRP="spread raise short crane omit tent fringe mandate neglect detail suspect cradle"
 RUN PASSWORD="$WALLET_PASSWORD" TEST_SRP="$TEST_SRP" development/pq-poc/build-extension.sh
 
-# Funds the wallet's accounts on a copy of each devnet chain, which new chains then start from.
-FROM --platform=$BUILDPLATFORM ${DEVNET_IMAGE} AS devnet-native
-FROM --platform=$BUILDPLATFORM ghcr.io/foundry-rs/foundry:v1.5.1 AS funded
-USER root
-COPY --from=devnet-native /usr/local/bin/geth /usr/local/bin/geth
-COPY --from=devnet-native /pq-devnet /pq-devnet
-COPY --from=devnet-native /snapshot /funded
-COPY --from=core-build /pq-accounts.txt /pq-accounts.txt
-COPY development/pq-poc/fund.sh /fund.sh
-ARG TEST_SRP="spread raise short crane omit tent fringe mandate neglect detail suspect cradle"
-RUN TEST_SRP="$TEST_SRP" bash /fund.sh /funded
-
 FROM ${DEVNET_IMAGE}
 COPY --from=extension-build /extension/dist/chrome /pq-poc/extension
-COPY --from=funded /funded /pq-poc/snapshot
+COPY --from=core-build /wallet /pq-poc/
 COPY development/pq-poc/check.mjs development/pq-poc/checks.mjs development/pq-poc/entrypoint.sh \
      development/pq-poc/install.mjs development/pq-poc/open.mjs development/pq-poc/pq-poc.sh \
      development/pq-poc/SKILL.md /pq-poc/
 ARG WALLET_PASSWORD=pq-poc-password
 ARG TEST_SRP="spread raise short crane omit tent fringe mandate neglect detail suspect cradle"
 RUN printf '{\n  "password": "%s",\n  "srp": "%s"\n}\n' "$WALLET_PASSWORD" "$TEST_SRP" > /pq-poc/wallet.json
-ENV PQ_DEVNET_CHECKS=/pq-poc/checks.mjs PQ_DEVNET_SNAPSHOT=/pq-poc/snapshot
+ENV PQ_DEVNET_CHECKS=/pq-poc/checks.mjs
 ENTRYPOINT ["/pq-poc/entrypoint.sh"]

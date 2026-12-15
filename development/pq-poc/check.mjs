@@ -2,6 +2,7 @@
 // extension from the host, the way MetaMask and the browser reach them.
 //
 // Env: RPC_PORT, EXPLORER_PORT, BASE_RPC_PORT, BASE_EXPLORER_PORT, MONAD_RPC_PORT, MONAD_EXPLORER_PORT
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const CHAINS = [
@@ -57,7 +58,7 @@ for (const chain of CHAINS) {
     if (keystore) {
       check((await get(`/api/address/${keystore}`)).label === 'EIP-8130 Keystore', 'Explorer recognises the Keystore contract');
     }
-    const [address, ether, hash] = lines(`${chain.dir}/accounts.txt`)[0].split(' ');
+    const [address, ether, hash] = fundedAccounts(chain.dir)[0].split(' ');
     const tx = await get(`/api/tx/${hash}`);
     check(
       tx.receiptStatus === 1 && tx.to?.toLowerCase() === address.toLowerCase(),
@@ -67,7 +68,7 @@ for (const chain of CHAINS) {
 
   await test(`${chain.name} wallet accounts`, async (check) => {
     const groups = new Map();
-    for (const line of lines(`${chain.dir}/accounts.txt`)) {
+    for (const line of fundedAccounts(chain.dir)) {
       const [address, ether, , ...words] = line.split(' ');
       const balance = Number(BigInt(await rpc('eth_getBalance', [address, 'latest'])) / 10n ** 15n) / 1000;
       const label = words.join(' ');
@@ -115,6 +116,14 @@ async function test(name, run) {
   } catch (error) {
     check(false, error.cause?.code === 'ECONNREFUSED' ? `Not reachable (${error.cause.address}:${error.cause.port}); run ./pq-poc.sh start` : error.message);
   }
+}
+
+// The devnets fund the wallet's accounts when they start, and list them in the container.
+function fundedAccounts(dir) {
+  return execFileSync('docker', ['exec', 'pq-poc', 'cat', `/data/${dir}/accounts.txt`], { encoding: 'utf8' })
+    .trim()
+    .split('\n')
+    .filter(Boolean);
 }
 
 function lines(file) {

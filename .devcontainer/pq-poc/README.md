@@ -1,6 +1,6 @@
 # MetaMask post-quantum accounts PoC
 
-_⚠️ **Experimental proof of concept only.** Everything runs in this codespace on a throwaway devnet with a public test SRP._
+_⚠️ **Experimental proof of concept only.** Everything runs in this codespace on a throwaway devnet with a random test SRP._
 
 ## Open MetaMask
 
@@ -13,7 +13,7 @@ If Chromium is not there yet, the codespace is still starting: wait a minute, or
 | | |
 |---|---|
 | Password | `pq-poc-password` |
-| SRP | `spread raise short crane omit tent fringe mandate neglect detail suspect cradle` (public test SRP) |
+| SRP | Random for this codespace; run `./pq-poc.sh status` in `~/pq-poc` to see it |
 | Block explorer | Frame Scan, at `http://127.0.0.1:8780` in Chromium |
 
 ## What to try

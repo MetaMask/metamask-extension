@@ -9,7 +9,8 @@
 #   open     open Chromium with MetaMask, unlocked on PQ Devnet
 #   status   show what is running
 #   stop     stop Chromium and the devnets (the chains are kept)
-#   reset    stop, then delete the chains and the browser profile (the next start is fresh)
+#   reset    stop, then delete the chains and the browser profile, and give the wallet a new random SRP (the next start
+#            is fresh)
 #   logs     show the devnet logs
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -70,7 +71,7 @@ start() {
     docker pull -q "$IMAGE" > /dev/null
     tick "Downloaded $IMAGE"
   fi
-  docker run -d --name $CONTAINER -v $VOLUME:/data \
+  docker run -d --name $CONTAINER -v $VOLUME:/data -e "WALLET_SRP=$(sed -n 's/.*"srp": "\(.*\)".*/\1/p' wallet.json)" \
     -p "127.0.0.1:$RPC_PORT:8545" -p "127.0.0.1:$EXPLORER_PORT:8780" \
     -p "127.0.0.1:$BASE_RPC_PORT:8546" -p "127.0.0.1:$BASE_EXPLORER_PORT:8781" \
     -p "127.0.0.1:$MONAD_RPC_PORT:8547" -p "127.0.0.1:$MONAD_EXPLORER_PORT:8782" \
@@ -152,6 +153,8 @@ case ${1:-} in
     docker volume rm $VOLUME > /dev/null 2>&1 || true
     rm -rf "$PROFILE"
     tick "Chains and browser profile deleted, the next start is fresh"
+    need_node
+    node wallet.mjs new
     ;;
   logs)
     need_docker

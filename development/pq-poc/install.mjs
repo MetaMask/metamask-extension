@@ -1,5 +1,5 @@
 // EXPERIMENTAL. `install` command of the pq-poc image: copies the extension, its wallet and the host scripts to /out,
-// a host folder, and points the extension at the host ports.
+// a host folder, points the extension at the host ports, and gives the wallet a random SRP.
 //
 // Env: IMAGE (the image, for pq-poc.sh), RPC_PORT (8545), EXPLORER_PORT (8780), BASE_RPC_PORT (8546),
 // BASE_EXPLORER_PORT (8781), MONAD_RPC_PORT (8547), MONAD_EXPLORER_PORT (8782), CDP_PORT (9242)
@@ -7,11 +7,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const FILES = ['check.mjs', 'open.mjs', 'pq-poc.sh', 'SKILL.md', 'wallet.json'];
+import { newWallet } from './wallet.mjs';
+
+const FILES = ['check.mjs', 'open.mjs', 'pq-poc.sh', 'SKILL.md', 'wallet.json', 'wallet.mjs'];
 const OUT = '/out';
 const PLAYWRIGHT_VERSION = '1.59.1';
+const SNAPSHOT = '/snapshot';
 const SNAPSHOT_CHAINS = ['base', 'frame', 'monad'];
-const SNAPSHOT_FILES = ['accounts.txt', 'contracts.txt'];
 const SOURCE = '/pq-poc';
 
 const config = {
@@ -54,11 +56,12 @@ function install() {
   for (const file of FILES) fs.copyFileSync(path.join(SOURCE, file), path.join(OUT, file));
   for (const chain of SNAPSHOT_CHAINS) {
     fs.mkdirSync(path.join(OUT, chain), { recursive: true });
-    for (const file of SNAPSHOT_FILES) {
-      fs.copyFileSync(path.join(SOURCE, 'snapshot', chain, file), path.join(OUT, chain, file));
-    }
+    fs.copyFileSync(path.join(SNAPSHOT, chain, 'contracts.txt'), path.join(OUT, chain, 'contracts.txt'));
   }
   fs.chmodSync(path.join(OUT, 'pq-poc.sh'), 0o755);
+  // A browser profile from an earlier install has the wallet of the old SRP.
+  fs.rmSync(path.join(OUT, 'chrome-profile'), { force: true, recursive: true });
+  tick(newWallet(OUT));
   fs.writeFileSync(
     path.join(OUT, 'package.json'),
     `${JSON.stringify({ private: true, type: 'module', dependencies: { playwright: PLAYWRIGHT_VERSION } }, null, 2)}\n`,
