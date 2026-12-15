@@ -10,6 +10,7 @@ import {
   Button,
   BoxFlexDirection,
 } from '@metamask/design-system-react';
+import log from 'loglevel';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { getAccountTree } from '../../../../selectors/multichain-accounts/account-tree';
 import { selectQrSyncIsOnboardingCompleted } from '../../../../selectors/qr-sync/qr-sync';
@@ -85,23 +86,31 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
     selectedAccountGroups.length === 0 ||
     (requiresHdWallet && !isHdWalletSelected);
 
+  const [syncError, setSyncError] = useState<string | null>(null);
+
   const handleSyncWallets = useCallback(async () => {
     const { syncedAccountCount, syncedWalletCount } = getSyncSummaryCounts(
       sortedWallets,
       selectedAccountGroups,
     );
 
-    await onAddWallets({
-      selectedAccountGroupIds: selectedAccountGroups,
-      syncedAccountCount,
-      syncedWalletCount,
-    });
+    setSyncError(null);
+    try {
+      await onAddWallets({
+        selectedAccountGroupIds: selectedAccountGroups,
+        syncedAccountCount,
+        syncedWalletCount,
+      });
+    } catch (error) {
+      log.error('[AddWallets] failed to sync accounts', error);
+      setSyncError(error instanceof Error ? error.message : String(error));
+    }
   }, [onAddWallets, selectedAccountGroups, sortedWallets]);
 
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      className="-mx-4 flex-1 min-h-0"
+      className="-mx-4 min-h-0 flex-1"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}
@@ -127,7 +136,7 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
         />
       </ScrollContainer>
       <Box
-        className="w-full mt-auto flex-shrink-0"
+        className="mt-auto w-full flex-shrink-0"
         paddingHorizontal={4}
         paddingTop={3}
         paddingBottom={4}
@@ -152,6 +161,16 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
               data-testid="qr-sync-hd-wallet-required"
             >
               {t('qrSyncSelectHdWalletRequired')}
+            </Text>
+          ) : null}
+          {syncError ? (
+            <Text
+              variant={TextVariant.BodySm}
+              color={TextColor.ErrorDefault}
+              className="text-center"
+              data-testid="qr-sync-sync-error"
+            >
+              {syncError}
             </Text>
           ) : null}
         </Box>

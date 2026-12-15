@@ -1,10 +1,12 @@
 import React from 'react';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { AccountWalletType, toAccountWalletId } from '@metamask/account-api';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../../store/store';
 // eslint-disable-next-line import-x/no-restricted-paths
 import messages from '../../../../../app/_locales/en/messages.json';
+// eslint-disable-next-line import-x/no-restricted-paths
+import { QrSyncErrorMessages } from '../../../../../app/scripts/controllers/qr-sync/constants';
 import AddWallets from './add-wallets';
 
 const mockWalletId = toAccountWalletId(AccountWalletType.Entropy, 'entropy1');
@@ -166,6 +168,43 @@ describe('AddWallets', () => {
       selectedAccountGroupIds: [mockGroupId, mockImportedGroupId],
       syncedAccountCount: 1,
       syncedWalletCount: 1,
+    });
+  });
+
+  it('shows the original error when onAddWallets rejects', async () => {
+    const onAddWallets = jest
+      .fn()
+      .mockRejectedValue(
+        new Error(QrSyncErrorMessages.NEW_USER_REQUIRES_HD_WALLET),
+      );
+    render(onAddWallets);
+
+    fireEvent.click(screen.getByText(messages.qrSyncImportAccountsCta.message));
+
+    expect(await screen.findByTestId('qr-sync-sync-error')).toHaveTextContent(
+      QrSyncErrorMessages.NEW_USER_REQUIRES_HD_WALLET,
+    );
+  });
+
+  it('clears the sync error on the next attempt', async () => {
+    const onAddWallets = jest
+      .fn()
+      .mockRejectedValueOnce(
+        new Error(QrSyncErrorMessages.NEW_USER_REQUIRES_HD_WALLET),
+      )
+      .mockResolvedValue(undefined);
+    render(onAddWallets);
+
+    fireEvent.click(screen.getByText(messages.qrSyncImportAccountsCta.message));
+
+    expect(await screen.findByTestId('qr-sync-sync-error')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(messages.qrSyncImportAccountsCta.message));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('qr-sync-sync-error'),
+      ).not.toBeInTheDocument();
     });
   });
 });
