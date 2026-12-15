@@ -15,6 +15,8 @@ import { genUnapprovedContractInteractionConfirmation } from '../../../../../../
 import * as DappSwapContextModule from '../../../../../context/dapp-swap';
 import { useFourByte } from '../../hooks/useFourByte';
 import { useDecodedTransactionData } from '../../hooks/useDecodedTransactionData';
+import { useApprovalResets } from '../../../../../hooks/useApprovalResets';
+import { ApprovalReset } from '../../../../../../../../shared/lib/transaction/revoke-approvals';
 import { AsyncResult, RESULT_IDLE } from '../../../../../../../hooks/useAsync';
 import { enLocale as messages } from '../../../../../../../../test/lib/i18n-helpers';
 import { NestedTransactionData } from './nested-transaction-data';
@@ -29,6 +31,10 @@ jest.mock('../../hooks/useFourByte', () => ({
 
 jest.mock('../../hooks/useDecodedTransactionData', () => ({
   useDecodedTransactionData: jest.fn(),
+}));
+
+jest.mock('../../../../../hooks/useApprovalResets', () => ({
+  useApprovalResets: jest.fn(),
 }));
 
 jest.mock(
@@ -73,6 +79,11 @@ describe('NestedTransaction', () => {
 
     useFourByteMock.mockReturnValue(undefined);
     useDecodedTransactionDataMock.mockReturnValue(RESULT_IDLE);
+    jest.mocked(useApprovalResets).mockReturnValue({
+      isApplied: false,
+      resets: [],
+      pending: false,
+    });
   });
 
   it('renders label as transaction index', () => {
@@ -175,6 +186,65 @@ describe('NestedTransaction', () => {
   it('does not render if no nested transactions', () => {
     const { container } = render({});
     expect(container).toBeEmptyDOMElement();
+  });
+
+  describe('approval resets', () => {
+    const RESET_MOCK: ApprovalReset = {
+      data: '0x095ea7b3',
+      kind: 'erc20',
+      nestedTransactionIndex: 0,
+      spender: '0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae',
+      to: '0x1234567890123456789012345678901234567890',
+      tokenAddress: '0x1234567890123456789012345678901234567890',
+    };
+
+    beforeEach(() => {
+      jest.mocked(getTokenStandardAndDetailsByChain).mockResolvedValue({
+        symbol: 'USDC',
+      } as never);
+    });
+
+    it('renders a revoke row per reset after the nested transactions when applied', async () => {
+      jest.mocked(useApprovalResets).mockReturnValue({
+        isApplied: true,
+        resets: [
+          RESET_MOCK,
+          { ...RESET_MOCK, nestedTransactionIndex: 1, kind: 'approvalForAll' },
+        ],
+        pending: false,
+      });
+
+      const { getAllByTestId, getByText, findAllByText } = render({
+        nestedTransactions: [BATCH_TRANSACTION_PARAMS_MOCK],
+      });
+
+      await findAllByText('Revoke USDC');
+
+      const resetRows = getAllByTestId('approval-reset-row');
+      expect(resetRows).toHaveLength(2);
+
+      const nestedRow = getByText('Transaction 1');
+      expect(nestedRow.compareDocumentPosition(resetRows[0])).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(resetRows[0].compareDocumentPosition(resetRows[1])).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it('does not render revoke rows when not applied', () => {
+      jest.mocked(useApprovalResets).mockReturnValue({
+        isApplied: false,
+        resets: [RESET_MOCK],
+        pending: false,
+      });
+
+      const { queryAllByTestId } = render({
+        nestedTransactions: [BATCH_TRANSACTION_PARAMS_MOCK],
+      });
+
+      expect(queryAllByTestId('approval-reset-row')).toHaveLength(0);
+    });
   });
 
   it('does not render if quoted swap is selected', () => {
