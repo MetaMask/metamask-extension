@@ -4259,9 +4259,6 @@
     }
   },
   "ui/pages/routes/routes.component.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
     "tailwindcss/no-custom-classname": {
       "count": 4
     }

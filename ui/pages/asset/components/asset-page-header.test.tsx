@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { toast } from '../../../components/ui/toast/toast';
+import { toast, ToastSeverity } from '@metamask/design-system-react';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
 import { AssetPageHeader } from './asset-page-header';
 
@@ -12,12 +12,12 @@ jest.mock('../../../hooks/useI18nContext', () => ({
   useI18nContext: () => (key: string) => key,
 }));
 
-jest.mock('../../../components/ui/toast/toast', () => ({
-  toast: { success: jest.fn() },
-  ToastContent: () => null,
+jest.mock('@metamask/design-system-react', () => ({
+  ...jest.requireActual('@metamask/design-system-react'),
+  toast: jest.fn(),
 }));
 
-const mockHandleCopy = jest.fn();
+const mockHandleCopy = jest.fn<Promise<boolean>, [string]>();
 
 const CONTRACT_ADDRESS = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831';
 
@@ -39,7 +39,9 @@ const renderHeader = (
 describe('AssetPageHeader', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (useCopyToClipboard as jest.Mock).mockReturnValue([false, mockHandleCopy]);
+    jest
+      .mocked(useCopyToClipboard)
+      .mockReturnValue([false, mockHandleCopy, jest.fn()]);
   });
 
   it('renders the token symbol as the title when no name is provided', () => {
@@ -279,15 +281,16 @@ describe('AssetPageHeader', () => {
       });
 
       expect(mockHandleCopy).toHaveBeenCalledWith(CONTRACT_ADDRESS);
-      expect(toast.success).toHaveBeenCalledTimes(1);
-      const toastContent = (toast.success as jest.Mock).mock.calls[0][0];
-      expect(toastContent.props.title).toBe(
-        'tokenContractAddressCopiedToastTitle',
+      expect(jest.mocked(toast)).toHaveBeenCalledTimes(1);
+      expect(jest.mocked(toast)).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'tokenContractAddressCopiedToastTitle',
+          description: 'tokenContractAddressCopiedToastDescription',
+          severity: ToastSeverity.Success,
+          hasNoTimeout: false,
+          showCloseButton: false,
+        }),
       );
-      expect(toastContent.props.description).toBe(
-        'tokenContractAddressCopiedToastDescription',
-      );
-      expect(toastContent.props.dataTestId).toBe('copy-address-guard-toast');
     });
 
     it('shows no toast when the copy fails', async () => {
@@ -299,11 +302,13 @@ describe('AssetPageHeader', () => {
       });
 
       expect(mockHandleCopy).toHaveBeenCalledWith(CONTRACT_ADDRESS);
-      expect(toast.success).not.toHaveBeenCalled();
+      expect(jest.mocked(toast)).not.toHaveBeenCalled();
     });
 
     it('shows the copied message in place of the ticker and address', () => {
-      (useCopyToClipboard as jest.Mock).mockReturnValue([true, mockHandleCopy]);
+      jest
+        .mocked(useCopyToClipboard)
+        .mockReturnValue([true, mockHandleCopy, jest.fn()]);
       renderHeader({ name: 'USD Coin', symbol: 'USDC' });
 
       const subtitle = screen.getByTestId('asset-page-header-subtitle');

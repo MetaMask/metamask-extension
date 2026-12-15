@@ -14,8 +14,9 @@ import {
   TextColor,
   TextVariant,
   HeaderSubpage,
+  toast,
+  ToastSeverity,
 } from '@metamask/design-system-react';
-import { toast, ToastContent } from '../../../components/ui/toast/toast';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 
@@ -95,13 +96,14 @@ const AssetPageHeaderSubtitle = ({
     }
     const copiedToClipboard = await handleCopy(address);
     if (copiedToClipboard) {
-      toast.success(
-        <ToastContent
-          title={t('tokenContractAddressCopiedToastTitle')}
-          description={t('tokenContractAddressCopiedToastDescription')}
-          dataTestId="copy-address-guard-toast"
-        />,
-      );
+      toast({
+        title: t('tokenContractAddressCopiedToastTitle'),
+        description: t('tokenContractAddressCopiedToastDescription'),
+        severity: ToastSeverity.Success,
+        hasNoTimeout: false,
+        showCloseButton: false,
+        'data-testid': 'copy-address-guard-toast',
+      });
     }
   };
 
