@@ -243,6 +243,8 @@ const CoinOverviewContent = ({
     return () => clearTimeout(timeoutId);
   }, [enabledNetworksDelayKey, shouldDelayZeroFiatBalance]);
 
+  const isBreakdownHeroLoading = balanceBreakdown?.hero.status === 'loading';
+
   const shouldShowBalanceLoadingState = useMemo(
     () =>
       isEvm &&
@@ -251,7 +253,10 @@ const CoinOverviewContent = ({
           !hasZeroFiatBalanceDelayElapsed)) ||
         (shouldCheckBalanceState &&
           !hasBalance &&
-          (balanceIsLoading || !balanceIsLoaded || !assetsHaveLoaded))),
+          (balanceIsLoading ||
+            !balanceIsLoaded ||
+            !assetsHaveLoaded ||
+            isBreakdownHeroLoading))),
     [
       isEvm,
       shouldDelayZeroFiatBalance,
@@ -262,6 +267,7 @@ const CoinOverviewContent = ({
       balanceIsLoading,
       balanceIsLoaded,
       assetsHaveLoaded,
+      isBreakdownHeroLoading,
     ],
   );
 

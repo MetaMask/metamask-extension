@@ -24,6 +24,7 @@ import {
   MoneyComponentName,
   MoneyScreenName,
 } from '../../../pages/money/constants/money-events';
+import { ACCOUNT_OVERVIEW_TOKENS_TAB_ID } from '../../multichain/account-overview/account-overview-tabs';
 import {
   BALANCE_BREAKDOWN_APY_SKELETON_TEST_ID,
   BALANCE_BREAKDOWN_APY_TEST_ID,
@@ -294,7 +295,7 @@ describe('BalanceBreakdownRows', () => {
     mockActiveTab = undefined;
     const scrollIntoView = jest.fn();
     const tokensTab = document.createElement('div');
-    tokensTab.setAttribute('data-testid', 'account-overview__asset-tab');
+    tokensTab.id = ACCOUNT_OVERVIEW_TOKENS_TAB_ID;
     tokensTab.scrollIntoView = scrollIntoView;
     document.body.appendChild(tokensTab);
 
@@ -328,7 +329,7 @@ describe('BalanceBreakdownRows', () => {
     mockActiveTab = 'tokens';
     const scrollIntoView = jest.fn();
     const tokensTab = document.createElement('div');
-    tokensTab.setAttribute('data-testid', 'account-overview__asset-tab');
+    tokensTab.id = ACCOUNT_OVERVIEW_TOKENS_TAB_ID;
     tokensTab.scrollIntoView = scrollIntoView;
     document.body.appendChild(tokensTab);
 

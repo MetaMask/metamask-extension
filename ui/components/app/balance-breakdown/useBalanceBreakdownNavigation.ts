@@ -12,9 +12,8 @@ import {
   MoneyComponentName,
   MoneyScreenName,
 } from '../../../pages/money/constants/money-events';
+import { ACCOUNT_OVERVIEW_TOKENS_TAB_ID } from '../../multichain/account-overview/account-overview-tabs';
 import { transitionForward } from '../../ui/transition';
-
-const TOKENS_TAB_SELECTOR = '[data-testid="account-overview__asset-tab"]';
 
 /**
  * @returns `openSlice`, which opens the product the row summarises.
@@ -40,7 +39,7 @@ export function useBalanceBreakdownNavigation() {
           }
           requestAnimationFrame(() => {
             document
-              .querySelector(TOKENS_TAB_SELECTOR)
+              .getElementById(ACCOUNT_OVERVIEW_TOKENS_TAB_ID)
               ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
           break;

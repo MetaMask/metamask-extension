@@ -218,7 +218,7 @@ const BalanceBreakdownRowLabel = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={2}
-      className="min-w-0 flex-1"
+      className="pointer-events-none min-w-0 flex-1"
       aria-hidden="true"
     >
       <Box
@@ -373,7 +373,7 @@ export const BalanceBreakdownRow = ({
       >
         <button
           type="button"
-          className="absolute inset-0 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="absolute inset-0 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
           aria-label={rowAccessibilityLabel}
           onClick={onClick}
           data-testid={BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID(slice.key)}
@@ -411,7 +411,7 @@ export const BalanceBreakdownRow = ({
               ) : null}
             </Box>
           ) : null}
-          <Box aria-hidden="true">
+          <Box aria-hidden="true" className="pointer-events-none">
             <Skeleton
               hideChildren={isLoading}
               data-testid={BALANCE_BREAKDOWN_SKELETON_TEST_ID(slice.key)}
