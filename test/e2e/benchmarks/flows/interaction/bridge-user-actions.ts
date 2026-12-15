@@ -22,12 +22,13 @@ import {
 } from '../../../../../shared/constants/benchmarks';
 import { runUserActionBenchmark, collectWebVitals } from '../../utils';
 import type { BenchmarkRunResult, LongTaskStepResult } from '../../utils/types';
+import { bridgeGetTokensSearch } from '../../../mock-response-data/api-responses';
 
 export const testTitle = 'benchmark-user-actions-bridge-user-actions';
 export const persona = BENCHMARK_PERSONA.STANDARD;
 
 async function mockTokensEthereum(mockServer: Mockttp) {
-  return await mockServer.forPost(/getTokens\/search/u).thenCallback(() => {
+  return await bridgeGetTokensSearch.rule(mockServer).thenCallback(() => {
     return {
       statusCode: 200,
       json: {
@@ -89,6 +90,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         await driver.resetLongTaskMetrics();
@@ -106,6 +108,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         const tokenToSearch = 'FXS';
@@ -128,6 +131,7 @@ export async function run(): Promise<BenchmarkRunResult> {
           longTaskTotalDuration: longTaskData?.totalDuration ?? 0,
           longTaskMaxDuration: longTaskData?.maxDuration ?? 0,
           tbt: longTaskData?.tbt ?? 0,
+          longTasksObserved: longTaskData?.observed ?? false,
         });
 
         try {

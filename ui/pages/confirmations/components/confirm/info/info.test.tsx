@@ -304,6 +304,8 @@ describe('Info', () => {
         suppressAutoExit: jest.fn(),
         isAmountPending: false,
         setIsAmountPending: jest.fn(),
+        setMaxTokenFeeAdjustment: jest.fn(),
+        setMaxTokenFeeSettled: jest.fn(),
       };
     });
 

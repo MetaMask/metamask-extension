@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "سکن کود QR"
   },
-  "about": {
-    "message": "درباره"
-  },
   "accessingYourCamera": {
     "message": "در حال دسترسی به کمره شما..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "زمان سنج خروج-خودکار (دقایق)"
-  },
-  "average": {
-    "message": "اوسط"
   },
   "back": {
     "message": "بازگشت"
@@ -220,9 +214,6 @@
   "gasLimit": {
     "message": "محدوده گاز"
   },
-  "gasUsed": {
-    "message": "گاز استفاده شد"
-  },
   "general": {
     "message": "عمومی"
   },
@@ -346,9 +337,6 @@
   "newContract": {
     "message": "قرارداد جدید"
   },
-  "newPassword": {
-    "message": "رمز عبور جدید (حداقل 8 حرف)"
-  },
   "next": {
     "message": "بعدی"
   },
@@ -403,9 +391,6 @@
   "privateKey": {
     "message": "کلید شخصی",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "شبکه شخصی"
   },
   "readdToken": {
     "message": "شما میتوانید این رمزیاب را دوباره برای آینده با رفتن به گزینه \"Add token\" در مینوی تنظیمات حساب ها، اضافه نمایید."
@@ -560,9 +545,6 @@
   },
   "unapproved": {
     "message": "تصدیق ناشده"
-  },
-  "units": {
-    "message": "واحد ها"
   },
   "unknown": {
     "message": "ناشناس"

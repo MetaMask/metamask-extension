@@ -8,7 +8,6 @@ import {
   RpcEndpointType,
 } from '@metamask/network-controller';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import { useTokenTracker } from '../../../../hooks/useTokenTracker';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../../test/data/mock-send-state.json';
 import { AssetType } from '../../../../../shared/constants/transaction';
@@ -25,7 +24,7 @@ import {
   getTokens,
 } from '../../../../ducks/metamask/metamask';
 import { getConversionRate } from '../../../../ducks/metamask/base-selectors';
-import { getTopAssets } from '../../../../ducks/swaps/swaps';
+import { getChainIdToNativeTokenImageUrlMap } from '../../../../selectors/config-registry/config-registry';
 import {
   getMultichainNetworkConfigurationsByChainId,
   getMultichainCurrentChainId,
@@ -72,10 +71,6 @@ jest.mock('../../../../hooks/useI18nContext', () => ({
   useI18nContext: jest.fn(),
 }));
 
-jest.mock('../../../../hooks/useTokenTracker', () => ({
-  useTokenTracker: jest.fn(),
-}));
-
 const mockGetRenderableTokenData = jest.fn();
 jest.mock('../../../../hooks/useTokensToSearch', () => ({
   getRenderableTokenData: (data: unknown) => mockGetRenderableTokenData(data),
@@ -105,7 +100,6 @@ const networkPickerNetwork = {
 describe('AssetPickerModal', () => {
   const useSelectorMock = useSelector as jest.Mock;
   const useI18nContextMock = useI18nContext as jest.Mock;
-  const useTokenTrackerMock = useTokenTracker as jest.Mock;
   const mockStore = configureStore([thunk]);
   const store = mockStore(mockState);
 
@@ -167,16 +161,13 @@ describe('AssetPickerModal', () => {
       if (selector === getTokens) {
         return [];
       }
-      if (selector === getTopAssets) {
-        return [];
+      if (selector === getChainIdToNativeTokenImageUrlMap) {
+        return {};
       }
       return undefined;
     });
 
     useI18nContextMock.mockReturnValue((key: string) => key);
-    useTokenTrackerMock.mockReturnValue({
-      tokensWithBalances: [],
-    });
     mockGetRenderableTokenData.mockReturnValue({});
     mockUseMultichainBalances.mockReturnValue({ assetsWithBalance: [] });
   });

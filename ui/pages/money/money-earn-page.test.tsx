@@ -16,7 +16,6 @@ import configureStore from '../../store/store';
 import mockState from '../../../test/data/mock-state.json';
 import {
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -29,7 +28,7 @@ const renderWithStore = (component: React.ReactElement) =>
   );
 
 const mockUseMoneyAccountAvailability = jest.fn();
-const mockUseMoneyAccountBalance = jest.fn();
+const mockUseMoneyDepositApy = jest.fn();
 const mockUseMoneyDepositTokens = jest.fn();
 const mockUseMoneyAddDepositToken = jest.fn();
 const mockInitiateDeposit = jest.fn();
@@ -76,8 +75,8 @@ jest.mock('../../hooks/money/use-money-account-availability', () => ({
   useMoneyAccountAvailability: () => mockUseMoneyAccountAvailability(),
 }));
 
-jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
-  useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
+jest.mock('../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: () => mockUseMoneyDepositApy(),
 }));
 
 jest.mock('../../hooks/money/use-money-deposit-tokens', () => ({
@@ -112,7 +111,7 @@ describe('MoneyEarnPage', () => {
       },
       isLoading: false,
     });
-    mockUseMoneyAccountBalance.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyDecimal: 0.04,
     });
     mockUseMoneyDepositTokens.mockReturnValue({
@@ -123,6 +122,7 @@ describe('MoneyEarnPage', () => {
     mockUseMoneyAddDepositToken.mockReturnValue({
       handleAddToken: mockHandleAddToken,
       initiateDeposit: mockInitiateDeposit,
+      isDepositDisabled: false,
       isDepositLoading: false,
     });
   });
@@ -163,7 +163,6 @@ describe('MoneyEarnPage', () => {
     expect(mockUseMoneyAddDepositToken).toHaveBeenCalledWith({
       screenName: MoneyScreenName.MoneyPotentialEarnings,
       tokenRowComponentName: MoneyComponentName.PotentialEarningsTokenRow,
-      ftueEntryPoint: MoneyFtueEntryPoint.MoneyPotentialEarnings,
     });
     expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
       screenName: MoneyScreenName.MoneyPotentialEarnings,
@@ -225,6 +224,22 @@ describe('MoneyEarnPage', () => {
     expect(convertButton).toBeDisabled();
     fireEvent.click(convertButton);
     expect(mockHandleAddToken).not.toHaveBeenCalled();
+  });
+
+  it('disables the token rows and Convert your crypto when the Money Account is read-only', () => {
+    mockUseMoneyAddDepositToken.mockReturnValue({
+      handleAddToken: mockHandleAddToken,
+      initiateDeposit: mockInitiateDeposit,
+      isDepositDisabled: true,
+      isDepositLoading: false,
+    });
+
+    renderWithLocalization(<MoneyEarnPage />);
+
+    expect(screen.getByTestId('money-earn-convert-cta')).toBeDisabled();
+    screen
+      .getAllByTestId('money-potential-earnings-token-add')
+      .forEach((button) => expect(button).toBeDisabled());
   });
 
   it('tracks the projected earnings tooltip from the view header', async () => {

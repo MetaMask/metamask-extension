@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import {
   useOHLCVChart,
-  type FetchOlderBarsResult,
   type OHLCVBar,
+  type UseOHLCVChartResult,
 } from './useOHLCVChart';
 import { useOHLCVRealtime, type OHLCVRealtimeBar } from './useOHLCVRealtime';
 import { useOHLCVPriceData } from './useOHLCVPriceData';
@@ -30,15 +30,16 @@ export type UseAdvancedChartDataResult = {
   /** Latest traded price, available in both modes. */
   realtimePrice?: number;
   realtimeTimestamp?: number;
-  /** Header figures derived from the candle history. Candle mode only. */
+  /** Header price derived from the candle history. Candle mode only. */
   price?: number;
-  timestamp?: number;
   isLoading: boolean;
   error: string | null;
   /** The currency the candle history is actually priced in. */
   resolvedCurrency: string;
   /** Fetches an older page of candles for the chart engine to prepend. */
-  fetchOlderBars: () => Promise<FetchOlderBarsResult>;
+  fetchOlderBars: UseOHLCVChartResult['fetchOlderBars'];
+  /** Resets pagination; call only on a full engine reload. */
+  resetPagination: () => void;
 };
 
 /**
@@ -55,13 +56,19 @@ export function useAdvancedChartData({
   currency,
   needsHistory,
 }: UseAdvancedChartDataOptions): UseAdvancedChartDataResult {
-  const { ohlcvData, isLoading, error, resolvedCurrency, fetchOlderBars } =
-    useOHLCVChart({
-      assetId,
-      interval,
-      currency,
-      enabled: needsHistory,
-    });
+  const {
+    ohlcvData,
+    isLoading,
+    error,
+    resolvedCurrency,
+    fetchOlderBars,
+    resetPagination,
+  } = useOHLCVChart({
+    assetId,
+    interval,
+    currency,
+    enabled: needsHistory,
+  });
 
   // In candle mode realtime must follow the currency the history actually
   // resolved to: the price API does not quote every fiat for OHLCV, so a
@@ -91,7 +98,7 @@ export function useAdvancedChartData({
       : ohlcvData;
   }, [ohlcvData, latestBar]);
 
-  const { price, timestamp } = useOHLCVPriceData(mergedOhlcvData);
+  const { price } = useOHLCVPriceData(mergedOhlcvData);
 
   return {
     ohlcvData,
@@ -99,10 +106,10 @@ export function useAdvancedChartData({
     realtimePrice: latestBar?.close,
     realtimeTimestamp: latestBar?.time,
     price,
-    timestamp,
     isLoading,
     error,
     resolvedCurrency,
     fetchOlderBars,
+    resetPagination,
   };
 }

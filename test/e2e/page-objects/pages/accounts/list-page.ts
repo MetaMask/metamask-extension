@@ -1,3 +1,4 @@
+import { ACCOUNT_LIST_PAGE_ROUTE } from '../../../../../ui/helpers/constants/routes';
 import { Driver } from '../../../webdriver/driver';
 import { largeDelayMs } from '../../../helpers';
 import { quoteXPathText } from '../../../../helpers/quoteXPathText';
@@ -7,7 +8,7 @@ import { BASE_ACCOUNT_SYNC_TIMEOUT } from '../../../tests/identity/account-synci
 /**
  * Multichain account list: wallets, accounts, add/hide/pin, and related menus.
  *
- * Screen: `#/account-list`, usually opened from `HeaderNavbar.openAccountMenu`.
+ * Screen: `#/account-list`, usually opened with the `openAccountMenu` flow.
  * Owns: listing and selecting accounts/wallets, the add account and add wallet
  * buttons, pin/hide/remove account actions, manage-mode delete for imported
  * private-key accounts, SRP export entry, search, and balance assertions on
@@ -17,7 +18,7 @@ import { BASE_ACCOUNT_SYNC_TIMEOUT } from '../../../tests/identity/account-synci
  * `ImportSrpPage`, `ImportAccountPage` and `WatchAccountPage` (see
  * `add-wallet.flow.ts`). Account details, wallet details, hardware connect,
  * and confirmation dialogs belong to their own page objects.
- * Related: `HeaderNavbar` (how tests open this), `WalletDetailsPage`,
+ * Related: `openAccountMenu` flow (how tests open this), `WalletDetailsPage`,
  * `AccountDetailsPage`, `ChooseWalletTypePage`.
  *
  * @see ui/pages/multichain-accounts/account-list/account-list.tsx
@@ -493,6 +494,16 @@ class AccountListPage {
   }
 
   /**
+   * Check the account list is open in manage accounts mode. The manage button
+   * is hidden while managing, so its absence tells the two modes apart.
+   */
+  async checkManageAccountsModeIsDisplayed(): Promise<void> {
+    console.log(`Check account list is in manage accounts mode`);
+    await this.checkPageIsDisplayed();
+    await this.driver.assertElementNotPresent(this.manageAccountsButton);
+  }
+
+  /**
    * Checks that the account balance is displayed on the multichain account list page
    * for a specific account, optionally scoped under a specific wallet.
    *
@@ -696,6 +707,16 @@ class AccountListPage {
     });
   }
 
+  /**
+   * Waits for the account list screen to be shown, without waiting for its
+   * content or for account syncing. Use `checkPageIsLoaded` to wait for those.
+   *
+   * @param timeout - How long to wait for the screen, in milliseconds.
+   */
+  async checkPageIsDisplayed(timeout?: number): Promise<void> {
+    await this.driver.waitForSelector(this.parentSelector, { timeout });
+  }
+
   async checkPageIsLoaded(
     timeout: number = 10000,
     { waitForSync = true }: { waitForSync?: boolean } = {},
@@ -856,6 +877,17 @@ class AccountListPage {
     console.log(`Hide account in account list`);
     await this.openAccountOptionsMenu();
     await this.driver.clickElement(this.hideAccountButton);
+  }
+
+  /**
+   * Open the plain account list through the app's hash router. The hash
+   * change is an in-app navigation, so the page keeps its history.
+   */
+  async navigateTo(): Promise<void> {
+    console.log(`Navigate to account list`);
+    await this.driver.executeScript(
+      `window.location.hash = '#${ACCOUNT_LIST_PAGE_ROUTE}';`,
+    );
   }
 
   /**

@@ -9,7 +9,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -31,7 +30,7 @@ import {
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 
 export const MONEY_EARN_BANNER_CTA_LABEL_KEY = 'moneyEarnBannerCta';
 export const MONEY_START_EARNING_LABEL_KEY = 'moneyStartEarning';
@@ -63,9 +62,12 @@ function useMoneyAssetOverviewCta(
   const isEligible =
     isFlagEnabled && hasMoneyAccount && fiatAmountUsd !== undefined;
 
-  const vaultApy = useMoneyVaultApy({ enabled: isEligible });
-  const { initiateDeposit, isLoading: isDepositLoading } =
-    useMoneyAccountDeposit();
+  const vaultApy = useMoneyDepositApy({ enabled: isEligible });
+  const {
+    initiateDeposit,
+    isDisabled: isDepositDisabled,
+    isLoading: isDepositLoading,
+  } = useMoneyAccountDeposit();
   const analytics = useMoneyAnalytics({
     screenName: MoneyScreenName.AssetDetail,
     componentName,
@@ -89,7 +91,8 @@ function useMoneyAssetOverviewCta(
         chainId: token.chainId as Hex,
       },
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.AssetDetail,
+        kind: 'surface',
+        screenName: MoneyScreenName.AssetDetail,
         componentName,
       },
     });
@@ -102,6 +105,7 @@ function useMoneyAssetOverviewCta(
     analytics,
     tokenProperties,
     deposit,
+    isDepositDisabled,
     isDepositLoading,
   };
 }
@@ -127,6 +131,7 @@ export function useMoneyEarnBanner(token: MoneyAssetOverviewToken) {
     analytics,
     tokenProperties,
     deposit,
+    isDepositDisabled,
     isDepositLoading,
   } = useMoneyAssetOverviewCta(
     token,
@@ -136,7 +141,7 @@ export function useMoneyEarnBanner(token: MoneyAssetOverviewToken) {
   const { trackTokenButtonClicked, trackTokenSurfaceClicked } = analytics;
 
   const onBannerClick = useCallback(() => {
-    if (isDepositLoading) {
+    if (isDepositLoading || isDepositDisabled) {
       return;
     }
     trackTokenSurfaceClicked({
@@ -144,10 +149,16 @@ export function useMoneyEarnBanner(token: MoneyAssetOverviewToken) {
       redirectTarget: MoneyScreenName.MoneyDeposit,
     });
     deposit();
-  }, [deposit, isDepositLoading, tokenProperties, trackTokenSurfaceClicked]);
+  }, [
+    deposit,
+    isDepositDisabled,
+    isDepositLoading,
+    tokenProperties,
+    trackTokenSurfaceClicked,
+  ]);
 
   const onCtaClick = useCallback(() => {
-    if (isDepositLoading) {
+    if (isDepositLoading || isDepositDisabled) {
       return;
     }
     trackTokenButtonClicked({
@@ -161,6 +172,7 @@ export function useMoneyEarnBanner(token: MoneyAssetOverviewToken) {
     deposit();
   }, [
     deposit,
+    isDepositDisabled,
     isDepositLoading,
     token.symbol,
     tokenProperties,
@@ -182,6 +194,7 @@ export function useMoneyEarnBanner(token: MoneyAssetOverviewToken) {
 
   return {
     isVisible: isEligible,
+    isCtaDisabled: isDepositDisabled,
     apyPercentFormatted:
       apyPercent !== undefined && apyPercent > 0
         ? apyPercentFormatted
@@ -217,6 +230,7 @@ export function useMoneyAssetOverviewBalanceCta(
     analytics,
     tokenProperties,
     deposit,
+    isDepositDisabled,
     isDepositLoading,
   } = useMoneyAssetOverviewCta(
     token,
@@ -225,7 +239,7 @@ export function useMoneyAssetOverviewBalanceCta(
   );
   const { trackComponentViewed, trackTokenButtonClicked, trackTooltipClicked } =
     analytics;
-  const { apyDecimal, apyPercent, apyPercentFormatted, vaultApyQuery } =
+  const { apyDecimal, apyPercent, apyPercentFormatted, isApyLoading } =
     vaultApy;
 
   const projectedEarningsFormatted = useMemo(
@@ -244,7 +258,7 @@ export function useMoneyAssetOverviewBalanceCta(
   );
 
   const onStartEarning = useCallback(() => {
-    if (isDepositLoading) {
+    if (isDepositLoading || isDepositDisabled) {
       return;
     }
     trackTokenButtonClicked({
@@ -255,7 +269,13 @@ export function useMoneyAssetOverviewBalanceCta(
       redirectTarget: MoneyScreenName.MoneyDeposit,
     });
     deposit();
-  }, [deposit, isDepositLoading, tokenProperties, trackTokenButtonClicked]);
+  }, [
+    deposit,
+    isDepositDisabled,
+    isDepositLoading,
+    tokenProperties,
+    trackTokenButtonClicked,
+  ]);
 
   const onProjectionTooltipOpen = useCallback(() => {
     trackTooltipClicked({
@@ -278,8 +298,13 @@ export function useMoneyAssetOverviewBalanceCta(
 
   useTrackOnce(display !== undefined, trackComponentViewed);
 
-  const isLoading =
-    isEligible && display === undefined && vaultApyQuery.isLoading;
+  const isLoading = isEligible && display === undefined && isApyLoading;
 
-  return { display, isLoading, onStartEarning, onProjectionTooltipOpen };
+  return {
+    display,
+    isStartEarningDisabled: isDepositDisabled,
+    isLoading,
+    onStartEarning,
+    onProjectionTooltipOpen,
+  };
 }

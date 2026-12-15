@@ -1,4 +1,5 @@
 import { it } from '@jest/globals';
+import { JsonRpcError, serializeError } from '@metamask/rpc-errors';
 import type {
   Position,
   PerpsMarketData,
@@ -660,6 +661,43 @@ describe('PerpsStreamManager', () => {
         jest.useFakeTimers();
       }
     });
+
+    it('does not log when an in-flight positions fetch rejects after teardown', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      try {
+        let rejectInFlight: (reason: Error) => void = () => undefined;
+        mockSubmitRequestToBackground.mockImplementation(
+          (method: string) =>
+            new Promise((_resolve, reject) => {
+              if (method === 'perpsGetPositions') {
+                rejectInFlight = reject;
+              }
+            }),
+        );
+
+        const unsubscribe = manager.positions.subscribe(jest.fn());
+
+        await jest.advanceTimersByTimeAsync(3_000);
+        unsubscribe();
+
+        rejectInFlight(new Error('network'));
+        await jest.advanceTimersByTimeAsync(0);
+
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsGetPositions',
+          [],
+        );
+        expect(consoleErrorSpy).not.toHaveBeenCalledWith(
+          '[PerpsStreamManager] Failed to fetch positions',
+          expect.anything(),
+        );
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
+    });
   });
 
   describe('orders channel', () => {
@@ -744,6 +782,140 @@ describe('PerpsStreamManager', () => {
         jest.useFakeTimers();
       }
     });
+
+    it('does not log when an in-flight orders fetch rejects after teardown', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      try {
+        let rejectInFlight: (reason: Error) => void = () => undefined;
+        mockSubmitRequestToBackground.mockImplementation(
+          (method: string) =>
+            new Promise((_resolve, reject) => {
+              if (method === 'perpsGetOpenOrders') {
+                rejectInFlight = reject;
+              }
+            }),
+        );
+
+        const unsubscribe = manager.orders.subscribe(jest.fn());
+
+        await jest.advanceTimersByTimeAsync(3_000);
+        unsubscribe();
+
+        rejectInFlight(new Error('network'));
+        await jest.advanceTimersByTimeAsync(0);
+
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsGetOpenOrders',
+          [],
+        );
+        expect(consoleErrorSpy).not.toHaveBeenCalledWith(
+          '[PerpsStreamManager] Failed to fetch orders',
+          expect.anything(),
+        );
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
+    });
+  });
+
+  describe('REST fallback rejections', () => {
+    const channels: ['positions' | 'orders' | 'account', string, string][] = [
+      ['positions', 'perpsGetPositions', 'positions'],
+      ['orders', 'perpsGetOpenOrders', 'orders'],
+      ['account', 'perpsGetAccountState', 'account'],
+    ];
+
+    const subscribeWithRejection = async (
+      channel: 'positions' | 'orders' | 'account',
+      method: string,
+      error: Error,
+    ) => {
+      mockSubmitRequestToBackground.mockImplementation((name: string) =>
+        name === method ? Promise.reject(error) : Promise.resolve(undefined),
+      );
+      const cb = jest.fn();
+      manager[channel].subscribe(cb);
+      await jest.advanceTimersByTimeAsync(3_000);
+      return cb;
+    };
+
+    let consoleErrorSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+      mockSubmitRequestToBackground.mockReset();
+      mockSubmitRequestToBackground.mockResolvedValue(undefined);
+    });
+
+    it.each(channels)(
+      'does not log a PROVIDER_LIFECYCLE_STALE rejection of the %s fetch',
+      async (channel, method) => {
+        await subscribeWithRejection(
+          channel,
+          method,
+          new Error('PROVIDER_LIFECYCLE_STALE'),
+        );
+
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(channels)(
+      'does not log a PROVIDER_LIFECYCLE_STALE rejection of the %s fetch after a background RPC round trip',
+      async (channel, method) => {
+        // Mirrors createMetaRPCHandler (serializeError) and
+        // metaRPCClientFactory (JsonRpcError), the path the UI error takes.
+        const { code, message, data } = serializeError(
+          new Error('PROVIDER_LIFECYCLE_STALE'),
+          { shouldIncludeStack: true },
+        );
+        await subscribeWithRejection(
+          channel,
+          method,
+          new JsonRpcError(code, message, data),
+        );
+
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(channels)(
+      'logs any other rejection of the %s fetch',
+      async (channel, method, label) => {
+        await subscribeWithRejection(channel, method, new Error('boom'));
+
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `[PerpsStreamManager] Failed to fetch ${label}`,
+          expect.objectContaining({ message: 'boom' }),
+        );
+      },
+    );
+
+    it.each([
+      ['positions', 'perpsGetPositions'],
+      ['orders', 'perpsGetOpenOrders'],
+    ] as ['positions' | 'orders', string][])(
+      'still pushes an empty %s list when the fetch is lifecycle-stale',
+      async (channel, method) => {
+        const cb = await subscribeWithRejection(
+          channel,
+          method,
+          new Error('PROVIDER_LIFECYCLE_STALE'),
+        );
+
+        expect(cb).toHaveBeenCalledWith([]);
+      },
+    );
   });
 
   describe('markets channel', () => {

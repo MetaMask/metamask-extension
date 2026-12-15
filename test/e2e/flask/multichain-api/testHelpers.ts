@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { Browser } from 'selenium-webdriver';
 import {
   KnownRpcMethods,
@@ -96,7 +97,7 @@ export const sendMultichainApiRequest = ({
   extensionId: string;
   request: Omit<JsonRpcRequest, 'id'>;
 }) => {
-  const id = Math.ceil(Math.random() * 1000);
+  const id = `e2e-${randomUUID()}`;
   const requestWithNewId = {
     ...request,
     id,
@@ -111,7 +112,7 @@ export const sendMultichainApiRequest = ({
         if (
           target !== '${METAMASK_INPAGE}' ||
           data?.name !== '${METAMASK_CAIP_MULTICHAIN_PROVIDER}' ||
-          data?.data.id !== ${id}
+          data?.data.id !== ${JSON.stringify(id)}
         ) {
           return;
         }
@@ -140,7 +141,7 @@ export const sendMultichainApiRequest = ({
         if (msg.type !== 'caip-348') {
           return;
         }
-        if (msg.data?.id !== ${id}) {
+        if (msg.data?.id !== ${JSON.stringify(id)}) {
           return;
         }
 

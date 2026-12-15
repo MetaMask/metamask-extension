@@ -13,6 +13,21 @@ import {
 
 import { formatAmount } from '../../../../shared/lib/format-amount';
 import { emptyHtmlPage, MOCK_SUGGESTED_GAS_FEES } from '../../mock-e2e';
+import {
+  bridgeAggregatorMetadataLinea,
+  bridgeGetTokensPopular,
+  bridgeGetTokensSearch,
+  bridgeGetTxStatus,
+  bridgeTokensLinea,
+  gasPrices,
+  priceV3Spot,
+  tokenList,
+  txSentinelBatchStatus,
+  txSentinelGetFees,
+  txSentinelNetwork,
+  txSentinelNetworks,
+  type SpotPriceInput,
+} from '../../mock-response-data/api-responses';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { SMART_CONTRACTS } from '../../seeder/smart-contracts';
 import { Driver } from '../../webdriver/driver';
@@ -137,7 +152,7 @@ const BRIDGE_DEST_TX_HASH =
   '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef';
 
 export async function mockGetTxStatus(mockServer: Mockttp) {
-  return await mockServer.forGet(/getTxStatus/u).thenCallback(async (req) => {
+  return await bridgeGetTxStatus.rule(mockServer).thenCallback(async (req) => {
     const urlObj = new URL(req.url);
     const srcTxHash =
       urlObj.searchParams.get('srcTxHash') ||
@@ -146,10 +161,7 @@ export async function mockGetTxStatus(mockServer: Mockttp) {
     const destChainId = urlObj.searchParams.get('destChainId');
     return {
       statusCode: 200,
-      json: {
-        status: 'COMPLETE',
-        isExpectedToken: true,
-        bridge: 'across',
+      json: bridgeGetTxStatus.response({
         srcChain: {
           chainId: Number(srcChainId) || 1,
           txHash: srcTxHash,
@@ -158,7 +170,7 @@ export async function mockGetTxStatus(mockServer: Mockttp) {
           chainId: Number(destChainId) || 59144,
           txHash: BRIDGE_DEST_TX_HASH,
         },
-      },
+      }),
     };
   });
 }
@@ -200,59 +212,29 @@ async function mockTopAssetsBase(mockServer: Mockttp) {
 }
 
 async function mockTokensBase(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/8453(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_BASE,
-      };
-    });
+  return await tokenList.mock(mockServer, MOCK_TOKENS_BASE, { chainId: 8453 });
 }
 
 async function mockTokensMonad(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/143(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_MONAD,
-      };
-    });
+  return await tokenList.mock(mockServer, MOCK_TOKENS_MONAD, { chainId: 143 });
 }
 
 async function mockTokensEthereum(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/1(\?.*)?$/u)
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_ETHEREUM,
-      };
-    });
+  return await tokenList.mockRaw(mockServer, MOCK_TOKENS_ETHEREUM, {
+    chainId: 1,
+  });
 }
 
 async function mockTokensLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/59144(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_LINEA,
-      };
-    });
+  return await tokenList.mockRaw(mockServer, MOCK_TOKENS_LINEA, {
+    chainId: 59144,
+  });
 }
 
 async function mockTokensArbitrum(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/42161(\?.*)?$/u)
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_ARBITRUM,
-      };
-    });
+  return await tokenList.mock(mockServer, MOCK_TOKENS_ARBITRUM, {
+    chainId: 42161,
+  });
 }
 
 async function mockGetTokenArbitrum(mockServer: Mockttp) {
@@ -329,39 +311,42 @@ export async function mockTokensWithSecurityData(
     return base;
   });
 
-  await mockServer
-    .forPost(/getTokens\/popular/u)
+  await bridgeGetTokensPopular
+    .rule(mockServer)
     .asPriority(99)
     .thenCallback(() => ({
       statusCode: 200,
-      json: tokensWithSecurity,
+      json: bridgeGetTokensPopular.response(tokensWithSecurity),
     }));
 
-  await mockServer
-    .forPost(/getTokens\/search/u)
+  await bridgeGetTokensSearch
+    .rule(mockServer)
     .withJsonBodyIncluding({ chainIds: ['eip155:1'] })
     .asPriority(99)
     .thenCallback(() => ({
       statusCode: 200,
-      json: {
-        data: tokensWithSecurity,
-        pageInfo: { hasNextPage: false, endCursor: null },
-      },
+      json: bridgeGetTokensSearch.response(tokensWithSecurity),
     }));
 }
 
 export async function mockGetPopularTokens(mockServer: Mockttp) {
-  return await mockServer.forPost(/getTokens\/popular/u).thenCallback(() => ({
+  return await bridgeGetTokensPopular.rule(mockServer).thenCallback(() => ({
     statusCode: 200,
-    json: [
-      MOCK_TOKENS_ETHEREUM.map((token) => toBridgeTokenResponse(1, token)),
-      MOCK_TOKENS_LINEA.map((token) => toBridgeTokenResponse(59144, token)),
-      MOCK_TOKENS_ARBITRUM.map((token) => toBridgeTokenResponse(42161, token)),
-      MOCK_GET_TOKEN_ARBITRUM.map((token) =>
-        toBridgeTokenResponse(42161, token),
-      ),
-      MOCK_TOKENS_ROBINHOOD.map((token) => toBridgeTokenResponse(4663, token)),
-    ].flat(),
+    json: bridgeGetTokensPopular.response(
+      [
+        MOCK_TOKENS_ETHEREUM.map((token) => toBridgeTokenResponse(1, token)),
+        MOCK_TOKENS_LINEA.map((token) => toBridgeTokenResponse(59144, token)),
+        MOCK_TOKENS_ARBITRUM.map((token) =>
+          toBridgeTokenResponse(42161, token),
+        ),
+        MOCK_GET_TOKEN_ARBITRUM.map((token) =>
+          toBridgeTokenResponse(42161, token),
+        ),
+        MOCK_TOKENS_ROBINHOOD.map((token) =>
+          toBridgeTokenResponse(4663, token),
+        ),
+      ].flat(),
+    ),
   }));
 }
 
@@ -382,8 +367,8 @@ function filterTokensByQuery<Token extends { symbol: string; name: string }>(
 
 async function mockSearchTokens(mockServer: Mockttp) {
   return [
-    await mockServer
-      .forPost(/getTokens\/search/u)
+    await bridgeGetTokensSearch
+      .rule(mockServer)
       .withJsonBodyIncluding({
         chainIds: ['eip155:1'],
       })
@@ -395,17 +380,13 @@ async function mockSearchTokens(mockServer: Mockttp) {
         );
         return {
           statusCode: 200,
-          json: {
-            data: tokens.map((token) => toBridgeTokenResponse(1, token)),
-            pageInfo: {
-              hasNextPage: false,
-              endCursor: null,
-            },
-          },
+          json: bridgeGetTokensSearch.response(
+            tokens.map((token) => toBridgeTokenResponse(1, token)),
+          ),
         };
       }),
-    await mockServer
-      .forPost(/getTokens\/search/u)
+    await bridgeGetTokensSearch
+      .rule(mockServer)
       .withJsonBodyIncluding({
         chainIds: ['eip155:59144'],
       })
@@ -414,17 +395,13 @@ async function mockSearchTokens(mockServer: Mockttp) {
         const tokens = filterTokensByQuery(MOCK_TOKENS_LINEA, body.query ?? '');
         return {
           statusCode: 200,
-          json: {
-            data: tokens.map((token) => toBridgeTokenResponse(59144, token)),
-            pageInfo: {
-              hasNextPage: false,
-              endCursor: null,
-            },
-          },
+          json: bridgeGetTokensSearch.response(
+            tokens.map((token) => toBridgeTokenResponse(59144, token)),
+          ),
         };
       }),
-    await mockServer
-      .forPost(/getTokens\/search/u)
+    await bridgeGetTokensSearch
+      .rule(mockServer)
       .withJsonBodyIncluding({
         chainIds: ['eip155:42161'],
       })
@@ -437,17 +414,13 @@ async function mockSearchTokens(mockServer: Mockttp) {
         const tokens = filterTokensByQuery(allArbitrum, body.query ?? '');
         return {
           statusCode: 200,
-          json: {
-            data: tokens.map((token) => toBridgeTokenResponse(42161, token)),
-            pageInfo: {
-              hasNextPage: false,
-              endCursor: null,
-            },
-          },
+          json: bridgeGetTokensSearch.response(
+            tokens.map((token) => toBridgeTokenResponse(42161, token)),
+          ),
         };
       }),
-    await mockServer
-      .forPost(/getTokens\/search/u)
+    await bridgeGetTokensSearch
+      .rule(mockServer)
       .withJsonBodyIncluding({
         chainIds: ['eip155:4663'],
       })
@@ -459,13 +432,9 @@ async function mockSearchTokens(mockServer: Mockttp) {
         );
         return {
           statusCode: 200,
-          json: {
-            data: tokens.map((token) => toBridgeTokenResponse(4663, token)),
-            pageInfo: {
-              hasNextPage: false,
-              endCursor: null,
-            },
-          },
+          json: bridgeGetTokensSearch.response(
+            tokens.map((token) => toBridgeTokenResponse(4663, token)),
+          ),
         };
       }),
   ];
@@ -473,8 +442,8 @@ async function mockSearchTokens(mockServer: Mockttp) {
 
 async function mockSearchTokensMonadBase(mockServer: Mockttp) {
   return [
-    await mockServer
-      .forPost(/getTokens\/search/u)
+    await bridgeGetTokensSearch
+      .rule(mockServer)
       .withJsonBodyIncluding({
         chainIds: ['eip155:143'],
       })
@@ -483,17 +452,13 @@ async function mockSearchTokensMonadBase(mockServer: Mockttp) {
         const tokens = filterTokensByQuery(MOCK_TOKENS_MONAD, body.query ?? '');
         return {
           statusCode: 200,
-          json: {
-            data: tokens.map((token) => toBridgeTokenResponse(143, token)),
-            pageInfo: {
-              hasNextPage: false,
-              endCursor: null,
-            },
-          },
+          json: bridgeGetTokensSearch.response(
+            tokens.map((token) => toBridgeTokenResponse(143, token)),
+          ),
         };
       }),
-    await mockServer
-      .forPost(/getTokens\/search/u)
+    await bridgeGetTokensSearch
+      .rule(mockServer)
       .withJsonBodyIncluding({
         chainIds: ['eip155:8453'],
       })
@@ -502,25 +467,23 @@ async function mockSearchTokensMonadBase(mockServer: Mockttp) {
         const tokens = filterTokensByQuery(MOCK_TOKENS_BASE, body.query ?? '');
         return {
           statusCode: 200,
-          json: {
-            data: tokens.map((token) => toBridgeTokenResponse(8453, token)),
-            pageInfo: {
-              hasNextPage: false,
-              endCursor: null,
-            },
-          },
+          json: bridgeGetTokensSearch.response(
+            tokens.map((token) => toBridgeTokenResponse(8453, token)),
+          ),
         };
       }),
   ];
 }
 
 async function mockGetPopularTokensMonadBase(mockServer: Mockttp) {
-  return await mockServer.forPost(/getTokens\/popular/u).thenCallback(() => ({
+  return await bridgeGetTokensPopular.rule(mockServer).thenCallback(() => ({
     statusCode: 200,
-    json: [
-      MOCK_TOKENS_MONAD.map((token) => toBridgeTokenResponse(143, token)),
-      MOCK_TOKENS_BASE.map((token) => toBridgeTokenResponse(8453, token)),
-    ].flat(),
+    json: bridgeGetTokensPopular.response(
+      [
+        MOCK_TOKENS_MONAD.map((token) => toBridgeTokenResponse(143, token)),
+        MOCK_TOKENS_BASE.map((token) => toBridgeTokenResponse(8453, token)),
+      ].flat(),
+    ),
   }));
 }
 
@@ -810,8 +773,8 @@ async function mockGetTxStatusInvalid(
   mockServer: Mockttp,
   options: { statusCode: number; json: unknown },
 ) {
-  return await mockServer
-    .forGet(/getTxStatus/u)
+  return await bridgeGetTxStatus
+    .rule(mockServer)
 
     .thenCallback(() => {
       return {
@@ -1092,7 +1055,7 @@ async function mockPriceSpotPricesV3(
     id: string,
     price: number,
     pricePercentChange1d: number = 0.1,
-  ) => ({
+  ): SpotPriceInput => ({
     assetPriceType: 'fungible',
     id,
     price,
@@ -1114,8 +1077,8 @@ async function mockPriceSpotPricesV3(
     ),
   );
 
-  return await mockServer
-    .forGet(/^https:\/\/price\.api\.cx\.metamask\.io\/v3\/spot-prices/u)
+  return await priceV3Spot
+    .rule(mockServer)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);
@@ -1133,7 +1096,7 @@ async function mockPriceSpotPricesV3(
           ? requestedAssetIds
           : [...ethNativeAssetIds, ...Object.keys(stablecoins)];
 
-      const json: Record<string, ReturnType<typeof tokenEntry>> = {};
+      const entries: Record<string, SpotPriceInput> = {};
 
       for (const assetId of assetIdsToReturn) {
         if (
@@ -1142,23 +1105,25 @@ async function mockPriceSpotPricesV3(
           assetId.endsWith('/slip44:1') ||
           assetId === MONAD_NATIVE_ASSET_ID
         ) {
-          json[assetId] = tokenEntry(
+          entries[assetId] = tokenEntry(
             'ethereum',
             resolvedEthPrice,
             ethPriceChange1d,
           );
         } else if (stablecoins[assetId]) {
-          json[assetId] = stablecoins[assetId];
+          entries[assetId] = stablecoins[assetId];
         } else if (assetId.startsWith('solana:')) {
-          json[assetId] = tokenEntry('solana', SOLANA_SPOT_PRICE, 6.5);
+          entries[assetId] = tokenEntry('solana', SOLANA_SPOT_PRICE, 6.5);
         } else if (assetId.startsWith('bip122:')) {
-          json[assetId] = tokenEntry(
+          entries[assetId] = tokenEntry(
             'bitcoin',
             DEFAULT_BTC_CONVERSION_RATE,
             0.12,
           );
         }
       }
+
+      const json = priceV3Spot.response(entries);
 
       if (includeMarketData) {
         return { statusCode: 200, json };
@@ -1177,91 +1142,39 @@ async function mockPriceSpotPricesV3(
     });
 }
 
-async function mockSwapAggregatorLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('bridge.api.cx.metamask.io/networks/59144/aggregatorMetadata')
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_SWAP_API_AGGREGATOR_LINEA,
-      };
-    });
-}
+const BRIDGE_GAS_PRICES = {
+  SafeGasPrice: '30',
+  ProposeGasPrice: '30',
+  FastGasPrice: '30',
+};
 
 export async function mockGasPricesArbitrum(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://gas.api.cx.metamask.io/networks/42161/gasPrices')
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: {
-          SafeGasPrice: '30',
-          ProposeGasPrice: '30',
-          FastGasPrice: '30',
-        },
-      };
-    });
+  return await gasPrices.mock(mockServer, BRIDGE_GAS_PRICES, {
+    chainId: 42161,
+  });
 }
 
 export async function mockGasPricesMainnet(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://gas.api.cx.metamask.io/networks/1/gasPrices')
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: {
-          SafeGasPrice: '30',
-          ProposeGasPrice: '30',
-          FastGasPrice: '30',
-        },
-      };
-    });
+  return await gasPrices.mock(mockServer, BRIDGE_GAS_PRICES, {
+    chainId: 1,
+  });
 }
 
 export async function mockGasPricesMonad(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://gas.api.cx.metamask.io/networks/143/gasPrices')
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: {
-          SafeGasPrice: '30',
-          ProposeGasPrice: '30',
-          FastGasPrice: '30',
-        },
-      };
-    });
+  return await gasPrices.mock(mockServer, BRIDGE_GAS_PRICES, {
+    chainId: 143,
+  });
 }
 
 export async function mockSwapAggregatorMetadataLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(
-      'https://bridge.api.cx.metamask.io/networks/59144/aggregatorMetadata',
-    )
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_SWAP_API_AGGREGATOR_LINEA,
-      };
-    });
+  return await bridgeAggregatorMetadataLinea.mockRaw(
+    mockServer,
+    MOCK_SWAP_API_AGGREGATOR_LINEA,
+  );
 }
 
 export async function mockSwapTokensLinea(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/networks/59144/tokens')
-    .withQuery({ includeBlockedTokens: 'true' })
-    .always()
-    .thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: MOCK_TOKENS_LINEA,
-      };
-    });
+  return await bridgeTokensLinea.mockRaw(mockServer, MOCK_TOKENS_LINEA);
 }
 
 export async function mockSwapTokensArbitrum(mockServer: Mockttp) {
@@ -1374,12 +1287,15 @@ const STX_LINEA_NETWORK_CONFIG = {
  * @param chainId
  * @param sentinelUrl
  * @param batchStatusOverride
+ * @param mockNetworks - Registers the sentinel `/networks` and `/network`
+ * mocks. Pass false when the test already registered them.
  */
 async function mockSmartTransactionsForBridge(
   mockServer: Mockttp,
   chainId: number = 1,
   sentinelUrl: string = STX_MAINNET_SENTINEL_URL,
   batchStatusOverride?: Record<string, unknown>,
+  mockNetworks: boolean = true,
 ) {
   const ANVIL_RPC_URL = 'http://localhost:8545';
 
@@ -1396,58 +1312,23 @@ async function mockSmartTransactionsForBridge(
 
   // Registry lookup. getNetworks always hits the ethereum-mainnet host, then
   // getNetwork follows `network` to this chain's sentinel URL.
-  await mockServer
-    .forGet(`${STX_MAINNET_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => ({
-      ok: true,
-      statusCode: 200,
-      json: { [String(chainId)]: sentinelNetwork },
-    }));
+  if (mockNetworks) {
+    await txSentinelNetworks.mockRaw(mockServer, {
+      [String(chainId)]: sentinelNetwork,
+    });
 
-  // Sentinel /network: called by fetchLiveness to set livenessByChainId
-  await mockServer
-    .forGet(`${sentinelUrl}/network`)
-    .always()
-    .thenCallback(() => ({
-      ok: true,
-      statusCode: 200,
-      json: sentinelNetwork,
-    }));
+    // Sentinel /network: called by fetchLiveness to set livenessByChainId
+    await txSentinelNetwork.mockRaw(mockServer, sentinelNetwork, {
+      baseUrl: sentinelUrl,
+    });
+  }
 
   // getFees: queried before submitting each STX
-  await mockServer
-    .forPost(`${sentinelUrl}/v1/networks/${chainId}/getFees`)
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        blockNumber: 20728974,
-        id: '19d4eea3-8a49-463e-9e9c-099f9d9571ca',
-        txs: [
-          {
-            cancelFees: [],
-            return: '0x',
-            status: 1,
-            gasUsed: 190780,
-            gasLimit: 239420,
-            fees: [
-              {
-                maxFeePerGas: 4667609171,
-                maxPriorityFeePerGas: 1000000004,
-                gas: 239420,
-                balanceNeeded: 1217518987960240,
-                currentBalance: 7519823030829194,
-                error: '',
-              },
-            ],
-            feeEstimate: 627603309182220,
-            baseFeePerGas: 2289670348,
-            maxFeeEstimate: 1117518987720820,
-          },
-        ],
-      },
-    }));
+  await txSentinelGetFees.mock(
+    mockServer,
+    {},
+    { baseUrl: sentinelUrl, chainId },
+  );
 
   // submitTransactions: forward each raw signed tx to Anvil so the hash is
   // genuinely on-chain and eth_getTransactionReceipt resolves once Anvil mines it.
@@ -1502,30 +1383,18 @@ async function mockSmartTransactionsForBridge(
 
   // batchStatus: return the on-chain hash with the given status so the
   // STX controller resolves accordingly.
-  await mockServer
-    .forGet(`${sentinelUrl}/v1/networks/${chainId}/batchStatus`)
+  await txSentinelBatchStatus
+    .rule(mockServer, { baseUrl: sentinelUrl, chainId })
     .always()
     .thenCallback((req) => {
       const uuid = new URL(req.url).searchParams.get('uuids') ?? STX_UUID;
       return {
         statusCode: 200,
-        json: {
-          [uuid]: {
-            cancellationFeeWei: 0,
-            cancellationReason: 'not_cancelled',
-            deadlineRatio: 0,
-            duplicated: false,
-            isSettled: true,
-            minedHash: latestMinedHash,
-            minedTx: 'success',
-            originalTransactionStatus: 'VALIDATED',
-            proxied: false,
-            timedOut: true,
-            wouldRevertMessage: '',
-            type: 'sentinel',
-            ...batchStatusOverride,
-          },
-        },
+        json: txSentinelBatchStatus.response({
+          uuid,
+          minedHash: latestMinedHash,
+          ...batchStatusOverride,
+        }),
       };
     });
 }
@@ -1546,21 +1415,7 @@ export const getBridgeFixtures = ({
       consentDecisionMade: true,
       optedIn: true,
     })
-    .withTokensController({
-      allTokens: {
-        '0x1': {
-          '0x5cfe73b6021e818b776b421b1c4db2474086a7e1': [
-            {
-              address: '0x6b175474e89094c44da98b954eedeac495271d0f',
-              symbol: 'DAI',
-              decimals: 18,
-              isERC721: false,
-              aggregators: [],
-            },
-          ],
-        },
-      },
-    })
+
     .withEnabledNetworks({
       eip155: {
         '0x1': true,
@@ -1597,7 +1452,6 @@ export const getBridgeFixtures = ({
         await mockTransactionDetails(mockServer),
         await mockAccountsBalances(mockServer),
         await mockPriceSpotPricesV3(mockServer),
-        await mockSwapAggregatorLinea(mockServer),
         await mockGasPricesArbitrum(mockServer),
         await mockGasPricesMainnet(mockServer),
         await mockSwapAggregatorMetadataLinea(mockServer),
@@ -2060,6 +1914,8 @@ async function mockSentinelNetworks(
   mockServer: Mockttp,
   sendBundle: boolean = true,
 ) {
+  // A partial body on purpose: the full fixture adds gasless and sponsorship
+  // fields that can change the smart-transaction path.
   const network = {
     network: 'ethereum-mainnet',
     explorer: 'https://etherscan.io',
@@ -2071,21 +1927,11 @@ async function mockSentinelNetworks(
     sendBundle,
   };
 
-  await mockServer
-    .forGet('https://tx-sentinel-ethereum-mainnet.api.cx.metamask.io/network')
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: network,
-    }));
+  await txSentinelNetwork.mockRaw(mockServer, network, {
+    baseUrl: STX_MAINNET_SENTINEL_URL,
+  });
 
-  return await mockServer
-    .forGet('https://tx-sentinel-ethereum-mainnet.api.cx.metamask.io/networks')
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: { '1': network },
-    }));
+  return await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 }
 
 async function mockGasIncludedSwapETHtoUSDC(mockServer: Mockttp) {
@@ -2160,7 +2006,13 @@ export const getGasIncludedSwapFixtures = (title?: string) => {
         ...(await mockSearchTokens(mockServer)),
       ];
 
-      await mockSmartTransactionsForBridge(mockServer);
+      await mockSmartTransactionsForBridge(
+        mockServer,
+        1,
+        STX_MAINNET_SENTINEL_URL,
+        undefined,
+        false,
+      );
 
       return mocks;
     },
@@ -2300,7 +2152,13 @@ export const getGasless7702SwapFixtures = (title?: string) => {
         ...(await mockSearchTokens(mockServer)),
       ];
 
-      await mockSmartTransactionsForBridge(mockServer);
+      await mockSmartTransactionsForBridge(
+        mockServer,
+        1,
+        STX_MAINNET_SENTINEL_URL,
+        undefined,
+        false,
+      );
 
       return mocks;
     },

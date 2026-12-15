@@ -111,7 +111,6 @@ import { useIsRedesignedConfirmationType } from '../../hooks/useIsRedesignedTran
 
 import {
   hideIpfsModal,
-  setCurrentCurrency,
   setLastActiveTime,
   hideDeprecatedNetworkModal,
   hideKeyringRemovalResultModal,
@@ -158,7 +157,6 @@ import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import { RequireOnboarded } from '../../layouts/require-onboarded';
 import { contactsRoutes } from '../contacts';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
-import { getCurrencyRateControllerCurrentCurrency } from '../../../shared/lib/selectors/assets-migration';
 import { Toaster } from '../../components/ui/toast/toast';
 import { ToastListener } from '../../components/app/toast-listener/toast-listener';
 import { ALLOWED_CAPABILITIES as SNAP_VIEW_ROUTE_ALLOWED_CAPABILITIES } from '../snaps/snap-view/messenger';
@@ -312,8 +310,8 @@ const MoneyTransactionDetailsPage = mmLazy(
   () => import('../money/money-transaction-details-page.tsx'),
 );
 const MoneyEarnPage = mmLazy(() => import('../money/money-earn-page.tsx'));
-const MoneyDepositDeeplinkPage = mmLazy(
-  () => import('../money/money-deposit-deeplink-page.tsx'),
+const MoneyDepositInterstitialPage = mmLazy(
+  () => import('../money/money-deposit-interstitial-page.tsx'),
 );
 const PerpsWithdrawPage = mmLazy(
   () => import('../perps/perps-withdraw-page.tsx'),
@@ -777,7 +775,7 @@ export const routeConfig = [
               createRouteWithMessenger({
                 path: MONEY_DEPOSIT_ROUTE,
                 capabilities: MONEY_HOME_ROUTE_ALLOWED_CAPABILITIES,
-                element: <MoneyDepositDeeplinkPage />,
+                element: <MoneyDepositInterstitialPage />,
               }),
             ],
           },
@@ -811,9 +809,6 @@ export default function Routes() {
   const textDirection = useAppSelector((state) => state.metamask.textDirection);
   const isUnlocked = useAppSelector(getIsUnlocked);
   usePerpsPreload(isUnlocked && completedOnboarding);
-  const currentCurrency = useAppSelector(
-    getCurrencyRateControllerCurrentCurrency,
-  );
   const os = useAppSelector((state) => state.metamask.browserEnvironment?.os);
   const browser = useAppSelector(
     (state) => state.metamask.browserEnvironment?.browser,
@@ -897,12 +892,6 @@ export default function Routes() {
   useEffect(() => {
     setTheme(theme);
   }, [theme]);
-
-  useEffect(() => {
-    if (!currentCurrency) {
-      dispatch(setCurrentCurrency('usd'));
-    }
-  }, [currentCurrency, dispatch]);
 
   useUiInteractionReporter();
 

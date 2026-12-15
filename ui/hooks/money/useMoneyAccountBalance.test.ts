@@ -1,9 +1,6 @@
 import type { Hex } from '@metamask/utils';
 import { useQuery } from '@metamask/react-data-query';
-import type {
-  CanonicalMoneyAccountBalanceResponse,
-  NormalizedVaultApyResponse,
-} from '@metamask/money-account-balance-service';
+import type { CanonicalMoneyAccountBalanceResponse } from '@metamask/money-account-balance-service';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MoneyAccountBalanceServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import { invalidateMoneyAccountBalanceCaches } from '../../helpers/money/invalidate-balance-caches';
@@ -79,94 +76,37 @@ const BALANCE_ERROR: QueryStub<CanonicalMoneyAccountBalanceResponse> = {
   isFetching: false,
 };
 
-const apyResponse = (apy: number): NormalizedVaultApyResponse => ({
-  apy,
-  timestamp: '2026-01-01T00:00:00Z',
-});
-
-const APY_LOADED: QueryStub<NormalizedVaultApyResponse> = {
-  data: apyResponse(0.05),
-  isLoading: false,
-  isError: false,
-};
-
-const APY_LOADING: QueryStub<NormalizedVaultApyResponse> = {
-  data: undefined,
-  isLoading: true,
-  isError: false,
-};
-
-const APY_SETTLED_EMPTY: QueryStub<NormalizedVaultApyResponse> = {
-  data: undefined,
-  isLoading: false,
-  isError: false,
-};
-
-const APY_ERROR: QueryStub<NormalizedVaultApyResponse> = {
-  data: undefined,
-  isLoading: false,
-  isError: true,
-};
-
 /**
- * Answers both `useQuery` calls the hook makes, dispatching on the query key so
- * a test does not depend on call order.
+ * Answers the `useQuery` call the hook makes for the canonical balance.
  *
  * @param balance - State of the canonical balance query.
- * @param apy - State of the vault APY query.
  */
 function stubQueries(
   balance: QueryStub<CanonicalMoneyAccountBalanceResponse> = BALANCE_LOADED,
-  apy: QueryStub<NormalizedVaultApyResponse> = APY_LOADED,
 ) {
-  mockUseQuery.mockImplementation((options) => {
-    const key = (options.queryKey as unknown[])[0];
-    return (
-      key === MoneyAccountBalanceServiceQueryKeys.GET_VAULT_APY ? apy : balance
-    ) as never;
-  });
+  mockUseQuery.mockImplementation(() => balance as never);
 }
 
 /**
- * The `useQuery` options passed for one of the hook's two queries.
+ * The `useQuery` options passed for the balance query.
  *
- * @param key - First element of the query key identifying the query.
- * @returns The options that query was called with, if it was called at all.
+ * @returns The options the balance query was called with, if it was called at all.
  */
-function queryOptionsFor(key: string) {
+const balanceQueryOptions = () => {
   const call = mockUseQuery.mock.calls.find(
-    ([options]) => (options.queryKey as unknown[])[0] === key,
+    ([options]) =>
+      (options.queryKey as unknown[])[0] ===
+      MoneyAccountBalanceServiceQueryKeys.FETCH_BALANCE_WITH_FALLBACK,
   );
   return call?.[0] as { queryKey: unknown[]; enabled?: boolean } | undefined;
-}
-
-const balanceQueryOptions = () =>
-  queryOptionsFor(
-    MoneyAccountBalanceServiceQueryKeys.FETCH_BALANCE_WITH_FALLBACK,
-  );
-
-const apyQueryOptions = () =>
-  queryOptionsFor(MoneyAccountBalanceServiceQueryKeys.GET_VAULT_APY);
+};
 
 type StateOptions = {
   lastKnownBalance?: PersistedMoneyBalance | null;
-  vaultApyFallback?: number;
-  vaultApyOverride?: number;
 };
 
-const buildState = ({
-  lastKnownBalance = null,
-  vaultApyFallback,
-  vaultApyOverride,
-}: StateOptions = {}) => ({
-  metamask: {
-    remoteFeatureFlags: {
-      earnMoneyVaultApyControl: {
-        ...(vaultApyFallback === undefined ? {} : { vaultApyFallback }),
-        ...(vaultApyOverride === undefined ? {} : { vaultApyOverride }),
-      },
-    },
-  },
+const buildState = ({ lastKnownBalance = null }: StateOptions = {}) => ({
+  metamask: {},
   moneyBalance: { lastKnownBalance },
 });
 
@@ -324,13 +264,12 @@ describe('useMoneyAccountBalance', () => {
       expect(result.current.totalFiatRaw).toBe('0.000002');
     });
 
-    it('surfaces the query object so a caller can read isFetching directly', () => {
+    it('surfaces the balance query object', () => {
       const { result } = renderBalanceHook();
 
       expect(result.current.moneyBalanceQuery.data).toStrictEqual(
         LOADED_BALANCE,
       );
-      expect(result.current.vaultApyQuery.data?.apy).toBe(0.05);
     });
   });
 
@@ -405,177 +344,6 @@ describe('useMoneyAccountBalance', () => {
     });
   });
 
-  describe('APY precedence', () => {
-    it('uses the live APY when the service answers', () => {
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-      });
-
-      expect(result.current.apyDecimal).toBe(0.05);
-      expect(result.current.apyPercent).toBe(5);
-      expect(result.current.apyPercentFormatted).toBe('5%');
-    });
-
-    it('survives a live APY with full float precision', () => {
-      // Real service values carry >15 significant digits, which
-      // `bignumber.js@4` rejects when passed as a number. Regression test for
-      // the crash that took down the whole balance surface.
-      stubQueries(BALANCE_LOADED, {
-        ...APY_LOADED,
-        data: apyResponse(0.06632893279913232),
-      });
-
-      const { result } = renderBalanceHook();
-
-      expect(result.current.apyPercent).toBe(6.6);
-      expect(result.current.apyPercentFormatted).toBe('6.6%');
-    });
-
-    it('prefers the override over the live APY', () => {
-      stubQueries(BALANCE_LOADED, APY_LOADED);
-
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-        vaultApyOverride: 0.08,
-      });
-
-      expect(result.current.apyDecimal).toBe(0.08);
-      expect(result.current.apyPercentFormatted).toBe('8%');
-    });
-
-    it('honours an override of zero over a live APY', () => {
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-        vaultApyOverride: 0,
-      });
-
-      expect(result.current.apyDecimal).toBe(0);
-      expect(result.current.apyPercentFormatted).toBe('0%');
-    });
-
-    it('shows a genuine live 0% rather than falling back', () => {
-      stubQueries(BALANCE_LOADED, { ...APY_LOADED, data: apyResponse(0) });
-
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-      });
-
-      expect(result.current.apyDecimal).toBe(0);
-      expect(result.current.apyPercentFormatted).toBe('0%');
-    });
-
-    it('falls back when the APY query has settled with no value', () => {
-      stubQueries(BALANCE_LOADED, APY_SETTLED_EMPTY);
-
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-      });
-
-      expect(result.current.apyDecimal).toBe(0.04);
-      expect(result.current.apyPercentFormatted).toBe('4%');
-    });
-
-    it('falls back when the APY query errors', () => {
-      stubQueries(BALANCE_LOADED, APY_ERROR);
-
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-      });
-
-      expect(result.current.apyDecimal).toBe(0.04);
-      expect(result.current.apyPercentFormatted).toBe('4%');
-    });
-
-    it('forwards an APY fetch failure to Sentry', () => {
-      const error = new Error('apy down');
-      stubQueries(BALANCE_LOADED, { ...APY_ERROR, error });
-
-      renderBalanceHook();
-
-      expect(mockReportMoneyQueryErrorOnce).toHaveBeenCalledWith(
-        'getVaultApy',
-        '[Money Account] Vault APY fetch failed',
-        error,
-        { query: 'getVaultApy' },
-      );
-    });
-
-    it('uses the fallback during the first load', () => {
-      stubQueries(BALANCE_LOADED, APY_LOADING);
-
-      const { result } = renderBalanceHook(undefined, {
-        vaultApyFallback: 0.04,
-      });
-
-      expect(result.current.apyDecimal).toBe(0.04);
-      expect(result.current.apyPercent).toBe(4);
-      expect(result.current.apyPercentFormatted).toBe('4%');
-    });
-
-    it('reports no APY at all when the service is empty and no fallback is served', () => {
-      stubQueries(BALANCE_LOADED, APY_SETTLED_EMPTY);
-
-      const { result } = renderBalanceHook();
-
-      expect(result.current.apyDecimal).toBeUndefined();
-      expect(result.current.apyPercent).toBeUndefined();
-      expect(result.current.apyPercentFormatted).toBeUndefined();
-    });
-
-    it('rounds the percentage half up to one decimal place', () => {
-      stubQueries(BALANCE_LOADED, {
-        ...APY_LOADED,
-        data: apyResponse(0.0377356238130822),
-      });
-
-      const { result } = renderBalanceHook();
-
-      expect(result.current.apyDecimal).toBe(0.0377356238130822);
-      expect(result.current.apyPercent).toBe(3.8);
-      expect(result.current.apyPercentFormatted).toBe('3.8%');
-    });
-
-    it('formats a service APY with more than 15 significant digits', () => {
-      stubQueries(BALANCE_LOADED, {
-        ...APY_LOADED,
-        data: apyResponse(0.06917567309149253),
-      });
-
-      const { result } = renderBalanceHook();
-
-      expect(result.current.apyDecimal).toBe(0.06917567309149253);
-      expect(result.current.apyPercent).toBe(6.9);
-      expect(result.current.apyPercentFormatted).toBe('6.9%');
-    });
-
-    it('rounds the percentage down when the next digit is below half', () => {
-      stubQueries(BALANCE_LOADED, {
-        ...APY_LOADED,
-        data: apyResponse(0.03341),
-      });
-
-      const { result } = renderBalanceHook();
-
-      expect(result.current.apyPercent).toBe(3.3);
-      expect(result.current.apyPercentFormatted).toBe('3.3%');
-    });
-
-    it('reports no APY when the configured value is not a number', () => {
-      stubQueries(BALANCE_LOADED, APY_SETTLED_EMPTY);
-
-      const { result } = renderBalanceHook(undefined, {
-        // Produced arithmetically: `new BigNumber('nope')` throws in the
-        // bignumber.js this repo pins, so a NaN cannot come from a string.
-        vaultApyFallback: 0 / 0,
-      });
-
-      // The flag selector rejects a non-finite value, so nothing is shown
-      // rather than a `NaN%` label.
-      expect(result.current.apyDecimal).toBeUndefined();
-      expect(result.current.apyPercentFormatted).toBeUndefined();
-    });
-  });
-
   describe('the last known balance', () => {
     const persisted: PersistedMoneyBalance = {
       address: MONEY_ADDRESS,
@@ -636,7 +404,7 @@ describe('useMoneyAccountBalance', () => {
   });
 
   describe('what it costs when there is nothing to show', () => {
-    it('fetches neither the balance nor the APY when there is no money account', () => {
+    it('fetches nothing when there is no money account', () => {
       mockUseMoneyAccountInfo.mockReturnValue({
         isMoneyAccountFeatureEnabled: false,
         hasMoneyAccount: false,
@@ -646,14 +414,12 @@ describe('useMoneyAccountBalance', () => {
       renderBalanceHook();
 
       expect(balanceQueryOptions()?.enabled).toBe(false);
-      expect(apyQueryOptions()?.enabled).toBe(false);
     });
 
     it('fetches nothing when the caller disables the hook', () => {
       renderBalanceHook({ enabled: false });
 
       expect(balanceQueryOptions()?.enabled).toBe(false);
-      expect(apyQueryOptions()?.enabled).toBe(false);
     });
 
     it('keys the balance query by the money account address', () => {

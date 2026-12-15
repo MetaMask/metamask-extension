@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import type { TransactionMeta } from '@metamask/transaction-controller';
@@ -21,15 +20,17 @@ import {
 import { useConfirmContext } from '../../context/confirm';
 import { useTransactionAccountOverride } from '../transactions/useTransactionAccountOverride';
 import { useTransactionPayingAccount } from '../transactions/useTransactionPayingAccount';
+import { useSectionTracking } from './useSectionTracking';
 
 /** Fallback when the paying account type cannot be resolved. */
 export const CRYPTO_PAY_SOURCE = 'crypto';
 
 const MONEY_ACCOUNT_PAY_SOURCE = 'money-account';
 
-const PAYMENT_OVERRIDE_SOURCES = {
+export const PAYMENT_OVERRIDE_SOURCES = {
   [PaymentOverride.MoneyAccount]: MONEY_ACCOUNT_PAY_SOURCE,
   [PaymentOverride.Perps]: 'perps',
+  [PaymentOverride.PerpsLighter]: 'perps',
   [PaymentOverride.Predict]: 'predict',
 } as const satisfies Record<PaymentOverride, string>;
 
@@ -62,6 +63,7 @@ export type PaySourceAccountType =
 export function usePaySourceAccountMetrics(hasPayToken: boolean): {
   presented?: PaySourceAccountType;
   selected: PaySourceAccountType;
+  switchCount: number;
 } {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const transactionId = currentConfirmation?.id ?? '';
@@ -83,20 +85,25 @@ export function usePaySourceAccountMetrics(hasPayToken: boolean): {
     TRANSACTION_TYPES_REQUIRE_ACCOUNT_OVERRIDE,
   );
   const isPayingAccountReady =
-    !isMoneyAccountDeposit || Boolean(accountOverride);
+    !isMoneyAccountDeposit ||
+    Boolean(accountOverride) ||
+    Boolean(paymentOverride);
 
   const selected = paymentOverride
     ? PAYMENT_OVERRIDE_SOURCES[paymentOverride]
     : getPaySourceAccountType(payingKeyringType);
 
-  const [presented, setPresented] = useState<
-    PaySourceAccountType | undefined
-  >();
-  if (!presented && hasPayToken && isPayingAccountReady) {
-    setPresented(selected);
-  }
+  const switchKey =
+    !paymentOverride && payingAccount
+      ? `${selected}:${payingAccount.toLowerCase()}`
+      : selected;
 
-  return { presented, selected };
+  return useSectionTracking(
+    selected,
+    hasPayToken && isPayingAccountReady,
+    switchKey,
+    transactionId,
+  );
 }
 
 function getPaySourceAccountType(keyringType?: string): PaySourceAccountType {

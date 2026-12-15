@@ -190,8 +190,8 @@ jest.mock('../../../../providers/perps', () => ({
   getPerpsStreamManager: () => ({ refreshPositions: mockRefreshPositions }),
 }));
 
-jest.mock('../../rewards/RewardsVipBadge', () => ({
-  RewardsVipBadge: () => null,
+jest.mock('../../rewards/MembershipVipBadge', () => ({
+  MembershipVipBadge: () => null,
 }));
 
 const mockUsePerpsEligibility = jest.fn(() => ({ isEligible: true }));
@@ -1378,7 +1378,7 @@ describe('ClosePositionModal', () => {
       await waitFor(() => {
         expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
           key: 'perpsToastCloseFailed',
-          description: 'Amount exceeds your available Perps balance.',
+          description: tEn('perpsInsufficientBalance'),
         });
       });
     });
