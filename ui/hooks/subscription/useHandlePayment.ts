@@ -94,7 +94,7 @@ export const useHandlePayment = ({
         chain.chainId ===
         (
           displayedShieldSubscription.paymentMethod as SubscriptionCryptoPaymentMethod
-        ).crypto.chainId,
+        ).crypto?.chainId,
     );
 
     const token = chainPaymentInfo?.tokens.find(
@@ -102,7 +102,7 @@ export const useHandlePayment = ({
         chainPaymentToken.symbol ===
         (
           displayedShieldSubscription.paymentMethod as SubscriptionCryptoPaymentMethod
-        ).crypto.tokenSymbol,
+        ).crypto?.tokenSymbol,
     );
 
     return token;
@@ -142,7 +142,8 @@ export const useHandlePayment = ({
       if (
         !currentToken ||
         !displayedShieldSubscription ||
-        !isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod)
+        !isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) ||
+        !displayedShieldSubscription.paymentMethod.crypto
       ) {
         return undefined;
       }
@@ -167,6 +168,7 @@ export const useHandlePayment = ({
       !displayedShieldSubscription ||
       !currentToken ||
       !isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) ||
+      !displayedShieldSubscription.paymentMethod.crypto ||
       !displayedShieldSubscription.endDate ||
       !productInfo ||
       !subscriptionCryptoApprovalAmount
@@ -218,7 +220,7 @@ export const useHandlePayment = ({
     return (
       isPaused &&
       isCryptoPaymentMethod(currentShieldSubscription.paymentMethod) &&
-      !currentShieldSubscription.paymentMethod.crypto.error
+      !currentShieldSubscription.paymentMethod.crypto?.error
     );
   }, [currentShieldSubscription, isPaused]);
 
@@ -230,7 +232,7 @@ export const useHandlePayment = ({
       return false;
     }
     return (
-      currentShieldSubscription.paymentMethod.crypto.error ===
+      currentShieldSubscription.paymentMethod.crypto?.error ===
       CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_BALANCE
     );
   }, [currentShieldSubscription]);
@@ -242,7 +244,7 @@ export const useHandlePayment = ({
     ) {
       return false;
     }
-    const { error } = currentShieldSubscription.paymentMethod.crypto;
+    const error = currentShieldSubscription.paymentMethod.crypto?.error;
     return (
       error === CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_ALLOWANCE ||
       error === CRYPTO_PAYMENT_METHOD_ERRORS.APPROVAL_TRANSACTION_TOO_OLD ||

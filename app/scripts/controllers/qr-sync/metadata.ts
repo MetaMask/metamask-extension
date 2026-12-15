@@ -49,7 +49,7 @@ export const controllerMetadata: StateMetadata<QrSyncControllerState> = {
   syncOffer: {
     persist: false,
     includeInDebugSnapshot: false,
-    usedInUi: false,
+    usedInUi: true,
     includeInStateLogs: false,
   },
   qrSyncSelectedAccountGroupIds: {

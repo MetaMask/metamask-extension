@@ -32,7 +32,9 @@ import { useConfirmContext } from '../../../context/confirm';
 import { applyTransactionContainersExisting } from '../../../../../store/actions';
 import { useEnforcedSimulationsEligibility } from '../../../hooks/useEnforcedSimulationsEligibility';
 import { useTransactionEventFragment } from '../../../hooks/useTransactionEventFragment';
+import { useApprovalResets } from '../../../hooks/useApprovalResets';
 import { getEnforcedSimulationsSlippageBasisPoints } from '../../../../../../shared/lib/transaction/enforced-simulations';
+import { isRevokeApprovalsEnabled as getIsRevokeApprovalsEnabled } from '../../../../../../shared/lib/transaction/revoke-approvals';
 
 const ADDED_PROTECTION_LEARN_MORE_URL =
   'https://support.metamask.com/manage-crypto/transactions/simulations/';
@@ -45,6 +47,8 @@ export function EnforcedSimulationsRow() {
   const { isEligible, isDefaultEnabled, hasPendingTrustSignals } =
     useEnforcedSimulationsEligibility();
   const { updateTransactionEventFragment } = useTransactionEventFragment();
+  // Dev-only until design defines the user-facing revoke checkbox (CONF-820).
+  const isRevokeApprovalsEnabled = getIsRevokeApprovalsEnabled();
   const [isUnavailable, setIsUnavailable] = useState(false);
   const initializationRequestId = useRef(0);
   const currentTransactionIdRef = useRef(transactionId);
@@ -84,10 +88,14 @@ export function EnforcedSimulationsRow() {
     ];
     if (isDefaultEnabled) {
       initialContainerTypes.push(TransactionContainerType.EnforcedSimulations);
+
+      if (isRevokeApprovalsEnabled) {
+        initialContainerTypes.push(TransactionContainerType.RevokeApproval);
+      }
     }
 
     applyTransactionContainersExisting(transactionId, initialContainerTypes)
-      .then(({ enforcedSimulationsSlippage }) => {
+      .then(({ enforcedSimulationsSlippage, revokeApprovalCount }) => {
         if (
           requestId !== initializationRequestId.current ||
           transactionId !== currentTransactionIdRef.current
@@ -103,6 +111,7 @@ export function EnforcedSimulationsRow() {
                 getEnforcedSimulationsSlippageMetric(
                   enforcedSimulationsSlippage,
                 ),
+              revoke_approval_count: revokeApprovalCount ?? null,
             },
           },
           transactionId,
@@ -127,6 +136,7 @@ export function EnforcedSimulationsRow() {
     hasPendingTrustSignals,
     hasInitialized,
     isDefaultEnabled,
+    isRevokeApprovalsEnabled,
     transactionId,
     containerTypes,
     isUnavailable,
@@ -155,13 +165,20 @@ export function EnforcedSimulationsRow() {
     );
   }, [transactionId, updateTransactionEventFragment]);
 
-  const handleAppliedSlippage = useCallback(
-    (slippage: number | undefined) => {
+  const handleAppliedContainers = useCallback(
+    ({
+      enforcedSimulationsSlippage,
+      revokeApprovalCount,
+    }: {
+      enforcedSimulationsSlippage?: number;
+      revokeApprovalCount?: number;
+    }) => {
       updateTransactionEventFragment(
         {
           properties: {
             enforced_simulation_slippage_bps:
-              getEnforcedSimulationsSlippageMetric(slippage),
+              getEnforcedSimulationsSlippageMetric(enforcedSimulationsSlippage),
+            revoke_approval_count: revokeApprovalCount ?? null,
           },
         },
         transactionId,
@@ -201,8 +218,9 @@ export function EnforcedSimulationsRow() {
         <EnforcedSimulationsCheckbox
           isEnabled={Boolean(hasEnforcedSimulations)}
           containerTypes={containerTypes}
+          isRevokeApprovalsEnabled={isRevokeApprovalsEnabled}
           transactionId={transactionId as string}
-          onAppliedSlippage={handleAppliedSlippage}
+          onAppliedContainers={handleAppliedContainers}
         />
       </Box>
 
@@ -214,13 +232,18 @@ export function EnforcedSimulationsRow() {
 function EnforcedSimulationsCheckbox({
   isEnabled,
   containerTypes,
+  isRevokeApprovalsEnabled,
   transactionId,
-  onAppliedSlippage,
+  onAppliedContainers,
 }: Readonly<{
   isEnabled: boolean;
   containerTypes?: TransactionContainerType[];
+  isRevokeApprovalsEnabled: boolean;
   transactionId: string;
-  onAppliedSlippage: (slippage: number | undefined) => void;
+  onAppliedContainers: (containers: {
+    enforcedSimulationsSlippage?: number;
+    revokeApprovalCount?: number;
+  }) => void;
 }>) {
   const [pendingEnabled, setPendingEnabled] = useState<boolean | null>(null);
 
@@ -234,32 +257,39 @@ function EnforcedSimulationsCheckbox({
     const targetEnabled = !isEnabled;
     setPendingEnabled(targetEnabled);
 
-    const newContainerTypes = [...(containerTypes ?? [])];
+    let newContainerTypes = [...(containerTypes ?? [])];
 
     if (isEnabled) {
-      const index = newContainerTypes.indexOf(
-        TransactionContainerType.EnforcedSimulations,
+      newContainerTypes = newContainerTypes.filter(
+        (type) =>
+          type !== TransactionContainerType.EnforcedSimulations &&
+          type !== TransactionContainerType.RevokeApproval,
       );
-
-      if (index !== -1) {
-        newContainerTypes.splice(index, 1);
-      }
     } else {
       newContainerTypes.push(TransactionContainerType.EnforcedSimulations);
+
+      if (isRevokeApprovalsEnabled) {
+        newContainerTypes.push(TransactionContainerType.RevokeApproval);
+      }
     }
 
     try {
-      const { enforcedSimulationsSlippage } =
-        await applyTransactionContainersExisting(
-          transactionId,
-          newContainerTypes,
-          true,
-        );
-      onAppliedSlippage(enforcedSimulationsSlippage);
+      const containers = await applyTransactionContainersExisting(
+        transactionId,
+        newContainerTypes,
+        true,
+      );
+      onAppliedContainers(containers);
     } catch {
       setPendingEnabled(null);
     }
-  }, [containerTypes, isEnabled, onAppliedSlippage, transactionId]);
+  }, [
+    containerTypes,
+    isEnabled,
+    isRevokeApprovalsEnabled,
+    onAppliedContainers,
+    transactionId,
+  ]);
 
   if (isToggling) {
     return (
@@ -296,6 +326,7 @@ function TitleRow({
   onTooltipOpened,
 }: Readonly<{ onTooltipOpened: () => void }>) {
   const t = useI18nContext();
+  const { isApplied } = useApprovalResets();
 
   return (
     <Box
@@ -314,7 +345,11 @@ function TitleRow({
       </Text>
 
       <Tooltip
-        title={t('addedProtectionTooltip')}
+        title={
+          isApplied
+            ? t('addedProtectionTooltipRevoke')
+            : t('addedProtectionTooltip')
+        }
         position="top"
         distance={8}
         tag="span"
@@ -355,10 +390,13 @@ function Description({
   onLearnMoreClicked: () => void;
 }>) {
   const t = useI18nContext();
+  const { isApplied } = useApprovalResets();
 
   return (
     <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
-      {t('addedProtectionDescription')}{' '}
+      {isApplied
+        ? t('addedProtectionDescriptionRevoke')
+        : t('addedProtectionDescription')}{' '}
       <a
         href={ADDED_PROTECTION_LEARN_MORE_URL}
         target="_blank"
