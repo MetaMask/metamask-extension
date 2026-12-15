@@ -5,7 +5,8 @@ import { useSelector } from 'react-redux';
 import { ORIGIN_METAMASK } from '../../../../shared/constants/app';
 import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/accounts';
 import { getInternalAccountByAddress } from '../../../selectors/accounts';
-import { submitRequestToBackground } from '../../../store/background-connection';
+import { useMessenger } from '../../../hooks/useMessenger';
+import type { ConfirmMessenger } from '../confirm-messenger';
 import { useConfirmContext } from '../context/confirm';
 
 const REFRESH_INTERVAL_MS = 10_000;
@@ -22,6 +23,7 @@ export function useRefreshNonSelectedFromBalance() {
   const from = currentConfirmation?.txParams?.from;
   const chainId = currentConfirmation?.chainId;
   const isDappOrigin = currentConfirmation?.origin !== ORIGIN_METAMASK;
+  const messenger = useMessenger<ConfirmMessenger>();
 
   const selectedAccount = useSelector(getSelectedInternalAccount);
   const fromAccount = useSelector((state) =>
@@ -40,17 +42,11 @@ export function useRefreshNonSelectedFromBalance() {
         return null;
       }
       const caipChainId = `eip155:${parseInt(chainId, 16)}` as CaipChainId;
-      await submitRequestToBackground('messengerCall', [
-        'AssetsController:getAssets',
-        [
-          [fromAccount],
-          {
-            chainIds: [caipChainId],
-            forceUpdate: true,
-            dataTypes: ['balance'],
-          },
-        ],
-      ]);
+      await messenger.call('AssetsController:getAssets', [fromAccount], {
+        chainIds: [caipChainId],
+        forceUpdate: true,
+        dataTypes: ['balance'],
+      });
       return null;
     },
     enabled: isNonSelectedFrom && Boolean(chainId),

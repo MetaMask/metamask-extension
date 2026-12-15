@@ -2,12 +2,14 @@ import { TransactionMeta } from '@metamask/transaction-controller';
 import { renderHookWithConfirmContextProvider } from '../../../../test/lib/confirmations/render-helpers';
 import { getMockConfirmState } from '../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../test/data/confirmations/contract-interaction';
-import { submitRequestToBackground } from '../../../store/background-connection';
+import { useMessenger } from '../../../hooks/useMessenger';
+import type { ConfirmMessenger } from '../confirm-messenger';
 import { useRefreshNonSelectedFromBalance } from './useRefreshNonSelectedFromBalance';
 
-jest.mock('../../../store/background-connection', () => ({
-  ...jest.requireActual('../../../store/background-connection'),
-  submitRequestToBackground: jest.fn(),
+const mockCall = jest.fn();
+
+jest.mock('../../../hooks/useMessenger', () => ({
+  useMessenger: jest.fn(),
 }));
 
 const SELECTED_ACCOUNT_ID = 'selected-id';
@@ -69,7 +71,10 @@ function runHook(stateOptions?: Parameters<typeof buildState>[0]) {
 describe('useRefreshNonSelectedFromBalance', () => {
   beforeEach(() => {
     jest.resetAllMocks();
-    jest.mocked(submitRequestToBackground).mockResolvedValue(undefined);
+    mockCall.mockResolvedValue(undefined);
+    jest
+      .mocked(useMessenger<ConfirmMessenger>)
+      .mockReturnValue({ call: mockCall } as unknown as ConfirmMessenger);
   });
 
   it('requests balances for a from account that is not selected', async () => {
@@ -77,17 +82,15 @@ describe('useRefreshNonSelectedFromBalance', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(submitRequestToBackground).toHaveBeenCalledWith('messengerCall', [
+    expect(mockCall).toHaveBeenCalledWith(
       'AssetsController:getAssets',
-      [
-        [expect.objectContaining({ id: FROM_ACCOUNT_ID })],
-        {
-          chainIds: ['eip155:1'],
-          forceUpdate: true,
-          dataTypes: ['balance'],
-        },
-      ],
-    ]);
+      [expect.objectContaining({ id: FROM_ACCOUNT_ID })],
+      {
+        chainIds: ['eip155:1'],
+        forceUpdate: true,
+        dataTypes: ['balance'],
+      },
+    );
   });
 
   it('does not request balances when the from account is selected', async () => {
@@ -95,7 +98,7 @@ describe('useRefreshNonSelectedFromBalance', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(submitRequestToBackground).not.toHaveBeenCalled();
+    expect(mockCall).not.toHaveBeenCalled();
   });
 
   it('does not request balances for MetaMask-initiated transactions', async () => {
@@ -103,7 +106,7 @@ describe('useRefreshNonSelectedFromBalance', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(submitRequestToBackground).not.toHaveBeenCalled();
+    expect(mockCall).not.toHaveBeenCalled();
   });
 
   it('does not request balances when the from address is not a known account', async () => {
@@ -111,6 +114,6 @@ describe('useRefreshNonSelectedFromBalance', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(submitRequestToBackground).not.toHaveBeenCalled();
+    expect(mockCall).not.toHaveBeenCalled();
   });
 });

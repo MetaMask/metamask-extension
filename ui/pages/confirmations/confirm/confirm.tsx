@@ -20,40 +20,47 @@ import {
   GasFeeModalWrapper,
 } from '../context/gas-fee-modal';
 import { useHideToasts } from '../../../hooks/useHideToasts';
+import { RouteMessengerProvider } from '../../../contexts/route-messenger';
+import { CONFIRM_ALLOWED_CAPABILITIES } from '../confirm-messenger';
 
 const Confirm = ({ confirmationId }: { confirmationId?: string }) => {
   useHideToasts();
 
   return (
-    <ConfirmContextProvider confirmationId={confirmationId}>
-      <DappSwapContextProvider>
-        <GasFeeModalContextProvider>
-          <TransactionModalContextProvider>
-            <ConfirmAlerts>
-              <>
-                <Page
-                  className="confirm_wrapper"
-                  data-testid="parent-selector-confirmation-page"
-                >
-                  <ConfirmNav />
-                  <Header />
-                  <SmartTransactionsBannerAlert marginType="noTop" />
-                  <ScrollToBottom>
-                    <BlockaidLoadingIndicator />
-                    <Title />
-                    <Info />
-                    <PluggableSection />
-                  </ScrollToBottom>
-                  <GasFeeTokenToast />
-                  <Footer />
-                </Page>
-                <GasFeeModalWrapper />
-              </>
-            </ConfirmAlerts>
-          </TransactionModalContextProvider>
-        </GasFeeModalContextProvider>
-      </DappSwapContextProvider>
-    </ConfirmContextProvider>
+    <RouteMessengerProvider
+      path="confirm-transaction"
+      capabilities={CONFIRM_ALLOWED_CAPABILITIES}
+    >
+      <ConfirmContextProvider confirmationId={confirmationId}>
+        <DappSwapContextProvider>
+          <GasFeeModalContextProvider>
+            <TransactionModalContextProvider>
+              <ConfirmAlerts>
+                <>
+                  <Page
+                    className="confirm_wrapper"
+                    data-testid="parent-selector-confirmation-page"
+                  >
+                    <ConfirmNav />
+                    <Header />
+                    <SmartTransactionsBannerAlert marginType="noTop" />
+                    <ScrollToBottom>
+                      <BlockaidLoadingIndicator />
+                      <Title />
+                      <Info />
+                      <PluggableSection />
+                    </ScrollToBottom>
+                    <GasFeeTokenToast />
+                    <Footer />
+                  </Page>
+                  <GasFeeModalWrapper />
+                </>
+              </ConfirmAlerts>
+            </TransactionModalContextProvider>
+          </GasFeeModalContextProvider>
+        </DappSwapContextProvider>
+      </ConfirmContextProvider>
+    </RouteMessengerProvider>
   );
 };
 
