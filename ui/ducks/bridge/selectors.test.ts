@@ -16,7 +16,11 @@ import {
 } from '@metamask/bridge-controller';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { setGlobalDevModeChecks } from 'reselect';
-import { SolAccountType, SolScope } from '@metamask/keyring-api';
+import {
+  SolAccountType,
+  SolScope,
+  type CaipAssetType,
+} from '@metamask/keyring-api';
 import type { AssetsControllerState } from '@metamask/assets-controller';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import {
@@ -358,7 +362,7 @@ describe('Bridge selectors', () => {
           srcChainId: ChainId.TRON,
           srcTokenAmount,
         },
-        quotes,
+        quotes: quotes as QuoteResponse[],
       },
       metamaskStateOverrides: {
         internalAccounts: {
@@ -395,7 +399,8 @@ describe('Bridge selectors', () => {
       tronAsset.assetId.lastIndexOf('/'),
     );
     return {
-      assetId: `${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.BANDWIDTH}`,
+      assetId:
+        `${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.BANDWIDTH}` as CaipAssetType,
       decimals: 0,
       symbol: 'BANDWIDTH',
       name: 'Bandwidth',
@@ -3965,7 +3970,7 @@ describe('Bridge selectors', () => {
         assetId: toAssetId(
           '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
           'eip155:1',
-        ),
+        ) as CaipAssetType,
         symbol: 'USDC',
         name: 'USD Coin',
         decimals: 6,
@@ -4010,7 +4015,7 @@ describe('Bridge selectors', () => {
       });
 
       expect(
-        getFromBalances.resultFunc(null, null, fromToken, undefined),
+        getFromBalances.resultFunc(null, null, fromToken, {}),
       ).toStrictEqual({
         [native.assetId]: '0',
       });
