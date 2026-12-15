@@ -89,11 +89,7 @@ import { createDappMetrics } from './lib/metrics/dapp-metrics';
 import { installActiveTabTracker } from './lib/active-tab/active-tab-tracker';
 import { createBadgeManager } from './lib/badge/badge-manager';
 import { createOffscreen, addOffscreenConnectivityListener } from './offscreen';
-import {
-  multiplexStream,
-  onStreamFinished,
-  setupMultiplex,
-} from './lib/stream-utils';
+import { ignoreSubstreams, onStreamFinished } from './lib/stream-utils';
 import rawFirstTimeState from './first-time-state';
 import { loadStateFromPersistence } from './lib/startup/load-state-from-persistence';
 import { wireStatePersistence } from './lib/startup/wire-state-persistence';
@@ -119,10 +115,7 @@ import {
 } from './lib/lifecycle/install-lifecycle';
 
 import { COOKIE_ID_MARKETING_WHITELIST_ORIGINS } from './constants/marketing-site-whitelist';
-import {
-  METAMASK_CAIP_MULTICHAIN_PROVIDER,
-  METAMASK_EIP_1193_PROVIDER,
-} from './constants/stream';
+import { METAMASK_CAIP_MULTICHAIN_PROVIDER } from './constants/stream';
 import { ExtensionLazyListener } from './lib/extension-lazy-listener/extension-lazy-listener';
 import { DeepLinkRouter } from './lib/deep-links/deep-link-router';
 import { getRequestSafeReload } from './lib/safe-reload';
@@ -1087,15 +1080,8 @@ export function setupController(
       if (isFirefox || !isManifestV3) {
         connectUntrusted(portStream, remotePort.sender);
       } else {
-        const mux = setupMultiplex(portStream);
-        mux.ignoreStream(METAMASK_CAIP_MULTICHAIN_PROVIDER);
-
         connectUntrusted(
-          multiplexStream(
-            mux.createStream(METAMASK_EIP_1193_PROVIDER),
-            METAMASK_EIP_1193_PROVIDER,
-            [METAMASK_CAIP_MULTICHAIN_PROVIDER],
-          ),
+          ignoreSubstreams(portStream, [METAMASK_CAIP_MULTICHAIN_PROVIDER]),
           remotePort.sender,
         );
       }
@@ -1127,11 +1113,7 @@ export function setupController(
       trackDappView(remotePort);
 
       connectUntrusted(
-        multiplexStream(
-          createCaipStream(portStream),
-          METAMASK_CAIP_MULTICHAIN_PROVIDER,
-          [METAMASK_EIP_1193_PROVIDER],
-        ),
+        createCaipStream(portStream, METAMASK_CAIP_MULTICHAIN_PROVIDER),
         remotePort.sender,
       );
     } else {

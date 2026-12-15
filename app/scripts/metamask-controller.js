@@ -211,7 +211,7 @@ import createOnboardingMiddleware from './lib/createOnboardingMiddleware';
 import createExternalRpcActivityMiddleware from './lib/createExternalRpcActivityMiddleware';
 import {
   isStreamWritable,
-  multiplexStream,
+  ignoreSubstreams,
   setupMultiplex,
 } from './lib/stream-utils';
 import {
@@ -3239,6 +3239,8 @@ export default class MetamaskController extends EventEmitter {
     if (sender.url) {
       // legacy streams
       const mux = setupMultiplex(connectionStream);
+      mux.ignoreStream(METAMASK_EIP_1193_PROVIDER);
+      mux.ignoreStream(METAMASK_CAIP_MULTICHAIN_PROVIDER);
       this.setupPublicConfig(mux.createStream('publicConfig'));
     }
 
@@ -3263,6 +3265,7 @@ export default class MetamaskController extends EventEmitter {
   setupTrustedCommunication(connectionStream, sender) {
     // setup multiplexing
     const mux = setupMultiplex(connectionStream);
+    mux.ignoreStream(METAMASK_EIP_1193_PROVIDER);
     // connect features
     const { patchesPromise } = this.setupControllerConnection(
       mux.createStream('controller'),
@@ -3270,11 +3273,7 @@ export default class MetamaskController extends EventEmitter {
     this.wallet.connectProviderRpc({
       origin: ORIGIN_METAMASK,
       subjectType: SubjectType.Internal,
-      stream: multiplexStream(
-        mux.createStream(METAMASK_EIP_1193_PROVIDER),
-        METAMASK_EIP_1193_PROVIDER,
-        [METAMASK_CAIP_MULTICHAIN_PROVIDER],
-      ),
+      stream: ignoreSubstreams(connectionStream, ['controller']),
       rpcOptions: {
         createEngines: ({ api }) =>
           this.createEngines({
