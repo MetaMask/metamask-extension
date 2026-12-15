@@ -38,7 +38,7 @@ function exempt<
   return { state: 'exempt', kind, reason } as const;
 }
 
-type ClientEntry =
+export type ExternalServiceClientEntry =
   | ReturnType<typeof requiresToken>
   | ReturnType<typeof notYetMigrated>
   | ReturnType<typeof exempt>;
@@ -402,6 +402,6 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetch',
     'The user starts each request by choosing Telegram sign-in; getAuthIdToken is reached only from the login flow, which verifies the code and exchanges it with the auth server.',
   ),
-} as const satisfies Record<string, ClientEntry>;
+} as const satisfies Record<string, ExternalServiceClientEntry>;
 
 export type ExternalServiceClientPath = keyof typeof EXTERNAL_SERVICE_CLIENTS;

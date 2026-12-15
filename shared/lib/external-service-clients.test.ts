@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join, relative, resolve } from 'path';
-import { EXTERNAL_SERVICE_CLIENTS } from './external-service-clients';
+import {
+  EXTERNAL_SERVICE_CLIENTS,
+  type ExternalServiceClientEntry,
+} from './external-service-clients';
 
 const REPO_ROOT = resolve(__dirname, '../..');
 const SCAN_ROOTS = ['app/scripts', 'shared', 'ui'];
@@ -27,7 +30,11 @@ function listSourceFiles(directory: string): string[] {
   });
 }
 
-const entries = Object.entries(EXTERNAL_SERVICE_CLIENTS);
+// Typed as the entry union so that the state checks still compile while no
+// client is in one of the states.
+const entries: [string, ExternalServiceClientEntry][] = Object.entries(
+  EXTERNAL_SERVICE_CLIENTS,
+);
 
 describe('EXTERNAL_SERVICE_CLIENTS', () => {
   it('lists every production file that starts a network request', () => {
