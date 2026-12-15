@@ -75,7 +75,7 @@ export function useMoneyAccountBalance({
   refetchInterval = DEFAULT_REFETCH_INTERVAL,
 }: UseMoneyAccountBalanceOptions = {}): UseMoneyAccountBalanceResult {
   const dispatch = useDispatch();
-  const { primaryMoneyAccount } = useMoneyAccountInfo();
+  const { primaryMoneyAccount, hasMoneyAccount } = useMoneyAccountInfo();
   const moneyAccountAddress = primaryMoneyAccount?.address;
 
   const lastKnownBalance = useSelector(selectLastKnownMoneyBalance);
@@ -94,8 +94,10 @@ export function useMoneyAccountBalance({
     refetchInterval,
   });
 
+  // APY is only shown for users with a full money account, not geo-ineligible
+  // users who only see their balance. Gate on hasMoneyAccount to avoid polling.
   const { isApyLoading, apyDecimal, apyPercent, apyPercentFormatted } =
-    useMoneyVaultApy({ enabled: enabled && hasAddress });
+    useMoneyVaultApy({ enabled: enabled && hasMoneyAccount });
 
   /**
    * True while the balance query is loading with no cached data (even if stale).

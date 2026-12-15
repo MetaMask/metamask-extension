@@ -88,21 +88,25 @@ export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
   const hasNonZeroBalance = valueFiat > 0;
   const isVisible = isGeoIneligible ? hasNonZeroBalance : hasMoneyAccount;
 
+  // If the slice won't be shown, mark it as 'ineligible' so the aggregator
+  // skips it (prevents stuck loading or false error states on the hero).
+  const finalStatus = isVisible ? status : 'ineligible';
+
   return useMemo(
     () => ({
       key: 'money' as const,
       isVisible,
       valueFiat,
-      status,
+      status: finalStatus,
       apyPercent: visibleApyPercent,
       apyLoading,
       isGeoIneligible,
     }),
     [
       apyLoading,
+      finalStatus,
       isGeoIneligible,
       isVisible,
-      status,
       valueFiat,
       visibleApyPercent,
     ],

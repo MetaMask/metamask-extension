@@ -91,7 +91,8 @@ export function useMoneyAccountInfo(): UseMoneyAccountInfoResult {
     return UNAVAILABLE;
   }
 
-  const isGeoIneligible = availability?.isAvailable === false;
+  const isGeoIneligible =
+    availability?.isAvailable === false && Boolean(availability.address);
 
   return {
     isMoneyAccountFeatureEnabled,
