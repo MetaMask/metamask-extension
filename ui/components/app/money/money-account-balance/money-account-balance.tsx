@@ -27,7 +27,8 @@ import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { useMoneyAccountBalance } from '../../../../hooks/money/useMoneyAccountBalance';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
-import { useMoneyVaultState } from '../../../../hooks/money/useMoneyVaultState';
+import { useMoneyVaultApy } from '../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyVaultMigration } from '../../../../hooks/money/useMoneyVaultMigration';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../../../hooks/useTrackOnce';
 import {
@@ -212,10 +213,20 @@ export const MoneyAccountBalance = () => {
     totalFiatFormatted,
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
-  } = useMoneyAccountBalance({ includeApy: false });
-  const { apyPercentFormatted, isLoading: isApyLoading } = useMoneyVaultState({
-    enabled: isHomeCardEnabled && hasMoneyAccount,
-  });
+  } = useMoneyAccountBalance();
+  const isVaultEnabled = isHomeCardEnabled && hasMoneyAccount;
+  const { currentVault, isLoading: isVaultMigrationLoading } =
+    useMoneyVaultMigration({ enabled: isVaultEnabled });
+  const {
+    apyPercentFormatted: vaultApyPercentFormatted,
+    isApyLoading: isVaultApyLoading,
+  } = useMoneyVaultApy({ enabled: isVaultEnabled, vault: currentVault });
+  const apyPercentFormatted = isVaultMigrationLoading
+    ? undefined
+    : vaultApyPercentFormatted;
+  const isApyLoading =
+    isVaultMigrationLoading ||
+    (apyPercentFormatted === undefined && isVaultApyLoading);
   const {
     initiateDeposit,
     isDisabled: isDepositDisabled,

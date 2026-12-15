@@ -38,7 +38,8 @@ import { useOpenMoneyFtueOnFirstVisit } from '../../hooks/money/use-open-money-f
 import { useUpgradeMoneyAccount } from '../../hooks/money/use-upgrade-money-account';
 import { useMoneyDepositTokens } from '../../hooks/money/use-money-deposit-tokens';
 import { useMoneyAccountBalance } from '../../hooks/money/useMoneyAccountBalance';
-import { useMoneyVaultState } from '../../hooks/money/useMoneyVaultState';
+import { useMoneyVaultApy } from '../../hooks/money/useMoneyVaultApy';
+import { useMoneyVaultMigration } from '../../hooks/money/useMoneyVaultMigration';
 import { MoneyVaultStatus } from '../../helpers/money/money-vault-state';
 import { useMoneyAddDepositToken } from '../../hooks/money/use-money-add-deposit-token';
 import { useMoneyAccountInterest } from '../../hooks/money/useMoneyAccountInterest';
@@ -192,16 +193,28 @@ export function MoneyHomePage() {
     totalFiatFormatted,
   } = useMoneyAccountBalance({
     enabled: availability.isAvailable,
-    includeApy: false,
   });
   const {
+    currentVault,
     status: vaultStatus,
-    apyDecimal,
-    apyPercentFormatted,
-    isLoading: isApyLoading,
+    isLoading: isVaultMigrationLoading,
     isPositionsError,
     refetchPositions,
-  } = useMoneyVaultState({ enabled: availability.isAvailable });
+  } = useMoneyVaultMigration({ enabled: availability.isAvailable });
+  const {
+    apyDecimal: vaultApyDecimal,
+    apyPercentFormatted: vaultApyPercentFormatted,
+    isApyLoading: isVaultApyLoading,
+  } = useMoneyVaultApy({
+    enabled: availability.isAvailable,
+    vault: currentVault,
+  });
+  const apyDecimal = isVaultMigrationLoading ? undefined : vaultApyDecimal;
+  const apyPercentFormatted = isVaultMigrationLoading
+    ? undefined
+    : vaultApyPercentFormatted;
+  const isApyLoading =
+    isVaultMigrationLoading || (apyDecimal === undefined && isVaultApyLoading);
   const isMoneyEarningSectionEnabled = useSelector(
     selectMoneyEarningSectionEnabled,
   );

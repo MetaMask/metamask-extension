@@ -25,10 +25,6 @@ export type MoneyVaultState = {
   currentVault: MoneyVaultKind;
   /** Transition-aware vault status for UI badges, pills, and tooltips. */
   status: MoneyVaultStatus;
-  /** Effective APY as a decimal (e.g. `0.07` for 7%), or `undefined` if unavailable. */
-  effectiveApyDecimal: number | undefined;
-  /** Whether the effective APY depends on the base vault APY. */
-  usesBaseApy: boolean;
 };
 
 export type GetMoneyVaultStateInput = {
@@ -37,8 +33,6 @@ export type GetMoneyVaultStateInput = {
   positionsUnavailable?: boolean;
   baseVaultAddress?: string;
   premiumVaultAddress?: string;
-  baseApyDecimal: number | undefined;
-  premiumApyDecimal: number | undefined;
 };
 
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -179,21 +173,19 @@ export function getVaultPresence({
 }
 
 /**
- * Reconciles subscriber entitlement with live vault positions to derive the
- * authoritative vault status and effective APY.
+ * Reconciles subscriber entitlement with live vault positions to derive which
+ * vault holds funds and whether a migration is in progress.
  *
  * CHOMP migrates funds atomically between vaults, so funds in the target vault
  * mean migration is done even if a stale source-vault row remains in positions.
  *
- * @param input - Entitlement, positions, vault addresses, and base/premium APYs.
+ * @param input - Entitlement, positions, and configured vault addresses.
  * @param input.isEntitled - Whether the user has the `premiumApy` entitlement.
  * @param input.positions - Current Money vault positions from `FETCH_POSITIONS`.
  * @param input.positionsUnavailable - True when positions have not loaded yet.
  * @param input.baseVaultAddress - Configured standard boringVault address.
  * @param input.premiumVaultAddress - Configured premium boringVault address.
- * @param input.baseApyDecimal - Base vault APY as a decimal.
- * @param input.premiumApyDecimal - Premium vault APY as a decimal.
- * @returns Derived vault status and effective APY.
+ * @returns Derived vault and migration status.
  */
 export function getMoneyVaultState({
   isEntitled,
@@ -201,22 +193,16 @@ export function getMoneyVaultState({
   positionsUnavailable = false,
   baseVaultAddress,
   premiumVaultAddress,
-  baseApyDecimal,
-  premiumApyDecimal,
 }: GetMoneyVaultStateInput): MoneyVaultState {
   if (positionsUnavailable || positions === undefined) {
     return isEntitled
       ? {
           currentVault: MoneyVaultKind.Premium,
           status: MoneyVaultStatus.Premium,
-          effectiveApyDecimal: premiumApyDecimal,
-          usesBaseApy: false,
         }
       : {
           currentVault: MoneyVaultKind.Base,
           status: MoneyVaultStatus.Base,
-          effectiveApyDecimal: baseApyDecimal,
-          usesBaseApy: true,
         };
   }
 
@@ -231,16 +217,12 @@ export function getMoneyVaultState({
       return {
         currentVault: MoneyVaultKind.Base,
         status: MoneyVaultStatus.Upgrading,
-        effectiveApyDecimal: baseApyDecimal,
-        usesBaseApy: true,
       };
     }
 
     return {
       currentVault: MoneyVaultKind.Premium,
       status: MoneyVaultStatus.Premium,
-      effectiveApyDecimal: premiumApyDecimal,
-      usesBaseApy: false,
     };
   }
 
@@ -248,15 +230,11 @@ export function getMoneyVaultState({
     return {
       currentVault: MoneyVaultKind.Premium,
       status: MoneyVaultStatus.Downgrading,
-      effectiveApyDecimal: premiumApyDecimal,
-      usesBaseApy: false,
     };
   }
 
   return {
     currentVault: MoneyVaultKind.Base,
     status: MoneyVaultStatus.Base,
-    effectiveApyDecimal: baseApyDecimal,
-    usesBaseApy: true,
   };
 }

@@ -6,6 +6,7 @@ import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/q
 import {
   findVault,
   formatApyPercent,
+  MoneyVaultKind,
   parseCurrentApy,
   toApyPercent,
 } from '../../helpers/money/money-vault-state';
@@ -24,6 +25,7 @@ const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 export type UseMoneyVaultApyOptions = {
   enabled?: boolean;
+  vault?: MoneyVaultKind;
 };
 
 export type UseMoneyVaultApyResult = {
@@ -39,15 +41,17 @@ export type UseMoneyVaultApyResult = {
 
 /**
  * Reads both vault rates from the public catalog, independent of account funding.
- * The advertised APY follows entitlement; balance views can select the rate for
- * the vault that actually holds the funds.
+ * Defaults to the advertised rate for the user's entitlement; pass `vault` to
+ * select the rate for a specific vault (e.g. the vault holding the funds).
  *
  * @param options - Query controls.
  * @param options.enabled - Whether to fetch live APY data.
- * @returns The advertised APY and the underlying vault rates.
+ * @param options.vault - Optional vault to select instead of entitlement.
+ * @returns The selected APY and the underlying vault rates.
  */
 export function useMoneyVaultApy({
   enabled = true,
+  vault,
 }: UseMoneyVaultApyOptions = {}): UseMoneyVaultApyResult {
   const isEntitled = useSelector(getHasMoneyAccountPremiumApyEntitlement);
   const {
@@ -103,11 +107,13 @@ export function useMoneyVaultApy({
       : undefined;
   const premiumApyDecimal =
     premiumVaultApyOverride ?? usableLivePremiumApy ?? premiumFallback;
-  const apyDecimal = isEntitled ? premiumApyDecimal : baseApyDecimal;
+  const usePremium =
+    vault === undefined ? isEntitled : vault === MoneyVaultKind.Premium;
+  const apyDecimal = usePremium ? premiumApyDecimal : baseApyDecimal;
   const apyPercent = toApyPercent(apyDecimal);
 
   return {
-    isApyLoading: isLoading && (!isEntitled || premiumApyDecimal === undefined),
+    isApyLoading: isLoading && (!usePremium || premiumApyDecimal === undefined),
     apyDecimal,
     apyPercent,
     apyPercentFormatted: formatApyPercent(apyPercent),

@@ -5,11 +5,9 @@ import type { PositionResponse } from '@metamask/money-account-api-data-service'
 import { useQueryClient } from '@tanstack/react-query';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import {
-  formatApyPercent,
   getMoneyVaultState,
   MoneyVaultKind,
   MoneyVaultStatus,
-  toApyPercent,
 } from '../../helpers/money/money-vault-state';
 import {
   clearReportedMoneyQueryError,
@@ -21,21 +19,17 @@ import {
 } from '../../selectors/money/money-account-feature-flags';
 import { getHasMoneyAccountPremiumApyEntitlement } from '../../selectors/subscription';
 import { useMoneyAccountAvailability } from './use-money-account-availability';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
 
 const SETTLED_POLL_INTERVAL_MS = 5 * 60 * 1000;
 const MIGRATING_POLL_INTERVAL_MS = 30 * 1000;
 
-export type UseMoneyVaultStateOptions = {
+export type UseMoneyVaultMigrationOptions = {
   enabled?: boolean;
 };
 
-export type UseMoneyVaultStateResult = {
+export type UseMoneyVaultMigrationResult = {
   currentVault: MoneyVaultKind;
   status: MoneyVaultStatus;
-  apyDecimal: number | undefined;
-  apyPercent: number | undefined;
-  apyPercentFormatted: string | undefined;
   isLoading: boolean;
   isPositionsError: boolean;
   refetchPositions: () => void;
@@ -43,19 +37,20 @@ export type UseMoneyVaultStateResult = {
 
 /**
  * Reconciles subscriber `premiumApy` entitlement with live `FETCH_POSITIONS`
- * holdings to produce the authoritative vault status and effective APY.
+ * holdings to report which vault holds the user's funds and whether a vault
+ * migration is in progress.
  *
  * Polls faster (30s) while funds are migrating (`Upgrading` / `Downgrading`),
  * pauses while offline, invalidates cached positions when entitlement flips,
  * and preserves cached positions across transient refetch errors.
  *
  * @param options - Query controls.
- * @param options.enabled - Whether to fetch vault positions and APY.
- * @returns Reconciled vault status, effective APY, loading, and error controls.
+ * @param options.enabled - Whether to fetch vault positions.
+ * @returns Current vault, migration status, loading, and error controls.
  */
-export function useMoneyVaultState({
+export function useMoneyVaultMigration({
   enabled = true,
-}: UseMoneyVaultStateOptions = {}): UseMoneyVaultStateResult {
+}: UseMoneyVaultMigrationOptions = {}): UseMoneyVaultMigrationResult {
   const queryClient = useQueryClient();
   const isEntitled = useSelector(getHasMoneyAccountPremiumApyEntitlement);
   const {
@@ -72,8 +67,6 @@ export function useMoneyVaultState({
   const premiumVaultAddress = useSelector(
     selectMoneyAccountPremiumVaultConfig,
   )?.boringVault;
-  const { baseApyDecimal, premiumApyDecimal, isBaseApyLoading, isApyLoading } =
-    useMoneyVaultApy({ enabled });
 
   const resolveVault = (positions: PositionResponse['positions'] | undefined) =>
     getMoneyVaultState({
@@ -81,8 +74,6 @@ export function useMoneyVaultState({
       positions,
       baseVaultAddress,
       premiumVaultAddress,
-      baseApyDecimal,
-      premiumApyDecimal,
     });
   const shouldFetch = Boolean(enabled && normalizedAddress);
   const positionsQuery = useQuery<PositionResponse>({
@@ -130,7 +121,7 @@ export function useMoneyVaultState({
     }
     if (positionsQuery.isError) {
       reportMoneyQueryErrorOnce(
-        'fetchVaultStatePositions',
+        'fetchVaultMigrationPositions',
         '[Money Account] Vault positions fetch failed',
         positionsQuery.error,
         { query: 'fetchPositions' },
@@ -139,7 +130,7 @@ export function useMoneyVaultState({
       positionsQuery.isSuccess &&
       positionsQuery.fetchStatus === 'idle'
     ) {
-      clearReportedMoneyQueryError('fetchVaultStatePositions');
+      clearReportedMoneyQueryError('fetchVaultMigrationPositions');
     }
   }, [
     shouldFetch,
@@ -152,25 +143,14 @@ export function useMoneyVaultState({
   // A refetch failure doesn't invalidate the last known holding.
   const positions = positionsQuery.data?.positions;
   const vaultState = resolveVault(positions);
-  const isWaitingForPositions =
+  const isLoading =
     positions === undefined &&
     ((enabled && (isAvailabilityLoading || isAvailabilityPaused)) ||
       (shouldFetch && positionsQuery.isPending));
-  const apyDecimal = isWaitingForPositions
-    ? undefined
-    : vaultState.effectiveApyDecimal;
-  const apyPercent = toApyPercent(apyDecimal);
-  const isLoading =
-    isWaitingForPositions ||
-    (apyDecimal === undefined &&
-      (vaultState.usesBaseApy ? isBaseApyLoading : isApyLoading));
 
   return {
     currentVault: vaultState.currentVault,
     status: vaultState.status,
-    apyDecimal,
-    apyPercent,
-    apyPercentFormatted: formatApyPercent(apyPercent),
     isLoading,
     isPositionsError: positionsQuery.isError && positions === undefined,
     refetchPositions: () => {

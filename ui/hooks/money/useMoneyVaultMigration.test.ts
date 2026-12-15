@@ -18,8 +18,7 @@ import {
 } from '../../selectors/money/money-account-feature-flags';
 import { getHasMoneyAccountPremiumApyEntitlement } from '../../selectors/subscription';
 import { useMoneyAccountAvailability } from './use-money-account-availability';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
-import { useMoneyVaultState } from './useMoneyVaultState';
+import { useMoneyVaultMigration } from './useMoneyVaultMigration';
 
 jest.mock('react-redux', () => ({ useSelector: jest.fn() }));
 jest.mock('../../../shared/lib/sentry', () => ({
@@ -28,7 +27,6 @@ jest.mock('../../../shared/lib/sentry', () => ({
 jest.mock('./use-money-account-availability', () => ({
   useMoneyAccountAvailability: jest.fn(),
 }));
-jest.mock('./useMoneyVaultApy', () => ({ useMoneyVaultApy: jest.fn() }));
 
 const ACCOUNT_ADDRESS = '0xAbCdEf0123456789012345678901234567890123';
 const BASE_VAULT = '0xb4563bcD3B7764CCBf497f515585f70B6C3EA5Ae';
@@ -46,16 +44,6 @@ const PREMIUM_POSITION = {
   vault_key: 'premium',
   vault_address: PREMIUM_VAULT,
   current_value_usd: '75',
-};
-const APYS = {
-  isApyLoading: false,
-  apyDecimal: 0.04,
-  apyPercent: 4,
-  apyPercentFormatted: '4%',
-  baseApyDecimal: 0.04,
-  baseApyPercent: 4,
-  premiumApyDecimal: 0.09,
-  isBaseApyLoading: false,
 };
 
 const messenger = {
@@ -77,14 +65,14 @@ function setAvailability(available: boolean) {
   } as ReturnType<typeof useMoneyAccountAvailability>);
 }
 
-function renderState() {
-  return renderHook(({ enabled }) => useMoneyVaultState({ enabled }), {
+function renderMigration() {
+  return renderHook(({ enabled }) => useMoneyVaultMigration({ enabled }), {
     initialProps: { enabled: true },
     wrapper,
   });
 }
 
-describe('useMoneyVaultState', () => {
+describe('useMoneyVaultMigration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     resetReportedMoneyQueryErrorsForTests();
@@ -100,7 +88,6 @@ describe('useMoneyVaultState', () => {
     messenger.call.mockResolvedValue({ positions: [BASE_POSITION] });
     client = createUIQueryClient(['MoneyAccountApiDataService'], messenger);
     setAvailability(true);
-    jest.mocked(useMoneyVaultApy).mockReturnValue(APYS);
   });
 
   afterEach(() => {
@@ -112,18 +99,17 @@ describe('useMoneyVaultState', () => {
   it('uses 30s polling until funds reach the target vault, then polls every five minutes', async () => {
     jest.useFakeTimers();
     isEntitled = true;
-    const { result } = renderState();
+    const { result } = renderMigration();
     await waitFor(() =>
       expect(result.current.status).toBe(MoneyVaultStatus.Upgrading),
     );
     expect(result.current.currentVault).toBe(MoneyVaultKind.Base);
-    expect(result.current.apyPercentFormatted).toBe('4%');
     messenger.call.mockResolvedValue({ positions: [PREMIUM_POSITION] });
     await act(() => jest.advanceTimersByTimeAsync(30_000));
     await waitFor(() =>
       expect(result.current.status).toBe(MoneyVaultStatus.Premium),
     );
-    expect(result.current.apyPercentFormatted).toBe('9%');
+    expect(result.current.currentVault).toBe(MoneyVaultKind.Premium);
     expect(messenger.call).toHaveBeenCalledTimes(2);
     await act(() => jest.advanceTimersByTimeAsync(299_000));
     expect(messenger.call).toHaveBeenCalledTimes(2);
@@ -134,16 +120,16 @@ describe('useMoneyVaultState', () => {
   it('pauses network requests offline and resumes on reconnect', async () => {
     jest.useFakeTimers();
     onlineManager.setOnline(false);
-    const { result } = renderState();
+    const { result } = renderMigration();
     await act(() => jest.advanceTimersByTimeAsync(300_000));
     expect(messenger.call).not.toHaveBeenCalled();
-    expect(result.current.apyDecimal).toBeUndefined();
+    expect(result.current.isLoading).toBe(true);
     act(() => onlineManager.setOnline(true));
-    await waitFor(() => expect(result.current.apyPercentFormatted).toBe('4%'));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
     act(() => onlineManager.setOnline(false));
     await act(() => jest.advanceTimersByTimeAsync(300_000));
     expect(messenger.call).toHaveBeenCalledTimes(1);
-    expect(result.current.apyPercentFormatted).toBe('4%');
+    expect(result.current.status).toBe(MoneyVaultStatus.Base);
     act(() => onlineManager.setOnline(true));
     await waitFor(() => expect(messenger.call).toHaveBeenCalledTimes(2));
   });
@@ -152,14 +138,12 @@ describe('useMoneyVaultState', () => {
     'invalidates and refreshes positions after entitlement changes (address ready: %s)',
     async (addressReady) => {
       setAvailability(addressReady);
-      const { result, rerender } = renderState();
+      const { result, rerender } = renderMigration();
       if (!addressReady) {
-        expect(result.current.apyDecimal).toBeUndefined();
+        expect(result.current.isLoading).toBe(true);
       }
       if (addressReady) {
-        await waitFor(() =>
-          expect(result.current.apyPercentFormatted).toBe('4%'),
-        );
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
       }
       expect(messenger.call).not.toHaveBeenCalledWith(
         'MoneyAccountApiDataService:invalidateQueries',
@@ -182,21 +166,22 @@ describe('useMoneyVaultState', () => {
         ),
       );
       await waitFor(() =>
-        expect(result.current.apyPercentFormatted).toBe('9%'),
+        expect(result.current.status).toBe(MoneyVaultStatus.Premium),
       );
+      expect(result.current.currentVault).toBe(MoneyVaultKind.Premium);
     },
   );
 
   it('keeps cached holdings on a failed refetch and only reports the same error again after recovery', async () => {
     isEntitled = true;
-    const { result, rerender } = renderState();
+    const { result, rerender } = renderMigration();
     await waitFor(() =>
       expect(result.current.status).toBe(MoneyVaultStatus.Upgrading),
     );
     messenger.call.mockRejectedValue(new Error('network'));
     act(() => result.current.refetchPositions());
     await waitFor(() => expect(captureException).toHaveBeenCalledTimes(1));
-    expect(result.current.apyPercentFormatted).toBe('4%');
+    expect(result.current.currentVault).toBe(MoneyVaultKind.Base);
     expect(result.current.isPositionsError).toBe(false);
 
     // A disabled observer can see cached success, but it hasn't recovered.
@@ -223,42 +208,36 @@ describe('useMoneyVaultState', () => {
     await waitFor(() => expect(captureException).toHaveBeenCalledTimes(2));
   });
 
-  it('hides fallback APY until positions are known, then uses the entitlement fallback on error', async () => {
+  it('reports loading until positions settle, then falls back to entitlement on error', async () => {
     isEntitled = true;
     messenger.call.mockRejectedValue(new Error('network'));
-    const { result } = renderState();
+    const { result } = renderMigration();
     expect(result.current.isLoading).toBe(true);
-    expect(result.current.apyDecimal).toBeUndefined();
     await waitFor(() => expect(result.current.isPositionsError).toBe(true));
-    expect(result.current.apyPercentFormatted).toBe('9%');
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.currentVault).toBe(MoneyVaultKind.Premium);
+    expect(result.current.status).toBe(MoneyVaultStatus.Premium);
   });
 
   it.each([
     {
       positions: [PREMIUM_POSITION],
-      expected: '9%',
+      expectedVault: MoneyVaultKind.Premium,
       status: MoneyVaultStatus.Downgrading,
     },
     {
       positions: [PREMIUM_POSITION, BASE_POSITION],
-      expected: '4%',
+      expectedVault: MoneyVaultKind.Base,
       status: MoneyVaultStatus.Base,
     },
   ])(
-    'uses the known vault rate for $status even while vault rates load',
-    async ({ positions, expected, status }) => {
+    'resolves $status and currentVault from holdings',
+    async ({ positions, expectedVault, status }) => {
       messenger.call.mockResolvedValue({ positions });
-      jest.mocked(useMoneyVaultApy).mockReturnValue({
-        ...APYS,
-        isBaseApyLoading: true,
-        isApyLoading: true,
-      });
-      const { result } = renderState();
-      await waitFor(() =>
-        expect(result.current.apyPercentFormatted).toBe(expected),
-      );
+      const { result } = renderMigration();
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
       expect(result.current.status).toBe(status);
-      expect(result.current.isLoading).toBe(false);
+      expect(result.current.currentVault).toBe(expectedVault);
     },
   );
 });

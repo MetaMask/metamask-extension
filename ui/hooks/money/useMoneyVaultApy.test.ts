@@ -12,6 +12,7 @@ import {
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import { captureException } from '../../../shared/lib/sentry';
+import { MoneyVaultKind } from '../../helpers/money/money-vault-state';
 import { resetReportedMoneyQueryErrorsForTests } from '../../helpers/money/report-money-error';
 import { useMoneyVaultApy } from './useMoneyVaultApy';
 
@@ -60,15 +61,19 @@ function renderApy({
   isEntitled = true,
   control = {},
   enabled = true,
+  vault,
 }: {
   isEntitled?: boolean;
   control?: {
+    vaultApyOverride?: number;
+    vaultApyFallback?: number;
     premiumVaultApyOverride?: number;
     premiumVaultApyFallback?: number;
   };
   enabled?: boolean;
+  vault?: MoneyVaultKind;
 } = {}) {
-  return renderHookWithProvider(() => useMoneyVaultApy({ enabled }), {
+  return renderHookWithProvider(() => useMoneyVaultApy({ enabled, vault }), {
     metamask: {
       productEntitlements: {
         [PRODUCT_TYPES.MONEY_ACCOUNT_PLUS]: {
@@ -184,5 +189,43 @@ describe('useMoneyVaultApy', () => {
     stubCatalog('error');
     active.rerender();
     expect(captureException).toHaveBeenCalledTimes(2);
+  });
+
+  it.each<[boolean, MoneyVaultKind, string]>([
+    [true, MoneyVaultKind.Base, '4.5%'],
+    [false, MoneyVaultKind.Premium, '9.2%'],
+  ])(
+    'selects the explicit vault rate over entitlement (entitled: %s, vault: %s)',
+    (isEntitled, vault, expected) => {
+      stubCatalog('success', { vaults: [baseVault, premiumVault] });
+      expect(
+        renderApy({ isEntitled, vault }).result.current.apyPercentFormatted,
+      ).toBe(expected);
+    },
+  );
+
+  it('applies base APY precedence: override > live (including 0%) > fallback', () => {
+    stubCatalog('success', { vaults: [{ ...baseVault, current_apy: '0' }] });
+    expect(
+      renderApy({
+        isEntitled: false,
+        control: { vaultApyFallback: 0.04 },
+      }).result.current.apyPercentFormatted,
+    ).toBe('0%');
+
+    expect(
+      renderApy({
+        isEntitled: false,
+        control: { vaultApyOverride: 0.08, vaultApyFallback: 0.04 },
+      }).result.current.apyPercentFormatted,
+    ).toBe('8%');
+
+    stubCatalog('error');
+    expect(
+      renderApy({
+        isEntitled: false,
+        control: { vaultApyFallback: 0.04 },
+      }).result.current.apyPercentFormatted,
+    ).toBe('4%');
   });
 });

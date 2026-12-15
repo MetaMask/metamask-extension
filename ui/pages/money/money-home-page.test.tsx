@@ -131,9 +131,13 @@ const mockUseMoneyDepositApy = jest.fn();
 jest.mock('../../hooks/money/useMoneyDepositApy', () => ({
   useMoneyDepositApy: () => mockUseMoneyDepositApy(),
 }));
-const mockUseMoneyVaultState = jest.fn();
-jest.mock('../../hooks/money/useMoneyVaultState', () => ({
-  useMoneyVaultState: () => mockUseMoneyVaultState(),
+const mockUseMoneyVaultApy = jest.fn();
+jest.mock('../../hooks/money/useMoneyVaultApy', () => ({
+  useMoneyVaultApy: (options: unknown) => mockUseMoneyVaultApy(options),
+}));
+const mockUseMoneyVaultMigration = jest.fn();
+jest.mock('../../hooks/money/useMoneyVaultMigration', () => ({
+  useMoneyVaultMigration: () => mockUseMoneyVaultMigration(),
 }));
 jest.mock('../../hooks/money/useMoneyAccountInterest', () => ({
   useMoneyAccountInterest: (options: unknown) =>
@@ -213,17 +217,20 @@ describe('MoneyHomePage', () => {
       apyDecimal: 0.042,
       apyPercent: 4.2,
     });
-    mockUseMoneyVaultState.mockImplementation(() => {
+    mockUseMoneyVaultMigration.mockReturnValue({
+      currentVault: 'base',
+      status: 'base',
+      isLoading: false,
+      isPositionsError: false,
+      refetchPositions: jest.fn(),
+    });
+    mockUseMoneyVaultApy.mockImplementation(() => {
       const balance = mockUseMoneyAccountBalance() ?? {};
       return {
-        currentVault: 'base',
-        status: 'base',
         apyDecimal: balance.apyDecimal,
         apyPercent: balance.apyPercent,
         apyPercentFormatted: balance.apyPercentFormatted,
-        isLoading: Boolean(balance.isApyLoading),
-        isPositionsError: false,
-        refetchPositions: jest.fn(),
+        isApyLoading: Boolean(balance.isApyLoading),
       };
     });
     mockUseMoneyAccountBalance.mockReturnValue({
@@ -1082,7 +1089,10 @@ describe('MoneyHomePage', () => {
         totalFiatFormatted: totalFiatRaw === undefined ? undefined : '$120.00',
         lastKnownTotalFiatFormatted: '$120.00',
       });
-      mockUseMoneyVaultState.mockReturnValue({ apyDecimal, isLoading: false });
+      mockUseMoneyVaultApy.mockReturnValue({
+        apyDecimal,
+        isApyLoading: false,
+      });
       mockUseMoneyAccountInterest.mockReturnValue({
         last30DaysQuery: { data: undefined, isLoading: false },
         sinceInceptionQuery: { data: undefined, isLoading: false },
@@ -1721,15 +1731,18 @@ describe('MoneyHomePage', () => {
 
   describe('vault status display', () => {
     it('renders the Member badge when vault status is Premium', () => {
-      mockUseMoneyVaultState.mockReturnValue({
+      mockUseMoneyVaultMigration.mockReturnValue({
         currentVault: 'premium',
         status: 'premium',
-        apyDecimal: 0.09,
-        apyPercent: 9,
-        apyPercentFormatted: '9%',
         isLoading: false,
         isPositionsError: false,
         refetchPositions: jest.fn(),
+      });
+      mockUseMoneyVaultApy.mockReturnValue({
+        apyDecimal: 0.09,
+        apyPercent: 9,
+        apyPercentFormatted: '9%',
+        isApyLoading: false,
       });
 
       renderWithLocalization(<MoneyHomePage />);
@@ -1740,18 +1753,25 @@ describe('MoneyHomePage', () => {
       expect(
         screen.queryByTestId('money-home-vault-transition-pill'),
       ).not.toBeInTheDocument();
+      expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({
+        enabled: true,
+        vault: 'premium',
+      });
     });
 
     it('renders the Upgrading pill when vault status is Upgrading', () => {
-      mockUseMoneyVaultState.mockReturnValue({
+      mockUseMoneyVaultMigration.mockReturnValue({
         currentVault: 'base',
         status: 'upgrading',
-        apyDecimal: 0.042,
-        apyPercent: 4.2,
-        apyPercentFormatted: '4.2%',
         isLoading: false,
         isPositionsError: false,
         refetchPositions: jest.fn(),
+      });
+      mockUseMoneyVaultApy.mockReturnValue({
+        apyDecimal: 0.042,
+        apyPercent: 4.2,
+        apyPercentFormatted: '4.2%',
+        isApyLoading: false,
       });
 
       renderWithLocalization(<MoneyHomePage />);
@@ -1765,15 +1785,18 @@ describe('MoneyHomePage', () => {
     });
 
     it('renders the Downgrading pill when vault status is Downgrading', () => {
-      mockUseMoneyVaultState.mockReturnValue({
+      mockUseMoneyVaultMigration.mockReturnValue({
         currentVault: 'premium',
         status: 'downgrading',
-        apyDecimal: 0.09,
-        apyPercent: 9,
-        apyPercentFormatted: '9%',
         isLoading: false,
         isPositionsError: false,
         refetchPositions: jest.fn(),
+      });
+      mockUseMoneyVaultApy.mockReturnValue({
+        apyDecimal: 0.09,
+        apyPercent: 9,
+        apyPercentFormatted: '9%',
+        isApyLoading: false,
       });
 
       renderWithLocalization(<MoneyHomePage />);
@@ -1781,6 +1804,26 @@ describe('MoneyHomePage', () => {
       expect(
         screen.getByTestId('money-home-vault-transition-pill'),
       ).toHaveTextContent('Moving to standard APY');
+    });
+
+    it('hides APY behind a skeleton until vault positions load', () => {
+      mockUseMoneyVaultMigration.mockReturnValue({
+        currentVault: 'premium',
+        status: 'premium',
+        isLoading: true,
+        isPositionsError: false,
+        refetchPositions: jest.fn(),
+      });
+      mockUseMoneyVaultApy.mockReturnValue({
+        apyDecimal: 0.09,
+        apyPercent: 9,
+        apyPercentFormatted: '9%',
+        isApyLoading: false,
+      });
+
+      renderWithLocalization(<MoneyHomePage />);
+
+      expect(screen.queryByTestId('money-home-apy-trigger')).toBeNull();
     });
   });
 });

@@ -93,8 +93,6 @@ describe('money-vault-state helpers', () => {
     const baseInput = {
       baseVaultAddress: BASE_VAULT_ADDRESS,
       premiumVaultAddress: PREMIUM_VAULT_ADDRESS,
-      baseApyDecimal: 0.04,
-      premiumApyDecimal: 0.09,
     };
 
     it('falls back to vault_key when a funded premium position has a different vault_address', () => {
@@ -113,8 +111,6 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Premium,
         status: MoneyVaultStatus.Downgrading,
-        effectiveApyDecimal: 0.09,
-        usesBaseApy: false,
       });
     });
 
@@ -128,8 +124,6 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Premium,
         status: MoneyVaultStatus.Premium,
-        effectiveApyDecimal: 0.09,
-        usesBaseApy: false,
       });
 
       expect(
@@ -144,8 +138,6 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Base,
         status: MoneyVaultStatus.Base,
-        effectiveApyDecimal: 0.04,
-        usesBaseApy: true,
       });
     });
 
@@ -161,8 +153,6 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Base,
         status: MoneyVaultStatus.Base,
-        effectiveApyDecimal: 0.04,
-        usesBaseApy: true,
       });
     });
 
@@ -178,12 +168,10 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Premium,
         status: MoneyVaultStatus.Premium,
-        effectiveApyDecimal: 0.09,
-        usesBaseApy: false,
       });
     });
 
-    it('returns Upgrading with base APY when entitled and funds are still in base vault', () => {
+    it('returns Upgrading when entitled and funds are still in base vault', () => {
       expect(
         getMoneyVaultState({
           ...baseInput,
@@ -195,12 +183,10 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Base,
         status: MoneyVaultStatus.Upgrading,
-        effectiveApyDecimal: 0.04,
-        usesBaseApy: true,
       });
     });
 
-    it('returns Downgrading with premium APY when non-entitled and funds remain in premium vault', () => {
+    it('returns Downgrading when non-entitled and funds remain in premium vault', () => {
       expect(
         getMoneyVaultState({
           ...baseInput,
@@ -212,16 +198,13 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Premium,
         status: MoneyVaultStatus.Downgrading,
-        effectiveApyDecimal: 0.09,
-        usesBaseApy: false,
       });
     });
 
-    it('returns the target vault and its APY when funds appear in both vaults', () => {
+    it('returns the target vault when funds appear in both vaults', () => {
       expect(
         getMoneyVaultState({
           ...baseInput,
-          baseApyDecimal: undefined,
           isEntitled: true,
           positions: [
             makePosition({ vault_key: 'standard', current_value_usd: '8.00' }),
@@ -231,14 +214,11 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Premium,
         status: MoneyVaultStatus.Premium,
-        effectiveApyDecimal: 0.09,
-        usesBaseApy: false,
       });
 
       expect(
         getMoneyVaultState({
           ...baseInput,
-          premiumApyDecimal: undefined,
           isEntitled: false,
           positions: [
             makePosition({ vault_key: 'standard', current_value_usd: '50' }),
@@ -248,8 +228,6 @@ describe('money-vault-state helpers', () => {
       ).toStrictEqual({
         currentVault: MoneyVaultKind.Base,
         status: MoneyVaultStatus.Base,
-        effectiveApyDecimal: 0.04,
-        usesBaseApy: true,
       });
     });
   });
