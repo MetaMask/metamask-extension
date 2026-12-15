@@ -1905,10 +1905,10 @@ export default class MetamaskController extends EventEmitter {
 
         // remove any existing notification subscriptions for removed authorizations
         for (const [origin, authorization] of removedAuthorizations.entries()) {
-          const sessionScopes = getSessionScopes(authorization, {
-            getNonEvmSupportedMethods:
-              this.getNonEvmSupportedMethods.bind(this),
-          });
+          const sessionScopes = getSessionScopes(
+            authorization,
+            this.controllerMessenger,
+          );
           // if the eth_subscription notification is in the scope and eth_subscribe is in the methods
           // then remove middleware and unsubscribe
           Object.entries(sessionScopes).forEach(([scope, scopeObject]) => {
@@ -1926,10 +1926,10 @@ export default class MetamaskController extends EventEmitter {
 
         // add new notification subscriptions for added/changed authorizations
         for (const [origin, authorization] of changedAuthorizations.entries()) {
-          const sessionScopes = getSessionScopes(authorization, {
-            getNonEvmSupportedMethods:
-              this.getNonEvmSupportedMethods.bind(this),
-          });
+          const sessionScopes = getSessionScopes(
+            authorization,
+            this.controllerMessenger,
+          );
 
           // if the eth_subscription notification is in the scope and eth_subscribe is in the methods
           // then get the subscriptionManager going for that scope
@@ -2803,9 +2803,10 @@ export default class MetamaskController extends EventEmitter {
       return;
     }
 
-    const sessionScopes = getSessionScopes(caip25Caveat.value, {
-      getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-    });
+    const sessionScopes = getSessionScopes(
+      caip25Caveat.value,
+      this.controllerMessenger,
+    );
 
     // The optional chain operator below shouldn't be needed as
     // the existence of sessionProperties is enforced by the caveat
@@ -4025,9 +4026,10 @@ export default class MetamaskController extends EventEmitter {
         );
 
         // add new notification subscriptions for changed authorizations
-        const sessionScopes = getSessionScopes(caip25Caveat.value, {
-          getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-        });
+        const sessionScopes = getSessionScopes(
+          caip25Caveat.value,
+          this.controllerMessenger,
+        );
 
         // if the eth_subscription notification is in the scope and eth_subscribe is in the methods
         // then get the subscriptionManager going for that scope
@@ -4873,11 +4875,10 @@ export default class MetamaskController extends EventEmitter {
   }
 
   async _notifyAuthorizationChange(origin, newAuthorization) {
-    const sessionScopes = getSessionScopes(newAuthorization, {
-      getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-      sortAccountIdsByLastSelected:
-        this.sortAccountIdsByLastSelected.bind(this),
-    });
+    const sessionScopes = getSessionScopes(
+      newAuthorization,
+      this.controllerMessenger,
+    );
 
     this.notifyConnections(
       origin,

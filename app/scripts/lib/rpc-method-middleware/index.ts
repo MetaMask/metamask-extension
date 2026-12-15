@@ -1,8 +1,4 @@
 import { createMethodMiddleware } from '@metamask/json-rpc-engine';
-import {
-  methodHandlers as multichainMethodHandlers,
-  type MethodHandlerHooks as MultichainHandlerHooks,
-} from '@metamask/multichain-api-middleware';
 
 import {
   handlers as localHandlers,
