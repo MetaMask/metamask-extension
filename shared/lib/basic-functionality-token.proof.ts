@@ -78,6 +78,8 @@ type Describe_MigratedClients = [
   Expect<
     IsEquivalent<
       MigratedClientPath,
+      | 'app/scripts/messenger-client-init/snaps/snap-controller-init.ts'
+      | 'app/scripts/messenger-client-init/profile-metrics-controller-init.ts'
       | 'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts'
       | 'ui/components/ui/survey-toast/survey-toast.tsx'
       | 'ui/components/multichain/networks-form/use-safe-chains.ts'

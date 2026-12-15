@@ -45,6 +45,10 @@ export type ExternalServiceClientEntry =
 
 export const EXTERNAL_SERVICE_CLIENTS = {
   // Migrated: the request-starting function takes a token.
+  'app/scripts/messenger-client-init/snaps/snap-controller-init.ts':
+    requiresToken('controller', 'getFeatureFlags'),
+  'app/scripts/messenger-client-init/profile-metrics-controller-init.ts':
+    requiresToken('controller', 'assertUserOptedIn'),
   'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts':
     requiresToken('fetch', 'fetchCarouselSlidesFromContentful'),
   'ui/components/ui/survey-toast/survey-toast.tsx': requiresToken(
@@ -60,16 +64,6 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'checkHyperliquidHasReferralCode',
   ),
   // Not yet migrated: needs the token, still checks the setting on its own or not at all.
-  'app/scripts/messenger-client-init/snaps/snap-controller-init.ts':
-    notYetMigrated(
-      'controller',
-      'getFeatureFlags reads useExternalServices to set disableSnaps; SnapController takes any callback.',
-    ),
-  'app/scripts/messenger-client-init/profile-metrics-controller-init.ts':
-    notYetMigrated(
-      'controller',
-      'assertUserOptedIn reads useExternalServices; ProfileMetricsController takes any callback.',
-    ),
   'app/scripts/services/data-deletion-service.ts': notYetMigrated(
     'getFetchWithTimeout',
     'The Delete MetaMetrics data button in Privacy settings asks the Segment regulation API to delete data already collected, then checks the status of that request; the setting is not checked.',
