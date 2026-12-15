@@ -96,6 +96,10 @@ module.exports = {
         '@keyframes slide-up-from-below': {
           from: { transform: 'translateY(100%)' },
         },
+        '@keyframes balance-row-enter': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
         '@keyframes bar-shadow-fade-in': {
           from: { opacity: '0' },
         },

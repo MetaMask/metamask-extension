@@ -38,6 +38,8 @@ export type AccountOverviewTabsProps = AccountOverviewCommonProps & {
   showDefi?: boolean;
 };
 
+export const ACCOUNT_OVERVIEW_TOKENS_TAB_ID = 'account-overview-tokens-tab';
+
 export const AccountOverviewTabs = ({
   showTokens = true,
   showNfts = true,
@@ -132,6 +134,7 @@ export const AccountOverviewTabs = ({
       >
         {showTokens && (
           <Tab
+            id={ACCOUNT_OVERVIEW_TOKENS_TAB_ID}
             name={t('tokens')}
             tabKey={AccountOverviewTabKey.Tokens}
             data-testid="account-overview__asset-tab"
