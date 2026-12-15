@@ -4379,11 +4379,6 @@
       "count": 1
     }
   },
-  "ui/pages/settings/sync-accounts/components/add-wallets.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 2
-    }
-  },
   "ui/pages/settings/sync-accounts/components/enter-password.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
