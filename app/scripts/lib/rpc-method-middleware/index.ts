@@ -1,8 +1,8 @@
-import { createMethodMiddleware } from '@metamask/json-rpc-engine';
 import {
-  methodHandlers as multichainMethodHandlers,
-  type MethodHandlerHooks as MultichainHandlerHooks,
-} from '@metamask/multichain-api-middleware';
+  createMethodMiddleware,
+  type CreateMethodMiddlewareOptions,
+} from '@metamask/json-rpc-engine';
+import { methodHandlers as multichainMethodHandlers } from '@metamask/multichain-api-middleware';
 
 import {
   handlers as localHandlers,
@@ -70,15 +70,21 @@ export const createEthAccountsMethodMiddleware = (hooks: EthAccountsHooks) =>
  * to be handled by {@link createMultichainInvokedMethodMiddleware}, which must be
  * pushed onto the engine immediately after the middleware returned here.
  *
- * @param hooks - The hooks required by the MultiChain API method handlers.
+ * @param options - The options.
+ * @param options.hooks - The hooks required by the MultiChain API method
+ * handlers.
+ * @param options.messenger - The restricted messenger the MultiChain API
+ * method handlers use to call controller and service actions.
  * @returns A JSON-RPC middleware that handles MultiChain API methods.
  */
-export const createMultichainApiMethodMiddleware = (
-  hooks: MultichainHandlerHooks,
-) =>
+export const createMultichainApiMethodMiddleware = ({
+  hooks,
+  messenger,
+}: CreateMethodMiddlewareOptions<typeof multichainMethodHandlers>) =>
   createMethodMiddleware({
     handlers: multichainMethodHandlers,
     hooks,
+    messenger,
     onError,
   });
 

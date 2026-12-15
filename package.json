@@ -899,5 +899,19 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/account-tree-controller": {
+      "type": "non-breaking",
+      "previewVersion": "11.2.0-preview-9dba66b6a"
+    },
+    "@metamask/chain-agnostic-permission": {
+      "type": "non-breaking",
+      "previewVersion": "3.1.0-preview-9dba66b6a"
+    },
+    "@metamask/multichain-api-middleware": {
+      "type": "non-breaking",
+      "previewVersion": "5.2.0-preview-d6f4e391c"
+    }
   }
 }
