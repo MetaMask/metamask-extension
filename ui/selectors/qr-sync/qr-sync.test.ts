@@ -1,3 +1,6 @@
+// eslint-disable-next-line import-x/no-restricted-paths
+import { QrSyncConnectionStatus } from '../../../app/scripts/controllers/qr-sync/constants';
+import { QR_SYNC_PHASES } from '../../../shared/constants/qr-sync';
 import { selectQrSyncIsOnboardingCompleted } from './qr-sync';
 
 const DefaultQrSyncState = {
