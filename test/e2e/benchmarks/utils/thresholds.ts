@@ -334,6 +334,12 @@ const BENCHMARK_THRESHOLDS = {
   // Startup benchmarks (platform/buildType now stored in data, not in key)
   startupStandardHome: STANDARD_HOME,
   startupPowerUserHome: POWER_USER_HOME,
+
+  // Useful Screen Ready startup flows are measured by the main detector, not
+  // gated here, so they carry no thresholds.
+  startupUsefulScreenReadyHome: {},
+  startupUsefulScreenReadyUnlock: {},
+  startupUsefulScreenReadyConfirmation: {},
 } satisfies Record<string, ThresholdConfig>;
 
 /**
