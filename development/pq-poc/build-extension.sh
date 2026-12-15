@@ -12,7 +12,7 @@ WITH_STATE='{"withAccounts":5,"withConfirmedTransactions":0,"withContacts":0,"wi
 [[ -f .metamaskrc ]] || cp .metamaskrc.dist .metamaskrc
 
 # The build reads the commit from git.
-[[ -d .git ]] || { git init -q && git -c user.name=pq-poc -c user.email=pq-poc@localhost commit -q --allow-empty -m pq-poc; }
+[[ -e .git ]] || { git init -q && git -c user.name=pq-poc -c user.email=pq-poc@localhost commit -q --allow-empty -m pq-poc; }
 
 # The dev build makes SLH-DSA signing ~10x slower through webpack's module getters, so it uses a pre-bundled copy.
 echo "export * from '@noble/post-quantum/slh-dsa.js';" |

@@ -11,6 +11,7 @@ const CORE_PACKAGES = [
   '@metamask/account-tree-controller',
   '@metamask/accounts-controller',
   '@metamask/keyring-controller',
+  '@metamask/signature-controller',
   '@metamask/transaction-controller',
   '@metamask/wallet',
 ];
@@ -22,6 +23,7 @@ const ETHEREUMJS_RESOLUTIONS = {
 const EXTENSION_RESOLUTIONS = {
   '@metamask/accounts-controller': '@metamask/accounts-controller',
   '@metamask/keyring-controller': '@metamask/keyring-controller',
+  '@metamask/signature-controller': '@metamask/signature-controller',
   '@metamask/transaction-controller': '@metamask/transaction-controller',
 };
 

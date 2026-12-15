@@ -38,7 +38,7 @@ COPY --from=ethereumjs-build /yalc /yalc
 COPY development/pq-poc/link.mjs /pq-poc/
 WORKDIR /core
 RUN node /pq-poc/link.mjs core && YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
-ARG CORE_PACKAGES="account-tree-controller accounts-controller keyring-controller transaction-controller wallet"
+ARG CORE_PACKAGES="account-tree-controller accounts-controller keyring-controller signature-controller transaction-controller wallet"
 RUN yarn tsc --build $(for package in $CORE_PACKAGES; do echo packages/$package/tsconfig.build.json; done) && \
     for package in $CORE_PACKAGES; do (cd packages/$package && yalc publish --no-scripts --store-folder /yalc) || exit 1; done
 COPY development/pq-poc/wallet.mjs /core/pq-wallet.mjs
