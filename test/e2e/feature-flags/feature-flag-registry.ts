@@ -3480,6 +3480,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  extensionUxAppReviewPrompt: {
+    inProd: false,
+    name: 'extensionUxAppReviewPrompt',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   extensionUxChainlist: {
     inProd: true,
     name: 'extensionUxChainlist',

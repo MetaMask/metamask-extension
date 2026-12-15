@@ -35,6 +35,15 @@ jest.mock('../../../../shared/lib/fetch-with-cache', () => ({
   default: jest.fn(),
 }));
 
+jest.mock('../../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    claimCompetingPromptSlot: jest.fn().mockResolvedValue(true),
+    releaseCompetingPromptSlot: jest.fn().mockResolvedValue(undefined),
+    recordCompetingPromptShown: jest.fn().mockResolvedValue(undefined),
+    recordBlocker: jest.fn().mockResolvedValue(undefined),
+  }),
+}));
+
 jest.mock('../../../store/actions', () => ({
   ...jest.requireActual('../../../store/actions'),
   setLastViewedUserSurvey: jest.fn(),
@@ -182,6 +191,35 @@ describe('SurveyToast', () => {
     await waitFor(() => {
       expect(jest.mocked(toast.success)).toHaveBeenCalled();
     });
+  });
+
+  it('does not emit duplicate viewed events when the effect re-runs for the same survey', async () => {
+    mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
+
+    const store = createStore();
+    const { rerender } = renderWithProvider(<SurveyToast />, store);
+
+    await waitFor(() => {
+      expect(jest.mocked(toast.success)).toHaveBeenCalledTimes(1);
+    });
+
+    const viewedCalls = () =>
+      mockTrackEvent.mock.calls.filter(
+        (call) =>
+          (call[0] as { properties?: { response?: string } })?.properties
+            ?.response === 'viewed',
+      );
+
+    expect(viewedCalls()).toHaveLength(1);
+
+    // Re-render keeps the same toast id in the ref. Unstable callback identities
+    // from useAppReview would otherwise re-enter showSurveyIfAllowed.
+    rerender(<SurveyToast />);
+
+    await waitFor(() => {
+      expect(jest.mocked(toast.success)).toHaveBeenCalledTimes(1);
+    });
+    expect(viewedCalls()).toHaveLength(1);
   });
 
   it('handles action click correctly when metametrics is enabled', async () => {

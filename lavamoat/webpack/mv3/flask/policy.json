@@ -1036,6 +1036,14 @@
         "TextEncoder": true
       }
     },
+    "@metamask-previews/app-review-controller": {
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask-previews/app-review-controller>@metamask/bridge-controller": true,
+        "@metamask/controller-utils": true,
+        "@metamask/transaction-controller": true
+      }
+    },
     "@metamask/7715-permission-types": {
       "meta": {
         "webpack-optimization": [

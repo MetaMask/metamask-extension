@@ -108,6 +108,7 @@ import { MoneyAccountController } from '@metamask/money-account-controller';
 import { MoneyAccountLifecycleController } from '@metamask/money-account-lifecycle-controller';
 import { MoneyAccountUpgradeController } from '@metamask/money-account-upgrade-controller';
 import { AiDigestController } from '@metamask/ai-controllers';
+import { AppReviewController } from '@metamask-previews/app-review-controller';
 import { MoneyAccountAvailabilityService } from '../lib/money/money-account-availability';
 import { OnboardingController } from '../controllers/onboarding';
 import { PreferencesController } from '../controllers/preferences-controller';
@@ -148,6 +149,7 @@ export type MessengerClient =
   | AnalyticsController
   | AnnouncementController
   | AppMetadataController
+  | AppReviewController
   | ApprovalController
   | AppStateController
   | AssetsController
@@ -270,6 +272,7 @@ export type MessengerClientFlatState = AccountOrderController['state'] &
   AddressBookController['state'] &
   AnnouncementController['state'] &
   AppMetadataController['state'] &
+  AppReviewController['state'] &
   ApprovalController['state'] &
   AppStateController['state'] &
   AnalyticsController['state'] &

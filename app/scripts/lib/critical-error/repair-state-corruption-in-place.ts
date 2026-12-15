@@ -25,6 +25,7 @@ export type RepairStateCorruptionInPlaceOptions = {
   persistenceManager: Pick<PersistenceManager, 'reset'>;
   setGlobalInitializers: () => void;
   setRestoreFlowType: () => void;
+  onRepaired?: () => void;
   tryPostMessage: (
     port: chrome.runtime.Port,
     method: string,
@@ -51,6 +52,7 @@ export type RepairStateCorruptionInPlaceOptions = {
  * @param options.persistenceManager
  * @param options.setGlobalInitializers
  * @param options.setRestoreFlowType
+ * @param options.onRepaired
  * @param options.tryPostMessage
  */
 export async function repairStateCorruptionInPlace({
@@ -62,6 +64,7 @@ export async function repairStateCorruptionInPlace({
   persistenceManager,
   setGlobalInitializers,
   setRestoreFlowType,
+  onRepaired,
   tryPostMessage,
 }: RepairStateCorruptionInPlaceOptions): Promise<void> {
   const backupHasVault = hasVault(backup);
@@ -89,6 +92,7 @@ export async function repairStateCorruptionInPlace({
     if (canRecover) {
       setRestoreFlowType();
     }
+    onRepaired?.();
   } finally {
     // Always reload UI windows after a repair attempt starts. Listeners were
     // already removed before this runs, so without a reload the user would be

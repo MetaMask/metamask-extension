@@ -46,6 +46,14 @@ jest.mock('./HardwareWalletContext', () => ({
   }),
 }));
 
+const mockRecordBlocker = jest.fn().mockResolvedValue(undefined);
+
+jest.mock('../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: mockRecordBlocker,
+  }),
+}));
+
 const mockShowModal = showModal as jest.Mock;
 const mockHideModal = hideModal as jest.Mock;
 const mockCloseCurrentNotificationWindow =

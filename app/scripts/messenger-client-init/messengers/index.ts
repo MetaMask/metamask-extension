@@ -117,6 +117,10 @@ import { getPhishingControllerMessenger } from './phishing-controller-messenger'
 import { getAlertControllerMessenger } from './alert-controller-messenger';
 import { getMetaMetricsDataDeletionControllerMessenger } from './metametrics-data-deletion-controller-messenger';
 import { getAppMetadataControllerMessenger } from './app-metadata-controller-messenger';
+import {
+  getAppReviewControllerInitMessenger,
+  getAppReviewControllerMessenger,
+} from './app-review-controller-messenger';
 import { getDecryptMessageManagerMessenger } from './decrypt-message-manager-messenger';
 import {
   getDecryptMessageControllerInitMessenger,
@@ -168,6 +172,10 @@ export { getAccountOrderControllerMessenger } from './account-order-controller-m
 export { getAlertControllerMessenger } from './alert-controller-messenger';
 export { getAnnouncementControllerMessenger } from './announcement-controller-messenger';
 export { getAppMetadataControllerMessenger } from './app-metadata-controller-messenger';
+export {
+  getAppReviewControllerInitMessenger,
+  getAppReviewControllerMessenger,
+} from './app-review-controller-messenger';
 export { getAppStateControllerMessenger } from './app-state-controller-messenger';
 export type { BridgeControllerInitMessenger } from './bridge-controller-messenger';
 export {
@@ -273,6 +281,10 @@ export const MESSENGER_FACTORIES = {
   AppMetadataController: {
     getMessenger: getAppMetadataControllerMessenger,
     getInitMessenger: noop,
+  },
+  AppReviewController: {
+    getMessenger: getAppReviewControllerMessenger,
+    getInitMessenger: getAppReviewControllerInitMessenger,
   },
   AppStateController: {
     getMessenger: getAppStateControllerMessenger,

@@ -5,6 +5,7 @@ import {
 
 // Mocha type definitions are conflicting with Jest
 import { it as jestIt } from '@jest/globals';
+import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
 import {
   getMockConfirmStateForTransaction,
   getMockPersonalSignConfirmStateForRequest,
@@ -21,6 +22,14 @@ import useBlockaidAlert from './useBlockaidAlerts';
 
 jest.mock('./useSendingAssetsFiatTotal', () => ({
   useSendingAssetsFiatTotal: jest.fn(() => null),
+}));
+
+const mockRecordBlocker = jest.fn().mockResolvedValue(undefined);
+
+jest.mock('../../../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: mockRecordBlocker,
+  }),
 }));
 
 const mockSecurityAlertResponse: SecurityAlertResponse = {
@@ -86,6 +95,9 @@ describe('useBlockaidAlerts', () => {
     expect(result.current[0].reportUrl).toBeDefined();
     delete result.current[0].reportUrl;
     expect(result.current[0]).toStrictEqual(EXPECTED_ALERT);
+    expect(mockRecordBlocker).toHaveBeenCalledWith(
+      AppReviewBlocker.SecurityAlert,
+    );
   });
 
   it('returns alerts if confirmation is contract interaction with security alert response', () => {

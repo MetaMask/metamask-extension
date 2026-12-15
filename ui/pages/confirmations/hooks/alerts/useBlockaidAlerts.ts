@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 
 import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
+import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
 import { NETWORK_TO_NAME_MAP } from '../../../../../shared/constants/network';
 import {
   BlockaidResultType,
@@ -13,6 +14,7 @@ import {
 } from '../../../../../shared/constants/security-provider';
 import { Alert } from '../../../../ducks/confirm-alerts/confirm-alerts';
 import ZENDESK_URLS from '../../../../helpers/constants/zendesk-url';
+import { useAppReview } from '../../../../hooks/useAppReview';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { SIGNATURE_TRANSACTION_TYPES } from '../../utils';
 import { isCorrectDeveloperTransactionType } from '../../../../../shared/lib/confirmation.utils';
@@ -45,6 +47,8 @@ const useBlockaidAlerts = (): Alert[] => {
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext();
   const sendingFiatTotal = useSendingAssetsFiatTotal();
+  const { recordBlocker } = useAppReview();
+  const recordedSecurityAlertIdRef = useRef<string | null>(null);
 
   const securityAlertId = (
     currentConfirmation?.securityAlertResponse as SecurityAlertResponse
@@ -76,6 +80,25 @@ const useBlockaidAlerts = (): Alert[] => {
   const shouldShowAlert = ALERT_RESULT_TYPES.includes(
     securityAlertResponse?.result_type as BlockaidResultType,
   );
+
+  useEffect(() => {
+    if (
+      !isTransactionTypeSupported ||
+      !shouldShowAlert ||
+      !securityAlertId ||
+      recordedSecurityAlertIdRef.current === securityAlertId
+    ) {
+      return;
+    }
+
+    recordedSecurityAlertIdRef.current = securityAlertId;
+    recordBlocker(AppReviewBlocker.SecurityAlert).catch(() => undefined);
+  }, [
+    isTransactionTypeSupported,
+    recordBlocker,
+    securityAlertId,
+    shouldShowAlert,
+  ]);
 
   let stringifiedJSONData: string | undefined;
 

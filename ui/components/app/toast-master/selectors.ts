@@ -1,6 +1,11 @@
 import { PRIVACY_POLICY_DATE } from '../../../helpers/constants/privacy-policy';
 import { MetaMaskReduxState } from '../../../store/store';
 import { StorageWriteErrorType } from '../../../../shared/constants/errors';
+import {
+  getIsShieldSubscriptionEndingSoon,
+  getIsShieldSubscriptionPaused,
+} from '../../../../shared/lib/shield';
+import { getUserSubscriptions } from '../../../selectors/subscription';
 import { getIsPrivacyToastRecent } from './utils';
 
 type State = {
@@ -22,6 +27,7 @@ type State = {
       | 'completedOnboarding'
       | 'storageWriteErrorType'
       | 'isUnlocked'
+      | 'subscriptions'
     >
   >;
 };
@@ -102,6 +108,48 @@ export function selectShowShieldEndingToast(
   state: Pick<State, 'metamask'>,
 ): boolean {
   return !state.metamask.shieldEndingToastLastClickedOrClosed;
+}
+
+/**
+ * Whether the Shield paused toast would actually render (preference + paused
+ * subscription). Preference-only selectors stay true until dismissed even when
+ * the user has no Shield subscription.
+ *
+ * @param state - Redux state object.
+ * @returns True when the toast is visible.
+ */
+export function selectIsShieldPausedToastVisible(
+  state: Pick<State, 'metamask'>,
+): boolean {
+  if (!selectShowShieldPausedToast(state)) {
+    return false;
+  }
+
+  const { subscriptions } = getUserSubscriptions(
+    state as Parameters<typeof getUserSubscriptions>[0],
+  );
+  return getIsShieldSubscriptionPaused(subscriptions ?? []);
+}
+
+/**
+ * Whether the Shield coverage ending toast would actually render (preference +
+ * ending-soon subscription). Preference-only selectors stay true until dismissed
+ * even when coverage is not ending soon.
+ *
+ * @param state - Redux state object.
+ * @returns True when the toast is visible.
+ */
+export function selectIsShieldEndingToastVisible(
+  state: Pick<State, 'metamask'>,
+): boolean {
+  if (!selectShowShieldEndingToast(state)) {
+    return false;
+  }
+
+  const { subscriptions } = getUserSubscriptions(
+    state as Parameters<typeof getUserSubscriptions>[0],
+  );
+  return getIsShieldSubscriptionEndingSoon(subscriptions ?? []);
 }
 
 /**

@@ -17,8 +17,9 @@ import browser from 'webextension-polyfill';
 import type { Runtime, Tabs } from 'webextension-polyfill';
 import { isObject } from '@metamask/utils';
 import { ExtensionPortStream } from 'extension-port-stream';
-import { withResolvers } from '../../shared/lib/promise-with-resolvers';
+import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
+import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import {
   type EnvironmentType,
   ENVIRONMENT_TYPE_POPUP,
@@ -493,6 +494,12 @@ const handleOnConnect = async (port: Runtime.Port) => {
               setRestoreFlowType: () => {
                 requireController().onboardingController.setFirstTimeFlowType(
                   FirstTimeFlowType.restore,
+                );
+              },
+              onRepaired: () => {
+                requireController().controllerMessenger.call(
+                  'AppReviewController:recordBlocker',
+                  AppReviewBlocker.VaultOrStateRecovery,
                 );
               },
               tryPostMessage,
