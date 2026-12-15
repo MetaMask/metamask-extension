@@ -250,10 +250,9 @@ describe('useMoneyAccountInfo', () => {
     });
   });
 
-  it('reports geo-blocked with address but hasMoneyAccount=false', async () => {
+  it('reports geo-ineligible with address but hasMoneyAccount=false', async () => {
     mockGetMoneyAccountAvailability.mockResolvedValue({
       isAvailable: false,
-      reason: 'geo_blocked',
       address: MONEY_ADDRESS,
     });
 

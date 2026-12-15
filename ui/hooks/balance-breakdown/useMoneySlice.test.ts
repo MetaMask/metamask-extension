@@ -141,6 +141,20 @@ describe('useMoneySlice', () => {
     expect(result.current.isVisible).toBe(false);
     expect(result.current.isGeoIneligible).toBe(true);
   });
+
+  it('hides the row for geo-blocked users when balance fetch fails', () => {
+    arrange({
+      hasMoneyAccount: false,
+      isGeoIneligible: true,
+      isBalanceFetchError: true,
+      tokenTotal: undefined,
+    });
+
+    const { result } = renderHook(() => useMoneySlice(identity));
+
+    expect(result.current.isVisible).toBe(false);
+    expect(result.current.status).toBe('ineligible');
+  });
 });
 
 const MONEY_READY_INPUT = {
