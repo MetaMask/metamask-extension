@@ -125,6 +125,7 @@ import {
   formatPriceImpactPercentage,
 } from '../../pages/bridge/utils/price-impact';
 import { parsePositionOverrides } from '../../../shared/lib/bridge/chain-value-order';
+import { getTronResourceAmountsFromMetadata } from '../../../shared/lib/tron-resources';
 import { getCurrentCurrency } from '../metamask/metamask';
 import type { MetaMaskReduxState } from '../../store/store';
 import {
@@ -612,7 +613,12 @@ export const getFromBalances = createSelector(
     (state: BridgeAppState) =>
       state.metamask.assetsBalance?.[getFromAccount(state)?.id ?? ''],
   ],
-  (fromNativeBalance, fromTokenBalance, fromToken, maybeNormalizedBalances) => {
+  (
+    fromNativeBalance,
+    fromTokenBalance,
+    fromToken,
+    maybeNormalizedBalances,
+  ): Record<CaipAssetType, string> => {
     const normalizedBalances = maybeNormalizedBalances ?? {};
     const nativeAsset = getNativeAssetForChainId(fromToken.chainId);
 
@@ -628,6 +634,8 @@ export const getFromBalances = createSelector(
         assetIdsMatch(assetId, fromToken.assetId),
       ) ?? fromToken.assetId;
 
+    const nativeBalance = normalizedBalances[nativeBalanceAssetIdToUse];
+
     return {
       ...Object.fromEntries(
         Object.entries(normalizedBalances).map(([assetId, balance]) => [
@@ -635,6 +643,14 @@ export const getFromBalances = createSelector(
           balance.amount,
         ]),
       ),
+      ...(isTronChainId(fromToken.chainId)
+        ? getTronResourceAmountsFromMetadata(
+            nativeBalance && 'metadata' in nativeBalance
+              ? nativeBalance.metadata
+              : undefined,
+            formatChainIdToCaip(fromToken.chainId),
+          )
+        : {}),
       [fromTokenBalanceAssetIdToUse]:
         fromTokenBalance ??
         normalizedBalances[fromTokenBalanceAssetIdToUse]?.amount ??

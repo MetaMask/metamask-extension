@@ -3,6 +3,7 @@ import { MultichainNetworks } from '../constants/multichain/networks';
 import { TRON_SPECIAL_ASSET_CAIP_TYPES } from '../constants/multichain/assets';
 import {
   getTronNativeAssetId,
+  getTronResourceAmountsFromMetadata,
   getTronResourcesFromMetadata,
   getTronResourcesFromSpecialAssetBalances,
   hasTronSpecialAssetBalances,
@@ -26,6 +27,24 @@ const stakingAssetIds = {
     `${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.STAKED_FOR_BANDWIDTH}` as CaipAssetId,
   inLockPeriod:
     `${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.IN_LOCK_PERIOD}` as CaipAssetId,
+};
+
+const fullMetadata = {
+  staking: {
+    bandwidth: '6000000',
+    energy: '5000000',
+    inLockPeriod: '0',
+    readyForWithdrawal: '0',
+    rewards: '0',
+  },
+  bandwidth: {
+    limit: '34851',
+    available: '34851',
+  },
+  energy: {
+    limit: '422103',
+    available: '422103',
+  },
 };
 
 describe('parseTronResourceValue', () => {
@@ -59,24 +78,6 @@ describe('parseTronResourceValue', () => {
 });
 
 describe('getTronResourcesFromMetadata', () => {
-  const fullMetadata = {
-    staking: {
-      bandwidth: '6000000',
-      energy: '5000000',
-      inLockPeriod: '0',
-      readyForWithdrawal: '0',
-      rewards: '0',
-    },
-    bandwidth: {
-      limit: '34851',
-      available: '34851',
-    },
-    energy: {
-      limit: '422103',
-      available: '422103',
-    },
-  };
-
   it('extracts energy and bandwidth values from full metadata, ignoring other sections', () => {
     expect(getTronResourcesFromMetadata(fullMetadata)).toStrictEqual({
       energy: { current: 422103, max: 422103 },
@@ -120,6 +121,44 @@ describe('getTronResourcesFromMetadata', () => {
     expect(getTronResourcesFromMetadata(undefined)).toBeNull();
     expect(getTronResourcesFromMetadata({})).toBeNull();
     expect(getTronResourcesFromMetadata({ other: 'value' })).toBeNull();
+    expect(getTronResourcesFromMetadata('invalid')).toBeNull();
+    expect(getTronResourcesFromMetadata(null)).toBeNull();
+  });
+});
+
+describe('getTronResourceAmountsFromMetadata', () => {
+  it('emits current energy and bandwidth amounts as special-asset ids', () => {
+    expect(
+      getTronResourceAmountsFromMetadata(fullMetadata, chainId),
+    ).toStrictEqual({
+      [resourceAssetIds.energy]: '422103',
+      [resourceAssetIds.bandwidth]: '34851',
+    });
+  });
+
+  it('omits keys when the current value is unavailable', () => {
+    expect(
+      getTronResourceAmountsFromMetadata(
+        { bandwidth: { available: '300', limit: '600' } },
+        chainId,
+      ),
+    ).toStrictEqual({
+      [resourceAssetIds.bandwidth]: '300',
+    });
+  });
+
+  it('emits zero amounts and returns empty when metadata is unused', () => {
+    expect(
+      getTronResourceAmountsFromMetadata(
+        { energy: { available: '0', limit: '0' } },
+        chainId,
+      ),
+    ).toStrictEqual({
+      [resourceAssetIds.energy]: '0',
+    });
+    expect(
+      getTronResourceAmountsFromMetadata(undefined, chainId),
+    ).toStrictEqual({});
   });
 });
 
