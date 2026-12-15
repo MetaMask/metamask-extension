@@ -221,16 +221,14 @@ jest.mock('../../../../hooks/perps/usePerpsOrderFees', () => ({
     mockUsePerpsOrderFees(options),
 }));
 
+const mockBuildTrackingData = jest.fn(
+  (input: Record<string, unknown>) => input,
+);
+
 jest.mock('../../../../hooks/perps/usePerpsAttribution', () => ({
   usePerpsAttribution: () => ({
-    buildTrackingData: ({
-      feeSource,
-      vipDiscount,
-      ...input
-    }: Record<string, unknown>) =>
-      feeSource === 'subscription' || feeSource === 'grant'
-        ? input
-        : { ...input, ...(vipDiscount === undefined ? {} : { vipDiscount }) },
+    buildTrackingData: (input: Record<string, unknown>) =>
+      mockBuildTrackingData(input),
   }),
 }));
 
@@ -608,7 +606,7 @@ describe('ClosePositionModal', () => {
       });
     });
 
-    it('omits vipDiscount when the discount source is a subscription', async () => {
+    it('passes the subscription fee source to tracking data', async () => {
       mockUsePerpsOrderFees.mockReturnValue({
         feeRate: 0.00045 + 0.0005,
         undiscountedFeeRate: 0.00145,
@@ -630,23 +628,14 @@ describe('ClosePositionModal', () => {
       fireEvent.click(screen.getByTestId('perps-close-position-modal-submit'));
 
       await waitFor(() => {
-        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-          'perpsClosePosition',
-          [
-            expect.objectContaining({
-              trackingData: expect.objectContaining({
-                totalFee: expect.any(Number),
-                marketPrice: 2900,
-              }),
-            }),
-          ],
+        expect(mockBuildTrackingData).toHaveBeenCalledWith(
+          expect.objectContaining({
+            marketPrice: 2900,
+            vipDiscount: 50,
+            feeSource: 'subscription',
+          }),
         );
       });
-      const trackingData = mockSubmitRequestToBackground.mock.calls
-        .find(([method]) => method === 'perpsClosePosition')?.[1][0]
-        .trackingData as Record<string, unknown>;
-      expect(trackingData).not.toHaveProperty('vipDiscount');
-      expect(trackingData).not.toHaveProperty('feeSource');
     });
   });
 
