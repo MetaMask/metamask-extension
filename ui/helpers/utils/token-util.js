@@ -296,8 +296,10 @@ export async function getAssetDetails(
      * @type {import('@metamask/assets-controllers').Nft | undefined}
      */
     const existingNft = existingNfts.find(
-      ({ address, tokenId: _tokenId }) =>
-        isEqualCaseInsensitive(tokenAddress, address) && _tokenId === tokenId,
+      ({ address, tokenId: _tokenId, standard }) =>
+        isEqualCaseInsensitive(tokenAddress, address) &&
+        _tokenId === tokenId &&
+        standard !== ERC20,
     );
 
     if (existingNft && (existingNft.name || existingNft.symbol)) {
