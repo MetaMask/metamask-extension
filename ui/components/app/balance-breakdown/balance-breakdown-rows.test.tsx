@@ -11,6 +11,7 @@ import type {
   BalanceSliceKey,
   BalanceSliceStatus,
 } from '../../../../shared/lib/balance-breakdown/types';
+import { PERPS_EVENT_VALUE } from '../../../../shared/constants/perps-events';
 import {
   MONEY_HOME_ROUTE,
   PERPS_HOME_PAGE_ROUTE,
@@ -378,7 +379,9 @@ describe('BalanceBreakdownRows', () => {
     rowButton.focus();
     await user.keyboard('{Enter}');
 
-    expect(mockNavigate).toHaveBeenCalledWith(PERPS_HOME_PAGE_ROUTE);
+    expect(mockNavigate).toHaveBeenCalledWith(PERPS_HOME_PAGE_ROUTE, {
+      state: { source: PERPS_EVENT_VALUE.SOURCE.HOMEPAGE_BALANCE_BREAKDOWN },
+    });
   });
 
   it('starts a deposit from the Money row Add button without opening Money Home', () => {
