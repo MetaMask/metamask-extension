@@ -3852,7 +3852,7 @@ export default class MetamaskController extends EventEmitter {
       ],
     });
 
-    prePermissionsEngine.push(
+    postPermissionsEngine.push(
       createRPCMethodTrackingMiddleware({
         getAccountType: this.getAccountType.bind(this),
         getDeviceModel: this.getDeviceModel.bind(this),
