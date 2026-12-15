@@ -56,6 +56,9 @@ export type { MoneyAccountAvailability };
 
 const UNAVAILABLE: MoneyAccountAvailability = { isAvailable: false };
 
+// TODO: Remove before merging - test override for geo-ineligible flow
+const TEST_GEO_INELIGIBLE = false;
+
 /**
  * Resolves whether the Money Account surface should be shown at all.
  *
@@ -121,15 +124,23 @@ export class MoneyAccountAvailabilityService {
         'RemoteFeatureFlagController:getState',
       );
 
-      const address = await this.#getAddress();
+      // Check geo-eligibility first to avoid touching the seed on geo errors.
+      const isGeoEligible = await this.#isGeoEligible(remoteFeatureFlags);
 
-      // If not geo-eligible (blocked region, unknown location, etc.),
-      // return unavailable but include the address so the UI can
-      // show the user's existing balance.
-      if (!(await this.#isGeoEligible(remoteFeatureFlags))) {
+      // TODO: Remove before merging - test override for geo-ineligible flow
+      if (TEST_GEO_INELIGIBLE) {
+        const address = await this.#getAddress();
         return { isAvailable: false, address };
       }
 
+      // If not geo-eligible (blocked region, unknown location, etc.),
+      // derive the address so the UI can show the user's existing balance.
+      if (!isGeoEligible) {
+        const address = await this.#getAddress();
+        return { isAvailable: false, address };
+      }
+
+      const address = await this.#getAddress();
       await this.#configureChain(remoteFeatureFlags);
 
       return { isAvailable: true, address };
