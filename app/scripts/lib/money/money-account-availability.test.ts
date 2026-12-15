@@ -157,25 +157,27 @@ describe('MoneyAccountAvailabilityService', () => {
     expect(addNetwork).not.toHaveBeenCalled();
   });
 
-  it('answers unavailable when the user is in a blocked region, without touching the seed', async () => {
+  it('answers unavailable with address when the user is in a blocked region', async () => {
     const { service } = createService({ location: 'GB' });
 
     expect(await service.getAvailability()).toStrictEqual({
       isAvailable: false,
+      address: MONEY_ADDRESS,
     });
-    expect(deriveMoneyAccountAddressMock).not.toHaveBeenCalled();
+    expect(deriveMoneyAccountAddressMock).toHaveBeenCalled();
   });
 
-  it('answers unavailable when geolocation is unknown', async () => {
+  it('answers unavailable with address when geolocation is unknown', async () => {
     const { service } = createService({ location: 'UNKNOWN' });
 
     expect(await service.getAvailability()).toStrictEqual({
       isAvailable: false,
+      address: MONEY_ADDRESS,
     });
-    expect(deriveMoneyAccountAddressMock).not.toHaveBeenCalled();
+    expect(deriveMoneyAccountAddressMock).toHaveBeenCalled();
   });
 
-  it('answers unavailable when geolocation throws', async () => {
+  it('answers unavailable without address when geolocation throws', async () => {
     const { service } = createService({
       getGeolocation: () => {
         throw new Error('geolocation failed');
@@ -185,7 +187,6 @@ describe('MoneyAccountAvailabilityService', () => {
     expect(await service.getAvailability()).toStrictEqual({
       isAvailable: false,
     });
-    expect(deriveMoneyAccountAddressMock).not.toHaveBeenCalled();
   });
 
   it('answers available when blockedRegions is empty, even in an otherwise blocked country', async () => {

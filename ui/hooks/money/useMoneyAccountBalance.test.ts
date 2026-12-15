@@ -226,6 +226,7 @@ describe('useMoneyAccountBalance', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: false,
     });
     stubQueries();
   });
@@ -755,6 +756,7 @@ describe('useMoneyAccountBalance', () => {
         isMoneyAccountFeatureEnabled: false,
         hasMoneyAccount: false,
         primaryMoneyAccount: undefined,
+        isGeoIneligible: false,
       });
 
       renderBalanceHook();
@@ -796,6 +798,7 @@ describe('useMoneyAccountBalance', () => {
         isMoneyAccountFeatureEnabled: true,
         hasMoneyAccount: false,
         primaryMoneyAccount: undefined,
+        isGeoIneligible: false,
       });
 
       const { result } = renderBalanceHook();

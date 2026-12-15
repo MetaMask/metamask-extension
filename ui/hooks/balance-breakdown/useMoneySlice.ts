@@ -48,7 +48,7 @@ export function getMoneySliceStatus({
  * @returns The Money slice.
  */
 export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
-  const { isMoneyAccountFeatureEnabled, hasMoneyAccount } =
+  const { isMoneyAccountFeatureEnabled, hasMoneyAccount, isGeoIneligible } =
     useMoneyAccountInfo();
   const {
     tokenTotal,
@@ -58,8 +58,10 @@ export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
     isApyLoading,
   } = useMoneyAccountBalance({ enabled: isMoneyAccountFeatureEnabled });
 
+  // For ineligible users with an address, we still compute the balance status
+  // so we can show their balance.
   const moneyStatus = getMoneySliceStatus({
-    hasMoneyAccount,
+    hasMoneyAccount: hasMoneyAccount || isGeoIneligible,
     isBalanceLoading,
     isBalanceFetchError,
     hasTokenTotal: tokenTotal !== undefined,
@@ -81,15 +83,28 @@ export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
       ? apyPercent
       : undefined;
 
+  // For ineligible users, only show if they have a non-zero balance.
+  // For eligible users, always show.
+  const hasNonZeroBalance = valueFiat > 0;
+  const isVisible = isGeoIneligible ? hasNonZeroBalance : hasMoneyAccount;
+
   return useMemo(
     () => ({
       key: 'money' as const,
-      isVisible: hasMoneyAccount,
+      isVisible,
       valueFiat,
       status,
       apyPercent: visibleApyPercent,
       apyLoading,
+      isGeoIneligible,
     }),
-    [apyLoading, hasMoneyAccount, status, valueFiat, visibleApyPercent],
+    [
+      apyLoading,
+      isGeoIneligible,
+      isVisible,
+      status,
+      valueFiat,
+      visibleApyPercent,
+    ],
   );
 }

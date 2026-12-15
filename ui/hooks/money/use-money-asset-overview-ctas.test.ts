@@ -159,6 +159,7 @@ describe('use-money-asset-overview-ctas', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: '0x1234' },
+      isGeoIneligible: false,
     });
     mockApy(0.06, 6);
   });
@@ -215,6 +216,7 @@ describe('use-money-asset-overview-ctas', () => {
           isMoneyAccountFeatureEnabled: true,
           hasMoneyAccount: false,
           primaryMoneyAccount: undefined,
+          isGeoIneligible: false,
         });
 
         expect(isShown(renderCta())).toBe(false);
@@ -472,6 +474,7 @@ describe('use-money-asset-overview-ctas', () => {
         isMoneyAccountFeatureEnabled: true,
         hasMoneyAccount: false,
         primaryMoneyAccount: undefined,
+        isGeoIneligible: false,
       });
       const [, chainId, address] = A_TOKENS[0];
 

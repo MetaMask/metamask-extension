@@ -112,7 +112,8 @@ export class MoneyAccountAvailabilityService {
   /**
    * Resolve whether the Money Account is available.
    *
-   * @returns The availability, with the money address when available.
+   * @returns The availability, with the money address. The address is always
+   * returned when derivable, so the UI can show an unavailable user's balance.
    */
   async getAvailability(): Promise<MoneyAccountAvailability> {
     try {
@@ -120,19 +121,23 @@ export class MoneyAccountAvailabilityService {
         'RemoteFeatureFlagController:getState',
       );
 
+      const address = await this.#getAddress();
+
+      // If not geo-eligible (blocked region, unknown location, etc.),
+      // return unavailable but include the address so the UI can
+      // show the user's existing balance.
       if (!(await this.#isGeoEligible(remoteFeatureFlags))) {
-        return UNAVAILABLE;
+        return { isAvailable: false, address };
       }
 
-      const address = await this.#getAddress();
       await this.#configureChain(remoteFeatureFlags);
 
       return { isAvailable: true, address };
     } catch (error) {
-      // A locked wallet, unknown region, or a transient failure reading
-      // feature flags, geolocation, deriving the address, or configuring the
-      // chain lands here. None of these are evidence that the user has no
-      // money account, so the surface is hidden without caching the answer.
+      // A locked wallet or a transient failure reading feature flags,
+      // geolocation, deriving the address, or configuring the chain lands
+      // here. None of these are evidence that the user has no money account,
+      // so the surface is hidden without caching the answer.
       log('Failed to resolve money account availability', error);
       return UNAVAILABLE;
     }

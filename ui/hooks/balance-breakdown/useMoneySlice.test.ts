@@ -16,6 +16,7 @@ describe('useMoneySlice', () => {
   const arrange = ({
     isMoneyAccountFeatureEnabled = true,
     hasMoneyAccount = true,
+    isGeoIneligible = false,
     tokenTotal = new BigNumber(250) as BigNumber | undefined,
     isBalanceLoading = false,
     isBalanceFetchError = false,
@@ -26,6 +27,7 @@ describe('useMoneySlice', () => {
       isMoneyAccountFeatureEnabled,
       hasMoneyAccount,
       primaryMoneyAccount: hasMoneyAccount ? { address: '0x1' } : undefined,
+      isGeoIneligible,
     });
     mockUseMoneyAccountBalance.mockReturnValue({
       tokenTotal,
@@ -52,6 +54,7 @@ describe('useMoneySlice', () => {
       status: 'ready',
       apyPercent: 4.5,
       apyLoading: false,
+      isGeoIneligible: false,
     });
   });
 
@@ -108,6 +111,35 @@ describe('useMoneySlice', () => {
 
     expect(result.current.apyLoading).toBe(true);
     expect(result.current.apyPercent).toBeUndefined();
+  });
+
+  it('shows the row for geo-blocked users with a non-zero balance', () => {
+    // hasMoneyAccount is false for geo-blocked users, but balance is still fetched
+    arrange({
+      hasMoneyAccount: false,
+      isGeoIneligible: true,
+      tokenTotal: new BigNumber(100),
+    });
+
+    const { result } = renderHook(() => useMoneySlice(identity));
+
+    expect(result.current.isVisible).toBe(true);
+    expect(result.current.isGeoIneligible).toBe(true);
+    expect(result.current.valueFiat).toBe(100);
+    expect(result.current.status).toBe('ready');
+  });
+
+  it('hides the row for geo-blocked users with zero balance', () => {
+    arrange({
+      hasMoneyAccount: false,
+      isGeoIneligible: true,
+      tokenTotal: new BigNumber(0),
+    });
+
+    const { result } = renderHook(() => useMoneySlice(identity));
+
+    expect(result.current.isVisible).toBe(false);
+    expect(result.current.isGeoIneligible).toBe(true);
   });
 });
 

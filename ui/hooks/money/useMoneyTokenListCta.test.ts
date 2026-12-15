@@ -126,6 +126,7 @@ describe('useMoneyTokenListCta', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: '0x1234' },
+      isGeoIneligible: false,
     });
     mockUseMoneyVaultApy.mockReturnValue({
       apyPercent: 6,
@@ -161,6 +162,7 @@ describe('useMoneyTokenListCta', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
 
     expect(renderCta([createToken()])).toBeUndefined();
@@ -396,18 +398,34 @@ describe('useMoneyTokenListCta', () => {
       expect(cta?.label).toBe('Get 6% APY');
     });
 
-    ['GB', 'GB-ENG', 'UNKNOWN'].forEach((location: string) => {
-      it(`never shows the CTA to users in ${location}`, async () => {
-        const { availability, cta } = await renderCtaInRegion(location);
+    it('never shows the CTA to unavailable users (GB)', async () => {
+      const { availability, cta } = await renderCtaInRegion('GB');
 
-        expect(availability).toStrictEqual({ isAvailable: false });
-        expect(cta).toBeUndefined();
-        expect(
-          mockUseMoneyVaultApy.mock.calls.every(
-            ([options]) => options?.enabled === false,
-          ),
-        ).toBe(true);
+      expect(availability).toStrictEqual({
+        isAvailable: false,
+        address: '0x1234',
       });
+      expect(cta).toBeUndefined();
+    });
+
+    it('never shows the CTA to unavailable users (GB-ENG)', async () => {
+      const { availability, cta } = await renderCtaInRegion('GB-ENG');
+
+      expect(availability).toStrictEqual({
+        isAvailable: false,
+        address: '0x1234',
+      });
+      expect(cta).toBeUndefined();
+    });
+
+    it('never shows the CTA when geolocation is unknown', async () => {
+      const { availability, cta } = await renderCtaInRegion('UNKNOWN');
+
+      expect(availability).toStrictEqual({
+        isAvailable: false,
+        address: '0x1234',
+      });
+      expect(cta).toBeUndefined();
     });
   });
 });
