@@ -1462,7 +1462,7 @@
   },
   "ui/components/app/wallet-overview/coin-overview.tsx": {
     "tailwindcss/no-custom-classname": {
-      "count": 5
+      "count": 3
     }
   },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
@@ -4600,29 +4600,9 @@
       "count": 10
     }
   },
-  "ui/pages/swaps/countdown-timer/countdown-timer.js": {
-    "tailwindcss/no-custom-classname": {
-      "count": 5
-    }
-  },
-  "ui/pages/swaps/create-new-swap/create-new-swap.js": {
-    "tailwindcss/no-custom-classname": {
-      "count": 1
-    }
-  },
   "ui/pages/swaps/fee-card/fee-card.js": {
     "tailwindcss/no-custom-classname": {
       "count": 12
-    }
-  },
-  "ui/pages/swaps/loading-swaps-quotes/background-animation.js": {
-    "tailwindcss/no-custom-classname": {
-      "count": 2
-    }
-  },
-  "ui/pages/swaps/loading-swaps-quotes/loading-swaps-quotes.js": {
-    "tailwindcss/no-custom-classname": {
-      "count": 6
     }
   },
   "ui/pages/swaps/mascot-background-animation/mascot-background-animation.js": {
@@ -4630,19 +4610,9 @@
       "count": 4
     }
   },
-  "ui/pages/swaps/smart-transaction-status/smart-transaction-status.js": {
-    "tailwindcss/no-custom-classname": {
-      "count": 12
-    }
-  },
   "ui/pages/swaps/swaps-footer/swaps-footer.js": {
     "tailwindcss/no-custom-classname": {
       "count": 7
-    }
-  },
-  "ui/pages/swaps/transaction-settings/transaction-settings.js": {
-    "tailwindcss/no-custom-classname": {
-      "count": 8
     }
   },
   "ui/pages/swaps/view-on-block-explorer/view-on-block-explorer.js": {
