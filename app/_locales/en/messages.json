@@ -12352,6 +12352,12 @@
   "tokenContractAddressCopied": {
     "message": "Token address copied"
   },
+  "tokenContractAddressCopiedToastDescription": {
+    "message": "This is a token contract address, not your wallet address. Don't send funds to it."
+  },
+  "tokenContractAddressCopiedToastTitle": {
+    "message": "Token contract address copied"
+  },
   "tokenContractWarning": {
     "message": "Token contract warning"
   },

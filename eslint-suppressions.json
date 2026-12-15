@@ -2773,11 +2773,6 @@
       "count": 2
     }
   },
-  "ui/pages/asset/components/asset-page-header.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    }
-  },
   "ui/pages/asset/components/asset-page.tsx": {
     "react-hooks/immutability": {
       "count": 1

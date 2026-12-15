@@ -15,8 +15,11 @@ import {
   TextVariant,
   HeaderSubpage,
 } from '@metamask/design-system-react';
+import { useSelector } from 'react-redux';
+import { toast, ToastContent } from '../../../components/ui/toast/toast';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
 import { useI18nContext } from '../../../hooks/useI18nContext';
+import { getIsTokenContractAddressCopyGuardEnabled } from '../../../selectors/copy-address-guard';
 
 const COMPACT_ADDRESS_EDGE_LENGTH = 4;
 
@@ -87,6 +90,25 @@ const AssetPageHeaderSubtitle = ({
   const t = useI18nContext();
   // useCopyToClipboard analysis: Copies a public token contract address
   const [copied, handleCopy] = useCopyToClipboard();
+  const isCopyGuardEnabled = useSelector(
+    getIsTokenContractAddressCopyGuardEnabled,
+  );
+
+  const copyAddress = async () => {
+    if (!address) {
+      return;
+    }
+    const copiedToClipboard = await handleCopy(address);
+    if (copiedToClipboard && isCopyGuardEnabled) {
+      toast.success(
+        <ToastContent
+          title={t('tokenContractAddressCopiedToastTitle')}
+          description={t('tokenContractAddressCopiedToastDescription')}
+          dataTestId="copy-address-guard-toast"
+        />,
+      );
+    }
+  };
 
   return (
     <div
@@ -108,7 +130,7 @@ const AssetPageHeaderSubtitle = ({
       {address ? (
         <button
           type="button"
-          onClick={() => handleCopy(address)}
+          onClick={copyAddress}
           aria-label={
             copied ? t('tokenContractAddressCopied') : t('copyToClipboard')
           }
@@ -117,7 +139,7 @@ const AssetPageHeaderSubtitle = ({
             // in every state, so hover and copy don't move the row.
             'inline-flex h-6 items-center gap-1 rounded-lg border-0 px-2 py-1',
             copied
-              ? 'max-w-full min-w-0 bg-success-muted'
+              ? 'min-w-0 max-w-full bg-success-muted'
               : 'shrink-0 bg-transparent hover:bg-hover active:bg-pressed',
           )}
           data-testid="asset-page-header-address"
