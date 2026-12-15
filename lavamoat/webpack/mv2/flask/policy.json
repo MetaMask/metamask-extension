@@ -1704,7 +1704,7 @@
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@noble/ciphers": true,
+        "@metamask/eth-sig-util>@noble/ciphers": true,
         "ethereum-cryptography>@noble/curves": true,
         "buffer": true,
         "ethereum-cryptography": true
@@ -2545,9 +2545,9 @@
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/utils": true,
-        "@noble/ciphers": true,
-        "@noble/curves": true,
-        "@noble/hashes": true,
+        "@metamask/passkey-controller>@noble/ciphers": true,
+        "@metamask/passkey-controller>@noble/curves": true,
+        "@metamask/passkey-controller>@noble/hashes": true,
         "async-mutex": true
       }
     },
@@ -2652,7 +2652,7 @@
         "@metamask/base-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/transaction-controller": true,
-        "@noble/hashes": true,
+        "@metamask/phishing-controller>@noble/hashes": true,
         "ethereum-cryptography": true,
         "stylelint>fastest-levenshtein": true,
         "punycode": true
@@ -2751,8 +2751,8 @@
         "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@noble/curves": true,
-        "@noble/hashes": true,
+        "@metamask/profile-sync-controller>@noble/curves": true,
+        "@metamask/profile-sync-controller>@noble/hashes": true,
         "@metamask/profile-sync-controller>@signinwithethereum/siwe": true,
         "buffer": true,
         "loglevel": true
@@ -2851,7 +2851,7 @@
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/remote-feature-flag-controller>uuid": true
       }
     },
     "@metamask/rpc-errors": {
@@ -3324,7 +3324,7 @@
         "@metamask/utils>@metamask/error-utils": true,
         "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
-        "@noble/hashes": true,
+        "@metamask/utils>@noble/hashes": true,
         "nock>debug": true,
         "lodash": true,
         "semver": true
@@ -3589,6 +3589,21 @@
         "crypto": true
       }
     },
+    "@metamask/eth-sig-util>@noble/ciphers": {
+      "globals": {
+        "Float64Array": true,
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/passkey-controller>@noble/ciphers": {
+      "globals": {
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@noble/curves": {
       "packages": {
         "@noble/hashes": true
@@ -3607,6 +3622,16 @@
     "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
         "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
+    "@metamask/passkey-controller>@noble/curves": {
+      "packages": {
+        "@metamask/passkey-controller>@noble/hashes": true
+      }
+    },
+    "@metamask/profile-sync-controller>@noble/curves": {
+      "packages": {
+        "@metamask/profile-sync-controller>@noble/hashes": true
       }
     },
     "ethereum-cryptography>@noble/curves": {
@@ -3704,7 +3729,31 @@
         "crypto": true
       }
     },
+    "@metamask/passkey-controller>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/phishing-controller>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/profile-sync-controller>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@metamask/scure-bip39>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/utils>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
