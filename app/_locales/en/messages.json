@@ -10077,10 +10077,6 @@
     "message": "Rewards points",
     "description": "Alt text for the rewards points icon"
   },
-  "rewardsProMemberBadgeLabel": {
-    "message": "Member",
-    "description": "Badge label shown for MetaMask Plus / Pro subscribers."
-  },
   "rewardsQRCodeDescription": {
     "message": "To access MetaMask Rewards, scan the QR code with your mobile device."
   },
