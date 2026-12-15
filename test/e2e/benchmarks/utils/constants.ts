@@ -8,6 +8,12 @@ export const STARTUP_PRESETS = {
   POWER_USER_HOME: 'startupPowerUserHome',
 } as const;
 
+export const USEFUL_SCREEN_READY_PRESETS = {
+  HOME: 'startupUsefulScreenReadyHome',
+  UNLOCK: 'startupUsefulScreenReadyUnlock',
+  CONFIRMATION: 'startupUsefulScreenReadyConfirmation',
+} as const;
+
 export const INTERACTION_PRESETS = {
   USER_ACTIONS: 'interactionUserActions',
 } as const;
@@ -58,6 +64,9 @@ export const WARMUP_RUNS = 1;
 
 export const ALL_METRICS = {
   uiStartup: 'UI Startup',
+  usefulScreenReadyHome: 'usefulScreenReadyHome',
+  usefulScreenReadyUnlock: 'usefulScreenReadyUnlock',
+  usefulScreenReadyConfirmation: 'usefulScreenReadyConfirmation',
   load: 'navigation[0].load',
   domContentLoaded: 'navigation[0].domContentLoaded',
   domInteractive: 'navigation[0].domInteractive',

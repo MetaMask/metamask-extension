@@ -28,6 +28,7 @@ import { runBenchmarkWithIterations, convertSummaryToResults } from './utils';
 import {
   STARTUP_PRESETS,
   INTERACTION_PRESETS,
+  USEFUL_SCREEN_READY_PRESETS,
   USER_JOURNEY_PRESETS,
   DAPP_PAGE_LOAD_PRESETS,
   DAPP_PAGE_LOAD_BENCHMARK_SPEC_PATH,
@@ -150,6 +151,15 @@ const PRESETS: Record<string, string[]> = {
   ],
   [STARTUP_PRESETS.POWER_USER_HOME]: [
     `${BENCHMARK_DIR}/startup/power-user-home.ts`,
+  ],
+  [USEFUL_SCREEN_READY_PRESETS.HOME]: [
+    `${BENCHMARK_DIR}/startup/useful-screen-ready-home.ts`,
+  ],
+  [USEFUL_SCREEN_READY_PRESETS.UNLOCK]: [
+    `${BENCHMARK_DIR}/startup/useful-screen-ready-unlock.ts`,
+  ],
+  [USEFUL_SCREEN_READY_PRESETS.CONFIRMATION]: [
+    `${BENCHMARK_DIR}/startup/useful-screen-ready-confirmation.ts`,
   ],
   // Interaction benchmarks
   [INTERACTION_PRESETS.USER_ACTIONS]: [
