@@ -144,6 +144,20 @@
               "description": "Patched node-gyp 12.4.0 so its header download extracts with the tar@8 web-stream API. TAR8-WORKAROUND, see the `tar` resolution."
             }
           }
+        },
+        "previewBuilds": {
+          "type": "object",
+          "description": "Aliases @metamask dependencies to preview builds published from an unmerged pull request in MetaMask/core. Remove an entry once the matching Core release is pinned instead.",
+          "properties": {
+            "@metamask/account-tree-controller": {
+              "type": "object",
+              "description": "Pins the Core account group alignment status preview. Keep it in sync with the multichain-account-service preview."
+            },
+            "@metamask/multichain-account-service": {
+              "type": "object",
+              "description": "Pins the matching Core account group alignment status preview, which exposes the multichain account group status and the getMultichainAccountWallets action."
+            }
+          }
         }
       }
     }

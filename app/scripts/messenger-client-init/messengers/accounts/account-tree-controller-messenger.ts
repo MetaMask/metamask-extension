@@ -34,6 +34,7 @@ export function getAccountTreeControllerMessenger(
       'AccountsController:selectedAccountChange',
       'UserStorageController:stateChange',
       'MultichainAccountService:walletStatusChange',
+      'MultichainAccountService:groupStatusChange',
     ],
     actions: [
       'AccountsController:listMultichainAccounts',
@@ -51,6 +52,7 @@ export function getAccountTreeControllerMessenger(
       'MultichainAccountService:createMultichainAccountGroups',
       'MultichainAccountService:createMultichainAccountWallet',
       'MultichainAccountService:removeMultichainAccountWallet',
+      'MultichainAccountService:getMultichainAccountWallets',
       'KeyringController:verifyPassword',
       'KeyringController:removeAccount',
       'KeyringController:withController',

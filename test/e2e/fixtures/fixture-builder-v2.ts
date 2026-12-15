@@ -503,6 +503,7 @@ class FixtureBuilderV2 {
               [account1GroupId]: {
                 id: account1GroupId,
                 type: 'multichain-account',
+                status: 'uninitialized',
                 accounts: [account1Id],
                 metadata: {
                   name: 'Account 1',
@@ -515,6 +516,7 @@ class FixtureBuilderV2 {
               [account2GroupId]: {
                 id: account2GroupId,
                 type: 'multichain-account',
+                status: 'uninitialized',
                 accounts: [account2Id],
                 metadata: {
                   name: 'Account 2',

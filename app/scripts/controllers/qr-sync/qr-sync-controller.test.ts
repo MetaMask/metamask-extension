@@ -65,6 +65,7 @@ function createEntropyWalletFixture(
   const group = {
     type: AccountGroupType.MultichainAccount,
     id: groupId,
+    status: 'uninitialized',
     accounts: [TEST_ACCOUNT_ID],
     metadata: {
       name: `Account ${groupIndex + 1}`,
