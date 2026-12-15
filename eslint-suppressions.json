@@ -3339,6 +3339,16 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/transaction-detail-item/transaction-detail-item.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/confirmations/components/transaction-detail/transaction-detail.component.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
   "ui/pages/confirmations/components/transactions/quote-swap-simulation-details/quote-swap-simulation-details.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -4555,6 +4565,56 @@
   "ui/pages/snaps/snaps-list/snap-list.js": {
     "tailwindcss/no-custom-classname": {
       "count": 10
+    }
+  },
+  "ui/pages/swaps/countdown-timer/countdown-timer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/pages/swaps/create-new-swap/create-new-swap.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/swaps/fee-card/fee-card.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 12
+    }
+  },
+  "ui/pages/swaps/loading-swaps-quotes/background-animation.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/swaps/loading-swaps-quotes/loading-swaps-quotes.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 6
+    }
+  },
+  "ui/pages/swaps/mascot-background-animation/mascot-background-animation.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 4
+    }
+  },
+  "ui/pages/swaps/smart-transaction-status/smart-transaction-status.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 12
+    }
+  },
+  "ui/pages/swaps/swaps-footer/swaps-footer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 7
+    }
+  },
+  "ui/pages/swaps/transaction-settings/transaction-settings.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 8
+    }
+  },
+  "ui/pages/swaps/view-on-block-explorer/view-on-block-explorer.js": {
+    "tailwindcss/no-custom-classname": {
+      "count": 1
     }
   },
   "ui/pages/token-management/token-management.tsx": {
