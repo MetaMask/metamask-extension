@@ -4,6 +4,7 @@ import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { act } from 'react-dom/test-utils';
 import fetchWithCache from '../../../../shared/lib/fetch-with-cache';
+import { AppReviewCompetingPrompt } from '../../../../shared/constants/app-review';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
@@ -35,10 +36,12 @@ jest.mock('../../../../shared/lib/fetch-with-cache', () => ({
   default: jest.fn(),
 }));
 
+const mockReleaseCompetingPromptSlot = jest.fn().mockResolvedValue(undefined);
+
 jest.mock('../../../hooks/useAppReview', () => ({
   useAppReview: () => ({
     claimCompetingPromptSlot: jest.fn().mockResolvedValue(true),
-    releaseCompetingPromptSlot: jest.fn().mockResolvedValue(undefined),
+    releaseCompetingPromptSlot: mockReleaseCompetingPromptSlot,
     recordCompetingPromptShown: jest.fn().mockResolvedValue(undefined),
     recordBlocker: jest.fn().mockResolvedValue(undefined),
   }),
@@ -122,6 +125,7 @@ describe('SurveyToast', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockTrackEvent.mockClear();
+    mockReleaseCompetingPromptSlot.mockResolvedValue(undefined);
     jest.restoreAllMocks();
 
     // @ts-expect-error mocking platform
@@ -394,7 +398,7 @@ describe('SurveyToast', () => {
     });
   });
 
-  it('dismisses the shown toast on unmount', async () => {
+  it('dismisses the shown toast and releases the competing prompt slot on unmount', async () => {
     mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
 
     const { unmount } = renderComponent();
@@ -408,9 +412,12 @@ describe('SurveyToast', () => {
     expect(jest.mocked(toast.dismiss)).toHaveBeenCalledWith(
       `survey-toast-${surveyData.valid.id}`,
     );
+    expect(mockReleaseCompetingPromptSlot).toHaveBeenCalledWith(
+      AppReviewCompetingPrompt.SurveyToast,
+    );
   });
 
-  it('does not dismiss anything on unmount when no toast was shown', async () => {
+  it('does not dismiss or release on unmount when no toast was shown', async () => {
     mockFetchWithCache.mockResolvedValue({ surveys: surveyData.stale });
 
     const { unmount } = renderComponent();
@@ -423,5 +430,6 @@ describe('SurveyToast', () => {
 
     expect(jest.mocked(toast.success)).not.toHaveBeenCalled();
     expect(jest.mocked(toast.dismiss)).not.toHaveBeenCalled();
+    expect(mockReleaseCompetingPromptSlot).not.toHaveBeenCalled();
   });
 });

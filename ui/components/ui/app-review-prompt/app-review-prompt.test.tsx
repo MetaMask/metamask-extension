@@ -346,5 +346,34 @@ describe('AppReviewPrompt', () => {
 
     unmount();
     expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
+    expect(mockReleasePromptSlot).toHaveBeenCalledTimes(1);
+  });
+
+  it('dismisses the shown toast and releases the prompt slot on unmount', async () => {
+    const prompt = {
+      trigger: AppReviewTrigger.SendConfirmed,
+      store: AppReviewStore.ChromeWebStore,
+      storeDisplayName: 'Chrome Web Store',
+      reviewUrl: 'https://chromewebstore.google.com/reviews',
+    };
+
+    mockClaimPromptSlot.mockResolvedValue(prompt);
+
+    const store = configureStore(createState());
+    const { unmount } = render(
+      <Provider store={store}>
+        <AppReviewPrompt />
+      </Provider>,
+    );
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+
+    unmount();
+
+    expect(toast.dismiss).toHaveBeenCalledWith('app-review-prompt');
+    expect(mockReleasePromptSlot).toHaveBeenCalledTimes(1);
+    expect(mockRecordPromptOutcome).not.toHaveBeenCalled();
   });
 });

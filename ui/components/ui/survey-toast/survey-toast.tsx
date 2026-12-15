@@ -241,9 +241,11 @@ export function SurveyToast() {
     return () => {
       if (shownToastIdRef.current) {
         toast.dismiss(shownToastIdRef.current);
+        shownToastIdRef.current = null;
+        releaseCompetingPromptSlot(AppReviewCompetingPrompt.SurveyToast);
       }
     };
-  }, []);
+  }, [releaseCompetingPromptSlot]);
 
   return null;
 }

@@ -240,9 +240,11 @@ export function AppReviewPrompt() {
     return () => {
       if (shownToastIdRef.current) {
         toast.dismiss(shownToastIdRef.current);
+        shownToastIdRef.current = null;
+        releasePromptSlot();
       }
     };
-  }, []);
+  }, [releasePromptSlot]);
 
   return null;
 }
