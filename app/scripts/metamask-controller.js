@@ -12,8 +12,9 @@ import { ObservableStore } from '@metamask/obs-store';
 import { storeAsStream } from '@metamask/obs-store/dist/asStream';
 import { providerAsMiddleware } from '@metamask/eth-json-rpc-middleware';
 import { debounce, uniq } from 'lodash';
-import createFilterMiddleware from '@metamask/eth-json-rpc-filters';
-import createSubscriptionManager from '@metamask/eth-json-rpc-filters/subscriptionManager';
+import createFilterMiddleware, {
+  createSubscriptionMiddleware,
+} from '@metamask/eth-json-rpc-filters';
 import { rpcErrors } from '@metamask/rpc-errors';
 import log from 'loglevel';
 import { rawChainData } from 'eth-chainlist';
@@ -3854,7 +3855,7 @@ export default class MetamaskController extends EventEmitter {
     // We create the filter and subscription manager middleware now, but they will
     // be inserted into the engine later.
     const filterMiddleware = createFilterMiddleware(proxyClient);
-    const subscriptionManager = createSubscriptionManager(proxyClient);
+    const subscriptionManager = createSubscriptionMiddleware(proxyClient);
     subscriptionManager.events.on('notification', (message) =>
       engine.emit('notification', message),
     );
