@@ -1004,7 +1004,9 @@ export default function Routes() {
       <ToastMaster />
 
       {isUnlocked ? <Toaster /> : null}
-      {isUnlocked ? <DesignSystemToaster className="bottom-20" /> : null}
+      {isUnlocked ? (
+        <DesignSystemToaster className="bottom-20 mx-auto max-w-[360px]" />
+      ) : null}
       {isUnlocked ? <Modals /> : null}
     </div>
   );
