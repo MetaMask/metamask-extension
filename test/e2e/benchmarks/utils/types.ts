@@ -54,6 +54,9 @@ export type Metrics = {
   'Load Scripts': number;
   'Setup Store': number;
   numNetworkReqs: number;
+  usefulScreenReadyHome?: number;
+  usefulScreenReadyUnlock?: number;
+  usefulScreenReadyConfirmation?: number;
   longTaskCount?: number;
   longTaskTotalDuration?: number;
   longTaskMaxDuration?: number;
