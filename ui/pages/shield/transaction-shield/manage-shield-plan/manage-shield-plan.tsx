@@ -221,24 +221,23 @@ const ManageShieldPlan = ({ isPastPlan = false }: { isPastPlan?: boolean }) => {
               isUnexpectedErrorCryptoPayment={isUnexpectedErrorCryptoPayment}
               handlePaymentError={handlePaymentError}
             />
-            {isCryptoPaymentMethod(
-              displayedShieldSubscription.paymentMethod,
-            ) && (
-              <ButtonRow
-                title={t('shieldTxBillingAccount')}
-                description={
-                  <CryptoAccountDisplay
-                    payerAddress={
-                      displayedShieldSubscription.paymentMethod.crypto
-                        .payerAddress
-                    }
-                    chainId={
-                      displayedShieldSubscription.paymentMethod.crypto.chainId
-                    }
-                  />
-                }
-              />
-            )}
+            {isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) &&
+              displayedShieldSubscription.paymentMethod.crypto && (
+                <ButtonRow
+                  title={t('shieldTxBillingAccount')}
+                  description={
+                    <CryptoAccountDisplay
+                      payerAddress={
+                        displayedShieldSubscription.paymentMethod.crypto
+                          .payerAddress
+                      }
+                      chainId={
+                        displayedShieldSubscription.paymentMethod.crypto.chainId
+                      }
+                    />
+                  }
+                />
+              )}
             {!isPastPlan &&
               displayedShieldSubscription?.status !==
                 SUBSCRIPTION_STATUSES.provisional && (
@@ -329,7 +328,8 @@ const ManageShieldPlan = ({ isPastPlan = false }: { isPastPlan?: boolean }) => {
       {currentToken &&
         isAddFundsModalOpen &&
         currentShieldSubscription &&
-        isCryptoPaymentMethod(currentShieldSubscription.paymentMethod) && (
+        isCryptoPaymentMethod(currentShieldSubscription.paymentMethod) &&
+        currentShieldSubscription.paymentMethod.crypto && (
           <AddFundsModal
             onClose={() => {
               setIsAddFundsModalOpen(false);

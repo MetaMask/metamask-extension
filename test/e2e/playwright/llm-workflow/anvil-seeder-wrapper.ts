@@ -1,5 +1,5 @@
 import type { SmartContractName, Hardfork } from '@metamask/client-mcp-core';
-import type { Anvil } from '../../seeder/anvil';
+import type { Anvil, Hardfork as AnvilHardfork } from '../../seeder/anvil';
 import AnvilSeeder from '../../seeder/anvil-seeder';
 import { SMART_CONTRACTS } from '../../seeder/smart-contracts';
 
@@ -31,10 +31,19 @@ export class AnvilSeederWrapper {
   private deployedContracts: Map<SmartContractName, DeployedContract> =
     new Map();
 
-  private defaultHardfork: Hardfork = 'prague';
+  private readonly defaultHardfork: Hardfork | AnvilHardfork;
 
-  constructor(provider: ReturnType<Anvil['getProvider']>) {
+  /**
+   * @param provider - The provider of the Anvil node to deploy to.
+   * @param defaultHardfork - Hardfork used when a deployment doesn't specify
+   * one, normally the node's own (see `Anvil.getHardfork`).
+   */
+  constructor(
+    provider: ReturnType<Anvil['getProvider']>,
+    defaultHardfork: Hardfork | AnvilHardfork,
+  ) {
     this.seeder = new AnvilSeeder(provider);
+    this.defaultHardfork = defaultHardfork;
   }
 
   /**
