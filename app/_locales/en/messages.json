@@ -1734,6 +1734,18 @@
     "message": "MetaMask Flask",
     "description": "The name of the application (Flask)"
   },
+  "appReviewPromptAction": {
+    "message": "Rate on $1",
+    "description": "CTA button label for the in-extension store rating prompt toast. $1 is the store name (e.g. Chrome Web Store)."
+  },
+  "appReviewPromptDescription": {
+    "message": "Your rating helps others discover a wallet they can trust.",
+    "description": "Body copy of the in-extension store rating prompt toast"
+  },
+  "appReviewPromptTitle": {
+    "message": "Thanks for using MetaMask",
+    "description": "Title of the in-extension store rating prompt toast"
+  },
   "apply": {
     "message": "Apply"
   },
@@ -12962,17 +12974,5 @@
   },
   "yourWalletIsReadyFromReminder": {
     "message": "Keep your Secret Recovery Phrase safe!"
-  },
-  "appReviewPromptTitle": {
-    "message": "Thanks for using MetaMask",
-    "description": "Title of the in-extension store rating prompt toast"
-  },
-  "appReviewPromptDescription": {
-    "message": "Your rating helps others discover a wallet they can trust.",
-    "description": "Body copy of the in-extension store rating prompt toast"
-  },
-  "appReviewPromptAction": {
-    "message": "Rate on $1",
-    "description": "CTA button label for the in-extension store rating prompt toast. $1 is the store name (e.g. Chrome Web Store)."
   }
 }
