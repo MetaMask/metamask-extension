@@ -76,7 +76,7 @@ export type FeatureFlagRegistryEntry = {
  * Remote flag values are stored in the exact format returned by the production
  * client-config API, so they can be served directly by mock-e2e.js.
  *
- * Production defaults last synced: 2026-12-08
+ * Production defaults last synced: 2026-12-15
  * Source: https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod
  */
 /* eslint-disable @typescript-eslint/naming-convention -- production API flag names */
@@ -2978,8 +2978,8 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'coreUxHyperliquidConnectionBar',
     productionDefault: {
-      enabled: false,
-      minimumVersion: '13.60.0',
+      enabled: true,
+      minimumVersion: '13.61.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
