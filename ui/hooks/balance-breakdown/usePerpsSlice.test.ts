@@ -3,11 +3,13 @@ import { renderHook } from '@testing-library/react';
 import { useSelector } from 'react-redux';
 import type { AccountState } from '@metamask/perps-controller';
 import { usePerpsLiveAccount } from '../perps/stream/usePerpsLiveAccount';
+import { usePerpsStreamManager } from '../perps/stream/usePerpsStreamManager';
 import { getIsPerpsExperienceAvailable } from '../../selectors/perps/feature-flags';
 import { getUseExternalServices } from '../../selectors';
 import {
   selectPerpsActiveProvider,
   selectPerpsInitializationState,
+  selectPerpsIsTestnet,
   selectPerpsPerpsBalances,
 } from '../../selectors/perps-controller';
 import {
@@ -21,9 +23,11 @@ jest.mock('react-redux', () => ({
   useSelector: jest.fn(),
 }));
 jest.mock('../perps/stream/usePerpsLiveAccount');
+jest.mock('../perps/stream/usePerpsStreamManager');
 
 const mockUseSelector = jest.mocked(useSelector);
 const mockUsePerpsLiveAccount = jest.mocked(usePerpsLiveAccount);
+const mockUsePerpsStreamManager = jest.mocked(usePerpsStreamManager);
 
 const identity = (amount: number) => amount;
 
@@ -31,12 +35,15 @@ describe('usePerpsSlice', () => {
   const arrange = ({
     isPerpsAvailable = true,
     useExternalServices = true,
+    isPerpsTestnet = false,
     initializationState = 'initialized',
     perpsBalances = {
       hyperliquid: { accountValue1dAgo: '800' },
     } as Record<string, { accountValue1dAgo?: string }>,
     account = { totalBalance: '1000' } as Partial<AccountState> | null,
     isInitialLoading = false,
+    streamError = null as Error | null,
+    selectedAddress = '0x1234' as string | null,
   } = {}) => {
     mockUseSelector.mockImplementation((selector) => {
       switch (selector) {
@@ -44,6 +51,8 @@ describe('usePerpsSlice', () => {
           return isPerpsAvailable;
         case getUseExternalServices:
           return useExternalServices;
+        case selectPerpsIsTestnet:
+          return isPerpsTestnet;
         case selectPerpsPerpsBalances:
           return perpsBalances;
         case selectPerpsActiveProvider:
@@ -53,6 +62,12 @@ describe('usePerpsSlice', () => {
         default:
           throw new Error('Unexpected selector');
       }
+    });
+    mockUsePerpsStreamManager.mockReturnValue({
+      streamManager: null,
+      isInitializing: false,
+      error: streamError,
+      selectedAddress,
     });
     mockUsePerpsLiveAccount.mockReturnValue({
       account: account as AccountState | null,
@@ -93,6 +108,40 @@ describe('usePerpsSlice', () => {
     const { result } = renderHook(() => usePerpsSlice(identity));
 
     expect(result.current.status).toBe('ineligible');
+  });
+
+  it('is hidden and ineligible when Perps is on testnet', () => {
+    arrange({ isPerpsTestnet: true });
+
+    const { result } = renderHook(() => usePerpsSlice(identity));
+
+    expect(result.current.isVisible).toBe(false);
+    expect(result.current.status).toBe('ineligible');
+  });
+
+  it('is hidden and ineligible when there is no selected EVM address', () => {
+    arrange({
+      selectedAddress: null,
+      account: null,
+      isInitialLoading: true,
+    });
+
+    const { result } = renderHook(() => usePerpsSlice(identity));
+
+    expect(result.current.isVisible).toBe(false);
+    expect(result.current.status).toBe('ineligible');
+  });
+
+  it('errors when stream initialization fails and there is no account', () => {
+    arrange({
+      account: null,
+      isInitialLoading: true,
+      streamError: new Error('Stream init failed'),
+    });
+
+    const { result } = renderHook(() => usePerpsSlice(identity));
+
+    expect(result.current.status).toBe('error');
   });
 
   it('is loading until the account arrives', () => {

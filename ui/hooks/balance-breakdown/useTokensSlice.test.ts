@@ -78,4 +78,33 @@ describe('useTokensSlice', () => {
     expect(result.current.status).toBe('ready');
     expect(result.current.delta).toBeUndefined();
   });
+
+  it('ignores non-finite balance change values and non-finite totals', () => {
+    arrange({
+      balanceChange: {
+        amountChangeInUserCurrency: Number.NaN,
+        percentChange: Number.NaN,
+      },
+    });
+    const { result: badDeltaResult } = renderHook(() => useTokensSlice());
+    expect(badDeltaResult.current.status).toBe('ready');
+    expect(badDeltaResult.current.delta).toBeUndefined();
+
+    arrange({
+      balanceChange: {
+        amountChangeInUserCurrency: 10,
+        percentChange: Number.NaN,
+      },
+    });
+    const { result: badPercentResult } = renderHook(() => useTokensSlice());
+    expect(badPercentResult.current.delta).toEqual({
+      amount: 10,
+      percent: undefined,
+    });
+
+    arrange({ total: Number.NaN });
+    const { result: badTotalResult } = renderHook(() => useTokensSlice());
+    expect(badTotalResult.current.status).toBe('loading');
+    expect(badTotalResult.current.valueFiat).toBe(0);
+  });
 });

@@ -7,11 +7,13 @@ import type {
 } from '../../../shared/lib/balance-breakdown/types';
 import { parsePerpsTotalBalance } from '../perps/perpsBalance';
 import { usePerpsLiveAccount } from '../perps/stream/usePerpsLiveAccount';
+import { usePerpsStreamManager } from '../perps/stream/usePerpsStreamManager';
 import { getIsPerpsExperienceAvailable } from '../../selectors/perps/feature-flags';
 import { getUseExternalServices } from '../../selectors';
 import {
   selectPerpsActiveProvider,
   selectPerpsInitializationState,
+  selectPerpsIsTestnet,
   selectPerpsPerpsBalances,
 } from '../../selectors/perps-controller';
 
@@ -115,11 +117,19 @@ export function getPerpsBaselineVenueIds(
 export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
   const isPerpsAvailable = useSelector(getIsPerpsExperienceAvailable);
   const useExternalServices = useSelector(getUseExternalServices);
-  const isEnabled = Boolean(isPerpsAvailable && useExternalServices);
+  const isPerpsTestnet = useSelector(selectPerpsIsTestnet);
   const perpsBalances = useSelector(selectPerpsPerpsBalances);
   const activeProvider = useSelector(selectPerpsActiveProvider);
   const initializationState = useSelector(selectPerpsInitializationState);
+  const { error: streamError, selectedAddress } = usePerpsStreamManager();
   const { account, isInitialLoading } = usePerpsLiveAccount();
+
+  const isEnabled = Boolean(
+    isPerpsAvailable &&
+    useExternalServices &&
+    !isPerpsTestnet &&
+    selectedAddress !== null,
+  );
 
   const parsedTotalUsd = account
     ? parsePerpsTotalBalance(account.totalBalance ?? '')
@@ -150,7 +160,8 @@ export function usePerpsSlice(toUserCurrency: FiatConverter): BalanceSlice {
   const status = getPerpsSliceStatus({
     isEnabled,
     hasAccount: Boolean(account),
-    hasConnectionError: initializationState === 'failed',
+    hasConnectionError:
+      initializationState === 'failed' || Boolean(streamError),
     isInitialLoading,
     hasConvertedValue: convertedValue !== undefined,
     isPartial: false,

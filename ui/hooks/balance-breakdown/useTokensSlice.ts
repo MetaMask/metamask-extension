@@ -17,7 +17,11 @@ export function useTokensSlice(): BalanceSlice {
   const balanceChange1d = useSelector(selectBalanceChange1d);
   const assetsHaveLoaded = useAssetsHaveLoaded();
 
-  const isReady = hasBalance && total !== undefined && assetsHaveLoaded;
+  const isReady =
+    hasBalance &&
+    total !== undefined &&
+    Number.isFinite(total) &&
+    assetsHaveLoaded;
   const status = isReady ? 'ready' : 'loading';
   const valueFiat = isReady ? total : 0;
 
@@ -27,10 +31,14 @@ export function useTokensSlice(): BalanceSlice {
       isVisible: true,
       valueFiat,
       delta:
-        status === 'ready' && balanceChange1d
+        status === 'ready' &&
+        balanceChange1d &&
+        Number.isFinite(balanceChange1d.amountChangeInUserCurrency)
           ? {
               amount: balanceChange1d.amountChangeInUserCurrency,
-              percent: balanceChange1d.percentChange / 100,
+              percent: Number.isFinite(balanceChange1d.percentChange)
+                ? balanceChange1d.percentChange / 100
+                : undefined,
             }
           : undefined,
       status,
