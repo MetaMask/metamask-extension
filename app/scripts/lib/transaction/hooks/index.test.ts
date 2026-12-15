@@ -20,6 +20,7 @@ import * as smartTransactionsModule from '../../smart-transaction/smart-transact
 import * as sentinelApiModule from '../sentinel-api';
 import { Delegation7702PublishHook } from './delegation-7702-publish';
 import { EnforceSimulationHook } from './enforce-simulation-hook';
+import { fetchBalanceForNonSelectedFrom } from './fetch-non-selected-from-balance';
 import {
   getTransactionControllerHooks,
   type TransactionControllerHookRequest,
@@ -36,6 +37,7 @@ jest.mock('../../smart-transaction/smart-transactions');
 jest.mock('../sentinel-api');
 jest.mock('./delegation-7702-publish');
 jest.mock('./enforce-simulation-hook');
+jest.mock('./fetch-non-selected-from-balance');
 
 const CHAIN_ID_MOCK = '0x1';
 const RECIPIENT_MOCK = '0x1234567890abcdef1234567890abcdef12345678';
@@ -147,6 +149,19 @@ describe('Transaction Controller Hooks', () => {
         'ShieldSubscriptionService:submitSubscriptionSponsorshipIntent',
         mockTransactionMeta,
       );
+    });
+
+    it('fetches balances for the transaction from account', async () => {
+      const messenger = buildMockMessenger();
+      const request = buildMockRequest({ messenger });
+      const { afterAdd } = getTransactionControllerHooks(request);
+
+      await afterAdd?.({ transactionMeta: mockTransactionMeta });
+
+      expect(fetchBalanceForNonSelectedFrom).toHaveBeenCalledWith({
+        messenger,
+        transactionMeta: mockTransactionMeta,
+      });
     });
 
     it('returns an empty object', async () => {
