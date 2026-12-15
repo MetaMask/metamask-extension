@@ -133,7 +133,9 @@ describe('fetchBalanceForNonSelectedFrom', () => {
 
     fetchBalanceForNonSelectedFrom({
       messenger,
-      transactionMeta: buildTransactionMeta({ txParams: {} }),
+      transactionMeta: buildTransactionMeta({
+        txParams: {} as TransactionMeta['txParams'],
+      }),
     });
 
     expect(call).not.toHaveBeenCalledWith(
