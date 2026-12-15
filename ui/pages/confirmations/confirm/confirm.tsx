@@ -20,13 +20,6 @@ import {
   GasFeeModalWrapper,
 } from '../context/gas-fee-modal';
 import { useHideToasts } from '../../../hooks/useHideToasts';
-import { useRefreshNonSelectedFromBalance } from '../hooks/useRefreshNonSelectedFromBalance';
-
-const ConfirmContent = () => {
-  useRefreshNonSelectedFromBalance();
-
-  return null;
-};
 
 const Confirm = ({ confirmationId }: { confirmationId?: string }) => {
   useHideToasts();
@@ -38,7 +31,6 @@ const Confirm = ({ confirmationId }: { confirmationId?: string }) => {
           <TransactionModalContextProvider>
             <ConfirmAlerts>
               <>
-                <ConfirmContent />
                 <Page
                   className="confirm_wrapper"
                   data-testid="parent-selector-confirmation-page"

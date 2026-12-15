@@ -32,7 +32,10 @@ const TRANSACTION_MOCK = {
   txParams: { from: FROM_ADDRESS, value: '0x0' },
 } as TransactionMeta;
 
-function buildState({ from = FROM_ADDRESS }: { from?: string } = {}) {
+function buildState({
+  from = FROM_ADDRESS,
+  origin,
+}: { from?: string; origin?: string } = {}) {
   const accounts = {
     [SELECTED_ACCOUNT_ID]: buildAccount(SELECTED_ACCOUNT_ID, SELECTED_ADDRESS),
     [FROM_ACCOUNT_ID]: buildAccount(FROM_ACCOUNT_ID, FROM_ADDRESS),
@@ -43,7 +46,7 @@ function buildState({ from = FROM_ADDRESS }: { from?: string } = {}) {
       pendingApprovals: {
         [TRANSACTION_MOCK.id]: { id: TRANSACTION_MOCK.id, type: 'transaction' },
       },
-      transactions: [{ ...TRANSACTION_MOCK, txParams: { from } }],
+      transactions: [{ ...TRANSACTION_MOCK, txParams: { from }, origin }],
       internalAccounts: {
         accounts,
         selectedAccount: SELECTED_ACCOUNT_ID,
@@ -85,6 +88,14 @@ describe('useRefreshNonSelectedFromBalance', () => {
 
   it('does not request balances when the from account is selected', async () => {
     runHook({ from: SELECTED_ADDRESS });
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(submitRequestToBackground).not.toHaveBeenCalled();
+  });
+
+  it('does not request balances for MetaMask-initiated transactions', async () => {
+    runHook({ origin: 'metamask' });
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
