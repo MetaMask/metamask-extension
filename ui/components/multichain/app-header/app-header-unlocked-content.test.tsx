@@ -44,6 +44,12 @@ jest.mock('#ui/helpers/utils/window', () => ({
   openWindow: jest.fn(),
 }));
 
+jest.mock('../../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: jest.fn().mockResolvedValue(undefined),
+  }),
+}));
+
 const mockUnreadNotificationsCount = jest.fn().mockReturnValue(0);
 
 jest.mock('../../../hooks/metamask-notifications/useCounter', () => ({
