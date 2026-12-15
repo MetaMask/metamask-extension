@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { FeeCalculationResult } from '@metamask/perps-controller';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { tEn } from '../../../../../test/lib/i18n-helpers';
 import configureStore from '../../../../store/store';
@@ -204,6 +205,7 @@ type MockedUsePerpsOrderFeesReturn = {
   undiscountedFeeRate: number | undefined;
   isLoading: boolean;
   metamaskFeeRateDiscountPercentage: number | undefined;
+  feeResult?: FeeCalculationResult;
 };
 const mockUsePerpsOrderFees = jest.fn<
   MockedUsePerpsOrderFeesReturn,
@@ -221,7 +223,14 @@ jest.mock('../../../../hooks/perps/usePerpsOrderFees', () => ({
 
 jest.mock('../../../../hooks/perps/usePerpsAttribution', () => ({
   usePerpsAttribution: () => ({
-    buildTrackingData: (input: Record<string, unknown>) => input,
+    buildTrackingData: ({
+      feeSource,
+      vipDiscount,
+      ...input
+    }: Record<string, unknown>) =>
+      feeSource === 'subscription' || feeSource === 'grant'
+        ? input
+        : { ...input, ...(vipDiscount === undefined ? {} : { vipDiscount }) },
   }),
 }));
 
@@ -597,6 +606,47 @@ describe('ClosePositionModal', () => {
           ],
         );
       });
+    });
+
+    it('omits vipDiscount when the discount source is a subscription', async () => {
+      mockUsePerpsOrderFees.mockReturnValue({
+        feeRate: 0.00045 + 0.0005,
+        undiscountedFeeRate: 0.00145,
+        isLoading: false,
+        metamaskFeeRateDiscountPercentage: 50,
+        feeResult: { feeSource: 'subscription' },
+      });
+
+      renderWithProvider(
+        <ClosePositionModal
+          isOpen
+          onClose={jest.fn()}
+          position={basePosition}
+          currentPrice={2900}
+        />,
+        mockStore,
+      );
+
+      fireEvent.click(screen.getByTestId('perps-close-position-modal-submit'));
+
+      await waitFor(() => {
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsClosePosition',
+          [
+            expect.objectContaining({
+              trackingData: expect.objectContaining({
+                totalFee: expect.any(Number),
+                marketPrice: 2900,
+              }),
+            }),
+          ],
+        );
+      });
+      const trackingData = mockSubmitRequestToBackground.mock.calls
+        .find(([method]) => method === 'perpsClosePosition')?.[1][0]
+        .trackingData as Record<string, unknown>;
+      expect(trackingData).not.toHaveProperty('vipDiscount');
+      expect(trackingData).not.toHaveProperty('feeSource');
     });
   });
 
