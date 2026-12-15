@@ -37447,6 +37447,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"playwright-core@patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch":
+  version: 1.59.1
+  resolution: "playwright-core@patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch::version=1.59.1&hash=fa1105"
+  bin:
+    playwright-core: cli.js
+  checksum: 10/c6e4e4a27c06a2fd3739a07062b24648e021f865bd290200e456584078a07d417b0a38a19afb19c1aefd6f53ef459978ef503b5238b5bee90c5bdaff04eed2df
+  languageName: node
+  linkType: hard
+
 "playwright@npm:1.59.1":
   version: 1.59.1
   resolution: "playwright@npm:1.59.1"
