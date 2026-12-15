@@ -166,6 +166,11 @@ describe('state-inspector', () => {
       );
     });
 
+    it('detects routes without the leading slash', () => {
+      expect(atHash('settings')).toBe('settings');
+      expect(atHash('settings/not-a-route')).toBe('settings');
+    });
+
     it('ignores the query string', () => {
       expect(atHash('/activity?tab=nfts')).toBe('activity');
     });

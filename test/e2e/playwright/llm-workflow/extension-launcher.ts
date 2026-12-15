@@ -13,6 +13,7 @@ import {
   CONFIRMATION_V_NEXT_ROUTE,
   CONFIRM_ADD_SUGGESTED_TOKEN_ROUTE,
   CONFIRM_ADD_SUGGESTED_NFT_ROUTE,
+  SETTINGS_ROUTE,
 } from '../../../../ui/helpers/constants/routes';
 import HomePage from '../../page-objects/pages/home/homepage';
 import { validateExtensionBuilt } from './validate-extension';
@@ -519,7 +520,7 @@ export class MetaMaskExtensionLauncher {
   }
 
   async navigateToSettings(): Promise<void> {
-    await this.navigateToExtensionPath('home.html#settings');
+    await this.navigateToExtensionPath(`home.html#${SETTINGS_ROUTE}`);
   }
 
   getPage(): Page {
