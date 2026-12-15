@@ -92,6 +92,7 @@ export class TestDappTron {
    * Connect to the tron test dapp.
    */
   async connect() {
+    await this.waitForConnectButtonStablyReady();
     await this.driver.clickElement(this.connectButtonSelector);
   }
 
@@ -338,6 +339,27 @@ export class TestDappTron {
   async switchTo() {
     await this.driver.switchToWindowWithTitle(WINDOW_TITLES.TronTestDApp);
     await this.checkPageIsLoaded();
+  }
+
+  /**
+   * Wait until the connect control is rendered and has settled.
+   *
+   * The dapp re-renders its header as the injected wallet reports its ready
+   * state, which can replace the button node between the click's mousedown and
+   * mouseup and swallow the click (leaving the wallet modal closed). Waiting
+   * for the control to stay visible for a short window keeps the click on a
+   * settled node, so the modal opens deterministically without retrying the
+   * connect action.
+   */
+  async waitForConnectButtonStablyReady(): Promise<void> {
+    await this.driver.waitUntil(
+      async () =>
+        await this.driver.isElementPresentAndVisible(
+          this.connectButtonSelector,
+          500,
+        ),
+      { timeout: 20000, interval: 500, stableFor: 1000 },
+    );
   }
 
   /**
