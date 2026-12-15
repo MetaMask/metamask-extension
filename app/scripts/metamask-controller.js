@@ -3761,6 +3761,100 @@ export default class MetamaskController extends EventEmitter {
     // Block requests while a wallet_requestExecutionPermissions request is in process.
     prePermissionsEngine.push(this.eip7715BlockingMiddleware);
 
+    // Ahead of the permission check, and of the Multichain API handlers.
+    // `wallet_createSession` and `wallet_getSession` are answered there and
+    // never reach the rest of the stack, so this is the only position from
+    // which the connect-time scan can see them.
+    prePermissionsEngine.push(
+      createOriginScanMiddleware(
+        this.phishingController,
+        this.preferencesController,
+        api === 'caip'
+          ? getCaipOriginScanFlow((requestOrigin) =>
+              this.permissionController.hasPermission(
+                requestOrigin,
+                Caip25EndowmentPermissionName,
+              ),
+            )
+          : getEip1193OriginScanFlow(this.getPermittedAccounts.bind(this)),
+        sender?.url,
+      ),
+    );
+
+    if (api === 'caip') {
+      prePermissionsEngine.push((req, _res, next, end) => {
+        const isSnap = isSnapId(origin);
+        const hasPermission =
+          !isSnap ||
+          this.permissionController.hasPermission(
+            origin,
+            SnapEndowments.MultichainProvider,
+          );
+        if (
+          !hasPermission ||
+          ![
+            MESSAGE_TYPE.WALLET_CREATE_SESSION,
+            MESSAGE_TYPE.WALLET_INVOKE_METHOD,
+            MESSAGE_TYPE.WALLET_GET_SESSION,
+            MESSAGE_TYPE.WALLET_REVOKE_SESSION,
+          ].includes(req.method)
+        ) {
+          return end(
+            rpcErrors.methodNotFound({ data: { method: req.method } }),
+          );
+        }
+        return next();
+      });
+    } else {
+      prePermissionsEngine.push(
+        this.permissionLogController.createMiddleware(),
+      );
+
+      if (subjectType === SubjectType.Snap && isSnapPreinstalled(origin)) {
+        prePermissionsEngine.push(
+          createPreinstalledSnapsMiddleware({
+            getEvmScopes: () => {
+              const chainIds = Object.keys(
+                this.controllerMessenger.call('NetworkController:getState')
+                  .networkConfigurationsByChainId,
+              );
+              return chainIds.map(
+                (chainId) => `eip155:${BigInt(chainId).toString(10)}`,
+              );
+            },
+            getPermissions: this.permissionController.getPermissions.bind(
+              this.permissionController,
+              origin,
+            ),
+            getAllEvmAccounts: () =>
+              this.controllerMessenger
+                .call('AccountsController:listAccounts')
+                .map((account) => account.address),
+            grantPermissions: (approvedPermissions) =>
+              this.controllerMessenger.call(
+                'PermissionController:grantPermissions',
+                {
+                  approvedPermissions,
+                  subject: { origin },
+                },
+              ),
+          }),
+        );
+      }
+
+      prePermissionsEngine.push(
+        asLegacyMiddleware(createWalletSnapPermissionMiddleware()),
+      );
+
+      // Legacy RPC method that needs to be implemented _ahead of_ the permission
+      // middleware.
+      prePermissionsEngine.push(
+        createEthAccountsMethodMiddleware({
+          getAccounts: this.getPermittedAccounts.bind(this, origin),
+        }),
+      );
+    }
+
     // The middleware that acts on the method of a request runs after the
     // permission check. CAIP requests are only unwrapped from
     // `wallet_invokeMethod` ahead of it, so this is the first place that sees
@@ -3807,26 +3901,6 @@ export default class MetamaskController extends EventEmitter {
           this.remoteFeatureFlagController?.state?.remoteFeatureFlags
             ?.dappSwapMetrics,
       }),
-    );
-
-    // Ahead of the permission check, and of the Multichain API handlers.
-    // `wallet_createSession` and `wallet_getSession` are answered there and
-    // never reach the rest of the stack, so this is the only position from
-    // which the connect-time scan can see them.
-    prePermissionsEngine.push(
-      createOriginScanMiddleware(
-        this.phishingController,
-        this.preferencesController,
-        api === 'caip'
-          ? getCaipOriginScanFlow((requestOrigin) =>
-              this.permissionController.hasPermission(
-                requestOrigin,
-                Caip25EndowmentPermissionName,
-              ),
-            )
-          : getEip1193OriginScanFlow(this.getPermittedAccounts.bind(this)),
-        sender?.url,
-      ),
     );
 
     postPermissionsEngine.push(
@@ -3933,30 +4007,6 @@ export default class MetamaskController extends EventEmitter {
     );
 
     if (api === 'caip') {
-      prePermissionsEngine.push((req, _res, next, end) => {
-        const isSnap = isSnapId(origin);
-        const hasPermission =
-          !isSnap ||
-          this.permissionController.hasPermission(
-            origin,
-            SnapEndowments.MultichainProvider,
-          );
-        if (
-          !hasPermission ||
-          ![
-            MESSAGE_TYPE.WALLET_CREATE_SESSION,
-            MESSAGE_TYPE.WALLET_INVOKE_METHOD,
-            MESSAGE_TYPE.WALLET_GET_SESSION,
-            MESSAGE_TYPE.WALLET_REVOKE_SESSION,
-          ].includes(req.method)
-        ) {
-          return end(
-            rpcErrors.methodNotFound({ data: { method: req.method } }),
-          );
-        }
-        return next();
-      });
-
       // Handles RPC methods (e.g., `wallet_addEthereumChain`,
       // `wallet_watchAsset`) invoked via `wallet_invokeMethod` and unwrapped by
       // the Multichain API handlers.
@@ -4003,54 +4053,6 @@ export default class MetamaskController extends EventEmitter {
         ),
       );
     } else {
-      prePermissionsEngine.push(
-        this.permissionLogController.createMiddleware(),
-      );
-
-      if (subjectType === SubjectType.Snap && isSnapPreinstalled(origin)) {
-        prePermissionsEngine.push(
-          createPreinstalledSnapsMiddleware({
-            getEvmScopes: () => {
-              const chainIds = Object.keys(
-                this.controllerMessenger.call('NetworkController:getState')
-                  .networkConfigurationsByChainId,
-              );
-              return chainIds.map(
-                (chainId) => `eip155:${BigInt(chainId).toString(10)}`,
-              );
-            },
-            getPermissions: this.permissionController.getPermissions.bind(
-              this.permissionController,
-              origin,
-            ),
-            getAllEvmAccounts: () =>
-              this.controllerMessenger
-                .call('AccountsController:listAccounts')
-                .map((account) => account.address),
-            grantPermissions: (approvedPermissions) =>
-              this.controllerMessenger.call(
-                'PermissionController:grantPermissions',
-                {
-                  approvedPermissions,
-                  subject: { origin },
-                },
-              ),
-          }),
-        );
-      }
-
-      prePermissionsEngine.push(
-        asLegacyMiddleware(createWalletSnapPermissionMiddleware()),
-      );
-
-      // Legacy RPC method that needs to be implemented _ahead of_ the permission
-      // middleware.
-      prePermissionsEngine.push(
-        createEthAccountsMethodMiddleware({
-          getAccounts: this.getPermittedAccounts.bind(this, origin),
-        }),
-      );
-
       if (subjectType !== SubjectType.Internal) {
         // Add Defi referral partner permission monitoring middleware
         postPermissionsEngine.push(
