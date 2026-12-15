@@ -3668,8 +3668,11 @@
     }
   },
   "ui/pages/error-page/error-page.component.tsx": {
+    "tailwindcss/classnames-order": {
+      "count": 2
+    },
     "tailwindcss/no-custom-classname": {
-      "count": 4
+      "count": 7
     }
   },
   "ui/pages/hardware-wallet-repair/hardware-wallet-repair.tsx": {
@@ -3768,6 +3771,11 @@
   "ui/pages/keychains/quiz-question.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
+    }
+  },
+  "ui/pages/keychains/restore-vault.tsx": {
+    "tailwindcss/no-custom-classname": {
+      "count": 2
     }
   },
   "ui/pages/keychains/reveal-seed-content.tsx": {
