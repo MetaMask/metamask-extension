@@ -607,8 +607,10 @@ describe('PersistenceManager', () => {
 
         const setPromise = manager.set({ appState: { broken: true } });
         await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
-        await setPromise;
+        const [result, setError] = await setPromise;
 
+        expect(result).toBe(false);
+        expect(setError).toBe(otherError);
         expectPersistenceErrorReport(otherError, 'set-failed');
       });
     });
