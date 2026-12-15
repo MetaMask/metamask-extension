@@ -4,6 +4,7 @@ import {
   type MessengerEvents,
 } from '@metamask/messenger';
 import type { MoneyAccountLifecycleControllerMessenger } from '@metamask/money-account-lifecycle-controller';
+import type { MoneyAccountPlusPayerMigratorMessenger } from '@metamask/subscription-controller';
 import type {
   OnboardingControllerGetStateAction,
   OnboardingControllerStateChangeEvent,
@@ -42,15 +43,10 @@ export function getMoneyAccountLifecycleControllerMessenger(
       'MoneyAccountController:createMoneyAccount',
       'MoneyAccountController:getMoneyAccount',
       'MoneyAccountController:setDefaultMoneyAccount',
-      'MoneyAccountUpgradeController:getRegistrationStatus',
       'MoneyAccountUpgradeController:registerMigrationIntents',
       'MoneyAccountUpgradeController:upgradeAccount',
       'MoneyAccountUpgradeController:upgradeSuccessorAccount',
       'RemoteFeatureFlagController:getState',
-      'SubscriptionController:getPricing',
-      'SubscriptionController:getSubscriptions',
-      'SubscriptionController:updatePaymentMethod',
-      'SubscriptionDelegationService:prepareDelegation',
     ],
     events: [
       'KeyringController:stateChange',
@@ -62,7 +58,17 @@ export function getMoneyAccountLifecycleControllerMessenger(
   return controllerMessenger;
 }
 
+const MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ACTIONS = [
+  'ChompApiService:getDerivedIdentityByAddress',
+  'SubscriptionController:getPricing',
+  'SubscriptionController:getState',
+  'SubscriptionController:getSubscriptions',
+  'SubscriptionController:replacePaymentMethod',
+  'SubscriptionDelegationService:prepareDelegation',
+] as const satisfies MessengerActions<MoneyAccountPlusPayerMigratorMessenger>['type'][];
+
 type AllowedInitializationActions =
+  | MessengerActions<MoneyAccountPlusPayerMigratorMessenger>
   | OnboardingControllerGetStateAction
   | PreferencesControllerGetStateAction;
 
@@ -76,7 +82,7 @@ export type MoneyAccountLifecycleControllerInitMessenger = ReturnType<
 
 /**
  * Create a messenger for the client gates the MoneyAccountLifecycleController
- * is enabled by.
+ * is enabled by, and for the binding migrators registered with it.
  *
  * The controller itself watches keyring and feature-flag changes; the
  * extension additionally gates on onboarding being complete with basic
@@ -104,6 +110,7 @@ export function getMoneyAccountLifecycleControllerInitMessenger(
   messenger.delegate({
     messenger: initMessenger,
     actions: [
+      ...MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ACTIONS,
       'OnboardingController:getState',
       'PreferencesController:getState',
     ],
@@ -114,4 +121,28 @@ export function getMoneyAccountLifecycleControllerInitMessenger(
   });
 
   return initMessenger;
+}
+
+/**
+ * Create a messenger for the Money Account Plus payer binding migrator, which
+ * the MoneyAccountLifecycleController runs when the Money Account migrates.
+ *
+ * @param initMessenger - The MoneyAccountLifecycleController init messenger.
+ * @returns The MoneyAccountPlusPayerMigrator messenger.
+ */
+export function getMoneyAccountPlusPayerMigratorMessenger(
+  initMessenger: MoneyAccountLifecycleControllerInitMessenger,
+): MoneyAccountPlusPayerMigratorMessenger {
+  const migratorMessenger: MoneyAccountPlusPayerMigratorMessenger =
+    new Messenger({
+      namespace: 'MoneyAccountPlusPayerMigrator',
+      parent: initMessenger,
+    });
+
+  initMessenger.delegate({
+    messenger: migratorMessenger,
+    actions: [...MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ACTIONS],
+  });
+
+  return migratorMessenger;
 }

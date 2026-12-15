@@ -1353,6 +1353,9 @@
   "addedProtectionDescription": {
     "message": "Because you're interacting with an unknown address, protection can prevent some malicious transactions."
   },
+  "addedProtectionDescriptionRevoke": {
+    "message": "Added protection makes malicious contracts fail if they try to change your estimated balance. Any approval granted in this transaction to spend your balance later is also revoked."
+  },
   "addedProtectionIncludesNetworkFee": {
     "message": "Includes $1 for added protection",
     "description": "$1 is the added-protection fee amount in the user's selected fiat currency."
@@ -1365,6 +1368,9 @@
   },
   "addedProtectionTooltip": {
     "message": "If the final transaction doesn't match this preview, it won't go through. You only pay the network fee."
+  },
+  "addedProtectionTooltipRevoke": {
+    "message": "If the final transaction doesn't match this preview, it won't go through. Approvals this transaction grants are reset to zero at the end. You only pay the network fee."
   },
   "additionalNetworks": {
     "message": "Additional networks"
@@ -1731,6 +1737,13 @@
   "apply": {
     "message": "Apply"
   },
+  "approvalResetAll": {
+    "message": "Revoke all"
+  },
+  "approvalResetTitle": {
+    "message": "Revoke $1",
+    "description": "$1 is the token symbol whose approval is reset to zero."
+  },
   "approve": {
     "message": "Approve spend limit"
   },
@@ -1923,6 +1936,16 @@
   },
   "balance": {
     "message": "Balance"
+  },
+  "balanceBreakdownErrorAccessibilityLabel": {
+    "message": "Balance data unavailable"
+  },
+  "balanceBreakdownErrorDescription": {
+    "message": "There was an error fetching data for $1. Please try again later.",
+    "description": "$1 is the name of the product whose balance failed to load, such as Money, Tokens or Perps"
+  },
+  "balanceBreakdownErrorTitle": {
+    "message": "Unable to load balance"
   },
   "balanceOutdated": {
     "message": "Balance may be outdated"
@@ -5488,6 +5511,10 @@
   "mediumGasSettingToolTipMessage": {
     "message": "Use $1 for fast processing at current market price.",
     "description": "$1 is key 'medium' (text: 'Market') separated here so that it can be passed in with bold font-weight"
+  },
+  "membershipMemberBadge": {
+    "message": "Member",
+    "description": "Label for an Orange membership fee discount."
   },
   "memo": {
     "message": "memo"
@@ -9392,13 +9419,25 @@
     "message": "Import accounts",
     "description": "Primary action on the account selection screen"
   },
+  "qrSyncSelectHdWalletRequired": {
+    "message": "Select at least one wallet to continue.",
+    "description": "Shown on the QR sync account selection screen when the mobile device has not completed onboarding and only private-key accounts are selected"
+  },
   "qrSyncSelectionSummary": {
     "message": "$1 wallets · $2 accounts selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"
   },
+  "qrSyncSelectionSummaryAccountsOnly": {
+    "message": "$1 accounts selected",
+    "description": "$1 is the selected account count. Shown when only imported private-key accounts are selected and no wallet is counted"
+  },
   "qrSyncSelectionSummaryOneAccount": {
     "message": "$1 wallets · $2 account selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"
+  },
+  "qrSyncSelectionSummaryOneAccountOnly": {
+    "message": "$1 account selected",
+    "description": "$1 is the selected account count. Shown when only one imported private-key account is selected and no wallet is counted"
   },
   "qrSyncSelectionSummaryOneWallet": {
     "message": "$1 wallet · $2 accounts selected",
