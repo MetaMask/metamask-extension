@@ -2811,6 +2811,7 @@
         "@metamask/base-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/json-rpc-engine": true,
+        "@metamask/messenger": true,
         "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
@@ -2818,14 +2819,6 @@
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
         "@metamask/permission-controller>nanoid": true
-      }
-    },
-    "@metamask/snaps-rpc-methods>@metamask/permission-controller": {
-      "packages": {
-        "@metamask/base-controller": true,
-        "@metamask/messenger": true,
-        "eslint>fast-deep-equal": true,
-        "@metamask/snaps-rpc-methods>@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -3354,7 +3347,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/snaps-sdk>@metamask/key-tree": true,
-        "@metamask/snaps-rpc-methods>@metamask/permission-controller": true,
+        "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-sdk": true,
         "@metamask/snaps-utils": true,
