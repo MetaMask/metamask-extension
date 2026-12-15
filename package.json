@@ -169,6 +169,10 @@
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
   "previewBuilds": {
+    "@metamask/base-data-service": {
+      "type": "non-breaking",
+      "previewVersion": "2.1.0-preview-ce27189dd"
+    },
     "@metamask/profile-metrics-controller": {
       "type": "non-breaking",
       "previewVersion": "7.0.0-preview-ce27189dd"
