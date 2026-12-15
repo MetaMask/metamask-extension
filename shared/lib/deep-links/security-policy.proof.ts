@@ -76,6 +76,12 @@ type Describe_PolicyInputs = [
   >,
   Expect<
     IsEquivalent<
+      DeepLinkInterstitialContext['source'],
+      'intercepted' | 'deferred'
+    >
+  >,
+  Expect<
+    IsEquivalent<
       Parameters<typeof shouldShowDeepLinkInterstitial>,
       [context: DeepLinkInterstitialContext]
     >
