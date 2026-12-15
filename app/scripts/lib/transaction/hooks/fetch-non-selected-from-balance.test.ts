@@ -75,6 +75,7 @@ describe('fetchBalanceForNonSelectedFrom', () => {
       {
         chainIds: ['eip155:1'],
         forceUpdate: true,
+        dataTypes: ['balance'],
       },
     );
   });
@@ -119,6 +120,21 @@ describe('fetchBalanceForNonSelectedFrom', () => {
     fetchBalanceForNonSelectedFrom({
       messenger,
       transactionMeta: buildTransactionMeta(),
+    });
+
+    expect(call).not.toHaveBeenCalledWith(
+      'AssetsController:getAssets',
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('does not fetch for MetaMask-initiated transactions', () => {
+    const { messenger, call } = buildMockMessenger();
+
+    fetchBalanceForNonSelectedFrom({
+      messenger,
+      transactionMeta: buildTransactionMeta({ origin: 'metamask' }),
     });
 
     expect(call).not.toHaveBeenCalledWith(

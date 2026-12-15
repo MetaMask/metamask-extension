@@ -81,7 +81,11 @@ describe('useRefreshNonSelectedFromBalance', () => {
       'AssetsController:getAssets',
       [
         [expect.objectContaining({ id: FROM_ACCOUNT_ID })],
-        { chainIds: ['eip155:1'], forceUpdate: true },
+        {
+          chainIds: ['eip155:1'],
+          forceUpdate: true,
+          dataTypes: ['balance'],
+        },
       ],
     ]);
   });

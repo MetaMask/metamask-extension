@@ -42,7 +42,14 @@ export function useRefreshNonSelectedFromBalance() {
       const caipChainId = `eip155:${parseInt(chainId, 16)}` as CaipChainId;
       await submitRequestToBackground('messengerCall', [
         'AssetsController:getAssets',
-        [[fromAccount], { chainIds: [caipChainId], forceUpdate: true }],
+        [
+          [fromAccount],
+          {
+            chainIds: [caipChainId],
+            forceUpdate: true,
+            dataTypes: ['balance'],
+          },
+        ],
       ]);
       return null;
     },

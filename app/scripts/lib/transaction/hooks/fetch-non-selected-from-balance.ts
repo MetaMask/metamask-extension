@@ -1,5 +1,6 @@
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import type { CaipChainId } from '@metamask/utils';
+import { ORIGIN_METAMASK } from '../../../../../shared/constants/app';
 import type { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 
 /**
@@ -20,6 +21,10 @@ export function fetchBalanceForNonSelectedFrom({
   messenger: TransactionControllerInitMessenger;
   transactionMeta: TransactionMeta;
 }) {
+  if (transactionMeta.origin === ORIGIN_METAMASK) {
+    return;
+  }
+
   const from = transactionMeta.txParams?.from?.toLowerCase();
   if (!from) {
     return;
@@ -52,6 +57,7 @@ export function fetchBalanceForNonSelectedFrom({
     .call('AssetsController:getAssets', [account], {
       chainIds: [caipChainId],
       forceUpdate: true,
+      dataTypes: ['balance'],
     })
     .catch(() => undefined);
 }
