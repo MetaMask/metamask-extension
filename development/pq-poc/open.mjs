@@ -73,12 +73,13 @@ async function open() {
 
   console.log(`
 Ready to test
-  MetaMask:  on PQ Devnet (Frame PQ), with Base PQ Devnet and Monad PQ Devnet, and 5 accounts funded on each
+  MetaMask:  on PQ Devnet (Frame PQ), with Base PQ Devnet and Monad PQ Devnet (5 accounts funded on each), and Hegota devnet-0
   Password:  ${password}
   SRP:       ${srp} (public test SRP)
   Frame PQ:  RPC http://127.0.0.1:${process.env.RPC_PORT} (chain ID 1337), explorer http://127.0.0.1:${process.env.EXPLORER_PORT}
   Base PQ:   RPC http://127.0.0.1:${process.env.BASE_RPC_PORT} (chain ID 84531337), explorer http://127.0.0.1:${process.env.BASE_EXPLORER_PORT}
-  Monad PQ:  RPC http://127.0.0.1:${process.env.MONAD_RPC_PORT} (chain ID 20143), explorer http://127.0.0.1:${process.env.MONAD_EXPLORER_PORT}`);
+  Monad PQ:  RPC http://127.0.0.1:${process.env.MONAD_RPC_PORT} (chain ID 20143), explorer http://127.0.0.1:${process.env.MONAD_EXPLORER_PORT}
+  Hegota:    public devnet-0, RPC https://rpc.hegota-devnet-0.ethpandaops.io (chain ID 705632405), explorer https://dora.hegota-devnet-0.ethpandaops.io; not funded, leanSPHINCS only`);
 }
 
 function launch() {

@@ -19,7 +19,9 @@ prebuilt in one Docker image:
 - **Monad PQ Devnet** (chain ID 20143, port 8547): a theoretical Monad PQ flow, emulated in the PoC geth, with native PQ
   accounts (ML-DSA-65 and SLH-DSA) following Monad's draft flexible authentication;
 - a Frame Scan block explorer per chain (ports 8780, 8781 and 8782), to inspect transactions and their frames;
-- MetaMask built from the PoC branches, with a wallet already on all three devnets.
+- the public **Hegota devnet-0** (chain ID 705632405), with the PQ contracts deployed and leanSPHINCS as its only PQ
+  algorithm; its accounts aren't funded, so send them ETH (e.g. from its faucet) to try it;
+- MetaMask built from the PoC branches, with a wallet already on all four networks.
 
 ## How to run it
 
@@ -92,14 +94,15 @@ the wallet. The window stays open.
 Relay the `Ready to test` block (password, SRP, RPC and explorer URLs), then suggest what to try. Algorithms a network
 doesn't support are greyed out.
 
-- **Upgrade an account:** account details → Smart account → switch PQ Devnet or Base PQ Devnet on. On the
+- **Upgrade an account:** account details → Smart account → switch PQ Devnet, Base PQ Devnet or Hegota devnet-0 on. On the
   confirmation, tick "Post-quantum", choose the algorithm, and optionally disable the ECDSA key.
 - **New PQ account:** select PQ Devnet or Monad PQ Devnet as the network, then account list → Add wallet → "Create
   post-quantum account", choosing the algorithm. The first 5 of each algorithm are already funded on their chain.
 - **Send:** send ETH from an upgraded or PQ account. On PQ Devnet it's a frame transaction, on Base PQ Devnet an
   EIP-8430 transaction (type 0x79), and on Monad PQ Devnet a native PQ transaction (type 0x40). Tick "Sign with
   original key" on the confirmation to force an ECDSA signature instead.
-- **Inspect:** open a transaction in the chain's block explorer (Frame Scan) to see its frames and signatures.
+- **Inspect:** open a transaction in the chain's block explorer (Frame Scan) to see its frames and signatures, or
+  Dora on Hegota devnet-0.
 
 ## Later
 
