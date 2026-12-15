@@ -1,5 +1,5 @@
-import { defineAllowedRouteCapabilities } from '../../helpers/route-messenger-helpers';
-import type { RouteMessengerFromCapabilities } from '../../messengers/route-messenger';
+import { defineAllowedRouteCapabilities } from '../../../helpers/route-messenger-helpers';
+import type { RouteMessengerFromCapabilities } from '../../../messengers/route-messenger';
 
 /**
  * Actions the confirmation page may use on the UI messenger.
