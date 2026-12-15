@@ -48,12 +48,12 @@ exports[`RampsCompleteBuyScreen matches snapshot 1`] = `
               class="inline-flex"
             >
               <div
-                class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-full h-12 w-12"
+                class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full h-12 w-12 bg-white"
                 data-testid="ramps-complete-buy-token-avatar"
               >
                 <img
                   alt="ETH"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://example.com/eth.png"
                 />
               </div>
@@ -64,12 +64,12 @@ exports[`RampsCompleteBuyScreen matches snapshot 1`] = `
               style="bottom: 7%; right: 7%; transform: translate(50%, 50%);"
             >
               <div
-                class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-lg h-[34px] w-[34px] border-background-default border"
+                class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg h-[34px] w-[34px] border-background-default border bg-white"
                 style="width: 24px; height: 24px; border-width: 2px;"
               >
                 <img
                   alt="ETH"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://example.com/network.png"
                 />
               </div>
@@ -182,7 +182,7 @@ exports[`RampsCompleteBuyScreen matches snapshot 1`] = `
         class="mt-auto flex flex-col gap-4 pt-4"
       >
         <button
-          class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"
+          class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"
           data-testid="ramps-complete-buy-back-to-wallet"
           role="button"
         >
@@ -262,12 +262,12 @@ exports[`RampsCompleteBuyScreen matches snapshot when the token has no icon url 
               style="bottom: 7%; right: 7%; transform: translate(50%, 50%);"
             >
               <div
-                class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-lg h-[34px] w-[34px] border-background-default border"
+                class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg h-[34px] w-[34px] border-background-default border bg-white"
                 style="width: 24px; height: 24px; border-width: 2px;"
               >
                 <img
                   alt="ETH"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://example.com/network.png"
                 />
               </div>
@@ -380,7 +380,7 @@ exports[`RampsCompleteBuyScreen matches snapshot when the token has no icon url 
         class="mt-auto flex flex-col gap-4 pt-4"
       >
         <button
-          class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"
+          class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"
           data-testid="ramps-complete-buy-back-to-wallet"
           role="button"
         >
@@ -489,12 +489,12 @@ exports[`RampsCompleteBuyScreen resolves the network badge from a non-EVM CAIP c
               class="inline-flex"
             >
               <div
-                class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-full h-12 w-12"
+                class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full h-12 w-12 bg-white"
                 data-testid="ramps-complete-buy-token-avatar"
               >
                 <img
                   alt="SOL"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://example.com/sol.png"
                 />
               </div>
@@ -505,12 +505,12 @@ exports[`RampsCompleteBuyScreen resolves the network badge from a non-EVM CAIP c
               style="bottom: 7%; right: 7%; transform: translate(50%, 50%);"
             >
               <div
-                class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-alternative rounded-lg h-[34px] w-[34px] border-background-default border"
+                class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg h-[34px] w-[34px] border-background-default border bg-white"
                 style="width: 24px; height: 24px; border-width: 2px;"
               >
                 <img
                   alt="SOL"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://example.com/network.png"
                 />
               </div>
@@ -623,7 +623,7 @@ exports[`RampsCompleteBuyScreen resolves the network badge from a non-EVM CAIP c
         class="mt-auto flex flex-col gap-4 pt-4"
       >
         <button
-          class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"
+          class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default w-full"
           data-testid="ramps-complete-buy-back-to-wallet"
           role="button"
         >

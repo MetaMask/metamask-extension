@@ -1,5 +1,6 @@
 import React from 'react';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { trace, endTrace } from '../../../../shared/lib/trace';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../store/store';
 import mockState from '../../../../test/data/mock-state.json';
@@ -22,6 +23,12 @@ import * as mocks from './mocks';
 import { PerpsView } from './perps-view';
 import { usePerpsTabExploreData } from './hooks/usePerpsTabExploreData';
 import type { PerpsTransaction } from './types';
+
+jest.mock('../../../../shared/lib/trace', () => ({
+  ...jest.requireActual('../../../../shared/lib/trace'),
+  trace: jest.fn(),
+  endTrace: jest.fn(),
+}));
 
 const mockNavigate = jest.fn();
 
@@ -57,7 +64,7 @@ jest.mock('./perps-positions-orders', () => {
 });
 
 const mockAnalyticsTrackEvent = jest.fn();
-const mockUsePerpsBottomNavSource = jest.fn<
+const mockUsePerpsEntrySource = jest.fn<
   typeof PERPS_EVENT_VALUE.SOURCE.BOTTOM_NAV_BAR | undefined,
   []
 >(() => undefined);
@@ -79,8 +86,8 @@ const mockSubmitRequestToBackground = jest.fn().mockResolvedValue(undefined);
 const mockGetPerpsStreamManager = jest.fn();
 const mockReplacePerpsToastByKey = jest.fn();
 
-jest.mock('../../../hooks/perps/usePerpsBottomNavSource', () => ({
-  usePerpsBottomNavSource: () => mockUsePerpsBottomNavSource(),
+jest.mock('../../../hooks/perps/usePerpsEntrySource', () => ({
+  usePerpsEntrySource: () => mockUsePerpsEntrySource(),
 }));
 
 jest.mock('../../../hooks/perps/usePerpsTransactionHistory', () => ({
@@ -93,8 +100,15 @@ jest.mock('../../../hooks/perps/usePerpsTransactionHistory', () => ({
 }));
 
 jest.mock('../../../store/background-connection', () => ({
-  submitRequestToBackground: (...args: unknown[]) =>
-    mockSubmitRequestToBackground(...args),
+  submitRequestToBackground: (method: string, ...args: unknown[]) => {
+    if (method === 'perpsGetLifecycleContext') {
+      return Promise.resolve('cold_process');
+    }
+    if (method === 'perpsMarkForegroundSettled') {
+      return Promise.resolve(undefined);
+    }
+    return mockSubmitRequestToBackground(method, ...args);
+  },
 }));
 
 jest.mock('../../../../shared/lib/sentry', () => ({
@@ -158,6 +172,7 @@ jest.mock('./hooks/usePerpsTabExploreData', () => ({
     watchlistMarkets: mocks.mockCryptoMarkets.filter((market) =>
       ['BTC', 'ETH'].includes(market.symbol),
     ),
+    watchlistCount: 2,
     isInitialLoading: false,
   })),
 }));
@@ -240,8 +255,12 @@ const mockStore = configureStore({
 describe('PerpsView', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value: 'visible',
+    });
     mockExposeCancelAllOrders = false;
-    mockUsePerpsBottomNavSource.mockReturnValue(undefined);
+    mockUsePerpsEntrySource.mockReturnValue(undefined);
     mockUsePerpsEligibility.mockReturnValue({ isEligible: true });
     mockComplianceGate.mockImplementation(async (action: () => unknown) =>
       action(),
@@ -250,6 +269,7 @@ describe('PerpsView', () => {
     jest.mocked(streamHooks.usePerpsLivePositions).mockReturnValue({
       positions: mocks.mockPositions,
       isInitialLoading: false,
+      isSeeded: false,
     });
     jest.mocked(streamHooks.usePerpsLiveOrders).mockReturnValue({
       orders: mocks.mockOrders,
@@ -260,11 +280,13 @@ describe('PerpsView', () => {
       isInitialLoading: false,
     });
     jest.mocked(usePerpsTabExploreData).mockReturnValue({
+      isLive: true,
       allMarkets: [...mocks.mockCryptoMarkets, ...mocks.mockHip3Markets],
       exploreMarkets: [...mocks.mockCryptoMarkets, ...mocks.mockHip3Markets],
       watchlistMarkets: mocks.mockCryptoMarkets.filter((market) =>
         ['BTC', 'ETH'].includes(market.symbol),
       ),
+      watchlistCount: 2,
       isInitialLoading: false,
     });
     mockGetPerpsStreamManager.mockReturnValue({
@@ -278,6 +300,40 @@ describe('PerpsView', () => {
   });
 
   describe('with default mock data (positions and orders)', () => {
+    it('waits for pending orders before completing the Mobile Home trace', async () => {
+      jest
+        .mocked(streamHooks.usePerpsLiveOrders)
+        .mockReturnValue({ orders: [], isInitialLoading: true });
+      const store = configureStore(mockState);
+      const { rerender } = renderWithProvider(<PerpsView />, store);
+      expect(endTrace).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Perps Entry To Live Market List',
+          data: expect.objectContaining({ success: true }),
+        }),
+      );
+
+      jest
+        .mocked(streamHooks.usePerpsLiveOrders)
+        .mockReturnValue({ orders: mocks.mockOrders, isInitialLoading: false });
+      rerender(<PerpsView />);
+
+      await waitFor(() => {
+        expect(trace).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'Perps Entry To Live Market List',
+            op: 'perps.operation',
+          }),
+        );
+        expect(endTrace).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'Perps Entry To Live Market List',
+            data: { success: true, variant: 'order' },
+          }),
+        );
+      });
+    });
+
     it('renders the perps tab view', () => {
       renderWithProvider(<PerpsView />, mockStore);
 
@@ -356,6 +412,7 @@ describe('PerpsView', () => {
           },
         ],
         isInitialLoading: false,
+        isSeeded: false,
       });
       jest.mocked(streamHooks.usePerpsLiveAccount).mockReturnValue({
         account: {
@@ -389,6 +446,7 @@ describe('PerpsView', () => {
           },
         ],
         isInitialLoading: false,
+        isSeeded: false,
       });
       jest.mocked(streamHooks.usePerpsLiveAccount).mockReturnValue({
         account: {
@@ -980,11 +1038,49 @@ describe('PerpsView', () => {
     });
   });
 
+  describe('loading tree', () => {
+    const mockLoading = (watchlistCount: number) => {
+      jest.mocked(usePerpsTabExploreData).mockReturnValue({
+        allMarkets: [],
+        exploreMarkets: [],
+        watchlistMarkets: [],
+        watchlistCount,
+        isInitialLoading: true,
+        isLive: true,
+      });
+    };
+
+    it('reserves a row per starred market so Products does not jump', () => {
+      mockLoading(2);
+
+      renderWithProvider(<PerpsView />, mockStore);
+
+      // Positions, orders, the watchlist reservation and recent activity: the
+      // watchlist slot is what keeps Products where it lands once loaded.
+      expect(screen.getAllByTestId('perps-section-skeleton')).toHaveLength(4);
+      expect(
+        screen.getByTestId('perps-products-categories-skeleton'),
+      ).toBeInTheDocument();
+    });
+
+    it('reserves nothing for a user with an empty watchlist', () => {
+      mockLoading(0);
+
+      renderWithProvider(<PerpsView />, mockStore);
+
+      // No watchlist section will appear on load, so reserving a slot for it
+      // would itself be the layout jump.
+      expect(screen.getAllByTestId('perps-section-skeleton')).toHaveLength(3);
+    });
+  });
+
   it('passes tab explore and watchlist markets from the tab hook', () => {
     jest.mocked(usePerpsTabExploreData).mockReturnValue({
+      isLive: true,
       allMarkets: [...mocks.mockCryptoMarkets, ...mocks.mockHip3Markets],
       exploreMarkets: [mocks.mockCryptoMarkets[0]],
       watchlistMarkets: [mocks.mockCryptoMarkets[1]],
+      watchlistCount: 1,
       isInitialLoading: false,
     });
 
@@ -1021,7 +1117,7 @@ describe('PerpsView', () => {
     });
 
     it('fires Perp Screen Viewed with bottom_nav_bar source when opened from bottom nav', () => {
-      mockUsePerpsBottomNavSource.mockReturnValue(
+      mockUsePerpsEntrySource.mockReturnValue(
         PERPS_EVENT_VALUE.SOURCE.BOTTOM_NAV_BAR,
       );
 
@@ -1042,6 +1138,7 @@ describe('PerpsView', () => {
       jest.mocked(streamHooks.usePerpsLivePositions).mockReturnValue({
         positions: mocks.mockPositions,
         isInitialLoading: true,
+        isSeeded: false,
       });
 
       renderWithProvider(<PerpsView />, mockStore);

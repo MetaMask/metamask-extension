@@ -10,20 +10,27 @@ import { openTestSnapClickButtonAndInstall } from '../page-objects/flows/install
 import { mockLookupSnap } from '../mock-response-data/snaps/snap-binary-mocks';
 import SendPage from '../page-objects/pages/send/send-page';
 import { mockSpotPrices } from '../tests/tokens/utils/mocks';
+import { tokensV3Assets } from '../mock-response-data/api-responses';
 
 async function mockTokensApiSupportedNetworks(mockServer: Mockttp) {
-  return mockServer
-    .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u)
-    .always()
-    .thenJson(200, {
-      fullSupport: ['eip155:1', 'eip155:1337'],
-      partialSupport: [],
-    });
+  const supportedNetworks = {
+    fullSupport: ['eip155:1', 'eip155:1337'],
+    partialSupport: [],
+  };
+
+  return Promise.all(
+    [
+      'https://token.api.cx.metamask.io/v2/supportedNetworks',
+      'https://tokens.api.cx.metamask.io/v2/supportedNetworks',
+    ].map((url) =>
+      mockServer.forGet(url).always().thenJson(200, supportedNetworks),
+    ),
+  );
 }
 
 async function mockTokensApiV3Assets(mockServer: Mockttp) {
-  return mockServer
-    .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+  return tokensV3Assets
+    .rule(mockServer)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);
@@ -75,12 +82,13 @@ describe('Name lookup', function () {
           await mockLookupSnap(mockServer),
           await mockSpotPrices(mockServer, {
             'eip155:1/slip44:60': {
+              id: 'ethereum',
               price: 1,
               marketCap: 382623505141,
               pricePercentChange1d: 0,
             },
           }),
-          await mockTokensApiSupportedNetworks(mockServer),
+          ...(await mockTokensApiSupportedNetworks(mockServer)),
           await mockTokensApiV3Assets(mockServer),
         ],
         title: this.test?.fullTitle(),
@@ -105,7 +113,8 @@ describe('Name lookup', function () {
         await sendPage.selectToken('0x1', 'ETH');
         await sendPage.fillRecipient({ recipientAddress: 'metamask.domain' });
 
-        await driver.findElement({ text: '0xc0ffe...54979' });
+        // End of the resolved address. The start is shortened to fit.
+        await driver.findElement({ text: '10F9d54979' });
       },
     );
   });

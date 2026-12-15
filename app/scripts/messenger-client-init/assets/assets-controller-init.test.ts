@@ -13,12 +13,19 @@ import {
   AssetsControllerInitMessenger,
 } from '../messengers/assets/assets-controller-messenger';
 import { ASSETS_UNIFY_STATE_FLAG } from '../../../../shared/lib/assets-unify-state/remote-feature-flag';
-import { traceAsControllerCallback } from '../../../../shared/lib/trace';
+import {
+  traceAsControllerCallback,
+  TraceName,
+} from '../../../../shared/lib/trace';
+import {
+  readActiveSpan,
+  startServiceWorkerSentry,
+  stopServiceWorkerSentry,
+} from '../../../../test/lib/service-worker-sentry';
 import { AssetsControllerInit } from './assets-controller-init';
 
-const mockAssetsControllerGetAssets = jest.fn();
-
 jest.mock('../../../../shared/lib/trace', () => ({
+  ...jest.requireActual('../../../../shared/lib/trace'),
   traceAsControllerCallback: jest.fn((_req, fn) =>
     Promise.resolve(fn?.('traced-context')),
   ),
@@ -27,12 +34,13 @@ jest.mock('../../../../shared/lib/trace', () => ({
 jest.mock('@metamask/assets-controller', () => ({
   AssetsController: jest.fn().mockImplementation(() => ({
     state: {},
-    getAssets: mockAssetsControllerGetAssets,
   })),
 }));
 
 jest.mock('@metamask/core-backend', () => ({
-  createApiPlatformClient: jest.fn().mockReturnValue({ mockApiClient: true }),
+  createApiPlatformClient: jest.fn(() => ({
+    accounts: { fetchV2SupportedNetworks: jest.fn() },
+  })),
 }));
 
 function buildClientControllerMock(isUiOpen = true): ClientController {
@@ -129,7 +137,6 @@ function buildSubscribeTestSetup(
 describe('AssetsControllerInit', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockAssetsControllerGetAssets.mockResolvedValue({});
   });
 
   it('initializes the controller', () => {
@@ -159,7 +166,6 @@ describe('AssetsControllerInit', () => {
         enabled: false,
       },
       isOnboarded: expect.any(Function),
-      tempMigrateAssetsInfoMetadataAssets3346: expect.any(Function),
       trace: expect.any(Function),
     });
   });
@@ -196,7 +202,6 @@ describe('AssetsControllerInit', () => {
         enabled: false,
       },
       isOnboarded: expect.any(Function),
-      tempMigrateAssetsInfoMetadataAssets3346: expect.any(Function),
       trace: expect.any(Function),
     });
   });
@@ -214,6 +219,44 @@ describe('AssetsControllerInit', () => {
 
     expect(typeof tokenDetectionEnabledGetter).toBe('function');
     expect(tokenDetectionEnabledGetter()).toBe(false);
+  });
+
+  it('reads tokenDetectionEnabled live when useTokenDetection changes', () => {
+    const preferences: { useTokenDetection?: boolean } = {
+      useTokenDetection: false,
+    };
+    const requestMock = getInitRequestMock();
+    requestMock.initMessenger.call = jest.fn().mockImplementation((action) => {
+      if (action === 'OnboardingController:getState') {
+        return { completedOnboarding: true };
+      }
+      if (action === 'PreferencesController:getState') {
+        return preferences;
+      }
+      if (action === 'AuthenticationController:getBearerToken') {
+        return Promise.resolve('mock-bearer-token');
+      }
+      if (action === 'RemoteFeatureFlagController:getState') {
+        return { remoteFeatureFlags: {} };
+      }
+      throw new Error(`Unexpected action: ${action}`);
+    });
+
+    AssetsControllerInit(requestMock);
+
+    const constructorCall = jest.mocked(AssetsController).mock.calls[0][0];
+    const config = constructorCall.rpcDataSourceConfig;
+    if (!config?.tokenDetectionEnabled) {
+      throw new Error('Expected rpcDataSourceConfig.tokenDetectionEnabled');
+    }
+
+    expect(config.tokenDetectionEnabled()).toBe(false);
+
+    preferences.useTokenDetection = true;
+    expect(config.tokenDetectionEnabled()).toBe(true);
+
+    preferences.useTokenDetection = false;
+    expect(config.tokenDetectionEnabled()).toBe(false);
   });
 
   it('defaults tokenDetectionEnabled to true when useTokenDetection is absent from preferences state', () => {
@@ -504,10 +547,6 @@ describe('AssetsControllerInit', () => {
             return {
               remoteFeatureFlags: {
                 [ASSETS_UNIFY_STATE_FLAG]: {
-                  enabled: true,
-                  featureVersion: '1',
-                  minimumVersion: '13.38.0',
-                  deprecatedControllers: ['TokenListController'],
                   tracesEnabled: true,
                 },
               },
@@ -532,149 +571,6 @@ describe('AssetsControllerInit', () => {
     });
   });
 
-  describe('tempMigrateAssetsInfoMetadataAssets3346', () => {
-    it('returns the TokensController and AccountsController persisted state slices for the healing migration', () => {
-      const persistedState = {
-        TokensController: {
-          allTokens: {
-            '0xe': {
-              '0x0000000000000000000000000000000000000001': [
-                {
-                  address: '0x0000000000000000000000000000000000000002',
-                  symbol: 'NICHE',
-                  decimals: 18,
-                },
-              ],
-            },
-          },
-        },
-        AccountsController: {
-          internalAccounts: {
-            accounts: {
-              'account-id-1': {
-                address: '0x0000000000000000000000000000000000000001',
-              },
-            },
-          },
-        },
-      };
-
-      const requestMock = getInitRequestMock();
-      // The healing migration treats the persisted state as untrusted and
-      // re-validates every shape, so a partial fixture is intentional here.
-      requestMock.persistedState =
-        persistedState as unknown as typeof requestMock.persistedState;
-
-      AssetsControllerInit(requestMock);
-
-      const constructorCall = jest.mocked(AssetsController).mock.calls[0][0];
-      const getMigrationState =
-        constructorCall.tempMigrateAssetsInfoMetadataAssets3346;
-      if (!getMigrationState) {
-        throw new Error(
-          'Expected tempMigrateAssetsInfoMetadataAssets3346 to be defined',
-        );
-      }
-
-      const migrationState = getMigrationState();
-      expect(migrationState.TokensController).toBe(
-        persistedState.TokensController,
-      );
-      expect(migrationState.AccountsController).toBe(
-        persistedState.AccountsController,
-      );
-    });
-  });
-
-  describe('Arc transaction confirmed refresh', () => {
-    function initWithCapturedTransactionConfirmedListener() {
-      const requestMock = getInitRequestMock();
-      const listeners: Record<string, (transactionMeta: unknown) => void> = {};
-      const account = {
-        id: 'account-id-1',
-        address: '0x0000000000000000000000000000000000000001',
-      };
-
-      requestMock.controllerMessenger.subscribe = jest
-        .fn()
-        .mockImplementation((event, listener) => {
-          listeners[event as string] = listener;
-        });
-      requestMock.controllerMessenger.call = jest
-        .fn()
-        .mockImplementation((action) => {
-          if (
-            action ===
-            'AccountTreeController:getAccountsFromSelectedAccountGroup'
-          ) {
-            return [account];
-          }
-          throw new Error(`Unexpected action: ${String(action)}`);
-        });
-
-      AssetsControllerInit(requestMock);
-
-      const listener = listeners['TransactionController:transactionConfirmed'];
-      if (!listener) {
-        throw new Error(
-          'Expected TransactionController:transactionConfirmed listener',
-        );
-      }
-
-      return { account, listener };
-    }
-
-    it('forces a full Arc assets refresh for the transaction sender after confirmation', async () => {
-      const { account, listener } =
-        initWithCapturedTransactionConfirmedListener();
-
-      listener({
-        chainId: '0x13b2',
-        txParams: {
-          from: '0x0000000000000000000000000000000000000001',
-        },
-      });
-
-      await Promise.resolve();
-
-      expect(mockAssetsControllerGetAssets).toHaveBeenCalledWith([account], {
-        chainIds: ['eip155:5042'],
-        forceUpdate: true,
-        bypassServerCache: true,
-      });
-    });
-
-    it('does not refresh assets for non-Arc confirmed transactions', async () => {
-      const { listener } = initWithCapturedTransactionConfirmedListener();
-
-      listener({
-        chainId: '0x1',
-        txParams: {
-          from: '0x0000000000000000000000000000000000000001',
-        },
-      });
-
-      await Promise.resolve();
-
-      expect(mockAssetsControllerGetAssets).not.toHaveBeenCalled();
-    });
-
-    it('does not refresh assets when the transaction sender is not in the selected account group', async () => {
-      const { listener } = initWithCapturedTransactionConfirmedListener();
-
-      listener({
-        chainId: '0x13b2',
-        txParams: {
-          from: '0x0000000000000000000000000000000000000002',
-        },
-      });
-
-      await Promise.resolve();
-
-      expect(mockAssetsControllerGetAssets).not.toHaveBeenCalled();
-    });
-  });
-
   describe('queryApiClient', () => {
     it('creates the API client with correct clientProduct', () => {
       // Use jest.isolateModules so assets-controller-init gets a fresh module
@@ -690,6 +586,40 @@ describe('AssetsControllerInit', () => {
         clientVersion: process.env.METAMASK_VERSION,
         getBearerToken: expect.any(Function),
       });
+    });
+
+    it('fetches supported networks with no caller under their own root trace (real SDK)', async () => {
+      const ambientTraceId = startServiceWorkerSentry();
+      let seen: ReturnType<typeof readActiveSpan>;
+      const client = {
+        accounts: {
+          fetchV2SupportedNetworks: jest.fn(async () => {
+            seen = readActiveSpan();
+          }),
+        },
+      };
+      jest
+        .mocked(createApiPlatformClient)
+        .mockReturnValueOnce(
+          client as unknown as ReturnType<typeof createApiPlatformClient>,
+        );
+
+      try {
+        jest.isolateModules(() => {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+          const freshModule = require('./assets-controller-init') as any;
+          freshModule.AssetsControllerInit(getInitRequestMock());
+        });
+        await client.accounts.fetchV2SupportedNetworks();
+      } finally {
+        stopServiceWorkerSentry();
+      }
+
+      expect(seen).toStrictEqual({
+        traceId: expect.any(String),
+        rootName: TraceName.AccountsApiSupportedNetworksFetch,
+      });
+      expect(seen?.traceId).not.toBe(ambientTraceId);
     });
 
     it('reuses the cached API client across multiple init calls', () => {
@@ -753,6 +683,86 @@ describe('AssetsControllerInit', () => {
         throw new Error('Expected getBearerToken to be defined');
       }
       expect(await getBearerToken()).toBeUndefined();
+    });
+
+    it('getBearerToken returns undefined without signing in before onboarding completes', async () => {
+      const requestMock = getInitRequestMock({ completedOnboarding: false });
+
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+        const freshModule = require('./assets-controller-init') as any;
+        freshModule.AssetsControllerInit(requestMock);
+      });
+
+      const callArgs = jest.mocked(createApiPlatformClient).mock.calls[0];
+      if (!callArgs) {
+        throw new Error('Expected createApiPlatformClient to have been called');
+      }
+      const { getBearerToken } = callArgs[0];
+      if (!getBearerToken) {
+        throw new Error('Expected getBearerToken to be defined');
+      }
+      expect(await getBearerToken()).toBeUndefined();
+      expect(requestMock.initMessenger.call).not.toHaveBeenCalledWith(
+        'AuthenticationController:getBearerToken',
+      );
+    });
+
+    it('getBearerToken returns undefined without signing in when basic functionality is off', async () => {
+      const { requestMock } = buildSubscribeTestSetup({
+        useExternalServices: false,
+      });
+
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+        const freshModule = require('./assets-controller-init') as any;
+        freshModule.AssetsControllerInit(requestMock);
+      });
+
+      const callArgs = jest.mocked(createApiPlatformClient).mock.calls[0];
+      if (!callArgs) {
+        throw new Error('Expected createApiPlatformClient to have been called');
+      }
+      const { getBearerToken } = callArgs[0];
+      if (!getBearerToken) {
+        throw new Error('Expected getBearerToken to be defined');
+      }
+      expect(await getBearerToken()).toBeUndefined();
+      expect(requestMock.initMessenger.call).not.toHaveBeenCalledWith(
+        'AuthenticationController:getBearerToken',
+      );
+    });
+
+    it('getBearerToken returns undefined when backend auth is disabled', async () => {
+      process.env.MM_BACKEND_DISABLE_AUTH = 'true';
+
+      try {
+        const requestMock = getInitRequestMock();
+
+        jest.isolateModules(() => {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+          const freshModule = require('./assets-controller-init') as any;
+          freshModule.AssetsControllerInit(requestMock);
+        });
+
+        const callArgs = jest.mocked(createApiPlatformClient).mock.calls[0];
+        if (!callArgs) {
+          throw new Error(
+            'Expected createApiPlatformClient to have been called',
+          );
+        }
+        const { getBearerToken } = callArgs[0];
+        if (!getBearerToken) {
+          throw new Error('Expected getBearerToken to be defined');
+        }
+
+        expect(await getBearerToken()).toBeUndefined();
+        expect(requestMock.initMessenger.call).not.toHaveBeenCalledWith(
+          'AuthenticationController:getBearerToken',
+        );
+      } finally {
+        delete process.env.MM_BACKEND_DISABLE_AUTH;
+      }
     });
   });
 
@@ -860,6 +870,81 @@ describe('AssetsControllerInit', () => {
       listeners['OnboardingController:stateChange'](false);
 
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('refreshes subscriptions when useTokenDetection changes and ignores unrelated preference changes', () => {
+      const { requestMock } = buildSubscribeTestSetup({
+        completedOnboarding: true,
+        useExternalServices: true,
+      });
+
+      const subscriptions: {
+        event: string;
+        listener: (selectedValue: unknown) => void;
+        selector?: (state: {
+          useExternalServices?: boolean;
+          useTokenDetection?: boolean;
+          theme?: string;
+        }) => unknown;
+      }[] = [];
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (requestMock.controllerMessenger as any).subscribe = jest
+        .fn()
+        .mockImplementation(
+          (
+            event: string,
+            listener: (selectedValue: unknown) => void,
+            selector?: (state: {
+              useExternalServices?: boolean;
+              useTokenDetection?: boolean;
+              theme?: string;
+            }) => unknown,
+          ) => {
+            subscriptions.push({ event, listener, selector });
+          },
+        );
+
+      AssetsControllerInit(requestMock);
+
+      const constructorCall = jest.mocked(AssetsController).mock.calls[0][0];
+      const subscribeToBasicFunctionalityChange =
+        constructorCall.subscribeToBasicFunctionalityChange as (
+          onChange: (value: boolean) => void,
+        ) => void;
+
+      const onChange = jest.fn();
+      subscribeToBasicFunctionalityChange(onChange);
+
+      const preferencesSubscription = subscriptions.find(
+        (subscription) =>
+          subscription.event === 'PreferencesController:stateChange',
+      );
+      if (!preferencesSubscription?.selector) {
+        throw new Error(
+          'Expected a PreferencesController:stateChange selector',
+        );
+      }
+
+      const enabled = preferencesSubscription.selector({
+        useExternalServices: true,
+        useTokenDetection: true,
+      });
+      const detectionDisabled = preferencesSubscription.selector({
+        useExternalServices: true,
+        useTokenDetection: false,
+      });
+      const unrelatedPreference = preferencesSubscription.selector({
+        useExternalServices: true,
+        useTokenDetection: true,
+        theme: 'dark',
+      });
+
+      expect(detectionDisabled).not.toBe(enabled);
+      expect(unrelatedPreference).toBe(enabled);
+
+      preferencesSubscription.listener(detectionDisabled);
+      expect(onChange).toHaveBeenCalledWith(true);
     });
   });
 });

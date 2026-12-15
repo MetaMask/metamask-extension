@@ -1,31 +1,21 @@
 import { Driver } from '../../../webdriver/driver';
 
 /**
- * Wallet-ready / completion step at the end of onboarding (and optional
- * download-app continue).
+ * Wallet-ready / completion step at the end of onboarding.
  *
- * Screen: `#/onboarding/completion`; also covers continuing past
- * `#/onboarding/download-app` when that step is shown.
- * Owns: wallet-ready / keep-SRP-safe messaging, Done, manage default
- * settings entry, and download-app continue.
+ * Screen: `#/onboarding/completion`.
+ * Owns: wallet-ready / keep-SRP-safe messaging, Done, and the manage default
+ * settings entry.
  * Boundaries: completion CTAs only. Default privacy settings are
  * `OnboardingPrivacySettingsPage` after `navigateToDefaultPrivacySettings`.
- * Related: preceded by `OnboardingMetricsPage` (or earlier steps on Firefox);
- * optional detour to `OnboardingPrivacySettingsPage`; then home via Done;
- * `flows/onboarding.flow.ts`.
+ * The download-app step before this screen belongs to `DownloadAppPage`.
+ * Related: preceded by `OnboardingMetricsPage` (or earlier steps on Firefox)
+ * or `DownloadAppPage`; optional detour to `OnboardingPrivacySettingsPage`;
+ * then home via Done; `flows/onboarding.flow.ts`.
  *
  * @see ui/pages/onboarding-flow/creation-successful/creation-successful.tsx
- * @see ui/pages/onboarding-flow/download-app/download-app.tsx
  */
 class OnboardingCompletePage {
-  private readonly downloadAppContinueButton =
-    '[data-testid="download-app-continue"]';
-
-  private readonly downloadAppTitle = {
-    text: 'Scan QR code and download the app',
-    tag: 'h2',
-  };
-
   private driver: Driver;
 
   private readonly keepSrpSafeMessage = {
@@ -38,6 +28,9 @@ class OnboardingCompletePage {
 
   private readonly onboardingCompleteDoneButton =
     '[data-testid="onboarding-complete-done"]';
+
+  private readonly onboardingCompleteDoneButtonEnabled =
+    '[data-testid="onboarding-complete-done"]:not([disabled])';
 
   private readonly page = '[data-testid="parent-selector-onboarding-complete"]';
 
@@ -94,7 +87,10 @@ class OnboardingCompletePage {
   async clickCreateWalletDoneButton(): Promise<void> {
     // With sidepanel enabled, clicking done opens a new window instead of
     // navigating in the current window, so the button doesn't "disappear"
-    // We just click it without waiting for it to disappear
+    await this.driver.waitForElementToStopMoving(
+      this.onboardingCompleteDoneButton,
+    );
+    await this.waitForDoneButtonStablyEnabled();
     await this.driver.clickElement(this.onboardingCompleteDoneButton);
   }
 
@@ -103,16 +99,22 @@ class OnboardingCompletePage {
     await this.clickCreateWalletDoneButton();
   }
 
-  async displayDownloadAppPageAndContinue(): Promise<void> {
-    await this.driver.waitForSelector(this.downloadAppTitle);
-    await this.driver.clickElementAndWaitToDisappear(
-      this.downloadAppContinueButton,
-    );
-  }
-
   async navigateToDefaultPrivacySettings(): Promise<void> {
     await this.driver.clickElementAndWaitToDisappear(
       this.manageDefaultSettingsButton,
+    );
+  }
+
+  async waitForDoneButtonStablyEnabled(): Promise<void> {
+    console.log('Waiting for onboarding Done button to be stably enabled');
+    await this.driver.waitUntil(
+      async () => {
+        return await this.driver.isElementPresentAndVisible(
+          this.onboardingCompleteDoneButtonEnabled,
+          1000,
+        );
+      },
+      { timeout: 10000, interval: 500, stableFor: 2000 },
     );
   }
 }

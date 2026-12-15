@@ -27,7 +27,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
               >
                 <img
                   alt="metamask.github.io"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://metamask.github.io/test-dapp/metamask-fox.svg"
                 />
               </div>
@@ -141,16 +141,20 @@ exports[`MultichainConnectPage renders correctly 1`] = `
                   class="ml-3"
                   style="overflow: hidden;"
                 >
-                  <p
-                    class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-cell__account-name"
-                    data-testid="multichain-account-cell-name-Test Account Group 1"
+                  <div
+                    class="flex flex-row gap-2 items-center min-w-0"
                   >
-                    Test Account Group 1
-                  </p>
+                    <p
+                      class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-cell__account-name"
+                      data-testid="multichain-account-cell-name-Test Account Group 1"
+                    >
+                      Test Account Group 1
+                    </p>
+                  </div>
                 </div>
               </div>
               <div
-                class="flex flex-row items-center justify-center"
+                class="flex flex-row items-center justify-center multichain-account-cell__trailing"
                 style="flex-shrink: 0;"
               >
                 <div
@@ -247,7 +251,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
           class="flex w-full gap-4 flex-row"
         >
           <button
-            class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
+            class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
             data-testid="cancel-btn"
             role="button"
           >
@@ -258,7 +262,7 @@ exports[`MultichainConnectPage renders correctly 1`] = `
             </span>
           </button>
           <button
-            class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
+            class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
             data-testid="confirm-btn"
             role="button"
           >
@@ -302,7 +306,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
               >
                 <img
                   alt="metamask.github.io"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://metamask.github.io/test-dapp/metamask-fox.svg"
                 />
               </div>
@@ -416,16 +420,20 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
                   class="ml-3"
                   style="overflow: hidden;"
                 >
-                  <p
-                    class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-cell__account-name"
-                    data-testid="multichain-account-cell-name-Test Account Group 1"
+                  <div
+                    class="flex flex-row gap-2 items-center min-w-0"
                   >
-                    Test Account Group 1
-                  </p>
+                    <p
+                      class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-cell__account-name"
+                      data-testid="multichain-account-cell-name-Test Account Group 1"
+                    >
+                      Test Account Group 1
+                    </p>
+                  </div>
                 </div>
               </div>
               <div
-                class="flex flex-row items-center justify-center"
+                class="flex flex-row items-center justify-center multichain-account-cell__trailing"
                 style="flex-shrink: 0;"
               >
                 <div
@@ -522,7 +530,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
           class="flex w-full gap-4 flex-row"
         >
           <button
-            class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
+            class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
             data-testid="cancel-btn"
             role="button"
           >
@@ -533,7 +541,7 @@ exports[`MultichainConnectPage renders with existing permissions correctly 1`] =
             </span>
           </button>
           <button
-            class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
+            class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
             data-testid="confirm-btn"
             role="button"
           >
@@ -577,7 +585,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
               >
                 <img
                   alt="metamask.github.io"
-                  class="size-full object-contain"
+                  class="size-full object-cover"
                   src="https://metamask.github.io/test-dapp/metamask-fox.svg"
                 />
               </div>
@@ -691,16 +699,20 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
                   class="ml-3"
                   style="overflow: hidden;"
                 >
-                  <p
-                    class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-cell__account-name"
-                    data-testid="multichain-account-cell-name-Test Account Group 1"
+                  <div
+                    class="flex flex-row gap-2 items-center min-w-0"
                   >
-                    Test Account Group 1
-                  </p>
+                    <p
+                      class="text-default text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-medium font-default truncate multichain-account-cell__account-name"
+                      data-testid="multichain-account-cell-name-Test Account Group 1"
+                    >
+                      Test Account Group 1
+                    </p>
+                  </div>
                 </div>
               </div>
               <div
-                class="flex flex-row items-center justify-center"
+                class="flex flex-row items-center justify-center multichain-account-cell__trailing"
                 style="flex-shrink: 0;"
               >
                 <div
@@ -797,7 +809,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
           class="flex w-full gap-4 flex-row"
         >
           <button
-            class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
+            class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-muted text-default hover:bg-muted-hover active:bg-muted-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
             data-testid="cancel-btn"
             role="button"
           >
@@ -808,7 +820,7 @@ exports[`MultichainConnectPage renders with multichain origin request correctly 
             </span>
           </button>
           <button
-            class="inline-flex items-center justify-center rounded-xl px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
+            class="inline-flex items-center justify-center rounded-full px-4 font-medium overflow-hidden relative h-12 transition-all duration-100 ease-linear active:scale-[0.97] active:ease-[cubic-bezier(0.3,0.8,0.3,1)] bg-icon-default text-primary-inverse hover:bg-icon-default-hover active:bg-icon-default-pressed focus-visible:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default flex-1"
             data-testid="confirm-btn"
             role="button"
           >

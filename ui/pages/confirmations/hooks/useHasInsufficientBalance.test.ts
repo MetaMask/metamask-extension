@@ -3,15 +3,19 @@ import {
   TransactionParams,
   TransactionType,
 } from '@metamask/transaction-controller';
-import {
-  ApprovalType,
-  toChecksumHexAddress,
-  toHex,
-} from '@metamask/controller-utils';
+import { ApprovalType } from '@metamask/controller-utils';
 import { renderHookWithConfirmContextProvider } from '../../../../test/lib/confirmations/render-helpers';
-import { getMockConfirmState } from '../../../../test/data/confirmations/helper';
+import {
+  buildNativeEvmBalancePatch,
+  getMockConfirmState,
+} from '../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../test/data/confirmations/contract-interaction';
 import { useHasInsufficientBalance } from './useHasInsufficientBalance';
+
+jest.mock('../../../store/background-connection', () => ({
+  ...jest.requireActual('../../../store/background-connection'),
+  submitRequestToBackground: jest.fn(),
+}));
 
 const TRANSACTION_ID_MOCK = '123-456';
 const ACCOUNT_ADDRESS = '0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc';
@@ -45,8 +49,6 @@ function buildState({
   excludeNativeTokenForFee?: boolean;
   omitNativeBalance?: boolean;
 } = {}) {
-  const accountAddress = transaction?.txParams?.from as string;
-
   let pendingApprovals = {};
   if (currentConfirmation) {
     pendingApprovals = {
@@ -57,19 +59,19 @@ function buildState({
     };
   }
 
+  const resolvedChainId = chainId ?? '0x5';
+  const nativeBalancePatch = omitNativeBalance
+    ? { assetsBalance: {}, assetsInfo: {} }
+    : buildNativeEvmBalancePatch({
+        hexChainId: resolvedChainId,
+        amountWei: balance ?? 0,
+      });
+
   return getMockConfirmState({
     metamask: {
       selectedNetworkClientId: selectedNetworkClientId ?? 'goerli',
       pendingApprovals,
-      accountsByChainId: omitNativeBalance
-        ? {}
-        : {
-            [chainId ?? '0x5']: {
-              [toChecksumHexAddress(accountAddress)]: {
-                balance: toHex(balance ?? 0),
-              },
-            },
-          },
+      ...nativeBalancePatch,
       transactions: transaction
         ? [
             {
@@ -105,6 +107,29 @@ describe('useHasInsufficientBalance', () => {
     const result = runHook({ balance: 0 });
     expect(result.hasInsufficientBalance).toBe(true);
     expect(result.isNativeBalanceKnown).toBe(true);
+  });
+
+  it('uses original value when enforced simulations wraps the transaction', () => {
+    const transaction = {
+      ...TRANSACTION_MOCK,
+      containerTypes: ['enforcedSimulations'],
+      txParams: {
+        ...TRANSACTION_MOCK.txParams,
+        value: '0x0',
+      },
+      txParamsOriginal: {
+        ...TRANSACTION_MOCK.txParams,
+        value: '0x1f438daa06000',
+      },
+    } as TransactionMeta;
+
+    const result = runHook({
+      balance: 500000000000000,
+      currentConfirmation: transaction,
+      transaction,
+    });
+
+    expect(result.hasInsufficientBalance).toBe(true);
   });
 
   it('uses submitted gas limit instead of simulation gas for balance check', () => {
@@ -172,7 +197,7 @@ describe('useHasInsufficientBalance', () => {
     });
     expect(result.hasInsufficientBalance).toBe(true);
     expect(result.isNativeBalanceKnown).toBe(true);
-    expect(result.nativeCurrency).toBe('pathUSD');
+    expect(result.nativeCurrency).toBe('OUSD');
   });
 
   it('always return true for Tempo Testnet if `excludeNativeTokenForFee` is true', () => {
@@ -193,7 +218,7 @@ describe('useHasInsufficientBalance', () => {
     });
     expect(result.hasInsufficientBalance).toBe(false);
     expect(result.isNativeBalanceKnown).toBe(true);
-    expect(result.nativeCurrency).toBe('pathUSD');
+    expect(result.nativeCurrency).toBe('OUSD');
   });
 
   it('always return false for Tempo Testnet if `excludeNativeTokenForFee` is unset', () => {

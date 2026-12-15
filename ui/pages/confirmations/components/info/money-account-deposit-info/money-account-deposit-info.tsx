@@ -7,9 +7,13 @@ import {
   MUSD_TOKEN_ADDRESS,
 } from '../../../constants/musd';
 import { useAddToken } from '../../../hooks/tokens/useAddToken';
+import { useConfirmationNavigationOptions } from '../../../hooks/useConfirmationNavigation';
+import { MoneyAccountToRow } from '../../rows/money-account-to-row';
 import { CustomAmountInfo } from '../custom-amount-info';
 
 const MONEY_ACCOUNT_DEPOSIT_CURRENCY = 'usd';
+
+const RESULT_ROWS = <MoneyAccountToRow />;
 
 /**
  * Amount-screen subtitle for the deposit flow.
@@ -27,6 +31,8 @@ const renderAmountDetails = (amountFiat: string) => (
 );
 
 export const MoneyAccountDepositInfo = () => {
+  const { preferredPaymentToken } = useConfirmationNavigationOptions();
+
   useAddToken({
     chainId: MUSD_CONVERSION_DEFAULT_CHAIN_ID,
     decimals: MUSD_TOKEN.decimals,
@@ -46,7 +52,11 @@ export const MoneyAccountDepositInfo = () => {
       currency={MONEY_ACCOUNT_DEPOSIT_CURRENCY}
       displayAccountRow
       displayPercentageButtons
+      hasMax
       hidePayTokenAmount
+      preferredToken={preferredPaymentToken}
+      resultRows={RESULT_ROWS}
+      showAccountDivider={false}
     />
   );
 };

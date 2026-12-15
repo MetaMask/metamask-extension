@@ -20,7 +20,8 @@ import { Hex, JsonRpcParams } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
 import { ERC20 } from '@metamask/controller-utils';
 import {
-  APPROVAL_METHOD_NAMES,
+  ApprovalMethodName,
+  isApprovalMethodName,
   AssetType,
   TokenStandard,
 } from '../constants/transaction';
@@ -317,7 +318,11 @@ export async function determineTransactionAssetType(
     try {
       // We don't need a balance check, so the second parameter to
       // getTokenStandardAndDetails is omitted.
-      const details = await getTokenStandardAndDetails(txMeta.txParams.to);
+      const details = await getTokenStandardAndDetails(
+        inferrableType === TransactionType.tokenMethodApprove
+          ? resolveApprovalTokenContractAddress(txMeta)
+          : txMeta.txParams.to,
+      );
       if (details.standard) {
         return {
           assetType:
@@ -492,12 +497,22 @@ export function hasTransactionData(transactionData?: Hex): boolean {
   );
 }
 
+// The amount argument per approval method. Keyed on `ApprovalMethodName`, so a
+// new method fails to compile until it has an entry.
+const APPROVAL_AMOUNT_ARGUMENTS: Record<ApprovalMethodName, readonly string[]> =
+  {
+    approve: ['_value', 'amount'], // ERC-20 approve, Permit2 approve
+    increaseAllowance: ['increment'], // Fiat Token V2
+    increaseApproval: ['_addedValue'], // Legacy OpenZeppelin pre-2.0
+    setApprovalForAll: [], // No amount
+  };
+
 export function parseApprovalTransactionData(data: Hex):
   | {
       amountOrTokenId?: BigNumber;
       isApproveAll?: boolean;
       isRevokeAll?: boolean;
-      name: string;
+      name: ApprovalMethodName;
       tokenAddress?: Hex;
       spender?: Hex;
     }
@@ -505,14 +520,14 @@ export function parseApprovalTransactionData(data: Hex):
   const transactionDescription = parseStandardTokenTransactionData(data);
   const { args, name } = transactionDescription ?? {};
 
-  if (!APPROVAL_METHOD_NAMES.includes(name ?? '') || !name) {
+  if (!isApprovalMethodName(name)) {
     return undefined;
   }
 
-  const rawAmountOrTokenId =
-    args?._value ?? // ERC-20 - approve
-    args?.increment ?? // Fiat Token V2 - increaseAllowance
-    args?.amount; // Permit2 - approve
+  const rawAmountOrTokenId = APPROVAL_AMOUNT_ARGUMENTS[name].reduce<unknown>(
+    (found, argument) => found ?? args?.[argument],
+    undefined,
+  );
 
   const amountOrTokenId = rawAmountOrTokenId
     ? new BigNumber(rawAmountOrTokenId?.toString())

@@ -11,10 +11,13 @@ import { toggleNetworkMenu } from '../../store/actions';
 import { setHomeDeepLinkQrCode } from '../../ducks/app/app';
 import { useDispatch } from '../../store/hooks';
 
+import { HomeQueryParams } from '../../../shared/lib/deep-links/routes/home';
 import {
-  DEEP_LINK_ORIGIN,
-  HomeQueryParams,
-} from '../../../shared/lib/deep-links/routes/home';
+  BridgeQueryParams,
+  LIMIT_ORDER_TAB,
+  RECURRING_SWAPS_TAB,
+} from '../../../shared/lib/deep-links/routes/swap';
+import { isDeepLinkHost } from '../../../shared/lib/deep-links/common';
 
 export type HomeDeepLinkQrCode = {
   deeplinkUrl: string;
@@ -31,10 +34,23 @@ function isDeepLinkUrlForPath(urlString: string | undefined, pathname: string) {
 
   try {
     const url = new URL(urlString);
-    return url.origin === DEEP_LINK_ORIGIN && url.pathname === pathname;
+    return (
+      url.protocol === 'https:' &&
+      !url.port &&
+      isDeepLinkHost(url.hostname) &&
+      url.pathname === pathname
+    );
   } catch {
     return false;
   }
+}
+
+function isSwapDeepLinkUrlForTab(urlString: string | undefined, tab: string) {
+  if (!urlString || !isDeepLinkUrlForPath(urlString, '/swap')) {
+    return false;
+  }
+
+  return new URL(urlString).searchParams.get(BridgeQueryParams.Tab) === tab;
 }
 
 /**
@@ -74,6 +90,19 @@ export const useHomeDeepLinkEffects = () => {
     [batchSellEnabled, navigate, dispatch],
   );
 
+  const openLimitOrderQrCodeModal = useCallback(
+    (deeplinkUrl: string) => {
+      dispatch(
+        setHomeDeepLinkQrCode({
+          deeplinkUrl,
+          descriptionKey: 'deepLinkQrLimitOrderDescription',
+          titleKey: 'deepLinkQrLimitOrderTitle',
+        }),
+      );
+    },
+    [dispatch],
+  );
+
   const openPredictQrCodeModal = useCallback(
     (deeplinkUrl: string) => {
       dispatch(
@@ -81,6 +110,19 @@ export const useHomeDeepLinkEffects = () => {
           deeplinkUrl,
           descriptionKey: 'deepLinkQrPredictDescription',
           titleKey: 'deepLinkQrPredictTitle',
+        }),
+      );
+    },
+    [dispatch],
+  );
+
+  const openRecurringSwapsQrCodeModal = useCallback(
+    (deeplinkUrl: string) => {
+      dispatch(
+        setHomeDeepLinkQrCode({
+          deeplinkUrl,
+          descriptionKey: 'deepLinkQrRecurringSwapsDescription',
+          titleKey: 'deepLinkQrRecurringSwapsTitle',
         }),
       );
     },
@@ -113,6 +155,11 @@ export const useHomeDeepLinkEffects = () => {
           isDeepLinkUrlForPath(param, '/batch-sell'),
         action: handleBatchSellDeepLink,
       },
+      [HomeQueryParams.LimitOrderDeeplinkUrl]: {
+        isValidParam: (param) =>
+          isSwapDeepLinkUrlForTab(param, LIMIT_ORDER_TAB),
+        action: openLimitOrderQrCodeModal,
+      },
       [HomeQueryParams.OpenNetworkSelector]: {
         isValidParam: (param?: string) => param?.toLowerCase() === 'true',
         action: openNetworkSelectorModal,
@@ -122,6 +169,11 @@ export const useHomeDeepLinkEffects = () => {
           isDeepLinkUrlForPath(param, '/predict'),
         action: openPredictQrCodeModal,
       },
+      [HomeQueryParams.RecurringSwapsDeeplinkUrl]: {
+        isValidParam: (param) =>
+          isSwapDeepLinkUrlForTab(param, RECURRING_SWAPS_TAB),
+        action: openRecurringSwapsQrCodeModal,
+      },
       [HomeQueryParams.TrendingDeeplinkUrl]: {
         isValidParam: (param?: string) =>
           isDeepLinkUrlForPath(param, '/trending'),
@@ -130,8 +182,10 @@ export const useHomeDeepLinkEffects = () => {
     }),
     [
       handleBatchSellDeepLink,
+      openLimitOrderQrCodeModal,
       openNetworkSelectorModal,
       openPredictQrCodeModal,
+      openRecurringSwapsQrCodeModal,
       openTrendingQrCodeModal,
     ],
   );

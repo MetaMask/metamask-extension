@@ -52,7 +52,13 @@ describe('Token Details', function () {
         title: (this as Context).test?.fullTitle(),
         testSpecificMock: async (mockServer: Mockttp) => [
           ...(await mockTokenMetadataApis(mockServer, [
-            { address: tokenAddress, symbol, name: symbol, decimals: 18 },
+            {
+              address: tokenAddress,
+              symbol,
+              name: symbol,
+              decimals: 18,
+              balance: '1',
+            },
           ])),
           await mockEmptyPrices(mockServer),
           await mockEmptyHistoricalPrices(mockServer, tokenAddress, chainId),
@@ -90,18 +96,25 @@ describe('Token Details', function () {
       {
         ...fixtures,
         title: (this as Context).test?.fullTitle(),
-        ethConversionInUsd,
         testSpecificMock: async (mockServer: Mockttp) => [
           ...(await mockTokenMetadataApis(mockServer, [
-            { address: tokenAddress, symbol, name: symbol, decimals: 18 },
+            {
+              address: tokenAddress,
+              symbol,
+              name: symbol,
+              decimals: 18,
+              balance: '1',
+            },
           ])),
           await mockSpotPrices(mockServer, {
             'eip155:1/slip44:60': {
+              id: 'ethereum',
               price: ethConversionInUsd,
               marketCap: 382623505141,
               pricePercentChange1d: 0,
             },
             [`eip155:1/erc20:${tokenAddress.toLowerCase()}`]: {
+              id: 'ethereum',
               price: marketData.price * ethConversionInUsd,
               marketCap: marketData.marketCap * ethConversionInUsd,
             },
@@ -142,12 +155,10 @@ describe('Token Details', function () {
       {
         ...fixtures,
         title: (this as Context).test?.fullTitle(),
-        // Native ETH price in the details view comes from the ETH conversion
-        // rate (see useCurrentPrice), so seed it to match the asserted price.
-        ethConversionInUsd: 1700,
         testSpecificMock: async (mockServer: Mockttp) => [
           await mockSpotPrices(mockServer, {
             'eip155:1/slip44:60': {
+              id: 'ethereum',
               price: 1700,
               marketCap: 382623505141,
               pricePercentChange1d: 0,

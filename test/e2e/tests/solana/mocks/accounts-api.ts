@@ -1,6 +1,10 @@
 import { Mockttp } from 'mockttp';
 
 import { DEFAULT_FIXTURE_ACCOUNT_LOWERCASE } from '../../../constants';
+import {
+  accountsBalancesV5,
+  accountsSupportedNetworksV2,
+} from '../../../mock-response-data/api-responses';
 
 /**
  * Mock GET /v2/supportedNetworks for the Accounts API.
@@ -14,13 +18,12 @@ import { DEFAULT_FIXTURE_ACCOUNT_LOWERCASE } from '../../../constants';
  * @param mockServer - The mock server instance.
  */
 export function mockAccountsApiV2SupportedNetworks(mockServer: Mockttp) {
-  return mockServer
-    .forGet(/https:\/\/accounts\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u)
-    .always()
-    .thenJson(200, {
-      fullSupport: [1, 137, 56, 59144, 8453, 10, 42161, 534352, 1337],
-      partialSupport: { balances: [42220, 43114] },
-    });
+  return accountsSupportedNetworksV2.mock(mockServer, {
+    fullSupport: [
+      ...accountsSupportedNetworksV2.body.fullSupport,
+      'eip155:1337',
+    ],
+  });
 }
 
 /**
@@ -55,10 +58,8 @@ export function mockAccountsApiV5MultiaccountBalances(mockServer: Mockttp) {
     },
   ];
 
-  return mockServer
-    .forGet(
-      /https:\/\/accounts\.api\.cx\.metamask\.io\/v5\/multiaccount\/balances/u,
-    )
+  return accountsBalancesV5
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,

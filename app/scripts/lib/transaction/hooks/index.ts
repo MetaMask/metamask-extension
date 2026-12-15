@@ -11,10 +11,10 @@ import {
 import {
   TransactionPayControllerMessenger,
   TransactionPayPublishHook,
+  TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
 import { Hex } from '@metamask/utils';
 
-import { AccountOverviewTabKey } from '../../../../../shared/constants/app-state';
 import { getEip7702SupportedChains } from '../../../../../shared/lib/eip7702-support-utils';
 import {
   getInternalEvmAddresses,
@@ -40,6 +40,8 @@ export type TransactionControllerHookRequest = {
   getTransactionMetricsRequest: () => TransactionMetricsRequest;
   messenger: TransactionControllerInitMessenger;
 };
+
+const STX_GET_FEES_ERROR_METRIC_NAME = 'stx_get_fees_error';
 
 const TRANSACTION_SUBMISSION_METHOD_METRIC_NAME =
   'transaction_submission_method';
@@ -150,6 +152,19 @@ function publishHook({
       return payResult;
     }
 
+    // Fail closed until TransactionPayPublishHook enforces this in core.
+    const payData = messenger.call('TransactionPayController:getState')
+      ?.transactionData?.[transactionMeta.id];
+    const hasNoOpQuote = payData?.quotes?.some(
+      (quote) => quote.strategy === TransactionPayStrategy.None,
+    );
+
+    if (payData?.paymentToken && !hasNoOpQuote) {
+      throw new Error(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
+      );
+    }
+
     const { isExternalSign } = transactionMeta;
 
     const keyringSupports7702 = await accountSupports7702ForRelay(
@@ -162,8 +177,6 @@ function publishHook({
 
     const isSwapGasIncluded7702 = transactionMeta.isGasFeeIncluded;
 
-    let attemptedHook = false;
-
     if (
       keyringSupports7702 &&
       !isRevokeDelegation &&
@@ -172,7 +185,6 @@ function publishHook({
         !sendBundleSupport ||
         isExternalSign)
     ) {
-      attemptedHook = true;
       const hook = new Delegation7702PublishHook({
         messenger,
       }).getHook();
@@ -200,8 +212,6 @@ function publishHook({
       isSmartTransaction &&
       (sendBundleSupport || transactionMeta.selectedGasFeeToken === undefined)
     ) {
-      attemptedHook = true;
-
       const result = await submitSmartTransactionHook({
         transactionMeta,
         signedTransactionInHex: signedTx as Hex,
@@ -211,6 +221,24 @@ function publishHook({
         isSmartTransaction,
         featureFlags,
       });
+
+      if (result?.getFeesError) {
+        try {
+          getTransactionMetricsRequest().upsertTransactionUIMetricsFragment(
+            transactionMeta.id,
+            {
+              properties: {
+                [STX_GET_FEES_ERROR_METRIC_NAME]: result?.getFeesError,
+              },
+            },
+          );
+        } catch (e) {
+          console.error(
+            'Failed to record stx_get_fees_error metrics fragment',
+            e,
+          );
+        }
+      }
 
       if (result?.transactionHash) {
         try {
@@ -227,20 +255,6 @@ function publishHook({
           console.error('Failed to record sentinel_stx metrics fragment', e);
         }
         return result;
-      }
-    }
-
-    if (attemptedHook) {
-      try {
-        await messenger.call(
-          'AppStateController:setDefaultHomeActiveTabName',
-          AccountOverviewTabKey.Activity,
-        );
-      } catch (error) {
-        console.error(
-          'Failed to set default home active tab for fallback transaction',
-          error,
-        );
       }
     }
 

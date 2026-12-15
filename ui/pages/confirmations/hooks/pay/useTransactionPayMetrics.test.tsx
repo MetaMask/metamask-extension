@@ -10,21 +10,33 @@ import {
 } from '@metamask/transaction-pay-controller';
 import { TransactionType } from '@metamask/transaction-controller';
 import type { Json } from '@metamask/utils';
+import {
+  MetaMetricsEventAccountType,
+  MetaMetricsHardwareWalletDeviceType,
+} from '../../../../../shared/constants/metametrics';
 import { ConfirmContext } from '../../context/confirm';
 import { Asset } from '../../types/send';
 import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
+import { useSendTokens } from '../send/useSendTokens';
 import { useTransactionPayMetrics } from './useTransactionPayMetrics';
 import { useTransactionPayToken } from './useTransactionPayToken';
 import {
+  useIsTransactionPayLoading,
   useTransactionPayPrimaryRequiredToken,
+  useTransactionPayQuoteError,
   useTransactionPayQuotes,
   useTransactionPayTotals,
 } from './useTransactionPayData';
 import { useTransactionPayAvailableTokens } from './useTransactionPayAvailableTokens';
+import { usePaySourceAccountMetrics } from './usePaySourceAccountMetrics';
+import { usePayRecipientAccountMetrics } from './usePayRecipientAccountMetrics';
 
+jest.mock('../send/useSendTokens');
 jest.mock('./useTransactionPayToken');
 jest.mock('./useTransactionPayData');
 jest.mock('./useTransactionPayAvailableTokens');
+jest.mock('./usePaySourceAccountMetrics');
+jest.mock('./usePayRecipientAccountMetrics');
 jest.mock('../../../../store/actions', () => ({
   upsertTransactionUIMetricsFragment: jest.fn(),
 }));
@@ -34,12 +46,11 @@ const CHAIN_ID_MOCK = '0x1';
 const TOKEN_ADDRESS_MOCK = '0x1234567890abcdef1234567890abcdef12345678';
 
 const PAY_TOKEN_MOCK = {
-  address: TOKEN_ADDRESS_MOCK,
+  assetId: `eip155:1/erc20:${TOKEN_ADDRESS_MOCK}` as const,
   balanceFiat: '100.00',
   balanceHuman: '50',
   balanceRaw: '50000000000000000000',
   balanceUsd: '100.00',
-  chainId: CHAIN_ID_MOCK,
   decimals: 18,
   symbol: 'TST',
 };
@@ -127,11 +138,31 @@ describe('useTransactionPayMetrics', () => {
   const useTransactionPayAvailableTokensMock = jest.mocked(
     useTransactionPayAvailableTokens,
   );
+  const usePaySourceAccountMetricsMock = jest.mocked(
+    usePaySourceAccountMetrics,
+  );
+  const usePayRecipientAccountMetricsMock = jest.mocked(
+    usePayRecipientAccountMetrics,
+  );
 
   beforeEach(() => {
     jest.resetAllMocks();
 
+    usePaySourceAccountMetricsMock.mockReturnValue({
+      presented: MetaMetricsEventAccountType.Default,
+      selected: MetaMetricsEventAccountType.Default,
+      switchCount: 0,
+    });
+    usePayRecipientAccountMetricsMock.mockReturnValue({
+      presented: 'perps',
+      selected: 'perps',
+      switchCount: 0,
+    });
+
     useTransactionPayPrimaryRequiredTokenMock.mockReturnValue(undefined);
+    jest.mocked(useIsTransactionPayLoading).mockReturnValue(false);
+    jest.mocked(useTransactionPayQuoteError).mockReturnValue(undefined);
+    jest.mocked(useSendTokens).mockReturnValue([]);
 
     useTransactionPayTokenMock.mockReturnValue({
       payToken: undefined,
@@ -175,6 +206,72 @@ describe('useTransactionPayMetrics', () => {
           mm_pay_payment_token_list_size: 5,
           mm_pay_token_presented: 'TST',
           mm_pay_chain_presented: CHAIN_ID_MOCK,
+        }),
+      },
+    );
+  });
+
+  it('upserts the source account type properties', () => {
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: PAY_TOKEN_MOCK,
+      setPayToken: jest.fn(),
+    } as ReturnType<typeof useTransactionPayToken>);
+    usePaySourceAccountMetricsMock.mockReturnValue({
+      presented: MetaMetricsHardwareWalletDeviceType.Ledger,
+      selected: MetaMetricsHardwareWalletDeviceType.Ledger,
+      switchCount: 2,
+    });
+    usePayRecipientAccountMetricsMock.mockReturnValue({
+      presented: 'perps',
+      selected: 'money-account',
+      switchCount: 1,
+    });
+
+    renderHook(() => useTransactionPayMetrics(), {
+      wrapper: createWrapper(),
+    });
+
+    expect(usePaySourceAccountMetricsMock).toHaveBeenCalledWith(true);
+    expect(usePayRecipientAccountMetricsMock).toHaveBeenCalledWith(
+      'crypto',
+      true,
+    );
+    expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+      TRANSACTION_ID_MOCK,
+      {
+        properties: expect.objectContaining({
+          mm_pay_account_type_source_presented: 'Ledger',
+          mm_pay_account_type_source_selected: 'Ledger',
+          mm_pay_source_mm_account_switch_count: 2,
+          mm_pay_account_type_recipient_presented: 'perps',
+          mm_pay_account_type_recipient_selected: 'money-account',
+          mm_pay_recipient_mm_account_switch_count: 1,
+        }),
+      },
+    );
+  });
+
+  it('reports a null presented source until it is captured', () => {
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: PAY_TOKEN_MOCK,
+      setPayToken: jest.fn(),
+    } as ReturnType<typeof useTransactionPayToken>);
+    usePaySourceAccountMetricsMock.mockReturnValue({
+      presented: undefined,
+      selected: 'crypto',
+      switchCount: 0,
+    });
+
+    renderHook(() => useTransactionPayMetrics(), {
+      wrapper: createWrapper(),
+    });
+
+    expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
+      TRANSACTION_ID_MOCK,
+      {
+        properties: expect.objectContaining({
+          mm_pay_account_type_source_presented: null,
+          mm_pay_account_type_source_selected: 'crypto',
         }),
       },
     );
@@ -451,5 +548,59 @@ describe('useTransactionPayMetrics', () => {
     expect(properties).not.toHaveProperty(
       'simulation_sending_assets_total_value',
     );
+  });
+
+  it('derives recipient, highest balance, Strategy.None, and quote errors', () => {
+    const upsert = jest.mocked(upsertTransactionUIMetricsFragment);
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: PAY_TOKEN_MOCK,
+    } as never);
+    usePaySourceAccountMetricsMock.mockReturnValue({
+      presented: 'money-account',
+      selected: 'money-account',
+      switchCount: 0,
+    });
+    const last = () =>
+      (upsert.mock.calls.at(-1)?.[1] as { properties: Record<string, unknown> })
+        .properties;
+    useTransactionPayQuotesMock.mockReturnValue([
+      { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
+    ]);
+    useTransactionPayPrimaryRequiredTokenMock.mockReturnValue({
+      amountHuman: '25',
+    } as never);
+    jest.mocked(useIsTransactionPayLoading).mockReturnValue(true);
+    const { rerender } = renderHook(
+      () => useTransactionPayMetrics({ amountInputType: 'manual' }),
+      { wrapper: createWrapper(TransactionType.perpsWithdraw) },
+    );
+    expect(usePayRecipientAccountMetricsMock).toHaveBeenCalledWith(
+      'money-account',
+      true,
+    );
+    expect(last()).toMatchObject({
+      mm_pay_chain_highest_balance_caip: null,
+      mm_pay_quote_loaded: false,
+      mm_pay_transaction_step_total: 1,
+    });
+    const setSend = (list: unknown[]) =>
+      jest.mocked(useSendTokens).mockReturnValue(list as Asset[]);
+    setSend([
+      { chainId: '0x1', fiat: { balance: 150 } },
+      { chainId: '0x89', fiat: { balance: 120 } },
+      { chainId: '0x89', fiat: { balance: 80 } },
+    ]);
+    jest.mocked(useIsTransactionPayLoading).mockReturnValue(false);
+    useTransactionPayQuotesMock.mockReturnValue([]);
+    jest
+      .mocked(useTransactionPayQuoteError)
+      .mockReturnValue({ message: 'No quotes', reason: 'no-quotes' } as never);
+    rerender();
+    expect(last().mm_pay_chain_highest_balance_caip).toBe('eip155:137');
+    expect(last().mm_pay_quote_errors).toHaveLength(1);
+    const sol = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+    setSend([{ chainId: sol, fiat: { balance: 250 } }]);
+    rerender();
+    expect(last().mm_pay_chain_highest_balance_caip).toBe(sol);
   });
 });

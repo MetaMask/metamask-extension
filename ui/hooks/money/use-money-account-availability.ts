@@ -18,6 +18,10 @@ export type MoneyAccountAvailability =
 
 const unavailable: MoneyAccountAvailability = { isAvailable: false };
 
+export type UseMoneyAccountAvailabilityOptions = {
+  enabled?: boolean;
+};
+
 /**
  * Resolves whether the Money Account surface is available and returns its
  * SRP-derived address when it is.
@@ -26,12 +30,17 @@ const unavailable: MoneyAccountAvailability = { isAvailable: false };
  * flag, so a user with the toggle off costs no geolocation fetch and no seed
  * access.
  *
+ * @param options - Optional query controls.
+ * @param options.enabled - Whether to query availability. Defaults to true.
  * @returns The Money Account availability query and normalized availability.
  */
-export function useMoneyAccountAvailability() {
+export function useMoneyAccountAvailability({
+  enabled = true,
+}: UseMoneyAccountAvailabilityOptions = {}) {
   const remoteFeatureFlags = useSelector(getRemoteFeatureFlags);
   const isBasicFunctionalityEnabled = useSelector(getUseExternalServices);
   const isEnabled =
+    enabled &&
     isMoneyAccountEnabled(remoteFeatureFlags) &&
     Boolean(isBasicFunctionalityEnabled);
 
@@ -41,10 +50,9 @@ export function useMoneyAccountAvailability() {
       isEnabled,
     ],
     queryFn: () =>
-      submitRequestToBackground<MoneyAccountAvailability>('messengerCall', [
+      submitRequestToBackground(
         MoneyAccountAvailabilityServiceQueryKeys.GetAvailability,
-        [],
-      ]),
+      ),
     enabled: isEnabled,
     refetchOnMount: 'always',
   });

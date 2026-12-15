@@ -1,6 +1,10 @@
 import React, { useMemo } from 'react';
+import { createFormatters } from '@metamask/client-utils';
 import { BigNumber } from 'bignumber.js';
-import type { TransactionMeta } from '@metamask/transaction-controller';
+import {
+  TransactionType,
+  type TransactionMeta,
+} from '@metamask/transaction-controller';
 import type { TransactionPayTotals } from '@metamask/transaction-pay-controller';
 import {
   Box,
@@ -29,9 +33,27 @@ import {
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../hooks/useFiatFormatter';
 import { useConfirmContext } from '../../../context/confirm';
-import { isPerpsWithdrawTransaction } from '../../../../../../shared/lib/transactions.utils';
+import {
+  hasTransactionType,
+  isPerpsWithdrawTransaction,
+} from '../../../../../../shared/lib/transactions.utils';
+import { getUserPaidNetworkFeeUsd } from '../../../hooks/pay/sponsored-network-fees';
+import {
+  useIsPaidByMetaMask,
+  useSponsoredNetworkFeeFlags,
+  type SponsoredNetworkFeeFlags,
+} from '../../../hooks/pay/useIsPaidByMetaMask';
+import { DottedTriggerTooltip } from '../../dotted-trigger-tooltip';
 import { InfoPopoverTooltip } from '../../info-popover-tooltip';
-import { useIsPaidByMetaMask } from '../../../hooks/pay/useIsPaidByMetaMask';
+
+const VALUE_TOOLTIP_TRANSACTION_TYPES = [TransactionType.moneyAccountDeposit];
+
+const { formatCurrency: formatEnUsCurrency } = createFormatters({
+  locale: 'en-US',
+  currencyDisplay: 'narrowSymbol',
+});
+
+const formatUsd = (amount: number) => formatEnUsCurrency(amount, 'usd');
 
 export type BridgeFeeRowProps = {
   variant?: ConfirmInfoRowSize;
@@ -47,12 +69,18 @@ export function BridgeFeeRow({
   tooltipDescription,
 }: BridgeFeeRowProps) {
   const t = useI18nContext();
-  const formatFiat = useFiatFormatter({ overrideCurrency: 'usd' });
+  const { currentConfirmation } = useConfirmContext<TransactionMeta>();
+  const useDottedValueTooltip = hasTransactionType(
+    currentConfirmation,
+    VALUE_TOOLTIP_TRANSACTION_TYPES,
+  );
+  const formatLocaleFiat = useFiatFormatter({ overrideCurrency: 'usd' });
+  const formatFiat = useDottedValueTooltip ? formatUsd : formatLocaleFiat;
   const isLoading = useIsTransactionPayQuotePending();
   const quotes = useTransactionPayQuotes();
   const totals = useTransactionPayTotals();
-  const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const isPaidByMetaMask = useIsPaidByMetaMask();
+  const sponsoredNetworkFees = useSponsoredNetworkFeeFlags();
 
   const isPerpsWithdraw = isPerpsWithdrawTransaction(currentConfirmation);
 
@@ -65,11 +93,10 @@ export function BridgeFeeRow({
 
     const totalFee = new BigNumber(totals.fees.provider?.usd ?? '0')
       .plus(totals.fees.metaMask?.usd ?? '0')
-      .plus(totals.fees.sourceNetwork?.estimate?.usd ?? '0')
-      .plus(totals.fees.targetNetwork?.usd ?? '0');
+      .plus(getUserPaidNetworkFeeUsd(totals.fees, sponsoredNetworkFees));
 
     return formatFiat(totalFee.toNumber());
-  }, [totals, formatFiat]);
+  }, [totals, formatFiat, sponsoredNetworkFees]);
 
   const metamaskFeeUsd = useMemo(() => {
     const raw = new BigNumber(totals?.fees?.metaMask?.usd ?? '0');
@@ -97,6 +124,7 @@ export function BridgeFeeRow({
       metamaskFeeFormatted: metamaskFeeUsd,
       includeMetamaskFee: isSmall,
       useProviderFeeLabel: isPerpsWithdraw,
+      sponsoredNetworkFees,
     });
   }, [
     isPaidByMetaMask,
@@ -108,6 +136,7 @@ export function BridgeFeeRow({
     metamaskFeeUsd,
     isSmall,
     isPerpsWithdraw,
+    sponsoredNetworkFees,
   ]);
 
   if (isLoading) {
@@ -120,13 +149,24 @@ export function BridgeFeeRow({
     );
   }
 
+  const tooltipContent = tooltipLines ? (
+    <Text variant={TextVariant.BodyMd}>
+      {tooltipLines.map((line, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <br />}
+          {line}
+        </React.Fragment>
+      ))}
+    </Text>
+  ) : undefined;
+
   return (
     <ConfirmInfoRow
       data-testid="bridge-fee-row"
       label={feeLabel}
       rowVariant={variant}
       labelChildren={
-        tooltipLines ? (
+        tooltipContent && !useDottedValueTooltip ? (
           <InfoPopoverTooltip
             position={PopoverPosition.Top}
             offset={[0, 16]}
@@ -137,14 +177,7 @@ export function BridgeFeeRow({
             ariaLabel={feeLabel}
             data-testid="bridge-fee-tooltip-popover"
           >
-            <Text variant={TextVariant.BodyMd}>
-              {tooltipLines.map((line, i) => (
-                <React.Fragment key={i}>
-                  {i > 0 && <br />}
-                  {line}
-                </React.Fragment>
-              ))}
-            </Text>
+            {tooltipContent}
           </InfoPopoverTooltip>
         ) : undefined
       }
@@ -153,6 +186,9 @@ export function BridgeFeeRow({
         isPaidByMetaMask={isPaidByMetaMask}
         isSmall={isSmall}
         feeTotalUsd={feeTotalUsd}
+        dottedTooltipContent={
+          useDottedValueTooltip ? tooltipContent : undefined
+        }
       />
     </ConfirmInfoRow>
   );
@@ -163,10 +199,12 @@ function FeeValue({
   isPaidByMetaMask,
   isSmall,
   feeTotalUsd,
+  dottedTooltipContent,
 }: {
   isPaidByMetaMask: boolean;
   isSmall: boolean;
   feeTotalUsd: string;
+  dottedTooltipContent?: React.ReactNode;
 }) {
   const t = useI18nContext();
 
@@ -181,12 +219,30 @@ function FeeValue({
         <Icon
           name={IconName.Check}
           size={IconSize.Sm}
-          color={IconColor.SuccessDefault}
+          color={IconColor.IconAlternative}
         />
-        <Text variant={TextVariant.BodyMd} color={TextColor.SuccessDefault}>
+        <Text variant={TextVariant.BodyMd} color={TextColor.TextAlternative}>
           {t('paidByMetaMask')}
         </Text>
       </Box>
+    );
+  }
+
+  if (dottedTooltipContent) {
+    return (
+      <span data-testid="transaction-fee-value">
+        <DottedTriggerTooltip
+          data-testid="bridge-fee-tooltip-popover"
+          position={PopoverPosition.Top}
+          text={feeTotalUsd}
+          textColor={
+            isSmall ? TextColor.TextAlternative : TextColor.TextDefault
+          }
+          textVariant={TextVariant.BodyMd}
+        >
+          {dottedTooltipContent}
+        </DottedTriggerTooltip>
+      </span>
     );
   }
 
@@ -218,6 +274,7 @@ type BuildTooltipLinesArgs = {
   metamaskFeeFormatted: string;
   includeMetamaskFee: boolean;
   useProviderFeeLabel?: boolean;
+  sponsoredNetworkFees: SponsoredNetworkFeeFlags;
 };
 
 function buildTooltipLines({
@@ -228,10 +285,12 @@ function buildTooltipLines({
   metamaskFeeFormatted,
   includeMetamaskFee,
   useProviderFeeLabel,
+  sponsoredNetworkFees,
 }: BuildTooltipLinesArgs): string[] {
-  const networkFee = new BigNumber(
-    totals.fees.sourceNetwork?.estimate?.usd ?? '0',
-  ).plus(totals.fees.targetNetwork?.usd ?? '0');
+  const userPaidNetworkFee = getUserPaidNetworkFeeUsd(
+    totals.fees,
+    sponsoredNetworkFees,
+  );
 
   const providerFeeUsd = new BigNumber(totals.fees.provider?.usd ?? '0');
 
@@ -242,8 +301,10 @@ function buildTooltipLines({
     lines.push('');
   }
 
+  // Sponsorship is communicated by the row value, so the tooltip only breaks
+  // down amounts the user pays. Cross-chain deposits keep user-paid source gas.
   lines.push(
-    `${t('networkFee')}: ${formatFiat(networkFee.toNumber())}`,
+    `${t('networkFee')}: ${formatFiat(userPaidNetworkFee.toNumber())}`,
     `${useProviderFeeLabel ? t('providerFee') : t('bridgeFee')}: ${formatFiat(
       providerFeeUsd.toNumber(),
     )}`,

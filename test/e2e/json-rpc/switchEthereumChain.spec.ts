@@ -31,7 +31,6 @@ describe('Switch Ethereum Chain for two dapps', function () {
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -86,6 +85,14 @@ describe('Switch Ethereum Chain for two dapps', function () {
 
         // Dapp Two ChainId Assertion
         await dappTwo.checkNetworkIsConnected('0x53a');
+
+        const ethAccountsRequest = JSON.stringify({
+          method: 'eth_accounts',
+        });
+        const accountsAfterSwitch = await driver.executeScript(
+          `return window.ethereum.request(${ethAccountsRequest})`,
+        );
+        assert.deepEqual(accountsAfterSwitch, []);
       },
     );
   });
@@ -111,7 +118,6 @@ describe('Switch Ethereum Chain for two dapps', function () {
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -178,7 +184,10 @@ describe('Switch Ethereum Chain for two dapps', function () {
         );
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
         await confirmation.checkPageIsLoaded();
-        await confirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+        await confirmation.clickFooterButton({
+          button: 'confirm',
+          waitUntil: 'windowClose',
+        });
 
         // Switch and confirm to queued notification for switchEthereumChain
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
@@ -224,7 +233,6 @@ describe('Switch Ethereum Chain for two dapps', function () {
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -299,7 +307,10 @@ describe('Switch Ethereum Chain for two dapps', function () {
         await transactionConfirmation.checkSendAmount('0 ETH');
 
         // Confirm pending tx
-        await transactionConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+        await transactionConfirmation.clickFooterButton({
+          button: 'confirm',
+          waitUntil: 'windowClose',
+        });
       },
     );
   });
