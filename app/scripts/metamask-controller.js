@@ -3178,6 +3178,7 @@ export default class MetamaskController extends EventEmitter {
       subjectType: inputSubjectType,
       stream: connectionStream,
       rpcOptions: {
+        getCapabilities: this.sessionCapabilities.getCapabilities,
         createEngines: ({ api }) =>
           this.createEngines({
             api,
