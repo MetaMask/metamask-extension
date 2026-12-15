@@ -214,6 +214,36 @@ describe('BridgeDiscountFeeMessage', () => {
     expect(mockGetVipTierForAccount).not.toHaveBeenCalled();
   });
 
+  it('renders the member badge for a subscription discount', async () => {
+    mockGetVipTierForAccount.mockResolvedValueOnce(5);
+
+    const store = createBridgeStoreWithQuotes(
+      createDiscountedQuotes('subscription'),
+    );
+    store.metamask.remoteFeatureFlags.vipProgramEnabled = {
+      enabled: true,
+      minimumVersion: '0.0.0',
+    };
+    renderWithProvider(<BridgeDiscountFeeMessage />, configureStore(store));
+
+    expect(
+      screen.getByText(messages.percent.message.replace('$1', '0.875')),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.mmFee.message.replace('$1', '0.5')),
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('rewards-member-badge')).toHaveTextContent(
+        'Member',
+      );
+    });
+    expect(screen.queryByTestId('rewards-vip-badge')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(messages.bridgeDiscountBadgePromo.message),
+    ).not.toBeInTheDocument();
+  });
+
   (
     [
       ['promo', messages.bridgeDiscountBadgePromo.message],
