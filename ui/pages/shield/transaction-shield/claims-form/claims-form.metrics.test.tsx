@@ -63,6 +63,24 @@ jest.mock('../../../../components/component-library/file-uploader', () => ({
   FileUploader: () => null,
 }));
 
+function renderClaimsForm(useExternalServices: boolean) {
+  return renderWithProvider(
+    <ClaimsForm />,
+    configureStore({
+      ...mockState,
+      metamask: {
+        ...mockState.metamask,
+        useExternalServices,
+        claimsConfigurations: {
+          validSubmissionWindowDays: 10,
+          supportedNetworks: ['0x1'],
+        },
+      },
+    }),
+    '/',
+  );
+}
+
 describe('ClaimsForm metrics', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -107,26 +125,16 @@ describe('ClaimsForm metrics', () => {
   });
 
   it('tracks started and completed statuses when a claim is submitted', async () => {
-    const { getByTestId } = renderWithProvider(
-      <ClaimsForm />,
-      configureStore({
-        ...mockState,
-        metamask: {
-          ...mockState.metamask,
-          claimsConfigurations: {
-            validSubmissionWindowDays: 10,
-            supportedNetworks: ['0x1'],
-          },
-        },
-      }),
-      '/',
-    );
+    const { getByTestId } = renderClaimsForm(true);
 
     await act(async () => {
       fireEvent.click(getByTestId('shield-claim-submit-button'));
     });
 
-    expect(mockSubmitShieldClaim).toHaveBeenCalled();
+    expect(mockSubmitShieldClaim).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ email: 'user@example.com' }),
+    );
     expect(mockCaptureShieldClaimSubmissionEvent).toHaveBeenNthCalledWith(1, {
       subscriptionStatus: 'active',
       attachmentsCount: 0,
@@ -139,5 +147,19 @@ describe('ClaimsForm metrics', () => {
       status: 'completed',
       errorMessage: undefined,
     });
+  });
+
+  it('does not submit or track a claim while Basic Functionality is off', async () => {
+    const { getByTestId } = renderClaimsForm(false);
+    const submitButton = getByTestId('shield-claim-submit-button');
+
+    expect(submitButton).toBeDisabled();
+
+    await act(async () => {
+      fireEvent.click(submitButton);
+    });
+
+    expect(mockSubmitShieldClaim).not.toHaveBeenCalled();
+    expect(mockCaptureShieldClaimSubmissionEvent).not.toHaveBeenCalled();
   });
 });

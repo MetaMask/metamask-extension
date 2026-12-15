@@ -84,6 +84,7 @@ type Describe_MigratedClients = [
       | 'ui/components/ui/survey-toast/survey-toast.tsx'
       | 'ui/components/multichain/networks-form/use-safe-chains.ts'
       | 'app/scripts/lib/defi-referrals/referral-api-check.ts'
+      | 'ui/store/actions.ts'
     >
   >,
 ];
