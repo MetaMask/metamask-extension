@@ -82,6 +82,7 @@ import {
 } from '../../shared/lib/telemetry/last-activity';
 
 import setupEnsIpfsResolver from './lib/ens-ipfs/setup';
+import { createBasicFunctionalityTokenReader } from './lib/basic-functionality-token';
 import { getPlatform, initInstallType } from './lib/util';
 import { createUiPresenceTracker } from './lib/metrics/ui-presence-tracker';
 import { createDappMetrics } from './lib/metrics/dapp-metrics';
@@ -836,6 +837,9 @@ export function setupController(
       ),
     getUseAddressBarEnsResolution: () =>
       metamaskController.preferencesController.state.useAddressBarEnsResolution,
+    readBasicFunctionalityToken: createBasicFunctionalityTokenReader(
+      () => metamaskController.preferencesController.state,
+    ),
     provider: metamaskController.provider as EthProvider,
   });
 
