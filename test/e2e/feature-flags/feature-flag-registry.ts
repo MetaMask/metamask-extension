@@ -3319,6 +3319,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  extensionAppReviewPrompt: {
+    inProd: false,
+    name: 'extensionAppReviewPrompt',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   extensionBasicFunctionalityToggle: {
     inProd: true,
     name: 'extensionBasicFunctionalityToggle',
@@ -3475,17 +3486,6 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     productionDefault: {
       enabled: true,
       minimumVersion: '13.36.0',
-    },
-    status: FeatureFlagStatus.Active,
-    type: FeatureFlagType.Remote,
-  },
-
-  extensionUxAppReviewPrompt: {
-    inProd: false,
-    name: 'extensionUxAppReviewPrompt',
-    productionDefault: {
-      enabled: false,
-      minimumVersion: '13.62.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

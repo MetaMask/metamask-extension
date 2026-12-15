@@ -6,7 +6,7 @@ import { METAMASK_PROD_CHROME_ID } from './app';
  * Supports kill switch and staged percentage rollout via LaunchDarkly
  * threshold scopes (processed by RemoteFeatureFlagController).
  */
-export const APP_REVIEW_PROMPT_FEATURE_FLAG = 'extensionUxAppReviewPrompt';
+export const APP_REVIEW_PROMPT_FEATURE_FLAG = 'extensionAppReviewPrompt';
 
 /**
  * Competing prompts registered with AppReviewController for mutual exclusion.
