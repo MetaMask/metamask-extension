@@ -406,7 +406,9 @@ describe('CancelSpeedup Component', () => {
     fireEvent.click(screen.getByTestId('cancel-speedup-confirm-button'));
 
     await waitFor(() => {
-      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError);
+      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError, {
+        ensureDeviceReadyOptions: { requireBlindSigning: false },
+      });
     });
 
     expect(createCancelTransaction).not.toHaveBeenCalled();

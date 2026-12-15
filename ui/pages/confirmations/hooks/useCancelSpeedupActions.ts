@@ -53,12 +53,11 @@ export function useCancelSpeedupActions(
   const submitTransaction = useCallback(
     async (action: () => unknown, isCancel: boolean) => {
       setError(null);
-      const generation = ++submissionGenerationRef.current;
+      submissionGenerationRef.current += 1;
+      const generation = submissionGenerationRef.current;
 
       // A speed-up re-signs the calldata; a cancel drops it.
-      const hasCalldata = !isEmptyHexString(
-        transaction.txParams?.data ?? '0x',
-      );
+      const hasCalldata = !isEmptyHexString(transaction.txParams?.data ?? '0x');
       const ensureDeviceReadyOptions = {
         requireBlindSigning: !isCancel && hasCalldata,
       };
