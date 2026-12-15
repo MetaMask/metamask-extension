@@ -8,18 +8,9 @@ import {
 } from '@metamask/messenger';
 import { DeleteRegulationStatus } from '../../../../shared/constants/metametrics';
 import {
-  getBasicFunctionalityToken,
-  type BasicFunctionalityToken,
-} from '../../../../shared/lib/basic-functionality-token';
-import {
-  DATA_DELETION_UNAVAILABLE_MESSAGE,
   MetaMetricsDataDeletionController,
   MetaMetricsDataDeletionControllerMessenger,
 } from './metametrics-data-deletion';
-
-const token = getBasicFunctionalityToken({
-  useExternalServices: true,
-}) as BasicFunctionalityToken;
 
 describe('MetaMetricsDataDeletionController', () => {
   describe('createMetaMetricsDataDeletionTask', () => {
@@ -44,7 +35,7 @@ describe('MetaMetricsDataDeletionController', () => {
       await controller.createMetaMetricsDataDeletionTask();
       expect(
         dataDeletionService.createDataDeletionRegulationTask,
-      ).toHaveBeenCalledWith(token, mockAnalyticsId);
+      ).toHaveBeenCalledWith(mockAnalyticsId);
       expect(
         dataDeletionService.createDataDeletionRegulationTask,
       ).toHaveBeenCalledTimes(1);
@@ -85,7 +76,7 @@ describe('MetaMetricsDataDeletionController', () => {
       ).toHaveBeenCalledTimes(1);
       expect(
         dataDeletionService.createDataDeletionRegulationTask,
-      ).toHaveBeenCalledWith(token, mockAnalyticsId);
+      ).toHaveBeenCalledWith(mockAnalyticsId);
       expect(controller.state).toStrictEqual({
         metaMetricsDataDeletionId: mockTaskId,
         metaMetricsDataDeletionTimestamp: expect.any(Number),
@@ -106,41 +97,6 @@ describe('MetaMetricsDataDeletionController', () => {
       });
     });
   });
-  describe('with Basic Functionality off', () => {
-    const readBasicFunctionalityToken = () => undefined;
-
-    it('does not create a data deletion task and throws the unavailable error', async () => {
-      const { controller, dataDeletionService } = setupController({
-        analyticsId: 'mockId',
-        options: { readBasicFunctionalityToken },
-      });
-
-      await expect(
-        controller.createMetaMetricsDataDeletionTask(),
-      ).rejects.toThrow(DATA_DELETION_UNAVAILABLE_MESSAGE);
-      expect(
-        dataDeletionService.createDataDeletionRegulationTask,
-      ).not.toHaveBeenCalled();
-      expect(controller.state.metaMetricsDataDeletionId).toBeNull();
-    });
-
-    it('does not fetch the status and throws the unavailable error', async () => {
-      const { controller, dataDeletionService } = setupController({
-        options: {
-          readBasicFunctionalityToken,
-          state: { metaMetricsDataDeletionId: 'mockTaskId' },
-        },
-      });
-
-      await expect(controller.updateDataDeletionTaskStatus()).rejects.toThrow(
-        DATA_DELETION_UNAVAILABLE_MESSAGE,
-      );
-      expect(
-        dataDeletionService.fetchDeletionRegulationStatus,
-      ).not.toHaveBeenCalled();
-    });
-  });
-
   describe('updateDataDeletionTaskStatus', () => {
     it('fetches and stores status of the delete regulation using delete regulation ID', async () => {
       const mockAnalyticsId = 'mockId';
@@ -166,7 +122,7 @@ describe('MetaMetricsDataDeletionController', () => {
       ).toHaveBeenCalledTimes(2);
       expect(
         dataDeletionService.fetchDeletionRegulationStatus,
-      ).toHaveBeenCalledWith(token, mockTaskId);
+      ).toHaveBeenCalledWith(mockTaskId);
       expect(controller.state).toStrictEqual({
         metaMetricsDataDeletionId: mockTaskId,
         metaMetricsDataDeletionTimestamp: expect.any(Number),
@@ -341,7 +297,6 @@ function setupController({
   });
   const constructorOptions = {
     dataDeletionService: mockDataDeletionService,
-    readBasicFunctionalityToken: () => token,
     messenger: controllerMessenger,
     ...options,
   };

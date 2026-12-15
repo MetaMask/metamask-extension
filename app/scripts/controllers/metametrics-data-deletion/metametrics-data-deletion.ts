@@ -7,7 +7,6 @@ import {
 import type { Messenger } from '@metamask/messenger';
 import { PublicInterface } from '@metamask/utils';
 import type { AnalyticsControllerGetStateAction } from '@metamask/analytics-controller';
-import type { BasicFunctionalityToken } from '../../../../shared/lib/basic-functionality-token';
 import type { DataDeletionService } from '../../services/data-deletion-service';
 import { DeleteRegulationStatus } from '../../../../shared/constants/metametrics';
 import { MetaMetricsDataDeletionControllerMethodActions } from './metametrics-data-deletion-method-action-types';
@@ -65,13 +64,6 @@ const metadata: StateMetadata<MetaMetricsDataDeletionState> = {
   },
 };
 
-/**
- * Thrown by the controller's methods, and so shown by the UI as a failed
- * request, when Basic Functionality is off: no request is sent.
- */
-export const DATA_DELETION_UNAVAILABLE_MESSAGE =
-  'Data deletion is unavailable while basic functionality is turned off';
-
 const MESSENGER_EXPOSED_METHODS = [
   'createMetaMetricsDataDeletionTask',
   'updateDataDeletionTaskStatus',
@@ -119,26 +111,20 @@ export class MetaMetricsDataDeletionController extends BaseController<
 > {
   #dataDeletionService: PublicInterface<DataDeletionService>;
 
-  #readBasicFunctionalityToken: () => BasicFunctionalityToken | undefined;
-
   /**
    * Creates a MetaMetricsDataDeletionController instance.
    *
    * @param args - The arguments to this function.
    * @param args.dataDeletionService - The service used for deleting data.
-   * @param args.readBasicFunctionalityToken - Reads the token at request time;
-   * `undefined` while Basic Functionality is off.
    * @param args.messenger - Messenger used to communicate with BaseV2 controller.
    * @param args.state - Initial state to set on this controller.
    */
   constructor({
     dataDeletionService,
-    readBasicFunctionalityToken,
     messenger,
     state,
   }: {
     dataDeletionService: PublicInterface<DataDeletionService>;
-    readBasicFunctionalityToken: () => BasicFunctionalityToken | undefined;
     messenger: MetaMetricsDataDeletionControllerMessenger;
     state?: Partial<MetaMetricsDataDeletionState>;
   }) {
@@ -150,7 +136,6 @@ export class MetaMetricsDataDeletionController extends BaseController<
       state: { ...getDefaultState(), ...state },
     });
     this.#dataDeletionService = dataDeletionService;
-    this.#readBasicFunctionalityToken = readBasicFunctionalityToken;
     this.messenger.registerMethodActionHandlers(
       this,
       MESSENGER_EXPOSED_METHODS,
@@ -162,10 +147,6 @@ export class MetaMetricsDataDeletionController extends BaseController<
    *
    */
   async createMetaMetricsDataDeletionTask(): Promise<void> {
-    const token = this.#readBasicFunctionalityToken();
-    if (token === undefined) {
-      throw new Error(DATA_DELETION_UNAVAILABLE_MESSAGE);
-    }
     const { analyticsId } = this.messenger.call('AnalyticsController:getState');
     if (!analyticsId) {
       throw new Error('MetaMetrics ID not found');
@@ -173,7 +154,6 @@ export class MetaMetricsDataDeletionController extends BaseController<
 
     const deleteRegulateId =
       await this.#dataDeletionService.createDataDeletionRegulationTask(
-        token,
         analyticsId,
       );
     this.update((state) => {
@@ -187,10 +167,6 @@ export class MetaMetricsDataDeletionController extends BaseController<
    * To check the status of the current delete regulation.
    */
   async updateDataDeletionTaskStatus(): Promise<void> {
-    const token = this.#readBasicFunctionalityToken();
-    if (token === undefined) {
-      throw new Error(DATA_DELETION_UNAVAILABLE_MESSAGE);
-    }
     const deleteRegulationId = this.state.metaMetricsDataDeletionId;
     if (!deleteRegulationId) {
       throw new Error('Delete Regulation id not found');
@@ -198,7 +174,6 @@ export class MetaMetricsDataDeletionController extends BaseController<
 
     const deletionStatus =
       await this.#dataDeletionService.fetchDeletionRegulationStatus(
-        token,
         deleteRegulationId,
       );
 

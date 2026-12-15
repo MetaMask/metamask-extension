@@ -1,10 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Carousel } from '../carousel';
-import {
-  getBasicFunctionalityToken,
-  type BasicFunctionalityToken,
-} from '../../../../../shared/lib/basic-functionality-token';
 import { fetchCarouselSlidesFromContentful } from '../../../../hooks/useCarouselManagement/fetchCarouselSlidesFromContentful';
 
 const it = globalThis.it as unknown as jest.It;
@@ -279,11 +275,7 @@ describe('Carousel', () => {
         ok: true,
         json: async () => makeBannerResponse(linkUrl),
       } as Response);
-      const { regularSlides } = await fetchCarouselSlidesFromContentful(
-        getBasicFunctionalityToken({
-          useExternalServices: true,
-        }) as BasicFunctionalityToken,
-      );
+      const { regularSlides } = await fetchCarouselSlidesFromContentful();
 
       render(<Carousel {...defaultProps} slides={regularSlides} />);
 

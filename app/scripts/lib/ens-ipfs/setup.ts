@@ -3,7 +3,6 @@ import base32Encode from 'base32-encode';
 import base64 from 'base64-js';
 import browser from 'webextension-polyfill';
 
-import type { BasicFunctionalityToken } from '../../../../shared/lib/basic-functionality-token';
 import getFetchWithTimeout from '../../../../shared/lib/fetch-with-timeout';
 import resolveEnsToIpfsContentId, { type EthProvider } from './resolver';
 
@@ -11,33 +10,16 @@ const fetchWithTimeout = getFetchWithTimeout();
 
 const supportedTopLevelDomains = ['eth'];
 
-/**
- * Checks whether the user's IPFS gateway has the resolved content.
- *
- * @param _token - Proof that Basic Functionality is on; the gateway is an
- * external host.
- * @param resolvedUrl - The gateway URL to check.
- * @returns The gateway's response to a HEAD request.
- */
-export async function headIpfsGateway(
-  _token: BasicFunctionalityToken,
-  resolvedUrl: string,
-) {
-  return await fetchWithTimeout(resolvedUrl, { method: 'HEAD' });
-}
-
 export default function setupEnsIpfsResolver({
   provider,
   getCurrentChainId,
   getIpfsGateway,
   getUseAddressBarEnsResolution,
-  readBasicFunctionalityToken,
 }: {
   provider: EthProvider;
   getCurrentChainId: () => Hex;
   getIpfsGateway: () => string;
   getUseAddressBarEnsResolution: () => boolean;
-  readBasicFunctionalityToken: () => BasicFunctionalityToken | undefined;
 }) {
   // install listener
   const urlPatterns = supportedTopLevelDomains.map((tld) => `*://*.${tld}/*`);
@@ -77,15 +59,7 @@ export default function setupEnsIpfsResolver({
       return;
     }
     // otherwise attempt resolve
-    // Read per request: the setting can change between navigations.
-    attemptResolve({
-      tabId,
-      name,
-      pathname,
-      search,
-      fragment,
-      basicFunctionalityToken: readBasicFunctionalityToken(),
-    });
+    attemptResolve({ tabId, name, pathname, search, fragment });
   }
 
   async function attemptResolve({
@@ -94,27 +68,20 @@ export default function setupEnsIpfsResolver({
     pathname,
     search,
     fragment,
-    basicFunctionalityToken,
   }: {
     tabId: number;
     name: string;
     pathname: string;
     search: string;
     fragment: string;
-    basicFunctionalityToken: BasicFunctionalityToken | undefined;
   }) {
     const ipfsGateway = getIpfsGateway();
     const useAddressBarEnsResolution = getUseAddressBarEnsResolution();
 
     const ensSiteUrl = `https://app.ens.domains/name/${name}`;
 
-    // We cannot show this if useAddressBarEnsResolution is off, or if an IPFS
-    // result would be dropped below because Basic Functionality is off...
-    if (
-      useAddressBarEnsResolution &&
-      ipfsGateway &&
-      basicFunctionalityToken !== undefined
-    ) {
+    // We cannot show this if useAddressBarEnsResolution is off...
+    if (useAddressBarEnsResolution && ipfsGateway) {
       await browser.tabs.update(tabId, { url: 'loading.html' });
     }
 
@@ -135,9 +102,9 @@ export default function setupEnsIpfsResolver({
         name,
       });
       if (type === 'ipfs-ns' || type === 'ipns-ns') {
-        // If the ENS is via IPFS and that setting is disabled, or Basic
-        // Functionality is off, do not resolve the ENS
-        if (ipfsGateway === '' || basicFunctionalityToken === undefined) {
+        // If the ENS is via IPFS and that setting is disabled,
+        // Do not resolve the ENS
+        if (ipfsGateway === '') {
           url = null;
           return;
         }
@@ -147,10 +114,9 @@ export default function setupEnsIpfsResolver({
         )}.${ipfsGateway}${pathname}${search || ''}${fragment || ''}`;
         try {
           // check if ipfs gateway has result
-          const response = await headIpfsGateway(
-            basicFunctionalityToken,
-            resolvedUrl,
-          );
+          const response = await fetchWithTimeout(resolvedUrl, {
+            method: 'HEAD',
+          });
           if (response.status === 200) {
             url = resolvedUrl;
           }

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { isStrictHexString } from '@metamask/utils';
 
-import { getUseSafeChainsListValidation } from '../../../selectors';
-import type { BasicFunctionalityToken } from '../../../../shared/lib/basic-functionality-token';
-import { getBasicFunctionalityTokenSelector } from '../../../selectors/basic-functionality-token';
+import {
+  getUseExternalServices,
+  getUseSafeChainsListValidation,
+} from '../../../selectors';
 import fetchWithCache from '../../../../shared/lib/fetch-with-cache';
 import { CHAIN_SPEC_URL } from '../../../../shared/constants/network';
 import { DAY } from '../../../../shared/constants/time';
@@ -34,7 +35,7 @@ const notifySafeChainsSubscribers = () => {
   }
 };
 
-export const loadSafeChains = (_token: BasicFunctionalityToken) => {
+const loadSafeChains = () => {
   if (
     safeChainsCacheTime &&
     Date.now() - safeChainsCacheTime < DAY &&
@@ -85,11 +86,9 @@ export const useSafeChains = ({ enabled }: UseSafeChainsOptions = {}) => {
   const useSafeChainsListValidation = useSelector(
     getUseSafeChainsListValidation,
   );
-  const basicFunctionalityToken = useSelector(
-    getBasicFunctionalityTokenSelector,
-  );
+  const useExternalServices = useSelector(getUseExternalServices);
   const shouldLoad =
-    basicFunctionalityToken !== undefined &&
+    Boolean(useExternalServices) &&
     (Boolean(enabled) || useSafeChainsListValidation);
 
   const [safeChains, setSafeChains] = useState<SafeChainsState>(() =>
@@ -103,17 +102,17 @@ export const useSafeChains = ({ enabled }: UseSafeChainsOptions = {}) => {
   }
 
   useEffect(() => {
-    if (!shouldLoad || !basicFunctionalityToken) {
+    if (!shouldLoad) {
       return undefined;
     }
 
     safeChainsSubscribers.add(setSafeChains);
-    loadSafeChains(basicFunctionalityToken).catch(() => undefined);
+    loadSafeChains().catch(() => undefined);
 
     return () => {
       safeChainsSubscribers.delete(setSafeChains);
     };
-  }, [shouldLoad, basicFunctionalityToken]);
+  }, [shouldLoad]);
 
   return safeChains;
 };

@@ -201,7 +201,6 @@ import {
   withoutTraceContext,
 } from '../../shared/lib/trace';
 import type { SerializedTraceContext } from '../../shared/lib/trace';
-import type { BasicFunctionalityToken } from '../../shared/lib/basic-functionality-token';
 import { SortCriteria } from '../components/app/assets/util/sort';
 import { NOTIFICATIONS_EXPIRATION_DELAY } from '../helpers/constants/notifications';
 import { getDismissSmartAccountSuggestionEnabled } from '../pages/confirmations/selectors/preferences';
@@ -7914,8 +7913,6 @@ export async function getLayer1GasFeeValue({
 /**
  * Submits a shield claim.
  *
- * @param _token - Proof that Basic Functionality is on; the claims service is
- * an external host.
  * @param params - The parameters.
  * @param params.chainId - The chain ID.
  * @param params.email - The email.
@@ -7928,7 +7925,6 @@ export async function getLayer1GasFeeValue({
  * @returns The subscription response.
  */
 export async function submitShieldClaim(
-  _token: BasicFunctionalityToken,
   params: CreateClaimRequest & { files?: FileList },
 ) {
   const submitClaimConfig = await submitRequestToBackground(

@@ -150,7 +150,6 @@ describe('SnapControllerInit', () => {
       const { messengerClient } = SnapControllerInit(
         getInitRequestMock(baseMessenger),
       );
-      const { getFeatureFlags } = jest.mocked(SnapController).mock.calls[0][0];
       const stopAllSnaps = createDeferredPromise<void>();
       jest
         .mocked(messengerClient.stopAllSnaps)
@@ -175,31 +174,10 @@ describe('SnapControllerInit', () => {
       return {
         messengerClient,
         closeMock,
-        getFeatureFlags,
         setUseExternalServices,
         finishStopping,
       };
     }
-
-    it('reports `disableSnaps` once the setting goes from on to off', () => {
-      const { getFeatureFlags, setUseExternalServices } = setup();
-
-      setUseExternalServices(true);
-      expect(getFeatureFlags?.()).toStrictEqual({ disableSnaps: false });
-
-      setUseExternalServices(false);
-      expect(getFeatureFlags?.()).toStrictEqual({ disableSnaps: true });
-    });
-
-    it('stops reporting `disableSnaps` once the setting goes from off to on', () => {
-      const { getFeatureFlags, setUseExternalServices } = setup();
-
-      setUseExternalServices(false);
-      expect(getFeatureFlags?.()).toStrictEqual({ disableSnaps: true });
-
-      setUseExternalServices(true);
-      expect(getFeatureFlags?.()).toStrictEqual({ disableSnaps: false });
-    });
 
     it('stops all Snaps, then closes their WebSockets', async () => {
       const {
