@@ -41,7 +41,12 @@ jobs:
       fail-fast: false
       matrix:
         # Presets in score.mts (PRESETS) must match.
-        preset: [startupStandardHome, startupPowerUserHome]
+        preset:
+          - startupStandardHome
+          - startupPowerUserHome
+          - startupUsefulScreenReadyHome
+          - startupUsefulScreenReadyUnlock
+          - startupUsefulScreenReadyConfirmation
         browser: [chrome, firefox]
         # DETECTOR_SHARDS in main-detector.yml must equal the number of shards
         # of one preset and browser.

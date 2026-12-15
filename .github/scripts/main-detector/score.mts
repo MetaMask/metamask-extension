@@ -16,11 +16,24 @@ export type Browser = 'chrome' | 'firefox';
 export const BROWSERS = ['chrome', 'firefox'] as const;
 
 // Benchmark presets the detector measures, scores and reports.
-export const PRESETS = ['startupStandardHome', 'startupPowerUserHome'] as const;
+export const PRESETS = [
+  'startupStandardHome',
+  'startupPowerUserHome',
+  'startupUsefulScreenReadyHome',
+  'startupUsefulScreenReadyUnlock',
+  'startupUsefulScreenReadyConfirmation',
+] as const;
 export type Preset = (typeof PRESETS)[number];
 
-// Metrics that can raise a ping.
-export const VERDICT_METRICS = ['uiStartup', 'load'] as const;
+// Metrics that can raise a ping, per preset. A Useful Screen Ready preset
+// measures one series, named after its screen.
+export const VERDICT_METRICS: Record<Preset, readonly string[]> = {
+  startupStandardHome: ['uiStartup', 'load'],
+  startupPowerUserHome: ['uiStartup', 'load'],
+  startupUsefulScreenReadyHome: ['usefulScreenReadyHome'],
+  startupUsefulScreenReadyUnlock: ['usefulScreenReadyUnlock'],
+  startupUsefulScreenReadyConfirmation: ['usefulScreenReadyConfirmation'],
+};
 // Metrics reported to explain a ping; they never raise one.
 export const BREAKDOWN_METRICS = [
   'loadScripts',
@@ -57,6 +70,13 @@ const STANDARD_HOME_FLOORS = {
   },
 } as const satisfies BrowserFloors;
 
+// Two frames at 60 Hz, the least δ_block ADR 0072 gives a time-valued series;
+// loud at twice that, the regression its stage 4 injects.
+const USEFUL_SCREEN_READY_FLOOR = {
+  floorMs: 33,
+  loudMs: 66,
+} as const satisfies SeriesFloor;
+
 export const DEFAULT_CONFIG: DetectorConfig = {
   floors: {
     startupStandardHome: STANDARD_HOME_FLOORS,
@@ -65,6 +85,18 @@ export const DEFAULT_CONFIG: DetectorConfig = {
     // injected were loud. Replace this with its own numbers once its A/A runs
     // show a different noise.
     startupPowerUserHome: STANDARD_HOME_FLOORS,
+    startupUsefulScreenReadyHome: {
+      chrome: { usefulScreenReadyHome: USEFUL_SCREEN_READY_FLOOR },
+      firefox: { usefulScreenReadyHome: USEFUL_SCREEN_READY_FLOOR },
+    },
+    startupUsefulScreenReadyUnlock: {
+      chrome: { usefulScreenReadyUnlock: USEFUL_SCREEN_READY_FLOOR },
+      firefox: { usefulScreenReadyUnlock: USEFUL_SCREEN_READY_FLOOR },
+    },
+    startupUsefulScreenReadyConfirmation: {
+      chrome: { usefulScreenReadyConfirmation: USEFUL_SCREEN_READY_FLOOR },
+      firefox: { usefulScreenReadyConfirmation: USEFUL_SCREEN_READY_FLOOR },
+    },
   },
   minJobs: 4,
   skipSessions: 2,
@@ -171,7 +203,7 @@ export function scoreBatch(
   jobs: JobResult[],
   config: DetectorConfig,
 ): BatchScore {
-  const names = [...VERDICT_METRICS, ...BREAKDOWN_METRICS];
+  const names = [...VERDICT_METRICS[preset], ...BREAKDOWN_METRICS];
   const shifts: Record<string, JobShift[]> = {};
   let jobsUsable = 0;
   for (const job of jobs) {
@@ -179,7 +211,7 @@ export function scoreBatch(
     // A job with no shift for a verdict metric (empty or renamed samples) cannot show a change.
     if (
       !jobResult ||
-      VERDICT_METRICS.some((metric) => jobResult[metric] === undefined)
+      VERDICT_METRICS[preset].some((metric) => jobResult[metric] === undefined)
     ) {
       continue;
     }
@@ -215,8 +247,8 @@ export type BatchScores = Record<Browser, BatchScore>;
 export type BatchResults = Record<Preset, BatchScores>;
 
 // Verdict metrics that crossed a threshold in one batch.
-function suspiciousMetrics(score: BatchScore) {
-  return VERDICT_METRICS.filter(
+function suspiciousMetrics(preset: Preset, score: BatchScore) {
+  return VERDICT_METRICS[preset].filter(
     (metric) => score.metrics[metric].verdict.level !== 'none',
   );
 }
@@ -230,7 +262,7 @@ export function needsConfirmation(first: BatchResults): boolean {
     BROWSERS.some(
       (browser) =>
         first[preset][browser].measurable &&
-        suspiciousMetrics(first[preset][browser]).length > 0,
+        suspiciousMetrics(preset, first[preset][browser]).length > 0,
     ),
   );
 }
@@ -279,7 +311,7 @@ export function decide(
         unmeasured.push({ preset, browser });
         continue;
       }
-      const suspicious = suspiciousMetrics(firstScore);
+      const suspicious = suspiciousMetrics(preset, firstScore);
       if (suspicious.length === 0) {
         continue;
       }

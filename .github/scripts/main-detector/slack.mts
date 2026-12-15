@@ -42,19 +42,35 @@ export const pct = (value: number) =>
 export const browserName = (browser: Browser) =>
   browser === 'chrome' ? 'Chrome' : 'Firefox';
 
-export const presetName = (preset: Preset) =>
-  preset === 'startupStandardHome' ? 'Standard user' : 'Power user';
+const PRESET_NAMES = {
+  startupStandardHome: 'Standard user',
+  startupPowerUserHome: 'Power user',
+  startupUsefulScreenReadyHome: 'Home screen',
+  startupUsefulScreenReadyUnlock: 'Unlock screen',
+  startupUsefulScreenReadyConfirmation: 'Confirmation screen',
+} as const satisfies Record<Preset, string>;
+
+export const presetName = (preset: Preset) => PRESET_NAMES[preset];
 
 const SCENARIOS = {
   startupStandardHome:
     'Standard user (default wallet state), loading the home page',
   startupPowerUserHome:
     'Power user (30 accounts, transactions and more wallet state), loading the home page',
+  startupUsefulScreenReadyHome:
+    'Useful Screen Ready of the home screen, loading the home page of an unlocked wallet',
+  startupUsefulScreenReadyUnlock:
+    'Useful Screen Ready of the unlock screen, loading the home page of a locked wallet',
+  startupUsefulScreenReadyConfirmation:
+    'Useful Screen Ready of a pending transaction confirmation, loading it in the notification window',
 } as const satisfies Record<Preset, string>;
 
 const METRIC_LABELS: Record<string, string> = {
   uiStartup: 'UI Startup',
   load: 'Page load',
+  usefulScreenReadyHome: 'Useful Screen Ready',
+  usefulScreenReadyUnlock: 'Useful Screen Ready',
+  usefulScreenReadyConfirmation: 'Useful Screen Ready',
   loadScripts: 'Load Scripts',
   setupStore: 'Setup Store',
   firstReactRender: 'First Render',
@@ -64,6 +80,11 @@ const METRIC_LABELS: Record<string, string> = {
 const METRIC_MEANINGS: Record<string, string> = {
   uiStartup: 'time from opening the UI until it is ready',
   load: 'browser load event of the home page',
+  usefulScreenReadyHome: 'time from opening the home screen until it is useful',
+  usefulScreenReadyUnlock:
+    'time from opening the unlock screen until it is useful',
+  usefulScreenReadyConfirmation:
+    'time from opening the confirmation until it is useful',
 };
 
 export const metricLabel = (metric: string) => METRIC_LABELS[metric] ?? metric;
@@ -136,7 +157,7 @@ export function floorsText(key: 'floorMs' | 'loudMs'): string {
   return perPreset(
     (preset) =>
       BROWSERS.flatMap((browser) =>
-        VERDICT_METRICS.map(
+        VERDICT_METRICS[preset].map(
           (metric) =>
             `${browserName(browser)} ${metricLabel(metric).toLowerCase()} ${DEFAULT_CONFIG.floors[preset][browser][metric][key].toFixed(1)} ms`,
         ),

@@ -8,6 +8,7 @@ import {
   type BatchResults,
   type JobResult,
 } from './score.mts';
+import { renderSummary } from './report.mts';
 import { summarizeJobShifts, summarizeShifts, tCritical95 } from './stats.mts';
 
 // Ten sessions, alternating A and B, two page loads each. The first two sessions
@@ -47,6 +48,50 @@ function makeJobs(factors: number[]): JobResult[] {
   return factors.map((factor) => makeJob(factor));
 }
 
+// The same job for a Useful Screen Ready preset, whose one verdict series is
+// named after its screen.
+function makeScreenJob(metric: string, headFactor: number): JobResult {
+  const { sessions, samples } = makeJob(headFactor);
+  return { sessions, samples: { [metric]: samples.load } };
+}
+
+const SCREEN_METRICS = {
+  startupUsefulScreenReadyHome: 'usefulScreenReadyHome',
+  startupUsefulScreenReadyUnlock: 'usefulScreenReadyUnlock',
+  startupUsefulScreenReadyConfirmation: 'usefulScreenReadyConfirmation',
+} as const;
+type ScreenPreset = keyof typeof SCREEN_METRICS;
+
+// One Useful Screen Ready preset scored from jobs whose head runs `headFactor` times the base.
+const screenScores = (
+  preset: ScreenPreset,
+  factors: number[],
+): BatchResults[ScreenPreset] => {
+  const jobs = factors.map((factor) =>
+    makeScreenJob(SCREEN_METRICS[preset], factor),
+  );
+  return {
+    chrome: scoreBatch(preset, 'chrome', jobs, DEFAULT_CONFIG),
+    firefox: scoreBatch(preset, 'firefox', jobs, DEFAULT_CONFIG),
+  };
+};
+
+// The Useful Screen Ready presets of an unchanged build.
+const unchangedScreens = () => ({
+  startupUsefulScreenReadyHome: screenScores(
+    'startupUsefulScreenReadyHome',
+    [1, 1, 1, 1, 1],
+  ),
+  startupUsefulScreenReadyUnlock: screenScores(
+    'startupUsefulScreenReadyUnlock',
+    [1, 1, 1, 1, 1],
+  ),
+  startupUsefulScreenReadyConfirmation: screenScores(
+    'startupUsefulScreenReadyConfirmation',
+    [1, 1, 1, 1, 1],
+  ),
+});
+
 // Standard home takes the two browsers' jobs, power-user home an unchanged
 // build unless given its own.
 const scores = (
@@ -77,6 +122,7 @@ const scores = (
       DEFAULT_CONFIG,
     ),
   },
+  ...unchangedScreens(),
 });
 
 describe('stats', () => {
@@ -321,7 +367,11 @@ describe('detector decisions', () => {
     const floors = { chrome: { uiStartup }, firefox: {} };
     const config = {
       ...DEFAULT_CONFIG,
-      floors: { startupStandardHome: floors, startupPowerUserHome: floors },
+      floors: {
+        ...DEFAULT_CONFIG.floors,
+        startupStandardHome: floors,
+        startupPowerUserHome: floors,
+      },
     };
     const batch = scoreBatch(
       'startupStandardHome',
@@ -502,5 +552,116 @@ describe('detector decisions', () => {
       ]);
       expect(decision.ping).toBe('none');
     });
+  });
+});
+
+describe('Useful Screen Ready presets', () => {
+  const preset = 'startupUsefulScreenReadyUnlock';
+  const metric = 'usefulScreenReadyUnlock';
+  const unlock = (factors: number[]) =>
+    factors.map((factor) => makeScreenJob(metric, factor));
+
+  const scoreUnlock = (jobs: JobResult[]) =>
+    scoreBatch(preset, 'chrome', jobs, DEFAULT_CONFIG);
+
+  it('scores each screen on its own series with the 33 ms floor in both browsers', () => {
+    for (const [screenPreset, series] of Object.entries(SCREEN_METRICS)) {
+      for (const browser of ['chrome', 'firefox'] as const) {
+        expect(
+          DEFAULT_CONFIG.floors[screenPreset as ScreenPreset][browser],
+        ).toStrictEqual({ [series]: { floorMs: 33, loudMs: 66 } });
+      }
+    }
+  });
+
+  it('does not ping for a shift below the floor that standard home would ping on', () => {
+    // 20 ms, above the 13.5 ms of Chrome page load and below 33 ms.
+    const batch = scoreUnlock(unlock([1.02, 1.021, 1.019, 1.02, 1.02]));
+    expect(batch.measurable).toBe(true);
+    expect(batch.metrics[metric].summary?.shiftMs).toBeCloseTo(20, 0);
+    expect(batch.metrics[metric].verdict.level).toBe('none');
+  });
+
+  it('pings quietly from 33 ms and loudly from 66 ms', () => {
+    const quiet = scoreUnlock(unlock([1.04, 1.041, 1.039, 1.04, 1.04]));
+    expect(quiet.metrics[metric].verdict).toStrictEqual({
+      level: 'quiet',
+      direction: 'slower',
+    });
+    const loud = scoreUnlock(unlock([1.08, 1.081, 1.079, 1.08, 1.08]));
+    expect(loud.metrics[metric].verdict).toStrictEqual({
+      level: 'loud',
+      direction: 'slower',
+    });
+  });
+
+  it('confirms a finding of one screen with a second batch, naming its preset and series', () => {
+    const slower = [1.04, 1.041, 1.039, 1.04, 1.04];
+    const withUnlock = (factors: number[]): BatchResults => ({
+      ...scores(makeJobs([1, 1, 1, 1, 1])),
+      [preset]: {
+        chrome: scoreUnlock(unlock(factors)),
+        firefox: screenScores(preset, [1, 1, 1, 1, 1]).firefox,
+      },
+    });
+    expect(needsConfirmation(withUnlock(slower))).toBe(true);
+    const decision = decide(
+      withUnlock(slower),
+      withUnlock(slower),
+      DEFAULT_CONFIG,
+    );
+    expect(decision.ping).toBe('quiet');
+    expect(
+      decision.findings.map((finding) => [
+        finding.preset,
+        finding.browser,
+        finding.metric,
+      ]),
+    ).toStrictEqual([[preset, 'chrome', metric]]);
+  });
+
+  it('fails a job that lacks its screen series, as a missing standard-home series does', () => {
+    // The page-load series are there, the Useful Screen Ready one is not.
+    const batch = scoreUnlock(makeJobs([1, 1, 1, 1, 1]));
+    expect(batch.jobsUsable).toBe(0);
+    expect(batch.measurable).toBe(false);
+    const decision = decide(
+      {
+        ...scores(makeJobs([1, 1, 1, 1, 1])),
+        [preset]: { chrome: batch, firefox: batch },
+      },
+      undefined,
+      DEFAULT_CONFIG,
+    );
+    expect(decision.unmeasured).toStrictEqual([
+      { preset, browser: 'chrome' },
+      { preset, browser: 'firefox' },
+    ]);
+  });
+
+  it('names the screen in the summary tables and the floors', () => {
+    const first = scores(makeJobs([1, 1, 1, 1, 1]));
+    const summary = renderSummary({
+      plan: {
+        headSha: 'a'.repeat(40),
+        headSubject: 'feat: x',
+        baseSha: 'b'.repeat(40),
+        canary: false,
+        rangeSize: 1,
+      },
+      first,
+      decision: decide(first, undefined, DEFAULT_CONFIG),
+      config: DEFAULT_CONFIG,
+    });
+    expect(summary).toContain(
+      '| startupUsefulScreenReadyHome | chrome | usefulScreenReadyHome | ',
+    );
+    expect(summary).toContain(
+      '| startupUsefulScreenReadyConfirmation | firefox | usefulScreenReadyConfirmation | ',
+    );
+    expect(summary).toContain('33.0 ms chrome usefulScreenReadyUnlock');
+    expect(summary).not.toContain(
+      '| startupUsefulScreenReadyHome | chrome | uiStartup |',
+    );
   });
 });

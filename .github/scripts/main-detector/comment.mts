@@ -38,7 +38,7 @@ export type CommentInput = {
 
 // What the detector decides on; the other metrics only explain it.
 const SCOPE_LINE =
-  'Only `uiStartup` and `load` decide the verdict, in Chrome and Firefox, for each benchmark; the breakdown is for context. This is a startup benchmark and never blocks a pull request.';
+  'Only `uiStartup` and `load` decide the verdict of a startup benchmark, and the `usefulScreenReady*` series of its screen that of a Useful Screen Ready benchmark, in Chrome and Firefox; the breakdown is for context. This is a startup benchmark and never blocks a pull request.';
 
 /**
  * Turns the Slack mrkdwn the shared sections are written in into Markdown:
@@ -131,7 +131,7 @@ function policyLine(result: ResultFile): string {
 // The shift of each deciding metric of one preset in the first batch, for a preset with no finding to show.
 function verdictTable(result: ResultFile, preset: Preset): string {
   const rows = BROWSERS.flatMap((browser) =>
-    VERDICT_METRICS.map((metric) => {
+    VERDICT_METRICS[preset].map((metric) => {
       const summary = result.first[preset][browser].metrics[metric]?.summary;
       return summary
         ? `| ${browser} | ${metric} | ${pct(summary.shiftPct)} [${pct(summary.lowerPct)}, ${pct(summary.upperPct)}] | ${Math.round(summary.shiftMs)} ms |`

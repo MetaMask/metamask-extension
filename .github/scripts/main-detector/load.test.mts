@@ -91,6 +91,34 @@ describe('detector artifacts', () => {
     expect(scores?.startupStandardHome.firefox.jobsUsable).toBe(0);
   });
 
+  it('reads a Useful Screen Ready preset from the series of its screen', () => {
+    const screenJob = JSON.stringify({
+      startupUsefulScreenReadyHome: {
+        abPilot: { sessions },
+        samples: { usefulScreenReadyHome: Array(10).fill(800) },
+      },
+    });
+    for (const browser of ['chrome', 'firefox']) {
+      writeJob(
+        `detector-b1-startupUsefulScreenReadyHome-${browser}-s1`,
+        screenJob,
+      );
+      // The page-load series alone cannot score this preset.
+      writeJob(
+        `detector-b1-startupUsefulScreenReadyUnlock-${browser}-s1`,
+        goodJob,
+      );
+    }
+    const scores = loadBatch(root, 1, 1);
+    expect(scores?.startupUsefulScreenReadyHome.chrome.jobsUsable).toBe(1);
+    expect(scores?.startupUsefulScreenReadyHome.firefox.jobsUsable).toBe(1);
+    expect(scores?.startupUsefulScreenReadyUnlock.chrome.jobsUsable).toBe(0);
+    expect(scores?.startupUsefulScreenReadyConfirmation.chrome.jobsUsable).toBe(
+      0,
+    );
+    expect(scores?.startupStandardHome.chrome.jobsUsable).toBe(0);
+  });
+
   it('does not read a folder without a preset in its name', () => {
     writeJob('detector-b1-chrome-s1', goodJob);
     expect(loadBatch(root, 1, 1)?.startupStandardHome.chrome.jobsUsable).toBe(

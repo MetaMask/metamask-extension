@@ -30,24 +30,32 @@ const cell = (summary: ShiftSummary | undefined) =>
     ? `${fmt(summary.shiftPct)} [${fmt(summary.lowerPct)}, ${fmt(summary.upperPct)}] n=${summary.jobs}`
     : 'n/a';
 
-// Describes every preset, once while they all read the same; `label` names a
-// preset when they differ.
+// Describes every preset, once while they all read the same; `label` names the
+// presets when they differ, those that read the same sharing one entry.
 export function perPreset(
   describe: (preset: Preset) => string,
   label: (preset: Preset) => string = (preset) => preset,
 ): string {
-  const texts = PRESETS.map(describe);
-  return new Set(texts).size === 1
-    ? texts[0]
-    : PRESETS.map((preset, index) => `${label(preset)}: ${texts[index]}`).join(
-        '; ',
-      );
+  const labelsByText = new Map<string, string[]>();
+  for (const preset of PRESETS) {
+    const text = describe(preset);
+    labelsByText.set(text, [...(labelsByText.get(text) ?? []), label(preset)]);
+  }
+  const entries = [...labelsByText];
+  return entries.length === 1
+    ? entries[0][0]
+    : entries
+        .map(
+          ([text, labels]) =>
+            `${new Intl.ListFormat('en', { type: 'conjunction' }).format(labels)}: ${text}`,
+        )
+        .join('; ');
 }
 
 const floorsText = (config: DetectorConfig, key: 'floorMs' | 'loudMs') =>
   perPreset((preset) =>
     BROWSERS.flatMap((browser) =>
-      VERDICT_METRICS.map(
+      VERDICT_METRICS[preset].map(
         (metric) =>
           `${config.floors[preset][browser][metric][key].toFixed(1)} ms ${browser} ${metric}`,
       ),
@@ -60,7 +68,7 @@ const verdictCell = (verdict: Verdict) =>
 function batchTable(
   title: string,
   scores: BatchResults,
-  metrics: readonly string[],
+  metrics: (preset: Preset) => readonly string[],
   withVerdict: boolean,
 ): string[] {
   const lines = [
@@ -73,7 +81,7 @@ function batchTable(
   ];
   for (const preset of PRESETS) {
     for (const browser of BROWSERS) {
-      for (const metric of metrics) {
+      for (const metric of metrics(preset)) {
         const score = scores[preset][browser].metrics[metric];
         const row = `| ${preset} | ${browser} | ${metric} | ${cell(score.summary)}`;
         lines.push(
@@ -143,14 +151,24 @@ export function renderSummary(options: {
   }
   lines.push(
     '',
-    ...batchTable('First batch', first, VERDICT_METRICS, true),
+    ...batchTable(
+      'First batch',
+      first,
+      (preset) => VERDICT_METRICS[preset],
+      true,
+    ),
     ...(second
-      ? batchTable('Confirmation batch', second, VERDICT_METRICS, true)
+      ? batchTable(
+          'Confirmation batch',
+          second,
+          (preset) => VERDICT_METRICS[preset],
+          true,
+        )
       : []),
     ...batchTable(
       'Where it comes from (first batch)',
       first,
-      BREAKDOWN_METRICS,
+      () => BREAKDOWN_METRICS,
       false,
     ),
   );

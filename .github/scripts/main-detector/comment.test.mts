@@ -8,6 +8,7 @@ import {
   type BatchResults,
   type BatchScores,
   type Finding,
+  type Preset,
   type Unmeasured,
 } from './score.mts';
 
@@ -22,9 +23,12 @@ const summary = (shiftPct: number) => ({
   upperMs: (shiftPct + 1) * 10,
 });
 
-const presetBatch = (shiftPct: number): BatchScores => {
+const presetBatch = (
+  shiftPct: number,
+  preset: Preset = 'startupStandardHome',
+): BatchScores => {
   const metrics = Object.fromEntries(
-    [...VERDICT_METRICS, ...BREAKDOWN_METRICS].map((metric) => [
+    [...VERDICT_METRICS[preset], ...BREAKDOWN_METRICS].map((metric) => [
       metric,
       { summary: summary(shiftPct), verdict: { level: 'none' as const } },
     ]),
@@ -45,10 +49,10 @@ const presetBatch = (shiftPct: number): BatchScores => {
   return { chrome: score, firefox: score };
 };
 
-const batch = (shiftPct: number): BatchResults => ({
-  startupStandardHome: presetBatch(shiftPct),
-  startupPowerUserHome: presetBatch(shiftPct),
-});
+const batch = (shiftPct: number): BatchResults =>
+  Object.fromEntries(
+    PRESETS.map((preset) => [preset, presetBatch(shiftPct, preset)]),
+  ) as BatchResults;
 
 const finding = (overrides: Partial<Finding> = {}): Finding => ({
   preset: 'startupStandardHome',
@@ -172,11 +176,11 @@ describe('buildPullRequestComment', () => {
   });
 
   it('explains a result with nothing measured and allows a retry', () => {
-    const empty = {
-      ...presetBatch(0).chrome,
+    const empty = (preset: Preset) => ({
+      ...presetBatch(0, preset).chrome,
       jobsUsable: 0,
       measurable: false,
-    };
+    });
     const text = buildPullRequestComment({
       repository: 'MetaMask/metamask-extension',
       runUrl: 'https://example.test/run',
@@ -189,10 +193,12 @@ describe('buildPullRequestComment', () => {
           canary: false,
           rangeSize: 1,
         },
-        first: {
-          startupStandardHome: { chrome: empty, firefox: empty },
-          startupPowerUserHome: { chrome: empty, firefox: empty },
-        },
+        first: Object.fromEntries(
+          PRESETS.map((preset) => [
+            preset,
+            { chrome: empty(preset), firefox: empty(preset) },
+          ]),
+        ) as BatchResults,
         decision: {
           ping: 'none',
           findings: [],
@@ -205,7 +211,7 @@ describe('buildPullRequestComment', () => {
 
     expect(text).toContain('Performance test: could not measure');
     expect(text).toContain(
-      '(Standard user Chrome 0 of 5, Standard user Firefox 0 of 5, Power user Chrome 0 of 5, Power user Firefox 0 of 5)',
+      '(Standard user Chrome 0 of 5, Standard user Firefox 0 of 5, Power user Chrome 0 of 5, Power user Firefox 0 of 5, Home screen Chrome 0 of 5, Home screen Firefox 0 of 5, Unlock screen Chrome 0 of 5, Unlock screen Firefox 0 of 5, Confirmation screen Chrome 0 of 5, Confirmation screen Firefox 0 of 5)',
     );
     expect(text).toContain('Merge `main` and ask again');
     expect(text).not.toContain('No metric moved');
@@ -237,6 +243,30 @@ describe('buildPullRequestComment', () => {
       expect(section).toContain('| firefox | load | +2.0%');
       expect(section).toContain('Breakdown');
     }
+  });
+
+  it('gives each Useful Screen Ready screen its own section with its own series', () => {
+    const text = build([
+      finding({
+        preset: 'startupUsefulScreenReadyHome',
+        metric: 'usefulScreenReadyHome',
+      }),
+    ]);
+    const home = sectionOf(
+      text,
+      '### Home screen (`startupUsefulScreenReadyHome`)',
+    );
+    const unlock = sectionOf(
+      text,
+      '### Unlock screen (`startupUsefulScreenReadyUnlock`)',
+    );
+
+    expect(home).toContain(
+      'Home screen, Chrome, Useful Screen Ready** (`startupUsefulScreenReadyHome`, `usefulScreenReadyHome`',
+    );
+    expect(unlock).toContain('| chrome | usefulScreenReadyUnlock | +2.0%');
+    expect(unlock).not.toContain('| uiStartup |');
+    expect(text).toContain('`usefulScreenReady*` series of its screen');
   });
 
   it('puts a power-user finding under the power-user heading only', () => {
@@ -277,7 +307,7 @@ describe('buildPullRequestComment', () => {
     browsers: readonly (typeof BROWSERS)[number][],
   ) => ({
     first: {
-      startupStandardHome: presetBatch(2),
+      ...batch(2),
       startupPowerUserHome: {
         chrome: browsers.includes('chrome') ? empty : presetBatch(2).chrome,
         firefox: browsers.includes('firefox') ? empty : presetBatch(2).firefox,

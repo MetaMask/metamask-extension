@@ -30,13 +30,17 @@ const presetScores = (logRatios: Record<string, number[]>) => {
   return { chrome: score, firefox: score };
 };
 
-// Power-user home moves like standard home unless given its own ratios.
+// Power-user home and the Useful Screen Ready presets move like standard home
+// unless given their own ratios.
 const batch = (
   logRatios: Record<string, number[]>,
   powerUser = logRatios,
 ): BatchResults => ({
   startupStandardHome: presetScores(logRatios),
   startupPowerUserHome: presetScores(powerUser),
+  startupUsefulScreenReadyHome: presetScores(logRatios),
+  startupUsefulScreenReadyUnlock: presetScores(logRatios),
+  startupUsefulScreenReadyConfirmation: presetScores(logRatios),
 });
 
 const finding = (overrides: Partial<Finding> = {}): Finding => ({
@@ -335,6 +339,58 @@ describe('buildSlackMessage', () => {
   });
 });
 
+describe('buildSlackMessage for Useful Screen Ready', () => {
+  const screenFinding = (overrides: Partial<Finding> = {}) =>
+    finding({
+      preset: 'startupUsefulScreenReadyUnlock',
+      metric: 'usefulScreenReadyUnlock',
+      ...overrides,
+    });
+
+  it('names the screen, its preset and its series in a finding', () => {
+    const text = render(
+      build({ ping: 'quiet', findings: [screenFinding()], unmeasured: [] }),
+    );
+
+    expect(text).toContain(
+      'Unlock screen, Chrome, Useful Screen Ready* (`startupUsefulScreenReadyUnlock`, `usefulScreenReadyUnlock`, time from opening the unlock screen until it is useful): 25 ms slower (2.5%)',
+    );
+  });
+
+  it('lists what each screen measures and states its 33 ms floor', () => {
+    const text = render(
+      build({ ping: 'quiet', findings: [screenFinding()], unmeasured: [] }),
+    );
+
+    expect(text).toContain(
+      'Benchmark `startupUsefulScreenReadyHome`: Useful Screen Ready of the home screen',
+    );
+    expect(text).toContain(
+      'Benchmark `startupUsefulScreenReadyConfirmation`: Useful Screen Ready of a pending transaction confirmation',
+    );
+    expect(text).toContain(
+      'Home screen, Unlock screen, and Confirmation screen: Chrome useful screen ready 33.0 ms, Firefox useful screen ready 33.0 ms',
+    );
+  });
+
+  it('names the screen when it could not be measured', () => {
+    const text = render(
+      build({
+        ping: 'none',
+        findings: [],
+        unmeasured: [
+          {
+            preset: 'startupUsefulScreenReadyConfirmation',
+            browser: 'firefox',
+          },
+        ],
+      }),
+    );
+
+    expect(text).toContain('Could not measure: Confirmation screen Firefox');
+  });
+});
+
 describe('buildSlackMessage improvements and teams', () => {
   const teams = [
     { name: 'Extension Platform team', groupId: 'S0EXTPLAT1' },
@@ -480,6 +536,18 @@ describe('perPreset', () => {
       perPreset((preset) =>
         preset === 'startupStandardHome' ? '13.5 ms' : '20.0 ms',
       ),
-    ).toBe('startupStandardHome: 13.5 ms; startupPowerUserHome: 20.0 ms');
+    ).toBe(
+      'startupStandardHome: 13.5 ms; startupPowerUserHome, startupUsefulScreenReadyHome, startupUsefulScreenReadyUnlock, and startupUsefulScreenReadyConfirmation: 20.0 ms',
+    );
+  });
+
+  it('gives presets that read the same one entry', () => {
+    expect(
+      perPreset((preset) =>
+        preset.startsWith('startupUsefulScreenReady') ? '33.0 ms' : '13.5 ms',
+      ),
+    ).toBe(
+      'startupStandardHome and startupPowerUserHome: 13.5 ms; startupUsefulScreenReadyHome, startupUsefulScreenReadyUnlock, and startupUsefulScreenReadyConfirmation: 33.0 ms',
+    );
   });
 });
