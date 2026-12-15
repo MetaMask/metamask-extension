@@ -30,6 +30,10 @@ jest.mock('../../../ducks/locale/locale', () => ({
   getIntlLocale: jest.fn(),
 }));
 
+jest.mock('../../../../shared/lib/selectors/remote-feature-flags', () => ({
+  getRemoteFeatureFlags: () => ({}),
+}));
+
 jest.mock('../../../selectors', () => ({
   getSelectedAccount: jest.fn(),
   getShouldHideZeroBalanceTokens: jest.fn(),

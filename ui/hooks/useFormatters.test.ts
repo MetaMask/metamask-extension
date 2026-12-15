@@ -8,6 +8,21 @@ jest.mock('react-redux', () => ({
 
 const mockUseSelector = useSelector as unknown as jest.Mock;
 
+function mockAppState(currentLocale: string) {
+  const state = {
+    localeMessages: { currentLocale },
+    metamask: {
+      remoteFeatureFlags: {
+        extensionRegionFormatting: {
+          enabled: true,
+          minimumVersion: '0.0.0',
+        },
+      },
+    },
+  };
+  mockUseSelector.mockImplementation((selector) => selector(state));
+}
+
 describe('useFormatters', () => {
   let languageSpy: jest.SpyInstance;
 
@@ -20,7 +35,7 @@ describe('useFormatters', () => {
   });
 
   it('combines app language with browser region for formatting', () => {
-    mockUseSelector.mockReturnValue('en');
+    mockAppState('en');
     languageSpy.mockReturnValue('de-DE');
 
     const { result } = renderHook(() => useFormatters());
@@ -36,7 +51,7 @@ describe('useFormatters', () => {
   });
 
   it('updates formatters when browser language changes', () => {
-    mockUseSelector.mockReturnValue('en');
+    mockAppState('en');
     languageSpy.mockReturnValue('en-US');
 
     const { result } = renderHook(() => useFormatters());

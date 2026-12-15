@@ -8,11 +8,26 @@ jest.mock('react-redux', () => ({
 
 const mockUseSelector = useSelector as unknown as jest.Mock;
 
+function mockAppState(currentLocale: string, regionFormattingEnabled = true) {
+  const state = {
+    localeMessages: { currentLocale },
+    metamask: {
+      remoteFeatureFlags: {
+        extensionRegionFormatting: {
+          enabled: regionFormattingEnabled,
+          minimumVersion: '0.0.0',
+        },
+      },
+    },
+  };
+  mockUseSelector.mockImplementation((selector) => selector(state));
+}
+
 describe('useFormattingLocale', () => {
   let languageSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    mockUseSelector.mockReturnValue('en');
+    mockAppState('en');
     languageSpy = jest.spyOn(navigator, 'language', 'get');
   });
 
@@ -39,5 +54,14 @@ describe('useFormattingLocale', () => {
     });
 
     expect(result.current).toBe('en-CA');
+  });
+
+  it('returns the app locale when the flag is off', () => {
+    mockAppState('pt_BR', false);
+    languageSpy.mockReturnValue('de-DE');
+
+    const { result } = renderHook(() => useFormattingLocale());
+
+    expect(result.current).toBe('pt-BR');
   });
 });

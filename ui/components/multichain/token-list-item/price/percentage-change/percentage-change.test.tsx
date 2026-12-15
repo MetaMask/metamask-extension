@@ -12,6 +12,13 @@ jest.mock('../../../../../ducks/locale/locale', () => ({
   getIntlLocale: jest.fn(),
 }));
 
+jest.mock(
+  '../../../../../../shared/lib/selectors/remote-feature-flags',
+  () => ({
+    getRemoteFeatureFlags: () => ({}),
+  }),
+);
+
 const mockGetIntlLocale = jest.mocked(getIntlLocale);
 
 describe('PercentageChange Component - Percentage Display', () => {

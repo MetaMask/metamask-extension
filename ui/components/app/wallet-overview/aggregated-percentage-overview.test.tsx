@@ -26,6 +26,10 @@ jest.mock('../../../ducks/locale/locale', () => ({
   getIntlLocale: jest.fn(),
 }));
 
+jest.mock('../../../../shared/lib/selectors/remote-feature-flags', () => ({
+  getRemoteFeatureFlags: () => ({}),
+}));
+
 jest.mock('../../../ducks/metamask/metamask', () => ({
   getCurrentCurrency: jest.fn(),
 }));
