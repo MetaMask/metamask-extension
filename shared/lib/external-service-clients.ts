@@ -44,6 +44,21 @@ export type ExternalServiceClientEntry =
   | ReturnType<typeof exempt>;
 
 export const EXTERNAL_SERVICE_CLIENTS = {
+  // Migrated: the request-starting function takes a token.
+  'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts':
+    requiresToken('fetch', 'fetchCarouselSlidesFromContentful'),
+  'ui/components/ui/survey-toast/survey-toast.tsx': requiresToken(
+    'fetchWithCache',
+    'fetchSurveys',
+  ),
+  'ui/components/multichain/networks-form/use-safe-chains.ts': requiresToken(
+    'fetchWithCache',
+    'loadSafeChains',
+  ),
+  'app/scripts/lib/defi-referrals/referral-api-check.ts': requiresToken(
+    'fetch',
+    'checkHyperliquidHasReferralCode',
+  ),
   // Not yet migrated: needs the token, still checks the setting on its own or not at all.
   'app/scripts/messenger-client-init/snaps/snap-controller-init.ts':
     notYetMigrated(
@@ -55,23 +70,6 @@ export const EXTERNAL_SERVICE_CLIENTS = {
       'controller',
       'assertUserOptedIn reads useExternalServices; ProfileMetricsController takes any callback.',
     ),
-  'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts':
-    notYetMigrated(
-      'fetch',
-      'The Contentful fetch runs when the enabled option is set; the carousel component reads useExternalServices to set it.',
-    ),
-  'ui/components/ui/survey-toast/survey-toast.tsx': notYetMigrated(
-    'fetchWithCache',
-    'The survey toast reads useExternalServices before fetching surveys.',
-  ),
-  'ui/components/multichain/networks-form/use-safe-chains.ts': notYetMigrated(
-    'fetchWithCache',
-    'useSafeChains reads useExternalServices before loading the chain list.',
-  ),
-  'app/scripts/lib/defi-referrals/referral-api-check.ts': notYetMigrated(
-    'fetch',
-    'The Hyperliquid referral check; its caller in legacy-background-api-service.ts reads useExternalServices first.',
-  ),
   'app/scripts/services/data-deletion-service.ts': notYetMigrated(
     'getFetchWithTimeout',
     'The Delete MetaMetrics data button in Privacy settings asks the Segment regulation API to delete data already collected, then checks the status of that request; the setting is not checked.',

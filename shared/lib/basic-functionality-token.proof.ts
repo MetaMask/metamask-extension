@@ -75,5 +75,13 @@ type MigratedClientPath = keyof {
 // Moving a client between states, in either direction, fails tsc here until
 // this list matches `EXTERNAL_SERVICE_CLIENTS`.
 type Describe_MigratedClients = [
-  Expect<IsEquivalent<MigratedClientPath, never>>,
+  Expect<
+    IsEquivalent<
+      MigratedClientPath,
+      | 'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts'
+      | 'ui/components/ui/survey-toast/survey-toast.tsx'
+      | 'ui/components/multichain/networks-form/use-safe-chains.ts'
+      | 'app/scripts/lib/defi-referrals/referral-api-check.ts'
+    >
+  >,
 ];
