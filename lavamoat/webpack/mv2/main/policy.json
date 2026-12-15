@@ -2012,7 +2012,7 @@
         "@metamask/safe-event-emitter": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@metamask/json-rpc-middleware-stream>readable-stream": true
+        "readable-stream": true
       }
     },
     "@metamask/providers>@metamask/json-rpc-middleware-stream": {
@@ -2151,7 +2151,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/logging-controller>uuid": true
       }
     },
     "@metamask/logo": {
@@ -6612,21 +6612,6 @@
         "browserify>string_decoder": true
       }
     },
-    "@metamask/json-rpc-middleware-stream>readable-stream": {
-      "globals": {
-        "process.nextTick": true,
-        "process.stderr": true,
-        "process.stdout": true
-      },
-      "packages": {
-        "buffer": true,
-        "webpack>events": true,
-        "duplexify>inherits": true,
-        "process": true,
-        "browserify>string_decoder": true,
-        "readable-stream-2>util-deprecate": true
-      }
-    },
     "@metamask/object-multiplex>readable-stream": {
       "globals": {
         "process.nextTick": true,
@@ -7503,6 +7488,12 @@
     "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": {
       "globals": {
         "crypto": true
+      }
+    },
+    "@metamask/logging-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
       }
     },
     "@metamask/message-manager>uuid": {
