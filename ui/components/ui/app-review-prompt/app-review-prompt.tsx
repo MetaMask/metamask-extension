@@ -188,7 +188,9 @@ export function AppReviewPrompt() {
               size={IconSize.Lg}
             />
           ),
-          onClose: () => handleDismiss(prompt),
+          onClose: () => {
+            handleDismiss(prompt);
+          },
         } as ToastWithClose,
       );
     };

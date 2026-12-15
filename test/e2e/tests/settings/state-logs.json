@@ -363,7 +363,7 @@
       "verifiedSnaps": {}
     },
     "databaseUnavailable": "boolean",
-    "dedupeKeys": "object",
+    "dedupeKeys": [],
     "defaultHomeActiveTabName": "null",
     "defaultMoneyAccountId": "null",
     "defaultProvider": "string",

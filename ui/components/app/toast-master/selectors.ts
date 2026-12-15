@@ -27,9 +27,14 @@ type State = {
       | 'completedOnboarding'
       | 'storageWriteErrorType'
       | 'isUnlocked'
-      | 'subscriptions'
     >
-  >;
+  > &
+    Partial<
+      Pick<
+        Parameters<typeof getUserSubscriptions>[0]['metamask'],
+        'subscriptions'
+      >
+    >;
 };
 
 /**
