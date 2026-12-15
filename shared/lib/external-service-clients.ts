@@ -63,16 +63,16 @@ export const EXTERNAL_SERVICE_CLIENTS = {
     'fetch',
     'checkHyperliquidHasReferralCode',
   ),
+  'app/scripts/services/data-deletion-service.ts': requiresToken(
+    'getFetchWithTimeout',
+    'createDataDeletionRegulationTask',
+  ),
   'app/scripts/lib/ens-ipfs/setup.ts': requiresToken(
     'getFetchWithTimeout',
     'headIpfsGateway',
   ),
   'ui/store/actions.ts': requiresToken('fetch', 'submitShieldClaim'),
   // Not yet migrated: needs the token, still checks the setting on its own or not at all.
-  'app/scripts/services/data-deletion-service.ts': notYetMigrated(
-    'getFetchWithTimeout',
-    'The Delete MetaMetrics data button in Privacy settings asks the Segment regulation API to delete data already collected, then checks the status of that request; the setting is not checked.',
-  ),
   'app/scripts/messenger-client-init/assets/assets-controller-init.ts':
     notYetMigrated(
       'controller',
