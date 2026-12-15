@@ -305,6 +305,7 @@
     "batchSellTrades": "null",
     "batchSellTradesLoadingStatus": "null",
     "batchTransactionCounts": {},
+    "blockerExpiries": "object",
     "browserEnvironment": {
       "browser": "string",
       "os": "string"
@@ -362,12 +363,14 @@
       "verifiedSnaps": {}
     },
     "databaseUnavailable": "boolean",
+    "dedupeKeys": "object",
     "defaultHomeActiveTabName": "null",
     "defaultMoneyAccountId": "null",
     "defaultProvider": "string",
     "depositInProgress": "boolean",
     "depositRequests": [],
     "dismissSeedBackUpReminder": "boolean",
+    "dismissedCount": "number",
     "domains": {},
     "drafts": [],
     "effectiveProvider": "null",
@@ -523,6 +526,7 @@
       "testnet": "boolean",
       "mainnet": "boolean"
     },
+    "hasRated": "boolean",
     "hadAdvancedGasFeesSetPriorToMigration92_3": "boolean",
     "hasAccountTreeSyncingSyncedAtLeastOnce": "boolean",
     "hasShownMultichainAccountsIntroModal": "boolean",
@@ -920,6 +924,7 @@
     "outdatedBrowserWarningLastShown": "null",
     "overrideContentSecurityPolicyHeader": "boolean",
     "passkeyAutoUnlockSuppressed": "boolean",
+    "lastShownAt": "null",
     "lastShownPrfMigrationReminderAt": "null",
     "paymentMethods": {
       "data": [],
@@ -934,6 +939,7 @@
     "pendingRevocations": [],
     "pendingShieldCohort": "string",
     "pendingShieldCohortTxType": "null",
+    "pendingTrigger": "null",
     "pna25Acknowledged": "boolean",
     "permissionActivityLog": [
       {
@@ -1123,6 +1129,7 @@
     "showDownloadMobileAppSlide": "boolean",
     "showShieldEntryModalOnce": "null",
     "showSidePanelMigrationToast": "boolean",
+    "shownCount": "number",
     "storageWriteErrorType": "null",
     "sidePanelGasPollTokens": [],
     "signature": "string",
@@ -1259,6 +1266,7 @@
     },
     "subjects": {},
     "submitHistory": [],
+    "successCount": "number",
     "subscriptionAccountsSeen": ["string"],
     "subscriptions": [],
     "termsOfUseLastAgreed": "number",

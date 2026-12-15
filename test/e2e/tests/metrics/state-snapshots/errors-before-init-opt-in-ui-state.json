@@ -51,6 +51,16 @@
       "previousAppVersion": "",
       "previousMigrationVersion": 0
     },
+    "AppReviewController": {
+      "blockerExpiries": "object",
+      "dedupeKeys": "object",
+      "dismissedCount": "number",
+      "hasRated": "boolean",
+      "lastShownAt": null,
+      "pendingTrigger": null,
+      "shownCount": "number",
+      "successCount": "number"
+    },
     "AppStateController": {
       "arcUsageNoticeShown": "boolean",
       "browserEnvironment": {
