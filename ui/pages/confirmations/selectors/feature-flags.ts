@@ -418,6 +418,13 @@ type PayExtendedFlag = {
   };
 };
 
+/** Server strategy gates from the `confirmations_pay_server` flag. */
+type PayServerFlag = {
+  enabled?: boolean;
+  enabledTransactionTypes?: string[];
+  solanaEnabled?: boolean;
+};
+
 /**
  * Mirrors the Core `atomicMaxEnabled` gate: `transactionTypes` is a
  * type-to-boolean map, **not** an array. An array silently disables the gate.
@@ -436,6 +443,18 @@ const selectPayExtendedFlag = createSelector(
         confirmations_pay_extended?: PayExtendedFlag;
       }
     ).confirmations_pay_extended,
+  /* eslint-enable @typescript-eslint/naming-convention */
+);
+
+const selectPayServerFlag = createSelector(
+  getRemoteFeatureFlags,
+  (flags) =>
+    /* eslint-disable @typescript-eslint/naming-convention */
+    (
+      flags as unknown as {
+        confirmations_pay_server?: PayServerFlag;
+      }
+    ).confirmations_pay_server,
   /* eslint-enable @typescript-eslint/naming-convention */
 );
 
@@ -503,6 +522,33 @@ export const selectRelayAtomicMaxEnabled = createSelector(
     }
 
     return config?.default ?? false;
+  },
+);
+
+/**
+ * Whether Solana payment tokens may be offered in MetaMask Pay for a
+ * transaction. Mirrors the Core gates for Solana sources in the
+ * `confirmations_pay_server` flag: the server strategy is `enabled`, the
+ * transaction type (including nested batch types) is in
+ * `enabledTransactionTypes`, and `solanaEnabled` is `true`.
+ *
+ * @param _state
+ * @param transactionMeta - Transaction being confirmed.
+ */
+export const selectIsSolanaPayEnabled = createSelector(
+  [
+    selectPayServerFlag,
+    (_state, transactionMeta?: TransactionMeta) => transactionMeta,
+  ],
+  (server, transactionMeta): boolean => {
+    return (
+      server?.enabled === true &&
+      server.solanaEnabled === true &&
+      hasTransactionType(
+        transactionMeta,
+        (server.enabledTransactionTypes ?? []) as TransactionType[],
+      )
+    );
   },
 );
 

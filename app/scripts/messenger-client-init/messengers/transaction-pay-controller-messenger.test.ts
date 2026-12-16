@@ -29,6 +29,26 @@ describe('getTransactionPayControllerMessenger', () => {
     );
   });
 
+  it('delegates the actions needed to pay with a Solana source', () => {
+    const messenger = getRootMessenger<never, never>();
+    const delegateSpy = jest.spyOn(messenger, 'delegate');
+
+    getTransactionPayControllerMessenger(messenger);
+
+    expect(delegateSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actions: expect.arrayContaining([
+          'MultichainTransactionsController:getState',
+          'SnapController:getState',
+          'SnapController:handleRequest',
+        ]),
+        events: expect.arrayContaining([
+          'MultichainTransactionsController:stateChange',
+        ]),
+      }),
+    );
+  });
+
   it('delegates the AccountTreeController actions that resolve the payment token account', () => {
     const messenger = getRootMessenger<never, never>();
     const delegateSpy = jest.spyOn(messenger, 'delegate');
