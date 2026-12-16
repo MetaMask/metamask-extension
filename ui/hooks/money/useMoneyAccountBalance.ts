@@ -22,7 +22,6 @@ import {
   selectLastKnownMoneyBalance,
 } from '../../ducks/money-balance/selectors';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
 
 const DEFAULT_REFETCH_INTERVAL = 30 * 1000; // 30 seconds
 
@@ -53,10 +52,6 @@ export type UseMoneyAccountBalanceResult = {
   /** Exact withdrawable balance. Drives Max, so it keeps full precision. */
   withdrawableFiatRaw: string | undefined;
   withdrawableMusd: BigNumber | undefined;
-  isApyLoading: boolean;
-  apyDecimal: number | undefined;
-  apyPercent: number | undefined;
-  apyPercentFormatted: string | undefined;
 };
 
 export type UseMoneyAccountBalanceOptions = {
@@ -68,7 +63,7 @@ export type UseMoneyAccountBalanceOptions = {
  * @param options - Query controls.
  * @param options.enabled - Whether to fetch at all. Defaults to true.
  * @param options.refetchInterval - Balance poll interval in ms.
- * @returns The balance, the APY, and their loading/error/degraded state.
+ * @returns The balance and its loading/error/degraded state.
  */
 export function useMoneyAccountBalance({
   enabled = true,
@@ -93,11 +88,6 @@ export function useMoneyAccountBalance({
     enabled: enabled && hasAddress,
     refetchInterval,
   });
-
-  // APY is only shown for users with a full money account, not geo-ineligible
-  // users who only see their balance. Gate on hasMoneyAccount to avoid polling.
-  const { isApyLoading, apyDecimal, apyPercent, apyPercentFormatted } =
-    useMoneyVaultApy({ enabled: enabled && hasMoneyAccount });
 
   /**
    * True while the balance query is loading with no cached data (even if stale).
@@ -240,10 +230,6 @@ export function useMoneyAccountBalance({
     withdrawableFiatFormatted,
     withdrawableFiatRaw,
     withdrawableMusd,
-    isApyLoading,
-    apyDecimal,
-    apyPercent,
-    apyPercentFormatted,
   };
 }
 

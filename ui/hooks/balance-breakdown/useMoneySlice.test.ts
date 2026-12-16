@@ -2,13 +2,16 @@ import { renderHook } from '@testing-library/react';
 import BigNumber from 'bignumber.js';
 import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
+import { useMoneyVaultApy } from '../money/useMoneyVaultApy';
 import { getMoneySliceStatus, useMoneySlice } from './useMoneySlice';
 
 jest.mock('../money/useMoneyAccountBalance');
 jest.mock('../money/useMoneyAccountInfo');
+jest.mock('../money/useMoneyVaultApy');
 
 const mockUseMoneyAccountBalance = jest.mocked(useMoneyAccountBalance);
 const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
+const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
 
 const identity = (amount: number) => amount;
 
@@ -33,9 +36,11 @@ describe('useMoneySlice', () => {
       tokenTotal,
       isBalanceLoading,
       isBalanceFetchError,
+    } as ReturnType<typeof useMoneyAccountBalance>);
+    mockUseMoneyVaultApy.mockReturnValue({
       apyPercent,
       isApyLoading,
-    } as ReturnType<typeof useMoneyAccountBalance>);
+    } as ReturnType<typeof useMoneyVaultApy>);
   };
 
   beforeEach(() => {
@@ -64,6 +69,9 @@ describe('useMoneySlice', () => {
     renderHook(() => useMoneySlice(identity));
 
     expect(mockUseMoneyAccountBalance).toHaveBeenCalledWith({
+      enabled: false,
+    });
+    expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({
       enabled: false,
     });
   });

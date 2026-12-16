@@ -6532,17 +6532,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lavamoat/snow@npm:2.0.4":
-  version: 2.0.4
-  resolution: "@lavamoat/snow@npm:2.0.4"
-  checksum: 10/6502e7dc367e65023b3ccdc69500c269dba039995fb195f7fbdd998fa26a462bb008e16c6bba75a5a7bca6ba8036c78a33191d42e5e5b04bf53ae43cdca196fc
+"@lavamoat/snow@npm:2.1.0":
+  version: 2.1.0
+  resolution: "@lavamoat/snow@npm:2.1.0"
+  checksum: 10/23e7f8bda3821c671eb9c85ec62974e4d8d12b2246ff4bf03d1963c1393f81f3b2a5b20d1b1cd72a487f16a8ae5cf3a06ba08112b4c1a73e270b193b26c915b2
   languageName: node
   linkType: hard
 
-"@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch":
-  version: 2.0.4
-  resolution: "@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch::version=2.0.4&hash=ac5e99"
-  checksum: 10/742598fbdf2e583643a0ea34ed5c42ec2e382c3ad657de45dbcfe03a465a60d38207790ace9c14762baca91f8713a5a545210c80ea93a6e484fc47b57fdb344a
+"@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch":
+  version: 2.1.0
+  resolution: "@lavamoat/snow@patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch::version=2.1.0&hash=12c52a"
+  checksum: 10/e53ecead724c9d51a5a092608e551383936459fecb51f12a6ff98a89949d14386ab01e35d72039e4c81a8aa24d8c74df0114fb473c243c9fa0fb5fa4ef23e517
   languageName: node
   linkType: hard
 
@@ -7733,19 +7733,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/client-utils@npm:^3.4.1":
-  version: 3.4.1
-  resolution: "@metamask/client-utils@npm:3.4.1"
+"@metamask/client-utils@npm:^3.6.0":
+  version: 3.6.0
+  resolution: "@metamask/client-utils@npm:3.6.0"
   dependencies:
     "@metamask/contract-metadata": "npm:^2.5.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/core-backend": "npm:^15.0.0"
-    "@metamask/keyring-api": "npm:^24.3.0"
+    "@metamask/keyring-api": "npm:^24.4.0"
     "@metamask/slip44": "npm:^4.5.0"
-    "@metamask/transaction-controller": "npm:^74.5.0"
-    "@metamask/utils": "npm:^12.0.2"
-    eth-chainlist: "npm:^0.0.881"
-  checksum: 10/31ccd0786d2097464e90df7b884cc015fb6336f982e2a14a04ec20a591650e73f11c2a342deee7cfcd82a35c0d60acd68876c677a990967683b0425ba9382bc3
+    "@metamask/transaction-controller": "npm:^74.9.0"
+    "@metamask/utils": "npm:^12.1.0"
+    eth-chainlist: "npm:^0.0.892"
+  checksum: 10/bd3902134943340bab75b4cfd859bcda68dbc1bacea2fb7fcc87cbc52e57807d39516e05b2fac0ca2e9df2005fdec748b21d7149decd93f16006675a54e6698d
   languageName: node
   linkType: hard
 
@@ -9592,26 +9592,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/permission-controller@npm:^15.0.0":
-  version: 15.0.0
-  resolution: "@metamask/permission-controller@npm:15.0.0"
-  dependencies:
-    "@metamask/approval-controller": "npm:^10.0.0"
-    "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
-    "@metamask/json-rpc-engine": "npm:^11.0.0"
-    "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.3"
-    "@metamask/utils": "npm:^12.1.0"
-    "@types/deep-freeze-strict": "npm:^1.1.0"
-    deep-freeze-strict: "npm:^1.1.1"
-    fast-deep-equal: "npm:^3.1.3"
-    immer: "npm:^11.2.10"
-    nanoid: "npm:^6.0.2"
-  checksum: 10/ee9f87889ef66171fa976ec673e6b21de3d5ec690a587aef405393e8b013a50fa393759520c13000ead3fbaa04804e2ac0464a4e29434fac2a04d25e9234b732
-  languageName: node
-  linkType: hard
-
 "@metamask/permission-controller@npm:^16.0.0":
   version: 16.0.0
   resolution: "@metamask/permission-controller@npm:16.0.0"
@@ -10248,20 +10228,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/snaps-rpc-methods@npm:^20.0.0":
-  version: 20.0.0
-  resolution: "@metamask/snaps-rpc-methods@npm:20.0.0"
+"@metamask/snaps-rpc-methods@npm:^20.0.0, @metamask/snaps-rpc-methods@npm:^20.0.1":
+  version: 20.0.1
+  resolution: "@metamask/snaps-rpc-methods@npm:20.0.1"
   dependencies:
     "@metamask/key-tree": "npm:^11.0.0"
-    "@metamask/permission-controller": "npm:^15.0.0"
+    "@metamask/permission-controller": "npm:^16.0.0"
     "@metamask/rpc-errors": "npm:^7.0.3"
-    "@metamask/snaps-sdk": "npm:^13.0.1"
-    "@metamask/snaps-utils": "npm:^12.6.4"
+    "@metamask/snaps-sdk": "npm:^13.1.0"
+    "@metamask/snaps-utils": "npm:^12.6.6"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.2"
+    "@metamask/utils": "npm:^12.1.0"
     "@noble/hashes": "npm:^1.7.1"
     async-mutex: "npm:^0.5.0"
-  checksum: 10/f5f8d88fd0a5b20d0e8e6374a64cf284585bf9fe6c9cda0408b267b21abbf91e9385eb6a4ed1a249e744924eac9affb95d922f36c692591e62d588501bb24fcc
+  checksum: 10/7dc406cc2b9e5d700ea7929948a82202e5ef2fa95d59135828b853eb1f1d1f77f15ba3f79a3e3d40142d823bb2f1f2dd64eda25b0a3bd37ba70d70dc43030ac4
   languageName: node
   linkType: hard
 
@@ -10280,7 +10260,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/snaps-utils@npm:^12.1.2, @metamask/snaps-utils@npm:^12.2.1, @metamask/snaps-utils@npm:^12.6.2, @metamask/snaps-utils@npm:^12.6.4, @metamask/snaps-utils@npm:^12.6.6":
+"@metamask/snaps-utils@npm:^12.1.2, @metamask/snaps-utils@npm:^12.2.1, @metamask/snaps-utils@npm:^12.6.2, @metamask/snaps-utils@npm:^12.6.6":
   version: 12.6.6
   resolution: "@metamask/snaps-utils@npm:12.6.6"
   dependencies:
@@ -10423,9 +10403,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/test-dapp-bitcoin@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "@metamask/test-dapp-bitcoin@npm:0.2.0"
+"@metamask/test-dapp-bitcoin@npm:^0.3.1":
+  version: 0.3.1
+  resolution: "@metamask/test-dapp-bitcoin@npm:0.3.1"
   dependencies:
     "@wallet-standard/base": "npm:^1.1.0"
     "@wallet-standard/core": "npm:^1.1.1"
@@ -10436,7 +10416,7 @@ __metadata:
     sats-connect-v3: "npm:sats-connect@^3.5.0"
     sats-connect-v4: "npm:sats-connect@^4.0.0"
     vite-plugin-node-polyfills: "npm:^0.22.0"
-  checksum: 10/6a85979e7800f472e75596eebe6ecc916da6de0638db55e7a2714946306bf507dedc063c715b4c75c4e71176c70fd169cfb183552ca3af110bddffc81e7aeb93
+  checksum: 10/11f3be52ad7c60c46e5aaae93ccd6c45927ecb8811539ad203d7dea8861a17132aabce5aa86e98ad3bb6c3c2dc91c81c25fd518d16327696dccf7ab141cfe634
   languageName: node
   linkType: hard
 
@@ -10468,10 +10448,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/test-dapp-tron@npm:^0.3.1":
-  version: 0.3.1
-  resolution: "@metamask/test-dapp-tron@npm:0.3.1"
-  checksum: 10/06697fcb5825fb0411888ee479c11b1959a7e31acab1222da9c3a1d0e50a5295cc8d79d875c93067d1e0ad597594717cf134715e9ed08dd266324ec8630fbd25
+"@metamask/test-dapp-tron@npm:^0.5.1":
+  version: 0.5.1
+  resolution: "@metamask/test-dapp-tron@npm:0.5.1"
+  checksum: 10/938d175eedd2d05d91292a09944f0f1459d23fbf386be2c3b11a79a588878a67729ecc6f20ed1bb629f6148fb8154418dba5ee08f4541c3febb31305c5805e47
   languageName: node
   linkType: hard
 
@@ -26382,10 +26362,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eth-chainlist@npm:^0.0.881":
-  version: 0.0.881
-  resolution: "eth-chainlist@npm:0.0.881"
-  checksum: 10/ca5d988f15f2928953083a9fe329a217a5cf177b54c36f2715dfdaab9063d93f72436c69600fbca6703497bdd72b2c4c597eaa55b08e37f7db6a847946d33db4
+"eth-chainlist@npm:^0.0.892":
+  version: 0.0.892
+  resolution: "eth-chainlist@npm:0.0.892"
+  checksum: 10/f81c5ff7e91110cd8386471bd216f620cffd5851fc1f975fb4043066142ff0611422a39d7169c91361e75f73ce613d32338b46e472a3643213a97027c0e4ec60
   languageName: node
   linkType: hard
 
@@ -33836,7 +33816,7 @@ __metadata:
     "@lavamoat/allow-scripts": "npm:^5.0.1"
     "@lavamoat/lavadome-react": "npm:0.0.20"
     "@lavamoat/lavapack": "npm:^7.0.22"
-    "@lavamoat/snow": "patch:@lavamoat/snow@npm%3A2.0.4#~/.yarn/patches/@lavamoat-snow-npm-2.0.4-6af84c19b4.patch"
+    "@lavamoat/snow": "patch:@lavamoat/snow@npm%3A2.1.0#~/.yarn/patches/@lavamoat-snow-npm-2.1.0-e02f424769.patch"
     "@lavamoat/webpack": "patch:@lavamoat/webpack@npm%3A3.0.2#~/.yarn/patches/@lavamoat-webpack-npm-3.0.2-162402d7e8.patch"
     "@ledgerhq/device-management-kit": "npm:^1.7.1"
     "@ledgerhq/device-transport-kit-web-hid": "npm:^1.2.4"
@@ -33876,7 +33856,7 @@ __metadata:
     "@metamask/claims-controller": "npm:^2.0.0"
     "@metamask/client-controller": "npm:^2.0.0"
     "@metamask/client-mcp-core": "npm:0.17.0"
-    "@metamask/client-utils": "npm:^3.4.1"
+    "@metamask/client-utils": "npm:^3.6.0"
     "@metamask/compliance-controller": "npm:^3.0.0"
     "@metamask/config-registry-controller": "npm:^6.0.0"
     "@metamask/connectivity-controller": "npm:^1.0.0"
@@ -33989,7 +33969,7 @@ __metadata:
     "@metamask/snaps-controllers": "npm:^24.0.2"
     "@metamask/snaps-execution-environments": "npm:^11.3.4"
     "@metamask/snaps-registry": "npm:^4.0.0"
-    "@metamask/snaps-rpc-methods": "npm:^20.0.0"
+    "@metamask/snaps-rpc-methods": "npm:^20.0.1"
     "@metamask/snaps-sdk": "npm:^13.0.1"
     "@metamask/snaps-utils": "npm:^12.6.6"
     "@metamask/solana-test-validator-up": "npm:^2.0.0"
@@ -34000,10 +33980,10 @@ __metadata:
     "@metamask/subscription-controller": "npm:^19.0.0"
     "@metamask/superstruct": "npm:^3.2.1"
     "@metamask/test-dapp": "npm:9.3.0"
-    "@metamask/test-dapp-bitcoin": "npm:^0.2.0"
+    "@metamask/test-dapp-bitcoin": "npm:^0.3.1"
     "@metamask/test-dapp-multichain": "npm:^0.17.0"
     "@metamask/test-dapp-solana": "npm:^1.0.0"
-    "@metamask/test-dapp-tron": "npm:^0.3.1"
+    "@metamask/test-dapp-tron": "npm:^0.5.1"
     "@metamask/test-snaps": "npm:^3.6.0"
     "@metamask/transaction-controller": "npm:^74.9.0"
     "@metamask/transaction-pay-controller": "npm:^33.5.0"
@@ -37464,6 +37444,15 @@ __metadata:
   bin:
     playwright-core: cli.js
   checksum: 10/d27857a6701587c2a9bfa26fed9a5d8c617a392299b99b187f2ddc198d012a1e296449806bc907220debea938152677e8b4d91d304ed00645f762f778de3abec
+  languageName: node
+  linkType: hard
+
+"playwright-core@patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch":
+  version: 1.59.1
+  resolution: "playwright-core@patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch::version=1.59.1&hash=fa1105"
+  bin:
+    playwright-core: cli.js
+  checksum: 10/c6e4e4a27c06a2fd3739a07062b24648e021f865bd290200e456584078a07d417b0a38a19afb19c1aefd6f53ef459978ef503b5238b5bee90c5bdaff04eed2df
   languageName: node
   linkType: hard
 

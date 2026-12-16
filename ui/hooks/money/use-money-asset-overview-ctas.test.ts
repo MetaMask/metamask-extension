@@ -14,7 +14,7 @@ import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from './useMoneyAnalytics.mock';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 import {
   useMoneyAssetOverviewBalanceCta,
   useMoneyEarnBanner,
@@ -39,14 +39,14 @@ jest.mock('./useMoneyAnalytics', () => ({
   useMoneyAnalytics: jest.fn(),
 }));
 
-jest.mock('./useMoneyVaultApy', () => ({
-  useMoneyVaultApy: jest.fn(),
+jest.mock('./useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 
 const mockUseMoneyAccountDeposit = jest.mocked(useMoneyAccountDeposit);
 const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
 const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
-const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
+const mockUseMoneyDepositApy = jest.mocked(useMoneyDepositApy);
 const mockInitiateDeposit = jest.fn();
 
 const USDC_ADDRESS = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
@@ -111,13 +111,13 @@ const mockApy = (
   apyPercent?: number,
   { isLoading = false } = {},
 ) =>
-  mockUseMoneyVaultApy.mockReturnValue({
+  mockUseMoneyDepositApy.mockReturnValue({
     isApyLoading: isLoading,
     apyDecimal,
     apyPercent,
     apyPercentFormatted:
       apyPercent === undefined ? undefined : `${apyPercent}%`,
-  } as ReturnType<typeof useMoneyVaultApy>);
+  } as ReturnType<typeof useMoneyDepositApy>);
 
 const EXPECTED_TOKEN_PROPERTIES = {
   tokenSymbol: 'USDC',
@@ -187,7 +187,7 @@ describe('use-money-asset-overview-ctas', () => {
 
       it('shows for an allowlisted token with a balance', () => {
         expect(isShown(renderCta())).toBe(true);
-        expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: true });
+        expect(mockUseMoneyDepositApy).toHaveBeenCalledWith({ enabled: true });
       });
 
       it('hides when its flag is off', () => {
@@ -198,7 +198,7 @@ describe('use-money-asset-overview-ctas', () => {
             }),
           ),
         ).toBe(false);
-        expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+        expect(mockUseMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
       });
 
       it('hides when the Money Account flag is off', () => {
@@ -367,7 +367,7 @@ describe('use-money-asset-overview-ctas', () => {
       const banner = renderBanner(createToken(), undefined, [USDC_TOKEN_KEY]);
 
       expect(banner.isVisible).toBe(false);
-      expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+      expect(mockUseMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
     });
 
     it('stays visible when another token was dismissed', () => {
@@ -519,7 +519,7 @@ describe('use-money-asset-overview-ctas', () => {
 
       expect(balanceCta.display).toBeUndefined();
       expect(balanceCta.isLoading).toBe(false);
-      expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+      expect(mockUseMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
       expect(moneyAnalytics.trackComponentViewed).not.toHaveBeenCalled();
     });
 
