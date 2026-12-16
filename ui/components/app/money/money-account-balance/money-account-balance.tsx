@@ -208,13 +208,13 @@ export const MoneyAccountBalance = () => {
   const { privacyMode } = useSelector(getPreferences);
   const isHomeCardEnabled = useSelector(selectMoneyHomeScreenCardEnabled);
   const { hasMoneyAccount } = useMoneyAccountInfo();
+  const isVaultEnabled = isHomeCardEnabled && hasMoneyAccount;
   const {
     tokenTotal,
     totalFiatFormatted,
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
-  } = useMoneyAccountBalance();
-  const isVaultEnabled = isHomeCardEnabled && hasMoneyAccount;
+  } = useMoneyAccountBalance({ enabled: isVaultEnabled });
   const { currentVault, isLoading: isVaultMigrationLoading } =
     useMoneyVaultMigration({ enabled: isVaultEnabled });
   const {
