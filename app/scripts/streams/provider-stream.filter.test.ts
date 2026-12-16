@@ -1,5 +1,10 @@
 import { jest } from '@jest/globals';
-import { initStreams, setupExtensionStreams } from './provider-stream';
+import browser from 'webextension-polyfill';
+import {
+  destroyStreams,
+  initStreams,
+  setupExtensionStreams,
+} from './provider-stream';
 
 // Set env before any imports or mocks
 process.env.PHISHING_WARNING_PAGE_URL = 'https://example.com/phishing';
@@ -44,8 +49,10 @@ jest.mock('@metamask/object-multiplex', () => {
         // empty on purpose
       },
       createStream() {
-        return {} as unknown;
+        return { removeAllListeners: jest.fn(), destroy: jest.fn() };
       },
+      removeAllListeners: jest.fn(),
+      destroy: jest.fn(),
       end() {
         this.writableEnded = true;
       },
@@ -78,11 +85,14 @@ jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
     runtime: {
+      get lastError() {
+        return undefined;
+      },
       connect: () => ({
+        disconnect: jest.fn(),
         onDisconnect: {
-          addListener: () => {
-            // empty on purpose
-          },
+          addListener: jest.fn(),
+          removeListener: jest.fn(),
         },
       }),
       onMessage: {
@@ -103,6 +113,10 @@ jest.mock('./stream-utils', () => ({
     (global as any).mockLogCalls.push(args);
   },
 }));
+
+afterEach(() => {
+  destroyStreams();
+});
 
 describe('provider-stream logging filter', () => {
   beforeEach(() => {
@@ -133,6 +147,8 @@ describe('provider-stream logging filter', () => {
   });
 
   it('setupExtensionStreams: logs unconditionally on both completion and error', () => {
+    initStreams();
+    destroyStreams();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const before = (global as any).mockPipeline.mock.calls.length;
     setupExtensionStreams();
@@ -150,6 +166,62 @@ describe('provider-stream logging filter', () => {
     cb(new Error('boom'));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((global as any).mockLogCalls.length).toBe(2);
+  });
+});
+
+describe('provider port disconnect', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  function disconnect(message?: string) {
+    jest.useFakeTimers();
+    const warn = jest.spyOn(console, 'warn').mockImplementation(jest.fn());
+    const lastError = jest.spyOn(browser.runtime, 'lastError', 'get');
+    if (message) {
+      lastError.mockReturnValue({ message });
+    }
+    const connect = jest.spyOn(browser.runtime, 'connect');
+    initStreams();
+    const port = connect.mock.results[0].value as browser.Runtime.Port;
+    const [listener] = jest.mocked(port.onDisconnect.addListener).mock.calls[0];
+
+    listener(port);
+
+    expect(lastError).toHaveBeenCalled();
+    expect(port.disconnect).toHaveBeenCalledTimes(1);
+    return { connect, warn };
+  }
+
+  it('leaves BFCache reconnection to pageshow', () => {
+    const { connect, warn } = disconnect(
+      'The page keeping the extension port is moved into back/forward cache, so the message channel is closed.',
+    );
+    jest.advanceTimersByTime(1000);
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalled();
+    setupExtensionStreams();
+    expect(connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry a clean disconnect', () => {
+    const { connect } = disconnect();
+    jest.advanceTimersByTime(1000);
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries an unexpected connection failure', () => {
+    const { connect } = disconnect('Could not establish connection.');
+    jest.advanceTimersByTime(1000);
+    expect(connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not open another port when recovery beats the pending retry', () => {
+    const { connect } = disconnect('Could not establish connection.');
+    setupExtensionStreams();
+    jest.advanceTimersByTime(1000);
+    expect(connect).toHaveBeenCalledTimes(2);
   });
 });
 
