@@ -91,8 +91,20 @@ class SnapTransactionConfirmation {
     console.log('Snap transaction confirmation page is loaded');
   }
 
-  async checkSecurityAlertsErrorIsDisplayed(): Promise<void> {
-    await this.driver.waitForSelector(this.securityAlertsError);
+  /**
+   * Waits for the Security Alerts error copy on the Solana snap confirmation.
+   *
+   * The Snap runs the scan through its own fetch policy, which retries before
+   * it gives up, so the error copy arrives later than the driver's default
+   * wait. Keep a generous budget instead of the default.
+   *
+   * @param options - Options bag.
+   * @param options.timeout - How long to wait, in milliseconds.
+   */
+  async checkSecurityAlertsErrorIsDisplayed({
+    timeout = 30_000,
+  }: { timeout?: number } = {}): Promise<void> {
+    await this.driver.waitForSelector(this.securityAlertsError, { timeout });
   }
 
   /**
