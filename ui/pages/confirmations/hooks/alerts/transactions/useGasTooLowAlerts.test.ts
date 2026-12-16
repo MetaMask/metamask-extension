@@ -1,4 +1,7 @@
-import { TransactionParams } from '@metamask/transaction-controller';
+import {
+  TransactionMeta,
+  TransactionParams,
+} from '@metamask/transaction-controller';
 import { toHex } from '@metamask/controller-utils';
 
 import {
@@ -14,14 +17,13 @@ import {
 } from '../../../../../components/app/confirm/info/row/constants';
 import { MIN_GAS_LIMIT_DEC } from '../../../send-utils/send.constants';
 import { Confirmation } from '../../../types/confirm';
-import { TransactionMetaWithDappGasFlag } from '../../../types/gas';
 import { useGasTooLowAlerts } from './useGasTooLowAlerts';
 
 const CONFIRMATION_MOCK = genUnapprovedContractInteractionConfirmation({
   chainId: '0x5',
-}) as TransactionMetaWithDappGasFlag;
+}) as TransactionMeta;
 
-function runHook(confirmation?: Confirmation | TransactionMetaWithDappGasFlag) {
+function runHook(confirmation?: Confirmation) {
   const state = confirmation
     ? getMockConfirmStateForTransaction(confirmation)
     : getMockConfirmState();

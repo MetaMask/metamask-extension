@@ -1,5 +1,3 @@
-import { TransactionMeta } from '@metamask/transaction-controller';
-
 export type GasOptionTooltipProps = {
   priorityLevel: string;
   maxFeePerGas?: string;
@@ -17,12 +15,4 @@ export type GasOption = {
   value: string;
   valueInFiat?: string;
   tooltipProps?: GasOptionTooltipProps;
-};
-
-/**
- * Extends TransactionMeta with `isDappGasLimitTooLow` until
- * `@metamask/transaction-controller` includes MetaMask/core#12149.
- */
-export type TransactionMetaWithDappGasFlag = TransactionMeta & {
-  isDappGasLimitTooLow?: boolean;
 };

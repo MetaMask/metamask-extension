@@ -1,3 +1,4 @@
+import { TransactionMeta } from '@metamask/transaction-controller';
 import { useMemo } from 'react';
 import { MIN_GAS_LIMIT_DEC } from '../../../send-utils/send.constants';
 import { hexToDecimal } from '../../../../../../shared/lib/conversion.utils';
@@ -9,12 +10,10 @@ import {
   RowAlertKey,
 } from '../../../../../components/app/confirm/info/row/constants';
 import { useConfirmContext } from '../../../context/confirm';
-import { TransactionMetaWithDappGasFlag } from '../../../types/gas';
 
 export function useGasTooLowAlerts(): Alert[] {
   const t = useI18nContext();
-  const { currentConfirmation } =
-    useConfirmContext<TransactionMetaWithDappGasFlag>();
+  const { currentConfirmation } = useConfirmContext<TransactionMeta>();
 
   const gas = currentConfirmation?.txParams?.gas;
   const isBelowMinimumGas = Boolean(

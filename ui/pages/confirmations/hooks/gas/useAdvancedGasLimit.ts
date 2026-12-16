@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { UserFeeLevel } from '@metamask/transaction-controller';
+import {
+  TransactionMeta,
+  UserFeeLevel,
+} from '@metamask/transaction-controller';
 import { Hex } from '@metamask/utils';
 import { omit } from 'lodash';
-import { TransactionMetaWithDappGasFlag } from '../../types/gas';
 
 const GAS_FEE_FIELDS = [
   'gas',
@@ -28,7 +30,7 @@ type GasLimitState = {
  * @returns A stable key for the transaction shape and network client.
  */
 export function getAdvancedGasLimitTransactionKey(
-  transactionMeta: TransactionMetaWithDappGasFlag | undefined,
+  transactionMeta: TransactionMeta | undefined,
 ): string {
   return JSON.stringify({
     id: transactionMeta?.id,
@@ -52,7 +54,7 @@ export function getAdvancedGasLimitTransactionKey(
  * @returns The current gas limit, its availability, and a setter for user edits.
  */
 export function useAdvancedGasLimit(
-  transactionMeta: TransactionMetaWithDappGasFlag | undefined,
+  transactionMeta: TransactionMeta | undefined,
 ): {
   gasLimit: Hex | undefined;
   isGasLimitAvailable: boolean;

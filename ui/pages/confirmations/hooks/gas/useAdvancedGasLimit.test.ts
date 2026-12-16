@@ -1,12 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
-import { UserFeeLevel } from '@metamask/transaction-controller';
+import {
+  TransactionMeta,
+  UserFeeLevel,
+} from '@metamask/transaction-controller';
 
-import { TransactionMetaWithDappGasFlag } from '../../types/gas';
 import { useAdvancedGasLimit } from './useAdvancedGasLimit';
 
 const createTransactionMeta = (
-  overrides: Partial<TransactionMetaWithDappGasFlag> = {},
-): TransactionMetaWithDappGasFlag =>
+  overrides: Partial<TransactionMeta> = {},
+): TransactionMeta =>
   ({
     id: 'transaction-id',
     chainId: '0x1',
@@ -18,7 +20,7 @@ const createTransactionMeta = (
       gas: '0x7530',
     },
     ...overrides,
-  }) as TransactionMetaWithDappGasFlag;
+  }) as TransactionMeta;
 
 describe('useAdvancedGasLimit', () => {
   it('uses the gas limit from the current transaction', () => {
