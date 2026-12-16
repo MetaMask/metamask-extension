@@ -70,7 +70,7 @@ export function useMoneyAccountBalance({
   refetchInterval = DEFAULT_REFETCH_INTERVAL,
 }: UseMoneyAccountBalanceOptions = {}): UseMoneyAccountBalanceResult {
   const dispatch = useDispatch();
-  const { primaryMoneyAccount, hasMoneyAccount } = useMoneyAccountInfo();
+  const { primaryMoneyAccount } = useMoneyAccountInfo();
   const moneyAccountAddress = primaryMoneyAccount?.address;
 
   const lastKnownBalance = useSelector(selectLastKnownMoneyBalance);
