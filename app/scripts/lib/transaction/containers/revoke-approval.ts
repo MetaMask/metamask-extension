@@ -4,7 +4,8 @@ import { TransactionControllerInitMessenger } from '../../../wallet-init/messeng
 import {
   ApprovalReset,
   getApprovalResets,
-  isRevokeApprovalsEnabled,
+  getIsRevokeApprovalsAllowedForOrigin,
+  getIsRevokeApprovalsEnabled,
 } from '../../../../../shared/lib/transaction/revoke-approvals';
 
 const log = createProjectLogger('revoke-approval');
@@ -19,13 +20,22 @@ export async function revokeApprovals({
   resets: ApprovalReset[];
   updateTransaction: (transaction: TransactionMeta) => void;
 }> {
-  if (!isRevokeApprovalsEnabled()) {
-    log('Skipping - disabled');
+  const remoteFeatureFlagState = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+
+  if (!getIsRevokeApprovalsEnabled(remoteFeatureFlagState)) {
+    log('Skipping - feature flag disabled');
     return { resets: [], updateTransaction: () => undefined };
   }
 
-  if (!isRevokeApprovalAllowed(transactionMeta)) {
-    log('Skipping - not allowed for transaction');
+  if (
+    !getIsRevokeApprovalsAllowedForOrigin(
+      remoteFeatureFlagState,
+      transactionMeta.origin,
+    )
+  ) {
+    log('Skipping - ignored origin', { origin: transactionMeta.origin });
     return { resets: [], updateTransaction: () => undefined };
   }
 
@@ -55,18 +65,4 @@ export async function revokeApprovals({
       ];
     },
   };
-}
-
-/**
- * Whether approvals may be revoked for the transaction.
- *
- * Every transaction is allowed for now. Some dapps legitimately keep an
- * approval after spending part of it, so this is where a dapp allowlist or a
- * trust signal check will go once one is chosen.
- *
- * @param _transactionMeta - The transaction metadata.
- * @returns Whether approvals may be revoked.
- */
-function isRevokeApprovalAllowed(_transactionMeta: TransactionMeta): boolean {
-  return true;
 }

@@ -8,6 +8,7 @@ import {
   type OtpRequiredPayload,
 } from '@metamask/mobile-wallet-protocol-dapp-client';
 import type { AccountGroupId } from '@metamask/account-api';
+import { AccountWalletPayloadType } from '@metamask/account-tree-controller';
 
 import log from 'loglevel';
 import { createSentryError } from '../../../../shared/lib/error';
@@ -248,6 +249,11 @@ export class QrSyncController extends BaseController<
       QR_SYNC_PHASES.REVIEWING_SYNC_OFFER,
     ]);
 
+    const { syncOffer } = this.state;
+    if (!syncOffer) {
+      throw new Error(QrSyncErrorMessages.MISSING_SYNC_OFFER);
+    }
+
     let exportData: QrSyncReadyData;
     try {
       if (selectedAccountGroupIds.length === 0) {
@@ -269,6 +275,14 @@ export class QrSyncController extends BaseController<
     } catch (error) {
       this.#reportToSentry('Failed to export account tree for QR sync', error);
       throw error;
+    }
+
+    const isNewUser = !syncOffer.isOnboardingCompleted;
+    const hasHdWallet = exportData.wallets.some(
+      (wallet) => wallet.type === AccountWalletPayloadType.Mnemonic,
+    );
+    if (isNewUser && !hasHdWallet) {
+      throw new Error(QrSyncErrorMessages.NEW_USER_REQUIRES_HD_WALLET);
     }
 
     const deadline = Date.now() + QR_SYNC_TIMEOUT_MS.SYNC_COMPLETION_TIMEOUT;

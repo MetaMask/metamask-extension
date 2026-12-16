@@ -1,3 +1,4 @@
+import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
 import type {
   NestedTransactionMetadata,
   SimulationData,
@@ -12,12 +13,38 @@ import {
   buildPermit2ApprovalResetData,
 } from '../transactions/approvals';
 
+const REVOKE_APPROVALS_FEATURE_FLAG = 'confirmations_revoke_approvals';
+
 const ERC20_STANDARD = 'erc20';
 const ERC721_STANDARD = 'erc721';
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
 const log = createProjectLogger('revoke-approvals');
+
+/**
+ * Remote feature flag that turns on the revoke of in-batch approvals.
+ */
+type RevokeApprovalsFeatureFlag = {
+  enabled?: boolean;
+
+  /**
+   * Dapp hostnames whose transactions keep their approvals, for dapps that
+   * need an approval to outlive the transaction. An entry also covers its
+   * subdomains.
+   */
+  ignoredOrigins?: string[];
+};
+
+type RemoteFlagsWithRevokeApprovals = {
+  /* eslint-disable-next-line @typescript-eslint/naming-convention */
+  confirmations_revoke_approvals?: RevokeApprovalsFeatureFlag;
+};
+
+type FeatureFlagSource = Pick<
+  RemoteFeatureFlagControllerState,
+  'remoteFeatureFlags'
+>;
 
 /**
  * A reset call that clears an approval granted by a nested call in the same
@@ -47,25 +74,60 @@ export type ApprovalReset = {
 };
 
 /**
- * Whether revoking in-batch approvals is enabled, via the `REVOKE_APPROVALS`
- * build flag. Intended for development until the user-facing option is
- * designed.
+ * Reads the `enabled` field from the `confirmations_revoke_approvals` remote
+ * feature flag. Defaults to `false` when the flag or field is absent.
  *
+ * @param source - An object holding the remote feature flags.
  * @returns Whether revoking in-batch approvals is enabled.
  */
-export function isRevokeApprovalsEnabled(): boolean {
-  return process.env.REVOKE_APPROVALS?.toString() === 'true';
+export function getIsRevokeApprovalsEnabled(
+  source: FeatureFlagSource,
+): boolean {
+  return getRevokeApprovalsFlag(source)?.enabled ?? false;
 }
 
 /**
- * Builds the reset calls for the approvals granted in a batch whose token is
- * spent by the same transaction.
+ * Whether approvals may be revoked for a transaction from the given origin.
+ * Requires the `confirmations_revoke_approvals` remote flag to be enabled and
+ * the origin's hostname, or a parent domain of it, not to be listed in
+ * `ignoredOrigins`.
+ *
+ * @param source - An object holding the remote feature flags.
+ * @param origin - The origin of the transaction.
+ * @returns Whether approvals may be revoked.
+ */
+export function getIsRevokeApprovalsAllowedForOrigin(
+  source: FeatureFlagSource,
+  origin?: string,
+): boolean {
+  if (!getIsRevokeApprovalsEnabled(source)) {
+    return false;
+  }
+
+  const hostname = getHostname(origin);
+
+  if (!hostname) {
+    return true;
+  }
+
+  const ignoredOrigins = getRevokeApprovalsFlag(source)?.ignoredOrigins ?? [];
+
+  return !ignoredOrigins.some((entry) => {
+    const ignored = getHostname(entry) ?? entry.toLowerCase();
+    return hostname === ignored || hostname.endsWith(`.${ignored}`);
+  });
+}
+
+/**
+ * Builds the reset calls for every approval granted in a batch, so no
+ * approval granted by the transaction is left behind.
  *
  * Resets are returned in reverse grant order, so the last grant is reset
  * first. ERC-20 and ERC-721 share the `approve` selector, so the token
  * standard decides which reset is built. An ERC-721 approval is only reset
  * when the approved token stays in the account, because the transfer of the
- * token already clears it and a reset would then revert the batch.
+ * token already clears it and a reset would then revert the batch. Without a
+ * simulation that can't be known, so no resets are built.
  *
  * @param args - The arguments object.
  * @param args.nestedTransactions - The nested calls of the batch.
@@ -83,6 +145,10 @@ export async function getApprovalResets({
   getTokenStandard: (address: Hex) => Promise<string | undefined>;
 }): Promise<ApprovalReset[]> {
   const resets: ApprovalReset[] = [];
+
+  if (!simulationData) {
+    return resets;
+  }
 
   for (const [nestedTransactionIndex, nested] of nestedTransactions.entries()) {
     const reset = await getApprovalReset({
@@ -126,10 +192,7 @@ async function getApprovalReset({
   const { amountOrTokenId, isApproveAll, name, spender, tokenAddress } = parsed;
 
   if (name === 'approve' && tokenAddress) {
-    if (
-      !isPositive(amountOrTokenId) ||
-      !isSpent(tokenAddress, simulationData)
-    ) {
+    if (!isPositive(amountOrTokenId)) {
       return undefined;
     }
 
@@ -144,10 +207,6 @@ async function getApprovalReset({
   }
 
   if (name === 'approve') {
-    if (!isSpent(to, simulationData)) {
-      return undefined;
-    }
-
     const standard = await lookupTokenStandard(getTokenStandard, to);
 
     if (standard === ERC721_STANDARD) {
@@ -182,7 +241,7 @@ async function getApprovalReset({
     };
   }
 
-  if (isApproveAll && isSpent(to, simulationData)) {
+  if (isApproveAll) {
     return {
       data: buildApprovalForAllResetData(spender),
       kind: 'approvalForAll',
@@ -232,17 +291,28 @@ function getErc721ApprovalReset({
   };
 }
 
-function isPositive(amount: BigNumber | undefined): boolean {
-  return amount?.gt(0) ?? false;
+function getRevokeApprovalsFlag({
+  remoteFeatureFlags,
+}: FeatureFlagSource): RevokeApprovalsFeatureFlag | undefined {
+  return (remoteFeatureFlags as RemoteFlagsWithRevokeApprovals)?.[
+    REVOKE_APPROVALS_FEATURE_FLAG
+  ];
 }
 
-function isSpent(token: string, simulationData?: SimulationData): boolean {
-  const normalized = token.toLowerCase();
+function getHostname(value?: string): string | undefined {
+  if (!value) {
+    return undefined;
+  }
 
-  return (simulationData?.tokenBalanceChanges ?? []).some(
-    ({ address, isDecrease }) =>
-      isDecrease && address.toLowerCase() === normalized,
-  );
+  try {
+    return new URL(value).hostname.toLowerCase() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isPositive(amount: BigNumber | undefined): boolean {
+  return amount?.gt(0) ?? false;
 }
 
 function isTokenIdSpent(

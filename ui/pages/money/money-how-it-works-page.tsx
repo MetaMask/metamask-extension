@@ -15,7 +15,7 @@ import {
 } from '../../helpers/constants/routes';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { useMoneyAccountAvailability } from '../../hooks/money/use-money-account-availability';
-import { useMoneyAccountBalance } from '../../hooks/money/useMoneyAccountBalance';
+import { useMoneyVaultApy } from '../../hooks/money/useMoneyVaultApy';
 import { useInAppBack } from '../../hooks/useInAppBack';
 import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../hooks/useTrackOnce';
@@ -33,7 +33,7 @@ const MoneyHowItWorksSkeleton = () => {
       className="flex min-h-full flex-col gap-4 bg-background-default p-4"
       data-testid="money-how-it-works-loading"
     >
-      <Skeleton className="h-8 w-8" />
+      <Skeleton className="size-8" />
       <Skeleton className="h-10 w-40" />
       <Skeleton className="h-24 w-full" />
       <Skeleton className="h-24 w-full" />
@@ -57,7 +57,7 @@ const MoneyHowItWorksContent = ({
       className="min-h-full bg-background-default pb-5"
       data-testid="money-how-it-works-page"
     >
-      <div className="flex items-center px-2 py-2">
+      <div className="flex items-center p-2">
         <ButtonIcon
           iconName={IconName.ArrowLeft}
           ariaLabel={t('back')}
@@ -145,7 +145,7 @@ export function MoneyHowItWorksPage() {
   const pageRef = useRef<HTMLDivElement>(null);
   const { availability, isLoading: isAvailabilityLoading } =
     useMoneyAccountAvailability();
-  const { apyPercentFormatted } = useMoneyAccountBalance({
+  const { apyPercentFormatted } = useMoneyVaultApy({
     enabled: availability.isAvailable,
   });
   const apyDisplay = apyPercentFormatted ?? APY_FALLBACK;
