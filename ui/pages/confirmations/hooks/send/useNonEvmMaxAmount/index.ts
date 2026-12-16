@@ -1,15 +1,30 @@
 import { useCallback } from 'react';
-import { TrxScope } from '@metamask/keyring-api';
+import { BtcScope, SolScope, TrxScope, XlmScope } from '@metamask/keyring-api';
 import { CaipAssetType, CaipChainId } from '@metamask/utils';
 
 import { useSendContext } from '../../../context/send';
 import { useBalance } from '../useBalance';
+import { getBitcoinMaxSendableAmount } from './getBitcoinMaxSendableAmount';
+import { getSolanaMaxSendableAmount } from './getSolanaMaxSendableAmount';
+import { getStellarMaxSendableAmount } from './getStellarMaxSendableAmount';
 import { getTronMaxSendableAmount } from './getTronMaxSendableAmount';
 import type { GetMaxSendableAmount } from './types';
+
+// @metamask/keyring-api does not export a Stellar Futurenet scope yet.
+const STELLAR_FUTURENET_CHAIN_ID = 'stellar:futurenet' as CaipChainId;
 
 const MAX_SENDABLE_AMOUNT_GETTERS: Partial<
   Record<CaipChainId, GetMaxSendableAmount>
 > = {
+  [SolScope.Mainnet]: getSolanaMaxSendableAmount,
+  [SolScope.Devnet]: getSolanaMaxSendableAmount,
+  [SolScope.Testnet]: getSolanaMaxSendableAmount,
+  [BtcScope.Mainnet]: getBitcoinMaxSendableAmount,
+  [BtcScope.Testnet]: getBitcoinMaxSendableAmount,
+  [BtcScope.Signet]: getBitcoinMaxSendableAmount,
+  [XlmScope.Pubnet]: getStellarMaxSendableAmount,
+  [XlmScope.Testnet]: getStellarMaxSendableAmount,
+  [STELLAR_FUTURENET_CHAIN_ID]: getStellarMaxSendableAmount,
   [TrxScope.Mainnet]: getTronMaxSendableAmount,
   [TrxScope.Nile]: getTronMaxSendableAmount,
   [TrxScope.Shasta]: getTronMaxSendableAmount,

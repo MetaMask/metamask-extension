@@ -338,7 +338,7 @@ describe('Amount', () => {
     expect(queryByText('Fiat Mode')).not.toBeInTheDocument();
   });
 
-  it('max button is not rendered for Solana assets', () => {
+  it('max button is rendered for Solana assets', () => {
     jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
       asset: { ...SOLANA_ASSET, isNative: true },
       chainId: SOLANA_ASSET.chainId,
@@ -357,10 +357,10 @@ describe('Amount', () => {
     });
 
     const { queryByText } = render();
-    expect(queryByText(messages.max.message)).not.toBeInTheDocument();
+    expect(queryByText(messages.max.message)).toBeInTheDocument();
   });
 
-  it('max button is not rendered for Bitcoin assets', () => {
+  it('max button is rendered for Bitcoin assets', () => {
     jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
       asset: BITCOIN_ASSET,
       chainId: BITCOIN_ASSET.chainId,
@@ -379,7 +379,7 @@ describe('Amount', () => {
     });
 
     const { queryByText } = render();
-    expect(queryByText(messages.max.message)).not.toBeInTheDocument();
+    expect(queryByText(messages.max.message)).toBeInTheDocument();
   });
 
   it('max button is rendered for Tron assets', () => {
