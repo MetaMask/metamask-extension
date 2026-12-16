@@ -46,17 +46,16 @@ export function checkForLastError(): Error | undefined {
 }
 
 /**
- * Read lastError synchronously in onDisconnect. Chrome closes ports on BFCache
- * entry by design; the page restores its connection on pageshow.
+ * Chrome closes ports on BFCache entry; the page reconnects on pageshow.
  *
- * @returns The unexpected disconnect error, if any.
+ * @param error - Runtime error read during onDisconnect.
+ * @returns Whether Chrome closed the port for BFCache.
  */
-export function checkForPortDisconnectError(): Error | undefined {
-  const error = checkForLastError();
-  return error?.message ===
+export function isBfcachePortDisconnect(error?: Error): boolean {
+  return (
+    error?.message ===
     'The page keeping the extension port is moved into back/forward cache, so the message channel is closed.'
-    ? undefined
-    : error;
+  );
 }
 
 /**

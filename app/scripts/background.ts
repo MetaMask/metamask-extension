@@ -39,8 +39,9 @@ import {
 } from '../../shared/constants/metametrics';
 import {
   asChromeRuntimePort,
+  checkForLastError,
   checkForLastErrorAndLog,
-  checkForPortDisconnectError,
+  isBfcachePortDisconnect,
 } from '../../shared/lib/browser-runtime.utils';
 import { isManifestV3 } from '../../shared/lib/mv3.utils';
 import { maskObject } from '../../shared/lib/object.utils';
@@ -415,8 +416,8 @@ const trackPortUntilInitialized = (
   try {
     port.onDisconnect.addListener(() => {
       portDisconnected = true;
-      const error = checkForPortDisconnectError();
-      if (error) {
+      const error = checkForLastError();
+      if (error && !isBfcachePortDisconnect(error)) {
         log.warn(`MetaMask - ${caller}: Port disconnected`, error);
       }
     });

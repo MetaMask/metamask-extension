@@ -20,7 +20,10 @@ import {
   PHISHING_STREAM,
 } from '../constants/stream';
 import { EXTENSION_MESSAGES } from '../../../shared/constants/messages';
-import { checkForPortDisconnectError } from '../../../shared/lib/browser-runtime.utils';
+import {
+  checkForLastError,
+  isBfcachePortDisconnect,
+} from '../../../shared/lib/browser-runtime.utils';
 import { onRequestOpenSidepanel } from '../sidepanel/content-script';
 import { logStreamDisconnectWarning, MessageType } from './stream-utils';
 import { connectPhishingChannelToWarningSystem } from './phishing-stream';
@@ -326,28 +329,26 @@ export function destroyStreams() {
 }
 
 function handlePortDisconnect(): void {
-  onDisconnectDestroyStreams(checkForPortDisconnectError());
+  onDisconnectDestroyStreams(checkForLastError());
 }
 
 /**
- * Destroy the extension streams and retry failed connections.
+ * Retry after a disconnect unless pageshow will restore the streams. A service
+ * worker restart can disconnect the port without setting a runtime error.
  *
  * @param error - Stream connection error, if any.
  */
 export function onDisconnectDestroyStreams(error?: Error): void {
   destroyStreams();
 
-  /**
-   * If an error is found, reset the streams. When running two or more dapps, resetting the service
-   * worker may cause the error, "Error: Could not establish connection. Receiving end does not
-   * exist.", due to a race-condition. The disconnect event may be called by runtime.connect which
-   * may cause issues. We suspect that this is a chromium bug as this event should only be called
-   * once the port and connections are ready. Delay time is arbitrary.
-   */
+  if (isBfcachePortDisconnect(error)) {
+    return;
+  }
+
   if (error) {
     console.warn(`${error.message} Resetting the streams.`);
-    setTimeout(setupExtensionStreams, 1000);
   }
+  setTimeout(setupExtensionStreams, 1000);
 }
 
 /**

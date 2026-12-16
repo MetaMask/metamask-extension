@@ -205,10 +205,13 @@ describe('provider port disconnect', () => {
     expect(connect).toHaveBeenCalledTimes(2);
   });
 
-  it('does not retry a clean disconnect', () => {
-    const { connect } = disconnect();
-    jest.advanceTimersByTime(1000);
+  it('silently retries after one second when the port disconnects without an error', () => {
+    const { connect, warn } = disconnect();
+    jest.advanceTimersByTime(999);
     expect(connect).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(1);
+    expect(connect).toHaveBeenCalledTimes(2);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('retries an unexpected connection failure', () => {
