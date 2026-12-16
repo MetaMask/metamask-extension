@@ -10,3 +10,28 @@ index 322593a6cb485a47c6ce99f34b05786e1bb6e6c8..2a182c36e7270d2abd1c662e9f27439a
        policy.resources[packageName].meta = packageMeta
      })
      const overriddenPolicy = applyOverride(policy);
+diff --git a/src/runtime/runtime.js b/src/runtime/runtime.js
+index b0c9e76c1757fe62fee5be4156d537d00f47e5c7..07ea34c201b08eceb7947e2fa462561bbd3aff73 100644
+--- a/src/runtime/runtime.js
++++ b/src/runtime/runtime.js
+@@ -60,6 +60,7 @@ const { getEndowmentsForConfig, copyWrappedGlobals, getBuiltinForConfig } =
+   LAVAMOAT.endowmentsToolkit({
+     handleGlobalWrite: true,
+     knownWritableFields,
++    receiverTranslationGlobals: new Set(LAVAMOAT.options.receiverTranslationGlobals),
+   })
+ 
+ // These must match assumptions in the wrapper.js
+diff --git a/types/buildtime/types.d.ts b/types/buildtime/types.d.ts
+index 32b5118a66d2d51604e9532e9412e1b15d01001e..1026df4c26b5502325276d1cd54b6f17432e47f8 100644
+--- a/types/buildtime/types.d.ts
++++ b/types/buildtime/types.d.ts
+@@ -5,7 +5,7 @@ import type { Chunk } from 'webpack';
+ export interface LavaMoatChunkRuntimeConfiguration {
+     mode: 'safe' | 'unlocked_unsafe' | 'null_unsafe';
+     staticShims?: string[];
+-    embeddedOptions?: Partial<Pick<CompleteLavaMoatPluginOptions, 'lockdown' | 'scuttleGlobalThis'>>;
++    embeddedOptions?: Partial<Pick<CompleteLavaMoatPluginOptions, 'lockdown' | 'scuttleGlobalThis'>> & { receiverTranslationGlobals?: string[] };
+ }
+ export interface CompleteLavaMoatPluginOptions {
+     generatePolicy?: boolean;

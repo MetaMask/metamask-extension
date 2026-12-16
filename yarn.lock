@@ -6569,7 +6569,7 @@ __metadata:
 
 "@lavamoat/webpack@patch:@lavamoat/webpack@npm%3A3.0.2#~/.yarn/patches/@lavamoat-webpack-npm-3.0.2-162402d7e8.patch":
   version: 3.0.2
-  resolution: "@lavamoat/webpack@patch:@lavamoat/webpack@npm%3A3.0.2#~/.yarn/patches/@lavamoat-webpack-npm-3.0.2-162402d7e8.patch::version=3.0.2&hash=c0126f"
+  resolution: "@lavamoat/webpack@patch:@lavamoat/webpack@npm%3A3.0.2#~/.yarn/patches/@lavamoat-webpack-npm-3.0.2-162402d7e8.patch::version=3.0.2&hash=76084a"
   dependencies:
     "@babel/parser": "npm:7.29.7"
     "@lavamoat/aa": "npm:^5.0.2"
@@ -6580,7 +6580,7 @@ __metadata:
     ses: "npm:2.3.0"
   peerDependencies:
     webpack: ^5.80.2
-  checksum: 10/97acd26298b543e31489a94da9840dd90b00ce119694cc2421af3b9ee27d587eb404e813ce507f7f0183e530382e7b2cb6a01990aad8959217250b0e7028c6fb
+  checksum: 10/63c48bc32f00d538e2902111086e9ef014420fba15cc653d8cddb247456d0d3f14281b7663d78af515169ed4e34a4fdfb47628c0fbf2662a7e5e07325a0dcc5a
   languageName: node
   linkType: hard
 
@@ -32046,7 +32046,7 @@ __metadata:
 
 "lavamoat-core@patch:lavamoat-core@npm%3A19.0.2#~/.yarn/patches/lavamoat-core-npm-19.0.2-cfe333ffff.patch":
   version: 19.0.2
-  resolution: "lavamoat-core@patch:lavamoat-core@npm%3A19.0.2#~/.yarn/patches/lavamoat-core-npm-19.0.2-cfe333ffff.patch::version=19.0.2&hash=43288f"
+  resolution: "lavamoat-core@patch:lavamoat-core@npm%3A19.0.2#~/.yarn/patches/lavamoat-core-npm-19.0.2-cfe333ffff.patch::version=19.0.2&hash=66920a"
   dependencies:
     "@babel/types": "npm:7.29.7"
     "@lavamoat/types": "npm:^2.0.1"
@@ -32055,7 +32055,7 @@ __metadata:
     ses: "npm:2.3.0"
   bin:
     lavamoat-sort-policy: src/policy-sort-cli.js
-  checksum: 10/6e40c584ea27b5afb3172d779f76e9129f61ef09f3df8f46eff7255adea085e6fdf7d5dfcff1243a978b92d4a9701ecae305c9262fe383c49375166cf4fac6d5
+  checksum: 10/94da6f7aae2b346e2baee40c3a51eb8c4515be4f4fdc1b199c3896dd59b9f15b51ebfc9674ac7ef828e1784b67b88e6aa26f307a74307933140fcc51a01da7ce
   languageName: node
   linkType: hard
 

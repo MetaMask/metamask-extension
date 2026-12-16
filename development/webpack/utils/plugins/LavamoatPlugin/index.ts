@@ -128,6 +128,15 @@ export const lavamoatPlugin = (
   isolatedHtml?: IsolatedHtmlEntries,
 ) => {
   const roots = new Set<Chunk>();
+  const sentryOptions = args.sentry
+    ? {
+        receiverTranslationGlobals: [
+          'setTimeout',
+          'setInterval',
+          'requestAnimationFrame',
+        ],
+      }
+    : {};
   class ExtensionLavaMoatPlugin extends LavaMoatPlugin {
     override apply(compiler: Compiler) {
       compiler.hooks.thisCompilation.tap('InlineLockdown', () => roots.clear());
@@ -177,6 +186,7 @@ export const lavamoatPlugin = (
             join(rootDir, 'app/scripts/load/init-state-hooks.ts'),
           ],
           embeddedOptions: {
+            ...sentryOptions,
             scuttleGlobalThis: {
               enabled: true,
               // Globals used by the service worker
@@ -218,6 +228,7 @@ export const lavamoatPlugin = (
         roots.add(chunk);
         return {
           mode: 'safe',
+          embeddedOptions: sentryOptions,
           // If snow is enabled, it needs to run before LavaMoat
           staticShims: [
             ...(args.sentry ? [sentryStackTraceLimitShim] : []),
