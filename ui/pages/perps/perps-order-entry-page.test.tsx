@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import type {
   AccountState,
   CandleData,
@@ -5,6 +6,7 @@ import type {
   Order,
   OrderBookData,
   PriceUpdate,
+  MarketInfo,
   Position,
   PerpsMarketData,
 } from '@metamask/perps-controller';
@@ -15,13 +17,21 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 
 import mockState from '../../../test/data/mock-state.json';
 import { enLocale as messages, tEn } from '../../../test/lib/i18n-helpers';
-import { PERPS_MIN_MARKET_ORDER_USD } from '../../components/app/perps/constants';
+import {
+  PERPS_MIN_MARKET_ORDER_USD,
+  PERPS_UNFUNDED_BALANCE_THRESHOLD_USDC,
+} from '../../components/app/perps/constants';
+import {
+  confirmUnfundedDepositFunnel,
+  markUnfundedDepositFunnel,
+} from '../../components/app/perps/utils/unfunded-deposit-funnel';
 import { bpsToPercent } from '../../components/app/perps/constants/slippageConfig';
 import { renderWithProvider } from '../../../test/lib/render-helpers-navigate';
 import {
@@ -41,7 +51,15 @@ import {
 import type { UsePerpsMaxSlippageReturn } from '../../hooks/perps/usePerpsMaxSlippage';
 import PerpsOrderEntryPage, {
   shouldShowPerpsOrderSubmissionToasts,
+  TRANSACTION_CONSIDERED_DEBOUNCE_MS,
 } from './perps-order-entry-page';
+
+// Long enough for a pending considered event to fire: a check that sees none
+// after this wait proves the page held it back, not that the debounce was slow.
+const PAST_CONSIDERED_DEBOUNCE_MS = TRANSACTION_CONSIDERED_DEBOUNCE_MS + 500;
+
+/** The account `test/data/mock-state.json` has selected. */
+const MOCK_SELECTED_ADDRESS = '0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc';
 
 const mockAnalyticsTrackEvent = jest.fn();
 
@@ -77,10 +95,25 @@ jest.mock('../../components/app/compliance', () => ({
   }),
 }));
 
-const mockUsePerpsMarketInfo = jest.fn(() => ({
-  market: undefined,
-  isLoading: false,
-}));
+const mockMarketInfo: MarketInfo = {
+  name: 'ETH',
+  szDecimals: 4,
+  maxLeverage: 50,
+  marginTableId: 0,
+};
+
+const mockRetryMarketInfo = jest.fn();
+const mockUsePerpsMarketInfo = jest.fn(
+  (): {
+    market: MarketInfo | undefined;
+    isLoading: boolean;
+    retry: () => void;
+  } => ({
+    market: mockMarketInfo,
+    isLoading: false,
+    retry: mockRetryMarketInfo,
+  }),
+);
 
 jest.mock('../../hooks/perps/usePerpsAttribution', () => ({
   usePerpsAttribution: () => ({
@@ -98,6 +131,12 @@ const enterAmount = (value: string) => {
   fireEvent.change(amountInput, { target: { value } });
 };
 
+const enterLimitPrice = (value: string) => {
+  const limitContainer = screen.getByTestId('limit-price-input');
+  const limitInput = limitContainer.querySelector('input') as HTMLInputElement;
+  fireEvent.change(limitInput, { target: { value } });
+};
+
 jest.mock('@metamask/perps-controller', () => ({
   ...jest.requireActual('@metamask/perps-controller'),
   PERPS_ERROR_CODES: {
@@ -108,6 +147,7 @@ jest.mock('@metamask/perps-controller', () => ({
     BRIDGE_CONTRACT_NOT_FOUND: 'BRIDGE_CONTRACT_NOT_FOUND',
     WITHDRAW_FAILED: 'WITHDRAW_FAILED',
     POSITIONS_FAILED: 'POSITIONS_FAILED',
+    POSITION_NOT_FOUND: 'POSITION_NOT_FOUND',
     ACCOUNT_STATE_FAILED: 'ACCOUNT_STATE_FAILED',
     MARKETS_FAILED: 'MARKETS_FAILED',
     UNKNOWN_ERROR: 'UNKNOWN_ERROR',
@@ -154,6 +194,7 @@ jest.mock('@metamask/perps-controller', () => ({
     TPSL_UPDATE_FAILED: 'TPSL_UPDATE_FAILED',
     ORDER_REJECTED: 'ORDER_REJECTED',
     SLIPPAGE_EXCEEDED: 'SLIPPAGE_EXCEEDED',
+    PRICE_MOVED: 'PRICE_MOVED',
     RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
     SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
     NETWORK_ERROR: 'NETWORK_ERROR',
@@ -169,15 +210,19 @@ jest.mock('../../hooks/perps/usePerpsMarketInfo', () => ({
   usePerpsMarketInfo: () => mockUsePerpsMarketInfo(),
 }));
 
+const mockUsePerpsOrderFees = jest.fn();
 jest.mock('../../hooks/perps/usePerpsOrderFees', () => ({
   ...jest.requireActual('../../hooks/perps/usePerpsOrderFees'),
-  usePerpsOrderFees: () => ({
-    // combined = protocol + discounted builder; hl_fee_rate must report only
-    // the protocol part.
-    feeRate: 0.00145,
-    protocolFeeRate: 0.00045,
-    isLoading: false,
-  }),
+  usePerpsOrderFees: (options: Record<string, unknown>) => {
+    mockUsePerpsOrderFees(options);
+    return {
+      // combined = protocol + discounted builder; hl_fee_rate must report only
+      // the protocol part.
+      feeRate: 0.00145,
+      protocolFeeRate: 0.00045,
+      isLoading: false,
+    };
+  },
 }));
 
 const mockUsePerpsEstimatedSlippage = jest.fn(() => ({
@@ -232,6 +277,7 @@ const mockStreamManagerBase = {
   setOptimisticTPSL: jest.fn(),
   clearOptimisticTPSL: jest.fn(),
   pushPositionsWithOverrides: jest.fn(),
+  refreshPositions: jest.fn().mockResolvedValue(undefined),
   prewarm: jest.fn(),
   cleanupPrewarm: jest.fn(),
   isInitialized: () => true,
@@ -243,6 +289,12 @@ const mockSubmitRequestToBackground = jest.fn().mockResolvedValue(undefined);
 jest.mock('../../store/background-connection', () => ({
   submitRequestToBackground: (...args: unknown[]) =>
     mockSubmitRequestToBackground(...args),
+}));
+
+const mockCaptureException = jest.fn();
+jest.mock('../../../shared/lib/sentry', () => ({
+  ...jest.requireActual('../../../shared/lib/sentry'),
+  captureException: (...args: unknown[]) => mockCaptureException(...args),
 }));
 
 const mockReplacePerpsToastByKey = jest.fn();
@@ -282,7 +334,7 @@ jest.mock(
 );
 
 const mockLivePositions = jest.fn<
-  { positions: Position[]; isInitialLoading: boolean },
+  { positions: Position[]; isInitialLoading: boolean; isSeeded?: boolean },
   []
 >(() => ({
   positions: [],
@@ -463,6 +515,7 @@ describe('PerpsOrderEntryPage', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
     mockUsePerpsEligibility.mockReturnValue({ isEligible: true });
     const { isNearLiquidationPrice: realIsNearLiquidation } =
       jest.requireActual(
@@ -486,8 +539,9 @@ describe('PerpsOrderEntryPage', () => {
       isInitialLoading: false,
     });
     mockUsePerpsMarketInfo.mockReturnValue({
-      market: undefined,
+      market: mockMarketInfo,
       isLoading: false,
+      retry: mockRetryMarketInfo,
     });
     mockLiveAccount.mockReturnValue({
       account: mockAccountState,
@@ -524,6 +578,26 @@ describe('PerpsOrderEntryPage', () => {
       maxSlippageSource: 'default',
       setMaxSlippage: jest.fn(),
       isLoading: false,
+    });
+  });
+
+  it('passes the edited USD notional to the page fee quote', () => {
+    renderWithProvider(<PerpsOrderEntryPage />, mockStore(createMockState()));
+    const input = screen
+      .getByTestId('amount-input-field')
+      .querySelector('input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '100' } });
+    expect(mockUsePerpsOrderFees).toHaveBeenCalledWith({
+      symbol: 'ETH',
+      orderType: 'market',
+      amount: '100',
+    });
+    mockUsePerpsOrderFees.mockClear();
+    fireEvent.change(input, { target: { value: '1000' } });
+    expect(mockUsePerpsOrderFees).toHaveBeenCalledWith({
+      symbol: 'ETH',
+      orderType: 'market',
+      amount: '1000',
     });
   });
 
@@ -633,17 +707,19 @@ describe('PerpsOrderEntryPage', () => {
       (state.metamask as Record<string, unknown>).selectedOrderType = 'market';
       (state.metamask as Record<string, unknown>).tradeConfigurations = {
         mainnet: {
-          ETH: {
-            leverage: 3,
-            pendingConfig: {
-              amount: '25',
-              leverage: 5,
-              orderType: 'limit',
-              limitPrice: '3000',
-              takeProfitPrice: '3500',
-              stopLossPrice: '2500',
-              direction: 'long',
-              timestamp: Date.now(),
+          hyperliquid: {
+            ETH: {
+              leverage: 3,
+              pendingConfig: {
+                amount: '25',
+                leverage: 5,
+                orderType: 'limit',
+                limitPrice: '3000',
+                takeProfitPrice: '3500',
+                stopLossPrice: '2500',
+                direction: 'long',
+                timestamp: Date.now(),
+              },
             },
           },
         },
@@ -674,15 +750,17 @@ describe('PerpsOrderEntryPage', () => {
       const state = createMockState();
       (state.metamask as Record<string, unknown>).tradeConfigurations = {
         mainnet: {
-          ETH: {
-            leverage: 3,
-            pendingConfig: {
-              amount: '25',
-              leverage: 5,
-              orderType: 'limit',
-              limitPrice: '3000',
-              direction: 'long',
-              timestamp: Date.now() - 30_001,
+          hyperliquid: {
+            ETH: {
+              leverage: 3,
+              pendingConfig: {
+                amount: '25',
+                leverage: 5,
+                orderType: 'limit',
+                limitPrice: '3000',
+                direction: 'long',
+                timestamp: Date.now() - 30_001,
+              },
             },
           },
         },
@@ -707,14 +785,16 @@ describe('PerpsOrderEntryPage', () => {
       const state = createMockState();
       (state.metamask as Record<string, unknown>).tradeConfigurations = {
         mainnet: {
-          ETH: {
-            pendingConfig: {
-              amount: '25',
-              leverage: 5,
-              orderType: 'limit',
-              limitPrice: '3000',
-              direction: 'long',
-              timestamp: initialTime,
+          hyperliquid: {
+            ETH: {
+              pendingConfig: {
+                amount: '25',
+                leverage: 5,
+                orderType: 'limit',
+                limitPrice: '3000',
+                direction: 'long',
+                timestamp: initialTime,
+              },
             },
           },
         },
@@ -754,7 +834,9 @@ describe('PerpsOrderEntryPage', () => {
           ...base.metamask,
           selectedOrderType: 'market',
           tradeConfigurations: {
-            mainnet: { ETH: pendingConfig ? { pendingConfig } : {} },
+            mainnet: {
+              hyperliquid: { ETH: pendingConfig ? { pendingConfig } : {} },
+            },
             testnet: {},
           },
         },
@@ -815,14 +897,16 @@ describe('PerpsOrderEntryPage', () => {
       const state = createMockState();
       (state.metamask as Record<string, unknown>).tradeConfigurations = {
         mainnet: {
-          ETH: {
-            pendingConfig: {
-              amount: '25',
-              leverage: 5,
-              orderType: 'limit',
-              limitPrice: '3000',
-              direction: 'long',
-              timestamp: Date.now(),
+          hyperliquid: {
+            ETH: {
+              pendingConfig: {
+                amount: '25',
+                leverage: 5,
+                orderType: 'limit',
+                limitPrice: '3000',
+                direction: 'long',
+                timestamp: Date.now(),
+              },
             },
           },
         },
@@ -846,14 +930,14 @@ describe('PerpsOrderEntryPage', () => {
       enterAmount('25');
 
       expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
-        'perpsSavePendingTradeConfiguration',
+        'PerpsController:savePendingTradeConfiguration',
         expect.anything(),
       );
 
       unmount();
 
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSavePendingTradeConfiguration',
+        'PerpsController:savePendingTradeConfiguration',
         [
           'ETH',
           expect.objectContaining({
@@ -890,7 +974,7 @@ describe('PerpsOrderEntryPage', () => {
       unmount();
 
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSavePendingTradeConfiguration',
+        'PerpsController:savePendingTradeConfiguration',
         [
           'ETH',
           expect.objectContaining({
@@ -905,15 +989,17 @@ describe('PerpsOrderEntryPage', () => {
       const state = createMockState();
       (state.metamask as Record<string, unknown>).tradeConfigurations = {
         mainnet: {
-          ETH: {
-            pendingConfig: {
-              amount: '25',
-              leverage: 5,
-              orderType: 'market',
-              takeProfitPrice: undefined,
-              stopLossPrice: undefined,
-              direction: 'long',
-              timestamp: Date.now(),
+          hyperliquid: {
+            ETH: {
+              pendingConfig: {
+                amount: '25',
+                leverage: 5,
+                orderType: 'market',
+                takeProfitPrice: undefined,
+                stopLossPrice: undefined,
+                direction: 'long',
+                timestamp: Date.now(),
+              },
             },
           },
         },
@@ -938,15 +1024,15 @@ describe('PerpsOrderEntryPage', () => {
       fireEvent.click(screen.getByTestId('direction-tab-short'));
 
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSetSelectedOrderType',
+        'PerpsController:setSelectedOrderType',
         ['limit'],
       );
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSaveTradeConfiguration',
+        'PerpsController:saveTradeConfiguration',
         ['ETH', 5],
       );
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsClearPendingTradeConfiguration',
+        'PerpsController:clearPendingTradeConfiguration',
         ['ETH'],
       );
     });
@@ -968,13 +1054,13 @@ describe('PerpsOrderEntryPage', () => {
       });
 
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsClearPendingTradeConfiguration',
+        'PerpsController:clearPendingTradeConfiguration',
         ['ETH'],
       );
       mockSubmitRequestToBackground.mockClear();
       unmount();
       expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
-        'perpsSavePendingTradeConfiguration',
+        'PerpsController:savePendingTradeConfiguration',
         expect.anything(),
       );
     });
@@ -989,7 +1075,7 @@ describe('PerpsOrderEntryPage', () => {
       fireEvent.click(chart);
 
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSetVisibleCandleCount',
+        'PerpsController:setVisibleCandleCount',
         [75],
       );
     });
@@ -1098,6 +1184,97 @@ describe('PerpsOrderEntryPage', () => {
       expect(submitButton).not.toBeDisabled();
     });
 
+    describe('when market info has no size precision', () => {
+      const withoutMarketInfo = (isLoading: boolean) =>
+        mockUsePerpsMarketInfo.mockReturnValue({
+          market: undefined,
+          isLoading,
+          retry: mockRetryMarketInfo,
+        });
+
+      it('disables order placement while market info is loading', () => {
+        withoutMarketInfo(true);
+        renderWithProvider(
+          <PerpsOrderEntryPage />,
+          mockStore(createMockState()),
+        );
+
+        enterAmount('100');
+
+        expect(screen.getByTestId('submit-order-button')).toBeDisabled();
+      });
+
+      it('offers a retry instead of placing once the lookup settles without the market', async () => {
+        const user = userEvent.setup();
+        withoutMarketInfo(false);
+        mockSubmitRequestToBackground.mockResolvedValue({ success: true });
+        renderWithProvider(
+          <PerpsOrderEntryPage />,
+          mockStore(createMockState()),
+        );
+
+        enterAmount('100');
+        const submitButton = screen.getByTestId('submit-order-button');
+        expect(submitButton).toHaveTextContent(messages.tryAgain.message);
+
+        await act(async () => {
+          await user.click(submitButton);
+        });
+
+        expect(mockRetryMarketInfo).toHaveBeenCalledTimes(1);
+        expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
+          'perpsPlaceOrder',
+          expect.anything(),
+        );
+      });
+
+      it('keeps Add Funds available', () => {
+        withoutMarketInfo(true);
+        mockLiveAccount.mockReturnValue({
+          account: {
+            ...mockAccountState,
+            spendableBalance: '0',
+            withdrawableBalance: '0',
+            totalBalance: '0',
+          },
+          isInitialLoading: false,
+        });
+        renderWithProvider(
+          <PerpsOrderEntryPage />,
+          mockStore(createMockState()),
+        );
+
+        const submitButton = screen.getByTestId('submit-order-button');
+        expect(submitButton).not.toBeDisabled();
+        expect(submitButton).toHaveTextContent(
+          messages.perpsAddFundsToTrade.message,
+        );
+      });
+
+      it('keeps a TP/SL-only modify available', () => {
+        withoutMarketInfo(true);
+        mockSearchParams.set('mode', 'modify');
+        mockSearchParams.set('orderType', 'limit');
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+        });
+        renderWithProvider(
+          <PerpsOrderEntryPage />,
+          mockStore(createMockState()),
+        );
+
+        enterLimitPrice('1000');
+        enterAmount('');
+
+        const submitButton = screen.getByTestId('submit-order-button');
+        expect(submitButton).not.toBeDisabled();
+        expect(submitButton).toHaveTextContent(
+          messages.perpsModifyPosition.message,
+        );
+      });
+    });
+
     it('disables submit when the user enters an amount below the $10 minimum', () => {
       const store = mockStore(createMockState());
       renderWithProvider(<PerpsOrderEntryPage />, store);
@@ -1108,6 +1285,89 @@ describe('PerpsOrderEntryPage', () => {
       expect(submitButton).toBeDisabled();
       expect(submitButton).toHaveTextContent(
         tEn('perpsMinOrderSize', [`$${PERPS_MIN_MARKET_ORDER_USD}`]),
+      );
+    });
+
+    it('disables submit when a limit order amount is below the $10 minimum', () => {
+      mockSearchParams.set('orderType', 'limit');
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterLimitPrice('1000');
+      enterAmount('5');
+
+      const submitButton = screen.getByTestId('submit-order-button');
+      expect(submitButton).toBeDisabled();
+      expect(submitButton).toHaveTextContent(
+        tEn('perpsMinOrderSize', [`$${PERPS_MIN_MARKET_ORDER_USD}`]),
+      );
+    });
+
+    it('disables submit when a limit order has no amount', () => {
+      mockSearchParams.set('orderType', 'limit');
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterLimitPrice('1000');
+      enterAmount('');
+
+      const submitButton = screen.getByTestId('submit-order-button');
+      expect(submitButton).toBeDisabled();
+      expect(submitButton).toHaveTextContent(
+        tEn('perpsMinOrderSize', [`$${PERPS_MIN_MARKET_ORDER_USD}`]),
+      );
+    });
+
+    it('enables submit when a limit order amount meets the $10 minimum', () => {
+      mockSearchParams.set('orderType', 'limit');
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterLimitPrice('1000');
+      enterAmount(`${PERPS_MIN_MARKET_ORDER_USD}`);
+
+      const submitButton = screen.getByTestId('submit-order-button');
+      expect(submitButton).not.toBeDisabled();
+      expect(submitButton).toHaveTextContent(tEn('perpsOpenLong', ['ETH']));
+    });
+
+    it('disables submit when a modify limit order amount is below the $10 minimum', () => {
+      mockSearchParams.set('mode', 'modify');
+      mockSearchParams.set('orderType', 'limit');
+      mockLivePositions.mockReturnValue({
+        positions: mockPositions,
+        isInitialLoading: false,
+      });
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterLimitPrice('1000');
+      enterAmount('5');
+
+      const submitButton = screen.getByTestId('submit-order-button');
+      expect(submitButton).toBeDisabled();
+      expect(submitButton).toHaveTextContent(
+        tEn('perpsMinOrderSize', [`$${PERPS_MIN_MARKET_ORDER_USD}`]),
+      );
+    });
+
+    it('keeps submit enabled for a modify limit order with no amount (TP/SL-only update)', () => {
+      mockSearchParams.set('mode', 'modify');
+      mockSearchParams.set('orderType', 'limit');
+      mockLivePositions.mockReturnValue({
+        positions: mockPositions,
+        isInitialLoading: false,
+      });
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterLimitPrice('1000');
+      enterAmount('');
+
+      const submitButton = screen.getByTestId('submit-order-button');
+      expect(submitButton).not.toBeDisabled();
+      expect(submitButton).toHaveTextContent(
+        messages.perpsModifyPosition.message,
       );
     });
   });
@@ -1176,13 +1436,13 @@ describe('PerpsOrderEntryPage', () => {
 
       fireEvent.click(toggle);
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSetProLayoutPreferences',
+        'PerpsController:setProLayoutPreferences',
         [{ orderBookExpanded: true }],
       );
 
       fireEvent.click(toggle);
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSetProLayoutPreferences',
+        'PerpsController:setProLayoutPreferences',
         [{ orderBookExpanded: false }],
       );
     });
@@ -1675,7 +1935,7 @@ describe('PerpsOrderEntryPage', () => {
 
         fireEvent.click(toggle);
         expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-          'perpsSetProLayoutPreferences',
+          'PerpsController:setProLayoutPreferences',
           [{ chartExpanded: true }],
         );
         const cta = screen.getByTestId('submit-order-button').parentElement;
@@ -1684,7 +1944,7 @@ describe('PerpsOrderEntryPage', () => {
 
         fireEvent.click(toggle);
         expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-          'perpsSetProLayoutPreferences',
+          'PerpsController:setProLayoutPreferences',
           [{ chartExpanded: false }],
         );
         expect(cta?.style.left).toBe('');
@@ -1706,7 +1966,7 @@ describe('PerpsOrderEntryPage', () => {
       });
 
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'setPreference',
+        'PreferencesController:setPreference',
         ['perpsSelectedCandlePeriod', '15m'],
       );
       expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
@@ -1823,7 +2083,8 @@ describe('PerpsOrderEntryPage', () => {
         [
           expect.objectContaining({
             priceAtCalculation: 3100,
-            size: ((1000 * 3) / 3100).toString(),
+            // $1,000 / $3,100, rounded to ETH's 4 size decimals.
+            size: '0.3226',
           }),
         ],
       );
@@ -1877,6 +2138,46 @@ describe('PerpsOrderEntryPage', () => {
       expect(
         screen.queryByTestId('parent-selector-perps-order-entry'),
       ).not.toBeInTheDocument();
+    });
+
+    it('replaces a mis-cased symbol with the market symbol so submits use it', () => {
+      mockUseParams.mockReturnValue({ symbol: 'eth' });
+      mockSearchParams.set('mode', 'close');
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(mockNavigateComponent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: { pathname: '/perps/trade/ETH', search: 'mode=close' },
+          replace: true,
+        }),
+      );
+      expect(
+        screen.queryByTestId('submit-order-button'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('replaces a mis-cased HIP-3 symbol with the encoded market symbol', () => {
+      mockUseParams.mockReturnValue({ symbol: 'XYZ%3Atsla' });
+      mockSearchParams.set('mode', 'modify');
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(mockNavigateComponent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: { pathname: '/perps/trade/xyz%3ATSLA', search: 'mode=modify' },
+          replace: true,
+        }),
+      );
+    });
+
+    it('does not redirect when the symbol already matches the market', () => {
+      mockSearchParams.set('mode', 'close');
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(mockNavigateComponent).not.toHaveBeenCalled();
+      expect(screen.getByTestId('submit-order-button')).toBeInTheDocument();
     });
 
     it('shows market not found when symbol does not match any market', () => {
@@ -1981,7 +2282,7 @@ describe('PerpsOrderEntryPage', () => {
       expect(screen.getByTestId('submit-order-button')).toBeDisabled();
     });
 
-    it('disables submit button and shows add funds label when balance is zero', () => {
+    it('enables submit button and shows add funds to trade when balance is zero', async () => {
       mockLiveAccount.mockReturnValue({
         account: {
           ...mockAccountState,
@@ -1993,14 +2294,82 @@ describe('PerpsOrderEntryPage', () => {
       });
       const store = mockStore(createMockState());
       renderWithProvider(<PerpsOrderEntryPage />, store);
+      mockAnalyticsTrackEvent.mockClear();
 
       const submitButton = screen.getByTestId('submit-order-button');
 
-      expect(submitButton).toBeDisabled();
-      expect(submitButton).toHaveTextContent(messages.addFunds.message);
+      expect(submitButton).not.toBeDisabled();
+      expect(submitButton).toHaveTextContent(
+        messages.perpsAddFundsToTrade.message,
+      );
+      expect(
+        screen.getByTestId('perps-unfunded-add-funds-hint'),
+      ).toHaveTextContent(
+        tEn('perpsAddFundsHint', [`$${PERPS_MIN_MARKET_ORDER_USD}`]),
+      );
+
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
+
+      expect(mockTriggerDeposit).toHaveBeenCalledTimes(1);
+      expect(mockAnalyticsTrackEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: MetaMetricsEventName.PerpsUiInteraction,
+          properties: expect.objectContaining({
+            category: MetaMetricsEventCategory.Perps,
+            [PERPS_EVENT_PROPERTY.INTERACTION_TYPE]:
+              PERPS_EVENT_VALUE.INTERACTION_TYPE.BUTTON_CLICKED,
+            [PERPS_EVENT_PROPERTY.BUTTON_CLICKED]:
+              PERPS_EVENT_VALUE.BUTTON_CLICKED.DEPOSIT,
+            [PERPS_EVENT_PROPERTY.BUTTON_LOCATION]:
+              PERPS_EVENT_VALUE.BUTTON_LOCATION.ORDER_FORM_FOOTER,
+            [PERPS_EVENT_PROPERTY.HAS_PERP_BALANCE]: false,
+            [PERPS_EVENT_PROPERTY.DEPOSIT_CLICK_OUTCOME]:
+              PERPS_EVENT_VALUE.DEPOSIT_CLICK_OUTCOME.DEPOSIT,
+          }),
+        }),
+      );
+      const depositClick = mockAnalyticsTrackEvent.mock.calls.find(
+        ([event]) => event.name === MetaMetricsEventName.PerpsUiInteraction,
+      );
+      expect(depositClick?.[0].properties).not.toHaveProperty('button_type');
     });
 
-    it('disables submit button when user is not eligible and balance is zero', () => {
+    it('enables add funds to trade when tradeable balance is dust below the unfunded threshold', async () => {
+      expect(PERPS_UNFUNDED_BALANCE_THRESHOLD_USDC).toBeGreaterThan(0.009);
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          spendableBalance: '0.009',
+          withdrawableBalance: '0.009',
+          totalBalance: '0.009',
+        },
+        isInitialLoading: false,
+      });
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const submitButton = screen.getByTestId('submit-order-button');
+
+      expect(submitButton).not.toBeDisabled();
+      expect(submitButton).toHaveTextContent(
+        messages.perpsAddFundsToTrade.message,
+      );
+      expect(
+        screen.getByTestId('perps-unfunded-add-funds-hint'),
+      ).toHaveTextContent(
+        tEn('perpsAddFundsHint', [`$${PERPS_MIN_MARKET_ORDER_USD}`]),
+      );
+
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
+
+      expect(mockTriggerDeposit).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens geo-block modal when user is not eligible and balance is zero', async () => {
       mockUsePerpsEligibility.mockReturnValue({ isEligible: false });
       mockLiveAccount.mockReturnValue({
         account: {
@@ -2015,7 +2384,54 @@ describe('PerpsOrderEntryPage', () => {
       renderWithProvider(<PerpsOrderEntryPage />, store);
 
       const submitButton = screen.getByTestId('submit-order-button');
-      expect(submitButton).toBeDisabled();
+      expect(submitButton).not.toBeDisabled();
+
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
+
+      expect(mockTriggerDeposit).not.toHaveBeenCalled();
+      expect(screen.getByTestId('perps-geo-block-modal')).toBeInTheDocument();
+      // The geo-blocked click is itself a funnel drop-off, so it must be
+      // tracked rather than returning before any event is emitted.
+      expect(mockAnalyticsTrackEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: MetaMetricsEventName.PerpsUiInteraction,
+          properties: expect.objectContaining({
+            [PERPS_EVENT_PROPERTY.INTERACTION_TYPE]:
+              PERPS_EVENT_VALUE.INTERACTION_TYPE.BUTTON_CLICKED,
+            [PERPS_EVENT_PROPERTY.BUTTON_LOCATION]:
+              PERPS_EVENT_VALUE.BUTTON_LOCATION.ORDER_FORM_FOOTER,
+            [PERPS_EVENT_PROPERTY.HAS_PERP_BALANCE]: false,
+            [PERPS_EVENT_PROPERTY.DEPOSIT_CLICK_OUTCOME]:
+              PERPS_EVENT_VALUE.DEPOSIT_CLICK_OUTCOME.GEO_BLOCK_MODAL,
+          }),
+        }),
+      );
+    });
+
+    it('does not treat an unparseable balance as unfunded', async () => {
+      // An unreadable balance is an unknown balance, not a zero one. Prompting
+      // a funded trader to deposit collateral they already hold is worse than
+      // falling through to normal trade validation.
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          spendableBalance: 'not-a-number',
+          withdrawableBalance: 'not-a-number',
+          totalBalance: '0',
+        },
+        isInitialLoading: false,
+      });
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(screen.getByTestId('submit-order-button')).not.toHaveTextContent(
+        messages.perpsAddFundsToTrade.message,
+      );
+      expect(
+        screen.queryByTestId('perps-unfunded-add-funds-hint'),
+      ).not.toBeInTheDocument();
     });
 
     it('gates the amount input add funds action when compliance blocks the selected wallet', async () => {
@@ -2034,6 +2450,43 @@ describe('PerpsOrderEntryPage', () => {
 
       await waitFor(() => expect(mockComplianceGate).toHaveBeenCalled());
       expect(mockTriggerDeposit).not.toHaveBeenCalled();
+    });
+
+    (
+      [
+        ['unfunded', '0', false],
+        ['funded', mockAccountState.withdrawableBalance, true],
+      ] as const
+    ).forEach(([label, balance, hasPerpBalance]) => {
+      it(`tracks the ${label} amount-input add funds click`, async () => {
+        mockLiveAccount.mockReturnValue({
+          account: {
+            ...mockAccountState,
+            spendableBalance: balance,
+            withdrawableBalance: balance,
+          },
+          isInitialLoading: false,
+        });
+        const store = mockStore(createMockState());
+        renderWithProvider(<PerpsOrderEntryPage />, store);
+        mockAnalyticsTrackEvent.mockClear();
+
+        await act(async () => {
+          fireEvent.click(screen.getByTestId('amount-input-add-funds'));
+        });
+
+        expect(mockTriggerDeposit).toHaveBeenCalledTimes(1);
+        expect(mockAnalyticsTrackEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: MetaMetricsEventName.PerpsUiInteraction,
+            properties: expect.objectContaining({
+              [PERPS_EVENT_PROPERTY.BUTTON_LOCATION]:
+                PERPS_EVENT_VALUE.BUTTON_LOCATION.AMOUNT_INPUT,
+              [PERPS_EVENT_PROPERTY.HAS_PERP_BALANCE]: hasPerpBalance,
+            }),
+          }),
+        );
+      });
     });
 
     it('shows geo-block modal instead of placing order when user is not eligible and has balance', async () => {
@@ -2061,7 +2514,7 @@ describe('PerpsOrderEntryPage', () => {
       expect(screen.getByTestId('perps-geo-block-modal')).toBeInTheDocument();
     });
 
-    it('disables submit while account state is still loading for a new order', () => {
+    it('does not show the labeled row Add funds control while account state is still loading at zero balance', async () => {
       mockLiveAccount.mockReturnValue({
         account: {
           ...mockAccountState,
@@ -2074,7 +2527,63 @@ describe('PerpsOrderEntryPage', () => {
       const store = mockStore(createMockState());
       renderWithProvider(<PerpsOrderEntryPage />, store);
 
-      expect(screen.getByTestId('submit-order-button')).toBeDisabled();
+      const addFunds = screen.getByTestId('amount-input-add-funds');
+      expect(addFunds).toHaveAttribute('aria-label', messages.addFunds.message);
+      expect(addFunds).not.toHaveTextContent(messages.addFunds.message);
+
+      await act(async () => {
+        fireEvent.click(addFunds);
+      });
+
+      expect(mockTriggerDeposit).not.toHaveBeenCalled();
+    });
+
+    it('does not show add funds to trade while account state is still loading at zero balance', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          spendableBalance: '0',
+          withdrawableBalance: '0',
+          totalBalance: '0',
+        },
+        isInitialLoading: true,
+      });
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const submitButton = screen.getByTestId('submit-order-button');
+      expect(submitButton).toBeDisabled();
+      expect(submitButton).not.toHaveTextContent(
+        messages.perpsAddFundsToTrade.message,
+      );
+      expect(
+        screen.queryByTestId('perps-unfunded-add-funds-hint'),
+      ).not.toBeInTheDocument();
+    });
+
+    (
+      [
+        ['close', 'Close position'],
+        ['modify', 'Modify Position'],
+      ] as const
+    ).forEach(([mode, label]) => {
+      it(`keeps ${mode} submit enabled while the account stream is still loading`, () => {
+        mockSearchParams.set('mode', mode);
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+        });
+        mockLiveAccount.mockReturnValue({
+          account: null,
+          isInitialLoading: true,
+        });
+        const store = mockStore(createMockState());
+        renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        const submitButton = screen.getByTestId('submit-order-button');
+        expect(submitButton).not.toBeDisabled();
+        expect(submitButton).toHaveTextContent(label);
+      });
     });
 
     it('disables submit when selected account address is missing', async () => {
@@ -2568,6 +3077,26 @@ describe('PerpsOrderEntryPage', () => {
       ];
     };
 
+    it('tracks the trading screen view once across a mis-cased symbol redirect', () => {
+      mockUseParams.mockReturnValue({ symbol: 'eth' });
+      const store = mockStore(createMockState());
+      const { rerender } = renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      mockUseParams.mockReturnValue({ symbol: 'ETH' });
+      rerender(<PerpsOrderEntryPage />);
+
+      const tradingScreenViews = mockAnalyticsTrackEvent.mock.calls.filter(
+        ([arg]) =>
+          arg?.name === MetaMetricsEventName.PerpsScreenViewed &&
+          arg?.properties?.[PERPS_EVENT_PROPERTY.SCREEN_TYPE] ===
+            PERPS_EVENT_VALUE.SCREEN_TYPE.TRADING,
+      );
+      expect(tradingScreenViews).toHaveLength(1);
+      expect(
+        tradingScreenViews[0][0].properties[PERPS_EVENT_PROPERTY.ASSET],
+      ).toBe('ETH');
+    });
+
     it('includes saved-order defaults on the trading screen view', () => {
       const store = mockStore(createMockState());
       renderWithProvider(<PerpsOrderEntryPage />, store);
@@ -2705,8 +3234,8 @@ describe('PerpsOrderEntryPage', () => {
       // Saved leverage well above the market max — the UI seeds the clamped
       // value, so the analytics default must be clamped too.
       (state.metamask as Record<string, unknown>).tradeConfigurations = {
-        mainnet: { ETH: { leverage: 999 } },
-        testnet: { ETH: { leverage: 999 } },
+        mainnet: { hyperliquid: { ETH: { leverage: 999 } } },
+        testnet: { hyperliquid: { ETH: { leverage: 999 } } },
       };
       renderWithProvider(<PerpsOrderEntryPage />, mockStore(state));
 
@@ -2921,11 +3450,9 @@ describe('PerpsOrderEntryPage', () => {
       await waitFor(() => expect(consideredCalls()).toHaveLength(1), {
         timeout: 2000,
       });
-      // These three moved here when the client trade event was removed: the
-      // controller's TrackingData has no slippage fields. Coverage is partial by
-      // construction — see the note in report.md. Exact values, not shapes: the
-      // mocks fix maxSlippageBps at 300 and estimatedSlippageBps at 50, so a
-      // regression in the bps->pct conversion or the source mapping fails here.
+      // Exact values, not shapes: the mocks fix maxSlippageBps at 300 and
+      // estimatedSlippageBps at 50, so a regression in the bps->pct conversion
+      // or the source mapping fails here.
       expect(consideredCalls()[0][0].properties).toEqual(
         expect.objectContaining({
           [PERPS_EVENT_PROPERTY.MAX_SLIPPAGE_PCT]: 3,
@@ -2957,8 +3484,101 @@ describe('PerpsOrderEntryPage', () => {
       );
     });
 
+    it('waits for the order size before classifying an opposite-side order', async () => {
+      // ETH long 2.5; a $100 short is a reduction. Without size precision the
+      // direction alone would read as a flip, so nothing fires until it lands.
+      jest.useFakeTimers();
+      try {
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+        });
+        mockSearchParams.set('direction', 'short');
+        mockUsePerpsMarketInfo.mockReturnValue({
+          market: undefined,
+          isLoading: true,
+          retry: mockRetryMarketInfo,
+        });
+        const store = mockStore(createMockState());
+        const view = renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        enterAmount('100');
+        await act(async () => {
+          jest.advanceTimersByTime(PAST_CONSIDERED_DEBOUNCE_MS);
+        });
+        expect(consideredCalls()).toHaveLength(0);
+
+        mockUsePerpsMarketInfo.mockReturnValue({
+          market: mockMarketInfo,
+          isLoading: false,
+          retry: mockRetryMarketInfo,
+        });
+        view.rerender(<PerpsOrderEntryPage />);
+        await act(async () => {
+          jest.advanceTimersByTime(PAST_CONSIDERED_DEBOUNCE_MS);
+        });
+
+        expect(consideredCalls()).toHaveLength(1);
+        expect(consideredCalls()[0][0].properties).not.toHaveProperty(
+          PERPS_EVENT_PROPERTY.ACTION,
+        );
+      } finally {
+        await act(async () => {
+          jest.runOnlyPendingTimers();
+        });
+        jest.useRealTimers();
+      }
+    });
+
+    it('does not re-emit a same-side order when size precision arrives', async () => {
+      // Precision does not change a same-side classification, so its late
+      // arrival must not schedule a second event for the same edit.
+      jest.useFakeTimers();
+      try {
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+        });
+        mockSearchParams.set('direction', 'long');
+        mockUsePerpsMarketInfo.mockReturnValue({
+          market: undefined,
+          isLoading: true,
+          retry: mockRetryMarketInfo,
+        });
+        const store = mockStore(createMockState());
+        const view = renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        enterAmount('100');
+        await act(async () => {
+          jest.advanceTimersByTime(PAST_CONSIDERED_DEBOUNCE_MS);
+        });
+        expect(consideredCalls()).toHaveLength(1);
+
+        mockUsePerpsMarketInfo.mockReturnValue({
+          market: mockMarketInfo,
+          isLoading: false,
+          retry: mockRetryMarketInfo,
+        });
+        view.rerender(<PerpsOrderEntryPage />);
+        await act(async () => {
+          jest.advanceTimersByTime(PAST_CONSIDERED_DEBOUNCE_MS);
+        });
+
+        expect(consideredCalls()).toHaveLength(1);
+        expect(consideredCalls()[0][0].properties).toHaveProperty(
+          PERPS_EVENT_PROPERTY.ACTION,
+          PERPS_EVENT_VALUE.ACTION.INCREASE_EXPOSURE,
+        );
+      } finally {
+        await act(async () => {
+          jest.runOnlyPendingTimers();
+        });
+        jest.useRealTimers();
+      }
+    });
+
     it('emits CONSIDERED with flip_long_to_short for a short order on a long position', async () => {
-      // ETH position is long (size 2.5) at ~3025; at 3x leverage $5000 buys
+      // ETH position is long (size 2.5) at ~3025; a $15,000 notional is
       // ~4.96 ETH, which overshoots it — a real flip.
       mockLivePositions.mockReturnValue({
         positions: mockPositions,
@@ -2967,7 +3587,7 @@ describe('PerpsOrderEntryPage', () => {
       mockSearchParams.set('direction', 'short');
       renderWithProvider(<PerpsOrderEntryPage />, mockStore(createMockState()));
 
-      enterAmount('5000');
+      enterAmount('15000');
 
       await waitFor(() => expect(consideredCalls()).toHaveLength(1), {
         timeout: 2000,
@@ -3088,6 +3708,27 @@ describe('PerpsOrderEntryPage', () => {
       ).toBe(false);
     });
 
+    it('does not report abandonment when a mis-cased symbol redirects', async () => {
+      // The redirect render never shows the order form.
+      mockUseParams.mockReturnValue({ symbol: 'eth' });
+
+      const { unmount } = renderWithProvider(
+        <PerpsOrderEntryPage />,
+        mockStore(createMockState()),
+      );
+      expect(mockNavigateComponent).toHaveBeenCalled();
+      unmount();
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(
+        mockAnalyticsTrackEvent.mock.calls.some(
+          ([arg]) => arg?.properties?.action === 'abandon_order',
+        ),
+      ).toBe(false);
+    });
+
     it('emits abandon_order with the form snapshot when the page is left uncommitted', async () => {
       const { unmount } = renderWithProvider(
         <PerpsOrderEntryPage />,
@@ -3164,7 +3805,7 @@ describe('PerpsOrderEntryPage', () => {
         }),
       );
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-        'perpsSavePendingTradeConfiguration',
+        'PerpsController:savePendingTradeConfiguration',
         [
           'ETH',
           expect.objectContaining({
@@ -3298,6 +3939,9 @@ describe('PerpsOrderEntryPage', () => {
             orderType: 'market',
             trackingData: expect.objectContaining({
               hlFeeRate: 0.00045,
+              maxSlippageBps: 300,
+              maxSlippageSource: PERPS_EVENT_VALUE.MAX_SLIPPAGE_SOURCE.DEFAULT,
+              estimatedSlippageBps: 50,
               // No existing position -> create_position; the controller only
               // emits the tx `action` when trackingData.tradeAction is set.
               tradeAction: PERPS_EVENT_VALUE.ACTION.CREATE_POSITION,
@@ -3322,6 +3966,31 @@ describe('PerpsOrderEntryPage', () => {
         expect.objectContaining({
           key: 'perpsToastOrderSubmitted',
           autoHideTime: 3000,
+        }),
+      );
+    });
+
+    it('tracks trade_submitted_after_deposit after a successful order when the unfunded funnel is active', async () => {
+      markUnfundedDepositFunnel(MOCK_SELECTED_ADDRESS);
+      confirmUnfundedDepositFunnel(MOCK_SELECTED_ADDRESS);
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterAmount('1000');
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('submit-order-button'));
+      });
+
+      expect(mockAnalyticsTrackEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: MetaMetricsEventName.PerpsUiInteraction,
+          properties: expect.objectContaining({
+            [PERPS_EVENT_PROPERTY.INTERACTION_TYPE]:
+              PERPS_EVENT_VALUE.INTERACTION_TYPE.TRADE_SUBMITTED_AFTER_DEPOSIT,
+            [PERPS_EVENT_PROPERTY.HAS_PERP_BALANCE]: true,
+            [PERPS_EVENT_PROPERTY.ASSET]: 'ETH',
+          }),
         }),
       );
     });
@@ -3386,6 +4055,142 @@ describe('PerpsOrderEntryPage', () => {
       });
     });
 
+    it('uses the structured error code when the order price moved', async () => {
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsPlaceOrder') {
+          return Promise.resolve({
+            success: false,
+            error: 'Price moved too much',
+            errorCode: 'PRICE_MOVED',
+            errorDetails: {
+              code: 'PRICE_MOVED',
+              priceDeltaBps: 336,
+              maxSlippageBps: 300,
+              expectedPrice: 788.71,
+              currentPrice: 815.22,
+            },
+          });
+        }
+        return Promise.resolve({ success: true });
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterAmount('1000');
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('submit-order-button'));
+      });
+
+      expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
+        key: 'perpsToastOrderFailed',
+        description: tEn('perpsPriceMoved', ['3.36', '3']),
+      });
+    });
+
+    it('explains IOC cancellation using the submitted tolerance', async () => {
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsPlaceOrder') {
+          return Promise.resolve({
+            success: false,
+            error: 'IOC_CANCEL',
+            errorCode: 'IOC_CANCEL',
+          });
+        }
+        return Promise.resolve({ success: true });
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      enterAmount('1000');
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('submit-order-button'));
+      });
+
+      expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
+        key: 'perpsToastOrderFailed',
+        description: tEn('perpsIocCancel', ['3']),
+      });
+    });
+
+    it('uses the default tolerance when slippage configuration is disabled', async () => {
+      mockUsePerpsMaxSlippage.mockReturnValue({
+        maxSlippageBps: 500,
+        maxSlippageSource: 'user_configured',
+        setMaxSlippage: jest.fn(),
+        isLoading: false,
+      });
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsPlaceOrder') {
+          return Promise.resolve({
+            success: false,
+            error: 'IOC_CANCEL',
+            errorCode: 'IOC_CANCEL',
+          });
+        }
+        return Promise.resolve({ success: true });
+      });
+      const state = createMockState();
+      state.metamask.remoteFeatureFlags.perpsSlippageConfig2 = {
+        enabled: false,
+        minimumVersion: '99.99.99',
+      };
+      renderWithProvider(<PerpsOrderEntryPage />, mockStore(state));
+
+      enterAmount('1000');
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('submit-order-button'));
+      });
+
+      expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+        'perpsPlaceOrder',
+        [
+          expect.objectContaining({
+            maxSlippageBps: 300,
+            trackingData: expect.objectContaining({
+              maxSlippageBps: 300,
+              maxSlippageSource: 'default',
+            }),
+          }),
+        ],
+      );
+      expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
+        key: 'perpsToastOrderFailed',
+        description: tEn('perpsIocCancel', ['3']),
+      });
+    });
+
+    it('explains a thrown IOC cancellation using the submitted tolerance', async () => {
+      mockUsePerpsMaxSlippage.mockReturnValue({
+        maxSlippageBps: 500,
+        maxSlippageSource: 'user_configured',
+        setMaxSlippage: jest.fn(),
+        isLoading: false,
+      });
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsPlaceOrder') {
+          return Promise.reject(
+            Object.assign(new Error('IOC_CANCEL'), { code: 'IOC_CANCEL' }),
+          );
+        }
+        return Promise.resolve({ success: true });
+      });
+      renderWithProvider(<PerpsOrderEntryPage />, mockStore(createMockState()));
+
+      enterAmount('1000');
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('submit-order-button'));
+      });
+
+      expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
+        key: 'perpsToastOrderFailed',
+        description: tEn('perpsIocCancel', ['5']),
+      });
+    });
+
     it('shows order failure toast when controller throws', async () => {
       mockSubmitRequestToBackground.mockImplementation((method: string) => {
         if (method === 'perpsPlaceOrder') {
@@ -3413,6 +4218,46 @@ describe('PerpsOrderEntryPage', () => {
         description: 'A network error occurred. Please try again.',
       });
     });
+
+    it.each(['', '   ', '.', '2 ETH', 'Infinity'])(
+      'renders close mode with malformed live size %p and restores submission after recovery',
+      async (size) => {
+        mockSearchParams.set('mode', 'close');
+        mockLivePositions.mockReturnValue({
+          positions: [{ ...mockPositions[0], size }],
+          isInitialLoading: false,
+        });
+        const store = mockStore(createMockState());
+        const { rerender } = renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        const submit = screen.getByTestId('submit-order-button');
+        expect(submit).toBeDisabled();
+        expect(mockUsePerpsOrderFees).toHaveBeenCalledWith({
+          symbol: 'ETH',
+          orderType: 'market',
+          amount: undefined,
+        });
+        await act(async () => fireEvent.click(submit));
+        expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
+          'perpsClosePosition',
+          expect.anything(),
+        );
+
+        mockUsePerpsOrderFees.mockClear();
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+        });
+        rerender(<PerpsOrderEntryPage />);
+
+        expect(submit).toBeEnabled();
+        expect(mockUsePerpsOrderFees).toHaveBeenCalledWith({
+          symbol: 'ETH',
+          orderType: 'market',
+          amount: String(Math.abs(Number(mockPositions[0].size)) * 3025.5),
+        });
+      },
+    );
 
     it('calls closePosition when in close mode', async () => {
       mockSearchParams.set('mode', 'close');
@@ -3858,8 +4703,8 @@ describe('PerpsOrderEntryPage', () => {
     });
 
     it('reports the NET position size to TP/SL tracking after a flip', async () => {
-      // ETH position is long 2.5 at ~3025. $5000 at 3x buys ~4.958 ETH, so the
-      // flip leaves ~2.458 ETH open — not the full 4.958 the order requested.
+      // ETH position is long 2.5 at ~3025. A $15,000 notional is ~4.958 ETH, so
+      // the flip leaves ~2.458 ETH open — not the full 4.958 the order requested.
       mockLivePositions.mockReturnValue({
         positions: mockPositions,
         isInitialLoading: false,
@@ -3877,7 +4722,7 @@ describe('PerpsOrderEntryPage', () => {
 
       renderWithProvider(<PerpsOrderEntryPage />, mockStore(createMockState()));
 
-      enterAmount('5000');
+      enterAmount('15000');
       fireEvent.click(screen.getByTestId('auto-close-toggle'));
       const tpContainer = screen.getByTestId('tp-price-input');
       fireEvent.change(tpContainer.querySelector('input') as HTMLInputElement, {
@@ -3946,6 +4791,108 @@ describe('PerpsOrderEntryPage', () => {
       expect(mockUseNavigate).toHaveBeenCalledWith('/perps/market/ETH', {
         replace: true,
       });
+    });
+  });
+
+  describe('order sizing on submit', () => {
+    const placeOrderParams = () =>
+      mockSubmitRequestToBackground.mock.calls.find(
+        ([method]) => method === 'perpsPlaceOrder',
+      )?.[1][0];
+
+    const restoreDraft = (pendingConfig: Record<string, unknown>) => {
+      const state = createMockState();
+      (state.metamask as Record<string, unknown>).tradeConfigurations = {
+        mainnet: {
+          hyperliquid: {
+            ETH: { pendingConfig: { ...pendingConfig, timestamp: Date.now() } },
+          },
+        },
+        testnet: {},
+      };
+      return state;
+    };
+
+    beforeEach(() => {
+      mockSubmitRequestToBackground.mockResolvedValue({ success: true });
+    });
+
+    // user-event dispatches through a newer @testing-library/dom than RTL's,
+    // so its focus/blur updates need an explicit act here.
+    const submit = async (user: ReturnType<typeof userEvent.setup>) => {
+      await act(async () => {
+        await user.click(screen.getByTestId('submit-order-button'));
+      });
+    };
+
+    it('sends a comma-grouped amount as the full USD notional on the size grid', async () => {
+      const user = userEvent.setup();
+      renderWithProvider(
+        <PerpsOrderEntryPage />,
+        mockStore(
+          restoreDraft({
+            amount: '1,000',
+            leverage: 3,
+            orderType: 'market',
+            direction: 'long',
+          }),
+        ),
+      );
+
+      await submit(user);
+
+      // $1,000 / $3,025.50 = 0.33052 ETH, rounded up to 4 decimals.
+      expect(placeOrderParams()).toEqual(
+        expect.objectContaining({ usdAmount: '1000', size: '0.3306' }),
+      );
+    });
+
+    it('sizes a limit order from the limit price', async () => {
+      const user = userEvent.setup();
+      mockSearchParams.set('orderType', 'limit');
+      renderWithProvider(
+        <PerpsOrderEntryPage />,
+        mockStore(
+          restoreDraft({
+            amount: '100',
+            leverage: 3,
+            orderType: 'limit',
+            limitPrice: '3000',
+            direction: 'long',
+          }),
+        ),
+      );
+
+      await submit(user);
+
+      // $100 / $3,000 limit = 0.03333 ETH, rounded up to 4 decimals.
+      expect(placeOrderParams()).toEqual(
+        expect.objectContaining({ price: '3000', size: '0.0334' }),
+      );
+    });
+
+    it('does not classify an opposite-side order that only reduces the position as a flip', async () => {
+      // ETH position is long 2.5. A $5,000 short is ~1.65 ETH: a reduction.
+      // Applying leverage on top of the notional used to size it past 2.5.
+      const user = userEvent.setup();
+      mockLivePositions.mockReturnValue({
+        positions: mockPositions,
+        isInitialLoading: false,
+      });
+      mockSearchParams.set('direction', 'short');
+      renderWithProvider(<PerpsOrderEntryPage />, mockStore(createMockState()));
+
+      enterAmount('5000');
+      await submit(user);
+
+      // $5,000 / $3,025.50 = 1.65262 ETH, rounded up to 4 decimals.
+      expect(placeOrderParams()).toEqual(
+        expect.objectContaining({
+          isBuy: false,
+          size: '1.6527',
+          trackingData: expect.objectContaining({ tradeAction: undefined }),
+        }),
+      );
     });
   });
 
@@ -4156,6 +5103,107 @@ describe('PerpsOrderEntryPage', () => {
     beforeEach(() => {
       mockSubmitRequestToBackground.mockResolvedValue({ success: true });
     });
+
+    it.each(['modify', 'close'])(
+      'reports an already-closed position instead of placing an order in %s mode',
+      async (mode) => {
+        mockSearchParams.set('mode', mode);
+
+        const store = mockStore(createMockState());
+        renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        await act(async () => {
+          fireEvent.click(screen.getByTestId('submit-order-button'));
+        });
+
+        expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
+          key: 'perpsToastPositionAlreadyClosed',
+        });
+        expect(mockUseNavigate).toHaveBeenCalledWith('/perps/market/ETH', {
+          replace: true,
+        });
+        expect(mockSubmitRequestToBackground).not.toHaveBeenCalledWith(
+          'perpsPlaceOrder',
+          expect.anything(),
+        );
+      },
+    );
+
+    it('reports a failed refresh after an already-closed position', async () => {
+      const refreshError = new Error('positions unavailable');
+      mockStreamManagerBase.refreshPositions.mockRejectedValueOnce(
+        refreshError,
+      );
+      mockSearchParams.set('mode', 'close');
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('submit-order-button'));
+      });
+
+      expect(mockCaptureException).toHaveBeenCalledWith(refreshError);
+      expect(mockReplacePerpsToastByKey).toHaveBeenCalledWith({
+        key: 'perpsToastPositionAlreadyClosed',
+      });
+      expect(mockUseNavigate).toHaveBeenCalledWith('/perps/market/ETH', {
+        replace: true,
+      });
+    });
+
+    it.each([
+      ['close', 'perpsClosePosition'],
+      ['modify', 'perpsUpdatePositionTPSL'],
+    ])(
+      'reports an already-closed position when %s is rejected with POSITION_NOT_FOUND',
+      async (mode, method) => {
+        mockSearchParams.set('mode', mode);
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+        });
+        mockSubmitRequestToBackground.mockImplementation((name: string) =>
+          Promise.resolve(
+            name === method
+              ? { success: false, error: 'POSITION_NOT_FOUND' }
+              : { success: true },
+          ),
+        );
+
+        const store = mockStore(createMockState());
+        renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        await act(async () => {
+          fireEvent.click(screen.getByTestId('submit-order-button'));
+        });
+
+        expect(mockReplacePerpsToastByKey).toHaveBeenLastCalledWith({
+          key: 'perpsToastPositionAlreadyClosed',
+        });
+        expect(mockStreamManagerBase.refreshPositions).toHaveBeenCalledTimes(1);
+        expect(mockUseNavigate).toHaveBeenCalledWith('/perps/market/ETH', {
+          replace: true,
+        });
+      },
+    );
+
+    it.each(['modify', 'close'])(
+      'disables submit in %s mode until live positions replace a seeded snapshot',
+      (mode) => {
+        mockSearchParams.set('mode', mode);
+        mockLivePositions.mockReturnValue({
+          positions: mockPositions,
+          isInitialLoading: false,
+          isSeeded: true,
+        });
+
+        const store = mockStore(createMockState());
+        renderWithProvider(<PerpsOrderEntryPage />, store);
+
+        expect(screen.getByTestId('submit-order-button')).toBeDisabled();
+      },
+    );
 
     it('shows close failure toast when closePosition fails', async () => {
       mockSearchParams.set('mode', 'close');

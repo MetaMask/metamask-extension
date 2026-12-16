@@ -1,12 +1,16 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, {
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { Container } from '@metamask/snaps-sdk/jsx';
 
 import { isEqual } from 'lodash';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterLuxon } from '@mui/x-date-pickers/AdapterLuxon';
-import { ThemeProvider } from '@mui/material/styles';
 import MetaMaskTemplateRenderer from '../../metamask-template-renderer/metamask-template-renderer';
 import { getInterface } from '../../../../selectors';
 import { Box } from '../../../component-library';
@@ -21,14 +25,21 @@ import {
   JustifyContent,
 } from '../../../../helpers/constants/design-system';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import { getIntlLocale } from '../../../../ducks/locale/locale';
-import {
-  mapToExtensionCompatibleColor,
-  mapToTemplate,
-  muiPickerTheme,
-} from './utils';
+import { mapToExtensionCompatibleColor, mapToTemplate } from './utils';
 import { COMPONENT_MAPPING } from './components';
 import { PerformanceTracker } from './performance-tracker';
+
+const SNAP_UI_LOADING_FALLBACK = (
+  <Box
+    display={Display.Flex}
+    justifyContent={JustifyContent.center}
+    alignItems={AlignItems.center}
+    height={BlockSize.Full}
+    width={BlockSize.Full}
+  >
+    <PulseLoader />
+  </Box>
+);
 
 // Renders snap UI with scroll refs passed as props so mapToTemplate receives a
 // real RefObject without crossing a parent useMemo closure (React Compiler safe).
@@ -68,7 +79,11 @@ const SnapUIContent = ({
     ],
   );
 
-  return <MetaMaskTemplateRenderer sections={sections} />;
+  return (
+    <Suspense fallback={SNAP_UI_LOADING_FALLBACK}>
+      <MetaMaskTemplateRenderer sections={sections} />
+    </Suspense>
+  );
 };
 
 SnapUIContent.propTypes = {
@@ -109,7 +124,6 @@ const SnapUIRendererComponent = ({
   }, []);
 
   const t = useI18nContext();
-  const locale = useSelector(getIntlLocale);
 
   const interfaceState = useSelector(
     (state) => getInterface(state, interfaceId),
@@ -145,27 +159,8 @@ const SnapUIRendererComponent = ({
     mapToExtensionCompatibleColor(content?.props?.backgroundColor) ??
     BackgroundColor.backgroundAlternative;
 
-  const pickerLocaleText = useMemo(
-    () => ({
-      clearButtonLabel: t('clear'),
-      cancelButtonLabel: t('cancel'),
-      okButtonLabel: t('ok').toUpperCase(),
-    }),
-    [t],
-  );
-
   if (isLoading || !content) {
-    return (
-      <Box
-        display={Display.Flex}
-        justifyContent={JustifyContent.center}
-        alignItems={AlignItems.center}
-        height={BlockSize.Full}
-        width={BlockSize.Full}
-      >
-        <PulseLoader />
-      </Box>
-    );
+    return SNAP_UI_LOADING_FALLBACK;
   }
 
   const { state: initialState } = interfaceState;
@@ -176,34 +171,26 @@ const SnapUIRendererComponent = ({
       interfaceId={interfaceId}
       initialState={initialState}
     >
-      <ThemeProvider theme={muiPickerTheme}>
-        <LocalizationProvider
-          dateAdapter={AdapterLuxon}
-          adapterLocale={locale}
-          localeText={pickerLocaleText}
-        >
-          <Box
-            className="snap-ui-renderer__content"
-            height={BlockSize.Full}
-            backgroundColor={backgroundColor}
-            style={{
-              overflowY: 'auto',
-            }}
-          >
-            <SnapUIContent
-              content={content}
-              onCancel={onCancel}
-              useFooter={useFooter}
-              promptLegacyProps={promptLegacyProps}
-              t={t}
-              backgroundColor={backgroundColor}
-              scrollableContainerRef={scrollableContainerRef}
-              setScroll={setScroll}
-            />
-            {PERF_DEBUG && <PerformanceTracker content={rawContent} />}
-          </Box>
-        </LocalizationProvider>
-      </ThemeProvider>
+      <Box
+        className="snap-ui-renderer__content"
+        height={BlockSize.Full}
+        backgroundColor={backgroundColor}
+        style={{
+          overflowY: 'auto',
+        }}
+      >
+        <SnapUIContent
+          content={content}
+          onCancel={onCancel}
+          useFooter={useFooter}
+          promptLegacyProps={promptLegacyProps}
+          t={t}
+          backgroundColor={backgroundColor}
+          scrollableContainerRef={scrollableContainerRef}
+          setScroll={setScroll}
+        />
+        {PERF_DEBUG && <PerformanceTracker content={rawContent} />}
+      </Box>
     </SnapInterfaceContextProvider>
   );
 };

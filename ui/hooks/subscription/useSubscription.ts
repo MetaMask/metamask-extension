@@ -29,6 +29,7 @@ import { Hex } from '@metamask/utils';
 import { addHexPrefix } from 'ethereumjs-util';
 import { type GasFeeEstimates } from '@metamask/gas-fee-controller';
 import {
+  getLastShieldSubscription,
   getShieldSubscriptionError,
   getUserSubscriptions,
 } from '../../selectors/subscription';
@@ -217,8 +218,11 @@ export const useCancelSubscription = (subscription?: Subscription) => {
       }
 
       const subscriptionId = subscription.id;
-      const cancelAtPeriodEnd =
-        cancelType === CANCEL_TYPES.ALLOWED_AT_PERIOD_END;
+      // Missing cancelType defaults to period-end cancellation, matching the
+      // cancel modal's default copy. cancelType is optional since
+      // subscription-controller@10 (required again in the type here only
+      // because the UI compiles against v8).
+      const cancelAtPeriodEnd = cancelType !== CANCEL_TYPES.ALLOWED_IMMEDIATE;
 
       await dispatch(cancelSubscription({ subscriptionId, cancelAtPeriodEnd }));
       trackMembershipCancelledEvent('succeeded');
@@ -237,7 +241,7 @@ export const useUnCancelSubscription = (subscription?: Subscription) => {
     useSubscriptionMetrics();
 
   const trackSubscriptionUncancelRequestEvent = useCallback(
-    (status: 'completed' | 'failed', errorMessage?: string) => {
+    (status: 'succeeded' | 'failed', error?: string) => {
       if (!subscription) {
         return;
       }
@@ -251,8 +255,8 @@ export const useUnCancelSubscription = (subscription?: Subscription) => {
         billingInterval: subscription.interval,
         cryptoPaymentChain,
         cryptoPaymentCurrency,
-        requestStatus: status,
-        errorMessage,
+        status,
+        error,
       });
     },
     [captureShieldSubscriptionRestartRequestEvent, subscription],
@@ -265,7 +269,7 @@ export const useUnCancelSubscription = (subscription?: Subscription) => {
         return;
       }
       await dispatch(unCancelSubscription({ subscriptionId }));
-      trackSubscriptionUncancelRequestEvent('completed');
+      trackSubscriptionUncancelRequestEvent('succeeded');
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Unknown error';
@@ -594,7 +598,7 @@ export const useHandleSubscription = ({
   const { search } = useLocation();
   const { execute: executeSubscriptionCryptoApprovalTransaction } =
     useSubscriptionCryptoApprovalTransaction(selectedToken);
-  const { lastSubscription } = useUserSubscriptions();
+  const lastShieldSubscription = useSelector(getLastShieldSubscription);
   const {
     captureShieldSubscriptionRequestEvent,
     setShieldSubscriptionMetricsPropsToBackground,
@@ -602,10 +606,10 @@ export const useHandleSubscription = ({
   const modalType: ModalType = useSelector(getModalTypeForShieldEntryModal);
 
   const latestSubscriptionStatus = useMemo(() => {
-    return lastSubscription
+    return lastShieldSubscription
       ? ShieldSubscriptionRequestSubscriptionStateEnum.Renew
       : ShieldSubscriptionRequestSubscriptionStateEnum.New;
-  }, [lastSubscription]);
+  }, [lastShieldSubscription]);
 
   const determineSubscriptionRequestSource =
     useCallback((): ShieldMetricsSourceEnum => {
@@ -808,15 +812,24 @@ export const useUpdateSubscriptionCryptoPaymentMethod = ({
     selectedChangePaymentToken,
   ]);
 
+  const isUpdatingPaymentMethodRef = useRef(false);
   const selectedPaymentTokenAddress = selectedChangePaymentToken?.address;
   // trigger update subscription crypto payment method when selected change payment token changes
   useEffect(() => {
-    if (selectedPaymentTokenAddress) {
-      handler().then(() => {
-        // reset selected change payment token after update subscription crypto payment method succeeded
-        setSelectedChangePaymentToken(undefined);
-      });
+    if (!selectedPaymentTokenAddress || isUpdatingPaymentMethodRef.current) {
+      return;
     }
+    isUpdatingPaymentMethodRef.current = true;
+    const updatePaymentMethod = async () => {
+      try {
+        await handler();
+      } finally {
+        isUpdatingPaymentMethodRef.current = false;
+        // reset selected change payment token after update subscription crypto payment method finished
+        setSelectedChangePaymentToken(undefined);
+      }
+    };
+    updatePaymentMethod().catch(() => undefined);
   }, [selectedPaymentTokenAddress, handler]);
 
   // execute update subscription crypto payment method with new token by settings state with useEffect above to workaround useAsyncCallback hook not accepting callback parameter

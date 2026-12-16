@@ -1,21 +1,19 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { AnyAction, Dispatch } from 'redux';
 
 import { connect } from 'react-redux';
-import { getEnvironmentType } from '../../../../shared/lib/environment-type';
-import { ENVIRONMENT_TYPE_POPUP } from '../../../../shared/constants/app';
 import isMobileView from '../../../helpers/utils/is-mobile-view';
 import * as actions from '../../../store/actions';
 
 import { HARDWARE_WALLET_ERROR_MODAL_NAME } from '../../../contexts/hardware-wallets/constants';
+import { mmLazy } from '../../../helpers/utils/mm-lazy';
+import Spinner from '../../ui/spinner';
 import {
   CONFIRM_TURN_ON_BACKUP_AND_SYNC_MODAL_NAME,
   ConfirmTurnOnBackupAndSyncModal,
   TURN_ON_BACKUP_AND_SYNC_MODAL_NAME,
   TurnOnBackupAndSyncModal,
 } from './identity';
-import HideTokenConfirmationModal from './hide-token-confirmation-modal';
-import QRScanner from './qr-scanner';
 import { HardwareWalletErrorModal } from './hardware-wallet-error-modal';
 
 import ConfirmDeleteNetwork from './confirm-delete-network';
@@ -23,6 +21,8 @@ import ConvertTokenToNftModal from './convert-token-to-nft-modal/convert-token-t
 import CustomizeNonceModal from './customize-nonce';
 import FadeModal, { type FadeModalRef } from './fade-modal';
 import RampsInfoModal from './ramps/ramps-info-modal';
+
+const QRScanner = mmLazy(() => import('./qr-scanner'));
 
 const modalContainerBaseStyle = {
   transform: 'translate3d(-50%, 0, 0px)',
@@ -61,24 +61,6 @@ type ModalConfig = {
 };
 
 const MODALS: Record<string, ModalConfig> = {
-  HIDE_TOKEN_CONFIRMATION: {
-    contents: <HideTokenConfirmationModal />,
-    testId: 'hide-token-confirmation-modal',
-    mobileModalStyle: {
-      width: '95%',
-      top: getEnvironmentType() === ENVIRONMENT_TYPE_POPUP ? '52vh' : '36.5vh',
-    },
-    laptopModalStyle: {
-      width:
-        getEnvironmentType() === ENVIRONMENT_TYPE_POPUP ? '400px' : '449px',
-      top: 'calc(33% + 45px)',
-      paddingLeft:
-        getEnvironmentType() === ENVIRONMENT_TYPE_POPUP ? '16px' : undefined,
-      paddingRight:
-        getEnvironmentType() === ENVIRONMENT_TYPE_POPUP ? '16px' : undefined,
-    },
-  },
-
   CONVERT_TOKEN_TO_NFT: {
     contents: <ConvertTokenToNftModal />,
     mobileModalStyle: {
@@ -166,7 +148,11 @@ const MODALS: Record<string, ModalConfig> = {
   },
 
   QR_SCANNER: {
-    contents: <QRScanner />,
+    contents: (
+      <Suspense fallback={<Spinner />}>
+        <QRScanner />
+      </Suspense>
+    ),
     testId: 'qr-scanner-modal',
     mobileModalStyle: {
       ...modalContainerMobileStyle,
@@ -283,8 +269,6 @@ type ModalProps = {
  * @param options0.modalState
  * @deprecated The `<Modal />` and the dispatch method of displaying modals has been deprecated in favor of local state and the `<Modal>` component from the component-library.
  * Please update your code to use the new `<Modal>` component instead, which can be found at ui/components/component-library/modal/modal.tsx.
- * You can find documentation for the new Modal component in the MetaMask Storybook:
- * {@link https://metamask.github.io/metamask-storybook/?path=/docs/components-componentlibrary-modal--docs}
  * If you would like to help with the replacement of the old Modal component, please submit a pull request
  */
 export function Modal({ active, hideModal, modalState }: ModalProps) {

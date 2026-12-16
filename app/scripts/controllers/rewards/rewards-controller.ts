@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param */
 import { BaseController } from '@metamask/base-controller';
 import log from 'loglevel';
 import type { InternalAccount } from '@metamask/keyring-internal-api';
@@ -11,6 +10,7 @@ import {
 import { base58, isAddress as isEvmAddress } from 'ethers/lib/utils';
 import { SnapControllerHandleRequestAction } from '@metamask/snaps-controllers';
 import { detectSIWE } from '@metamask/controller-utils';
+import type { KeyringController } from '@metamask/keyring-controller';
 import {
   isBtcMainnetAddress,
   isBtcTestnetAddress,
@@ -74,6 +74,72 @@ const VIP_PERPS_FEES_CACHE_THRESHOLD_MS = 1000 * 60 * 60;
 
 // Maximum number of points estimate history entries to keep for Customer Support diagnostics
 const MAX_POINTS_ESTIMATE_HISTORY_ENTRIES = 50;
+
+type OptInStatusEntry = {
+  ois: boolean;
+  sid: string | null;
+  /**
+   * True when the address was invalidated (opt-in, reset, etc.)
+   * after the request started, so the payload may predate newer state.
+   */
+  stale: boolean;
+};
+
+/**
+ * How many times `getOptInStatus` re-reads addresses whose in-flight read was
+ * invalidated before it settled.
+ */
+const MAX_OPT_IN_STATUS_STALE_RETRIES = 1;
+
+/**
+ * Per-address bookkeeping for `getOptInStatus`:
+ * - Concurrent reads share one in-flight promise per normalized address.
+ * - Mutations bump `generation` and drop `inFlight` so an older read already in
+ * flight cannot overwrite newer opt-in / opt-out state when it settles.
+ */
+type OptInStatusReadTrackers = {
+  generation: Map<string, number>;
+  inFlight: Map<string, Promise<OptInStatusEntry>>;
+};
+
+const MAX_OPT_IN_STATUS_BATCH_SIZE = 500;
+
+function normalizeOptInStatusAddressKey(address: string): string {
+  return address.startsWith('0x') || address.startsWith('0X')
+    ? address.toLowerCase()
+    : address;
+}
+
+function bumpOptInStatusGeneration(
+  trackers: OptInStatusReadTrackers,
+  key: string,
+): number {
+  const generation = (trackers.generation.get(key) ?? 0) + 1;
+  trackers.generation.set(key, generation);
+  return generation;
+}
+
+function invalidateOptInStatusRead(
+  trackers: OptInStatusReadTrackers,
+  address: string,
+): void {
+  const key = normalizeOptInStatusAddressKey(address);
+  bumpOptInStatusGeneration(trackers, key);
+  trackers.inFlight.delete(key);
+}
+
+function invalidateAllOptInStatusReads(
+  trackers: OptInStatusReadTrackers,
+): void {
+  const keys = new Set([
+    ...trackers.generation.keys(),
+    ...trackers.inFlight.keys(),
+  ]);
+  keys.forEach((key) => {
+    bumpOptInStatusGeneration(trackers, key);
+  });
+  trackers.inFlight.clear();
+}
 
 /**
  * State metadata for the RewardsController
@@ -248,7 +314,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'getSeasonStatus',
   'optIn',
   'getGeoRewardsMetadata',
-  'validateReferralCode',
   'linkAccountToSubscriptionCandidate',
   'linkAccountsToSubscriptionCandidate',
   'getCandidateSubscriptionId',
@@ -273,13 +338,14 @@ export class RewardsController extends BaseController<
 
   #isDisabled: () => boolean;
 
-  #isBitcoinDisabled: () => boolean;
-
-  #isTronDisabled: () => boolean;
-
   #isVipDisabled: () => boolean;
 
   #reauthPromises: Map<string, Promise<void>> = new Map();
+
+  readonly #optInStatusReads: OptInStatusReadTrackers = {
+    generation: new Map(),
+    inFlight: new Map(),
+  };
 
   // Deduplicates concurrent /vip/fees fetches for the same subscriptionId.
   // Cleared when the promise settles (success or failure).
@@ -528,15 +594,11 @@ export class RewardsController extends BaseController<
     messenger,
     state,
     isDisabled,
-    isBitcoinDisabled,
-    isTronDisabled,
     isVipDisabled,
   }: {
     messenger: RewardsControllerMessenger;
     state?: Partial<RewardsControllerState>;
     isDisabled: () => boolean;
-    isBitcoinDisabled: () => boolean;
-    isTronDisabled: () => boolean;
     isVipDisabled: () => boolean;
   }) {
     super({
@@ -555,8 +617,6 @@ export class RewardsController extends BaseController<
     );
     this.#initializeEventSubscriptions();
     this.#isDisabled = isDisabled;
-    this.#isBitcoinDisabled = isBitcoinDisabled;
-    this.#isTronDisabled = isTronDisabled;
     this.#isVipDisabled = isVipDisabled;
   }
 
@@ -574,21 +634,13 @@ export class RewardsController extends BaseController<
     this.messenger.subscribe('KeyringController:unlock', () =>
       this.handleAuthenticationTrigger('KeyringController unlocked'),
     );
-
-    // On a fresh install the first keyring unlock happens during onboarding,
-    // before remote feature flags (and thus `rewardsEnabled`) are available, so
-    // the unlock-triggered silent auth returns early. Retry when remote flags
-    // hydrate after onboarding completes — `handleAuthenticationTrigger` is a
-    // no-op while rewards is still disabled.
-    this.messenger.subscribe('RemoteFeatureFlagController:stateChange', () =>
-      this.handleAuthenticationTrigger('RemoteFeatureFlag changed'),
-    );
   }
 
   /**
    * Reset controller state to default
    */
   resetState(): void {
+    invalidateAllOptInStatusReads(this.#optInStatusReads);
     this.update(() => getRewardsControllerDefaultState());
   }
 
@@ -869,9 +921,6 @@ export class RewardsController extends BaseController<
       isBtcMainnetAddress(account.address) ||
       isBtcTestnetAddress(account.address)
     ) {
-      if (this.#isBitcoinDisabled()) {
-        throw new Error('Unsupported account type for signing rewards message');
-      }
       const result = await signBitcoinRewardsMessage(
         this.messenger.call.bind(
           this.messenger,
@@ -887,9 +936,6 @@ export class RewardsController extends BaseController<
           : `0x${result.signature}`,
       };
     } else if (isTronAddress(account.address)) {
-      if (this.#isTronDisabled()) {
-        throw new Error('Unsupported account type for signing rewards message');
-      }
       const result = await signTronRewardsMessage(
         this.messenger.call.bind(
           this.messenger,
@@ -976,10 +1022,52 @@ export class RewardsController extends BaseController<
         const sortedAccounts = sortAccounts(accounts);
 
         try {
-          // Prefer to get opt in status in bulk for sorted accounts.
-          await this.getOptInStatus({
-            addresses: sortedAccounts.map((account) => account.address),
-          });
+          const addressesToCheck: string[] = [];
+          const seenAddressKeys = new Set<string>();
+          const pushSupportedAddress = (candidate: InternalAccount): void => {
+            if (addressesToCheck.length >= MAX_OPT_IN_STATUS_BATCH_SIZE) {
+              return;
+            }
+            if (!this.isOptInSupported(candidate)) {
+              return;
+            }
+            const key = normalizeOptInStatusAddressKey(candidate.address);
+            if (seenAddressKeys.has(key)) {
+              return;
+            }
+            seenAddressKeys.add(key);
+            addressesToCheck.push(candidate.address);
+          };
+
+          for (const account of sortedAccounts) {
+            pushSupportedAddress(account);
+          }
+
+          // When no subscription is stored yet, candidate lookup
+          // (`getCandidateSubscriptionId`) checks all supported accounts across
+          // groups. Including them in this first batch shares one
+          // `/public/rewards/ois` call across launch and caches every supported
+          // account for subsequent account switches.
+          const hasStoredSubscription =
+            Boolean(this.state.rewardsActiveAccount?.subscriptionId) ||
+            Object.keys(this.state.rewardsSubscriptions).length > 0;
+          if (!hasStoredSubscription) {
+            const allAccounts = this.messenger.call(
+              'AccountsController:listMultichainAccounts',
+            );
+            if (Array.isArray(allAccounts)) {
+              for (const account of allAccounts) {
+                pushSupportedAddress(account);
+              }
+            }
+          }
+
+          if (addressesToCheck.length > 0) {
+            // Prefer to get opt in status in bulk for supported accounts.
+            await this.getOptInStatus({
+              addresses: addressesToCheck,
+            });
+          }
         } catch {
           // Failed to get opt in status in bulk for sorted accounts, let silent auth do it individually
         }
@@ -1081,17 +1169,15 @@ export class RewardsController extends BaseController<
         return true;
       }
 
-      // Check if it's a Bitcoin address (gated by feature flag)
       if (
         isBtcMainnetAddress(account.address) ||
         isBtcTestnetAddress(account.address)
       ) {
-        return !this.#isBitcoinDisabled();
+        return true;
       }
 
-      // Check if it's a Tron address (gated by feature flag)
       if (isTronAddress(account.address)) {
-        return !this.#isTronDisabled();
+        return true;
       }
 
       // If it's none of the supported types, opt-in is not supported
@@ -1354,6 +1440,12 @@ export class RewardsController extends BaseController<
         authUnexpectedError = true;
       }
     } finally {
+      if (account && !authUnexpectedError) {
+        invalidateOptInStatusRead(
+          this.#optInStatusReads,
+          internalAccount.address,
+        );
+      }
       // Update state
       this.update((state: RewardsControllerState) => {
         if (!account) {
@@ -1473,6 +1565,13 @@ export class RewardsController extends BaseController<
    * @returns Promise<OptInStatusDto> - The opt-in status response
    */
   async getOptInStatus(params: OptInStatusInputDto): Promise<OptInStatusDto> {
+    return this.#readOptInStatus(params, MAX_OPT_IN_STATUS_STALE_RETRIES);
+  }
+
+  async #readOptInStatus(
+    params: OptInStatusInputDto,
+    staleRetriesLeft: number,
+  ): Promise<OptInStatusDto> {
     if (!this.isRewardsFeatureEnabled()) {
       // Return empty arrays when feature flag is disabled
       return {
@@ -1502,71 +1601,171 @@ export class RewardsController extends BaseController<
         addressToAccountMap,
       );
 
-      // Make fresh API call only for addresses without cached data
-      let freshOptInResults: boolean[] = [];
-      let freshSubscriptionIds: (string | null)[] = [];
+      // Resolve uncached addresses via shared in-flight promises or a single
+      // fresh batch request for the addresses not yet in flight.
+      let freshEntries: OptInStatusEntry[] = [];
       if (addressesNeedingFresh.length > 0) {
-        const freshResponse = await this.messenger.call(
-          'RewardsDataService:getOptInStatus',
-          { addresses: addressesNeedingFresh },
-        );
-        freshOptInResults = freshResponse.ois;
-        freshSubscriptionIds = freshResponse.sids;
+        const trackers = this.#optInStatusReads;
+        const entryPromisesByKey = new Map<string, Promise<OptInStatusEntry>>();
+        const addressesToFetch: string[] = [];
+        const keysToFetch: string[] = [];
 
-        // Update state with fresh results for future caching
-        for (let i = 0; i < addressesNeedingFresh.length; i++) {
-          const address = addressesNeedingFresh[i];
-          const hasOptedIn = freshOptInResults[i];
-          const subscriptionId =
-            Array.isArray(freshSubscriptionIds) &&
-            i < freshSubscriptionIds.length
-              ? freshSubscriptionIds[i]
-              : null;
-          const internalAccount = addressToAccountMap.get(
-            address.toLowerCase(),
+        addressesNeedingFresh.forEach((address) => {
+          const key = normalizeOptInStatusAddressKey(address);
+          if (entryPromisesByKey.has(key)) {
+            return;
+          }
+          const existingInFlight = trackers.inFlight.get(key);
+          if (existingInFlight) {
+            entryPromisesByKey.set(key, existingInFlight);
+            return;
+          }
+          entryPromisesByKey.set(
+            key,
+            Promise.resolve({ ois: false, sid: null, stale: false }),
           );
+          addressesToFetch.push(address);
+          keysToFetch.push(key);
+        });
 
-          const canUseSubscriptionId =
-            subscriptionId &&
-            (this.#getSubscriptionToken(subscriptionId) ||
-              (internalAccount && !isHardwareAccount(internalAccount)));
+        if (addressesToFetch.length > 0) {
+          const requestGenerations = new Map<string, number>();
+          keysToFetch.forEach((key) => {
+            requestGenerations.set(
+              key,
+              bumpOptInStatusGeneration(trackers, key),
+            );
+          });
 
-          if (internalAccount) {
-            const caipAccount =
-              this.convertInternalAccountToCaipAccountId(internalAccount);
-            if (caipAccount) {
-              const lastFreshOptInStatusCheck = Date.now();
-              this.update((state: RewardsControllerState) => {
-                // Update or create account state with fresh opt-in status
-                if (state.rewardsAccounts[caipAccount]) {
-                  state.rewardsAccounts[caipAccount].hasOptedIn = hasOptedIn;
-                  state.rewardsAccounts[caipAccount].subscriptionId =
-                    canUseSubscriptionId ? subscriptionId : null;
-                  state.rewardsAccounts[caipAccount].lastFreshOptInStatusCheck =
-                    lastFreshOptInStatusCheck;
-                } else {
-                  state.rewardsAccounts[caipAccount] = {
-                    account: caipAccount,
-                    hasOptedIn,
-                    subscriptionId: canUseSubscriptionId
-                      ? subscriptionId
-                      : null,
-                    perpsFeeDiscount: null,
-                    lastPerpsDiscountRateFetched: null,
-                    lastFreshOptInStatusCheck,
-                  };
+          const batchPromise = this.messenger
+            .call('RewardsDataService:getOptInStatus', {
+              addresses: addressesToFetch,
+            })
+            .then((freshResponse) => {
+              const freshOptInResults = freshResponse.ois;
+              const freshSubscriptionIds = freshResponse.sids;
+
+              // Update state with fresh results for future caching
+              addressesToFetch.forEach((address, i) => {
+                const key = keysToFetch[i];
+                if (
+                  trackers.generation.get(key) !== requestGenerations.get(key)
+                ) {
+                  return;
                 }
 
-                if (state.rewardsActiveAccount?.account === caipAccount) {
-                  state.rewardsActiveAccount.hasOptedIn = hasOptedIn;
-                  state.rewardsActiveAccount.subscriptionId =
-                    canUseSubscriptionId ? subscriptionId : null;
-                  state.rewardsActiveAccount.lastFreshOptInStatusCheck =
-                    lastFreshOptInStatusCheck;
+                const hasOptedIn = freshOptInResults[i];
+                const subscriptionId =
+                  Array.isArray(freshSubscriptionIds) &&
+                  i < freshSubscriptionIds.length
+                    ? freshSubscriptionIds[i]
+                    : null;
+                const internalAccount = addressToAccountMap.get(
+                  address.toLowerCase(),
+                );
+
+                const canUseSubscriptionId =
+                  subscriptionId &&
+                  (this.#getSubscriptionToken(subscriptionId) ||
+                    (internalAccount && !isHardwareAccount(internalAccount)));
+
+                if (internalAccount) {
+                  const caipAccount =
+                    this.convertInternalAccountToCaipAccountId(internalAccount);
+                  if (caipAccount) {
+                    const lastFreshOptInStatusCheck = Date.now();
+                    this.update((state: RewardsControllerState) => {
+                      // Update or create account state with fresh opt-in status
+                      if (state.rewardsAccounts[caipAccount]) {
+                        state.rewardsAccounts[caipAccount].hasOptedIn =
+                          hasOptedIn;
+                        state.rewardsAccounts[caipAccount].subscriptionId =
+                          canUseSubscriptionId ? subscriptionId : null;
+                        state.rewardsAccounts[
+                          caipAccount
+                        ].lastFreshOptInStatusCheck = lastFreshOptInStatusCheck;
+                      } else {
+                        state.rewardsAccounts[caipAccount] = {
+                          account: caipAccount,
+                          hasOptedIn,
+                          subscriptionId: canUseSubscriptionId
+                            ? subscriptionId
+                            : null,
+                          perpsFeeDiscount: null,
+                          lastPerpsDiscountRateFetched: null,
+                          lastFreshOptInStatusCheck,
+                        };
+                      }
+
+                      if (state.rewardsActiveAccount?.account === caipAccount) {
+                        state.rewardsActiveAccount.hasOptedIn = hasOptedIn;
+                        state.rewardsActiveAccount.subscriptionId =
+                          canUseSubscriptionId ? subscriptionId : null;
+                        state.rewardsActiveAccount.lastFreshOptInStatusCheck =
+                          lastFreshOptInStatusCheck;
+                      }
+                    });
+                  }
                 }
               });
-            }
-          }
+
+              return freshResponse;
+            });
+
+          keysToFetch.forEach((key, index) => {
+            const entryPromise: Promise<OptInStatusEntry> = batchPromise
+              .then((freshResponse) => ({
+                ois: freshResponse.ois[index],
+                sid:
+                  Array.isArray(freshResponse.sids) &&
+                  index < freshResponse.sids.length
+                    ? freshResponse.sids[index]
+                    : null,
+                stale:
+                  trackers.generation.get(key) !== requestGenerations.get(key),
+              }))
+              .finally(() => {
+                if (trackers.inFlight.get(key) === entryPromise) {
+                  trackers.inFlight.delete(key);
+                }
+              });
+            entryPromise.catch(() => undefined);
+            trackers.inFlight.set(key, entryPromise);
+            entryPromisesByKey.set(key, entryPromise);
+          });
+        }
+
+        freshEntries = await Promise.all(
+          addressesNeedingFresh.map(
+            async (address): Promise<OptInStatusEntry> =>
+              entryPromisesByKey.get(
+                normalizeOptInStatusAddressKey(address),
+              ) as Promise<OptInStatusEntry>,
+          ),
+        );
+
+        // A mutation (opt-in, reset, etc.) landed while the shared read was in
+        // flight. The state write was already skipped; also avoid handing the
+        // outdated payload to callers that act on it.
+        const staleIndexes = freshEntries.flatMap((entry, index) =>
+          entry.stale ? [index] : [],
+        );
+        if (staleIndexes.length > 0 && staleRetriesLeft > 0) {
+          const reread = await this.#readOptInStatus(
+            {
+              addresses: staleIndexes.map(
+                (index) => addressesNeedingFresh[index],
+              ),
+            },
+            staleRetriesLeft - 1,
+          );
+          staleIndexes.forEach((entryIndex, rereadIndex) => {
+            freshEntries[entryIndex] = {
+              ois: reread.ois[rereadIndex],
+              sid: reread.sids[rereadIndex] ?? null,
+              stale: false,
+            };
+          });
         }
       }
 
@@ -1578,8 +1777,8 @@ export class RewardsController extends BaseController<
       for (let i = 0; i < params.addresses.length; i++) {
         if (cachedOptInResults[i] === null) {
           // Use fresh result
-          finalOptInResults[i] = freshOptInResults[freshIndex];
-          finalSubscriptionIds[i] = freshSubscriptionIds[freshIndex];
+          finalOptInResults[i] = freshEntries[freshIndex].ois;
+          finalSubscriptionIds[i] = freshEntries[freshIndex].sid;
           freshIndex += 1;
         } else {
           // Use cached result
@@ -1892,6 +2091,24 @@ export class RewardsController extends BaseController<
   }
 
   invalidateSubscriptionAndAccounts(subscriptionId: string): void {
+    Object.entries(this.state.rewardsAccounts).forEach(
+      ([caipAccount, accountState]) => {
+        if (accountState.subscriptionId === subscriptionId) {
+          const [, , address] = caipAccount.split(':');
+          if (address) {
+            invalidateOptInStatusRead(this.#optInStatusReads, address);
+          }
+        }
+      },
+    );
+    if (this.state.rewardsActiveAccount?.subscriptionId === subscriptionId) {
+      const [, , activeAddress] =
+        this.state.rewardsActiveAccount.account.split(':');
+      if (activeAddress) {
+        invalidateOptInStatusRead(this.#optInStatusReads, activeAddress);
+      }
+    }
+
     this.update((state: RewardsControllerState) => {
       delete state.rewardsSubscriptions[subscriptionId];
 
@@ -1935,12 +2152,8 @@ export class RewardsController extends BaseController<
    * Perform the complete opt-in process for rewards
    *
    * @param accounts - The accounts to opt in
-   * @param referralCode - Optional referral code
    */
-  async optIn(
-    accounts: InternalAccount[],
-    referralCode?: string,
-  ): Promise<string | null> {
+  async optIn(accounts: InternalAccount[]): Promise<string | null> {
     const rewardsEnabled = this.isRewardsFeatureEnabled();
     if (!rewardsEnabled) {
       return null;
@@ -1962,7 +2175,7 @@ export class RewardsController extends BaseController<
 
     for (const accountToTry of sortedAccounts) {
       try {
-        optinResult = await this.#optIn(accountToTry, referralCode);
+        optinResult = await this.#optIn(accountToTry);
       } catch (error) {
         // Hardware wallet errors must propagate — the user explicitly interacted with their device
         if (isHardwareAccount(accountToTry)) {
@@ -1998,12 +2211,10 @@ export class RewardsController extends BaseController<
    * Private method to perform opt-in for a single internal account (using mobile opt-in logic)
    *
    * @param account - The internal account to opt in
-   * @param referralCode - Optional referral code
    * @returns Promise with subscription data or null if failed
    */
   async #optIn(
     account: InternalAccount,
-    referralCode?: string,
   ): Promise<{ subscription: SubscriptionDto; sessionId: string } | null> {
     const rewardsEnabled = this.isRewardsFeatureEnabled();
     if (!rewardsEnabled) {
@@ -2027,14 +2238,12 @@ export class RewardsController extends BaseController<
           return await this.messenger.call('RewardsDataService:siweLogin', {
             challengeId: chal.id,
             signature: sig as `0x${string}`,
-            referralCode,
           });
         }
         return await this.messenger.call('RewardsDataService:mobileOptin', {
           account: account.address,
           timestamp: ts,
           signature: sig as `0x${string}`,
-          referralCode,
         });
       } catch (error) {
         // Check if it's an InvalidTimestampError and we haven't exceeded retry attempts
@@ -2094,6 +2303,7 @@ export class RewardsController extends BaseController<
         optinResponse.sessionId,
       );
     }
+    invalidateOptInStatusRead(this.#optInStatusReads, account.address);
     // Update state with opt-in response data
     this.update((state) => {
       const caipAccount: CaipAccountId | null =
@@ -2178,38 +2388,6 @@ export class RewardsController extends BaseController<
         optinAllowedForGeo: true,
       };
     }
-  }
-
-  /**
-   * Validate a referral code
-   *
-   * @param code - The referral code to validate
-   * @returns Promise<{ valid: boolean; isVipCode: boolean }> - Whether the code
-   * is valid and whether it is a VIP code. A code is only treated as a VIP code
-   * when the backend says so AND the VIP feature is enabled locally (rewards on
-   * and VIP not disabled).
-   */
-  async validateReferralCode(
-    code: string,
-  ): Promise<{ valid: boolean; isVipCode: boolean }> {
-    const rewardsEnabled = this.isRewardsFeatureEnabled();
-    if (!rewardsEnabled) {
-      return { valid: false, isVipCode: false };
-    }
-
-    if (!code.trim()) {
-      return { valid: false, isVipCode: false };
-    }
-
-    const response = await this.messenger.call(
-      'RewardsDataService:validateReferralCode',
-      code,
-    );
-    // A referral code is only treated as a VIP code when the backend says so
-    // AND the VIP feature is enabled locally (rewards on and VIP not disabled).
-    const isVipCode =
-      (response.isVipCode ?? false) && this.isVipFeatureEnabled();
-    return { valid: response.valid, isVipCode };
   }
 
   /**
@@ -2546,6 +2724,7 @@ export class RewardsController extends BaseController<
         challenge,
       );
 
+      invalidateOptInStatusRead(this.#optInStatusReads, account.address);
       // Update store with accounts and subscriptions (but not activeAccount)
       this.update((state: RewardsControllerState) => {
         // Update accounts state

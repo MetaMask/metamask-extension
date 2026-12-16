@@ -1,5 +1,5 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   Button,
@@ -9,20 +9,24 @@ import {
   Skeleton,
   TextVariant,
 } from '@metamask/design-system-react';
-import { DEFAULT_ROUTE, PREVIOUS_ROUTE } from '../../helpers/constants/routes';
+import {
+  DEFAULT_ROUTE,
+  MONEY_HOME_ROUTE,
+} from '../../helpers/constants/routes';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { useMoneyAccountAvailability } from '../../hooks/money/use-money-account-availability';
-import { useMoneyAccountBalance } from '../../hooks/money/useMoneyAccountBalance';
+import { useInAppBack } from '../../hooks/useInAppBack';
+import { useMoneyDepositApy } from '../../hooks/money/useMoneyDepositApy';
 import { useMoneyAddDepositToken } from '../../hooks/money/use-money-add-deposit-token';
 import { useMoneyDepositTokens } from '../../hooks/money/use-money-deposit-tokens';
 import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../hooks/useTrackOnce';
 import { getPrivacyMode } from '../../selectors/selectors';
 import {
-  MoneyButtonIntent,
-  MoneyButtonType,
   MoneyComponentName,
   MoneyScreenName,
+  MoneyTooltipName,
+  MoneyTooltipType,
 } from './constants/money-events';
 import { MoneyPotentialEarningsSummary } from './components/money-potential-earnings-summary';
 import { MoneyPotentialEarningsTokenRow } from './components/money-potential-earnings-token-row';
@@ -30,11 +34,10 @@ import { resetOverflowAncestorScroll } from './utils/reset-overflow-ancestor-scr
 
 export function MoneyEarnPage() {
   const t = useI18nContext();
-  const navigate = useNavigate();
   const privacyMode = useSelector(getPrivacyMode);
   const { availability, isLoading: isAvailabilityLoading } =
     useMoneyAccountAvailability();
-  const { apyDecimal, apyPercent } = useMoneyAccountBalance({
+  const { apyDecimal, apyPercent } = useMoneyDepositApy({
     enabled: availability.isAvailable,
   });
   const { tokens, isNoFeeToken } = useMoneyDepositTokens();
@@ -42,12 +45,13 @@ export function MoneyEarnPage() {
     () => tokens.filter((token) => token.moneyFiatAmountUsd > 0),
     [tokens],
   );
-  const { handleAddToken, initiateDeposit, isDepositLoading } =
+  const { handleAddToken, isDepositDisabled, isDepositLoading } =
     useMoneyAddDepositToken({
-      screenName: MoneyScreenName.MoneyEarnOnCrypto,
+      screenName: MoneyScreenName.MoneyPotentialEarnings,
+      tokenRowComponentName: MoneyComponentName.PotentialEarningsTokenRow,
     });
-  const { trackButtonClicked, trackScreenViewed } = useMoneyAnalytics({
-    screenName: MoneyScreenName.MoneyEarnOnCrypto,
+  const { trackScreenViewed, trackTooltipClicked } = useMoneyAnalytics({
+    screenName: MoneyScreenName.MoneyPotentialEarnings,
   });
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -60,20 +64,26 @@ export function MoneyEarnPage() {
     trackScreenViewed,
   );
 
-  const handleBack = useCallback(() => {
-    navigate(PREVIOUS_ROUTE);
-  }, [navigate]);
+  const handleBack = useInAppBack(MONEY_HOME_ROUTE);
 
   const handleConvert = useCallback(() => {
-    trackButtonClicked({
-      buttonType: MoneyButtonType.Text,
-      buttonIntent: MoneyButtonIntent.AddMoney,
-      componentName: MoneyComponentName.PotentialEarningsSectionFooter,
+    const [defaultToken] = eligibleTokens;
+    if (!defaultToken) {
+      return;
+    }
+    handleAddToken(defaultToken, 0, eligibleTokens.length, {
+      componentName: MoneyComponentName.ConvertCryptoButton,
       labelKey: 'moneyConvertYourCrypto',
-      redirectTarget: MoneyScreenName.MoneyDeposit,
     });
-    initiateDeposit();
-  }, [initiateDeposit, trackButtonClicked]);
+  }, [eligibleTokens, handleAddToken]);
+
+  const handleProjectionTooltipOpen = useCallback(() => {
+    trackTooltipClicked({
+      tooltipName: MoneyTooltipName.EarnOnYourCrypto,
+      tooltipType: MoneyTooltipType.Info,
+      componentName: MoneyComponentName.PotentialEarningsViewHeader,
+    });
+  }, [trackTooltipClicked]);
 
   let body: React.ReactNode;
   if (isAvailabilityLoading) {
@@ -82,7 +92,7 @@ export function MoneyEarnPage() {
         className="flex min-h-full flex-col gap-4 bg-background-default p-4"
         data-testid="money-earn-loading"
       >
-        <Skeleton className="h-8 w-8" />
+        <Skeleton className="size-8" />
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-16 w-full" />
@@ -94,7 +104,7 @@ export function MoneyEarnPage() {
         className="flex min-h-full flex-col bg-background-default"
         data-testid="money-earn-page"
       >
-        <div className="flex items-center px-2 py-2">
+        <div className="flex items-center p-2">
           <ButtonIcon
             iconName={IconName.ArrowLeft}
             ariaLabel={t('back')}
@@ -110,6 +120,7 @@ export function MoneyEarnPage() {
             apyPercent={apyPercent}
             privacyMode={privacyMode}
             headingVariant={TextVariant.HeadingLg}
+            onProjectionTooltipOpen={handleProjectionTooltipOpen}
           />
 
           {eligibleTokens.map((token, index) => (
@@ -122,15 +133,20 @@ export function MoneyEarnPage() {
               onAddClick={() =>
                 handleAddToken(token, index, eligibleTokens.length)
               }
-              isAddDisabled={isDepositLoading}
+              isAddDisabled={isDepositDisabled || isDepositLoading}
             />
           ))}
         </div>
 
-        <div className="sticky bottom-0 bg-background-default px-4 py-4">
+        <div className="sticky bottom-0 bg-background-default p-4">
           <Button
             size={ButtonSize.Lg}
             isLoading={isDepositLoading}
+            isDisabled={
+              eligibleTokens.length === 0 ||
+              isDepositDisabled ||
+              isDepositLoading
+            }
             onClick={handleConvert}
             className="w-full"
             data-testid="money-earn-convert-cta"

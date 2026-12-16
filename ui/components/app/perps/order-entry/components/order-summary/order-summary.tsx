@@ -40,10 +40,14 @@ type TooltipLabelProps = {
 
 const TooltipLabel = ({ label, tooltip, testId }: TooltipLabelProps) => {
   const [isOpen, setIsOpen] = React.useState(false);
-  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const [referenceElement, setReferenceElement] =
+    React.useState<HTMLButtonElement | null>(null);
 
   const handleOpen = React.useCallback(() => setIsOpen(true), []);
   const handleClose = React.useCallback(() => setIsOpen(false), []);
+  const setTriggerRef = React.useCallback((node: HTMLButtonElement | null) => {
+    setReferenceElement(node);
+  }, []);
 
   return (
     <Box
@@ -56,7 +60,7 @@ const TooltipLabel = ({ label, tooltip, testId }: TooltipLabelProps) => {
         {label}
       </Text>
       <button
-        ref={triggerRef}
+        ref={setTriggerRef}
         type="button"
         aria-label={`${label} info`}
         data-testid={`${testId}-trigger`}
@@ -75,7 +79,7 @@ const TooltipLabel = ({ label, tooltip, testId }: TooltipLabelProps) => {
       <Popover
         isOpen={isOpen}
         position={PopoverPosition.TopStart}
-        referenceElement={triggerRef.current}
+        referenceElement={referenceElement}
         hasArrow
         flip
         preventOverflow
@@ -141,6 +145,7 @@ const FeeTooltipRow = ({ label, value }: FeeTooltipRowProps) => (
  * @param props.originalEstimatedFees - Estimated trading fees before discount
  * @param props.liquidationPrice - Estimated liquidation price
  * @param props.metamaskFeeRateDiscountPercentage - MetaMask fee discount percentage (whole numbers)
+ * @param props.feeSource - Quote source. `subscription` shows the orange Member badge.
  * @param props.metamaskFeeRate - Live MetaMask fee rate for the fees tooltip
  * @param props.protocolFeeRate - Live protocol/provider fee rate for the fees tooltip
  * @param props.protocolFeeLabel - Label for the protocol/provider fee row
@@ -156,6 +161,7 @@ export const OrderSummary = ({
   originalEstimatedFees,
   liquidationPrice,
   metamaskFeeRateDiscountPercentage,
+  feeSource,
   metamaskFeeRate,
   protocolFeeRate,
   protocolFeeLabel,
@@ -311,6 +317,7 @@ export const OrderSummary = ({
               ? undefined
               : metamaskFeeRateDiscountPercentage
           }
+          feeSource={feeSource}
           originalFee={originalEstimatedFees ?? undefined}
           fee={estimatedFees ?? undefined}
           feeTextTestId="perps-order-summary-estimated-fees"

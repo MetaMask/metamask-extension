@@ -7,14 +7,17 @@ import {
 } from '../../helpers';
 import HomePage from '../../page-objects/pages/home/homepage';
 import { DEFAULT_BRIDGE_FEATURE_FLAGS } from '../bridge/constants';
-import { bridgeTransaction } from '../../page-objects/flows/bridge.flow';
+import {
+  bridgeTransaction,
+  enterBridgeQuote,
+} from '../../page-objects/flows/bridge.flow';
 import {
   getBridgeFixtures,
   EventTypes,
   EXPECTED_EVENT_TYPES,
   checkInputChangedEvents,
 } from '../bridge/bridge-test-utils';
-import BridgeQuotePage from '../../page-objects/pages/bridge/quote-page';
+import SwapPage from '../../page-objects/pages/swap/swap-page';
 import { login } from '../../page-objects/flows/login.flow';
 
 const quote = {
@@ -36,11 +39,10 @@ describe('Bridge tests', function (this: Suite) {
       async ({ driver, mockedEndpoint: mockedEndpoints }) => {
         await login(driver, {
           expectedBalance: '225,730.11',
-          waitForNonEvmAccounts: false,
         });
 
         const homePage = new HomePage(driver);
-        const bridgePage = new BridgeQuotePage(driver);
+        const swapPage = new SwapPage(driver);
 
         // QUOTE REQUEST #1
         console.log('Starting 1st Swap flow');
@@ -61,6 +63,7 @@ describe('Bridge tests', function (this: Suite) {
 
         // QUOTE REQUEST #2 - Start the flow again
         console.log('Starting 2nd Swap flow');
+        await homePage.goToHomePage();
         await homePage.startSwapFlow();
 
         const inputChangesCount2 = await checkInputChangedEvents(
@@ -71,11 +74,11 @@ describe('Bridge tests', function (this: Suite) {
         );
 
         console.log('Entering 2nd Swap quote');
-        await bridgePage.enterBridgeQuote(quote, {
+        await enterBridgeQuote(driver, quote, {
           openPickersWithDebounce: true,
         });
-        await bridgePage.waitForQuote();
-        await bridgePage.checkExpectedNetworkFeeIsDisplayed();
+        await swapPage.waitForQuote();
+        await swapPage.checkExpectedNetworkFeeIsDisplayed();
 
         const inputChangesCount3 = await checkInputChangedEvents(
           'quoteRequest2',
@@ -86,7 +89,7 @@ describe('Bridge tests', function (this: Suite) {
 
         // QUOTE REQUEST #3
         console.log('Switching tokens');
-        await bridgePage.switchTokens();
+        await swapPage.switchTokens();
 
         let events = await getEventPayloads(driver, mockedEndpoints);
         events = events.filter((event) => event !== null);
@@ -215,7 +218,7 @@ describe('Bridge tests', function (this: Suite) {
         console.log('Verifying Submitted event properties');
         const propertiesString = JSON.stringify(properties);
         const expectedProperties =
-          '{"category":"Unified SwapBridge","action_type":"swapbridge-v1","feature_id":"unified_swap_bridge","price_impact":-0.003660017836029515,"usd_quoted_gas":241.72268937750394,"gas_included":false,"gas_included_7702":false,"provider":"lifi_across","quoted_time_minutes":0.8,"usd_quoted_return":-194.5627915675127,"chain_id_source":"eip155:1","token_symbol_source":"DAI","token_address_source":"eip155:1/erc20:0x6b175474e89094c44da98b954eedeac495271d0f","chain_id_destination":"eip155:59144","token_symbol_destination":"ETH","token_address_destination":"eip155:59144/slip44:60","token_security_type_destination":null,"account_hardware_type":null,"is_hardware_wallet":false,"swap_type":"crosschain","usd_amount_source":0,"stx_enabled":true,"slippage_limit":0,"custom_slippage":false,"location":"Main View","source_hash_present":false,"destination_hash_present":false,"input_primary_denomination":"token_amount","environment_type":"background","locale":"en","chain_id":"0x1","profile_id":"MOCK_SRP_IDENTIFIER_1","canonical_profile_id":"MOCK_SRP_IDENTIFIER_1"}';
+          '{"category":"Unified SwapBridge","action_type":"swapbridge-v1","feature_id":"unified_swap_bridge","price_impact":-0.003660017836029515,"usd_quoted_gas":241.7291356596891,"gas_included":false,"gas_included_7702":false,"provider":"lifi_across","quoted_time_minutes":0.8,"usd_quoted_return":-194.5679801853475,"chain_id_source":"eip155:1","token_symbol_source":"DAI","token_address_source":"eip155:1/erc20:0x6b175474e89094c44da98b954eedeac495271d0f","chain_id_destination":"eip155:59144","token_symbol_destination":"ETH","token_address_destination":"eip155:59144/slip44:60","token_security_type_destination":null,"account_hardware_type":null,"is_hardware_wallet":false,"swap_type":"crosschain","usd_amount_source":0,"stx_enabled":true,"slippage_limit":0,"custom_slippage":false,"location":"Main View","source_hash_present":false,"destination_hash_present":false,"input_primary_denomination":"token_amount","environment_type":"background","locale":"en","chain_id":"0x1","profile_id":"MOCK_SRP_IDENTIFIER_1","canonical_profile_id":"MOCK_SRP_IDENTIFIER_1"}';
         assert.ok(
           propertiesString === expectedProperties,
           `Expected Submitted event properties: ${expectedProperties} but got ${propertiesString}`,

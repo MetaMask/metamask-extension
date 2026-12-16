@@ -11,12 +11,16 @@ import {
   CONFIRMATION_V_NEXT_ROUTE,
   CONNECT_ROUTE,
   DECRYPT_MESSAGE_REQUEST_PATH,
+  DEFAULT_ROUTE,
   ENCRYPTION_PUBLIC_KEY_REQUEST_PATH,
+  PREVIOUS_ROUTE,
 } from '../../../helpers/constants/routes';
 import {
+  ConfirmationGoBackAction,
   ConfirmationLoader,
   PayWithOption,
   getConfirmationRoute,
+  navigateConfirmationExit,
   sanitizeConfirmationSearchParams,
   useConfirmationNavigation,
   useConfirmationNavigationOptions,
@@ -365,7 +369,7 @@ describe('useConfirmationNavigation', () => {
   });
 
   describe('navigateToTransaction', () => {
-    it('navigates to transaction route with empty search when no options provided', () => {
+    it('navigates to transaction route and marks back as a pop', () => {
       const result = renderHook(ApprovalType.Transaction);
 
       result.navigateToTransaction('tx-123');
@@ -373,7 +377,7 @@ describe('useConfirmationNavigation', () => {
       expect(mockUseNavigate).toHaveBeenCalledTimes(1);
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-123`,
-        search: '',
+        search: 'goBackAction=pop',
       });
     });
 
@@ -387,7 +391,7 @@ describe('useConfirmationNavigation', () => {
       expect(mockUseNavigate).toHaveBeenCalledTimes(1);
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-456`,
-        search: 'loader=customAmount',
+        search: 'loader=customAmount&goBackAction=pop',
       });
     });
 
@@ -401,7 +405,7 @@ describe('useConfirmationNavigation', () => {
       expect(mockUseNavigate).toHaveBeenCalledTimes(1);
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-789`,
-        search: '',
+        search: 'goBackAction=pop',
       });
     });
 
@@ -415,8 +419,26 @@ describe('useConfirmationNavigation', () => {
       expect(mockUseNavigate).toHaveBeenCalledTimes(1);
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-100`,
-        search: 'goBackTo=%2Fasset%2F0x1%2F0xabc',
+        search: 'goBackTo=%2Fasset%2F0x1%2F0xabc&goBackAction=pop',
       });
+    });
+
+    it('replaces the current entry and returns to goBackTo when replace is set', () => {
+      const result = renderHook(ApprovalType.Transaction);
+
+      result.navigateToTransaction('tx-300', {
+        goBackTo: '/money-home',
+        replace: true,
+      });
+
+      expect(mockUseNavigate).toHaveBeenCalledTimes(1);
+      expect(mockUseNavigate).toHaveBeenCalledWith(
+        {
+          pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-300`,
+          search: 'goBackTo=%2Fmoney-home',
+        },
+        { replace: true },
+      );
     });
 
     it('navigates with both loader and goBackTo params', () => {
@@ -430,7 +452,23 @@ describe('useConfirmationNavigation', () => {
       expect(mockUseNavigate).toHaveBeenCalledTimes(1);
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-200`,
-        search: 'loader=customAmount&goBackTo=%2Fhome%3Ftab%3Dtokens',
+        search:
+          'loader=customAmount&goBackTo=%2Fhome%3Ftab%3Dtokens&goBackAction=pop',
+      });
+    });
+
+    it('navigates with goToAfterSubmit param when provided', () => {
+      const result = renderHook(ApprovalType.Transaction);
+
+      result.navigateToTransaction('tx-400', {
+        goBackTo: '/home',
+        goToAfterSubmit: '/perps-home?source=hyperliquid_connection_bar',
+      });
+
+      expect(mockUseNavigate).toHaveBeenCalledWith({
+        pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-400`,
+        search:
+          'goBackTo=%2Fhome&goToAfterSubmit=%2Fperps-home%3Fsource%3Dhyperliquid_connection_bar&goBackAction=pop',
       });
     });
 
@@ -444,7 +482,8 @@ describe('useConfirmationNavigation', () => {
 
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-300`,
-        search: 'loader=customAmount&payWithOption=money_account',
+        search:
+          'loader=customAmount&payWithOption=money_account&goBackAction=pop',
       });
     });
 
@@ -462,9 +501,80 @@ describe('useConfirmationNavigation', () => {
       expect(mockUseNavigate).toHaveBeenCalledWith({
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/tx-400`,
         search:
-          'loader=customAmount&preferredPaymentTokenAddress=0xabc&preferredPaymentTokenChainId=0x1',
+          'loader=customAmount&preferredPaymentTokenAddress=0xabc&preferredPaymentTokenChainId=0x1&goBackAction=pop',
       });
     });
+  });
+});
+
+describe('navigateConfirmationExit', () => {
+  const navigate = jest.fn();
+
+  beforeEach(() => {
+    navigate.mockReset();
+  });
+
+  it('pops a confirmation that was pushed onto an in-app page', () => {
+    navigateConfirmationExit(navigate, {
+      goBackTo: '/money-home/earn',
+      goBackAction: ConfirmationGoBackAction.Pop,
+      locationKey: 'earn-page',
+    });
+
+    expect(navigate).toHaveBeenCalledWith(PREVIOUS_ROUTE);
+  });
+
+  it('replaces with goBackTo when the confirmation replaced the origin page', () => {
+    navigateConfirmationExit(navigate, {
+      goBackTo: '/perps/trade/BTC',
+      locationKey: 'order-page',
+    });
+
+    expect(navigate).toHaveBeenCalledWith('/perps/trade/BTC', {
+      replace: true,
+    });
+  });
+
+  it('replaces when pop was requested but this is the first history entry', () => {
+    navigateConfirmationExit(navigate, {
+      goBackTo: '/money-home/earn',
+      goBackAction: ConfirmationGoBackAction.Pop,
+      locationKey: 'default',
+    });
+
+    expect(navigate).toHaveBeenCalledWith('/money-home/earn', {
+      replace: true,
+    });
+  });
+
+  it('replaces with goToAfterSubmit instead of popping a pushed confirmation', () => {
+    navigateConfirmationExit(navigate, {
+      goBackTo: '/money-home/earn',
+      goBackAction: ConfirmationGoBackAction.Pop,
+      goToAfterSubmit: '/perps-home',
+      locationKey: 'earn-page',
+    });
+
+    expect(navigate).toHaveBeenCalledWith('/perps-home', { replace: true });
+    expect(navigate).not.toHaveBeenCalledWith(PREVIOUS_ROUTE);
+  });
+
+  it('replaces with goToAfterSubmit instead of goBackTo', () => {
+    navigateConfirmationExit(navigate, {
+      goBackTo: '/perps/trade/BTC',
+      goToAfterSubmit: '/perps-home',
+      locationKey: 'order-page',
+    });
+
+    expect(navigate).toHaveBeenCalledWith('/perps-home', { replace: true });
+  });
+
+  it('replaces with the wallet home when there is no goBackTo', () => {
+    navigateConfirmationExit(navigate, {
+      locationKey: 'default',
+    });
+
+    expect(navigate).toHaveBeenCalledWith(DEFAULT_ROUTE, { replace: true });
   });
 });
 
@@ -489,6 +599,24 @@ describe('sanitizeConfirmationSearchParams', () => {
     expect(
       sanitizeConfirmationSearchParams('?payWithOption=money_account'),
     ).toBe('');
+  });
+
+  it('removes goToAfterSubmit while retaining goBackTo', () => {
+    expect(
+      sanitizeConfirmationSearchParams(
+        '?loader=customAmount&goBackTo=%2Fhome&goToAfterSubmit=%2Fperps-home',
+      ),
+    ).toBe('?loader=customAmount&goBackTo=%2Fhome');
+  });
+
+  it('keeps goBackAction alongside goBackTo', () => {
+    expect(
+      sanitizeConfirmationSearchParams(
+        '?loader=customAmount&goBackAction=pop&goBackTo=%2Fmoney-home%2Fearn',
+      ),
+    ).toBe(
+      '?loader=customAmount&goBackAction=pop&goBackTo=%2Fmoney-home%2Fearn',
+    );
   });
 });
 
@@ -582,6 +710,34 @@ describe('useConfirmationNavigationOptions', () => {
     expect(result.goBackTo).toBeUndefined();
   });
 
+  it('returns sanitized goToAfterSubmit from search params', () => {
+    const searchParams = new URLSearchParams({
+      goToAfterSubmit: '/perps-home?source=hyperliquid_connection_bar',
+    });
+
+    const result = renderOptionsHook(searchParams);
+
+    expect(result.goToAfterSubmit).toBe(
+      '/perps-home?source=hyperliquid_connection_bar',
+    );
+  });
+
+  it('returns undefined goToAfterSubmit when not present in search params', () => {
+    const result = renderOptionsHook(new URLSearchParams());
+
+    expect(result.goToAfterSubmit).toBeUndefined();
+  });
+
+  it('rejects unsafe goToAfterSubmit values', () => {
+    const searchParams = new URLSearchParams({
+      goToAfterSubmit: 'https://evil.com',
+    });
+
+    const result = renderOptionsHook(searchParams);
+
+    expect(result.goToAfterSubmit).toBeUndefined();
+  });
+
   it('returns MoneyAccount payWithOption from search params', () => {
     const searchParams = new URLSearchParams({
       payWithOption: PayWithOption.MoneyAccount,
@@ -632,6 +788,26 @@ describe('useConfirmationNavigationOptions', () => {
     const result = renderOptionsHook(searchParams);
 
     expect(result.preferredPaymentToken).toBeUndefined();
+  });
+
+  it('returns pop when goBackAction is pop', () => {
+    const searchParams = new URLSearchParams({
+      goBackAction: ConfirmationGoBackAction.Pop,
+    });
+
+    const result = renderOptionsHook(searchParams);
+
+    expect(result.goBackAction).toBe(ConfirmationGoBackAction.Pop);
+  });
+
+  it('returns undefined goBackAction when the value is not pop', () => {
+    const searchParams = new URLSearchParams({
+      goBackAction: 'replace',
+    });
+
+    const result = renderOptionsHook(searchParams);
+
+    expect(result.goBackAction).toBeUndefined();
   });
 
   it('returns undefined preferredPaymentToken when a param is not hex', () => {

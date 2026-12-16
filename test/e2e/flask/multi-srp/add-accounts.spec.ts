@@ -7,17 +7,12 @@ import {
   importAdditionalSecretRecoveryPhrase,
   verifyAccountBelongsToSrp,
 } from '../../page-objects/flows/multi-srp.flow';
-import HeaderNavbar from '../../page-objects/pages/home/header-navbar';
 import AccountListPage from '../../page-objects/pages/accounts/list-page';
-import HomePage from '../../page-objects/pages/home/homepage';
+import { openAccountMenu } from '../../page-objects/flows/account-menu.flow';
 import { mockActiveNetworks } from './common-multi-srp';
 
 const addAccountToSrp = async (driver: Driver, srpIndex: number) => {
-  // Dismiss any lingering toast so it cannot overlay the add-account button.
-  await new HomePage(driver).dismissSrpAddedToast();
-
-  const headerNavbar = new HeaderNavbar(driver);
-  await headerNavbar.openAccountMenu();
+  await openAccountMenu(driver);
 
   const accountListPage = new AccountListPage(driver);
   await accountListPage.checkPageIsLoaded();

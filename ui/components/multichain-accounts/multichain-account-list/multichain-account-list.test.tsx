@@ -1,4 +1,5 @@
 import React from 'react';
+import { cloneDeep } from 'lodash';
 import {
   screen,
   fireEvent,
@@ -13,11 +14,19 @@ import {
   toAccountWalletId,
 } from '@metamask/account-api';
 import { KeyringTypes } from '@metamask/keyring-controller';
+import { EthAccountType } from '@metamask/keyring-api';
+import type { Asset } from '@metamask/assets-controllers';
 import {
+  MetaMetricsAccountHiddenLocation,
+  MetaMetricsAccountRemovedLocation,
+  MetaMetricsEventAccountType,
   MetaMetricsEventCategory,
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
 import { AccountTreeWallets } from '../../../selectors/multichain-accounts/account-tree.types';
+import * as accountTreeSelectors from '../../../selectors/multichain-accounts/account-tree';
+import * as assetsSelectors from '../../../selectors/assets';
+import * as marketStats from '../../../hooks/assets/market-stats';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../store/store';
 import mockDefaultState from '../../../../test/data/mock-state.json';
@@ -27,6 +36,7 @@ import {
 } from '../../../helpers/constants/routes';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { setBackgroundConnection } from '../../../store/background-connection';
+import type { MultichainAccountCellProps } from '../multichain-account-cell/multichain-account-cell';
 import {
   MultichainAccountList,
   MultichainAccountListProps,
@@ -38,6 +48,14 @@ const backgroundConnectionMock = new Proxy(
     get: () => jest.fn().mockResolvedValue(undefined),
   },
 );
+
+jest.mock('../../../../shared/lib/sentry', () => ({
+  ...jest.requireActual('../../../../shared/lib/sentry'),
+  captureException: jest.fn(),
+}));
+
+const mockCaptureException = jest.requireMock('../../../../shared/lib/sentry')
+  .captureException as jest.Mock;
 
 jest.mock('../../../../shared/lib/trace', () => {
   const actual = jest.requireActual('../../../../shared/lib/trace');
@@ -111,12 +129,46 @@ jest.mock('../../../store/actions', () => {
         await Promise.resolve();
       };
     }),
-    setAccountGroupHidden: jest.fn().mockImplementation(() => {
+    // Like the real action, the store is refreshed before the dispatch
+    // resolves, which is what `Account Hidden` is built from.
+    setAccountGroupHidden: jest
+      .fn()
+      .mockImplementation((accountGroupId: string, hidden: boolean) => {
+        return async function (
+          dispatch: (action: unknown) => unknown,
+          getState: () => {
+            metamask: {
+              accountTree: {
+                wallets: Record<
+                  string,
+                  {
+                    groups: Record<string, { metadata: { hidden?: boolean } }>;
+                  }
+                >;
+              };
+            };
+          },
+        ) {
+          await Promise.resolve();
+          const metamask = jest
+            .requireActual('lodash')
+            .cloneDeep(getState().metamask);
+          const { wallets } = metamask.accountTree;
+          const walletId = Object.keys(wallets).find((id) =>
+            Boolean(wallets[id].groups[accountGroupId]),
+          );
+          if (walletId) {
+            wallets[walletId].groups[accountGroupId].metadata.hidden = hidden;
+            dispatch({ type: 'UPDATE_METAMASK_STATE', value: metamask });
+          }
+        };
+      }),
+    removeAccount: jest.fn().mockImplementation(() => {
       return async function () {
         await Promise.resolve();
       };
     }),
-    removeAccount: jest.fn().mockImplementation(() => {
+    forgetDevice: jest.fn().mockImplementation(() => {
       return async function () {
         await Promise.resolve();
       };
@@ -130,7 +182,7 @@ jest.mock('../../../hooks/useDisconnectAccountGroup', () => ({
 }));
 
 jest.mock('../../../hooks/useAnalytics', () => {
-  const mockTrackEvent = jest.fn();
+  const mockTrackEvent = jest.fn().mockResolvedValue(undefined);
 
   return {
     useAnalytics: () => ({
@@ -165,6 +217,12 @@ const mockSetAccountGroupPinned = jest.requireMock(
 const mockRemoveAccount = jest.requireMock(
   '../../../store/actions',
 ).removeAccount;
+
+const mockForgetDevice = jest.requireMock(
+  '../../../store/actions',
+).forgetDevice;
+
+const walletRemoveButtonTestId = 'multichain-account-tree-wallet-remove-button';
 
 const popoverOpenSelector = '.mm-popover--open';
 const menuButtonSelector = '.multichain-account-cell-popover-menu-button';
@@ -383,6 +441,24 @@ describe('MultichainAccountList', () => {
     expect(screen.getByText('Account 1 from wallet 2')).toBeInTheDocument();
   });
 
+  it('renders a provided account cell instead of the default cell', () => {
+    const CustomAccountCell = ({
+      accountId,
+      accountName,
+    }: MultichainAccountCellProps) => (
+      <div data-testid={`custom-account-cell-${accountId}`}>{accountName}</div>
+    );
+
+    renderComponent({ accountCellComponent: CustomAccountCell });
+
+    expect(
+      screen.getByTestId(`custom-account-cell-${walletOneGroupId}`),
+    ).toHaveTextContent('Account 1 from wallet 1');
+    expect(
+      screen.queryByTestId(`multichain-account-cell-${walletOneGroupId}`),
+    ).not.toBeInTheDocument();
+  });
+
   it('renders no balance for account groups with no fetched balance', () => {
     renderComponent();
 
@@ -391,6 +467,100 @@ describe('MultichainAccountList', () => {
     // would read as "your funds are gone", so nothing is rendered instead.
     expect(screen.queryAllByTestId('balance-display')).toHaveLength(0);
     expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
+  });
+
+  it('updates the account balance with the streamed price', () => {
+    const assetId = 'eip155:1/slip44:60';
+    const asset: Asset = {
+      accountType: EthAccountType.Eoa,
+      accountId: 'account-1',
+      assetId: '0x0000000000000000000000000000000000000000',
+      balance: '1',
+      rawBalance: '0x0de0b6b3a7640000',
+      fiat: { balance: 38.02, currency: 'usd', conversionRate: 38.02 },
+      isNative: true,
+      chainId: '0x1',
+      image: '',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      address: '0x0000000000000000000000000000000000000000',
+      decimals: 18,
+    };
+    const balanceSpy = jest
+      .spyOn(assetsSelectors, 'selectBalanceForAllWallets')
+      .mockReturnValue({
+        wallets: {
+          [walletOneId]: {
+            walletId: walletOneId,
+            totalBalanceInUserCurrency: 38.02,
+            userCurrency: 'usd',
+            groups: {
+              [walletOneGroupId]: {
+                walletId: walletOneId,
+                groupId: walletOneGroupId,
+                totalBalanceInUserCurrency: 38.02,
+                userCurrency: 'usd',
+              },
+            },
+          },
+        },
+        totalBalanceInUserCurrency: 38.02,
+        userCurrency: 'usd',
+      });
+    const allAssetsByGroup: ReturnType<
+      typeof assetsSelectors.getAssetsByAllAccountGroups
+    > = {
+      [walletOneGroupId]: { '0x1': [asset] },
+    };
+    const allAssetsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsByAllAccountGroups')
+      .mockReturnValue(allAssetsByGroup);
+
+    const selectedGroupAssets: ReturnType<
+      typeof assetsSelectors.getAssetsBySelectedAccountGroup
+    > = {
+      '0x1': [asset],
+    };
+    const selectedAssetsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsBySelectedAccountGroup')
+      .mockReturnValue(selectedGroupAssets);
+
+    const selectedGroupSpy = jest
+      .spyOn(accountTreeSelectors, 'getSelectedAccountGroup')
+      .mockReturnValue(walletOneGroupId);
+
+    const assetsByGroupForLiveTotals: ReturnType<
+      typeof assetsSelectors.getAssetsByAccountGroupForLiveTotals
+    > = {
+      [walletOneGroupId]: { '0x1': [asset] },
+    };
+    const assetsByGroupForLiveTotalsSpy = jest
+      .spyOn(assetsSelectors, 'getAssetsByAccountGroupForLiveTotals')
+      .mockReturnValue(assetsByGroupForLiveTotals);
+    const livePricesSpy = jest
+      .spyOn(marketStats, 'useMarketStats')
+      .mockImplementation((select?: unknown) => {
+        const quotes = new Map([[assetId, { price: 38 }]]);
+        if (select && typeof select === 'function') {
+          return select(quotes);
+        }
+        return quotes;
+      });
+
+    try {
+      renderComponent();
+
+      // Polled total is $38.02. The streamed price is $38, so the cell matches
+      // the header total instead of staying on the last poll.
+      expect(screen.getByTestId('balance-display')).toHaveTextContent('$38.00');
+    } finally {
+      balanceSpy.mockRestore();
+      allAssetsSpy.mockRestore();
+      selectedAssetsSpy.mockRestore();
+      selectedGroupSpy.mockRestore();
+      assetsByGroupForLiveTotalsSpy.mockRestore();
+      livePricesSpy.mockRestore();
+    }
   });
 
   it('does not render wallet headers based on prop', () => {
@@ -456,6 +626,27 @@ describe('MultichainAccountList', () => {
     expect(mockUseNavigate).toHaveBeenCalledWith(DEFAULT_ROUTE, {
       replace: true,
     });
+  });
+
+  it('switches account without navigating when shouldNavigateOnSelect is false', async () => {
+    renderComponent({ shouldNavigateOnSelect: false });
+
+    const accountCell = screen.getByTestId(
+      `multichain-account-cell-${walletTwoGroupId}`,
+    );
+    await act(async () => {
+      fireEvent.click(accountCell);
+    });
+
+    expect(mockSetSelectedMultichainAccount).toHaveBeenCalledWith(
+      walletTwoGroupId,
+    );
+    expect(mockUseNavigate).not.toHaveBeenCalled();
+    expect(mockTrackEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: MetaMetricsEventName.NavAccountSwitched,
+      }),
+    );
   });
 
   it('does not wrap custom handleAccountClick in the default switch transition gate', async () => {
@@ -602,7 +793,9 @@ describe('MultichainAccountList', () => {
     expect(modalHeader).toBeInTheDocument();
 
     // Find the header text inside the modal
-    const headerText = within(modalHeader).getByText(messages.rename.message);
+    const headerText = within(modalHeader).getByText(
+      messages.renameAccount.message,
+    );
     expect(headerText).toBeInTheDocument();
 
     // Find the actual input element directly
@@ -620,7 +813,7 @@ describe('MultichainAccountList', () => {
     });
 
     // Find and click the confirmation button
-    const confirmButton = screen.getByText(messages.confirm.message);
+    const confirmButton = screen.getByText(messages.save.message);
     expect(confirmButton).toBeInTheDocument();
 
     // The button should no longer be disabled after entering text
@@ -693,6 +886,41 @@ describe('MultichainAccountList', () => {
       screen.queryByTestId(accountNameInputTestId),
     ).not.toBeInTheDocument();
     expect(mockSetAccountGroupName).not.toHaveBeenCalled();
+  });
+
+  describe('Add account button', () => {
+    it('renders an add account button for hardware wallets', () => {
+      renderComponent({ wallets: mockWalletsWithHardwareKeyring });
+
+      expect(
+        screen.getAllByTestId('add-multichain-account-button'),
+      ).toHaveLength(2);
+      expect(
+        screen.getByTestId('add-hardware-wallet-account-button'),
+      ).toBeInTheDocument();
+    });
+
+    it('does not render an add account button for private key wallets', () => {
+      renderComponent({ wallets: mockWalletsWithPrivateKey });
+
+      expect(
+        screen.queryByTestId('add-hardware-wallet-account-button'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not render add account buttons in search mode', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isInSearchMode: true,
+      });
+
+      expect(
+        screen.queryByTestId('add-multichain-account-button'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('add-hardware-wallet-account-button'),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe('Menu state management', () => {
@@ -1551,6 +1779,83 @@ describe('MultichainAccountList', () => {
       ).toHaveLength(0);
     });
 
+    describe('hidden private-key accounts', () => {
+      const walletsWithHiddenPrivateKey = {
+        ...mockWalletsWithPrivateKey,
+        [privateKeyWalletId]: {
+          ...mockWalletsWithPrivateKey[privateKeyWalletId],
+          groups: {
+            [privateKeyGroupId]: {
+              ...mockWalletsWithPrivateKey[privateKeyWalletId].groups[
+                privateKeyGroupId
+              ],
+              metadata: {
+                ...mockWalletsWithPrivateKey[privateKeyWalletId].groups[
+                  privateKeyGroupId
+                ].metadata,
+                hidden: true,
+              },
+            },
+          },
+        },
+      } as AccountTreeWallets;
+
+      it('shows the unhide toggle instead of the delete icon', () => {
+        renderComponent(
+          { wallets: walletsWithHiddenPrivateKey, isEditMode: true },
+          stateWithPrivateKeyAccount,
+        );
+
+        const privateKeyCell = screen.getByTestId(
+          `multichain-account-cell-${privateKeyGroupId}`,
+        );
+
+        expect(privateKeyCell).not.toHaveAttribute('data-delete-mode');
+        expect(privateKeyCell).toHaveClass('multichain-account-cell--hidden');
+        expect(
+          within(privateKeyCell).getByTestId(
+            'multichain-account-cell-edit-mode-hidden-icon',
+          ),
+        ).toBeInTheDocument();
+        expect(
+          within(privateKeyCell).queryByTestId(
+            'multichain-account-cell-edit-mode-delete-icon',
+          ),
+        ).not.toBeInTheDocument();
+      });
+
+      it('switches to delete mode once the account is revealed', async () => {
+        renderComponent(
+          { wallets: walletsWithHiddenPrivateKey, isEditMode: true },
+          stateWithPrivateKeyAccount,
+        );
+
+        fireEvent.click(
+          within(
+            screen.getByTestId(`multichain-account-cell-${privateKeyGroupId}`),
+          ).getByTestId('multichain-account-cell-edit-mode-hidden-icon'),
+        );
+
+        expect(mockSetAccountGroupHidden).toHaveBeenCalledWith(
+          privateKeyGroupId,
+          false,
+        );
+
+        const revealedCell = screen.getByTestId(
+          `multichain-account-cell-${privateKeyGroupId}`,
+        );
+        expect(revealedCell).toHaveAttribute('data-delete-mode', 'true');
+        expect(
+          within(revealedCell).getByTestId(
+            'multichain-account-cell-edit-mode-delete-icon',
+          ),
+        ).toBeInTheDocument();
+        expect(mockRemoveAccount).not.toHaveBeenCalled();
+
+        await act(async () => undefined);
+      });
+    });
+
     it('lists hidden accounts inline under their wallet', () => {
       renderComponent({
         wallets: walletsWithHiddenAccount,
@@ -1669,6 +1974,127 @@ describe('MultichainAccountList', () => {
       expect(mockDisconnectAccountGroup).not.toHaveBeenCalled();
 
       await act(async () => undefined);
+    });
+
+    it('tracks Account Hidden from the manage accounts screen when hiding', async () => {
+      renderComponent({ isEditMode: true });
+
+      fireEvent.click(
+        within(
+          screen.getByTestId(`multichain-account-cell-${walletOneGroupId}`),
+        ).getByTestId('multichain-account-cell-edit-mode-visible-icon'),
+      );
+
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith({
+          name: MetaMetricsEventName.AccountHidden,
+          properties: {
+            category: MetaMetricsEventCategory.Accounts,
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            account_type: MetaMetricsEventAccountType.Default,
+            hidden: true,
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            hidden_count_after: 1,
+            location: MetaMetricsAccountHiddenLocation.ManageAccounts,
+          },
+          sensitiveProperties: {},
+        }),
+      );
+    });
+
+    it('tracks Account Hidden from the manage accounts screen when unhiding', async () => {
+      const state = cloneDeep(mockDefaultState);
+      (state.metamask.accountTree.wallets as unknown as AccountTreeWallets)[
+        walletTwoId
+      ].groups[walletTwoGroupId].metadata.hidden = true;
+      renderComponent(
+        {
+          wallets: walletsWithHiddenAccount,
+          isEditMode: true,
+        },
+        state,
+      );
+
+      fireEvent.click(
+        within(
+          screen.getByTestId(`multichain-account-cell-${walletTwoGroupId}`),
+        ).getByTestId('multichain-account-cell-edit-mode-hidden-icon'),
+      );
+
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith({
+          name: MetaMetricsEventName.AccountHidden,
+          properties: {
+            category: MetaMetricsEventCategory.Accounts,
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            account_type: MetaMetricsEventAccountType.Default,
+            hidden: false,
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            hidden_count_after: 0,
+            location: MetaMetricsAccountHiddenLocation.ManageAccounts,
+          },
+          sensitiveProperties: {},
+        }),
+      );
+    });
+
+    it('does not track Account Hidden when the write does not take effect', async () => {
+      // The real action logs and swallows background errors, so a failed
+      // write resolves without changing the store.
+      mockSetAccountGroupHidden.mockImplementationOnce(() => async () => {
+        await Promise.resolve();
+      });
+      renderComponent({ isEditMode: true });
+
+      fireEvent.click(
+        within(
+          screen.getByTestId(`multichain-account-cell-${walletOneGroupId}`),
+        ).getByTestId('multichain-account-cell-edit-mode-visible-icon'),
+      );
+
+      await waitFor(() =>
+        expect(mockSetAccountGroupHidden).toHaveBeenCalledWith(
+          walletOneGroupId,
+          true,
+        ),
+      );
+      await act(async () => undefined);
+      expect(mockTrackEvent).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetaMetricsEventName.AccountHidden }),
+      );
+    });
+
+    it('counts hidden accounts from the whole tree, not the wallets it was handed', async () => {
+      // The account list page passes a search-filtered subset of wallets, so a
+      // count derived from the prop would under-report. Rendering a single
+      // wallet must still report the count for the full tree in the store.
+      renderComponent({
+        wallets: { [walletOneId]: mockWallets[walletOneId] },
+        isEditMode: true,
+      });
+
+      fireEvent.click(
+        within(
+          screen.getByTestId(`multichain-account-cell-${walletOneGroupId}`),
+        ).getByTestId('multichain-account-cell-edit-mode-visible-icon'),
+      );
+
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: MetaMetricsEventName.AccountHidden,
+            properties: expect.objectContaining({
+              // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              hidden_count_after: 1,
+            }),
+          }),
+        ),
+      );
     });
 
     it('disconnects an account from its dapps when it is hidden', async () => {
@@ -1890,7 +2316,7 @@ describe('MultichainAccountList', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('tracks the removal', () => {
+    it('tracks the removal once it succeeds', async () => {
       renderComponent(
         {
           wallets: mockWalletsWithPrivateKey,
@@ -1906,16 +2332,53 @@ describe('MultichainAccountList', () => {
         screen.getByTestId('account-delete-confirm-modal-remove-button'),
       );
 
-      expect(mockTrackEvent).toHaveBeenCalledWith(
-        expect.objectContaining({
+      // Asserted exactly, not with `objectContaining`, so a stray or renamed
+      // property cannot slip past the schema contract.
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith({
           name: MetaMetricsEventName.AccountRemoved,
-          properties: expect.objectContaining({
+          properties: {
             category: MetaMetricsEventCategory.Accounts,
             // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
             // eslint-disable-next-line @typescript-eslint/naming-convention
-            account_type: AccountWalletType.Keyring,
-          }),
+            account_type: MetaMetricsEventAccountType.Imported,
+            location: MetaMetricsAccountRemovedLocation.ManageAccounts,
+          },
+          sensitiveProperties: {},
         }),
+      );
+    });
+
+    it('reports a failed removal without tracking it', async () => {
+      // `removeAccount` rejects when the background fails to remove.
+      const removalError = new Error('Removal failed');
+      mockRemoveAccount.mockImplementationOnce(() => async () => {
+        throw removalError;
+      });
+      renderComponent(
+        {
+          wallets: mockWalletsWithPrivateKey,
+          isEditMode: true,
+        },
+        stateWithPrivateKeyAccount,
+      );
+
+      fireEvent.click(
+        screen.getByTestId('multichain-account-cell-edit-mode-delete-icon'),
+      );
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      expect(mockRemoveAccount).toHaveBeenCalledWith(privateKeyAccountAddress);
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(mockCaptureException).toHaveBeenCalledWith(removalError),
+      );
+      expect(mockTrackEvent).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetaMetricsEventName.AccountRemoved }),
       );
     });
 
@@ -1961,6 +2424,181 @@ describe('MultichainAccountList', () => {
       expect(
         screen.queryByTestId('account-delete-confirm-modal'),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Hardware wallet removal', () => {
+    const openRemoveModal = () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+      fireEvent.click(screen.getByTestId(walletRemoveButtonTestId));
+    };
+
+    it('shows a remove button only on the hardware wallet header in edit mode', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      // Two entropy wallets and one hardware wallet are listed.
+      expect(screen.getAllByTestId(walletHeaderTestId)).toHaveLength(3);
+      expect(screen.getAllByTestId(walletRemoveButtonTestId)).toHaveLength(1);
+    });
+
+    it('labels the remove button with the wallet name', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Ledger' }),
+      ).toBeInTheDocument();
+    });
+
+    it('does not show a remove button outside edit mode', () => {
+      renderComponent({ wallets: mockWalletsWithHardwareKeyring });
+
+      expect(
+        screen.queryByTestId(walletRemoveButtonTestId),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not show a remove button for private-key wallets', () => {
+      renderComponent({
+        wallets: mockWalletsWithPrivateKey,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.queryByTestId(walletRemoveButtonTestId),
+      ).not.toBeInTheDocument();
+    });
+
+    const hardwareDevices: [KeyringTypes, string][] = [
+      [KeyringTypes.ledger, 'ledger'],
+      [KeyringTypes.trezor, 'trezor'],
+      [KeyringTypes.oneKey, 'oneKey'],
+      [KeyringTypes.lattice, 'lattice'],
+      [KeyringTypes.qr, 'QR Hardware'],
+    ];
+
+    for (const [keyringType, deviceName] of hardwareDevices) {
+      it(`forgets the ${deviceName} device when removal is confirmed`, () => {
+        renderComponent({
+          wallets: {
+            ...mockWallets,
+            [hardwareWalletId]: {
+              ...mockWalletsWithHardwareKeyring[hardwareWalletId],
+              metadata: {
+                name: 'Hardware',
+                keyring: { type: keyringType },
+              },
+            },
+          } as AccountTreeWallets,
+          isEditMode: true,
+        });
+
+        fireEvent.click(screen.getByTestId(walletRemoveButtonTestId));
+        fireEvent.click(
+          screen.getByTestId('account-delete-confirm-modal-remove-button'),
+        );
+
+        expect(mockForgetDevice).toHaveBeenCalledTimes(1);
+        expect(mockForgetDevice).toHaveBeenCalledWith(deviceName);
+      });
+    }
+
+    it('keeps the wallet header collapsible beside the remove button', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      // The hardware wallet is listed after the two entropy wallets.
+      const [, , hardwareHeader] = screen.getAllByTestId(walletHeaderTestId);
+      fireEvent.click(hardwareHeader);
+
+      expect(
+        screen.queryByTestId(`multichain-account-cell-${hardwareGroupId}`),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId(walletRemoveButtonTestId)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('asks for confirmation before removing the wallet', () => {
+      openRemoveModal();
+
+      expect(
+        screen.getByText(messages.removeWalletConfirmTitle.message),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(messages.removeWalletConfirmDescription.message),
+      ).toBeInTheDocument();
+      expect(mockForgetDevice).not.toHaveBeenCalled();
+    });
+
+    it('forgets the device and tracks it when removal is confirmed', async () => {
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      expect(mockForgetDevice).toHaveBeenCalledTimes(1);
+      expect(mockForgetDevice).toHaveBeenCalledWith('ledger');
+      expect(mockRemoveAccount).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith({
+          name: MetaMetricsEventName.HardwareWalletForgotten,
+          properties: {
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            device_type: 'Ledger',
+          },
+          sensitiveProperties: {},
+        }),
+      );
+    });
+
+    it('does not remove the wallet when the confirmation is cancelled', () => {
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-cancel-button'),
+      );
+
+      expect(mockForgetDevice).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId(`multichain-account-cell-${hardwareGroupId}`),
+      ).toBeInTheDocument();
+    });
+
+    it('reports a failed removal without tracking it', async () => {
+      const removalError = new Error('Forget device failed');
+      mockForgetDevice.mockImplementationOnce(() => async () => {
+        throw removalError;
+      });
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      await waitFor(() =>
+        expect(mockCaptureException).toHaveBeenCalledWith(removalError),
+      );
+      expect(mockTrackEvent).not.toHaveBeenCalled();
     });
   });
 

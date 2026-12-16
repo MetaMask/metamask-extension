@@ -11,7 +11,7 @@ exports[`success template matches the snapshot 1`] = `
       style="overflow-y: auto;"
     >
       <h2
-        class="box box--margin-top-1 box--margin-bottom-1 box--flex-direction-row typography typography--h2 typography--weight-normal typography--style-normal typography--color-text-default"
+        class="mm-box mm-text header-mock-class mm-text--heading-lg mm-box--color-text-default"
       >
         Success mock
       </h2>
@@ -31,7 +31,7 @@ exports[`success template matches the snapshot 1`] = `
             />
           </div>
           <h3
-            class="box box--margin-top-1 box--margin-bottom-1 box--flex-direction-row typography typography--h3 typography--weight-bold typography--style-normal typography--color-text-default"
+            class="mm-box mm-text mm-text--heading-md mm-text--font-weight-bold mm-box--color-text-default"
           >
             Success
           </h3>

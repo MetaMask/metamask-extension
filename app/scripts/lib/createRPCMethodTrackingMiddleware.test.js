@@ -1,6 +1,7 @@
 import { errorCodes } from '@metamask/rpc-errors';
 import { detectSIWE } from '@metamask/controller-utils';
 import { MOCK_ANY_NAMESPACE, Messenger } from '@metamask/messenger';
+import { bytesToHex, stringToBytes } from '@metamask/utils';
 
 import { MESSAGE_TYPE } from '../../../shared/constants/app';
 import {
@@ -24,7 +25,7 @@ import {
   configureAnalytics,
   setParticipateInMetaMetrics,
 } from '../controllers/analytics';
-import { getAnalyticsControllerInitMessenger } from '../messenger-client-init/messengers/analytics-controller-messenger';
+import { getAnalyticsControllerInitMessenger } from '../wallet-init/messengers/analytics-controller-messenger';
 import createRPCMethodTrackingMiddleware from './createRPCMethodTrackingMiddleware';
 import * as snapKeyringMetrics from './snap-keyring/metrics';
 
@@ -36,6 +37,22 @@ jest.mock('./snap-keyring/metrics', () => {
 const MockSnapKeyringMetrics = jest.mocked(snapKeyringMetrics);
 
 const MOCK_ID = '123';
+
+const SIWE_ADDRESS_MOCK = '0x935E73EDb9fF52E23BaC7F7e043A1ecD06d05477';
+
+// Sign-In With Ethereum message for a domain other than the requesting origin.
+const SIWE_MESSAGE_MOCK = [
+  'metamask.github.io wants you to sign in with your Ethereum account:',
+  SIWE_ADDRESS_MOCK,
+  '',
+  'I accept the MetaMask Terms of Service: https://community.metamask.io/tos',
+  '',
+  'URI: https://metamask.github.io',
+  'Version: 1',
+  'Chain ID: 1',
+  'Nonce: 32891757',
+  'Issued At: 2021-09-30T16:25:24.000Z',
+].join('\n');
 
 const appStateController = {
   state: {
@@ -210,19 +227,12 @@ const analyticsController = {
   },
 };
 
-messenger.registerActionHandler('MetaMetricsController:getState', () => ({
-  marketingCampaignCookieId: null,
-}));
 messenger.registerActionHandler(
   'SentryTracingService:trackTracesAfterMetricsOptIn',
   () => undefined,
 );
 messenger.registerActionHandler(
   'SentryTracingService:clearTracesAfterMetricsOptIn',
-  () => undefined,
-);
-messenger.registerActionHandler(
-  'MetaMetricsController:setMarketingCampaignCookieId',
   () => undefined,
 );
 
@@ -234,6 +244,27 @@ messenger.registerActionHandler('MultichainNetworkController:getState', () => ({
 messenger.registerActionHandler('RemoteFeatureFlagController:getState', () => ({
   remoteFeatureFlags: {},
 }));
+
+// This is a straight copy of the actual implementation of this action.
+messenger.registerActionHandler(
+  'LegacyBackgroundApiService:setParticipateInMetaMetrics',
+  async (participateInMetaMetrics) => {
+    const { analyticsId } = messenger.call('AnalyticsController:getState');
+
+    if (participateInMetaMetrics === true) {
+      await messenger.call('AnalyticsController:optIn');
+      messenger.call('SentryTracingService:trackTracesAfterMetricsOptIn');
+      messenger.call('SentryTracingService:clearTracesAfterMetricsOptIn');
+    } else if (participateInMetaMetrics === false) {
+      messenger.call('AnalyticsController:optOut');
+      messenger.call('SentryTracingService:clearTracesAfterMetricsOptIn');
+    } else {
+      messenger.call('AnalyticsController:resetConsentDecision');
+    }
+
+    return analyticsId;
+  },
+);
 
 configureAnalytics({
   messenger: getAnalyticsControllerInitMessenger(messenger),
@@ -454,49 +485,6 @@ describe('createRPCMethodTrackingMiddleware', () => {
           security_alert_reason: BlockaidReason.maliciousDomain,
           security_alert_description: 'some_description',
           address_alert_response: ResultType.Loading,
-        },
-        referrer: { url: 'some.dapp' },
-      });
-    });
-
-    it(`should track an event with correct blockaid parameters when providerRequestsCount is provided`, async () => {
-      const req = {
-        id: MOCK_ID,
-        method: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
-        origin: 'some.dapp',
-        securityAlertResponse: {
-          result_type: BlockaidResultType.Malicious,
-          reason: BlockaidReason.maliciousDomain,
-          providerRequestsCount: {
-            eth_call: 5,
-            eth_getCode: 3,
-          },
-          securityAlertId: 1,
-        },
-      };
-
-      const res = {
-        error: null,
-      };
-      const { next } = getNext();
-      const handler = createHandler();
-      await handler(req, res, next);
-      expect(trackEventSpy).toHaveBeenCalledTimes(1);
-      expect(getTrackedEventCall(0)).toMatchObject({
-        category: MetaMetricsEventCategory.InpageProvider,
-        event: MetaMetricsEventName.SignatureRequested,
-        properties: {
-          signature_type: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
-          security_alert_response: BlockaidResultType.Malicious,
-          security_alert_reason: BlockaidReason.maliciousDomain,
-          address_alert_response: ResultType.Loading,
-          ppom_eth_call_count: 5,
-          ppom_eth_getCode_count: 3,
-          api_source: MetaMetricsRequestedThrough.EthereumProvider,
-          is_iframe: false,
-          is_cross_origin_iframe: false,
-          iframe_origin: null,
-          top_level_origin: null,
         },
         referrer: { url: 'some.dapp' },
       });
@@ -879,6 +867,7 @@ describe('createRPCMethodTrackingMiddleware', () => {
         id: MOCK_ID,
         method: MESSAGE_TYPE.PERSONAL_SIGN,
         origin: 'some.dapp',
+        params: ['0xdeadbeef', SIWE_ADDRESS_MOCK],
       };
       const res = {
         error: null,
@@ -905,6 +894,41 @@ describe('createRPCMethodTrackingMiddleware', () => {
         referrer: { url: 'some.dapp' },
       });
     });
+
+    it.each([
+      ['plain text', SIWE_MESSAGE_MOCK],
+      ['hex', bytesToHex(stringToBytes(SIWE_MESSAGE_MOCK))],
+    ])(
+      'tracks a SIWE message sent as %s from a mismatched origin as SIWE',
+      async (_, data) => {
+        const req = {
+          id: MOCK_ID,
+          method: MESSAGE_TYPE.PERSONAL_SIGN,
+          origin: 'https://malicious.example',
+          params: [data, SIWE_ADDRESS_MOCK],
+        };
+        const res = {
+          error: null,
+        };
+        const { next, executeMiddlewareStack } = getNext();
+        const handler = createHandler();
+
+        detectSIWE.mockImplementation(
+          jest.requireActual('@metamask/controller-utils').detectSIWE,
+        );
+
+        await handler(req, res, next);
+        await executeMiddlewareStack();
+
+        expect(getTrackedEventCall(1)).toMatchObject({
+          event: MetaMetricsEventName.SignatureApproved,
+          properties: {
+            signature_type: MESSAGE_TYPE.PERSONAL_SIGN,
+            ui_customizations: [MetaMetricsEventUiCustomization.Siwe],
+          },
+        });
+      },
+    );
 
     it('should track when message is not SIWE if detected', async () => {
       const req = {
@@ -1269,6 +1293,94 @@ describe('createRPCMethodTrackingMiddleware', () => {
         expect(getTrackedEventCall(0).properties).toMatchObject(properties);
       },
     );
+    describe('wallet_pay', () => {
+      const WALLET_PAY_PARAMS = [
+        { type: 'perpsDeposit', from: '0x1', amount: '10' },
+      ];
+
+      const runWalletPay = async ({ params = WALLET_PAY_PARAMS, error }) => {
+        const req = {
+          id: MOCK_ID,
+          method: MESSAGE_TYPE.WALLET_PAY,
+          origin: 'some.dapp',
+          params,
+        };
+        const res = { error };
+        const { next, executeMiddlewareStack } = getNext();
+        // A sample rate of 0 proves wallet_pay is never sampled out.
+        const handler = createHandler({ rateLimitSamplePercent: 0 });
+
+        await handler(req, res, next);
+        await executeMiddlewareStack();
+      };
+
+      it('tracks the request with the dapp, type and amount', async () => {
+        await runWalletPay({});
+
+        expect(getTrackedEventCall(0)).toMatchObject({
+          event: MetaMetricsEventName.WalletPayRequested,
+          properties: {
+            method: MESSAGE_TYPE.WALLET_PAY,
+            transaction_type: 'perpsDeposit',
+            has_amount: true,
+          },
+          referrer: { url: 'some.dapp' },
+        });
+        expect(getTrackedEventCall(0).properties.status).toBeUndefined();
+      });
+
+      it('reports a request without an amount', async () => {
+        await runWalletPay({
+          params: [{ type: 'perpsWithdraw', from: '0x1' }],
+        });
+
+        expect(getTrackedEventCall(0).properties).toMatchObject({
+          transaction_type: 'perpsWithdraw',
+          has_amount: false,
+        });
+      });
+
+      it.each([
+        ['confirmed', undefined],
+        ['rejected', { code: errorCodes.provider.userRejectedRequest }],
+        ['blocked_by_flags', { code: errorCodes.rpc.methodNotFound }],
+        ['invalid', { code: errorCodes.rpc.invalidParams }],
+        ['unauthorized', { code: errorCodes.provider.unauthorized }],
+        ['ineligible', { code: errorCodes.rpc.methodNotSupported }],
+        ['failed', { code: errorCodes.rpc.internal }],
+        ['failed', { code: -32000 }],
+      ])('tracks a %s status', async (status, error) => {
+        await runWalletPay({ error });
+
+        expect(trackEventSpy).toHaveBeenCalledTimes(2);
+        expect(getTrackedEventCall(1)).toMatchObject({
+          event: MetaMetricsEventName.WalletPayCompleted,
+          properties: {
+            method: MESSAGE_TYPE.WALLET_PAY,
+            transaction_type: 'perpsDeposit',
+            has_amount: true,
+            status,
+          },
+          referrer: { url: 'some.dapp' },
+        });
+      });
+
+      it('omits the type when the params are malformed', async () => {
+        await runWalletPay({
+          params: ['not-an-object'],
+          error: { code: errorCodes.rpc.invalidParams },
+        });
+
+        expect(getTrackedEventCall(1).properties).toMatchObject({
+          has_amount: false,
+          status: 'invalid',
+        });
+        expect(
+          getTrackedEventCall(1).properties.transaction_type,
+        ).toBeUndefined();
+      });
+    });
+
     describe('iframe detection properties', () => {
       it('should include is_iframe=false when frameId is 0 (top-level frame)', async () => {
         const req = {
@@ -1523,7 +1635,7 @@ describe('createRPCMethodTrackingMiddleware', () => {
         });
       });
 
-      it('should track wallet_invokeMethod events with multichain_api category, api_source, and chain_id_caip properties', async () => {
+      it('tracks nested EIP-712 properties on requested and approved wallet_invokeMethod events', async () => {
         const req = {
           id: MOCK_ID,
           method: MESSAGE_TYPE.WALLET_INVOKE_METHOD,
@@ -1531,7 +1643,7 @@ describe('createRPCMethodTrackingMiddleware', () => {
           params: {
             request: {
               method: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
-              params: [],
+              params: [undefined, permitSignatureMsg.msgParams.data],
             },
             scope: 'eip155:10',
           },
@@ -1552,6 +1664,14 @@ describe('createRPCMethodTrackingMiddleware', () => {
             api_source: MetaMetricsRequestedThrough.MultichainApi,
             chain_id_caip: 'eip155:10',
             address_alert_response: ResultType.Loading,
+            eip712_primary_type: 'Permit',
+            ui_customizations: [MetaMetricsEventUiCustomization.Permit],
+          },
+          sensitiveProperties: {
+            eip712_verifyingContract:
+              '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC',
+            eip712_domain_version: '1',
+            eip712_domain_name: 'MyToken',
           },
           referrer: { url: 'multichain.dapp' },
         });
@@ -1563,12 +1683,20 @@ describe('createRPCMethodTrackingMiddleware', () => {
             signature_type: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
             api_source: MetaMetricsRequestedThrough.MultichainApi,
             chain_id_caip: 'eip155:10',
+            eip712_primary_type: 'Permit',
+            ui_customizations: [MetaMetricsEventUiCustomization.Permit],
+          },
+          sensitiveProperties: {
+            eip712_verifyingContract:
+              '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC',
+            eip712_domain_version: '1',
+            eip712_domain_name: 'MyToken',
           },
           referrer: { url: 'multichain.dapp' },
         });
       });
 
-      it('should track wallet_invokeMethod rejections with multichain_api category, api_source, and chain_id_caip properties', async () => {
+      it('tracks nested EIP-712 properties on requested and rejected wallet_invokeMethod events', async () => {
         const req = {
           id: MOCK_ID,
           method: MESSAGE_TYPE.WALLET_INVOKE_METHOD,
@@ -1576,7 +1704,7 @@ describe('createRPCMethodTrackingMiddleware', () => {
           params: {
             request: {
               method: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
-              params: [],
+              params: [undefined, permitSignatureMsg.msgParams.data],
             },
             scope: 'eip155:137',
           },
@@ -1602,6 +1730,14 @@ describe('createRPCMethodTrackingMiddleware', () => {
             api_source: MetaMetricsRequestedThrough.MultichainApi,
             chain_id_caip: 'eip155:137',
             address_alert_response: ResultType.Loading,
+            eip712_primary_type: 'Permit',
+            ui_customizations: [MetaMetricsEventUiCustomization.Permit],
+          },
+          sensitiveProperties: {
+            eip712_verifyingContract:
+              '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC',
+            eip712_domain_version: '1',
+            eip712_domain_name: 'MyToken',
           },
           referrer: { url: 'multichain.dapp' },
         });
@@ -1613,6 +1749,14 @@ describe('createRPCMethodTrackingMiddleware', () => {
             signature_type: MESSAGE_TYPE.ETH_SIGN_TYPED_DATA_V4,
             api_source: MetaMetricsRequestedThrough.MultichainApi,
             chain_id_caip: 'eip155:137',
+            eip712_primary_type: 'Permit',
+            ui_customizations: [MetaMetricsEventUiCustomization.Permit],
+          },
+          sensitiveProperties: {
+            eip712_verifyingContract:
+              '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC',
+            eip712_domain_version: '1',
+            eip712_domain_name: 'MyToken',
           },
           referrer: { url: 'multichain.dapp' },
         });
