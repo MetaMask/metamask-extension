@@ -8,7 +8,7 @@ on:
       - package.json
 
 concurrency:
-  group: cut-release-${{ github.ref }}
+  group: cut-release-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:

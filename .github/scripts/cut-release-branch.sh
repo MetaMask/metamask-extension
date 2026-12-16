@@ -27,8 +27,16 @@ for commit in $commits; do
   if [ "$existing" = "$parent" ]; then
     echo "${release_branch} already points at ${parent}. Nothing to do."
   elif [ -n "$existing" ]; then
-    echo "${release_branch} already exists at ${existing}, not at ${parent}, the commit before the bump to ${new_version}. Delete it, then re-run this workflow." >&2
-    exit 1
+    git fetch --quiet origin "refs/heads/${release_branch}"
+    # Merge Previous Release Branches adds a merge commit right after the cut,
+    # so the branch tip moves off the cut commit.
+    if git merge-base --is-ancestor "$parent" "$existing" &&
+      ! git merge-base --is-ancestor "$commit" "$existing"; then
+      echo "${release_branch} was cut at ${parent} and has moved on since. Nothing to do."
+    else
+      echo "${release_branch} already exists at ${existing}, which was not cut at ${parent}, the commit before the bump to ${new_version}. Delete it, then re-run this workflow." >&2
+      exit 1
+    fi
   else
     echo "Cutting ${release_branch} at ${parent}, the commit before the bump to ${new_version} in ${commit}."
     git push origin "${parent}:refs/heads/${release_branch}"
