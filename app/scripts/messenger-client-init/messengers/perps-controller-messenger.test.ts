@@ -34,6 +34,8 @@ describe('getPerpsControllerMessenger', () => {
           'StorageService:removeItem',
           'AuthenticatedUserStorageService:getNotificationPreferences',
           'AuthenticatedUserStorageService:putNotificationPreferences',
+          'DataLakeApiService:reportOrder',
+          'LighterNotificationApiService:enrollAccount',
         ]),
       }),
     );
