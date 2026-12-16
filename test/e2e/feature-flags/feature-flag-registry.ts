@@ -4141,6 +4141,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  rampsSellV2Extension: {
+    inProd: false,
+    name: 'rampsSellV2Extension',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   rampsServiceDisruption: {
     inProd: true,
     name: 'rampsServiceDisruption',
