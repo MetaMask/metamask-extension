@@ -19,15 +19,10 @@ describe('getNetworkEnablementControllerInitMessenger', () => {
 
     expect(delegateSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        actions: [
-          'AccountTreeController:getAccountsFromSelectedAccountGroup',
-          'ConfigRegistryController:getState',
-        ],
+        actions: ['AccountTreeController:getAccountsFromSelectedAccountGroup'],
         events: [
           'AccountsController:selectedAccountChange',
           'AccountTreeController:selectedAccountGroupChange',
-          'NetworkController:networkAdded',
-          'NetworkEnablementController:stateChange',
         ],
       }),
     );

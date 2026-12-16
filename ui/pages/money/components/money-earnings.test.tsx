@@ -28,6 +28,16 @@ describe('MoneyEarnings', () => {
     );
   });
 
+  it('shows a placeholder when monthly earnings are unknown', () => {
+    renderWithLocalization(
+      <MoneyEarnings isMonthlyLoading={false} isLifetimeLoading={false} />,
+    );
+
+    expect(
+      screen.getByTestId('money-earnings-monthly-value'),
+    ).toHaveTextContent('—');
+  });
+
   it('hides the earnings and their sign colour when privacy mode is on', () => {
     renderWithLocalization(
       <MoneyEarnings

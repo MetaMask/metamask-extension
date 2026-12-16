@@ -11,6 +11,14 @@ import type { UseMoneyAccountBalanceResult } from '../../../../hooks/money/useMo
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
 import type { UseMoneyAccountInfoResult } from '../../../../hooks/money/useMoneyAccountInfo';
+import { useMoneyVaultApy } from '../../../../hooks/money/useMoneyVaultApy';
+import type { UseMoneyVaultApyResult } from '../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyVaultMigration } from '../../../../hooks/money/useMoneyVaultMigration';
+import type { UseMoneyVaultMigrationResult } from '../../../../hooks/money/useMoneyVaultMigration';
+import {
+  MoneyVaultKind,
+  MoneyVaultStatus,
+} from '../../../../helpers/money/money-vault-state';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../../hooks/money/useMoneyAnalytics.mock';
 import {
@@ -47,6 +55,14 @@ jest.mock('../../../../hooks/money/useMoneyAccountDeposit', () => ({
   useMoneyAccountDeposit: jest.fn(),
 }));
 
+jest.mock('../../../../hooks/money/useMoneyVaultApy', () => ({
+  useMoneyVaultApy: jest.fn(),
+}));
+
+jest.mock('../../../../hooks/money/useMoneyVaultMigration', () => ({
+  useMoneyVaultMigration: jest.fn(),
+}));
+
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
 jest.mock('../../../../hooks/money/useMoneyAnalytics', () => ({
   useMoneyAnalytics: jest.fn(),
@@ -56,6 +72,8 @@ const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
 const mockUseMoneyAccountBalance = jest.mocked(useMoneyAccountBalance);
 const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
 const mockUseMoneyAccountDeposit = jest.mocked(useMoneyAccountDeposit);
+const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
+const mockUseMoneyVaultMigration = jest.mocked(useMoneyVaultMigration);
 const mockInitiateDeposit = jest.fn();
 const mockNavigate = jest.fn();
 
@@ -79,13 +97,14 @@ type ArrangeOptions = {
   isDepositDisabled?: boolean;
   apyPercentFormatted?: string;
   isVaultApyLoading?: boolean;
+  isVaultMigrationLoading?: boolean;
 };
 
 /**
- * Stubs the three hooks the component reads.
+ * Stubs the hooks the component reads.
  *
  * Only the fields the component consumes are stated; the rest of the
- * 19-field balance result is irrelevant here and a partial cast keeps the test
+ * balance result is irrelevant here and a partial cast keeps the test
  * about the component rather than about the hook.
  *
  * @param options - What the hooks should report.
@@ -98,6 +117,7 @@ type ArrangeOptions = {
  * @param options.isDepositDisabled - Whether deposits are disabled for this account.
  * @param options.apyPercentFormatted - The formatted vault APY, if any.
  * @param options.isVaultApyLoading - Whether the vault APY fetch is in flight.
+ * @param options.isVaultMigrationLoading - Whether vault positions are still loading.
  */
 const arrange = ({
   hasMoneyAccount = true,
@@ -109,6 +129,7 @@ const arrange = ({
   isDepositDisabled = false,
   apyPercentFormatted,
   isVaultApyLoading = false,
+  isVaultMigrationLoading = false,
 }: ArrangeOptions = {}) => {
   mockInitiateDeposit.mockResolvedValue(undefined);
   mockUseMoneyAccountDeposit.mockReturnValue({
@@ -131,9 +152,26 @@ const arrange = ({
     totalFiatFormatted,
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
-    apyPercentFormatted,
-    isApyLoading: isVaultApyLoading,
   } as UseMoneyAccountBalanceResult);
+
+  mockUseMoneyVaultMigration.mockReturnValue({
+    currentVault: MoneyVaultKind.Base,
+    status: MoneyVaultStatus.Base,
+    isLoading: isVaultMigrationLoading,
+    isPositionsError: false,
+    refetchPositions: jest.fn(),
+  } satisfies UseMoneyVaultMigrationResult);
+
+  mockUseMoneyVaultApy.mockReturnValue({
+    isApyLoading: isVaultApyLoading,
+    apyDecimal: undefined,
+    apyPercent: undefined,
+    apyPercentFormatted,
+    baseApyDecimal: undefined,
+    premiumApyDecimal: undefined,
+    baseApyPercent: undefined,
+    isBaseApyLoading: isVaultApyLoading,
+  } satisfies UseMoneyVaultApyResult);
 };
 
 const render = ({ privacyMode = false, isHomeCardEnabled = true } = {}) =>
@@ -565,6 +603,21 @@ describe('MoneyAccountBalance', () => {
     expect(
       queryByTestId(MONEY_ACCOUNT_BALANCE_APY_SKELETON_TEST_ID),
     ).toBeNull();
+  });
+
+  it('hides the APY behind a skeleton while vault positions are loading', () => {
+    arrange({
+      totalFiatFormatted: '$2,384.34',
+      apyPercentFormatted: '9%',
+      isVaultMigrationLoading: true,
+    });
+
+    const { getByTestId, queryByTestId } = render();
+
+    expect(
+      getByTestId(MONEY_ACCOUNT_BALANCE_APY_SKELETON_TEST_ID),
+    ).toBeInTheDocument();
+    expect(queryByTestId(MONEY_ACCOUNT_BALANCE_APY_TEST_ID)).toBeNull();
   });
 
   it('omits the APY when none is available', () => {
