@@ -1,0 +1,364 @@
+diff --git a/build/npm/cjs/dev/utils/lazyLoadIntegration.js b/build/npm/cjs/dev/utils/lazyLoadIntegration.js
+index 4337fca4580fd3aad79397338e62f39cafdcb9f0..fe13f76f4b3831878cdcf4a126f2847ddd5c52df 100644
+--- a/build/npm/cjs/dev/utils/lazyLoadIntegration.js
++++ b/build/npm/cjs/dev/utils/lazyLoadIntegration.js
+@@ -1,72 +1,7 @@
+-const require_helpers = require("../helpers.js");
+-let _sentry_core = require("@sentry/core");
+-// src/utils/lazyLoadIntegration.ts
+-const LAZY_LOADABLE_NAMES = [
+-	"replayIntegration",
+-	"replayCanvasIntegration",
+-	"feedbackIntegration",
+-	"feedbackModalIntegration",
+-	"feedbackScreenshotIntegration",
+-	"captureConsoleIntegration",
+-	"contextLinesIntegration",
+-	"linkedErrorsIntegration",
+-	"dedupeIntegration",
+-	"extraErrorDataIntegration",
+-	"graphqlClientIntegration",
+-	"httpClientIntegration",
+-	"reportingObserverIntegration",
+-	"rewriteFramesIntegration",
+-	"browserProfilingIntegration",
+-	"userTimingIntegration",
+-	"interactionsIntegration",
+-	"moduleMetadataIntegration"
+-];
+-const HYPHENATED_BUNDLES = {
+-	replayCanvasIntegration: "replay-canvas",
+-	feedbackModalIntegration: "feedback-modal",
+-	feedbackScreenshotIntegration: "feedback-screenshot"
+-};
+-function getBundleName(name) {
+-	return HYPHENATED_BUNDLES[name] || name.replace("Integration", "").toLowerCase();
+-}
+-const WindowWithMaybeIntegration = require_helpers.WINDOW;
+-/**
+-* Lazy load an integration from the CDN.
+-* Rejects if the integration cannot be loaded.
+-*/
+-async function lazyLoadIntegration(name, scriptNonce) {
+-	const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : void 0;
+-	const sentryOnWindow = WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {};
+-	if (!bundle) throw new Error(`Cannot lazy load integration: ${name}`);
+-	const existing = sentryOnWindow[name];
+-	if (typeof existing === "function" && !("_isShim" in existing)) return existing;
+-	const url = getScriptURL(bundle);
+-	const script = require_helpers.WINDOW.document.createElement("script");
+-	script.src = url;
+-	script.crossOrigin = "anonymous";
+-	script.referrerPolicy = "strict-origin";
+-	if (scriptNonce) script.setAttribute("nonce", scriptNonce);
+-	const waitForLoad = new Promise((resolve, reject) => {
+-		script.addEventListener("load", () => resolve());
+-		script.addEventListener("error", reject);
+-	});
+-	const currentScript = require_helpers.WINDOW.document.currentScript;
+-	const parent = require_helpers.WINDOW.document.body || require_helpers.WINDOW.document.head || currentScript?.parentElement;
+-	if (parent) parent.appendChild(script);
+-	else throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);
+-	try {
+-		await waitForLoad;
+-	} catch {
+-		throw new Error(`Error when loading integration: ${name}`);
+-	}
+-	const integrationFn = sentryOnWindow[name];
+-	if (typeof integrationFn !== "function") throw new Error(`Could not load integration: ${name}`);
+-	return integrationFn;
+-}
+-function getScriptURL(bundle) {
+-	const baseURL = (0, _sentry_core.getClient)()?.getOptions()?.cdnBaseUrl || "https://browser.sentry-cdn.com";
+-	return new URL(`/${_sentry_core.SDK_VERSION}/${bundle}.min.js`, baseURL).toString();
++'use strict';
++
++async function lazyLoadIntegration() {
++  throw new Error(`Use of @sentry/browser's lazyLoadIntegration function is not supported by MetaMask Extension`);
+ }
+-exports.lazyLoadIntegration = lazyLoadIntegration;
+ 
+-//# sourceMappingURL=lazyLoadIntegration.js.map
+\ No newline at end of file
++exports.lazyLoadIntegration = lazyLoadIntegration;
+\ No newline at end of file
+diff --git a/build/npm/cjs/dev/utils/lazyLoadIntegration.js.map b/build/npm/cjs/dev/utils/lazyLoadIntegration.js.map
+deleted file mode 100644
+index 86f2c5dd7b0a8b15c419c98f6b62c46cba03bf83..0000000000000000000000000000000000000000
+--- a/build/npm/cjs/dev/utils/lazyLoadIntegration.js.map
++++ /dev/null
+@@ -1 +0,0 @@
+-{"version":3,"file":"lazyLoadIntegration.js","names":["WINDOW","getClient","SDK_VERSION"],"sources":["../../../../../src/utils/lazyLoadIntegration.ts"],"sourcesContent":["import type { IntegrationFn } from '@sentry/core';\nimport { getClient, SDK_VERSION } from '@sentry/core';\nimport type { BrowserClient } from '../client';\nimport { WINDOW } from '../helpers';\n\n// Single source of truth: as const array provides both the runtime list and the type.\n// Bundle file names are derived: strip 'Integration' suffix, lowercase.\n// Exceptions (hyphenated bundle names) are listed in HYPHENATED_BUNDLES.\nconst LAZY_LOADABLE_NAMES = [\n  'replayIntegration',\n  'replayCanvasIntegration',\n  'feedbackIntegration',\n  'feedbackModalIntegration',\n  'feedbackScreenshotIntegration',\n  'captureConsoleIntegration',\n  'contextLinesIntegration',\n  'linkedErrorsIntegration',\n  'dedupeIntegration',\n  'extraErrorDataIntegration',\n  'graphqlClientIntegration',\n  'httpClientIntegration',\n  'reportingObserverIntegration',\n  'rewriteFramesIntegration',\n  'browserProfilingIntegration',\n  'userTimingIntegration',\n  'interactionsIntegration',\n  'moduleMetadataIntegration',\n] as const;\n\ntype ElementOf<T extends readonly unknown[]> = T[number];\ntype LazyLoadableIntegrationName = ElementOf<typeof LAZY_LOADABLE_NAMES>;\n\nconst HYPHENATED_BUNDLES: Partial<Record<LazyLoadableIntegrationName, string>> = {\n  replayCanvasIntegration: 'replay-canvas',\n  feedbackModalIntegration: 'feedback-modal',\n  feedbackScreenshotIntegration: 'feedback-screenshot',\n};\n\nfunction getBundleName(name: string): string {\n  return HYPHENATED_BUNDLES[name as LazyLoadableIntegrationName] || name.replace('Integration', '').toLowerCase();\n}\n\nconst WindowWithMaybeIntegration = WINDOW as {\n  Sentry?: Partial<Record<LazyLoadableIntegrationName, IntegrationFn>>;\n};\n\n/**\n * Lazy load an integration from the CDN.\n * Rejects if the integration cannot be loaded.\n */\nexport async function lazyLoadIntegration(\n  name: LazyLoadableIntegrationName,\n  scriptNonce?: string,\n): Promise<IntegrationFn> {\n  const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : undefined;\n\n  // `window.Sentry` is only set when using a CDN bundle, but this method can also be used via the NPM package\n  const sentryOnWindow = (WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {});\n\n  if (!bundle) {\n    throw new Error(`Cannot lazy load integration: ${name}`);\n  }\n\n  // Bail if the integration already exists\n  const existing = sentryOnWindow[name];\n  // The `feedbackIntegration` is loaded by default in the CDN bundles,\n  // so we need to differentiate between the real integration and the shim.\n  // if only the shim exists, we still want to lazy load the real integration.\n  if (typeof existing === 'function' && !('_isShim' in existing)) {\n    return existing;\n  }\n\n  const url = getScriptURL(bundle);\n  const script = WINDOW.document.createElement('script');\n  script.src = url;\n  script.crossOrigin = 'anonymous';\n  script.referrerPolicy = 'strict-origin';\n\n  if (scriptNonce) {\n    script.setAttribute('nonce', scriptNonce);\n  }\n\n  const waitForLoad = new Promise<void>((resolve, reject) => {\n    script.addEventListener('load', () => resolve());\n    script.addEventListener('error', reject);\n  });\n\n  const currentScript = WINDOW.document.currentScript;\n  const parent = WINDOW.document.body || WINDOW.document.head || currentScript?.parentElement;\n\n  if (parent) {\n    parent.appendChild(script);\n  } else {\n    throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);\n  }\n\n  try {\n    await waitForLoad;\n  } catch {\n    throw new Error(`Error when loading integration: ${name}`);\n  }\n\n  const integrationFn = sentryOnWindow[name];\n\n  if (typeof integrationFn !== 'function') {\n    throw new Error(`Could not load integration: ${name}`);\n  }\n\n  return integrationFn;\n}\n\nfunction getScriptURL(bundle: string): string {\n  const client = getClient<BrowserClient>();\n  const baseURL = client?.getOptions()?.cdnBaseUrl || 'https://browser.sentry-cdn.com';\n\n  return new URL(`/${SDK_VERSION}/${bundle}.min.js`, baseURL).toString();\n}\n"],"mappings":";;;AAQA,MAAM,sBAAsB;CAC1B;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;AACF;AAKA,MAAM,qBAA2E;CAC/E,yBAAyB;CACzB,0BAA0B;CAC1B,+BAA+B;AACjC;AAEA,SAAS,cAAc,MAAsB;CAC3C,OAAO,mBAAmB,SAAwC,KAAK,QAAQ,eAAe,EAAE,CAAC,CAAC,YAAY;AAChH;AAEA,MAAM,6BAA6BA,gBAAAA;;;;;AAQnC,eAAsB,oBACpB,MACA,aACwB;CACxB,MAAM,SAAS,oBAAoB,SAAS,IAAI,IAAI,cAAc,IAAI,IAAI,KAAA;CAG1E,MAAM,iBAAkB,2BAA2B,SAAS,2BAA2B,UAAU,CAAC;CAElG,IAAI,CAAC,QACH,MAAM,IAAI,MAAM,iCAAiC,MAAM;CAIzD,MAAM,WAAW,eAAe;CAIhC,IAAI,OAAO,aAAa,cAAc,EAAE,aAAa,WACnD,OAAO;CAGT,MAAM,MAAM,aAAa,MAAM;CAC/B,MAAM,SAASA,gBAAAA,OAAO,SAAS,cAAc,QAAQ;CACrD,OAAO,MAAM;CACb,OAAO,cAAc;CACrB,OAAO,iBAAiB;CAExB,IAAI,aACF,OAAO,aAAa,SAAS,WAAW;CAG1C,MAAM,cAAc,IAAI,SAAe,SAAS,WAAW;EACzD,OAAO,iBAAiB,cAAc,QAAQ,CAAC;EAC/C,OAAO,iBAAiB,SAAS,MAAM;CACzC,CAAC;CAED,MAAM,gBAAgBA,gBAAAA,OAAO,SAAS;CACtC,MAAM,SAASA,gBAAAA,OAAO,SAAS,QAAQA,gBAAAA,OAAO,SAAS,QAAQ,eAAe;CAE9E,IAAI,QACF,OAAO,YAAY,MAAM;MAEzB,MAAM,IAAI,MAAM,uDAAuD,KAAK,QAAQ;CAGtF,IAAI;EACF,MAAM;CACR,QAAQ;EACN,MAAM,IAAI,MAAM,mCAAmC,MAAM;CAC3D;CAEA,MAAM,gBAAgB,eAAe;CAErC,IAAI,OAAO,kBAAkB,YAC3B,MAAM,IAAI,MAAM,+BAA+B,MAAM;CAGvD,OAAO;AACT;AAEA,SAAS,aAAa,QAAwB;CAE5C,MAAM,WAAA,GADSC,aAAAA,UAAAA,CACM,CAAC,EAAE,WAAW,CAAC,EAAE,cAAc;CAEpD,OAAO,IAAI,IAAI,IAAIC,aAAAA,YAAY,GAAG,OAAO,UAAU,OAAO,CAAC,CAAC,SAAS;AACvE"}
+\ No newline at end of file
+diff --git a/build/npm/cjs/prod/utils/lazyLoadIntegration.js b/build/npm/cjs/prod/utils/lazyLoadIntegration.js
+index 4337fca4580fd3aad79397338e62f39cafdcb9f0..fe13f76f4b3831878cdcf4a126f2847ddd5c52df 100644
+--- a/build/npm/cjs/prod/utils/lazyLoadIntegration.js
++++ b/build/npm/cjs/prod/utils/lazyLoadIntegration.js
+@@ -1,72 +1,7 @@
+-const require_helpers = require("../helpers.js");
+-let _sentry_core = require("@sentry/core");
+-// src/utils/lazyLoadIntegration.ts
+-const LAZY_LOADABLE_NAMES = [
+-	"replayIntegration",
+-	"replayCanvasIntegration",
+-	"feedbackIntegration",
+-	"feedbackModalIntegration",
+-	"feedbackScreenshotIntegration",
+-	"captureConsoleIntegration",
+-	"contextLinesIntegration",
+-	"linkedErrorsIntegration",
+-	"dedupeIntegration",
+-	"extraErrorDataIntegration",
+-	"graphqlClientIntegration",
+-	"httpClientIntegration",
+-	"reportingObserverIntegration",
+-	"rewriteFramesIntegration",
+-	"browserProfilingIntegration",
+-	"userTimingIntegration",
+-	"interactionsIntegration",
+-	"moduleMetadataIntegration"
+-];
+-const HYPHENATED_BUNDLES = {
+-	replayCanvasIntegration: "replay-canvas",
+-	feedbackModalIntegration: "feedback-modal",
+-	feedbackScreenshotIntegration: "feedback-screenshot"
+-};
+-function getBundleName(name) {
+-	return HYPHENATED_BUNDLES[name] || name.replace("Integration", "").toLowerCase();
+-}
+-const WindowWithMaybeIntegration = require_helpers.WINDOW;
+-/**
+-* Lazy load an integration from the CDN.
+-* Rejects if the integration cannot be loaded.
+-*/
+-async function lazyLoadIntegration(name, scriptNonce) {
+-	const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : void 0;
+-	const sentryOnWindow = WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {};
+-	if (!bundle) throw new Error(`Cannot lazy load integration: ${name}`);
+-	const existing = sentryOnWindow[name];
+-	if (typeof existing === "function" && !("_isShim" in existing)) return existing;
+-	const url = getScriptURL(bundle);
+-	const script = require_helpers.WINDOW.document.createElement("script");
+-	script.src = url;
+-	script.crossOrigin = "anonymous";
+-	script.referrerPolicy = "strict-origin";
+-	if (scriptNonce) script.setAttribute("nonce", scriptNonce);
+-	const waitForLoad = new Promise((resolve, reject) => {
+-		script.addEventListener("load", () => resolve());
+-		script.addEventListener("error", reject);
+-	});
+-	const currentScript = require_helpers.WINDOW.document.currentScript;
+-	const parent = require_helpers.WINDOW.document.body || require_helpers.WINDOW.document.head || currentScript?.parentElement;
+-	if (parent) parent.appendChild(script);
+-	else throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);
+-	try {
+-		await waitForLoad;
+-	} catch {
+-		throw new Error(`Error when loading integration: ${name}`);
+-	}
+-	const integrationFn = sentryOnWindow[name];
+-	if (typeof integrationFn !== "function") throw new Error(`Could not load integration: ${name}`);
+-	return integrationFn;
+-}
+-function getScriptURL(bundle) {
+-	const baseURL = (0, _sentry_core.getClient)()?.getOptions()?.cdnBaseUrl || "https://browser.sentry-cdn.com";
+-	return new URL(`/${_sentry_core.SDK_VERSION}/${bundle}.min.js`, baseURL).toString();
++'use strict';
++
++async function lazyLoadIntegration() {
++  throw new Error(`Use of @sentry/browser's lazyLoadIntegration function is not supported by MetaMask Extension`);
+ }
+-exports.lazyLoadIntegration = lazyLoadIntegration;
+ 
+-//# sourceMappingURL=lazyLoadIntegration.js.map
+\ No newline at end of file
++exports.lazyLoadIntegration = lazyLoadIntegration;
+\ No newline at end of file
+diff --git a/build/npm/cjs/prod/utils/lazyLoadIntegration.js.map b/build/npm/cjs/prod/utils/lazyLoadIntegration.js.map
+deleted file mode 100644
+index 86f2c5dd7b0a8b15c419c98f6b62c46cba03bf83..0000000000000000000000000000000000000000
+--- a/build/npm/cjs/prod/utils/lazyLoadIntegration.js.map
++++ /dev/null
+@@ -1 +0,0 @@
+-{"version":3,"file":"lazyLoadIntegration.js","names":["WINDOW","getClient","SDK_VERSION"],"sources":["../../../../../src/utils/lazyLoadIntegration.ts"],"sourcesContent":["import type { IntegrationFn } from '@sentry/core';\nimport { getClient, SDK_VERSION } from '@sentry/core';\nimport type { BrowserClient } from '../client';\nimport { WINDOW } from '../helpers';\n\n// Single source of truth: as const array provides both the runtime list and the type.\n// Bundle file names are derived: strip 'Integration' suffix, lowercase.\n// Exceptions (hyphenated bundle names) are listed in HYPHENATED_BUNDLES.\nconst LAZY_LOADABLE_NAMES = [\n  'replayIntegration',\n  'replayCanvasIntegration',\n  'feedbackIntegration',\n  'feedbackModalIntegration',\n  'feedbackScreenshotIntegration',\n  'captureConsoleIntegration',\n  'contextLinesIntegration',\n  'linkedErrorsIntegration',\n  'dedupeIntegration',\n  'extraErrorDataIntegration',\n  'graphqlClientIntegration',\n  'httpClientIntegration',\n  'reportingObserverIntegration',\n  'rewriteFramesIntegration',\n  'browserProfilingIntegration',\n  'userTimingIntegration',\n  'interactionsIntegration',\n  'moduleMetadataIntegration',\n] as const;\n\ntype ElementOf<T extends readonly unknown[]> = T[number];\ntype LazyLoadableIntegrationName = ElementOf<typeof LAZY_LOADABLE_NAMES>;\n\nconst HYPHENATED_BUNDLES: Partial<Record<LazyLoadableIntegrationName, string>> = {\n  replayCanvasIntegration: 'replay-canvas',\n  feedbackModalIntegration: 'feedback-modal',\n  feedbackScreenshotIntegration: 'feedback-screenshot',\n};\n\nfunction getBundleName(name: string): string {\n  return HYPHENATED_BUNDLES[name as LazyLoadableIntegrationName] || name.replace('Integration', '').toLowerCase();\n}\n\nconst WindowWithMaybeIntegration = WINDOW as {\n  Sentry?: Partial<Record<LazyLoadableIntegrationName, IntegrationFn>>;\n};\n\n/**\n * Lazy load an integration from the CDN.\n * Rejects if the integration cannot be loaded.\n */\nexport async function lazyLoadIntegration(\n  name: LazyLoadableIntegrationName,\n  scriptNonce?: string,\n): Promise<IntegrationFn> {\n  const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : undefined;\n\n  // `window.Sentry` is only set when using a CDN bundle, but this method can also be used via the NPM package\n  const sentryOnWindow = (WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {});\n\n  if (!bundle) {\n    throw new Error(`Cannot lazy load integration: ${name}`);\n  }\n\n  // Bail if the integration already exists\n  const existing = sentryOnWindow[name];\n  // The `feedbackIntegration` is loaded by default in the CDN bundles,\n  // so we need to differentiate between the real integration and the shim.\n  // if only the shim exists, we still want to lazy load the real integration.\n  if (typeof existing === 'function' && !('_isShim' in existing)) {\n    return existing;\n  }\n\n  const url = getScriptURL(bundle);\n  const script = WINDOW.document.createElement('script');\n  script.src = url;\n  script.crossOrigin = 'anonymous';\n  script.referrerPolicy = 'strict-origin';\n\n  if (scriptNonce) {\n    script.setAttribute('nonce', scriptNonce);\n  }\n\n  const waitForLoad = new Promise<void>((resolve, reject) => {\n    script.addEventListener('load', () => resolve());\n    script.addEventListener('error', reject);\n  });\n\n  const currentScript = WINDOW.document.currentScript;\n  const parent = WINDOW.document.body || WINDOW.document.head || currentScript?.parentElement;\n\n  if (parent) {\n    parent.appendChild(script);\n  } else {\n    throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);\n  }\n\n  try {\n    await waitForLoad;\n  } catch {\n    throw new Error(`Error when loading integration: ${name}`);\n  }\n\n  const integrationFn = sentryOnWindow[name];\n\n  if (typeof integrationFn !== 'function') {\n    throw new Error(`Could not load integration: ${name}`);\n  }\n\n  return integrationFn;\n}\n\nfunction getScriptURL(bundle: string): string {\n  const client = getClient<BrowserClient>();\n  const baseURL = client?.getOptions()?.cdnBaseUrl || 'https://browser.sentry-cdn.com';\n\n  return new URL(`/${SDK_VERSION}/${bundle}.min.js`, baseURL).toString();\n}\n"],"mappings":";;;AAQA,MAAM,sBAAsB;CAC1B;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;AACF;AAKA,MAAM,qBAA2E;CAC/E,yBAAyB;CACzB,0BAA0B;CAC1B,+BAA+B;AACjC;AAEA,SAAS,cAAc,MAAsB;CAC3C,OAAO,mBAAmB,SAAwC,KAAK,QAAQ,eAAe,EAAE,CAAC,CAAC,YAAY;AAChH;AAEA,MAAM,6BAA6BA,gBAAAA;;;;;AAQnC,eAAsB,oBACpB,MACA,aACwB;CACxB,MAAM,SAAS,oBAAoB,SAAS,IAAI,IAAI,cAAc,IAAI,IAAI,KAAA;CAG1E,MAAM,iBAAkB,2BAA2B,SAAS,2BAA2B,UAAU,CAAC;CAElG,IAAI,CAAC,QACH,MAAM,IAAI,MAAM,iCAAiC,MAAM;CAIzD,MAAM,WAAW,eAAe;CAIhC,IAAI,OAAO,aAAa,cAAc,EAAE,aAAa,WACnD,OAAO;CAGT,MAAM,MAAM,aAAa,MAAM;CAC/B,MAAM,SAASA,gBAAAA,OAAO,SAAS,cAAc,QAAQ;CACrD,OAAO,MAAM;CACb,OAAO,cAAc;CACrB,OAAO,iBAAiB;CAExB,IAAI,aACF,OAAO,aAAa,SAAS,WAAW;CAG1C,MAAM,cAAc,IAAI,SAAe,SAAS,WAAW;EACzD,OAAO,iBAAiB,cAAc,QAAQ,CAAC;EAC/C,OAAO,iBAAiB,SAAS,MAAM;CACzC,CAAC;CAED,MAAM,gBAAgBA,gBAAAA,OAAO,SAAS;CACtC,MAAM,SAASA,gBAAAA,OAAO,SAAS,QAAQA,gBAAAA,OAAO,SAAS,QAAQ,eAAe;CAE9E,IAAI,QACF,OAAO,YAAY,MAAM;MAEzB,MAAM,IAAI,MAAM,uDAAuD,KAAK,QAAQ;CAGtF,IAAI;EACF,MAAM;CACR,QAAQ;EACN,MAAM,IAAI,MAAM,mCAAmC,MAAM;CAC3D;CAEA,MAAM,gBAAgB,eAAe;CAErC,IAAI,OAAO,kBAAkB,YAC3B,MAAM,IAAI,MAAM,+BAA+B,MAAM;CAGvD,OAAO;AACT;AAEA,SAAS,aAAa,QAAwB;CAE5C,MAAM,WAAA,GADSC,aAAAA,UAAAA,CACM,CAAC,EAAE,WAAW,CAAC,EAAE,cAAc;CAEpD,OAAO,IAAI,IAAI,IAAIC,aAAAA,YAAY,GAAG,OAAO,UAAU,OAAO,CAAC,CAAC,SAAS;AACvE"}
+\ No newline at end of file
+diff --git a/build/npm/esm/dev/utils/lazyLoadIntegration.js b/build/npm/esm/dev/utils/lazyLoadIntegration.js
+index 50fa19b0c3a5256ac1bf22c0ee78b656ec265597..f0713785b791ac98540776fdc868d59bff16c8ee 100644
+--- a/build/npm/esm/dev/utils/lazyLoadIntegration.js
++++ b/build/npm/esm/dev/utils/lazyLoadIntegration.js
+@@ -1,72 +1,5 @@
+-import { WINDOW } from "../helpers.js";
+-import { SDK_VERSION, getClient } from "@sentry/core";
+-// src/utils/lazyLoadIntegration.ts
+-const LAZY_LOADABLE_NAMES = [
+-	"replayIntegration",
+-	"replayCanvasIntegration",
+-	"feedbackIntegration",
+-	"feedbackModalIntegration",
+-	"feedbackScreenshotIntegration",
+-	"captureConsoleIntegration",
+-	"contextLinesIntegration",
+-	"linkedErrorsIntegration",
+-	"dedupeIntegration",
+-	"extraErrorDataIntegration",
+-	"graphqlClientIntegration",
+-	"httpClientIntegration",
+-	"reportingObserverIntegration",
+-	"rewriteFramesIntegration",
+-	"browserProfilingIntegration",
+-	"userTimingIntegration",
+-	"interactionsIntegration",
+-	"moduleMetadataIntegration"
+-];
+-const HYPHENATED_BUNDLES = {
+-	replayCanvasIntegration: "replay-canvas",
+-	feedbackModalIntegration: "feedback-modal",
+-	feedbackScreenshotIntegration: "feedback-screenshot"
+-};
+-function getBundleName(name) {
+-	return HYPHENATED_BUNDLES[name] || name.replace("Integration", "").toLowerCase();
++async function lazyLoadIntegration() {
++  throw new Error(`Use of @sentry/browser's lazyLoadIntegration function is not supported by MetaMask Extension`);
+ }
+-const WindowWithMaybeIntegration = WINDOW;
+-/**
+-* Lazy load an integration from the CDN.
+-* Rejects if the integration cannot be loaded.
+-*/
+-async function lazyLoadIntegration(name, scriptNonce) {
+-	const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : void 0;
+-	const sentryOnWindow = WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {};
+-	if (!bundle) throw new Error(`Cannot lazy load integration: ${name}`);
+-	const existing = sentryOnWindow[name];
+-	if (typeof existing === "function" && !("_isShim" in existing)) return existing;
+-	const url = getScriptURL(bundle);
+-	const script = WINDOW.document.createElement("script");
+-	script.src = url;
+-	script.crossOrigin = "anonymous";
+-	script.referrerPolicy = "strict-origin";
+-	if (scriptNonce) script.setAttribute("nonce", scriptNonce);
+-	const waitForLoad = new Promise((resolve, reject) => {
+-		script.addEventListener("load", () => resolve());
+-		script.addEventListener("error", reject);
+-	});
+-	const currentScript = WINDOW.document.currentScript;
+-	const parent = WINDOW.document.body || WINDOW.document.head || currentScript?.parentElement;
+-	if (parent) parent.appendChild(script);
+-	else throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);
+-	try {
+-		await waitForLoad;
+-	} catch {
+-		throw new Error(`Error when loading integration: ${name}`);
+-	}
+-	const integrationFn = sentryOnWindow[name];
+-	if (typeof integrationFn !== "function") throw new Error(`Could not load integration: ${name}`);
+-	return integrationFn;
+-}
+-function getScriptURL(bundle) {
+-	const baseURL = getClient()?.getOptions()?.cdnBaseUrl || "https://browser.sentry-cdn.com";
+-	return new URL(`/${SDK_VERSION}/${bundle}.min.js`, baseURL).toString();
+-}
+-export { lazyLoadIntegration };
+ 
+-//# sourceMappingURL=lazyLoadIntegration.js.map
+\ No newline at end of file
++export { lazyLoadIntegration };
+\ No newline at end of file
+diff --git a/build/npm/esm/dev/utils/lazyLoadIntegration.js.map b/build/npm/esm/dev/utils/lazyLoadIntegration.js.map
+deleted file mode 100644
+index ccb8960b5c52c33a23e20b03e3001620313dfd2b..0000000000000000000000000000000000000000
+--- a/build/npm/esm/dev/utils/lazyLoadIntegration.js.map
++++ /dev/null
+@@ -1 +0,0 @@
+-{"version":3,"file":"lazyLoadIntegration.js","names":[],"sources":["../../../../../src/utils/lazyLoadIntegration.ts"],"sourcesContent":["import type { IntegrationFn } from '@sentry/core';\nimport { getClient, SDK_VERSION } from '@sentry/core';\nimport type { BrowserClient } from '../client';\nimport { WINDOW } from '../helpers';\n\n// Single source of truth: as const array provides both the runtime list and the type.\n// Bundle file names are derived: strip 'Integration' suffix, lowercase.\n// Exceptions (hyphenated bundle names) are listed in HYPHENATED_BUNDLES.\nconst LAZY_LOADABLE_NAMES = [\n  'replayIntegration',\n  'replayCanvasIntegration',\n  'feedbackIntegration',\n  'feedbackModalIntegration',\n  'feedbackScreenshotIntegration',\n  'captureConsoleIntegration',\n  'contextLinesIntegration',\n  'linkedErrorsIntegration',\n  'dedupeIntegration',\n  'extraErrorDataIntegration',\n  'graphqlClientIntegration',\n  'httpClientIntegration',\n  'reportingObserverIntegration',\n  'rewriteFramesIntegration',\n  'browserProfilingIntegration',\n  'userTimingIntegration',\n  'interactionsIntegration',\n  'moduleMetadataIntegration',\n] as const;\n\ntype ElementOf<T extends readonly unknown[]> = T[number];\ntype LazyLoadableIntegrationName = ElementOf<typeof LAZY_LOADABLE_NAMES>;\n\nconst HYPHENATED_BUNDLES: Partial<Record<LazyLoadableIntegrationName, string>> = {\n  replayCanvasIntegration: 'replay-canvas',\n  feedbackModalIntegration: 'feedback-modal',\n  feedbackScreenshotIntegration: 'feedback-screenshot',\n};\n\nfunction getBundleName(name: string): string {\n  return HYPHENATED_BUNDLES[name as LazyLoadableIntegrationName] || name.replace('Integration', '').toLowerCase();\n}\n\nconst WindowWithMaybeIntegration = WINDOW as {\n  Sentry?: Partial<Record<LazyLoadableIntegrationName, IntegrationFn>>;\n};\n\n/**\n * Lazy load an integration from the CDN.\n * Rejects if the integration cannot be loaded.\n */\nexport async function lazyLoadIntegration(\n  name: LazyLoadableIntegrationName,\n  scriptNonce?: string,\n): Promise<IntegrationFn> {\n  const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : undefined;\n\n  // `window.Sentry` is only set when using a CDN bundle, but this method can also be used via the NPM package\n  const sentryOnWindow = (WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {});\n\n  if (!bundle) {\n    throw new Error(`Cannot lazy load integration: ${name}`);\n  }\n\n  // Bail if the integration already exists\n  const existing = sentryOnWindow[name];\n  // The `feedbackIntegration` is loaded by default in the CDN bundles,\n  // so we need to differentiate between the real integration and the shim.\n  // if only the shim exists, we still want to lazy load the real integration.\n  if (typeof existing === 'function' && !('_isShim' in existing)) {\n    return existing;\n  }\n\n  const url = getScriptURL(bundle);\n  const script = WINDOW.document.createElement('script');\n  script.src = url;\n  script.crossOrigin = 'anonymous';\n  script.referrerPolicy = 'strict-origin';\n\n  if (scriptNonce) {\n    script.setAttribute('nonce', scriptNonce);\n  }\n\n  const waitForLoad = new Promise<void>((resolve, reject) => {\n    script.addEventListener('load', () => resolve());\n    script.addEventListener('error', reject);\n  });\n\n  const currentScript = WINDOW.document.currentScript;\n  const parent = WINDOW.document.body || WINDOW.document.head || currentScript?.parentElement;\n\n  if (parent) {\n    parent.appendChild(script);\n  } else {\n    throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);\n  }\n\n  try {\n    await waitForLoad;\n  } catch {\n    throw new Error(`Error when loading integration: ${name}`);\n  }\n\n  const integrationFn = sentryOnWindow[name];\n\n  if (typeof integrationFn !== 'function') {\n    throw new Error(`Could not load integration: ${name}`);\n  }\n\n  return integrationFn;\n}\n\nfunction getScriptURL(bundle: string): string {\n  const client = getClient<BrowserClient>();\n  const baseURL = client?.getOptions()?.cdnBaseUrl || 'https://browser.sentry-cdn.com';\n\n  return new URL(`/${SDK_VERSION}/${bundle}.min.js`, baseURL).toString();\n}\n"],"mappings":";;;AAQA,MAAM,sBAAsB;CAC1B;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;AACF;AAKA,MAAM,qBAA2E;CAC/E,yBAAyB;CACzB,0BAA0B;CAC1B,+BAA+B;AACjC;AAEA,SAAS,cAAc,MAAsB;CAC3C,OAAO,mBAAmB,SAAwC,KAAK,QAAQ,eAAe,EAAE,CAAC,CAAC,YAAY;AAChH;AAEA,MAAM,6BAA6B;;;;;AAQnC,eAAsB,oBACpB,MACA,aACwB;CACxB,MAAM,SAAS,oBAAoB,SAAS,IAAI,IAAI,cAAc,IAAI,IAAI,KAAA;CAG1E,MAAM,iBAAkB,2BAA2B,SAAS,2BAA2B,UAAU,CAAC;CAElG,IAAI,CAAC,QACH,MAAM,IAAI,MAAM,iCAAiC,MAAM;CAIzD,MAAM,WAAW,eAAe;CAIhC,IAAI,OAAO,aAAa,cAAc,EAAE,aAAa,WACnD,OAAO;CAGT,MAAM,MAAM,aAAa,MAAM;CAC/B,MAAM,SAAS,OAAO,SAAS,cAAc,QAAQ;CACrD,OAAO,MAAM;CACb,OAAO,cAAc;CACrB,OAAO,iBAAiB;CAExB,IAAI,aACF,OAAO,aAAa,SAAS,WAAW;CAG1C,MAAM,cAAc,IAAI,SAAe,SAAS,WAAW;EACzD,OAAO,iBAAiB,cAAc,QAAQ,CAAC;EAC/C,OAAO,iBAAiB,SAAS,MAAM;CACzC,CAAC;CAED,MAAM,gBAAgB,OAAO,SAAS;CACtC,MAAM,SAAS,OAAO,SAAS,QAAQ,OAAO,SAAS,QAAQ,eAAe;CAE9E,IAAI,QACF,OAAO,YAAY,MAAM;MAEzB,MAAM,IAAI,MAAM,uDAAuD,KAAK,QAAQ;CAGtF,IAAI;EACF,MAAM;CACR,QAAQ;EACN,MAAM,IAAI,MAAM,mCAAmC,MAAM;CAC3D;CAEA,MAAM,gBAAgB,eAAe;CAErC,IAAI,OAAO,kBAAkB,YAC3B,MAAM,IAAI,MAAM,+BAA+B,MAAM;CAGvD,OAAO;AACT;AAEA,SAAS,aAAa,QAAwB;CAE5C,MAAM,UADS,UACM,CAAC,EAAE,WAAW,CAAC,EAAE,cAAc;CAEpD,OAAO,IAAI,IAAI,IAAI,YAAY,GAAG,OAAO,UAAU,OAAO,CAAC,CAAC,SAAS;AACvE"}
+\ No newline at end of file
+diff --git a/build/npm/esm/prod/utils/lazyLoadIntegration.js b/build/npm/esm/prod/utils/lazyLoadIntegration.js
+index 50fa19b0c3a5256ac1bf22c0ee78b656ec265597..f0713785b791ac98540776fdc868d59bff16c8ee 100644
+--- a/build/npm/esm/prod/utils/lazyLoadIntegration.js
++++ b/build/npm/esm/prod/utils/lazyLoadIntegration.js
+@@ -1,72 +1,5 @@
+-import { WINDOW } from "../helpers.js";
+-import { SDK_VERSION, getClient } from "@sentry/core";
+-// src/utils/lazyLoadIntegration.ts
+-const LAZY_LOADABLE_NAMES = [
+-	"replayIntegration",
+-	"replayCanvasIntegration",
+-	"feedbackIntegration",
+-	"feedbackModalIntegration",
+-	"feedbackScreenshotIntegration",
+-	"captureConsoleIntegration",
+-	"contextLinesIntegration",
+-	"linkedErrorsIntegration",
+-	"dedupeIntegration",
+-	"extraErrorDataIntegration",
+-	"graphqlClientIntegration",
+-	"httpClientIntegration",
+-	"reportingObserverIntegration",
+-	"rewriteFramesIntegration",
+-	"browserProfilingIntegration",
+-	"userTimingIntegration",
+-	"interactionsIntegration",
+-	"moduleMetadataIntegration"
+-];
+-const HYPHENATED_BUNDLES = {
+-	replayCanvasIntegration: "replay-canvas",
+-	feedbackModalIntegration: "feedback-modal",
+-	feedbackScreenshotIntegration: "feedback-screenshot"
+-};
+-function getBundleName(name) {
+-	return HYPHENATED_BUNDLES[name] || name.replace("Integration", "").toLowerCase();
++async function lazyLoadIntegration() {
++  throw new Error(`Use of @sentry/browser's lazyLoadIntegration function is not supported by MetaMask Extension`);
+ }
+-const WindowWithMaybeIntegration = WINDOW;
+-/**
+-* Lazy load an integration from the CDN.
+-* Rejects if the integration cannot be loaded.
+-*/
+-async function lazyLoadIntegration(name, scriptNonce) {
+-	const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : void 0;
+-	const sentryOnWindow = WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {};
+-	if (!bundle) throw new Error(`Cannot lazy load integration: ${name}`);
+-	const existing = sentryOnWindow[name];
+-	if (typeof existing === "function" && !("_isShim" in existing)) return existing;
+-	const url = getScriptURL(bundle);
+-	const script = WINDOW.document.createElement("script");
+-	script.src = url;
+-	script.crossOrigin = "anonymous";
+-	script.referrerPolicy = "strict-origin";
+-	if (scriptNonce) script.setAttribute("nonce", scriptNonce);
+-	const waitForLoad = new Promise((resolve, reject) => {
+-		script.addEventListener("load", () => resolve());
+-		script.addEventListener("error", reject);
+-	});
+-	const currentScript = WINDOW.document.currentScript;
+-	const parent = WINDOW.document.body || WINDOW.document.head || currentScript?.parentElement;
+-	if (parent) parent.appendChild(script);
+-	else throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);
+-	try {
+-		await waitForLoad;
+-	} catch {
+-		throw new Error(`Error when loading integration: ${name}`);
+-	}
+-	const integrationFn = sentryOnWindow[name];
+-	if (typeof integrationFn !== "function") throw new Error(`Could not load integration: ${name}`);
+-	return integrationFn;
+-}
+-function getScriptURL(bundle) {
+-	const baseURL = getClient()?.getOptions()?.cdnBaseUrl || "https://browser.sentry-cdn.com";
+-	return new URL(`/${SDK_VERSION}/${bundle}.min.js`, baseURL).toString();
+-}
+-export { lazyLoadIntegration };
+ 
+-//# sourceMappingURL=lazyLoadIntegration.js.map
+\ No newline at end of file
++export { lazyLoadIntegration };
+\ No newline at end of file
+diff --git a/build/npm/esm/prod/utils/lazyLoadIntegration.js.map b/build/npm/esm/prod/utils/lazyLoadIntegration.js.map
+deleted file mode 100644
+index ccb8960b5c52c33a23e20b03e3001620313dfd2b..0000000000000000000000000000000000000000
+--- a/build/npm/esm/prod/utils/lazyLoadIntegration.js.map
++++ /dev/null
+@@ -1 +0,0 @@
+-{"version":3,"file":"lazyLoadIntegration.js","names":[],"sources":["../../../../../src/utils/lazyLoadIntegration.ts"],"sourcesContent":["import type { IntegrationFn } from '@sentry/core';\nimport { getClient, SDK_VERSION } from '@sentry/core';\nimport type { BrowserClient } from '../client';\nimport { WINDOW } from '../helpers';\n\n// Single source of truth: as const array provides both the runtime list and the type.\n// Bundle file names are derived: strip 'Integration' suffix, lowercase.\n// Exceptions (hyphenated bundle names) are listed in HYPHENATED_BUNDLES.\nconst LAZY_LOADABLE_NAMES = [\n  'replayIntegration',\n  'replayCanvasIntegration',\n  'feedbackIntegration',\n  'feedbackModalIntegration',\n  'feedbackScreenshotIntegration',\n  'captureConsoleIntegration',\n  'contextLinesIntegration',\n  'linkedErrorsIntegration',\n  'dedupeIntegration',\n  'extraErrorDataIntegration',\n  'graphqlClientIntegration',\n  'httpClientIntegration',\n  'reportingObserverIntegration',\n  'rewriteFramesIntegration',\n  'browserProfilingIntegration',\n  'userTimingIntegration',\n  'interactionsIntegration',\n  'moduleMetadataIntegration',\n] as const;\n\ntype ElementOf<T extends readonly unknown[]> = T[number];\ntype LazyLoadableIntegrationName = ElementOf<typeof LAZY_LOADABLE_NAMES>;\n\nconst HYPHENATED_BUNDLES: Partial<Record<LazyLoadableIntegrationName, string>> = {\n  replayCanvasIntegration: 'replay-canvas',\n  feedbackModalIntegration: 'feedback-modal',\n  feedbackScreenshotIntegration: 'feedback-screenshot',\n};\n\nfunction getBundleName(name: string): string {\n  return HYPHENATED_BUNDLES[name as LazyLoadableIntegrationName] || name.replace('Integration', '').toLowerCase();\n}\n\nconst WindowWithMaybeIntegration = WINDOW as {\n  Sentry?: Partial<Record<LazyLoadableIntegrationName, IntegrationFn>>;\n};\n\n/**\n * Lazy load an integration from the CDN.\n * Rejects if the integration cannot be loaded.\n */\nexport async function lazyLoadIntegration(\n  name: LazyLoadableIntegrationName,\n  scriptNonce?: string,\n): Promise<IntegrationFn> {\n  const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : undefined;\n\n  // `window.Sentry` is only set when using a CDN bundle, but this method can also be used via the NPM package\n  const sentryOnWindow = (WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {});\n\n  if (!bundle) {\n    throw new Error(`Cannot lazy load integration: ${name}`);\n  }\n\n  // Bail if the integration already exists\n  const existing = sentryOnWindow[name];\n  // The `feedbackIntegration` is loaded by default in the CDN bundles,\n  // so we need to differentiate between the real integration and the shim.\n  // if only the shim exists, we still want to lazy load the real integration.\n  if (typeof existing === 'function' && !('_isShim' in existing)) {\n    return existing;\n  }\n\n  const url = getScriptURL(bundle);\n  const script = WINDOW.document.createElement('script');\n  script.src = url;\n  script.crossOrigin = 'anonymous';\n  script.referrerPolicy = 'strict-origin';\n\n  if (scriptNonce) {\n    script.setAttribute('nonce', scriptNonce);\n  }\n\n  const waitForLoad = new Promise<void>((resolve, reject) => {\n    script.addEventListener('load', () => resolve());\n    script.addEventListener('error', reject);\n  });\n\n  const currentScript = WINDOW.document.currentScript;\n  const parent = WINDOW.document.body || WINDOW.document.head || currentScript?.parentElement;\n\n  if (parent) {\n    parent.appendChild(script);\n  } else {\n    throw new Error(`Could not find parent element to insert lazy-loaded ${name} script`);\n  }\n\n  try {\n    await waitForLoad;\n  } catch {\n    throw new Error(`Error when loading integration: ${name}`);\n  }\n\n  const integrationFn = sentryOnWindow[name];\n\n  if (typeof integrationFn !== 'function') {\n    throw new Error(`Could not load integration: ${name}`);\n  }\n\n  return integrationFn;\n}\n\nfunction getScriptURL(bundle: string): string {\n  const client = getClient<BrowserClient>();\n  const baseURL = client?.getOptions()?.cdnBaseUrl || 'https://browser.sentry-cdn.com';\n\n  return new URL(`/${SDK_VERSION}/${bundle}.min.js`, baseURL).toString();\n}\n"],"mappings":";;;AAQA,MAAM,sBAAsB;CAC1B;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;AACF;AAKA,MAAM,qBAA2E;CAC/E,yBAAyB;CACzB,0BAA0B;CAC1B,+BAA+B;AACjC;AAEA,SAAS,cAAc,MAAsB;CAC3C,OAAO,mBAAmB,SAAwC,KAAK,QAAQ,eAAe,EAAE,CAAC,CAAC,YAAY;AAChH;AAEA,MAAM,6BAA6B;;;;;AAQnC,eAAsB,oBACpB,MACA,aACwB;CACxB,MAAM,SAAS,oBAAoB,SAAS,IAAI,IAAI,cAAc,IAAI,IAAI,KAAA;CAG1E,MAAM,iBAAkB,2BAA2B,SAAS,2BAA2B,UAAU,CAAC;CAElG,IAAI,CAAC,QACH,MAAM,IAAI,MAAM,iCAAiC,MAAM;CAIzD,MAAM,WAAW,eAAe;CAIhC,IAAI,OAAO,aAAa,cAAc,EAAE,aAAa,WACnD,OAAO;CAGT,MAAM,MAAM,aAAa,MAAM;CAC/B,MAAM,SAAS,OAAO,SAAS,cAAc,QAAQ;CACrD,OAAO,MAAM;CACb,OAAO,cAAc;CACrB,OAAO,iBAAiB;CAExB,IAAI,aACF,OAAO,aAAa,SAAS,WAAW;CAG1C,MAAM,cAAc,IAAI,SAAe,SAAS,WAAW;EACzD,OAAO,iBAAiB,cAAc,QAAQ,CAAC;EAC/C,OAAO,iBAAiB,SAAS,MAAM;CACzC,CAAC;CAED,MAAM,gBAAgB,OAAO,SAAS;CACtC,MAAM,SAAS,OAAO,SAAS,QAAQ,OAAO,SAAS,QAAQ,eAAe;CAE9E,IAAI,QACF,OAAO,YAAY,MAAM;MAEzB,MAAM,IAAI,MAAM,uDAAuD,KAAK,QAAQ;CAGtF,IAAI;EACF,MAAM;CACR,QAAQ;EACN,MAAM,IAAI,MAAM,mCAAmC,MAAM;CAC3D;CAEA,MAAM,gBAAgB,eAAe;CAErC,IAAI,OAAO,kBAAkB,YAC3B,MAAM,IAAI,MAAM,+BAA+B,MAAM;CAGvD,OAAO;AACT;AAEA,SAAS,aAAa,QAAwB;CAE5C,MAAM,UADS,UACM,CAAC,EAAE,WAAW,CAAC,EAAE,cAAc;CAEpD,OAAO,IAAI,IAAI,IAAI,YAAY,GAAG,OAAO,UAAU,OAAO,CAAC,CAAC,SAAS;AACvE"}
+\ No newline at end of file
