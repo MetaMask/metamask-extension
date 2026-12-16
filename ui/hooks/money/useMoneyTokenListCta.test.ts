@@ -406,6 +406,7 @@ describe('useMoneyTokenListCta', () => {
         address: '0x1234',
       });
       expect(cta).toBeUndefined();
+      expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
     });
 
     it('never shows the CTA to unavailable users (GB-ENG)', async () => {
@@ -416,6 +417,7 @@ describe('useMoneyTokenListCta', () => {
         address: '0x1234',
       });
       expect(cta).toBeUndefined();
+      expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
     });
 
     it('never shows the CTA when geolocation is unknown', async () => {
@@ -426,6 +428,7 @@ describe('useMoneyTokenListCta', () => {
         address: '0x1234',
       });
       expect(cta).toBeUndefined();
+      expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
     });
   });
 });
