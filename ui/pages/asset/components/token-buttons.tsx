@@ -321,7 +321,7 @@ const TokenButtons = ({
         // the balance is zero) / More, with the displaced actions in More.
         <Box
           ref={containerRef}
-          className="flex relative w-full"
+          className="relative flex w-full"
           flexDirection={BoxFlexDirection.Row}
           justifyContent={BoxJustifyContent.Between}
           gap={3}
@@ -406,6 +406,20 @@ const TokenButtons = ({
           />
 
           {shouldShowSendButton ? sendButton : null}
+
+          <IconButton
+            className="token-overview__button"
+            onClick={handleReceiveOnClick}
+            Icon={
+              <Icon
+                name={IconName.Received}
+                color={IconColor.iconAlternative}
+                size={IconSize.Md}
+              />
+            }
+            label={t('receive')}
+            data-testid="token-overview-receive"
+          />
 
           <IconButton
             className="token-overview__button"

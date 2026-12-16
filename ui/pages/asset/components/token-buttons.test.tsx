@@ -10,6 +10,12 @@ import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { mockNetworkState } from '../../../../test/stub/networks';
 import { AssetType } from '../../../../shared/constants/transaction';
 import { toAssetId } from '../../../../shared/lib/asset-utils';
+import {
+  MetaMetricsEventCategory,
+  MetaMetricsEventName,
+} from '../../../../shared/constants/metametrics';
+// eslint-disable-next-line import-x/no-restricted-paths -- TODO(ADR-0021): route-isolation backlog
+import { getMultichainAccountAddressListReceivePagePath } from '../../multichain-accounts/multichain-account-address-list-page';
 import { MOCK_ACCOUNT_STELLAR_PUBNET } from '../../../../test/data/mock-accounts';
 import initializedMockState from '../../../../test/data/mock-state.json';
 import * as storeActions from '../../../store/actions';
@@ -19,6 +25,12 @@ import TokenButtons from './token-buttons';
 
 const mockGoToBuy = jest.fn().mockResolvedValue('native');
 const mockOpenBridgeExperience = jest.fn();
+const mockNavigate = jest.fn();
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
 
 jest.mock('../../../hooks/ramps/useRampsNavigation/useRampsNavigation', () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -217,6 +229,53 @@ describe('TokenButtons perps action row', () => {
     );
 
     expect(screen.queryByTestId('perps-trade-buttons')).not.toBeInTheDocument();
+  });
+});
+
+describe('TokenButtons receive wiring', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const tokenWithBalance = {
+    ...token,
+    balance: { value: '100', display: '100', fiat: '100' },
+  } as Asset & { type: AssetType.token };
+
+  it('renders Receive in the standard row for a token with a balance', () => {
+    renderWithProvider(<TokenButtons token={tokenWithBalance} />, store);
+
+    expect(screen.getByTestId('token-overview-receive')).toBeInTheDocument();
+    expect(screen.getByTestId('eth-overview-send')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-buy')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
+  });
+
+  it('renders Receive in the standard row for a zero-balance token', () => {
+    renderWithProvider(<TokenButtons token={token} />, store);
+
+    expect(screen.getByTestId('token-overview-receive')).toBeInTheDocument();
+    expect(screen.queryByTestId('eth-overview-send')).not.toBeInTheDocument();
+  });
+
+  it('opens the receive address list and tracks the click', () => {
+    renderWithProvider(<TokenButtons token={tokenWithBalance} />, store);
+
+    fireEvent.click(screen.getByTestId('token-overview-receive'));
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      getMultichainAccountAddressListReceivePagePath(
+        initializedMockState.metamask.selectedAccountGroup,
+      ),
+    );
+    expect(mockTrackEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: MetaMetricsEventName.NavReceiveButtonClicked,
+        properties: expect.objectContaining({
+          category: MetaMetricsEventCategory.Navigation,
+          location: 'asset-page',
+          text: 'Receive',
+        }),
+      }),
+    );
   });
 });
 
