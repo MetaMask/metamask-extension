@@ -318,7 +318,6 @@ class TransactionConfirmation extends Confirmation {
   }
 
   async checkNetworkFeeAlertIsNotDisplayed(): Promise<void> {
-    console.log('Checking that the network fee row shows no inline alert');
     await this.driver.assertElementNotPresent(this.networkFeeInlineAlert, {
       waitAtLeastGuard: 1000,
     });

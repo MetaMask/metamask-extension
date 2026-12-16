@@ -37,7 +37,6 @@ class AlertModal {
   }
 
   async checkGasLimitTooLowMessageIsDisplayed(): Promise<void> {
-    console.log('Check gas limit too low message is displayed on alert modal');
     await this.driver.waitForSelector(this.gasLimitTooLowAlert);
   }
 
@@ -53,7 +52,6 @@ class AlertModal {
   }
 
   async clickUpdateGasLimitButton(): Promise<void> {
-    console.log('Clicking update gas limit action button on alert modal');
     await this.driver.clickElementAndWaitToDisappear(this.updateGasLimitButton);
   }
 }

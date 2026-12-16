@@ -120,7 +120,6 @@ export default class GasFeeModal {
    * @param expectedValue - Expected decimal gas limit value.
    */
   async checkGasLimitValue(expectedValue: string): Promise<void> {
-    console.log(`Checking that gas limit input has value: ${expectedValue}`);
     await this.driver.waitUntil(
       async () => {
         const input = await this.driver.findElement(this.gasLimitInput);
