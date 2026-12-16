@@ -35,6 +35,7 @@ import { getTransactionById } from '../util';
 import { isSendBundleSupported } from '../sentinel-api';
 import { Delegation7702PublishHook } from './delegation-7702-publish';
 import { EnforceSimulationHook } from './enforce-simulation-hook';
+import { fetchBalanceForNonSelectedFrom } from './fetch-non-selected-from-balance';
 
 export type TransactionControllerHookRequest = {
   getFlatState: () => MessengerClientFlatState;
@@ -78,6 +79,7 @@ function afterAddHook({ messenger }: TransactionControllerHookRequest) {
       'ShieldSubscriptionService:submitSubscriptionSponsorshipIntent',
       transactionMeta,
     );
+    fetchBalanceForNonSelectedFrom({ messenger, transactionMeta });
     return {};
   };
 }
