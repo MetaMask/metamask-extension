@@ -204,9 +204,8 @@ describe('MetaMaskExtensionLauncher headless window size', () => {
   });
 });
 
-describe('MetaMaskExtensionLauncher navigateToSettings', () => {
-  it('opens the settings route', async () => {
-    const page = createPage(EXTENSION_URL);
+describe('MetaMaskExtensionLauncher in-tab navigation', () => {
+  async function launchWithPage(page: FakePage) {
     const { context } = createContext([page]);
     jest
       .mocked(chromium.launchPersistentContext)
@@ -217,8 +216,32 @@ describe('MetaMaskExtensionLauncher navigateToSettings', () => {
       screenshotDir: path.join(tempDir, 'screenshots'),
     });
     await launcher.launch();
+    return launcher;
+  }
+
+  it('opens the settings route', async () => {
+    const page = createPage(EXTENSION_URL);
+    const launcher = await launchWithPage(page);
 
     await launcher.navigateToSettings();
+
+    expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/settings`);
+  });
+
+  it('opens a route with a leading slash', async () => {
+    const page = createPage(EXTENSION_URL);
+    const launcher = await launchWithPage(page);
+
+    await launcher.navigateToRoute('/money-home');
+
+    expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/money-home`);
+  });
+
+  it('adds a missing leading slash', async () => {
+    const page = createPage(EXTENSION_URL);
+    const launcher = await launchWithPage(page);
+
+    await launcher.navigateToRoute('settings');
 
     expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/settings`);
   });
