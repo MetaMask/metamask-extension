@@ -7,20 +7,6 @@ import { sentryRegEx, withFixtures } from '../../helpers';
 import { login } from '../../page-objects/flows/login.flow';
 
 /**
- * Finish background tracing so completed RPC spans reach the mock endpoint.
- */
-const FLUSH_BACKGROUND_TRACES_SCRIPT = `
-  if (sentry === undefined) {
-    throw new Error("Sentry is not available. Is it loaded? (Make sure to pass --sentry when building the extension locally.)");
-  }
-  const activeSpan = sentry.getActiveSpan();
-  if (activeSpan) {
-    sentry.getRootSpan(activeSpan).end();
-  }
-  await sentry.flush();
-`;
-
-/**
  * Capture the homepage's messenger RPC span in a real Sentry envelope.
  *
  * @param mockServer - The test's HTTP mock server.
@@ -61,14 +47,13 @@ describe('Sentry tracing for background calls', function () {
         // Finish it so the SDK sends the envelope without waiting for other work.
         if (isManifestV3) {
           await driver.executeScriptInExtensionServiceWorker(
-            `const sentry = globalThis.sentry; ${FLUSH_BACKGROUND_TRACES_SCRIPT}`,
+            'await globalThis.stateHooks.flushBackgroundTraces();',
           );
         } else {
           await driver.executeScript(`
             return (async () => {
               const background = await globalThis.browser.runtime.getBackgroundPage();
-              const sentry = background.sentry;
-              ${FLUSH_BACKGROUND_TRACES_SCRIPT}
+              await background.stateHooks.flushBackgroundTraces();
             })();
           `);
         }
