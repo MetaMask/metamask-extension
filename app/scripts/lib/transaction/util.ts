@@ -16,7 +16,8 @@ import {
   SubscriptionControllerGetSubscriptionByProductAction,
 } from '@metamask/subscription-controller';
 import { AuthenticationControllerGetBearerTokenAction } from '@metamask/profile-sync-controller/auth';
-import type { Hex, JsonRpcRequest } from '@metamask/utils';
+import type { JsonRpcRequest } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import log from 'loglevel';
 import {
   generateSecurityAlertId,

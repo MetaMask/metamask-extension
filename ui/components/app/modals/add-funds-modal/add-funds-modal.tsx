@@ -9,7 +9,7 @@ import {
   TextVariant,
 } from '@metamask/design-system-react';
 import { TokenPaymentInfo } from '@metamask/subscription-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import {
   Modal,

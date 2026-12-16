@@ -1,7 +1,7 @@
 import React from 'react';
 import { BatchTransactionParams } from '@metamask/transaction-controller';
 import { Box } from '@metamask/design-system-react';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { QuoteResponseV1, TxData } from '@metamask/bridge-controller';
 
 import { ConfirmInfoExpandableRow } from '../../../../../../../components/app/confirm/info/row/expandable-row';

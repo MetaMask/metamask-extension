@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { MUSD_TOKEN, getMusdTokenAddressForChain } from '../constants';
 import { importCustomAssetsBatch } from '../../../../store/actions';
 import { toAssetId } from '../../../../../shared/lib/asset-utils';

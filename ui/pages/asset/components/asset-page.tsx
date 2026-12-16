@@ -24,10 +24,10 @@ import {
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import {
   type CaipAssetType,
-  Hex,
   isCaipChainId,
   parseCaipAssetType,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import React, {
   ReactNode,
   useCallback,

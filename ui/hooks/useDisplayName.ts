@@ -1,5 +1,5 @@
 import { NameOrigin, NameType } from '@metamask/name-controller';
-import { Hex, isStrictHexString } from '@metamask/utils';
+import { Hex, isStrictHexString } from '@metamask/byte-utils';
 import { useSelector } from 'react-redux';
 import { useCallback, useMemo } from 'react';
 import isEqual from 'lodash/isEqual';

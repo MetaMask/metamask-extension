@@ -4,7 +4,7 @@
 // that happen outside AnalyticsController.
 
 import type { AnalyticsContext } from '@metamask/analytics-controller';
-import { isObject, type Json } from '@metamask/utils';
+import { isObject, type Json } from '@metamask/type-utils';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
