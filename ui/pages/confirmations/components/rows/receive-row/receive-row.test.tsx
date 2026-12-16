@@ -19,15 +19,15 @@ import {
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
 import { useIsPaidByMetaMask } from '../../../hooks/pay/useIsPaidByMetaMask';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
 import { ConfirmInfoRowSize } from '../../../../../components/app/confirm/info/row/row';
 import { ReceiveRow, ReceiveRowProps } from './receive-row';
 
 jest.mock('../../../hooks/pay/useTransactionPayData');
 jest.mock('../../../hooks/pay/useIsPaidByMetaMask');
-jest.mock('../../../../../hooks/money/useMoneyVaultApy', () => ({
-  useMoneyVaultApy: jest.fn(),
+jest.mock('../../../../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 
 const mockStore = configureMockStore([]);
@@ -64,15 +64,15 @@ describe('ReceiveRow', () => {
     useIsTransactionPayQuotePending,
   );
   const useIsPaidByMetaMaskMock = jest.mocked(useIsPaidByMetaMask);
-  const useMoneyVaultApyMock = jest.mocked(useMoneyVaultApy);
+  const useMoneyDepositApyMock = jest.mocked(useMoneyDepositApy);
 
   beforeEach(() => {
     jest.resetAllMocks();
 
     useIsPaidByMetaMaskMock.mockReturnValue(false);
-    useMoneyVaultApyMock.mockReturnValue({
+    useMoneyDepositApyMock.mockReturnValue({
       apyPercentFormatted: '6.2%',
-    } as ReturnType<typeof useMoneyVaultApy>);
+    } as ReturnType<typeof useMoneyDepositApy>);
 
     useTransactionPayTotalsMock.mockReturnValue({
       isInputBased: false,

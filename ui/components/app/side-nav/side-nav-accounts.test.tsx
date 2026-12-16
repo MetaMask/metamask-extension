@@ -38,10 +38,6 @@ const mockUseAccountsOperationsLoadingStates = jest.mocked(
   useAccountsOperationsLoadingStates,
 );
 
-jest.mock('../../../hooks/useAssetsUpdateAllAccountBalances', () => ({
-  useAssetsUpdateAllAccountBalances: jest.fn(),
-}));
-
 const mockSetSelectedMultichainAccount = jest.fn();
 jest.mock('../../../store/actions', () => ({
   ...jest.requireActual('../../../store/actions'),

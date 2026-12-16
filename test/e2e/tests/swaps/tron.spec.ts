@@ -35,6 +35,7 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
@@ -71,6 +72,7 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
@@ -101,6 +103,7 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
@@ -131,6 +134,7 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
@@ -164,6 +168,7 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {
@@ -193,6 +198,7 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
         await createSwap(driver, {

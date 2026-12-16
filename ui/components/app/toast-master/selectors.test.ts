@@ -1,4 +1,4 @@
-import { StorageWriteErrorType } from '../../../../shared/constants/app-state';
+import { StorageWriteErrorType } from '../../../../shared/constants/errors';
 import { selectStorageWriteErrorType } from './selectors';
 
 describe('#selectStorageWriteErrorType', () => {

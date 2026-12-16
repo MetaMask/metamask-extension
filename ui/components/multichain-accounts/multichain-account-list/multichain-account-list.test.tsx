@@ -168,6 +168,11 @@ jest.mock('../../../store/actions', () => {
         await Promise.resolve();
       };
     }),
+    forgetDevice: jest.fn().mockImplementation(() => {
+      return async function () {
+        await Promise.resolve();
+      };
+    }),
   };
 });
 
@@ -212,6 +217,12 @@ const mockSetAccountGroupPinned = jest.requireMock(
 const mockRemoveAccount = jest.requireMock(
   '../../../store/actions',
 ).removeAccount;
+
+const mockForgetDevice = jest.requireMock(
+  '../../../store/actions',
+).forgetDevice;
+
+const walletRemoveButtonTestId = 'multichain-account-tree-wallet-remove-button';
 
 const popoverOpenSelector = '.mm-popover--open';
 const menuButtonSelector = '.multichain-account-cell-popover-menu-button';
@@ -2413,6 +2424,181 @@ describe('MultichainAccountList', () => {
       expect(
         screen.queryByTestId('account-delete-confirm-modal'),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Hardware wallet removal', () => {
+    const openRemoveModal = () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+      fireEvent.click(screen.getByTestId(walletRemoveButtonTestId));
+    };
+
+    it('shows a remove button only on the hardware wallet header in edit mode', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      // Two entropy wallets and one hardware wallet are listed.
+      expect(screen.getAllByTestId(walletHeaderTestId)).toHaveLength(3);
+      expect(screen.getAllByTestId(walletRemoveButtonTestId)).toHaveLength(1);
+    });
+
+    it('labels the remove button with the wallet name', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Ledger' }),
+      ).toBeInTheDocument();
+    });
+
+    it('does not show a remove button outside edit mode', () => {
+      renderComponent({ wallets: mockWalletsWithHardwareKeyring });
+
+      expect(
+        screen.queryByTestId(walletRemoveButtonTestId),
+      ).not.toBeInTheDocument();
+    });
+
+    it('does not show a remove button for private-key wallets', () => {
+      renderComponent({
+        wallets: mockWalletsWithPrivateKey,
+        isEditMode: true,
+      });
+
+      expect(
+        screen.queryByTestId(walletRemoveButtonTestId),
+      ).not.toBeInTheDocument();
+    });
+
+    const hardwareDevices: [KeyringTypes, string][] = [
+      [KeyringTypes.ledger, 'ledger'],
+      [KeyringTypes.trezor, 'trezor'],
+      [KeyringTypes.oneKey, 'oneKey'],
+      [KeyringTypes.lattice, 'lattice'],
+      [KeyringTypes.qr, 'QR Hardware'],
+    ];
+
+    for (const [keyringType, deviceName] of hardwareDevices) {
+      it(`forgets the ${deviceName} device when removal is confirmed`, () => {
+        renderComponent({
+          wallets: {
+            ...mockWallets,
+            [hardwareWalletId]: {
+              ...mockWalletsWithHardwareKeyring[hardwareWalletId],
+              metadata: {
+                name: 'Hardware',
+                keyring: { type: keyringType },
+              },
+            },
+          } as AccountTreeWallets,
+          isEditMode: true,
+        });
+
+        fireEvent.click(screen.getByTestId(walletRemoveButtonTestId));
+        fireEvent.click(
+          screen.getByTestId('account-delete-confirm-modal-remove-button'),
+        );
+
+        expect(mockForgetDevice).toHaveBeenCalledTimes(1);
+        expect(mockForgetDevice).toHaveBeenCalledWith(deviceName);
+      });
+    }
+
+    it('keeps the wallet header collapsible beside the remove button', () => {
+      renderComponent({
+        wallets: mockWalletsWithHardwareKeyring,
+        isEditMode: true,
+      });
+
+      // The hardware wallet is listed after the two entropy wallets.
+      const [, , hardwareHeader] = screen.getAllByTestId(walletHeaderTestId);
+      fireEvent.click(hardwareHeader);
+
+      expect(
+        screen.queryByTestId(`multichain-account-cell-${hardwareGroupId}`),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId(walletRemoveButtonTestId)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('asks for confirmation before removing the wallet', () => {
+      openRemoveModal();
+
+      expect(
+        screen.getByText(messages.removeWalletConfirmTitle.message),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(messages.removeWalletConfirmDescription.message),
+      ).toBeInTheDocument();
+      expect(mockForgetDevice).not.toHaveBeenCalled();
+    });
+
+    it('forgets the device and tracks it when removal is confirmed', async () => {
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      expect(mockForgetDevice).toHaveBeenCalledTimes(1);
+      expect(mockForgetDevice).toHaveBeenCalledWith('ledger');
+      expect(mockRemoveAccount).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(mockTrackEvent).toHaveBeenCalledWith({
+          name: MetaMetricsEventName.HardwareWalletForgotten,
+          properties: {
+            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            device_type: 'Ledger',
+          },
+          sensitiveProperties: {},
+        }),
+      );
+    });
+
+    it('does not remove the wallet when the confirmation is cancelled', () => {
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-cancel-button'),
+      );
+
+      expect(mockForgetDevice).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('account-delete-confirm-modal'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId(`multichain-account-cell-${hardwareGroupId}`),
+      ).toBeInTheDocument();
+    });
+
+    it('reports a failed removal without tracking it', async () => {
+      const removalError = new Error('Forget device failed');
+      mockForgetDevice.mockImplementationOnce(() => async () => {
+        throw removalError;
+      });
+      openRemoveModal();
+
+      fireEvent.click(
+        screen.getByTestId('account-delete-confirm-modal-remove-button'),
+      );
+
+      await waitFor(() =>
+        expect(mockCaptureException).toHaveBeenCalledWith(removalError),
+      );
+      expect(mockTrackEvent).not.toHaveBeenCalled();
     });
   });
 

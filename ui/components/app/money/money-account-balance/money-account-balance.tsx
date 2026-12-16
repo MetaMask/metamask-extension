@@ -27,6 +27,8 @@ import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { useMoneyAccountBalance } from '../../../../hooks/money/useMoneyAccountBalance';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
+import { useMoneyVaultApy } from '../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyVaultMigration } from '../../../../hooks/money/useMoneyVaultMigration';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../../../hooks/useTrackOnce';
 import {
@@ -187,11 +189,9 @@ const Add = ({
  *
  * ## APY uses the same vault query as Money Home
  *
- * The rate is `apyPercentFormatted` from `useMoneyAccountBalance`, which
- * already calls `MoneyAccountBalanceService:getVaultApy`. While that query is
- * in flight and no override or fallback is available, a skeleton occupies the
- * APY slot. If the query fails with nothing to show, the slot is omitted
- * rather than inventing a rate.
+ * The card shows the effective APY of the current holdings, not the rate
+ * offered by an entitlement or a new deposit. While the rate is loading,
+ * a skeleton occupies the APY slot; an unavailable rate is omitted.
  *
  * ## Click targets
  *
@@ -213,9 +213,20 @@ export const MoneyAccountBalance = () => {
     totalFiatFormatted,
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
-    apyPercentFormatted,
-    isApyLoading,
   } = useMoneyAccountBalance();
+  const isVaultEnabled = isHomeCardEnabled && hasMoneyAccount;
+  const { currentVault, isLoading: isVaultMigrationLoading } =
+    useMoneyVaultMigration({ enabled: isVaultEnabled });
+  const {
+    apyPercentFormatted: vaultApyPercentFormatted,
+    isApyLoading: isVaultApyLoading,
+  } = useMoneyVaultApy({ enabled: isVaultEnabled, vault: currentVault });
+  const apyPercentFormatted = isVaultMigrationLoading
+    ? undefined
+    : vaultApyPercentFormatted;
+  const isApyLoading =
+    isVaultMigrationLoading ||
+    (apyPercentFormatted === undefined && isVaultApyLoading);
   const {
     initiateDeposit,
     isDisabled: isDepositDisabled,
@@ -308,9 +319,7 @@ export const MoneyAccountBalance = () => {
       alignItems={BoxAlignItems.Stretch}
       justifyContent={BoxJustifyContent.Between}
       backgroundColor={BoxBackgroundColor.BackgroundSection}
-      // 458px matches the max width of the WalletOverview action buttons (490px - 32px)
-      // so this row lines up with the action buttons above it.
-      className="w-full max-w-[458px] self-center rounded-2xl wide-layout:max-w-none"
+      className="w-full rounded-2xl"
       data-testid={MONEY_ACCOUNT_BALANCE_TEST_ID}
     >
       <Box

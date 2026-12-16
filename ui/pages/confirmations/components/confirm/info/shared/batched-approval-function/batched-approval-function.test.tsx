@@ -13,7 +13,7 @@ import { buildPermit2ApproveTransactionData } from '../../../../../../../../test
 import { buildSetApproveForAllTransactionData } from '../../../../../../../../test/data/confirmations/set-approval-for-all';
 import { renderWithConfirmContextProvider } from '../../../../../../../../test/lib/confirmations/render-helpers';
 import { DecodedTransactionDataMethod } from '../../../../../../../../shared/types/transaction-decode';
-import { getTokenStandardAndDetails } from '../../../../../../../store/actions';
+import { getTokenStandardAndDetailsByChain } from '../../../../../../../store/actions';
 import { Confirmation } from '../../../../../types/confirm';
 import * as DappSwapContextModule from '../../../../../context/dapp-swap';
 import { enLocale as messages } from '../../../../../../../../test/lib/i18n-helpers';
@@ -35,7 +35,7 @@ const AMOUNT_MOCK = 123;
 
 jest.mock('../../../../../../../store/actions', () => ({
   ...jest.requireActual('../../../../../../../store/actions'),
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
 }));
 
 async function renderTransactionData({
@@ -82,7 +82,7 @@ describe('BatchedApprovalFunction', () => {
   });
 
   it('renders ERC20 approvals correctly', async () => {
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',
@@ -118,7 +118,7 @@ describe('BatchedApprovalFunction', () => {
       typeof DappSwapContextModule.useDappSwapContext
     >);
 
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',
@@ -142,7 +142,7 @@ describe('BatchedApprovalFunction', () => {
   });
 
   it('renders ERC20 permit-2 approvals correctly', async () => {
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',
@@ -177,7 +177,7 @@ describe('BatchedApprovalFunction', () => {
   });
 
   it('renders setApprovalForAll correctly', async () => {
-    (getTokenStandardAndDetails as jest.Mock).mockResolvedValue({
+    (getTokenStandardAndDetailsByChain as jest.Mock).mockResolvedValue({
       decimals: 6,
       symbol: 'ETH',
       standard: 'ERC20',

@@ -9,9 +9,10 @@ export const useTokenBalances = () => {
   return { tokenBalances };
 };
 
-// This hook is designed for backwards compatibility with `ui/hooks/useTokenTracker.js`
-// and the github.com/MetaMask/eth-token-tracker library. Balances are sourced from
-// AssetsController, so callers of this hook receive zero placeholders. It should not
+// This hook is designed for backwards compatibility with the removed
+// `ui/hooks/useTokenTracker.js` and the github.com/MetaMask/eth-token-tracker
+// library. Balances are sourced from AssetsController, so callers of this hook
+// receive zero placeholders. It should not
 // be used in new code; read balances from AssetsController selectors instead.
 export const useTokenTracker = ({
   tokens,

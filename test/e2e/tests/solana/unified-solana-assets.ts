@@ -1,5 +1,6 @@
 import { merge } from 'lodash';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
+import { SOL_SPOT_PRICE_USD } from './common-solana';
 
 /** Solana account id used in default multichain fixtures. */
 export const SOL_ACCOUNT_ID = '688e01b8-3134-4ef4-80e6-8772bab38ef7';
@@ -8,9 +9,6 @@ export const SOL_CAIP_ASSET =
   'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/slip44:501';
 
 export const SOLANA_CHAIN_ID = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
-
-/** Matches `mockPriceApiSpotPrice` in common-solana (50 SOL → $5,643.50). */
-export const SOL_SPOT_PRICE_USD = 112.87;
 
 export const SOL_BALANCE_HUMAN = '50';
 

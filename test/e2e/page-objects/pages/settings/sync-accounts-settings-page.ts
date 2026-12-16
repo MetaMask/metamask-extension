@@ -23,9 +23,6 @@ class SyncAccountsSettingsPage {
 
   private readonly driver: Driver;
 
-  private readonly generateNewQrCodeButton =
-    '[data-testid="qr-sync-generate-new-qr-code"]';
-
   private readonly loading = '[data-testid="qr-sync-loading"]';
 
   private readonly otpExpiredMessage = {
@@ -50,8 +47,6 @@ class SyncAccountsSettingsPage {
   private readonly passwordInput = '[data-testid="qr-sync-password-input"]';
 
   private readonly qrCode = '[data-testid="qr-sync-qr-code"]';
-
-  private readonly qrExpiredMessage = '[data-testid="qr-sync-qr-expired"]';
 
   private readonly qrSyncWalletRowId = (walletId: string) =>
     `[data-testid="qr-sync-wallet-row-${walletId}"]`;
@@ -93,15 +88,6 @@ class SyncAccountsSettingsPage {
 
   async clickDone(): Promise<void> {
     await this.driver.clickElement(this.doneButton);
-  }
-
-  /**
-   * Clicks the "Get new code" button shown once the QR code expired.
-   */
-  async clickGenerateNewQrCode(): Promise<void> {
-    await this.driver.clickElementAndWaitToDisappear(
-      this.generateNewQrCodeButton,
-    );
   }
 
   /**
@@ -165,10 +151,6 @@ class SyncAccountsSettingsPage {
 
   async waitForQrCode(): Promise<void> {
     await this.driver.waitForSelector(this.qrCode);
-  }
-
-  async waitForQrExpiredMessage(): Promise<void> {
-    await this.driver.waitForSelector(this.qrExpiredMessage);
   }
 
   async waitForSessionExpiredError(): Promise<void> {

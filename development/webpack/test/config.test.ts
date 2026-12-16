@@ -262,5 +262,92 @@ describe('./utils/config.ts', () => {
       const { args: stagingArgs } = parseArgv(['--env', 'staging'], buildTypes);
       assert.doesNotThrow(() => config.getVariables(stagingArgs, buildTypes));
     });
+
+    it('resolves Braze dev, prod, test, and override config from builds.yml', () => {
+      const prodRequiredVars: Record<string, string> = {};
+      for (const varName of [
+        ...VARIABLES_REQUIRED_IN_PRODUCTION.main,
+        ...VARIABLES_REQUIRED_IN_PRODUCTION.beta,
+      ]) {
+        prodRequiredVars[varName] = 'test-value';
+      }
+      mockRc(prodRequiredVars);
+      const buildTypes = loadBuildTypesConfig();
+
+      const devVars = config.getVariables(
+        parseArgv([], buildTypes).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        devVars.get('BRAZE_WEB_API_KEY'),
+        '08ba0dad-971b-40fb-98ad-4db2fcc481d9',
+      );
+      assert.strictEqual(
+        devVars.get('BRAZE_SDK_ENDPOINT'),
+        'sdk.iad-07.braze.com',
+      );
+
+      const prVars = config.getVariables(
+        parseArgv(['--mode', 'production', '--env', 'pull-request'], buildTypes)
+          .args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        prVars.get('BRAZE_WEB_API_KEY'),
+        '08ba0dad-971b-40fb-98ad-4db2fcc481d9',
+      );
+
+      const betaProdVars = config.getVariables(
+        parseArgv(
+          ['--type', 'beta', '--mode', 'production', '--env', 'production'],
+          buildTypes,
+        ).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        betaProdVars.get('BRAZE_WEB_API_KEY'),
+        '08ba0dad-971b-40fb-98ad-4db2fcc481d9',
+      );
+
+      const prodVars = config.getVariables(
+        parseArgv(['--mode', 'production', '--env', 'production'], buildTypes)
+          .args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        prodVars.get('BRAZE_WEB_API_KEY'),
+        '2a7bbe23-0317-4017-a7d6-7f85d39cf888',
+      );
+      assert.strictEqual(
+        prodVars.get('BRAZE_SDK_ENDPOINT'),
+        'sdk.iad-07.braze.com',
+      );
+
+      const rcVars = config.getVariables(
+        parseArgv(
+          ['--mode', 'production', '--env', 'release-candidate'],
+          buildTypes,
+        ).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        rcVars.get('BRAZE_WEB_API_KEY'),
+        '2a7bbe23-0317-4017-a7d6-7f85d39cf888',
+      );
+
+      const testVars = config.getVariables(
+        parseArgv(['--test', '--mode', 'production'], buildTypes).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(testVars.get('BRAZE_WEB_API_KEY'), null);
+      assert.strictEqual(testVars.get('BRAZE_SDK_ENDPOINT'), null);
+
+      mockRc({ BRAZE_WEB_API_KEY: '' });
+      const disabledVars = config.getVariables(
+        parseArgv([], buildTypes).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(disabledVars.get('BRAZE_WEB_API_KEY'), null);
+    });
   });
 });

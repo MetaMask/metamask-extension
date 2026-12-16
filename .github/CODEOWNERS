@@ -223,6 +223,8 @@ app/scripts/controller-init/confirmations                                       
 app/scripts/lib/ppom                                                                @MetaMask/confirmations
 app/scripts/lib/signature                                                           @MetaMask/confirmations
 app/scripts/lib/transaction                                                         @MetaMask/confirmations
+shared/lib/transaction                                                              @MetaMask/confirmations
+shared/lib/transactions                                                             @MetaMask/confirmations
 ui/pages/confirmations                                                              @MetaMask/confirmations
 ui/components/multichain/pages/send                                                 @MetaMask/confirmations
 ui/pages/confirmations/components/confirm/footer                                    @MetaMask/confirmations
@@ -297,10 +299,10 @@ app/scripts/lib/createMainFrameOriginMiddleware.ts                    @MetaMask/
 app/scripts/lib/createTracingMiddleware.ts                            @MetaMask/core-platform
 
 # mUSD
-**/musd/**                           @MetaMask/earn
-shared/lib/deep-links/routes/musd.ts @MetaMask/earn
-ui/selectors/money/                  @MetaMask/earn
-ui/components/app/money/             @MetaMask/earn
+**/musd/**                           @MetaMask/money-account
+shared/lib/deep-links/routes/musd.ts @MetaMask/money-account
+ui/selectors/money/                  @MetaMask/money-account
+ui/components/app/money/             @MetaMask/money-account
 
 # Activity
 ui/selectors/activity.ts                                        @MetaMask/core-extension-ux
@@ -309,9 +311,9 @@ ui/components/app/activity-list-item-avatar/                   @MetaMask/core-ex
 ui/components/app/transaction-activity-empty-state/            @MetaMask/core-extension-ux
 ui/pages/details/templates/ramps/                              @MetaMask/core-extension-ux @MetaMask/money-movement
 ui/pages/details/templates/perps/                              @MetaMask/core-extension-ux @MetaMask/perps
-ui/pages/details/templates/money/                              @MetaMask/core-extension-ux @MetaMask/earn
+ui/pages/details/templates/money/                              @MetaMask/core-extension-ux @MetaMask/money-account
 ui/pages/details/templates/bridge/                             @MetaMask/swaps-engineers @MetaMask/core-extension-ux
-ui/selectors/activity/musd/                                    @MetaMask/core-extension-ux @MetaMask/earn
+ui/selectors/activity/musd/                                    @MetaMask/core-extension-ux @MetaMask/money-account
 
 
 # Extension Platform owns build, development tooling,
@@ -410,5 +412,3 @@ app/scripts/wallet-init/instance-options/storage-service*                @MetaMa
 /.github/scripts/known-feature-flag-constants.mts
 # Snapshots – *.snap files
 **/*.snap
-# Storybook stories – low-risk, often bulk-updated (e.g. Storybook upgrades)
-**/*.stories.*

@@ -251,14 +251,9 @@ describe('defineApiMock', () => {
       ).toStrictEqual(swapsTokens.body);
     });
 
-    it('does not warn when a queried and an unqueried override share a URL', async () => {
-      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
-        // Silences an unexpected warning.
-      });
-      await queried.mock(server);
-      await unqueried.mock(server);
-
-      expect(warn).not.toHaveBeenCalled();
+    it('allows a queried and an unqueried override to share a URL', async () => {
+      await expect(queried.mock(server)).resolves.toBeDefined();
+      await expect(unqueried.mock(server)).resolves.toBeDefined();
     });
 
     it('does not flag a queried and an unqueried definition with the same URL', () => {
@@ -272,25 +267,20 @@ describe('defineApiMock', () => {
   });
 
   describe('one override per matcher', () => {
-    it('warns on a second mock() for the same matcher on the same server', async () => {
-      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
-        // Silences the expected warnings.
-      });
+    it('throws on a second mock() for the same matcher on the same server', async () => {
       await endpoint.mock(server, { value: 'first' }, { chainId: 1 });
-      expect(warn).not.toHaveBeenCalled();
 
-      await endpoint.mock(server, { value: 'second' }, { chainId: 1 });
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'test-endpoint: a mock for GET http://api.test/networks/1/data is already registered on this server (by test-endpoint)',
-        ),
+      expect(() =>
+        endpoint.mock(server, { value: 'second' }, { chainId: 1 }),
+      ).toThrow(
+        'test-endpoint: a mock for GET http://api.test/networks/1/data is already registered on this server (by test-endpoint)',
       );
-      await endpoint.mockVariant(server, 'failed', { chainId: 1 });
-      await endpoint.mockRaw(server, {}, { chainId: 1 });
-      expect(warn).toHaveBeenCalledTimes(3);
-      expect(
-        (await proxyGet(server, 'http://api.test/networks/1/data')).json,
-      ).toStrictEqual({ ...BODY, value: 'first' });
+      expect(() =>
+        endpoint.mockVariant(server, 'failed', { chainId: 1 }),
+      ).toThrow('already registered');
+      expect(() => endpoint.mockRaw(server, {}, { chainId: 1 })).toThrow(
+        'already registered',
+      );
     });
 
     it('allows one override per instance and per server', async () => {

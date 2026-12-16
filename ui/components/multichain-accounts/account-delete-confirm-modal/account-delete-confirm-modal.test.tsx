@@ -47,6 +47,22 @@ describe('AccountDeleteConfirmModal', () => {
     expect(screen.getByText(messages.remove.message)).toBeInTheDocument();
   });
 
+  it('renders the title and description overrides when provided', () => {
+    renderComponent({
+      accountName: undefined,
+      title: messages.removeWalletConfirmTitle.message,
+      description: 'Wallet removal description',
+    });
+
+    expect(
+      screen.getByText(messages.removeWalletConfirmTitle.message),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Wallet removal description')).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages.removeAccountConfirmDescription.message),
+    ).not.toBeInTheDocument();
+  });
+
   it('renders remove above cancel', () => {
     renderComponent();
 

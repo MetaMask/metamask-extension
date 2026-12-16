@@ -613,6 +613,7 @@ export const ClosePositionModal = ({
     protocolFeeRate,
     undiscountedFeeRate,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
   } = usePerpsOrderFees({
     symbol: position.symbol,
     orderType: effectiveOrderType,
@@ -780,6 +781,7 @@ export const ClosePositionModal = ({
           marketPrice: currentPrice,
           vipTier,
           vipDiscount: metamaskFeeRateDiscountPercentage,
+          feeSource: feeResult?.feeSource,
           hlFeeRate: protocolFeeRate,
           inputMethod: inputMethodRef.current,
           ...(effectiveOrderType === 'market'
@@ -900,6 +902,7 @@ export const ClosePositionModal = ({
     formatFiat,
     vipTier,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
     track,
   ]);
 
@@ -1086,6 +1089,7 @@ export const ClosePositionModal = ({
                         ? undefined
                         : metamaskFeeRateDiscountPercentage
                     }
+                    feeSource={feeResult?.feeSource}
                     originalFee={roundedOriginalFees}
                     fee={roundedFees}
                     placeholder={PERPS_CLOSE_UNAVAILABLE_DISPLAY}

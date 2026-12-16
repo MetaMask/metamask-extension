@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "سکن کود QR"
   },
-  "about": {
-    "message": "درباره"
-  },
   "accessingYourCamera": {
     "message": "در حال دسترسی به کمره شما..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "زمان سنج خروج-خودکار (دقایق)"
-  },
-  "average": {
-    "message": "اوسط"
   },
   "back": {
     "message": "بازگشت"

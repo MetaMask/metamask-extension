@@ -4,13 +4,13 @@ import {
   SimulationTokenStandard,
   TransactionMeta,
 } from '@metamask/transaction-controller';
-import { add0x } from '@metamask/utils';
+import { Hex, add0x } from '@metamask/utils';
 import { useMemo } from 'react';
 
 import { useDeepMemo } from '../../../../hooks/useDeepMemo';
 import { useConfirmContext } from '../../../../context/confirm';
 import { useAsyncResult } from '../../../../../../hooks/useAsync';
-import { getTokenStandardAndDetails } from '../../../../../../store/actions';
+import { getTokenStandardAndDetailsByChain } from '../../../../../../store/actions';
 import { parseApprovalTransactionData } from '../../../../../../../shared/lib/transaction.utils';
 import { useBalanceChanges } from '../../../simulation-details/useBalanceChanges';
 import { BalanceChange } from '../../../simulation-details/types';
@@ -32,6 +32,7 @@ export function useBatchApproveBalanceChanges() {
 
   const { value: simulationBalanceChanges, pending: pendingSimulationChanges } =
     useBatchApproveSimulationBalanceChanges({
+      chainId,
       nestedTransactions,
     });
 
@@ -65,8 +66,10 @@ export function useBatchApproveBalanceChanges() {
 }
 
 function useBatchApproveSimulationBalanceChanges({
+  chainId,
   nestedTransactions,
 }: {
+  chainId?: Hex;
   nestedTransactions?: BatchTransactionParams[];
 }) {
   const stableNestedTransactions = useDeepMemo(
@@ -77,15 +80,18 @@ function useBatchApproveSimulationBalanceChanges({
   return useAsyncResult(
     async () =>
       buildSimulationTokenBalanceChanges({
+        chainId,
         nestedTransactions: stableNestedTransactions,
       }),
-    [stableNestedTransactions],
+    [chainId, stableNestedTransactions],
   );
 }
 
 async function buildSimulationTokenBalanceChanges({
+  chainId,
   nestedTransactions,
 }: {
+  chainId?: Hex;
   nestedTransactions?: BatchTransactionParams[];
 }): Promise<ApprovalSimulationBalanceChange[]> {
   const balanceChanges: ApprovalSimulationBalanceChange[] = [];
@@ -115,7 +121,12 @@ async function buildSimulationTokenBalanceChanges({
     } = parseResult;
 
     const tokenAddress = token ?? to;
-    const tokenData = await getTokenStandardAndDetails(tokenAddress);
+    const tokenData = await getTokenStandardAndDetailsByChain(
+      tokenAddress,
+      undefined,
+      undefined,
+      chainId,
+    );
 
     if (!tokenData?.standard) {
       continue;
