@@ -21,6 +21,7 @@ import { isRampRegionDefinitivelyUnsupported } from '../../../pages/ramps/utils/
 import { showModal } from '../../../store/actions';
 import { submitRequestToBackground } from '../../../store/background-connection';
 import {
+  getRampsCanonicalAssetId,
   getRampsCountries,
   getRampsTokens,
   setRampsUserRegion,
@@ -44,7 +45,6 @@ import {
   hasEverConnectedToPortfolio,
   markPortfolioBuyMigrationAttempted,
 } from '../utils/portfolioConnection';
-import { resolveRampControllerToken } from '../utils/resolveRampControllerToken';
 
 /**
  * A buy intent, mirroring mobile's `RampIntent` (buy-only subset).
@@ -100,18 +100,20 @@ function isCatalogEmpty(
   return providersEmpty || tokensEmpty;
 }
 
-// Finds `assetId` in the catalog, returning the catalog's own token: caller
-// ids may differ in address casing, and deep link intents use the
-// `slip44:.` native placeholder vs the catalog's `slip44:{coinType}`.
+// Finds the canonical `assetId` in the catalog by exact match, to read its
+// `tokenSupported` flag. Canonicalization (address casing and the native
+// `slip44:.` placeholder) is owned by the controller's `getCanonicalAssetId`,
+// so the catalog already stores the canonical spelling and this is a plain
+// exact match.
 function findCatalogToken(
   tokensData: TokensResponse | null,
-  assetId: CaipAssetType,
+  canonicalAssetId: string,
 ): RampsToken | undefined {
   const catalog = [
     ...(tokensData?.topTokens ?? []),
     ...(tokensData?.allTokens ?? []),
   ];
-  return resolveRampControllerToken(assetId, catalog);
+  return catalog.find((token) => token.assetId === canonicalAssetId);
 }
 
 // Pre-select the token before navigating to build-quote. Fail closed so a
@@ -281,7 +283,19 @@ async function navigateToNativeBuy({
     return 'native';
   }
 
-  const catalogToken = findCatalogToken(fetchedTokens ?? tokens.data, assetId);
+  // The controller owns canonicalization: case-insensitive `eip155` ERC-20 and
+  // the native `slip44:.` placeholder. A pure read that returns `undefined`
+  // for a malformed, unlisted, or not-yet-loaded id.
+  const canonicalAssetId = await getRampsCanonicalAssetId(assetId);
+
+  // Fail closed once the catalog has settled or been freshly fetched: an
+  // unresolved or unsupported token routes to the unsupported modal. The
+  // `tokenSupported` flag is not carried by `getCanonicalAssetId`, so read it
+  // from the catalog by exact match on the canonical id.
+  const catalogToken =
+    canonicalAssetId === undefined
+      ? undefined
+      : findCatalogToken(fetchedTokens ?? tokens.data, canonicalAssetId);
   if (
     (catalogData || fetchedTokens) &&
     (!catalogToken || catalogToken.tokenSupported === false)
@@ -290,13 +304,17 @@ async function navigateToNativeBuy({
     return false;
   }
 
-  const selectedAssetId =
-    (catalogToken?.assetId as CaipAssetType | undefined) ?? assetId;
-  if (!(await preselectToken(selectedAssetId))) {
+  // Pass the raw intent id to the controller; it validates and canonicalizes at
+  // its own boundary. Fail closed when it cannot select (it throws).
+  if (!(await preselectToken(assetId))) {
     dispatch(showModal({ name: 'RAMPS_UNSUPPORTED' }));
     return false;
   }
 
+  // Navigate with the canonical spelling once resolved; fall back to the raw id
+  // while the catalog is still loading (the tolerant passthrough).
+  const selectedAssetId =
+    (canonicalAssetId as CaipAssetType | undefined) ?? assetId;
   navigate(RAMPS_BUILD_QUOTE_ROUTE, {
     state: { assetId: selectedAssetId },
     replace,

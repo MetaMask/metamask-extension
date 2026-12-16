@@ -9868,21 +9868,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/ramps-controller@npm:^30.1.0":
-  version: 30.1.0
-  resolution: "@metamask/ramps-controller@npm:30.1.0"
+"@metamask/ramps-controller@npm:@metamask-previews/ramps-controller@32.0.0-preview-c7071d7":
+  version: 32.0.0-preview-c7071d7
+  resolution: "@metamask-previews/ramps-controller@npm:32.0.0-preview-c7071d7"
   dependencies:
     "@metamask/base-controller": "npm:^10.1.0"
     "@metamask/base-data-service": "npm:^2.1.0"
-    "@metamask/controller-utils": "npm:^13.0.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/profile-sync-controller": "npm:^36.1.2"
-    "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
+    "@metamask/profile-sync-controller": "npm:^36.3.1"
+    "@metamask/remote-feature-flag-controller": "npm:^7.1.0"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.2"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
     bignumber.js: "npm:^9.1.2"
     fast-deep-equal: "npm:^3.1.3"
-  checksum: 10/4d8f36941b85374ee3322581535991da49a14a43a526cb7b5959bb2841182cd00cfd943e66b6a0c85d4b7b476e34d85efed241547cad0af5cfebb95d7afc15f6
+  checksum: 10/b48bac611c750c44541ce237d8caa62eaa4a39714fcdc8dbd0539fafbd225aa805f396e5b4c8975b7dcbb6447d13631c727d449edc980e1e8557944b313e156b
   languageName: node
   linkType: hard
 
@@ -9947,6 +9948,19 @@ __metadata:
     "@metamask/utils": "npm:^11.12.0"
     uuid: "npm:^8.3.2"
   checksum: 10/facedb1fbb1a75bc4db4b4b04e124ca5df98aae31dc9a786d5bff28b1be04196a8bd37560dabcb9b3c04c8e8040cd37143156d5a2ecdcfbec00515f1416bd285
+  languageName: node
+  linkType: hard
+
+"@metamask/remote-feature-flag-controller@npm:^7.1.0":
+  version: 7.1.0
+  resolution: "@metamask/remote-feature-flag-controller@npm:7.1.0"
+  dependencies:
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/messenger": "npm:^3.0.0"
+    "@metamask/utils": "npm:^12.1.0"
+    uuid: "npm:^14.0.3"
+  checksum: 10/ab87fb3fae755926123bd83a1b62d970ee115330a5b6501fefae31a0d030eec7cd9c5c31ebc15da9a658df925f0ad3f591b6e90fe12a0d28494d5ee18c1854be
   languageName: node
   linkType: hard
 
@@ -33950,7 +33964,7 @@ __metadata:
     "@metamask/profile-metrics-controller": "npm:^7.0.0"
     "@metamask/profile-sync-controller": "npm:^36.1.3"
     "@metamask/providers": "npm:^22.1.1"
-    "@metamask/ramps-controller": "npm:^30.1.0"
+    "@metamask/ramps-controller": "npm:^32.0.0"
     "@metamask/rate-limit-controller": "npm:^8.0.0"
     "@metamask/react-data-query": "npm:^2.0.0"
     "@metamask/remote-feature-flag-controller": "npm:^7.0.0"
