@@ -346,6 +346,7 @@
     "previousMigrationVersion": 0,
     "proLayoutPreferences": "object",
     "productTour": "accountIcon",
+    "profileMetricsSyncStatus": "string",
     "proofBackfillEnqueued": "boolean",
     "providerAutoSelected": "boolean",
     "providers": "object",
@@ -482,6 +483,5 @@
   "rewardsMoney": "object",
   "sendMaxValue": "object",
   "smartAccounts": "object",
-  "swaps": "object",
   "unconnectedAccount": { "state": "CLOSED" }
 }

@@ -11,6 +11,7 @@ import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { DEFAULT_FIXTURE_ACCOUNT_ID, NETWORK_CLIENT_ID } from '../../constants';
 import {
   accountsBalancesV5,
+  tokenOccurrenceFloors,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
 
@@ -217,8 +218,8 @@ async function mockOccurrenceApis(
   { failOccurrenceFloors = false }: { failOccurrenceFloors?: boolean } = {},
 ) {
   return [
-    await mockServer
-      .forGet(`https://token.api.cx.metamask.io/v1/suggestedOccurrenceFloors`)
+    await tokenOccurrenceFloors
+      .rule(mockServer)
       .always()
       .thenCallback(() =>
         failOccurrenceFloors

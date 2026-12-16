@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import LoadingScreen from '../../components/ui/loading-screen';
+import { MoneyDeeplinkName } from '../../ducks/money-ftue';
 import {
   DEFAULT_ROUTE,
   MONEY_HOME_ROUTE,
 } from '../../helpers/constants/routes';
 import { useMoneyAccountAvailability } from '../../hooks/money/use-money-account-availability';
 import { useMoneyAccountDeposit } from '../../hooks/money/useMoneyAccountDeposit';
-import { MoneyFtueEntryPoint } from './constants/money-events';
 
 /**
  * Loading page shown while a Money account deposit is being prepared.
@@ -41,7 +41,10 @@ export function MoneyDepositInterstitialPage() {
     initiateDeposit({
       replaceConfirmation: true,
       goBackTo: MONEY_HOME_ROUTE,
-      ftueOrigin: { entryPoint: MoneyFtueEntryPoint.MoneyDepositDeeplink },
+      ftueOrigin: {
+        kind: 'deeplink',
+        deeplinkName: MoneyDeeplinkName.Deposit,
+      },
     }).then((isStarted) => {
       if (!isStarted) {
         navigate(isDisabled ? MONEY_HOME_ROUTE : DEFAULT_ROUTE, {

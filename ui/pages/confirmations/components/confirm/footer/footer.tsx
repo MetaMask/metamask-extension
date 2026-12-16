@@ -29,6 +29,7 @@ import { useConfirmationNavigation } from '../../../hooks/useConfirmationNavigat
 import { resolvePendingApproval } from '../../../../../store/actions';
 import { useConfirmContext } from '../../../context/confirm';
 import { useIsGaslessLoading } from '../../../hooks/gas/useIsGaslessLoading';
+import { useIsMaxTokenFeePending } from '../../../hooks/send/useIsMaxTokenFeePending';
 import { useEnableShieldCoverageChecks } from '../../../hooks/transactions/useEnableShieldCoverageChecks';
 import { useTransactionConfirm } from '../../../hooks/transactions/useTransactionConfirm';
 import { useTransactionPayingAccount } from '../../../hooks/transactions/useTransactionPayingAccount';
@@ -330,6 +331,7 @@ const Footer = () => {
   const currentConfirmationId = currentConfirmation?.id;
   const t = useI18nContext();
   const { isGaslessLoading } = useIsGaslessLoading();
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
 
   // Hardware preflight and signing follow the paying account: Money Account
   // deposits are signed by the money account but funded on-device by the
@@ -396,7 +398,9 @@ const Footer = () => {
   ]);
 
   const isConfirmDisabled =
-    (!isScrollToBottomCompleted && !isSignature) || isGaslessLoading;
+    (!isScrollToBottomCompleted && !isSignature) ||
+    isGaslessLoading ||
+    isMaxTokenFeePending;
 
   const shouldShowReconnectButton =
     shouldRunHardwareWalletPreflight &&

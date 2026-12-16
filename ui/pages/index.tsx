@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { Store } from 'redux';
+import { MarketStatsBridge } from '#ui/hooks/assets/market-stats-bridge';
 import { captureException } from '../../shared/lib/sentry';
 import { I18nProvider } from '../contexts/i18n';
 import { MetaMetricsProvider } from '../contexts/metametrics';
@@ -20,6 +21,7 @@ import { queryClient } from '../contexts/query-client';
 import RampsBootstrap from '../hooks/ramps/RampsBootstrap';
 import { HardwareWalletErrorProvider } from '../contexts/hardware-wallets';
 import { UIMessengerProvider } from '../contexts/ui-messenger';
+import { collapseHashPathSlashes } from '../helpers/utils/collapse-hash-path-slashes';
 import type { UIMessenger } from '../messengers/ui-messenger';
 import ErrorPageBase from './error-page/error-page.component';
 
@@ -47,6 +49,7 @@ const AppProviders = () => {
       <I18nProvider>
         <QueryClientProvider client={queryClient}>
           <RampsBootstrap />
+          <MarketStatsBridge />
           <AssetPollingProvider>
             <MetamaskIdentityProvider>
               <MetamaskNotificationsProvider>
@@ -80,6 +83,8 @@ const RouteErrorBoundary = () => {
   const error = useRouteError();
   return <ErrorPage error={error as Error} />;
 };
+
+collapseHashPathSlashes();
 
 export const router = createHashRouter([
   {

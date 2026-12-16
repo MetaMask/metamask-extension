@@ -10,7 +10,7 @@ import type { MoneyAccountActivityItem } from '../../../../../shared/lib/activit
 import { useLocalTransactionMeta } from '../../../../hooks/activity/useLocalTransactionMeta';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
-import { MoneyFtueEntryPoint } from '../../../../helpers/money/money-ftue-entry-point';
+import { MoneyScreenName } from '../../../../helpers/money/money-event-names';
 import { MoneyAccountDetails } from './money-account-details';
 
 jest.mock('../../../../hooks/activity/useLocalTransactionMeta');
@@ -286,7 +286,8 @@ describe('MoneyAccountDetails', () => {
       expect(mockInitiateDeposit).toHaveBeenCalledTimes(1);
       expect(mockInitiateDeposit).toHaveBeenCalledWith({
         ftueOrigin: {
-          entryPoint: MoneyFtueEntryPoint.MoneyActivityDetails,
+          kind: 'surface',
+          screenName: MoneyScreenName.MoneyActivityDetails,
         },
       });
     });

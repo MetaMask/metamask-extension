@@ -98,7 +98,7 @@ mm cleanup
 - **Auto-start**: `mm launch` starts the daemon if it's not running.
 - **Worktree Isolation**: Each worktree has its own daemon, tracked in `.mm-server`.
 - **Idle Timeout**: Daemon shuts down after 30 minutes of inactivity.
-- **Logs**: Activity is logged to `.mm-daemon.log`. Each request line has the outcome, for example `POST /tool/click 200 ok=false code=MM_CLICK_TIMEOUT 2038ms`.
+- **Logs**: Activity is logged to `.mm-daemon.log`. Each request line has the outcome and the target, for example `POST /tool/click 200 ok=false code=MM_TARGET_NOT_FOUND testid=does-not-exist 2078ms`.
 - **Artifacts**: Screenshots go to `test-artifacts/screenshots/` and session metadata to `test-artifacts/<sessionId>/session.json`. Set `MM_ARTIFACTS_DIR` before `mm launch` to write them to another directory.
 
 ### 3. Output and Errors
@@ -204,7 +204,7 @@ mm launch --state onboarding --self-onboarding < phrase.txt
 
 ### Custom Fixture
 
-`mm launch --state custom` needs a wallet fixture, and `mm launch` has no flag to pass one. The `launch` tool accepts `fixturePreset` (a preset name) or `fixture` (a fixture object), but `--preset` is not a launch flag in `@metamask/client-mcp-core` 0.15.0: `mm launch --state custom --preset <name>` warns `unknown launch flag '--preset'` and then fails with `MM_LAUNCH_FAILED` (`stateMode 'custom' requires either 'fixturePreset' or 'fixture'`).
+`mm launch --state custom` needs a wallet fixture, and `mm launch` has no flag to pass one. The `launch` tool accepts `fixturePreset` (a preset name) or `fixture` (a fixture object), but `--preset` is not a launch flag: `mm launch --state custom --preset <name>` warns `unknown launch flag '--preset'` and then fails with `MM_LAUNCH_FAILED` (`stateMode 'custom' requires either 'fixturePreset' or 'fixture'`).
 
 The presets are defined by `createFixturePresets` in `fixture-helper.ts`: `default`, `onboarding`, `withMultipleAccounts`, `withERC20Tokens`, `withConnectedDapp`, `withMainnet`, `withNFTs`, `withFiatDisabled` and `withHSTToken`. Pass one as `fixturePreset` to the `launch` tool directly, for example in a `POST /launch` body (the daemon port is in `.mm-server`). From the CLI, only `--state default` and `--state onboarding` are usable, because they need no fixture.
 
@@ -227,11 +227,11 @@ contains `frames/<page>-<epochMs>.jpg` (`page` is the 0-based attach index),
 (`start`, `page-attach`, `page-close`, `skip-sensitive`, `error` and `stop`).
 
 Screenshots use the page's emulated viewport (1280x800 by default) and JPEG
-quality 60. The capture is clipped to that viewport, so the browser window or
-an open side panel cannot crop the frame: frames are always the viewport size.
-When the browser window is smaller than the viewport (headless window chrome,
-or the side panel opening), the area outside the window is white in the frame,
-because that part is not on screen. Only byte-identical consecutive
+quality 60. The recorder does not pass a clip: Chromium resizes the shared view
+to honor one, which races Playwright's own screenshots and clobbers its device
+metrics. The capture is the current viewport, so it never changes the page
+size. Headless runs keep the page area at the viewport size, so frames are that
+size. Only byte-identical consecutive
 frames of a page are dropped, so unchanged pages produce no new frames, and
 states shorter than 250 ms can be missed. Frames contain whatever is on screen,
 so treat them as sensitive as screenshots; no network or console data is

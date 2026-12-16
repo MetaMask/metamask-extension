@@ -11,6 +11,7 @@ export {
   openMoneyFtue,
   closeMoneyFtue,
   initialState,
+  MoneyDeeplinkName,
 } from './money-ftue';
 export type {
   MoneyFtueOrigin,

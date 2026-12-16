@@ -131,4 +131,32 @@ describe('AddEthereumChain', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('strips BiDi control characters from chainName before rendering', () => {
+    jest.requireMock('../../hooks/useCurrentConfirmation').mockReturnValue({
+      currentConfirmation: {
+        ...mockConfirmation,
+        requestData: {
+          ...mockConfirmation.requestData,
+          chainId: '0x1869f',
+          chainName: '\u202EtenniaM muerehtE',
+        },
+      },
+    });
+
+    const mockState = {
+      confirmAlerts: {
+        alerts: {},
+      },
+      metamask: {
+        networkConfigurationsByChainId: {},
+        subjectMetadata: {},
+      },
+    };
+
+    render(<AddEthereumChain />, mockState);
+
+    expect(screen.getByText('tenniaM muerehtE')).toBeInTheDocument();
+    expect(screen.queryByText(/\u202E/u)).not.toBeInTheDocument();
+  });
 });

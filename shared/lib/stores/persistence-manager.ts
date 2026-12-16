@@ -6,11 +6,13 @@ import { captureException, captureMessage } from '../sentry';
 import {
   INACCESSIBLE_DATABASE_ERROR,
   MISSING_VAULT_ERROR,
+  StorageWriteErrorType,
+  getStorageWriteErrorType,
   isBrowserShuttingDownError,
+  isFileErrorNoSpaceError,
 } from '../../constants/errors';
 import { StateCorruptionErrorType } from '../../constants/critical-error';
 import { getManifestFlags } from '../manifestFlags';
-import { StorageWriteErrorType } from '../../constants/app-state';
 import { getPersistenceWriteTelemetrySampleRate } from '../sentry-remote-rates';
 import type { EnvironmentType } from '../../constants/app';
 import { getEnvironmentType } from '../environment-type';
@@ -422,26 +424,13 @@ export class PersistenceManager extends EventEmitter<PersistenceManagerEventMap>
   }
 
   /**
-   * Determines the storage write error type from an error message.
-   *
-   * @param errorMessage - The error message from the failed operation
-   * @returns The appropriate StorageWriteErrorType
-   */
-  #getStorageWriteErrorType(errorMessage: string): StorageWriteErrorType {
-    if (errorMessage.includes('FILE_ERROR_NO_SPACE')) {
-      return StorageWriteErrorType.FileErrorNoSpace;
-    }
-    return StorageWriteErrorType.Default;
-  }
-
-  /**
    * Notifies the UI that a set operation has failed (storage.local or IndexedDB).
    * If the callback is not yet registered, tracks the failure for later notification.
    *
    * @param errorMessage - The error message from the failed operation
    */
   #notifySetFailed(errorMessage: string) {
-    const errorType = this.#getStorageWriteErrorType(errorMessage);
+    const errorType = getStorageWriteErrorType(errorMessage);
 
     if (this.#onSetFailed) {
       this.#onSetFailed(errorType);
@@ -616,6 +605,13 @@ export class PersistenceManager extends EventEmitter<PersistenceManagerEventMap>
     operation: PersistenceWriteOperation,
     writeDetails: { controllers: string[]; coalescedUpdates?: number },
   ) {
+    // Missing disk space is expected. It is tracked in Segment by the
+    // `onSetFailed` consumer, so it must neither be reported to Sentry nor
+    // latch a failure that would later report a recovery.
+    if (isFileErrorNoSpaceError(this.#normalizePersistError(error).message)) {
+      return;
+    }
+
     if (this.#dataPersistenceFailures.has(target)) {
       return;
     }

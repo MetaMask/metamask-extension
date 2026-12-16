@@ -59,17 +59,14 @@ const NATIVE_ASSETS_INFO = {
 };
 
 async function mockSpotPrices(mockServer: Mockttp) {
-  return await priceV3Spot.rule(mockServer).thenCallback(() => ({
-    statusCode: 200,
-    json: {
-      'eip155:1/slip44:60': {
-        id: 'ethereum',
-        price: MOCK_ETH_PRICE,
-        marketCap: 382623505141,
-        pricePercentChange1d: 0,
-      },
+  return await priceV3Spot.mock(mockServer, {
+    'eip155:1/slip44:60': {
+      id: 'ethereum',
+      price: MOCK_ETH_PRICE,
+      marketCap: 382623505141,
+      pricePercentChange1d: 0,
     },
-  }));
+  });
 }
 
 async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
@@ -92,20 +89,20 @@ async function mockCustomNetworkOnboarding(mockServer: Mockttp) {
       partialSupport: ['eip155:42220', 'eip155:43114'],
     });
 
-  await priceV3Spot.rule(mockServer).thenCallback(() => ({
-    statusCode: 200,
-    json: {
-      'eip155:1338/slip44:60': {
-        id: 'ethereum',
-        price: 1700,
-        marketCap: 382623505141,
-        pricePercentChange1d: 0,
-      },
+  await priceV3Spot.mock(mockServer, {
+    'eip155:1338/slip44:60': {
+      id: 'ethereum',
+      price: 1700,
+      marketCap: 382623505141,
+      pricePercentChange1d: 0,
     },
-  }));
+  });
 }
 
 describe('MetaMask onboarding', function () {
+  // There are complex onboarding flows which may require more time than the default
+  this.timeout(120_000);
+
   it("Creates a new wallet, sets up a secure password, and doesn't complete the onboarding process and refreshes the page", async function () {
     await withFixtures(
       {

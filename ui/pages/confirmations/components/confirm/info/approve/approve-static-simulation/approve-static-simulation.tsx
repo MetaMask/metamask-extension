@@ -66,6 +66,8 @@ export const ApproveStaticSimulation = ({
     return null;
   }
 
+  const isAmountUnavailable = !isNFT && !decimals;
+
   const { chainId } = transactionMeta;
 
   const formattedTokenText = (
@@ -77,7 +79,9 @@ export const ApproveStaticSimulation = ({
       textAlign={TextAlign.Center}
       alignItems={AlignItems.center}
     >
-      {isUnlimitedSpendingCap ? t('unlimited') : formattedSpendingCap}
+      {isUnlimitedSpendingCap && t('unlimited')}
+      {!isUnlimitedSpendingCap && isAmountUnavailable && t('unavailable')}
+      {!isUnlimitedSpendingCap && !isAmountUnavailable && formattedSpendingCap}
     </Text>
   );
 
@@ -87,7 +91,7 @@ export const ApproveStaticSimulation = ({
     >
       <Box style={{ marginLeft: 'auto', maxWidth: '100%' }}>
         <Box display={Display.Flex} alignItems={AlignItems.center}>
-          {!isNFT && (
+          {!isNFT && !isAmountUnavailable && (
             <ButtonIcon
               color={IconColor.primaryDefault}
               ariaLabel={t('edit')}

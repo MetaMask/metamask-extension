@@ -44,7 +44,9 @@ import {
 import {
   priceV1ExchangeRates,
   priceV3Spot,
+  suggestedGasFees,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../../mock-response-data/api-responses';
 
 /** Accountant `getRate()`. A zero rate makes share math divide by zero. */
@@ -185,10 +187,9 @@ async function mockGasApis(server: Mockttp): Promise<void> {
     }));
 
   for (const chainIdDecimal of [1, MONAD_CHAIN_ID_DECIMAL]) {
-    await server
-      .forGet(`${GAS_API_BASE_URL}/networks/${chainIdDecimal}/suggestedGasFees`)
-      .always()
-      .thenCallback(() => ({ statusCode: 200, json: SUGGESTED_GAS_FEES }));
+    await suggestedGasFees.mock(server, SUGGESTED_GAS_FEES, {
+      chainId: chainIdDecimal,
+    });
   }
 }
 
@@ -660,16 +661,10 @@ async function mockDepositSettlement(
     sendBundle: false,
   };
 
-  await server
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        '1': mainnetSentinelNetwork,
-        [String(MONAD_CHAIN_ID_DECIMAL)]: monadSentinelNetwork,
-      },
-    }));
+  await txSentinelNetworks.mockRaw(server, {
+    '1': mainnetSentinelNetwork,
+    [String(MONAD_CHAIN_ID_DECIMAL)]: monadSentinelNetwork,
+  });
 
   // Per-chain flags (relay support, signers) are read from each network's
   // own `/network` endpoint.
@@ -866,6 +861,8 @@ function buildRelayQuote(body: RelayQuoteRequestBody): {
     amountUsd: '0',
     minimumAmount: '0',
   };
+  // The solver account and its token balances don't exist on the local node,
+  // so these deposits pay Amsterdam's state-creation gas costs.
   const stepData = isNativeSource
     ? {
         from: user,
@@ -873,7 +870,7 @@ function buildRelayQuote(body: RelayQuoteRequestBody): {
         data: '0x',
         value: amountInRaw.toString(),
         chainId: 1,
-        gas: '21000',
+        gas: '250000',
         maxFeePerGas: '3000000000',
         maxPriorityFeePerGas: '1500000000',
       }
@@ -887,7 +884,7 @@ function buildRelayQuote(body: RelayQuoteRequestBody): {
         }),
         value: '0',
         chainId: sourceChainId,
-        gas: '65000',
+        gas: '200000',
         maxFeePerGas: '3000000000',
         maxPriorityFeePerGas: '1500000000',
       };

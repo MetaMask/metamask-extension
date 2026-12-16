@@ -230,7 +230,7 @@ describe('Send ERC20 - Gas Customization', function () {
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
         // check transaction details and confirm
-        const expectedNetworkFee = '0.001';
+        const expectedNetworkFee = '0.0028';
         await tokenTransferRedesignedConfirmPage.checkTokenTransferPageIsLoaded(
           '1.5',
           symbol,

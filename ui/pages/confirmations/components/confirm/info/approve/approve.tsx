@@ -13,15 +13,12 @@ import { ApproveDetails } from './approve-details/approve-details';
 import { ApproveStaticSimulation } from './approve-static-simulation/approve-static-simulation';
 import { EditSpendingCapModal } from './edit-spending-cap-modal/edit-spending-cap-modal';
 import { useApproveTokenSimulation } from './hooks/use-approve-token-simulation';
-import { useIsNFT } from './hooks/use-is-nft';
 import { RevokeDetails } from './revoke-details/revoke-details';
 import { RevokeStaticSimulation } from './revoke-static-simulation/revoke-static-simulation';
 
 const ApproveInfo = () => {
   const { currentConfirmation: transactionMeta } =
     useConfirmContext<TransactionMeta>();
-
-  const { isNFT } = useIsNFT(transactionMeta);
 
   const [isOpenEditSpendingCapModal, setIsOpenEditSpendingCapModal] =
     useState(false);
@@ -46,7 +43,7 @@ const ApproveInfo = () => {
     return null;
   }
 
-  if (pending || (!isNFT && !decimals)) {
+  if (pending) {
     return <ConfirmLoader />;
   }
 

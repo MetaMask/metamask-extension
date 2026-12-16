@@ -1,16 +1,12 @@
-import React, { useCallback, useId, useState } from 'react';
+import React from 'react';
 import {
   Box,
   BoxAlignItems,
   BoxFlexDirection,
-  BoxJustifyContent,
   Button,
   ButtonSize,
   ButtonVariant,
   FontFamily,
-  Popover,
-  PopoverPosition,
-  PopoverRole,
   SensitiveText,
   SensitiveTextLength,
   Text,
@@ -30,9 +26,8 @@ type PerpsCompactBalanceActionsProps = {
 };
 
 /**
- * One row: the available balance on the left and small actions on the right,
- * bottom-aligned. Hovering or focusing the balance also shows the total
- * balance. Withdraw is hidden when the account holds nothing.
+ * The total balance with the available balance beside it in smaller text, and
+ * actions underneath. Withdraw is hidden when the account holds nothing.
  *
  * @param props - The component props.
  * @param props.totalBalance - Total account value.
@@ -52,86 +47,62 @@ export const PerpsCompactBalanceActions = ({
 }: PerpsCompactBalanceActionsProps) => {
   const t = useI18nContext();
   const { formatCurrency } = useFormatters();
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
-  const [balanceReference, setBalanceReference] = useState<HTMLElement | null>(
-    null,
-  );
-  const tooltipId = useId();
-
-  const showTooltip = useCallback(() => {
-    setIsTooltipOpen(true);
-  }, []);
-
-  const hideTooltip = useCallback(() => {
-    setIsTooltipOpen(false);
-  }, []);
-
-  const maskedAmount = '•'.repeat(Number(SensitiveTextLength.Short));
-  const tooltipLabel = t('perpsTotalAndAvailableToTradeOrWithdraw', [
-    privacyMode ? maskedAmount : formatCurrency(totalBalance, 'USD'),
-    privacyMode ? maskedAmount : formatCurrency(availableBalance, 'USD'),
-  ]);
 
   return (
     <Box
-      flexDirection={BoxFlexDirection.Row}
-      alignItems={BoxAlignItems.End}
-      justifyContent={BoxJustifyContent.Between}
-      gap={4}
-      className="w-full"
+      flexDirection={BoxFlexDirection.Column}
+      gap={2}
+      className="sm:max-w-sm w-full"
       data-testid="perps-compact-balance-actions"
     >
-      <Box className="min-w-0">
+      <Box
+        flexDirection={BoxFlexDirection.Row}
+        alignItems={BoxAlignItems.Baseline}
+        gap={2}
+        className="w-full min-w-0"
+      >
+        <SensitiveText
+          variant={TextVariant.DisplayMd}
+          fontFamily={FontFamily.Hero}
+          isHidden={privacyMode}
+          length={SensitiveTextLength.Medium}
+          className="min-w-0 truncate md:text-s-display-md md:leading-s-display-md md:font-bold md:tracking-s-display-md"
+          data-testid="perps-compact-balance-actions-total"
+        >
+          {formatCurrency(totalBalance, 'USD')}
+        </SensitiveText>
         <Box
-          ref={setBalanceReference}
-          className="w-fit max-w-full"
-          tabIndex={0}
-          onMouseEnter={showTooltip}
-          onMouseLeave={hideTooltip}
-          onFocus={showTooltip}
-          onBlur={hideTooltip}
-          aria-describedby={isTooltipOpen ? tooltipId : undefined}
-          data-testid="perps-compact-balance-actions-trigger"
+          flexDirection={BoxFlexDirection.Row}
+          gap={1}
+          className="min-w-0"
+          data-testid="perps-compact-balance-actions-available"
         >
           <SensitiveText
-            variant={TextVariant.DisplayMd}
-            fontFamily={FontFamily.Hero}
+            variant={TextVariant.BodySm}
+            color={TextColor.TextAlternative}
             isHidden={privacyMode}
-            length={SensitiveTextLength.Medium}
-            className="truncate md:text-s-display-md md:leading-s-display-md md:font-bold md:tracking-s-display-md"
-            data-testid="perps-compact-balance-actions-available"
+            length={SensitiveTextLength.Short}
+            className="min-w-0 truncate"
+            data-testid="perps-compact-balance-actions-available-value"
           >
             {formatCurrency(availableBalance, 'USD')}
           </SensitiveText>
-        </Box>
-        <Popover
-          id={tooltipId}
-          role={PopoverRole.Tooltip}
-          isOpen={isTooltipOpen}
-          referenceElement={balanceReference}
-          position={PopoverPosition.TopStart}
-          isPortal
-          preventOverflow
-          flip
-          onPressEscKey={hideTooltip}
-          className="z-[200]"
-          data-testid="perps-compact-balance-actions-tooltip"
-        >
-          <Text variant={TextVariant.BodySm} color={TextColor.TextDefault}>
-            {tooltipLabel}
+          <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
+            {t('perpsAvailable').toLowerCase()}
           </Text>
-        </Popover>
+        </Box>
       </Box>
       <Box
         flexDirection={BoxFlexDirection.Row}
-        alignItems={BoxAlignItems.Center}
-        gap={2}
-        className="shrink-0"
+        gap={3}
+        className="w-full"
+        data-testid="perps-compact-balance-actions-buttons"
       >
         {totalBalance > 0 && (
           <Button
             variant={ButtonVariant.Secondary}
             size={ButtonSize.Sm}
+            className="w-full sm:w-auto"
             onClick={onWithdraw}
             data-testid="perps-balance-actions-withdraw"
           >
@@ -141,6 +112,7 @@ export const PerpsCompactBalanceActions = ({
         <Button
           variant={ButtonVariant.Primary}
           size={ButtonSize.Sm}
+          className="w-full sm:w-auto"
           isLoading={isAddFundsLoading}
           onClick={onAddFunds}
           disabled={isAddFundsLoading}

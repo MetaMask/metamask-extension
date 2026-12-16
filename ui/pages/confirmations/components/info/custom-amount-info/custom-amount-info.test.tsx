@@ -85,8 +85,8 @@ jest.mock('../../rows/perps-account-picker-row', () => ({
 jest.mock('../../rows/bridge-fee-row/bridge-fee-row', () => ({
   BridgeFeeRow: () => <div data-testid="bridge-fee-row" />,
 }));
-jest.mock('../../../../../hooks/money/useMoneyVaultApy', () => ({
-  useMoneyVaultApy: () => ({ apyPercentFormatted: '6.2%' }),
+jest.mock('../../../../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: () => ({ apyPercentFormatted: '6.2%' }),
 }));
 jest.mock('../../rows/bridge-time-row/bridge-time-row', () => ({
   BridgeTimeRow: () => <div data-testid="bridge-time-row" />,
@@ -126,6 +126,7 @@ const DEFAULT_CUSTOM_AMOUNT_HOOK_RETURN = {
   amountFiat: '100',
   amountHuman: '50',
   amountHumanDebounced: '50',
+  amountInputType: undefined as string | undefined,
   hasAmount: true,
   hasInput: false,
   isDepositPrefillEnabled: false,
@@ -134,6 +135,7 @@ const DEFAULT_CUSTOM_AMOUNT_HOOK_RETURN = {
   isDepositPrefillSkipped: false,
   isInputChanged: false,
   isQuoteDerivedAmountLoading: false,
+  isQuoteRequested: false,
   resolveAmountFiat: (amountFiat: string) => amountFiat,
   updatePendingAmount: jest.fn(),
   updatePendingAmountPercentage: jest.fn(),
@@ -1402,6 +1404,19 @@ describe('CustomAmountInfo', () => {
       expect(getByTestId('override-content').textContent).toBe('50');
       expect(queryByTestId('pay-token-amount')).not.toBeInTheDocument();
     });
+  });
+
+  it('forwards amountInputType and isQuoteRequested to useTransactionPayMetrics', () => {
+    const props = { amountInputType: 'manual', isQuoteRequested: true };
+    render({
+      customAmountHookReturn: {
+        ...DEFAULT_CUSTOM_AMOUNT_HOOK_RETURN,
+        ...props,
+      },
+    });
+    expect(
+      useTransactionPayMetricsModule.useTransactionPayMetrics,
+    ).toHaveBeenCalledWith(props);
   });
 });
 

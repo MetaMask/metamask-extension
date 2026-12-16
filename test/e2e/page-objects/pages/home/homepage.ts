@@ -6,7 +6,6 @@ import { HOMEPAGE_BALANCE_ASSERTION_TIMEOUT_MS } from '../../../constants';
 import {
   BASE_ACCOUNT_SYNC_INTERVAL,
   BASE_ACCOUNT_SYNC_TIMEOUT,
-  POST_UNLOCK_DELAY,
 } from '../../../tests/identity/account-syncing/helpers';
 import HeaderNavbar from './header-navbar';
 
@@ -309,13 +308,8 @@ class HomePage {
 
   /**
    * This function checks if account syncing has been successfully completed at least once.
-   * Includes a delay before checking to give Firefox more time to initialize (reduces flakiness).
    */
   async checkHasAccountSyncingSyncedAtLeastOnce(): Promise<void> {
-    console.log(
-      `Waiting ${POST_UNLOCK_DELAY}ms before checking account sync state (Firefox timing fix)`,
-    );
-    await this.driver.delay(POST_UNLOCK_DELAY);
     console.log('Check if account syncing has synced at least once');
     await this.driver.waitUntil(
       async () => {
@@ -520,7 +514,14 @@ class HomePage {
       css: this.surveyToast,
       text: surveyName,
     });
+    await this.driver.waitForElementToStopMoving(
+      this.closeSurveyToastBannerButton,
+    );
     await this.driver.clickElement(this.closeSurveyToastBannerButton);
+    await this.driver.assertElementNotPresent(
+      { css: this.surveyToast, text: surveyName },
+      { waitAtLeastGuard: 500, timeout: 5000 },
+    );
   }
 
   async closeUseNetworkNotificationModal(): Promise<void> {

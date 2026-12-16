@@ -9,7 +9,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
   MoneyTooltipName,
   MoneyTooltipType,
@@ -31,7 +30,7 @@ import {
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 
 export const MONEY_EARN_BANNER_CTA_LABEL_KEY = 'moneyEarnBannerCta';
 export const MONEY_START_EARNING_LABEL_KEY = 'moneyStartEarning';
@@ -63,7 +62,7 @@ function useMoneyAssetOverviewCta(
   const isEligible =
     isFlagEnabled && hasMoneyAccount && fiatAmountUsd !== undefined;
 
-  const vaultApy = useMoneyVaultApy({ enabled: isEligible });
+  const vaultApy = useMoneyDepositApy({ enabled: isEligible });
   const {
     initiateDeposit,
     isDisabled: isDepositDisabled,
@@ -92,7 +91,8 @@ function useMoneyAssetOverviewCta(
         chainId: token.chainId as Hex,
       },
       ftueOrigin: {
-        entryPoint: MoneyFtueEntryPoint.AssetDetail,
+        kind: 'surface',
+        screenName: MoneyScreenName.AssetDetail,
         componentName,
       },
     });

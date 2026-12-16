@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   PAYMENT_TYPES,
   PaymentType,
@@ -74,7 +80,10 @@ import {
   useUserSubscriptions,
 } from '../../../hooks/subscription/useSubscription';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { getLastUsedShieldSubscriptionPaymentDetails } from '../../../selectors/subscription';
+import {
+  getHasSubscribedToShield,
+  getLastUsedShieldSubscriptionPaymentDetails,
+} from '../../../selectors/subscription';
 import {
   ShieldMetricsSourceEnum,
   ShieldUnexpectedErrorEventLocationEnum,
@@ -96,14 +105,62 @@ import { RewardsBadge } from '../../../components/app/rewards/RewardsBadge';
 import { getIntlLocale } from '../../../ducks/locale/locale';
 import { getPendingRedirectRoute } from '../../../selectors';
 import { PendingRedirectRoute } from '../../../../shared/lib/pending-redirect-state';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../shared/lib/environment';
 import { ShieldPaymentModal } from './shield-payment-modal';
 import { ShieldRewardsModal } from './shield-rewards-modal';
 import { Plan } from './types';
 import { getProductPrice } from './utils';
 
+export const PaymentMethodValue = ({
+  selectedPaymentMethod,
+  selectedToken,
+}: {
+  selectedPaymentMethod: PaymentType;
+  selectedToken?: TokenWithApprovalAmount;
+}) => {
+  const t = useI18nContext();
+
+  return (
+    <Box className="flex items-center gap-2">
+      {selectedPaymentMethod === PAYMENT_TYPES.byCrypto && selectedToken ? (
+        <Box className="flex items-center gap-2">
+          <BadgeWrapper
+            badge={
+              <AvatarNetwork
+                size={AvatarNetworkSize.Xs}
+                name={
+                  NETWORK_TO_NAME_MAP[
+                    selectedToken.chainId as keyof typeof NETWORK_TO_NAME_MAP
+                  ]
+                }
+                src={CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[selectedToken.chainId]}
+                borderColor={BorderColor.borderMuted}
+              />
+            }
+          >
+            <AvatarToken
+              name={selectedToken?.symbol || ''}
+              src={selectedToken?.image || ''}
+              borderColor={BorderColor.borderMuted}
+            />
+          </BadgeWrapper>
+        </Box>
+      ) : (
+        <Icon size={IconSize.Xl} name={IconName.Card} />
+      )}
+      <Text variant={TextVariant.BodyLg} fontWeight={FontWeight.Medium}>
+        {selectedPaymentMethod === PAYMENT_TYPES.byCrypto
+          ? selectedToken?.symbol || ''
+          : t('shieldPlanCard')}
+      </Text>
+      <Icon size={IconSize.Md} name={IconName.ArrowDown} />
+    </Box>
+  );
+};
+
 const ShieldPlan = () => {
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const handleBack = useLeaveShieldPlan();
   const locale = useSelector(getIntlLocale);
   const t = useI18nContext();
   const dispatch = useDispatch();
@@ -111,10 +168,6 @@ const ShieldPlan = () => {
   const lastUsedPaymentDetails = useSelector(
     getLastUsedShieldSubscriptionPaymentDetails,
   );
-
-  const pendingRedirectRoute = useSelector(
-    getPendingRedirectRoute,
-  ) as PendingRedirectRoute | null;
 
   const { shieldSubscriptionApiError, getSubscriptionErrorMessage } =
     useSubscriptionError();
@@ -420,29 +473,6 @@ const ShieldPlan = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showRewardsModal, setShowRewardsModal] = useState(false);
 
-  const handleBack = async () => {
-    // Clear pending redirect when user intentionally leaves this page.
-    if (pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE)) {
-      try {
-        await dispatch(setPendingRedirectRoute(null));
-      } catch (error) {
-        log.error('[shield plan] clear pending redirect error', error);
-      }
-    }
-
-    const source = new URLSearchParams(search).get('source');
-    if (source === ShieldMetricsSourceEnum.Settings) {
-      // this happens when user is from settings or transaction shield page
-      navigate(SETTINGS_ROUTE, { replace: true });
-    } else if (source === ShieldMetricsSourceEnum.ShieldSettings) {
-      // this happens when user is from shield management page
-      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
-    } else {
-      // this happens when user is from homepage or post transaction page
-      navigate(DEFAULT_ROUTE, { replace: true });
-    }
-  };
-
   const boxRowClassName = 'flex justify-between items-center p-4 bg-section';
 
   return (
@@ -483,7 +513,7 @@ const ShieldPlan = () => {
         subscriptionPricing && (
           <>
             <Content>
-              <Box className="shield-plan-page__plans grid gap-2 mb-4 pt-2">
+              <Box className="shield-plan-page__plans mb-4 grid gap-2 pt-2">
                 {plans.map((plan) => (
                   <Box
                     asChild
@@ -540,48 +570,10 @@ const ShieldPlan = () => {
                       {t('shieldPlanPayWith')}
                     </Text>
 
-                    <Box className="flex items-center gap-2">
-                      {selectedPaymentMethod === PAYMENT_TYPES.byCrypto &&
-                      selectedToken ? (
-                        <Box className="flex items-center gap-2">
-                          <BadgeWrapper
-                            badge={
-                              <AvatarNetwork
-                                size={AvatarNetworkSize.Xs}
-                                name={
-                                  NETWORK_TO_NAME_MAP[
-                                    selectedToken.chainId as keyof typeof NETWORK_TO_NAME_MAP
-                                  ]
-                                }
-                                src={
-                                  CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[
-                                    selectedToken.chainId
-                                  ]
-                                }
-                                borderColor={BorderColor.borderMuted}
-                              />
-                            }
-                          >
-                            <AvatarToken
-                              name={selectedToken?.symbol || ''}
-                              src={selectedToken?.image || ''}
-                              borderColor={BorderColor.borderMuted}
-                            />
-                          </BadgeWrapper>
-                        </Box>
-                      ) : (
-                        <Icon size={IconSize.Xl} name={IconName.Card} />
-                      )}
-                      <Text
-                        variant={TextVariant.BodyLg}
-                        fontWeight={FontWeight.Medium}
-                      >
-                        {selectedPaymentMethod === PAYMENT_TYPES.byCrypto
-                          ? selectedToken?.symbol || ''
-                          : t('shieldPlanCard')}
-                      </Text>
-                      <Icon size={IconSize.Md} name={IconName.ArrowDown} />
-                    </Box>
+                    <PaymentMethodValue
+                      selectedPaymentMethod={selectedPaymentMethod}
+                      selectedToken={selectedToken}
+                    />
                   </button>
                 </Box>
               </Box>
@@ -703,4 +695,83 @@ const ShieldPlan = () => {
   );
 };
 
-export default ShieldPlan;
+function useLeaveShieldPlan() {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const dispatch = useDispatch();
+  const hasSubscribedToShield = useSelector(getHasSubscribedToShield);
+  const pendingRedirectRoute = useSelector(
+    getPendingRedirectRoute,
+  ) as PendingRedirectRoute | null;
+  const hasPendingPlanRedirect = Boolean(
+    pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
+  );
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  return useCallback(async () => {
+    if (hasPendingPlanRedirect) {
+      try {
+        await dispatch(setPendingRedirectRoute(null));
+      } catch (error) {
+        log.error('[shield plan] clear pending redirect error', error);
+      }
+    }
+
+    if (!isMountedRef.current) {
+      return;
+    }
+
+    const source = new URLSearchParams(search).get('source');
+    if (
+      source === ShieldMetricsSourceEnum.ShieldSettings &&
+      (getIsMetaMaskShieldFeatureEnabled() || hasSubscribedToShield)
+    ) {
+      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
+    } else if (
+      source === ShieldMetricsSourceEnum.Settings ||
+      source === ShieldMetricsSourceEnum.ShieldSettings
+    ) {
+      navigate(SETTINGS_ROUTE, { replace: true });
+    } else {
+      navigate(DEFAULT_ROUTE, { replace: true });
+    }
+  }, [
+    dispatch,
+    hasPendingPlanRedirect,
+    hasSubscribedToShield,
+    navigate,
+    search,
+  ]);
+}
+
+const DisabledShieldPlan = () => {
+  const handleBack = useLeaveShieldPlan();
+  const hasRedirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (hasRedirectedRef.current) {
+      return;
+    }
+    hasRedirectedRef.current = true;
+    handleBack().catch((error) => {
+      log.error('[shield plan] leave disabled plan error', error);
+    });
+  }, [handleBack]);
+
+  return null;
+};
+
+export default function ShieldPlanRoute() {
+  return getIsMetaMaskShieldFeatureEnabled() ? (
+    <ShieldPlan />
+  ) : (
+    <DisabledShieldPlan />
+  );
+}

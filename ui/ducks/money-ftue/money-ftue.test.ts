@@ -1,7 +1,7 @@
 import type { MetaMaskReduxState } from '../../store/store';
 import {
   MoneyComponentName,
-  MoneyFtueEntryPoint,
+  MoneyScreenName,
 } from '../../pages/money/constants/money-events';
 import {
   closeMoneyFtue,
@@ -23,11 +23,13 @@ const preferredPaymentToken = {
 };
 
 const moneyHomeOrigin: MoneyFtueOrigin = {
-  entryPoint: MoneyFtueEntryPoint.MoneyHome,
+  kind: 'surface',
+  screenName: MoneyScreenName.MoneyHome,
 };
 
 const depositOrigin: MoneyFtueOrigin = {
-  entryPoint: MoneyFtueEntryPoint.WalletHome,
+  kind: 'surface',
+  screenName: MoneyScreenName.WalletHome,
   componentName: MoneyComponentName.TokenListItemCta,
 };
 

@@ -9,7 +9,6 @@ import {
   selectHasSeenMoneyFtue,
   type MoneyFtueOrigin,
 } from '../../ducks/money-ftue';
-import { MoneyFtueEntryPoint } from '../../pages/money/constants/money-events';
 import {
   selectMoneyFundingAccount,
   type MoneyFundingAccountState,
@@ -163,9 +162,7 @@ export function useMoneyAccountDeposit() {
         dispatch(
           openMoneyFtue({
             source: 'deposit',
-            origin: options?.ftueOrigin ?? {
-              entryPoint: MoneyFtueEntryPoint.Unknown,
-            },
+            origin: options?.ftueOrigin ?? { kind: 'unknown' },
             preferredPaymentToken: options?.preferredPaymentToken,
             intent: options?.intent,
           }),

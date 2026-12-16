@@ -20,7 +20,9 @@ export const useIsNFT = (
     );
   }, [tokenAddress]);
 
-  const isNFT = value?.standard !== TokenStandard.ERC20;
+  const isNFT =
+    value?.standard === TokenStandard.ERC721 ||
+    value?.standard === TokenStandard.ERC1155;
 
   return { pending, isNFT };
 };

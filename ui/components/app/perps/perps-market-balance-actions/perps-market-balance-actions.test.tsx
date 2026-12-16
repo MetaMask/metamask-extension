@@ -445,12 +445,15 @@ describe('PerpsMarketBalanceActions', () => {
     });
   });
   describe('compact variant', () => {
-    it('renders the compact layout with the available balance and both actions', () => {
+    it('renders the compact layout with the total and available balances and both actions', () => {
       renderWithProvider(
         <PerpsMarketBalanceActions showActionButtons variant="compact" />,
         mockStore,
       );
 
+      expect(
+        screen.getByTestId('perps-compact-balance-actions-total'),
+      ).toBeInTheDocument();
       expect(
         screen.getByTestId('perps-compact-balance-actions-available'),
       ).toHaveTextContent('$10,125.00');

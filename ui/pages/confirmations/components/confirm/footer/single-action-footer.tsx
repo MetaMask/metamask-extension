@@ -17,9 +17,11 @@ import {
   useIsTransactionPayQuotePending,
   useTransactionPayHasExecutableQuote,
   useTransactionPayPrimaryRequiredToken,
+  useTransactionPayQuotes,
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
 import { useTransactionPayToken } from '../../../hooks/pay/useTransactionPayToken';
+import { useTransactionPayWithdraw } from '../../../hooks/pay/useTransactionPayWithdraw';
 import { useLastMoneyAccountWithdrawAmount } from '../../../hooks/transactions/useLastMoneyAccountWithdrawAmount';
 import { getConfirmationTransactionType } from '../../../utils/confirm';
 import {
@@ -69,16 +71,22 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
 
   const { alerts } = useAlerts(transactionId);
   const isPayLoading = useIsTransactionPayQuotePending();
+  const quotes = useTransactionPayQuotes();
   const hasExecutableQuote = useTransactionPayHasExecutableQuote();
   const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
+  const { isWithdraw, canSelectWithdrawToken } = useTransactionPayWithdraw();
   const isMoneyAccountWithdraw =
     transactionType === TransactionType.moneyAccountWithdraw;
-  // Same-token mUSD deposits produce a Pay no-op unless `isQuoteRequired` is
-  // set. Without an executable quote, confirming skips Pay and never moves
-  // funds onto the money account.
+  // Same-token mUSD deposits and Perps withdrawals require an executable quote
+  // rather than a Pay no-op quote.
   const requiresExecutableQuote =
     isPerpsWithdrawTransaction(currentConfirmation) || isMoneyAccountDeposit;
-  const isPayReady = !requiresExecutableQuote || hasExecutableQuote;
+  // Withdrawals with post-quote disabled skip Pay and never fetch quotes.
+  const isPayDisabled =
+    !requiresExecutableQuote && isWithdraw && !canSelectWithdrawToken;
+  const hasQuote = Boolean(quotes?.length);
+  const isPayReady =
+    isPayDisabled || (requiresExecutableQuote ? hasExecutableQuote : hasQuote);
   const totals = useTransactionPayTotals();
   const lastWithdrawAmount = useLastMoneyAccountWithdrawAmount(transactionId);
 
@@ -122,14 +130,11 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
     const isDisabled =
       isAwaitingRequiredToken || hasBlockingAlerts || !hasAmount || !isPayReady;
 
-    // Direct withdraws do not fetch quotes and skip initial gas estimate.
-    // Stuck pay/gasless loading flags would keep Send spinning after the
-    // amount is already typed.
     const isLoading =
       isAmountPending ||
       isAwaitingRequiredToken ||
       (isGaslessLoading && !isMoneyAccountWithdraw) ||
-      (isPayLoading && !(isMoneyAccountWithdraw && !primaryRequiredToken));
+      (hasAmount && !isPayDisabled && isPayLoading);
 
     return { buttonText, isDisabled, isLoading };
   }, [
@@ -137,15 +142,16 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
     currentConfirmation,
     isAmountPending,
     isGaslessLoading,
-    isMoneyAccountWithdraw,
-    isPayReady,
-    isPayLoading,
     isMoneyAccountPerpsDeposit,
+    isMoneyAccountWithdraw,
+    isPayDisabled,
+    isPayLoading,
+    isPayReady,
     lastWithdrawAmount,
     payTokenSymbol,
     primaryRequiredToken,
-    totals,
     t,
+    totals,
   ]);
 }
 

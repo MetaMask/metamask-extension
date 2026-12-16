@@ -12,6 +12,7 @@ import { TabProps } from '../tabs.types';
 export const Tab = <TKey extends string = string>({
   className = '',
   'data-testid': dataTestId,
+  id,
   isActive = false,
   name,
   onClick,
@@ -48,6 +49,7 @@ export const Tab = <TKey extends string = string>({
       asChild
     >
       <button
+        id={id}
         role="tab"
         tabIndex={isActive ? 0 : -1}
         aria-selected={isActive}

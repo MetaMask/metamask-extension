@@ -98,6 +98,23 @@ export default class GasFeeModal {
   }
 
   /**
+   * Checks that the gas limit input and the save button are enabled once the
+   * given time has passed.
+   *
+   * @param waitAtLeastGuard - Milliseconds to wait before checking, for example
+   * to let a gas fee estimate poll update the transaction.
+   */
+  async checkGasLimitIsEditable(waitAtLeastGuard = 0): Promise<void> {
+    console.log('Checking that the gas limit can be edited');
+    await this.driver.waitForSelector(this.gasLimitInput, {
+      state: 'enabled',
+      waitAtLeastGuard,
+      timeout: waitAtLeastGuard + 5_000,
+    });
+    await this.driver.waitForSelector(this.saveButton, { state: 'enabled' });
+  }
+
+  /**
    * Checks if a specific gas option is displayed.
    *
    * @param option - The gas option to check ('low' | 'medium' | 'high' | 'advanced' | 'site_suggested')

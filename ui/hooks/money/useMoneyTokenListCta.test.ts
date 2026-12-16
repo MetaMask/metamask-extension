@@ -15,7 +15,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../../pages/money/constants/money-events';
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
@@ -25,7 +24,7 @@ import {
 } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from './useMoneyAnalytics.mock';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 import { useMoneyTokenListCta } from './useMoneyTokenListCta';
 
 jest.mock('../../../app/scripts/lib/money/get-money-account-address', () => ({
@@ -51,14 +50,14 @@ jest.mock('./useMoneyAnalytics', () => ({
   useMoneyAnalytics: jest.fn(),
 }));
 
-jest.mock('./useMoneyVaultApy', () => ({
-  useMoneyVaultApy: jest.fn(),
+jest.mock('./useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 
 const mockUseMoneyAccountDeposit = jest.mocked(useMoneyAccountDeposit);
 const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
 const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
-const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
+const mockUseMoneyDepositApy = jest.mocked(useMoneyDepositApy);
 const mockInitiateDeposit = jest.fn();
 
 const USDC_ADDRESS = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
@@ -128,10 +127,10 @@ describe('useMoneyTokenListCta', () => {
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: '0x1234' },
     });
-    mockUseMoneyVaultApy.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyPercent: 6,
       apyPercentFormatted: '6%',
-    } as ReturnType<typeof useMoneyVaultApy>);
+    } as ReturnType<typeof useMoneyDepositApy>);
   });
 
   it('returns a labelled CTA when enabled', () => {
@@ -139,7 +138,7 @@ describe('useMoneyTokenListCta', () => {
 
     expect(cta?.label).toBe('Get 6% APY');
     expect(cta?.isLoading).toBe(false);
-    expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: true });
+    expect(mockUseMoneyDepositApy).toHaveBeenCalledWith({ enabled: true });
   });
 
   it('returns undefined when the CTA flag is off', () => {
@@ -148,7 +147,7 @@ describe('useMoneyTokenListCta', () => {
     });
 
     expect(cta).toBeUndefined();
-    expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+    expect(mockUseMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
   });
 
   it('returns undefined when the token address flag is empty', () => {
@@ -168,19 +167,19 @@ describe('useMoneyTokenListCta', () => {
   });
 
   it('returns undefined while the APY is unavailable', () => {
-    mockUseMoneyVaultApy.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyPercent: undefined,
       apyPercentFormatted: undefined,
-    } as ReturnType<typeof useMoneyVaultApy>);
+    } as ReturnType<typeof useMoneyDepositApy>);
 
     expect(renderCta([createToken()])).toBeUndefined();
   });
 
   it('returns undefined when the APY rounds to zero', () => {
-    mockUseMoneyVaultApy.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyPercent: 0,
       apyPercentFormatted: '0%',
-    } as ReturnType<typeof useMoneyVaultApy>);
+    } as ReturnType<typeof useMoneyDepositApy>);
 
     expect(renderCta([createToken()])).toBeUndefined();
   });
@@ -317,7 +316,8 @@ describe('useMoneyTokenListCta', () => {
       expect(mockInitiateDeposit).toHaveBeenCalledWith({
         preferredPaymentToken: { address: USDC_ADDRESS, chainId: '0x1' },
         ftueOrigin: {
-          entryPoint: MoneyFtueEntryPoint.WalletHome,
+          kind: 'surface',
+          screenName: MoneyScreenName.WalletHome,
           componentName: MoneyComponentName.TokenListItemCta,
         },
       });
@@ -403,7 +403,7 @@ describe('useMoneyTokenListCta', () => {
         expect(availability).toStrictEqual({ isAvailable: false });
         expect(cta).toBeUndefined();
         expect(
-          mockUseMoneyVaultApy.mock.calls.every(
+          mockUseMoneyDepositApy.mock.calls.every(
             ([options]) => options?.enabled === false,
           ),
         ).toBe(true);

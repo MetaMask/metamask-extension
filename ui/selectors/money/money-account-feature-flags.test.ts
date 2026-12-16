@@ -17,6 +17,7 @@ import {
   selectMoneyEarnBannerEnabled,
   selectMoneyAssetOverviewBalanceCtaEnabled,
   selectMoneyVaultApyRemoteConfig,
+  selectProSubscriptionEnabled,
 } from './money-account-feature-flags';
 
 const mockState = (
@@ -124,6 +125,41 @@ describe('selectMoneyHomeScreenCardEnabled', () => {
   });
 });
 
+describe('selectProSubscriptionEnabled', () => {
+  it('is true for a true boolean flag', () => {
+    expect(
+      selectProSubscriptionEnabled(
+        mockState({ subscriptionMoneyAccountOrangeEnabled: true }),
+      ),
+    ).toBe(true);
+  });
+
+  it('is false for a false boolean flag', () => {
+    expect(
+      selectProSubscriptionEnabled(
+        mockState({ subscriptionMoneyAccountOrangeEnabled: false }),
+      ),
+    ).toBe(false);
+  });
+
+  it('is true for an enabled, version-satisfied flag', () => {
+    expect(
+      selectProSubscriptionEnabled(
+        mockState({
+          subscriptionMoneyAccountOrangeEnabled: {
+            enabled: true,
+            minimumVersion: '0.0.1',
+          },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('is false when the flag is missing', () => {
+    expect(selectProSubscriptionEnabled(mockState())).toBe(false);
+  });
+});
+
 describe('selectMoneyEarningSectionEnabled', () => {
   it('is true for an enabled, version-satisfied flag', () => {
     expect(
@@ -226,17 +262,24 @@ describe('selectMoneyAccountPremiumVaultConfig', () => {
 });
 
 describe('selectMoneyVaultApyRemoteConfig', () => {
-  it('reads the fallback and override', () => {
+  it('reads the base and premium fallback and override', () => {
     expect(
       selectMoneyVaultApyRemoteConfig(
         mockState({
           earnMoneyVaultApyControl: {
             vaultApyFallback: 0.04,
             vaultApyOverride: 0.08,
+            premiumVaultApyFallback: 0.09,
+            premiumVaultApyOverride: 0.12,
           },
         }),
       ),
-    ).toStrictEqual({ vaultApyFallback: 0.04, vaultApyOverride: 0.08 });
+    ).toStrictEqual({
+      vaultApyFallback: 0.04,
+      vaultApyOverride: 0.08,
+      premiumVaultApyFallback: 0.09,
+      premiumVaultApyOverride: 0.12,
+    });
   });
 
   it('accepts numeric strings', () => {
@@ -246,10 +289,17 @@ describe('selectMoneyVaultApyRemoteConfig', () => {
           earnMoneyVaultApyControl: {
             vaultApyFallback: '0.04',
             vaultApyOverride: '0',
+            premiumVaultApyFallback: '0.09',
+            premiumVaultApyOverride: '0',
           },
         }),
       ),
-    ).toStrictEqual({ vaultApyFallback: 0.04, vaultApyOverride: 0 });
+    ).toStrictEqual({
+      vaultApyFallback: 0.04,
+      vaultApyOverride: 0,
+      premiumVaultApyFallback: 0.09,
+      premiumVaultApyOverride: 0,
+    });
   });
 
   const UNCONFIGURED_APY_FLAGS: [string, Record<string, Json>][] = [
@@ -257,11 +307,23 @@ describe('selectMoneyVaultApyRemoteConfig', () => {
     ['the flag is not an object', { earnMoneyVaultApyControl: 'on' }],
     [
       'the values are negative',
-      { earnMoneyVaultApyControl: { vaultApyFallback: -1 } },
+      {
+        earnMoneyVaultApyControl: {
+          vaultApyFallback: -1,
+          premiumVaultApyFallback: -0.01,
+          premiumVaultApyOverride: -0.02,
+        },
+      },
     ],
     [
       'the values are not numeric',
-      { earnMoneyVaultApyControl: { vaultApyFallback: 'soon' } },
+      {
+        earnMoneyVaultApyControl: {
+          vaultApyFallback: 'soon',
+          premiumVaultApyFallback: 'soon',
+          premiumVaultApyOverride: 'soon',
+        },
+      },
     ],
   ];
 
@@ -270,6 +332,8 @@ describe('selectMoneyVaultApyRemoteConfig', () => {
       expect(selectMoneyVaultApyRemoteConfig(mockState(flags))).toStrictEqual({
         vaultApyFallback: undefined,
         vaultApyOverride: undefined,
+        premiumVaultApyFallback: undefined,
+        premiumVaultApyOverride: undefined,
       });
     });
   }

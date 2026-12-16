@@ -2,7 +2,6 @@ import type { Hex } from '@metamask/utils';
 import { EthAccountType, SolAccountType } from '@metamask/keyring-api';
 import { CHAIN_IDS } from '../../../../../shared/constants/network';
 import { toAssetId } from '../../../../../shared/lib/asset-utils';
-import { getIsAssetsUnifiedStateIncludedInBuild } from '../../../../../shared/lib/environment';
 import { getSelectedEvmInternalAccount } from '../../../../selectors';
 import { MUSD_TOKEN, MUSD_TOKEN_ADDRESS } from '../constants';
 import { ensureMusdTokenImportedForChain } from './ensure-musd-token-imported';
@@ -23,11 +22,6 @@ jest.mock('../../../../selectors', () => {
     ),
   };
 });
-
-jest.mock('../../../../../shared/lib/environment', () => ({
-  ...jest.requireActual('../../../../../shared/lib/environment'),
-  getIsAssetsUnifiedStateIncludedInBuild: jest.fn(() => true),
-}));
 
 jest.mock('../../../../../shared/lib/asset-utils', () => {
   const actual = jest.requireActual('../../../../../shared/lib/asset-utils');
@@ -88,17 +82,6 @@ describe('ensureMusdTokenImportedForChain', () => {
   it('does nothing when chain has no mUSD mapping', async () => {
     await ensureMusdTokenImportedForChain('0x9999' as Hex, mockDispatch);
 
-    expect(mockImportCustomAssetsBatch).not.toHaveBeenCalled();
-  });
-
-  it('does nothing when unified assets state is not included in the build', async () => {
-    jest
-      .mocked(getIsAssetsUnifiedStateIncludedInBuild)
-      .mockReturnValueOnce(false);
-
-    await ensureMusdTokenImportedForChain(CHAIN_IDS.MAINNET, mockDispatch);
-
-    expect(mockDispatch).not.toHaveBeenCalled();
     expect(mockImportCustomAssetsBatch).not.toHaveBeenCalled();
   });
 
