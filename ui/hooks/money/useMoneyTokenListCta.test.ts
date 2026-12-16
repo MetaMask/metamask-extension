@@ -401,16 +401,16 @@ describe('useMoneyTokenListCta', () => {
     it('never shows the CTA to unavailable users (GB)', async () => {
       const { availability, cta } = await renderCtaInRegion('GB');
 
-        expect(availability).toStrictEqual({
-          isAvailable: false,
-          address: undefined,
-        });
-        expect(cta).toBeUndefined();
-        expect(
-          mockUseMoneyDepositApy.mock.calls.every(
-            ([options]) => options?.enabled === false,
-          ),
-        ).toBe(true);
+      expect(availability).toStrictEqual({
+        isAvailable: false,
+        address: undefined,
+      });
+      expect(cta).toBeUndefined();
+      expect(
+        mockUseMoneyDepositApy.mock.calls.every(
+          ([options]) => options?.enabled === false,
+        ),
+      ).toBe(true);
     });
 
     it('never shows the CTA to unavailable users (GB-ENG)', async () => {
