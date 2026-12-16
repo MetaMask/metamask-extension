@@ -4271,9 +4271,7 @@
     },
     "@sentry/browser": {
       "globals": {
-        "HTMLElement": true,
         "Headers": true,
-        "Request": true,
         "URL": true,
         "WebAssembly": true,
         "XMLHttpRequest.prototype": true,
@@ -4284,19 +4282,13 @@
         "console.error": true,
         "console.warn": true,
         "document": true,
-        "fetch": true,
-        "importScripts": true,
-        "indexedDB.open": true,
         "queueMicrotask": true,
         "setTimeout": true
       },
       "packages": {
         "@sentry/browser>@sentry/browser-utils": true,
         "@sentry/core>@sentry/conventions": true,
-        "@sentry/core": true,
-        "@sentry/browser>@sentry/feedback": true,
-        "@sentry/browser>@sentry/replay-canvas": true,
-        "@sentry/browser>@sentry/replay": true
+        "@sentry/core": true
       }
     },
     "@sentry/browser>@sentry/browser-utils": {
@@ -4311,7 +4303,6 @@
         "URLSearchParams": true,
         "XMLHttpRequest.prototype": true,
         "__SENTRY_DEBUG__": true,
-        "addEventListener": true,
         "clearTimeout": true,
         "performance.getEntriesByType": true,
         "performance.now": true
@@ -4349,98 +4340,6 @@
       "packages": {
         "@sentry/core>@sentry/conventions": true,
         "process": true
-      }
-    },
-    "@sentry/browser>@sentry/feedback": {
-      "globals": {
-        "FormData": true,
-        "HTMLElement": true,
-        "HTMLFormElement": true,
-        "__SENTRY_DEBUG__": true,
-        "cancelAnimationFrame": true,
-        "clearTimeout": true,
-        "document": true,
-        "getComputedStyle": true,
-        "isSecureContext": true,
-        "matchMedia": true,
-        "requestAnimationFrame": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "@sentry/core": true
-      }
-    },
-    "@sentry/browser>@sentry/replay-canvas": {
-      "globals": {
-        "Blob": true,
-        "Float32Array": true,
-        "Float64Array": true,
-        "HTMLCanvasElement": true,
-        "HTMLImageElement": true,
-        "ImageData": true,
-        "URL.createObjectURL": true,
-        "WeakRef": true,
-        "Worker": true,
-        "cancelAnimationFrame": true,
-        "console.error": true,
-        "createImageBitmap": true,
-        "document": true,
-        "performance.now": true
-      },
-      "packages": {
-        "@sentry/core": true
-      }
-    },
-    "@sentry/browser>@sentry/replay": {
-      "globals": {
-        "Blob": true,
-        "CSSConditionRule": true,
-        "CSSGroupingRule": true,
-        "CSSMediaRule": true,
-        "CSSRule": true,
-        "CSSStyleSheet": true,
-        "CSSSupportsRule": true,
-        "Document": true,
-        "DragEvent": true,
-        "Element": true,
-        "ErrorEvent": true,
-        "FormData": true,
-        "HTMLElement": true,
-        "HTMLFormElement": true,
-        "Headers": true,
-        "MouseEvent": true,
-        "MutationObserver": true,
-        "Node.DOCUMENT_FRAGMENT_NODE": true,
-        "Node.prototype.contains": true,
-        "PointerEvent": true,
-        "Request": true,
-        "TextEncoder": true,
-        "URL": true,
-        "URLSearchParams": true,
-        "Worker": true,
-        "Zone.__symbol__": true,
-        "__RRWEB_EXCLUDE_IFRAME__": true,
-        "__RRWEB_EXCLUDE_SHADOW_DOM__": true,
-        "__SENTRY_DEBUG__": true,
-        "__SENTRY_EXCLUDE_REPLAY_WORKER__": true,
-        "__rrMutationObserver": true,
-        "addEventListener": true,
-        "clearTimeout": true,
-        "console.debug": true,
-        "console.error": true,
-        "console.warn": true,
-        "customElements.get": true,
-        "document": true,
-        "innerHeight": true,
-        "innerWidth": true,
-        "location.href": true,
-        "location.origin": true,
-        "parent": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "@sentry/browser>@sentry/browser-utils": true,
-        "@sentry/core": true
       }
     },
     "@metamask/controller-utils>@signinwithethereum/siwe-parser": {
