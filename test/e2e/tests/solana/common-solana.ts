@@ -1858,12 +1858,8 @@ export async function mockSecurityAlertSwap(mockServer: Mockttp) {
 }
 
 /**
- * Answers the Security Alerts scan with a non-retryable 400.
- *
- * The Snap scans through a fetch policy that retries 5xx, 408, 425 and 429
- * responses with exponential backoff, so a transient mock would keep the
- * confirmation waiting for minutes before it renders its error copy. A 400 is
- * not retryable, so the copy shows up straight away.
+ * Answers the Security Alerts scan with a non-retryable 400, so the Snap's
+ * retrying fetch policy gives up at once and renders its error copy.
  *
  * @param mockServer - The mock server.
  * @returns The mocked endpoint.
