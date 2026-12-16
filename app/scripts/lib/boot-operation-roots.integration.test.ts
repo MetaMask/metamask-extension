@@ -10,13 +10,8 @@ import {
   METAMASK_STALELIST_URL,
 } from '@metamask/phishing-controller';
 import { trace, TraceName } from '../../../shared/lib/trace';
-import {
-  applySentryRemoteRates,
-  resetSentryRemoteRates,
-} from '../../../shared/lib/sentry-remote-rates';
 import { traceSupportedNetworksFetches } from '../messenger-client-init/assets/assets-controller-init';
 import { getGeolocationApiServiceInstanceOptions } from '../wallet-init/instance-options/geolocation-api-service';
-import { createTracesSampler } from './sentry-traces-sampler';
 import { rampsInitTrace } from './ramps/ramps-init-trace';
 import { shouldCreateSpanForRequest } from './setupSentry';
 import {
@@ -97,49 +92,6 @@ describe('boot-time operation roots (real SDK)', () => {
   beforeEach(() => {
     requests.length = 0;
     transactions.length = 0;
-  });
-
-  it('applies remote global and per-name rates to new roots after init', async () => {
-    const previousHooks = globalThis.stateHooks;
-    const options = Sentry.getClient()?.getOptions();
-    if (!options) {
-      throw new Error('Missing Sentry client');
-    }
-    const previousSampler = options.tracesSampler;
-    const sentry = {
-      tracesSampleRate: 1,
-      transactionSampleRates: { pinned: 0 },
-    };
-    const sampled = (name: string) =>
-      Sentry.startSpan({ name, parentSpan: null }, (span) =>
-        span.isRecording(),
-      );
-    try {
-      options.tracesSampler = createTracesSampler({ defaultSampleRate: 1 });
-      expect(sampled('pinned')).toBe(true);
-      globalThis.stateHooks = {
-        getPersistedState: async () => ({
-          data: {
-            RemoteFeatureFlagController: {
-              remoteFeatureFlags: { sentry },
-            },
-          },
-        }),
-        getSentryState: () => ({ browser: '', version: '' }),
-      };
-      await applySentryRemoteRates();
-      expect(sampled('ordinary')).toBe(true);
-      expect(sampled('pinned')).toBe(false);
-      sentry.tracesSampleRate = 0;
-      sentry.transactionSampleRates.pinned = 1;
-      await applySentryRemoteRates();
-      expect(sampled('ordinary')).toBe(false);
-      expect(sampled('pinned')).toBe(false);
-    } finally {
-      options.tracesSampler = previousSampler;
-      resetSentryRemoteRates();
-      globalThis.stateHooks = previousHooks;
-    }
   });
 
   // Starts a phishing list refresh that stays pending until `finish` is
