@@ -7484,20 +7484,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/base-data-service@npm:^2.0.0, @metamask/base-data-service@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "@metamask/base-data-service@npm:2.1.0"
+"@metamask/base-data-service@npm:@metamask-previews/base-data-service@2.1.0-preview-ce27189dd":
+  version: 2.1.0-preview-ce27189dd
+  resolution: "@metamask-previews/base-data-service@npm:2.1.0-preview-ce27189dd"
   dependencies:
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/storage-service": "npm:^2.0.0"
+    "@metamask/storage-service": "npm:^2.1.0"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.0"
-    "@tanstack/query-core": "npm:^5.89.0"
+    "@metamask/utils": "npm:^12.1.0"
+    "@tanstack/query-core": "npm:^5.108.4"
     cockatiel: "npm:^3.2.1"
     fast-deep-equal: "npm:^3.1.3"
     lodash-es: "npm:^4.18.1"
-    uuid: "npm:^11.1.1"
-  checksum: 10/865458c39c98e2d4d0174c1ca093c91617658ea047b85b7e80a45da2c0ed2a5d40713dc982df138eb718b266d9774b237f1591ea273c8302dff9a444e78aca53
+    uuid: "npm:^14.0.3"
+  checksum: 10/84175b6274436f37a682f616cae1dd8d40a57e2fb7dd015b04920f525259b4debd25071c359c77be9fe24621fe76fd7f1c84b38716ce6e046b3b0770dadd2504
   languageName: node
   linkType: hard
 
@@ -9777,14 +9777,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/profile-metrics-controller@npm:^7.0.0":
-  version: 7.0.0
-  resolution: "@metamask/profile-metrics-controller@npm:7.0.0"
+"@metamask/profile-metrics-controller@npm:@metamask-previews/profile-metrics-controller@7.0.0-preview-ce27189dd":
+  version: 7.0.0-preview-ce27189dd
+  resolution: "@metamask-previews/profile-metrics-controller@npm:7.0.0-preview-ce27189dd"
   dependencies:
     "@metamask/accounts-controller": "npm:^40.2.2"
     "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/base-data-service": "npm:^2.1.0"
     "@metamask/controller-utils": "npm:^13.1.0"
-    "@metamask/keyring-controller": "npm:^28.2.2"
+    "@metamask/keyring-controller": "npm:^28.3.0"
     "@metamask/messenger": "npm:^3.0.0"
     "@metamask/polling-controller": "npm:^17.1.0"
     "@metamask/profile-sync-controller": "npm:^36.3.1"
@@ -9792,11 +9793,11 @@ __metadata:
     "@metamask/snaps-sdk": "npm:^11.2.0"
     "@metamask/snaps-utils": "npm:^12.1.2"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/transaction-controller": "npm:^74.8.0"
+    "@metamask/transaction-controller": "npm:^74.9.0"
     "@metamask/utils": "npm:^12.1.0"
     async-mutex: "npm:^0.5.0"
     uuid: "npm:^14.0.3"
-  checksum: 10/5db72cec0671629640c8cf08c8e9379f3462f07e7878106deceb6972e08f8ee48813afca9637fc69ee1607c95e93f59825a6cb32fe7b86474dd7c00e95b41f46
+  checksum: 10/2222cf76915207a108fb1a2408065ed8528b5c2a550ab18a83c8384e8fd3e8713077bef78fda8adfed676321b880c2d8dbc3ece17d62162674a4e25e4ba79cb9
   languageName: node
   linkType: hard
 
@@ -10346,13 +10347,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/storage-service@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "@metamask/storage-service@npm:2.0.0"
+"@metamask/storage-service@npm:^2.0.0, @metamask/storage-service@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "@metamask/storage-service@npm:2.1.0"
   dependencies:
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/utils": "npm:^11.12.0"
-  checksum: 10/d59320e5d40e249d4e4789f3bcd3817e8cff2ddceb5f673a274a613313c9cc42280885358e519006067f37c011e754ce522d7e7ffbfd318f1c282d3f072f5be1
+    "@metamask/utils": "npm:^12.1.0"
+  checksum: 10/6d5119efae5919a7faa8e75ad1fd15627423f35c004d19fb78173be22fe10d6bfebd3d6b93056f17df75eee957a9456b03ab6ecea18531e1e7ba8a9551fcef2b
   languageName: node
   linkType: hard
 
@@ -10487,7 +10488,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@npm:^74.0.0, @metamask/transaction-controller@npm:^74.2.0, @metamask/transaction-controller@npm:^74.3.0, @metamask/transaction-controller@npm:^74.4.1, @metamask/transaction-controller@npm:^74.5.0, @metamask/transaction-controller@npm:^74.6.0, @metamask/transaction-controller@npm:^74.7.0, @metamask/transaction-controller@npm:^74.8.0, @metamask/transaction-controller@npm:^74.9.0":
+"@metamask/transaction-controller@npm:^74.0.0, @metamask/transaction-controller@npm:^74.2.0, @metamask/transaction-controller@npm:^74.3.0, @metamask/transaction-controller@npm:^74.4.1, @metamask/transaction-controller@npm:^74.5.0, @metamask/transaction-controller@npm:^74.6.0, @metamask/transaction-controller@npm:^74.7.0, @metamask/transaction-controller@npm:^74.9.0":
   version: 74.9.0
   resolution: "@metamask/transaction-controller@npm:74.9.0"
   dependencies:

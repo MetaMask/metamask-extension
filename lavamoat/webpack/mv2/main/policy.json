@@ -2740,6 +2740,7 @@
         ]
       },
       "packages": {
+        "@metamask/base-data-service": true,
         "@metamask/controller-utils": true,
         "@metamask/keyring-controller": true,
         "@metamask/polling-controller": true,
@@ -7447,7 +7448,8 @@
     },
     "@metamask/base-data-service>uuid": {
       "globals": {
-        "crypto": true
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
       }
     },
     "@metamask/bridge-controller>uuid": {
