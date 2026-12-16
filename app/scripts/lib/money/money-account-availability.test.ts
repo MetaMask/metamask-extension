@@ -187,6 +187,7 @@ describe('MoneyAccountAvailabilityService', () => {
     expect(await service.getAvailability()).toStrictEqual({
       isAvailable: false,
     });
+    expect(deriveMoneyAccountAddressMock).not.toHaveBeenCalled();
   });
 
   it('answers available when blockedRegions is empty, even in an otherwise blocked country', async () => {

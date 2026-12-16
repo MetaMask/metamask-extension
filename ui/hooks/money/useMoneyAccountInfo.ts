@@ -36,7 +36,7 @@ export type UseMoneyAccountInfoResult = {
    */
   isMoneyAccountFeatureEnabled: boolean;
   hasMoneyAccount: boolean;
-  /** The Money Account, present when available or when unavailable with balance. */
+  /** The Money Account. Present when the address is derivable, even for geo-ineligible users. */
   primaryMoneyAccount: MoneyAccount | undefined;
   /**
    * Whether the user didn't meet the geolocation eligibility criteria.

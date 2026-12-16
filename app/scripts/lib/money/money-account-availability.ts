@@ -121,17 +121,13 @@ export class MoneyAccountAvailabilityService {
         'RemoteFeatureFlagController:getState',
       );
 
-      // Check geo-eligibility first to avoid touching the seed on geo errors.
       const isGeoEligible = await this.#isGeoEligible(remoteFeatureFlags);
+      const address = await this.#getAddress();
 
-      // If not geo-eligible (blocked region, unknown location, etc.),
-      // derive the address so the UI can show the user's existing balance.
       if (!isGeoEligible) {
-        const address = await this.#getAddress();
         return { isAvailable: false, address };
       }
 
-      const address = await this.#getAddress();
       await this.#configureChain(remoteFeatureFlags);
 
       return { isAvailable: true, address };
