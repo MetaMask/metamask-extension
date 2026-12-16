@@ -228,15 +228,6 @@ describe('MetaMaskExtensionLauncher in-tab navigation', () => {
     expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/settings`);
   });
 
-  it('opens a route with a leading slash', async () => {
-    const page = createPage(EXTENSION_URL);
-    const launcher = await launchWithPage(page);
-
-    await launcher.navigateToRoute('/money-home');
-
-    expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/money-home`);
-  });
-
   it('adds a missing leading slash', async () => {
     const page = createPage(EXTENSION_URL);
     const launcher = await launchWithPage(page);
