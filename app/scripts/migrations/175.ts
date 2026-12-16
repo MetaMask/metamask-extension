@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { cloneDeep } from 'lodash';
 import { CHAIN_IDS } from '../../../shared/constants/network';
 import { captureException } from '../../../shared/lib/sentry';

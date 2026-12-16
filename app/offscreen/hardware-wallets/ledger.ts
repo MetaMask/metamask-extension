@@ -15,7 +15,7 @@ import {
   HardwareWalletError,
   Severity,
 } from '@metamask/hw-wallet-sdk';
-import { add0x, bytesToHex } from '@metamask/utils';
+import { add0x, bytesToHex } from '@metamask/byte-utils';
 
 import {
   LedgerAction,

@@ -1,5 +1,5 @@
 import { PermissionInfoWithMetadata } from '@metamask/gator-permissions-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 
 export type GatorPermission = {
   permission: PermissionInfoWithMetadata;

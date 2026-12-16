@@ -8,7 +8,8 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 import type { Token } from '@metamask/assets-controllers';
-import { isCaipChainId, isStrictHexString, type Hex } from '@metamask/utils';
+import { isCaipChainId } from '@metamask/utils';
+import { isStrictHexString, type Hex } from '@metamask/byte-utils';
 import { zeroAddress } from 'ethereumjs-util';
 import {
   AvatarToken,

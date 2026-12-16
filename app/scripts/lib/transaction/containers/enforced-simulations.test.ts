@@ -12,7 +12,7 @@ import {
 } from '@metamask/messenger';
 import { cloneDeep } from 'lodash';
 import { DELEGATOR_CONTRACTS } from '@metamask/delegation-deployments';
-import { Hex, remove0x } from '@metamask/utils';
+import { Hex, remove0x } from '@metamask/byte-utils';
 import { DelegationControllerSignDelegationAction } from '@metamask/delegation-controller';
 import { toHex } from '@metamask/controller-utils';
 import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';

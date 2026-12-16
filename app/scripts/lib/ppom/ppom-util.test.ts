@@ -10,7 +10,8 @@ import {
   SignatureRequest,
   SignatureRequestType,
 } from '@metamask/signature-controller';
-import { Hex, JsonRpcRequest } from '@metamask/utils';
+import { JsonRpcRequest } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { isSnapId } from '@metamask/snaps-utils';
 import {
   MOCK_ANY_NAMESPACE,

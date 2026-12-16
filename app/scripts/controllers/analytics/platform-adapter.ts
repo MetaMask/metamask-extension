@@ -5,7 +5,7 @@ import type {
   AnalyticsPlatformAdapter,
   AnalyticsUserTraits,
 } from '@metamask/analytics-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { omit } from 'lodash';
 import {
   METAMETRICS_ANONYMOUS_ID,

@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import type { MetamaskPayMetadata } from '@metamask/transaction-controller';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { getTokenMetadataFromKnownToken } from '../../../../shared/lib/activity/adapters/helpers';
 import { toAssetId } from '../../../../shared/lib/asset-utils';
 import {

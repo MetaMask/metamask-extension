@@ -31,7 +31,7 @@ import {
 } from '@metamask/design-system-react';
 import { RpcEndpointType } from '@metamask/network-controller';
 import type { UpdateNetworkFields } from '@metamask/network-controller';
-import { Hex, isStrictHexString, hexToNumber } from '@metamask/utils';
+import { Hex, isStrictHexString, hexToNumber } from '@metamask/byte-utils';
 import { NETWORKS_BYPASSING_VALIDATION } from '@metamask/controller-utils';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import {

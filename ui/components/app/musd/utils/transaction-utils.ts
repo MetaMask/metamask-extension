@@ -15,7 +15,7 @@ import {
   TransactionParams,
   TransactionType,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 import { NetworkClientId } from '@metamask/network-controller';
 import { getMusdTokenAddressForChain } from '../constants';

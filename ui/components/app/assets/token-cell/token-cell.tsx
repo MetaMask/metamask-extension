@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import React, { useMemo, useState } from 'react';
 import { isEvmChainId } from '../../../../../shared/lib/asset-utils';
 import { useMusdCtaVisibility } from '../../../../hooks/musd';

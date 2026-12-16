@@ -5,7 +5,7 @@ import { WindowPostMessageStream } from '@metamask/post-message-stream';
 import { pipeline, Transform } from 'readable-stream';
 import browser from 'webextension-polyfill';
 import { ExtensionPortStream } from 'extension-port-stream';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import {
   CONTENT_SCRIPT,
   LEGACY_CONTENT_SCRIPT,

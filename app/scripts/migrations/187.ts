@@ -1,4 +1,5 @@
-import { hasProperty, isObject, getErrorMessage } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import { getErrorMessage } from '@metamask/error-utils';
 import { captureException } from '../../../shared/lib/sentry';
 
 type VersionedData = {
