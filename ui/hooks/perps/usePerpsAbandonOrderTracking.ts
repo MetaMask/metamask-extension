@@ -4,7 +4,7 @@ import {
   useRef,
   type MutableRefObject,
 } from 'react';
-import { Json } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { PERPS_EVENT_PROPERTY } from '../../../shared/constants/perps-events';
 import { MetaMetricsEventName } from '../../../shared/constants/metametrics';
 import { usePerpsEventTracking } from './usePerpsEventTracking';

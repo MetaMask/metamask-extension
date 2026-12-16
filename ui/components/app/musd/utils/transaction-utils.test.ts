@@ -11,7 +11,7 @@ import {
   TransactionStatus,
 } from '@metamask/transaction-controller';
 import { ORIGIN_METAMASK } from '@metamask/controller-utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 import { MUSD_TOKEN_ADDRESS } from '../constants';
 import { CHAIN_IDS } from '../../../../../shared/constants/network';

@@ -2,7 +2,7 @@ import type {
   PermissionInfoWithMetadata,
   SupportedPermissionType,
 } from '@metamask/gator-permissions-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   getGatorPermissionsMap,
   getAggregatedGatorPermissionsCountAcrossAllChains,

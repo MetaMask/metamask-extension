@@ -6,7 +6,7 @@ import React, {
   useRef,
 } from 'react';
 import { useSelector } from 'react-redux';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   Box,
   BoxBackgroundColor,

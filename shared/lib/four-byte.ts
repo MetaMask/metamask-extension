@@ -1,5 +1,5 @@
 import { MethodRegistry } from 'eth-method-registry';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { hasTransactionData } from './transaction.utils';
 import { stripHexPrefix } from './hexstring-utils';
 import fetchWithCache from './fetch-with-cache';

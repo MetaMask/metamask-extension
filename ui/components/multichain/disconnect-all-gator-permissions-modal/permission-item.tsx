@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { hexToNumber, KnownCaipNamespace, CaipChainId } from '@metamask/utils';
+import { KnownCaipNamespace, CaipChainId } from '@metamask/utils';
+import { hexToNumber } from '@metamask/byte-utils';
 import {
   TextColor,
   TextVariant,

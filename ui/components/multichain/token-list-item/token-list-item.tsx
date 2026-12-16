@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import classnames from 'clsx';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
-import { type Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   AvatarNetwork,
   AvatarNetworkSize,
