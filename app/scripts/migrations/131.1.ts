@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { RpcEndpointType } from '@metamask/network-controller';
 import { cloneDeep } from 'lodash';
 import {

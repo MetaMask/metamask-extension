@@ -4,7 +4,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import type { Store } from 'redux';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { fetchAssetMetadata } from '../../../shared/lib/asset-utils';
 import { getTokenStandardAndDetailsByChain } from '../../store/actions';
 import { clearTokenInfoCaches } from '../../../shared/lib/gator-permissions/gator-permissions-utils';

@@ -13,7 +13,7 @@ import {
   MessengerEvents,
 } from '@metamask/messenger';
 import { cloneDeep, omit } from 'lodash';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   generateSecurityAlertId,
   validateRequestWithPPOM,

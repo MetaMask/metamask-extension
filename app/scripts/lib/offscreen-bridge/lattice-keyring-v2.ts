@@ -13,8 +13,8 @@ import type {
 } from '@metamask/keyring-api/v2';
 import { EthKeyringWrapper } from '@metamask/keyring-sdk/v2';
 import type { AccountId, EthKeyring } from '@metamask/keyring-utils';
-import { add0x } from '@metamask/utils';
-import type { Hex } from '@metamask/utils';
+import { add0x } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/byte-utils';
 import LatticeKeyring from 'eth-lattice-keyring';
 
 type LegacyLatticeKeyring = InstanceType<typeof LatticeKeyring>;

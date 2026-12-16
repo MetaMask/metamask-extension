@@ -1,7 +1,8 @@
 import type { AccountGroupBalance as AccountGroupBalanceType } from '@metamask/assets-controllers';
 import React from 'react';
 import configureMockStore from 'redux-mock-store';
-import { CaipChainId, Hex } from '@metamask/utils';
+import { CaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import mockState from '../../../../../test/data/mock-state.json';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { getIntlLocale } from '../../../../ducks/locale/locale';

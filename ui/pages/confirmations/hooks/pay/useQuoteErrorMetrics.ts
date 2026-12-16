@@ -3,7 +3,7 @@ import type {
   QuoteErrorInfo,
   TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { decodePaymentTokenAssetId } from '../../../../../shared/lib/transaction/pay-token';
 
 const EMPTY_QUOTE_ERRORS: Json[] = [];

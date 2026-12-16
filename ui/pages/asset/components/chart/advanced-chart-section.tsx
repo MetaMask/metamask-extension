@@ -1,6 +1,6 @@
 import React, { type CSSProperties, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { Box, BoxFlexDirection, Skeleton } from '@metamask/design-system-react';
 import { getIsAdvancedChartsThemingEnabled } from '../../../../selectors/multichain/feature-flags';
 import { useI18nContext } from '../../../../hooks/useI18nContext';

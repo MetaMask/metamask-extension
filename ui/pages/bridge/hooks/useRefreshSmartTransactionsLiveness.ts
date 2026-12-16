@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { isCaipChainId, Hex, CaipChainId } from '@metamask/utils';
+import { isCaipChainId, CaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { getAllowedSmartTransactionsChainIds } from '../../../../shared/constants/smartTransactions';
 import { getSmartTransactionsPreferenceEnabled } from '../../../../shared/lib/selectors';
 import { fetchSmartTransactionsLiveness } from '../../../store/actions';

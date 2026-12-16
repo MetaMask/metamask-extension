@@ -9,7 +9,8 @@ import {
   NetworkControllerGetStateAction,
 } from '@metamask/network-controller';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
-import type { CaipChainId, CaipNamespace, Hex } from '@metamask/utils';
+import type { CaipChainId, CaipNamespace } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { Patch } from 'immer';
 import type {
   ControllerGetStateAction,

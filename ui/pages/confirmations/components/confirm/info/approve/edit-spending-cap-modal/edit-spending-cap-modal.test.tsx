@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import configureMockStore from 'redux-mock-store';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { act, fireEvent } from '@testing-library/react';
 import {
   getMockApproveConfirmState,

@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { BigNumber } from 'bignumber.js';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { selectSingleTokenByAddressAndChainId } from '../../../../selectors/assets';
 import { getSelectedInternalAccount } from '../../../../../shared/lib/selectors/accounts';
 import {
