@@ -12369,6 +12369,12 @@
   "tokenContractAddressCopied": {
     "message": "Token address copied"
   },
+  "tokenContractAddressCopiedToastDescription": {
+    "message": "This address is a token contract address. If you send tokens to this address, you will lose them."
+  },
+  "tokenContractAddressCopiedToastTitle": {
+    "message": "Token contract address copied to clipboard"
+  },
   "tokenContractWarning": {
     "message": "Token contract warning"
   },

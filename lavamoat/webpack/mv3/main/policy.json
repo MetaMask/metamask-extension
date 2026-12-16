@@ -1652,10 +1652,14 @@
     "@metamask/design-system-react": {
       "globals": {
         "ResizeObserver": true,
+        "cancelAnimationFrame": true,
+        "clearTimeout": true,
         "console.warn": true,
         "document.addEventListener": true,
         "document.body": true,
-        "document.removeEventListener": true
+        "document.removeEventListener": true,
+        "requestAnimationFrame": true,
+        "setTimeout": true
       },
       "meta": {
         "webpack-optimization": [
