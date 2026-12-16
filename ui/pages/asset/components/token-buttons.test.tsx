@@ -247,6 +247,7 @@ describe('TokenButtons receive wiring', () => {
     expect(screen.getByTestId('eth-overview-send')).toBeInTheDocument();
     expect(screen.getByTestId('token-overview-buy')).toBeInTheDocument();
     expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
+    expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
   });
 
   it('renders Receive in the standard row for a zero-balance token', () => {
@@ -364,6 +365,7 @@ describe('TokenButtons asset deactivation wiring', () => {
         },
       },
       selectedAccountGroup: STELLAR_GROUP_ID,
+      useExternalServices: true,
       assetsInfo: {
         [PUBNET_USDC_ASSET]: {
           type: 'asset',
@@ -428,6 +430,68 @@ describe('TokenButtons asset deactivation wiring', () => {
     expect(
       screen.getByTestId('token-overview-deactivate-asset'),
     ).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
+    expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
+  });
+
+  it('moves Swap and Deactivate into More when the row would have five actions', () => {
+    const fundedTrustlineToken = {
+      ...STELLAR_TOKEN,
+      balance: { value: '25.5', display: '25.50', fiat: '25.50' },
+    } as Asset & { type: typeof AssetType.token };
+
+    renderWithProvider(
+      <TokenButtons token={fundedTrustlineToken} disableSendForNonEvm />,
+      mockStore,
+    );
+
+    expect(screen.getByTestId('token-overview-buy')).toBeInTheDocument();
+    expect(screen.getByTestId('eth-overview-send')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-receive')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-more')).toBeInTheDocument();
+    expect(screen.queryByTestId('token-overview-swap')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('token-overview-deactivate-asset'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('token-overview-more'));
+
+    expect(screen.getByTestId('token-overview-more-swap')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('token-overview-more-deactivate-asset'),
+    ).toBeInTheDocument();
+  });
+
+  it('runs Swap and Deactivate from the More menu', async () => {
+    const fundedTrustlineToken = {
+      ...STELLAR_TOKEN,
+      balance: { value: '25.5', display: '25.50', fiat: '25.50' },
+    } as Asset & { type: typeof AssetType.token };
+
+    renderWithProvider(
+      <TokenButtons token={fundedTrustlineToken} disableSendForNonEvm />,
+      mockStore,
+    );
+
+    fireEvent.click(screen.getByTestId('token-overview-more'));
+    fireEvent.click(screen.getByTestId('token-overview-more-swap'));
+    expect(mockOpenBridgeExperience).toHaveBeenCalledWith(
+      'Token View',
+      fundedTrustlineToken,
+      undefined,
+    );
+
+    fireEvent.click(screen.getByTestId('token-overview-more-deactivate-asset'));
+
+    await waitFor(() => {
+      expect(
+        stellarSnapRequests.requestStellarChangeTrustOptDelete,
+      ).toHaveBeenCalledWith({
+        accountId: MOCK_ACCOUNT_STELLAR_PUBNET.id,
+        assetId: PUBNET_USDC_ASSET,
+        scope: XlmScope.Pubnet,
+      });
+    });
   });
 
   it('submits remove trustline when tapped', async () => {

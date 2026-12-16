@@ -289,6 +289,24 @@ const TokenButtons = ({
     assetSymbol: token.symbol,
   });
 
+  const swapMoreAction = {
+    label: t('swap'),
+    onClick: handleSwapOnClick,
+    testId: 'token-overview-more-swap',
+    iconName: IconNameDs.SwapVertical,
+    enabled: isExternalServicesEnabled && !isMarketClosed && isCtaGateReady,
+  };
+
+  const deactivateMoreAction = {
+    label: t('assetDeactivate') as string,
+    onClick: deactivateAsset,
+    testId: 'token-overview-more-deactivate-asset',
+    iconName: IconNameDs.Trash,
+    enabled: canDeactivate && !isDeactivating,
+  };
+
+  const showOverflowActions = shouldShowSendButton && canDeactivate;
+
   const sendButton = (
     <IconButton
       className="token-overview__button"
@@ -360,16 +378,7 @@ const TokenButtons = ({
                 iconName: IconNameDs.AttachMoney,
                 enabled: isCtaGateReady,
               },
-              {
-                label: t('swap'),
-                onClick: handleSwapOnClick,
-                testId: 'token-overview-more-swap',
-                iconName: IconNameDs.SwapVertical,
-                enabled:
-                  isExternalServicesEnabled &&
-                  !isMarketClosed &&
-                  isCtaGateReady,
-              },
+              swapMoreAction,
               {
                 // Receive is in the row when there is no balance to send.
                 label: t('receive'),
@@ -378,18 +387,17 @@ const TokenButtons = ({
                 iconName: IconNameDs.Received,
                 enabled: shouldShowSendButton,
               },
-              {
-                label: t('assetDeactivate') as string,
-                onClick: deactivateAsset,
-                testId: 'token-overview-more-deactivate-asset',
-                iconName: IconNameDs.Trash,
-                enabled: canDeactivate && !isDeactivating,
-              },
+              deactivateMoreAction,
             ]}
           />
         </Box>
       ) : (
-        <Box className="flex" gap={3} justifyContent={BoxJustifyContent.Evenly}>
+        <Box
+          ref={containerRef}
+          className="flex"
+          gap={3}
+          justifyContent={BoxJustifyContent.Evenly}
+        >
           <IconButton
             className="token-overview__button"
             Icon={
@@ -421,39 +429,52 @@ const TokenButtons = ({
             data-testid="token-overview-receive"
           />
 
-          <IconButton
-            className="token-overview__button"
-            Icon={
-              <Icon
-                name={IconName.SwapVertical}
-                color={IconColor.iconAlternative}
-                size={IconSize.Md}
-              />
-            }
-            onClick={handleSwapOnClick}
-            data-testid="token-overview-swap"
-            label={t('swap')}
-            disabled={
-              !isExternalServicesEnabled || isMarketClosed || !isCtaGateReady
-            }
-          />
-
-          {canDeactivate ? (
-            <IconButton
-              className="token-overview__button"
-              Icon={
-                <Icon
-                  name={IconName.Trash}
-                  color={IconColor.iconAlternative}
-                  size={IconSize.Md}
-                />
-              }
-              onClick={deactivateAsset}
-              data-testid="token-overview-deactivate-asset"
-              label={t('assetDeactivate') as string}
-              disabled={isDeactivating}
+          {showOverflowActions ? (
+            <MoreButtonsGroup
+              onClick={handleMoreOptionsButtonClick}
+              modalIsOpen={isMoreOptionsDropdownOpen}
+              classPrefix="token"
+              actions={[swapMoreAction, deactivateMoreAction]}
             />
-          ) : null}
+          ) : (
+            <>
+              <IconButton
+                className="token-overview__button"
+                Icon={
+                  <Icon
+                    name={IconName.SwapVertical}
+                    color={IconColor.iconAlternative}
+                    size={IconSize.Md}
+                  />
+                }
+                onClick={handleSwapOnClick}
+                data-testid="token-overview-swap"
+                label={t('swap')}
+                disabled={
+                  !isExternalServicesEnabled ||
+                  isMarketClosed ||
+                  !isCtaGateReady
+                }
+              />
+
+              {canDeactivate ? (
+                <IconButton
+                  className="token-overview__button"
+                  Icon={
+                    <Icon
+                      name={IconName.Trash}
+                      color={IconColor.iconAlternative}
+                      size={IconSize.Md}
+                    />
+                  }
+                  onClick={deactivateAsset}
+                  data-testid="token-overview-deactivate-asset"
+                  label={t('assetDeactivate') as string}
+                  disabled={isDeactivating}
+                />
+              ) : null}
+            </>
+          )}
         </Box>
       )}
       {showReceiveModal && selectedAccount ? (
