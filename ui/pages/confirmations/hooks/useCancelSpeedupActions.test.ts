@@ -340,10 +340,17 @@ describe('useCancelSpeedupActions', () => {
       expect(action).toHaveBeenCalledTimes(1);
     });
 
-    it('requires blind signing when speeding up a transaction with calldata', async () => {
+    it.each([
+      ['a method call', '0xa9059cbb'],
+      ['zero-filled calldata', `0x${'00'.repeat(32)}`],
+    ])('requires blind signing when speeding up %s', async (_, data) => {
       mockIsHardwareWalletAccount = true;
+      const transaction = {
+        ...MOCK_TRANSACTION,
+        txParams: { data },
+      } as TransactionMeta;
       const { result } = renderHook(() =>
-        useCancelSpeedupActions(mockOnClose, MOCK_TRANSACTION),
+        useCancelSpeedupActions(mockOnClose, transaction),
       );
 
       await act(async () => {
@@ -370,10 +377,17 @@ describe('useCancelSpeedupActions', () => {
       });
     });
 
-    it('does not require blind signing when speeding up a plain transfer', async () => {
+    it.each([
+      ['a plain transfer', undefined],
+      ['empty calldata', '0x'],
+    ])('skips blind signing when speeding up %s', async (_, data) => {
       mockIsHardwareWalletAccount = true;
+      const transaction = {
+        ...MOCK_PLAIN_TRANSFER,
+        txParams: { data },
+      } as TransactionMeta;
       const { result } = renderHook(() =>
-        useCancelSpeedupActions(mockOnClose, MOCK_PLAIN_TRANSFER),
+        useCancelSpeedupActions(mockOnClose, transaction),
       );
 
       await act(async () => {

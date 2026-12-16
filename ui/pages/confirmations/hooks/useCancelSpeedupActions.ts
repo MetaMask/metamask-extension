@@ -3,7 +3,6 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 
 import { getErrorMessage } from '../../../../shared/lib/error';
 import { isInE2eTest } from '../../../../shared/lib/environment';
-import { isEmptyHexString } from '../../../../shared/lib/hexstring-utils';
 import {
   isHardwareWalletError,
   isUserRejectedHardwareWalletError,
@@ -56,8 +55,10 @@ export function useCancelSpeedupActions(
       submissionGenerationRef.current += 1;
       const generation = submissionGenerationRef.current;
 
-      // A speed-up re-signs the calldata; a cancel drops it.
-      const hasCalldata = !isEmptyHexString(transaction.txParams?.data ?? '0x');
+      // A speed-up re-signs the calldata; a cancel drops it. Any bytes count:
+      // zero-filled calldata still needs blind signing on a Ledger.
+      const data = transaction.txParams?.data;
+      const hasCalldata = Boolean(data) && data !== '0x';
       const ensureDeviceReadyOptions = {
         requireBlindSigning: !isCancel && hasCalldata,
       };
