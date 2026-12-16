@@ -64,7 +64,10 @@ import * as metamaskControllerUtils from '../../shared/lib/metamask-controller-u
 import { trace, endTrace, TraceName } from '../../shared/lib/trace';
 import { TOKEN_TRANSFER_LOG_TOPIC_HASH } from '../../shared/lib/transactions-controller-utils';
 import * as utils from './lib/util';
-import { METAMASK_COOKIE_HANDLER } from './constants/stream';
+import {
+  METAMASK_CAIP_MULTICHAIN_PROVIDER,
+  METAMASK_COOKIE_HANDLER,
+} from './constants/stream';
 import {
   getAuthorizedScopesByOrigin,
   getOriginsWithSessionProperty,
@@ -311,9 +314,6 @@ jest.mock('@metamask/snaps-rpc-methods', () => {
 jest.mock('./lib/rpc-method-middleware', () => ({
   ...jest.requireActual('./lib/rpc-method-middleware'),
   createEip1193MethodMiddleware: () => (_req, _res, next, _end) => {
-    next();
-  },
-  createEthAccountsMethodMiddleware: () => (_req, _res, next, _end) => {
     next();
   },
   createMultichainApiMethodMiddleware: () => (req, res, next, end) => {
@@ -2990,7 +2990,8 @@ describe('MetaMaskController', () => {
       // Sets up the provider engine for a subject and returns the `trackError`
       // hook the controller passed to the snaps method middleware.
       const getTrackErrorHook = ({ origin, subjectType, sender }) => {
-        metamaskController.setupProviderEngineEip1193({
+        metamaskController.createEngines({
+          api: 'eip1193',
           origin,
           subjectType,
           sender,
@@ -3036,7 +3037,7 @@ describe('MetaMaskController', () => {
       });
     });
 
-    describe('#setupUntrustedCommunicationEip1193', () => {
+    describe('#setupUntrustedCommunication (EIP-1193)', () => {
       beforeEach(() => {
         initializeMockMiddlewareLog();
         metamaskController.preferencesController.setSecurityAlertsEnabled(
@@ -3071,7 +3072,7 @@ describe('MetaMaskController', () => {
           cb();
         });
 
-        metamaskController.setupUntrustedCommunicationEip1193({
+        metamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: phishingMessageSender,
         });
@@ -3107,7 +3108,7 @@ describe('MetaMaskController', () => {
           cb();
         });
 
-        metamaskController.setupUntrustedCommunicationEip1193({
+        metamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: phishingMessageSender,
         });
@@ -3137,7 +3138,7 @@ describe('MetaMaskController', () => {
           cb();
         });
 
-        metamaskController.setupUntrustedCommunicationEip1193({
+        metamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: messageSender,
         });
@@ -3192,7 +3193,7 @@ describe('MetaMaskController', () => {
           cb();
         });
 
-        metamaskController.setupUntrustedCommunicationEip1193({
+        metamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: messageSender,
         });
@@ -3241,7 +3242,7 @@ describe('MetaMaskController', () => {
           cb();
         });
 
-        metamaskController.setupUntrustedCommunicationEip1193({
+        metamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: messageSender,
         });
@@ -3303,7 +3304,7 @@ describe('MetaMaskController', () => {
       });
     });
 
-    describe('#setupUntrustedCommunicationCaip', () => {
+    describe('#setupUntrustedCommunication (CAIP)', () => {
       let localMetamaskController;
       beforeEach(() => {
         localMetamaskController = new MetaMaskController({
@@ -3352,14 +3353,14 @@ describe('MetaMaskController', () => {
           frameId: 0,
         };
         const streamTest = createThroughStream((chunk, _, cb) => {
-          if (chunk && chunk.method) {
+          if (chunk.data && chunk.data.method) {
             cb(null, chunk);
             return;
           }
           cb();
         });
 
-        localMetamaskController.setupUntrustedCommunicationCaip({
+        localMetamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: messageSender,
         });
@@ -3371,10 +3372,13 @@ describe('MetaMaskController', () => {
         await new Promise((resolve) => {
           streamTest.write(
             {
-              method: 'wallet_invokeMethod',
-              params: {
-                scope: 'eip155:1',
-                request: message,
+              name: METAMASK_CAIP_MULTICHAIN_PROVIDER,
+              data: {
+                method: 'wallet_invokeMethod',
+                params: {
+                  scope: 'eip155:1',
+                  request: message,
+                },
               },
             },
             null,
@@ -3405,14 +3409,14 @@ describe('MetaMaskController', () => {
           url: 'http://mycrypto.com',
         };
         const streamTest = createThroughStream((chunk, _, cb) => {
-          if (chunk && chunk.method) {
+          if (chunk.data && chunk.data.method) {
             cb(null, chunk);
             return;
           }
           cb();
         });
 
-        localMetamaskController.setupUntrustedCommunicationCaip({
+        localMetamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: messageSender,
         });
@@ -3424,10 +3428,13 @@ describe('MetaMaskController', () => {
         await new Promise((resolve) => {
           streamTest.write(
             {
-              method: 'wallet_invokeMethod',
-              params: {
-                scope: 'eip155:1',
-                request: message,
+              name: METAMASK_CAIP_MULTICHAIN_PROVIDER,
+              data: {
+                method: 'wallet_invokeMethod',
+                params: {
+                  scope: 'eip155:1',
+                  request: message,
+                },
               },
             },
             null,
@@ -3462,26 +3469,29 @@ describe('MetaMaskController', () => {
 
         const messageSender = { url: 'http://mycrypto.com' };
         const streamTest = createThroughStream((chunk, _, cb) => {
-          if (chunk && chunk.method) {
+          if (chunk.data && chunk.data.method) {
             cb(null, chunk);
             return;
           }
           cb();
         });
 
-        localMetamaskController.setupUntrustedCommunicationCaip({
+        localMetamaskController.setupUntrustedCommunication({
           connectionStream: streamTest,
           sender: messageSender,
         });
 
         streamTest.write(
           {
-            id: 1,
-            jsonrpc: '2.0',
-            method: 'wallet_createSession',
-            params: {
-              requiredScopes: {
-                'eip155:1': { methods: [], notifications: [] },
+            name: METAMASK_CAIP_MULTICHAIN_PROVIDER,
+            data: {
+              id: 1,
+              jsonrpc: '2.0',
+              method: 'wallet_createSession',
+              params: {
+                requiredScopes: {
+                  'eip155:1': { methods: [], notifications: [] },
+                },
               },
             },
           },
