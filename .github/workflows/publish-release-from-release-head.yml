@@ -30,6 +30,7 @@ jobs:
       version: ${{ steps.extract-semver.outputs.semver }}
       tag: ${{ steps.compute-tag.outputs.tag }}
       release-sha: ${{ steps.compute-tag.outputs.release_sha }}
+      pr-number: ${{ steps.resolve-pr.outputs.pr_number }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -180,6 +181,7 @@ jobs:
     name: Publish release
     permissions:
       contents: read
+      pull-requests: read # Required by verify-release-pr-mergeable.sh to re-verify release PR before publishing
       statuses: read
       actions: read
       id-token: write # Required for actions/attest-build-provenance OIDC
@@ -382,6 +384,13 @@ jobs:
           done
           echo "=== SHA256SUMS ==="
           cat "${SHA256SUMS}"
+
+      - name: Re-verify release PR meets the stable branch rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.validate-branch.outputs.pr-number }}
+          EXPECTED_SHA: ${{ needs.validate-branch.outputs.release-sha }}
+        run: .github/scripts/verify-release-pr-mergeable.sh
 
       - name: Create tags and GitHub release
         run: .github/scripts/release-create-gh-release.sh
