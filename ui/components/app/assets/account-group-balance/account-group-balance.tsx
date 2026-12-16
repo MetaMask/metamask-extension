@@ -11,7 +11,6 @@ import {
   FontFamily,
   TextVariant,
 } from '@metamask/design-system-react';
-import { useAccountGroupLiveTotal } from '#ui/hooks/assets/use-account-group-live-total';
 import { getMultichainNativeTokenBalance } from '../../../../selectors/assets';
 
 import {
@@ -37,8 +36,10 @@ export type AccountGroupBalanceProps = {
   classPrefix: string;
   balanceIsCached: boolean;
   handleSensitiveToggle: () => void;
-  balance: string;
+  evmNativeBalance: string;
   chainId: CaipChainId | Hex;
+  fiatTotal?: number;
+  currency?: string;
   /**
    * Shows the loading placeholder even when a total is available, e.g. while
    * the overview waits to confirm that a zero balance is real.
@@ -50,8 +51,10 @@ export const AccountGroupBalance = ({
   classPrefix,
   balanceIsCached,
   handleSensitiveToggle,
-  balance,
+  evmNativeBalance,
   chainId,
+  fiatTotal,
+  currency: currencyProp,
   isLoading: isLoadingProp = false,
 }: AccountGroupBalanceProps) => {
   const { privacyMode, showNativeTokenAsMainBalance } =
@@ -60,11 +63,6 @@ export const AccountGroupBalance = ({
   const { formatCurrency, formatTokenQuantity } = useFormatters();
   const locale = useSelector(getIntlLocale);
 
-  const {
-    total,
-    currency: liveTotalCurrency,
-    hasBalance,
-  } = useAccountGroupLiveTotal();
   const fallbackCurrency = useSelector(getCurrentCurrency);
   const anyEnabledNetworksAreAvailable = useSelector(
     selectAnyEnabledNetworksAreAvailable,
@@ -132,7 +130,7 @@ export const AccountGroupBalance = ({
   let formattedNativeBalance = null;
   if (showNativeTokenAsMain || isTestnetSelected) {
     if (isEvm) {
-      const decimalBalance = parseFloat(hexWEIToDecETH(balance));
+      const decimalBalance = parseFloat(hexWEIToDecETH(evmNativeBalance));
 
       formattedNativeBalance = formatTokenQuantity(
         decimalBalance,
@@ -146,9 +144,8 @@ export const AccountGroupBalance = ({
     }
   }
 
-  const currency = hasBalance
-    ? (liveTotalCurrency ?? fallbackCurrency)
-    : undefined;
+  const currency =
+    fiatTotal === undefined ? undefined : (currencyProp ?? fallbackCurrency);
 
   // Shows the native token balance instead of the fiat total.
   const showsNativeBalance =
@@ -158,19 +155,19 @@ export const AccountGroupBalance = ({
     if (showsNativeBalance) {
       return formattedNativeBalance;
     }
-    if (total === undefined) {
+    if (fiatTotal === undefined) {
       return null;
     }
-    return formatCurrency(total, currency);
+    return formatCurrency(fiatTotal, currency);
   }, [
     showsNativeBalance,
-    total,
+    fiatTotal,
     formatCurrency,
     currency,
     formattedNativeBalance,
   ]);
 
-  const totalIsUnresolved = isZeroAmount(total) || currency === undefined;
+  const totalIsUnresolved = isZeroAmount(fiatTotal) || currency === undefined;
   const isLoading =
     isLoadingProp ||
     (totalIsUnresolved &&

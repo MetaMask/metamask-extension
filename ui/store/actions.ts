@@ -7894,7 +7894,10 @@ export async function applyTransactionContainersExisting(
   transactionId: string,
   containerTypes: TransactionContainerType[],
   incrementToggleCount = false,
-) {
+): Promise<{
+  enforcedSimulationsSlippage?: number;
+  revokeApprovalCount?: number;
+}> {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:applyTransactionContainersExisting',
     [transactionId, containerTypes, incrementToggleCount],

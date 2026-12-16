@@ -100,5 +100,8 @@ export const QrSyncErrorMessages = {
   SYNC_FAILED_TO_SEND_MESSAGE: 'Failed to send message to mobile wallet client',
   PREMATURE_SYNC_OFFER_RECEIVED: 'Premature sync offer received',
   NO_ACCOUNT_GROUPS_SELECTED: 'At least one account group must be selected.',
+  MISSING_SYNC_OFFER: 'Sync offer is required before syncing accounts.',
+  NEW_USER_REQUIRES_HD_WALLET:
+    'At least one HD wallet must be selected for a new user.',
   UNKNOWN: 'Unknown error',
 } as const;
