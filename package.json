@@ -168,12 +168,6 @@
     "yarn-binary:download": "corepack pack -o .yarn/yarn-corepack.tgz",
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
-  "previewBuilds": {
-    "@metamask/ramps-controller": {
-      "type": "non-breaking",
-      "previewVersion": "32.0.0-preview-c7071d7"
-    }
-  },
   "resolutions": {
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
@@ -486,7 +480,7 @@
     "@metamask/profile-metrics-controller": "^7.0.0",
     "@metamask/profile-sync-controller": "^36.1.3",
     "@metamask/providers": "^22.1.1",
-    "@metamask/ramps-controller": "^32.0.0",
+    "@metamask/ramps-controller": "^33.0.0",
     "@metamask/rate-limit-controller": "^8.0.0",
     "@metamask/react-data-query": "^2.0.0",
     "@metamask/remote-feature-flag-controller": "^7.0.0",
