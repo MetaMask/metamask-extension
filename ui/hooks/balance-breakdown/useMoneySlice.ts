@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/lib/balance-breakdown/types';
 import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
+import { useMoneyVaultApy } from '../money/useMoneyVaultApy';
 
 /**
  * Status of the Money slice.
@@ -50,13 +51,11 @@ export function getMoneySliceStatus({
 export function useMoneySlice(toUserCurrency: FiatConverter): BalanceSlice {
   const { isMoneyAccountFeatureEnabled, hasMoneyAccount } =
     useMoneyAccountInfo();
-  const {
-    tokenTotal,
-    isBalanceLoading,
-    isBalanceFetchError,
-    apyPercent,
-    isApyLoading,
-  } = useMoneyAccountBalance({ enabled: isMoneyAccountFeatureEnabled });
+  const { tokenTotal, isBalanceLoading, isBalanceFetchError } =
+    useMoneyAccountBalance({ enabled: isMoneyAccountFeatureEnabled });
+  const { apyPercent, isApyLoading } = useMoneyVaultApy({
+    enabled: isMoneyAccountFeatureEnabled && hasMoneyAccount,
+  });
 
   const moneyStatus = getMoneySliceStatus({
     hasMoneyAccount,

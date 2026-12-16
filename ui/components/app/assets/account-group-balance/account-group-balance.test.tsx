@@ -14,10 +14,8 @@ import {
 } from '../../../../selectors';
 import { getPreferences } from '../../../../../shared/lib/selectors/preferences';
 import {
-  getAccountGroupLiveTotalState,
   getMultichainNativeTokenBalance,
   selectAssetsHaveLoadedForSelectedAccountGroup,
-  selectUnifiedBalanceBySelectedAccountGroup,
 } from '../../../../selectors/assets';
 import * as useMultichainSelectorHook from '../../../../hooks/useMultichainSelector';
 import {
@@ -55,6 +53,8 @@ describe('AccountGroupBalance', () => {
     assetsHaveLoaded?: boolean;
   };
 
+  let arrangedBalance: AccountGroupBalanceType | null = null;
+
   const arrange = ({
     selectedGroupBalance = null,
     showNativeTokenAsMainBalance = false,
@@ -64,20 +64,11 @@ describe('AccountGroupBalance', () => {
     privacyMode = false,
     assetsHaveLoaded = true,
   }: ArrangeOptions = {}) => {
-    jest
-      .mocked(selectUnifiedBalanceBySelectedAccountGroup)
-      .mockReturnValue(selectedGroupBalance);
+    arrangedBalance = selectedGroupBalance;
 
     jest
       .mocked(selectAssetsHaveLoadedForSelectedAccountGroup)
       .mockReturnValue(assetsHaveLoaded);
-
-    jest.mocked(getAccountGroupLiveTotalState).mockReturnValue({
-      assets: [],
-      polledTotal: selectedGroupBalance?.totalBalanceInUserCurrency,
-      currency: selectedGroupBalance?.userCurrency,
-      hasBalance: selectedGroupBalance !== null,
-    });
 
     jest
       .mocked(selectAnyEnabledNetworksAreAvailable)
@@ -124,11 +115,14 @@ describe('AccountGroupBalance', () => {
   const renderComponent = (props: Partial<AccountGroupBalanceProps> = {}) =>
     renderWithProvider(
       <AccountGroupBalance
-        classPrefix={props.classPrefix || 'coin'}
-        balanceIsCached={props.balanceIsCached || false}
-        handleSensitiveToggle={props.handleSensitiveToggle || (() => undefined)}
-        balance={props.balance || '1000000000000000000'}
-        chainId={props.chainId || MAINNET_CHAIN_ID}
+        classPrefix="coin"
+        balanceIsCached={false}
+        handleSensitiveToggle={() => undefined}
+        evmNativeBalance="1000000000000000000"
+        chainId={MAINNET_CHAIN_ID}
+        fiatTotal={arrangedBalance?.totalBalanceInUserCurrency}
+        currency={arrangedBalance?.userCurrency}
+        {...props}
       />,
       mockStore,
     );
@@ -140,11 +134,11 @@ describe('AccountGroupBalance', () => {
 
   const actAssertBalanceContent = (props: {
     amount: string;
-    balance?: string;
+    evmNativeBalance?: string;
     chainId?: string;
   }) => {
     const { getByText } = renderComponent({
-      balance: props.balance,
+      evmNativeBalance: props.evmNativeBalance,
       chainId: props.chainId as CaipChainId | Hex | undefined,
     });
     expect(
@@ -165,7 +159,7 @@ describe('AccountGroupBalance', () => {
     arrange({ selectedGroupBalance: createMockBalance() });
     actAssertBalanceContent({
       amount: '$123.45',
-      balance: '1000000000000000000',
+      evmNativeBalance: '1000000000000000000',
       chainId: MAINNET_CHAIN_ID,
     });
   });
@@ -177,7 +171,7 @@ describe('AccountGroupBalance', () => {
     });
     actAssertBalanceContent({
       amount: '0.000589',
-      balance: '0x0217b4f7389e02',
+      evmNativeBalance: '0x0217b4f7389e02',
       chainId: MAINNET_CHAIN_ID,
     });
   });
@@ -189,7 +183,7 @@ describe('AccountGroupBalance', () => {
     });
     actAssertBalanceContent({
       amount: '0.000589',
-      balance: '0x0217b4f7389e02',
+      evmNativeBalance: '0x0217b4f7389e02',
       chainId: SEPOLIA_CHAIN_ID,
     });
   });
@@ -202,7 +196,7 @@ describe('AccountGroupBalance', () => {
     });
     actAssertBalanceContent({
       amount: '$123.45',
-      balance: '0x0217b4f7389e02',
+      evmNativeBalance: '0x0217b4f7389e02',
       chainId: SEPOLIA_CHAIN_ID,
     });
   });
@@ -214,7 +208,7 @@ describe('AccountGroupBalance', () => {
     });
     actAssertBalanceContent({
       amount: '$123.45',
-      balance: '1000000000000000000',
+      evmNativeBalance: '1000000000000000000',
       chainId: MAINNET_CHAIN_ID,
     });
   });
@@ -230,7 +224,7 @@ describe('AccountGroupBalance', () => {
     });
     actAssertBalanceContent({
       amount: '$123.45',
-      balance: '1000000000000000000',
+      evmNativeBalance: '1000000000000000000',
       chainId: MAINNET_CHAIN_ID,
     });
   });
@@ -243,7 +237,7 @@ describe('AccountGroupBalance', () => {
       },
     });
     const { getByText } = renderComponent({
-      balance: '1000000000000000000',
+      evmNativeBalance: '1000000000000000000',
       chainId: MAINNET_CHAIN_ID,
     });
     expect(
@@ -326,16 +320,53 @@ describe('AccountGroupBalance', () => {
 
     actAssertBalanceContent({
       amount: '$0.00',
-      balance: '0',
+      evmNativeBalance: '0',
       chainId: SOLANA_CHAIN_ID,
     });
+  });
+
+  it('renders the provided fiatTotal prop', () => {
+    arrange({ selectedGroupBalance: createMockBalance() });
+
+    const { getByText } = renderComponent({ fiatTotal: 1500.25 });
+
+    expect(getByText('$1,500.25')).toBeInTheDocument();
+  });
+
+  it('renders a non-zero total before assets finish loading', () => {
+    arrange({ assetsHaveLoaded: false });
+
+    const { getByText, queryByTestId } = renderComponent({
+      fiatTotal: 42,
+    });
+
+    expect(
+      queryByTestId('account-group-balance-loading'),
+    ).not.toBeInTheDocument();
+    expect(getByText('$42.00')).toBeInTheDocument();
+  });
+
+  it('keeps the native balance when showNativeTokenAsMainBalance is true', () => {
+    arrange({
+      selectedGroupBalance: createMockBalance(),
+      showNativeTokenAsMainBalance: true,
+    });
+
+    const { getByText } = renderComponent({
+      evmNativeBalance: '0x0217b4f7389e02',
+      fiatTotal: 1500.25,
+    });
+
+    expect(
+      getByText((content) => content.includes('0.000589')),
+    ).toBeInTheDocument();
   });
 
   it('applies cached balance class when balanceIsCached is true', () => {
     arrange({ selectedGroupBalance: createMockBalance() });
     const { container } = renderComponent({
       balanceIsCached: true,
-      balance: '1000000000000000000',
+      evmNativeBalance: '1000000000000000000',
       chainId: MAINNET_CHAIN_ID,
     });
     expect(
@@ -363,7 +394,7 @@ describe('AccountGroupBalance', () => {
       showNativeTokenAsMainBalance: true,
     });
     renderComponent({
-      balance: '0x0217b4f7389e02',
+      evmNativeBalance: '0x0217b4f7389e02',
       chainId: MAINNET_CHAIN_ID,
     });
     // The native symbol now comes from networkConfigurationsByChainId, so

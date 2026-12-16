@@ -226,7 +226,7 @@ export type StellarAccountTransactionFixture = {
   records: object[];
 };
 
-const HORIZON_ACCOUNT_TRANSACTIONS_RE =
+export const HORIZON_ACCOUNT_TRANSACTIONS_RE =
   /(?:^https:\/\/(?:horizon\.stellar\.org|stellar-(?:mainnet|testnet)\.infura\.io\/v3\/[^/?#]+\/horizon)|(?:^|\/)horizon)\/accounts\/([A-Z0-9]{56})\/transactions\/?(?:[?#].*)?$/iu;
 
 /**
