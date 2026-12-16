@@ -19,6 +19,21 @@ export type IsAny<Tau> = 0 extends 1 & Tau ? true : false;
 export type IsNever<Tau> = [Tau] extends [never] ? true : false;
 
 /**
+ * Resolves to `never` if `Tau` extends `Excluded`, otherwise `unknown`.
+ *
+ * Intersected with a parameter's type (`value: Tau & AssertNever<Tau, Excluded>`),
+ * it makes a call with an argument of type `Excluded` fail to compile while
+ * leaving every other argument's type unchanged.
+ * Wraps in a tuple to prevent distributive conditional evaluation.
+ *
+ * @template Tau - The type to check.
+ * @template Excluded - The type `Tau` must not extend.
+ */
+export type AssertNever<Tau, Excluded> = [Tau] extends [Excluded]
+  ? never
+  : unknown;
+
+/**
  * `true` if `Tau` is a union of two or more members, `false` otherwise.
  * Uses distributive conditional types: each union member checks whether
  * the full union `Total` extends just that member.

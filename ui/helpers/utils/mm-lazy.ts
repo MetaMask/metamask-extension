@@ -6,10 +6,64 @@ import {
   trace,
   TraceName,
 } from '../../../shared/lib/trace';
-import type { IsNever, IsUnion } from '../../../shared/types/type-level-utils';
+import type {
+  AssertNever,
+  IsNever,
+  IsUnion,
+} from '../../../shared/types/type-level-utils';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- required due to contravariant parameter bound
 export type AnyComponent = React.ComponentType<React.PropsWithChildren<any>>;
+
+/**
+ * Type-only brand carried by components `mmLazy` returns.
+ * It tells an `mmLazy` component apart from a plain `React.lazy` one.
+ */
+declare const mmLazyBrand: unique symbol;
+
+/**
+ * A lazy-loaded component created by `mmLazy`.
+ *
+ * @template Component - The component type, inferred from the imported module.
+ */
+export type MMLazyComponent<Component extends AnyComponent = AnyComponent> =
+  React.LazyExoticComponent<Component> & { readonly [mmLazyBrand]: true };
+
+/**
+ * Type-only brand carried by components that a route keeps eagerly imported on
+ * purpose. Its type is the written reason.
+ */
+declare const eagerRouteBrand: unique symbol;
+
+/**
+ * A component a route keeps in the main bundle, marked by {@link eagerRoute}.
+ *
+ * @template Component - The component type.
+ * @template Reason - The literal reason it stays eager.
+ */
+export type EagerRoute<
+  Component extends AnyComponent = AnyComponent,
+  Reason extends string = string,
+> = Component & { readonly [eagerRouteBrand]: Reason };
+
+/**
+ * Marks a route component as deliberately eager, recording why in `reason`,
+ * which must not be empty.
+ * A lazy component is rejected, since in `ROOT_COMPONENTS` it would have no
+ * `Suspense` boundary above it; load an overlay through `mmLazyOverlay` instead.
+ */
+export function eagerRoute<
+  Component extends AnyComponent,
+  const Reason extends string = string,
+>(
+  component: Component &
+    AssertNever<Component, React.LazyExoticComponent<AnyComponent>>,
+  reason: Reason & AssertNever<Reason, ''>,
+): EagerRoute<Component, Reason> {
+  // Annotated first: TypeScript rejects an assertion from the `AssertNever` intersection.
+  const eagerComponent: Component = component;
+  return eagerComponent as EagerRoute<Component, Reason>;
+}
 
 /**
  * Structural type for a module with a default export.
@@ -141,14 +195,14 @@ const lazyLoadSubSampleRate = getManifestFlags().sentry?.lazyLoadSubSampleRate;
  * ```
  * @template Module - The module object type, typically inferred from `() => import('...')`.
  * @param fn - an import of the form `() => import('AAA')`
- * @returns A lazy-loaded component.
+ * @returns A lazy-loaded component, branded so that route tables can require it.
  * @throws An error if the module has no default export or more than one named export.
  */
 export function mmLazy<
   Module extends Record<PropertyKey, unknown>,
   Component extends AnyComponent = InferComponent<Module, true>,
->(fn: () => Promise<Module>): React.LazyExoticComponent<Component> {
-  return React.lazy(async () => {
+>(fn: () => Promise<Module>): MMLazyComponent<Component> {
+  const lazyComponent = React.lazy(async () => {
     // We can't start the trace here because we don't have the componentName yet, so we just hold the startTime.
     const startTime = getPerformanceTimestamp();
 
@@ -169,6 +223,49 @@ export function mmLazy<
 
     return component;
   });
+
+  return lazyComponent as MMLazyComponent<Component>;
+}
+
+/**
+ * Type-only brand carried by components `mmLazyOverlay` returns.
+ */
+declare const mmLazyOverlayBrand: unique symbol;
+
+/**
+ * An overlay created by `mmLazyOverlay`: an `mmLazy` component that renders
+ * inside its own `<Suspense fallback={null}>`.
+ *
+ * @template Component - The component type, inferred from the imported module.
+ */
+export type MMLazyOverlay<Component extends AnyComponent = AnyComponent> =
+  React.FunctionComponent<React.ComponentProps<Component>> & {
+    readonly [mmLazyOverlayBrand]: true;
+  };
+
+/**
+ * Loads an overlay through `mmLazy` inside its own `<Suspense fallback={null}>`.
+ * An overlay mounted outside the page `<Outlet />` has no boundary above it,
+ * so without one a chunk still loading during a synchronous render throws and
+ * the app shows its error page.
+ *
+ * @template Module - The module object type, typically inferred from `() => import('...')`.
+ * @param fn - an import of the form `() => import('AAA')`
+ * @returns The overlay, branded so that `Routes` can require it.
+ */
+export function mmLazyOverlay<
+  Module extends Record<PropertyKey, unknown>,
+  Component extends AnyComponent = InferComponent<Module, true>,
+>(fn: () => Promise<Module>): MMLazyOverlay<Component> {
+  const LazyComponent: AnyComponent = mmLazy<Module, Component>(fn);
+  const Overlay = (props: React.ComponentProps<Component>) =>
+    React.createElement(
+      React.Suspense,
+      { fallback: null },
+      React.createElement(LazyComponent, props),
+    );
+
+  return Overlay as MMLazyOverlay<Component>;
 }
 
 /**
