@@ -3,10 +3,8 @@ import { createMethodMiddleware } from '@metamask/json-rpc-engine';
 import {
   handlers as localHandlers,
   eip1193OnlyHandlers,
-  ethAccountsHandler,
   type HandlerHooks,
   type Eip1193OnlyHooks,
-  type EthAccountsHooks,
 } from './handlers';
 
 const onError = (error: unknown) => {
@@ -36,21 +34,6 @@ export const createEip1193MethodMiddleware = (
       ...eip1193OnlyHandlers,
     },
     // @ts-expect-error See above.
-    hooks,
-    onError,
-  });
-
-/**
- * A collection of RPC method implementations that, for legacy reasons, MAY
- * precede our permissioning logic in the EIP-1193 JSON-RPC middleware
- * pipeline.
- *
- * @param hooks - The hooks required by the `eth_accounts` handler.
- * @returns A JSON-RPC middleware that handles `eth_accounts`.
- */
-export const createEthAccountsMethodMiddleware = (hooks: EthAccountsHooks) =>
-  createMethodMiddleware({
-    handlers: ethAccountsHandler,
     hooks,
     onError,
   });

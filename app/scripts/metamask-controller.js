@@ -197,7 +197,6 @@ import {
 import ComposableObservableStore from './lib/ComposableObservableStore';
 import createLoggerMiddleware from './lib/createLoggerMiddleware';
 import {
-  createEthAccountsMethodMiddleware,
   createEip1193MethodMiddleware,
   createMultichainInvokedMethodMiddleware,
 } from './lib/rpc-method-middleware';
@@ -3845,14 +3844,6 @@ export default class MetamaskController extends EventEmitter {
 
       prePermissionsEngine.push(
         asLegacyMiddleware(createWalletSnapPermissionMiddleware()),
-      );
-
-      // Legacy RPC method that needs to be implemented _ahead of_ the permission
-      // middleware.
-      prePermissionsEngine.push(
-        createEthAccountsMethodMiddleware({
-          getAccounts: this.getPermittedAccounts.bind(this, origin),
-        }),
       );
     }
 
