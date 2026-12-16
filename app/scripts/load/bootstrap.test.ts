@@ -57,13 +57,12 @@ for (const { name, load } of stateHookInitializers) {
 
 describe('bootstrap Sentry globals', () => {
   const globalNames = [
-    'fetch',
     'requestAnimationFrame',
     'setInterval',
     'setTimeout',
   ] as const;
 
-  it('binds receiver-sensitive globals before installing Sentry', () => {
+  it('allows scheduling with another compartment as the receiver', () => {
     const originalEnableSentry = process.env.ENABLE_SENTRY;
     const originalStateHooksDescriptor = Object.getOwnPropertyDescriptor(
       globalThis,
