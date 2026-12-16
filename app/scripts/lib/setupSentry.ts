@@ -11,19 +11,24 @@ import {
   extraErrorDataIntegration,
   getActiveSpan,
   getClient,
+  getCurrentScope,
+  getRootSpan,
+  getSpanDescendants,
   init,
   lastEventId,
   registerSpanErrorInstrumentation,
   setContext,
   setMeasurement,
   setTag,
+  startInactiveSpan,
+  startNewTrace,
   startSpan,
   startSpanManual,
   userTimingIntegration,
+  withActiveSpan,
   withIsolationScope,
   withScope,
 } from '@sentry/browser';
-import type * as Sentry from '@sentry/browser';
 import { debug as sentrySdkLogger, type StartSpanOptions } from '@sentry/core';
 import type {
   Breadcrumb,
@@ -177,7 +182,7 @@ export const IGNORED_ERROR_MESSAGES = [
   new RegExp(`^${escapeRegExp(BROWSER_SHUTTING_DOWN_ERROR)}$`, 'u'),
 ];
 
-export default function setupSentry(): typeof Sentry | undefined {
+export default function setupSentry() {
   if (!RELEASE) {
     throw new Error('Missing release');
   }
@@ -206,15 +211,22 @@ export default function setupSentry(): typeof Sentry | undefined {
     captureMessage,
     continueTrace,
     getActiveSpan,
+    getClient,
+    getCurrentScope,
+    getRootSpan,
+    getSpanDescendants,
     lastEventId,
     setContext,
     setMeasurement,
     setTag,
+    startInactiveSpan,
+    startNewTrace,
     startSpan,
     startSpanManual,
+    withActiveSpan,
     withIsolationScope,
     withScope,
-  } as typeof Sentry;
+  };
 }
 
 /**
