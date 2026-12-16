@@ -504,7 +504,7 @@
     "@metamask/stellar-wallet-snap": "^2.1.0",
     "@metamask/storage-service": "^2.0.0",
     "@metamask/subscription-controller": "^19.0.0",
-    "@metamask/transaction-controller": "^74.9.0",
+    "@metamask/transaction-controller": "^74.10.0",
     "@metamask/transaction-pay-controller": "^33.5.0",
     "@metamask/transaction-pay-middleware": "^2.0.4",
     "@metamask/tron-wallet-snap": "^4.6.1",
