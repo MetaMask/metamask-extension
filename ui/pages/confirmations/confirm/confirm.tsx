@@ -21,7 +21,7 @@ import {
 } from '../context/gas-fee-modal';
 import { useHideToasts } from '../../../hooks/useHideToasts';
 import { RouteMessengerProvider } from '../../../contexts/route-messenger';
-import { CONFIRM_ALLOWED_CAPABILITIES } from '../confirm-messenger';
+import { CONFIRMATION_ALLOWED_CAPABILITIES } from '../confirmation-messenger';
 
 const Confirm = ({ confirmationId }: { confirmationId?: string }) => {
   useHideToasts();
@@ -29,7 +29,7 @@ const Confirm = ({ confirmationId }: { confirmationId?: string }) => {
   return (
     <RouteMessengerProvider
       path="confirm-transaction"
-      capabilities={CONFIRM_ALLOWED_CAPABILITIES}
+      capabilities={CONFIRMATION_ALLOWED_CAPABILITIES}
     >
       <ConfirmContextProvider confirmationId={confirmationId}>
         <DappSwapContextProvider>

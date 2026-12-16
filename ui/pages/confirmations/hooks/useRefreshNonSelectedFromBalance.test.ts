@@ -3,7 +3,7 @@ import { renderHookWithConfirmContextProvider } from '../../../../test/lib/confi
 import { getMockConfirmState } from '../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../test/data/confirmations/contract-interaction';
 import { useMessenger } from '../../../hooks/useMessenger';
-import type { ConfirmMessenger } from '../confirm-messenger';
+import type { ConfirmationMessenger } from '../confirmation-messenger';
 import { useRefreshNonSelectedFromBalance } from './useRefreshNonSelectedFromBalance';
 
 const mockCall = jest.fn();
@@ -73,8 +73,8 @@ describe('useRefreshNonSelectedFromBalance', () => {
     jest.resetAllMocks();
     mockCall.mockResolvedValue(undefined);
     jest
-      .mocked(useMessenger<ConfirmMessenger>)
-      .mockReturnValue({ call: mockCall } as unknown as ConfirmMessenger);
+      .mocked(useMessenger<ConfirmationMessenger>)
+      .mockReturnValue({ call: mockCall } as unknown as ConfirmationMessenger);
   });
 
   it('requests balances for a from account that is not selected', async () => {
