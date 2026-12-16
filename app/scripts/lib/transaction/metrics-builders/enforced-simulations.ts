@@ -11,11 +11,19 @@ const SUBMITTED_STATE_EVENTS = new Set([
 
 export const getEnforcedSimulationsMetricsProperties: TransactionMetricsBuilder =
   ({ eventName, transactionMeta }) => {
+    const isSubmittedState = SUBMITTED_STATE_EVENTS.has(eventName);
     const submittedEnabled =
-      SUBMITTED_STATE_EVENTS.has(eventName) &&
+      isSubmittedState &&
       Boolean(
         transactionMeta.containerTypes?.includes(
           TransactionContainerType.EnforcedSimulations,
+        ),
+      );
+    const revokeApprovalSubmittedEnabled =
+      isSubmittedState &&
+      Boolean(
+        transactionMeta.containerTypes?.includes(
+          TransactionContainerType.RevokeApproval,
         ),
       );
 
@@ -24,6 +32,8 @@ export const getEnforcedSimulationsMetricsProperties: TransactionMetricsBuilder 
         enforced_simulations_default_enabled: false,
         enforced_simulation_submitted_enabled: submittedEnabled,
         enforced_simulation_toggle_count: 0,
+        revoke_approval_count: 0,
+        revoke_approval_submitted_enabled: revokeApprovalSubmittedEnabled,
       },
       sensitiveProperties: {},
     };

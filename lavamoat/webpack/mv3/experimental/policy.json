@@ -1687,6 +1687,32 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/money-account-upgrade-controller>@metamask/delegation-core": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/abi-utils": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/utils": true,
+        "@noble/hashes": true
+      }
+    },
+    "@metamask/subscription-controller>@metamask/delegation-core": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/abi-utils": true,
+        "@metamask/utils>@metamask/byte-utils": true,
+        "@metamask/utils": true,
+        "@noble/hashes": true
+      }
+    },
     "@metamask/design-system-react": {
       "globals": {
         "ResizeObserver": true,
@@ -2523,13 +2549,26 @@
     },
     "@metamask/money-account-lifecycle-controller": {
       "globals": {
+        "clearTimeout": true,
+        "queueMicrotask": true,
         "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/error-utils' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
       },
       "packages": {
         "@metamask/base-controller": true,
+        "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/chomp-api-service": true,
+        "@metamask/utils>@metamask/error-utils": true,
         "@metamask/keyring-controller": true,
-        "@metamask/subscription-controller": true,
+        "@metamask/utils>@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "@noble/hashes": true,
         "eslint>fast-deep-equal": true
       }
     },
@@ -2547,7 +2586,7 @@
         "@metamask/abi-utils": true,
         "@metamask/base-controller": true,
         "@metamask/utils>@metamask/byte-utils": true,
-        "@metamask/delegation-core": true,
+        "@metamask/money-account-upgrade-controller>@metamask/delegation-core": true,
         "@metamask/money-account-upgrade-controller>@metamask/delegation-deployments": true,
         "@metamask/keyring-controller": true,
         "@metamask/money-account-utils": true,
@@ -2837,6 +2876,7 @@
         "@metamask/base-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/json-rpc-engine": true,
+        "@metamask/messenger": true,
         "@metamask/rpc-errors": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
@@ -2844,14 +2884,6 @@
         "eslint>fast-deep-equal": true,
         "@metamask/permission-controller>immer": true,
         "@metamask/permission-controller>nanoid": true
-      }
-    },
-    "@metamask/snaps-rpc-methods>@metamask/permission-controller": {
-      "packages": {
-        "@metamask/base-controller": true,
-        "@metamask/messenger": true,
-        "eslint>fast-deep-equal": true,
-        "@metamask/snaps-rpc-methods>@metamask/permission-controller>nanoid": true
       }
     },
     "@metamask/permission-log-controller": {
@@ -3380,7 +3412,7 @@
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/snaps-sdk>@metamask/key-tree": true,
-        "@metamask/snaps-rpc-methods>@metamask/permission-controller": true,
+        "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/snaps-sdk": true,
         "@metamask/snaps-utils": true,
@@ -3478,7 +3510,7 @@
         "@metamask/base-data-service": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
-        "@metamask/delegation-core": true,
+        "@metamask/subscription-controller>@metamask/delegation-core": true,
         "@metamask/subscription-controller>@metamask/delegation-deployments": true,
         "@metamask/money-account-utils": true,
         "@metamask/polling-controller": true,

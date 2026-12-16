@@ -142,6 +142,10 @@
             "node-gyp@npm:^12.1.0": {
               "type": "string",
               "description": "Patched node-gyp 12.4.0 so its header download extracts with the tar@8 web-stream API. TAR8-WORKAROUND, see the `tar` resolution."
+            },
+            "playwright-core@npm:1.59.1": {
+              "type": "string",
+              "description": "Patched so `page.evaluate` / `locator.evaluate` work on LavaMoat test builds. Playwright injects a UtilityScript into the page's main world that reads globals LavaMoat scuttles (`eval`, `setInterval`, `Float32Array`, ...), which makes every main-world evaluation throw. On Firefox there is no CDP to bypass it, so the patch evaluates the UtilityScript against a view of the global object where unreadable properties become `undefined`. `locator.evaluateAll` and `page.waitForFunction` use Playwright's InjectedScript instead and still fail on extension pages. Re-create the patch (`lib/server/javascript.js`, `utilityScript()`) whenever playwright-core is bumped; `test/e2e/helpers/playwright-core-patch.test.ts` fails if it is missing."
             }
           }
         }
