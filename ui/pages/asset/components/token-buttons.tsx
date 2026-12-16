@@ -11,9 +11,12 @@ import {
   Box,
   BoxFlexDirection,
   BoxJustifyContent,
-  IconName as IconNameDs,
+  Icon,
+  IconColor,
+  IconName,
+  IconSize,
 } from '@metamask/design-system-react';
-import { I18nContext } from '../../../contexts/i18n';
+import { I18nContext, type TranslateFunction } from '../../../contexts/i18n';
 import useRampsNavigation from '../../../hooks/ramps/useRampsNavigation/useRampsNavigation';
 import { getUseExternalServices } from '../../../selectors';
 import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/accounts';
@@ -33,13 +36,8 @@ import {
   MetaMetricsEventName,
   MetaMetricsSwapsEventSource,
 } from '../../../../shared/constants/metametrics';
-import { BlockSize, IconColor } from '../../../helpers/constants/design-system';
+import { BlockSize } from '../../../helpers/constants/design-system';
 import IconButton from '../../../components/ui/icon-button/icon-button';
-import {
-  Icon,
-  IconName,
-  IconSize,
-} from '../../../components/component-library';
 import { MoreButtonsGroup } from '../../../components/app/wallet-overview/coin-buttons';
 import { PerpsTradeButtons } from '../../../components/app/perps/perps-trade-buttons';
 import { ReceiveModal } from '../../../components/multichain/receive-modal';
@@ -73,6 +71,259 @@ function hasPerpsActionMarket(
 }
 
 const tokenButtonClassName = 'token-overview__button';
+
+type TokenActionKey = 'buy' | 'send' | 'swap' | 'receive' | 'deactivate';
+
+const MAX_ROW_BUTTONS = 4;
+
+const TOKEN_ACTION_ORDER: TokenActionKey[] = [
+  'buy',
+  'send',
+  'swap',
+  'receive',
+  'deactivate',
+];
+
+type TokenActionMeta = {
+  labelKey: string;
+  iconName: IconName;
+  rowTestId: string;
+  moreTestId?: string;
+};
+
+const TOKEN_ACTION_META: Record<TokenActionKey, TokenActionMeta> = {
+  buy: {
+    labelKey: 'buy',
+    iconName: IconName.AttachMoney,
+    rowTestId: 'token-overview-buy',
+    moreTestId: 'token-overview-more-buy',
+  },
+  send: {
+    labelKey: 'send',
+    iconName: IconName.Arrow2UpRight,
+    rowTestId: 'eth-overview-send',
+  },
+  swap: {
+    labelKey: 'swap',
+    iconName: IconName.SwapVertical,
+    rowTestId: 'token-overview-swap',
+    moreTestId: 'token-overview-more-swap',
+  },
+  receive: {
+    labelKey: 'receive',
+    iconName: IconName.Received,
+    rowTestId: 'token-overview-receive',
+    moreTestId: 'token-overview-more-receive',
+  },
+  deactivate: {
+    labelKey: 'assetDeactivate',
+    iconName: IconName.Trash,
+    rowTestId: 'token-overview-deactivate-asset',
+    moreTestId: 'token-overview-more-deactivate-asset',
+  },
+};
+
+type TokenActionState = {
+  available: boolean;
+  disabled: boolean;
+  moreEnabled: boolean;
+  onClick: () => void;
+};
+
+type TokenAction = TokenActionMeta & { key: TokenActionKey } & TokenActionState;
+
+type TokenActionButtonProps = {
+  iconName: IconName;
+  label: string;
+  testId: string;
+  onClick: () => void;
+  disabled?: boolean;
+  fullWidth?: boolean;
+};
+
+const TokenActionButton = ({
+  iconName,
+  label,
+  testId,
+  onClick,
+  disabled,
+  fullWidth = false,
+}: TokenActionButtonProps) => {
+  return (
+    <IconButton
+      className={tokenButtonClassName}
+      Icon={
+        <Icon
+          name={iconName}
+          color={IconColor.IconAlternative}
+          size={IconSize.Md}
+        />
+      }
+      onClick={onClick}
+      label={label}
+      data-testid={testId}
+      width={fullWidth ? BlockSize.Full : undefined}
+      disabled={disabled}
+    />
+  );
+};
+
+function isSwapEnabled(
+  isExternalServicesEnabled: boolean,
+  isMarketClosed: boolean,
+  isCtaGateReady: boolean,
+): boolean {
+  return isExternalServicesEnabled && !isMarketClosed && isCtaGateReady;
+}
+
+function isSendButtonDisabled(
+  token: Asset & { type: AssetType.token },
+  disableSendForNonEvm: boolean,
+  isEvm: boolean,
+  isExternalServicesEnabled: boolean,
+): boolean {
+  return (
+    token.isERC721 ||
+    (disableSendForNonEvm && !isEvm && !isExternalServicesEnabled)
+  );
+}
+
+type StandardTokenActionsProps = {
+  t: TranslateFunction;
+  containerRef: React.RefObject<HTMLDivElement>;
+  token: Asset & { type: AssetType.token };
+  disableSendForNonEvm: boolean;
+  isEvm: boolean;
+  isExternalServicesEnabled: boolean;
+  isCtaGateReady: boolean;
+  isMarketClosed: boolean;
+  canDeactivate: boolean;
+  isDeactivating: boolean;
+  shouldShowSendButton: boolean;
+  isMoreOptionsDropdownOpen: boolean;
+  onBuy: () => void;
+  onSend: () => void;
+  onReceive: () => void;
+  onSwap: () => void;
+  onDeactivate: () => void;
+  onMoreOptionsButtonClick: () => void;
+};
+
+const StandardTokenActions = ({
+  t,
+  containerRef,
+  token,
+  disableSendForNonEvm,
+  isEvm,
+  isExternalServicesEnabled,
+  isCtaGateReady,
+  isMarketClosed,
+  canDeactivate,
+  isDeactivating,
+  shouldShowSendButton,
+  isMoreOptionsDropdownOpen,
+  onBuy,
+  onSend,
+  onReceive,
+  onSwap,
+  onDeactivate,
+  onMoreOptionsButtonClick,
+}: StandardTokenActionsProps) => {
+  const swapEnabled = isSwapEnabled(
+    isExternalServicesEnabled,
+    isMarketClosed,
+    isCtaGateReady,
+  );
+  const sendDisabled = isSendButtonDisabled(
+    token,
+    disableSendForNonEvm,
+    isEvm,
+    isExternalServicesEnabled,
+  );
+
+  const actionStates: Record<TokenActionKey, TokenActionState> = {
+    buy: {
+      available: true,
+      disabled: token.isERC721 || !isCtaGateReady,
+      moreEnabled: isCtaGateReady,
+      onClick: onBuy,
+    },
+    send: {
+      available: shouldShowSendButton,
+      disabled: sendDisabled,
+      moreEnabled: !sendDisabled,
+      onClick: onSend,
+    },
+    swap: {
+      available: true,
+      disabled: !swapEnabled,
+      moreEnabled: swapEnabled,
+      onClick: onSwap,
+    },
+    receive: {
+      available: true,
+      disabled: false,
+      moreEnabled: true,
+      onClick: onReceive,
+    },
+    deactivate: {
+      available: canDeactivate,
+      disabled: isDeactivating,
+      moreEnabled: !isDeactivating,
+      onClick: onDeactivate,
+    },
+  };
+
+  const actions: TokenAction[] = TOKEN_ACTION_ORDER.filter(
+    (key) => actionStates[key].available,
+  ).map((key) => ({
+    key,
+    ...TOKEN_ACTION_META[key],
+    ...actionStates[key],
+  }));
+
+  const showOverflowMenu = actions.length > MAX_ROW_BUTTONS;
+  const rowActions = showOverflowMenu
+    ? actions.slice(0, MAX_ROW_BUTTONS - 1)
+    : actions;
+  const overflowActions = showOverflowMenu
+    ? actions.slice(MAX_ROW_BUTTONS - 1)
+    : [];
+
+  return (
+    <Box
+      ref={containerRef}
+      className="relative flex w-full"
+      gap={3}
+      justifyContent={BoxJustifyContent.Evenly}
+    >
+      {rowActions.map((action) => (
+        <TokenActionButton
+          key={action.key}
+          iconName={action.iconName}
+          label={t(action.labelKey)}
+          testId={action.rowTestId}
+          onClick={action.onClick}
+          disabled={action.disabled}
+        />
+      ))}
+      {showOverflowMenu ? (
+        <MoreButtonsGroup
+          onClick={onMoreOptionsButtonClick}
+          modalIsOpen={isMoreOptionsDropdownOpen}
+          classPrefix="token"
+          actions={overflowActions.map((action) => ({
+            label: t(action.labelKey),
+            onClick: action.onClick,
+            testId: action.moreTestId,
+            iconName: action.iconName,
+            enabled: action.moreEnabled,
+          }))}
+        />
+      ) : null}
+    </Box>
+  );
+};
 
 const TokenButtons = ({
   token,
@@ -278,6 +529,7 @@ const TokenButtons = ({
     trackEvent,
     createEventBuilder,
     token.chainId,
+    setShowReceiveModal,
   ]);
 
   const {
@@ -295,15 +547,19 @@ const TokenButtons = ({
     label: t('swap'),
     onClick: handleSwapOnClick,
     testId: 'token-overview-more-swap',
-    iconName: IconNameDs.SwapVertical,
-    enabled: isExternalServicesEnabled && !isMarketClosed && isCtaGateReady,
+    iconName: IconName.SwapVertical,
+    enabled: isSwapEnabled(
+      isExternalServicesEnabled,
+      isMarketClosed,
+      isCtaGateReady,
+    ),
   };
 
   const receiveMoreAction = {
     label: t('receive'),
     onClick: handleReceiveOnClick,
     testId: 'token-overview-more-receive',
-    iconName: IconNameDs.Received,
+    iconName: IconName.Received,
     enabled: shouldShowSendButton,
   };
 
@@ -311,67 +567,23 @@ const TokenButtons = ({
     label: t('assetDeactivate') as string,
     onClick: deactivateAsset,
     testId: 'token-overview-more-deactivate-asset',
-    iconName: IconNameDs.Trash,
+    iconName: IconName.Trash,
     enabled: canDeactivate && !isDeactivating,
   };
 
-  const showOverflowActions = shouldShowSendButton && canDeactivate;
-
-  const swapButton = (
-    <IconButton
-      className={tokenButtonClassName}
-      Icon={
-        <Icon
-          name={IconName.SwapVertical}
-          color={IconColor.iconAlternative}
-          size={IconSize.Md}
-        />
-      }
-      onClick={handleSwapOnClick}
-      data-testid="token-overview-swap"
-      label={t('swap')}
-      disabled={!isExternalServicesEnabled || isMarketClosed || !isCtaGateReady}
-    />
-  );
-
-  const receiveButton = (
-    <IconButton
-      className={tokenButtonClassName}
-      onClick={handleReceiveOnClick}
-      Icon={
-        <Icon
-          name={IconName.Received}
-          color={IconColor.iconAlternative}
-          size={IconSize.Md}
-        />
-      }
-      label={t('receive')}
-      data-testid="token-overview-receive"
-    />
-  );
-
   const sendButton = (
-    <IconButton
-      className={tokenButtonClassName}
-      onClick={handleSendOnClick}
-      Icon={
-        <Icon
-          name={IconName.Arrow2UpRight}
-          color={IconColor.iconAlternative}
-          size={IconSize.Md}
-        />
-      }
+    <TokenActionButton
+      iconName={IconName.Arrow2UpRight}
       label={t('send')}
-      data-testid="eth-overview-send"
-      width={
-        hasPerpsActionMarket(perpsMarketSymbol, token.isERC721)
-          ? BlockSize.Full
-          : undefined
-      }
-      disabled={
-        token.isERC721 ||
-        (disableSendForNonEvm && !isEvm && !isExternalServicesEnabled)
-      }
+      testId="eth-overview-send"
+      onClick={handleSendOnClick}
+      fullWidth={hasPerpsActionMarket(perpsMarketSymbol, token.isERC721)}
+      disabled={isSendButtonDisabled(
+        token,
+        disableSendForNonEvm,
+        isEvm,
+        isExternalServicesEnabled,
+      )}
     />
   );
 
@@ -394,19 +606,12 @@ const TokenButtons = ({
           {shouldShowSendButton ? (
             sendButton
           ) : (
-            <IconButton
-              className={tokenButtonClassName}
-              onClick={handleReceiveOnClick}
-              Icon={
-                <Icon
-                  name={IconName.Received}
-                  color={IconColor.iconAlternative}
-                  size={IconSize.Md}
-                />
-              }
+            <TokenActionButton
+              iconName={IconName.Received}
               label={t('receive')}
-              data-testid="token-overview-receive"
-              width={BlockSize.Full}
+              testId="token-overview-receive"
+              onClick={handleReceiveOnClick}
+              fullWidth
             />
           )}
           <MoreButtonsGroup
@@ -418,7 +623,7 @@ const TokenButtons = ({
                 label: t('buy'),
                 onClick: handleBuyAndSellOnClick,
                 testId: 'token-overview-more-buy',
-                iconName: IconNameDs.AttachMoney,
+                iconName: IconName.AttachMoney,
                 enabled: isCtaGateReady,
               },
               swapMoreAction,
@@ -428,63 +633,26 @@ const TokenButtons = ({
           />
         </Box>
       ) : (
-        <Box
-          ref={containerRef}
-          className="relative flex w-full"
-          gap={3}
-          justifyContent={BoxJustifyContent.Evenly}
-        >
-          <IconButton
-            className={tokenButtonClassName}
-            Icon={
-              <Icon
-                name={IconName.Dollar}
-                color={IconColor.iconAlternative}
-                size={IconSize.Md}
-              />
-            }
-            label={t('buy')}
-            data-testid="token-overview-buy"
-            onClick={handleBuyAndSellOnClick}
-            disabled={token.isERC721 || !isCtaGateReady}
-          />
-
-          {shouldShowSendButton ? sendButton : null}
-
-          {showOverflowActions ? (
-            <>
-              {swapButton}
-              <MoreButtonsGroup
-                onClick={handleMoreOptionsButtonClick}
-                modalIsOpen={isMoreOptionsDropdownOpen}
-                classPrefix="token"
-                actions={[receiveMoreAction, deactivateMoreAction]}
-              />
-            </>
-          ) : (
-            <>
-              {receiveButton}
-              {swapButton}
-
-              {canDeactivate ? (
-                <IconButton
-                  className={tokenButtonClassName}
-                  Icon={
-                    <Icon
-                      name={IconName.Trash}
-                      color={IconColor.iconAlternative}
-                      size={IconSize.Md}
-                    />
-                  }
-                  onClick={deactivateAsset}
-                  data-testid="token-overview-deactivate-asset"
-                  label={t('assetDeactivate') as string}
-                  disabled={isDeactivating}
-                />
-              ) : null}
-            </>
-          )}
-        </Box>
+        <StandardTokenActions
+          t={t}
+          containerRef={containerRef}
+          token={token}
+          disableSendForNonEvm={disableSendForNonEvm}
+          isEvm={isEvm}
+          isExternalServicesEnabled={isExternalServicesEnabled}
+          isCtaGateReady={isCtaGateReady}
+          isMarketClosed={isMarketClosed}
+          canDeactivate={canDeactivate}
+          isDeactivating={isDeactivating}
+          shouldShowSendButton={shouldShowSendButton}
+          isMoreOptionsDropdownOpen={isMoreOptionsDropdownOpen}
+          onBuy={handleBuyAndSellOnClick}
+          onSend={handleSendOnClick}
+          onReceive={handleReceiveOnClick}
+          onSwap={handleSwapOnClick}
+          onDeactivate={deactivateAsset}
+          onMoreOptionsButtonClick={handleMoreOptionsButtonClick}
+        />
       )}
       {showReceiveModal && selectedAccount ? (
         <ReceiveModal

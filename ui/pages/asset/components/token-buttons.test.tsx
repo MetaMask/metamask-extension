@@ -240,21 +240,38 @@ describe('TokenButtons receive wiring', () => {
     balance: { value: '100', display: '100', fiat: '100' },
   } as Asset & { type: AssetType.token };
 
-  it('renders Receive in the standard row for a token with a balance', () => {
+  it('renders Receive after Swap in the standard row for a token with a balance', () => {
     renderWithProvider(<TokenButtons token={tokenWithBalance} />, store);
 
-    expect(screen.getByTestId('token-overview-receive')).toBeInTheDocument();
-    expect(screen.getByTestId('eth-overview-send')).toBeInTheDocument();
-    expect(screen.getByTestId('token-overview-buy')).toBeInTheDocument();
-    expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByTestId(
+          /^(token-overview-(buy|swap|receive)|eth-overview-send)$/u,
+        )
+        .map((element) => element.getAttribute('data-testid')),
+    ).toStrictEqual([
+      'token-overview-buy',
+      'eth-overview-send',
+      'token-overview-swap',
+      'token-overview-receive',
+    ]);
     expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
   });
 
-  it('renders Receive in the standard row for a zero-balance token', () => {
+  it('renders Receive after Swap in the standard row for a zero-balance token', () => {
     renderWithProvider(<TokenButtons token={token} />, store);
 
-    expect(screen.getByTestId('token-overview-receive')).toBeInTheDocument();
-    expect(screen.queryByTestId('eth-overview-send')).not.toBeInTheDocument();
+    expect(
+      screen
+        .getAllByTestId(
+          /^(token-overview-(buy|swap|receive)|eth-overview-send)$/u,
+        )
+        .map((element) => element.getAttribute('data-testid')),
+    ).toStrictEqual([
+      'token-overview-buy',
+      'token-overview-swap',
+      'token-overview-receive',
+    ]);
   });
 
   it('opens the receive address list and tracks the click', () => {
@@ -428,9 +445,17 @@ describe('TokenButtons asset deactivation wiring', () => {
     );
 
     expect(
-      screen.getByTestId('token-overview-deactivate-asset'),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
+      screen
+        .getAllByTestId(
+          /^(token-overview-(buy|swap|receive|deactivate-asset)|eth-overview-send)$/u,
+        )
+        .map((element) => element.getAttribute('data-testid')),
+    ).toStrictEqual([
+      'token-overview-buy',
+      'token-overview-swap',
+      'token-overview-receive',
+      'token-overview-deactivate-asset',
+    ]);
     expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
   });
 
