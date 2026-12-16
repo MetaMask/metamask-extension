@@ -403,7 +403,7 @@ describe('useMoneyTokenListCta', () => {
 
       expect(availability).toStrictEqual({
         isAvailable: false,
-        address: undefined,
+        address: '0x1234',
       });
       expect(cta).toBeUndefined();
       expect(
