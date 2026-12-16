@@ -141,7 +141,10 @@ function getDeviceFilters(
 /**
  * Check hardware wallet permission based on wallet type
  *
- * @param walletType - The type of hardware wallet (Ledger uses WebHID, Trezor uses WebUSB)
+ * Trezor needs no browser permission: the device is owned by Trezor Suite,
+ * which the extension reaches through Trezor Connect.
+ *
+ * @param walletType - The type of hardware wallet (Ledger uses WebHID)
  * @returns Permission state for the specified wallet type
  */
 export async function checkHardwareWalletPermission(
@@ -151,7 +154,7 @@ export async function checkHardwareWalletPermission(
     case HardwareWalletType.Ledger:
       return await checkWebHidPermission(walletType);
     case HardwareWalletType.Trezor:
-      return await checkWebUsbPermission(walletType);
+      return HardwareConnectionPermissionState.Granted;
     case HardwareWalletType.Qr:
       return await checkCameraPermissionState();
     default:
@@ -243,7 +246,10 @@ export async function checkWebUsbPermission(
 /**
  * Request hardware wallet permission based on wallet type
  *
- * @param walletType - The type of hardware wallet (Ledger uses WebHID, Trezor uses WebUSB)
+ * Trezor needs no browser permission: the device is owned by Trezor Suite,
+ * which the extension reaches through Trezor Connect.
+ *
+ * @param walletType - The type of hardware wallet (Ledger uses WebHID)
  * @returns true if permission was granted
  */
 export async function requestHardwareWalletPermission(
@@ -253,7 +259,7 @@ export async function requestHardwareWalletPermission(
     case HardwareWalletType.Ledger:
       return requestWebHidPermission(walletType);
     case HardwareWalletType.Trezor:
-      return requestWebUsbPermission(walletType);
+      return true;
     case HardwareWalletType.Qr:
       return requestCameraPermission();
     default:
@@ -426,7 +432,8 @@ export async function getConnectedTrezorDevices(): Promise<USBDevice[]> {
  * Get list of connected devices for a specific hardware wallet type
  *
  * @param walletType - The type of hardware wallet
- * @returns Array of connected devices (HIDDevice[] for Ledger, USBDevice[] for Trezor)
+ * @returns Array of connected devices (HIDDevice[] for Ledger). Always empty
+ * for Trezor, whose devices are only visible to Trezor Suite.
  */
 export async function getConnectedDevices(
   walletType: HardwareWalletType,
@@ -434,8 +441,6 @@ export async function getConnectedDevices(
   switch (walletType) {
     case HardwareWalletType.Ledger:
       return getConnectedLedgerDevices();
-    case HardwareWalletType.Trezor:
-      return getConnectedTrezorDevices();
     default:
       return [];
   }
@@ -543,8 +548,6 @@ export function subscribeToHardwareWalletEvents(
   switch (walletType) {
     case HardwareWalletType.Ledger:
       return subscribeToWebHidEvents(walletType, onConnect, onDisconnect);
-    case HardwareWalletType.Trezor:
-      return subscribeToWebUsbEvents(walletType, onConnect, onDisconnect);
     default:
       return () => {
         // No-op cleanup

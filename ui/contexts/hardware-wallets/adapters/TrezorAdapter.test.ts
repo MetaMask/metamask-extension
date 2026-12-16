@@ -1,38 +1,7 @@
 import { ErrorCode, HardwareWalletError } from '@metamask/hw-wallet-sdk';
 import { DeviceEvent, type HardwareWalletAdapterOptions } from '../types';
-import * as webConnectionUtils from '../webConnectionUtils';
 import { getMissingCapabilities, isTrezorModelOne } from './trezorUtils';
 import { TrezorAdapter } from './TrezorAdapter';
-
-jest.mock('../webConnectionUtils', () => ({
-  ...jest.requireActual('../webConnectionUtils'),
-  getConnectedTrezorDevices: jest.fn(),
-  isWebUsbAvailable: jest.fn(),
-}));
-
-const mockIsManifestV3 = jest.fn(() => true);
-const mockIsFirefoxBrowser = jest.fn(() => false);
-
-jest.mock('../../../../shared/lib/mv3.utils', () => ({
-  get isManifestV3() {
-    return mockIsManifestV3();
-  },
-}));
-
-jest.mock('../../../../shared/lib/browser-runtime.utils', () => ({
-  get isFirefoxBrowser() {
-    return mockIsFirefoxBrowser;
-  },
-}));
-
-const mockGetConnectedTrezorDevices =
-  webConnectionUtils.getConnectedTrezorDevices as jest.MockedFunction<
-    typeof webConnectionUtils.getConnectedTrezorDevices
-  >;
-const mockIsWebUsbAvailable =
-  webConnectionUtils.isWebUsbAvailable as jest.MockedFunction<
-    typeof webConnectionUtils.isWebUsbAvailable
-  >;
 
 describe('TrezorAdapter', () => {
   let adapter: TrezorAdapter;
@@ -50,8 +19,6 @@ describe('TrezorAdapter', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockIsManifestV3.mockReturnValue(true);
-    mockIsFirefoxBrowser.mockReturnValue(false);
     mockOptions = createMockOptions();
     consoleLogSpy = jest
       .spyOn(console, 'log')
@@ -59,8 +26,6 @@ describe('TrezorAdapter', () => {
     consoleErrorSpy = jest
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
-    mockIsWebUsbAvailable.mockReturnValue(true);
-    mockGetConnectedTrezorDevices.mockResolvedValue([{} as USBDevice]);
 
     adapter = new TrezorAdapter(mockOptions);
   });
@@ -104,86 +69,41 @@ describe('TrezorAdapter', () => {
   });
 
   describe('connect', () => {
-    it('connects when WebUSB is available and device is present', async () => {
+    it('connects without checking for a WebUSB device', async () => {
+      const originalUsb = navigator.usb;
+      const getDevices = jest.fn();
+      Object.defineProperty(navigator, 'usb', {
+        configurable: true,
+        value: { getDevices },
+      });
+
       await adapter.connect();
 
-      expect(mockIsWebUsbAvailable).toHaveBeenCalled();
-      expect(mockGetConnectedTrezorDevices).toHaveBeenCalled();
+      expect(getDevices).not.toHaveBeenCalled();
       expect(adapter.isConnected()).toBe(true);
+
+      Object.defineProperty(navigator, 'usb', {
+        configurable: true,
+        value: originalUsb,
+      });
     });
 
-    it('throws ConnectionTransportMissing when WebUSB is unavailable', async () => {
-      mockIsWebUsbAvailable.mockReturnValue(false);
-
-      await expect(adapter.connect()).rejects.toThrow(HardwareWalletError);
-      await expect(adapter.connect()).rejects.toMatchObject({
-        code: ErrorCode.ConnectionTransportMissing,
+    it('connects when WebUSB is unavailable', async () => {
+      const originalUsb = navigator.usb;
+      Object.defineProperty(navigator, 'usb', {
+        configurable: true,
+        value: undefined,
       });
 
-      expect(mockOptions.onDeviceEvent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          event: DeviceEvent.ConnectionFailed,
-          error: expect.objectContaining({
-            code: ErrorCode.ConnectionTransportMissing,
-          }),
-        }),
-      );
-      expect(adapter.isConnected()).toBe(false);
-    });
+      await adapter.connect();
 
-    it('throws DeviceDisconnected when no device is detected', async () => {
-      mockGetConnectedTrezorDevices.mockResolvedValue([]);
+      expect(adapter.isConnected()).toBe(true);
+      expect(mockOptions.onDeviceEvent).not.toHaveBeenCalled();
 
-      await expect(adapter.connect()).rejects.toMatchObject({
-        code: ErrorCode.DeviceDisconnected,
+      Object.defineProperty(navigator, 'usb', {
+        configurable: true,
+        value: originalUsb,
       });
-
-      expect(mockOptions.onDeviceEvent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          event: DeviceEvent.Disconnected,
-          error: expect.objectContaining({
-            code: ErrorCode.DeviceDisconnected,
-          }),
-        }),
-      );
-      expect(adapter.isConnected()).toBe(false);
-    });
-
-    it('converts unexpected errors during device check', async () => {
-      mockGetConnectedTrezorDevices.mockRejectedValue(
-        new Error('USB access denied'),
-      );
-
-      await expect(adapter.connect()).rejects.toThrow(HardwareWalletError);
-      expect(adapter.isConnected()).toBe(false);
-    });
-
-    it('skips WebUSB check on MV2 (Firefox) and defers to TrezorConnectBridge', async () => {
-      mockIsManifestV3.mockReturnValue(false);
-
-      const mv2Adapter = new TrezorAdapter(mockOptions);
-
-      await mv2Adapter.connect();
-
-      expect(mockIsWebUsbAvailable).not.toHaveBeenCalled();
-      expect(mockGetConnectedTrezorDevices).not.toHaveBeenCalled();
-      expect(mv2Adapter.isConnected()).toBe(true);
-
-      mv2Adapter.destroy();
-    });
-
-    it('skips WebUSB check on Firefox even under MV3', async () => {
-      mockIsFirefoxBrowser.mockReturnValue(true);
-
-      const firefoxAdapter = new TrezorAdapter(mockOptions);
-
-      await firefoxAdapter.connect();
-
-      expect(mockIsWebUsbAvailable).not.toHaveBeenCalled();
-      expect(mockGetConnectedTrezorDevices).not.toHaveBeenCalled();
-      expect(firefoxAdapter.isConnected()).toBe(true);
-
-      firefoxAdapter.destroy();
     });
   });
 
@@ -212,17 +132,15 @@ describe('TrezorAdapter', () => {
 
       expect(result).toBe(true);
       expect(adapter.isConnected()).toBe(true);
-      expect(mockGetConnectedTrezorDevices).toHaveBeenCalled();
     });
 
-    it('returns true without reconnecting when already connected', async () => {
+    it('returns true when already connected', async () => {
       await adapter.connect();
-      mockGetConnectedTrezorDevices.mockClear();
 
       const result = await adapter.ensureDeviceReady();
 
       expect(result).toBe(true);
-      expect(mockGetConnectedTrezorDevices).not.toHaveBeenCalled();
+      expect(adapter.isConnected()).toBe(true);
     });
   });
 

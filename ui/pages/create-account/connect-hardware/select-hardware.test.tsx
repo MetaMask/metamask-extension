@@ -221,17 +221,13 @@ describe('SelectHardware', () => {
     });
   });
 
-  // Note: isUSBSupported is always false in test environment (process.env.IN_TEST = true),
-  // so the USB requestDevice branch is not exercised. These tests verify that
-  // Trezor connection still succeeds regardless of USB mock state.
-  describe('Trezor USB flow', () => {
+  describe('Trezor flow', () => {
     const originalUsb = window.navigator.usb;
+    const requestDevice = jest.fn().mockResolvedValue({});
 
     beforeEach(() => {
       Object.defineProperty(window.navigator, 'usb', {
-        value: {
-          requestDevice: jest.fn().mockResolvedValue({}),
-        },
+        value: { requestDevice },
         writable: true,
         configurable: true,
       });
@@ -245,7 +241,7 @@ describe('SelectHardware', () => {
       });
     });
 
-    it('connects Trezor when USB is available', async () => {
+    it('connects Trezor without requesting a WebUSB device', async () => {
       render();
 
       fireEvent.click(screen.getByTestId('connect-hardware-wallet-trezor'));
@@ -255,22 +251,7 @@ describe('SelectHardware', () => {
           HardwareDeviceNames.trezor,
         );
       });
-    });
-
-    it('still connects when user cancels USB device selection', async () => {
-      (window.navigator.usb.requestDevice as jest.Mock).mockRejectedValue(
-        new Error('No device selected'),
-      );
-
-      render();
-
-      fireEvent.click(screen.getByTestId('connect-hardware-wallet-trezor'));
-
-      await waitFor(() => {
-        expect(mockConnectToHardwareWallet).toHaveBeenCalledWith(
-          HardwareDeviceNames.trezor,
-        );
-      });
+      expect(requestDevice).not.toHaveBeenCalled();
     });
   });
 });
