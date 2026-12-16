@@ -54,6 +54,7 @@ export function checkForLastError(): Error | undefined {
 export function isBfcachePortDisconnect(error?: Error): boolean {
   return (
     error?.message ===
+    // https://github.com/chromium/chromium/blob/9857076125e48b674705956fe3b40ef5c5c928a0/extensions/browser/api/messaging/extension_message_port.cc#L70-L72
     'The page keeping the extension port is moved into back/forward cache, so the message channel is closed.'
   );
 }
