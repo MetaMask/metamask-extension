@@ -48,42 +48,6 @@ describe('LavamoatPlugin', () => {
       plugin.options.runtimeConfigurationPerChunk_experimental;
     const { inlineLockdown } = plugin.options;
 
-    it('opts in only scheduling APIs in Sentry-enabled app runtimes', () => {
-      const disabled = lavamoatPlugin({
-        ...mockArgs,
-        sentry: false,
-      }) as unknown as typeof plugin;
-      const selection = (configure: typeof runtimeConfig, chunk: Chunk) => {
-        const result = configure(chunk) as {
-          embeddedOptions?: { receiverTranslationGlobals?: string[] };
-        };
-        return result.embeddedOptions?.receiverTranslationGlobals;
-      };
-      for (const chunk of [
-        mockChunk({ name: 'runtime' }),
-        mockChunk({ name: 'worker.ts', chunkLoading: 'import-scripts' }),
-      ]) {
-        assert.deepStrictEqual(selection(runtimeConfig, chunk), [
-          'setTimeout',
-          'setInterval',
-          'requestAnimationFrame',
-        ]);
-        assert.strictEqual(
-          selection(
-            disabled.options.runtimeConfigurationPerChunk_experimental,
-            chunk,
-          ),
-          undefined,
-        );
-      }
-      for (const name of ['scripts/contentscript.js', 'frame', 'other']) {
-        assert.strictEqual(
-          selection(runtimeConfig, mockChunk({ name })),
-          undefined,
-        );
-      }
-    });
-
     it('configures import-scripts entries as protected execution roots', () => {
       const result = runtimeConfig(
         mockChunk({

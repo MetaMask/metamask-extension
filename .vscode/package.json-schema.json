@@ -37,7 +37,7 @@
           "properties": {
             "@lavamoat/webpack": {
               "type": "string",
-              "description": "Sorts policy optimization notes until LavaMoat/LavaMoat#2172 ships. Also forwards the optional receiverTranslationGlobals list to the patched core toolkit; retire that part with the matching core patch."
+              "description": "Sorts generated Webpack policy optimization notes so traversal order cannot cause policy validation diffs. Remove the patch once https://github.com/LavaMoat/LavaMoat/pull/2172 is released."
             }
           }
         },
@@ -129,7 +129,7 @@
           "properties": {
             "@lavamoat/webpack/lavamoat-core@npm:^19.0.2": {
               "type": "string",
-              "description": "Webpack only: opt in to receiver translation for explicitly selected writable globals when another compartment forwards a call. Remove with the Webpack option when upstream covers the forwarded-receiver tests beyond LavaMoat/LavaMoat#2081."
+              "description": "Webpack only: handle forwarded receivers for original writable global functions using existing policy grants. Remove when upstream covers the forwarded-receiver tests beyond LavaMoat/LavaMoat#2081."
             },
             "ts-mixer@npm:^6.0.3": {
               "type": "string",

@@ -10,7 +10,6 @@ const createToolkit = requireFromWebpack(
 ) as (options: {
   handleGlobalWrite: boolean;
   knownWritableFields: Set<string>;
-  receiverTranslationGlobals?: Set<string>;
 }) => {
   copyWrappedGlobals: (source: object, target: object) => object;
   getEndowmentsForConfig: (
@@ -21,11 +20,10 @@ const createToolkit = requireFromWebpack(
   ) => object;
 };
 
-function setup(receiverTranslationGlobals?: Set<string>) {
+function setup() {
   const toolkit = createToolkit({
     handleGlobalWrite: true,
-    knownWritableFields: new Set(['schedule', 'other', 'setTimeout']),
-    receiverTranslationGlobals,
+    knownWritableFields: new Set(['schedule', 'other']),
   });
   const host = {
     schedule(this: unknown) {
@@ -37,7 +35,7 @@ function setup(receiverTranslationGlobals?: Set<string>) {
     other() {
       return 1;
     },
-    setTimeout(this: unknown) {
+    readOnly(this: unknown) {
       return host.schedule.call(this);
     },
   };
@@ -59,7 +57,7 @@ function setup(receiverTranslationGlobals?: Set<string>) {
 }
 
 it('translates only authorized callers at the original function boundary', () => {
-  const { endow, otherRoot } = setup(new Set(['schedule', 'other']));
+  const { endow, otherRoot } = setup();
   const key = 'schedule';
   const writer = endow('write');
   const earlyReader = endow(true);
@@ -83,16 +81,10 @@ it('translates only authorized callers at the original function boundary', () =>
   }
 });
 
-it('keeps ordinary writable globals writer-only by default and when not selected', () => {
-  for (const selection of [undefined, new Set(['schedule'])]) {
-    const { endow } = setup(selection);
-    const writer = endow('write', 'setTimeout');
-    const reader = endow(true, 'setTimeout');
-    const original = writer.setTimeout;
-    writer.setTimeout = function setTimeout(this: unknown) {
-      return original.call(this);
-    };
-    assert.strictEqual(writer.setTimeout(), 42);
-    assert.throws(() => reader.setTimeout(), /Illegal invocation/u);
-  }
+it('keeps read-only function wrappers scoped to their own receiver', () => {
+  const { endow } = setup();
+  const first = endow(true, 'readOnly');
+  const second = endow(true, 'readOnly');
+  assert.strictEqual(first.readOnly(), 42);
+  assert.throws(() => first.readOnly.call(second), /Illegal invocation/u);
 });

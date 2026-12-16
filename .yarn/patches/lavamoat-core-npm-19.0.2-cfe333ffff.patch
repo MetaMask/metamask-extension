@@ -1,18 +1,16 @@
 diff --git a/src/endowmentsToolkit.js b/src/endowmentsToolkit.js
-index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea9dcaddb5 100644
+index b618cabeb9d199cedae217ae4ba8d74d9aa52395..7770dab9a83e2ac50b1097b5956564b25c750394 100644
 --- a/src/endowmentsToolkit.js
 +++ b/src/endowmentsToolkit.js
-@@ -44,7 +44,9 @@ function endowmentsToolkit({
-   createFunctionWrapper = defaultCreateFunctionWrapper,
+@@ -45,6 +45,7 @@ function endowmentsToolkit({
    handleGlobalWrite = false,
    knownWritableFields = new Set(),
-+  receiverTranslationGlobals = new Set(),
  } = {}) {
 +  const originalsByRoot = new WeakMap()
    return {
      // public API
      getEndowmentsForConfig,
-@@ -163,6 +165,10 @@ function endowmentsToolkit({
+@@ -163,6 +164,10 @@ function endowmentsToolkit({
      paths.forEach((path) => {
        const pathParts = path.split('.')
        if (knownWritableFields.has(pathParts[0])) {
@@ -23,7 +21,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
          if (allowedWriteFields.has(pathParts[0])) {
            makeWritableValueAtPath(
              pathParts[0],
-@@ -170,7 +176,8 @@ function endowmentsToolkit({
+@@ -170,7 +175,8 @@ function endowmentsToolkit({
              targetRef,
              createFunctionWrapper,
              unwrapTo,
@@ -33,7 +31,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
            )
          } else {
            instrumentDynamicValueAtPath(
-@@ -179,7 +186,8 @@ function endowmentsToolkit({
+@@ -179,7 +185,8 @@ function endowmentsToolkit({
              targetRef,
              createFunctionWrapper,
              unwrapTo,
@@ -43,7 +41,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
            )
          }
        } else {
-@@ -614,6 +622,8 @@ function endowmentsToolkit({
+@@ -614,6 +621,8 @@ function endowmentsToolkit({
        Object.create(null),
        ...endowmentSourceDescriptors.reverse()
      )
@@ -52,7 +50,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
      // expose all own properties of globalRef, including non-enumerable
      Object.entries(endowmentDescriptorsFlat)
        // ignore properties already defined on compartment global
-@@ -629,7 +639,19 @@ function endowmentsToolkit({
+@@ -629,7 +638,18 @@ function endowmentsToolkit({
            target,
            globalRef
          )
@@ -61,7 +59,6 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
 +          Reflect.defineProperty(target, key, wrappedPropDesc) &&
 +          handleGlobalWrite &&
 +          knownWritableFields.has(key) &&
-+          receiverTranslationGlobals.has(key) &&
 +          Object.hasOwn(wrappedPropDesc, 'value') &&
 +          typeof wrappedPropDesc.value === 'function'
 +        ) {
@@ -73,7 +70,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
        })
      // global circular references otherwise added by prepareCompartmentGlobalFromConfig
      // Add all circular refs to root package compartment globalThis
-@@ -700,7 +722,8 @@ function makeWritableValueAtPath(
+@@ -700,7 +720,8 @@ function makeWritableValueAtPath(
    targetRef,
    wrapFn,
    unwrapTo,
@@ -83,7 +80,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
  ) {
    const enumerable = Reflect.getOwnPropertyDescriptor(
      sourceRef,
-@@ -709,10 +732,15 @@ function makeWritableValueAtPath(
+@@ -709,10 +730,15 @@ function makeWritableValueAtPath(
    // Capture and wrap the initial value once. If the value on sourceRef is later
    // replaced (monkey-patching), the getter returns the new value unwrapped —
    // the replacement is expected to call the captured (already-wrapped) original.
@@ -101,7 +98,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
        : initialValue
    Reflect.defineProperty(targetRef, key, {
      configurable: false,
-@@ -746,7 +774,8 @@ function instrumentDynamicValueAtPath(
+@@ -746,7 +772,8 @@ function instrumentDynamicValueAtPath(
    targetRef,
    wrapFn,
    unwrapTo,
@@ -111,7 +108,7 @@ index b618cabeb9d199cedae217ae4ba8d74d9aa52395..0a1acdc85a5984e19ab55f71b3c455ea
  ) {
    const enumerable = Reflect.getOwnPropertyDescriptor(
      sourceRef,
-@@ -756,7 +785,7 @@ function instrumentDynamicValueAtPath(
+@@ -756,7 +783,7 @@ function instrumentDynamicValueAtPath(
    // Capture and wrap the initial top value once. If the top-level writable
    // field is later replaced (by another package with write permission), the
    // wrapping is no longer useful.
