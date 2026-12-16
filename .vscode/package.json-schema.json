@@ -127,6 +127,10 @@
           "type": "object",
           "required": ["ts-mixer@npm:^6.0.3"],
           "properties": {
+            "@lavamoat/webpack/lavamoat-core@npm:^19.0.2": {
+              "type": "string",
+              "description": "Webpack only: preserve timer receivers when Sentry forwards calls from another compartment. Remove when upstream handles this case beyond LavaMoat#2081 and the timer receiver tests pass without the patch."
+            },
             "ts-mixer@npm:^6.0.3": {
               "type": "string",
               "description": "ts-mixer exports a `browser` field that points to the ESM version, but our build system can't process it. This resolution and patch file forces the CommonJS version to be used instead."

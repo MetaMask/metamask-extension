@@ -32013,6 +32013,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lavamoat-core@npm:19.0.2, lavamoat-core@npm:^19.0.1":
+  version: 19.0.2
+  resolution: "lavamoat-core@npm:19.0.2"
+  dependencies:
+    "@babel/types": "npm:7.29.7"
+    "@lavamoat/types": "npm:^2.0.1"
+    json-stable-stringify: "npm:1.3.0"
+    lavamoat-tofu: "npm:^9.1.1"
+    ses: "npm:2.3.0"
+  bin:
+    lavamoat-sort-policy: src/policy-sort-cli.js
+  checksum: 10/3309ac2794b1f929ca174e7bebb12afa621e9049c3ae49eeaf4475dab462b2f09b2e85088fdf88b008ead988bc5595d9ec824d9c8b23f9fd33417ab41108ea88
+  languageName: node
+  linkType: hard
+
 "lavamoat-core@npm:^17.1.3":
   version: 17.1.3
   resolution: "lavamoat-core@npm:17.1.3"
@@ -32029,9 +32044,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lavamoat-core@npm:^19.0.1, lavamoat-core@npm:^19.0.2":
+"lavamoat-core@patch:lavamoat-core@npm%3A19.0.2#~/.yarn/patches/lavamoat-core-npm-19.0.2-cfe333ffff.patch":
   version: 19.0.2
-  resolution: "lavamoat-core@npm:19.0.2"
+  resolution: "lavamoat-core@patch:lavamoat-core@npm%3A19.0.2#~/.yarn/patches/lavamoat-core-npm-19.0.2-cfe333ffff.patch::version=19.0.2&hash=43288f"
   dependencies:
     "@babel/types": "npm:7.29.7"
     "@lavamoat/types": "npm:^2.0.1"
@@ -32040,7 +32055,7 @@ __metadata:
     ses: "npm:2.3.0"
   bin:
     lavamoat-sort-policy: src/policy-sort-cli.js
-  checksum: 10/3309ac2794b1f929ca174e7bebb12afa621e9049c3ae49eeaf4475dab462b2f09b2e85088fdf88b008ead988bc5595d9ec824d9c8b23f9fd33417ab41108ea88
+  checksum: 10/6e40c584ea27b5afb3172d779f76e9129f61ef09f3df8f46eff7255adea085e6fdf7d5dfcff1243a978b92d4a9701ecae305c9262fe383c49375166cf4fac6d5
   languageName: node
   linkType: hard
 
