@@ -6259,6 +6259,12 @@
   "moneyFundDescriptionWithApy": {
     "message": "Fund your Money account and watch your balance grow with up to $1 APY."
   },
+  "moneyGeoBlockDescription": {
+    "message": "Money is not available in your region."
+  },
+  "moneyGeoBlockTitle": {
+    "message": "Money unavailable"
+  },
   "moneyGetApy": {
     "message": "Get $1 APY",
     "description": "Token list row CTA that opens a Money account deposit. $1 is the Money account vault APY including the percent sign, e.g. \"6%\""
