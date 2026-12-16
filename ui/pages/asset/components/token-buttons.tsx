@@ -394,7 +394,7 @@ const TokenButtons = ({
       ) : (
         <Box
           ref={containerRef}
-          className="flex"
+          className="relative flex w-full"
           gap={3}
           justifyContent={BoxJustifyContent.Evenly}
         >
