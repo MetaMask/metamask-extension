@@ -8738,6 +8738,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/json-rpc-engine@npm:@metamask-previews/json-rpc-engine@11.1.0-preview-17e19457e":
+  version: 11.1.0-preview-17e19457e
+  resolution: "@metamask-previews/json-rpc-engine@npm:11.1.0-preview-17e19457e"
+  dependencies:
+    "@metamask/messenger": "npm:^3.0.0"
+    "@metamask/rpc-errors": "npm:^7.0.3"
+    "@metamask/safe-event-emitter": "npm:^3.1.3"
+    "@metamask/utils": "npm:^12.1.0"
+    "@types/deep-freeze-strict": "npm:^1.1.0"
+    deep-freeze-strict: "npm:^1.1.1"
+    klona: "npm:^2.0.6"
+  checksum: 10/66c094234e6d8716ec278ea7b2d291563a1ca0aded6383646d25d46f4f917c77de72d67b9d97654a64543f626398d83a6eea74199b86829c737ff4a35bab221c
+  languageName: node
+  linkType: hard
+
 "@metamask/json-rpc-engine@npm:^10.0.0, @metamask/json-rpc-engine@npm:^10.0.2, @metamask/json-rpc-engine@npm:^10.1.0, @metamask/json-rpc-engine@npm:^10.1.1":
   version: 10.5.0
   resolution: "@metamask/json-rpc-engine@npm:10.5.0"
@@ -8750,21 +8765,6 @@ __metadata:
     deep-freeze-strict: "npm:^1.1.1"
     klona: "npm:^2.0.6"
   checksum: 10/2fa42bc57e6e268f0dfcdfe22d15f3c1c593acb5c96df1469403c389fc2a4e4ccb7c75efc00a02d987834d7f0dfb52f31328929ebb37d73b6719aa2e53a75466
-  languageName: node
-  linkType: hard
-
-"@metamask/json-rpc-engine@npm:^11.0.0, @metamask/json-rpc-engine@npm:^11.1.0":
-  version: 11.1.0
-  resolution: "@metamask/json-rpc-engine@npm:11.1.0"
-  dependencies:
-    "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.3"
-    "@metamask/safe-event-emitter": "npm:^3.1.3"
-    "@metamask/utils": "npm:^12.1.0"
-    "@types/deep-freeze-strict": "npm:^1.1.0"
-    deep-freeze-strict: "npm:^1.1.1"
-    klona: "npm:^2.0.6"
-  checksum: 10/df002a2776bd92dc383a942572daad8f9a4425abb1e615cef1687cea30b6017ba88560c6109498c07c3646377021f6734f22e5325a5ddb06d8d4667881f97cfb
   languageName: node
   linkType: hard
 

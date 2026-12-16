@@ -909,6 +909,10 @@
       "type": "non-breaking",
       "previewVersion": "11.2.0-preview-88351e58e"
     },
+    "@metamask/json-rpc-engine": {
+      "type": "non-breaking",
+      "previewVersion": "11.1.0-preview-17e19457e"
+    },
     "@metamask/chain-agnostic-permission": {
       "type": "non-breaking",
       "previewVersion": "3.1.0-preview-88351e58e"
