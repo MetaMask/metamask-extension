@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  isCaipChainId,
-  isHexString,
-  type Hex,
-  type Json,
-} from '@metamask/utils';
+import { isCaipChainId } from '@metamask/utils';
+import { isHexString, type Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import {
   TransactionMeta,

@@ -5,7 +5,7 @@ import {
   BoxAlignItems,
   BoxFlexDirection,
 } from '@metamask/design-system-react';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   AvatarToken,
   AvatarNetwork,

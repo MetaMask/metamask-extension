@@ -8,7 +8,7 @@ import type {
   TransactionPayRequiredToken,
 } from '@metamask/transaction-pay-controller';
 import { TransactionPayStrategy } from '@metamask/transaction-pay-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { BigNumber } from 'bignumber.js';
 import { merge } from 'lodash';
 import { TransactionMetaMetricsEvent } from '../../../../../shared/constants/transaction';

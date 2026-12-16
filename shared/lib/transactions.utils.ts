@@ -3,7 +3,7 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { isStrictHexString, type Hex } from '@metamask/utils';
+import { isStrictHexString, type Hex } from '@metamask/byte-utils';
 import { ORIGIN_METAMASK } from '../constants/app';
 
 export function isValidTransactionHash(hash: string) {

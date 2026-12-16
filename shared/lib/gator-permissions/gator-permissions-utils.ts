@@ -1,9 +1,5 @@
-import {
-  type Hex,
-  hexToNumber,
-  KnownCaipNamespace,
-  type CaipChainId,
-} from '@metamask/utils';
+import { KnownCaipNamespace, type CaipChainId } from '@metamask/utils';
+import { type Hex, hexToNumber } from '@metamask/byte-utils';
 import log from 'loglevel';
 import { CHAIN_ID_TO_CURRENCY_SYMBOL_MAP } from '../../constants/network';
 import { fetchAssetMetadata } from '../asset-utils';

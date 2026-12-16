@@ -6,7 +6,7 @@ import {
   type TransactionMeta,
 } from '@metamask/transaction-controller';
 import type { GetAmountDataResponse } from '@metamask/transaction-pay-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { MoneyPayMessenger } from './pay-context';
 
 const MUSD_UNIT = 10 ** MUSD_DECIMALS;

@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { EthAccountType, SolAccountType } from '@metamask/keyring-api';
 import { CHAIN_IDS } from '../../../../../shared/constants/network';
 import { toAssetId } from '../../../../../shared/lib/asset-utils';

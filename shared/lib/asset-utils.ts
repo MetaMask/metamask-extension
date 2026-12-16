@@ -3,14 +3,12 @@ import {
   parseCaipChainId,
   CaipAssetTypeStruct,
   CaipChainId,
-  type Hex,
   isCaipAssetType,
   isCaipChainId,
-  isStrictHexString,
   parseCaipAssetType,
   KnownCaipNamespace,
-  numberToHex,
 } from '@metamask/utils';
+import { type Hex, isStrictHexString, numberToHex } from '@metamask/byte-utils';
 import log from 'loglevel';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
