@@ -129,7 +129,10 @@ describe('getTronResourcesFromMetadata', () => {
 describe('getTronResourceAmountsFromMetadata', () => {
   it('emits current energy and bandwidth amounts as special-asset ids', () => {
     expect(
-      getTronResourceAmountsFromMetadata(fullMetadata, chainId),
+      getTronResourceAmountsFromMetadata(
+        { amount: '1', metadata: fullMetadata },
+        chainId,
+      ),
     ).toStrictEqual({
       [resourceAssetIds.energy]: '422103',
       [resourceAssetIds.bandwidth]: '34851',
@@ -139,7 +142,10 @@ describe('getTronResourceAmountsFromMetadata', () => {
   it('omits keys when the current value is unavailable', () => {
     expect(
       getTronResourceAmountsFromMetadata(
-        { bandwidth: { available: '300', limit: '600' } },
+        {
+          amount: '1',
+          metadata: { bandwidth: { available: '300', limit: '600' } },
+        },
         chainId,
       ),
     ).toStrictEqual({
@@ -150,7 +156,7 @@ describe('getTronResourceAmountsFromMetadata', () => {
   it('emits zero amounts and returns empty when metadata is unused', () => {
     expect(
       getTronResourceAmountsFromMetadata(
-        { energy: { available: '0', limit: '0' } },
+        { amount: '1', metadata: { energy: { available: '0', limit: '0' } } },
         chainId,
       ),
     ).toStrictEqual({

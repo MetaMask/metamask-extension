@@ -1,5 +1,6 @@
 import type { Balance, CaipAssetId } from '@metamask/keyring-api';
 import type { CaipChainId, Json } from '@metamask/utils';
+import type { AssetBalance } from '@metamask/assets-controller';
 import { TRON_SPECIAL_ASSET_CAIP_TYPES } from '../constants/multichain/assets';
 
 /**
@@ -97,15 +98,19 @@ export function getTronResourcesFromMetadata(
  * Only `available` (current) values are emitted; missing or malformed values
  * are omitted so legacy special-asset balances can fill them in.
  *
- * @param metadata - The `metadata` field of the TRX balance entry, if any.
+ * @param assetBalance - The TRX native balance entry, if any.
  * @param chainId - The CAIP chain ID of the Tron network.
  * @returns Amounts keyed by `${chainId}/slip44:energy` and
  * `${chainId}/slip44:bandwidth`.
  */
 export const getTronResourceAmountsFromMetadata = (
-  metadata: unknown,
+  assetBalance: AssetBalance | undefined,
   chainId: CaipChainId,
 ): Record<CaipAssetId, string> => {
+  const metadata =
+    assetBalance && 'metadata' in assetBalance
+      ? assetBalance.metadata
+      : undefined;
   const snapshot = getTronResourcesFromMetadata(metadata);
   if (!snapshot) {
     return {};

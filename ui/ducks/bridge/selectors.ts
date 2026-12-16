@@ -644,12 +644,7 @@ export const getFromBalances = createSelector(
         ]),
       ),
       ...(isTronChainId(fromToken.chainId)
-        ? getTronResourceAmountsFromMetadata(
-            nativeBalance && 'metadata' in nativeBalance
-              ? nativeBalance.metadata
-              : undefined,
-            formatChainIdToCaip(fromToken.chainId),
-          )
+        ? getTronResourceAmountsFromMetadata(nativeBalance, fromToken.chainId)
         : {}),
       [fromTokenBalanceAssetIdToUse]:
         fromTokenBalance ??
