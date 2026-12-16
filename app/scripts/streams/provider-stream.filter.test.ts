@@ -85,6 +85,7 @@ jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
     runtime: {
+      id: 'test-extension',
       get lastError() {
         return undefined;
       },
@@ -212,6 +213,19 @@ describe('provider port disconnect', () => {
     jest.advanceTimersByTime(1);
     expect(connect).toHaveBeenCalledTimes(2);
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('skips a pending retry when an extension reload invalidates the context', () => {
+    const { connect } = disconnect();
+    jest.replaceProperty<{ id?: string }, 'id'>(
+      browser.runtime,
+      'id',
+      undefined,
+    );
+
+    jest.advanceTimersByTime(1000);
+
+    expect(connect).toHaveBeenCalledTimes(1);
   });
 
   it('retries an unexpected connection failure', () => {

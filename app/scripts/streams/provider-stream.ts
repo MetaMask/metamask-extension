@@ -115,7 +115,7 @@ const setupPageStreams = () => {
 let METAMASK_EXTENSION_CONNECT_SENT = false;
 
 export const setupExtensionStreams = () => {
-  if (extensionPort) {
+  if (extensionPort || !browser.runtime?.id) {
     return;
   }
   METAMASK_EXTENSION_CONNECT_SENT = true;
