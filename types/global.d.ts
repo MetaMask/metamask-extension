@@ -78,6 +78,7 @@ type StateHooks = {
    * when the policy is correctly enforced.
    */
   hasConsoleAccess?: () => boolean;
+  flushBackgroundTraces?: () => Promise<void>;
 
   /**
    * This is initialized by the service worker in MV3. It is handled in `background.ts`.
