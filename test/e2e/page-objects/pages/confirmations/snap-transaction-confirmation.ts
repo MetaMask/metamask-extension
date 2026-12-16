@@ -41,10 +41,11 @@ class SnapTransactionConfirmation {
   };
 
   // This message is rendered by the Solana wallet snap from its own bundled
-  // locale, not from the extension's messages.json.
+  // locale, not from the extension's messages.json, and was reworded when the
+  // Snap aligned with the shared transaction warning contract.
   private securityAlertsError = {
     tag: 'p',
-    text: `Because of an error, we couldn't check for security alerts.`,
+    text: `We couldn't complete this safety check. Only continue if you trust this site and/or every address involved.`,
   };
 
   constructor(driver: Driver) {
@@ -91,20 +92,8 @@ class SnapTransactionConfirmation {
     console.log('Snap transaction confirmation page is loaded');
   }
 
-  /**
-   * Waits for the Security Alerts error copy on the Solana snap confirmation.
-   *
-   * The Snap runs the scan through its own fetch policy, which retries before
-   * it gives up, so the error copy arrives later than the driver's default
-   * wait. Keep a generous budget instead of the default.
-   *
-   * @param options - Options bag.
-   * @param options.timeout - How long to wait, in milliseconds.
-   */
-  async checkSecurityAlertsErrorIsDisplayed({
-    timeout = 30_000,
-  }: { timeout?: number } = {}): Promise<void> {
-    await this.driver.waitForSelector(this.securityAlertsError, { timeout });
+  async checkSecurityAlertsErrorIsDisplayed(): Promise<void> {
+    await this.driver.waitForSelector(this.securityAlertsError);
   }
 
   /**
