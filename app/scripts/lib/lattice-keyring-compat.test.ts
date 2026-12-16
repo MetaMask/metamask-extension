@@ -86,27 +86,33 @@ function buildKeyring(signatureV: string) {
 
 describe('lattice-keyring-compat', () => {
   describe('withLegacyTxType', () => {
+    // @ts-expect-error This function is missing from the Mocha type definitions
     it.each([
       ['legacy', TX_PARAMS.legacy, 0],
       ['EIP-2930', TX_PARAMS.accessList, 1],
       ['EIP-1559', TX_PARAMS.feeMarket, 2],
-    ])('exposes _type for a %s transaction', (_name, params, expectedType) => {
-      const tx = buildTransaction(params);
+    ])(
+      'exposes _type for a %s transaction',
+      (
+        _name: string,
+        params: Record<string, unknown>,
+        expectedType: number,
+      ) => {
+        const tx = buildTransaction(params);
 
-      expect((tx as unknown as { _type?: number })._type).toBeUndefined();
-      expect(
-        (withLegacyTxType(tx) as unknown as { _type?: number })._type,
-      ).toBe(expectedType);
-    });
+        expect((tx as unknown as { _type?: number })._type).toBeUndefined();
+        expect(
+          (withLegacyTxType(tx) as unknown as { _type?: number })._type,
+        ).toBe(expectedType);
+      },
+    );
 
     it('keeps the transaction methods and fields working', () => {
       const tx = buildTransaction(TX_PARAMS.feeMarket);
       const wrapped = withLegacyTxType(tx);
 
       expect(wrapped.type).toBe(tx.type);
-      expect(wrapped.getMessageToSign(false)).toStrictEqual(
-        tx.getMessageToSign(false),
-      );
+      expect(wrapped.getMessageToSign()).toStrictEqual(tx.getMessageToSign());
     });
 
     it('returns objects that already have _type unchanged', () => {
@@ -118,21 +124,27 @@ describe('lattice-keyring-compat', () => {
   });
 
   describe('signTransaction', () => {
+    // @ts-expect-error This function is missing from the Mocha type definitions
     it.each([
       ['EIP-1559', TX_PARAMS.feeMarket, '00', 2],
       ['EIP-2930', TX_PARAMS.accessList, '00', 1],
     ])(
       'sends the unsigned %s payload to the device and returns a typed transaction',
-      async (_name, params, signatureV, expectedType) => {
+      async (
+        _name: string,
+        params: Record<string, unknown>,
+        signatureV: string,
+        expectedType: number,
+      ) => {
         const tx = buildTransaction(params);
         const { keyring, captured } = buildKeyring(signatureV);
 
         const signed = await keyring.signTransaction(FROM, tx);
 
         expect(captured.payload).toBe(
-          Buffer.from(tx.getMessageToSign(false)).toString('hex'),
+          Buffer.from(tx.getMessageToSign() as Uint8Array).toString('hex'),
         );
-        expect(signed.type).toBe(expectedType);
+        expect((signed as { type: number }).type).toBe(expectedType);
       },
     );
 
@@ -142,7 +154,7 @@ describe('lattice-keyring-compat', () => {
 
       const signed = await keyring.signTransaction(FROM, tx);
 
-      expect(signed.type).toBe(0);
+      expect((signed as { type: number }).type).toBe(0);
     });
   });
 });

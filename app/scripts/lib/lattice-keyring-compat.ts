@@ -38,10 +38,7 @@ export function withLegacyTxType<TransactionType extends object>(
 export class LatticeKeyringCompat extends LatticeKeyring {
   static type: string;
 
-  async signTransaction(
-    address: string,
-    tx: Parameters<LatticeKeyring['signTransaction']>[1],
-  ): ReturnType<LatticeKeyring['signTransaction']> {
+  async signTransaction(address: string, tx: object): Promise<unknown> {
     return await super.signTransaction(address, withLegacyTxType(tx));
   }
 }
