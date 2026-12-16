@@ -61,6 +61,11 @@ describe('useConfirmationAlertActions', () => {
       isScrollToBottomCompleted: true,
       setIsScrollToBottomCompleted: jest.fn(),
       goBackTo: undefined,
+      suppressAutoExit: jest.fn(),
+      isAmountPending: false,
+      setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     });
   });
 
@@ -92,6 +97,11 @@ describe('useConfirmationAlertActions', () => {
       isScrollToBottomCompleted: true,
       setIsScrollToBottomCompleted: jest.fn(),
       goBackTo: undefined,
+      suppressAutoExit: jest.fn(),
+      isAmountPending: false,
+      setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     });
 
     processAlertActionKey(AlertActionKey.ShowAdvancedGasFeeModal);

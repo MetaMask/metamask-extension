@@ -33,6 +33,7 @@ const DEFAULT_ENRICHMENT_CONTEXT: PlatformAdapterEnrichmentContext = {
   hasMarketingConsent: () => false,
   hasBasicFunctionalityEnabled: () => true,
   getRemoteFeatureFlags: () => ({}),
+  getFeatureFlagThresholdGroups: () => ({}),
   appVersion: '1.0.0',
   userAgent: '',
 };
@@ -348,6 +349,40 @@ describe('createPlatformAdapter', () => {
         callback,
       );
     });
+
+    it('adds the canonical profile ID to context without changing the user ID or traits', () => {
+      const { adapter, segment } = buildAdapter(
+        createMockEnrichmentContext({
+          getProfileIdentityProperties: () => ({
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            profile_id: 'profileId',
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            canonical_profile_id: 'canonicalProfileId',
+          }),
+        }),
+      );
+
+      adapter.identify('user-1', {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        has_marketing_consent: true,
+      });
+
+      expect(segment.identify).toHaveBeenCalledWith(
+        {
+          userId: 'user-1',
+          traits: {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            has_marketing_consent: true,
+          },
+          context: {
+            ...DEFAULT_APP_CONTEXT,
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            canonical_profile_id: 'canonicalProfileId',
+          },
+        },
+        undefined,
+      );
+    });
   });
 
   describe('view', () => {
@@ -607,6 +642,71 @@ describe('createPlatformAdapter', () => {
           properties: expect.not.objectContaining({
             // eslint-disable-next-line @typescript-eslint/naming-convention
             utm_source: 'newsletter',
+          }),
+        }),
+        undefined,
+      );
+    });
+
+    it('preserves UTM parameters when marketing consent is granted', () => {
+      const { adapter, segment } = buildAdapter(
+        createMockEnrichmentContext({
+          hasMarketingConsent: () => true,
+        }),
+      );
+
+      adapter.track('Campaign Event', {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        utm_source: 'newsletter',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        utm_medium: 'email',
+        foo: 'bar',
+      });
+
+      expect(segment.track).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: expect.objectContaining({
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            utm_source: 'newsletter',
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            utm_medium: 'email',
+            foo: 'bar',
+          }),
+        }),
+        undefined,
+      );
+    });
+
+    it('removes UTM parameters when marketing consent is explicitly denied', () => {
+      const { adapter, segment } = buildAdapter(
+        createMockEnrichmentContext({
+          hasMarketingConsent: () => false,
+        }),
+      );
+
+      adapter.track('Campaign Event', {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        utm_source: 'newsletter',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        utm_campaign: 'summer_sale',
+        foo: 'bar',
+      });
+
+      expect(segment.track).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: expect.objectContaining({
+            foo: 'bar',
+          }),
+        }),
+        undefined,
+      );
+      expect(segment.track).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: expect.not.objectContaining({
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            utm_source: 'newsletter',
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            utm_campaign: 'summer_sale',
           }),
         }),
         undefined,

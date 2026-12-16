@@ -422,12 +422,9 @@
       "0xaa36a7": true
     }
   },
-  "ensEntries": {},
-  "ensResolutionsByAddress": {},
   "featureFlags": {},
   "firstTimeFlowType": "create",
   "forgottenPassword": false,
-  "fragments": {},
   "fullScreenGasPollTokens": [],
   "gasEstimateType": "fee-market",
   "gasFeeEstimates": {
@@ -1162,7 +1159,6 @@
     }
   },
   "snapsAddSnapAccountModalDismissed": false,
-  "storageMetadata": [],
   "subjectMetadata": {
     "npm:@metamask/test-snap-bip44": {
       "name": "@metamask/test-snap-bip44",
@@ -2146,8 +2142,5 @@
   "useSafeChainsListValidation": true,
   "useTokenDetection": false,
   "useTransactionSimulations": true,
-  "userOperations": {},
-  "versionFileETag": "W/\"598946a37f16c5b882a0bebbadf4509f\"",
-  "versionInfo": [],
   "web3ShimUsageOrigins": {}
 }

@@ -201,6 +201,25 @@ describe('usePerpsWithdrawNavigation', () => {
     });
   });
 
+  it('adds goToAfterSubmit when provided and the confirmation flow is enabled', async () => {
+    const { result } = renderUsePerpsWithdrawNavigation(
+      () =>
+        usePerpsWithdrawNavigation({
+          goToAfterSubmit: '/perps-home?source=hyperliquid_connection_bar',
+        }),
+      buildStateWithPerpsWithdrawFlag(true),
+    );
+
+    await act(async () => {
+      await result.current.trigger();
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: `${CONFIRM_TRANSACTION_ROUTE}/${MOCK_TX_ID}`,
+      search: `loader=${ConfirmationLoader.CustomAmount}&goToAfterSubmit=%2Fperps-home%3Fsource%3Dhyperliquid_connection_bar`,
+    });
+  });
+
   it('creates confirmation transaction without navigating when navigateOnTrigger is false', async () => {
     const { result } = renderUsePerpsWithdrawNavigation(
       () =>

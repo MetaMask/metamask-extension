@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "سکن کود QR"
   },
-  "about": {
-    "message": "درباره"
-  },
   "accessingYourCamera": {
     "message": "در حال دسترسی به کمره شما..."
   },
@@ -75,14 +72,8 @@
   "autoLockTimeLimit": {
     "message": "زمان سنج خروج-خودکار (دقایق)"
   },
-  "average": {
-    "message": "اوسط"
-  },
   "back": {
     "message": "بازگشت"
-  },
-  "backupApprovalInfo": {
-    "message": "در صورت مفقود شدن دستگاه، فراموش شدن رمز عبور، لزوم نصب-دوباره MetaMask، یا اقدام دسترسی به کیف تان از دستگاه دیگر، کود مخفی جهت بازیابی کیف تان، لازم خواهد بود."
   },
   "backupApprovalNotice": {
     "message": "کود مخفی بازیابی تان را بخاطر امنیت کیف و پول های تان، پشتیبانی بگیرید."
@@ -214,10 +205,6 @@
   "fast": {
     "message": "سریع"
   },
-  "fileImportFail": {
-    "message": "وارد کردن فایل کار نمیکند؟ اینجا کلیک نمایید!",
-    "description": "Helps user import their account from a JSON file"
-  },
   "forgetDevice": {
     "message": "فراموش کردن این دستگاه"
   },
@@ -226,12 +213,6 @@
   },
   "gasLimit": {
     "message": "محدوده گاز"
-  },
-  "gasLimitTooLow": {
-    "message": "حدود گاز باید حد اقل 21000 باشد"
-  },
-  "gasUsed": {
-    "message": "گاز استفاده شد"
   },
   "general": {
     "message": "عمومی"
@@ -356,9 +337,6 @@
   "newContract": {
     "message": "قرارداد جدید"
   },
-  "newPassword": {
-    "message": "رمز عبور جدید (حداقل 8 حرف)"
-  },
   "next": {
     "message": "بعدی"
   },
@@ -398,10 +376,6 @@
   "passwordsDontMatch": {
     "message": "رمز های عبور مطابقت نمیکنند"
   },
-  "pastePrivateKey": {
-    "message": "زنجیره کلید شخصی را در اینجا کاپی کنید:",
-    "description": "For importing an account from a private key"
-  },
   "pending": {
     "message": "در حال تعلیق"
   },
@@ -417,12 +391,6 @@
   "privateKey": {
     "message": "کلید شخصی",
     "description": "select this type of file to use to import an account"
-  },
-  "privateKeyWarning": {
-    "message": "هشدار: هرگز این کلید را فاش نسازید. هر کسیکه کلید های شخصی تان را داشته باشد میتواند هرگونه سرمایه موجود در حساب تان را سرقت نماید."
-  },
-  "privateNetwork": {
-    "message": "شبکه شخصی"
   },
   "readdToken": {
     "message": "شما میتوانید این رمزیاب را دوباره برای آینده با رفتن به گزینه \"Add token\" در مینوی تنظیمات حساب ها، اضافه نمایید."
@@ -578,9 +546,6 @@
   "unapproved": {
     "message": "تصدیق ناشده"
   },
-  "units": {
-    "message": "واحد ها"
-  },
   "unknown": {
     "message": "ناشناس"
   },
@@ -592,9 +557,6 @@
   },
   "urlErrorMsg": {
     "message": "URl ها نیازمند پیشوند مناسب HTTP/HTTPS اند."
-  },
-  "usedByClients": {
-    "message": "استفاده شده توسط گروهی از مشتریان مختلف"
   },
   "visitWebSite": {
     "message": "از وب سایت ما دیدن نمایید"

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type ReactElement } from 'react';
 import { DeepPartial, Reducer } from 'redux';
 import { RenderResult } from '@testing-library/react';
 import type { SnapId } from '@metamask/snaps-sdk';
@@ -7,6 +7,11 @@ import configureStore, { MetaMaskReduxState } from '../../../../store/store';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../../test/data/mock-state.json';
 import { SnapUIRenderer } from './snap-ui-renderer';
+
+jest.mock('../../../../store/background-connection', () => ({
+  ...jest.requireActual('../../../../store/background-connection'),
+  submitRequestToBackground: jest.fn(),
+}));
 
 export const MOCK_SNAP_ID = 'npm:@metamask/test-snap-bip44';
 export const MOCK_INTERFACE_ID = 'interfaceId';
@@ -18,6 +23,7 @@ type RenderInterfaceOptions = {
   contentBackgroundColor?: string;
   state?: Record<string, unknown>;
   metamaskState?: DeepPartial<MetaMaskReduxState>;
+  wrap?: (renderer: ReactElement) => ReactElement;
 };
 
 // Combine the renderWithProvider result with our custom properties
@@ -40,6 +46,7 @@ type RenderInterfaceResult = RenderResult & {
  * @param options.state - The state of the interface.
  * @param options.metamaskState - The initial state of the MetaMask store.
  * @param options.snapId - The ID of the snap to render the interface for.
+ * @param options.wrap - A wrapper for modeling the screen around the renderer.
  * @returns Testing utilities with render result, plus updateInterface and getRenderCount functions.
  */
 export function renderInterface(
@@ -51,6 +58,7 @@ export function renderInterface(
     contentBackgroundColor,
     state = {},
     metamaskState = {},
+    wrap = (renderer) => renderer,
   }: RenderInterfaceOptions = {},
 ): RenderInterfaceResult {
   const store = configureStore({
@@ -109,14 +117,16 @@ export function renderInterface(
   };
 
   const result = renderWithProvider(
-    <SnapUIRenderer
-      snapId={snapId}
-      interfaceId={MOCK_INTERFACE_ID}
-      useFooter={useFooter}
-      onCancel={onCancel}
-      contentBackgroundColor={contentBackgroundColor}
-      PERF_DEBUG
-    />,
+    wrap(
+      <SnapUIRenderer
+        snapId={snapId}
+        interfaceId={MOCK_INTERFACE_ID}
+        useFooter={useFooter}
+        onCancel={onCancel}
+        contentBackgroundColor={contentBackgroundColor}
+        PERF_DEBUG
+      />,
+    ),
     store,
   );
 

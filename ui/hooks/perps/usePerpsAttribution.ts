@@ -1,5 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import type {
+  FeeCalculationResult,
+  InputMethod,
+  PerpsMaxSlippageSource,
   TPSLTrackingData,
   TrackingData,
 } from '@metamask/perps-controller';
@@ -12,8 +15,13 @@ type BuildTrackingDataInput = {
   marketPrice: number;
   vipTier: number | null;
   vipDiscount: number | undefined;
+  feeSource?: FeeCalculationResult['feeSource'];
   hlFeeRate?: number;
   tradeAction?: PerpsTradeAction;
+  inputMethod?: InputMethod;
+  maxSlippageBps?: number;
+  maxSlippageSource?: PerpsMaxSlippageSource;
+  estimatedSlippageBps?: number;
 };
 
 /**
@@ -31,32 +39,50 @@ export function usePerpsAttribution() {
       marketPrice,
       vipTier,
       vipDiscount,
+      feeSource,
       hlFeeRate,
       tradeAction,
-    }: BuildTrackingDataInput): TrackingData => ({
-      totalFee,
-      ...(metamaskFee === undefined ? {} : { metamaskFee }),
-      marketPrice,
-      ...(vipTier === null ? {} : { vipTier }),
-      ...(vipDiscount === undefined ? {} : { vipDiscount }),
-      ...(hlFeeRate === undefined ? {} : { hlFeeRate }),
-      // The controller only emits the transaction `action` property when
-      // `trackingData.tradeAction` is set, and forwards the value verbatim. Its
-      // `TradeAction` type currently lists only create/increase, but flips are
-      // valid at runtime — hence the cast.
-      ...(tradeAction === undefined
-        ? {}
-        : { tradeAction: tradeAction as TrackingData['tradeAction'] }),
-      ...(flowAttribution.entryPoint
-        ? { entryPoint: flowAttribution.entryPoint }
-        : {}),
-      ...(flowAttribution.discoverySource
-        ? { discoverySource: flowAttribution.discoverySource }
-        : {}),
-      ...(flowAttribution.perpDiscoverySource
-        ? { perpDiscoverySource: flowAttribution.perpDiscoverySource }
-        : {}),
-    }),
+      inputMethod,
+      maxSlippageBps,
+      maxSlippageSource,
+      estimatedSlippageBps,
+    }: BuildTrackingDataInput): TrackingData => {
+      const recordedVipDiscount =
+        feeSource === 'subscription' || feeSource === 'grant'
+          ? undefined
+          : vipDiscount;
+
+      return {
+        totalFee,
+        ...(metamaskFee === undefined ? {} : { metamaskFee }),
+        marketPrice,
+        ...(vipTier === null ? {} : { vipTier }),
+        ...(recordedVipDiscount === undefined
+          ? {}
+          : { vipDiscount: recordedVipDiscount }),
+        ...(hlFeeRate === undefined ? {} : { hlFeeRate }),
+        ...(inputMethod === undefined ? {} : { inputMethod }),
+        ...(maxSlippageBps === undefined ? {} : { maxSlippageBps }),
+        ...(maxSlippageSource === undefined ? {} : { maxSlippageSource }),
+        ...(estimatedSlippageBps === undefined ? {} : { estimatedSlippageBps }),
+        // The controller only emits the transaction `action` property when
+        // `trackingData.tradeAction` is set, and forwards the value verbatim. Its
+        // `TradeAction` type currently lists only create/increase, but flips are
+        // valid at runtime — hence the cast.
+        ...(tradeAction === undefined
+          ? {}
+          : { tradeAction: tradeAction as TrackingData['tradeAction'] }),
+        ...(flowAttribution.entryPoint
+          ? { entryPoint: flowAttribution.entryPoint }
+          : {}),
+        ...(flowAttribution.discoverySource
+          ? { discoverySource: flowAttribution.discoverySource }
+          : {}),
+        ...(flowAttribution.perpDiscoverySource
+          ? { perpDiscoverySource: flowAttribution.perpDiscoverySource }
+          : {}),
+      };
+    },
     [flowAttribution],
   );
 

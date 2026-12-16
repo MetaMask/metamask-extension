@@ -6,10 +6,9 @@ import {
   BoxFlexDirection,
   ButtonIcon,
   ButtonIconSize,
-  IconColor,
   IconName,
-  usePureBlack,
 } from '@metamask/design-system-react';
+import { useAppLayout } from '../../../contexts/app-layout';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { getEnvironmentType } from '../../../../shared/lib/environment-type';
 import {
@@ -30,6 +29,59 @@ function clearDrawerOpen(root: HTMLElement = document.documentElement) {
   root.style.removeProperty(drawerOpenVar);
 }
 
+const dialogClassNameBase = classnames(
+  'group',
+
+  // Reset + clip stencil
+  'box-border border-0 bg-transparent p-0',
+  'm-0 ms-auto',
+  'h-full max-h-full w-[min(400px,100%)] overflow-clip [translate:none]',
+
+  // Dialog enter/exit
+  'transition-[display,overlay] transition-discrete duration-300 ease-in-out',
+  'motion-reduce:duration-[0.01ms]',
+
+  // Backdrop fade
+  'backdrop:opacity-0 open:backdrop:opacity-100',
+  'backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete',
+  'backdrop:duration-[var(--global-drawer-open,300ms)] backdrop:ease-linear',
+  'starting:open:backdrop:opacity-0',
+  'motion-reduce:backdrop:duration-[0.01ms]',
+
+  // Narrow viewports: full bleed
+  'max-[575px]:mx-0 max-[575px]:w-full max-[575px]:max-w-full',
+);
+
+const dialogClassNamePlacement = classnames(
+  // The root frame sets --drawer-column-width. Fall back to the column width
+  // when the drawer is rendered outside that frame.
+  'me-[max(0px,calc((100vw-var(--drawer-column-width,var(--width-md)))/2))]',
+  'min-[768px]:top-[var(--drawer-header-height)] min-[768px]:h-[calc(100%-var(--drawer-header-height))] min-[768px]:max-h-[calc(100%-var(--drawer-header-height))]',
+);
+
+const getDialogLayoutClassName = (
+  isWideLayout: boolean,
+  isFullscreen: boolean,
+) =>
+  isFullscreen && !isWideLayout
+    ? '[--drawer-header-height:var(--header-height)]'
+    : '[--drawer-header-height:0px]';
+
+const frameClassName = classnames(
+  'h-full w-full',
+
+  // Closed: slide out
+  '[translate:100%_0]',
+  'transition-[translate] duration-300 ease-in-out',
+  'motion-reduce:duration-[0.01ms]',
+
+  // Open: slide in (`--global-drawer-open: none` skips)
+  'group-open:[translate:0_0]',
+  'group-open:[animation:var(--global-drawer-open,slide-in-from-right_300ms_ease-in-out_backwards)]',
+  'starting:group-open:[translate:var(--global-drawer-open,100%_0)]',
+  'motion-reduce:group-open:animate-none',
+);
+
 /**
  *
  * @param props - The component props
@@ -49,44 +101,50 @@ export const GlobalMenuDrawer = ({
   'data-testid': dataTestId,
 }: GlobalMenuDrawerProps) => {
   const t = useI18nContext();
-  // TODO: @metamask/design-system-engineers remove isPureBlack once pure black is shipped targeted(13.43.0)
-  const isPureBlack = usePureBlack();
   const environmentType = getEnvironmentType();
   const isFullscreen = environmentType === ENVIRONMENT_TYPE_FULLSCREEN;
   const isSidepanel = environmentType === ENVIRONMENT_TYPE_SIDEPANEL;
-  // TODO: @metamask/design-system-engineers remove once pure black is shipped targeted(13.43.0)
   const isLargeDrawer = isFullscreen || isSidepanel;
+  const { isWideLayout } = useAppLayout();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) {
-      return;
+      return undefined;
     }
 
     if (isOpen) {
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function') {
+      let blocker: HTMLDialogElement | null = null;
+      const show = () => {
+        if (!dialog.open) {
+          // Recheck after close: a native dialog may have handed off to another.
+          blocker =
+            dialog.ownerDocument.querySelector<HTMLDialogElement>(
+              'dialog[open]',
+            );
+          if (blocker) {
+            blocker.addEventListener('close', show, { once: true });
+            return;
+          }
           dialog.showModal();
-        } else {
-          // jsdom does not implement HTMLDialogElement.showModal
-          dialog.setAttribute('open', '');
         }
-      }
-      return;
+        if (scrollRef.current) {
+          scrollRef.current.scrollTop = 0;
+        }
+      };
+      show();
+      return () => blocker?.removeEventListener('close', show);
     }
 
     if (dialog.open) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-        dialog.dispatchEvent(new Event('close'));
-      }
+      dialog.close();
     }
 
     clearDrawerOpen();
+    return undefined;
   }, [isOpen]);
 
   const handleDialogClose = useCallback(() => {
@@ -100,25 +158,22 @@ export const GlobalMenuDrawer = ({
     if (!dialog) {
       return;
     }
-    if (typeof dialog.close === 'function') {
-      dialog.close();
-      return;
-    }
-    dialog.removeAttribute('open');
-    dialog.dispatchEvent(new Event('close'));
+    dialog.close();
   }, []);
 
   const titleId = 'global-menu-drawer-title';
-  const className = classnames('global-menu-drawer', {
-    'global-menu-drawer--fullscreen': isFullscreen,
-  });
+  const dialogClassName = classnames(
+    dialogClassNameBase,
+    dialogClassNamePlacement,
+    getDialogLayoutClassName(isWideLayout, isFullscreen),
+  );
 
   const panel = (
     <Box
-      className={`h-full min-h-0 flex flex-col overflow-hidden shadow-[var(--shadow-size-lg)_var(--color-shadow-default)]${isPureBlack && isLargeDrawer ? ' border-l border-muted' : ''}`}
+      className={`h-full min-h-0 flex flex-col overflow-hidden shadow-[var(--shadow-size-lg)_var(--color-shadow-default)]${isLargeDrawer ? ' border-l border-alternative' : ''}`}
       backgroundColor={
-        isPureBlack && isLargeDrawer
-          ? BoxBackgroundColor.BackgroundAlternative
+        isLargeDrawer
+          ? BoxBackgroundColor.BackgroundElevated1
           : BoxBackgroundColor.BackgroundDefault
       }
     >
@@ -130,8 +185,6 @@ export const GlobalMenuDrawer = ({
             ariaLabel={title || t('close')}
             onClick={requestClose}
             data-testid="drawer-close-button"
-            className="text-icon-alternative"
-            iconProps={{ color: IconColor.IconAlternative }}
           />
           {title && (
             <span className="sr-only" id={titleId}>
@@ -142,6 +195,7 @@ export const GlobalMenuDrawer = ({
       )}
 
       <Box
+        ref={scrollRef}
         flexDirection={BoxFlexDirection.Column}
         className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-6"
       >
@@ -153,15 +207,16 @@ export const GlobalMenuDrawer = ({
   return (
     <dialog
       ref={dialogRef}
+      data-no-focus-lock
       aria-labelledby={title ? titleId : undefined}
-      className={className}
+      className={dialogClassName}
       // @ts-expect-error closedby missing in React types
       // eslint-disable-next-line react/no-unknown-property -- valid on <dialog>
       closedby="any"
       data-testid={dataTestId}
       onClose={handleDialogClose}
     >
-      <div className="global-menu-drawer__frame">{panel}</div>
+      <div className={frameClassName}>{panel}</div>
     </dialog>
   );
 };

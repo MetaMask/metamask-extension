@@ -1,5 +1,6 @@
 import React from 'react';
 import configureMockStore from 'redux-mock-store';
+import { TransactionType } from '@metamask/transaction-controller';
 import type {
   TransactionPayQuote,
   TransactionPayTotals,
@@ -8,7 +9,7 @@ import type { Hex, Json } from '@metamask/utils';
 import { getMockPersonalSignConfirmState } from '../../../../../../test/data/confirmations/helper';
 import { renderWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
 import {
-  useIsTransactionPayLoading,
+  useIsTransactionPayQuotePending,
   useTransactionPayQuotes,
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
@@ -33,8 +34,8 @@ describe('BridgeTimeRow', () => {
   const useTransactionPayTotalsMock = jest.mocked(useTransactionPayTotals);
   const useTransactionPayTokenMock = jest.mocked(useTransactionPayToken);
   const useTransactionPayQuotesMock = jest.mocked(useTransactionPayQuotes);
-  const useIsTransactionPayLoadingMock = jest.mocked(
-    useIsTransactionPayLoading,
+  const useIsTransactionPayQuotePendingMock = jest.mocked(
+    useIsTransactionPayQuotePending,
   );
   const useConfirmContextMock = jest.mocked(useConfirmContext);
 
@@ -48,9 +49,14 @@ describe('BridgeTimeRow', () => {
       isScrollToBottomCompleted: true,
       setIsScrollToBottomCompleted: jest.fn(),
       goBackTo: undefined,
+      suppressAutoExit: jest.fn(),
+      isAmountPending: false,
+      setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     } as ReturnType<typeof useConfirmContext>);
 
-    useIsTransactionPayLoadingMock.mockReturnValue(false);
+    useIsTransactionPayQuotePendingMock.mockReturnValue(false);
 
     useTransactionPayQuotesMock.mockReturnValue([
       {} as TransactionPayQuote<Json>,
@@ -68,8 +74,38 @@ describe('BridgeTimeRow', () => {
       estimatedDuration: 29,
     } as TransactionPayTotals);
 
-    const { getByTestId } = render();
+    const { getByTestId, getByText } = render();
+    expect(getByText(messages.estimatedTime.message)).toBeInTheDocument();
     expect(getByTestId('bridge-time-value')).toHaveTextContent('< 1 min');
+  });
+
+  it('renders Est. time and Less than 1 min for moneyAccountDeposit transactions', () => {
+    useConfirmContextMock.mockReturnValue({
+      currentConfirmation: {
+        chainId: '0x1' as Hex,
+        type: TransactionType.batch,
+        nestedTransactions: [{ type: TransactionType.moneyAccountDeposit }],
+      },
+      isScrollToBottomCompleted: true,
+      setIsScrollToBottomCompleted: jest.fn(),
+      goBackTo: undefined,
+      suppressAutoExit: jest.fn(),
+      isAmountPending: false,
+      setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
+    } as ReturnType<typeof useConfirmContext>);
+    useTransactionPayTotalsMock.mockReturnValue({
+      estimatedDuration: 29,
+    } as TransactionPayTotals);
+
+    const { getByTestId, getByText } = render();
+    expect(
+      getByText(messages.moneyAccountDepositEstTime.message),
+    ).toBeInTheDocument();
+    expect(getByTestId('bridge-time-value')).toHaveTextContent(
+      messages.moneyAccountDepositLessThanOneMinute.message,
+    );
   });
 
   it('renders 1 min for durations between 30 and 60 seconds', () => {
@@ -96,8 +132,7 @@ describe('BridgeTimeRow', () => {
     } as TransactionPayTotals);
     useTransactionPayTokenMock.mockReturnValue({
       payToken: {
-        chainId: '0x1' as Hex,
-        address: '0x123' as Hex,
+        assetId: 'eip155:1/erc20:0x0000000000000000000000000000000000000123',
         symbol: 'TST',
         decimals: 18,
         balanceFiat: '100',
@@ -115,7 +150,7 @@ describe('BridgeTimeRow', () => {
   });
 
   it('renders skeleton with label when loading (Default variant)', () => {
-    useIsTransactionPayLoadingMock.mockReturnValue(true);
+    useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
     const { getByTestId, getByText } = render();
 
@@ -124,7 +159,7 @@ describe('BridgeTimeRow', () => {
   });
 
   it('renders full skeleton without label when loading (Small variant)', () => {
-    useIsTransactionPayLoadingMock.mockReturnValue(true);
+    useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
     const { getByTestId, queryByText } = render({
       rowVariant: ConfirmInfoRowSize.Small,

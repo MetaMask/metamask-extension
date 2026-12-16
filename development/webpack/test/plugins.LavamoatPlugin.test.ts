@@ -1,12 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import type { Chunk } from 'webpack';
-import type { Args } from '../utils/cli';
+import type { Args } from '../utils/cli.ts';
 import {
   lavamoatPlugin,
   lavamoatUnsafeLayerRule,
   lavamoatUnsafeLayerPlugin,
-} from '../utils/plugins/LavamoatPlugin';
+} from '../utils/plugins/LavamoatPlugin/index.ts';
 
 const mockArgs = {
   test: false,
@@ -74,6 +74,7 @@ describe('LavamoatPlugin', () => {
       );
       const exceptions =
         result.embeddedOptions?.scuttleGlobalThis?.exceptions ?? [];
+      assert.ok(exceptions.includes('Headers'));
       assert.ok(
         result.embeddedOptions?.scuttleGlobalThis?.enabled,
         'scuttleGlobalThis should be enabled for the service worker',
@@ -186,6 +187,32 @@ describe('LavamoatPlugin', () => {
         serviceWorkerResult.staticShims[0].endsWith(
           '/app/scripts/load/init-state-hooks.ts',
         ),
+      );
+    });
+
+    it('excepts URL from scuttling in the UI and the service worker', () => {
+      // Sentry's `shouldAttachHeaders` runs `new URL(target, location.href)` in
+      // pages (not in the service worker); scuttled, it throws and the fetch
+      // goes out with no trace headers.
+      const sw = runtimeConfig(
+        mockChunk({
+          name: 'renamed-worker.ts',
+          chunkLoading: 'import-scripts',
+        }),
+      ) as {
+        embeddedOptions?: { scuttleGlobalThis?: { exceptions: unknown[] } };
+      };
+      assert.ok(
+        sw.embeddedOptions?.scuttleGlobalThis?.exceptions.includes('URL'),
+      );
+      const globalExceptions = (
+        plugin.options as unknown as {
+          scuttleGlobalThis: { exceptions: unknown[] };
+        }
+      ).scuttleGlobalThis.exceptions;
+      assert.ok(
+        globalExceptions.includes('URL'),
+        'URL must be in the page scuttling exceptions, or UI fetches get no trace headers',
       );
     });
 

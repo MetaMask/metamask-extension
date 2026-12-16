@@ -1,4 +1,5 @@
 import React from 'react';
+import { act, fireEvent, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import configureMockStore from 'redux-mock-store';
 import { TransactionType } from '@metamask/transaction-controller';
@@ -14,11 +15,14 @@ import {
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
 import {
-  useIsTransactionPayLoading,
+  useIsTransactionPayQuotePending,
   useTransactionPayQuotes,
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
-import { useIsPaidByMetaMask } from '../../../hooks/pay/useIsPaidByMetaMask';
+import {
+  useIsPaidByMetaMask,
+  useSponsoredNetworkFeeFlags,
+} from '../../../hooks/pay/useIsPaidByMetaMask';
 import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
 import { ConfirmInfoRowSize } from '../../../../../components/app/confirm/info/row/row';
 import { BridgeFeeRow, BridgeFeeRowProps } from './bridge-fee-row';
@@ -48,13 +52,31 @@ function getPerpsWithdrawState() {
   return getMockConfirmStateForTransaction(withdraw);
 }
 
+function getMoneyDepositState(
+  stateOverride?: Parameters<typeof getMockConfirmStateForTransaction>[1],
+) {
+  const base = genUnapprovedContractInteractionConfirmation({ chainId: '0x1' });
+  const deposit = {
+    ...base,
+    type: TransactionType.batch,
+    nestedTransactions: [
+      { type: TransactionType.tokenMethodApprove },
+      { type: TransactionType.moneyAccountDeposit },
+    ],
+  } as Parameters<typeof getMockConfirmStateForTransaction>[0];
+  return getMockConfirmStateForTransaction(deposit, stateOverride);
+}
+
 describe('BridgeFeeRow', () => {
   const useTransactionPayTotalsMock = jest.mocked(useTransactionPayTotals);
   const useTransactionPayQuotesMock = jest.mocked(useTransactionPayQuotes);
-  const useIsTransactionPayLoadingMock = jest.mocked(
-    useIsTransactionPayLoading,
+  const useIsTransactionPayQuotePendingMock = jest.mocked(
+    useIsTransactionPayQuotePending,
   );
   const useIsPaidByMetaMaskMock = jest.mocked(useIsPaidByMetaMask);
+  const useSponsoredNetworkFeeFlagsMock = jest.mocked(
+    useSponsoredNetworkFeeFlags,
+  );
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -67,8 +89,12 @@ describe('BridgeFeeRow', () => {
       },
     } as TransactionPayTotals);
 
-    useIsTransactionPayLoadingMock.mockReturnValue(false);
+    useIsTransactionPayQuotePendingMock.mockReturnValue(false);
     useIsPaidByMetaMaskMock.mockReturnValue(false);
+    useSponsoredNetworkFeeFlagsMock.mockReturnValue({
+      isSourceNetworkSponsored: false,
+      isTargetNetworkSponsored: false,
+    });
 
     useTransactionPayQuotesMock.mockReturnValue([
       {} as TransactionPayQuote<Json>,
@@ -76,7 +102,7 @@ describe('BridgeFeeRow', () => {
   });
 
   it('renders skeleton with label when loading (Default variant)', () => {
-    useIsTransactionPayLoadingMock.mockReturnValue(true);
+    useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
     const { getByTestId, queryByTestId, getByText } = render();
 
@@ -86,7 +112,7 @@ describe('BridgeFeeRow', () => {
   });
 
   it('renders bridge fee skeleton only when loading (Small variant)', () => {
-    useIsTransactionPayLoadingMock.mockReturnValue(true);
+    useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
     const { getByTestId, queryByTestId, queryByText } = render({
       variant: ConfirmInfoRowSize.Small,
@@ -290,6 +316,88 @@ describe('BridgeFeeRow', () => {
     });
   });
 
+  describe('Network fee paid by MetaMask (partial sponsorship)', () => {
+    beforeEach(() => {
+      useSponsoredNetworkFeeFlagsMock.mockReturnValue({
+        isSourceNetworkSponsored: false,
+        isTargetNetworkSponsored: true,
+      });
+      useTransactionPayTotalsMock.mockReturnValue({
+        fees: {
+          provider: { usd: '0.14' },
+          metaMask: { usd: '0' },
+          sourceNetwork: { estimate: { usd: '0.20' } },
+          targetNetwork: { usd: '0.03' },
+        },
+      } as TransactionPayTotals);
+    });
+
+    it('keeps user-paid source gas in the fee total on cross-chain deposits', () => {
+      const { getByTestId } = render();
+
+      // provider 0.14 + source 0.20; target 0.03 is sponsored
+      expect(getByTestId('transaction-fee-value')).toHaveTextContent('$0.34');
+    });
+
+    it('shows the user-paid source network fee in the tooltip, not Paid by MetaMask', async () => {
+      const { getByTestId, findByText } = render({
+        variant: ConfirmInfoRowSize.Small,
+      });
+
+      await act(async () => {
+        fireEvent.click(getByTestId('bridge-fee-tooltip-popover-button'));
+      });
+
+      const tooltip = await findByText((content) =>
+        content.includes(`${messages.networkFee.message}:`),
+      );
+      expect(tooltip.textContent).toContain(
+        `${messages.networkFee.message}: $0.20`,
+      );
+      expect(tooltip.textContent).not.toContain(
+        `${messages.networkFee.message}: ${messages.paidByMetaMask.message}`,
+      );
+      expect(tooltip.textContent).toContain(
+        `${messages.bridgeFee.message}: $0.14`,
+      );
+    });
+
+    it('shows a zero network fee in the tooltip when every network leg is sponsored', async () => {
+      useSponsoredNetworkFeeFlagsMock.mockReturnValue({
+        isSourceNetworkSponsored: true,
+        isTargetNetworkSponsored: true,
+      });
+      useTransactionPayTotalsMock.mockReturnValue({
+        fees: {
+          provider: { usd: '0.14' },
+          metaMask: { usd: '0' },
+          sourceNetwork: { estimate: { usd: '0' } },
+          targetNetwork: { usd: '0.03' },
+        },
+      } as TransactionPayTotals);
+
+      const { getByTestId, findByText } = render({
+        variant: ConfirmInfoRowSize.Small,
+      });
+
+      expect(getByTestId('transaction-fee-value')).toHaveTextContent('$0.14');
+
+      await act(async () => {
+        fireEvent.click(getByTestId('bridge-fee-tooltip-popover-button'));
+      });
+
+      const tooltip = await findByText((content) =>
+        content.includes(`${messages.networkFee.message}:`),
+      );
+      expect(tooltip.textContent).toContain(
+        `${messages.networkFee.message}: $0.00`,
+      );
+      expect(tooltip.textContent).not.toContain(
+        messages.paidByMetaMask.message,
+      );
+    });
+  });
+
   describe('MetaMask fee value', () => {
     it('renders the MetaMask fee value in the tooltip when ≥ $0.01', async () => {
       useTransactionPayTotalsMock.mockReturnValue({
@@ -380,6 +488,99 @@ describe('BridgeFeeRow', () => {
 
       // 0.042058 + 0.004347 = 0.046405 → rounds to $0.05
       expect(getByTestId('transaction-fee-value')).toHaveTextContent('$0.05');
+    });
+  });
+
+  describe('moneyAccountDeposit dotted value tooltip', () => {
+    it('hides the question icon and shows the fee tooltip via focusable button on hover, focus, and click', async () => {
+      const { getByTestId, queryByTestId, findByText } = render(
+        { variant: ConfirmInfoRowSize.Small },
+        getMoneyDepositState(),
+      );
+
+      expect(
+        queryByTestId('bridge-fee-tooltip-popover-button'),
+      ).not.toBeInTheDocument();
+
+      const trigger = getByTestId('bridge-fee-tooltip-popover-trigger');
+      expect(trigger.tagName).toBe('BUTTON');
+      expect(trigger).toHaveTextContent('$1.23');
+      expect(trigger).toHaveClass('underline', 'decoration-dotted');
+
+      await act(async () => {
+        fireEvent.mouseEnter(trigger);
+      });
+      const tooltip = await findByText((content) =>
+        content.includes(`${messages.networkFee.message}:`),
+      );
+      expect(tooltip.textContent).toContain(`${messages.bridgeFee.message}:`);
+      expect(tooltip.textContent).toContain(`${messages.metamaskFee.message}:`);
+
+      await act(async () => {
+        fireEvent.mouseLeave(trigger);
+      });
+      await waitFor(() => {
+        expect(
+          queryByTestId('bridge-fee-tooltip-popover'),
+        ).not.toBeInTheDocument();
+      });
+
+      await act(async () => {
+        fireEvent.focus(trigger);
+      });
+      expect(getByTestId('bridge-fee-tooltip-popover')).toHaveTextContent(
+        `${messages.networkFee.message}:`,
+      );
+
+      await act(async () => {
+        fireEvent.blur(trigger);
+      });
+      expect(
+        queryByTestId('bridge-fee-tooltip-popover'),
+      ).not.toBeInTheDocument();
+
+      await act(async () => {
+        fireEvent.click(trigger);
+      });
+      expect(getByTestId('bridge-fee-tooltip-popover')).toHaveTextContent(
+        `${messages.networkFee.message}:`,
+      );
+    });
+
+    it('formats fee and tooltip breakdown with "$" and en-US separators even in a non-US locale', async () => {
+      useTransactionPayTotalsMock.mockReturnValue({
+        fees: {
+          provider: { usd: '1000.50' },
+          metaMask: { usd: '234.00' },
+          sourceNetwork: { estimate: { usd: '0.20' } },
+          targetNetwork: { usd: '0.03' },
+        },
+      } as TransactionPayTotals);
+
+      const state = getMoneyDepositState({
+        metamask: {},
+        localeMessages: { currentLocale: 'en_GB' },
+      });
+
+      const { getByTestId, findByText } = render(
+        { variant: ConfirmInfoRowSize.Small },
+        state,
+      );
+
+      const trigger = getByTestId('bridge-fee-tooltip-popover-trigger');
+      expect(trigger).toHaveTextContent('$1,234.73');
+      expect(trigger).not.toHaveTextContent('US$');
+
+      await act(async () => {
+        fireEvent.mouseEnter(trigger);
+      });
+
+      const tooltip = await findByText((content) =>
+        content.includes(`${messages.networkFee.message}:`),
+      );
+      expect(tooltip.textContent).toContain('$1,000.50');
+      expect(tooltip.textContent).toContain('$234.00');
+      expect(tooltip.textContent).not.toContain('US$');
     });
   });
 });

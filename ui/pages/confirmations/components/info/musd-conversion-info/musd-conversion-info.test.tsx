@@ -80,16 +80,16 @@ jest.mock('../../rows/bridge-time-row/bridge-time-row', () => ({
 jest.mock('../../rows/total-row/total-row', () => ({
   TotalRow: () => <div data-testid="total-row" />,
 }));
-jest.mock('../../rows/claimable-bonus-row/claimable-bonus-row', () => ({
-  ClaimableBonusRow: () => <div data-testid="claimable-bonus-row" />,
-}));
 
 const MOCK_TRANSACTION_META =
   genUnapprovedContractInteractionConfirmation() as TransactionMeta;
 
+const PERSISTED_PAYMENT_TOKEN_ADDRESS =
+  '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const PERSISTED_PAYMENT_TOKEN_CHAIN_ID = '0x14a33';
+
 const PERSISTED_PAYMENT_TOKEN = {
-  address: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-  chainId: '0x14a33' as const,
+  assetId: `eip155:84531/erc20:${PERSISTED_PAYMENT_TOKEN_ADDRESS}`,
 };
 
 const DEFAULT_HOOK_PAYMENT_TOKEN = {
@@ -116,6 +116,7 @@ function setupDefaultMocks({
   hideResults = false,
   isPaidByMetaMask = false,
   prefillMax = false,
+  hasAmount = true,
   hasInput = false,
   payToken = undefined as
     | { address: string; chainId: `0x${string}` }
@@ -130,6 +131,7 @@ function setupDefaultMocks({
   hideResults?: boolean;
   isPaidByMetaMask?: boolean;
   prefillMax?: boolean;
+  hasAmount?: boolean;
   hasInput?: boolean;
   payToken?: { address: string; chainId: `0x${string}` } | undefined;
   defaultPaymentToken?: { address: string; chainId: `0x${string}` } | null;
@@ -143,8 +145,17 @@ function setupDefaultMocks({
       amountFiat: '100',
       amountHuman: '50',
       amountHumanDebounced: '50',
+      amountInputType: undefined,
+      hasAmount,
       hasInput,
+      isDepositPrefillEnabled: false,
+      isDepositPrefillLoading: false,
+      isDepositPrefilled: false,
+      isDepositPrefillSkipped: false,
       isInputChanged: false,
+      isQuoteDerivedAmountLoading: false,
+      isQuoteRequested: false,
+      resolveAmountFiat: (amountFiat: string) => amountFiat,
       updatePendingAmount: jest.fn(),
       updatePendingAmountPercentage: jest.fn(),
     });
@@ -153,6 +164,7 @@ function setupDefaultMocks({
       useTransactionCustomAmountAlertsModule.useTransactionCustomAmountAlerts,
     )
     .mockReturnValue({
+      hasAlert: false,
       hideResults,
       disableUpdate: false,
     });
@@ -272,8 +284,8 @@ describe('MusdConversionInfo', () => {
       expect.objectContaining({
         name: 'MusdConversionNavigation',
         data: {
-          paymentTokenChainId: PERSISTED_PAYMENT_TOKEN.chainId,
-          paymentTokenAddress: PERSISTED_PAYMENT_TOKEN.address,
+          paymentTokenChainId: PERSISTED_PAYMENT_TOKEN_CHAIN_ID,
+          paymentTokenAddress: PERSISTED_PAYMENT_TOKEN_ADDRESS,
         },
       }),
     );
@@ -353,8 +365,8 @@ describe('MusdConversionInfo', () => {
         expect.objectContaining({
           disable: true,
           preferredToken: {
-            address: PERSISTED_PAYMENT_TOKEN.address,
-            chainId: PERSISTED_PAYMENT_TOKEN.chainId,
+            address: PERSISTED_PAYMENT_TOKEN_ADDRESS,
+            chainId: PERSISTED_PAYMENT_TOKEN_CHAIN_ID,
           },
         }),
       );
@@ -384,7 +396,6 @@ describe('MusdConversionInfo', () => {
       const { getByTestId } = render({ isQuotesLoading: true });
 
       expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
-      expect(getByTestId('claimable-bonus-row')).toBeInTheDocument();
       expect(getByTestId('total-row')).toBeInTheDocument();
     });
 
@@ -392,7 +403,6 @@ describe('MusdConversionInfo', () => {
       const { getByTestId } = render({ hasQuotes: true });
 
       expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
-      expect(getByTestId('claimable-bonus-row')).toBeInTheDocument();
       expect(getByTestId('total-row')).toBeInTheDocument();
     });
 
@@ -403,7 +413,6 @@ describe('MusdConversionInfo', () => {
       });
 
       expect(queryByTestId('bridge-fee-row')).not.toBeInTheDocument();
-      expect(queryByTestId('claimable-bonus-row')).not.toBeInTheDocument();
       expect(queryByTestId('total-row')).not.toBeInTheDocument();
     });
 
@@ -414,7 +423,6 @@ describe('MusdConversionInfo', () => {
       });
 
       expect(queryByTestId('bridge-fee-row')).not.toBeInTheDocument();
-      expect(queryByTestId('claimable-bonus-row')).not.toBeInTheDocument();
       expect(queryByTestId('total-row')).not.toBeInTheDocument();
     });
 
@@ -425,7 +433,6 @@ describe('MusdConversionInfo', () => {
       });
 
       expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
-      expect(getByTestId('claimable-bonus-row')).toBeInTheDocument();
       expect(queryByTestId('total-row')).not.toBeInTheDocument();
     });
 
@@ -436,8 +443,41 @@ describe('MusdConversionInfo', () => {
       });
 
       expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
-      expect(getByTestId('claimable-bonus-row')).toBeInTheDocument();
       expect(getByTestId('total-row')).toBeInTheDocument();
+    });
+
+    it('does not render bottom content rows before an amount is entered', () => {
+      const { queryByTestId } = render({
+        hasAmount: false,
+        hasQuotes: true,
+      });
+
+      expect(queryByTestId('bridge-fee-row')).not.toBeInTheDocument();
+      expect(queryByTestId('claimable-bonus-row')).not.toBeInTheDocument();
+      expect(queryByTestId('total-row')).not.toBeInTheDocument();
+    });
+
+    it('does not render bottom content rows before an amount is entered while quotes load', () => {
+      const { queryByTestId } = render({
+        hasAmount: false,
+        isQuotesLoading: true,
+      });
+
+      expect(queryByTestId('bridge-fee-row')).not.toBeInTheDocument();
+      expect(queryByTestId('claimable-bonus-row')).not.toBeInTheDocument();
+      expect(queryByTestId('total-row')).not.toBeInTheDocument();
+    });
+
+    it('hides bottom content rows again when the amount is reset to zero with a stale quote', () => {
+      const { queryByTestId } = render({
+        hasAmount: false,
+        hasQuotes: true,
+        isPaidByMetaMask: true,
+      });
+
+      expect(queryByTestId('bridge-fee-row')).not.toBeInTheDocument();
+      expect(queryByTestId('claimable-bonus-row')).not.toBeInTheDocument();
+      expect(queryByTestId('total-row')).not.toBeInTheDocument();
     });
   });
 

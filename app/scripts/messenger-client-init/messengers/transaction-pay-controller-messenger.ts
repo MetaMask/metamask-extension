@@ -7,12 +7,25 @@ import type { TransactionPayControllerMessenger } from '@metamask/transaction-pa
 import type { DelegationControllerSignDelegationAction } from '@metamask/delegation-controller';
 import type { KeyringControllerSignEip7702AuthorizationAction } from '@metamask/keyring-controller';
 import type {
+  AccountsControllerGetSelectedAccountAction,
+  AccountsControllerGetStateAction,
+} from '@metamask/accounts-controller';
+import type { MoneyAccountControllerGetMoneyAccountAction } from '@metamask/money-account-controller';
+import type {
+  NetworkControllerFindNetworkClientIdByChainIdAction,
+  NetworkControllerGetNetworkClientByIdAction,
+} from '@metamask/network-controller';
+import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
+import type {
+  TransactionControllerAddTransactionBatchAction,
   TransactionControllerGetNonceLockAction,
+  TransactionControllerGetStateAction,
   TransactionControllerIsAtomicBatchSupportedAction,
+  TransactionControllerUnapprovedTransactionAddedEvent,
+  TransactionControllerUpdateTransactionAction,
+  TransactionControllerUpdateTransactionMetadataAction,
 } from '@metamask/transaction-controller';
 import type { RootMessenger } from '../../lib/messenger';
-import { getIsAssetsUnifiedStateIncludedInBuild } from '../../../../shared/lib/environment';
-import { getAssetsControllerMessenger } from './assets/assets-controller-messenger';
 
 export function getTransactionPayControllerMessenger(
   messenger: RootMessenger<
@@ -25,42 +38,39 @@ export function getTransactionPayControllerMessenger(
     parent: messenger,
   });
 
-  // TODO: Remove this once the assets unified state is fully rolled out
-  registerAssetsControllerGetStateForTransactionPayAction(
-    messenger,
-    controllerMessenger,
-  );
-
   messenger.delegate({
     messenger: controllerMessenger,
     actions: [
-      'AccountTrackerController:getState',
-      'AssetsController:getStateForTransactionPay',
-      'CurrencyRateController:getState',
+      // Resolve the payment token account in the transaction account group.
+      'AccountTreeController:getAccountContext',
+      'AccountTreeController:getAccountGroupObject',
+      'AccountTreeController:getState',
+      'AccountsController:getState',
+      'AssetsController:getState',
       'GasFeeController:getState',
       'NetworkController:findNetworkClientIdByChainId',
       'NetworkController:getNetworkClientById',
       'NetworkController:getNetworkConfigurationByChainId',
+      'NetworkController:getState',
       'RemoteFeatureFlagController:getState',
-      'TokenBalancesController:getState',
-      'TokenRatesController:getState',
-      'TokensController:getState',
+      'TransactionController:addTransactionBatch',
       'TransactionController:estimateGas',
       'TransactionController:estimateGasBatch',
+      'TransactionController:failTransaction',
+      'TransactionController:finalizeResumedTransaction',
       'TransactionController:getGasFeeTokens',
       'TransactionController:getState',
       'TransactionController:updateTransaction',
       'KeyringController:getState',
       'KeyringController:signTypedMessage',
       'RampsController:getOrder',
-      'RampsController:getQuotes',
+      'RampsController:getQuoteWithFees',
+      'RampsController:getState',
       'SentinelApiService:simulateTransactions',
     ],
     events: [
       'AssetsController:stateChange',
-      'CurrencyRateController:stateChange',
-      'TokenRatesController:stateChange',
-      'TokensController:stateChange',
+      'KeyringController:unlock',
       'TransactionController:stateChange',
       'TransactionController:unapprovedTransactionAdded',
     ],
@@ -70,12 +80,22 @@ export function getTransactionPayControllerMessenger(
 }
 
 type InitMessengerActions =
+  | AccountsControllerGetSelectedAccountAction
+  | AccountsControllerGetStateAction
   | DelegationControllerSignDelegationAction
   | KeyringControllerSignEip7702AuthorizationAction
   | TransactionControllerGetNonceLockAction
-  | TransactionControllerIsAtomicBatchSupportedAction;
+  | TransactionControllerGetStateAction
+  | TransactionControllerIsAtomicBatchSupportedAction
+  | TransactionControllerUpdateTransactionAction
+  | TransactionControllerUpdateTransactionMetadataAction
+  | MoneyAccountControllerGetMoneyAccountAction
+  | NetworkControllerFindNetworkClientIdByChainIdAction
+  | NetworkControllerGetNetworkClientByIdAction
+  | RemoteFeatureFlagControllerGetStateAction
+  | TransactionControllerAddTransactionBatchAction;
 
-type InitMessengerEvents = never;
+type InitMessengerEvents = TransactionControllerUnapprovedTransactionAddedEvent;
 
 export type TransactionPayControllerInitMessenger = ReturnType<
   typeof getTransactionPayControllerInitMessenger
@@ -97,52 +117,24 @@ export function getTransactionPayControllerInitMessenger(
   messenger.delegate({
     messenger: controllerInitMessenger,
     actions: [
+      'AccountsController:getSelectedAccount',
+      // Resolve the Pay `accountOverride` account ID to its EVM address.
+      'AccountsController:getState',
       'DelegationController:signDelegation',
       'KeyringController:signEip7702Authorization',
+      'MoneyAccountController:getMoneyAccount',
+      'NetworkController:findNetworkClientIdByChainId',
+      'NetworkController:getNetworkClientById',
+      'RemoteFeatureFlagController:getState',
+      'TransactionController:addTransactionBatch',
       'TransactionController:getNonceLock',
+      'TransactionController:getState',
       'TransactionController:isAtomicBatchSupported',
+      'TransactionController:updateTransaction',
+      'TransactionController:updateTransactionMetadata',
     ],
-    events: [],
+    events: ['TransactionController:unapprovedTransactionAdded'],
   });
 
   return controllerInitMessenger;
-}
-
-function registerAssetsControllerGetStateForTransactionPayAction(
-  messenger: RootMessenger,
-  controllerMessenger: TransactionPayControllerMessenger,
-) {
-  if (!getIsAssetsUnifiedStateIncludedInBuild()) {
-    const assetsControllerMessenger = getAssetsControllerMessenger(messenger);
-    assetsControllerMessenger.registerActionHandler(
-      'AssetsController:getStateForTransactionPay' as const,
-      () => {
-        const tokenBalancesControllerState = controllerMessenger.call(
-          'TokenBalancesController:getState',
-        );
-        const accountsByChainIdControllerState = controllerMessenger.call(
-          'AccountTrackerController:getState',
-        );
-        const tokensControllerState = controllerMessenger.call(
-          'TokensController:getState',
-        );
-        const marketDataControllerState = controllerMessenger.call(
-          'TokenRatesController:getState',
-        );
-        const currencyRatesControllerState = controllerMessenger.call(
-          'CurrencyRateController:getState',
-        );
-
-        return {
-          tokenBalances: tokenBalancesControllerState?.tokenBalances ?? {},
-          accountsByChainId:
-            accountsByChainIdControllerState?.accountsByChainId ?? {},
-          allTokens: tokensControllerState?.allTokens ?? {},
-          marketData: marketDataControllerState?.marketData ?? {},
-          currencyRates: currencyRatesControllerState?.currencyRates ?? {},
-          currentCurrency: currencyRatesControllerState?.currentCurrency ?? '',
-        };
-      },
-    );
-  }
 }

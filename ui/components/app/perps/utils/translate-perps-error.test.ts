@@ -1,10 +1,13 @@
 import { PERPS_ERROR_CODES } from '@metamask/perps-controller';
+import { tEn } from '../../../../../test/lib/i18n-helpers';
 import {
   ERROR_CODE_TO_I18N_KEY,
   API_ERROR_PATTERNS,
   CANCEL_ORDER_I18N_KEY_OVERRIDES,
   translatePerpsError,
   handlePerpsError,
+  isPerpsErrorCode,
+  isSlippageFailure,
 } from './translate-perps-error';
 
 jest.mock('@metamask/perps-controller', () => ({
@@ -12,10 +15,20 @@ jest.mock('@metamask/perps-controller', () => ({
     CLIENT_NOT_INITIALIZED: 'CLIENT_NOT_INITIALIZED',
     CLIENT_REINITIALIZING: 'CLIENT_REINITIALIZING',
     PROVIDER_NOT_AVAILABLE: 'PROVIDER_NOT_AVAILABLE',
+    PROVIDER_NOT_FOUND: 'PROVIDER_NOT_FOUND',
+    PROVIDER_ROUTE_REQUIRED: 'PROVIDER_ROUTE_REQUIRED',
+    PROVIDER_LIFECYCLE_STALE: 'PROVIDER_LIFECYCLE_STALE',
     TOKEN_NOT_SUPPORTED: 'TOKEN_NOT_SUPPORTED',
     BRIDGE_CONTRACT_NOT_FOUND: 'BRIDGE_CONTRACT_NOT_FOUND',
     WITHDRAW_FAILED: 'WITHDRAW_FAILED',
     POSITIONS_FAILED: 'POSITIONS_FAILED',
+    BATCH_INCOMPLETE: 'BATCH_INCOMPLETE',
+    ORDERS_FAILED: 'ORDERS_FAILED',
+    LIQUIDATION_PRICE_UNAVAILABLE: 'LIQUIDATION_PRICE_UNAVAILABLE',
+    ORDER_NO_LONGER_OPEN: 'ORDER_NO_LONGER_OPEN',
+    ORDER_SCALE_SIZE_CONSERVATION_FAILED:
+      'ORDER_SCALE_SIZE_CONSERVATION_FAILED',
+    ORDER_SCALE_EXPOSURE_EXCEEDS_INTENT: 'ORDER_SCALE_EXPOSURE_EXCEEDS_INTENT',
     ACCOUNT_STATE_FAILED: 'ACCOUNT_STATE_FAILED',
     MARKETS_FAILED: 'MARKETS_FAILED',
     UNKNOWN_ERROR: 'UNKNOWN_ERROR',
@@ -54,6 +67,33 @@ jest.mock('@metamask/perps-controller', () => ({
     ORDER_TIME_IN_FORCE_NOT_SUPPORTED: 'ORDER_TIME_IN_FORCE_NOT_SUPPORTED',
     ORDER_EDIT_TRIGGER_UNSUPPORTED: 'ORDER_EDIT_TRIGGER_UNSUPPORTED',
     ORDER_EDIT_ORDER_UNVERIFIABLE: 'ORDER_EDIT_ORDER_UNVERIFIABLE',
+    ORDER_STRATEGY_PARAMS_NOT_SUPPORTED: 'ORDER_STRATEGY_PARAMS_NOT_SUPPORTED',
+    ORDER_STRATEGY_FIELD_UNSUPPORTED: 'ORDER_STRATEGY_FIELD_UNSUPPORTED',
+    ORDER_STRATEGY_MARKET_UNSUPPORTED: 'ORDER_STRATEGY_MARKET_UNSUPPORTED',
+    ORDER_STRATEGY_ROUTE_UNAVAILABLE: 'ORDER_STRATEGY_ROUTE_UNAVAILABLE',
+    ORDER_STRATEGY_HANDLE_UNKNOWN: 'ORDER_STRATEGY_HANDLE_UNKNOWN',
+    ORDER_STRATEGY_CANCEL_INCOMPLETE: 'ORDER_STRATEGY_CANCEL_INCOMPLETE',
+    ORDER_EDIT_STRATEGY_UNSUPPORTED: 'ORDER_EDIT_STRATEGY_UNSUPPORTED',
+    ORDER_TWAP_DURATION_REQUIRED: 'ORDER_TWAP_DURATION_REQUIRED',
+    ORDER_TWAP_DURATION_INVALID: 'ORDER_TWAP_DURATION_INVALID',
+    ORDER_TWAP_NOTIONAL_TOO_SMALL: 'ORDER_TWAP_NOTIONAL_TOO_SMALL',
+    ORDER_SCALE_RANGE_REQUIRED: 'ORDER_SCALE_RANGE_REQUIRED',
+    ORDER_SCALE_RANGE_INVALID: 'ORDER_SCALE_RANGE_INVALID',
+    ORDER_SCALE_COUNT_INVALID: 'ORDER_SCALE_COUNT_INVALID',
+    ORDER_SCALE_SIZE_TOO_SMALL: 'ORDER_SCALE_SIZE_TOO_SMALL',
+    ORDER_SCALE_NOTIONAL_TOO_SMALL: 'ORDER_SCALE_NOTIONAL_TOO_SMALL',
+    ORDER_CHASE_INTERVAL_INVALID: 'ORDER_CHASE_INTERVAL_INVALID',
+    ORDER_CHASE_DURATION_INVALID: 'ORDER_CHASE_DURATION_INVALID',
+    ORDER_CHASE_MAX_DISTANCE_INVALID: 'ORDER_CHASE_MAX_DISTANCE_INVALID',
+    ORDER_CHASE_LIMIT_REACHED: 'ORDER_CHASE_LIMIT_REACHED',
+    ORDER_CHASE_ABANDONED: 'ORDER_CHASE_ABANDONED',
+    ORDER_CHASE_TOUCH_UNAVAILABLE: 'ORDER_CHASE_TOUCH_UNAVAILABLE',
+    ORDER_MARGIN_MODE_INVALID: 'ORDER_MARGIN_MODE_INVALID',
+    ORDER_MARGIN_MODE_UNSUPPORTED: 'ORDER_MARGIN_MODE_UNSUPPORTED',
+    ORDER_MARGIN_MODE_POSITION_OPEN: 'ORDER_MARGIN_MODE_POSITION_OPEN',
+    ORDER_MARGIN_MODE_ORDER_OPEN: 'ORDER_MARGIN_MODE_ORDER_OPEN',
+    ORDER_POST_ONLY_WOULD_CROSS: 'ORDER_POST_ONLY_WOULD_CROSS',
+    ORDER_POST_ONLY_WINDOW: 'ORDER_POST_ONLY_WINDOW',
     EXCHANGE_ACCOUNT_NOT_FOUND: 'EXCHANGE_ACCOUNT_NOT_FOUND',
     EXCHANGE_MULTI_SIG_REQUIRED: 'EXCHANGE_MULTI_SIG_REQUIRED',
     EXCHANGE_INVALID_NONCE: 'EXCHANGE_INVALID_NONCE',
@@ -74,10 +114,14 @@ jest.mock('@metamask/perps-controller', () => ({
     INSUFFICIENT_BALANCE: 'INSUFFICIENT_BALANCE',
     REDUCE_ONLY_VIOLATION: 'REDUCE_ONLY_VIOLATION',
     POSITION_WOULD_FLIP: 'POSITION_WOULD_FLIP',
+    POSITION_NOT_FOUND: 'POSITION_NOT_FOUND',
     MARGIN_ADJUSTMENT_FAILED: 'MARGIN_ADJUSTMENT_FAILED',
     TPSL_UPDATE_FAILED: 'TPSL_UPDATE_FAILED',
+    TPSL_PROTECTION_LOST: 'TPSL_PROTECTION_LOST',
+    TPSL_LEG_REPLACE_UNSUPPORTED: 'TPSL_LEG_REPLACE_UNSUPPORTED',
     ORDER_REJECTED: 'ORDER_REJECTED',
     SLIPPAGE_EXCEEDED: 'SLIPPAGE_EXCEEDED',
+    PRICE_MOVED: 'PRICE_MOVED',
     RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
     SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
     NETWORK_ERROR: 'NETWORK_ERROR',
@@ -92,6 +136,100 @@ describe('ERROR_CODE_TO_I18N_KEY', () => {
       expect(ERROR_CODE_TO_I18N_KEY).toHaveProperty(code);
       expect(typeof ERROR_CODE_TO_I18N_KEY[code]).toBe('string');
     }
+  });
+
+  it('resolves every mapped i18n key to real en copy', () => {
+    const keys = [...new Set(Object.values(ERROR_CODE_TO_I18N_KEY))];
+
+    // `tEn` throws on a key the en locale does not define, so a mapping that
+    // points at a string nobody ever added surfaces here rather than as an
+    // empty error toast in front of a user.
+    const emptyCopy = keys.filter((key) => tEn(key).trim().length === 0);
+
+    expect(emptyCopy).toStrictEqual([]);
+  });
+
+  it('translates every v12 strategy placement error code', () => {
+    // The controller added these in v12.0.0 for `twap` / `scale` / `chase`
+    // placements. Named literally rather than filtered out of the enum so that
+    // a code silently dropped from a future controller release fails here.
+    const strategyCodes = [
+      'ORDER_STRATEGY_PARAMS_NOT_SUPPORTED',
+      'ORDER_STRATEGY_FIELD_UNSUPPORTED',
+      'ORDER_STRATEGY_MARKET_UNSUPPORTED',
+      'ORDER_STRATEGY_HANDLE_UNKNOWN',
+      'ORDER_STRATEGY_CANCEL_INCOMPLETE',
+      'ORDER_EDIT_STRATEGY_UNSUPPORTED',
+      'ORDER_TWAP_DURATION_REQUIRED',
+      'ORDER_TWAP_DURATION_INVALID',
+      'ORDER_TWAP_NOTIONAL_TOO_SMALL',
+      'ORDER_SCALE_RANGE_REQUIRED',
+      'ORDER_SCALE_RANGE_INVALID',
+      'ORDER_SCALE_COUNT_INVALID',
+      'ORDER_SCALE_SIZE_TOO_SMALL',
+      'ORDER_SCALE_NOTIONAL_TOO_SMALL',
+      'ORDER_CHASE_INTERVAL_INVALID',
+      'ORDER_CHASE_DURATION_INVALID',
+      'ORDER_CHASE_LIMIT_REACHED',
+      'ORDER_CHASE_ABANDONED',
+      'ORDER_CHASE_TOUCH_UNAVAILABLE',
+    ] as const;
+
+    const translated = strategyCodes.map((code) => {
+      const error = Object.assign(new Error('strategy rejected'), { code });
+      return translatePerpsError(error, mockT);
+    });
+
+    expect(translated).toStrictEqual(
+      strategyCodes.map(() => '[perpsOrderFailed]'),
+    );
+  });
+
+  it('translates every error code introduced after v12', () => {
+    // Controller 13.0.0-16.2.0 widened `PerpsErrorCode`. Named literally rather
+    // than derived from the enum so a code dropped from a later release fails
+    // here instead of silently shrinking the assertion to nothing.
+    const codesAddedAfterV12 = [
+      ['PROVIDER_NOT_FOUND', '[somethingWentWrong]'],
+      ['PROVIDER_LIFECYCLE_STALE', '[somethingWentWrong]'],
+      ['ORDER_STRATEGY_ROUTE_UNAVAILABLE', '[perpsOrderFailed]'],
+      ['ORDER_CHASE_MAX_DISTANCE_INVALID', '[perpsOrderFailed]'],
+      ['TPSL_PROTECTION_LOST', '[perpsTpslUpdateFailed]'],
+      ['POSITION_NOT_FOUND', '[perpsPositionNotFound]'],
+      ['ORDER_MARGIN_MODE_INVALID', '[perpsOrderFailed]'],
+      ['ORDER_MARGIN_MODE_UNSUPPORTED', '[perpsOrderFailed]'],
+      ['ORDER_MARGIN_MODE_POSITION_OPEN', '[perpsOrderFailed]'],
+      ['ORDER_MARGIN_MODE_ORDER_OPEN', '[perpsOrderFailed]'],
+    ] as const;
+
+    const translated = codesAddedAfterV12.map(([code]) =>
+      translatePerpsError(
+        Object.assign(new Error('rejected'), { code }),
+        mockT,
+      ),
+    );
+
+    expect(translated).toStrictEqual(
+      codesAddedAfterV12.map(([, expected]) => expected),
+    );
+  });
+
+  it('translates cancel-path strategy codes with the cancel wording', () => {
+    const handleUnknown = Object.assign(new Error('no such handle'), {
+      code: 'ORDER_STRATEGY_HANDLE_UNKNOWN',
+    });
+    const cancelIncomplete = Object.assign(new Error('partially resting'), {
+      code: 'ORDER_STRATEGY_CANCEL_INCOMPLETE',
+    });
+
+    const results = [handleUnknown, cancelIncomplete].map((error) =>
+      translatePerpsError(error, mockT, CANCEL_ORDER_I18N_KEY_OVERRIDES),
+    );
+
+    expect(results).toStrictEqual([
+      '[perpsCancelOrderFailed]',
+      '[perpsCancelOrderFailed]',
+    ]);
   });
 
   it('maps WITHDRAW_FAILED to perpsWithdrawFailed', () => {
@@ -136,6 +274,12 @@ describe('ERROR_CODE_TO_I18N_KEY', () => {
     );
   });
 
+  it('maps PRICE_MOVED to perpsPriceMoved', () => {
+    expect(ERROR_CODE_TO_I18N_KEY[PERPS_ERROR_CODES.PRICE_MOVED]).toBe(
+      'perpsPriceMoved',
+    );
+  });
+
   it('maps RATE_LIMIT_EXCEEDED to perpsRateLimitExceeded', () => {
     expect(ERROR_CODE_TO_I18N_KEY[PERPS_ERROR_CODES.RATE_LIMIT_EXCEEDED]).toBe(
       'perpsRateLimitExceeded',
@@ -176,6 +320,71 @@ describe('ERROR_CODE_TO_I18N_KEY', () => {
     expect(
       ERROR_CODE_TO_I18N_KEY[PERPS_ERROR_CODES.EXCHANGE_ACCOUNT_NOT_FOUND],
     ).toBe('perpsExchangeAccountNotFound');
+  });
+
+  it('shows the root cause for codes Extension can produce', () => {
+    const cases = [
+      [
+        'BATCH_INCOMPLETE',
+        "Some orders or positions couldn't be updated. Try again.",
+      ],
+      ['ORDERS_FAILED', "We couldn't load your orders. Try again."],
+      ['ORDER_LEVERAGE_REDUCTION_FAILED', 'You cannot reduce your leverage.'],
+      [
+        'REDUCE_ONLY_VIOLATION',
+        'This order would increase your position. Only reduce-only orders are allowed.',
+      ],
+      [
+        'POSITION_WOULD_FLIP',
+        'This order would flip your position direction. Please close your existing position first.',
+      ],
+      ['POSITION_NOT_FOUND', 'Position not found.'],
+      ['MARGIN_ADJUSTMENT_FAILED', 'Unable to adjust margin. Try again.'],
+      [
+        'TPSL_UPDATE_FAILED',
+        'Unable to update take profit/stop loss. Try again.',
+      ],
+      [
+        'TPSL_PROTECTION_LOST',
+        'Unable to update take profit/stop loss. Try again.',
+      ],
+      [
+        'TPSL_LEG_REPLACE_UNSUPPORTED',
+        'Unable to update take profit/stop loss. Try again.',
+      ],
+      [
+        'INSUFFICIENT_BALANCE',
+        'Insufficient balance to complete this operation. Check your available funds.',
+      ],
+      ['ORDER_SIZE_MIN', 'This order is below the minimum size.'],
+      ['ORDER_LEVERAGE_INVALID', 'This leverage is outside the allowed range.'],
+      [
+        'ORDER_LEVERAGE_BELOW_POSITION',
+        'Leverage must be at least as high as your existing position.',
+      ],
+      ['ORDER_MAX_VALUE_EXCEEDED', 'This order is above the maximum size.'],
+    ] as const;
+
+    expect(cases.map(([code]) => translatePerpsError(code, tEn))).toStrictEqual(
+      cases.map(([, expected]) => expected),
+    );
+  });
+
+  it('applies the cancel override only to perpsOrderFailed', () => {
+    expect(
+      translatePerpsError(
+        PERPS_ERROR_CODES.REDUCE_ONLY_VIOLATION,
+        mockT,
+        CANCEL_ORDER_I18N_KEY_OVERRIDES,
+      ),
+    ).toBe('[perpsReduceOnlyViolation]');
+    expect(
+      translatePerpsError(
+        PERPS_ERROR_CODES.ORDER_UNKNOWN_COIN,
+        mockT,
+        CANCEL_ORDER_I18N_KEY_OVERRIDES,
+      ),
+    ).toBe('[perpsCancelOrderFailed]');
   });
 });
 
@@ -294,6 +503,81 @@ describe('translatePerpsError', () => {
     expect(translatePerpsError(error, mockT)).toBe('[perpsSlippageExceeded]');
   });
 
+  it('formats structured PRICE_MOVED details for localized copy', () => {
+    expect(
+      translatePerpsError(
+        {
+          error: 'Price moved too much',
+          errorCode: PERPS_ERROR_CODES.PRICE_MOVED,
+          errorDetails: {
+            code: PERPS_ERROR_CODES.PRICE_MOVED,
+            priceDeltaBps: 336,
+            maxSlippageBps: 300,
+            expectedPrice: 788.71,
+            currentPrice: 815.22,
+          },
+        },
+        tEn,
+      ),
+    ).toBe(
+      'The price moved 3.36%, exceeding your 3% slippage tolerance. Review the updated price and try again.',
+    );
+  });
+
+  it('uses substitution-free copy when PRICE_MOVED details are unavailable', () => {
+    expect(translatePerpsError(PERPS_ERROR_CODES.PRICE_MOVED, tEn)).toBe(
+      tEn('perpsSlippageExceeded'),
+    );
+  });
+
+  it('uses substitution-free copy when PRICE_MOVED details are incomplete', () => {
+    expect(
+      translatePerpsError(
+        {
+          error: 'Price moved too much',
+          errorCode: PERPS_ERROR_CODES.PRICE_MOVED,
+          errorDetails: {
+            code: PERPS_ERROR_CODES.PRICE_MOVED,
+            priceDeltaBps: Number.NaN,
+            maxSlippageBps: 300,
+            expectedPrice: 788.71,
+            currentPrice: 815.22,
+          },
+        },
+        tEn,
+      ),
+    ).toBe(tEn('perpsSlippageExceeded'));
+  });
+
+  it('formats IOC_CANCEL with the submitted slippage tolerance', () => {
+    expect(
+      translatePerpsError(
+        {
+          error: PERPS_ERROR_CODES.IOC_CANCEL,
+          errorCode: PERPS_ERROR_CODES.IOC_CANCEL,
+          maxSlippageBps: 500,
+        },
+        tEn,
+      ),
+    ).toBe(
+      "Your order couldn't fill within your 5% slippage tolerance. Try a limit order or adjust your slippage.",
+    );
+  });
+
+  it('uses non-numeric IOC_CANCEL copy when tolerance is unavailable', () => {
+    expect(translatePerpsError(PERPS_ERROR_CODES.IOC_CANCEL, tEn)).toBe(
+      "Your order couldn't fill within your slippage tolerance. Try a limit order or adjust your slippage.",
+    );
+  });
+
+  it('maps insufficient liquidity to non-numeric IOC cancellation copy', () => {
+    expect(
+      translatePerpsError(new Error('Insufficient liquidity for trade'), tEn),
+    ).toBe(
+      "Your order couldn't fill within your slippage tolerance. Try a limit order or adjust your slippage.",
+    );
+  });
+
   it('returns translated string for BATCH_CANCEL_FAILED', () => {
     const error = Object.assign(new Error('batch cancel failed'), {
       code: PERPS_ERROR_CODES.BATCH_CANCEL_FAILED,
@@ -332,6 +616,62 @@ describe('translatePerpsError', () => {
         translatePerpsError(error, mockT, CANCEL_ORDER_I18N_KEY_OVERRIDES),
       ).toBe('[perpsNetworkError]');
     });
+
+    it('does not rewrite post-only keys to cancel copy', () => {
+      const wouldCross = {
+        error: 'Post only order would have immediately matched',
+        errorCode: PERPS_ERROR_CODES.ORDER_POST_ONLY_WOULD_CROSS,
+        errorDetails: {
+          code: PERPS_ERROR_CODES.ORDER_POST_ONLY_WOULD_CROSS,
+          provider: 'hyperliquid' as const,
+        },
+      };
+      const postOnlyWindow = {
+        error:
+          'Only post-only orders allowed immediately after network upgrade',
+        errorCode: PERPS_ERROR_CODES.ORDER_POST_ONLY_WINDOW,
+      };
+
+      expect(
+        translatePerpsError(wouldCross, mockT, CANCEL_ORDER_I18N_KEY_OVERRIDES),
+      ).toBe('[perpsPostOnlyWouldCross]');
+      expect(
+        translatePerpsError(
+          postOnlyWindow,
+          mockT,
+          CANCEL_ORDER_I18N_KEY_OVERRIDES,
+        ),
+      ).toBe('[perpsPostOnlyWindow]');
+    });
+  });
+
+  it('translates provider-tagged post-only codes to their own keys', () => {
+    expect(
+      translatePerpsError(
+        {
+          error: 'ORDER_POST_ONLY_WOULD_CROSS',
+          errorCode: PERPS_ERROR_CODES.ORDER_POST_ONLY_WOULD_CROSS,
+          errorDetails: {
+            code: PERPS_ERROR_CODES.ORDER_POST_ONLY_WOULD_CROSS,
+            provider: 'hyperliquid',
+          },
+        },
+        mockT,
+      ),
+    ).toBe('[perpsPostOnlyWouldCross]');
+    expect(
+      translatePerpsError(
+        {
+          error: 'ORDER_POST_ONLY_WINDOW',
+          errorCode: PERPS_ERROR_CODES.ORDER_POST_ONLY_WINDOW,
+          errorDetails: {
+            code: PERPS_ERROR_CODES.ORDER_POST_ONLY_WINDOW,
+            provider: 'hyperliquid',
+          },
+        },
+        mockT,
+      ),
+    ).toBe('[perpsPostOnlyWindow]');
   });
 });
 
@@ -360,5 +700,51 @@ describe('handlePerpsError', () => {
   it('returns translated message when pattern match succeeds', () => {
     const error = new Error('connection timed out waiting for server');
     expect(handlePerpsError(error, mockT)).toBe('[perpsConnectionTimeout]');
+  });
+});
+
+describe('isPerpsErrorCode', () => {
+  it('matches a structured error code', () => {
+    expect(
+      isPerpsErrorCode(
+        {
+          error: 'Price moved too much',
+          errorCode: PERPS_ERROR_CODES.PRICE_MOVED,
+        },
+        PERPS_ERROR_CODES.PRICE_MOVED,
+      ),
+    ).toBe(true);
+  });
+
+  it('matches an Error code property', () => {
+    expect(
+      isPerpsErrorCode(
+        Object.assign(new Error('rejected'), {
+          code: PERPS_ERROR_CODES.IOC_CANCEL,
+        }),
+        PERPS_ERROR_CODES.IOC_CANCEL,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('isSlippageFailure', () => {
+  [
+    PERPS_ERROR_CODES.PRICE_MOVED,
+    PERPS_ERROR_CODES.IOC_CANCEL,
+    PERPS_ERROR_CODES.SLIPPAGE_EXCEEDED,
+  ].forEach((errorCode) => {
+    it(`matches ${errorCode}`, () => {
+      expect(isSlippageFailure({ error: errorCode, errorCode })).toBe(true);
+    });
+  });
+
+  it('does not match an unrelated error code', () => {
+    expect(
+      isSlippageFailure({
+        error: PERPS_ERROR_CODES.INSUFFICIENT_MARGIN,
+        errorCode: PERPS_ERROR_CODES.INSUFFICIENT_MARGIN,
+      }),
+    ).toBe(false);
   });
 });

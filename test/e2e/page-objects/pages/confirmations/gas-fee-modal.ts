@@ -2,9 +2,23 @@ import { Driver } from '../../../webdriver/driver';
 import { RawLocator } from '../../common';
 
 /**
- * Page object for the new redesigned gas fee modal.
- * This modal allows users to select gas fee options (low, medium, high, advanced)
- * and customize gas parameters.
+ * Redesigned edit-gas-fee modal: estimate tiers and advanced EIP-1559 / legacy
+ * gas price forms.
+ *
+ * Screen: overlay modal opened from a transaction confirmation gas row (not a
+ * hash route).
+ * Owns: estimates modal (low/medium/high/site-suggested/advanced), advanced
+ * EIP-1559 and gas-price forms, gas limit/price/priority inputs, and
+ * save/cancel.
+ * Boundaries: opening the modal (edit-gas icon) belongs to
+ * `TransactionConfirmation`. Choosing which token pays gas is
+ * `GasFeeTokenModal`, not this object.
+ * Related: `TransactionConfirmation` (how tests get here).
+ *
+ * @see ui/pages/confirmations/components/modals/gas-fee-modal/gas-fee-modal.tsx
+ * @see ui/pages/confirmations/components/modals/estimates-modal/estimates-modal.tsx
+ * @see ui/pages/confirmations/components/modals/advanced-eip1559-modal/advanced-eip1559-modal.tsx
+ * @see ui/pages/confirmations/components/modals/advanced-gas-price-modal/advanced-gas-price-modal.tsx
  */
 export default class GasFeeModal {
   private readonly advancedEIP1559Modal: RawLocator =
@@ -18,7 +32,10 @@ export default class GasFeeModal {
 
   private driver: Driver;
 
-  private readonly editGasFeeModalTitle = { text: 'Edit gas fee', tag: 'h4' };
+  private readonly editGasFeeModalTitle = {
+    text: 'Edit network fee',
+    tag: 'h4',
+  };
 
   private readonly estimatesModal: RawLocator =
     '[data-testid="gas-fee-estimates-modal"]';
@@ -42,6 +59,10 @@ export default class GasFeeModal {
   private readonly gasPriceInput: RawLocator = '[id="gas-price-input"]';
 
   private readonly maxBaseFeeInput: RawLocator = '[id="max-base-fee-input"]';
+
+  private readonly parentSelector: RawLocator = {
+    testId: 'parent-selector-gas-fee-modal',
+  };
 
   private readonly priorityFeeInput: RawLocator = '[id="priority-fee-input"]';
 
@@ -74,6 +95,23 @@ export default class GasFeeModal {
   async checkEstimatesModalIsDisplayed(): Promise<void> {
     console.log('Checking if gas fee estimates modal is displayed');
     await this.driver.waitForSelector(this.estimatesModal);
+  }
+
+  /**
+   * Checks that the gas limit input and the save button are enabled once the
+   * given time has passed.
+   *
+   * @param waitAtLeastGuard - Milliseconds to wait before checking, for example
+   * to let a gas fee estimate poll update the transaction.
+   */
+  async checkGasLimitIsEditable(waitAtLeastGuard = 0): Promise<void> {
+    console.log('Checking that the gas limit can be edited');
+    await this.driver.waitForSelector(this.gasLimitInput, {
+      state: 'enabled',
+      waitAtLeastGuard,
+      timeout: waitAtLeastGuard + 5_000,
+    });
+    await this.driver.waitForSelector(this.saveButton, { state: 'enabled' });
   }
 
   /**
@@ -112,6 +150,7 @@ export default class GasFeeModal {
   async checkPageIsLoaded(): Promise<void> {
     try {
       await this.driver.waitForMultipleSelectors([
+        this.parentSelector,
         this.editGasFeeModalTitle,
         this.gasOptionLow,
         this.gasOptionMedium,

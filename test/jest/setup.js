@@ -5,6 +5,11 @@ jest.mock('webextension-polyfill', () => {
   return {
     runtime: {
       getManifest: () => ({ manifest_version: 2 }),
+      sendMessage: jest.fn(() => Promise.resolve()),
+      onMessage: {
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+      },
     },
   };
 });
@@ -28,18 +33,6 @@ jest.mock('../../shared/lib/stores/browser-storage-adapter', () => {
     BrowserStorageAdapter: InMemoryStorageAdapter,
   };
 });
-
-/**
- * Globally force the assets-unify-state feature flag helper to return `false`
- * for all unit tests. Individual tests can still override this by re-mocking
- * the module locally with `jest.mock(...)`.
- */
-jest.mock('../../shared/lib/assets-unify-state/remote-feature-flag', () => ({
-  ...jest.requireActual(
-    '../../shared/lib/assets-unify-state/remote-feature-flag',
-  ),
-  isAssetsUnifyStateFeatureEnabled: jest.fn(() => false),
-}));
 
 const UNRESOLVED = Symbol('timedOut');
 

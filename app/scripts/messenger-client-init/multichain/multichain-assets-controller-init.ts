@@ -3,6 +3,7 @@ import {
   MultichainAssetsControllerMessenger,
 } from '@metamask/assets-controllers';
 import { MessengerClientInitFunction } from '../types';
+import { MultichainAssetsControllerInitMessenger } from '../messengers/multichain/multichain-assets-controller-messenger';
 
 /**
  * Initialize the Multichain Assets controller.
@@ -14,11 +15,15 @@ import { MessengerClientInitFunction } from '../types';
  */
 export const MultichainAssetsControllerInit: MessengerClientInitFunction<
   MultichainAssetsController,
-  MultichainAssetsControllerMessenger
+  MultichainAssetsControllerMessenger,
+  MultichainAssetsControllerInitMessenger
 > = ({ controllerMessenger, persistedState }) => {
   const messengerClient = new MultichainAssetsController({
     messenger: controllerMessenger,
     state: persistedState.MultichainAssetsController,
+    // AssetsController owns multichain assets; this controller is kept only
+    // so `MultichainAssetsController:getState` keeps working for snaps.
+    isDeprecated: () => true,
   });
 
   return {

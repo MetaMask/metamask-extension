@@ -13,7 +13,7 @@ import { TransactionEnvelopeType } from '@metamask/transaction-controller';
 import { Mockttp } from 'mockttp';
 import ActivityTab from '../../page-objects/pages/home/activity-tab';
 import HomePage from '../../page-objects/pages/home/homepage';
-import NFTDetailsPage from '../../page-objects/pages/nft-details-page';
+import NFTDetailsPage from '../../page-objects/pages/asset/nft-details-page';
 import NftsTab from '../../page-objects/pages/home/nfts-tab';
 import SendPage from '../../page-objects/pages/send/send-page';
 import TestDapp from '../../page-objects/pages/test-dapp';
@@ -31,14 +31,15 @@ import { SMART_CONTRACTS } from '../../seeder/smart-contracts';
 import { login } from '../../page-objects/flows/login.flow';
 import ContractAddressRegistry from '../../seeder/contract-address-registry';
 import { withTransactionEnvelopeTypeFixtures } from '../confirmations/helpers';
+import { fourByteSignatures } from '../../mock-response-data/api-responses';
 
 const DEFAULT_RECIPIENT = '0x2f318C334780961FB129D2a6c30D0763d9a5C970';
 
 // Mock for ERC721 transferFrom
 async function erc721Mocks(server: Mockttp) {
   return [
-    await server
-      .forGet('https://www.4byte.directory/api/v1/signatures/')
+    await fourByteSignatures
+      .rule(server)
       // eslint-disable-next-line @typescript-eslint/naming-convention
       .withQuery({ hex_signature: '0x23b872dd' })
       .always()
@@ -69,8 +70,8 @@ async function erc721Mocks(server: Mockttp) {
 // Mock for ERC1155 safeTransferFrom
 async function erc1155Mocks(server: Mockttp) {
   return [
-    await server
-      .forGet('https://www.4byte.directory/api/v1/signatures/')
+    await fourByteSignatures
+      .rule(server)
       // eslint-disable-next-line @typescript-eslint/naming-convention
       .withQuery({ hex_signature: '0xf242432a' })
       .always()
@@ -137,7 +138,10 @@ describe('Send NFT', function () {
 
             await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
             const mintConfirmation = new TransactionConfirmation(driver);
-            await mintConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+            await mintConfirmation.clickFooterButton({
+              button: 'confirm',
+              waitUntil: 'windowClose',
+            });
 
             // Wait for mint and navigate to NFT
             await driver.switchToWindowWithTitle(
@@ -163,7 +167,9 @@ describe('Send NFT', function () {
               new TokenTransferTransactionConfirmation(driver);
             await tokenTransferConfirmation.checkWalletInitiatedHeadingTitle();
             await tokenTransferConfirmation.clickScrollToBottomButton();
-            await tokenTransferConfirmation.clickFooterConfirmButton();
+            await tokenTransferConfirmation.clickFooterButton({
+              button: 'confirm',
+            });
 
             await homePage.goToActivityList();
             await activityTab.checkConfirmedTxNumberDisplayedInActivity(2);
@@ -206,7 +212,10 @@ describe('Send NFT', function () {
 
             await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
             const mintConfirmation = new TransactionConfirmation(driver);
-            await mintConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+            await mintConfirmation.clickFooterButton({
+              button: 'confirm',
+              waitUntil: 'windowClose',
+            });
 
             // Transfer via dApp
             await driver.switchToWindowWithTitle(WINDOW_TITLES.TestDApp);
@@ -218,7 +227,10 @@ describe('Send NFT', function () {
               new TokenTransferTransactionConfirmation(driver);
             await tokenTransferConfirmation.checkDappInitiatedHeadingTitle();
             await tokenTransferConfirmation.clickScrollToBottomButton();
-            await tokenTransferConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+            await tokenTransferConfirmation.clickFooterButton({
+              button: 'confirm',
+              waitUntil: 'windowClose',
+            });
 
             await driver.switchToWindowWithTitle(
               WINDOW_TITLES.ExtensionInFullScreenView,
@@ -270,7 +282,10 @@ describe('Send NFT', function () {
 
             await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
             const mintConfirmation = new TransactionConfirmation(driver);
-            await mintConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+            await mintConfirmation.clickFooterButton({
+              button: 'confirm',
+              waitUntil: 'windowClose',
+            });
 
             // Watch the token
             await driver.switchToWindowWithTitle(WINDOW_TITLES.TestDApp);
@@ -278,7 +293,10 @@ describe('Send NFT', function () {
 
             await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
             const watchAssetConfirmation = new WatchAssetConfirmation(driver);
-            await watchAssetConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+            await watchAssetConfirmation.clickFooterButton({
+              button: 'confirm',
+              waitUntil: 'windowClose',
+            });
 
             // Navigate to NFT and send
             await driver.switchToWindowWithTitle(
@@ -288,9 +306,11 @@ describe('Send NFT', function () {
             await new NftsTab(driver).clickNFTIconOnActivityList();
 
             const nftDetailsPage = new NFTDetailsPage(driver);
+            await nftDetailsPage.checkPageIsLoaded();
             await nftDetailsPage.clickNFTSendButton();
 
             const sendPage = new SendPage(driver);
+            await sendPage.checkSendFormIsLoaded();
             await sendPage.fillRecipient({
               recipientAddress: DEFAULT_RECIPIENT,
             });
@@ -301,7 +321,9 @@ describe('Send NFT', function () {
               new TokenTransferTransactionConfirmation(driver);
             await tokenTransferConfirmation.checkWalletInitiatedHeadingTitle();
             await tokenTransferConfirmation.clickScrollToBottomButton();
-            await tokenTransferConfirmation.clickFooterConfirmButton();
+            await tokenTransferConfirmation.clickFooterButton({
+              button: 'confirm',
+            });
 
             await homePage.goToActivityList();
             await activityTab.checkConfirmedTxNumberDisplayedInActivity(2);

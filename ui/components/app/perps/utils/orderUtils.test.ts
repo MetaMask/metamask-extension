@@ -1,4 +1,5 @@
 import type { Order, OrderParams, Position } from '@metamask/perps-controller';
+import { PERPS_ERROR_CODES } from '@metamask/perps-controller';
 import {
   isOrderAssociatedWithFullPosition,
   shouldDisplayOrderInMarketDetailsOrders,
@@ -7,6 +8,7 @@ import {
   derivePositionTpslPricesFromOrders,
   willFlipPosition,
   formatOrderLabel,
+  getOrderStatusI18nKey,
   isOrderNoLongerOpenError,
 } from './orderUtils';
 
@@ -782,29 +784,103 @@ describe('orderUtils', () => {
     });
   });
 
-  describe('isOrderNoLongerOpenError', () => {
-    it('matches the provider rejection for an order that is already gone', () => {
-      const error = new Error(
-        'cancel 0: Order was never placed, already canceled, or filled. asset=4',
-      );
+  describe('getOrderStatusI18nKey', () => {
+    // @ts-expect-error: each is a valid test function in jest
+    it.each([
+      ['Open', 'perpsStatusOpen'],
+      ['open', 'perpsStatusOpen'],
+      ['Filled', 'perpsStatusFilled'],
+      ['Canceled', 'perpsStatusCanceled'],
+      ['Queued', 'perpsStatusQueued'],
+      ['Rejected', 'perpsStatusRejected'],
+      ['Triggered', 'perpsStatusTriggered'],
+    ])(
+      'maps status text "%s" to i18n key "%s"',
+      (statusText: string, expectedKey: string) => {
+        expect(getOrderStatusI18nKey(statusText)).toBe(expectedKey);
+      },
+    );
 
-      expect(isOrderNoLongerOpenError(error)).toBe(true);
+    it('defaults to the "open" i18n key for an unrecognized status', () => {
+      expect(getOrderStatusI18nKey('SomeUnknownStatus')).toBe(
+        'perpsStatusOpen',
+      );
     });
 
-    it('matches the rejection when it arrives as a plain string', () => {
+    it('defaults to the "open" i18n key when status text is undefined', () => {
+      expect(getOrderStatusI18nKey(undefined)).toBe('perpsStatusOpen');
+    });
+  });
+
+  describe('isOrderNoLongerOpenError', () => {
+    it('matches a structured result even without an error message', () => {
+      expect(
+        isOrderNoLongerOpenError({
+          success: false,
+          errorCode: PERPS_ERROR_CODES.ORDER_NO_LONGER_OPEN,
+        }),
+      ).toBe(true);
+    });
+
+    it('matches an Error whose message is the stable error code', () => {
       expect(
         isOrderNoLongerOpenError(
-          'Order 0: Order was never placed, already canceled, or filled',
+          new Error(PERPS_ERROR_CODES.ORDER_NO_LONGER_OPEN),
         ),
       ).toBe(true);
     });
 
-    it('does not match an unrelated failure', () => {
+    it('matches a plain string holding the stable error code', () => {
+      expect(isOrderNoLongerOpenError('ORDER_NO_LONGER_OPEN')).toBe(true);
+    });
+
+    it('does not infer an already-closed order from venue prose', () => {
+      expect(isOrderNoLongerOpenError('order not found')).toBe(false);
+    });
+
+    it('does not match UNKNOWN_ERROR', () => {
+      expect(
+        isOrderNoLongerOpenError({
+          success: false,
+          error: 'UNKNOWN_ERROR',
+          errorCode: PERPS_ERROR_CODES.UNKNOWN_ERROR,
+        }),
+      ).toBe(false);
+    });
+
+    it('does not match other structured failures', () => {
+      expect(
+        isOrderNoLongerOpenError({
+          success: false,
+          error: PERPS_ERROR_CODES.ORDER_UNKNOWN_COIN,
+          errorCode: PERPS_ERROR_CODES.ORDER_UNKNOWN_COIN,
+        }),
+      ).toBe(false);
+      expect(
+        isOrderNoLongerOpenError({
+          success: false,
+          error: PERPS_ERROR_CODES.POSITION_NOT_FOUND,
+          errorCode: PERPS_ERROR_CODES.POSITION_NOT_FOUND,
+        }),
+      ).toBe(false);
+    });
+
+    it('does not match transport-level failures', () => {
       expect(isOrderNoLongerOpenError(new Error('Network error'))).toBe(false);
+      expect(isOrderNoLongerOpenError(new Error('Nonce too low'))).toBe(false);
+      expect(isOrderNoLongerOpenError(new Error('Rate limit exceeded'))).toBe(
+        false,
+      );
+    });
+
+    it('does not match bare fill text', () => {
+      expect(isOrderNoLongerOpenError('filled')).toBe(false);
+      expect(isOrderNoLongerOpenError('partially filled')).toBe(false);
     });
 
     it('does not match a missing error', () => {
       expect(isOrderNoLongerOpenError(undefined)).toBe(false);
+      expect(isOrderNoLongerOpenError(null)).toBe(false);
     });
   });
 });

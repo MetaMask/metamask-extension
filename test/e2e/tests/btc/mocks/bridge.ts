@@ -1,5 +1,10 @@
 import { Mockttp } from 'mockttp';
 import { getProductionRemoteFlagApiResponse } from '../../../feature-flags';
+import {
+  bridgeGetTokensPopular,
+  bridgeGetTokensSearch,
+  bridgeGetTxStatus,
+} from '../../../mock-response-data/api-responses';
 
 // Bitcoin mainnet chain ID formats
 export const BTC_CHAIN_ID = 'bip122:000000000019d6689c085ae165831e93';
@@ -169,7 +174,7 @@ export const MOCK_BRIDGE_QUOTE_BTC_TO_USDC = [
 
 // Feature flags for BTC bridge
 export const BTC_BRIDGE_FEATURE_FLAGS = {
-  refreshRate: 30000,
+  refreshRate: 5000,
   minimumVersion: '0.0.0',
   maxRefreshCount: 5,
   support: true,
@@ -194,6 +199,13 @@ export const MOCK_BTC_TOKENS = [BTC_NATIVE_ASSET];
 
 export const MOCK_ETH_TOKENS_FOR_BRIDGE = [ETH_NATIVE_ASSET, USDC_ASSET];
 
+export type BridgeMockOptions = {
+  /** Whether computing the native BTC network fee should fail. */
+  networkFeeUnavailable?: boolean;
+  /** Whether to return quotes or an empty array. */
+  returnQuotes?: boolean;
+};
+
 // Mock bridge API endpoints
 export async function mockBridgeFeatureFlags(mockServer: Mockttp) {
   return await mockServer
@@ -216,11 +228,16 @@ export async function mockBridgeFeatureFlags(mockServer: Mockttp) {
  * Uses .always() to respond to multiple requests (debounce, refresh, etc.)
  *
  * @param mockServer - The mock server instance
- * @param returnQuotes - Whether to return quotes or empty array (default: true)
+ * @param options - Configuration options for the quote response
+ * @param options.networkFeeUnavailable
+ * @param options.returnQuotes
  */
 export async function mockBridgeGetQuote(
   mockServer: Mockttp,
-  returnQuotes: boolean = true,
+  {
+    networkFeeUnavailable = false,
+    returnQuotes = true,
+  }: BridgeMockOptions = {},
 ) {
   return await mockServer
     .forGet(/getQuote/u)
@@ -239,6 +256,15 @@ export async function mockBridgeGetQuote(
         const quote = isUsdcDestination
           ? MOCK_BRIDGE_QUOTE_BTC_TO_USDC
           : MOCK_BRIDGE_QUOTE_BTC_TO_ETH;
+        const quoteWithNetworkFee = quote.map((quoteResponse) => ({
+          ...quoteResponse,
+          ...(networkFeeUnavailable && {
+            trade: {
+              ...quoteResponse.trade,
+              unsignedPsbtBase64: 'invalid',
+            },
+          }),
+        }));
         console.log(
           `[BTC Bridge Mock] getQuote called for BTC, dest: ${
             isUsdcDestination ? 'USDC' : 'ETH'
@@ -246,7 +272,7 @@ export async function mockBridgeGetQuote(
         );
         return {
           statusCode: 200,
-          json: returnQuotes ? quote : [],
+          json: returnQuotes ? quoteWithNetworkFee : [],
         };
       }
 
@@ -288,8 +314,8 @@ export async function mockBridgeGetTokensEth(mockServer: Mockttp) {
 }
 
 export async function mockBridgePopularTokens(mockServer: Mockttp) {
-  return await mockServer
-    .forPost(/getTokens\/popular/u)
+  return await bridgeGetTokensPopular
+    .rule(mockServer)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
@@ -298,8 +324,8 @@ export async function mockBridgePopularTokens(mockServer: Mockttp) {
 }
 
 export async function mockBridgeSearchTokensBtc(mockServer: Mockttp) {
-  return await mockServer
-    .forPost(/getTokens\/search/u)
+  return await bridgeGetTokensSearch
+    .rule(mockServer)
     .withJsonBodyIncluding({
       chainIds: [BTC_CHAIN_ID],
     })
@@ -319,8 +345,8 @@ export async function mockBridgeSearchTokensBtc(mockServer: Mockttp) {
 }
 
 export async function mockBridgeSearchTokensEth(mockServer: Mockttp) {
-  return await mockServer
-    .forPost(/getTokens\/search/u)
+  return await bridgeGetTokensSearch
+    .rule(mockServer)
     .withJsonBodyIncluding({
       chainIds: ['eip155:1'],
     })
@@ -340,8 +366,8 @@ export async function mockBridgeSearchTokensEth(mockServer: Mockttp) {
 }
 
 export async function mockBridgeTxStatus(mockServer: Mockttp) {
-  return await mockServer
-    .forGet(/getTxStatus/u)
+  return await bridgeGetTxStatus
+    .rule(mockServer)
     .always()
     .thenCallback(async (req) => {
       const urlObj = new URL(req.url);
@@ -355,7 +381,7 @@ export async function mockBridgeTxStatus(mockServer: Mockttp) {
           isExpectedToken: true,
           bridge: 'rango',
           srcChain: {
-            chainId: srcChainId,
+            chainId: Number(srcChainId),
             txHash,
           },
           destChain: {
@@ -385,11 +411,6 @@ export async function mockTopAssetsBtc(mockServer: Mockttp) {
     });
 }
 
-export type BridgeMockOptions = {
-  /** Whether to return quotes or empty array (default: true) */
-  returnQuotes?: boolean;
-};
-
 /**
  * Combined mock setup for all bridge endpoints.
  *
@@ -400,11 +421,9 @@ export async function mockAllBridgeEndpoints(
   mockServer: Mockttp,
   options: BridgeMockOptions = {},
 ) {
-  const { returnQuotes = true } = options;
-
   return [
     await mockBridgeFeatureFlags(mockServer),
-    await mockBridgeGetQuote(mockServer, returnQuotes),
+    await mockBridgeGetQuote(mockServer, options),
     await mockBridgeGetTokensBtc(mockServer),
     await mockBridgeGetTokensEth(mockServer),
     await mockBridgePopularTokens(mockServer),

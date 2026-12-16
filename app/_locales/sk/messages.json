@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Skenovať QR kód"
   },
-  "about": {
-    "message": "Informácie"
-  },
   "accessingYourCamera": {
     "message": "Prístupuje k fotoaparátu..."
   },
@@ -72,14 +69,8 @@
   "autoLockTimeLimit": {
     "message": "Časovač automatického odhlásenia (minúty)"
   },
-  "average": {
-    "message": "Priemerný"
-  },
   "back": {
     "message": "Zpět"
-  },
-  "backupApprovalInfo": {
-    "message": "Tento tajný kód je potrebný na obnovenie peňaženky v prípade straty zariadenia, zabudnutia hesla, preinštalovania MetaMask alebo prístupu k peňaženke na inom zariadení."
   },
   "backupApprovalNotice": {
     "message": "Zálohujte si svoj tajný kód na obnovenie, aby bola vaša peňaženka a prostriedky bezpečné."
@@ -208,10 +199,6 @@
   "fast": {
     "message": "Rýchle"
   },
-  "fileImportFail": {
-    "message": "Import souboru nefunguje? Klikněte sem!",
-    "description": "Helps user import their account from a JSON file"
-  },
   "forgetDevice": {
     "message": "Zabudnúť toto zariadenie"
   },
@@ -220,12 +207,6 @@
   },
   "gasLimit": {
     "message": "Limit paliva"
-  },
-  "gasLimitTooLow": {
-    "message": "Limit paliva musí být alespoň 21000"
-  },
-  "gasUsed": {
-    "message": "GAS použitý"
   },
   "general": {
     "message": "Všeobecne"
@@ -331,9 +312,6 @@
   "newContract": {
     "message": "Nový kontrakt"
   },
-  "newPassword": {
-    "message": "Nové heslo (min 8 znaků)"
-  },
   "next": {
     "message": "Další"
   },
@@ -370,10 +348,6 @@
   "passwordsDontMatch": {
     "message": "Hesla nejsou stejná"
   },
-  "pastePrivateKey": {
-    "message": "Vložte zde svůj privátní klíč:",
-    "description": "For importing an account from a private key"
-  },
   "pending": {
     "message": "prebieha"
   },
@@ -389,12 +363,6 @@
   "privateKey": {
     "message": "Privátní klíč",
     "description": "select this type of file to use to import an account"
-  },
-  "privateKeyWarning": {
-    "message": "Upozornění: Nikdy nezveřejněte tento klíč. Kdokoli může s vaším privátním klíčem odcizit vaše aktiva z účtu."
-  },
-  "privateNetwork": {
-    "message": "Soukromá síť"
   },
   "readdToken": {
     "message": "Tento token můžete v budoucnu přidat zpět s „Přidat token“ v nastavení účtu."
@@ -544,9 +512,6 @@
   "unapproved": {
     "message": "Neschváleno"
   },
-  "units": {
-    "message": "jednotky"
-  },
   "unknown": {
     "message": "Neznámé"
   },
@@ -558,9 +523,6 @@
   },
   "urlErrorMsg": {
     "message": "URI vyžadují korektní HTTP/HTTPS prefix."
-  },
-  "usedByClients": {
-    "message": "Používána různými klienty"
   },
   "visitWebSite": {
     "message": "Navštivte naši stránku"

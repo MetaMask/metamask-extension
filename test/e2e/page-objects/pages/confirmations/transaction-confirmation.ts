@@ -5,6 +5,27 @@ import { Driver } from '../../../webdriver/driver';
 import { RawLocator } from '../../common';
 import Confirmation from './confirmation';
 
+/**
+ * Redesigned transaction confirmation: gas, simulations, advanced details,
+ * and send-style headings on top of shared `Confirmation` chrome.
+ *
+ * Screen: `#/confirmation` / `#/confirmation/:id` for transaction approvals
+ * (dapp- or wallet-initiated; not a dedicated `#/confirm-transaction` page
+ * object path).
+ * Owns: advanced-details toggle and data/hex sections, gas fee display and
+ * edit entry points, custom nonce, simulation/enforced-simulation rows,
+ * alerts banner, sender/recipient, and wallet-initiated back.
+ * Boundaries: inherits footer/nav from `Confirmation`. Selecting a gas option
+ * or advanced gas form is `GasFeeModal`; picking a fee token is
+ * `GasFeeTokenModal`; alert copy after inline-alert click is `AlertModal`.
+ * Related: `TokenTransferTransactionConfirmation`,
+ * `ERC20ApproveTransactionConfirmation`,
+ * `SetApprovalForAllTransactionConfirmation`, `Eip7702AndSendCalls`.
+ *
+ * @see ui/pages/confirmations/confirm/confirm.tsx
+ * @see ui/pages/confirmations/components/confirm/info/base-transaction-info/base-transaction-info.tsx
+ * @see ui/pages/confirmations/components/confirm/info/shared/edit-gas-icon/edit-gas-icon-button.tsx
+ */
 class TransactionConfirmation extends Confirmation {
   private readonly advancedDetailsButton: RawLocator = `[data-testid="header-advanced-details-button"]`;
 
@@ -23,7 +44,9 @@ class TransactionConfirmation extends Confirmation {
   private readonly advancedGasFeeEdit: RawLocator =
     '[data-testid="advanced-gas-fee-edit"]';
 
-  private readonly advancedGasSet: RawLocator = { tag: 'p', text: 'Advanced' };
+  private readonly advancedGasSet: RawLocator = {
+    testId: 'gas-fee-details-speed',
+  };
 
   private readonly alertBanner: RawLocator =
     '[data-testid="confirm-banner-alert"]';
@@ -103,6 +126,12 @@ class TransactionConfirmation extends Confirmation {
   private readonly inlineAlert: RawLocator = {
     testId: 'inline-alert',
   };
+
+  private readonly nativeAmountHeadingSelector =
+    '[data-testid="confirm-send-amount"]';
+
+  private readonly networkFeeInlineAlert: RawLocator =
+    '[data-testid="edit-gas-fees-row"] [data-testid="inline-alert"]';
 
   private readonly networkName: RawLocator =
     '[data-testid="confirmation__details-network-name"]';
@@ -199,6 +228,11 @@ class TransactionConfirmation extends Confirmation {
     await this.driver.waitForSelector(this.enforcedSimulationsToggle);
   }
 
+  async checkEnforcedSimulationsRowIsNotDisplayed(): Promise<void> {
+    console.log(`Checking enforced simulations row is not displayed.`);
+    await this.driver.assertElementNotPresent(this.enforcedSimulationsRow);
+  }
+
   async checkEnforcedSimulationsToggleUnchecked(): Promise<void> {
     console.log(`Checking enforced simulations toggle is unchecked.`);
     await this.driver.waitForSelector(this.enforcedSimulationsToggleUnchecked);
@@ -278,6 +312,11 @@ class TransactionConfirmation extends Confirmation {
     await this.driver.waitForSelector(this.inlineAlert);
   }
 
+  async checkNetworkFeeAlertIsDisplayed(): Promise<void> {
+    console.log('Checking if the network fee row shows an inline alert');
+    await this.driver.waitForSelector(this.networkFeeInlineAlert);
+  }
+
   async checkNetworkIsDisplayed(network: string): Promise<void> {
     console.log(
       `Checking network ${network} is displayed on transaction confirmation page.`,
@@ -348,8 +387,8 @@ class TransactionConfirmation extends Confirmation {
       `Checking send amount ${amount} on transaction confirmation page.`,
     );
     await this.driver.waitForSelector({
+      testId: 'confirm-send-amount',
       text: amount,
-      tag: 'h2',
     });
   }
 
@@ -511,6 +550,42 @@ class TransactionConfirmation extends Confirmation {
   }
 
   /**
+   * Reads the native amount shown on the confirmation heading.
+   *
+   * Prefers the heading tooltip title, which is the full-precision value when
+   * the heading itself is rounded. Waits until that value stops changing so a
+   * max-send gas refresh is included.
+   *
+   * @param symbol - Native symbol that must appear in the heading, such as ETH.
+   * @returns The displayed amount, either the tooltip title or the heading text.
+   */
+  async getDisplayedNativeAmount(symbol: string): Promise<string> {
+    console.log(`Reading displayed native amount for ${symbol}`);
+    let stableValue = '';
+    let stableReads = 0;
+    await this.driver.waitUntil(
+      async () => {
+        const current = await this.readDisplayedNativeAmount(symbol);
+        if (!current) {
+          stableValue = '';
+          stableReads = 0;
+          return false;
+        }
+        if (current === stableValue) {
+          stableReads += 1;
+        } else {
+          stableValue = current;
+          stableReads = 1;
+        }
+        return stableReads >= 3;
+      },
+      { interval: 400, timeout: 20000 },
+    );
+    console.log(`Displayed native amount is ${stableValue}`);
+    return stableValue;
+  }
+
+  /**
    * Gets the network name displayed on the transaction confirmation page.
    *
    * IMPORTANT: Make sure the transaction confirmation screen is fully loaded
@@ -554,6 +629,29 @@ class TransactionConfirmation extends Confirmation {
    */
   async openGasFeeModal(): Promise<void> {
     await this.driver.clickElement(this.editGasFeeIcon);
+  }
+
+  private async readDisplayedNativeAmount(
+    symbol: string,
+  ): Promise<string | null> {
+    const amount: unknown = await this.driver.executeScript(
+      `const symbol = ${JSON.stringify(symbol)};
+      const heading = document.querySelector(arguments[0]);
+      if (!heading || !(heading.textContent || '').includes(symbol)) {
+        return null;
+      }
+      let node = heading;
+      while (node) {
+        const title = node.getAttribute && node.getAttribute('title');
+        if (title && /\\d/.test(title)) {
+          return title;
+        }
+        node = node.parentElement;
+      }
+      return heading.textContent;`,
+      this.nativeAmountHeadingSelector,
+    );
+    return typeof amount === 'string' && amount.trim() !== '' ? amount : null;
   }
 
   async selectTokenFee(tokenSymbol: string): Promise<void> {

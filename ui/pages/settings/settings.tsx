@@ -4,7 +4,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import {
@@ -27,7 +26,6 @@ import {
   Text,
   TextColor,
   TextVariant,
-  usePureBlack,
 } from '@metamask/design-system-react';
 import classnames from 'clsx';
 import { useSelector } from 'react-redux';
@@ -55,6 +53,7 @@ import ShieldEntryModal from '../../components/app/shield-entry-modal';
 import { PageHeaderWithSearch } from '../../components/app/page-header-with-search/page-header-with-search';
 import { SHIELD_QUERY_PARAMS } from '../../../shared/lib/deep-links/routes/shield';
 import { toRelativeRoutePath } from '../routes/utils';
+import { RouteMessengerProvider } from '../../contexts/route-messenger';
 import {
   transitionBack,
   transitionForward,
@@ -71,24 +70,15 @@ import { SettingsRoot, SettingsSearchResults } from './shared';
 import { useSettingsSearch, MIN_SEARCH_LENGTH } from './useSettingsSearch';
 import { useSettingsI18n } from './useSettingsI18n';
 
-const FIRST_TAB_PATH = SETTINGS_TABS[0]?.path;
-const FirstTabComponent = SETTINGS_TABS[0]?.component;
+const firstTab = SETTINGS_TABS.find((tab) => tab.index) ?? SETTINGS_TABS[0];
+const FIRST_TAB_PATH = firstTab?.path;
+const FirstTabComponent = firstTab?.component;
 const SIDEPANEL_COMPACT_SETTINGS_MAX_WIDTH = 575;
 
 const normalizeSettingsPath = (path: string) =>
   path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path;
 
 const getRoutePathname = (path: string) => path.split('?')[0];
-
-const reactRetainedElementSelector = 'input, select, textarea, img';
-
-const clearReactInternalReferences = (element: Element) => {
-  for (const key of Object.keys(element)) {
-    if (key.startsWith('__reactFiber$') || key.startsWith('__reactProps$')) {
-      delete (element as unknown as Record<string, unknown>)[key];
-    }
-  }
-};
 
 const useIsSidepanelCompactSettingsLayout = (isSidepanel: boolean) => {
   const [isCompact, setIsCompact] = useState(() =>
@@ -97,9 +87,18 @@ const useIsSidepanelCompactSettingsLayout = (isSidepanel: boolean) => {
       : false,
   );
 
+  const [prevIsSidepanel, setPrevIsSidepanel] = useState(isSidepanel);
+  if (isSidepanel !== prevIsSidepanel) {
+    setPrevIsSidepanel(isSidepanel);
+    setIsCompact(
+      isSidepanel && typeof window !== 'undefined'
+        ? window.innerWidth <= SIDEPANEL_COMPACT_SETTINGS_MAX_WIDTH
+        : false,
+    );
+  }
+
   useEffect(() => {
     if (!isSidepanel) {
-      setIsCompact(false);
       return undefined;
     }
 
@@ -107,7 +106,6 @@ const useIsSidepanelCompactSettingsLayout = (isSidepanel: boolean) => {
       setIsCompact(window.innerWidth <= SIDEPANEL_COMPACT_SETTINGS_MAX_WIDTH);
     };
 
-    updateIsCompact();
     window.addEventListener('resize', updateIsCompact);
 
     return () => window.removeEventListener('resize', updateIsCompact);
@@ -131,9 +129,6 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   const meta = getSettingsRouteMeta(normalizedPathname);
   const environmentType = getEnvironmentType();
 
-  // TODO: @metamask/design-system-engineers remove isPureBlack once pure black is shipped targeted(13.43.0)
-  const isPureBlack = usePureBlack();
-
   const isSidepanel = environmentType === ENVIRONMENT_TYPE_SIDEPANEL;
   const isCompactSidepanel = useIsSidepanelCompactSettingsLayout(isSidepanel);
   const usesCompactSettingsLayout =
@@ -146,28 +141,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const settingsRootRef = useRef<HTMLElement | null>(null);
   const searchResults = useSettingsSearch(searchValue);
-
-  const setSettingsRootRef = useCallback((element: HTMLElement | null) => {
-    if (element) {
-      settingsRootRef.current = element;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      settingsRootRef.current
-        ?.querySelectorAll(reactRetainedElementSelector)
-        .forEach((element) => {
-          // React 17 leaves per-node non-delegated event listeners on these
-          // elements. If the browser retains one listener target, the target's
-          // React internals and parent links can retain the whole settings tree.
-          clearReactInternalReferences(element);
-          element.remove();
-        });
-    };
-  }, []);
 
   // --- Shield entry modal interception ---
   const hasSubscribedToShield = useSelector(getHasSubscribedToShield);
@@ -179,16 +153,26 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     isShieldFeatureEnabled && useExternalServices && !hasSubscribedToShield;
 
   // Handle ?showShieldEntryModal=true query param (e.g. from deep links)
-  useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    if (searchParams.get(SHIELD_QUERY_PARAMS.showShieldEntryModal) === 'true') {
-      if (hasSubscribedToShield) {
-        navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
-      } else {
-        setShowShieldEntryModal(true);
-      }
+  const shouldShowShieldEntryFromQuery =
+    new URLSearchParams(location.search).get(
+      SHIELD_QUERY_PARAMS.showShieldEntryModal,
+    ) === 'true';
+  const [hasHandledShieldEntryQuery, setHasHandledShieldEntryQuery] = useState(
+    () => !shouldShowShieldEntryFromQuery,
+  );
+  if (!hasHandledShieldEntryQuery && shouldShowShieldEntryFromQuery) {
+    setHasHandledShieldEntryQuery(true);
+    if (shouldInterceptShieldTab) {
+      setShowShieldEntryModal(true);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only
+  }
+  useEffect(() => {
+    if (shouldShowShieldEntryFromQuery && hasSubscribedToShield) {
+      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
+    }
+    // Mount-only navigation for deep-link entry; subscription status is read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only
+  }, []);
 
   // Intercept Transaction Shield tab click for non-subscribed users
   const handleTabClick = useCallback(
@@ -250,25 +234,32 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     [snapsMetadata],
   );
 
+  const visibleTabs = useMemo(
+    () =>
+      isShieldFeatureEnabled || hasSubscribedToShield
+        ? SETTINGS_TABS
+        : SETTINGS_TABS.filter(({ path }) => path !== TRANSACTION_SHIELD_ROUTE),
+    [isShieldFeatureEnabled, hasSubscribedToShield],
+  );
   const itemTabs = useMemo(
     () =>
-      SETTINGS_TABS.map((item) => ({
+      visibleTabs.map((item) => ({
         key: item.path,
         content: t(item.labelKey),
         iconName: item.iconName,
       })),
-    [t],
+    [t, visibleTabs],
   );
   const groupedItemTabs = useMemo(() => {
     const sections = SETTINGS_ROOT_SECTIONS.map(({ titleKeys, paths }) => {
-      const items = SETTINGS_TABS.filter((item) =>
-        paths.includes(item.path),
-      ).map((item) => ({
-        key: item.path,
-        content: t(item.labelKey),
-        iconName: item.iconName,
-        dataTestId: `settings-tab-item-${item.id}`,
-      }));
+      const items = visibleTabs
+        .filter((item) => paths.includes(item.path))
+        .map((item) => ({
+          key: item.path,
+          content: t(item.labelKey),
+          iconName: item.iconName,
+          dataTestId: `settings-tab-item-${item.id}`,
+        }));
 
       return {
         key: titleKeys.join('-'),
@@ -291,7 +282,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     }
 
     return sections;
-  }, [t, settingsPageSnapIds, snapNameGetter]);
+  }, [t, settingsPageSnapIds, snapNameGetter, visibleTabs]);
 
   const handleCloseSearch = () => {
     setIsSearchOpen(false);
@@ -320,7 +311,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   } else if (showRootLandingPage) {
     mainContent = (
       <Box className="flex-1 overflow-y-auto">
-        <SettingsRoot onBeforeNavigate={handleTabClick} />
+        <SettingsRoot tabs={visibleTabs} onBeforeNavigate={handleTabClick} />
       </Box>
     );
   } else {
@@ -333,15 +324,10 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
         })}
       >
         <Box
-          className={classnames(
-            'w-full h-full max-w-[262px]',
-            // TODO: @metamask/design-system-engineers remove isPureBlack once pure black is shipped targeted(13.43.0)
-            isPureBlack ? 'bg-background-alternative' : 'bg-background-muted',
-            {
-              flex: isOnSettingsRoot || !usesCompactSettingsLayout,
-              hidden: !isOnSettingsRoot && usesCompactSettingsLayout,
-            },
-          )}
+          className={classnames('w-full h-full max-w-[262px] bg-muted', {
+            flex: isOnSettingsRoot || !usesCompactSettingsLayout,
+            hidden: !isOnSettingsRoot && usesCompactSettingsLayout,
+          })}
         >
           <TabBar
             tabs={usesCompactSettingsLayout ? itemTabs : []}
@@ -443,15 +429,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
               })}
             </Box>
           )}
-          <Suspense fallback={null}>
-            {isOnSettingsRoot &&
-            !usesCompactSettingsLayout &&
-            FirstTabComponent ? (
-              <FirstTabComponent />
-            ) : (
-              children
-            )}
-          </Suspense>
+          <Suspense fallback={null}>{children}</Suspense>
         </Box>
       </Box>
     );
@@ -459,7 +437,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <Box
-      ref={setSettingsRootRef}
+      data-testid="parent-selector-settings-page"
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
       className="h-full w-full shadow-xs"
@@ -495,17 +473,40 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 const Settings = () => {
   return (
     <RouterRoutes>
-      {SETTINGS_RENDERABLE_ROUTES.map(({ path, component: Component }) => (
-        <Route
-          key={path}
-          path={toRelativeRoutePath(path, SETTINGS_ROUTE)}
-          element={
+      {SETTINGS_RENDERABLE_ROUTES.map(
+        ({ path, component: Component, messengerCapabilities, index }) => {
+          const component = <Component />;
+          const element = (
             <SettingsLayout>
-              <Component />
+              {messengerCapabilities ? (
+                <RouteMessengerProvider
+                  // Remount when the settings sub-route changes. Sibling
+                  // routes share this component type, so without a key
+                  // React reuses the instance and keeps the previous
+                  // route's messenger capabilities.
+                  key={path}
+                  path={path}
+                  capabilities={messengerCapabilities}
+                >
+                  {component}
+                </RouteMessengerProvider>
+              ) : (
+                component
+              )}
             </SettingsLayout>
-          }
-        />
-      ))}
+          );
+
+          return (
+            <Fragment key={path}>
+              {index && <Route index element={element} />}
+              <Route
+                path={toRelativeRoutePath(path, SETTINGS_ROUTE)}
+                element={element}
+              />
+            </Fragment>
+          );
+        },
+      )}
       <Route
         path={toRelativeRoutePath(SNAP_SETTINGS_ROUTE, SETTINGS_ROUTE)}
         element={

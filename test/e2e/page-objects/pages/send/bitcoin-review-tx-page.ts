@@ -1,8 +1,26 @@
+import { quoteXPathText } from '../../../../helpers/quoteXPathText';
 import { Driver } from '../../../webdriver/driver';
 
+/**
+ * Bitcoin snap send review: amount, fee, and confirm/cancel footer.
+ *
+ * Screen: snap confirmation dialog with "Transaction request" header after
+ * Bitcoin send Continue (not redesigned MetaMask `#/confirmation`).
+ * Owns: send amount / network fee / total display checks and confirm.
+ * Boundaries: review and footer only. The send form is `SendPage`; other snap
+ * sign/send confirmations use the `confirmations/` snap page objects.
+ * Related: `SendPage`, Bitcoin send specs under `tests/send/bitcoin/`.
+ *
+ * @see ui/components/app/snaps/snap-ui-footer-button/snap-ui-footer-button.tsx
+ * @see ui/components/app/snaps/snap-ui-renderer/components/footer.ts
+ */
 class BitcoinReviewTxPage {
   private readonly cancelButton =
     '[data-testid="confirmation-cancel-snap-footer-button"]';
+
+  private readonly confirmationPage = {
+    testId: 'parent-selector-snap-confirmation-page',
+  };
 
   private readonly confirmButton =
     '[data-testid="confirmation-confirm-snap-footer-button"]';
@@ -28,6 +46,7 @@ class BitcoinReviewTxPage {
       await this.driver.waitForMultipleSelectors([
         this.cancelButton,
         this.confirmButton,
+        this.confirmationPage,
       ]);
       await this.driver.waitForSelector({
         text: 'Transaction request',
@@ -48,8 +67,13 @@ class BitcoinReviewTxPage {
       `Check if send amount ${amount} is displayed on bitcoin review tx page`,
     );
     await this.driver.waitForSelector({
-      text: `-${amount} BTC`,
-      tag: 'p',
+      xpath:
+        '//*[contains(concat(" ", normalize-space(@class), " "), ' +
+        '" snap-ui-renderer__text ") and ' +
+        'contains(concat(" ", normalize-space(@class), " "), ' +
+        `" mm-box--color-error-default ") and normalize-space(.)=${quoteXPathText(
+          `-${amount}`,
+        )}]`,
     });
   }
 

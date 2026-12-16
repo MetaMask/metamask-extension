@@ -8,13 +8,11 @@ import {
   ErrorCode as MwpCoreErrorCode,
   SessionError as MwpCoreSessionError,
 } from '@metamask/mobile-wallet-protocol-core';
-import { KeyringType } from '@metamask/keyring-api/v2';
 import {
   AccountGroupType,
   AccountWalletType,
   toAccountWalletId,
   type AccountGroupId,
-  type AccountWalletId,
 } from '@metamask/account-api';
 import type {
   AccountGroupObject,
@@ -33,7 +31,6 @@ import {
   QR_SYNC_TIMEOUT_MS,
   QrSyncErrorCodes,
 } from '../../../../shared/constants/qr-sync';
-import { MOCK_ACCOUNT_EOA } from '../../../../test/data/mock-accounts';
 import {
   QrSyncActionTypes,
   QrSyncConnectionStatus,
@@ -41,17 +38,13 @@ import {
 } from './constants';
 import { getDefaultQrSyncControllerState } from './metadata';
 import { QrSyncController } from './qr-sync-controller';
-import { QrSyncDataService } from './qr-sync-data-service';
 import type { KeyManager } from './key-manager';
-import type {
-  QrSyncControllerMessenger,
-  QrSyncDataServiceMessenger,
-} from './types';
+import type { QrSyncControllerMessenger } from './types';
 
 type RootMessenger = Messenger<
   MockAnyNamespace,
-  MessengerActions<QrSyncControllerMessenger | QrSyncDataServiceMessenger>,
-  MessengerEvents<QrSyncControllerMessenger | QrSyncDataServiceMessenger>
+  MessengerActions<QrSyncControllerMessenger>,
+  MessengerEvents<QrSyncControllerMessenger>
 >;
 
 const TEST_RELAY_URL = 'wss://test-relay.example/connection/websocket';
@@ -103,6 +96,29 @@ const secondaryEntropyFixture = createEntropyWalletFixture(
   TEST_SECONDARY_ENTROPY_ID,
   'Wallet 2',
 );
+
+const PRIVATE_KEY_GROUP_ID = 'wallet:private-key/0xabc' as AccountGroupId;
+
+const privateKeyOnlyPayload = {
+  version: 1,
+  wallets: [
+    {
+      id: 'wallet:private-key',
+      type: 'private-key',
+      metadata: { name: 'Imported' },
+      groups: [
+        {
+          id: PRIVATE_KEY_GROUP_ID,
+          value: {
+            privateKey: new Uint8Array([1, 2, 3]),
+            encoding: 'hexadecimal',
+          },
+          metadata: { name: 'Imported 1', pinned: false, hidden: false },
+        },
+      ],
+    },
+  ],
+};
 
 const mockMwp = {
   dappClient: null as {
@@ -171,33 +187,10 @@ const mockKeyManager: KeyManager = {
 
 function setupController(
   options: {
-    keyringHandlers?: {
-      entropyIds?: string[];
-      primaryEntropyId?: string;
-      seedPhrase?: number[];
-    };
     entropyFixtures?: ReturnType<typeof createEntropyWalletFixture>[];
   } = {},
 ) {
-  const entropyIds = options.keyringHandlers?.entropyIds ?? [TEST_ENTROPY_ID];
-  const primaryEntropyId =
-    options.keyringHandlers?.primaryEntropyId ?? TEST_ENTROPY_ID;
-  const seedPhrase = options.keyringHandlers?.seedPhrase ?? TEST_SEED_PHRASE;
-  const entropyFixtures =
-    options.entropyFixtures ??
-    entropyIds.map((entropyId) =>
-      entropyId === TEST_SECONDARY_ENTROPY_ID
-        ? secondaryEntropyFixture
-        : primaryEntropyFixture,
-    );
-
-  const exportSeedPhrase = jest.fn().mockResolvedValue(seedPhrase);
-  const groupsById = new Map<AccountGroupId, AccountGroupObject>(
-    entropyFixtures.map((fixture) => [fixture.groupId, fixture.group]),
-  );
-  const walletsById = new Map<AccountWalletId, AccountWalletObject>(
-    entropyFixtures.map((fixture) => [fixture.walletId, fixture.wallet]),
-  );
+  const entropyFixtures = options.entropyFixtures ?? [primaryEntropyFixture];
 
   const rootMessenger: RootMessenger = new Messenger({
     namespace: MOCK_ANY_NAMESPACE,
@@ -208,86 +201,39 @@ function setupController(
     parent: rootMessenger,
   });
 
-  const dataServiceMessenger: QrSyncDataServiceMessenger = new Messenger({
-    namespace: 'QrSyncDataService',
-    parent: rootMessenger,
-  });
-
-  rootMessenger.delegate({
-    messenger: dataServiceMessenger,
-    actions: [
-      'KeyringController:withKeyringV2',
-      'KeyringController:exportSeedPhrase',
-      'KeyringController:exportAccount',
-      'AccountTreeController:getAccountGroupObject',
-      'AccountTreeController:getAccountWalletObject',
-      'AccountsController:getAccount',
-    ],
-    events: [],
-  });
-
   rootMessenger.delegate({
     messenger: qrSyncMessenger,
-    actions: ['QrSyncDataService:buildWalletExportEntries'],
+    actions: ['AccountTreeController:exportState'],
     events: [],
   });
 
-  const qrSyncDataService = new QrSyncDataService({
-    messenger: dataServiceMessenger,
-  });
-
-  rootMessenger.registerActionHandler(
-    'KeyringController:withKeyringV2',
-    jest.fn().mockImplementation((selector, callback) => {
-      if ('id' in selector) {
-        if (!entropyIds.includes(selector.id)) {
-          throw new Error('Keyring not found');
-        }
-
-        return callback({
-          keyring: { type: KeyringType.Hd },
-          metadata: { id: selector.id },
-        });
-      }
-
-      if ('type' in selector && selector.type === KeyringType.Hd) {
-        return callback({
-          keyring: { type: KeyringType.Hd },
-          metadata: { id: primaryEntropyId },
-        });
-      }
-
-      throw new Error('Unexpected keyring selector');
+  const mockSnapshot = {
+    toPayloadId: jest.fn((groupId: AccountGroupId) => groupId),
+    filterAllGroups: jest.fn().mockReturnThis(),
+    serialize: jest.fn().mockReturnValue({
+      version: 1,
+      wallets: [
+        {
+          id: 'wallet:primary-entropy-id',
+          type: 'mnemonic',
+          value: new Uint8Array([1, 2, 3]),
+          metadata: { name: 'Wallet 1' },
+          groups: [
+            {
+              id: 'wallet:primary-entropy-id/0',
+              groupIndex: 0,
+              metadata: { name: 'Account 1', pinned: false, hidden: false },
+            },
+          ],
+        },
+      ],
     }),
-  );
+  };
 
+  const mockExportState = jest.fn().mockResolvedValue(mockSnapshot);
   rootMessenger.registerActionHandler(
-    'KeyringController:exportSeedPhrase',
-    exportSeedPhrase,
-  );
-
-  rootMessenger.registerActionHandler(
-    'KeyringController:exportAccount',
-    jest.fn().mockResolvedValue('0xprivate'),
-  );
-
-  rootMessenger.registerActionHandler(
-    'AccountTreeController:getAccountGroupObject',
-    jest.fn((groupId: AccountGroupId) => groupsById.get(groupId)),
-  );
-
-  rootMessenger.registerActionHandler(
-    'AccountTreeController:getAccountWalletObject',
-    jest.fn((walletId: AccountWalletId) => walletsById.get(walletId)),
-  );
-
-  rootMessenger.registerActionHandler(
-    'AccountsController:getAccount',
-    jest.fn(() => ({
-      ...MOCK_ACCOUNT_EOA,
-      id: TEST_ACCOUNT_ID,
-      address: '0x123',
-    })),
+    'AccountTreeController:exportState',
+    mockExportState,
   );
 
   const controller = new QrSyncController({
@@ -300,8 +246,8 @@ function setupController(
     controller,
     rootMessenger,
     qrSyncMessenger,
-    qrSyncDataService,
-    exportSeedPhrase,
+    mockExportState,
+    mockSnapshot,
     primaryGroupId:
       entropyFixtures[0]?.groupId ?? primaryEntropyFixture.groupId,
     entropyFixtures,
@@ -458,6 +404,55 @@ describe('QrSyncController', () => {
       );
       expect(decodedSessionRequest.id).toBe(TEST_SESSION_ID);
       expect(controller.state.qrSyncConnectionStatus).toBe('connecting');
+      expect(controller.state.qrSyncExpiresAt).toEqual(expect.any(Number));
+    });
+
+    it('records the session expiry so every surface shares one countdown', async () => {
+      const { controller } = setupController();
+      const expiresAt = 1_700_000_000_000;
+      const createSessionPromise = controller.createSession();
+      await new Promise((resolve) => {
+        setImmediate(resolve);
+      });
+      mockEmitSessionRequest({ expiresAt });
+      await createSessionPromise;
+
+      expect(controller.state.qrSyncExpiresAt).toBe(expiresAt);
+    });
+
+    it('returns after exposing the QR without waiting for the mobile handshake', async () => {
+      const { controller } = setupController();
+      let resolveConnection!: () => void;
+      const connectionPromise = new Promise<void>((resolve) => {
+        resolveConnection = resolve;
+      });
+      mockMwp.connect.mockImplementationOnce(() => {
+        mockEmitSessionRequest();
+        return connectionPromise;
+      });
+
+      await controller.createSession();
+
+      expect(controller.state.qrSyncPhase).toBe(QR_SYNC_PHASES.DISPLAYING_QR);
+      expect(controller.state.qrSyncQrPayload).not.toBeNull();
+
+      resolveConnection();
+      await flushAsyncWork();
+    });
+
+    it('reuses an active session when another extension surface mounts', async () => {
+      const { controller } = setupController();
+
+      await mockStartSession(controller);
+      const qrPayload = controller.state.qrSyncQrPayload;
+      const expiresAt = controller.state.qrSyncExpiresAt;
+
+      await controller.createSession();
+
+      expect(mockMwp.connect).toHaveBeenCalledTimes(1);
+      expect(controller.state.qrSyncQrPayload).toBe(qrPayload);
+      expect(controller.state.qrSyncExpiresAt).toBe(expiresAt);
+      expect(controller.state.qrSyncSessionId).toBe(TEST_SESSION_ID);
     });
 
     it('marks the session as failed when the relay connection fails', async () => {
@@ -465,7 +460,35 @@ describe('QrSyncController', () => {
       mockMwp.connect.mockRejectedValueOnce(new Error('Relay unavailable'));
 
       await controller.createSession();
+      await flushAsyncWork();
 
+      expect(controller.state.qrSyncPhase).toBe(QR_SYNC_PHASES.FAILED);
+      expect(controller.state.qrSyncConnectionStatus).toBe('errored');
+      expect(controller.state.qrSyncQrPayload).toBeNull();
+      expect(controller.state.qrSyncError).toStrictEqual({
+        code: QrSyncErrorCodes.UNKNOWN,
+        message: QrSyncErrorMessages.UNKNOWN,
+      });
+    });
+
+    it('marks the session as failed when the sync channel cannot be initialized', async () => {
+      const { controller } = setupController();
+      const { WebSocketTransport } = jest.requireMock(
+        '@metamask/mobile-wallet-protocol-core',
+      ) as {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        WebSocketTransport: {
+          create: jest.Mock;
+        };
+      };
+      WebSocketTransport.create.mockRejectedValueOnce(
+        new Error('Transport unavailable'),
+      );
+
+      await controller.createSession();
+      await flushAsyncWork();
+
+      expect(mockMwp.connect).not.toHaveBeenCalled();
       expect(controller.state.qrSyncPhase).toBe(QR_SYNC_PHASES.FAILED);
       expect(controller.state.qrSyncConnectionStatus).toBe('errored');
       expect(controller.state.qrSyncQrPayload).toBeNull();
@@ -486,6 +509,7 @@ describe('QrSyncController', () => {
       });
 
       await controller.createSession();
+      await flushAsyncWork();
 
       expect(cancelOtp).toHaveBeenCalledTimes(1);
       expect(controller.state.qrSyncPhase).toBe(QR_SYNC_PHASES.FAILED);
@@ -502,6 +526,7 @@ describe('QrSyncController', () => {
       mockMwp.connect.mockRejectedValueOnce(expiredError);
 
       await controller.createSession();
+      await flushAsyncWork();
 
       expect(controller.state.qrSyncPhase).toBe(QR_SYNC_PHASES.FAILED);
       expect(controller.state.qrSyncConnectionStatus).toBe('errored');
@@ -568,8 +593,13 @@ describe('QrSyncController', () => {
       await mockStartSession(controller);
 
       jest.useFakeTimers();
+      jest.setSystemTime(5_000_000);
       try {
         mockEmitOtpRequired(jest.fn(), cancelOtp);
+
+        expect(controller.state.qrSyncExpiresAt).toBe(
+          5_000_000 + QR_SYNC_TIMEOUT_MS.MWP_SESSION_TIMEOUT,
+        );
 
         await jest.advanceTimersByTimeAsync(
           QR_SYNC_TIMEOUT_MS.MWP_SESSION_TIMEOUT,
@@ -871,36 +901,37 @@ describe('QrSyncController', () => {
 
   describe('syncAccounts', () => {
     it('exports selected mnemonics and sends sync-ready to mobile', async () => {
-      const { controller, exportSeedPhrase, primaryGroupId } =
-        setupController();
+      const { controller, mockExportState, primaryGroupId } = setupController();
 
       await mockStartSession(controller);
       await mockSetReviewingSyncOffer(controller);
 
       await controller.syncAccounts(TEST_PASSWORD, [primaryGroupId]);
 
-      expect(exportSeedPhrase).toHaveBeenCalledWith(
-        { password: TEST_PASSWORD },
-        TEST_ENTROPY_ID,
-      );
+      expect(mockExportState).toHaveBeenCalledWith({
+        includeSecrets: true,
+        password: TEST_PASSWORD,
+      });
       expect(mockMwp.dappClient?.sendRequest).toHaveBeenCalledWith(
         expect.objectContaining({
           type: QrSyncActionTypes.SYNC_READY,
           version: '1.0.0',
           deadline: expect.any(Number),
-          data: [
-            expect.objectContaining({
-              type: 'Mnemonic',
-              name: 'Wallet 1',
-              groups: [
-                expect.objectContaining({
-                  groupIndex: 0,
-                  name: 'Account 1',
-                }),
-              ],
-              isPrimary: true,
-            }),
-          ],
+          data: expect.objectContaining({
+            version: 1,
+            wallets: [
+              expect.objectContaining({
+                type: 'mnemonic',
+                metadata: expect.objectContaining({ name: 'Wallet 1' }),
+                groups: [
+                  expect.objectContaining({
+                    groupIndex: 0,
+                    metadata: expect.objectContaining({ name: 'Account 1' }),
+                  }),
+                ],
+              }),
+            ],
+          }),
         }),
       );
       expect(controller.state.qrSyncPhase).toBe(
@@ -913,12 +944,41 @@ describe('QrSyncController', () => {
       mockEmitSyncCompleted();
     });
 
-    it('marks non-primary wallets when exporting multiple entropy sources', async () => {
-      const { controller } = setupController({
-        keyringHandlers: {
-          entropyIds: [TEST_ENTROPY_ID, TEST_SECONDARY_ENTROPY_ID],
-          primaryEntropyId: TEST_ENTROPY_ID,
-        },
+    it('sends multiple mnemonic wallets with primary first when exporting multiple entropy sources', async () => {
+      const { controller, mockSnapshot } = setupController({
+        entropyFixtures: [primaryEntropyFixture, secondaryEntropyFixture],
+      });
+
+      mockSnapshot.serialize.mockReturnValue({
+        version: 1,
+        wallets: [
+          {
+            id: 'wallet:primary-entropy-id',
+            type: 'mnemonic',
+            value: new Uint8Array([1, 2, 3]),
+            metadata: { name: 'Wallet 1' },
+            groups: [
+              {
+                id: 'wallet:primary-entropy-id/0',
+                groupIndex: 0,
+                metadata: { name: 'Account 1', pinned: false, hidden: false },
+              },
+            ],
+          },
+          {
+            id: 'wallet:secondary-entropy-id',
+            type: 'mnemonic',
+            value: new Uint8Array([4, 5, 6]),
+            metadata: { name: 'Wallet 2' },
+            groups: [
+              {
+                id: 'wallet:secondary-entropy-id/0',
+                groupIndex: 0,
+                metadata: { name: 'Account 1', pinned: false, hidden: false },
+              },
+            ],
+          },
+        ],
       });
 
       await mockStartSession(controller);
@@ -933,29 +993,122 @@ describe('QrSyncController', () => {
         ([message]) => message.type === QrSyncActionTypes.SYNC_READY,
       )?.[0];
 
-      expect(syncReadyPayload?.data).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            type: 'Mnemonic',
-            isPrimary: true,
-          }),
-          expect.objectContaining({
-            type: 'Mnemonic',
-          }),
-        ]),
+      // Both mnemonic wallets are present
+      expect(syncReadyPayload?.data?.wallets).toHaveLength(2);
+      expect(syncReadyPayload?.data?.wallets[0]).toEqual(
+        expect.objectContaining({
+          type: 'mnemonic',
+          id: 'wallet:primary-entropy-id',
+        }),
       );
-      expect(
-        syncReadyPayload?.data?.find(
-          (entry: { isPrimary?: boolean }) => entry.isPrimary === true,
-        ),
-      ).toBeDefined();
-      expect(
-        syncReadyPayload?.data?.filter(
-          (entry: { isPrimary?: boolean }) => entry.isPrimary === true,
-        ),
-      ).toHaveLength(1);
+      expect(syncReadyPayload?.data?.wallets[1]).toEqual(
+        expect.objectContaining({
+          type: 'mnemonic',
+          id: 'wallet:secondary-entropy-id',
+        }),
+      );
+      // Primary wallet is first -- mobile uses position, not a flag
+      expect(syncReadyPayload?.data?.wallets[0].metadata.name).toBe('Wallet 1');
 
       mockEmitSyncCompleted();
+    });
+
+    it('rejects when syncOffer is missing before exporting secrets', async () => {
+      const { controller, mockExportState, primaryGroupId } = setupController();
+      // Force phase without a syncOffer to guard against missing offer state.
+      (
+        controller as unknown as { update: (cb: (s: unknown) => void) => void }
+      ).update((state) => {
+        (state as { qrSyncPhase: string; syncOffer: null }).qrSyncPhase =
+          QR_SYNC_PHASES.REVIEWING_SYNC_OFFER;
+        (state as { qrSyncPhase: string; syncOffer: null }).syncOffer = null;
+      });
+
+      await expect(
+        controller.syncAccounts(TEST_PASSWORD, [primaryGroupId]),
+      ).rejects.toThrow(QrSyncErrorMessages.MISSING_SYNC_OFFER);
+
+      expect(mockExportState).not.toHaveBeenCalled();
+    });
+
+    it('rejects a private-key-only selection for a new user without sending sync-ready', async () => {
+      const { controller, mockSnapshot } = setupController();
+      const privateKeyGroupId = PRIVATE_KEY_GROUP_ID;
+
+      mockSnapshot.serialize.mockReturnValue(privateKeyOnlyPayload);
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller, false);
+
+      await expect(
+        controller.syncAccounts(TEST_PASSWORD, [privateKeyGroupId]),
+      ).rejects.toThrow(QrSyncErrorMessages.NEW_USER_REQUIRES_HD_WALLET);
+
+      expect(mockMwp.dappClient?.sendRequest).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
+      expect(controller.state.qrSyncPhase).toBe(
+        QR_SYNC_PHASES.REVIEWING_SYNC_OFFER,
+      );
+    });
+
+    it('allows a private-key-only selection when onboarding is completed', async () => {
+      const { controller, mockSnapshot } = setupController();
+
+      mockSnapshot.serialize.mockReturnValue(privateKeyOnlyPayload);
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller, true);
+
+      await controller.syncAccounts(TEST_PASSWORD, [PRIVATE_KEY_GROUP_ID]);
+
+      expect(mockMwp.dappClient?.sendRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
+
+      mockEmitSyncCompleted();
+    });
+
+    it('allows an HD wallet selection for a new user', async () => {
+      const { controller, primaryGroupId } = setupController();
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller, false);
+
+      await controller.syncAccounts(TEST_PASSWORD, [primaryGroupId]);
+
+      expect(mockMwp.dappClient?.sendRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
+
+      mockEmitSyncCompleted();
+    });
+
+    it('rejects an empty account group selection before exporting secrets', async () => {
+      const { controller, mockExportState } = setupController();
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller);
+
+      await expect(controller.syncAccounts(TEST_PASSWORD, [])).rejects.toThrow(
+        QrSyncErrorMessages.NO_ACCOUNT_GROUPS_SELECTED,
+      );
+
+      expect(mockExportState).not.toHaveBeenCalled();
+      expect(mockMwp.dappClient?.sendRequest).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: QrSyncActionTypes.SYNC_READY,
+        }),
+      );
+      expect(controller.state.qrSyncPhase).toBe(
+        QR_SYNC_PHASES.REVIEWING_SYNC_OFFER,
+      );
     });
 
     it('fails the session when sync completion times out', async () => {
@@ -1169,6 +1322,32 @@ describe('QrSyncController', () => {
   });
 
   describe('Sentry reporting', () => {
+    it('reports account tree export failures to Sentry', async () => {
+      const captureException = jest.fn();
+      const exportError = new Error('Invalid password');
+      const { controller, qrSyncMessenger, mockExportState, primaryGroupId } =
+        setupController();
+      // @ts-expect-error - captureException mock
+      qrSyncMessenger.captureException = captureException;
+      mockExportState.mockRejectedValueOnce(exportError);
+
+      await mockStartSession(controller);
+      await mockSetReviewingSyncOffer(controller);
+
+      await expect(
+        controller.syncAccounts(TEST_PASSWORD, [primaryGroupId]),
+      ).rejects.toThrow(exportError);
+
+      expect(captureException).toHaveBeenCalledTimes(1);
+      const sentryError = captureException.mock.calls[0][0] as Error & {
+        cause: unknown;
+      };
+      expect(sentryError.message).toBe(
+        'Failed to export account tree for QR sync',
+      );
+      expect(sentryError.cause).toBe(exportError);
+    });
+
     it('reports unexpected session failures to Sentry', async () => {
       const captureException = jest.fn();
       const connectError = new Error('Relay unavailable');
@@ -1178,6 +1357,7 @@ describe('QrSyncController', () => {
       mockMwp.connect.mockRejectedValueOnce(connectError);
 
       await controller.createSession();
+      await flushAsyncWork();
 
       expect(captureException).toHaveBeenCalledTimes(1);
       const sentryError = captureException.mock.calls[0][0] as Error & {
@@ -1201,6 +1381,7 @@ describe('QrSyncController', () => {
       mockMwp.connect.mockRejectedValueOnce(expiredError);
 
       await controller.createSession();
+      await flushAsyncWork();
 
       expect(captureException).not.toHaveBeenCalled();
     });

@@ -8,7 +8,7 @@ import { Box, BoxFlexDirection } from '@metamask/design-system-react';
 import { endTrace, TraceName } from '../../../../../../shared/lib/trace';
 import { ConfirmInfoRowSize } from '../../../../../components/app/confirm/info/row/row';
 import {
-  selectTransactionPaymentTokenByTransactionId,
+  selectPaymentTokenEvmAssetByTransactionId,
   type TransactionPayState,
 } from '../../../../../selectors/transactionPayController';
 import { selectIsPayAmountPrefillEnabled } from '../../../selectors/feature-flags';
@@ -23,20 +23,25 @@ import { useIsPaidByMetaMask } from '../../../hooks/pay/useIsPaidByMetaMask';
 import { useMusdConversionTokens } from '../../../../../hooks/musd';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { BridgeFeeRow } from '../../rows/bridge-fee-row/bridge-fee-row';
-import { ClaimableBonusRow } from '../../rows/claimable-bonus-row/claimable-bonus-row';
 import { TotalRow } from '../../rows/total-row/total-row';
 import { PayWithRow } from '../../rows/pay-with-row/pay-with-row';
 import { useMusdConversionQuoteTrace } from '../../../hooks/musd/useMusdConversionQuoteTrace';
 import { MusdOverrideContent } from './musd-override-content';
 
-const MusdBottomContent = () => {
+const MusdBottomContent = ({ hasAmount }: { hasAmount: boolean }) => {
   const t = useI18nContext();
   const quotes = useTransactionPayQuotes();
   const isQuotesLoading = useIsTransactionPayLoading();
   const { hideResults } = useTransactionCustomAmountAlerts();
   const isPaidByMetaMask = useIsPaidByMetaMask();
 
-  const isResultReady = isQuotesLoading || Boolean(quotes?.length);
+  // The fee, bonus and total rows describe a conversion that has not been
+  // specified yet while the amount is empty or zero, so they stay hidden until
+  // the user enters an amount. Gating on `hasAmount` also clears them
+  // immediately when the amount is reset, rather than leaving the previous
+  // quote's numbers on screen.
+  const isResultReady =
+    hasAmount && (isQuotesLoading || Boolean(quotes?.length));
   const showResults = isResultReady && !hideResults;
 
   return (
@@ -48,7 +53,6 @@ const MusdBottomContent = () => {
             variant={ConfirmInfoRowSize.Small}
             tooltipDescription={t('musdConversionFeeTooltipDescription')}
           />
-          <ClaimableBonusRow rowVariant={ConfirmInfoRowSize.Small} />
           {!isPaidByMetaMask && <TotalRow variant={ConfirmInfoRowSize.Small} />}
         </>
       )}
@@ -78,7 +82,7 @@ export const MusdConversionInfo = () => {
   const hasEndedNavigationTraceRef = useRef(false);
 
   const existingPayToken = useSelector((state: TransactionPayState) =>
-    selectTransactionPaymentTokenByTransactionId(state, transactionId),
+    selectPaymentTokenEvmAssetByTransactionId(state, transactionId),
   );
 
   // Treatment (max pre-filled) vs control (empty field) is configured under
@@ -134,7 +138,10 @@ export const MusdConversionInfo = () => {
     [],
   );
 
-  const renderBottomContent = useCallback(() => <MusdBottomContent />, []);
+  const renderBottomContent = useCallback(
+    (hasAmount: boolean) => <MusdBottomContent hasAmount={hasAmount} />,
+    [],
+  );
 
   return (
     <CustomAmountInfo

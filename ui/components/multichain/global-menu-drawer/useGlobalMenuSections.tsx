@@ -34,6 +34,7 @@ import {
   setShowSupportDataConsentModal,
   toggleDefaultView,
 } from '../../../store/actions';
+import { useOpenSupport } from '../../app/modals/visit-support-data-consent-modal';
 import { isGatorPermissionsRevocationFeatureEnabled } from '../../../../shared/lib/environment';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { useSidePanelEnabled } from '../../../hooks/useSidePanelEnabled';
@@ -56,7 +57,7 @@ import {
   getAnySnapUpdateAvailable,
   getUseExternalServices,
   getAnalyticsId,
-  getCompletedMetaMetricsOnboarding,
+  getConsentDecisionMade,
   getOptedIn,
   getDataCollectionForMarketing,
 } from '../../../selectors';
@@ -128,11 +129,9 @@ export function useGlobalMenuSections(
   );
 
   const analyticsId = useSelector(getAnalyticsId);
-  const completedMetaMetricsOnboarding = useSelector(
-    getCompletedMetaMetricsOnboarding,
-  );
+  const consentDecisionMade = useSelector(getConsentDecisionMade);
   const isOptedIn = useSelector(getOptedIn);
-  const isMetaMetricsEnabled = completedMetaMetricsOnboarding && isOptedIn;
+  const isMetaMetricsEnabled = consentDecisionMade && isOptedIn;
   const isMarketingEnabled = useSelector(getDataCollectionForMarketing);
 
   const supportText =
@@ -167,17 +166,17 @@ export function useGlobalMenuSections(
     location.pathname,
   ]);
 
-  const handleSupportMenuClick = useCallback(() => {
+  const showSupportDataConsentModal = useCallback(() => {
     dispatch(setShowSupportDataConsentModal(true));
-    trackEvent(
-      createEventBuilder(MetaMetricsEventName.SupportLinkClicked)
-        .addCategory(MetaMetricsEventCategory.Home)
-        .addProperties({
-          url: supportLink,
-          location: segmentContext.page?.title,
-        })
-        .build(),
-    );
+  }, [dispatch]);
+  // Non-priority clicks are tracked by handleSupportMenuClick, so the hook must not track them again.
+  const openSupport = useOpenSupport(showSupportDataConsentModal, {
+    trackLinkClick: showPriorityTag,
+  });
+
+  const handleSupportMenuClick = useCallback(() => {
+    openSupport();
+
     if (showPriorityTag) {
       const shieldSubscription = getShieldSubscription(subscriptions);
       const { cryptoPaymentChain, cryptoPaymentCurrency } =
@@ -194,10 +193,21 @@ export function useGlobalMenuSections(
           MetaMetricsEventName.ShieldPrioritySupportClicked,
         );
       }
+    } else {
+      // if shield subscription is not active, track the support link clicked event for non-priority support
+      trackEvent(
+        createEventBuilder(MetaMetricsEventName.SupportLinkClicked)
+          .addCategory(MetaMetricsEventCategory.Home)
+          .addProperties({
+            url: supportLink,
+            location: segmentContext.page?.title,
+          })
+          .build(),
+      );
     }
     onClose();
   }, [
-    dispatch,
+    openSupport,
     trackEvent,
     createEventBuilder,
     segmentContext.page?.title,
@@ -335,7 +345,7 @@ export function useGlobalMenuSections(
         {
           id: 'global-menu-connected-sites',
           iconName: IconName.SecurityTick,
-          label: t('allPermissions'),
+          label: t('permissions'),
           to: isGatorPermissionsRevocationFeatureEnabled()
             ? `${GATOR_PERMISSIONS}?from=${encodeURIComponent(location.pathname)}`
             : `${PERMISSIONS}?from=${encodeURIComponent(location.pathname)}`,

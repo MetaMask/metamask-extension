@@ -1,25 +1,26 @@
-import { Env as SubscriptionEnv } from '@metamask/subscription-controller';
-import { Env as ClaimsEnv } from '@metamask/claims-controller';
 import { ENVIRONMENT } from '../../constants/build';
 import { ShieldEnvConfig } from './type';
 
-const ENV = {
-  dev: 'dev',
-  uat: 'uat',
-  prd: 'prod',
-} as const;
-
-const SHIELD_GATEWAY_URL = {
-  [ENV.dev]: 'https://shield-gateway.dev-api.cx.metamask.io',
-  [ENV.uat]: 'https://shield-gateway.uat-api.cx.metamask.io',
-  [ENV.prd]: 'https://shield-gateway.api.cx.metamask.io',
-} as const;
-
-const SHIELD_RULE_ENGINE_URL = {
-  [ENV.dev]: 'https://ruleset-engine.dev-api.cx.metamask.io',
-  [ENV.uat]: 'https://ruleset-engine.uat-api.cx.metamask.io',
-  [ENV.prd]: 'https://ruleset-engine.api.cx.metamask.io',
-} as const;
+const SHIELD_API_CONFIG = {
+  dev: {
+    subscriptionApiUrl: 'https://subscription.dev-api.cx.metamask.io',
+    claimsApiUrl: 'https://claims.dev-api.cx.metamask.io',
+    shieldApiUrl: 'https://ruleset-engine.dev-api.cx.metamask.io',
+    gatewayUrl: 'https://shield-gateway.dev-api.cx.metamask.io',
+  },
+  uat: {
+    subscriptionApiUrl: 'https://subscription.uat-api.cx.metamask.io',
+    claimsApiUrl: 'https://claims.uat-api.cx.metamask.io',
+    shieldApiUrl: 'https://ruleset-engine.uat-api.cx.metamask.io',
+    gatewayUrl: 'https://shield-gateway.uat-api.cx.metamask.io',
+  },
+  prd: {
+    subscriptionApiUrl: 'https://subscription.api.cx.metamask.io',
+    claimsApiUrl: 'https://claims.api.cx.metamask.io',
+    shieldApiUrl: 'https://ruleset-engine.api.cx.metamask.io',
+    gatewayUrl: 'https://shield-gateway.api.cx.metamask.io',
+  },
+} as const satisfies Record<string, ShieldEnvConfig>;
 
 const BUILD_TYPE = {
   experimental: 'experimental',
@@ -33,42 +34,12 @@ const BUILD_TYPE = {
 export type BuildType = (typeof BUILD_TYPE)[keyof typeof BUILD_TYPE];
 
 export const ShieldConfigMap: Record<BuildType, ShieldEnvConfig> = {
-  [BUILD_TYPE.main]: {
-    subscriptionEnv: SubscriptionEnv.PRD,
-    claimsEnv: ClaimsEnv.PRD,
-    gatewayUrl: SHIELD_GATEWAY_URL[ENV.prd],
-    ruleEngineUrl: SHIELD_RULE_ENGINE_URL[ENV.prd],
-  },
-  [BUILD_TYPE.flask]: {
-    subscriptionEnv: SubscriptionEnv.PRD,
-    claimsEnv: ClaimsEnv.PRD,
-    gatewayUrl: SHIELD_GATEWAY_URL[ENV.prd],
-    ruleEngineUrl: SHIELD_RULE_ENGINE_URL[ENV.prd],
-  },
-  [BUILD_TYPE.beta]: {
-    subscriptionEnv: SubscriptionEnv.UAT,
-    claimsEnv: ClaimsEnv.UAT,
-    gatewayUrl: SHIELD_GATEWAY_URL[ENV.uat],
-    ruleEngineUrl: SHIELD_RULE_ENGINE_URL[ENV.uat],
-  },
-  [BUILD_TYPE.experimental]: {
-    subscriptionEnv: SubscriptionEnv.PRD,
-    claimsEnv: ClaimsEnv.PRD,
-    gatewayUrl: SHIELD_GATEWAY_URL[ENV.prd],
-    ruleEngineUrl: SHIELD_RULE_ENGINE_URL[ENV.prd],
-  },
-  [BUILD_TYPE.dev]: {
-    subscriptionEnv: SubscriptionEnv.DEV,
-    claimsEnv: ClaimsEnv.DEV,
-    gatewayUrl: SHIELD_GATEWAY_URL[ENV.dev],
-    ruleEngineUrl: SHIELD_RULE_ENGINE_URL[ENV.dev],
-  },
-  [BUILD_TYPE.uat]: {
-    subscriptionEnv: SubscriptionEnv.UAT,
-    claimsEnv: ClaimsEnv.UAT,
-    gatewayUrl: SHIELD_GATEWAY_URL[ENV.uat],
-    ruleEngineUrl: SHIELD_RULE_ENGINE_URL[ENV.uat],
-  },
+  [BUILD_TYPE.main]: SHIELD_API_CONFIG.prd,
+  [BUILD_TYPE.flask]: SHIELD_API_CONFIG.prd,
+  [BUILD_TYPE.beta]: SHIELD_API_CONFIG.uat,
+  [BUILD_TYPE.experimental]: SHIELD_API_CONFIG.prd,
+  [BUILD_TYPE.dev]: SHIELD_API_CONFIG.dev,
+  [BUILD_TYPE.uat]: SHIELD_API_CONFIG.uat,
 };
 
 /**

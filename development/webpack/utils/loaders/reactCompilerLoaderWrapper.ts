@@ -1,8 +1,8 @@
 /**
  * Wrapper loader for react-compiler-webpack that stores compilation status
- * in module.buildMeta for collection by ReactCompilerPlugin.
+ * in module.buildInfo for collection by ReactCompilerPlugin.
  *
- * LIMITATION: Stats collection via buildMeta does NOT work with thread-loader
+ * LIMITATION: Stats collection via buildInfo does NOT work with thread-loader
  * because `this._module` is null in worker contexts. The webpack config
  * automatically disables thread-loader when --reactCompilerVerbose is used.
  *
@@ -10,19 +10,19 @@
  * uses this.async() for its async operations. Making this wrapper async would
  * cause "callback already called" errors due to double completion signaling.
  *
- * NOTE: REACT_COMPILER_STATUS_KEY is duplicated here (also in reactCompilerLoader.ts)
- * because cross-file imports fail in thread-loader worker context due to ESM
- * resolution issues. Both values MUST stay in sync.
+ * NOTE: The REACT_COMPILER_STATUS_KEY string below must stay identical to the
+ * one exported from reactCompilerLoader.ts. This loader writes stats onto
+ * `module.buildInfo` under that name, and ReactCompilerPlugin reads them back
+ * with the export from reactCompilerLoader.ts. Rename both if you change it.
  */
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import type { Schema } from 'schema-utils';
 import type { LoaderDefinitionFunction } from 'webpack';
+import { toWebpackSourceName } from '../helpers.ts';
 
-// Resolve from the repo root so this works when tsx loads the source as ESM
-// in thread-loader workers and when tsc emits the same file as CJS for
-// LavaMoat policy generation.
-// TODO: Remove once `@lavamoat/node` supports ESM.
+// Resolve the CommonJS loader from the project root in both native TypeScript
+// workers and compiled LavaMoat builds.
 const requireFromRepoRoot = createRequire(join(process.cwd(), 'package.json'));
 const reactCompilerModule = requireFromRepoRoot(
   'react-compiler-webpack/dist/react-compiler-loader.js',
@@ -68,9 +68,15 @@ const loader: LoaderDefinitionFunction<LoaderOptions> = function loader(
 ) {
   const options = this.getOptions();
   const verbose = options.__verbose ?? false;
-  const buildMeta = this._module?.buildMeta as
+  // Stats go on `buildInfo`, never `buildMeta`: webpack hashes
+  // `JSON.stringify(buildMeta)` into every module's `buildInfo.hash`, so the
+  // compiler events (which name the file) would make module hashes depend on
+  // the absolute build path and on whether this loader happened to run
+  // in-process or in a thread-loader worker. `buildInfo` is not hashed.
+  const buildInfo = this._module?.buildInfo as
     | Record<string, unknown>
     | undefined;
+  const { rootContext } = this;
 
   function extractMessage(detail: CompilerEvent['detail']): string | undefined {
     if (!detail) {
@@ -90,7 +96,7 @@ const loader: LoaderDefinitionFunction<LoaderOptions> = function loader(
     }
   }
 
-  const logger = buildMeta && {
+  const logger = buildInfo && {
     logEvent: (filename: string | null, event: CompilerEvent) => {
       if (!filename) return;
 
@@ -129,14 +135,15 @@ const loader: LoaderDefinitionFunction<LoaderOptions> = function loader(
       }
 
       if (status) {
-        const stored = buildMeta[REACT_COMPILER_STATUS_KEY] as
+        const stored = buildInfo[REACT_COMPILER_STATUS_KEY] as
           | { events: Record<string, unknown>[] }
           | undefined;
         const events = stored?.events ?? [];
         const loc = event.fnLoc?.start;
         const message = extractMessage(event.detail);
         const entry: Record<string, unknown> = {
-          filename,
+          // relative so the recorded stats are the same from any checkout
+          filename: rootContext ? relative(rootContext, filename) : filename,
           status,
           kind: event.kind,
           ...(message && { message }),
@@ -147,7 +154,7 @@ const loader: LoaderDefinitionFunction<LoaderOptions> = function loader(
             }),
         };
         events.push(entry);
-        buildMeta[REACT_COMPILER_STATUS_KEY] = { events };
+        buildInfo[REACT_COMPILER_STATUS_KEY] = { events };
       }
     },
   };
@@ -158,7 +165,20 @@ const loader: LoaderDefinitionFunction<LoaderOptions> = function loader(
       schema === undefined ? originalGetOptions() : originalGetOptions(schema)
     ) as LoaderOptions;
     const { __verbose: _verbose, ...rest } = opts;
-    return (logger ? { ...rest, logger } : rest) as LoaderOptions;
+    rest.babelTransFormOpt = {
+      ...(rest.babelTransFormOpt as Record<string, unknown> | undefined),
+      // Babel names the input file by its absolute path inside the source map
+      // it generates, and SWC (the next loader) keeps that name when it merges
+      // the map. webpack hashes the map into the module hash, so the absolute
+      // path would make every module hash depend on where the project lives
+      // on disk. Name the file relative to the build context instead, the same
+      // way webpack itself does. See `toWebpackSourceName`.
+      sourceFileName: toWebpackSourceName(this.rootContext, this.resourcePath),
+    };
+    if (logger) {
+      rest.logger = logger;
+    }
+    return rest as LoaderOptions;
   };
 
   try {

@@ -1,13 +1,186 @@
 import type { CaipAssetType, Hex } from '@metamask/utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
+import { NETWORK_TO_SHORT_NETWORK_NAME_MAP } from '../../../../shared/constants/bridge';
 import { toAssetId } from '../../../../shared/lib/asset-utils';
 import { buildAssetRoutePath } from '../../../../shared/lib/asset-route';
 import { Driver } from '../../webdriver/driver';
-import AccountListPage from '../pages/account-list-page';
+import AccountListPage from '../pages/accounts/list-page';
 import ActivityTab from '../pages/home/activity-tab';
-import BridgeQuotePage, { type BridgeQuote } from '../pages/bridge/quote-page';
+import SwapAssetPickerPage from '../pages/swap/swap-asset-picker-page';
+import SwapPage, { type AssetPickerSide } from '../pages/swap/swap-page';
 import HomePage from '../pages/home/homepage';
-import TokenOverviewPage from '../pages/token-overview-page';
+import TokenOverviewPage from '../pages/asset/token-overview-page';
+
+export type BridgeQuote = {
+  amount: string;
+  tokenFrom?: string;
+  tokenTo?: string;
+  fromChain?: string;
+  toChain?: string;
+  unapproved?: boolean;
+};
+
+export type SwapOptions = {
+  amount: number;
+  swapFrom: string;
+  swapTo: string;
+  network: string;
+  swapToContractAddress?: string;
+};
+
+/**
+ * Opens an asset picker from the Swap screen, searches for a token and
+ * selects it.
+ *
+ * @param driver - The driver instance.
+ * @param token - Token symbol to search for and select.
+ * @param assetPicker - Which asset picker to open. Defaults to the source.
+ */
+export const searchAndSelectToken = async (
+  driver: Driver,
+  token: string,
+  assetPicker: AssetPickerSide = 'source',
+): Promise<void> => {
+  console.log(`Selecting ${assetPicker} token ${token}`);
+  await new SwapPage(driver).openAssetPicker(assetPicker);
+  await new SwapAssetPickerPage(driver).searchAndSelectToken(token);
+};
+
+/**
+ * Selects the source token when it is not already selected.
+ * Re-selecting the current token clears the balance and hides Max.
+ *
+ * @param driver - The driver instance.
+ * @param token - Token symbol, such as ETH or MON.
+ */
+export const selectSourceTokenIfNeeded = async (
+  driver: Driver,
+  token: string,
+): Promise<void> => {
+  if (await new SwapPage(driver).isSourceTokenSelected(token)) {
+    return;
+  }
+  await searchAndSelectToken(driver, token);
+};
+
+/**
+ * Opens the destination asset picker from the Swap screen and selects a
+ * token, searching for it only when it is not already listed.
+ *
+ * @param driver - The driver instance.
+ * @param token - Token symbol to select.
+ */
+export const selectDestinationToken = async (
+  driver: Driver,
+  token: string,
+): Promise<void> => {
+  await new SwapPage(driver).openAssetPicker('destination');
+  const assetPickerPage = new SwapAssetPickerPage(driver);
+  await assetPickerPage.checkPageIsLoaded();
+  if (!(await assetPickerPage.isTokenListed(token))) {
+    await assetPickerPage.search(token);
+  }
+  await assetPickerPage.selectToken(token);
+};
+
+/**
+ * Opens the destination asset picker from the Swap screen and selects a token
+ * by contract address, importing it first when it is not listed.
+ *
+ * @param driver - The driver instance.
+ * @param contractAddress - The token contract address.
+ */
+export const selectDestinationTokenByContract = async (
+  driver: Driver,
+  contractAddress: string,
+): Promise<void> => {
+  await new SwapPage(driver).openAssetPicker('destination');
+  await new SwapAssetPickerPage(driver).selectTokenByContractAddress(
+    contractAddress,
+  );
+};
+
+/**
+ * Builds a same-chain swap on the Swap screen: picks the source and
+ * destination tokens on the given network, then enters the amount.
+ *
+ * @param driver - The driver instance.
+ * @param options - The swap to build.
+ */
+export const createSwap = async (
+  driver: Driver,
+  options: SwapOptions,
+): Promise<void> => {
+  const swapPage = new SwapPage(driver);
+  const assetPickerPage = new SwapAssetPickerPage(driver);
+
+  await swapPage.openAssetPicker('source');
+  await assetPickerPage.selectNetwork(options.network);
+  await assetPickerPage.checkPageIsLoaded(30000);
+  await assetPickerPage.searchAndSelectToken(options.swapFrom, {
+    timeout: 30000,
+  });
+
+  await swapPage.openAssetPicker('destination');
+  await assetPickerPage.selectNetwork(options.network);
+  if (options.swapToContractAddress) {
+    await assetPickerPage.selectTokenByContractAddress(
+      options.swapToContractAddress,
+    );
+  } else {
+    await assetPickerPage.checkPageIsLoaded(30000);
+    await assetPickerPage.searchAndSelectToken(options.swapTo, {
+      timeout: 30000,
+    });
+  }
+
+  await swapPage.enterSwapAmount(options.amount.toString());
+};
+
+/**
+ * Fills in the Swap screen: picks the source and destination networks and
+ * tokens through the asset picker, then enters the amount.
+ *
+ * @param driver - The driver instance.
+ * @param quote - The quote inputs to enter.
+ * @param options - Options.
+ * @param options.openPickersWithDebounce - Opens the asset pickers only after
+ * the Swap screen has sent its debounced quote parameter update. Set this only
+ * when the test asserts on `Input Changed` metrics events.
+ */
+export const enterBridgeQuote = async (
+  driver: Driver,
+  quote: BridgeQuote,
+  {
+    openPickersWithDebounce = false,
+  }: { openPickersWithDebounce?: boolean } = {},
+): Promise<void> => {
+  const swapPage = new SwapPage(driver);
+  const assetPickerPage = new SwapAssetPickerPage(driver);
+  const pickerOptions = { waitForQuoteParamsDebounce: openPickersWithDebounce };
+
+  if (quote.tokenFrom || quote.fromChain) {
+    await swapPage.openAssetPicker('source', pickerOptions);
+    if (quote.fromChain) {
+      await assetPickerPage.selectNetwork(quote.fromChain);
+    }
+    if (quote.tokenFrom) {
+      await assetPickerPage.searchAndSelectToken(quote.tokenFrom);
+    }
+  }
+
+  if (quote.tokenTo || quote.toChain) {
+    await swapPage.openAssetPicker('destination', pickerOptions);
+    if (quote.toChain) {
+      await assetPickerPage.selectNetwork(quote.toChain);
+    }
+    if (quote.tokenTo) {
+      await assetPickerPage.searchAndSelectToken(quote.tokenTo);
+    }
+  }
+
+  await swapPage.enterBridgeAmount(quote.amount);
+};
 
 export const verifySubmittedSwapTransaction = async ({
   driver,
@@ -30,6 +203,7 @@ export const verifySubmittedSwapTransaction = async ({
   expectedDetailsDestAmount?: string;
   expectedActivityAmount?: string;
 }) => {
+  await new SwapPage(driver).goBackAfterSubmit();
   const homePage = new HomePage(driver);
   await homePage.goToActivityList();
 
@@ -99,12 +273,16 @@ export const verifySubmittedSwapTransaction = async ({
  * @param testParams.expectedWalletBalance - The expected wallet balance after the transaction
  * @param testParams.expectedSwapTokens - The expected swap tokens shown in the activity list
  * @param testParams.expectedDestAmount - The expected quoted destination amounts in the quote page
+ * @param testParams.expectedTotalCost - The expected Total cost shown in the Select quote dialog, as rendered (e.g. `$2.26` or `0.0143 ETH`). Pass an array to assert every quote in display order. When omitted the dialog is not opened.
  * @param testParams.expectedDetailsDestAmount - The expected destination amount shown in the transaction details
  * @param testParams.expectedActivityAmount - The expected destination amount shown in the activity list
  * @param testParams.submitDelay - The delay to wait before submitting the transaction, must be less than the refresh interval of the stream
  * @param testParams.expectedStatus - The expected state of the transaction
  * @param testParams.skipStatusPage - Whether to skip the status page after submitting
  * @param testParams.openPickersWithDebounce - Whether to open the asset pickers only after the prepare page has sent its debounced quote parameter update. Set this only when the test asserts on `Input Changed` metrics events.
+ * @param testParams.expectedInitialSourceToken - Expected source token on the prepare page before entering the quote (defaults to ETH).
+ * @param testParams.expectedInitialDestToken - Expected destination token on the prepare page before entering the quote (defaults to mUSD).
+ * @param testParams.skipNetworkFeeCheck - Skip the `$X.XX` network fee assertion (e.g. when fee estimation is unavailable for the chain under test).
  */
 export const bridgeTransaction = async ({
   driver,
@@ -116,9 +294,13 @@ export const bridgeTransaction = async ({
   expectedDestAmount,
   expectedDetailsDestAmount,
   expectedActivityAmount,
+  expectedTotalCost,
   submitDelay,
   skipStatusPage,
   openPickersWithDebounce,
+  expectedInitialSourceToken = 'ETH',
+  expectedInitialDestToken = 'mUSD',
+  skipNetworkFeeCheck = false,
 }: {
   driver: Driver;
   quote: BridgeQuote;
@@ -129,29 +311,41 @@ export const bridgeTransaction = async ({
   expectedDestAmount: string;
   expectedDetailsDestAmount?: string;
   expectedActivityAmount?: string;
+  expectedTotalCost?: string[];
   submitDelay?: number;
   skipStatusPage?: boolean;
   openPickersWithDebounce?: boolean;
+  expectedInitialSourceToken?: string;
+  expectedInitialDestToken?: string;
+  skipNetworkFeeCheck?: boolean;
 }) => {
   const homePage = new HomePage(driver);
-  await homePage.checkPageIsLoaded();
+  await homePage.goToHomePage();
   await homePage.startSwapFlow();
 
-  const bridgePage = new BridgeQuotePage(driver);
+  const swapPage = new SwapPage(driver);
 
-  await bridgePage.checkAssetsAreSelected('ETH', 'mUSD');
-  await bridgePage.enterBridgeQuote(quote, { openPickersWithDebounce });
-  await bridgePage.waitForQuote();
-  await bridgePage.checkExpectedNetworkFeeIsDisplayed();
+  await swapPage.checkAssetsAreSelected(
+    expectedInitialSourceToken,
+    expectedInitialDestToken,
+  );
+  await enterBridgeQuote(driver, quote, { openPickersWithDebounce });
+  await swapPage.waitForQuote();
+  if (!skipNetworkFeeCheck) {
+    await swapPage.checkExpectedNetworkFeeIsDisplayed();
+  }
   submitDelay && (await driver.delay(submitDelay));
   if (expectedDestAmount) {
-    await bridgePage.checkDestAmount(expectedDestAmount);
+    await swapPage.checkDestAmount(expectedDestAmount);
+  }
+  if (expectedTotalCost) {
+    await swapPage.checkQuoteTotalCost(expectedTotalCost);
   }
 
   if (skipStatusPage) {
-    await bridgePage.submitQuote();
+    await swapPage.submitQuote();
   } else {
-    await bridgePage.submitQuoteAndDismiss();
+    await swapPage.submitQuoteAndDismiss();
   }
 
   await verifySubmittedSwapTransaction({
@@ -203,55 +397,47 @@ const waitForAssetPageNavigation = async (
 };
 
 /**
- * Searches for a token in the asset picker, clicks the info icon to navigate
- * to the token's asset overview page, and waits for it to load.
+ * Opens an asset picker from the Swap screen, searches for a token (filtering
+ * to the token's network), clicks the info icon to navigate to the token's
+ * asset overview page, and waits for it to load.
  *
  * @param params - The parameters for navigating to the asset page.
  * @param params.driver - The driver instance.
  * @param params.token - The token symbol to search for (e.g. 'DAI').
  * @param params.chainId - The chain ID where the token lives (e.g. '0x1').
  * @param params.address - The token contract address.
- * @param params.assetPicker - Optional CSS selector for the asset picker button.
+ * @param params.assetPicker - Which asset picker to open. Defaults to the
+ * source.
  */
 export const goToAssetPage = async ({
   driver,
   token,
   chainId,
   address,
-  assetPicker,
+  assetPicker = 'source',
 }: {
   driver: Driver;
   token: string;
   chainId: Hex;
   address: string;
-  assetPicker?: string;
+  assetPicker?: AssetPickerSide;
 }) => {
-  const bridgePage = new BridgeQuotePage(driver);
-  const picker = assetPicker ?? bridgePage.sourceAssetPickerButton;
   const assetId = toAssetId(address, chainId);
   if (!assetId) {
     throw new Error('Unable to resolve asset id for bridge flow');
   }
-  // Bridge search results use lowercase erc20 addresses; wallet-held assets may
-  // use checksummed CAIP-19 ids from toAssetId().
-  const normalizedAssetId = assetId.toLowerCase() as typeof assetId;
 
-  try {
-    await bridgePage.searchAndClickAssetInfo({
-      token,
-      assetId: normalizedAssetId,
-      assetPicker: picker,
-    });
-  } catch (error) {
-    if (assetId === normalizedAssetId) {
-      throw error;
-    }
-    await bridgePage.searchAndClickAssetInfo({
-      token,
-      assetId,
-      assetPicker: picker,
-    });
-  }
+  const network =
+    NETWORK_TO_SHORT_NETWORK_NAME_MAP[
+      chainId as keyof typeof NETWORK_TO_SHORT_NETWORK_NAME_MAP
+    ];
+
+  await new SwapPage(driver).openAssetPicker(assetPicker);
+  await new SwapAssetPickerPage(driver).searchAndClickAssetInfo({
+    token,
+    assetId,
+    network,
+  });
 
   await waitForAssetPageNavigation(driver, { chainId, address, assetId });
   const assetPage = new TokenOverviewPage(driver);

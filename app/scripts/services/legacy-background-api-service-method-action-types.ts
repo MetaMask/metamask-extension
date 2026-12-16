@@ -6,17 +6,7 @@
 import type { LegacyBackgroundApiService } from './legacy-background-api-service';
 
 /**
- * Checks if the assets unify state feature is enabled based on the remote feature flag and build configuration.
- *
- * @returns `true` if the assets unify state feature is enabled, `false` otherwise.
- */
-export type LegacyBackgroundApiServiceIsAssetsUnifyStateEnabledAction = {
-  type: `LegacyBackgroundApiService:isAssetsUnifyStateEnabled`;
-  handler: LegacyBackgroundApiService['isAssetsUnifyStateEnabled'];
-};
-
-/**
- * Sets the current currency for the CurrencyRateController and AssetsController (if the assets unify state feature is enabled).
+ * Sets the selected currency on the AssetsController.
  *
  * @param currencyCode - The currency code to set as the current currency.
  */
@@ -29,17 +19,30 @@ export type LegacyBackgroundApiServiceSetCurrentCurrencyAction = {
  * Refreshes and returns the assets for the given accounts via the
  * AssetsController (force-updating from remote sources).
  *
- * No-ops when the assets unify state feature is not enabled, since the
- * AssetsController is not registered in that case.
- *
  * @param accounts - The accounts to fetch assets for.
  * @param options - Options for fetching assets (e.g. `chainIds`, `assetTypes`).
- * @returns The assets for the given accounts, or `undefined` when the feature
- * is not enabled.
+ * @returns The assets for the given accounts.
  */
 export type LegacyBackgroundApiServiceGetAssetsAction = {
   type: `LegacyBackgroundApiService:getAssets`;
   handler: LegacyBackgroundApiService['getAssets'];
+};
+
+/**
+ * Adds a token to the wallet as a custom asset on the AssetsController for
+ * the currently selected account (resolving the chain ID from the given
+ * network client and building the CAIP-19 asset ID from the address).
+ *
+ * @param token - The token to add.
+ * @param token.address - The token contract address.
+ * @param token.symbol - The token symbol.
+ * @param token.decimals - The number of decimals the token uses.
+ * @param token.image - An optional icon URL for the token.
+ * @param token.networkClientId - The ID of the network client the token is on.
+ */
+export type LegacyBackgroundApiServiceAddTokenAction = {
+  type: `LegacyBackgroundApiService:addToken`;
+  handler: LegacyBackgroundApiService['addToken'];
 };
 
 /**
@@ -111,6 +114,15 @@ export type LegacyBackgroundApiServiceOpenUpdateTabAndReloadAction = {
 export type LegacyBackgroundApiServiceGetPhishingResultAction = {
   type: `LegacyBackgroundApiService:getPhishingResult`;
   handler: LegacyBackgroundApiService['getPhishingResult'];
+};
+
+/**
+ * Closes the notification popup window if one is open.
+ * Marks it as automatically closed so triggerUi knows not to reopen it.
+ */
+export type LegacyBackgroundApiServiceCloseNotificationPopupAction = {
+  type: `LegacyBackgroundApiService:closeNotificationPopup`;
+  handler: LegacyBackgroundApiService['closeNotificationPopup'];
 };
 
 /**
@@ -226,6 +238,19 @@ export type LegacyBackgroundApiServiceAddTransactionAndWaitForPublishAction = {
 };
 
 /**
+ * Adds a network and (optionally) sets it as the active network.
+ *
+ * @param networkConfiguration - The network configuration to add.
+ * @param options - Options for post-add behavior.
+ * @param options.setActive - Whether to switch to the added network.
+ * @returns The added network configuration.
+ */
+export type LegacyBackgroundApiServiceAddNetworkAction = {
+  type: `LegacyBackgroundApiService:addNetwork`;
+  handler: LegacyBackgroundApiService['addNetwork'];
+};
+
+/**
  * Verifies the validity of the current vault's seed phrase.
  *
  * Validity: seed phrase restores the accounts belonging to the current vault.
@@ -281,6 +306,19 @@ export type LegacyBackgroundApiServiceSetEnabledNetworksAction = {
 export type LegacyBackgroundApiServiceSetEnabledAllPopularNetworksAction = {
   type: `LegacyBackgroundApiService:setEnabledAllPopularNetworks`;
   handler: LegacyBackgroundApiService['setEnabledAllPopularNetworks'];
+};
+
+/**
+ * Resets the wallet to a clean state, clearing sensitive controller state and
+ * signing the user out.
+ *
+ * @param restoreOnly - When `true`, onboarding state is preserved (used by the
+ * restore-vault flow); when `false`, onboarding is also reset and the wallet
+ * reset progress flag is set.
+ */
+export type LegacyBackgroundApiServiceResetWalletAction = {
+  type: `LegacyBackgroundApiService:resetWallet`;
+  handler: LegacyBackgroundApiService['resetWallet'];
 };
 
 /**
@@ -435,44 +473,6 @@ export type LegacyBackgroundApiServiceGetNextNonceAction = {
 };
 
 /**
- * Changes the password for the wallet.
- *
- * If the flow is social login flow, it will also change the password for the seedless onboarding controller.
- *
- * @param newPassword - The new password.
- * @param oldPassword - The old password.
- */
-export type LegacyBackgroundApiServiceChangePasswordAction = {
-  type: `LegacyBackgroundApiService:changePassword`;
-  handler: LegacyBackgroundApiService['changePassword'];
-};
-
-/**
- * Checks if the seedless password is outdated.
- *
- * @param args - The arguments for the checkIsSeedlessPasswordOutdated method.
- * @param args.skipCache - whether to skip the cache @default false
- * @param args.captureSentryError - whether to capture the sentry error. @default false
- * @returns true if the password is outdated, false otherwise, undefined if the flow is not seedless
- */
-export type LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction = {
-  type: `LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated`;
-  handler: LegacyBackgroundApiService['checkIsSeedlessPasswordOutdated'];
-};
-
-/**
- * Sync latest global seedless password and override the current device password with latest global password.
- * Unlock the vault with the latest global password.
- *
- * @param password - latest global seedless password
- * @returns
- */
-export type LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction = {
-  type: `LegacyBackgroundApiService:syncPasswordAndUnlockWallet`;
-  handler: LegacyBackgroundApiService['syncPasswordAndUnlockWallet'];
-};
-
-/**
  * Attempts to unlock the vault using either the user's password or encryption
  * key. Also synchronizes the preferencesController, to ensure its schema is
  * up to date with known accounts once the vault is decrypted.
@@ -491,12 +491,10 @@ export type LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction = {
  *
  * Delegates the actual password change and vault-key renewal to
  * `PasskeyController:changePasswordWithPasskeyVerification`, but wraps the call
- * in the shared `seedlessOperationMutex` so it stays serialized against the
- * other keyring/seedless operations (password change, SRP backups, keyring
- * encryption key sync) that mutate the same keyring encryption key and vault.
- * The PasskeyController has its own internal mutex, which only serializes
- * passkey operations against each other, so the extension-level lock is still
- * required to avoid interleaving with those flows.
+ * in the vault mutex so it stays serialized against the other vault
+ * operations. The PasskeyController has its own internal mutex, which only
+ * serializes passkey operations against each other, so the extension-level
+ * lock is still required to avoid interleaving with those flows.
  *
  * @param params - Passkey password-change parameters.
  * @param params.newPassword - The new wallet password.
@@ -509,6 +507,19 @@ export type LegacyBackgroundApiServiceChangePasswordWithPasskeyVerificationActio
     type: `LegacyBackgroundApiService:changePasswordWithPasskeyVerification`;
     handler: LegacyBackgroundApiService['changePasswordWithPasskeyVerification'];
   };
+
+/**
+ * Exports and JSON-encodes a seed phrase after passkey verification.
+ *
+ * @param params - Passkey seed export parameters.
+ * @param params.authenticationResponse - WebAuthn authentication response.
+ * @param params.keyringId - Optional HD keyring id.
+ * @returns UTF-8 seed phrase bytes as a JSON-safe number array.
+ */
+export type LegacyBackgroundApiServiceExportSeedPhraseWithPasskeyAction = {
+  type: `LegacyBackgroundApiService:exportSeedPhraseWithPasskey`;
+  handler: LegacyBackgroundApiService['exportSeedPhraseWithPasskey'];
+};
 
 /**
  * Unlocks the vault with a passkey, then runs the post-unlock account
@@ -528,24 +539,20 @@ export type LegacyBackgroundApiServiceUnlockWithPasskeyAction = {
 };
 
 /**
- * Locks MetaMask
+ * Locks MetaMask.
+ *
+ * The vault mutex is held for the whole call. For Social Login wallets, the
+ * Seedless onboarding service locks the Seedless controller while it holds
+ * the Seedless operation lock. The Keyring and session steps below do not
+ * use the Seedless operation lock.
  *
  * @param options - The options for setting the locked state.
- * @param options.skipSeedlessOperationLock - If true, the seedless operation mutex will not be locked.
+ * @param options.skipSeedlessOperationLock - If true, the Seedless operation
+ * lock is not taken. Recovery callers must set this when they already hold it.
  */
 export type LegacyBackgroundApiServiceSetLockedAction = {
   type: `LegacyBackgroundApiService:setLocked`;
   handler: LegacyBackgroundApiService['setLocked'];
-};
-
-/**
- * Syncs the keyring encryption key with the seedless onboarding controller.
- *
- * @returns
- */
-export type LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction = {
-  type: `LegacyBackgroundApiService:syncKeyringEncryptionKey`;
-  handler: LegacyBackgroundApiService['syncKeyringEncryptionKey'];
 };
 
 /**
@@ -566,6 +573,7 @@ export type LegacyBackgroundApiServiceExportAccountAction = {
  * @param transactionId - The ID of the transaction to update.
  * @param containerTypes - The container types to apply to the transaction.
  * @param incrementToggleCount - Whether to increment the toggle interaction metric.
+ * @returns The applied enforced simulations slippage and the number of approval resets, if any.
  */
 export type LegacyBackgroundApiServiceApplyTransactionContainersExistingAction =
   {
@@ -576,8 +584,12 @@ export type LegacyBackgroundApiServiceApplyTransactionContainersExistingAction =
 /**
  * Creates or updates the UI metrics fragment for a given transaction.
  *
+ * This fragment declares no events: the UI writes properties into it as the
+ * user interacts with a confirmation, and the transaction metrics builders
+ * read them back when they emit their own events.
+ *
  * @param transactionId - The id of the transaction.
- * @param payload - The fragment settings and properties to store.
+ * @param payload - The fragment properties to store.
  */
 export type LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction =
   {
@@ -652,6 +664,9 @@ export type LegacyBackgroundApiServiceRejectAllPendingApprovalsAction = {
  * and the shield service is stopped if applicable.
  *
  * @param useExternal - Whether external services should be enabled.
+ * @param ownedPreferences - Optional per-preference values forwarded to
+ * PreferencesController so enabling can preserve granular onboarding choices
+ * in one write.
  */
 export type LegacyBackgroundApiServiceToggleExternalServicesAction = {
   type: `LegacyBackgroundApiService:toggleExternalServices`;
@@ -820,32 +835,6 @@ export type LegacyBackgroundApiServiceThrowTestErrorAction = {
 };
 
 /**
- * Creates a PRIMARY seed phrase backup for the user.
- *
- * Generate Encryption Key from the password using the Threshold OPRF and encrypt the seed phrase with the key.
- * Save the encrypted seed phrase in the metadata store.
- *
- * `createToprfKeyAndBackupSeedPhrase` already marks migration as V1 for new
- * backups, so a separate `setMigrationVersion` call is unnecessary.
- *
- * @param password - The user's password.
- * @param encodedSeedPhrase - The seed phrase to backup.
- * @param keyringId - The keyring id of the backup seed phrase.
- */
-export type LegacyBackgroundApiServiceCreateSeedPhraseBackupAction = {
-  type: `LegacyBackgroundApiService:createSeedPhraseBackup`;
-  handler: LegacyBackgroundApiService['createSeedPhraseBackup'];
-};
-
-/**
- * Syncs the seed phrases with the social login flow.
- */
-export type LegacyBackgroundApiServiceSyncSeedPhrasesAction = {
-  type: `LegacyBackgroundApiService:syncSeedPhrases`;
-  handler: LegacyBackgroundApiService['syncSeedPhrases'];
-};
-
-/**
  * Creates a new Vault and create a new keychain.
  *
  * @param password - The password used to encrypt the vault.
@@ -907,18 +896,6 @@ export type LegacyBackgroundApiServiceImportMnemonicToVaultAction = {
 };
 
 /**
- * Fetches and restores the seed phrase from the metadata store using the social login and restore the vault using the seed phrase.
- *
- * @param password - The password.
- * @returns The seed phrase.
- */
-export type LegacyBackgroundApiServiceRestoreSocialBackupAndGetSeedPhraseAction =
-  {
-    type: `LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase`;
-    handler: LegacyBackgroundApiService['restoreSocialBackupAndGetSeedPhrase'];
-  };
-
-/**
  * Create a new Vault and restore an existent keyring.
  *
  * @param password - The password used to encrypt the vault.
@@ -978,12 +955,160 @@ export type LegacyBackgroundApiServiceHandleDefiReferralAction = {
 };
 
 /**
+ * Adds a permitted account for the given origin.
+ *
+ * @param origin - The origin to add the permitted account for.
+ * @param address - The address of the account to permit.
+ */
+export type LegacyBackgroundApiServiceAddPermittedAccountAction = {
+  type: `LegacyBackgroundApiService:addPermittedAccount`;
+  handler: LegacyBackgroundApiService['addPermittedAccount'];
+};
+
+/**
+ * Adds permitted accounts for the given origin.
+ *
+ * @param origin - The origin to add the permitted accounts for.
+ * @param addresses - The addresses of the accounts to permit.
+ */
+export type LegacyBackgroundApiServiceAddPermittedAccountsAction = {
+  type: `LegacyBackgroundApiService:addPermittedAccounts`;
+  handler: LegacyBackgroundApiService['addPermittedAccounts'];
+};
+
+/**
+ * Removes a permitted account for the given origin.
+ *
+ * @param origin - The origin to remove the permitted account for.
+ * @param address - The address of the account to remove.
+ */
+export type LegacyBackgroundApiServiceRemovePermittedAccountAction = {
+  type: `LegacyBackgroundApiService:removePermittedAccount`;
+  handler: LegacyBackgroundApiService['removePermittedAccount'];
+};
+
+/**
+ * Sets the permitted accounts for the given origin, syncing chain scopes for
+ * each account's namespace. Revokes the entire permission when no accounts
+ * are provided.
+ *
+ * @param origin - The origin to set the permitted accounts for.
+ * @param caipAccountIds - The CAIP account ids to permit.
+ */
+export type LegacyBackgroundApiServiceSetPermittedAccountsAction = {
+  type: `LegacyBackgroundApiService:setPermittedAccounts`;
+  handler: LegacyBackgroundApiService['setPermittedAccounts'];
+};
+
+/**
+ * Adds a permitted chain for the given origin.
+ *
+ * @param origin - The origin to add the permitted chain for.
+ * @param chainId - The chain id to permit.
+ */
+export type LegacyBackgroundApiServiceAddPermittedChainAction = {
+  type: `LegacyBackgroundApiService:addPermittedChain`;
+  handler: LegacyBackgroundApiService['addPermittedChain'];
+};
+
+/**
+ * Adds permitted chains for the given origin.
+ *
+ * @param origin - The origin to add the permitted chains for.
+ * @param chainIds - The chain ids to permit.
+ */
+export type LegacyBackgroundApiServiceAddPermittedChainsAction = {
+  type: `LegacyBackgroundApiService:addPermittedChains`;
+  handler: LegacyBackgroundApiService['addPermittedChains'];
+};
+
+/**
+ * Removes a permitted chain for the given origin.
+ *
+ * @param origin - The origin to remove the permitted chain for.
+ * @param chainId - The chain id to remove.
+ */
+export type LegacyBackgroundApiServiceRemovePermittedChainAction = {
+  type: `LegacyBackgroundApiService:removePermittedChain`;
+  handler: LegacyBackgroundApiService['removePermittedChain'];
+};
+
+/**
+ * Sets the permitted chains for the given origin, preserving existing
+ * permitted accounts. Revokes the entire permission when no chains are
+ * provided (unless the origin is a Snap).
+ *
+ * @param origin - The origin to set the permitted chains for.
+ * @param chainIds - The chain ids to permit.
+ */
+export type LegacyBackgroundApiServiceSetPermittedChainsAction = {
+  type: `LegacyBackgroundApiService:setPermittedChains`;
+  handler: LegacyBackgroundApiService['setPermittedChains'];
+};
+
+/**
+ * Requests `eth_accounts` and `endowment:permitted-chains` permissions via an
+ * approval flow and returns the id of the created request.
+ *
+ * @param origin - The origin requesting the permissions.
+ * @returns The id of the created approval request.
+ */
+export type LegacyBackgroundApiServiceRequestAccountsAndChainPermissionsWithIdAction =
+  {
+    type: `LegacyBackgroundApiService:requestAccountsAndChainPermissionsWithId`;
+    handler: LegacyBackgroundApiService['requestAccountsAndChainPermissionsWithId'];
+  };
+
+/**
+ * Sets the user's MetaMetrics participation preference.
+ *
+ * The UI calls this through the background API so consent changes can also
+ * update the extension uninstall URL and tracing behavior.
+ *
+ * @param participateInMetaMetrics - Whether the user wants to participate,
+ * or `null` to reset the consent decision.
+ * @returns The current analytics ID.
+ */
+export type LegacyBackgroundApiServiceSetParticipateInMetaMetricsAction = {
+  type: `LegacyBackgroundApiService:setParticipateInMetaMetrics`;
+  handler: LegacyBackgroundApiService['setParticipateInMetaMetrics'];
+};
+
+/**
+ * Determines whether the sender has no prior interaction with an address.
+ *
+ * Missing relationship data and request failures remain unknown so callers
+ * can distinguish them from a confirmed first interaction.
+ *
+ * @param request - The chain, sender, and recipient to check.
+ * @param request.chainId - The numeric chain ID.
+ * @param request.from - The sender address.
+ * @param request.to - The recipient address.
+ * @returns Whether this is the first interaction, or undefined if unknown.
+ */
+export type LegacyBackgroundApiServiceCheckFirstTimeInteractionAction = {
+  type: `LegacyBackgroundApiService:checkFirstTimeInteraction`;
+  handler: LegacyBackgroundApiService['checkFirstTimeInteraction'];
+};
+
+/**
+ * Creates a JSON backup of the user's preferences, accounts, address book,
+ * and network configurations for download from the UI.
+ *
+ * @returns The backup filename and serialized data.
+ */
+export type LegacyBackgroundApiServiceBackupUserDataAction = {
+  type: `LegacyBackgroundApiService:backupUserData`;
+  handler: LegacyBackgroundApiService['backupUserData'];
+};
+
+/**
  * Union of all LegacyBackgroundApiService action types.
  */
 export type LegacyBackgroundApiServiceMethodActions =
-  | LegacyBackgroundApiServiceIsAssetsUnifyStateEnabledAction
   | LegacyBackgroundApiServiceSetCurrentCurrencyAction
   | LegacyBackgroundApiServiceGetAssetsAction
+  | LegacyBackgroundApiServiceAddTokenAction
   | LegacyBackgroundApiServiceIsPublicEndpointUrlAction
   | LegacyBackgroundApiServiceIsSendBundleSupportedAction
   | LegacyBackgroundApiServiceGetRequestAccountTabIdsAction
@@ -991,6 +1116,7 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceRequestSafeReloadAction
   | LegacyBackgroundApiServiceOpenUpdateTabAndReloadAction
   | LegacyBackgroundApiServiceGetPhishingResultAction
+  | LegacyBackgroundApiServiceCloseNotificationPopupAction
   | LegacyBackgroundApiServiceMarkNotificationPopupAsAutomaticallyClosedAction
   | LegacyBackgroundApiServiceMarkPasswordForgottenAction
   | LegacyBackgroundApiServiceUnMarkPasswordForgottenAction
@@ -1000,11 +1126,13 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceDecodeTransactionDataAction
   | LegacyBackgroundApiServiceAddTransactionAction
   | LegacyBackgroundApiServiceAddTransactionAndWaitForPublishAction
+  | LegacyBackgroundApiServiceAddNetworkAction
   | LegacyBackgroundApiServiceGetSeedPhraseAction
   | LegacyBackgroundApiServiceResetAccountAction
   | LegacyBackgroundApiServiceLookupSelectedNetworksAction
   | LegacyBackgroundApiServiceSetEnabledNetworksAction
   | LegacyBackgroundApiServiceSetEnabledAllPopularNetworksAction
+  | LegacyBackgroundApiServiceResetWalletAction
   | LegacyBackgroundApiServiceGetGlobalChainIdAction
   | LegacyBackgroundApiServiceGetTokenStandardAndDetailsAction
   | LegacyBackgroundApiServiceGetTokenStandardAndDetailsByChainAction
@@ -1018,14 +1146,11 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceGetAccountsBySnapIdAction
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
   | LegacyBackgroundApiServiceGetNextNonceAction
-  | LegacyBackgroundApiServiceChangePasswordAction
-  | LegacyBackgroundApiServiceCheckIsSeedlessPasswordOutdatedAction
-  | LegacyBackgroundApiServiceSyncPasswordAndUnlockWalletAction
   | LegacyBackgroundApiServiceSubmitPasswordOrEncryptionKeyAction
   | LegacyBackgroundApiServiceChangePasswordWithPasskeyVerificationAction
+  | LegacyBackgroundApiServiceExportSeedPhraseWithPasskeyAction
   | LegacyBackgroundApiServiceUnlockWithPasskeyAction
   | LegacyBackgroundApiServiceSetLockedAction
-  | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | LegacyBackgroundApiServiceExportAccountAction
   | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
@@ -1048,16 +1173,25 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceUnlockHardwareWalletAccountAction
   | LegacyBackgroundApiServiceCaptureTestErrorAction
   | LegacyBackgroundApiServiceThrowTestErrorAction
-  | LegacyBackgroundApiServiceCreateSeedPhraseBackupAction
-  | LegacyBackgroundApiServiceSyncSeedPhrasesAction
   | LegacyBackgroundApiServiceCreateNewVaultAndKeychainAction
   | LegacyBackgroundApiServiceCreateNewVaultAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceUnlockAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceDiscoverAndCreateAccountsAction
   | LegacyBackgroundApiServiceImportMnemonicToVaultAction
-  | LegacyBackgroundApiServiceRestoreSocialBackupAndGetSeedPhraseAction
   | LegacyBackgroundApiServiceCreateNewVaultAndRestoreAction
   | LegacyBackgroundApiServiceIsRelaySupportedAction
   | LegacyBackgroundApiServiceGetSentinelNetworkFlagsAction
   | LegacyBackgroundApiServiceHandleDefiReferralOnPermittedAccountsAddedAction
-  | LegacyBackgroundApiServiceHandleDefiReferralAction;
+  | LegacyBackgroundApiServiceHandleDefiReferralAction
+  | LegacyBackgroundApiServiceAddPermittedAccountAction
+  | LegacyBackgroundApiServiceAddPermittedAccountsAction
+  | LegacyBackgroundApiServiceRemovePermittedAccountAction
+  | LegacyBackgroundApiServiceSetPermittedAccountsAction
+  | LegacyBackgroundApiServiceAddPermittedChainAction
+  | LegacyBackgroundApiServiceAddPermittedChainsAction
+  | LegacyBackgroundApiServiceRemovePermittedChainAction
+  | LegacyBackgroundApiServiceSetPermittedChainsAction
+  | LegacyBackgroundApiServiceRequestAccountsAndChainPermissionsWithIdAction
+  | LegacyBackgroundApiServiceSetParticipateInMetaMetricsAction
+  | LegacyBackgroundApiServiceCheckFirstTimeInteractionAction
+  | LegacyBackgroundApiServiceBackupUserDataAction;

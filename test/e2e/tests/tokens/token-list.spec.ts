@@ -52,7 +52,14 @@ describe('Token List', function () {
         title: (this as Context).test?.fullTitle(),
         testSpecificMock: async (mockServer: Mockttp) => [
           ...(await mockTokenMetadataApis(mockServer, [
-            { address: tokenAddress, symbol, name: symbol, decimals: 18 },
+            {
+              address: tokenAddress,
+              symbol,
+              name: symbol,
+              decimals: 18,
+              chainId: 1,
+              balance: '1',
+            },
           ])),
           await mockEmptyPrices(mockServer),
           await mockEmptyHistoricalPrices(mockServer, tokenAddress, chainId),
@@ -76,13 +83,14 @@ describe('Token List', function () {
     );
   });
   it('shows percentage increase for an ERC20 token with prices available', async function () {
-    const ethConversionInUsd = 10000;
     const marketData = {
+      id: 'ethereum',
       price: 0.123,
       marketCap: 12,
       pricePercentChange1d: 0.05,
     };
     const marketDataNative = {
+      id: 'ethereum',
       price: 0.123,
       marketCap: 12,
       pricePercentChange1d: 0.02,
@@ -92,10 +100,16 @@ describe('Token List', function () {
       {
         ...fixtures,
         title: (this as Context).test?.fullTitle(),
-        ethConversionInUsd,
         testSpecificMock: async (mockServer: Mockttp) => [
           ...(await mockTokenMetadataApis(mockServer, [
-            { address: tokenAddress, symbol, name: symbol, decimals: 18 },
+            {
+              address: tokenAddress,
+              symbol,
+              name: symbol,
+              decimals: 18,
+              chainId: 1,
+              balance: '1',
+            },
           ])),
           await mockSpotPrices(mockServer, {
             'eip155:1/slip44:60': marketDataNative,

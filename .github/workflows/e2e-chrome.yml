@@ -24,13 +24,14 @@ jobs:
     secrets:
       INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
     strategy:
-      fail-fast: ${{ github.event_name == 'merge_group' }}
+      # Keep all shards running for complete failure and artifact reporting.
+      fail-fast: false
       matrix: ${{ fromJson(inputs.use-matrix)['test-e2e-chrome-webpack'] }}
     with:
       test-suite-name: test-e2e-chrome-webpack
       build-artifact: build-test-webpack
-      build-command: yarn build:test
-      test-command: yarn test:e2e:chrome
+      build-command: build:test
+      test-command: test:e2e:chrome
       builds-from-run: ${{ inputs.builds-from-run }}
       matrix-index: ${{ matrix.index }}
       matrix-total: ${{ strategy.job-total }}
@@ -40,8 +41,8 @@ jobs:
     with:
       test-suite-name: test-e2e-chrome-multiple-providers-webpack
       build-artifact: build-test-webpack
-      build-command: yarn build:test
-      test-command: yarn test:e2e:chrome:multi-provider
+      build-command: build:test
+      test-command: test:e2e:chrome:multi-provider
       builds-from-run: ${{ inputs.builds-from-run }}
 
   test-e2e-chrome-rpc-webpack:
@@ -49,20 +50,21 @@ jobs:
     with:
       test-suite-name: test-e2e-chrome-rpc-webpack
       build-artifact: build-test-webpack
-      build-command: yarn build:test
-      test-command: yarn test:e2e:chrome:rpc
+      build-command: build:test
+      test-command: test:e2e:chrome:rpc
       builds-from-run: ${{ inputs.builds-from-run }}
 
   test-e2e-chrome-flask-webpack:
     uses: ./.github/workflows/run-e2e.yml
     strategy:
-      fail-fast: ${{ github.event_name == 'merge_group' }}
+      # Keep all shards running for complete failure and artifact reporting.
+      fail-fast: false
       matrix: ${{ fromJson(inputs.use-matrix)['test-e2e-chrome-flask-webpack'] }}
     with:
       test-suite-name: test-e2e-chrome-flask-webpack
       build-artifact: build-test-flask-webpack
-      build-command: yarn build:test:flask
-      test-command: yarn test:e2e:chrome:flask
+      build-command: build:test:flask
+      test-command: test:e2e:chrome:flask
       builds-from-run: ${{ inputs.builds-from-run }}
       matrix-index: ${{ matrix.index }}
       matrix-total: ${{ strategy.job-total }}
@@ -75,7 +77,7 @@ jobs:
     with:
       test-suite-name: test-e2e-chrome-dist-webpack
       build-artifact: build-dist-webpack
-      test-command: yarn test:e2e:chrome:dist
+      test-command: test:e2e:chrome:dist
       builds-from-run: ${{ inputs.builds-from-run }}
 
   test-e2e-chrome-api-specs-webpack:
@@ -83,8 +85,8 @@ jobs:
     with:
       test-suite-name: test-e2e-chrome-api-specs-webpack
       build-artifact: build-test-webpack
-      build-command: yarn build:test
-      test-command: yarn test:api-specs
+      build-command: build:test
+      test-command: test:api-specs
       test-artifacts-path: html-report
       builds-from-run: ${{ inputs.builds-from-run }}
 
@@ -93,8 +95,8 @@ jobs:
     with:
       test-suite-name: test-e2e-chrome-api-specs-multichain-webpack
       build-artifact: build-test-flask-webpack
-      build-command: yarn build:test:flask
-      test-command: yarn test:api-specs-multichain
+      build-command: build:test:flask
+      test-command: test:api-specs-multichain
       test-artifacts-path: html-report-multichain
       builds-from-run: ${{ inputs.builds-from-run }}
 
@@ -103,14 +105,16 @@ jobs:
     secrets:
       INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
     strategy:
-      fail-fast: ${{ github.event_name == 'merge_group' }}
+      # Keep all shards running for complete failure and artifact reporting.
+      fail-fast: false
       matrix: ${{ fromJson(inputs.use-matrix)['test-e2e-chrome-playwright'] }}
     with:
       test-suite-name: test-e2e-chrome-playwright
       build-artifact: build-test-webpack
-      build-command: yarn build:test
+      build-command: build:test
       playwright-browsers: chromium
-      test-command: E2E_DEBUG=true yarn test:e2e:playwright:chrome
+      test-command: test:e2e:playwright:chrome
+      e2e-debug: true
       builds-from-run: ${{ inputs.builds-from-run }}
       matrix-index: ${{ matrix.index }}
       matrix-total: ${{ strategy.job-total }}

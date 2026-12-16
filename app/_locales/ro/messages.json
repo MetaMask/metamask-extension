@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Scanați codul QR"
   },
-  "about": {
-    "message": "Despre"
-  },
   "accessingYourCamera": {
     "message": "Se accesează camera dvs..."
   },
@@ -75,14 +72,8 @@
   "autoLockTimeLimit": {
     "message": "Temporizator deconectare automată (minute)"
   },
-  "average": {
-    "message": "Mediu"
-  },
   "back": {
     "message": "Înapoi"
-  },
-  "backupApprovalInfo": {
-    "message": "Acest cod secret este necesar pentru recuperarea portofelului în cazul în care pierdeți dispozitivul, uitați parola, trebuie să reinstalați MetaMask sau vreți să accesați portofelul de pe alt dispozitiv."
   },
   "backupApprovalNotice": {
     "message": "Creați o copie de rezervă a codului de recuperare secret pentru a vă menține portofelul și fondurile în siguranță."
@@ -214,10 +205,6 @@
   "fast": {
     "message": "Rapid"
   },
-  "fileImportFail": {
-    "message": "Importarea fișierului nu funcționează? Dați clic aici!",
-    "description": "Helps user import their account from a JSON file"
-  },
   "forgetDevice": {
     "message": "Uită dispozitivul"
   },
@@ -226,12 +213,6 @@
   },
   "gasLimit": {
     "message": "Limită gas"
-  },
-  "gasLimitTooLow": {
-    "message": "Limita de gaz trebuie să fie de cel puțin 21.000"
-  },
-  "gasUsed": {
-    "message": "Suma gaz folosită"
   },
   "goerli": {
     "message": "Rețea de test Goerli"
@@ -347,9 +328,6 @@
   "newContract": {
     "message": "Contract nou"
   },
-  "newPassword": {
-    "message": "Parola Nouă (minimum 8 caractere)"
-  },
   "next": {
     "message": "Înainte"
   },
@@ -389,10 +367,6 @@
   "passwordsDontMatch": {
     "message": "Parolele nu se potrivesc"
   },
-  "pastePrivateKey": {
-    "message": "Lipiți aici șirul de chei private:",
-    "description": "For importing an account from a private key"
-  },
   "pending": {
     "message": "în așteptare"
   },
@@ -408,12 +382,6 @@
   "privateKey": {
     "message": "Cheie privată",
     "description": "select this type of file to use to import an account"
-  },
-  "privateKeyWarning": {
-    "message": "Avertisment: nu dezvăluiți niciodată această cheie. Oricine are cheile dvs. private poate fura orice activ din contul dvs."
-  },
-  "privateNetwork": {
-    "message": "Rețea privată"
   },
   "readdToken": {
     "message": "Puteți adăuga din nou acest indicativ în viitor accesând „Adăugați indicativ” din meniul de opțiuni al contului dvs."
@@ -563,9 +531,6 @@
   "unapproved": {
     "message": "Neaprobat"
   },
-  "units": {
-    "message": "unități"
-  },
   "unknown": {
     "message": "Necunoscută"
   },
@@ -577,9 +542,6 @@
   },
   "urlErrorMsg": {
     "message": "URL necesită prefixul potrivit HTTP/HTTPS."
-  },
-  "usedByClients": {
-    "message": "Folosit de diverși clienți"
   },
   "visitWebSite": {
     "message": "Accesați site-ul nostru"

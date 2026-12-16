@@ -15,7 +15,6 @@ const DEPRECATED_COMPONENT_PATHS = [
   'component-library/button-icon',
   'component-library/button-link',
   'component-library/button-primary',
-  'component-library/checkbox',
   'component-library/form-text-field/deprecated',
   'component-library/icon',
   'component-library/modal-content/deprecated/modal-content',
@@ -26,7 +25,6 @@ const DEPRECATED_COMPONENT_PATHS = [
   'ui/box',
   'ui/button',
   'ui/callout',
-  'ui/check-box',
   'ui/chip',
   'ui/form-field',
   'ui/icon',
@@ -38,7 +36,6 @@ const DEPRECATED_COMPONENT_PATHS = [
   'ui/site-origin',
   'ui/textarea',
   'ui/text-field',
-  'ui/typography',
   'ui/url-icon',
 ];
 

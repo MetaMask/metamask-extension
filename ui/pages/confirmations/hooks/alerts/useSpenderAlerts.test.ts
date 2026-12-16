@@ -7,7 +7,7 @@ import { useConfirmContext } from '../../context/confirm';
 import { Severity } from '../../../../helpers/constants/design-system';
 import { RowAlertKey } from '../../../../components/app/confirm/info/row/constants';
 import {
-  useTrustSignal,
+  useTrustSignals,
   TrustSignalDisplayState,
 } from '../../../../hooks/useTrustSignals';
 import { useIsNFT } from '../../components/confirm/info/approve/hooks/use-is-nft';
@@ -15,9 +15,11 @@ import { useAsyncResult } from '../../../../hooks/useAsync';
 import { DAI_CONTRACT_ADDRESS } from '../../components/confirm/info/shared/constants';
 import {
   buildApproveTransactionData,
+  buildIncreaseApprovalTransactionData,
   buildPermit2ApproveTransactionData,
 } from '../../../../../test/data/confirmations/token-approve';
 import { buildSetApproveForAllTransactionData } from '../../../../../test/data/confirmations/set-approval-for-all';
+import { permitSignatureMsgWithUnsignedFields } from '../../../../../test/data/confirmations/typed_sign';
 import { useSpenderAlerts } from './useSpenderAlerts';
 
 jest.mock('../../../../hooks/useI18nContext', () => ({
@@ -29,7 +31,7 @@ jest.mock('../../context/confirm', () => ({
 }));
 
 jest.mock('../../../../hooks/useTrustSignals', () => ({
-  useTrustSignal: jest.fn(),
+  useTrustSignals: jest.fn(),
   TrustSignalDisplayState: {
     Loading: 'Loading',
     Malicious: 'malicious',
@@ -39,10 +41,6 @@ jest.mock('../../../../hooks/useTrustSignals', () => ({
     Recognized: 'recognized',
     Unknown: 'unknown',
   },
-}));
-
-jest.mock('../../../../../app/scripts/lib/ppom/security-alerts-api', () => ({
-  isSecurityAlertsAPIEnabled: jest.fn(),
 }));
 
 jest.mock('../../components/confirm/info/approve/hooks/use-is-nft', () => ({
@@ -57,16 +55,12 @@ jest.mock('../../../../store/actions', () => ({
   getTokenStandardAndDetailsByChain: jest.fn(),
 }));
 
-const mockIsSecurityAlertsAPIEnabled = jest.requireMock(
-  '../../../../../app/scripts/lib/ppom/security-alerts-api',
-).isSecurityAlertsAPIEnabled;
-
 const mockUseIsNFT = useIsNFT as jest.MockedFunction<typeof useIsNFT>;
 const mockUseAsyncResult = useAsyncResult as jest.MockedFunction<
   typeof useAsyncResult
 >;
-const mockUseTrustSignal = useTrustSignal as jest.MockedFunction<
-  typeof useTrustSignal
+const mockUseTrustSignals = useTrustSignals as jest.MockedFunction<
+  typeof useTrustSignals
 >;
 const mockUseI18nContext = useI18nContext as jest.MockedFunction<
   typeof useI18nContext
@@ -81,11 +75,12 @@ const MOCK_TRANSACTION_ID = 'test-tx-id';
 function setupDefaultMocks() {
   jest.clearAllMocks();
   mockUseI18nContext.mockReturnValue((key: string) => key);
-  mockUseTrustSignal.mockReturnValue({
-    state: TrustSignalDisplayState.Unknown,
-    label: null,
-  });
-  mockIsSecurityAlertsAPIEnabled.mockReturnValue(true);
+  mockUseTrustSignals.mockReturnValue([
+    {
+      state: TrustSignalDisplayState.Unknown,
+      label: null,
+    },
+  ]);
   mockUseIsNFT.mockReturnValue({ isNFT: false, pending: false });
   mockUseAsyncResult.mockReturnValue({
     value: null,
@@ -106,7 +101,7 @@ function setupTrustSignal(
   state: TrustSignalDisplayState,
   label: string | null = null,
 ) {
-  mockUseTrustSignal.mockReturnValue({ state, label });
+  mockUseTrustSignals.mockReturnValue([{ state, label }]);
 }
 
 const expectedWarningAlert = {
@@ -114,8 +109,8 @@ const expectedWarningAlert = {
   field: RowAlertKey.Spender,
   isBlocking: false,
   key: 'spenderTrustSignalWarning',
-  message: 'alertMessageAddressTrustSignal',
-  reason: 'nameModalTitleWarning',
+  message: 'alertMessageAddressTrustSignalWarningWithAddress',
+  reason: 'alertReasonAddressTrustSignalWarning',
   severity: Severity.Warning,
 };
 
@@ -124,8 +119,8 @@ const expectedMaliciousAlert = {
   field: RowAlertKey.Spender,
   isBlocking: false,
   key: 'spenderTrustSignalMalicious',
-  message: 'alertMessageAddressTrustSignalMalicious',
-  reason: 'nameModalTitleMalicious',
+  message: 'alertMessageAddressTrustSignalMaliciousWithAddress',
+  reason: 'alertReasonAddressTrustSignalMalicious',
   severity: Severity.Danger,
 };
 
@@ -164,7 +159,17 @@ function buildPermitSignatureRequest({
     primaryType: 'Permit',
     domain,
     message: { spender, value },
-    types: {},
+    types: {
+      EIP712Domain: [
+        { name: 'name', type: 'string' },
+        { name: 'version', type: 'string' },
+        { name: 'verifyingContract', type: 'address' },
+      ],
+      Permit: [
+        { name: 'spender', type: 'address' },
+        { name: 'value', type: 'uint256' },
+      ],
+    },
   });
 
   return {
@@ -223,11 +228,13 @@ describe('useSpenderAlerts', () => {
 
       const { result } = renderHook(() => useSpenderAlerts());
 
-      expect(mockUseTrustSignal).toHaveBeenCalledWith(
-        MOCK_SPENDER_ADDRESS,
-        NameType.ETHEREUM_ADDRESS,
-        '0x1',
-      );
+      expect(mockUseTrustSignals).toHaveBeenCalledWith([
+        {
+          value: MOCK_SPENDER_ADDRESS,
+          type: NameType.ETHEREUM_ADDRESS,
+          chainId: '0x1',
+        },
+      ]);
       expect(result.current).toHaveLength(1);
       expect(result.current[0]).toEqual(expectedMaliciousAlert);
     });
@@ -281,6 +288,66 @@ describe('useSpenderAlerts', () => {
 
       expect(result.current).toHaveLength(1);
       expect(result.current[0]).toEqual(expectedMaliciousAlert);
+    });
+
+    it('does not let unsigned fields suppress a spender alert', () => {
+      setupDefaultMocks();
+      setupConfirmContext(permitSignatureMsgWithUnsignedFields);
+      setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(1);
+      expect(result.current[0]).toEqual(expectedMaliciousAlert);
+    });
+
+    it('ignores an unsigned spender field', () => {
+      setupDefaultMocks();
+      setupConfirmContext({
+        id: MOCK_TRANSACTION_ID,
+        type: 'eth_signTypedData',
+        msgParams: {
+          data: JSON.stringify({
+            primaryType: 'Permit',
+            domain: {},
+            message: { spender: MOCK_SPENDER_ADDRESS, value: '1' },
+            types: {
+              Permit: [{ name: 'value', type: 'uint256' }],
+            },
+          }),
+        },
+      });
+      setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(0);
+    });
+
+    it('ignores a missing schema-declared spender field', () => {
+      setupDefaultMocks();
+      setupConfirmContext({
+        id: MOCK_TRANSACTION_ID,
+        type: 'eth_signTypedData',
+        msgParams: {
+          data: JSON.stringify({
+            primaryType: 'Permit',
+            domain: {},
+            message: { value: '1' },
+            types: {
+              Permit: [
+                { name: 'spender', type: 'address' },
+                { name: 'value', type: 'uint256' },
+              ],
+            },
+          }),
+        },
+      });
+      setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(0);
     });
 
     it('returns warning alert for warning spender in permit signature', () => {
@@ -351,7 +418,11 @@ describe('useSpenderAlerts', () => {
         to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
       });
       setupConfirmContext(mockTransaction);
-      mockUseIsNFT.mockReturnValue({ isNFT: false, pending: false });
+      mockUseAsyncResult.mockReturnValue({
+        value: { standard: 'ERC20' },
+        pending: false,
+        error: undefined,
+      } as ReturnType<typeof useAsyncResult>);
       setupTrustSignal(
         TrustSignalDisplayState.Malicious,
         'Known malicious address',
@@ -360,6 +431,55 @@ describe('useSpenderAlerts', () => {
       const { result } = renderHook(() => useSpenderAlerts());
 
       expect(result.current).toHaveLength(0);
+    });
+
+    it('returns empty array for a legacy increaseApproval of zero on an ERC20 token with malicious spender', () => {
+      setupDefaultMocks();
+      setupConfirmContext({
+        id: MOCK_TRANSACTION_ID,
+        type: TransactionType.tokenMethodIncreaseAllowance,
+        chainId: '0x1',
+        txParams: {
+          to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
+          data: buildIncreaseApprovalTransactionData(MOCK_SPENDER_ADDRESS, 0),
+        },
+      });
+      mockUseAsyncResult.mockReturnValue({
+        value: { standard: 'ERC20' },
+        pending: false,
+        error: undefined,
+      } as ReturnType<typeof useAsyncResult>);
+      setupTrustSignal(
+        TrustSignalDisplayState.Malicious,
+        'Known malicious address',
+      );
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(0);
+    });
+
+    it('returns alert for zero-value approval when token lookup fails', () => {
+      setupDefaultMocks();
+      const mockTransaction = buildApproveTransaction({
+        amount: 0,
+        to: '0xaAaAaAaaAaAaAaaAaAAAAAAAAaaaAaAaAaaAaaAa',
+      });
+      setupConfirmContext(mockTransaction);
+      mockUseAsyncResult.mockReturnValue({
+        value: undefined,
+        pending: false,
+        error: new Error('lookup failed'),
+      } as ReturnType<typeof useAsyncResult>);
+      setupTrustSignal(
+        TrustSignalDisplayState.Malicious,
+        'Known malicious address',
+      );
+
+      const { result } = renderHook(() => useSpenderAlerts());
+
+      expect(result.current).toHaveLength(1);
+      expect(result.current[0]).toEqual(expectedMaliciousAlert);
     });
 
     it('returns empty array for permit signature revocation with malicious spender', () => {
@@ -386,7 +506,17 @@ describe('useSpenderAlerts', () => {
           verifyingContract: DAI_CONTRACT_ADDRESS,
         },
         message: { spender: MOCK_SPENDER_ADDRESS, allowed: false },
-        types: {},
+        types: {
+          EIP712Domain: [
+            { name: 'name', type: 'string' },
+            { name: 'version', type: 'string' },
+            { name: 'verifyingContract', type: 'address' },
+          ],
+          Permit: [
+            { name: 'spender', type: 'address' },
+            { name: 'allowed', type: 'bool' },
+          ],
+        },
       });
       const mockSignatureRequest = {
         id: MOCK_TRANSACTION_ID,
@@ -526,6 +656,146 @@ describe('useSpenderAlerts', () => {
 
       expect(result.current).toHaveLength(1);
       expect(result.current[0]).toEqual(expectedMaliciousAlert);
+    });
+  });
+
+  describe('zero-value skip is limited to the Permit primary type', () => {
+    const TOKEN_ADDRESS = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+    const TOKEN_AMOUNT = { token: TOKEN_ADDRESS, amount: '1000' };
+    const DETAILS_TYPE = [
+      { name: 'token', type: 'address' },
+      { name: 'amount', type: 'uint160' },
+    ];
+    const PERMITTED_TYPE = [
+      { name: 'token', type: 'address' },
+      { name: 'amount', type: 'uint256' },
+    ];
+
+    // Each fixture is a well-formed Permit2 message that also declares a
+    // `value` field, which the requesting site is free to add.
+    const PERMIT2_FIXTURES = {
+      PermitSingle: {
+        types: {
+          PermitSingle: [
+            { name: 'details', type: 'PermitDetails' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          PermitDetails: DETAILS_TYPE,
+        },
+        message: { details: TOKEN_AMOUNT, spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitBatch: {
+        types: {
+          PermitBatch: [
+            { name: 'details', type: 'PermitDetails[]' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          PermitDetails: DETAILS_TYPE,
+        },
+        message: { details: [TOKEN_AMOUNT], spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitTransferFrom: {
+        types: {
+          PermitTransferFrom: [
+            { name: 'permitted', type: 'TokenPermissions' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          TokenPermissions: PERMITTED_TYPE,
+        },
+        message: { permitted: TOKEN_AMOUNT, spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitBatchTransferFrom: {
+        types: {
+          PermitBatchTransferFrom: [
+            { name: 'permitted', type: 'TokenPermissions[]' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          TokenPermissions: PERMITTED_TYPE,
+        },
+        message: { permitted: [TOKEN_AMOUNT], spender: MOCK_SPENDER_ADDRESS },
+      },
+      PermitWitnessTransferFrom: {
+        types: {
+          PermitWitnessTransferFrom: [
+            { name: 'permitted', type: 'TokenPermissions' },
+            { name: 'spender', type: 'address' },
+            { name: 'value', type: 'uint256' },
+          ],
+          TokenPermissions: PERMITTED_TYPE,
+        },
+        message: { permitted: TOKEN_AMOUNT, spender: MOCK_SPENDER_ADDRESS },
+      },
+    };
+
+    const PERMIT2_PRIMARY_TYPES = Object.keys(
+      PERMIT2_FIXTURES,
+    ) as (keyof typeof PERMIT2_FIXTURES)[];
+
+    function buildPermit2Request(
+      primaryType: keyof typeof PERMIT2_FIXTURES,
+      extraMessage: Record<string, unknown>,
+      domain: Record<string, unknown> = {
+        name: 'Permit2',
+        verifyingContract: '0x000000000022d473030f116ddee9f6b43ac78ba3',
+      },
+    ) {
+      const fixture = PERMIT2_FIXTURES[primaryType];
+      return {
+        id: MOCK_TRANSACTION_ID,
+        type: 'eth_signTypedData',
+        msgParams: {
+          data: JSON.stringify({
+            primaryType,
+            domain,
+            message: { ...fixture.message, ...extraMessage },
+            types: {
+              EIP712Domain: [
+                { name: 'name', type: 'string' },
+                { name: 'verifyingContract', type: 'address' },
+              ],
+              ...fixture.types,
+            },
+          }),
+        },
+      };
+    }
+
+    PERMIT2_PRIMARY_TYPES.forEach((primaryType) => {
+      it(`still alerts for a ${primaryType} whose declared value field is zero`, () => {
+        setupDefaultMocks();
+        setupConfirmContext(buildPermit2Request(primaryType, { value: '0' }));
+        setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+        const { result } = renderHook(() => useSpenderAlerts());
+
+        expect(result.current).toHaveLength(1);
+        expect(result.current[0]).toEqual(expectedMaliciousAlert);
+      });
+    });
+
+    PERMIT2_PRIMARY_TYPES.forEach((primaryType) => {
+      it(`still alerts for a ${primaryType} that mimics a DAI permit revocation`, () => {
+        setupDefaultMocks();
+        const request = buildPermit2Request(
+          primaryType,
+          { allowed: false },
+          { name: 'Dai', verifyingContract: DAI_CONTRACT_ADDRESS },
+        );
+        const data = JSON.parse(request.msgParams.data);
+        data.types[primaryType].push({ name: 'allowed', type: 'bool' });
+        request.msgParams.data = JSON.stringify(data);
+        setupConfirmContext(request);
+        setupTrustSignal(TrustSignalDisplayState.Malicious, 'Phishing address');
+
+        const { result } = renderHook(() => useSpenderAlerts());
+
+        expect(result.current).toHaveLength(1);
+        expect(result.current[0]).toEqual(expectedMaliciousAlert);
+      });
     });
   });
 });

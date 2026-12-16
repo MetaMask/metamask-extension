@@ -28,7 +28,10 @@ import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
 import { Alert } from '../../../../../ducks/confirm-alerts/confirm-alerts';
 import { Severity } from '../../../../../helpers/constants/design-system';
-import { DEFAULT_ROUTE } from '../../../../../helpers/constants/routes';
+import {
+  ACTIVITY_ROUTE,
+  DEFAULT_ROUTE,
+} from '../../../../../helpers/constants/routes';
 import {
   ENVIRONMENT_TYPE_NOTIFICATION,
   ENVIRONMENT_TYPE_SIDEPANEL,
@@ -45,6 +48,7 @@ import { useOriginThrottling } from '../../../hooks/useOriginThrottling';
 import { useIsGaslessSupported } from '../../../hooks/gas/useIsGaslessSupported';
 import { useInsufficientBalanceAlerts } from '../../../hooks/alerts/transactions/useInsufficientBalanceAlerts';
 import { useIsGaslessLoading } from '../../../hooks/gas/useIsGaslessLoading';
+import { useIsMaxTokenFeePending } from '../../../hooks/send/useIsMaxTokenFeePending';
 import { useConfirmationNavigation } from '../../../hooks/useConfirmationNavigation';
 import { useAddEthereumChain } from '../../../hooks/useAddEthereumChain';
 import { useUserSubscriptions } from '../../../../../hooks/subscription/useSubscription';
@@ -66,12 +70,19 @@ jest.mock('../../../../../hooks/useAnalytics', () => {
 });
 
 jest.mock('../../../hooks/gas/useIsGaslessLoading');
+jest.mock('../../../hooks/send/useIsMaxTokenFeePending');
 jest.mock('../../../hooks/alerts/transactions/useInsufficientBalanceAlerts');
 jest.mock('../../../hooks/gas/useIsGaslessSupported');
 jest.mock('../../../hooks/pay/useTransactionPayData', () => ({
   useIsTransactionPayLoading: jest.fn(() => false),
+  useIsTransactionPayQuotePending: jest.fn(() => false),
+  useTransactionPayHasExecutableQuote: jest.fn(() => false),
+  useTransactionPayHasPositiveRequiredAmount: jest.fn(() => false),
+  useTransactionPayIsPostQuote: jest.fn(() => false),
   useTransactionPayPrimaryRequiredToken: jest.fn(() => undefined),
+  useTransactionPayQuotes: jest.fn(() => undefined),
   useTransactionPayRequiredTokens: jest.fn(() => []),
+  useTransactionPayTotals: jest.fn(() => undefined),
 }));
 jest.mock(
   '../../../../../components/app/product-safety/scam-questionnaire/useScamQuestionnaireMetrics',
@@ -100,6 +111,8 @@ const mockNavigateNext = jest.fn();
 const mockNavigateToId = jest.fn();
 const HARDWARE_CONFIRMATION_SENDER =
   '0xc42edfcc21ed14dda456aa0756c153f7985d8813';
+const HARDWARE_CONFIRMATION_SENDER_ACCOUNT_ID =
+  '15e69915-2a1a-4019-93b3-916e11fd432f';
 
 const mockTrackHardwareWalletRecoveryConnectCtaClicked = jest.mocked(
   trackHardwareWalletRecoveryConnectCtaClicked,
@@ -196,6 +209,7 @@ jest.mock('../../../../../contexts/hardware-wallets', () => ({
 jest.mock('../../../hooks/useAddEthereumChain', () => ({
   useAddEthereumChain: jest.fn(() => ({
     onSubmit: jest.fn().mockResolvedValue(undefined),
+    onReject: jest.fn(),
   })),
   isAddEthereumChainType: jest.fn(
     (confirmation) => confirmation?.type === 'wallet_addEthereumChain',
@@ -268,6 +282,7 @@ describe('ConfirmFooter', () => {
     useInsufficientBalanceAlerts,
   );
   const useIsGaslessLoadingMock = jest.mocked(useIsGaslessLoading);
+  const useIsMaxTokenFeePendingMock = jest.mocked(useIsMaxTokenFeePending);
   const useAddEthereumChainMock = jest.mocked(useAddEthereumChain);
   const useConfirmationNavigationMock = jest.mocked(useConfirmationNavigation);
   const useUserSubscriptionsMock = jest.mocked(useUserSubscriptions);
@@ -327,6 +342,7 @@ describe('ConfirmFooter', () => {
     useIsGaslessLoadingMock.mockReturnValue({
       isGaslessLoading: false,
     });
+    useIsMaxTokenFeePendingMock.mockReturnValue(false);
 
     mockUseLocation.mockImplementation(getDefaultFooterTestLocation);
     useUserSubscriptionsMock.mockReturnValue({
@@ -471,6 +487,14 @@ describe('ConfirmFooter', () => {
       const confirmButton = getByText(messages.confirm.message);
       expect(confirmButton).toBeDisabled();
     });
+
+    it('when a max token amount is still being adjusted', () => {
+      useIsMaxTokenFeePendingMock.mockReturnValue(true);
+
+      const { getByText } = render();
+      const confirmButton = getByText(messages.confirm.message);
+      expect(confirmButton).toBeDisabled();
+    });
   });
 
   it('invoke required actions when cancel button is clicked', async () => {
@@ -553,10 +577,9 @@ describe('ConfirmFooter', () => {
     });
 
     expect(mockNavigateNext).toHaveBeenCalledWith(expect.any(String));
-    expect(mockUseNavigate).not.toHaveBeenCalledWith(
-      `${DEFAULT_ROUTE}?tab=activity`,
-      { replace: true },
-    );
+    expect(mockUseNavigate).not.toHaveBeenCalledWith(ACTIVITY_ROUTE, {
+      replace: true,
+    });
   });
 
   it('displays a danger "Confirm" button there are danger alerts', async () => {
@@ -853,6 +876,42 @@ describe('ConfirmFooter', () => {
       expect(queryByTestId('reconnect-hardware-wallet-button')).toBeNull();
     });
 
+    it('runs the hardware preflight for the paying account when it differs from the sender', () => {
+      const transaction = genUnapprovedContractInteractionConfirmation();
+      mockUseHardwareWalletConfig.mockReturnValue({
+        isHardwareWalletAccount: true,
+        walletType: HardwareWalletType.Ledger,
+        accountAddress: HARDWARE_CONFIRMATION_SENDER,
+      });
+      mockUseHardwareWalletState.mockReturnValue({
+        connectionState: { status: ConnectionStatus.Disconnected },
+      });
+      mockUseHardwareWalletError.mockReturnValue({
+        showErrorModal: showHardwareWalletErrorModalMock,
+        dismissErrorModal: dismissHardwareWalletErrorModalMock,
+        setErrorModalSuppressed: setErrorModalSuppressedMock,
+        isDeviceConnected: false,
+      });
+
+      const { getByTestId, queryByTestId } = render(
+        getMockConfirmStateForTransaction(transaction, {
+          appState: {},
+          metamask: {
+            transactionData: {
+              [transaction.id]: {
+                accountOverride: HARDWARE_CONFIRMATION_SENDER_ACCOUNT_ID,
+              },
+            },
+          },
+        }),
+      );
+
+      expect(
+        getByTestId('reconnect-hardware-wallet-button'),
+      ).toBeInTheDocument();
+      expect(queryByTestId('confirm-footer-button')).toBeNull();
+    });
+
     it('tracks hardware wallet recovery CTA when reconnect is clicked', async () => {
       const connectionState = {
         status: ConnectionStatus.Disconnected as const,
@@ -963,6 +1022,7 @@ describe('ConfirmFooter', () => {
       const addEthereumChainSubmitMock = jest.fn().mockResolvedValue(undefined);
       useAddEthereumChainMock.mockReturnValue({
         onSubmit: addEthereumChainSubmitMock,
+        onReject: jest.fn(),
       });
       jest.spyOn(confirmContext, 'useConfirmContext').mockReturnValue({
         currentConfirmation: addEthereumChainApproval,
@@ -1068,10 +1128,9 @@ describe('ConfirmFooter', () => {
       });
 
       expect(mockNavigateNext).toHaveBeenCalledWith(expect.any(String));
-      expect(mockUseNavigate).not.toHaveBeenCalledWith(
-        `${DEFAULT_ROUTE}?tab=activity`,
-        { replace: true },
-      );
+      expect(mockUseNavigate).not.toHaveBeenCalledWith(ACTIVITY_ROUTE, {
+        replace: true,
+      });
       expect(showHardwareWalletErrorModalMock).not.toHaveBeenCalled();
       expect(dismissHardwareWalletErrorModalMock).toHaveBeenCalledTimes(1);
     });
@@ -1376,6 +1435,98 @@ describe('ConfirmFooter', () => {
     expect(queryByText(messages.cancel.message)).not.toBeInTheDocument();
   });
 
+  it('renders SingleActionFooter for moneyAccountDeposit transaction type', () => {
+    jest.spyOn(confirmContext, 'useConfirmContext').mockReturnValue({
+      currentConfirmation: {
+        ...genUnapprovedContractInteractionConfirmation(),
+        type: TransactionType.moneyAccountDeposit,
+      },
+      isScrollToBottomCompleted: true,
+      setIsScrollToBottomCompleted: () => undefined,
+    } as unknown as ReturnType<typeof confirmContext.useConfirmContext>);
+
+    const { getByTestId, queryByText } = render(
+      getMockContractInteractionConfirmState(),
+    );
+
+    expect(getByTestId('confirm-footer-button')).toBeInTheDocument();
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      messages.addFunds.message,
+    );
+    expect(queryByText(messages.cancel.message)).not.toBeInTheDocument();
+  });
+
+  it('renders SingleActionFooter for moneyAccountWithdraw transaction type', () => {
+    jest.spyOn(confirmContext, 'useConfirmContext').mockReturnValue({
+      currentConfirmation: {
+        ...genUnapprovedContractInteractionConfirmation(),
+        type: TransactionType.moneyAccountWithdraw,
+      },
+      isScrollToBottomCompleted: true,
+      setIsScrollToBottomCompleted: () => undefined,
+    } as unknown as ReturnType<typeof confirmContext.useConfirmContext>);
+
+    const { getByTestId, queryByText } = render(
+      getMockContractInteractionConfirmState(),
+    );
+
+    expect(getByTestId('confirm-footer-button')).toBeInTheDocument();
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      messages.send.message,
+    );
+    expect(queryByText(messages.cancel.message)).not.toBeInTheDocument();
+  });
+
+  it('renders SingleActionFooter for moneyAccountDeposit batch with approve companion', () => {
+    jest.spyOn(confirmContext, 'useConfirmContext').mockReturnValue({
+      currentConfirmation: {
+        ...genUnapprovedContractInteractionConfirmation(),
+        type: TransactionType.batch,
+        nestedTransactions: [
+          { type: TransactionType.tokenMethodApprove },
+          { type: TransactionType.moneyAccountDeposit },
+        ],
+      },
+      isScrollToBottomCompleted: true,
+      setIsScrollToBottomCompleted: () => undefined,
+    } as unknown as ReturnType<typeof confirmContext.useConfirmContext>);
+
+    const { getByTestId, queryByText } = render(
+      getMockContractInteractionConfirmState(),
+    );
+
+    expect(getByTestId('confirm-footer-button')).toBeInTheDocument();
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      messages.addFunds.message,
+    );
+    expect(queryByText(messages.cancel.message)).not.toBeInTheDocument();
+  });
+
+  it('falls through to the two-button footer when a batch mixes moneyAccountDeposit with an unrelated nested type', () => {
+    jest.spyOn(confirmContext, 'useConfirmContext').mockReturnValue({
+      currentConfirmation: {
+        ...genUnapprovedContractInteractionConfirmation(),
+        type: TransactionType.batch,
+        nestedTransactions: [
+          { type: TransactionType.moneyAccountDeposit },
+          { type: TransactionType.simpleSend },
+        ],
+      },
+      isScrollToBottomCompleted: true,
+      setIsScrollToBottomCompleted: () => undefined,
+    } as unknown as ReturnType<typeof confirmContext.useConfirmContext>);
+
+    const { getByTestId, queryByText } = render(
+      getMockContractInteractionConfirmState(),
+    );
+
+    expect(getByTestId('confirm-footer-button')).toBeInTheDocument();
+    expect(getByTestId('confirm-footer-button')).toHaveTextContent(
+      messages.confirm.message,
+    );
+    expect(queryByText(messages.cancel.message)).toBeInTheDocument();
+  });
+
   describe('goBackTo navigation', () => {
     it('does not call navigateNext when cancel is clicked and goBackTo is defined', async () => {
       const navigateNextMock = jest.fn();
@@ -1389,6 +1540,7 @@ describe('ConfirmFooter', () => {
         isScrollToBottomCompleted: true,
         setIsScrollToBottomCompleted: () => undefined,
         goBackTo: '/asset/0x123',
+        suppressAutoExit: jest.fn(),
       } as unknown as ReturnType<typeof confirmContext.useConfirmContext>);
 
       const { getAllByRole } = render();

@@ -21,6 +21,12 @@ import TestDapp from '../../page-objects/pages/test-dapp';
 import TokenTransferTransactionConfirmation from '../../page-objects/pages/confirmations/token-transfer-confirmation';
 import GasFeeModal from '../../page-objects/pages/confirmations/gas-fee-modal';
 import SendPage from '../../page-objects/pages/send/send-page';
+import {
+  accountsSupportedNetworksV2,
+  priceV1ExchangeRates,
+  priceV3Spot,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 const recipientAddress = '0x2f318C334780961FB129D2a6c30D0763d9a5C970';
 
@@ -95,6 +101,7 @@ describe('Send ERC20 - Gas Customization', function () {
 
         // check token amount is correct after transaction
         await homePage.goToTokensTab();
+        await tokensTab.refreshErc20TokenList();
         await tokensTab.checkTokenExistsInList(symbol, valueWithSymbol('9'), {
           amountTimeout: 20000,
         });
@@ -171,6 +178,9 @@ describe('Send ERC20 - Gas Customization', function () {
 
         // check token amount is correct after transaction
         await homePage.goToTokensTab();
+        // dApp transfers do not always update AssetsController balances until
+        // the ERC-20 list is refreshed (AC 15 polls Accounts API / RPC on demand).
+        await tokensTab.refreshErc20TokenList();
         await tokensTab.checkTokenExistsInList(symbol, valueWithSymbol('8.5'), {
           amountTimeout: 20000,
         });
@@ -220,7 +230,7 @@ describe('Send ERC20 - Gas Customization', function () {
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
         // check transaction details and confirm
-        const expectedNetworkFee = '0.001';
+        const expectedNetworkFee = '0.0028';
         await tokenTransferRedesignedConfirmPage.checkTokenTransferPageIsLoaded(
           '1.5',
           symbol,
@@ -239,6 +249,7 @@ describe('Send ERC20 - Gas Customization', function () {
 
         // check token amount is correct after transaction
         await homePage.goToTokensTab();
+        await tokensTab.refreshErc20TokenList();
         await tokensTab.checkTokenExistsInList(symbol, valueWithSymbol('8.5'), {
           amountTimeout: 20000,
         });
@@ -249,8 +260,8 @@ describe('Send ERC20 - Gas Customization', function () {
   async function mocks(server: Mockttp) {
     return [
       await mockedSourcifyTokenSend(server),
-      await server
-        .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
+      await priceV3Spot
+        .rule(server)
         .always()
         .thenCallback(() => ({
           statusCode: 200,
@@ -270,8 +281,8 @@ describe('Send ERC20 - Gas Customization', function () {
             },
           },
         })),
-      await server
-        .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+      await priceV1ExchangeRates
+        .rule(server)
         .always()
         .thenCallback(() => ({
           statusCode: 200,
@@ -290,15 +301,25 @@ describe('Send ERC20 - Gas Customization', function () {
             },
           },
         })),
+      await accountsSupportedNetworksV2.rule(server).always().thenJson(200, {
+        fullSupport: [],
+        partialSupport: [],
+      }),
+      // Browse list on the token management page. Without this the catch-all
+      // answers with an empty body, which `browseTokens` fails to parse.
       await server
-        .forGet('https://accounts.api.cx.metamask.io/v2/supportedNetworks')
+        .forGet(
+          /https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/chains\/.+\/assets/u,
+        )
         .always()
         .thenJson(200, {
-          fullSupport: [],
-          partialSupport: { balances: [] },
+          data: [],
+          count: 0,
+          totalCount: 0,
+          pageInfo: { hasNextPage: false, endCursor: '' },
         }),
-      await server
-        .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+      await tokensV3Assets
+        .rule(server)
         .always()
         .thenCallback((request) => {
           const url = new URL(request.url);
@@ -325,13 +346,17 @@ describe('Send ERC20 - Gas Customization', function () {
             results.push({
               assetId:
                 'eip155:1337/erc20:0x581c3c1a2a4ebde2a0df29b5cf4c116e42945947',
-              name: 'Test Standard Token',
+              // HST fixture / `withTokensControllerERC20` uses 4 decimals.
+              // TokenDataSource overwrites assetsInfo from this payload, so 18
+              // would display 1.5 TST as `-<0.00001 TST`.
+              name: 'TST',
               symbol: 'TST',
-              decimals: 18,
+              decimals: 4,
+              occurrences: 100,
             });
           }
 
-          return { statusCode: 200, json: { data: results } };
+          return { statusCode: 200, json: results };
         }),
     ];
   }

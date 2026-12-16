@@ -1,4 +1,7 @@
-import type { InputMethod } from '@metamask/perps-controller';
+import type {
+  FeeCalculationResult,
+  InputMethod,
+} from '@metamask/perps-controller';
 import { OrderType } from '../types';
 
 /**
@@ -32,8 +35,8 @@ export type ExistingPositionData = {
   symbol?: string;
   /** Position size (signed: positive = long, negative = short) */
   size: string;
-  /** Current leverage multiplier */
-  leverage: number;
+  /** Venue-reported leverage, absent when unavailable. */
+  leverage?: number;
   /** Entry price for reference display */
   entryPrice: string;
   /** Take profit price (if set) */
@@ -56,7 +59,7 @@ export type OrderFormState = {
   /** USD amount to trade (string for input handling) */
   amount: string;
   /** Leverage multiplier (1-50x typically) */
-  leverage: number;
+  leverage: number | undefined;
   /** Percentage of available balance (0-100) */
   balancePercent: number;
   /** Take profit price (optional) */
@@ -70,6 +73,19 @@ export type OrderFormState = {
   /** Whether auto-close (TP/SL) section is enabled */
   autoCloseEnabled: boolean;
 };
+
+/**
+ * Transient new-order fields persisted by PerpsController for a short return
+ * window. Derived fields such as balancePercent and autoCloseEnabled are
+ * reconstructed when the form is restored.
+ */
+export type OrderFormDraft = Pick<OrderFormState, 'type' | 'direction'> &
+  Partial<
+    Pick<
+      OrderFormState,
+      'amount' | 'leverage' | 'takeProfitPrice' | 'stopLossPrice' | 'limitPrice'
+    >
+  >;
 
 /**
  * Calculated values derived from form state
@@ -128,8 +144,16 @@ export type OrderEntryProps = {
   onOrderTypeChange?: (orderType: OrderType) => void;
   /** Callback when add-funds icon is pressed in the amount input */
   onAddFunds?: () => void;
+  /** True while the live perps account stream is still hydrating */
+  isLoadingAccount?: boolean;
+  /** True when the account is known to hold no tradeable collateral */
+  hasNoAvailableBalance?: boolean;
   /** Initial leverage override for new orders (e.g. last used leverage for this market) */
   initialLeverage?: number;
+  /** Unexpired same-market draft used to restore a new-order form. */
+  initialDraft?: OrderFormDraft;
+  /** Called when the user selects a leverage value. */
+  onLeverageChange?: (leverage: number) => void;
   /** Market size decimals for controller-based position-size formatting */
   sizeDecimals?: number;
   /**
@@ -198,6 +222,10 @@ export type AmountInputProps = {
   currentPositionSize?: string;
   /** Callback when add-funds icon is pressed */
   onAddFunds?: () => void;
+  /** True while the live perps account stream is still hydrating */
+  isLoadingAccount?: boolean;
+  /** True when the account is known to hold no tradeable collateral */
+  hasNoAvailableBalance?: boolean;
   /** Auto-focus the USD input on mount (used for keyboard-first order entry) */
   autoFocus?: boolean;
   /** Placeholder override for the USD input. Defaults to '0.00'. */
@@ -236,9 +264,13 @@ export type OrderSummaryProps = {
   liquidationPrice: string | null;
   /**
    * MetaMask fee discount percentage (whole numbers). When provided and
-   * positive, the fees row renders a VIP badge alongside the fee value.
+   * positive, the fees row renders a Member or VIP badge alongside the fee value.
    */
   metamaskFeeRateDiscountPercentage?: number;
+  /**
+   * Source that priced this fee. `subscription` shows the orange Member badge.
+   */
+  feeSource?: FeeCalculationResult['feeSource'];
   /** MetaMask fee rate used in the fees tooltip. */
   metamaskFeeRate?: number;
   /** MetaMask fee rate before any VIP discount. */
@@ -283,6 +315,8 @@ export type AutoCloseSectionProps = {
   entryPrice?: number;
   /** Signed position size in asset units (positive=long, negative=short) for estimated PnL */
   estimatedSize?: number;
+  /** Shared notional used to resolve the builder rate for both triggers. */
+  feeNotionalUsd?: number;
   /** Order type – used to pick the correct validation reference price */
   orderType?: OrderType;
   /** Limit price string – used as the reference price for limit-order TP/SL validation */
@@ -312,4 +346,9 @@ export type CloseAmountSectionProps = {
   currentPrice: number;
   /** Market size decimals for controller-based position-size formatting */
   sizeDecimals?: number;
+  /**
+   * Callback when the user changes the close amount via a specific input
+   * control (keypad/slider/percentage/max), for analytics attribution.
+   */
+  onInputMethodChange?: (inputMethod: InputMethod) => void;
 };

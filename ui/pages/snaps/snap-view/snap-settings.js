@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
@@ -6,7 +6,6 @@ import semver from 'semver';
 import { isSnapId } from '@metamask/snaps-utils';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
-  BackgroundColor,
   BlockSize,
   Display,
   FlexWrap,
@@ -111,9 +110,15 @@ function SnapSettings({ snapId, initRemove, resetInitRemove }) {
     return t('connectedSites');
   };
 
+  const prevInitRemoveRef = useRef(undefined);
+  useEffect(() => {
+    if (initRemove && !prevInitRemoveRef.current) {
+      queueMicrotask(() => setIsShowingRemoveWarning(true));
+    }
+    prevInitRemoveRef.current = initRemove;
+  }, [initRemove]);
   useEffect(() => {
     if (initRemove) {
-      setIsShowingRemoveWarning(true);
       resetInitRemove();
     }
   }, [initRemove, resetInitRemove]);
@@ -130,7 +135,7 @@ function SnapSettings({ snapId, initRemove, resetInitRemove }) {
       <SnapAuthorshipExpanded snapId={snap.id} snap={snap} />
       <Box className="snap-view__content__description" marginTop={[4, 7]}>
         <SnapDelineator type={DelineatorType.Description} snapName={snapName}>
-          <ShowMore buttonBackground={BackgroundColor.backgroundDefault}>
+          <ShowMore>
             <Text>{description}</Text>
           </ShowMore>
         </SnapDelineator>

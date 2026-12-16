@@ -146,6 +146,12 @@ export enum BackgroundColor {
   backgroundAlternative = 'background-alternative',
   // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
   // eslint-disable-next-line @typescript-eslint/naming-convention
+  backgroundElevated1 = 'background-elevated1',
+  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  backgroundElevated2 = 'background-elevated2',
+  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   backgroundMuted = 'background-muted',
   // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -243,6 +249,9 @@ export enum BorderColor {
   // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
   // eslint-disable-next-line @typescript-eslint/naming-convention
   borderMuted = 'border-muted',
+  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  borderAlternative = 'border-alternative',
   // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
   // eslint-disable-next-line @typescript-eslint/naming-convention
   primaryDefault = 'primary-default',
@@ -492,27 +501,6 @@ export enum IconColor {
   // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
   // eslint-disable-next-line @typescript-eslint/naming-convention
   transparent = 'transparent',
-}
-
-/**
- * @deprecated This type has been deprecated in favor of TextVariant from @metamask/design-system-react
- */
-export enum TypographyVariant {
-  H1 = 'h1',
-  H2 = 'h2',
-  H3 = 'h3',
-  H4 = 'h4',
-  H5 = 'h5',
-  H6 = 'h6',
-  H7 = 'h7',
-  H8 = 'h8',
-  H9 = 'h9',
-  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-  // eslint-disable-next-line @typescript-eslint/naming-convention
-  paragraph = 'p',
-  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-  // eslint-disable-next-line @typescript-eslint/naming-convention
-  span = 'span',
 }
 
 /**
@@ -879,9 +867,8 @@ export enum FontWeight {
 }
 
 export enum FontFamily {
-  Default = 'default', // Geist
-  Accent = 'accent', // MMSans
-  Hero = 'hero', // MMPoly
+  Default = 'default', // Inter
+  Hero = 'hero', // Grotzec Cond
 }
 
 /**

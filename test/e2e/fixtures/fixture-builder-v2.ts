@@ -5,17 +5,11 @@ import type { AccountsControllerState } from '@metamask/accounts-controller';
 import type { AccountTreeControllerState } from '@metamask/account-tree-controller';
 import type { AddressBookControllerState } from '@metamask/address-book-controller';
 import type { AnnouncementControllerState } from '@metamask/announcement-controller';
+import type { BridgeStatusControllerState } from '@metamask/bridge-status-controller';
+import type { MultichainTransactionsControllerState } from '@metamask/multichain-transactions-controller';
 import type {
-  AccountTrackerControllerState,
-  CurrencyRateState,
-  MultichainAssetsRatesControllerState,
   NftControllerState,
   RatesControllerState,
-  TokenRatesControllerState,
-  TokenBalancesControllerState,
-  TokenListMap,
-  TokenListState,
-  TokensControllerState,
 } from '@metamask/assets-controllers';
 import type { KeyringControllerState } from '@metamask/keyring-controller';
 import { type NameControllerState, NameType } from '@metamask/name-controller';
@@ -23,11 +17,14 @@ import type { PersistedSnapControllerState } from '@metamask/snaps-controllers';
 import type { NetworkEnablementControllerState } from '@metamask/network-enablement-controller';
 import type { NotificationServicesController } from '@metamask/notification-services-controller';
 import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
+import type { SeedlessOnboardingControllerState } from '@metamask/seedless-onboarding-controller';
 import type { SelectedNetworkControllerState } from '@metamask/selected-network-controller';
 import type {
   PermissionConstraint,
   PermissionControllerState,
+  SubjectMetadataControllerState,
 } from '@metamask/permission-controller';
+import type { AuthenticationControllerState } from '@metamask/profile-sync-controller/auth';
 import type { UserStorageControllerState } from '@metamask/profile-sync-controller/user-storage';
 import {
   type NetworkMetadata,
@@ -45,7 +42,6 @@ import type { AssetsControllerState } from '@metamask/assets-controller';
 import type { PerpsControllerState } from '@metamask/perps-controller';
 import type { PasskeyControllerState } from '@metamask/passkey-controller';
 import type { AppStateControllerState } from '../../../app/scripts/controllers/app-state-controller';
-import type { MetaMetricsControllerState } from '../../../app/scripts/controllers/metametrics-controller';
 import type { OnboardingControllerState } from '../../../app/scripts/controllers/onboarding';
 import type { Preferences } from '../../../shared/types/preferences';
 import type { PreferencesControllerState } from '../../../app/scripts/controllers/preferences-controller';
@@ -79,7 +75,6 @@ import onboardingFixtureJson from './onboarding-fixture.json';
 
 const STORAGE_SERVICE_NAMESPACE = Object.freeze({
   SNAP_CONTROLLER: 'SnapController',
-  TOKEN_LIST_CONTROLLER: 'TokenListController',
 } as const);
 
 const LIFECYCLE_HOOKS_EXAMPLE_SNAP_ID =
@@ -128,13 +123,11 @@ type TransactionControllerFixtureInput = Partial<
   transactions?: TransactionMeta[];
 };
 
-type MetaMetricsControllerFixturePatch = Partial<MetaMetricsControllerState> & {
-  /** Patches `AnalyticsController`, not `MetaMetricsController`. */
+type AnalyticsControllerFixturePatch = {
   analyticsId?: string | null;
-  /** Patches `AnalyticsController`, not `MetaMetricsController`. */
   optedIn?: boolean;
-  /** Patches `AnalyticsController`, not `MetaMetricsController`. */
   consentDecisionMade?: boolean;
+  dataCollectionForMarketing?: boolean;
 };
 
 type StorageServiceNamespaceMap = {
@@ -142,28 +135,12 @@ type StorageServiceNamespaceMap = {
     key: string;
     value: { sourceCode: string };
   };
-  [STORAGE_SERVICE_NAMESPACE.TOKEN_LIST_CONTROLLER]: {
-    key: `tokensChainsCache:${Hex}`;
-    value: { timestamp: number; data: TokenListMap };
-  };
 };
 
 type StorageServiceNamespace = keyof StorageServiceNamespaceMap;
 
 type FixtureBuildResult = FixtureType & {
   storageServiceData?: Record<string, unknown>;
-};
-
-/**
- * Like `Partial<MultichainAssetsRatesControllerState>`, but `conversionRates` may be a
- * partial map (lodash `merge` fills the rest).
- */
-type MultichainAssetsRatesControllerFixturePatch = Partial<
-  Omit<MultichainAssetsRatesControllerState, 'conversionRates'>
-> & {
-  conversionRates?: Partial<
-    MultichainAssetsRatesControllerState['conversionRates']
-  >;
 };
 
 /**
@@ -199,15 +176,6 @@ class FixtureBuilderV2 {
 
   withAccountTreeController(data: Partial<AccountTreeControllerState>): this {
     merge(this.fixture.data.AccountTreeController, data);
-    return this;
-  }
-
-  withAccountTracker(data: Partial<AccountTrackerControllerState>): this {
-    const fixtureData = this.fixture.data as Record<string, unknown>;
-    if (!fixtureData.AccountTracker) {
-      fixtureData.AccountTracker = { accountsByChainId: {} };
-    }
-    merge(fixtureData.AccountTracker as AccountTrackerControllerState, data);
     return this;
   }
 
@@ -283,13 +251,20 @@ class FixtureBuilderV2 {
     return this;
   }
 
+  withAuthenticationController(
+    data: Partial<AuthenticationControllerState>,
+  ): this {
+    merge(this.fixture.data.AuthenticationController, data);
+    return this;
+  }
+
   withAppStateController(data: Partial<AppStateControllerState>): this {
     merge(this.fixture.data.AppStateController, data);
     return this;
   }
 
-  withCurrencyController(data: Partial<CurrencyRateState>): this {
-    merge(this.fixture.data.CurrencyController, data);
+  withBridgeStatusController(data: Partial<BridgeStatusControllerState>): this {
+    merge(this.fixture.data.BridgeStatusController, data);
     return this;
   }
 
@@ -298,20 +273,19 @@ class FixtureBuilderV2 {
     return this;
   }
 
-  withMetaMetricsController(data: MetaMetricsControllerFixturePatch): this {
+  withAnalyticsController(data: AnalyticsControllerFixturePatch): this {
     const {
       analyticsId,
       optedIn,
       consentDecisionMade,
-      ...metaMetricsControllerPatch
+      dataCollectionForMarketing,
     } = data;
-
-    merge(this.fixture.data.MetaMetricsController, metaMetricsControllerPatch);
 
     if (
       analyticsId !== undefined ||
       optedIn !== undefined ||
-      consentDecisionMade !== undefined
+      consentDecisionMade !== undefined ||
+      dataCollectionForMarketing !== undefined
     ) {
       const fixtureData = this.fixture.data as Record<string, unknown>;
       if (!fixtureData.AnalyticsController) {
@@ -331,21 +305,29 @@ class FixtureBuilderV2 {
       if (consentDecisionMade !== undefined) {
         analyticsPatch.consentDecisionMade = consentDecisionMade;
       }
+      if (dataCollectionForMarketing !== undefined) {
+        analyticsPatch.optedInToMarketing = dataCollectionForMarketing;
+        analyticsPatch.marketingConsentDecisionMade = true;
+      }
       merge(analyticsController, analyticsPatch);
     }
 
     return this;
   }
 
-  withMultichainAssetsRatesController(
-    data: MultichainAssetsRatesControllerFixturePatch,
-  ): this {
-    merge(this.fixture.data.MultichainAssetsRatesController, data);
+  withMultichainRatesController(data: Partial<RatesControllerState>): this {
+    merge(this.fixture.data.MultichainRatesController, data);
     return this;
   }
 
-  withMultichainRatesController(data: Partial<RatesControllerState>): this {
-    merge(this.fixture.data.MultichainRatesController, data);
+  withMultichainTransactionsController(
+    data: Partial<MultichainTransactionsControllerState>,
+  ): this {
+    merge(
+      (this.fixture.data as Record<string, unknown>)
+        .MultichainTransactionsController,
+      data,
+    );
     return this;
   }
 
@@ -383,6 +365,13 @@ class FixtureBuilderV2 {
     return this;
   }
 
+  withSeedlessOnboardingController(
+    data: Partial<SeedlessOnboardingControllerState>,
+  ): this {
+    merge(this.fixture.data.SeedlessOnboardingController, data);
+    return this;
+  }
+
   withPasskeyController(data: Partial<PasskeyControllerState>): this {
     merge(this.fixture.data.PasskeyController, data);
     return this;
@@ -392,6 +381,16 @@ class FixtureBuilderV2 {
     data: Partial<PermissionControllerState<PermissionConstraint>>,
   ): this {
     merge(this.fixture.data.PermissionController, data);
+    return this;
+  }
+
+  withSubjectMetadataController(
+    data: Partial<SubjectMetadataControllerState>,
+  ): this {
+    merge(
+      (this.fixture.data as Record<string, unknown>).SubjectMetadataController,
+      data,
+    );
     return this;
   }
 
@@ -432,32 +431,6 @@ class FixtureBuilderV2 {
   withSnapController(data: Partial<PersistedSnapControllerState>): this {
     (this.fixture.data as Record<string, unknown>).SnapController ??= {};
     merge(this.fixture.data.SnapController, data);
-    return this;
-  }
-
-  withTokenBalancesController(
-    data: Partial<TokenBalancesControllerState>,
-  ): this {
-    merge(this.fixture.data.TokenBalancesController, data);
-    return this;
-  }
-
-  withTokenListController(data: Partial<TokenListState>): this {
-    (this.fixture.data as Record<string, unknown>).TokenListController ??= {};
-    merge(
-      (this.fixture.data as Record<string, unknown>).TokenListController,
-      data,
-    );
-    return this;
-  }
-
-  withTokenRatesController(data: Partial<TokenRatesControllerState>): this {
-    merge(this.fixture.data.TokenRatesController, data);
-    return this;
-  }
-
-  withTokensController(data: Partial<TokensControllerState>): this {
-    merge(this.fixture.data.TokensController, data);
     return this;
   }
 
@@ -719,22 +692,6 @@ class FixtureBuilderV2 {
     });
   }
 
-  withConversionRates(
-    conversionRates: Partial<
-      MultichainAssetsRatesControllerState['conversionRates']
-    > = {},
-  ): this {
-    return this.withMultichainAssetsRatesController({ conversionRates });
-  }
-
-  withCurrencyRates(
-    currencyRates: CurrencyRateState['currencyRates'] = {},
-  ): this {
-    return this.withCurrencyController({
-      currencyRates: { ...currencyRates },
-    });
-  }
-
   // NOTE: consider this when using this fixture:
   //   - Multiple chains enabled → homepage shows "Popular networks" filter.
   //   - Single chain enabled → homepage shows "Current network" single-chain filter.
@@ -971,6 +928,60 @@ class FixtureBuilderV2 {
       },
       networksMetadata: {
         [seiClientId]: {
+          EIPS: {},
+          status: NetworkStatus.Available,
+        },
+      },
+    });
+  }
+
+  /**
+   * Injects and selects a custom EVM network that is absent from the default
+   * fixture, pointing its RPC endpoint at the local Anvil node on port 8545.
+   *
+   * Chains that ship in the default fixture should use
+   * {@link withNetworkRpcUrlOnLocalhost} instead; this method throws nothing
+   * when the chain is missing — it injects the config. Prefer
+   * `prepareCustomNetwork` from `test/e2e/helpers/custom-network-harness.ts`
+   * for custom-network E2E specs so enablement, native asset ids, and Token/Price
+   * mocks stay behind one interface.
+   *
+   * @param config - Custom network configuration.
+   * @param config.chainId - Hex chain id (e.g. `0x6f0` for Injective).
+   * @param config.clientId - Network client id used as the rpc endpoint key.
+   * @param config.name - Display name shown in the network picker.
+   * @param config.nativeCurrency - Native currency ticker (e.g. `INJ`).
+   * @param config.blockExplorerUrl - Block explorer URL for the chain.
+   * @returns The builder for further chaining.
+   */
+  withNetworkControllerOnCustomNetwork(config: {
+    chainId: Hex;
+    clientId: string;
+    name: string;
+    nativeCurrency: string;
+    blockExplorerUrl: string;
+  }): this {
+    return this.withNetworkController({
+      selectedNetworkClientId: config.clientId,
+      networkConfigurationsByChainId: {
+        [config.chainId]: {
+          blockExplorerUrls: [config.blockExplorerUrl],
+          chainId: config.chainId,
+          defaultBlockExplorerUrlIndex: 0,
+          defaultRpcEndpointIndex: 0,
+          name: config.name,
+          nativeCurrency: config.nativeCurrency,
+          rpcEndpoints: [
+            {
+              networkClientId: config.clientId,
+              type: RpcEndpointType.Custom,
+              url: 'http://localhost:8545',
+            },
+          ],
+        },
+      },
+      networksMetadata: {
+        [config.clientId]: {
           EIPS: {},
           status: NetworkStatus.Available,
         },
@@ -1376,6 +1387,7 @@ class FixtureBuilderV2 {
       isAccountSyncingEnabled: false,
       isBackupAndSyncEnabled: false,
       isContactSyncingEnabled: false,
+      isRampsSyncingEnabled: false,
     });
   }
 
@@ -1386,7 +1398,7 @@ class FixtureBuilderV2 {
       this
         // When `assetsUnifyState` is enabled the asset list is derived from the
         // AssetsController (`customAssets` + `assetsInfo` + `assetsBalance`),
-        // not from TokensController/TokenBalancesController.
+        // not from TokensController.
         .withAssetsController({
           customAssets: { [DEFAULT_FIXTURE_ACCOUNT_ID]: [assetId] },
           assetsBalance: {
@@ -1583,19 +1595,6 @@ class FixtureBuilderV2 {
       key: snapId,
       value: { sourceCode },
     });
-  }
-
-  withTokenListControllerStorageServiceData(
-    entries: { chainId: Hex; data: TokenListMap }[],
-  ): this {
-    for (const { chainId, data } of entries) {
-      this.withStorageServiceData({
-        namespace: STORAGE_SERVICE_NAMESPACE.TOKEN_LIST_CONTROLLER,
-        key: `tokensChainsCache:${chainId}`,
-        value: { timestamp: Date.now(), data },
-      });
-    }
-    return this;
   }
 
   build(): FixtureBuildResult {

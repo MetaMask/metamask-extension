@@ -1,5 +1,4 @@
 import { MiddlewareContext } from '@metamask/json-rpc-engine/v2';
-import { EthAccountType } from '@metamask/keyring-api';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import {
   TransactionController,
@@ -9,12 +8,8 @@ import {
   TransactionParams,
   TransactionType,
 } from '@metamask/transaction-controller';
-import {
-  AddUserOperationOptions,
-  UserOperationControllerAddUserOperationFromTransactionAction,
-  UserOperationControllerStartPollingByNetworkClientIdAction,
-} from '@metamask/user-operation-controller';
 import { KeyringControllerGetKeyringForAccountAction } from '@metamask/keyring-controller';
+import type { PhishingControllerScanAddressAction } from '@metamask/phishing-controller';
 import { MessengerActions, MessengerEvents } from '@metamask/messenger';
 import {
   PRODUCT_TYPES,
@@ -22,7 +17,6 @@ import {
 } from '@metamask/subscription-controller';
 import { AuthenticationControllerGetBearerTokenAction } from '@metamask/profile-sync-controller/auth';
 import type { Hex, JsonRpcRequest } from '@metamask/utils';
-import { addHexPrefix } from 'ethereumjs-util';
 import log from 'loglevel';
 import {
   generateSecurityAlertId,
@@ -40,10 +34,7 @@ import { endTrace, TraceName } from '../../../../shared/lib/trace';
 import { ORIGIN_METAMASK } from '../../../../shared/constants/app';
 import { getShieldGatewayConfig } from '../../../../shared/lib/shield/shield';
 import { scanAddressAndAddToCache } from '../trust-signals/security-alerts-api';
-import {
-  mapChainIdToSupportedEVMChain,
-  ScanAddressResponse,
-} from '../../../../shared/lib/trust-signals';
+import { ScanAddressResponse } from '../../../../shared/lib/trust-signals';
 import { getTransactionDataRecipient } from '../../../../shared/lib/transaction.utils';
 import {
   AppStateControllerAddAddressSecurityAlertResponseAction,
@@ -65,18 +56,17 @@ export type AddTransactionOptions = NonNullable<
 /**
  * The messenger used by the shared transaction-add pipeline. It extends the
  * {@link PPOMMessenger} (security validation) with the actions needed to add a
- * transaction or user operation, resolve an account's keyring, and read the
- * security-alerts gateway configuration.
+ * transaction, resolve an account's keyring, scan a recipient address for
+ * trust signals, and read the security-alerts gateway configuration.
  */
 export type AddTransactionMessenger = RootMessenger<
   | MessengerActions<PPOMMessenger>
   | TransactionControllerAddTransactionAction
   | TransactionControllerAddTransactionBatchAction
-  | UserOperationControllerAddUserOperationFromTransactionAction
-  | UserOperationControllerStartPollingByNetworkClientIdAction
   | KeyringControllerGetKeyringForAccountAction
   | AppStateControllerGetAddressSecurityAlertResponseAction
   | AppStateControllerAddAddressSecurityAlertResponseAction
+  | PhishingControllerScanAddressAction
   | SubscriptionControllerGetSubscriptionByProductAction
   | AuthenticationControllerGetBearerTokenAction,
   MessengerEvents<PPOMMessenger>
@@ -187,7 +177,7 @@ async function addTransactionOnTempo(
       return addTransactionWithController(request);
     }
 
-    // We make it a EIP-7702 tx, seting pathUSD as default gasToken
+    // We make it a EIP-7702 tx, setting OUSD as default gasToken
     // and add excludeNativeTokenForFee to signal to ignore native.
     return addTransactionWithController(
       getTempoEvmTransactionArgs({ request, chainId }),
@@ -252,17 +242,9 @@ export async function addTransaction(
 async function addTransactionOrUserOperation(
   request: FinalAddTransactionRequest,
 ) {
-  const { selectedAccount } = request;
   const isTempoChainId = isTempoChain(request.chainId);
   if (isTempoChainId) {
     return addTransactionOnTempo(request);
-  }
-
-  const isSmartContractAccount =
-    selectedAccount.type === EthAccountType.Erc4337;
-
-  if (isSmartContractAccount) {
-    return addUserOperationWithController(request);
   }
 
   return addTransactionWithController(request);
@@ -286,60 +268,6 @@ async function addTransactionWithController(
   return {
     transactionMeta,
     waitForHash: () => result,
-  };
-}
-
-async function addUserOperationWithController(
-  request: FinalAddTransactionRequest,
-) {
-  const { messenger, networkClientId, transactionOptions, transactionParams } =
-    request;
-
-  const { maxFeePerGas, maxPriorityFeePerGas } = transactionParams;
-
-  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31973
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { origin, requireApproval, type } = transactionOptions as any;
-
-  const normalisedTransaction: TransactionParams = {
-    ...transactionParams,
-    maxFeePerGas: addHexPrefix(maxFeePerGas as string),
-    maxPriorityFeePerGas: addHexPrefix(maxPriorityFeePerGas as string),
-  };
-
-  const swaps = transactionOptions?.swaps?.meta;
-
-  if (swaps?.type) {
-    delete swaps.type;
-  }
-
-  const options: AddUserOperationOptions = {
-    networkClientId,
-    origin,
-    requireApproval,
-    swaps,
-    type,
-  };
-
-  const result = await messenger.call(
-    'UserOperationController:addUserOperationFromTransaction',
-    normalisedTransaction,
-    options,
-  );
-
-  messenger.call(
-    'UserOperationController:startPollingByNetworkClientId',
-    networkClientId,
-  );
-
-  const transactionMeta = findTransaction(
-    messenger,
-    (tx) => tx.id === result.id,
-  );
-
-  return {
-    transactionMeta,
-    waitForHash: result.transactionHash,
   };
 }
 
@@ -422,11 +350,6 @@ function scanAddressForTrustSignals(request: AddTransactionRequest) {
     return;
   }
 
-  const supportedEVMChain = mapChainIdToSupportedEVMChain(chainId);
-  if (!supportedEVMChain) {
-    return;
-  }
-
   const getAddressSecurityAlertResponseWithChain = (cacheKey: string) => {
     return messenger.call(
       'AppStateController:getAddressSecurityAlertResponse',
@@ -445,11 +368,20 @@ function scanAddressForTrustSignals(request: AddTransactionRequest) {
     );
   };
 
+  // Satisfies scanAddressAndAddToCache's Pick<PhishingController, 'scanAddress'>
+  // parameter without holding a controller instance; the middleware caller
+  // passes the real PhishingController directly.
+  const phishingControllerScanAdapter = {
+    scanAddress: (scanChainId: string, address: string) =>
+      messenger.call('PhishingController:scanAddress', scanChainId, address),
+  };
+
   scanAddressAndAddToCache(
     to,
     getAddressSecurityAlertResponseWithChain,
     addAddressSecurityAlertResponseWithChain,
-    supportedEVMChain,
+    chainId,
+    phishingControllerScanAdapter,
   ).catch((error) => {
     console.error(
       '[scanAddressForTrustSignals] error scanning address for trust signals:',
@@ -517,7 +449,6 @@ async function validateSecurity(request: AddTransactionRequest) {
 
     // Intentionally not awaited to avoid blocking the confirmation process while the validation occurs.
     validateRequestWithPPOM({
-      messenger,
       request: ppomRequest,
       securityAlertId,
       chainId,

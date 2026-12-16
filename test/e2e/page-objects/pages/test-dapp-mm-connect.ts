@@ -3,33 +3,41 @@ import { DAPP_URL, MM_CONNECT_FEATURED_CHAIN_IDS } from '../../constants';
 import { Driver } from '../../webdriver/driver';
 
 /**
- * Page object for MM Connect Test Dapp
- * Package: @metamask/browser-playground | Repo: metamask/connect-monorepo
+ * MM Connect / browser-playground dapp for multichain and legacy EVM connect.
  *
- * The dapp is served at DAPP_URL (port 8080 when no default test-dapps
- * are running alongside it).
+ * Screen: `DAPP_URL` when serving `@metamask/browser-playground` (port 8080
+ * when no default test-dapps run alongside it).
+ * Owns: multichain/legacy/wagmi/window.ethereum connect buttons, disconnect,
+ * network checkbox selection, scope cards, and legacy EVM sign/send helpers.
+ * Boundaries: the playground dapp only. MetaMask connect/permissions
+ * confirmations belong to confirmation page objects.
+ * Related: connect-account and review-permissions confirmations.
  *
- * Selector notes (from @metamask/playground-ui TEST_IDS + App.tsx):
- * - Network checkboxes live inside DynamicInputs, not FeaturedNetworks.
- * Their testId is: createTestId('dynamic-inputs', 'checkbox', chainId)
- * - app-section-connected is always in the DOM; use app-section-scopes to
+ * Selector notes (from `@metamask/playground-ui` TEST_IDS + App.tsx):
+ * - Network checkboxes live inside DynamicInputs; testId is
+ * `createTestId('dynamic-inputs', 'checkbox', chainId)`.
+ * - `app-section-connected` is always in the DOM; use `app-section-scopes` to
  * confirm a multichain session is active.
- * - On localhost/127.0.0.1, eip155:1337 is pre-checked on page load (≥0.6.1).
- * - The method selector in each ScopeCard is a native HTML <select>.
- * - Solana is included in the multichain session via selectNetworks() and
- * appears as a ScopeCard (not a separate wallet-standard flow).
+ * - On localhost/127.0.0.1, `eip155:1337` is pre-checked on page load (≥0.6.1).
+ * - Method selector in each ScopeCard is a native HTML `<select>`.
+ * - Solana is included via `selectNetworks()` as a ScopeCard.
+ *
+ * @see node_modules/@metamask/browser-playground/build/index.html
  */
 export class TestDappMmConnect {
   // ──────────────────────────────────────────────────────────────────────────
   // Static selectors (TEST_IDS.app.*)
   // ──────────────────────────────────────────────────────────────────────────
 
+  /** App title heading, rendered in every state of the page. */
+  private readonly appTitle = { testId: 'app-title' };
+
   /** "Connect (Multichain)" button — present while disconnected or connecting. */
   private readonly connectButton = { testId: 'app-btn-connect' };
 
   /**
    * Section that is always in the DOM once the app mounts.
-   * Used together with connectButton in checkPageIsLoaded.
+   * Used together with appTitle in checkPageIsLoaded.
    */
   private readonly connectedSection = { testId: 'app-section-connected' };
 
@@ -188,7 +196,7 @@ export class TestDappMmConnect {
 
   async checkPageIsLoaded(): Promise<void> {
     await this.driver.waitForMultipleSelectors([
-      this.connectButton,
+      this.appTitle,
       this.connectedSection,
     ]);
   }

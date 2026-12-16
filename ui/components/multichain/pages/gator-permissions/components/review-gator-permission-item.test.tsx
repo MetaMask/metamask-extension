@@ -20,6 +20,10 @@ import { getPendingRevocations } from '../../../../../selectors/gator-permission
 import { EMPTY_ARRAY } from '../../../../../selectors/shared';
 import { ReviewGatorPermissionItem } from './review-gator-permission-item';
 
+jest.mock('../../../../../hooks/useCopyToClipboard', () => ({
+  useCopyToClipboard: () => [false, jest.fn().mockResolvedValue(true)],
+}));
+
 const mockAccountAddress = '0x4f71DA06987BfeDE90aF0b33E1e3e4ffDCEE7a63';
 const mockAccountName = 'Test Gator Account';
 
@@ -380,8 +384,6 @@ describe('Permission List Item', () => {
           />,
           store,
         );
-        expect(container).toMatchSnapshot();
-
         expect(getByTestId('review-gator-permission-item')).toBeInTheDocument();
 
         // Verify the streaming amount per week
@@ -479,8 +481,6 @@ describe('Permission List Item', () => {
           />,
           store,
         );
-        expect(container).toMatchSnapshot();
-
         expect(getByTestId('review-gator-permission-item')).toBeInTheDocument();
 
         // Verify the periodic amount
@@ -638,8 +638,6 @@ describe('Permission List Item', () => {
           />,
           store,
         );
-        expect(container).toMatchSnapshot();
-
         expect(getByTestId('review-gator-permission-item')).toBeInTheDocument();
 
         // Verify the streaming amount per week for ERC20 token (WBTC with 8 decimals)
@@ -702,8 +700,6 @@ describe('Permission List Item', () => {
           />,
           store,
         );
-        expect(container).toMatchSnapshot();
-
         expect(getByTestId('review-gator-permission-item')).toBeInTheDocument();
 
         // Verify the periodic amount for ERC20 token (WBTC with 8 decimals)
@@ -780,13 +776,14 @@ describe('Permission List Item', () => {
           store,
         );
 
-        expect(container).toMatchSnapshot();
-
         expect(getByTestId('review-gator-permission-item')).toBeInTheDocument();
 
         // Verify that when token metadata is loading, it shows a skeleton
-        const skeletons = container.querySelectorAll('.mm-skeleton');
-        expect(skeletons.length).toBeGreaterThan(0);
+        const skeletonSelector =
+          'div[aria-hidden="true"][style*="width: 100px"]';
+        const skeletonCount =
+          container.querySelectorAll(skeletonSelector).length;
+        expect(container.querySelector(skeletonSelector)).toBeInTheDocument();
 
         // The amount label should still be in the DOM but wrapped by skeleton
         const amountLabel = getByTestId('review-gator-permission-amount-label');
@@ -813,8 +810,9 @@ describe('Permission List Item', () => {
         expect(streamRate).toBeInTheDocument();
 
         // Verify that more skeletons are present after expanding
-        const expandedSkeletons = container.querySelectorAll('.mm-skeleton');
-        expect(expandedSkeletons.length).toBeGreaterThan(skeletons.length);
+        const expandedSkeletons =
+          container.querySelectorAll(skeletonSelector).length;
+        expect(expandedSkeletons).toBeGreaterThan(skeletonCount);
       });
 
       it('renders token approval revocation permission correctly without frequency row', () => {
@@ -856,8 +854,6 @@ describe('Permission List Item', () => {
           />,
           store,
         );
-
-        expect(container).toMatchSnapshot();
 
         expect(getByTestId('review-gator-permission-item')).toBeInTheDocument();
 

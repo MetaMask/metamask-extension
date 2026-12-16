@@ -17,7 +17,6 @@ documentation_files: &documentation_files
 # LOW LEVEL TEST FILES
 test_files: &test_files
   - '**/*.snap'
-  - '**/*.stories.*'
   - '**/*.test.{js,ts,tsx,jsx}'
   - 'test/env.js'
   - 'test/integration/**/*'
@@ -45,7 +44,6 @@ config_files: &config_files
   - 'crowdin.yml'
   - 'eslint.config.js'
   - 'oxfmt.config.mts'
-  - 'privacy-snapshot.json'
   - 'sonar-project.properties'
   - 'stylelint.config.js'
   - 'tailwind.config.js'
@@ -78,7 +76,6 @@ editor_and_agent_files: &editor_and_agent_files
   - '.cursor/**'
   - '.devcontainer/**'
   - '.husky/**'
-  - '.storybook/**'
   - '.vscode/**'
 
 # NON-E2E FILES — union of all file types that, when a PR touches ONLY
@@ -91,14 +88,9 @@ non_e2e_related_files:
   - *ci_files
   - *editor_and_agent_files
 
-# Storybook files — stories, config, and snapshots that affect storybook tests
-storybook_files:
-  - '**/*.stories.*'
-  - '**/*.snap'
-  - '.storybook/**'
-
-# E2E test files — changes require running E2E even when builds are reused
+# E2E test files and runtime inputs — changes require running E2E even when builds are reused
 e2e_test_files:
+  - 'privacy-snapshot.json'
   - 'test/e2e/**'
 
 # Build-affecting CI files — these live under .github/ (which is in ci_files

@@ -1,18 +1,16 @@
-const { readFileSync } = require('node:fs');
-const { defineConfig } = require('eslint/config');
+const path = require('node:path');
+const { defineConfig, globalIgnores } = require('eslint/config');
+const { includeIgnoreFile } = require('@eslint/config-helpers');
 const eslintConfig = require('@metamask/eslint-config').default;
 const typescriptConfig = require('@metamask/eslint-config-typescript').default;
 const mochaConfig = require('@metamask/eslint-config-mocha').default;
 const jestConfig = require('@metamask/eslint-config-jest').default;
-const ts = require('typescript');
 const babelParser = require('@babel/eslint-parser');
 const reactPackageJson = require('react/package.json');
 const reactPlugin = require('eslint-plugin-react');
 const reactHooksPlugin = require('eslint-plugin-react-hooks');
-const storybookPlugin = require('eslint-plugin-storybook');
 const tailwindCssPlugin = require('eslint-plugin-tailwindcss');
 const pageObjectMemberOrderRule = require('./development/eslint-rules/page-object-member-order');
-
 const {
   architecturalZones,
   buildSystemZones,
@@ -23,18 +21,19 @@ const nodeConfigs = require('./.eslintrc.node');
 const typescriptCompatConfig = require('./.eslintrc.typescript-compat');
 
 const reactVersion = reactPackageJson.version;
-const tsconfigPath = ts.findConfigFile('./', ts.sys.fileExists);
-const { config } = ts.readConfigFile(tsconfigPath, ts.sys.readFile);
-const tsconfig = ts.parseJsonConfigFileContent(config, ts.sys, './');
+const gitignorePath = path.resolve(__dirname, '.gitignore');
 
 module.exports = defineConfig([
-  {
-    // Ignore files which are also in .prettierignore
-    ignores: readFileSync('.prettierignore', 'utf8')
-      .trim()
-      .split('\n')
-      .map((path) => (path.startsWith('/') ? path.slice(1) : `**/${path}`)),
-  },
+  includeIgnoreFile(gitignorePath),
+  globalIgnores([
+    // vendored code
+    '.yarn/**/*',
+    'app/vendor/**',
+    'development/chromereload.js',
+    'test/e2e/send-eth-with-private-key-test/**/*',
+    // snapshots
+    '**/__snapshots__/**/*',
+  ]),
   {
     languageOptions: {
       // eslint's parser, esprima, is not compatible with ESM, so use the babel parser instead
@@ -65,8 +64,6 @@ module.exports = defineConfig([
       '.eslintrc.*.js',
       '.mocharc.js',
       '*.config.js',
-      'app/scripts/lockdown-run.js',
-      'app/scripts/lockdown-more.js',
       'development/**/*.js',
       'test/e2e/**/*.js',
       'test/helpers/*.js',
@@ -115,7 +112,6 @@ module.exports = defineConfig([
       'test/stub/**/*.js',
       'test/unit-global/**/*.js',
     ],
-    ignores: ['app/scripts/lockdown-run.js', 'app/scripts/lockdown-more.js'],
     extends: [
       eslintConfig,
       baseConfig,
@@ -148,7 +144,7 @@ module.exports = defineConfig([
    * TypeScript files
    */
   {
-    files: tsconfig.fileNames.filter((f) => /\.tsx?$/u.test(f)),
+    files: ['**/*.{cts,mts,ts,tsx}'],
     languageOptions: {
       parserOptions: {
         // https://github.com/typescript-eslint/typescript-eslint/issues/251#issuecomment-463943250
@@ -280,6 +276,7 @@ module.exports = defineConfig([
       '@typescript-eslint/await-thenable': 'off',
       '@typescript-eslint/consistent-type-exports': 'off',
       '@typescript-eslint/consistent-type-imports': 'off',
+      'import-x/consistent-type-specifier-style': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-duplicate-type-constituents': 'off',
@@ -329,6 +326,7 @@ module.exports = defineConfig([
       ],
       'jsdoc/check-tag-names': 'off',
       'jsdoc/require-jsdoc': 'off',
+      'jsdoc/require-param': 'off',
       'jsdoc/require-param-description': 'off',
       'jsdoc/require-returns': 'off',
       'jsdoc/require-returns-description': 'off',
@@ -349,18 +347,23 @@ module.exports = defineConfig([
       },
     },
   },
-  {
-    files: ['.agents/**/*.ts'],
-    rules: {
-      'import-x/no-nodejs-modules': 'off',
-    },
-  },
   /**
    * == Everything else ==
    *
    * The sections from here on out may overlap with each other in various
    * ways depending on their function.
    */
+
+  /**
+   * .mts files
+   */
+  {
+    files: ['**/*.mts'],
+    rules: {
+      // Extensions are required by Node.js for `.mts` files
+      'import-x/extensions': 'off',
+    },
+  },
 
   /**
    * React-specific code
@@ -408,20 +411,19 @@ module.exports = defineConfig([
           additionalHooks: 'useAsync(Callback|Result|ResultOrThrow)',
         },
       ],
-      // v7 compiler rules from recommended — warn until MetaMask-planning#6402
-      // promotes them to error and clears the baseline.
-      'react-hooks/config': 'warn',
-      'react-hooks/error-boundaries': 'warn',
-      'react-hooks/gating': 'warn',
-      'react-hooks/globals': 'warn',
-      'react-hooks/immutability': 'warn',
-      'react-hooks/preserve-manual-memoization': 'warn',
-      'react-hooks/purity': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/set-state-in-render': 'warn',
-      'react-hooks/static-components': 'warn',
-      'react-hooks/use-memo': 'warn',
+      'react-hooks/config': 'error',
+      'react-hooks/error-boundaries': 'error',
+      'react-hooks/gating': 'error',
+      'react-hooks/globals': 'error',
+      'react-hooks/immutability': 'error',
+      'react-hooks/preserve-manual-memoization': 'error',
+      'react-hooks/purity': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/set-state-in-render': 'error',
+      'react-hooks/static-components': 'error',
+      'react-hooks/use-memo': 'error',
+      'react-hooks/incompatible-library': 'error',
     },
     settings: {
       react: {
@@ -438,8 +440,7 @@ module.exports = defineConfig([
   /**
    * TypeScript React-specific code
    *
-   * Similar to above, but marks a majority of errors to warnings.
-   * TODO - combine rulesets and resolve errors
+   * TODO: combine rulesets where possible.
    */
   {
     files: ['ui/**/*.ts', 'ui/**/*.tsx'],
@@ -477,20 +478,19 @@ module.exports = defineConfig([
           additionalHooks: 'useAsync(Callback|Result|ResultOrThrow)',
         },
       ],
-      // v7 compiler rules from recommended — warn until MetaMask-planning#6402
-      // promotes them to error and clears the baseline.
-      'react-hooks/config': 'warn',
-      'react-hooks/error-boundaries': 'warn',
-      'react-hooks/gating': 'warn',
-      'react-hooks/globals': 'warn',
-      'react-hooks/immutability': 'warn',
-      'react-hooks/preserve-manual-memoization': 'warn',
-      'react-hooks/purity': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/set-state-in-render': 'warn',
-      'react-hooks/static-components': 'warn',
-      'react-hooks/use-memo': 'warn',
+      'react-hooks/config': 'error',
+      'react-hooks/error-boundaries': 'error',
+      'react-hooks/gating': 'error',
+      'react-hooks/globals': 'error',
+      'react-hooks/immutability': 'error',
+      'react-hooks/preserve-manual-memoization': 'error',
+      'react-hooks/purity': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/set-state-in-render': 'error',
+      'react-hooks/static-components': 'error',
+      'react-hooks/use-memo': 'error',
+      'react-hooks/incompatible-library': 'error',
     },
     settings: {
       react: {
@@ -505,14 +505,13 @@ module.exports = defineConfig([
   },
   /**
    * Tailwind CSS
+   *
+   * Applies the full tailwindcss rule set to all UI source that renders
+   * Tailwind classes. Tests and mocks are excluded.
    */
   {
-    files: [
-      'ui/pages/design-system/**/*.{ts,tsx}',
-      // Add your workspace if you'd like to start using tailwind css,
-      // for example:
-      // 'ui/pages/your-page/**/*.{ts,tsx}',
-    ],
+    files: ['ui/**/*.{js,jsx,ts,tsx}'],
+    ignores: ['**/*.test.{js,jsx,ts,tsx}', '**/__mocks__/**/*'],
     plugins: {
       tailwindcss: tailwindCssPlugin,
     },
@@ -528,7 +527,9 @@ module.exports = defineConfig([
     },
     settings: {
       tailwindcss: {
-        callees: ['twMerge'],
+        // Local aliases of the `clsx` helper, plus `twMerge` re-exported by
+        // `@metamask/design-system-react`.
+        callees: ['classnames', 'classNames', 'clsx', 'cn', 'twMerge'],
         config: 'tailwind.config.js',
         classRegex: ['^(class(Name)?)$'],
       },
@@ -672,55 +673,6 @@ module.exports = defineConfig([
     rules: {
       'n/no-process-exit': 'off',
       'n/hashbang': 'off',
-    },
-  },
-  /**
-   * Lockdown files
-   */
-  {
-    files: [
-      'app/scripts/lockdown-run.js',
-      'app/scripts/lockdown-more.js',
-      'test/helpers/protect-intrinsics-helpers.js',
-    ],
-    languageOptions: {
-      globals: {
-        harden: 'readonly',
-        Compartment: 'readonly',
-      },
-    },
-  },
-  /**
-   * Storybook
-   */
-  {
-    files: ['**/*.stories.js', '**/*.stories.ts', '**/*.stories.tsx'],
-    // Suggested addition from the storybook 6.5 update
-    extends: [storybookPlugin.configs['flat/recommended']],
-    rules: {
-      // Static hex values are only discouraged in application code, using them in stories is OK.
-      '@metamask/design-tokens/color-no-hex': 'off',
-      'storybook/no-redundant-story-name': 'error',
-    },
-  },
-  /**
-   * Storybook (JavaScript only)
-   *
-   * This block is for overriding settings from the base config. It's JavaScript-only because the
-   * Storybook TypeScript files don't have the base config applied.
-   *
-   * TODO: Apply base config to all Storybook files, and combine these two blocks.
-   */
-  {
-    files: ['**/*.stories.js'],
-    rules: {
-      // Anonymous object exports are conventional for Storybook files
-      'import-x/no-anonymous-default-export': [
-        'error',
-        {
-          allowObject: true,
-        },
-      ],
     },
   },
   /**
@@ -888,21 +840,30 @@ module.exports = defineConfig([
     },
   },
   /**
-   * Generated messenger action types.
-   */
-  {
-    files: ['**/*-method-action-types.ts', '**/*-method-action-types.tmp.ts'],
-    rules: {
-      // Keep generated messenger action type formatting stable while the
-      // repository transitions from eslint-plugin-prettier to oxfmt.
-      'prettier/prettier': ['error', { endOfLine: 'auto' }],
-    },
-  },
-  /**
    * Webpack
    */
   {
-    files: ['./development/webpack/**/*.ts'],
+    files: [
+      './development/webpack/**/*.ts',
+      './development/lib/**/*.ts',
+      './development/build/set-environment-variables.ts',
+    ],
+    rules: {
+      // Build tooling dependencies belong to the root project.
+      'import-x/no-extraneous-dependencies': [
+        'error',
+        { packageDir: __dirname, devDependencies: true, includeTypes: true },
+      ],
+      'import-x/extensions': 'off',
+      // Native Node requires the explicit index filename in directory imports.
+      'import-x/no-useless-path-segments': ['error', { noUselessIndex: false }],
+    },
+  },
+  {
+    files: [
+      './development/webpack/**/*.ts',
+      './development/lib/build-paths.test.ts',
+    ],
     rules: {
       '@typescript-eslint/no-shadow': [
         'error',

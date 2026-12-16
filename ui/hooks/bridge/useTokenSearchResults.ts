@@ -66,6 +66,9 @@ export const useTokenSearchResults = ({
       setIsSearchResultsLoading(true);
       abortControllerRef.current.abort('Asset balances changed');
       abortControllerRef.current = new AbortController();
+      // Capture the signal locally: the ref is replaced before any later
+      // rejection is handled, so it cannot be used to identify this request
+      const { signal } = abortControllerRef.current;
 
       fetchTokensBySearchQuery({
         chainIds: Array.from(chainIds),
@@ -74,7 +77,7 @@ export const useTokenSearchResults = ({
         jwt,
         clientId: BridgeClientId.EXTENSION,
         clientVersion: process.env.METAMASK_VERSION,
-        signal: abortControllerRef.current?.signal,
+        signal,
         bridgeApiBaseUrl: BRIDGE_API_BASE_URL,
         after: cursor,
       })
@@ -98,22 +101,32 @@ export const useTokenSearchResults = ({
           // If fetching fails the failed page will be retried next time the callback runs
           setSearchResultCursor(endCursor);
         })
+        .catch((error) => {
+          // Aborted requests are expected whenever the query, balances, chains
+          // or page change, so they are not surfaced as unhandled rejections
+          if (signal.aborted) {
+            return;
+          }
+          throw error;
+        })
         .finally(() => {
           setIsSearchResultsLoading(false);
         });
     },
-    [ownedAssetsByAssetId, chainIds, abortControllerRef, jwt],
+    [ownedAssetsByAssetId, chainIds, jwt],
   );
 
-  const debouncedFetchSearchResults = useCallback(
-    // eslint-disable-next-line react-hooks/use-memo
-    debounce(
-      (query: string, assets: BridgeToken[]) =>
-        fetchSearchResults(query, assets),
-      300,
-    ),
-    [fetchSearchResults],
-  );
+  const fetchSearchResultsRef = useRef(fetchSearchResults);
+  // eslint-disable-next-line react-hooks/refs -- sync latest fetch impl for stable debounced caller
+  fetchSearchResultsRef.current = fetchSearchResults;
+
+  /* eslint-disable react-hooks/refs -- stable debounced caller; fetch impl synced via ref above */
+  const debouncedFetchSearchResults = useRef(
+    debounce((query: string, assets: BridgeToken[]) => {
+      fetchSearchResultsRef.current(query, assets);
+    }, 300),
+  ).current;
+  /* eslint-enable react-hooks/refs */
 
   /*
    * Placeholder assets while fetching search results
@@ -136,22 +149,43 @@ export const useTokenSearchResults = ({
     return filteredAssetsToInclude.map(({ assetId }) => assetId).join('|');
   }, [filteredAssetsToInclude]);
 
+  const searchResetKey = `${searchQuery}|${stableMinimalAssetsString}|${Array.from(chainIds).join(',')}|${jwt ?? ''}`;
+
+  const filteredAssetsToIncludeRef = useRef(filteredAssetsToInclude);
   useEffect(() => {
-    if (!jwt) {
-      return;
-    }
-    // Reset state on search query change
-    abortControllerRef.current.abort('Search query changed');
-    setSearchResultsWithBalance([]);
-    setSearchResultCursor(undefined);
-    setHasMoreResults(false);
-    if (searchQuery.length > 0) {
+    filteredAssetsToIncludeRef.current = filteredAssetsToInclude;
+  }, [filteredAssetsToInclude]);
+
+  useEffect(() => {
+    const assetsToIncludeForSearch = filteredAssetsToIncludeRef.current;
+
+    abortControllerRef.current.abort('Search reset key changed');
+    debouncedFetchSearchResults.cancel();
+
+    queueMicrotask(() => {
+      setSearchResultCursor(undefined);
+      setHasMoreResults(false);
+
+      if (searchQuery.length === 0) {
+        setSearchResultsWithBalance([]);
+        setIsSearchResultsLoading(false);
+        return;
+      }
+
+      setSearchResultsWithBalance(assetsToIncludeForSearch);
+
+      if (!jwt) {
+        setIsSearchResultsLoading(false);
+        return;
+      }
+
       setIsSearchResultsLoading(true);
-      setSearchResultsWithBalance(filteredAssetsToInclude);
-      // Debounce the initial fetch until the user stops typing
-      debouncedFetchSearchResults(searchQuery, filteredAssetsToInclude);
+    });
+
+    if (searchQuery.length > 0 && jwt) {
+      debouncedFetchSearchResults(searchQuery, assetsToIncludeForSearch);
     }
-  }, [searchQuery, stableMinimalAssetsString, chainIds, jwt]);
+  }, [searchResetKey, searchQuery, jwt, debouncedFetchSearchResults]);
 
   useEffect(() => {
     const debouncedFn = debouncedFetchSearchResults;
@@ -159,7 +193,7 @@ export const useTokenSearchResults = ({
       abortControllerRef.current.abort('Page unmounted');
       debouncedFn.cancel();
     };
-  }, []);
+  }, [debouncedFetchSearchResults]);
 
   return {
     searchResults: searchResultsWithBalance,

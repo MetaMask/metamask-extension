@@ -80,7 +80,10 @@ import {
   useUserSubscriptions,
 } from '../../../hooks/subscription/useSubscription';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { getLastUsedShieldSubscriptionPaymentDetails } from '../../../selectors/subscription';
+import {
+  getHasSubscribedToShield,
+  getLastUsedShieldSubscriptionPaymentDetails,
+} from '../../../selectors/subscription';
 import {
   ShieldMetricsSourceEnum,
   ShieldUnexpectedErrorEventLocationEnum,
@@ -102,14 +105,62 @@ import { RewardsBadge } from '../../../components/app/rewards/RewardsBadge';
 import { getIntlLocale } from '../../../ducks/locale/locale';
 import { getPendingRedirectRoute } from '../../../selectors';
 import { PendingRedirectRoute } from '../../../../shared/lib/pending-redirect-state';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../shared/lib/environment';
 import { ShieldPaymentModal } from './shield-payment-modal';
 import { ShieldRewardsModal } from './shield-rewards-modal';
 import { Plan } from './types';
 import { getProductPrice } from './utils';
 
+export const PaymentMethodValue = ({
+  selectedPaymentMethod,
+  selectedToken,
+}: {
+  selectedPaymentMethod: PaymentType;
+  selectedToken?: TokenWithApprovalAmount;
+}) => {
+  const t = useI18nContext();
+
+  return (
+    <Box className="flex items-center gap-2">
+      {selectedPaymentMethod === PAYMENT_TYPES.byCrypto && selectedToken ? (
+        <Box className="flex items-center gap-2">
+          <BadgeWrapper
+            badge={
+              <AvatarNetwork
+                size={AvatarNetworkSize.Xs}
+                name={
+                  NETWORK_TO_NAME_MAP[
+                    selectedToken.chainId as keyof typeof NETWORK_TO_NAME_MAP
+                  ]
+                }
+                src={CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[selectedToken.chainId]}
+                borderColor={BorderColor.borderMuted}
+              />
+            }
+          >
+            <AvatarToken
+              name={selectedToken?.symbol || ''}
+              src={selectedToken?.image || ''}
+              borderColor={BorderColor.borderMuted}
+            />
+          </BadgeWrapper>
+        </Box>
+      ) : (
+        <Icon size={IconSize.Xl} name={IconName.Card} />
+      )}
+      <Text variant={TextVariant.BodyLg} fontWeight={FontWeight.Medium}>
+        {selectedPaymentMethod === PAYMENT_TYPES.byCrypto
+          ? selectedToken?.symbol || ''
+          : t('shieldPlanCard')}
+      </Text>
+      <Icon size={IconSize.Md} name={IconName.ArrowDown} />
+    </Box>
+  );
+};
+
 const ShieldPlan = () => {
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const handleBack = useLeaveShieldPlan();
   const locale = useSelector(getIntlLocale);
   const t = useI18nContext();
   const dispatch = useDispatch();
@@ -117,10 +168,6 @@ const ShieldPlan = () => {
   const lastUsedPaymentDetails = useSelector(
     getLastUsedShieldSubscriptionPaymentDetails,
   );
-
-  const pendingRedirectRoute = useSelector(
-    getPendingRedirectRoute,
-  ) as PendingRedirectRoute | null;
 
   const { shieldSubscriptionApiError, getSubscriptionErrorMessage } =
     useSubscriptionError();
@@ -179,7 +226,7 @@ const ShieldPlan = () => {
     subscriptionPricing,
   );
   const cryptoPaymentMethod = useSubscriptionPaymentMethods(
-    'crypto' as PaymentType,
+    PAYMENT_TYPES.byCrypto,
     subscriptionPricing,
   );
 
@@ -198,18 +245,6 @@ const ShieldPlan = () => {
   });
   const hasAvailableToken = availableTokenBalances.length > 0;
 
-  const [selectedPaymentMethod, setSelectedPaymentMethod] =
-    useState<PaymentType>(() => {
-      // always default to card if no token is available
-      if (!hasAvailableToken) {
-        return PAYMENT_TYPES.byCard;
-      }
-      if (lastUsedPaymentDetails?.type) {
-        return lastUsedPaymentDetails.type;
-      }
-      return PAYMENT_TYPES.byCrypto;
-    });
-
   // default options for the new subscription request
   const defaultOptions = useMemo(() => {
     const paymentType =
@@ -225,83 +260,94 @@ const ShieldPlan = () => {
     };
   }, [availableTokenBalances]);
 
-  const [selectedToken, setSelectedToken] = useState<
-    TokenWithApprovalAmount | undefined
-  >(() => {
-    return availableTokenBalances[0];
-  });
+  // Token selection is keyed by plan so a plan change drops the prior token
+  // without render-phase setState; a default is derived when none is chosen.
+  const [tokenState, setTokenState] = useState<{
+    plan: RecurringInterval;
+    token: TokenWithApprovalAmount | undefined;
+    userSelected: boolean;
+  }>(() => ({
+    plan: selectedPlan,
+    token: availableTokenBalances[0],
+    userSelected: false,
+  }));
 
-  // set selected token to the first available token if no token is selected
-  useEffect(() => {
-    if (
-      pendingAvailableTokenBalances ||
-      selectedToken ||
-      availableTokenBalances.length === 0
-    ) {
-      return;
+  const defaultSelectedToken = useMemo(() => {
+    if (pendingAvailableTokenBalances || availableTokenBalances.length === 0) {
+      return undefined;
     }
-
     const lastUsedPaymentToken = lastUsedPaymentDetails?.paymentTokenAddress;
     const lastUsedPaymentMethod = lastUsedPaymentDetails?.type;
     const lastUsedPaymentPlan = lastUsedPaymentDetails?.plan;
-
-    let lastUsedSelectedToken = availableTokenBalances[0];
     if (
       lastUsedPaymentToken &&
       lastUsedPaymentMethod === PAYMENT_TYPES.byCrypto &&
       lastUsedPaymentPlan === selectedPlan
     ) {
-      lastUsedSelectedToken =
+      return (
         availableTokenBalances.find(
           (token) => token.address === lastUsedPaymentToken,
-        ) || availableTokenBalances[0];
+        ) || availableTokenBalances[0]
+      );
     }
-
-    setSelectedToken(lastUsedSelectedToken);
+    return availableTokenBalances[0];
   }, [
-    pendingAvailableTokenBalances,
     availableTokenBalances,
-    selectedToken,
-    setSelectedToken,
     lastUsedPaymentDetails,
+    pendingAvailableTokenBalances,
     selectedPlan,
   ]);
 
-  // reset selected token if selected plan changes
-  useEffect(() => {
-    setSelectedToken(undefined);
-  }, [selectedPlan, setSelectedToken]);
+  let selectedToken = defaultSelectedToken;
+  if (tokenState.plan === selectedPlan) {
+    selectedToken = tokenState.userSelected
+      ? tokenState.token
+      : (tokenState.token ?? defaultSelectedToken);
+  }
+
+  const setSelectedToken = useCallback(
+    (token: TokenWithApprovalAmount | undefined) => {
+      setTokenState({
+        plan: selectedPlan,
+        token,
+        userSelected: true,
+      });
+    },
+    [selectedPlan],
+  );
 
   const selectedTokenAddress = selectedToken?.address;
 
   // Track if initial payment method selection has been done
-  // This prevents auto-switching after payment cancel/failure when cache is cleared
-  const hasInitializedPaymentMethod = useRef(false);
-
-  // set default selected payment method to crypto if selected token available
-  // should only trigger if selectedTokenAddress change (shouldn't trigger again if selected token object updated but still same token)
-  useEffect(() => {
-    // Skip auto-selection after initial setup to prevent switching after payment cancel
-    if (hasInitializedPaymentMethod.current) {
-      // Only handle the case when selectedTokenAddress becomes undefined (no tokens available)
-      if (!selectedTokenAddress) {
-        setSelectedPaymentMethod(PAYMENT_TYPES.byCard);
+  // This prevents auto-switching after payment cancel/failure when cache is cleared.
+  const [hasInitializedPaymentMethod, setHasInitializedPaymentMethod] =
+    useState(false);
+  const [paymentMethodLocal, setPaymentMethodLocal] = useState<PaymentType>(
+    () => {
+      if (!hasAvailableToken) {
+        return PAYMENT_TYPES.byCard;
       }
-      return;
-    }
+      if (lastUsedPaymentDetails?.type) {
+        return lastUsedPaymentDetails.type;
+      }
+      return PAYMENT_TYPES.byCrypto;
+    },
+  );
 
-    const lastUsedPaymentMethod = lastUsedPaymentDetails?.type;
-    if (
-      selectedTokenAddress &&
-      lastUsedPaymentMethod !== PAYMENT_TYPES.byCard
-    ) {
-      setSelectedPaymentMethod(PAYMENT_TYPES.byCrypto);
-    } else {
-      // should reset to byCard when selectedTokenAddress becomes undefined (no tokens available)
-      // to prevent switching to a plan without available tokens leaves selectedPaymentMethod as byCrypto with no tokens
-      setSelectedPaymentMethod(PAYMENT_TYPES.byCard);
+  // Derive payment method from token availability until the user starts checkout;
+  // after that, keep the local choice unless tokens disappear.
+  let selectedPaymentMethod: PaymentType = PAYMENT_TYPES.byCard;
+  if (selectedTokenAddress) {
+    if (hasInitializedPaymentMethod) {
+      selectedPaymentMethod = paymentMethodLocal;
+    } else if (lastUsedPaymentDetails?.type !== PAYMENT_TYPES.byCard) {
+      selectedPaymentMethod = PAYMENT_TYPES.byCrypto;
     }
-  }, [selectedTokenAddress, setSelectedPaymentMethod, lastUsedPaymentDetails]);
+  }
+
+  const setSelectedPaymentMethod = useCallback((method: PaymentType) => {
+    setPaymentMethodLocal(method);
+  }, []);
 
   const tokensSupported = useMemo(() => {
     const chainsAndTokensSupported = cryptoPaymentMethod?.chains ?? [];
@@ -332,11 +378,12 @@ const ShieldPlan = () => {
   });
 
   const onStartSubscription = useCallback(() => {
+    setPaymentMethodLocal(selectedPaymentMethod);
     // set flag to prevent auto-switching payment method after payment cancel/failure
-    hasInitializedPaymentMethod.current = true;
+    setHasInitializedPaymentMethod(true);
 
     handleSubscription();
-  }, [handleSubscription]);
+  }, [handleSubscription, selectedPaymentMethod]);
 
   const handleUserChangeToken = useCallback(
     async (token: TokenWithApprovalAmount) => {
@@ -426,33 +473,13 @@ const ShieldPlan = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showRewardsModal, setShowRewardsModal] = useState(false);
 
-  const handleBack = async () => {
-    // Clear pending redirect when user intentionally leaves this page.
-    if (pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE)) {
-      try {
-        await dispatch(setPendingRedirectRoute(null));
-      } catch (error) {
-        log.error('[shield plan] clear pending redirect error', error);
-      }
-    }
-
-    const source = new URLSearchParams(search).get('source');
-    if (source === ShieldMetricsSourceEnum.Settings) {
-      // this happens when user is from settings or transaction shield page
-      navigate(SETTINGS_ROUTE, { replace: true });
-    } else if (source === ShieldMetricsSourceEnum.ShieldSettings) {
-      // this happens when user is from shield management page
-      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
-    } else {
-      // this happens when user is from homepage or post transaction page
-      navigate(DEFAULT_ROUTE, { replace: true });
-    }
-  };
-
   const boxRowClassName = 'flex justify-between items-center p-4 bg-section';
 
   return (
-    <Page className="shield-plan-page" data-testid="shield-plan-page">
+    <Page
+      className="shield-plan-page"
+      data-testid="parent-selector-shield-plan-page"
+    >
       <Header
         textProps={{
           variant: OldTextVariant.headingSm,
@@ -486,7 +513,7 @@ const ShieldPlan = () => {
         subscriptionPricing && (
           <>
             <Content>
-              <Box className="shield-plan-page__plans grid gap-2 mb-4 pt-2">
+              <Box className="shield-plan-page__plans mb-4 grid gap-2 pt-2">
                 {plans.map((plan) => (
                   <Box
                     asChild
@@ -543,48 +570,10 @@ const ShieldPlan = () => {
                       {t('shieldPlanPayWith')}
                     </Text>
 
-                    <Box className="flex items-center gap-2">
-                      {selectedPaymentMethod === PAYMENT_TYPES.byCrypto &&
-                      selectedToken ? (
-                        <Box className="flex items-center gap-2">
-                          <BadgeWrapper
-                            badge={
-                              <AvatarNetwork
-                                size={AvatarNetworkSize.Xs}
-                                name={
-                                  NETWORK_TO_NAME_MAP[
-                                    selectedToken.chainId as keyof typeof NETWORK_TO_NAME_MAP
-                                  ]
-                                }
-                                src={
-                                  CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[
-                                    selectedToken.chainId
-                                  ]
-                                }
-                                borderColor={BorderColor.borderMuted}
-                              />
-                            }
-                          >
-                            <AvatarToken
-                              name={selectedToken?.symbol || ''}
-                              src={selectedToken?.image || ''}
-                              borderColor={BorderColor.borderMuted}
-                            />
-                          </BadgeWrapper>
-                        </Box>
-                      ) : (
-                        <Icon size={IconSize.Xl} name={IconName.Card} />
-                      )}
-                      <Text
-                        variant={TextVariant.BodyLg}
-                        fontWeight={FontWeight.Medium}
-                      >
-                        {selectedPaymentMethod === PAYMENT_TYPES.byCrypto
-                          ? selectedToken?.symbol || ''
-                          : t('shieldPlanCard')}
-                      </Text>
-                      <Icon size={IconSize.Md} name={IconName.ArrowDown} />
-                    </Box>
+                    <PaymentMethodValue
+                      selectedPaymentMethod={selectedPaymentMethod}
+                      selectedToken={selectedToken}
+                    />
                   </button>
                 </Box>
               </Box>
@@ -706,4 +695,83 @@ const ShieldPlan = () => {
   );
 };
 
-export default ShieldPlan;
+function useLeaveShieldPlan() {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const dispatch = useDispatch();
+  const hasSubscribedToShield = useSelector(getHasSubscribedToShield);
+  const pendingRedirectRoute = useSelector(
+    getPendingRedirectRoute,
+  ) as PendingRedirectRoute | null;
+  const hasPendingPlanRedirect = Boolean(
+    pendingRedirectRoute?.path.includes(SHIELD_PLAN_ROUTE),
+  );
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  return useCallback(async () => {
+    if (hasPendingPlanRedirect) {
+      try {
+        await dispatch(setPendingRedirectRoute(null));
+      } catch (error) {
+        log.error('[shield plan] clear pending redirect error', error);
+      }
+    }
+
+    if (!isMountedRef.current) {
+      return;
+    }
+
+    const source = new URLSearchParams(search).get('source');
+    if (
+      source === ShieldMetricsSourceEnum.ShieldSettings &&
+      (getIsMetaMaskShieldFeatureEnabled() || hasSubscribedToShield)
+    ) {
+      navigate(TRANSACTION_SHIELD_ROUTE, { replace: true });
+    } else if (
+      source === ShieldMetricsSourceEnum.Settings ||
+      source === ShieldMetricsSourceEnum.ShieldSettings
+    ) {
+      navigate(SETTINGS_ROUTE, { replace: true });
+    } else {
+      navigate(DEFAULT_ROUTE, { replace: true });
+    }
+  }, [
+    dispatch,
+    hasPendingPlanRedirect,
+    hasSubscribedToShield,
+    navigate,
+    search,
+  ]);
+}
+
+const DisabledShieldPlan = () => {
+  const handleBack = useLeaveShieldPlan();
+  const hasRedirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (hasRedirectedRef.current) {
+      return;
+    }
+    hasRedirectedRef.current = true;
+    handleBack().catch((error) => {
+      log.error('[shield plan] leave disabled plan error', error);
+    });
+  }, [handleBack]);
+
+  return null;
+};
+
+export default function ShieldPlanRoute() {
+  return getIsMetaMaskShieldFeatureEnabled() ? (
+    <ShieldPlan />
+  ) : (
+    <DisabledShieldPlan />
+  );
+}

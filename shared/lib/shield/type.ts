@@ -1,11 +1,8 @@
-import { Env } from '@metamask/subscription-controller';
-import { Env as ClaimsEnv } from '@metamask/claims-controller';
-
 export type ShieldEnvConfig = {
-  subscriptionEnv: Env;
-  claimsEnv: ClaimsEnv;
+  subscriptionApiUrl: string;
+  claimsApiUrl: string;
+  shieldApiUrl: string;
   gatewayUrl: string;
-  ruleEngineUrl: string;
 };
 
 export type ShieldSubscriptionError = {

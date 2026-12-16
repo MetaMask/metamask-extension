@@ -1,6 +1,7 @@
 import React, {
   useState,
   useCallback,
+  useDeferredValue,
   useMemo,
   useEffect,
   useRef,
@@ -10,18 +11,15 @@ import type { Token } from '@metamask/assets-controllers';
 import { isCaipChainId, isStrictHexString, type Hex } from '@metamask/utils';
 import { zeroAddress } from 'ethereumjs-util';
 import {
+  AvatarToken,
+  AvatarTokenSize,
   Modal,
-  ModalContent,
   ModalOverlay,
   ModalHeader,
-  Box,
-  AvatarTokenSize,
-  AvatarToken,
-  Text,
-  PickerNetwork,
-} from '../../../component-library';
+  ModalContent,
+} from '@metamask/design-system-react';
+import { Box, Text, PickerNetwork } from '../../../component-library';
 import {
-  BorderRadius,
   TextVariant,
   TextAlign,
   Display,
@@ -29,8 +27,6 @@ import {
   JustifyContent,
 } from '../../../../helpers/constants/design-system';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import { useDeferredValue } from '../../../../hooks/useDeferredValue';
-
 import { AssetType } from '../../../../../shared/constants/transaction';
 import {
   getAllTokens,
@@ -58,6 +54,10 @@ import {
   getMultichainSelectedAccountCachedBalance,
   getMultichainIsEvm,
 } from '../../../../selectors/multichain';
+import {
+  getChainIdToNetworkImageUrlMap,
+  getChainIdToNativeTokenImageUrlMap,
+} from '../../../../selectors/config-registry/config-registry';
 import { Numeric } from '../../../../../shared/lib/Numeric';
 import { isTronSpecialAsset } from '../../../../../shared/lib/asset-utils';
 
@@ -157,9 +157,14 @@ export function AssetPickerModal({
   const allNetworksToUse = networks ?? Object.values(allNetworks ?? {});
   const isEvm = useMultichainSelector(getMultichainIsEvm);
 
-  useEffect(() => {
+  const selectedNetworkChainId = selectedNetwork?.chainId;
+  const [prevSelectedNetworkChainId, setPrevSelectedNetworkChainId] = useState(
+    selectedNetworkChainId,
+  );
+  if (selectedNetworkChainId !== prevSelectedNetworkChainId) {
+    setPrevSelectedNetworkChainId(selectedNetworkChainId);
     setSearchQuery('');
-  }, [selectedNetwork?.chainId]);
+  }
 
   const nativeCurrencyImage = useMultichainSelector(getMultichainCurrencyImage);
   const nativeCurrency = useMultichainSelector(getMultichainNativeCurrency);
@@ -178,6 +183,8 @@ export function AssetPickerModal({
   const detectedTokens: Record<Hex, Record<string, Token[]>> = useSelector(
     getAllTokens,
   );
+  const networkImageUrls = useSelector(getChainIdToNetworkImageUrlMap);
+  const nativeTokenImageUrls = useSelector(getChainIdToNativeTokenImageUrlMap);
 
   // This only returns the detected tokens for the selected EVM account address
   const allDetectedTokens = useMemo(
@@ -237,10 +244,10 @@ export function AssetPickerModal({
           yield token.isNative
             ? {
                 ...token,
-                image:
+                image: (nativeTokenImageUrls[token.chainId] ??
                   CHAIN_ID_TOKEN_IMAGE_MAP[
                     token.chainId as keyof typeof CHAIN_ID_TOKEN_IMAGE_MAP
-                  ],
+                  ]) as AssetWithDisplayData<NativeAsset>['image'],
                 type: AssetType.native,
                 // Add human-readable name for native tokens (e.g., Ether, Binance Coin)
                 name: getNativeTokenName(token.chainId),
@@ -260,7 +267,8 @@ export function AssetPickerModal({
         address: '',
         symbol: nativeCurrency,
         decimals: 18,
-        image: nativeCurrencyImage,
+        image: (nativeTokenImageUrls[selectedNetwork.chainId] ??
+          nativeCurrencyImage) as AssetWithDisplayData<NativeAsset>['image'],
         balance: balanceValue,
         string: undefined,
         chainId: selectedNetwork.chainId,
@@ -295,6 +303,7 @@ export function AssetPickerModal({
       selectedNetwork?.chainId,
       multichainTokensWithBalance,
       allDetectedTokens,
+      nativeTokenImageUrls,
     ],
   );
 
@@ -454,11 +463,19 @@ export function AssetPickerModal({
       <ModalOverlay />
       <ModalContent modalDialogProps={{ padding: 0 }}>
         <ModalHeader
-          onClose={() => {
-            setSearchQuery('');
-            onClose();
-          }}
-          onBack={asset ? undefined : onBack}
+          {...({
+            closeButtonProps: { ariaLabel: t('close') },
+            onClose: () => {
+              setSearchQuery('');
+              onClose();
+            },
+            ...(asset
+              ? {}
+              : {
+                  onBack: onBack as () => void,
+                  backButtonProps: { ariaLabel: t('back') },
+                }),
+          } as React.ComponentProps<typeof ModalHeader>)}
         >
           <Text variant={TextVariant.headingSm} textAlign={TextAlign.Center}>
             {header}
@@ -472,7 +489,6 @@ export function AssetPickerModal({
             marginInline="auto"
           >
             <AvatarToken
-              borderRadius={BorderRadius.full}
               src={sendingAsset.image}
               name={sendingAsset.symbol}
               size={AvatarTokenSize.Xs}
@@ -492,7 +508,10 @@ export function AssetPickerModal({
               label={networkPickerLabel}
               src={
                 selectedNetwork?.chainId
-                  ? getImageForChainId(selectedNetwork.chainId)
+                  ? getImageForChainId(
+                      selectedNetwork.chainId,
+                      networkImageUrls,
+                    )
                   : undefined
               }
               avatarGroupProps={
@@ -500,7 +519,8 @@ export function AssetPickerModal({
                   ? {
                       limit: 2,
                       members: selectedChainIds.map((c) => ({
-                        avatarValue: getImageForChainId(c) ?? '',
+                        avatarValue:
+                          getImageForChainId(c, networkImageUrls) ?? '',
                         symbol:
                           NETWORK_TO_SHORT_NETWORK_NAME_MAP[
                             c as keyof typeof NETWORK_TO_SHORT_NETWORK_NAME_MAP

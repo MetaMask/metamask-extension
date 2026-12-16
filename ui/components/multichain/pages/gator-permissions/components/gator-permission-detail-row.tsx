@@ -11,9 +11,9 @@ import {
   Icon,
   IconName,
   IconSize,
+  Skeleton,
 } from '@metamask/design-system-react';
 
-import { Skeleton } from '../../../../component-library/skeleton';
 import Tooltip from '../../../../ui/tooltip';
 
 export const gatorPermissionDetailRowStyle = {
@@ -49,6 +49,8 @@ export const GatorPermissionDetailRow = ({
   isLoading = false,
   tooltip,
 }: GatorPermissionDetailRowProps): JSX.Element => {
+  const isStringValue = typeof value === 'string';
+
   return (
     <Box
       flexDirection={BoxFlexDirection.Row}
@@ -83,14 +85,16 @@ export const GatorPermissionDetailRow = ({
         gap={2}
         alignItems={BoxAlignItems.Center}
       >
-        <Skeleton isLoading={isLoading} width="100px" height="16px">
+        <Skeleton hideChildren={isLoading} width="100px" height="16px">
+          {/* Non-string values may be block content (e.g. a <ul>), which can't nest in Text's <p>. */}
           <Text
+            asChild={!isStringValue}
             variant={TextVariant.BodyMd}
             color={TextColor.TextAlternative}
             textAlign={TextAlign.Right}
             data-testid={testId}
           >
-            {value}
+            {isStringValue ? value : <div>{value}</div>}
           </Text>
         </Skeleton>
       </Box>
