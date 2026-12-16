@@ -85,7 +85,7 @@ class AssetDetailsPage {
    * activate card / inactive badge.
    */
   private readonly tokenDeactivateButton =
-    '[data-testid="token-overview-deactivate-asset"]';
+    '[data-testid="token-overview-deactivate-asset"], [data-testid="token-overview-more"]';
 
   private readonly tokenSendButton = '[data-testid="eth-overview-send"]';
 

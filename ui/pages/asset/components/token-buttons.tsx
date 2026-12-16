@@ -72,6 +72,8 @@ function hasPerpsActionMarket(
   return Boolean(marketSymbol) && !isNft;
 }
 
+const tokenButtonClassName = 'token-overview__button';
+
 const TokenButtons = ({
   token,
   disableSendForNonEvm = false,
@@ -317,7 +319,7 @@ const TokenButtons = ({
 
   const swapButton = (
     <IconButton
-      className="token-overview__button"
+      className={tokenButtonClassName}
       Icon={
         <Icon
           name={IconName.SwapVertical}
@@ -334,7 +336,7 @@ const TokenButtons = ({
 
   const receiveButton = (
     <IconButton
-      className="token-overview__button"
+      className={tokenButtonClassName}
       onClick={handleReceiveOnClick}
       Icon={
         <Icon
@@ -350,7 +352,7 @@ const TokenButtons = ({
 
   const sendButton = (
     <IconButton
-      className="token-overview__button"
+      className={tokenButtonClassName}
       onClick={handleSendOnClick}
       Icon={
         <Icon
@@ -393,7 +395,7 @@ const TokenButtons = ({
             sendButton
           ) : (
             <IconButton
-              className="token-overview__button"
+              className={tokenButtonClassName}
               onClick={handleReceiveOnClick}
               Icon={
                 <Icon
@@ -433,7 +435,7 @@ const TokenButtons = ({
           justifyContent={BoxJustifyContent.Evenly}
         >
           <IconButton
-            className="token-overview__button"
+            className={tokenButtonClassName}
             Icon={
               <Icon
                 name={IconName.Dollar}
@@ -466,7 +468,7 @@ const TokenButtons = ({
 
               {canDeactivate ? (
                 <IconButton
-                  className="token-overview__button"
+                  className={tokenButtonClassName}
                   Icon={
                     <Icon
                       name={IconName.Trash}
