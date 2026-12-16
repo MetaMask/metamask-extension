@@ -297,6 +297,14 @@ const TokenButtons = ({
     enabled: isExternalServicesEnabled && !isMarketClosed && isCtaGateReady,
   };
 
+  const receiveMoreAction = {
+    label: t('receive'),
+    onClick: handleReceiveOnClick,
+    testId: 'token-overview-more-receive',
+    iconName: IconNameDs.Received,
+    enabled: shouldShowSendButton,
+  };
+
   const deactivateMoreAction = {
     label: t('assetDeactivate') as string,
     onClick: deactivateAsset,
@@ -306,6 +314,39 @@ const TokenButtons = ({
   };
 
   const showOverflowActions = shouldShowSendButton && canDeactivate;
+
+  const swapButton = (
+    <IconButton
+      className="token-overview__button"
+      Icon={
+        <Icon
+          name={IconName.SwapVertical}
+          color={IconColor.iconAlternative}
+          size={IconSize.Md}
+        />
+      }
+      onClick={handleSwapOnClick}
+      data-testid="token-overview-swap"
+      label={t('swap')}
+      disabled={!isExternalServicesEnabled || isMarketClosed || !isCtaGateReady}
+    />
+  );
+
+  const receiveButton = (
+    <IconButton
+      className="token-overview__button"
+      onClick={handleReceiveOnClick}
+      Icon={
+        <Icon
+          name={IconName.Received}
+          color={IconColor.iconAlternative}
+          size={IconSize.Md}
+        />
+      }
+      label={t('receive')}
+      data-testid="token-overview-receive"
+    />
+  );
 
   const sendButton = (
     <IconButton
@@ -379,14 +420,7 @@ const TokenButtons = ({
                 enabled: isCtaGateReady,
               },
               swapMoreAction,
-              {
-                // Receive is in the row when there is no balance to send.
-                label: t('receive'),
-                onClick: handleReceiveOnClick,
-                testId: 'token-overview-more-receive',
-                iconName: IconNameDs.Received,
-                enabled: shouldShowSendButton,
-              },
+              receiveMoreAction,
               deactivateMoreAction,
             ]}
           />
@@ -415,47 +449,20 @@ const TokenButtons = ({
 
           {shouldShowSendButton ? sendButton : null}
 
-          <IconButton
-            className="token-overview__button"
-            onClick={handleReceiveOnClick}
-            Icon={
-              <Icon
-                name={IconName.Received}
-                color={IconColor.iconAlternative}
-                size={IconSize.Md}
-              />
-            }
-            label={t('receive')}
-            data-testid="token-overview-receive"
-          />
-
           {showOverflowActions ? (
-            <MoreButtonsGroup
-              onClick={handleMoreOptionsButtonClick}
-              modalIsOpen={isMoreOptionsDropdownOpen}
-              classPrefix="token"
-              actions={[swapMoreAction, deactivateMoreAction]}
-            />
+            <>
+              {swapButton}
+              <MoreButtonsGroup
+                onClick={handleMoreOptionsButtonClick}
+                modalIsOpen={isMoreOptionsDropdownOpen}
+                classPrefix="token"
+                actions={[receiveMoreAction, deactivateMoreAction]}
+              />
+            </>
           ) : (
             <>
-              <IconButton
-                className="token-overview__button"
-                Icon={
-                  <Icon
-                    name={IconName.SwapVertical}
-                    color={IconColor.iconAlternative}
-                    size={IconSize.Md}
-                  />
-                }
-                onClick={handleSwapOnClick}
-                data-testid="token-overview-swap"
-                label={t('swap')}
-                disabled={
-                  !isExternalServicesEnabled ||
-                  isMarketClosed ||
-                  !isCtaGateReady
-                }
-              />
+              {receiveButton}
+              {swapButton}
 
               {canDeactivate ? (
                 <IconButton

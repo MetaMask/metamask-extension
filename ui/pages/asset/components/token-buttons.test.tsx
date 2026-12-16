@@ -434,7 +434,7 @@ describe('TokenButtons asset deactivation wiring', () => {
     expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
   });
 
-  it('moves Swap and Deactivate into More when the row would have five actions', () => {
+  it('moves Receive and Deactivate into More when the row would have five actions', () => {
     const fundedTrustlineToken = {
       ...STELLAR_TOKEN,
       balance: { value: '25.5', display: '25.50', fiat: '25.50' },
@@ -447,22 +447,29 @@ describe('TokenButtons asset deactivation wiring', () => {
 
     expect(screen.getByTestId('token-overview-buy')).toBeInTheDocument();
     expect(screen.getByTestId('eth-overview-send')).toBeInTheDocument();
-    expect(screen.getByTestId('token-overview-receive')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
     expect(screen.getByTestId('token-overview-more')).toBeInTheDocument();
-    expect(screen.queryByTestId('token-overview-swap')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('token-overview-receive'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('token-overview-deactivate-asset'),
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('token-overview-more'));
 
-    expect(screen.getByTestId('token-overview-more-swap')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('token-overview-more-receive'),
+    ).toBeInTheDocument();
     expect(
       screen.getByTestId('token-overview-more-deactivate-asset'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('token-overview-more-swap'),
+    ).not.toBeInTheDocument();
   });
 
-  it('runs Swap and Deactivate from the More menu', async () => {
+  it('runs Receive and Deactivate from the More menu', async () => {
     const fundedTrustlineToken = {
       ...STELLAR_TOKEN,
       balance: { value: '25.5', display: '25.50', fiat: '25.50' },
@@ -474,11 +481,9 @@ describe('TokenButtons asset deactivation wiring', () => {
     );
 
     fireEvent.click(screen.getByTestId('token-overview-more'));
-    fireEvent.click(screen.getByTestId('token-overview-more-swap'));
-    expect(mockOpenBridgeExperience).toHaveBeenCalledWith(
-      'Token View',
-      fundedTrustlineToken,
-      undefined,
+    fireEvent.click(screen.getByTestId('token-overview-more-receive'));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      getMultichainAccountAddressListReceivePagePath(STELLAR_GROUP_ID),
     );
 
     fireEvent.click(screen.getByTestId('token-overview-more-deactivate-asset'));
