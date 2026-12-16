@@ -1386,6 +1386,18 @@ if (process.env.IN_TEST) {
     }
     return undefined;
   }) as Runtime.OnMessageListener);
+  global.stateHooks.flushBackgroundTraces = async () => {
+    const sdk = globalThis.sentry;
+    const client = sdk?.getClient();
+    if (!sdk || !client) {
+      throw new Error('Sentry is not initialized in the background');
+    }
+    const activeSpan = sdk.getActiveSpan();
+    if (activeSpan) {
+      sdk.getRootSpan(activeSpan).end();
+    }
+    await client.flush();
+  };
   // Load conditionally so this test-only package is excluded from production builds and policies.
   global.stateHooks.hasConsoleAccess = () =>
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- test build only
