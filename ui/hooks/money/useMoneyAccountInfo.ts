@@ -36,8 +36,14 @@ export type UseMoneyAccountInfoResult = {
    */
   isMoneyAccountFeatureEnabled: boolean;
   hasMoneyAccount: boolean;
-  /** The Money Account, present only when `hasMoneyAccount`. */
+  /** The Money Account. Present when the address is derivable, even for geo-ineligible users. */
   primaryMoneyAccount: MoneyAccount | undefined;
+  /**
+   * Whether the user didn't meet the geolocation eligibility criteria.
+   * When true, the user may still have a balance to display, but
+   * cannot perform Money operations.
+   */
+  isGeoIneligible: boolean;
 };
 
 /**
@@ -51,6 +57,7 @@ const UNAVAILABLE: UseMoneyAccountInfoResult = {
   isMoneyAccountFeatureEnabled: false,
   hasMoneyAccount: false,
   primaryMoneyAccount: undefined,
+  isGeoIneligible: false,
 };
 
 /**
@@ -84,15 +91,18 @@ export function useMoneyAccountInfo(): UseMoneyAccountInfoResult {
     return UNAVAILABLE;
   }
 
+  const isGeoIneligible =
+    availability?.isAvailable === false && Boolean(availability.address);
+
   return {
     isMoneyAccountFeatureEnabled,
     hasMoneyAccount: availability?.isAvailable ?? false,
-    primaryMoneyAccount: availability?.isAvailable
-      ? // The gate's address is authoritative. It and the controller derive
-        // the same address from the same seed, so this cannot mask a
-        // disagreement — it just does not depend on the controller having run.
-        { ...primaryMoneyAccount, address: availability.address }
+    // Return the account if available, OR if unavailable but has an address
+    // (so the balance breakdown can show their existing balance).
+    primaryMoneyAccount: availability?.address
+      ? { ...primaryMoneyAccount, address: availability.address }
       : undefined,
+    isGeoIneligible,
   };
 }
 

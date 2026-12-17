@@ -145,6 +145,7 @@ const arrange = ({
     primaryMoneyAccount: hasMoneyAccount
       ? { address: MONEY_ADDRESS }
       : undefined,
+    isGeoIneligible: false,
   } satisfies UseMoneyAccountInfoResult);
 
   mockUseMoneyAccountBalance.mockReturnValue({
