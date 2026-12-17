@@ -65,15 +65,34 @@ function getLastCustomAmountInfoProps() {
   return customAmountInfoMock.mock.calls.at(-1)?.[0];
 }
 
-function render(chainId: Hex = CHAIN_IDS.ARBITRUM) {
+function render(
+  chainId: Hex = CHAIN_IDS.ARBITRUM,
+  { isUsdc2Tracked = false }: { isUsdc2Tracked?: boolean } = {},
+) {
   const transaction = {
     ...genUnapprovedContractInteractionConfirmation({ chainId }),
     type: TransactionType.perpsDeposit,
   } as TransactionMeta;
+  const state = getMockConfirmStateForTransaction(transaction);
+
+  if (isUsdc2Tracked) {
+    // `getAllTokens` derives tracked tokens from AssetsController state.
+    const usdc2AssetId = `eip155:421614/erc20:${ARBITRUM_SEPOLIA_USDC2.address}`;
+    const metamask = state.metamask as Record<string, unknown> & {
+      internalAccounts: { selectedAccount: string };
+    };
+    metamask.customAssets = {
+      [metamask.internalAccounts.selectedAccount]: [usdc2AssetId],
+    };
+    metamask.assetsInfo = {
+      ...(metamask.assetsInfo as Record<string, unknown>),
+      [usdc2AssetId]: { type: 'erc20', symbol: 'USDC2', decimals: 6 },
+    };
+  }
 
   return renderWithConfirmContextProvider(
     <PerpsDepositInfo />,
-    configureStore(getMockConfirmStateForTransaction(transaction)),
+    configureStore(state),
   );
 }
 
@@ -158,6 +177,17 @@ describe('PerpsDepositInfo', () => {
   });
 
   describe('when the deposit is on Hyperliquid testnet (Arbitrum Sepolia)', () => {
+    it('does not add USDC2 again once it is tracked for the account', () => {
+      render(CHAIN_IDS.ARBITRUM_SEPOLIA, { isUsdc2Tracked: true });
+
+      expect(useAddTokenMock).toHaveBeenCalledWith({});
+      expect(useAddTokenMock).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          tokenAddress: ARBITRUM_SEPOLIA_USDC2.address,
+        }),
+      );
+    });
+
     it('bypasses both Money Account defaults, which cannot fund a testnet deposit', () => {
       useTransactionPayAvailableTokensMock.mockReturnValue([FUNDED_USDC2]);
 

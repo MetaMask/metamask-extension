@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSelector } from 'react-redux';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { useConfirmContext } from '../../../../context/confirm';
 import { useAddToken } from '../../../../hooks/tokens/useAddToken';
@@ -6,6 +7,8 @@ import { useDefaultPaySelectedSection } from '../../../../hooks/pay/useDefaultPa
 import { useTransactionPayAvailableTokens } from '../../../../hooks/pay/useTransactionPayAvailableTokens';
 import { CustomAmountInfo } from '../../../info/custom-amount-info';
 import { PerpsToRow } from '../../../rows/perps-to-row';
+import { getAllTokens } from '../../../../../../selectors/selectors';
+import { getSelectedInternalAccount } from '../../../../../../../shared/lib/selectors/accounts';
 import {
   PERPS_CURRENCY,
   ARBITRUM_SEPOLIA_USDC2,
@@ -51,8 +54,23 @@ export const PerpsDepositInfo = () => {
     tokenAddress: ARBITRUM_USDC.address,
   });
 
+  // Add USDC2 once. Its price comes from MetaMask Pay's own view, never from
+  // the UI price state, so `useAddToken` would treat a tracked USDC2 as missing
+  // a price and add it again on every testnet deposit.
+  const allTokens = useSelector(getAllTokens);
+  const selectedAccount = useSelector(getSelectedInternalAccount);
+  const isUsdc2Tracked = Boolean(
+    allTokens?.[ARBITRUM_SEPOLIA_USDC2.chainId]?.[
+      selectedAccount?.address
+    ]?.some(
+      (token: { address: string }) =>
+        token.address.toLowerCase() ===
+        ARBITRUM_SEPOLIA_USDC2.address.toLowerCase(),
+    ),
+  );
+
   useAddToken(
-    isTestnetDeposit
+    isTestnetDeposit && !isUsdc2Tracked
       ? {
           chainId: ARBITRUM_SEPOLIA_USDC2.chainId,
           decimals: ARBITRUM_SEPOLIA_USDC2.decimals,
