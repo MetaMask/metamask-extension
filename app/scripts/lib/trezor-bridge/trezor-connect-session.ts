@@ -158,9 +158,10 @@ export class TrezorConnectSession {
       );
     }
 
-    const initialization = Promise.resolve(
-      this.#connect.init({ ...this.#settings, env: 'webextension' }),
-    );
+    const initialization = this.#connect.init({
+      ...this.#settings,
+      env: 'webextension',
+    });
     // If the time limit wins, a later rejection must not go unhandled.
     initialization.catch(() => undefined);
 

@@ -198,8 +198,10 @@ export const TREZOR_DEVICE_OPERATION_TIMEOUT_MS = 2 * 60 * 1000;
 /**
  * Upper bound (in milliseconds) on initializing Trezor Connect (MV3).
  *
- * Initializing tries Trezor Suite Desktop's WebSocket first, which gives up
- * after 20 seconds, then falls back to Trezor Suite Web.
+ * Initializing tries Trezor Suite Desktop's WebSocket first, then falls back
+ * to Trezor Suite Web. Trezor's WebSocket client (`@trezor/websocket-client`)
+ * gives up on the connection after 20 seconds, so this leaves time for the
+ * fallback.
  */
 export const TREZOR_CONNECT_INIT_TIMEOUT_MS = 30 * 1000;
 

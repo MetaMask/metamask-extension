@@ -1,5 +1,7 @@
 // The `exports` map of these packages only resolves paths with an extension.
 // eslint-disable-next-line import-x/extensions
+import { TypedError } from '@trezor/connect-common/lib/constants/errors.js';
+// eslint-disable-next-line import-x/extensions
 import { VERSION } from '@trezor/connect-common/lib/data/version.js';
 // eslint-disable-next-line import-x/extensions
 import { CoreInSuiteDesktop } from '@trezor/connect-web/lib/impl/core-in-suite-desktop.js';
@@ -12,6 +14,22 @@ import {
 import { withTrezorDeviceTimeout } from './with-trezor-device-timeout';
 
 type SuiteDesktopCallPayload = Parameters<CoreInSuiteDesktop['call']>[0];
+
+/**
+ * Whether an error (or an unsuccessful response's `error`) says that Trezor
+ * Suite Desktop is unreachable.
+ *
+ * @param error - The error to check.
+ * @returns True if the error has the `Desktop_ConnectionMissing` code.
+ */
+function isSuiteDesktopMissingError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: unknown }).code ===
+      TREZOR_DESKTOP_CONNECTION_MISSING_CODE
+  );
+}
 
 /**
  * Re-map `Desktop_ConnectionMissing` so that the code is also the message.
@@ -27,13 +45,10 @@ type SuiteDesktopCallPayload = Parameters<CoreInSuiteDesktop['call']>[0];
 function mapSuiteDesktopMissing(response: unknown): unknown {
   const { success, error } = response as {
     success?: boolean;
-    error?: { code?: string };
+    error?: unknown;
   };
 
-  if (
-    success === false &&
-    error?.code === TREZOR_DESKTOP_CONNECTION_MISSING_CODE
-  ) {
+  if (success === false && isSuiteDesktopMissingError(error)) {
     return {
       success: false,
       error: {
@@ -80,15 +95,13 @@ export class TrezorMv2Bridge extends TrezorSuiteBridge {
     } catch (error: unknown) {
       // `#initiated` stays false so that a retry after the user opens Trezor
       // Suite Desktop attempts the connection again.
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        (error as { code?: unknown }).code ===
-          TREZOR_DESKTOP_CONNECTION_MISSING_CODE
-      ) {
-        throw Object.assign(new Error(TREZOR_DESKTOP_CONNECTION_MISSING_CODE), {
-          code: TREZOR_DESKTOP_CONNECTION_MISSING_CODE,
-        });
+      if (isSuiteDesktopMissingError(error)) {
+        // The message must be the code, not Trezor's default text: the UI
+        // matches on the message to show the "open Trezor Suite" copy.
+        throw TypedError(
+          TREZOR_DESKTOP_CONNECTION_MISSING_CODE,
+          TREZOR_DESKTOP_CONNECTION_MISSING_CODE,
+        );
       }
       if (error instanceof Error) {
         throw error;

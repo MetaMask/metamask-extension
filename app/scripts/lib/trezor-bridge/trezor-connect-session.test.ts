@@ -1,3 +1,4 @@
+import { createDeferredPromise } from '@metamask/utils';
 import {
   TREZOR_CONNECT_INIT_TIMEOUT_MS,
   TREZOR_SUITE_REQUEST_GAP_MS,
@@ -18,21 +19,6 @@ const SETTINGS = { manifest: MANIFEST };
 const PARAMS = { path: `m/44'/60'/0'/0/0`, transaction: {} };
 
 const RESPONSE = { success: true, payload: { v: '0x1' } };
-
-/**
- * A promise with its `resolve` and `reject` exposed.
- *
- * @returns The promise and its settle functions.
- */
-function deferred<Value = unknown>() {
-  let resolve: (value: Value) => void = () => undefined;
-  let reject: (error: unknown) => void = () => undefined;
-  const promise = new Promise<Value>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
 
 /**
  * Build a fake Trezor Connect client whose methods resolve straight away.
@@ -209,7 +195,7 @@ describe('TrezorConnectSession', () => {
 
     it('sends requests made at the same time one after the other', async () => {
       const { connect, session } = setup();
-      const first = deferred();
+      const first = createDeferredPromise<unknown>();
       connect.ethereumSignTransaction.mockReturnValueOnce(first.promise);
 
       const firstCall = session.call('ethereumSignTransaction', PARAMS);
@@ -228,7 +214,7 @@ describe('TrezorConnectSession', () => {
 
     it('holds the next request for as long as Trezor Suite keeps the previous one open', async () => {
       const { connect, session } = setup();
-      const first = deferred();
+      const first = createDeferredPromise<unknown>();
       connect.ethereumSignMessage.mockReturnValueOnce(first.promise);
 
       const firstCall = session.call('ethereumSignMessage', PARAMS);
@@ -269,7 +255,7 @@ describe('TrezorConnectSession', () => {
     it('queues requests from every holder together', async () => {
       const { connect, session } = setup();
       session.register({}, SETTINGS);
-      const first = deferred();
+      const first = createDeferredPromise<unknown>();
       connect.ethereumSignTransaction.mockReturnValueOnce(first.promise);
 
       const firstCall = session.call('ethereumSignTransaction', PARAMS);
@@ -329,7 +315,7 @@ describe('TrezorConnectSession', () => {
 
     it('does not dispose Trezor Connect while a request is open', async () => {
       const { connect, session, holder } = setup();
-      const first = deferred();
+      const first = createDeferredPromise<unknown>();
       connect.ethereumSignTransaction.mockReturnValueOnce(first.promise);
       const firstCall = session.call('ethereumSignTransaction', PARAMS);
       await jest.advanceTimersByTimeAsync(0);
@@ -348,7 +334,7 @@ describe('TrezorConnectSession', () => {
 
     it('does not dispose Trezor Connect when a holder registered while the dispose waited', async () => {
       const { connect, session, holder } = setup();
-      const first = deferred();
+      const first = createDeferredPromise<unknown>();
       connect.ethereumSignTransaction.mockReturnValueOnce(first.promise);
       const firstCall = session.call('ethereumSignTransaction', PARAMS);
       await jest.advanceTimersByTimeAsync(0);
