@@ -54,13 +54,13 @@ import {
 import { Interface } from '@ethersproject/abi';
 import { abiERC1155, abiERC721 } from '@metamask/metamask-eth-abis';
 import {
-  hexToBigInt,
   toCaipChainId,
   parseCaipAccountId,
   parseCaipAssetType,
   KnownCaipNamespace,
   createDeferredPromise,
 } from '@metamask/utils';
+import { hexToBigInt } from '@metamask/byte-utils';
 
 import { TRIGGER_TYPES } from '@metamask/notification-services-controller/notification-services';
 
