@@ -54,9 +54,9 @@ for (const chain of CHAINS) {
     check(page.ok && (await page.text()).includes('Frame Scan'), `Explorer page loads at ${chain.explorer}`);
     const home = await get('/api/home');
     check(home.chainId === chain.chainId, `Explorer follows the devnet (block ${home.latest})`);
-    const [, keystore] = contracts.find(([name]) => name === 'Keystore') ?? [];
-    if (keystore) {
-      check((await get(`/api/address/${keystore}`)).label === 'EIP-8130 Keystore', 'Explorer recognises the Keystore contract');
+    const [, delegator] = contracts.find(([name]) => name === 'PQLeanDeleGator') ?? [];
+    if (delegator) {
+      check((await get(`/api/address/${delegator}`)).label === 'PQ Lean DeleGator', 'Explorer recognises the PQ Lean DeleGator');
     }
     const [address, ether, hash] = fundedAccounts(chain.dir)[0].split(' ');
     const tx = await get(`/api/tx/${hash}`);
