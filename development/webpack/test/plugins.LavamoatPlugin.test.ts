@@ -75,6 +75,99 @@ describe('LavamoatPlugin', () => {
       assert.ok(inlineLockdown.test('service-worker.js'));
     });
 
+    it('inlines SES into content script and shared runtime output files', () => {
+      assert.ok(inlineLockdown.test('scripts/contentscript.js'));
+      assert.ok(inlineLockdown.test('runtime.0123456789abcdefghab.js'));
+      assert.ok(!inlineLockdown.test('unrelated.js'));
+    });
+
+    it('scuttles the content script with its required globals available', () => {
+      const result = runtimeConfig(mockChunk('scripts/contentscript.js')) as {
+        mode: string;
+        embeddedOptions: {
+          scuttleGlobalThis: {
+            enabled: boolean;
+            exceptions: string[];
+          };
+        };
+      };
+
+      assert.strictEqual(result.mode, 'safe');
+      assert.deepStrictEqual(result.embeddedOptions.scuttleGlobalThis, {
+        enabled: true,
+        exceptions: ['browser', 'chrome', 'btoa'],
+      });
+    });
+
+    it('configures the shared runtime with Snow shims only when enabled', () => {
+      const result = runtimeConfig(mockChunk('runtime')) as {
+        mode: string;
+        staticShims: string[];
+      };
+      assert.strictEqual(result.mode, 'safe');
+      assert.strictEqual(result.staticShims.length, 1);
+      assert.ok(
+        result.staticShims[0].endsWith(
+          '/app/scripts/load/set-sentry-stack-trace-limit.ts',
+        ),
+      );
+
+      const snowPlugin = lavamoatPlugin({
+        ...mockArgs,
+        snow: true,
+      }) as unknown as {
+        options: {
+          runtimeConfigurationPerChunk_experimental: (chunk: Chunk) => unknown;
+          scuttleGlobalThis: { scuttlerName?: string };
+        };
+      };
+      const snowResult =
+        snowPlugin.options.runtimeConfigurationPerChunk_experimental(
+          mockChunk('runtime'),
+        ) as { staticShims: string[] };
+
+      assert.strictEqual(
+        snowPlugin.options.scuttleGlobalThis.scuttlerName,
+        'SCUTTLER',
+      );
+      assert.strictEqual(snowResult.staticShims.length, 3);
+      assert.ok(
+        snowResult.staticShims[0].endsWith(
+          '/app/scripts/load/set-sentry-stack-trace-limit.ts',
+        ),
+      );
+      assert.ok(snowResult.staticShims[1].endsWith('/snow.prod.js'));
+      assert.ok(snowResult.staticShims[2].endsWith('/app/scripts/use-snow.js'));
+    });
+
+    it('omits the Sentry shim when Sentry is disabled', () => {
+      const disabledPlugin = lavamoatPlugin({
+        ...mockArgs,
+        sentry: false,
+      }) as unknown as {
+        options: {
+          runtimeConfigurationPerChunk_experimental: (chunk: Chunk) => unknown;
+        };
+      };
+      const disabledRuntimeConfig =
+        disabledPlugin.options.runtimeConfigurationPerChunk_experimental;
+
+      const runtimeResult = disabledRuntimeConfig(mockChunk('runtime')) as {
+        staticShims: string[];
+      };
+      assert.deepStrictEqual(runtimeResult.staticShims, []);
+
+      const serviceWorkerResult = disabledRuntimeConfig(
+        mockChunk('service-worker.ts'),
+      ) as { staticShims: string[] };
+      assert.strictEqual(serviceWorkerResult.staticShims.length, 1);
+      assert.ok(
+        serviceWorkerResult.staticShims[0].endsWith(
+          '/app/scripts/load/init-state-hooks.ts',
+        ),
+      );
+    });
+
     it('excepts URL from scuttling in the UI and the service worker', () => {
       // Sentry's `shouldAttachHeaders` runs `new URL(target, location.href)` in
       // pages (not in the service worker); scuttled, it throws and the fetch
