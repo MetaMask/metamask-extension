@@ -1,5 +1,5 @@
 import EventEmitter from 'events';
-import { finished, pipeline } from 'readable-stream';
+import { finished } from 'readable-stream';
 import browser from 'webextension-polyfill';
 import {
   createAsyncMiddleware,
@@ -8,7 +8,6 @@ import {
 } from '@metamask/json-rpc-engine';
 import { asLegacyMiddleware } from '@metamask/json-rpc-engine/v2';
 import { ObservableStore } from '@metamask/obs-store';
-import { storeAsStream } from '@metamask/obs-store/dist/asStream';
 import { debounce, uniq } from 'lodash';
 import { rpcErrors } from '@metamask/rpc-errors';
 import log from 'loglevel';
@@ -251,7 +250,7 @@ import createRPCMethodTrackingMiddleware from './lib/createRPCMethodTrackingMidd
 import { addDappTransaction } from './lib/transaction/util';
 import { addTypedMessage, addPersonalMessage } from './lib/signature/util';
 import {
-  METAMASK_CAIP_MULTICHAIN_PROVIDER,
+  LEGACY_PUBLIC_CONFIG,
   METAMASK_COOKIE_HANDLER,
   METAMASK_EIP_1193_PROVIDER,
 } from './constants/stream';
@@ -3215,6 +3214,11 @@ export default class MetamaskController extends EventEmitter {
       onMultichainNotification,
     );
 
+    // TODO:LegacyProvider: Delete
+    const unsubscribePublicConfig = sender.url
+      ? this.setupPublicConfig(connectionStream)
+      : undefined;
+
     finished(connectionStream, () => {
       eip1193ConnectionId && this.removeConnection(origin, eip1193ConnectionId);
       caipConnectionId && this.removeConnection(origin, caipConnectionId);
@@ -3222,6 +3226,7 @@ export default class MetamaskController extends EventEmitter {
         'notification',
         onMultichainNotification,
       );
+      unsubscribePublicConfig?.();
     });
 
     // Solana and Tron account changed notifications
@@ -3233,15 +3238,6 @@ export default class MetamaskController extends EventEmitter {
       () => this.notifyNonEVMAccountChangedForCurrentAccount(origin),
       500,
     );
-
-    // TODO:LegacyProvider: Delete
-    if (sender.url) {
-      // legacy streams
-      const mux = setupMultiplex(connectionStream);
-      mux.ignoreStream(METAMASK_EIP_1193_PROVIDER);
-      mux.ignoreStream(METAMASK_CAIP_MULTICHAIN_PROVIDER);
-      this.setupPublicConfig(mux.createStream('publicConfig'));
-    }
 
     // Used to show wallet liveliness to the provider
     if (inputSubjectType !== SubjectType.Internal) {
@@ -4251,18 +4247,20 @@ export default class MetamaskController extends EventEmitter {
    * Since synchronous methods have been deprecated in web3,
    * this is a good candidate for deprecation.
    *
-   * @param {*} outStream - The stream to provide public config over.
+   * @param {*} connectionStream - The multiplexed stream to provide public config over.
+   * @returns {() => void} A function that unsubscribes from the config store.
    */
-  setupPublicConfig(outStream) {
-    const configStream = storeAsStream(this.publicConfigStore);
-
-    pipeline(configStream, outStream, (err) => {
-      configStream.destroy();
-      // For context and todos related to the error message match, see https://github.com/MetaMask/metamask-extension/issues/26337
-      if (err && !err.message?.match('Premature close')) {
-        log.error(err);
+  setupPublicConfig(connectionStream) {
+    const writeConfig = (data) => {
+      if (isStreamWritable(connectionStream)) {
+        connectionStream.write({ name: LEGACY_PUBLIC_CONFIG, data });
       }
-    });
+    };
+
+    writeConfig(this.publicConfigStore.getState());
+    this.publicConfigStore.subscribe(writeConfig);
+
+    return () => this.publicConfigStore.unsubscribe(writeConfig);
   }
 
   /**

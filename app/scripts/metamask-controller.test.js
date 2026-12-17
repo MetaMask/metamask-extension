@@ -3511,6 +3511,85 @@ describe('MetaMaskController', () => {
       });
     });
 
+    describe('#setupPublicConfig', () => {
+      const firstState = {
+        isUnlocked: false,
+        chainId: '0x1',
+        networkVersion: '1',
+      };
+      const secondState = {
+        isUnlocked: true,
+        chainId: '0x1',
+        networkVersion: '1',
+      };
+
+      it('writes the current public config, then each update, to the stream', async () => {
+        const chunks = [];
+        const { promise, resolve } = withResolvers();
+        const streamTest = createThroughStream((chunk, _, cb) => {
+          chunks.push(chunk);
+          if (chunks.length === 2) {
+            resolve();
+          }
+          cb();
+        });
+
+        metamaskController.publicConfigStore.putState(firstState);
+        metamaskController.setupPublicConfig(streamTest);
+        metamaskController.publicConfigStore.putState(secondState);
+
+        await promise;
+        streamTest.end();
+
+        expect(chunks).toStrictEqual([
+          { name: 'publicConfig', data: firstState },
+          { name: 'publicConfig', data: secondState },
+        ]);
+      });
+
+      it('stops listening to the public config when the returned function is called', () => {
+        const { publicConfigStore } = metamaskController;
+        const listenerCount = publicConfigStore.listenerCount('update');
+        const streamTest = createThroughStream((_chunk, _, cb) => cb());
+
+        const unsubscribe = metamaskController.setupPublicConfig(streamTest);
+
+        expect(publicConfigStore.listenerCount('update')).toBe(
+          listenerCount + 1,
+        );
+
+        unsubscribe();
+
+        expect(publicConfigStore.listenerCount('update')).toBe(listenerCount);
+      });
+
+      it('stops listening to the public config once the connection stream has closed', async () => {
+        const { publicConfigStore } = metamaskController;
+        const listenerCount = publicConfigStore.listenerCount('update');
+        const streamTest = createThroughStream((_chunk, _, cb) => cb());
+
+        metamaskController.setupUntrustedCommunication({
+          connectionStream: streamTest,
+          sender: { url: 'http://mycrypto.com', tab: { id: 456 } },
+        });
+
+        expect(publicConfigStore.listenerCount('update')).toBe(
+          listenerCount + 1,
+        );
+
+        // Let the connection finish writing its initial notifications first.
+        await new Promise((resolveTick) => setImmediate(resolveTick));
+
+        const { promise, resolve } = withResolvers();
+        streamTest.once('close', resolve);
+        streamTest.destroy();
+        await promise;
+        await new Promise((resolveTick) => setImmediate(resolveTick));
+
+        expect(publicConfigStore.listenerCount('update')).toBe(listenerCount);
+      });
+    });
+
     describe('#setupTrustedCommunication', () => {
       it('sets up controller JSON-RPC api for trusted communication', async () => {
         const messageSender = {
@@ -3533,8 +3612,8 @@ describe('MetaMaskController', () => {
       it('uses a new multiplex to set up a connection', () => {
         jest.spyOn(metamaskController, 'setupControllerConnection');
 
-        const streamTest = createThroughStream((chunk, _, cb) => {
-          cb(chunk);
+        const streamTest = createThroughStream((_chunk, _, cb) => {
+          cb();
         });
 
         metamaskController.setupTrustedCommunication(streamTest, {});
@@ -3559,8 +3638,8 @@ describe('MetaMaskController', () => {
             stopMarketDataPreload: jest.fn(),
           };
 
-          const streamTest = createThroughStream((chunk, _, cb) => {
-            cb(chunk);
+          const streamTest = createThroughStream((_chunk, _, cb) => {
+            cb();
           });
           metamaskController.setupTrustedCommunication(streamTest, {});
 
