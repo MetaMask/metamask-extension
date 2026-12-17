@@ -852,6 +852,12 @@
         "isEvm": "boolean",
         "name": "string",
         "nativeCurrency": "string"
+      },
+      "xrpl:0": {
+        "chainId": "string",
+        "isEvm": "boolean",
+        "name": "string",
+        "nativeCurrency": "string"
       }
     },
     "musdConversionEducationSeen": "boolean",
