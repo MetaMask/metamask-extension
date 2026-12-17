@@ -10427,9 +10427,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/test-dapp-bitcoin@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "@metamask/test-dapp-bitcoin@npm:0.2.0"
+"@metamask/test-dapp-bitcoin@npm:^0.3.1":
+  version: 0.3.1
+  resolution: "@metamask/test-dapp-bitcoin@npm:0.3.1"
   dependencies:
     "@wallet-standard/base": "npm:^1.1.0"
     "@wallet-standard/core": "npm:^1.1.1"
@@ -10440,7 +10440,7 @@ __metadata:
     sats-connect-v3: "npm:sats-connect@^3.5.0"
     sats-connect-v4: "npm:sats-connect@^4.0.0"
     vite-plugin-node-polyfills: "npm:^0.22.0"
-  checksum: 10/6a85979e7800f472e75596eebe6ecc916da6de0638db55e7a2714946306bf507dedc063c715b4c75c4e71176c70fd169cfb183552ca3af110bddffc81e7aeb93
+  checksum: 10/11f3be52ad7c60c46e5aaae93ccd6c45927ecb8811539ad203d7dea8861a17132aabce5aa86e98ad3bb6c3c2dc91c81c25fd518d16327696dccf7ab141cfe634
   languageName: node
   linkType: hard
 
@@ -10472,10 +10472,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/test-dapp-tron@npm:^0.3.1":
-  version: 0.3.1
-  resolution: "@metamask/test-dapp-tron@npm:0.3.1"
-  checksum: 10/06697fcb5825fb0411888ee479c11b1959a7e31acab1222da9c3a1d0e50a5295cc8d79d875c93067d1e0ad597594717cf134715e9ed08dd266324ec8630fbd25
+"@metamask/test-dapp-tron@npm:^0.5.1":
+  version: 0.5.1
+  resolution: "@metamask/test-dapp-tron@npm:0.5.1"
+  checksum: 10/938d175eedd2d05d91292a09944f0f1459d23fbf386be2c3b11a79a588878a67729ecc6f20ed1bb629f6148fb8154418dba5ee08f4541c3febb31305c5805e47
   languageName: node
   linkType: hard
 
@@ -34005,12 +34005,12 @@ __metadata:
     "@metamask/subscription-controller": "npm:^19.0.0"
     "@metamask/superstruct": "npm:^3.2.1"
     "@metamask/test-dapp": "npm:9.3.0"
-    "@metamask/test-dapp-bitcoin": "npm:^0.2.0"
+    "@metamask/test-dapp-bitcoin": "npm:^0.3.1"
     "@metamask/test-dapp-multichain": "npm:^0.17.0"
     "@metamask/test-dapp-solana": "npm:^1.0.0"
-    "@metamask/test-dapp-tron": "npm:^0.3.1"
+    "@metamask/test-dapp-tron": "npm:^0.5.1"
     "@metamask/test-snaps": "npm:^3.6.0"
-    "@metamask/transaction-controller": "npm:^74.9.0"
+    "@metamask/transaction-controller": "npm:^74.10.0"
     "@metamask/transaction-pay-controller": "npm:^33.5.0"
     "@metamask/transaction-pay-middleware": "npm:^2.0.4"
     "@metamask/tron-wallet-snap": "npm:^4.6.1"

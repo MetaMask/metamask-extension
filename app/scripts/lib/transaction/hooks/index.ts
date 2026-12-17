@@ -22,6 +22,7 @@ import {
 } from '../../../../../shared/lib/transaction/enforced-simulations';
 import { TransactionMetricsRequest } from '../../../../../shared/types/metametrics';
 import { accountSupports7702ForRelay } from '../../account-supports-7702';
+import { getAccountHardwareType } from '../../../../../shared/lib/hardware-wallets';
 import {
   getSmartTransactionCommonParams,
   SmartTransactionHookMessenger,
@@ -34,6 +35,7 @@ import { getTransactionById } from '../util';
 import { isSendBundleSupported } from '../sentinel-api';
 import { Delegation7702PublishHook } from './delegation-7702-publish';
 import { EnforceSimulationHook } from './enforce-simulation-hook';
+import { fetchBalanceForNonSelectedFrom } from './fetch-non-selected-from-balance';
 
 export type TransactionControllerHookRequest = {
   getFlatState: () => MessengerClientFlatState;
@@ -77,6 +79,7 @@ function afterAddHook({ messenger }: TransactionControllerHookRequest) {
       'ShieldSubscriptionService:submitSubscriptionSponsorshipIntent',
       transactionMeta,
     );
+    fetchBalanceForNonSelectedFrom({ messenger, transactionMeta });
     return {};
   };
 }
@@ -220,6 +223,8 @@ function publishHook({
         controllerMessenger: messenger,
         isSmartTransaction,
         featureFlags,
+        getAccountHardwareType: (address) =>
+          getAccountHardwareType(messenger, address),
       });
 
       if (result?.getFeesError) {
@@ -303,6 +308,8 @@ function publishBatchHook({
       isSmartTransaction,
       featureFlags,
       transactionMeta,
+      getAccountHardwareType: (address) =>
+        getAccountHardwareType(messenger, address),
     });
 
     if (result) {

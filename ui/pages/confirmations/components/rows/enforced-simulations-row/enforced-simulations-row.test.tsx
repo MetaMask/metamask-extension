@@ -11,17 +11,15 @@ import { applyTransactionContainersExisting } from '../../../../../store/actions
 import { useEnforcedSimulationsEligibility } from '../../../hooks/useEnforcedSimulationsEligibility';
 import { useTransactionEventFragment } from '../../../hooks/useTransactionEventFragment';
 import { useApprovalResets } from '../../../hooks/useApprovalResets';
-import { isRevokeApprovalsEnabled as isRevokeApprovalsEnabledFn } from '../../../../../../shared/lib/transaction/revoke-approvals';
+import { selectIsRevokeApprovalsEnabled } from '../../../selectors/feature-flags';
 import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
 import { EnforcedSimulationsRow } from './enforced-simulations-row';
 
 jest.mock('../../../../../hooks/useI18nContext');
 jest.mock('../../../hooks/useApprovalResets');
-jest.mock('../../../../../../shared/lib/transaction/revoke-approvals', () => ({
-  ...jest.requireActual(
-    '../../../../../../shared/lib/transaction/revoke-approvals',
-  ),
-  isRevokeApprovalsEnabled: jest.fn(),
+jest.mock('../../../selectors/feature-flags', () => ({
+  ...jest.requireActual('../../../selectors/feature-flags'),
+  selectIsRevokeApprovalsEnabled: jest.fn(),
 }));
 jest.mock('../../../../../store/actions', () => ({
   ...jest.requireActual('../../../../../store/actions'),
@@ -94,7 +92,7 @@ function render({
     pending: false,
   });
   jest
-    .mocked(isRevokeApprovalsEnabledFn)
+    .mocked(selectIsRevokeApprovalsEnabled)
     .mockReturnValue(isRevokeApprovalsEnabled);
   useEnforcedSimulationsEligibilityMock.mockReturnValue({
     isEligible,
@@ -540,6 +538,22 @@ describe('EnforcedSimulationsRow', () => {
             TransactionContainerType.EnforcedSimulations,
             TransactionContainerType.RevokeApproval,
           ],
+        );
+      });
+    });
+
+    it('checks the flag for the transaction origin', async () => {
+      render({
+        isDefaultEnabled: true,
+        isRevokeApprovalsEnabled: true,
+        containerTypes: undefined,
+        origin: 'https://opensea.io',
+      });
+
+      await waitFor(() => {
+        expect(selectIsRevokeApprovalsEnabled).toHaveBeenCalledWith(
+          expect.anything(),
+          'https://opensea.io',
         );
       });
     });
