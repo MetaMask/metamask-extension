@@ -3425,7 +3425,7 @@
         "@metamask/utils>@metamask/error-utils": true,
         "@metamask/superstruct": true,
         "@metamask/utils>@metamask/type-utils": true,
-        "@noble/hashes": true,
+        "@metamask/utils>@noble/hashes": true,
         "nock>debug": true,
         "lodash": true,
         "semver": true
@@ -3697,27 +3697,27 @@
     },
     "@ethereumjs/tx>@noble/curves": {
       "packages": {
-        "@ethereumjs/tx>@noble/hashes": true
+        "@ethereumjs/tx>@noble/curves>@noble/hashes": true
       }
     },
     "@ethereumjs/common>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@ethereumjs/common>@ethereumjs/util>@noble/hashes": true
+        "@ethereumjs/common>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
+        "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
+        "@metamask/keyring-controller>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "ethereum-cryptography>@noble/curves": {
@@ -3833,7 +3833,43 @@
         "crypto": true
       }
     },
+    "@metamask/utils>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@metamask/perps-controller>@nktkas/hyperliquid>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@ethereumjs/tx>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@ethereumjs/common>@ethereumjs/util>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/keyring-controller>@ethereumjs/util>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
