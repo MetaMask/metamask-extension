@@ -26,7 +26,7 @@ import * as path from 'path';
 import { execSync } from 'child_process';
 
 import { cloneDeep, isEqual } from 'lodash';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import chalk from 'chalk';
 import { toDeterministicThresholdScopes } from './deterministic-threshold-scopes';
 import {

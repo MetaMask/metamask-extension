@@ -4,7 +4,7 @@ import {
   PermissionInfoWithMetadata,
   GatorPermissionsControllerState,
 } from '@metamask/gator-permissions-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { isSnapId } from '@metamask/snaps-utils';
 import { SubjectType } from '@metamask/permission-controller';
 import { isEqualCaseInsensitive } from '../../../shared/lib/string-utils';

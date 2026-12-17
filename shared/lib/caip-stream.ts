@@ -1,4 +1,4 @@
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 // @ts-expect-error pipeline() isn't defined as part of @types/readable-stream
 import { pipeline, Duplex } from 'readable-stream';
 

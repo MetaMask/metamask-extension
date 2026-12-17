@@ -1,6 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { sha256 } from '@noble/hashes/sha2';
-import { hexToBytes } from '@metamask/byte-utils';
+import { hexToBytes } from '@metamask/utils';
 import { ETH_EOA_METHODS } from '../../../shared/constants/eth-methods';
 import { migrate } from './105';
 import type { Identity, InternalAccountV1 } from './105';

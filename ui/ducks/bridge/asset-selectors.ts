@@ -13,9 +13,9 @@ import {
   type CaipChainId,
   getChecksumAddress,
   isCaipAssetType,
+  isStrictHexString,
   parseCaipAssetType,
 } from '@metamask/utils';
-import { isStrictHexString } from '@metamask/byte-utils';
 import { ALLOWED_MULTICHAIN_BRIDGE_CHAIN_IDS } from '../../../shared/constants/bridge';
 import { isTronSpecialAsset, toAssetId } from '../../../shared/lib/asset-utils';
 import {

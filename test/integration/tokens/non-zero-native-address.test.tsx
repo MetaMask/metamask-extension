@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { act, screen, within } from '@testing-library/react';
 import nock from 'nock';
 import * as backgroundConnection from '../../../ui/store/background-connection';

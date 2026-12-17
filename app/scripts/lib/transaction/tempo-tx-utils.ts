@@ -1,5 +1,5 @@
 import { TransactionParams } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { NetworkController } from '@metamask/network-controller';
 import { KeyringController } from '@metamask/keyring-controller';
 import log from 'loglevel';

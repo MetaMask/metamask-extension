@@ -2,12 +2,14 @@ import { isEvmAccountType } from '@metamask/keyring-api';
 import type { InternalAccount } from '@metamask/keyring-internal-api';
 import type { TransactionPaymentToken } from '@metamask/transaction-pay-controller';
 import {
+  hexToBigInt,
   KnownCaipNamespace,
+  numberToHex,
   parseCaipAssetType,
   toCaipAssetType,
   type CaipAssetType,
+  type Hex,
 } from '@metamask/utils';
-import { hexToBigInt, numberToHex, type Hex } from '@metamask/byte-utils';
 import { CHAIN_IDS } from '../../constants/network';
 import {
   NATIVE_TOKEN_ADDRESS,

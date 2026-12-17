@@ -8,7 +8,7 @@ import {
   TextColor,
   TextVariant,
 } from '@metamask/design-system-react';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { isNativeAddress, QuoteResponseV1 } from '@metamask/bridge-controller';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { toHex } from '@metamask/controller-utils';

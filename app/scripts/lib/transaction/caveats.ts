@@ -7,7 +7,7 @@ import {
   createTimestampTerms,
 } from '@metamask/delegation-core';
 import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import {
   Caveat,

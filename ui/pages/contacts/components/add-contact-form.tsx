@@ -20,7 +20,7 @@ import {
   AvatarNetworkSize,
 } from '@metamask/design-system-react';
 import { addHexPrefix } from 'ethereumjs-util';
-import { isHexString } from '@metamask/byte-utils';
+import { isHexString } from '@metamask/utils';
 import { useDispatch } from '../../../store/hooks';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {

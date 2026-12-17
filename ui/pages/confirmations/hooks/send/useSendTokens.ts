@@ -8,8 +8,8 @@ import {
   isCaipAssetType,
   parseCaipAssetType,
   type CaipAssetType,
+  type Hex,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 
 import {
   CHAIN_ID_TOKEN_IMAGE_MAP,

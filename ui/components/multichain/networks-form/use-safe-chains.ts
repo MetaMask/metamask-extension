@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { isStrictHexString } from '@metamask/byte-utils';
+import { isStrictHexString } from '@metamask/utils';
 
 import {
   getUseExternalServices,

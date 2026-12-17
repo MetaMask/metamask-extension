@@ -1,9 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CaipChainId } from '@metamask/utils';
-import { NonEmptyArray } from '@metamask/type-utils';
-import { Hex } from '@metamask/byte-utils';
+import { CaipChainId, NonEmptyArray, Hex } from '@metamask/utils';
 import {
   getAllScopesFromCaip25CaveatValue,
   getCaipAccountIdsFromCaip25CaveatValue,

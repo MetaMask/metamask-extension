@@ -1,6 +1,5 @@
 import { type RampsToken } from '@metamask/ramps-controller';
-import type { CaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { type CaipChainId, type Hex } from '@metamask/utils';
 import {
   AssetStandard,
   type AssetType,

@@ -1,6 +1,6 @@
 import { RpcEndpointType } from '@metamask/network-controller';
 import { Tag } from '@metamask/design-system-react';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { infuraProjectId } from '../../../../shared/constants/network';

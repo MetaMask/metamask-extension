@@ -3,7 +3,7 @@ import {
   SessionError as MwpCoreSessionError,
   type SessionRequest,
 } from '@metamask/mobile-wallet-protocol-core';
-import { bytesToBase64, stringToBytes } from '@metamask/byte-utils';
+import { bytesToBase64, stringToBytes } from '@metamask/utils';
 
 import {
   QR_SYNC_PHASES,

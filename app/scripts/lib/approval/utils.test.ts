@@ -2,7 +2,7 @@ import {
   ApprovalController,
   ApprovalRequest,
 } from '@metamask/approval-controller';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { ApprovalType } from '@metamask/controller-utils';
 import { providerErrors } from '@metamask/rpc-errors';
 import {

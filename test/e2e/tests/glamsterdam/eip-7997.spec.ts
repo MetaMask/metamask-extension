@@ -1,5 +1,5 @@
 import { strict as assert } from 'assert';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { Suite } from 'mocha';
 import { getContractAddress } from 'viem';
 import { WINDOW_TITLES } from '../../constants';

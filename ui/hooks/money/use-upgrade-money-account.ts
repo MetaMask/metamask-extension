@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import log from 'loglevel';
 import { isMoneyAccountUpgradeStepError } from '@metamask/money-account-upgrade-controller';
-import { hasProperty, isObject } from '@metamask/type-utils';
-import type { Hex } from '@metamask/byte-utils';
+import { hasProperty, isObject, type Hex } from '@metamask/utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { submitRequestToBackground } from '../../store/background-connection';
 import {

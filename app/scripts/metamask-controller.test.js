@@ -4316,7 +4316,7 @@ describe('MetaMaskController', () => {
         // NOTE - if a network enabled by default is missing a failover, double check if it needs to be inserted
         Object.keys(networkState.networkConfigurationsByChainId).forEach(
           (
-            /** @type {import('@metamask/byte-utils').Hex} */
+            /** @type {import('@metamask/utils').Hex} */
             chainId,
           ) => {
             // Assert ensure we are checking all known networks

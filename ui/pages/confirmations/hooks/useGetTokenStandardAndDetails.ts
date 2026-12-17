@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 import { TokenStandard } from '../../../../shared/constants/transaction';
 import { useAsyncResult } from '../../../hooks/useAsync';

@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { Token } from '@metamask/assets-controllers';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { getTokenBalances } from '../ducks/metamask/metamask';
 
 export const useTokenBalances = () => {

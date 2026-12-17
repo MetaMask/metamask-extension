@@ -7,7 +7,7 @@
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 import type { RampsOrder } from '@metamask/ramps-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import {
   RAMPS_RAMP_ROUTING,
   RAMPS_RAMP_TYPE,

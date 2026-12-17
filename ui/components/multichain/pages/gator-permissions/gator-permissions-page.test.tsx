@@ -1,5 +1,5 @@
 import React from 'react';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import type { PermissionInfoWithMetadata } from '@metamask/gator-permissions-controller';
 import configureStore from '../../../../store/store';
 import mockState from '../../../../../test/data/mock-state.json';

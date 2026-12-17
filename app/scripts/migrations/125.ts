@@ -1,4 +1,4 @@
-import { hasProperty } from '@metamask/type-utils';
+import { hasProperty } from '@metamask/utils';
 import { cloneDeep } from 'lodash';
 
 type VersionedData = {

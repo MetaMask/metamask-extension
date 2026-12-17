@@ -8,7 +8,7 @@ import {
   TransactionType,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { ARBITRUM_USDC } from '../../constants/perps';
 import { usePerpsWithdrawDefaultToken } from './usePerpsWithdrawDefaultToken';
 

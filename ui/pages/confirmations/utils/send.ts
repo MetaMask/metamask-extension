@@ -1,5 +1,5 @@
 import { ERC1155, ERC20, ERC721 } from '@metamask/controller-utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import {
   TransactionParams,
   TransactionType,

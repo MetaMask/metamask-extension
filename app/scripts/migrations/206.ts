@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import { zeroAddress } from 'ethereumjs-util';
 import type { Migrate } from './types';
 

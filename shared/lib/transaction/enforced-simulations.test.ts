@@ -7,7 +7,7 @@ import {
   TransactionType,
 } from '@metamask/transaction-controller';
 import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import {
   CachedScanAddressResponse,
   createCacheKey,

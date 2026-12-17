@@ -1,11 +1,11 @@
 import {
   type CaipAssetType,
   type CaipChainId,
+  type Hex,
   isCaipAssetType,
   isCaipChainId,
   parseCaipAssetType,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 
 import { isEvmChainId, isNativeCaipAssetId } from './asset-utils';
 

@@ -1,10 +1,10 @@
 import { createSelector } from 'reselect';
 import {
+  Hex,
   parseCaipAssetType,
   type CaipAssetType,
   type CaipChainId,
 } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
 import {
   formatChainIdToCaip,
   formatChainIdToHex,

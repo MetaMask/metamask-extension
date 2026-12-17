@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { BigNumber } from 'bignumber.js';
 import type { TransactionMeta } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { useSelector } from 'react-redux';
 import { Skeleton } from '@metamask/design-system-react';
 import { Box, Text } from '../../../../components/component-library';

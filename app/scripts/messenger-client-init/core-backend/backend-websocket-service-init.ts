@@ -1,5 +1,5 @@
 import { BackendWebSocketService } from '@metamask/core-backend';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { MessengerClientInitFunction } from '../types';
 import {
   BackendWebSocketServiceMessenger,

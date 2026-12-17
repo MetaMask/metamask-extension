@@ -3,8 +3,8 @@ import {
   CaipAssetType,
   CaipAssetTypeStruct,
   CaipChainId,
+  Hex,
 } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { MultichainNetwork } from '@metamask/multichain-transactions-controller';
 import { getNativeAssetForChainId } from '@metamask/bridge-controller';

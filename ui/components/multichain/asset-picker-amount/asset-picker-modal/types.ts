@@ -1,6 +1,5 @@
 import { Token, TokenListToken } from '@metamask/assets-controllers';
-import type { CaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { type Hex, type CaipChainId } from '@metamask/utils';
 import { type KeyringAccountType } from '@metamask/keyring-api';
 import type {
   AssetType,

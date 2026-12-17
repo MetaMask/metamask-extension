@@ -1,7 +1,7 @@
 import { ORIGIN_METAMASK } from '@metamask/controller-utils';
 import { MUSD_TOKEN_ADDRESS_BY_CHAIN } from '@metamask/money-account-utils';
 import { TransactionType } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { createMoneyAccountDepositTransaction } from './create-deposit-transaction';
 import {
   createPlaceholderBatchMessengerMock,

@@ -1,5 +1,5 @@
 import { isSolanaChainId } from '@metamask/bridge-controller';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import { type BridgeStatusControllerState } from '@metamask/bridge-status-controller';
 import { cloneDeep } from 'lodash';
 import { captureException } from '../../../shared/lib/sentry';

@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 
 /**
  * Prior to token detection v2 the data property in tokensChainsCache was an array,

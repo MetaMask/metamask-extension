@@ -14,7 +14,7 @@ import {
   SecretType,
   SeedlessOnboardingControllerErrorMessage,
 } from '@metamask/seedless-onboarding-controller';
-import { add0x, hexToBytes } from '@metamask/byte-utils';
+import { add0x, hexToBytes } from '@metamask/utils';
 import { createSentryError } from '../../../../shared/lib/error';
 import { TraceName, TraceOperation } from '../../../../shared/lib/trace';
 import { getSeedlessOnboardingServiceMessenger } from '../../messenger-client-init/messengers/seedless-onboarding/seedless-onboarding-service-messenger';

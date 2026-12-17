@@ -1,4 +1,4 @@
-import { RuntimeObject, hasProperty, isObject } from '@metamask/type-utils';
+import { RuntimeObject, hasProperty, isObject } from '@metamask/utils';
 import { cloneDeep } from 'lodash';
 import log from 'loglevel';
 

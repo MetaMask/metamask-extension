@@ -1,5 +1,5 @@
 import { ApprovalType } from '@metamask/controller-utils';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { ApprovalFlowState } from '@metamask/approval-controller';
 
 import { renderHookWithProvider } from '../../../../test/lib/render-helpers-navigate';

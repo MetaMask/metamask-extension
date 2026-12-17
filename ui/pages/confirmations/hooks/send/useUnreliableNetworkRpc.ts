@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { isHexString } from 'ethereumjs-util';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { NetworkStatus } from '@metamask/network-controller';
 
 import {

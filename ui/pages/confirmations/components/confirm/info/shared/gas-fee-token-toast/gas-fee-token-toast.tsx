@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 import { NATIVE_TOKEN_ADDRESS } from '../../../../../../../../shared/constants/transaction';
 import { SECOND } from '../../../../../../../../shared/constants/time';

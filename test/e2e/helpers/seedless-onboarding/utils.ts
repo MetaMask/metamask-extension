@@ -3,7 +3,7 @@ import { managedNonce } from '@noble/ciphers/webcrypto';
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 import { SecretType } from '@metamask/seedless-onboarding-controller';
-import { bytesToBase64, stringToBytes } from '@metamask/byte-utils';
+import { bytesToBase64, stringToBytes } from '@metamask/utils';
 import { decrypt } from '@toruslabs/eccrypto';
 import { sign } from 'jsonwebtoken';
 import { PasswordChangeItemId, SSSNodeKeyPairs } from './constants';

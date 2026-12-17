@@ -21,7 +21,7 @@ import {
   toggleAdvancedDetails,
 } from './shared';
 
-const { hexToNumber } = require('@metamask/byte-utils');
+const { hexToNumber } = require('@metamask/utils');
 const {
   KNOWN_PUBLIC_KEY_ADDRESSES,
 } = require('../../../../stub/keyring-bridge');

@@ -1,5 +1,5 @@
 import { strict as assert } from 'assert';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { Suite } from 'mocha';
 import { hexToBigInt, pad, parseEther, toEventSelector } from 'viem';
 import { ACCOUNT_2, DEFAULT_FIXTURE_ACCOUNT } from '../../constants';

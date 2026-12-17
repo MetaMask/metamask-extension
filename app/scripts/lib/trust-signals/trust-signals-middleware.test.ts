@@ -1,6 +1,4 @@
-import { JsonRpcResponse, JsonRpcRequest } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
-import { Json } from '@metamask/type-utils';
+import { Hex, JsonRpcResponse, Json, JsonRpcRequest } from '@metamask/utils';
 import { RequestSourceFlow } from '@metamask/phishing-controller';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { MESSAGE_TYPE } from '../../../../shared/constants/app';

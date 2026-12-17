@@ -1,4 +1,4 @@
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { CHAIN_IDS } from '../constants/network';
 
 enum NetworkName {

@@ -6,7 +6,7 @@ import { useLocation, Navigate, Outlet } from 'react-router-dom';
 import { useIdleTimer } from 'react-idle-timer';
 
 import type { ApprovalRequest } from '@metamask/approval-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import { Toaster as DesignSystemToaster } from '@metamask/design-system-react';
 import { MainLayout } from '#ui/layouts/main-layout';
 import { ContentLayout } from '#ui/layouts/content-layout';

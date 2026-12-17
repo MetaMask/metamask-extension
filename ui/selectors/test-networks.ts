@@ -1,6 +1,5 @@
 import { Caip25EndowmentPermissionName } from '@metamask/chain-agnostic-permission';
-import type { CaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { type CaipChainId, type Hex } from '@metamask/utils';
 import { createSelector } from 'reselect';
 import { getNetworkConfigurationsByChainId } from '../../shared/lib/selectors/networks';
 import { isTestNetwork } from '../helpers/utils/network-helper';

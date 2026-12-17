@@ -1,6 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { hasProperty, isObject } from '@metamask/type-utils';
-import { Hex } from '@metamask/byte-utils';
+import { hasProperty, Hex, isObject } from '@metamask/utils';
 import { isEvmAccountType } from '@metamask/keyring-api';
 import { AccountsControllerState } from '@metamask/accounts-controller';
 import {

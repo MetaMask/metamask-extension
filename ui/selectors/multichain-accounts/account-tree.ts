@@ -11,8 +11,11 @@ import {
   type AccountGroupObject,
 } from '@metamask/account-tree-controller';
 import { InternalAccount } from '@metamask/keyring-internal-api';
-import { type CaipChainId, KnownCaipNamespace } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import {
+  type Hex,
+  type CaipChainId,
+  KnownCaipNamespace,
+} from '@metamask/utils';
 import { type MultichainNetworkConfiguration } from '@metamask/multichain-network-controller';
 import { type NetworkConfiguration } from '@metamask/network-controller';
 

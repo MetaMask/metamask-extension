@@ -15,7 +15,7 @@ import '../../shared/constants/infura-project-id';
 import log from 'loglevel';
 import browser from 'webextension-polyfill';
 import type { Runtime, Tabs } from 'webextension-polyfill';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import { ExtensionPortStream } from 'extension-port-stream';
 import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';

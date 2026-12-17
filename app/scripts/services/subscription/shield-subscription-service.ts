@@ -15,10 +15,10 @@ import log from 'loglevel';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import {
   CaipAccountId,
+  Json,
   parseCaipChainId,
   toCaipAccountId,
 } from '@metamask/utils';
-import { Json } from '@metamask/type-utils';
 import { isEqualCaseInsensitive } from '@metamask/controller-utils';
 import ExtensionPlatform from '../../platforms/extension';
 import { WebAuthenticator } from '../oauth/types';

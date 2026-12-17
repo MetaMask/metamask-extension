@@ -10,7 +10,7 @@ import type {
   SchemaSection,
   TranslationKeys,
 } from '@metamask/7715-permission-types';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import {
   BoxFlexDirection,
   BoxJustifyContent,

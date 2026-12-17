@@ -1,5 +1,5 @@
 import log from 'loglevel';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import type {
   MetaData,
   MetaMaskStateType,

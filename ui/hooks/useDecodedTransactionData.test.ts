@@ -4,7 +4,7 @@ import {
   TransactionType,
 } from '@metamask/transaction-controller';
 
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { renderHook, waitFor } from '@testing-library/react';
 import { renderHookWithProvider } from '../../test/lib/render-helpers-navigate';
 import { decodeTransactionData } from '../store/actions';
