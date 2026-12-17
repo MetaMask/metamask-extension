@@ -13381,20 +13381,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/browser@patch:@sentry/browser@npm%3A11.20.0#~/.yarn/patches/@sentry-browser-npm-11.20.0-6a9c5ecf79.patch":
-  version: 11.20.0
-  resolution: "@sentry/browser@patch:@sentry/browser@npm%3A11.20.0#~/.yarn/patches/@sentry-browser-npm-11.20.0-6a9c5ecf79.patch::version=11.20.0&hash=3fde0d"
-  dependencies:
-    "@sentry/browser-utils": "npm:11.20.0"
-    "@sentry/conventions": "npm:^0.36.0"
-    "@sentry/core": "npm:11.20.0"
-    "@sentry/feedback": "npm:11.20.0"
-    "@sentry/replay": "npm:11.20.0"
-    "@sentry/replay-canvas": "npm:11.20.0"
-  checksum: 10/c5f8eb8c33aab6f1c3e50acba82d7907d7b4e9196aa96a2fe49c636393aa25ef245c94cfbd8edad958a7df2bedbc5ff061a8208b820a53ff4436fd9e1ac26056
-  languageName: node
-  linkType: hard
-
 "@sentry/bundler-plugins@npm:11.20.0":
   version: 11.20.0
   resolution: "@sentry/bundler-plugins@npm:11.20.0"
@@ -33579,7 +33565,7 @@ __metadata:
     "@rive-app/react-canvas": "patch:@rive-app/react-canvas@npm%3A4.23.3#~/.yarn/patches/@rive-app-react-canvas-npm-4.23.3-3ab1940c19.patch"
     "@scure/base": "npm:^1.2.5"
     "@segment/analytics-node": "npm:^3.0.0"
-    "@sentry/browser": "patch:@sentry/browser@npm%3A11.20.0#~/.yarn/patches/@sentry-browser-npm-11.20.0-6a9c5ecf79.patch"
+    "@sentry/browser": "npm:11.20.0"
     "@sentry/cli": "npm:^3.8.2"
     "@sentry/core": "npm:11.20.0"
     "@sentry/node": "npm:11.20.0"

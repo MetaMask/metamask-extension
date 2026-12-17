@@ -105,19 +105,6 @@ describe('Setup Sentry', () => {
         await client.close();
       }
     });
-
-    it('rejects runtime integration loading before creating a remote script', async () => {
-      const createElement = jest.spyOn(document, 'createElement');
-
-      try {
-        await expect(
-          Sentry.lazyLoadIntegration('extraErrorDataIntegration'),
-        ).rejects.toThrow('lazyLoadIntegration function is not supported');
-        expect(createElement).not.toHaveBeenCalledWith('script');
-      } finally {
-        createElement.mockRestore();
-      }
-    });
   });
 
   describe('sentryDataCollection', () => {
