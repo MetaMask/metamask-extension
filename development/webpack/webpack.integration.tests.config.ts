@@ -29,8 +29,7 @@ const plugins: WebpackPluginInstance[] = [
         // as a language and errors when `messages.json` is missing.
         from: join(context, '_locales'),
         to: '_locales',
-        filter: (resourcePath) =>
-          !resourcePath.split(sep).includes('.cursor'),
+        filter: (resourcePath) => !resourcePath.split(sep).includes('.cursor'),
       },
       // misc images
       // TODO: fix overlap between this folder and automatically bundled assets
