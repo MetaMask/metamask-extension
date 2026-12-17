@@ -1415,12 +1415,6 @@
       "globals": {
         "console.error": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/chain-agnostic-permission>@metamask/api-specs": true,
         "@metamask/utils>@metamask/byte-utils": true,
@@ -1782,6 +1776,17 @@
         "pify": true
       }
     },
+    "@metamask/multichain-api-middleware>@metamask/eth-json-rpc-filters": {
+      "globals": {
+        "console.error": true
+      },
+      "packages": {
+        "@metamask/controller-utils>@metamask/eth-query": true,
+        "@metamask/json-rpc-engine": true,
+        "@metamask/safe-event-emitter": true,
+        "async-mutex": true
+      }
+    },
     "@metamask/network-controller>@metamask/eth-json-rpc-infura": {
       "globals": {
         "fetch": true,
@@ -1820,7 +1825,7 @@
     "@metamask/eth-json-rpc-provider": {
       "packages": {
         "@metamask/json-rpc-engine": true,
-        "nanoid": true
+        "@metamask/eth-json-rpc-provider>nanoid": true
       }
     },
     "@metamask/network-controller>@metamask/eth-json-rpc-infura>@metamask/eth-json-rpc-provider": {
@@ -2578,19 +2583,13 @@
       "globals": {
         "console.error": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/utils>@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/multichain-api-middleware>@metamask/api-specs": true,
         "@metamask/utils>@metamask/byte-utils": true,
         "@metamask/chain-agnostic-permission": true,
         "@metamask/controller-utils": true,
         "@metamask/eip-5792-middleware": true,
-        "@metamask/eth-json-rpc-filters": true,
+        "@metamask/multichain-api-middleware>@metamask/eth-json-rpc-filters": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
@@ -3091,7 +3090,7 @@
         "@metamask/controller-utils": true,
         "@metamask/utils>@metamask/type-utils": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/remote-feature-flag-controller>uuid": true
       }
     },
     "@metamask/rpc-errors": {
@@ -6422,6 +6421,11 @@
       }
     },
     "nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/eth-json-rpc-provider>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }

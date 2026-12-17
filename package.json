@@ -907,11 +907,11 @@
     },
     "@metamask/chain-agnostic-permission": {
       "type": "non-breaking",
-      "previewVersion": "3.1.0-preview-9dba66b6a"
+      "previewVersion": "3.1.0-preview-ad3438799"
     },
     "@metamask/multichain-api-middleware": {
       "type": "non-breaking",
-      "previewVersion": "5.2.0-preview-2198292d0"
+      "previewVersion": "5.2.0-preview-ad3438799"
     }
   }
 }
