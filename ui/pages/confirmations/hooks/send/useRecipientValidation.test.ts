@@ -6,6 +6,7 @@ import {
   EVM_ASSET,
   SOLANA_ASSET,
   STELLAR_NATIVE_ASSET,
+  XRPL_NATIVE_ASSET,
 } from '../../../../../test/data/send/assets';
 import { renderHookWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
@@ -323,6 +324,43 @@ describe('useRecipientValidation', () => {
       expect(mockValidateStellarAddress).toHaveBeenCalledWith(
         validStellarAddress,
       );
+      expect(result.current.recipientError).toBeUndefined();
+    });
+  });
+
+  it('validate xrpl address for XRPL send type', async () => {
+    const validXrplAddress = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';
+
+    mockUseSendType.mockReturnValue({
+      isEvmSendType: false,
+      isSolanaSendType: false,
+      isBitcoinSendType: false,
+      isStellarSendType: false,
+      isXrplSendType: true,
+      isTronSendType: false,
+    } as unknown as ReturnType<typeof useSendType>);
+
+    mockUseSendContext.mockReturnValue({
+      asset: XRPL_NATIVE_ASSET,
+      to: validXrplAddress,
+      chainId: 'xrpl:0',
+    } as unknown as ReturnType<typeof useSendContext>);
+
+    jest.spyOn(NameValidation, 'useNameValidation').mockReturnValue({
+      validateName: () =>
+        Promise.resolve({
+          error: 'nameResolutionFailedError',
+        }),
+    });
+
+    const mockValidateXrplAddress = jest
+      .spyOn(SendValidationUtils, 'validateXrplAddress')
+      .mockReturnValue({});
+
+    const { result } = renderHook();
+
+    await waitFor(() => {
+      expect(mockValidateXrplAddress).toHaveBeenCalledWith(validXrplAddress);
       expect(result.current.recipientError).toBeUndefined();
     });
   });

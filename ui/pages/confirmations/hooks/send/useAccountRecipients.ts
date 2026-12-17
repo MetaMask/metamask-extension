@@ -8,6 +8,7 @@ import {
   isSolanaAccountForSend,
   isStellarAccountForSend,
   isTronAccountForSend,
+  isXrplAccountForSend,
 } from '../../utils/account';
 import { useSendContext } from '../../context/send';
 import { type Recipient } from './useRecipients';
@@ -21,6 +22,7 @@ export const useAccountRecipients = (): Recipient[] => {
     isBitcoinSendType,
     isTronSendType,
     isStellarSendType,
+    isXrplSendType,
   } = useSendType();
   const { from } = useSendContext();
   const { accountAddressSeedIconMap } = useAccountAddressSeedIconMap();
@@ -46,7 +48,8 @@ export const useAccountRecipients = (): Recipient[] => {
             (isSolanaSendType && isSolanaAccountForSend(account)) ||
             (isBitcoinSendType && isBitcoinAccountForSend(account)) ||
             (isTronSendType && isTronAccountForSend(account)) ||
-            (isStellarSendType && isStellarAccountForSend(account));
+            (isStellarSendType && isStellarAccountForSend(account)) ||
+            (isXrplSendType && isXrplAccountForSend(account));
 
           if (shouldInclude) {
             recipients.push({
@@ -71,6 +74,7 @@ export const useAccountRecipients = (): Recipient[] => {
     isBitcoinSendType,
     isTronSendType,
     isStellarSendType,
+    isXrplSendType,
     accountAddressSeedIconMap,
     walletsWithAccounts,
   ]);

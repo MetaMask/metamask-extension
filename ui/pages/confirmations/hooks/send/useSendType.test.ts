@@ -5,6 +5,7 @@ import {
   EVM_NATIVE_ASSET,
   SOLANA_ASSET,
   SOLANA_NATIVE_ASSET,
+  XRPL_NATIVE_ASSET,
 } from '../../../../../test/data/send/assets';
 import { renderHookWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import * as SendContext from '../../context/send';
@@ -40,6 +41,7 @@ describe('useSendType', () => {
       isNonEvmSendType: false,
       isSolanaSendType: false,
       isStellarSendType: false,
+      isXrplSendType: false,
       isTronSendType: false,
     });
   });
@@ -58,6 +60,7 @@ describe('useSendType', () => {
       isNonEvmSendType: false,
       isSolanaSendType: false,
       isStellarSendType: false,
+      isXrplSendType: false,
       isTronSendType: false,
     });
   });
@@ -76,6 +79,7 @@ describe('useSendType', () => {
       isNonEvmSendType: false,
       isSolanaSendType: false,
       isStellarSendType: false,
+      isXrplSendType: false,
       isTronSendType: false,
     });
   });
@@ -94,6 +98,7 @@ describe('useSendType', () => {
       isNonEvmSendType: true,
       isSolanaSendType: true,
       isStellarSendType: false,
+      isXrplSendType: false,
       isTronSendType: false,
     });
   });
@@ -112,6 +117,7 @@ describe('useSendType', () => {
       isNonEvmSendType: true,
       isSolanaSendType: true,
       isStellarSendType: false,
+      isXrplSendType: false,
       isTronSendType: false,
     });
   });
@@ -130,7 +136,27 @@ describe('useSendType', () => {
       isNonEvmSendType: true,
       isSolanaSendType: false,
       isStellarSendType: false,
+      isXrplSendType: false,
       isTronSendType: false,
+    });
+  });
+
+  it('return correct type for native xrpl asset send', () => {
+    jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
+      asset: XRPL_NATIVE_ASSET,
+      chainId: XRPL_NATIVE_ASSET.chainId,
+    } as unknown as SendContext.SendContextType);
+    const result = renderHook();
+    expect(result).toEqual({
+      isBitcoinSendType: false,
+      isEvmNativeSendType: false,
+      isEvmSendType: false,
+      isNonEvmNativeSendType: true,
+      isNonEvmSendType: true,
+      isSolanaSendType: false,
+      isStellarSendType: false,
+      isTronSendType: false,
+      isXrplSendType: true,
     });
   });
 });

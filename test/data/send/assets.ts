@@ -95,6 +95,15 @@ export const STELLAR_NATIVE_ASSET = {
   symbol: 'XLM',
 };
 
+export const XRPL_NATIVE_ASSET = {
+  assetId: 'xrpl:0/slip44:144',
+  chainId: 'xrpl:0',
+  decimals: 6,
+  isNative: true,
+  name: 'XRP',
+  symbol: 'XRP',
+};
+
 export const BITCOIN_ASSET = {
   type: 'bip122:p2wpkh',
   assetId: 'bip122:000000000019d6689c085ae165831e93/slip44:0',

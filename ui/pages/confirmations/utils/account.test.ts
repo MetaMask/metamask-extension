@@ -4,6 +4,7 @@ import {
   isEVMAccountForSend,
   isSolanaAccountForSend,
   isStellarAccountForSend,
+  isXrplAccountForSend,
 } from './account';
 
 describe('Account Send Utils', () => {
@@ -288,6 +289,59 @@ describe('Account Send Utils', () => {
         scopes: ['eip155:1'],
       } as unknown as InternalAccount;
       expect(isStellarAccountForSend(account)).toBe(false);
+    });
+  });
+
+  describe('isXrplAccountForSend', () => {
+    it('returns false when account is null', () => {
+      expect(isXrplAccountForSend(null as unknown as InternalAccount)).toBe(
+        false,
+      );
+    });
+
+    it('returns false when account is undefined', () => {
+      expect(
+        isXrplAccountForSend(undefined as unknown as InternalAccount),
+      ).toBe(false);
+    });
+
+    it('returns true when account type starts with xrpl:', () => {
+      const account = {
+        id: 'test-id',
+        type: 'xrpl:account',
+        address: 'rGADDRESS',
+        metadata: {},
+        methods: [],
+        options: {},
+        scopes: [],
+      } as unknown as InternalAccount;
+      expect(isXrplAccountForSend(account)).toBe(true);
+    });
+
+    it('returns true when account has an xrpl scope', () => {
+      const account = {
+        id: 'test-id',
+        type: 'other:type',
+        address: 'rGADDRESS',
+        metadata: {},
+        methods: [],
+        options: {},
+        scopes: ['xrpl:0'],
+      } as unknown as InternalAccount;
+      expect(isXrplAccountForSend(account)).toBe(true);
+    });
+
+    it('returns false for a non-xrpl account', () => {
+      const account = {
+        id: 'test-id',
+        type: 'stellar:account',
+        address: 'GADDRESS',
+        metadata: {},
+        methods: [],
+        options: {},
+        scopes: ['stellar:pubnet'],
+      } as unknown as InternalAccount;
+      expect(isXrplAccountForSend(account)).toBe(false);
     });
   });
 });

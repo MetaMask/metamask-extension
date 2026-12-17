@@ -6,6 +6,7 @@ import { confusables } from 'unicode-confusables';
 import {
   isSolanaAddress,
   isStellarAddress,
+  isXrplAddress,
 } from '../../../../shared/lib/multichain/accounts';
 
 import {
@@ -14,6 +15,7 @@ import {
   validateEvmHexAddress,
   validateSolanaAddress,
   validateStellarAddress,
+  validateXrplAddress,
 } from './sendValidations';
 
 jest.mock('unicode-confusables');
@@ -21,6 +23,7 @@ jest.mock('../../../../shared/lib/multichain/accounts');
 
 const mockIsSolanaAddress = jest.mocked(isSolanaAddress);
 const mockIsStellarAddress = jest.mocked(isStellarAddress);
+const mockIsXrplAddress = jest.mocked(isXrplAddress);
 
 describe('SendValidations', () => {
   describe('findConfusablesInRecipient', () => {
@@ -182,6 +185,25 @@ describe('SendValidations', () => {
       mockIsStellarAddress.mockReturnValue(false);
 
       expect(validateStellarAddress('not-a-stellar-address')).toEqual({
+        error: 'invalidAddress',
+      });
+    });
+  });
+
+  describe('validateXrplAddress', () => {
+    beforeEach(() => {
+      mockIsXrplAddress.mockReturnValue(true);
+    });
+
+    it('returns success for valid XRP Ledger classic address', () => {
+      const validAddress = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';
+      expect(validateXrplAddress(validAddress)).toEqual({});
+    });
+
+    it('returns error for invalid XRP Ledger address', () => {
+      mockIsXrplAddress.mockReturnValue(false);
+
+      expect(validateXrplAddress('not-a-xrpl-address')).toEqual({
         error: 'invalidAddress',
       });
     });

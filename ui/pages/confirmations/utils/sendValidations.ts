@@ -8,6 +8,7 @@ import {
   isSolanaAddress,
   isStellarAddress,
   isTronAddress,
+  isXrplAddress,
 } from '../../../../shared/lib/multichain/accounts';
 
 import { RecipientValidationResult } from '../types/send';
@@ -115,6 +116,16 @@ export const validateTronAddress = (address: string) => {
 
 export const validateStellarAddress = (address: string) => {
   if (!isStellarAddress(address)) {
+    return {
+      error: 'invalidAddress',
+    };
+  }
+
+  return {};
+};
+
+export const validateXrplAddress = (address: string) => {
+  if (!isXrplAddress(address)) {
     return {
       error: 'invalidAddress',
     };

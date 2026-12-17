@@ -436,7 +436,7 @@ const SYNTHETIC_MULTICHAIN_RPC_PLACEHOLDER = {
 } as const;
 
 /** Non-EVM chains merged into {@link getMultichainNetworkConfigurationsByChainId} as synthetic rows. */
-const SYNTHETIC_MULTICHAIN_CHAIN_IDS: readonly MultichainNetworks[] = [
+const SYNTHETIC_MULTICHAIN_CHAIN_IDS = [
   MultichainNetworks.SOLANA,
   MultichainNetworks.BITCOIN,
   MultichainNetworks.BITCOIN_TESTNET,
@@ -445,7 +445,8 @@ const SYNTHETIC_MULTICHAIN_CHAIN_IDS: readonly MultichainNetworks[] = [
   MultichainNetworks.TRON_NILE,
   MultichainNetworks.TRON_SHASTA,
   MultichainNetworks.STELLAR,
-];
+  MultichainNetworks.XRPL,
+] as const;
 
 /**
  * Builds a {@link NetworkConfiguration} for a supported non-EVM CAIP chain using names from
@@ -454,7 +455,7 @@ const SYNTHETIC_MULTICHAIN_CHAIN_IDS: readonly MultichainNetworks[] = [
  * @param chainId - Supported multichain network chain id.
  */
 function syntheticNetworkConfigurationFromMultichainController(
-  chainId: MultichainNetworks,
+  chainId: (typeof SYNTHETIC_MULTICHAIN_CHAIN_IDS)[number],
 ): NetworkConfiguration {
   const { name } = AVAILABLE_MULTICHAIN_NETWORK_CONFIGURATIONS[chainId];
   const nativeCurrency = MULTICHAIN_NETWORK_TICKER[chainId];

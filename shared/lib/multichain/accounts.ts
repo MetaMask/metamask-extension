@@ -63,6 +63,21 @@ export function isStellarAddress(address: string): boolean {
 }
 
 /**
+ * XRP Ledger classic address (starts with r, XRPL Base58 alphabet).
+ * Format check only.
+ *
+ * TODO: Verify the Base58Check checksum. Same gap as Stellar's StrKey check.
+ *
+ * @param address - The address to check.
+ * @returns `true` if the address matches the XRP Ledger format.
+ */
+export function isXrplAddress(address: string): boolean {
+  return /^r[rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz]{24,34}$/u.test(
+    address,
+  );
+}
+
+/**
  * Returns the associated chain's type for the given address.
  *
  * @param address - The address to check.
@@ -83,6 +98,10 @@ export function getCaipNamespaceFromAddress(address: string): CaipNamespace {
 
   if (isStellarAddress(address)) {
     return KnownCaipNamespace.Stellar;
+  }
+
+  if (isXrplAddress(address)) {
+    return KnownCaipNamespace.Xrpl;
   }
 
   // Defaults to "Ethereum" for all other cases for now.

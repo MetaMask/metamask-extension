@@ -5,6 +5,7 @@ import {
   isBtcMainnetAddress,
   isStellarAddress,
   isTronAddress,
+  isXrplAddress,
 } from '../../../../../shared/lib/multichain/accounts';
 import { isValidHexAddress } from '../../../../../shared/lib/hexstring-utils';
 import { isResolvableName } from '../../../../helpers/utils/util';
@@ -16,6 +17,7 @@ import {
   validateSolanaAddress,
   validateStellarAddress,
   validateTronAddress,
+  validateXrplAddress,
 } from '../../utils/sendValidations';
 import { useSendContext } from '../../context/send';
 import { useSendType } from './useSendType';
@@ -33,6 +35,7 @@ export const useRecipientValidation = () => {
     isSolanaSendType,
     isStellarSendType,
     isTronSendType,
+    isXrplSendType,
   } = useSendType();
   const { validateName } = useNameValidation();
   const [result, setResult] = useState<RecipientValidationResult>({});
@@ -72,6 +75,10 @@ export const useRecipientValidation = () => {
         return validateStellarAddress(toAddress);
       }
 
+      if (isXrplSendType && isXrplAddress(toAddress)) {
+        return validateXrplAddress(toAddress);
+      }
+
       if (isResolvableName(toAddress)) {
         return await validateName(chainId, toAddress, signal);
       }
@@ -88,6 +95,7 @@ export const useRecipientValidation = () => {
       isSolanaSendType,
       isStellarSendType,
       isTronSendType,
+      isXrplSendType,
       validateName,
     ],
   );
