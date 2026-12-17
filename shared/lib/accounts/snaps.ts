@@ -9,6 +9,7 @@ import { SOLANA_WALLET_SNAP_ID } from './solana-wallet-snap';
 import { BITCOIN_WALLET_SNAP_ID } from './bitcoin-wallet-snap';
 import { STELLAR_WALLET_SNAP_ID } from './stellar-wallet-snap';
 import { TRON_WALLET_SNAP_ID } from './tron-wallet-snap';
+import { XRPL_WALLET_SNAP_ID } from './xrpl-wallet-snap';
 
 /**
  * A constant array that contains the IDs of whitelisted multichain
@@ -23,6 +24,7 @@ const WHITELISTED_SNAPS = [
   SOLANA_WALLET_SNAP_ID,
   TRON_WALLET_SNAP_ID,
   STELLAR_WALLET_SNAP_ID,
+  XRPL_WALLET_SNAP_ID,
 ];
 
 /**

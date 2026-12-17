@@ -10,6 +10,8 @@ import {
 import { MessengerClientInitFunction } from '../types';
 import { MultichainAccountServiceInitMessenger } from '../messengers/accounts';
 import { previousValueComparator } from '../../lib/util';
+import { XrplAccountProvider } from '../../lib/multichain-account-providers/xrpl-account-provider';
+import { isMultichainFeatureEnabled } from '../../../../shared/lib/multichain-feature-flags';
 import {
   trace,
   type TraceCallback,
@@ -42,6 +44,43 @@ function traceWithNestedFallback<ResultType>(
     req = { ...request, allowActiveSpanFallback: true };
   }
   return fn ? trace(req, fn) : trace(req);
+}
+
+type RemoteFeatureFlags = Record<string, unknown> | undefined;
+
+/**
+ * Read the `xrplAccounts` override from the extension manifest `_flags`.
+ *
+ * `getManifestFlags()` from `shared/lib/manifestFlags` returns `{}` outside
+ * Jest, so it cannot be used here. Production manifests have no `_flags`, so
+ * this returns `undefined` there.
+ *
+ * @returns The manifest value for `xrplAccounts`, if any.
+ */
+function getManifestXrplAccountsFlag(): unknown {
+  const manifest = globalThis.chrome?.runtime?.getManifest?.() as
+    | { _flags?: { remoteFeatureFlags?: RemoteFeatureFlags } }
+    | undefined;
+  return manifest?._flags?.remoteFeatureFlags?.xrplAccounts;
+}
+
+/**
+ * Whether the XRP Ledger provider is enabled. The remote feature flag
+ * controller state wins when it defines `xrplAccounts`; otherwise the manifest
+ * override is used.
+ *
+ * @param remoteFeatureFlags - The remote feature flags from controller state.
+ * @returns True if the XRP Ledger provider should be enabled.
+ */
+function isXrplAccountsEnabled(
+  remoteFeatureFlags: RemoteFeatureFlags,
+): boolean {
+  const controllerValue = remoteFeatureFlags?.xrplAccounts;
+  const flagValue =
+    controllerValue === undefined
+      ? getManifestXrplAccountsFlag()
+      : controllerValue;
+  return isMultichainFeatureEnabled(flagValue);
 }
 
 /**
@@ -84,9 +123,23 @@ export const MultichainAccountServiceInit: MessengerClientInitFunction<
     new XlmAccountProvider(controllerMessenger, snapAccountProviderConfig),
   );
 
+  // XRP Ledger provider, gated by the `xrplAccounts` remote feature flag.
+  const xrplProvider = new AccountProviderWrapper(
+    controllerMessenger,
+    new XrplAccountProvider(controllerMessenger, snapAccountProviderConfig),
+  );
+
+  const initialRemoteFeatureFlagsState = initMessenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+  const isXrplEnabledAtStartup = isXrplAccountsEnabled(
+    initialRemoteFeatureFlagsState?.remoteFeatureFlags,
+  );
+  xrplProvider.setEnabled(isXrplEnabledAtStartup);
+
   const messengerClient = new MultichainAccountService({
     messenger: controllerMessenger,
-    providers: [xlmProvider],
+    providers: [xlmProvider, xrplProvider],
     providerConfigs: {
       [SOL_ACCOUNT_PROVIDER_NAME]: snapAccountProviderConfig,
       [BTC_ACCOUNT_PROVIDER_NAME]: snapAccountProviderConfig,
@@ -98,6 +151,17 @@ export const MultichainAccountServiceInit: MessengerClientInitFunction<
     },
     ensureOnboardingComplete,
   });
+
+  // Wallets created while the flag was off have no XRP Ledger account yet.
+  // Align once at startup when the provider is enabled.
+  if (isXrplEnabledAtStartup) {
+    messengerClient.alignWallets().catch((error) => {
+      console.error(
+        'Failed to align wallets at startup for XRP Ledger provider:',
+        error,
+      );
+    });
+  }
 
   const preferencesState = initMessenger.call('PreferencesController:getState');
 
@@ -121,6 +185,33 @@ export const MultichainAccountServiceInit: MessengerClientInitFunction<
 
       return true;
     }, preferencesState),
+  );
+
+  // Enable the XRP Ledger provider and align wallets once the flag turns on.
+  initMessenger.subscribe(
+    'RemoteFeatureFlagController:stateChange',
+    previousValueComparator((prevState, currState) => {
+      const prevXrplEnabled = isXrplAccountsEnabled(
+        prevState?.remoteFeatureFlags,
+      );
+      const currXrplEnabled = isXrplAccountsEnabled(
+        currState?.remoteFeatureFlags,
+      );
+
+      if (prevXrplEnabled !== currXrplEnabled && currXrplEnabled) {
+        xrplProvider.setEnabled(currXrplEnabled);
+
+        // Creates XRP Ledger accounts for existing wallets.
+        messengerClient.alignWallets().catch((error) => {
+          console.error(
+            'Failed to align wallets after enabling XRP Ledger provider:',
+            error,
+          );
+        });
+      }
+
+      return true;
+    }, initialRemoteFeatureFlagsState),
   );
 
   return {

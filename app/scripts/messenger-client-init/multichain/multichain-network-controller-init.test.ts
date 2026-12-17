@@ -56,4 +56,25 @@ describe('MultichainNetworkControllerInit', () => {
       networkService: expect.any(Object),
     });
   });
+
+  it('adds the XRP Ledger network configuration to the controller state', () => {
+    const requestMock = buildInitRequestMock();
+    MultichainNetworkControllerInit(requestMock);
+
+    const controllerInstance = multichainNetworkControllerClassMock.mock
+      .instances[0] as unknown as { update: jest.Mock };
+    const updateMock = controllerInstance.update;
+    expect(updateMock).toHaveBeenCalledTimes(1);
+
+    const state = { multichainNetworkConfigurationsByChainId: {} };
+    updateMock.mock.calls[0][0](state);
+    expect(
+      state.multichainNetworkConfigurationsByChainId['xrpl:0' as never],
+    ).toStrictEqual({
+      chainId: 'xrpl:0',
+      name: 'XRP Ledger',
+      nativeCurrency: 'xrpl:0/slip44:144',
+      isEvm: false,
+    });
+  });
 });

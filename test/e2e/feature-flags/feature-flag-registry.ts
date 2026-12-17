@@ -4576,6 +4576,16 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
+
+  xrplAccounts: {
+    inProd: false,
+    name: 'xrplAccounts',
+    productionDefault: {
+      enabled: false,
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
 };
 /* eslint-enable @typescript-eslint/naming-convention */
 
