@@ -46,7 +46,13 @@ const setupSubmitRequestToBackgroundMocks = ({
   marketingConsentWriteFails?: boolean;
 } = {}) => {
   mockedBackgroundConnection.submitRequestToBackground.mockImplementation(
-    (method: string) => {
+    (method: string, args: unknown[] = []) => {
+      if (
+        method === 'messengerCall' &&
+        args[0] === 'MarketingConsentSyncService:setMarketingConsent'
+      ) {
+        return Promise.resolve(undefined);
+      }
       if (method === 'OAuthService:setMarketingConsent') {
         return marketingConsentWriteFails
           ? Promise.reject(new Error('Failed to post marketing opt in status'))
@@ -79,6 +85,24 @@ const getBackgroundCalls = (method: string) =>
   mockedBackgroundConnection.submitRequestToBackground.mock.calls.filter(
     (call) => call[0] === method,
   );
+
+const getMarketingConsentSyncCalls = () =>
+  getBackgroundCalls('messengerCall').filter(
+    (call) =>
+      call[1]?.[0] === 'MarketingConsentSyncService:setMarketingConsent',
+  );
+
+const expectMarketingConsentSyncCall = (enabled: boolean) => {
+  const calls = getMarketingConsentSyncCalls();
+  expect(calls).toHaveLength(1);
+  expect(calls[0][1]?.[1]).toEqual([enabled]);
+  expect(
+    getBackgroundCalls('AnalyticsController:optInToMarketing'),
+  ).toHaveLength(0);
+  expect(
+    getBackgroundCalls('AnalyticsController:optOutOfMarketing'),
+  ).toHaveLength(0);
+};
 
 const expectMarketingConsentEvent = async (
   hasMarketingConsent: boolean,
@@ -155,9 +179,7 @@ describe('Marketing Consent', () => {
       await clickElementById(selectors.marketingConsentToggleInput);
 
       await expectToggleValue('false');
-      expect(
-        getBackgroundCalls('AnalyticsController:optOutOfMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(false);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(1);
@@ -192,9 +214,7 @@ describe('Marketing Consent', () => {
       await clickElementById(selectors.marketingConsentToggleInput);
 
       await expectToggleValue('false');
-      expect(
-        getBackgroundCalls('AnalyticsController:optOutOfMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(false);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(1);
@@ -230,9 +250,7 @@ describe('Marketing Consent', () => {
       await clickElementById(selectors.marketingConsentToggleInput);
 
       await expectToggleValue('true');
-      expect(
-        getBackgroundCalls('AnalyticsController:optInToMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(true);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(1);
@@ -271,9 +289,7 @@ describe('Marketing Consent', () => {
       await clickElementById(selectors.marketingConsentToggleInput);
 
       await expectToggleValue('false');
-      expect(
-        getBackgroundCalls('AnalyticsController:optOutOfMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(false);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(0);
@@ -313,9 +329,7 @@ describe('Marketing Consent', () => {
           screen.queryByText(tEn('onboardedMetametricsTitle')),
         ).not.toBeInTheDocument();
       });
-      expect(
-        getBackgroundCalls('AnalyticsController:optInToMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(true);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(1);
@@ -349,9 +363,7 @@ describe('Marketing Consent', () => {
           screen.queryByText(tEn('onboardedMetametricsTitle')),
         ).not.toBeInTheDocument();
       });
-      expect(
-        getBackgroundCalls('AnalyticsController:optOutOfMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(false);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(1);
@@ -383,9 +395,7 @@ describe('Marketing Consent', () => {
           screen.queryByText(tEn('onboardedMetametricsTitle')),
         ).not.toBeInTheDocument();
       });
-      expect(
-        getBackgroundCalls('AnalyticsController:optInToMarketing'),
-      ).toHaveLength(1);
+      expectMarketingConsentSyncCall(true);
       expect(
         getBackgroundCalls('OAuthService:setMarketingConsent'),
       ).toHaveLength(0);
