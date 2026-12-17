@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import {
+  failedAuditMessage,
   isParsedAdvisory,
   readAdvisories,
   type ParsedAdvisory,
@@ -108,5 +109,31 @@ describe('readAdvisories', () => {
   it('returns null when any entry is not a valid advisory', () => {
     writeFileSync(filePath, JSON.stringify([VALID_ADVISORY, { id: 1 }]));
     expect(readAdvisories(filePath)).toBeNull();
+  });
+});
+
+describe('failedAuditMessage', () => {
+  it('flags a non-zero exit that printed no JSON', () => {
+    expect(
+      failedAuditMessage('development', 0, 1, '➤ YN0001: RequestError'),
+    ).toContain('yarn npm audit (development) exited with 1');
+  });
+
+  it('accepts a non-zero exit with findings', () => {
+    expect(failedAuditMessage('production', 3, 1, '{}')).toBeUndefined();
+  });
+
+  it('accepts a clean exit with no output', () => {
+    expect(failedAuditMessage('production', 0, 0, '')).toBeUndefined();
+  });
+
+  it('flags a process that was killed and has no exit code', () => {
+    expect(failedAuditMessage('production', 0, null, '')).toContain(
+      'no exit code',
+    );
+  });
+
+  it('trusts output read from a pre-warmed file', () => {
+    expect(failedAuditMessage('production', 0, undefined, '')).toBeUndefined();
   });
 });

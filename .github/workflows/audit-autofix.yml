@@ -1,0 +1,471 @@
+name: Audit autofix
+
+# Prepares a draft PR that fixes the advisories in the open "Yarn Audit" bot issues.
+# An agent (Claude Code through LiteLLM, sandboxed) edits the dependency files; scripts
+# under .github/scripts check the result and write the PR. A human reviews and merges.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issues:
+        description: 'Issue numbers (comma-separated) for a one-off that fixes only their advisories and removes no dead pins or patches, or "open" for every advisory'
+        default: open
+        type: string
+      dry-run:
+        description: 'Do everything except pushing the branch and opening the PR'
+        default: true
+        type: boolean
+      rolling-retry:
+        description: 'Set by the workflow when it starts itself again after the branch moved; leave at 0'
+        default: '0'
+        type: string
+  # Daily sweep for issues that arrived while another autofix PR was open. Runs after the overnight Main.
+  schedule:
+    - cron: '0 8 * * *'
+
+permissions: {}
+
+concurrency:
+  # A dry run must not take the pending slot of a real run.
+  group: audit-autofix${{ inputs.dry-run && '-dry-run' || '' }}
+  cancel-in-progress: false
+
+env:
+  LITELLM_BASE_URL: https://litellm.consensys.info
+  MODEL: claude-sonnet-5-5
+  DRY_RUN: ${{ inputs.dry-run }}
+  WORK_DIR: .tmp/audit-autofix
+  # TEMPORARY (github-tools ref 1/1): the audit scripts and actions are pinned to the github-tools main commit
+  # that merged them (038ed57). Replace it with the v1 tag once the next github-tools release moves v1.
+  TOOLS_REF: 038ed5794fef90b60b3bf7776d6cc5f6ab3acb4b
+  # The repository-specific values the github-tools audit scripts read.
+  AUDIT_CANONICAL_REPO: MetaMask/metamask-extension
+  AUDIT_ISSUE_TITLE_PREFIX: 'Yarn Audit: new or newly blocking advisories on main'
+  AUDIT_SLACK_GROUP: metamask-extension-platform
+  ISSUES_REPO: ${{ github.repository }}
+
+jobs:
+  fix:
+    name: Triage and fix
+    # The sandbox setup below is tested on both 24.04 and 26.04 (ubuntu-latest moves between them).
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    # The publish job pushes; the agent runs here, so no write token is ever in this job.
+    outputs:
+      ready: ${{ steps.body.outcome == 'success' }}
+      dry-run: ${{ env.DRY_RUN }}
+      pr-number: ${{ steps.open-pr.outputs.number }}
+      pr-branch: ${{ steps.open-pr.outputs.branch }}
+      pr-sha: ${{ steps.open-pr.outputs.sha }}
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read # gh run download of the earlier rounds' files
+    steps:
+      # An open PR on the audit-autofix branch means this run rolls onto it instead of starting a new one.
+      - name: Find the open audit PR
+        id: open-pr
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const open = (
+              await github.paginate(github.rest.pulls.list, {
+                ...context.repo,
+                state: 'open',
+                per_page: 100,
+              })
+            ).filter(
+              (pr) =>
+                pr.head.ref === 'audit-autofix' &&
+                pr.head.repo?.full_name === `${context.repo.owner}/${context.repo.repo}`,
+            );
+            core.info(`open audit PRs: ${open.length}`);
+            if (open.length === 1) {
+              core.setOutput('number', open[0].number);
+              core.setOutput('branch', open[0].head.ref);
+              core.setOutput('sha', open[0].head.sha);
+            }
+
+      - name: Checkout and install
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          ref: ${{ steps.open-pr.outputs.sha }}
+          # No cache: these jobs hold the push token and run an agent, so nothing they write may be reused.
+          is-high-risk-environment: true
+          persist-credentials: false
+
+      # A rolling run checks out the PR branch, whose .github is a stale copy of this workflow's;
+      # the scripts, actions and prompts run from the commit the workflow itself came from.
+      - name: Checkout the trusted scripts
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: .tmp/trusted
+          sparse-checkout: |
+            .github/scripts
+            .github/actions
+          persist-credentials: false
+
+      - name: Checkout the github-tools scripts
+        uses: actions/checkout@v7
+        with:
+          repository: MetaMask/github-tools
+          ref: ${{ env.TOOLS_REF }}
+          path: .tmp/github-tools
+          sparse-checkout: |
+            .github/scripts
+            .github/actions
+          persist-credentials: false
+
+      - name: Audit the current checkout
+        run: |
+          mkdir -p "$WORK_DIR"
+          node .tmp/trusted/.github/scripts/yarn-audit-and-triage.mts
+          cp .tmp/audit-current.json "$WORK_DIR/audit-before.json"
+
+      - name: Select the issues to fix
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUES: ${{ inputs.issues || 'open' }}
+          ROLLING_PR: ${{ steps.open-pr.outputs.number }}
+        run: |
+          args=(--issues "$ISSUES")
+          if [ -n "$ROLLING_PR" ]; then args+=(--rolling-pr "$ROLLING_PR"); fi
+          node .tmp/github-tools/.github/scripts/audit-autofix/audit-autofix.mts select "${args[@]}"
+
+      # The files of the earlier rounds on this PR, so the agent and the description cover them all.
+      - name: Fetch the earlier autofix runs
+        if: ${{ steps.select.outputs.has-work == 'true' && steps.open-pr.outputs.number != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLING_PR: ${{ steps.open-pr.outputs.number }}
+        run: node .tmp/github-tools/.github/scripts/audit-autofix/audit-autofix.mts previous --pr "$ROLLING_PR"
+
+      - name: Build the per-consumer fix table
+        if: ${{ steps.select.outputs.has-work == 'true' }}
+        run: node .tmp/github-tools/.github/scripts/audit-autofix/audit-consumers.mts --audit "$WORK_DIR/audit-before.json" --out "$WORK_DIR/consumers.md"
+
+      - name: Set up the Claude Code sandbox
+        if: ${{ steps.select.outputs.has-work == 'true' }}
+        uses: ./.tmp/github-tools/.github/actions/claude-sandbox-setup
+        with:
+          gateway-key: ${{ secrets.AI_ANALYZER_LITELLM_KEY }}
+
+      - name: Run the agent in the Claude Code sandbox
+        id: agent
+        if: ${{ steps.select.outputs.has-work == 'true' }}
+        timeout-minutes: 40
+        # The gate below decides whether a timed-out or failed run produced anything usable.
+        continue-on-error: true
+        uses: ./.tmp/github-tools/.github/actions/claude-sandbox-run
+        with:
+          deny-write: |
+            .tmp/trusted
+            .tmp/github-tools
+          prompt-file: .tmp/trusted/.github/scripts/audit-autofix/prompt.md
+          progress-file: .tmp/github-tools/.github/scripts/audit-autofix/progress.jq
+          timeout: 38m
+
+      # The checks below run outside the sandbox; the key must not outlive the agent.
+      - name: Remove the gateway key
+        if: ${{ always() && steps.select.outputs.has-work == 'true' }}
+        run: rm -f "$RUNNER_TEMP/gateway-key"
+
+      - name: Record the agent outcome
+        if: ${{ always() && steps.select.outputs.has-work == 'true' }}
+        env:
+          AGENT: ${{ steps.agent.outcome }}
+        run: |
+          echo "agent outcome: $AGENT"
+          jq '{is_error, num_turns, total_cost_usd, denials: ((.permission_denials // []) | length)}' "$WORK_DIR/claude-run.json" || true
+          ls -la "$WORK_DIR"
+
+      - name: Check which paths changed
+        id: gate
+        if: ${{ steps.select.outputs.has-work == 'true' }}
+        run: |
+          code=0
+          node .tmp/github-tools/.github/scripts/audit-autofix/audit-autofix.mts gate || code=$?
+          echo "changed=$([ "$code" = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "gate exit code: $code"
+          [ "$code" = 0 ] || [ "$code" = 3 ]
+
+      - name: Save the base files
+        if: ${{ steps.gate.outputs.changed == 'true' && steps.open-pr.outputs.number == '' }}
+        run: |
+          git show HEAD:package.json > "$WORK_DIR/package.base.json"
+          git show HEAD:yarn.lock > "$WORK_DIR/yarn.base.lock"
+
+      # A rolling run compares with main, not with the branch it rolls onto, so the checks and the
+      # description cover every round.
+      - name: Save the base files from main
+        if: ${{ steps.gate.outputs.changed == 'true' && steps.open-pr.outputs.number != '' }}
+        uses: actions/github-script@v9
+        env:
+          PR_SHA: ${{ steps.open-pr.outputs.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const { data: compare } = await github.rest.repos.compareCommitsWithBasehead({
+              ...context.repo,
+              basehead: `${process.env.DEFAULT_BRANCH}...${process.env.PR_SHA}`,
+            });
+            const ref = compare.merge_base_commit.sha;
+            core.info(`merge base with ${process.env.DEFAULT_BRANCH}: ${ref}`);
+            const files = { 'package.json': 'package.base.json', 'yarn.lock': 'yarn.base.lock' };
+            for (const [path, out] of Object.entries(files)) {
+              const { data } = await github.request('GET /repos/{owner}/{repo}/contents/{path}', {
+                ...context.repo,
+                path,
+                ref,
+                mediaType: { format: 'raw' },
+              });
+              fs.writeFileSync(`${process.env.WORK_DIR}/${out}`, data);
+            }
+
+      # A named-issue run skips this, so a minimal PR stays minimal.
+      - name: Remove dead pins and unused patches
+        if: ${{ steps.gate.outputs.changed == 'true' && (inputs.issues || 'open') == 'open' }}
+        run: node .tmp/github-tools/.github/scripts/audit-autofix/prune-dead-pins.mts --out "$WORK_DIR/dead-pins.md"
+
+      - name: Sort the resolutions
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: node .tmp/github-tools/.github/scripts/audit-autofix/resolutions-lint.mts --base "$WORK_DIR/package.base.json" --fix
+
+      - name: Repair allowScripts and check the install
+        id: verify
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: |
+          repair_allow_scripts() {
+            # Fails when the agent moved a package to a path allowScripts has no entry for; the next command adds it.
+            yarn install --mode=skip-build || true
+            yarn allow-scripts auto
+            local code=0
+            node .tmp/github-tools/.github/scripts/audit-autofix/allow-scripts-reconcile.mts \
+              --base "$WORK_DIR/package.base.json" --auto package.json \
+              --before "$WORK_DIR/yarn.base.lock" --after yarn.lock \
+              --out "$WORK_DIR/allow-scripts.json" || code=$?
+            echo "allow-scripts-reconcile exit code: $code (1 means unrelated entries were dropped)"
+            node -e "
+              const fs = require('fs');
+              const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+              pkg.lavamoat.allowScripts = JSON.parse(fs.readFileSync(process.env.WORK_DIR + '/allow-scripts.json', 'utf8'));
+              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            "
+            yarn lint:json:fix
+          }
+          repair_allow_scripts
+          # The agent sometimes leaves the lockfile un-deduped; the churn guard below still flags packages dedupe moved.
+          # Dedupe moves packages, which stales the allowScripts paths, so they are repaired again afterwards.
+          if ! yarn dedupe --check; then
+            yarn dedupe --mode=skip-build
+            repair_allow_scripts
+            yarn dedupe --check
+          fi
+          yarn install --immutable --mode=skip-build
+
+      # Content, where the path gate above only looks at names. The publish job runs the same check.
+      - name: Check what the changes say
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: node .tmp/github-tools/.github/scripts/audit-autofix/audit-patch-guard.mts
+
+      - name: Smoke-test the lint and dependency tooling
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: node .tmp/trusted/.github/scripts/audit-autofix/tooling-smoke.mts
+
+      - name: Check lockfile churn and resolutions
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: |
+          test -s "$WORK_DIR/targets.txt"
+          node .tmp/github-tools/.github/scripts/audit-autofix/lockfile-churn-guard.mts \
+            --before "$WORK_DIR/yarn.base.lock" --after yarn.lock \
+            --targets "$(cat "$WORK_DIR/targets.txt" .tmp/audit-autofix-previous/targets.txt 2>/dev/null | sort -u | paste -sd,)" \
+            --out "$WORK_DIR/churn.md"
+          node .tmp/github-tools/.github/scripts/audit-autofix/resolutions-lint.mts --base "$WORK_DIR/package.base.json"
+
+      - name: Audit the result and compute the Closes lines
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .tmp/trusted/.github/scripts/yarn-audit-and-triage.mts
+          cp .tmp/audit-current.json "$WORK_DIR/audit-after.json"
+          node .tmp/github-tools/.github/scripts/audit-autofix/audit-closes.mts --advisories "$WORK_DIR/audit-after.json" | tee "$WORK_DIR/closes.md"
+
+      - name: Test each added resolution
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: node .tmp/github-tools/.github/scripts/audit-autofix/resolution-necessity.mts --base "$WORK_DIR/package.base.json" --out "$WORK_DIR/necessity.md"
+
+      - name: Write the PR body and the patch
+        id: body
+        if: ${{ steps.gate.outputs.changed == 'true' }}
+        run: |
+          node .tmp/github-tools/.github/scripts/audit-autofix/audit-autofix.mts body --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # New patch files are untracked, so mark them before diffing; the publish job applies this.
+          git ls-files --others --exclude-standard -z -- .yarn/patches lavamoat/webpack | xargs -0 -r git add -N --
+          git diff --binary -- package.json yarn.lock .yarn/patches lavamoat/webpack > "$WORK_DIR/audit-fix.patch"
+          git diff --stat
+          cat "$WORK_DIR/pr-body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the run files
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: audit-autofix
+          path: .tmp/audit-autofix/
+          if-no-files-found: ignore
+
+  # No agent code runs here, so the push token and the Slack token are never next to it. The agent
+  # job hands over only a patch and the PR text.
+  publish:
+    name: Push the branch and announce
+    needs: fix
+    if: ${{ needs.fix.outputs.ready == 'true' && needs.fix.outputs.dry-run != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      id-token: write
+      actions: write # start the one retry run when the branch moved
+    steps:
+      - name: Checkout the trusted scripts
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: trusted
+          sparse-checkout: .nvmrc
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: trusted/.nvmrc
+
+      - name: Checkout the github-tools scripts
+        uses: actions/checkout@v7
+        with:
+          repository: MetaMask/github-tools
+          ref: ${{ env.TOOLS_REF }}
+          path: github-tools
+          sparse-checkout: |
+            .github/scripts
+          persist-credentials: false
+
+      # The tree the patch was made against: the PR head, or the commit this run started from.
+      - name: Checkout the tree to commit onto
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.fix.outputs.pr-sha || github.sha }}
+          path: tree
+          persist-credentials: false
+
+      - name: Download the run files
+        uses: actions/download-artifact@v8
+        with:
+          name: audit-autofix
+          path: ${{ env.WORK_DIR }}
+
+      - name: Apply the patch
+        working-directory: tree
+        run: |
+          git apply --index "$GITHUB_WORKSPACE/$WORK_DIR/audit-fix.patch"
+          # The agent job checks the same, but its checks ran next to the agent; check again where the token lives.
+          node "$GITHUB_WORKSPACE/github-tools/.github/scripts/audit-autofix/audit-patch-guard.mts"
+
+      # The agent's own list of bypassed packages cannot be trusted, so npm's publish times decide.
+      - name: Check the age of the new versions
+        working-directory: tree
+        run: node "$GITHUB_WORKSPACE/github-tools/.github/scripts/audit-autofix/audit-age-check.mts" --out "$GITHUB_WORKSPACE/$WORK_DIR/age-check.md"
+
+      - name: Get token
+        id: token
+        if: ${{ github.repository == 'MetaMask/metamask-extension' && vars.TOKEN_EXCHANGE_URL != '' }}
+        uses: MetaMask/github-tools/.github/actions/get-token@v1
+        with:
+          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
+          permissions: |
+            contents: write
+            pull_requests: write
+
+      - name: Push the branch and open the draft PR
+        id: push
+        working-directory: tree
+        env:
+          # A push with the default token would not start CI again, so this needs the exchanged token.
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          ACTIONS_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ needs.fix.outputs.pr-number }}
+          PR_BRANCH: ${{ needs.fix.outputs.pr-branch }}
+          PR_SHA: ${{ needs.fix.outputs.pr-sha }}
+          ISSUES: ${{ inputs.issues || 'open' }}
+          RETRY: ${{ inputs.rolling-retry || '0' }}
+        run: |
+          test -n "$GH_TOKEN"
+          echo "::add-mask::$GH_TOKEN"
+          work="$GITHUB_WORKSPACE/$WORK_DIR"
+          git config user.name 'MetaMask Bot'
+          git config user.email 'metamaskbot@users.noreply.github.com'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          push() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "$@"; }
+          # The description is the agent's text: only bot issues may be closed, and the trusted checks are added.
+          guard() { GH_TOKEN="$ACTIONS_TOKEN" node "$GITHUB_WORKSPACE/github-tools/.github/scripts/audit-autofix/audit-body-guard.mts" --append "$work/age-check.md" "$@"; }
+          # The repair loop counts only its own commits after the last one carrying this trailer.
+          commit() { git commit -m 'bump: fix audit advisories' -m "Audit-Autofix: $GITHUB_RUN_ID"; }
+          if [ -z "$PR_BRANCH" ]; then
+            branch=audit-autofix
+            git checkout -b "$branch"
+            commit
+            # No open PR uses the branch, so anything on it is left over from a merged or closed PR.
+            old=$(git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" ls-remote origin "refs/heads/$branch" | cut -f1)
+            lease=()
+            if [ -n "$old" ]; then lease+=(--force-with-lease="refs/heads/$branch:$old"); fi
+            push "${lease[@]}" origin "HEAD:refs/heads/$branch"
+            title=$(node "$GITHUB_WORKSPACE/github-tools/.github/scripts/audit-autofix/audit-pr-title.mts")
+            guard --body "$work/pr-body.md"
+            gh pr create --draft --base main --head "$branch" \
+              --title "$title" --body-file "$work/pr-body.md"
+            # A fork without the label only warns; the PR is already open.
+            gh pr edit "$branch" --add-label skip-release-validation \
+              || echo "::warning::Could not add the skip-release-validation label."
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Rolling: add a commit to the open PR. The lease fails when the branch moved during the run
+          # (a repair, a person or another run) or the PR was merged and its branch deleted.
+          commit
+          if ! push --force-with-lease="refs/heads/$PR_BRANCH:$PR_SHA" origin "HEAD:refs/heads/$PR_BRANCH"; then
+            if [ "$RETRY" = 0 ]; then
+              echo "::warning::$PR_BRANCH moved during the run; starting one more run from its new head."
+              GH_TOKEN="$ACTIONS_TOKEN" gh workflow run audit-autofix.yml --ref "$DEFAULT_BRANCH" \
+                -f issues="$ISSUES" -f dry-run=false -f rolling-retry=1
+              exit 0
+            fi
+            echo "::error::$PR_BRANCH moved again; the sweep will pick the issues up."
+            exit 1
+          fi
+          # Read the body right before writing it, so a person's edit is not overwritten.
+          gh pr view "$PR_NUMBER" --json body --jq .body > "$work/pr-body-current.md"
+          node "$GITHUB_WORKSPACE/github-tools/.github/scripts/audit-autofix/audit-rolled-body.mts" --dir "$work" --current "$work/pr-body-current.md"
+          guard --body "$work/pr-body-rolled.md"
+          gh pr edit "$PR_NUMBER" --body-file "$work/pr-body-rolled.md"
+          # A release cut since the last run adds its cp- token; an edited title stays as it is.
+          current_title=$(gh pr view "$PR_NUMBER" --json title --jq .title)
+          title=$(node "$GITHUB_WORKSPACE/github-tools/.github/scripts/audit-autofix/audit-pr-title.mts" --current "$current_title")
+          if [ -n "$title" ] && [ "$title" != "$current_title" ]; then gh pr edit "$PR_NUMBER" --title "$title"; fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # A new advisory has its own issue and Slack post; the reply goes to the newest issue's thread.
+      - name: Reply to the audit post
+        if: ${{ steps.push.outputs.pushed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: node github-tools/.github/scripts/audit-autofix/audit-slack-reply.mts --kind opened --branch audit-autofix --status-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

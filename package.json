@@ -152,7 +152,7 @@
     "validate-branch-name": "validate-branch-name",
     "add-release-label-to-pr-and-linked-issues": "tsx ./.github/scripts/add-release-label-to-pr-and-linked-issues.mts",
     "create-bug-report-issue": "tsx ./.github/scripts/create-bug-report-issue.mts",
-    "audit": "yarn tsx .github/scripts/yarn-audit-local.mts",
+    "audit": "node .github/scripts/yarn-audit-local.mts",
     "audit:legacy": "yarn npm audit --recursive --environment production --severity moderate",
     "download-builds": "tsx development/download-builds-cli.ts",
     "docs:platform-api:build": "platform-api-docs --build --project-label Extension --strategy root-messenger --root-actions 'app/scripts/lib/messenger.ts#RootMessengerActions' --root-events 'app/scripts/lib/messenger.ts#RootMessengerEvents'",
