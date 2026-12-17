@@ -55,8 +55,8 @@ MMDS has an equivalent.
   `borderRadius: 16`. Fixed `h-[..]`, `w-[..]`, and `size-[..]` values are allowed
   when the design calls for a specific dimension. ESLint already covers hex colors
   (`color-no-hex`) and the 4px spacing grid (`spacing-grid`).
-- Use MMDS `Box` as the default for layout (either `Box` utility props or `className`
-  is fine).
+- Use MMDS `Box` as the default for layout, styled with Tailwind classes in
+  `className`.
 - Do not add new SASS or SCSS files or rules. When a PR replaces or removes UI that
   leaves SCSS rules, files, or `@import` lines unused, flag the dead SCSS for
   deletion.
