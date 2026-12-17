@@ -8,7 +8,7 @@ import {
   ExtractEventHandler,
   ActionHandler,
 } from '@metamask/messenger';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 
 import type {
   RootMessengerActions,

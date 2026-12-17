@@ -1,6 +1,6 @@
 import { strict as assert } from 'assert';
 import { keccak256 } from 'ethereum-cryptography/keccak';
-import { bytesToHex } from '@metamask/utils';
+import { bytesToHex } from '@metamask/byte-utils';
 import { withFixtures } from '../helpers';
 import { Driver } from '../webdriver/driver';
 import FixtureBuilderV2 from '../fixtures/fixture-builder-v2';
