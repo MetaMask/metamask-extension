@@ -15,7 +15,8 @@
 ARG DEVNET_IMAGE=ghcr.io/matthewwalsh0/pq-devnet:latest
 
 FROM scratch AS ethereumjs
-ADD https://github.com/matthewwalsh0/ethereumjs-monorepo.git#poc-post-quantum /
+# Without the submodules: the test fixtures take several GB.
+ADD https://github.com/matthewwalsh0/ethereumjs-monorepo.git?ref=poc-post-quantum&submodules=false /
 
 FROM scratch AS core
 ADD https://github.com/MetaMask/core.git#poc-post-quantum /
