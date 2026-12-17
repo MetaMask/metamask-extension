@@ -27,6 +27,7 @@ export function useOnboardingSearchParams() {
   const searchParams = new URLSearchParams(search);
   const isFromReminder = searchParams.get('isFromReminder');
   const isFromSettingsSecurity = searchParams.get('isFromSettingsSecurity');
+  const keyringId = searchParams.get('keyringId');
   const previousPageParam = searchParams.get('previousPage');
   const previousPage =
     previousPageParam && isInAppPath(previousPageParam)
@@ -40,6 +41,9 @@ export function useOnboardingSearchParams() {
   if (isFromSettingsSecurity) {
     forwardParams.set('isFromSettingsSecurity', isFromSettingsSecurity);
   }
+  if (keyringId) {
+    forwardParams.set('keyringId', keyringId);
+  }
   if (previousPage) {
     forwardParams.set('previousPage', previousPage);
   }
@@ -48,6 +52,7 @@ export function useOnboardingSearchParams() {
   return {
     isFromReminder,
     isFromSettingsSecurity,
+    keyringId,
     previousPage,
     nextRouteQueryString,
   };
