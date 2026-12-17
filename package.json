@@ -171,6 +171,8 @@
   "resolutions": {
     "@metamask/account-tree-controller": "^12.0.0",
     "@metamask/accounts-controller": "^41.0.0",
+    "@metamask/eth-money-mpc-keyring": "^1.0.0",
+    "@metamask/money-account-controller": "^3.0.2",
     "@metamask/multichain-account-service": "^15.0.0",
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
