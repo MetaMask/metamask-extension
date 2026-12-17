@@ -41,6 +41,7 @@
     "postinstall": "node -e \"process.exit(process.env.CI ? 0 : 1)\" || (yarn webpack:clearcache && yarn foundryup && yarn skills:postinstall)",
     "skills": "metamask-skills sync",
     "skills:postinstall": "metamask-skills postinstall",
+    "skills:check-bugbot-design-rules": "node ui/.cursor/bugbot/check-rules.mjs",
     "env:e2e": "SEGMENT_HOST='https://api.segment.io' SEGMENT_WRITE_KEY='FAKE' yarn",
     "start": "yarn webpack --watch",
     "start:with-state": "node ./app/scripts/start-with-wallet-state.mjs",
