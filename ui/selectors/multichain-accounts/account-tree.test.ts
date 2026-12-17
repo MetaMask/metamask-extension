@@ -80,6 +80,7 @@ describe('Multichain Accounts Selectors', () => {
               'entropy:test/0': {
                 id: 'entropy:test/0' as const,
                 type: AccountGroupType.MultichainAccount as const,
+                status: 'uninitialized',
                 accounts: ['missing-account-id'] as [string, ...string[]],
                 metadata: {
                   name: 'Test',
@@ -165,6 +166,7 @@ describe('Multichain Accounts Selectors', () => {
               'entropy:test/0': {
                 id: 'entropy:test/0' as const,
                 type: AccountGroupType.MultichainAccount as const,
+                status: 'uninitialized',
                 accounts: ['existing-account', 'missing-account'] as [
                   string,
                   ...string[],
@@ -219,6 +221,7 @@ describe('Multichain Accounts Selectors', () => {
               'entropy:test/0': {
                 id: 'entropy:test/0' as const,
                 type: AccountGroupType.MultichainAccount as const,
+                status: 'uninitialized',
                 accounts: ['missing-account-1', 'missing-account-2'] as [
                   string,
                   ...string[],
@@ -1375,6 +1378,7 @@ describe('Multichain Accounts Selectors', () => {
                 'entropy:ordered/0': {
                   id: 'entropy:ordered/0',
                   type: AccountGroupType.MultichainAccount,
+                  status: 'uninitialized',
                   accounts: ['account-3', 'account-1', 'account-2'],
                   metadata: {
                     name: 'Ordered Group',

@@ -151,7 +151,7 @@ const createControllerMessenger = ({
       case 'KeyringController:persistAllKeyrings':
         return mockPersistKeyringHelper();
 
-      case 'AccountsController:updateAccounts':
+      case 'AccountsController:refresh':
         return undefined;
 
       case 'AccountsController:listMultichainAccounts':
