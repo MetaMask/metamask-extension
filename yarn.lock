@@ -3897,13 +3897,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ethereumjs/common@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "@ethereumjs/common@npm:10.0.0"
+"@ethereumjs/common@npm:^10.0.0, @ethereumjs/common@npm:^10.1.3":
+  version: 10.1.3
+  resolution: "@ethereumjs/common@npm:10.1.3"
   dependencies:
-    "@ethereumjs/util": "npm:^10.0.0"
+    "@ethereumjs/util": "npm:^10.1.3"
     eventemitter3: "npm:^5.0.1"
-  checksum: 10/fc56c436f2452867d41ee880d50bd7cad7188369657dd76c23a2d2171a945a53e11a4d61c4935838c3c1b9d800d2707e61fd74fe3c21800e9f0e0e0fa7581ab6
+  checksum: 10/6791d02b724bb8a325cb1676a319668f5b9698e8cfe8663eecc754e692edf4de06f2dd9d9ba68a7d31182f09ed7e59399e348f04fd42c6a85a83ffbb141ceacc
   languageName: node
   linkType: hard
 
@@ -3967,7 +3967,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ethereumjs/util@npm:^10.0.0, @ethereumjs/util@npm:^10.1.3":
+"@ethereumjs/util@npm:^10.1.3":
   version: 10.1.3
   resolution: "@ethereumjs/util@npm:10.1.3"
   dependencies:
@@ -7115,39 +7115,40 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/account-api@npm:^2.0.0, @metamask/account-api@npm:^2.1.0, @metamask/account-api@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "@metamask/account-api@npm:2.2.0"
+"@metamask/account-api@npm:^2.0.0, @metamask/account-api@npm:^2.2.0, @metamask/account-api@npm:^2.2.2":
+  version: 2.2.2
+  resolution: "@metamask/account-api@npm:2.2.2"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.3.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     uuid: "npm:^9.0.1"
-  checksum: 10/3fbc4fd55c6b9aadb53bb7a8cdd9f2f9850b3f7a9e4024bb5e00c706dad20529fedf5a98f7e8365d431f5e1664203d0db1d148fa405b3b24523d02bfc84f981a
+  checksum: 10/66c144c0f96f893c5cb69237f97a4f5192d2903eb22b130b0f0980bb2a75dcd255aa860313ce919d63603027e8c18d2d5f9aa3e1fbf9f85ff6fc159769551ed7
   languageName: node
   linkType: hard
 
-"@metamask/account-tree-controller@npm:^11.2.0":
-  version: 11.2.0
-  resolution: "@metamask/account-tree-controller@npm:11.2.0"
+"@metamask/account-tree-controller@npm:^12.0.0":
+  version: 12.0.0
+  resolution: "@metamask/account-tree-controller@npm:12.0.0"
   dependencies:
-    "@metamask/accounts-controller": "npm:^40.1.0"
+    "@metamask/accounts-controller": "npm:^41.0.0"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/keyring-api": "npm:^24.3.0"
-    "@metamask/keyring-controller": "npm:^28.2.0"
+    "@metamask/keyring-api": "npm:^24.4.0"
+    "@metamask/keyring-controller": "npm:^28.3.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/multichain-account-service": "npm:^14.1.0"
-    "@metamask/profile-sync-controller": "npm:^36.0.0"
+    "@metamask/multichain-account-service": "npm:^15.0.0"
+    "@metamask/profile-sync-controller": "npm:^36.3.1"
     "@metamask/snaps-controllers": "npm:^19.0.1"
-    "@metamask/snaps-sdk": "npm:^11.0.0"
+    "@metamask/snaps-sdk": "npm:^11.2.0"
     "@metamask/snaps-utils": "npm:^12.1.2"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.0"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
     fast-deep-equal: "npm:^3.1.3"
     lodash-es: "npm:^4.18.1"
   peerDependencies:
     "@metamask/providers": ^22.0.0
     webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
-  checksum: 10/26d27c39e71738ae46de3c6d92530b9823c5dbfbb8cf2b2fc5855e01489b2f53b9f49b3843f6c59a3433004adaeaa49b52a17315c279ac87dff39b176306e4a6
+  checksum: 10/b1041bf7f504e3cc64c639afb26c8b66331bede1e7d1ad68748f15543354848f074a0a94540008c067ac2d8660a8b4f027ba791f78156b446f6d0825873eb709
   languageName: node
   linkType: hard
 
@@ -7158,23 +7159,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/accounts-controller@npm:^40.0.0, @metamask/accounts-controller@npm:^40.1.0, @metamask/accounts-controller@npm:^40.2.0, @metamask/accounts-controller@npm:^40.2.2":
-  version: 40.2.2
-  resolution: "@metamask/accounts-controller@npm:40.2.2"
+"@metamask/accounts-controller@npm:^41.0.0":
+  version: 41.0.0
+  resolution: "@metamask/accounts-controller@npm:41.0.0"
   dependencies:
     "@ethereumjs/util": "npm:^10.1.3"
     "@metamask/base-controller": "npm:^10.1.0"
-    "@metamask/eth-snap-keyring": "npm:^24.1.2"
-    "@metamask/keyring-api": "npm:^24.3.0"
-    "@metamask/keyring-controller": "npm:^28.2.2"
-    "@metamask/keyring-internal-api": "npm:^12.1.2"
-    "@metamask/keyring-sdk": "npm:^4.3.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/byte-utils": "npm:^0.1.0"
+    "@metamask/eth-snap-keyring": "npm:^25.0.0"
+    "@metamask/keyring-api": "npm:^24.4.0"
+    "@metamask/keyring-controller": "npm:^28.3.0"
+    "@metamask/keyring-internal-api": "npm:^12.2.0"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/network-controller": "npm:^38.0.1"
+    "@metamask/network-controller": "npm:^38.0.2"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^12.1.0"
-    "@metamask/watch-only-keyring": "npm:^0.1.1"
+    "@metamask/watch-only-keyring": "npm:^0.1.2"
     ethereum-cryptography: "npm:^3.2.0"
     immer: "npm:^11.2.14"
     lodash-es: "npm:^4.18.1"
@@ -7182,7 +7184,7 @@ __metadata:
   peerDependencies:
     "@metamask/providers": ^22.0.0
     webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
-  checksum: 10/2b9cc4105768622780db265619a38ffc863c08177b9120b2fcb5803e3a966fbabea6783be55e2153bb90060cabc5e7ef14f829e5f031bfd77e72f900449a59df
+  checksum: 10/a9fe10b902230612c9f1f671f30c2d784599354832bca5e728e9919fbc875440924a3d84c6a7d82b6356c01c9313cc0ff1697fedc632a28663717afd2c6b1b13
   languageName: node
   linkType: hard
 
@@ -8413,7 +8415,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-snap-keyring@npm:^24.0.0, @metamask/eth-snap-keyring@npm:^24.1.2, @metamask/eth-snap-keyring@npm:^24.2.0":
+"@metamask/eth-snap-keyring@npm:^24.2.0":
   version: 24.2.0
   resolution: "@metamask/eth-snap-keyring@npm:24.2.0"
   dependencies:
@@ -8436,6 +8438,32 @@ __metadata:
   peerDependencies:
     "@metamask/keyring-api": ^24.0.0
   checksum: 10/86f5ff4fd41a14f1ca662cf3d9e83db49e4d2fa8fc7eb20a86c62ad8e9a70553da646548f57276d89d7332eedfcf0383ec6755201b569c61747d2b2bed763810
+  languageName: node
+  linkType: hard
+
+"@metamask/eth-snap-keyring@npm:^25.0.0":
+  version: 25.0.0
+  resolution: "@metamask/eth-snap-keyring@npm:25.0.0"
+  dependencies:
+    "@ethereumjs/tx": "npm:^10.1.3"
+    "@metamask/eth-sig-util": "npm:^11.0.0"
+    "@metamask/keyring-internal-api": "npm:^12.2.1"
+    "@metamask/keyring-internal-snap-client": "npm:^11.1.3"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-snap-sdk": "npm:^10.0.2"
+    "@metamask/keyring-utils": "npm:^6.0.0"
+    "@metamask/messenger": "npm:^2.0.0"
+    "@metamask/snaps-controllers": "npm:^19.0.1"
+    "@metamask/snaps-sdk": "npm:^11.2.0"
+    "@metamask/snaps-utils": "npm:^12.2.1"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/utils": "npm:^11.11.0"
+    "@types/uuid": "npm:^9.0.8"
+    async-mutex: "npm:^0.5.0"
+    uuid: "npm:^9.0.1"
+  peerDependencies:
+    "@metamask/keyring-api": ^24.0.0
+  checksum: 10/207c73f77d261ecc85a2bab116d7f743db3baab63fa9c74e31503b0ea38119eaae583cba3511418576c73bcdb10823097e2a2cb0c110680a5e04b10363ef22c3
   languageName: node
   linkType: hard
 
@@ -8764,19 +8792,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/key-tree@npm:^10.1.1":
-  version: 10.1.1
-  resolution: "@metamask/key-tree@npm:10.1.1"
-  dependencies:
-    "@metamask/scure-bip39": "npm:^2.1.1"
-    "@metamask/utils": "npm:^11.0.1"
-    "@noble/curves": "npm:^1.8.1"
-    "@noble/hashes": "npm:^1.3.2"
-    "@scure/base": "npm:^1.0.0"
-  checksum: 10/29b2db7f2626414f6147e6a25aae16b1a012485aa394fb6ad2b3f26519455dae7e6e6fdd502f279e1924251b7058a853982297f37761372ed034db5f150fc720
-  languageName: node
-  linkType: hard
-
 "@metamask/key-tree@npm:^11.0.0":
   version: 11.0.0
   resolution: "@metamask/key-tree@npm:11.0.0"
@@ -8829,31 +8844,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-internal-api@npm:^12.0.0, @metamask/keyring-internal-api@npm:^12.1.2, @metamask/keyring-internal-api@npm:^12.2.0":
-  version: 12.2.0
-  resolution: "@metamask/keyring-internal-api@npm:12.2.0"
+"@metamask/keyring-internal-api@npm:^12.0.0, @metamask/keyring-internal-api@npm:^12.1.2, @metamask/keyring-internal-api@npm:^12.2.0, @metamask/keyring-internal-api@npm:^12.2.1":
+  version: 12.2.1
+  resolution: "@metamask/keyring-internal-api@npm:12.2.1"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
-  checksum: 10/6d369278a1497f28808a2b9e1dc6377006f6942218e474cbf03894d581ea6c4944c975dc8c3232947ff9753d384ff8ee7449ee162e81423c954919457b10362a
+  checksum: 10/e891deeb0a35d5114c35d533d16d703931e377d9a5622e7dda77c008268cb66cad506a4373e4e3da508e1544691f8c8efe05610cc3bb0bcfb6db3c243a58b620
   languageName: node
   linkType: hard
 
-"@metamask/keyring-internal-snap-client@npm:^11.0.0, @metamask/keyring-internal-snap-client@npm:^11.1.2":
-  version: 11.1.2
-  resolution: "@metamask/keyring-internal-snap-client@npm:11.1.2"
+"@metamask/keyring-internal-snap-client@npm:^11.1.1, @metamask/keyring-internal-snap-client@npm:^11.1.2, @metamask/keyring-internal-snap-client@npm:^11.1.3":
+  version: 11.1.3
+  resolution: "@metamask/keyring-internal-snap-client@npm:11.1.3"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-internal-api": "npm:^12.2.0"
-    "@metamask/keyring-snap-client": "npm:^10.0.2"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-internal-api": "npm:^12.2.1"
+    "@metamask/keyring-snap-client": "npm:^10.0.3"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/messenger": "npm:^2.0.0"
-  checksum: 10/a51a5debd48259fcda3d378642b0c64aa4eabfc74856a6d731ec4a3ba1d00de8d3c1c62797fd6554460f09088c219ffc1400a96b77b32c3c1dc39f327cb4cece
+  checksum: 10/b3181bbcd63d7121841e0beeb5f379abbefa921e109ce0fee394bf4f90255af279247c6aa7ff7df7d3a6d418951f58ad8b31eb6d1c6670a0acc4c5d3984c389d
   languageName: node
   linkType: hard
 
-"@metamask/keyring-sdk@npm:^4.0.0, @metamask/keyring-sdk@npm:^4.2.1, @metamask/keyring-sdk@npm:^4.3.0, @metamask/keyring-sdk@npm:^4.3.1":
+"@metamask/keyring-sdk@npm:^4.2.1, @metamask/keyring-sdk@npm:^4.3.0, @metamask/keyring-sdk@npm:^4.3.1":
   version: 4.3.1
   resolution: "@metamask/keyring-sdk@npm:4.3.1"
   dependencies:
@@ -8873,19 +8888,40 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-snap-client@npm:^10.0.0, @metamask/keyring-snap-client@npm:^10.0.1, @metamask/keyring-snap-client@npm:^10.0.2":
-  version: 10.0.2
-  resolution: "@metamask/keyring-snap-client@npm:10.0.2"
+"@metamask/keyring-sdk@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "@metamask/keyring-sdk@npm:5.0.0"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@ethereumjs/common": "npm:^10.1.3"
+    "@ethereumjs/tx": "npm:^10.1.3"
+    "@metamask/eth-sig-util": "npm:^11.0.0"
+    "@metamask/key-derivation-purposes": "npm:^0.1.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
+    "@metamask/scure-bip39": "npm:^2.1.1"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/utils": "npm:^11.11.0"
+    "@noble/hashes": "npm:^1.8.0"
+    async-mutex: "npm:^0.5.0"
+    ethereum-cryptography: "npm:^2.2.1"
+    uuid: "npm:^9.0.1"
+  checksum: 10/d2f7e70a4174a3d812972139228e1fccb87403d0c45895dbc1460156f2c6672f6a89312ca1ebf233023379928c4c01be2967cd690272bd53500e40c7e6751f8d
+  languageName: node
+  linkType: hard
+
+"@metamask/keyring-snap-client@npm:^10.0.0, @metamask/keyring-snap-client@npm:^10.0.1, @metamask/keyring-snap-client@npm:^10.0.3":
+  version: 10.0.3
+  resolution: "@metamask/keyring-snap-client@npm:10.0.3"
+  dependencies:
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@types/uuid": "npm:^9.0.8"
     uuid: "npm:^9.0.1"
     webextension-polyfill: "npm:^0.12.0"
   peerDependencies:
     "@metamask/providers": ^19.0.0
-  checksum: 10/3f2e226c9d7ddfcea9a71aa8073d46ac459e4943cf51eeeb7edc697399bd2ab30066014a32dc9e90c11408220be8a1a4134efe7239baa29df510c6a87b636d96
+  checksum: 10/121c8a5a9e261bfaad10ad5b263cea6b578a7711a902759137b943eee361b124ec802a5cb8ee45007e090a41df673e9faac7290f20779261fec661f35797fb64
   languageName: node
   linkType: hard
 
@@ -8905,11 +8941,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-snap-sdk@npm:^10.0.0, @metamask/keyring-snap-sdk@npm:^10.0.1":
-  version: 10.0.1
-  resolution: "@metamask/keyring-snap-sdk@npm:10.0.1"
+"@metamask/keyring-snap-sdk@npm:^10.0.1, @metamask/keyring-snap-sdk@npm:^10.0.2":
+  version: 10.0.2
+  resolution: "@metamask/keyring-snap-sdk@npm:10.0.2"
   dependencies:
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/snaps-sdk": "npm:^11.2.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^11.11.0"
@@ -8917,7 +8953,7 @@ __metadata:
   peerDependencies:
     "@metamask/keyring-api": ^24.0.0
     "@metamask/providers": ^19.0.0
-  checksum: 10/6905cbe9aad4c7252cee1d27c216e3d3c35c7bd1bf6b8a9939e8e6e92e1af93b9c581b7b21c5fbbfb1261d760a0fa1c50ddbf82424592dae71e75d7d6e9191fc
+  checksum: 10/b3ea2c04cfb0f956b00df729dce4471313a791b1e1ff02a3aded81e4013f03055b610dd3f520d39ddb483c79a3a3c5560c9bcc965f34cd635d88b1dfee7dae5c
   languageName: node
   linkType: hard
 
@@ -8942,6 +8978,18 @@ __metadata:
     "@metamask/utils": "npm:^11.11.0"
     bitcoin-address-validation: "npm:^2.2.3"
   checksum: 10/261cad056370ec89c2d2b29afddfe50dfe0dca302a0f70380eb1fc96c31348bcefdd087d0e17fbe7dec39603408eea1acf8ebc36f230a8b8897fa9e231e4a2b2
+  languageName: node
+  linkType: hard
+
+"@metamask/keyring-utils@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@metamask/keyring-utils@npm:6.0.0"
+  dependencies:
+    "@ethereumjs/tx": "npm:^10.1.3"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/utils": "npm:^11.11.0"
+    bitcoin-address-validation: "npm:^2.2.3"
+  checksum: 10/3f254f7f40e17bafa5e632cc01e22757e26c273a2dcf42419af64c50548eda39cc6fa03fcf50184b35eb77785a9ee80aa2c82abcca2e5dd702dd1fea4d07c161
   languageName: node
   linkType: hard
 
@@ -9222,34 +9270,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/multichain-account-service@npm:^14.1.0":
-  version: 14.1.0
-  resolution: "@metamask/multichain-account-service@npm:14.1.0"
+"@metamask/multichain-account-service@npm:^15.0.0":
+  version: 15.0.0
+  resolution: "@metamask/multichain-account-service@npm:15.0.0"
   dependencies:
-    "@ethereumjs/util": "npm:^9.1.0"
-    "@metamask/account-api": "npm:^2.1.0"
-    "@metamask/accounts-controller": "npm:^40.0.0"
-    "@metamask/base-controller": "npm:^10.0.0"
-    "@metamask/eth-snap-keyring": "npm:^24.0.0"
-    "@metamask/key-tree": "npm:^10.1.1"
-    "@metamask/keyring-api": "npm:^24.0.0"
-    "@metamask/keyring-controller": "npm:^28.1.0"
-    "@metamask/keyring-internal-api": "npm:^12.0.0"
-    "@metamask/keyring-snap-client": "npm:^10.0.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@ethereumjs/util": "npm:^10.1.3"
+    "@metamask/account-api": "npm:^2.2.2"
+    "@metamask/accounts-controller": "npm:^41.0.0"
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/byte-utils": "npm:^0.1.0"
+    "@metamask/eth-snap-keyring": "npm:^25.0.0"
+    "@metamask/keyring-api": "npm:^24.4.0"
+    "@metamask/keyring-controller": "npm:^28.3.0"
+    "@metamask/keyring-internal-api": "npm:^12.2.0"
+    "@metamask/keyring-snap-client": "npm:^10.0.1"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/snap-account-service": "npm:^4.0.0"
-    "@metamask/snaps-controllers": "npm:^19.0.0"
-    "@metamask/snaps-sdk": "npm:^11.0.0"
+    "@metamask/snap-account-service": "npm:^4.1.0"
+    "@metamask/snaps-controllers": "npm:^19.0.1"
+    "@metamask/snaps-sdk": "npm:^11.2.0"
     "@metamask/snaps-utils": "npm:^12.1.2"
     "@metamask/superstruct": "npm:^3.4.1"
-    "@metamask/utils": "npm:^12.0.0"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
     async-mutex: "npm:^0.5.0"
-    lodash-es: "npm:^4.17.21"
+    lodash-es: "npm:^4.18.1"
   peerDependencies:
     "@metamask/providers": ^22.0.0
     webextension-polyfill: ^0.10.0 || ^0.11.0 || ^0.12.0
-  checksum: 10/7e79b1b357f3fc8685743bd286360f3500dbcd740be4c4993acd59c4a026b32c9ac589fa164f9b81328fd21fb348c98286496c75b114bac2298d3609a31eb9a6
+  checksum: 10/c7ae32002e34939793b5526d1314f6589a94c9bf59056b1e5724831498794b89b0056f76f07f3b9669eaee8faec58fa17db64462282a41b1aba9b1972654b2b7
   languageName: node
   linkType: hard
 
@@ -10111,23 +10160,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/snap-account-service@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "@metamask/snap-account-service@npm:4.0.0"
+"@metamask/snap-account-service@npm:^4.0.0, @metamask/snap-account-service@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "@metamask/snap-account-service@npm:4.1.0"
   dependencies:
-    "@metamask/account-api": "npm:^2.1.0"
-    "@metamask/accounts-controller": "npm:^40.0.0"
-    "@metamask/eth-snap-keyring": "npm:^24.0.0"
-    "@metamask/keyring-api": "npm:^24.0.0"
-    "@metamask/keyring-controller": "npm:^28.1.0"
-    "@metamask/keyring-internal-snap-client": "npm:^11.0.0"
-    "@metamask/keyring-snap-sdk": "npm:^10.0.0"
+    "@metamask/account-api": "npm:^2.2.2"
+    "@metamask/accounts-controller": "npm:^41.0.0"
+    "@metamask/eth-snap-keyring": "npm:^25.0.0"
+    "@metamask/keyring-api": "npm:^24.4.0"
+    "@metamask/keyring-controller": "npm:^28.3.0"
+    "@metamask/keyring-internal-snap-client": "npm:^11.1.1"
+    "@metamask/keyring-snap-sdk": "npm:^10.0.1"
     "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/snaps-controllers": "npm:^19.0.0"
-    "@metamask/snaps-sdk": "npm:^11.0.0"
-    "@metamask/utils": "npm:^12.0.0"
-    lodash-es: "npm:^4.17.21"
-  checksum: 10/3e813f88b4aea59180e20c97d2262fa0844779e3c30d29eb60d370d85489c58a0af5207ed3bc9715f1c2fac8ed654f89817faef111379d9f6ec77f42e6444342
+    "@metamask/snaps-controllers": "npm:^19.0.1"
+    "@metamask/snaps-sdk": "npm:^11.2.0"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
+    lodash-es: "npm:^4.18.1"
+  checksum: 10/9bc683228ce4ba0426924d6135396b1ecb32326a5a301fafe21845d515c2a5d706f9e6ed54802519aadbfde2bd12b2870965ad9eb5849753f83d79909f3644a9
   languageName: node
   linkType: hard
 
@@ -10683,17 +10733,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/watch-only-keyring@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@metamask/watch-only-keyring@npm:0.1.1"
+"@metamask/watch-only-keyring@npm:^0.1.2":
+  version: 0.1.2
+  resolution: "@metamask/watch-only-keyring@npm:0.1.2"
   dependencies:
-    "@metamask/keyring-api": "npm:^24.2.0"
-    "@metamask/keyring-sdk": "npm:^4.0.0"
-    "@metamask/keyring-utils": "npm:^5.0.0"
+    "@metamask/keyring-api": "npm:^24.4.1"
+    "@metamask/keyring-sdk": "npm:^5.0.0"
+    "@metamask/keyring-utils": "npm:^6.0.0"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/utils": "npm:^11.11.0"
     async-mutex: "npm:^0.5.0"
-  checksum: 10/b637b939f394ec2121cd208f70379b48125e2663a361656c5412e4f47ad9b236dd59ceac58a8f37e53771b7552a5065cae296d7b8011c446047d73ad5658414c
+  checksum: 10/c9513a19dce2ec3a470bdb3a50f6bbec940435c2890d00b6ed588589be9e63c41cf468505dadc25967166bc0d4b8867a9da1e764a7784678888b22a143d57a57
   languageName: node
   linkType: hard
 
@@ -13574,7 +13624,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/base@npm:^1.0.0, @scure/base@npm:^1.1.1, @scure/base@npm:^1.1.3, @scure/base@npm:^1.2.5, @scure/base@npm:^1.2.6, @scure/base@npm:~1.2.2, @scure/base@npm:~1.2.4, @scure/base@npm:~1.2.5":
+"@scure/base@npm:^1.1.1, @scure/base@npm:^1.1.3, @scure/base@npm:^1.2.5, @scure/base@npm:^1.2.6, @scure/base@npm:~1.2.2, @scure/base@npm:~1.2.4, @scure/base@npm:~1.2.5":
   version: 1.2.6
   resolution: "@scure/base@npm:1.2.6"
   checksum: 10/c1a7bd5e0b0c8f94c36fbc220f4a67cc832b00e2d2065c7d8a404ed81ab1c94c5443def6d361a70fc382db3496e9487fb9941728f0584782b274c18a4bed4187
