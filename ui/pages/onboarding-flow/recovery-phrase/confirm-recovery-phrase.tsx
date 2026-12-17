@@ -23,25 +23,30 @@ import {
   BoxAlignItems,
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { setSeedPhraseBackedUp } from '../../../store/actions';
+import { setSeedPhraseBackedUp, setSrpBackedUp } from '../../../store/actions';
 import { MetaMetricsContext } from '../../../contexts/metametrics';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
-import { getHDEntropyIndex } from '../../../selectors/selectors';
+import {
+  getHDEntropyIndex,
+  getMetaMaskHdKeyrings,
+} from '../../../selectors/selectors';
 import {
   PREVIOUS_ROUTE,
   ONBOARDING_COMPLETION_ROUTE,
   ONBOARDING_METAMETRICS,
   ONBOARDING_REVEAL_SRP_ROUTE,
   MANAGE_WALLET_RECOVERY_ROUTE,
+  SECURITY_AND_PASSWORD_ROUTE,
 } from '../../../helpers/constants/routes';
 import { TraceName } from '../../../../shared/lib/trace';
 import { useIsFirefox } from '../../../hooks/useIsFirefox';
 import { useOnboardingSearchParams } from '../hooks/useOnboardingSearchParams';
 import { getSeedPhraseBackedUp } from '../../../ducks/metamask/metamask';
+import { getIsSrpBackedUp } from '../../../selectors/multi-srp/multi-srp';
 import { useDispatch } from '../../../store/hooks';
 import { useOnboardingTrace } from '../../../contexts/onboarding-trace';
 import ConfirmSrpModal from './confirm-srp-modal';
@@ -80,13 +85,22 @@ export default function ConfirmRecoveryPhrase({ secretRecoveryPhrase = '' }) {
   const navigate = useNavigate();
   const t = useI18nContext();
   const isFirefox = useIsFirefox();
-  const { isFromReminder, isFromSettingsSecurity, nextRouteQueryString } =
-    useOnboardingSearchParams();
+  const {
+    isFromReminder,
+    isFromSettingsSecurity,
+    keyringId,
+    previousPage,
+    nextRouteQueryString,
+  } = useOnboardingSearchParams();
   const { trackEvent, createEventBuilder } = useAnalytics();
   const { endJourney } = useOnboardingTrace();
   const { bufferedEndTrace } = useContext(MetaMetricsContext);
   const hdEntropyIndex = useSelector(getHDEntropyIndex);
+  const hdKeyrings = useSelector(getMetaMaskHdKeyrings);
   const hasSeedPhraseBackedUp = useSelector(getSeedPhraseBackedUp);
+  const isTargetSrpBackedUp = useSelector((state) =>
+    keyringId ? getIsSrpBackedUp(state, keyringId) : hasSeedPhraseBackedUp,
+  );
 
   const splitSecretRecoveryPhrase = useMemo(
     () => (secretRecoveryPhrase ? secretRecoveryPhrase.split(' ') : []),
@@ -107,12 +121,13 @@ export default function ConfirmRecoveryPhrase({ secretRecoveryPhrase = '' }) {
         }`,
         { replace: true },
       );
-    } else if (hasSeedPhraseBackedUp) {
+    } else if (isTargetSrpBackedUp) {
       // if user has already done the Secure Wallet flow, we can redirect to the next page
       navigate(
-        isFirefox || isFromReminder
-          ? ONBOARDING_COMPLETION_ROUTE
-          : ONBOARDING_METAMETRICS,
+        previousPage ??
+          (isFirefox || isFromReminder
+            ? ONBOARDING_COMPLETION_ROUTE
+            : ONBOARDING_METAMETRICS),
         { replace: true },
       );
     }
@@ -120,9 +135,10 @@ export default function ConfirmRecoveryPhrase({ secretRecoveryPhrase = '' }) {
     navigate,
     secretRecoveryPhrase,
     nextRouteQueryString,
-    hasSeedPhraseBackedUp,
+    isTargetSrpBackedUp,
     isFromReminder,
     isFirefox,
+    previousPage,
   ]);
 
   const resetQuizWords = useCallback(() => {
@@ -151,7 +167,14 @@ export default function ConfirmRecoveryPhrase({ secretRecoveryPhrase = '' }) {
   );
 
   const handleConfirmedPhrase = useCallback(() => {
-    dispatch(setSeedPhraseBackedUp(true));
+    if (keyringId) {
+      dispatch(setSrpBackedUp(keyringId, true));
+      if (hdKeyrings[0]?.metadata?.id === keyringId) {
+        dispatch(setSeedPhraseBackedUp(true));
+      }
+    } else {
+      dispatch(setSeedPhraseBackedUp(true));
+    }
     trackEvent(
       createEventBuilder(
         MetaMetricsEventName.OnboardingWalletSecurityPhraseConfirmed,
@@ -166,6 +189,16 @@ export default function ConfirmRecoveryPhrase({ secretRecoveryPhrase = '' }) {
     bufferedEndTrace?.({ name: TraceName.OnboardingNewSrpCreateWallet });
     endJourney({ success: true });
 
+    if (previousPage) {
+      navigate(previousPage, { replace: true });
+      return;
+    }
+
+    if (isFromReminder && isFromSettingsSecurity) {
+      navigate(SECURITY_AND_PASSWORD_ROUTE, { replace: true });
+      return;
+    }
+
     const nextRoute =
       isFirefox || isFromReminder
         ? ONBOARDING_COMPLETION_ROUTE
@@ -178,11 +211,15 @@ export default function ConfirmRecoveryPhrase({ secretRecoveryPhrase = '' }) {
   }, [
     dispatch,
     hdEntropyIndex,
+    hdKeyrings,
     isFirefox,
     navigate,
     createEventBuilder,
     trackEvent,
     isFromReminder,
+    isFromSettingsSecurity,
+    keyringId,
+    previousPage,
     nextRouteQueryString,
     bufferedEndTrace,
     endJourney,

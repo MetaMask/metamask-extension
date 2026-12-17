@@ -17,8 +17,7 @@ import {
 } from '@metamask/design-system-react';
 import { AccountDetailsRow } from '../account-details-row/account-details-row';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { getIsPrimarySeedPhraseBackedUp } from '../../../ducks/metamask/metamask';
-import { getMetaMaskHdKeyrings } from '../../../selectors';
+import { getIsSrpBackedUp } from '../../../selectors/multi-srp/multi-srp';
 import { ONBOARDING_REVIEW_SRP_ROUTE } from '../../../helpers/constants/routes';
 import SRPQuiz from '../../app/srp-quiz-modal';
 
@@ -30,16 +29,15 @@ export const AccountShowSrpRow = ({ account }: AccountShowSrpRowProps) => {
   const t = useI18nContext();
   const navigate = useNavigate();
   const [srpQuizModalVisible, setSrpQuizModalVisible] = useState(false);
-  const seedPhraseBackedUp = useSelector(getIsPrimarySeedPhraseBackedUp);
-  const hdKeyrings = useSelector(getMetaMaskHdKeyrings);
   const keyringId =
     account.options?.entropySource &&
     typeof account.options.entropySource === 'string'
       ? account.options.entropySource
       : undefined;
-  const isFirstHdKeyring = hdKeyrings[0]?.metadata?.id === keyringId;
-  const shouldShowBackupReminder =
-    !seedPhraseBackedUp && isFirstHdKeyring && keyringId;
+  const isSrpBackedUp = useSelector((state) =>
+    getIsSrpBackedUp(state, keyringId),
+  );
+  const shouldShowBackupReminder = !isSrpBackedUp && Boolean(keyringId);
 
   return (
     <>
@@ -70,9 +68,12 @@ export const AccountShowSrpRow = ({ account }: AccountShowSrpRowProps) => {
           </Box>
         }
         onClick={() => {
-          if (shouldShowBackupReminder) {
-            const backUpSRPRoute = `${ONBOARDING_REVIEW_SRP_ROUTE}/?isFromReminder=true`;
-            navigate(backUpSRPRoute);
+          if (shouldShowBackupReminder && keyringId) {
+            const params = new URLSearchParams({
+              isFromReminder: 'true',
+              keyringId,
+            });
+            navigate(`${ONBOARDING_REVIEW_SRP_ROUTE}/?${params.toString()}`);
           } else {
             setSrpQuizModalVisible(true);
           }

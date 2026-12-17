@@ -3213,6 +3213,14 @@
   "create": {
     "message": "Create"
   },
+  "createANewWallet": {
+    "message": "Create a new wallet",
+    "description": "Option in Add Wallet flow to generate a new post-onboarding Secret Recovery Phrase wallet"
+  },
+  "createANewWalletDescription": {
+    "message": "Generate a new Secret Recovery Phrase",
+    "description": "Description for the Create a new wallet option in the Add Wallet flow"
+  },
   "createMultichainAccountButton": {
     "message": "Add account",
     "description": "Name of a button used on multichain account related pages for triggering the account creation process."
@@ -3220,6 +3228,14 @@
   "createMultichainAccountButtonLoading": {
     "message": "Adding account...",
     "description": "Name of a button in loading state, used on multichain account related pages for the account creation process."
+  },
+  "createNewWalletErrorDescription": {
+    "message": "We couldn't create a new wallet. Please try again.",
+    "description": "Error description shown when creating a new post-onboarding wallet fails"
+  },
+  "createNewWalletErrorTitle": {
+    "message": "Something went wrong",
+    "description": "Error title shown when creating a new post-onboarding wallet fails"
   },
   "createPassword": {
     "message": "MetaMask password"
@@ -3245,6 +3261,10 @@
   },
   "createSnapAccountTitle": {
     "message": "Create account"
+  },
+  "creatingNewWallet": {
+    "message": "Creating your new wallet...",
+    "description": "Loading label shown while a new post-onboarding SRP wallet is being generated"
   },
   "creatorAddress": {
     "message": "Creator address"
@@ -7057,6 +7077,10 @@
   "none": {
     "message": "None"
   },
+  "notBackedUp": {
+    "message": "Not backed up",
+    "description": "Indicator shown beneath an unbacked-up wallet in the Secret Recovery Phrase list"
+  },
   "notBusy": {
     "message": "Not busy"
   },
@@ -10348,6 +10372,14 @@
   "securityAndPrivacy": {
     "message": "Security and privacy"
   },
+  "securityBackupBannerMultipleTitle": {
+    "message": "Important! $1 wallets aren't backed up",
+    "description": "Banner title in Security & Privacy when 2 or more wallets are not backed up. $1 is the number of unbacked-up wallets."
+  },
+  "securityBackupBannerSingleTitle": {
+    "message": "Important! $1 isn't backed up",
+    "description": "Banner title in Security & Privacy when 1 wallet is not backed up. $1 is the wallet name."
+  },
   "securityChangePasswordToastError": {
     "message": "Password couldn’t be changed. Please try again."
   },
@@ -12889,6 +12921,10 @@
   },
   "walletConnectionGuide": {
     "message": "our hardware wallet connection guide"
+  },
+  "walletCreatedToast": {
+    "message": "$1 created",
+    "description": "Confirmation banner title shown on the wallet home screen after creating a new post-onboarding wallet. $1 is the wallet name."
   },
   "walletName": {
     "message": "Wallet name"

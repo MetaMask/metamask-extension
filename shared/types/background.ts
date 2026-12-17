@@ -250,6 +250,7 @@ export type ControllerStatePropertiesEnumerated = {
   firstTimeFlowType: OnboardingControllerState['firstTimeFlowType'];
   onboardingTabs?: OnboardingControllerState['onboardingTabs'];
   seedPhraseBackedUp: OnboardingControllerState['seedPhraseBackedUp'];
+  srpBackupStatus: OnboardingControllerState['srpBackupStatus'];
   subjects: PermissionControllerState<PermissionConstraint>['subjects'];
   permissionActivityLog: PermissionLogControllerState['permissionActivityLog'];
   permissionHistory: PermissionLogControllerState['permissionHistory'];
