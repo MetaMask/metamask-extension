@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { addHexPrefix, padToEven } from 'ethereumjs-util';
 import { useCallback } from 'react';
 

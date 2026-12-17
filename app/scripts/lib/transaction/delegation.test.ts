@@ -21,7 +21,7 @@ import {
   ROOT_AUTHORITY,
   type Hex,
 } from '@metamask/delegation-core';
-import { bytesToHex } from '@metamask/utils';
+import { bytesToHex } from '@metamask/byte-utils';
 import type { FeatureFlags } from '@metamask/remote-feature-flag-controller';
 import {
   BATCH_DEFAULT_MODE,

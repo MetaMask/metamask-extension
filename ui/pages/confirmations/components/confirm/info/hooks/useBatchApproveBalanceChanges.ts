@@ -4,7 +4,7 @@ import {
   SimulationTokenStandard,
   TransactionMeta,
 } from '@metamask/transaction-controller';
-import { Hex, add0x } from '@metamask/utils';
+import { Hex, add0x } from '@metamask/byte-utils';
 import { useMemo } from 'react';
 
 import { useDeepMemo } from '../../../../hooks/useDeepMemo';
