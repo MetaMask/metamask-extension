@@ -50,9 +50,15 @@ export const ACCOUNT_RESELECT_EMPTY_TIMEOUT_MS = 2000;
 
 export function useAutomaticTransactionPayToken({
   disable = false,
+  disableMoneyAccount = false,
   preferredToken,
 }: {
   disable?: boolean;
+  /**
+   * When true, Money Account is never selected or waited for, for a
+   * confirmation that Money Account cannot fund.
+   */
+  disableMoneyAccount?: boolean;
   preferredToken?: SetPayTokenRequest;
 } = {}) {
   // Per-id guard: don't re-dispatch on revisit, do dispatch for new tx.
@@ -68,12 +74,14 @@ export function useAutomaticTransactionPayToken({
 
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const transactionId = currentConfirmation?.id;
-  const isDefaultMoneyAccount = useIsMoneyAccountFlagDefault();
+  const isMoneyAccountFlagDefault = useIsMoneyAccountFlagDefault();
+  const isDefaultMoneyAccount =
+    !disableMoneyAccount && isMoneyAccountFlagDefault;
   const paymentOverride = useSelector((state: TransactionPayState) =>
     selectPaymentOverrideByTransactionId(state, transactionId ?? ''),
   );
   const isMoneyPaymentOverride =
-    paymentOverride === PaymentOverride.MoneyAccount;
+    !disableMoneyAccount && paymentOverride === PaymentOverride.MoneyAccount;
   const isMoneyAccountDeposit = hasTransactionType(currentConfirmation, [
     TransactionType.moneyAccountDeposit,
   ]);
@@ -123,7 +131,7 @@ export function useAutomaticTransactionPayToken({
     shouldSelect: shouldSelectMoneyAccount,
   } = useAutomaticMoneyAccountPayToken({
     availableTokens: tokensWithBalance,
-    disable,
+    disable: disable || disableMoneyAccount,
     payTokenSelected: Boolean(payToken),
   });
 

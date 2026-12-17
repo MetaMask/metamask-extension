@@ -38,10 +38,11 @@ export const PerpsDepositInfo = () => {
   );
   // The preference only applies once funded USDC2 is listed. Until then,
   // automatic selection would latch another funded token, such as mainnet ETH,
-  // that cannot fund a testnet deposit, so hold it until USDC2 arrives.
+  // that cannot fund a testnet deposit, so hold it until USDC2 arrives. Money
+  // Account cannot fund a testnet deposit either, so none of its defaults apply.
   const isWaitingForUsdc2 = isTestnetDeposit && !isFundedUsdc2Available;
 
-  useDefaultPaySelectedSection();
+  useDefaultPaySelectedSection({ disable: isTestnetDeposit });
 
   useAddToken({
     chainId: ARBITRUM_USDC.chainId,
@@ -66,6 +67,7 @@ export const PerpsDepositInfo = () => {
       autoFocusAmount
       currency={PERPS_CURRENCY}
       disableAutomaticToken={isWaitingForUsdc2}
+      disableMoneyAccountDefault={isTestnetDeposit}
       hidePayTokenAmount
       preferredToken={isTestnetDeposit ? TESTNET_PAY_TOKEN : undefined}
       resultRows={RESULT_ROWS}

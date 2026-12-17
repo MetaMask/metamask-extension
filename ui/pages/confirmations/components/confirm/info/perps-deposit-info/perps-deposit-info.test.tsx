@@ -135,6 +135,17 @@ describe('PerpsDepositInfo', () => {
       );
     });
 
+    it('keeps the Money Account defaults', () => {
+      render(CHAIN_IDS.ARBITRUM);
+
+      expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
+        disable: false,
+      });
+      expect(getLastCustomAmountInfoProps()?.disableMoneyAccountDefault).toBe(
+        false,
+      );
+    });
+
     it('keeps automatic pay token selection enabled without USDC2', () => {
       useTransactionPayAvailableTokensMock.mockReturnValue([
         FUNDED_MAINNET_ETH,
@@ -147,6 +158,22 @@ describe('PerpsDepositInfo', () => {
   });
 
   describe('when the deposit is on Hyperliquid testnet (Arbitrum Sepolia)', () => {
+    it('bypasses both Money Account defaults, which cannot fund a testnet deposit', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([FUNDED_USDC2]);
+
+      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
+
+      expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
+        disable: true,
+      });
+      expect(getLastCustomAmountInfoProps()).toStrictEqual(
+        expect.objectContaining({
+          disableAutomaticToken: false,
+          disableMoneyAccountDefault: true,
+        }),
+      );
+    });
+
     it('registers Arbitrum Sepolia USDC2 via useAddToken', () => {
       render(CHAIN_IDS.ARBITRUM_SEPOLIA);
 
@@ -182,7 +209,7 @@ describe('PerpsDepositInfo', () => {
       expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(true);
     });
 
-    it('holds automatic pay token selection while USDC2 is listed without a balance', () => {
+    it('holds automatic pay token selection while USDC2 is listed but blocked by Pay', () => {
       useTransactionPayAvailableTokensMock.mockReturnValue([
         FUNDED_MAINNET_ETH,
         { ...FUNDED_USDC2, disabled: true } as Asset,

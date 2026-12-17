@@ -16,6 +16,7 @@ import * as useTransactionCustomAmountModule from '../../../hooks/transactions/u
 import * as useTransactionCustomAmountAlertsModule from '../../../hooks/transactions/useTransactionCustomAmountAlerts';
 import * as useAutomaticTransactionPayTokenModule from '../../../hooks/pay/useAutomaticTransactionPayToken';
 import * as useIsMoneyAccountFlagDefaultModule from '../../../hooks/pay/useIsMoneyAccountFlagDefault';
+import * as useDefaultPaySelectedSectionModule from '../../../hooks/pay/useDefaultPaySelectedSection';
 import * as useTransactionPayMetricsModule from '../../../hooks/pay/useTransactionPayMetrics';
 import * as useTransactionPayAvailableTokensModule from '../../../hooks/pay/useTransactionPayAvailableTokens';
 import * as useTransactionPayDataModule from '../../../hooks/pay/useTransactionPayData';
@@ -195,6 +196,7 @@ function render(
   options: {
     amountDetails?: (amountFiat: string) => React.ReactNode;
     disableAutomaticToken?: boolean;
+    disableMoneyAccountDefault?: boolean;
     disablePay?: boolean;
     disablePercentageButtons?: boolean;
     displayAccountRow?: boolean;
@@ -225,6 +227,7 @@ function render(
   const {
     amountDetails,
     disableAutomaticToken,
+    disableMoneyAccountDefault,
     disablePay = false,
     disablePercentageButtons,
     displayAccountRow = false,
@@ -361,6 +364,7 @@ function render(
     <CustomAmountInfo
       amountDetails={amountDetails}
       disableAutomaticToken={disableAutomaticToken}
+      disableMoneyAccountDefault={disableMoneyAccountDefault}
       disablePay={disablePay}
       disablePercentageButtons={disablePercentageButtons}
       displayAccountRow={displayAccountRow}
@@ -548,6 +552,32 @@ describe('CustomAmountInfo', () => {
       expect.objectContaining({
         disable: true,
       }),
+    );
+  });
+
+  it('applies Money Account defaults unless disableMoneyAccountDefault is set', () => {
+    render({ isDefaultMoneyAccount: true });
+
+    expect(
+      useDefaultPaySelectedSectionModule.useDefaultPaySelectedSection,
+    ).toHaveBeenCalledWith({ disable: false });
+    expect(
+      useAutomaticTransactionPayTokenModule.useAutomaticTransactionPayToken,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({ disable: true, disableMoneyAccount: false }),
+    );
+  });
+
+  it('bypasses both Money Account defaults when disableMoneyAccountDefault is true', () => {
+    render({ isDefaultMoneyAccount: true, disableMoneyAccountDefault: true });
+
+    expect(
+      useDefaultPaySelectedSectionModule.useDefaultPaySelectedSection,
+    ).toHaveBeenCalledWith({ disable: true });
+    expect(
+      useAutomaticTransactionPayTokenModule.useAutomaticTransactionPayToken,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({ disable: false, disableMoneyAccount: true }),
     );
   });
 

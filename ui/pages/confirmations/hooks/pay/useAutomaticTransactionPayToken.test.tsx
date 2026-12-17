@@ -74,6 +74,7 @@ const STATE_MOCK = {
 
 function renderHookWithProvider({
   disable = false,
+  disableMoneyAccount = false,
   preferredToken,
   transactionType = TransactionType.perpsDeposit,
   transactionId = TRANSACTION_ID_MOCK,
@@ -83,6 +84,7 @@ function renderHookWithProvider({
   confirmContextValue: confirmContextValueOverride,
 }: {
   disable?: boolean;
+  disableMoneyAccount?: boolean;
   preferredToken?: SetPayTokenRequest;
   transactionType?: TransactionType;
   transactionId?: string;
@@ -141,6 +143,7 @@ function renderHookWithProvider({
     } = {}) =>
       useAutomaticTransactionPayToken({
         disable: currentDisable,
+        disableMoneyAccount,
         preferredToken: currentPreferredToken,
       }),
     { wrapper },
@@ -491,6 +494,62 @@ describe('useAutomaticTransactionPayToken', () => {
     expect(setPayTokenMock).toHaveBeenCalledTimes(1);
     expect(setPayTokenMock).toHaveBeenCalledWith({
       assetId: encodeEvmAssetId(preferredToken),
+    });
+  });
+
+  describe('with disableMoneyAccount', () => {
+    const preferredToken = {
+      address: PREFERRED_TOKEN_ADDRESS_MOCK as Hex,
+      chainId: PREFERRED_CHAIN_ID_MOCK as Hex,
+    };
+
+    beforeEach(() => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([
+        { address: TOKEN_ADDRESS_1_MOCK, chainId: CHAIN_ID_1_MOCK },
+        preferredToken,
+      ] as Asset[]);
+      useAutomaticMoneyAccountPayTokenMock.mockImplementation(
+        ({ disable }) => ({ isPending: false, shouldSelect: !disable }),
+      );
+    });
+
+    it('yields to a balance-based Money Account choice without the option', () => {
+      renderHookWithProvider({ preferredToken });
+
+      expect(setPayTokenMock).not.toHaveBeenCalled();
+    });
+
+    it('selects the funded preferred token instead of a balance-based Money Account choice', () => {
+      renderHookWithProvider({ disableMoneyAccount: true, preferredToken });
+
+      expect(useAutomaticMoneyAccountPayTokenMock).toHaveBeenCalledWith(
+        expect.objectContaining({ disable: true }),
+      );
+      expect(setPayTokenMock).toHaveBeenCalledWith({
+        assetId: encodeEvmAssetId(preferredToken),
+      });
+    });
+
+    it('selects the funded preferred token when Money Account is the flag default', () => {
+      useIsMoneyAccountFlagDefaultMock.mockReturnValue(true);
+
+      renderHookWithProvider({ disableMoneyAccount: true, preferredToken });
+
+      expect(setPayTokenMock).toHaveBeenCalledWith({
+        assetId: encodeEvmAssetId(preferredToken),
+      });
+    });
+
+    it('ignores a Money Account payment override', () => {
+      renderHookWithProvider({
+        disableMoneyAccount: true,
+        paymentOverride: PaymentOverride.MoneyAccount,
+        preferredToken,
+      });
+
+      expect(setPayTokenMock).toHaveBeenCalledWith({
+        assetId: encodeEvmAssetId(preferredToken),
+      });
     });
   });
 

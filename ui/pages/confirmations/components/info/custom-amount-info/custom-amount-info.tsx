@@ -82,6 +82,11 @@ export type CustomAmountInfoProps = {
    */
   disableAutomaticToken?: boolean;
   /**
+   * When true, no Money Account default applies, for a confirmation that Money
+   * Account cannot fund.
+   */
+  disableMoneyAccountDefault?: boolean;
+  /**
    * When true, it disables MetaMask Pay for transactions that just need custom amount input
    */
   disablePay?: boolean;
@@ -135,6 +140,7 @@ export const CustomAmountInfo = React.memo(
     children,
     currency,
     disableAutomaticToken,
+    disableMoneyAccountDefault = false,
     disablePay,
     disablePercentageButtons,
     displayAccountRow,
@@ -149,12 +155,13 @@ export const CustomAmountInfo = React.memo(
     showAccountDivider = true,
   }: CustomAmountInfoProps) => {
     const isDefaultMoneyAccount = useIsMoneyAccountFlagDefault();
-    useDefaultPaySelectedSection();
+    useDefaultPaySelectedSection({ disable: disableMoneyAccountDefault });
     useAutomaticTransactionPayToken({
       disable:
         Boolean(disablePay) ||
         Boolean(disableAutomaticToken) ||
-        isDefaultMoneyAccount,
+        (isDefaultMoneyAccount && !disableMoneyAccountDefault),
+      disableMoneyAccount: disableMoneyAccountDefault,
       preferredToken,
     });
     // Configures post-quote mode for withdraw flows; no-op for other flows.

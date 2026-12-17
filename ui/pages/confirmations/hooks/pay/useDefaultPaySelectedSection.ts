@@ -18,8 +18,14 @@ import { useIsMoneyAccountPerpsNavigation } from './useIsMoneyAccountPerpsNaviga
  *
  * Runs once per transaction id so later user picks (crypto, other assets)
  * are not overwritten.
+ *
+ * @param options - Options.
+ * @param options.disable - When true, applies no Money Account default, for a
+ * confirmation that Money Account cannot fund.
  */
-export function useDefaultPaySelectedSection(): void {
+export function useDefaultPaySelectedSection({
+  disable = false,
+}: { disable?: boolean } = {}): void {
   const transactionMeta = useTransactionMetadataRequestOptional();
   const moneyAccount = useSelector(selectPrimaryMoneyAccount);
   const vaultConfig = useSelector(selectMoneyAccountVaultConfig);
@@ -30,6 +36,7 @@ export function useDefaultPaySelectedSection(): void {
 
   useEffect(() => {
     if (
+      disable ||
       (!isDefaultMoneyAccount && !isMoneyAccountNavigation) ||
       !transactionId ||
       appliedRef.current === transactionId
@@ -56,6 +63,7 @@ export function useDefaultPaySelectedSection(): void {
       });
     }
   }, [
+    disable,
     isDefaultMoneyAccount,
     isMoneyAccountNavigation,
     moneyAccount?.address,
