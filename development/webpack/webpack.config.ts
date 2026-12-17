@@ -3,7 +3,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { argv, exit } from 'node:process';
 import webpackApi from 'webpack';
 import type {
@@ -255,7 +255,15 @@ const basePlugins: WebpackPluginInstance[] = [
   }),
   new CopyPlugin({
     patterns: [
-      { from: join(context, '_locales'), to: '_locales' }, // translations
+      {
+        // translations. Skip `.cursor/` so Bugbot rules are not packaged as a
+        // locale. Firefox's addon linter treats every `_locales/*` directory
+        // as a language and errors when `messages.json` is missing.
+        from: join(context, '_locales'),
+        to: '_locales',
+        filter: (resourcePath) =>
+          !resourcePath.split(sep).includes('.cursor'),
+      },
       // misc images
       // TODO: fix overlap between this folder and automatically bundled assets
       { from: join(context, 'images'), to: 'images' },
