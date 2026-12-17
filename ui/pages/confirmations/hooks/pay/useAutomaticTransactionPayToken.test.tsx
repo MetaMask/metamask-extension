@@ -519,38 +519,28 @@ describe('useAutomaticTransactionPayToken', () => {
       expect(setPayTokenMock).not.toHaveBeenCalled();
     });
 
-    it('selects the funded preferred token instead of a balance-based Money Account choice', () => {
-      renderHookWithProvider({ disableMoneyAccount: true, preferredToken });
+    const bypassCases: [string, boolean, PaymentOverride | undefined][] = [
+      ['balance-based Money Account choice', false, undefined],
+      ['Money Account flag default', true, undefined],
+      ['Money Account payment override', false, PaymentOverride.MoneyAccount],
+    ];
+    for (const [label, flagDefault, paymentOverride] of bypassCases) {
+      it(`selects preferred token over ${label}`, () => {
+        useIsMoneyAccountFlagDefaultMock.mockReturnValue(flagDefault);
+        renderHookWithProvider({
+          disableMoneyAccount: true,
+          paymentOverride,
+          preferredToken,
+        });
 
-      expect(useAutomaticMoneyAccountPayTokenMock).toHaveBeenCalledWith(
-        expect.objectContaining({ disable: true }),
-      );
-      expect(setPayTokenMock).toHaveBeenCalledWith({
-        assetId: encodeEvmAssetId(preferredToken),
+        expect(useAutomaticMoneyAccountPayTokenMock).toHaveBeenCalledWith(
+          expect.objectContaining({ disable: true }),
+        );
+        expect(setPayTokenMock).toHaveBeenCalledWith({
+          assetId: encodeEvmAssetId(preferredToken),
+        });
       });
-    });
-
-    it('selects the funded preferred token when Money Account is the flag default', () => {
-      useIsMoneyAccountFlagDefaultMock.mockReturnValue(true);
-
-      renderHookWithProvider({ disableMoneyAccount: true, preferredToken });
-
-      expect(setPayTokenMock).toHaveBeenCalledWith({
-        assetId: encodeEvmAssetId(preferredToken),
-      });
-    });
-
-    it('ignores a Money Account payment override', () => {
-      renderHookWithProvider({
-        disableMoneyAccount: true,
-        paymentOverride: PaymentOverride.MoneyAccount,
-        preferredToken,
-      });
-
-      expect(setPayTokenMock).toHaveBeenCalledWith({
-        assetId: encodeEvmAssetId(preferredToken),
-      });
-    });
+    }
   });
 
   it('selects preferred token without availability check for perpsWithdraw', async () => {

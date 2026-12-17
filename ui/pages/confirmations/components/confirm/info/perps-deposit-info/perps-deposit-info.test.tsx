@@ -49,17 +49,17 @@ const useTransactionPayAvailableTokensMock = jest.mocked(
   useTransactionPayAvailableTokens,
 );
 
-const FUNDED_MAINNET_ETH = {
+const FUNDED_MAINNET_ETH: Asset = {
   address: '0x0000000000000000000000000000000000000000',
   chainId: CHAIN_IDS.MAINNET,
   disabled: false,
-} as unknown as Asset;
+};
 
-const FUNDED_USDC2 = {
+const FUNDED_USDC2: Asset = {
   address: ARBITRUM_SEPOLIA_USDC2.address.toLowerCase(),
   chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
   disabled: false,
-} as unknown as Asset;
+};
 
 function getLastCustomAmountInfoProps() {
   return customAmountInfoMock.mock.calls.at(-1)?.[0];
@@ -135,7 +135,10 @@ describe('PerpsDepositInfo', () => {
   });
 
   describe('when the deposit is on Arbitrum mainnet', () => {
-    it('does not register Arbitrum Sepolia USDC2', () => {
+    it('keeps mainnet defaults without registering or preferring USDC2', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([
+        FUNDED_MAINNET_ETH,
+      ]);
       render(CHAIN_IDS.ARBITRUM);
 
       expect(useAddTokenMock).not.toHaveBeenCalledWith(
@@ -143,40 +146,45 @@ describe('PerpsDepositInfo', () => {
           tokenAddress: ARBITRUM_SEPOLIA_USDC2.address,
         }),
       );
-    });
-
-    it('does not prefer a pay token', () => {
-      render(CHAIN_IDS.ARBITRUM);
-
-      expect(customAmountInfoMock).toHaveBeenCalledWith(
-        expect.objectContaining({ preferredToken: undefined }),
-        expect.anything(),
-      );
-    });
-
-    it('keeps the Money Account defaults', () => {
-      render(CHAIN_IDS.ARBITRUM);
-
       expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
         disable: false,
       });
-      expect(getLastCustomAmountInfoProps()?.disableMoneyAccountDefault).toBe(
-        false,
+      expect(getLastCustomAmountInfoProps()).toStrictEqual(
+        expect.objectContaining({
+          preferredToken: undefined,
+          disableMoneyAccountDefault: false,
+          disableAutomaticToken: false,
+        }),
       );
-    });
-
-    it('keeps automatic pay token selection enabled without USDC2', () => {
-      useTransactionPayAvailableTokensMock.mockReturnValue([
-        FUNDED_MAINNET_ETH,
-      ]);
-
-      render(CHAIN_IDS.ARBITRUM);
-
-      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(false);
     });
   });
 
   describe('when the deposit is on Hyperliquid testnet (Arbitrum Sepolia)', () => {
+    it('registers USDC2, prefers it, and bypasses Money Account defaults', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([FUNDED_USDC2]);
+      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
+
+      expect(useAddTokenMock).toHaveBeenCalledWith({
+        chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+        decimals: 6,
+        symbol: 'USDC2',
+        tokenAddress: ARBITRUM_SEPOLIA_USDC2.address,
+      });
+      expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
+        disable: true,
+      });
+      expect(getLastCustomAmountInfoProps()).toStrictEqual(
+        expect.objectContaining({
+          preferredToken: {
+            address: ARBITRUM_SEPOLIA_USDC2.address,
+            chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+          },
+          disableAutomaticToken: false,
+          disableMoneyAccountDefault: true,
+        }),
+      );
+    });
+
     it('does not add USDC2 again once it is tracked for the account', () => {
       render(CHAIN_IDS.ARBITRUM_SEPOLIA, { isUsdc2Tracked: true });
 
@@ -188,77 +196,32 @@ describe('PerpsDepositInfo', () => {
       );
     });
 
-    it('bypasses both Money Account defaults, which cannot fund a testnet deposit', () => {
-      useTransactionPayAvailableTokensMock.mockReturnValue([FUNDED_USDC2]);
+    const autoSelectionCases: [string, Asset[], boolean][] = [
+      [
+        'holds while only another funded token is listed',
+        [FUNDED_MAINNET_ETH],
+        true,
+      ],
+      [
+        'holds while USDC2 is listed but blocked by Pay',
+        [FUNDED_MAINNET_ETH, { ...FUNDED_USDC2, disabled: true }],
+        true,
+      ],
+      [
+        'enables once funded USDC2 is listed',
+        [FUNDED_MAINNET_ETH, FUNDED_USDC2],
+        false,
+      ],
+    ];
+    for (const [label, tokens, expected] of autoSelectionCases) {
+      it(`automatic pay token selection ${label}`, () => {
+        useTransactionPayAvailableTokensMock.mockReturnValue(tokens);
+        render(CHAIN_IDS.ARBITRUM_SEPOLIA);
 
-      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
-
-      expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
-        disable: true,
+        expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(
+          expected,
+        );
       });
-      expect(getLastCustomAmountInfoProps()).toStrictEqual(
-        expect.objectContaining({
-          disableAutomaticToken: false,
-          disableMoneyAccountDefault: true,
-        }),
-      );
-    });
-
-    it('registers Arbitrum Sepolia USDC2 via useAddToken', () => {
-      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
-
-      expect(useAddTokenMock).toHaveBeenCalledWith({
-        chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
-        decimals: 6,
-        symbol: 'USDC2',
-        tokenAddress: ARBITRUM_SEPOLIA_USDC2.address,
-      });
-    });
-
-    it('prefers USDC2 as the pay token', () => {
-      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
-
-      expect(customAmountInfoMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          preferredToken: {
-            address: ARBITRUM_SEPOLIA_USDC2.address,
-            chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
-          },
-        }),
-        expect.anything(),
-      );
-    });
-
-    it('holds automatic pay token selection while only another funded token is listed', () => {
-      useTransactionPayAvailableTokensMock.mockReturnValue([
-        FUNDED_MAINNET_ETH,
-      ]);
-
-      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
-
-      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(true);
-    });
-
-    it('holds automatic pay token selection while USDC2 is listed but blocked by Pay', () => {
-      useTransactionPayAvailableTokensMock.mockReturnValue([
-        FUNDED_MAINNET_ETH,
-        { ...FUNDED_USDC2, disabled: true } as Asset,
-      ]);
-
-      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
-
-      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(true);
-    });
-
-    it('enables automatic pay token selection once funded USDC2 is listed', () => {
-      useTransactionPayAvailableTokensMock.mockReturnValue([
-        FUNDED_MAINNET_ETH,
-        FUNDED_USDC2,
-      ]);
-
-      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
-
-      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(false);
-    });
+    }
   });
 });
