@@ -24,10 +24,10 @@ const TESTNET_PAY_TOKEN = {
 
 export const PerpsDepositInfo = () => {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
-  // A Hyperliquid testnet deposit transfers USDC2 on Arbitrum Sepolia. MetaMask
-  // Pay cannot quote a route into a testnet, so the deposit can only be paid
-  // with USDC2 itself, which needs no quote. Track its balance and prefer it
-  // as the pay token.
+  // A Hyperliquid testnet deposit transfers USDC2 on Arbitrum Sepolia, and Pay
+  // has no external route into a testnet. Paying with USDC2 itself avoids that
+  // route quote; Pay still builds its internal direct quote for totals and
+  // publication. Track USDC2 and prefer it as the pay token.
   const isTestnetDeposit =
     currentConfirmation?.chainId === ARBITRUM_SEPOLIA_USDC2.chainId;
   const availableTokens = useTransactionPayAvailableTokens();

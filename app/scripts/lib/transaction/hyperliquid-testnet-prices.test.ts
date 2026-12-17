@@ -1,6 +1,9 @@
-import type {
-  AssetsControllerState,
-  FungibleAssetPrice,
+import {
+  getDefaultAssetsControllerState,
+  type AssetsControllerState,
+  type FungibleAssetMetadata,
+  type FungibleAssetPrice,
+  type NFTAssetPrice,
 } from '@metamask/assets-controller';
 import { withHyperliquidTestnetPrices } from './hyperliquid-testnet-prices';
 
@@ -11,34 +14,47 @@ const MAINNET_USDC =
 const TESTNET_ETH = 'eip155:421614/slip44:60';
 const MAINNET_ETH = 'eip155:42161/slip44:60';
 
-const USDC_PRICE = {
+const USDC_PRICE: FungibleAssetPrice = {
   assetPriceType: 'fungible',
   price: 0.9998,
   usdPrice: 0.9998,
   lastUpdated: 1,
-} as FungibleAssetPrice;
+};
 
-const ETH_PRICE = {
+const ETH_PRICE: FungibleAssetPrice = {
   assetPriceType: 'fungible',
   price: 3000,
   usdPrice: 3000,
   lastUpdated: 1,
-} as FungibleAssetPrice;
+};
 
-const NATIVE_INFO = { type: 'native', symbol: 'ETH', decimals: 18 };
+const NFT_PRICE: NFTAssetPrice = {
+  assetPriceType: 'nft',
+  price: 1,
+  lastUpdated: 1,
+};
+
+const NATIVE_INFO: FungibleAssetMetadata = {
+  type: 'native',
+  symbol: 'ETH',
+  name: 'Ether',
+  decimals: 18,
+};
+
+const USDC_INFO: FungibleAssetMetadata = {
+  type: 'erc20',
+  symbol: 'USDC',
+  name: 'USD Coin',
+  decimals: 6,
+};
 
 function buildState({
   assetsInfo = {},
   assetsPrice = {},
-}: {
-  assetsInfo?: Record<string, unknown>;
-  assetsPrice?: Record<string, unknown>;
-}): AssetsControllerState {
-  return {
-    assetsBalance: {},
-    assetsInfo,
-    assetsPrice,
-  } as unknown as AssetsControllerState;
+}: Partial<
+  Pick<AssetsControllerState, 'assetsInfo' | 'assetsPrice'>
+>): AssetsControllerState {
+  return { ...getDefaultAssetsControllerState(), assetsInfo, assetsPrice };
 }
 
 describe('withHyperliquidTestnetPrices', () => {
@@ -72,15 +88,13 @@ describe('withHyperliquidTestnetPrices', () => {
       const state = buildState({
         assetsPrice: {
           [MAINNET_USDC]: USDC_PRICE,
-          [TESTNET_USDC2]: { assetPriceType: 'nft', price: 0 },
+          [TESTNET_USDC2]: { ...NFT_PRICE, price: 0 },
         },
       });
 
       const result = withHyperliquidTestnetPrices(state);
 
-      expect(result.assetsPrice[TESTNET_USDC2 as never]).toStrictEqual(
-        USDC_PRICE,
-      );
+      expect(result.assetsPrice[TESTNET_USDC2]).toStrictEqual(USDC_PRICE);
     });
 
     it('stays without a price, never 0, when Arbitrum USDC has none', () => {
@@ -94,7 +108,7 @@ describe('withHyperliquidTestnetPrices', () => {
 
     it('ignores an Arbitrum USDC price that is not fungible', () => {
       const state = buildState({
-        assetsPrice: { [MAINNET_USDC]: { assetPriceType: 'nft', price: 1 } },
+        assetsPrice: { [MAINNET_USDC]: NFT_PRICE },
       });
 
       const result = withHyperliquidTestnetPrices(state);
@@ -105,7 +119,7 @@ describe('withHyperliquidTestnetPrices', () => {
     it('prices a lowercase-only USDC2 entry, the key Pay resolves before the checksummed one is indexed', () => {
       const lowercaseUsdc2 = TESTNET_USDC2.toLowerCase();
       const state = buildState({
-        assetsInfo: { [lowercaseUsdc2]: { type: 'erc20', decimals: 6 } },
+        assetsInfo: { [lowercaseUsdc2]: USDC_INFO },
         assetsPrice: { [MAINNET_USDC]: USDC_PRICE },
       });
 
@@ -121,20 +135,20 @@ describe('withHyperliquidTestnetPrices', () => {
     it('takes a lowercase Arbitrum USDC price when the checksummed entry has none', () => {
       const lowercaseMainnetUsdc = MAINNET_USDC.toLowerCase();
       const state = buildState({
-        assetsInfo: { [lowercaseMainnetUsdc]: { type: 'erc20', decimals: 6 } },
+        assetsInfo: { [lowercaseMainnetUsdc]: USDC_INFO },
         assetsPrice: { [lowercaseMainnetUsdc]: USDC_PRICE },
       });
 
       const result = withHyperliquidTestnetPrices(state);
 
-      expect(result.assetsPrice[TESTNET_USDC2 as never]).toBe(USDC_PRICE);
+      expect(result.assetsPrice[TESTNET_USDC2]).toBe(USDC_PRICE);
     });
 
     it('gives a lowercase USDC2 entry the checksummed USDC2 price rather than the stand-in', () => {
       const lowercaseUsdc2 = TESTNET_USDC2.toLowerCase();
       const usdc2Price = { ...USDC_PRICE, price: 1 };
       const state = buildState({
-        assetsInfo: { [lowercaseUsdc2]: { type: 'erc20', decimals: 6 } },
+        assetsInfo: { [lowercaseUsdc2]: USDC_INFO },
         assetsPrice: {
           [MAINNET_USDC]: USDC_PRICE,
           [TESTNET_USDC2]: usdc2Price,
@@ -153,7 +167,7 @@ describe('withHyperliquidTestnetPrices', () => {
     it('leaves a lowercase-only USDC2 entry without a price, never 0, when Arbitrum USDC has none', () => {
       const state = buildState({
         assetsInfo: {
-          [TESTNET_USDC2.toLowerCase()]: { type: 'erc20', decimals: 6 },
+          [TESTNET_USDC2.toLowerCase()]: USDC_INFO,
         },
       });
 
@@ -224,10 +238,8 @@ describe('withHyperliquidTestnetPrices', () => {
       const state = buildState({
         assetsInfo: {
           [MAINNET_ETH]: NATIVE_INFO,
-          'eip155:421614/erc20:0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d': {
-            type: 'erc20',
-            symbol: 'USDC',
-          },
+          'eip155:421614/erc20:0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d':
+            USDC_INFO,
         },
         assetsPrice: { [MAINNET_ETH]: ETH_PRICE },
       });
@@ -253,9 +265,9 @@ describe('withHyperliquidTestnetPrices', () => {
 
     expect(result.assetsInfo).toBe(state.assetsInfo);
     expect(result.assetsBalance).toBe(state.assetsBalance);
-    expect(result.assetsPrice[MAINNET_USDC as never]).toBe(USDC_PRICE);
-    expect(result.assetsPrice[MAINNET_ETH as never]).toBe(ETH_PRICE);
-    expect(result.assetsPrice['eip155:1/slip44:60' as never]).toBe(otherPrice);
+    expect(result.assetsPrice[MAINNET_USDC]).toBe(USDC_PRICE);
+    expect(result.assetsPrice[MAINNET_ETH]).toBe(ETH_PRICE);
+    expect(result.assetsPrice['eip155:1/slip44:60']).toBe(otherPrice);
   });
 
   it('does not mutate the given state', () => {

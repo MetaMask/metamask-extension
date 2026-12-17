@@ -516,6 +516,7 @@ module.exports = {
     mockHyperLiquidConfig.USDC_ARBITRUM_MAINNET_ADDRESS,
   USDC_ARBITRUM_TESTNET_ADDRESS:
     mockHyperLiquidConfig.USDC_ARBITRUM_TESTNET_ADDRESS,
+  USDC_DECIMALS: mockHyperLiquidConfig.USDC_DECIMALS,
   DEFAULT_ORDER_BOOK_PREFERENCES: mockDefaultOrderBookPreferences,
   DEFAULT_PRO_LAYOUT_PREFERENCES: mockDefaultProLayoutPreferences,
   DEFAULT_SELECTED_ORDER_TYPE: 'market',
