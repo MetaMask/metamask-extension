@@ -30,6 +30,10 @@ export function getOnboardingControllerMessenger(
     actions: [
       'SentryTracingService:bufferedTrace',
       'SentryTracingService:bufferedEndTrace',
+      'MultichainAccountService:createMultichainAccountWallet',
+      'AccountsController:getAccountByAddress',
+      'AccountsController:setSelectedAccount',
+      'AccountTreeController:syncWithUserStorage',
     ],
     events: [],
   });

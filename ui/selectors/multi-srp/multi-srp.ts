@@ -1,4 +1,5 @@
 import { createSelector } from 'reselect';
+import { AccountWalletType, type AccountWalletId } from '@metamask/account-api';
 import { isEvmAccountType } from '@metamask/keyring-api';
 import { SnapId } from '@metamask/snaps-sdk';
 import { InternalAccount } from '@metamask/keyring-internal-api';
@@ -9,6 +10,10 @@ import {
   getMetaMaskHdKeyrings,
   getInternalAccounts,
 } from '..';
+import {
+  getIsPrimarySeedPhraseBackedUp,
+  getSrpBackupStatus,
+} from '../../ducks/metamask/metamask';
 import { getMultichainAggregatedBalance } from '../assets';
 import { isMultichainWalletSnap } from '../../../shared/lib/accounts/snaps';
 import { isEqualCaseInsensitive } from '../../../shared/lib/string-utils';
@@ -120,4 +125,132 @@ export const getSnapAccountsByKeyringId = createSelector(
         account.options?.entropySource === keyringId,
     );
   },
+);
+
+export type UnbackedUpWallet = {
+  walletId: AccountWalletId;
+  keyringId: string;
+  walletName: string;
+  isPrimary: boolean;
+};
+
+/**
+ * Resolves whether a specific HD keyring (SRP) is backed up.
+ * - Explicit entries in `srpBackupStatus` take precedence.
+ * - Primary SRP (index 0) falls back to `getIsPrimarySeedPhraseBackedUp`.
+ * - Pre-existing secondary SRPs not in `srpBackupStatus` default to `true`.
+ *
+ * @param state - Redux state.
+ * @param keyringId - HD keyring ID (entropy source).
+ * @returns `true` if the SRP is backed up, `false` otherwise.
+ */
+export const getIsSrpBackedUp = (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: any,
+  keyringId?: string,
+): boolean => {
+  const srpBackupStatus: Record<string, boolean> = getSrpBackupStatus(state);
+  const hdKeyrings: KeyringObject[] = getMetaMaskHdKeyrings(state);
+
+  if (!keyringId) {
+    return Boolean(getIsPrimarySeedPhraseBackedUp(state));
+  }
+
+  if (typeof srpBackupStatus[keyringId] === 'boolean') {
+    return srpBackupStatus[keyringId];
+  }
+
+  const primaryKeyringId = hdKeyrings[0]?.metadata?.id;
+  if (keyringId === primaryKeyringId) {
+    return Boolean(getIsPrimarySeedPhraseBackedUp(state));
+  }
+
+  // Pre-existing secondary SRPs default to backed up.
+  return true;
+};
+
+/**
+ * Returns all active HD (entropy) wallets that are not yet backed up,
+ * prioritizing the primary wallet first if it is unbacked up.
+ * Removed/deleted wallets are automatically excluded because this iterates
+ * only over active HD keyrings.
+ */
+export const getUnbackedUpWallets = createSelector(
+  getMetaMaskHdKeyrings,
+  getSrpBackupStatus,
+  getIsPrimarySeedPhraseBackedUp,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (state: any) => state.metamask?.accountTree?.wallets,
+  (
+    hdKeyrings: KeyringObject[],
+    srpBackupStatus: Record<string, boolean>,
+    isPrimaryBackedUp: boolean | null,
+    wallets?: Record<
+      AccountWalletId,
+      {
+        id: AccountWalletId;
+        type: AccountWalletType;
+        metadata?: { name?: string; entropy?: { id?: string } };
+      }
+    >,
+  ): UnbackedUpWallet[] => {
+    const entropyWalletsByKeyringId = new Map<
+      string,
+      { id: AccountWalletId; name?: string }
+    >();
+
+    if (wallets) {
+      for (const wallet of Object.values(wallets)) {
+        if (wallet.type === AccountWalletType.Entropy) {
+          const entropyId =
+            wallet.metadata?.entropy?.id ??
+            wallet.id.replace(`${AccountWalletType.Entropy}:`, '');
+          entropyWalletsByKeyringId.set(entropyId, {
+            id: wallet.id,
+            name: wallet.metadata?.name,
+          });
+        }
+      }
+    }
+
+    const seenKeyringIds = new Set<string>();
+    const unbackedUp: UnbackedUpWallet[] = [];
+
+    hdKeyrings.forEach((keyring, index) => {
+      const keyringId = keyring.metadata?.id;
+      if (!keyringId || seenKeyringIds.has(keyringId)) {
+        return;
+      }
+      seenKeyringIds.add(keyringId);
+
+      const isPrimary = index === 0;
+      let isBackedUp: boolean;
+      if (typeof srpBackupStatus[keyringId] === 'boolean') {
+        isBackedUp = srpBackupStatus[keyringId];
+      } else if (isPrimary) {
+        isBackedUp = Boolean(isPrimaryBackedUp);
+      } else {
+        isBackedUp = true;
+      }
+
+      if (!isBackedUp) {
+        const walletInfo = entropyWalletsByKeyringId.get(keyringId);
+        unbackedUp.push({
+          walletId:
+            walletInfo?.id ??
+            (`${AccountWalletType.Entropy}:${keyringId}` as AccountWalletId),
+          keyringId,
+          walletName: walletInfo?.name || `Wallet ${index + 1}`,
+          isPrimary,
+        });
+      }
+    });
+
+    return unbackedUp;
+  },
+);
+
+export const getHasAnyUnbackedUpWallet = createSelector(
+  getUnbackedUpWallets,
+  (unbackedUpWallets) => unbackedUpWallets.length > 0,
 );

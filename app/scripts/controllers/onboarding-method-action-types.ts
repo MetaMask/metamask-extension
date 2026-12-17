@@ -16,6 +16,30 @@ export type OnboardingControllerSetSeedPhraseBackedUpAction = {
 };
 
 /**
+ * Sets the backup status for a specific SRP identified by its HD keyring ID.
+ *
+ * @param keyringId - The HD keyring ID (entropy source).
+ * @param backedUp - Whether the SRP has been backed up by the user.
+ */
+export type OnboardingControllerSetSrpBackedUpAction = {
+  type: `OnboardingController:setSrpBackedUp`;
+  handler: OnboardingController['setSrpBackedUp'];
+};
+
+/**
+ * Generates a brand-new post-onboarding SRP wallet, adds it to the vault,
+ * marks it as not backed up, selects its first account, and returns the
+ * generated phrase and keyring ID so the user can back it up immediately
+ * without re-entering their password.
+ *
+ * @returns The generated secret recovery phrase and new HD keyring ID.
+ */
+export type OnboardingControllerCreateNewSrpWalletAction = {
+  type: `OnboardingController:createNewSrpWallet`;
+  handler: OnboardingController['createNewSrpWallet'];
+};
+
+/**
  * Sets the completedOnboarding state to true, indicating that the user has completed the
  * onboarding process.
  */
@@ -114,6 +138,8 @@ export type OnboardingControllerResetOnboardingAction = {
  */
 export type OnboardingControllerMethodActions =
   | OnboardingControllerSetSeedPhraseBackedUpAction
+  | OnboardingControllerSetSrpBackedUpAction
+  | OnboardingControllerCreateNewSrpWalletAction
   | OnboardingControllerCompleteOnboardingAction
   | OnboardingControllerSetHasSeenOnboardingCompletionPageAction
   | OnboardingControllerSetFirstTimeFlowTypeAction
