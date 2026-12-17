@@ -3,7 +3,8 @@ import {
   Caip25EndowmentPermissionName,
 } from '@metamask/chain-agnostic-permission';
 import * as Multichain from '@metamask/chain-agnostic-permission';
-import { Json, JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import {
   CaveatTypes,
   RestrictedMethods,

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { Writable } from 'node:stream';
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import chalk from 'chalk';
 import { CommandError } from './command-error';
 import { LEGACY_APIS, readApiMemberNames, type LegacyApi } from './legacy-apis';

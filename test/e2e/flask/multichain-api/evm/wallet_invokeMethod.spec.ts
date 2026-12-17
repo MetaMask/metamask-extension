@@ -1,6 +1,6 @@
 import { strict as assert } from 'assert';
 import { MockttpServer } from 'mockttp';
-import { isHexString } from '@metamask/utils';
+import { isHexString } from '@metamask/byte-utils';
 import {
   ACCOUNT_1,
   ACCOUNT_2,
