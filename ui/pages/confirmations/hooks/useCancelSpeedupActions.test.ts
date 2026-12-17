@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import { renderHook, act } from '@testing-library/react';
 import { type TransactionMeta } from '@metamask/transaction-controller';
 import { useCancelSpeedupActions } from './useCancelSpeedupActions';
