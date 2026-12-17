@@ -14,12 +14,17 @@ describe('isInternalRouteHref', () => {
     expect(isInternalRouteHref(href)).toBe(true);
   });
 
-  jestIt.each(['https://metamask.io', '//example.com', 'settings'])(
-    'refuses %s',
-    (href) => {
-      expect(isInternalRouteHref(href)).toBe(false);
-    },
-  );
+  jestIt.each([
+    'https://metamask.io',
+    '//example.com',
+    'settings',
+    '/\t/example.com',
+    '/\n/example.com',
+    '/\\example.com',
+    '/settings\u0000',
+  ])('refuses %j', (href) => {
+    expect(isInternalRouteHref(href)).toBe(false);
+  });
 });
 
 describe('resolveTrustedDeepLinkHref', () => {

@@ -1,13 +1,23 @@
 import { isDeepLinkHost } from '../../../shared/lib/deep-links/common';
 import { NavigationOrigin, parse } from '../../../shared/lib/deep-links/parse';
 
+// URL parsing strips tabs and newlines and reads `\` as `/`, so `/\t/host` and
+// `/\host` resolve to the protocol-relative `//host`.
+// eslint-disable-next-line no-control-regex
+const NON_ROUTE_CHARACTERS = /[\u0000-\u001F\u007F\\]/u;
+
 /**
- * Accepts root-relative route paths and refuses protocol-relative URLs (`//`).
+ * Accepts root-relative route paths and refuses protocol-relative URLs (`//`),
+ * including ones spelled with control characters or backslashes.
  *
  * @param href - The href to check.
  */
 export function isInternalRouteHref(href: string): boolean {
-  return href.startsWith('/') && !href.startsWith('//');
+  return (
+    href.startsWith('/') &&
+    !href.startsWith('//') &&
+    !NON_ROUTE_CHARACTERS.test(href)
+  );
 }
 
 function toInternalHref(path: string, query: URLSearchParams): string {
