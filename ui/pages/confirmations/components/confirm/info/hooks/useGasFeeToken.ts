@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import {
   BatchTransactionParams,
   GasFeeToken,

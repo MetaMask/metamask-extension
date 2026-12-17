@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MONEY_ENABLE_MONEY_ACCOUNT_FLAG_NAME } from '../../../shared/lib/money/feature-flags';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';

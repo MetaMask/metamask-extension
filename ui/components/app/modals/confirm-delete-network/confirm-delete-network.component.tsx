@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
-import type { CaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { CaipChainId, Hex } from '@metamask/utils';
 import {
   Box,
   BoxAlignItems,

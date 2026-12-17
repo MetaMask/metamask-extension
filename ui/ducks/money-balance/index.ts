@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 export type PersistedMoneyBalance = {
   /** Money account address this balance belongs to. */

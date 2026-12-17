@@ -6,7 +6,7 @@ import type {
   ReadonlyAnalyticsEventFragment,
 } from '@metamask/analytics-controller';
 import type { AuthenticationController } from '@metamask/profile-sync-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import { omitBy } from 'lodash';
 import type { Browser } from 'webextension-polyfill';
 import type {

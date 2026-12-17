@@ -5,7 +5,7 @@ import {
   PAYMENT_TYPES,
   type Subscription,
 } from '@metamask/subscription-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { addHexPrefix } from 'ethereumjs-util';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import mockState from '../../../test/data/mock-state.json';

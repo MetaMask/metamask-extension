@@ -1,6 +1,6 @@
 import React from 'react';
 import { TokenApprovalRevocationPermission } from '@metamask/7715-permission-types';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import {
   NativeTokenStreamPermission,
   Erc20TokenStreamPermission,

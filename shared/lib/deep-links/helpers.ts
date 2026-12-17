@@ -1,6 +1,6 @@
 /* eslint-disable no-bitwise, no-plusplus */
 import log from 'loglevel';
-import { hasProperty } from '@metamask/type-utils';
+import { hasProperty } from '@metamask/utils';
 import { getManifestFlags } from '../manifestFlags';
 
 /**

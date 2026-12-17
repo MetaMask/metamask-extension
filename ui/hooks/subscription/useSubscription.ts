@@ -25,7 +25,7 @@ import {
   TransactionParams,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { addHexPrefix } from 'ethereumjs-util';
 import { type GasFeeEstimates } from '@metamask/gas-fee-controller';
 import {

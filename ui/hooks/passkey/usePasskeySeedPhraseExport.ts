@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { PasskeyAuthenticationResponse } from '@metamask/passkey-controller';
-import { bytesToString } from '@metamask/byte-utils';
+import { bytesToString } from '@metamask/utils';
 import type { RouteMessenger } from '../../messengers/route-messenger';
 import { useMessenger } from '../useMessenger';
 

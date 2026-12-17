@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { hexToNumber } from '@metamask/byte-utils';
+import { hexToNumber } from '@metamask/utils';
 import { networkConnectionBannerControllerSelectors } from '@metamask/network-connection-banner-controller';
 import type {
   FailedNetwork,

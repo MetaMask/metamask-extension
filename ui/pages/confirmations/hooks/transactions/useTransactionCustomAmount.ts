@@ -14,7 +14,7 @@ import {
   type TransactionMeta,
 } from '@metamask/transaction-controller';
 import { PaymentOverride } from '@metamask/transaction-pay-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import {
   setTransactionPayAtomic,
   setIsMaxAmount,

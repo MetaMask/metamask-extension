@@ -6,7 +6,7 @@
  */
 
 import { is, string } from '@metamask/superstruct';
-import { hexToBytes } from '@metamask/byte-utils';
+import { hexToBytes } from '@metamask/utils';
 import { sha256 } from '@noble/hashes/sha256';
 import { base58 } from '@scure/base';
 

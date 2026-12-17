@@ -1,6 +1,5 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
-import { toCaipAssetType } from '@metamask/utils';
-import { hexToNumber, type Hex } from '@metamask/byte-utils';
+import { hexToNumber, toCaipAssetType, type Hex } from '@metamask/utils';
 import type {
   TransactionPayRequiredToken,
   TransactionPaymentToken,

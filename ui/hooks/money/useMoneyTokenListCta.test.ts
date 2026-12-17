@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { EthAccountType } from '@metamask/keyring-api';
 import { useQueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';

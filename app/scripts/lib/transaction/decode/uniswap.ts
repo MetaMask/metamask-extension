@@ -1,5 +1,5 @@
 import { Interface, TransactionDescription } from '@ethersproject/abi';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 import { decodeCommandV3Path } from '../../../../../shared/lib/decoding';
 import { CHAIN_IDS } from '../../../../../shared/constants/network';

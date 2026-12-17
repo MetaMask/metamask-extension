@@ -1,5 +1,4 @@
-import { CaipAssetType } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { CaipAssetType, Hex } from '@metamask/utils';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';

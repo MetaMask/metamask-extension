@@ -1,5 +1,5 @@
 import { encode } from '@metamask/abi-utils';
-import { isHexString } from '@metamask/byte-utils';
+import { isHexString } from '@metamask/utils';
 import { addHexPrefix } from '../../../../shared/lib/add-hex-prefix';
 import { TokenStandard } from '../../../../shared/constants/transaction';
 import { Numeric } from '../../../../shared/lib/Numeric';

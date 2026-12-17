@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TransactionType } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 import type { RemoteFeatureFlagsState } from '../../../../../shared/lib/selectors/remote-feature-flags';
 import { getSelectedEvmInternalAccount } from '../../../../selectors';

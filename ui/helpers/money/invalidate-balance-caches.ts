@@ -2,7 +2,7 @@ import type {
   CanonicalMoneyAccountBalanceResponse,
   FetchBalanceWithFallbackOptions,
 } from '@metamask/money-account-balance-service';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import {
   MoneyAccountApiDataServiceQueryKeys,
   MoneyAccountBalanceServiceQueryKeys,

@@ -15,7 +15,7 @@
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { trace, TraceName, TraceOperation } from '../../../shared/lib/trace';
 import { encodeEvmAssetId } from '../../../shared/lib/transaction/pay-token';

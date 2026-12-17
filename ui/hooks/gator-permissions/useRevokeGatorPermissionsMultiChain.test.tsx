@@ -3,8 +3,7 @@ import { Provider } from 'react-redux';
 import { renderHook, act } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import type { Store } from 'redux';
-import { Hex } from '@metamask/byte-utils';
-import { Json } from '@metamask/type-utils';
+import { Hex, Json } from '@metamask/utils';
 import {
   TransactionMeta,
   TransactionType,

@@ -1,6 +1,5 @@
 import { BigNumber } from 'bignumber.js';
-import { Hex } from '@metamask/byte-utils';
-import { Json } from '@metamask/type-utils';
+import { Hex, Json } from '@metamask/utils';
 import { IndividualTxFees } from '@metamask/smart-transactions-controller';
 import {
   FeeMarketGasFeeEstimates,

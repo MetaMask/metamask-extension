@@ -1,5 +1,5 @@
 import type { AuthenticationControllerState } from '@metamask/profile-sync-controller/auth';
-import { hasProperty } from '@metamask/type-utils';
+import { hasProperty } from '@metamask/utils';
 
 /**
  * Banner placement on the wallet home. Mobile's equivalent is

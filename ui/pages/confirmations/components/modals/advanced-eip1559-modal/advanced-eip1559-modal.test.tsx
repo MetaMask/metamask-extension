@@ -5,7 +5,7 @@ import {
   type SimulationError,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import configureStore from '../../../../../store/store';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';

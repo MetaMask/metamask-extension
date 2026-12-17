@@ -5,7 +5,7 @@
  * supported stablecoins (USDC, USDT, DAI, etc.) on Ethereum Mainnet and Linea chains.
  */
 
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { MUSD_TOKEN } from '@metamask/money-account-utils';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 

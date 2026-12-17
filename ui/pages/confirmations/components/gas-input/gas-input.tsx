@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { add0x, Hex } from '@metamask/byte-utils';
+import { add0x, Hex } from '@metamask/utils';
 import { Box, BoxFlexDirection } from '@metamask/design-system-react';
 
 import { useI18nContext } from '../../../../hooks/useI18nContext';

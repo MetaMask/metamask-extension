@@ -1,6 +1,6 @@
 import { errorCodes, providerErrors } from '@metamask/rpc-errors';
 import { JsonRpcResponse } from '@metamask/utils';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import createOriginThrottlingMiddleware, {
   SPAM_FILTER_ACTIVATED_ERROR,
 } from './createOriginThrottlingMiddleware';

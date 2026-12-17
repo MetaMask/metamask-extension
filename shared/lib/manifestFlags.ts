@@ -1,4 +1,4 @@
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import type browser from 'webextension-polyfill';
 
 /**

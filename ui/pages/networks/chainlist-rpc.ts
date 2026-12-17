@@ -1,4 +1,4 @@
-import { hexToNumber, isStrictHexString } from '@metamask/byte-utils';
+import { hexToNumber, isStrictHexString } from '@metamask/utils';
 import * as URI from 'uri-js';
 
 import { getUsableUrls } from './chainlist-network-picker';

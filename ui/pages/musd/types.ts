@@ -5,7 +5,7 @@
  * These types define the data structures used throughout the conversion flow.
  */
 
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { VersionGatedFeatureFlag } from '../../../shared/lib/remote-feature-flag-utils';
 
 // ============================================================================

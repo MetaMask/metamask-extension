@@ -3,7 +3,7 @@ import {
   type TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { AccountsApiActivity } from '../../pages/money/types/money-activity';
 import { MoneyActivityFilter } from '../../pages/money/utils/money-activity-filters';
 import MOCK_MONEY_TRANSACTIONS from '../../pages/money/constants/mock-activity-data';

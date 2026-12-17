@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 
 /**
  * Deletes network if networkId exists, on the NetworkController state.

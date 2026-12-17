@@ -1,6 +1,6 @@
 import EventEmitter from 'events';
 import log from 'loglevel';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import type {
   MetaData,
   MetaMaskStateType,

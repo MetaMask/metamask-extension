@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import { isMusdToken } from '@metamask/money-account-utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { CHAIN_ID_TO_CURRENCY_SYMBOL_MAP } from '../../../shared/constants/network';
 import { useI18nContext } from '../useI18nContext';
 import { selectSingleTokenByAddressAndChainId } from '../../selectors/assets';

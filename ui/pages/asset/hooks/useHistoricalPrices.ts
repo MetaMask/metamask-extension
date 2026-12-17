@@ -1,8 +1,12 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getAssetId } from '@metamask/assets-controllers';
-import { CaipChainId, parseCaipAssetType } from '@metamask/utils';
-import { Hex, isStrictHexString } from '@metamask/byte-utils';
+import {
+  CaipChainId,
+  Hex,
+  isStrictHexString,
+  parseCaipAssetType,
+} from '@metamask/utils';
 import { Point } from 'chart.js';
 import type { SupportedCurrency } from '@metamask/core-backend';
 import { fromIso8601DurationToPriceApiTimePeriod } from '../util';

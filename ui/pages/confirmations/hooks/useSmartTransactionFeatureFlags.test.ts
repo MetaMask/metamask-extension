@@ -1,6 +1,6 @@
 import { act } from 'react-dom/test-utils';
 import { CHAIN_IDS, TransactionMeta } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import {
   fetchSmartTransactionsLiveness,
   setSmartTransactionsRefreshInterval,

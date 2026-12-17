@@ -1,6 +1,5 @@
 import type { Balance, CaipAssetId } from '@metamask/keyring-api';
-import type { CaipChainId } from '@metamask/utils';
-import type { Json } from '@metamask/type-utils';
+import type { CaipChainId, Json } from '@metamask/utils';
 import type { AssetBalance } from '@metamask/assets-controller';
 import { TRON_SPECIAL_ASSET_CAIP_TYPES } from '../constants/multichain/assets';
 

@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 export function createCacheKey(chainId: Hex, address: string) {
   return `${chainId.toLowerCase()}:${address.toLowerCase()}`;

@@ -5,7 +5,7 @@ import { Substream } from '@metamask/object-multiplex/dist/Substream';
 import { pipeline } from 'readable-stream';
 import browser from 'webextension-polyfill';
 import { ExtensionPortStream } from 'extension-port-stream';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import { checkForLastError } from '../../../shared/lib/browser-runtime.utils';
 import { EXTENSION_MESSAGES } from '../../../shared/constants/messages';
 import {

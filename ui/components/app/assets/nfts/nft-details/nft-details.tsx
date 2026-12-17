@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { isEqual } from 'lodash';
 import { getTokenTrackerLink, getAccountLink } from '@metamask/etherscan-link';
 import { Nft } from '@metamask/assets-controllers';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { ERC721, ERC1155 } from '@metamask/controller-utils';
 import {
   BlockSize,
