@@ -8827,9 +8827,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/keyring-controller@npm:@metamask-previews/keyring-controller@28.3.0-preview-98f3ccbfa":
-  version: 28.3.0-preview-98f3ccbfa
-  resolution: "@metamask-previews/keyring-controller@npm:28.3.0-preview-98f3ccbfa"
+"@metamask/keyring-controller@npm:@metamask-previews/keyring-controller@28.3.0-preview-39e6b42ff":
+  version: 28.3.0-preview-39e6b42ff
+  resolution: "@metamask-previews/keyring-controller@npm:28.3.0-preview-39e6b42ff"
   dependencies:
     "@ethereumjs/util": "npm:^10.1.3"
     "@metamask/base-controller": "npm:^10.1.0"
@@ -8848,7 +8848,7 @@ __metadata:
     immer: "npm:^11.2.14"
     lodash-es: "npm:^4.18.1"
     ulid: "npm:^2.4.0"
-  checksum: 10/89ffe081f6609f1d7fdd1c39166f9f61ad55df029e4859167b4b43962905b7174ad8a701759dcf7434d360f4ac28a94a51520189838050b195e30ac2522c195b
+  checksum: 10/eef5eb6b8b902bd4c85546043a26bba967db8801abe85ad4d5332223d9670b5a081f3d8e15ea32af430b2a8b72cfe231c93f580e95fb1008da0e97b529a7ec1f
   languageName: node
   linkType: hard
 
@@ -10511,9 +10511,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@npm:@metamask-previews/transaction-controller@74.9.0-preview-98f3ccbfa":
-  version: 74.9.0-preview-98f3ccbfa
-  resolution: "@metamask-previews/transaction-controller@npm:74.9.0-preview-98f3ccbfa"
+"@metamask/transaction-controller@npm:@metamask-previews/transaction-controller@74.10.0-preview-39e6b42ff":
+  version: 74.10.0-preview-39e6b42ff
+  resolution: "@metamask-previews/transaction-controller@npm:74.10.0-preview-39e6b42ff"
   dependencies:
     "@ethereumjs/common": "npm:^10.1.3"
     "@ethereumjs/rlp": "npm:^10.1.3"
@@ -10547,7 +10547,7 @@ __metadata:
   peerDependencies:
     "@babel/runtime": ^7.0.0
     "@metamask/eth-block-tracker": ">=9"
-  checksum: 10/ebd07f3732fd0db4de0e5a9ff9fa9acaede2f97f2bde1cf936eb02d546968a66363459c2c00a38af5ef5e253f690524f94b395fd7679e0f225025a89041713bf
+  checksum: 10/f4acc46254e8dc4fa6f026aaaf4901854b485c37e553999aaf872dafae58a84841cf416bd0f5d19a2efd4e7c939989a24af1d2734687ecd8340f0b77645705e5
   languageName: node
   linkType: hard
 
@@ -10642,9 +10642,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/utils@npm:@metamask-previews/utils@12.1.0-preview-98f3ccbfa":
-  version: 12.1.0-preview-98f3ccbfa
-  resolution: "@metamask-previews/utils@npm:12.1.0-preview-98f3ccbfa"
+"@metamask/utils@npm:@metamask-previews/utils@12.1.0-preview-39e6b42ff":
+  version: 12.1.0-preview-39e6b42ff
+  resolution: "@metamask-previews/utils@npm:12.1.0-preview-39e6b42ff"
   dependencies:
     "@ethereumjs/tx": "npm:^10.1.3"
     "@metamask/byte-utils": "npm:^0.1.0"
@@ -10653,13 +10653,13 @@ __metadata:
     "@metamask/scure-bip39": "npm:^2.1.1"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/type-utils": "npm:^0.1.0"
-    "@noble/hashes": "npm:^1.8.0"
+    "@noble/hashes": "npm:^2.5.0"
     "@types/debug": "npm:^4.1.7"
     "@types/lodash": "npm:^4.17.28"
     debug: "npm:^4.4.3"
     lodash: "npm:^4.18.1"
     semver: "npm:^7.8.6"
-  checksum: 10/42701b9108d7a407e7b273a14fcfd6b361c39101f42fbb2adda01dae9eaae90bfbc933fbf4345a4b95573895bcc07e334263787a43fd63ee4aea2f96df058e28
+  checksum: 10/810219c0a32af8ded1eb8a0f508fb2a823894cefed468a96b0dce1f1198b500947486edd63b5524d8b0af796757905ddaf8abe57e5069f8bf372d251317037da
   languageName: node
   linkType: hard
 
@@ -11207,10 +11207,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/hashes@npm:2.4.0, @noble/hashes@npm:^2.0.1, @noble/hashes@npm:^2.2.0":
+"@noble/hashes@npm:2.4.0":
   version: 2.4.0
   resolution: "@noble/hashes@npm:2.4.0"
   checksum: 10/88d4cdd6cef00f412a39f65bda1d24cba2264c6cacdd1c6c48d7ed66fd9be865ffb7231024fb81177975c684b8a463879b89c5ae6960370b05a546c0fd8afa2c
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:^2.0.1, @noble/hashes@npm:^2.2.0, @noble/hashes@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "@noble/hashes@npm:2.5.0"
+  checksum: 10/dbb6ea9196e84f06a7d94477e330b45c2bfc7cd04077a615f2d2f682f4b5f87a7978386d58b973bd53bf29896c5ba66ca4c758b883226a3e23848406ef18d31b
   languageName: node
   linkType: hard
 
