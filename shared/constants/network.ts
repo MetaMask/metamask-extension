@@ -4,10 +4,11 @@ import { BtcScope, SolScope, TrxScope, XlmScope } from '@metamask/keyring-api';
 import { capitalize, pick } from 'lodash';
 import {
   CaipChainId,
+  Hex,
+  hexToNumber,
   KnownCaipNamespace,
   toCaipChainId,
 } from '@metamask/utils';
-import { Hex, hexToNumber } from '@metamask/byte-utils';
 import { NON_EVM_TESTNET_IDS } from '@metamask/multichain-network-controller';
 import { CHAIN_IDS } from './chain-ids';
 import { MultichainNetworks } from './multichain/networks';

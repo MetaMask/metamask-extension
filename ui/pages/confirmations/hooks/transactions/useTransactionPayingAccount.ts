@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 import { getTransactionPayingAccount } from '../../../../../shared/lib/transactions.utils';
 import { useTransactionAccountOverride } from './useTransactionAccountOverride';

@@ -1,6 +1,6 @@
 import { ORIGIN_METAMASK } from '@metamask/controller-utils';
 import { buildMoneyAccountWithdrawPlaceholderBatch } from '@metamask/money-account-utils';
-import { bytesToHex, type Hex } from '@metamask/byte-utils';
+import { bytesToHex, type Hex } from '@metamask/utils';
 import { parse as uuidParse, v4 as uuidv4 } from 'uuid';
 import { CHAIN_IDS } from '../../../../../shared/constants/network';
 import { getMoneyPayContext, type MoneyPayMessenger } from './pay-context';

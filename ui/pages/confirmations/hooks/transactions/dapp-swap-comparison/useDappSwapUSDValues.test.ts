@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js';
 import { CHAIN_IDS } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { act } from '@testing-library/react';
 
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';

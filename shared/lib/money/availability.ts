@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 /**
  * Whether this user has a usable Money Account, and its address when derivable.

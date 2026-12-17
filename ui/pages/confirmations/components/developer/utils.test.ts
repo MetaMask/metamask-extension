@@ -1,5 +1,5 @@
 import { act, waitFor } from '@testing-library/react';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { TransactionType } from '@metamask/transaction-controller';
 import { parseStandardTokenTransactionData } from '../../../../../shared/lib/transaction.utils';
 import mockState from '../../../../../test/data/mock-state.json';

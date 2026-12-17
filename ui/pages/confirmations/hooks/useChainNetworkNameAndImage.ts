@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { useMemo } from 'react';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { getImageForChainId } from '../../../selectors/multichain';
 import { getChainIdToNetworkImageUrlMap } from '../../../selectors/config-registry/config-registry';
 import { getAllNetworkConfigurationsByCaipChainId } from '../../../../shared/lib/selectors/networks';

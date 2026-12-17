@@ -1,5 +1,4 @@
-import { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
-import { Json } from '@metamask/type-utils';
+import { Json, JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
 
 /**
  * Returns a middleware that appends the sender's frameId to each request.

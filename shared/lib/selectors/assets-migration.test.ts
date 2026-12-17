@@ -1,8 +1,7 @@
 import { getNativeAssetForChainId } from '@metamask/bridge-controller';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
 import type { FungibleAssetPrice } from '@metamask/assets-controller';
-import type { CaipAssetType } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { CaipAssetType, Hex } from '@metamask/utils';
 import {
   getAccountTrackerControllerAccountsByChainId,
   getTokensControllerAllTokens,

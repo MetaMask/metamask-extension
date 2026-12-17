@@ -1,5 +1,5 @@
 import { strict as assert } from 'assert';
-import { bigIntToHex, Hex } from '@metamask/byte-utils';
+import { bigIntToHex, Hex } from '@metamask/utils';
 import { Suite } from 'mocha';
 import {
   ACCOUNT_2,

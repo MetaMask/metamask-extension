@@ -1,5 +1,4 @@
-import type { CaipChainId } from '@metamask/utils';
-import { isStrictHexString } from '@metamask/byte-utils';
+import { type CaipChainId, isStrictHexString } from '@metamask/utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { CHAIN_IDS } from './network';
 

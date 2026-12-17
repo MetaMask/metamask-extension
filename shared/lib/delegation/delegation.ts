@@ -1,6 +1,5 @@
 import { encode } from '@metamask/abi-utils';
-import { getChecksumAddress } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { getChecksumAddress, type Hex } from '@metamask/utils';
 import {
   Delegation as CoreDelegationStruct,
   ROOT_AUTHORITY,

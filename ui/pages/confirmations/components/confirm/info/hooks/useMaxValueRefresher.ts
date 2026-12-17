@@ -4,7 +4,7 @@ import {
   TransactionType,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 import { getCrossChainMetaMaskCachedBalances } from '../../../../../../selectors';
 import { selectMaxValueModeForTransaction } from '../../../../../../ducks/send-max-value/send-max-value';

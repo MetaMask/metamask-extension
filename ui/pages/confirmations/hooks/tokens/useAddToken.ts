@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { CaipAssetType, createProjectLogger } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { CaipAssetType, Hex, createProjectLogger } from '@metamask/utils';
 
 import { useAsyncResult } from '../../../../hooks/useAsync';
 import {

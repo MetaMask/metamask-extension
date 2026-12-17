@@ -1,5 +1,5 @@
 import type { InterestWindow } from '@metamask/money-account-api-data-service';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import { createSentryError } from '../../../shared/lib/error';
 import { captureException } from '../../../shared/lib/sentry';
 import type { MoneyAccountDepositIntent } from './deposit-intent';

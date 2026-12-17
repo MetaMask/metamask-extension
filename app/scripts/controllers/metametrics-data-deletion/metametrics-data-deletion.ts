@@ -5,7 +5,7 @@ import {
   StateMetadata,
 } from '@metamask/base-controller';
 import type { Messenger } from '@metamask/messenger';
-import { PublicInterface } from '@metamask/type-utils';
+import { PublicInterface } from '@metamask/utils';
 import type { AnalyticsControllerGetStateAction } from '@metamask/analytics-controller';
 import type { DataDeletionService } from '../../services/data-deletion-service';
 import { DeleteRegulationStatus } from '../../../../shared/constants/metametrics';

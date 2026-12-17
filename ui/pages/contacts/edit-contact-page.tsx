@@ -6,7 +6,7 @@ import {
   ButtonIconSize,
   IconName,
 } from '@metamask/design-system-react';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { Content, Header, Page } from '../../components/multichain/pages/page';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import {

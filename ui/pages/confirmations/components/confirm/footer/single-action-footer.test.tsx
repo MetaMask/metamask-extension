@@ -7,7 +7,7 @@ import {
   type TransactionPayQuote,
   TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';

@@ -3,8 +3,7 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import type { CaipAssetType } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { CaipAssetType, Hex } from '@metamask/utils';
 import { renderHook } from '@testing-library/react';
 
 import { submitRequestToBackground } from '../../../../store/background-connection';

@@ -11,9 +11,14 @@ import { ThunkAction } from 'redux-thunk';
 import { Action, AnyAction } from 'redux';
 import { providerErrors } from '@metamask/rpc-errors';
 import type { DataWithOptionalCause } from '@metamask/rpc-errors';
-import { CaipAccountId, type CaipChainId } from '@metamask/utils';
-import { bytesToString, type Hex, stringToBytes } from '@metamask/byte-utils';
-import type { Json } from '@metamask/type-utils';
+import {
+  bytesToString,
+  CaipAccountId,
+  type CaipChainId,
+  type Hex,
+  type Json,
+  stringToBytes,
+} from '@metamask/utils';
 import {
   AssetsContractController,
   BalanceMap,

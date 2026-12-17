@@ -1,6 +1,5 @@
 import { NON_EVM_TESTNET_IDS } from '@metamask/multichain-network-controller';
-import { CaipChainId, isCaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { CaipChainId, type Hex, isCaipChainId } from '@metamask/utils';
 import { TEST_CHAINS } from '../../../shared/constants/network';
 import { convertCaipToHexChainId } from '../../../shared/lib/network.utils';
 

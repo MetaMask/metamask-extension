@@ -1,7 +1,7 @@
 import { createUIQueryClient } from '@metamask/react-data-query';
 import type { DataServiceGranularCacheUpdatedPayload } from '@metamask/base-data-service';
 import { NamespacedName } from '@metamask/messenger';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { DATA_SERVICES } from '../../shared/constants/data-services';
 import {
   submitRequestToBackground,

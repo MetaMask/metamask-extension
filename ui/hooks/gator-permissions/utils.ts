@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { decodeDelegations } from '@metamask/delegation-core';
 import { Delegation } from '../../../shared/lib/delegation/delegation';
 

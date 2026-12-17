@@ -1,8 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import * as reactRedux from 'react-redux';
 import { CHAIN_IDS } from '@metamask/transaction-controller';
-import { CaipChainId } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, CaipChainId } from '@metamask/utils';
 import { useRefreshSmartTransactionsLiveness } from './useRefreshSmartTransactionsLiveness';
 
 const mockInnerFn = jest.fn().mockResolvedValue(undefined);

@@ -1,6 +1,6 @@
 import { formatChainIdToHex } from '@metamask/bridge-controller';
-import type { Hex } from '@metamask/byte-utils';
-import { isStrictHexString } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
+import { isStrictHexString } from '@metamask/utils';
 import { CHAIN_IDS } from '../../../shared/constants/chain-ids';
 import { MUSD_TOKEN_ADDRESS } from '../../components/app/musd/constants';
 import type { BlockedPayTokensListConfig } from '../../pages/confirmations/selectors/feature-flags';

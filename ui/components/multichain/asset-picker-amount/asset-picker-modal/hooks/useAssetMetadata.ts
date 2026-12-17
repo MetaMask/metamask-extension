@@ -1,5 +1,4 @@
-import { CaipAssetType, CaipChainId } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { CaipAssetType, CaipChainId, Hex } from '@metamask/utils';
 import { useSelector } from 'react-redux';
 import { getUseExternalServices } from '../../../../../selectors';
 import {

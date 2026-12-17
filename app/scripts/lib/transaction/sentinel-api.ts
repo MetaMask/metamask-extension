@@ -2,8 +2,7 @@ import type {
   SentinelApiServiceMessenger,
   SentinelNetwork,
 } from '@metamask/sentinel-api-service';
-import { createProjectLogger } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, createProjectLogger } from '@metamask/utils';
 import { hexToDecimal } from '../../../../shared/lib/conversion.utils';
 
 export type { SentinelNetwork } from '@metamask/sentinel-api-service';

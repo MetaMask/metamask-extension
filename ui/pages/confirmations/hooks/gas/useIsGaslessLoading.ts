@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { GasFeeToken, TransactionMeta } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { getMoneyAccountFlow } from '../../../../../shared/lib/money/money-account-flow';
 import { useConfirmContext } from '../../context/confirm';
 import { getUseTransactionSimulations } from '../../../../selectors';

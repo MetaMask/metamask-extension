@@ -1,6 +1,5 @@
 import type { TransactionPaymentToken } from '@metamask/transaction-pay-controller';
-import type { CaipAssetType } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { CaipAssetType, Hex } from '@metamask/utils';
 import { CHAIN_IDS } from '../../constants/network';
 import { POLYGON_NATIVE_TOKEN_ADDRESS } from '../../constants/transaction';
 import {

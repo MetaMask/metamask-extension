@@ -1,5 +1,5 @@
-import type { Hex } from '@metamask/byte-utils';
-import { hexToBigInt } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
+import { hexToBigInt } from '@metamask/utils';
 
 import { MAX_UINT256 } from './permission-constants';
 

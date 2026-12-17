@@ -1,5 +1,5 @@
 import { createSelector } from 'reselect';
-import { isStrictHexString, type Hex } from '@metamask/byte-utils';
+import { isStrictHexString, type Hex } from '@metamask/utils';
 import { KeyringTypes, type KeyringObject } from '@metamask/keyring-controller';
 import type {
   MoneyAccount,

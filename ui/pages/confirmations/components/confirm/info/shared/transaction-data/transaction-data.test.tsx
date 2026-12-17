@@ -7,7 +7,7 @@ import {
 } from '@metamask/transaction-controller';
 import { act, waitFor } from '@testing-library/react';
 
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { getMockConfirmStateForTransaction } from '../../../../../../../../test/data/confirmations/helper';
 import { renderWithConfirmContextProvider } from '../../../../../../../../test/lib/confirmations/render-helpers';
 import {

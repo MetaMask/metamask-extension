@@ -1,6 +1,6 @@
 import { Browser } from 'selenium-webdriver';
 import { NormalizedScopeObject } from '@metamask/chain-agnostic-permission';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { WINDOW_TITLES } from '../../constants';
 import { largeDelayMs } from '../../helpers';
 import { Driver } from '../../webdriver/driver';

@@ -8,7 +8,7 @@ import {
   SeedlessOnboardingOperation,
   type SeedlessOnboardingControllerState,
 } from '@metamask/seedless-onboarding-controller';
-import { bytesToBase64 } from '@metamask/byte-utils';
+import { bytesToBase64 } from '@metamask/utils';
 import { gcm } from '@noble/ciphers/aes';
 import { managedNonce } from '@noble/ciphers/webcrypto';
 import { utf8ToBytes } from '@noble/ciphers/utils';

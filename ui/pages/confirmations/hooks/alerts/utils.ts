@@ -1,5 +1,5 @@
 import { NameType } from '@metamask/name-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import {
   BlockaidReason,
   BlockaidResultType,

@@ -1,6 +1,5 @@
 import type { WalletMiddlewareContext } from '@metamask/eth-json-rpc-middleware';
-import { JsonRpcRequest } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, JsonRpcRequest } from '@metamask/utils';
 import { HandlerType } from '@metamask/snaps-utils';
 import { InternalError, type SnapId } from '@metamask/snaps-sdk';
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { TransactionMeta } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { Alert } from '../../../../ducks/confirm-alerts/confirm-alerts';
 import { RowAlertKey } from '../../../../components/app/confirm/info/row/constants';
 import { useConfirmContext } from '../../context/confirm';

@@ -1,5 +1,5 @@
 import { TransactionType } from '@metamask/transaction-controller';
-import { bytesToHex } from '@metamask/byte-utils';
+import { bytesToHex } from '@metamask/utils';
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';

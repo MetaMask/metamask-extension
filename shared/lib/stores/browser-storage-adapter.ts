@@ -1,5 +1,5 @@
 import browser from 'webextension-polyfill';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import type {
   StorageAdapter,
   StorageGetResult,
