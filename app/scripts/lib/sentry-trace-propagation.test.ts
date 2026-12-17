@@ -21,12 +21,12 @@ import {
 
 jest.mock('@sentry/core', () => ({
   addFetchInstrumentationHandler: jest.fn(),
+  // A running span: no end timestamp.
+  spanToStaticSpanJSON: jest.fn(() => ({})),
 }));
 
 jest.mock('@sentry/browser', () => ({
   getActiveSpan: jest.fn(),
-  // A running span: no end timestamp.
-  spanToJSON: jest.fn(() => ({})),
   getCurrentScope: jest.fn(),
   getIsolationScope: jest.fn(),
 }));

@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser';
+import { spanToStaticSpanJSON } from '@sentry/core';
 import { getEnvironmentType } from './environment-type';
 
 jest.mock('./environment-type', () => ({
@@ -80,7 +81,7 @@ describe('trace state shared across module instances', () => {
     setupSentryInstance.trackBackgroundPageload(client);
 
     const pageload = Sentry.getActiveSpan() as Sentry.Span;
-    expect(Sentry.spanToJSON(pageload).op).toBe('pageload');
+    expect(spanToStaticSpanJSON(pageload).op).toBe('pageload');
     pageload.end();
     const endedTraceId = pageload.spanContext().traceId;
 
@@ -119,7 +120,7 @@ describe('trace state shared across module instances', () => {
     setupSentryInstance.trackDocumentRouteTrace(client);
 
     const pageload = Sentry.getActiveSpan() as Sentry.Span;
-    expect(Sentry.spanToJSON(pageload).op).toBe('pageload');
+    expect(spanToStaticSpanJSON(pageload).op).toBe('pageload');
     pageload.end();
 
     const traceId = callerInstance.trace(

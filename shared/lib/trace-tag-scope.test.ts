@@ -17,6 +17,7 @@ describe('background poll controller stays on its own transaction (real SDK)', (
       }),
       stackParser: Sentry.defaultStackParser,
       tracesSampleRate: 1,
+      traceLifecycle: 'static',
       integrations: [],
       beforeSendTransaction: (event) => {
         sent.push(event);

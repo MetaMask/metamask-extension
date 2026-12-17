@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser';
+import { spanToStaticSpanJSON } from '@sentry/core';
 // eslint-disable-next-line import-x/no-restricted-paths
 import { getScuttleGlobalThisExceptions } from '../../../development/webpack/utils/plugins/LavamoatPlugin';
 import { shouldCreateSpanForRequest } from './setupSentry';
@@ -109,7 +110,7 @@ describe('UI fetch trace headers under LavaMoat scuttling', () => {
   it('propagates the http.client span as traceparent, with sampled baggage', async () => {
     let httpClientSpanId: string | undefined;
     Sentry.getClient()?.on('spanStart', (span) => {
-      if (Sentry.spanToJSON(span).op === 'http.client') {
+      if (spanToStaticSpanJSON(span).op === 'http.client') {
         httpClientSpanId = span.spanContext().spanId;
       }
     });

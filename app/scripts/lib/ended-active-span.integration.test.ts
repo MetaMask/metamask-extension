@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/browser';
 import {
   _INTERNAL_setSpanForScope as setSpanForScope,
   getDefaultCurrentScope,
+  spanToStaticSpanJSON,
 } from '@sentry/core';
 import { trace, TraceName } from '../../../shared/lib/trace';
 import { shouldCreateSpanForRequest } from './setupSentry';
@@ -87,7 +88,7 @@ describe('work under an ended active span (real SDK)', () => {
 
     const active = Sentry.getActiveSpan() as Sentry.Span;
     expect(active.spanContext().traceId).toBe(earlierTraceId);
-    expect(Sentry.spanToJSON(active).timestamp).toBeDefined();
+    expect(spanToStaticSpanJSON(active).timestamp).toBeDefined();
     return earlierTraceId;
   }
 
@@ -131,7 +132,7 @@ describe('work under an ended active span (real SDK)', () => {
 
     await withOwnRootTrace(TraceName.GeolocationFetch, async () => {
       const span = Sentry.getActiveSpan() as Sentry.Span;
-      rootName = Sentry.spanToJSON(Sentry.getRootSpan(span)).description;
+      rootName = spanToStaticSpanJSON(Sentry.getRootSpan(span)).description;
       await fetch(BACKEND_URL);
     })();
 

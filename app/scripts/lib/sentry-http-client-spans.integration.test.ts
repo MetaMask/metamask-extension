@@ -47,6 +47,7 @@ describe('http.client spans (integration with browserTracingIntegration)', () =>
         flush: async () => true,
       }),
       tracesSampleRate: 1,
+      traceLifecycle: 'static',
       tracePropagationTargets: [/\.api\.cx\.metamask\.io/u],
       integrations: [
         Sentry.browserTracingIntegration({

@@ -1,12 +1,41 @@
 import { createModuleLogger } from '@metamask/utils';
-import * as Sentry from '@sentry/browser';
+import {
+  addBreadcrumb,
+  browserSessionIntegration,
+  browserTracingIntegration,
+  captureException,
+  captureFeedback,
+  captureMessage,
+  continueTrace,
+  dedupeIntegration,
+  extraErrorDataIntegration,
+  getActiveSpan,
+  getClient,
+  getCurrentScope,
+  getRootSpan,
+  getSpanDescendants,
+  init,
+  lastEventId,
+  registerSpanErrorInstrumentation,
+  setContext,
+  setMeasurement,
+  setTag,
+  startInactiveSpan,
+  startNewTrace,
+  startSpan,
+  startSpanManual,
+  userTimingIntegration,
+  withActiveSpan,
+  withIsolationScope,
+  withScope,
+} from '@sentry/browser';
+import { debug as sentrySdkLogger, type StartSpanOptions } from '@sentry/core';
 import type {
   Breadcrumb,
   ErrorEvent as SentryErrorEvent,
   Event as SentryEvent,
   TransactionEvent,
-} from '@sentry/types';
-import { debug as sentrySdkLogger, type StartSpanOptions } from '@sentry/core';
+} from '@sentry/core';
 import { cloneDeep, escapeRegExp } from 'lodash';
 import browser from 'webextension-polyfill';
 import { BROWSER_SHUTTING_DOWN_ERROR } from '../../../shared/constants/errors';
@@ -37,11 +66,29 @@ import { createTracesSampler } from './sentry-traces-sampler';
 
 const internalLog = createModuleLogger(log, 'internal');
 
-type SentryClientOptions = NonNullable<Parameters<typeof Sentry.init>[0]>;
+type SentryClientOptions = NonNullable<Parameters<typeof init>[0]>;
 type BeforeBreadcrumbHandler = NonNullable<
   SentryClientOptions['beforeBreadcrumb']
 >;
 type RewriteErrorMessage = (errorMessage: string) => string;
+
+export const sentryDataCollection: SentryClientOptions['dataCollection'] = {
+  cookies: false,
+  databaseQueryData: false,
+  frameContextLines: 7,
+  genAI: { inputs: false, outputs: false },
+  graphQL: { document: false, variables: false },
+  httpBodies: [],
+  mcp: { inputs: false, outputs: false },
+  httpHeaders: {
+    request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+    response: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+  },
+  queues: false,
+  stackFrameVariables: true,
+  urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+  userInfo: false,
+};
 
 type SentrySpanLike = {
   op?: string;
@@ -135,7 +182,7 @@ export const IGNORED_ERROR_MESSAGES = [
   new RegExp(`^${escapeRegExp(BROWSER_SHUTTING_DOWN_ERROR)}$`, 'u'),
 ];
 
-export default function setupSentry(): typeof Sentry | undefined {
+export default function setupSentry() {
   if (!RELEASE) {
     throw new Error('Missing release');
   }
@@ -154,8 +201,31 @@ export default function setupSentry(): typeof Sentry | undefined {
   integrateLogging();
   setSentryClient();
 
+  // Keep the global surface limited to the APIs MetaMask actually calls. The
+  // LavaMoat policy supports our configured integrations, not every optional
+  // integration and helper re-exported by the full @sentry/browser namespace.
   return {
-    ...Sentry,
+    addBreadcrumb,
+    captureException,
+    captureFeedback,
+    captureMessage,
+    continueTrace,
+    getActiveSpan,
+    getClient,
+    getCurrentScope,
+    getRootSpan,
+    getSpanDescendants,
+    lastEventId,
+    setContext,
+    setMeasurement,
+    setTag,
+    startInactiveSpan,
+    startNewTrace,
+    startSpan,
+    startSpanManual,
+    withActiveSpan,
+    withIsolationScope,
+    withScope,
   };
 }
 
@@ -197,20 +267,24 @@ function getClientOptions(): SentryClientOptions {
       dropLowValueMarkSpans(transaction);
       return transaction as TransactionEvent;
     },
+    dataCollection: sentryDataCollection,
     debug: Boolean(METAMASK_DEBUG),
     dist: isManifestV3 ? 'mv3' : 'mv2',
     dsn: sentryTarget,
     environment,
     integrations: [
-      Sentry.dedupeIntegration(),
-      Sentry.extraErrorDataIntegration(),
-      Sentry.browserTracingIntegration({
+      dedupeIntegration(),
+      browserSessionIntegration({ lifecycle: 'route' }),
+      extraErrorDataIntegration(),
+      browserTracingIntegration({
         // Creates ui.long-animation-frame spans (falls back to ui.long-task).
         // Pairs with TBT aggregate measurements from performance-observers.ts.
         enableLongAnimationFrame: true,
         shouldCreateSpanForRequest,
         beforeStartSpan: nameRouteSpanAfterDocument,
       }),
+      // v11 separates performance.mark/measure spans from browser tracing.
+      userTimingIntegration(),
       metaMetricsIntegration({
         getAnalyticsState,
         log,
@@ -237,6 +311,8 @@ function getClientOptions(): SentryClientOptions {
     // we can safely turn them off by setting the `sendClientReports` option to
     // `false`.
     sendClientReports: false,
+    // Sentry only runs in extension-owned realms, not in content scripts.
+    skipBrowserExtensionCheck: true,
     tracesSampleRate,
     // Per-transaction sampler: caps high-volume custom transactions (seeded with
     // the assets-controller spans that breached quota in 13.32.0 — see #43410)
@@ -247,6 +323,7 @@ function getClientOptions(): SentryClientOptions {
     tracesSampler: createTracesSampler({
       defaultSampleRate: tracesSampleRate,
     }),
+    traceLifecycle: 'static',
     // If we are reporting to SENTRY_DSN_PERFORMANCE, we want to ignore all errors.
     ignoreErrors:
       sentryTarget === SENTRY_DSN_PERFORMANCE
@@ -299,17 +376,17 @@ function setCITags(): void {
   const { ci } = getManifestFlags();
 
   if (ci?.enabled) {
-    Sentry.setTag('ci.enabled', ci.enabled);
-    Sentry.setTag('ci.branch', ci.branch);
-    Sentry.setTag('ci.commitHash', ci.commitHash);
-    Sentry.setTag('ci.job', ci.job);
-    Sentry.setTag('ci.matrixIndex', ci.matrixIndex);
-    Sentry.setTag('ci.prNumber', ci.prNumber);
+    setTag('ci.enabled', ci.enabled);
+    setTag('ci.branch', ci.branch);
+    setTag('ci.commitHash', ci.commitHash);
+    setTag('ci.job', ci.job);
+    setTag('ci.matrixIndex', ci.matrixIndex);
+    setTag('ci.prNumber', ci.prNumber);
     if (ci.persona) {
-      Sentry.setTag('ci.persona', ci.persona);
+      setTag('ci.persona', ci.persona);
     }
     if (ci.testTitle) {
-      Sentry.setTag('ci.testTitle', ci.testTitle);
+      setTag('ci.testTitle', ci.testTitle);
     }
   }
 }
@@ -366,14 +443,14 @@ function setSentryClient(): true {
     tracesSampleRate,
   });
 
-  Sentry.registerSpanErrorInstrumentation();
-  Sentry.init(clientOptions);
-  trackBackgroundPageload(Sentry.getClient());
-  trackDocumentRouteTrace(Sentry.getClient());
+  registerSpanErrorInstrumentation();
+  init(clientOptions);
+  trackBackgroundPageload(getClient());
+  trackDocumentRouteTrace(getClient());
 
   // Apply remote-flag sample-rate overrides once, post-init; compile-time
   // rates remain the fallback when the flag is absent or malformed.
-  applySentryRemoteRates(Sentry.getClient()).catch((error) =>
+  applySentryRemoteRates(getClient()).catch((error) =>
     log('Failed to apply remote Sentry sample rates', error),
   );
 
@@ -425,8 +502,8 @@ export function beforeBreadcrumb(): BeforeBreadcrumbHandler {
 
 /**
  * Names a pageload or navigation span after the document path (`/home.html`).
- * The SDK would otherwise resolve a hash route against `location.origin` and
- * name every navigation `/`.
+ * The SDK's default name for hash-only navigation does not identify the
+ * extension document.
  *
  * @param options - The route span's start options.
  * @returns The options, named after the document path.
@@ -880,7 +957,7 @@ function addDebugListeners(): void {
     return;
   }
 
-  const client = Sentry.getClient();
+  const client = getClient();
 
   client?.on('beforeEnvelope', (event: unknown) => {
     if (isCompletedSessionEnvelope(event)) {

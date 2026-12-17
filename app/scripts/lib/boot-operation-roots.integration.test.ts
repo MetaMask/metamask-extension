@@ -66,6 +66,7 @@ describe('boot-time operation roots (real SDK)', () => {
       dsn: 'https://public@example.ingest.sentry.io/1',
       transport: () => ({ send: async () => ({}), flush: async () => true }),
       tracesSampleRate: 1,
+      traceLifecycle: 'static',
       tracePropagationTargets: BACKEND_TRACE_PROPAGATION_TARGETS,
       propagateTraceparent: true,
       beforeSendTransaction: (event) => {

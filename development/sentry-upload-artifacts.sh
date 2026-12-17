@@ -33,7 +33,7 @@ function upload_sourcemaps {
   local dist_directory="${1}"; shift
   local dist="${1}"; shift
 
-  sentry-cli releases files "${release}" upload-sourcemaps --dist "${dist}" "${dist_directory}"/chrome/ "${dist_directory}"/sourcemaps/ --rewrite --url-prefix '/metamask'
+  sentry-cli sourcemaps upload --release "${release}" --dist "${dist}" "${dist_directory}"/chrome/ "${dist_directory}"/sourcemaps/ --url-prefix '/metamask'
 }
 
 function main {

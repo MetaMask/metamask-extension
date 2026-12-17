@@ -198,7 +198,6 @@ async function main() {
 
   Sentry.init({
     dsn: SENTRY_DSN,
-    enableLogs: true,
     tracesSampleRate: 1.0, // CI benchmarks: capture all spans
     release: `metamask-extension@${version}`,
   });

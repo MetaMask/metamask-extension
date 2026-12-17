@@ -1,4 +1,8 @@
 import * as Sentry from '@sentry/browser';
+import {
+  _INTERNAL_setSpanForScope as setSpanForScope,
+  spanToStaticSpanJSON,
+} from '@sentry/core';
 import { getEnvironmentType } from './environment-type';
 import { trace, trackDocumentRouteTrace, TraceName } from './trace';
 
@@ -59,7 +63,7 @@ describe('trace with no caller in a UI document (real SDK)', () => {
     trackDocumentRouteTrace(client);
 
     const pageload = Sentry.getActiveSpan() as Sentry.Span;
-    expect(Sentry.spanToJSON(pageload).op).toBe('pageload');
+    expect(spanToStaticSpanJSON(pageload).op).toBe('pageload');
     return pageload;
   }
 
@@ -120,7 +124,7 @@ describe('trace with no caller in a UI document (real SDK)', () => {
 
     globalThis.history.pushState({}, '', '#/send');
     const navigation = Sentry.getActiveSpan() as Sentry.Span;
-    expect(Sentry.spanToJSON(navigation).op).toBe('navigation');
+    expect(spanToStaticSpanJSON(navigation).op).toBe('navigation');
     navigation.end();
     // The SDK moves the scope to a new trace on navigation.
     expect(scopeTraceId()).toBe(navigation.spanContext().traceId);
@@ -177,7 +181,9 @@ describe('trace with no caller in a UI document (real SDK)', () => {
     // Earlier cases leave a running span on the scope, which would parent this
     // case's pageload and keep it from being the route trace.
     beforeEach(() => {
-      Sentry.getCurrentScope().clear();
+      const scope = Sentry.getCurrentScope();
+      setSpanForScope(scope, undefined);
+      scope.setPropagationContext(new Sentry.Scope().getPropagationContext());
     });
 
     // The shape `serializeTraceContext` writes, which crosses process

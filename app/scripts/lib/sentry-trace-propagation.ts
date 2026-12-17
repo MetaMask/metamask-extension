@@ -3,7 +3,6 @@ import {
   getCurrentScope,
   getIsolationScope,
   getTraceData,
-  spanToJSON,
 } from '@sentry/browser';
 import type {
   Client,
@@ -15,6 +14,7 @@ import type {
 import {
   addFetchInstrumentationHandler,
   getDefaultCurrentScope,
+  spanToStaticSpanJSON,
 } from '@sentry/core';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -246,7 +246,7 @@ export function stripTraceHeaders(args: unknown[]): Headers | undefined {
 }
 
 function isRunning(span: Span): boolean {
-  return spanToJSON(span).timestamp === undefined;
+  return spanToStaticSpanJSON(span).timestamp === undefined;
 }
 
 /**
@@ -264,7 +264,7 @@ function getRunningSpan(activeSpan: Span | undefined): Span | undefined {
   if (isRunning(activeSpan)) {
     return activeSpan;
   }
-  const baseSpan = getDefaultCurrentScope().getScopeData().span;
+  const baseSpan = getActiveSpan(getDefaultCurrentScope());
   return baseSpan && isRunning(baseSpan) ? baseSpan : undefined;
 }
 
