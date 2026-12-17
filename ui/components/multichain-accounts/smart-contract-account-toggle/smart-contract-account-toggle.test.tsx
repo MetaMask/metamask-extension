@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../store/store';
 import { useEIP7702Account } from '../../../pages/confirmations/hooks/useEIP7702Account';

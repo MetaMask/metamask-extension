@@ -16,7 +16,7 @@ import {
   TextField,
   TextFieldSize,
 } from '@metamask/design-system-react';
-import { type Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   MetaMetricsEventName,
   MetaMetricsTokenEventSource,

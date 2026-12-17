@@ -2,8 +2,8 @@ import {
   parseCaipAssetType,
   type CaipAssetType,
   type CaipChainId,
-  type Hex,
 } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import type { ContractMarketData } from '@metamask/assets-controllers';
 import {

@@ -20,10 +20,10 @@ import type { InternalAccount } from '@metamask/keyring-internal-api';
 import type { NetworkType } from '@metamask/controller-utils';
 import {
   type CaipChainId,
-  type Hex,
   KnownCaipNamespace,
   parseCaipChainId,
 } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { createSelector } from 'reselect';
 import {
   MULTICHAIN_PROVIDER_CONFIGS,

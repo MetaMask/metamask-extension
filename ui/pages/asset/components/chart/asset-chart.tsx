@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import classnames from 'clsx';
-import { Hex, isCaipAssetType } from '@metamask/utils';
+import { isCaipAssetType } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { trim } from 'lodash';
 import { Duration } from 'luxon';
 import { useParams } from 'react-router-dom';

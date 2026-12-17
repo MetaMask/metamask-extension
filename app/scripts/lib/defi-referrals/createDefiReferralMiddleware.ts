@@ -2,11 +2,8 @@ import {
   createAsyncMiddleware,
   type AsyncJsonRpcEngineNextCallback,
 } from '@metamask/json-rpc-engine';
-import type {
-  Json,
-  JsonRpcRequest,
-  PendingJsonRpcResponse,
-} from '@metamask/utils';
+import type { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import log from 'loglevel';
 import { SECOND } from '../../../../shared/constants/time';
 import {
