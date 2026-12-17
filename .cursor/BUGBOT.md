@@ -222,3 +222,8 @@ Use the rules in the [front-end-performance-rendering](rules/front-end-performan
 - Ensure efficient selector patterns (avoid Object.values() without memoization, combine multiple useSelector calls)
 
 Use the rules in the [front-end-performance-state-management](rules/front-end-performance-state-management/RULE.md) to enforce the test quality and bug detection.
+
+### 6. Content Guidelines (Locales)
+
+- Scoped nested rules live in `app/_locales/.cursor/BUGBOT.md` and apply automatically to PRs that touch `app/_locales/en/messages.json` (condensed from `MetaMask/skills` `mms-content-guidelines` base + `metamask-extension` overlay).
+
