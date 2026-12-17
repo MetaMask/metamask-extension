@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { useSelector } from 'react-redux';
+import log from 'loglevel';
 import {
   Box,
   BoxFlexDirection,
@@ -21,8 +22,7 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 import { getDataCollectionForMarketing } from '../../../selectors/metametrics';
 import { getIsSocialLoginFlow } from '../../../selectors/first-time-flow';
 import {
-  optOutOfMarketing,
-  optInToMarketing,
+  setDataCollectionForMarketing,
   setMarketingConsent,
 } from '../../../store/actions';
 import { useDispatch } from '../../../store/hooks';
@@ -49,7 +49,11 @@ export function MetaMetricsConsentContainer() {
   );
 
   const handleClose = useCallback(() => {
-    dispatch(optOutOfMarketing());
+    Promise.resolve(dispatch(setDataCollectionForMarketing(false))).catch(
+      (error) => {
+        log.error('Error setting data collection for marketing:', error);
+      },
+    );
     syncMarketingConsentToServer(false);
     trackEvent(
       createEventBuilder(MetaMetricsEventName.AnalyticsPreferenceSelected)
@@ -64,7 +68,11 @@ export function MetaMetricsConsentContainer() {
 
   const handleConsent = useCallback(
     (consent: boolean) => {
-      dispatch(consent ? optInToMarketing() : optOutOfMarketing());
+      Promise.resolve(dispatch(setDataCollectionForMarketing(consent))).catch(
+        (error) => {
+          log.error('Error setting data collection for marketing:', error);
+        },
+      );
       syncMarketingConsentToServer(consent);
       trackEvent(
         createEventBuilder(MetaMetricsEventName.AnalyticsPreferenceSelected)

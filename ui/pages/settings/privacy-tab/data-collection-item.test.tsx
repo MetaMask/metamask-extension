@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import React from 'react';
+import log from 'loglevel';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import mockState from '../../../../test/data/mock-state.json';
@@ -19,8 +20,6 @@ const flattenArgs = (value: unknown): unknown[] =>
 
 const mockSetDataCollectionForMarketing = jest.fn();
 const mockSaveMarketingConsent = jest.fn();
-const mockOptInToMarketing = jest.fn();
-const mockOptOutOfMarketing = jest.fn();
 const mockRefetchPreferences = jest.fn();
 const mockListNotifications = jest.fn();
 const mockEnsurePreferences = jest.fn();
@@ -65,14 +64,6 @@ jest.mock('../../../store/actions', () => ({
   saveMarketingConsent: (val: boolean) => {
     mockSaveMarketingConsent(val);
     return () => mockConsentWrite();
-  },
-  optInToMarketing: () => {
-    mockOptInToMarketing();
-    return { type: 'MOCK_ACTION' };
-  },
-  optOutOfMarketing: () => {
-    mockOptOutOfMarketing();
-    return { type: 'MOCK_ACTION' };
   },
 }));
 
@@ -203,7 +194,7 @@ describe('DataCollectionToggleItem', () => {
 
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
-    expect(mockOptInToMarketing).toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
   });
 
   it('opts out of marketing when toggled off', async () => {
@@ -213,7 +204,7 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalled();
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
     expect(
       screen.queryByTestId('marketing-consent-opt-out-sheet'),
@@ -227,7 +218,7 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalled();
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
   });
 
@@ -245,11 +236,11 @@ describe('DataCollectionToggleItem', () => {
 
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
-    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).not.toHaveBeenCalled();
     resolveRead(null);
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalled();
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
     expect(
       screen.queryByTestId('marketing-consent-opt-out-sheet'),
@@ -267,7 +258,7 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalled();
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
     expect(
       screen.queryByTestId('marketing-consent-opt-out-sheet'),
@@ -287,7 +278,7 @@ describe('DataCollectionToggleItem', () => {
     expect(
       await screen.findByTestId('marketing-consent-opt-out-sheet'),
     ).toBeInTheDocument();
-    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).not.toHaveBeenCalled();
   });
 
   it('leaves preferences unchanged when the opt-out sheet is dismissed', async () => {
@@ -306,7 +297,7 @@ describe('DataCollectionToggleItem', () => {
     expect(
       screen.queryByTestId('marketing-consent-opt-out-sheet'),
     ).not.toBeInTheDocument();
-    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).not.toHaveBeenCalled();
   });
 
   it('turns off consent and refreshes the preferences after confirmation', async () => {
@@ -435,7 +426,7 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalled();
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
     expect(mockEnsurePreferences).not.toHaveBeenCalled();
     expect(
@@ -460,7 +451,7 @@ describe('DataCollectionToggleItem', () => {
 
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
-    expect(mockOptInToMarketing).toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
     expect(mockTrackAnalyticsEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         name: MetaMetricsEventName.AnalyticsPreferenceSelected,
@@ -476,12 +467,12 @@ describe('DataCollectionToggleItem', () => {
     const mockStore = createMockStore({ optedInToMarketing: false });
     renderWithProvider(<DataCollectionToggleItem />, mockStore);
 
-    expect(mockOptInToMarketing).not.toHaveBeenCalled();
-    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
-    expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(1);
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
     expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
       'OAuthService:setMarketingConsent',
       [true],
@@ -514,7 +505,8 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(1);
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
     });
     expect(mockMessengerCall).toHaveBeenCalledWith(
       'OAuthService:setMarketingConsent',
@@ -586,7 +578,8 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(1);
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
     expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
       'OAuthService:setMarketingConsent',
@@ -612,7 +605,8 @@ describe('DataCollectionToggleItem', () => {
 
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
-    expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(1);
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
     const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
       (call) => flattenArgs(call),
     );
@@ -629,7 +623,8 @@ describe('DataCollectionToggleItem', () => {
     );
 
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
-    expect(mockOptInToMarketing).toHaveBeenCalledTimes(1);
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(1);
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
 
     unmount();
     const onStore = createMockStore({ optedInToMarketing: true });
@@ -638,7 +633,8 @@ describe('DataCollectionToggleItem', () => {
     fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
 
     await waitFor(() => {
-      expect(mockOptOutOfMarketing).toHaveBeenCalledTimes(1);
+      expect(mockSetDataCollectionForMarketing).toHaveBeenCalledTimes(2);
+      expect(mockSetDataCollectionForMarketing).toHaveBeenLastCalledWith(false);
     });
     const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
       (call) => flattenArgs(call),
@@ -678,7 +674,25 @@ describe('DataCollectionToggleItem', () => {
       await screen.findByTestId('marketing-consent-opt-out-sheet'),
     ).toBeInTheDocument();
     expect(mockEnsurePreferences).toHaveBeenCalledTimes(1);
-    expect(mockOptOutOfMarketing).not.toHaveBeenCalled();
+    expect(mockSetDataCollectionForMarketing).not.toHaveBeenCalled();
     expect(mockTrackAnalyticsEvent).not.toHaveBeenCalled();
+  });
+
+  it('logs a failure when saving marketing consent fails', async () => {
+    const logErrorSpy = jest.spyOn(log, 'error').mockImplementation();
+    mockConsentWrite = () => Promise.reject(new Error('AUS save failed'));
+    const mockStore = createMockStore({ optedInToMarketing: false });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    await waitFor(() => {
+      expect(logErrorSpy).toHaveBeenCalledWith(
+        'Error setting data collection for marketing:',
+        expect.any(Error),
+      );
+    });
+
+    logErrorSpy.mockRestore();
   });
 });
