@@ -1,5 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 
+import { FontFamily } from '@metamask/design-system-react';
+
 import {
   HERO_AMOUNT_DIGIT_WIDTH_EM,
   HERO_AMOUNT_FALLBACK_WIDTH,
@@ -79,10 +81,13 @@ export function useHeroAmountRowWidth(): [
  * field. A ref would not, and the width would stay at the empty reading.
  *
  * @param prefix - The currency symbol or code.
+ * @param fontFamily - Font family the prefix renders in, for the fallback
+ * estimate.
  * @returns A ref callback for the probe and the prefix width in em.
  */
 export function useHeroAmountPrefixWidthEm(
   prefix: string,
+  fontFamily: FontFamily,
 ): [(element: HTMLSpanElement | null) => void, number] {
   // Same reason as the row: a ref callback cannot return a cleanup on React 18,
   // and the effect must run again when the probe mounts after the skeleton.
@@ -91,7 +96,7 @@ export function useHeroAmountPrefixWidthEm(
     prefix: string;
     em: number;
   } | null>(null);
-  const estimate = prefix.length * HERO_AMOUNT_DIGIT_WIDTH_EM;
+  const estimate = prefix.length * HERO_AMOUNT_DIGIT_WIDTH_EM[fontFamily];
   const prefixEm = measured?.prefix === prefix ? measured.em : estimate;
 
   useLayoutEffect(() => {
