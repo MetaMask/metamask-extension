@@ -44,7 +44,9 @@ export function getAdvancedGasLimitTransactionKey(
  * Provides the editable gas limit for an advanced gas modal while keeping it
  * tied to the transaction shape and network client that produced it.
  *
- * A transaction or network change invalidates an unchanged gas limit until the
+ * When a dapp supplies a gas limit below the node estimate, the modal starts
+ * with `originalGasEstimate` so saving applies the suggested gas limit. A
+ * transaction or network change invalidates an unchanged gas limit until the
  * transaction controller supplies a new estimate. Estimation failures also
  * invalidate the current value.
  *
@@ -60,7 +62,12 @@ export function useAdvancedGasLimit(
   setGasLimit: (gasLimit: Hex) => void;
   transactionKey: string;
 } {
-  const transactionGasLimit = transactionMeta?.txParams?.gas as Hex | undefined;
+  const transactionGasLimit = (
+    transactionMeta?.isDappGasLimitTooLow &&
+    transactionMeta?.originalGasEstimate
+      ? transactionMeta.originalGasEstimate
+      : transactionMeta?.txParams?.gas
+  ) as Hex | undefined;
   const estimationFailed = Boolean(
     transactionMeta?.simulationFails &&
     transactionMeta.userFeeLevel !== UserFeeLevel.CUSTOM,
