@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,

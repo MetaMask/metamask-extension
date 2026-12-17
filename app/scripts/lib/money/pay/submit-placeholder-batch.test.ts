@@ -1,5 +1,5 @@
 import type { TransactionMeta } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { submitPlaceholderBatch } from './submit-placeholder-batch';
 import {
   createMoneyPayMessengerMock,

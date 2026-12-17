@@ -3,9 +3,9 @@ import { useSelector } from 'react-redux';
 import {
   type CaipAssetType,
   type CaipChainId,
+  type Hex,
   isCaipAssetType,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 import { NON_EVM_TESTNET_IDS } from '@metamask/multichain-network-controller';
 import { useTokenAssetSecurityResults } from '#ui/hooks/token-asset/useTokenAssetSecurityResults';
 import {

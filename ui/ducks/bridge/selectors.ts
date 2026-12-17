@@ -36,8 +36,8 @@ import {
   CaipAssetType,
   parseCaipChainId,
   type CaipChainId,
+  type Hex,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 import type {
   AccountTrackerControllerState,
   CurrencyRateState,

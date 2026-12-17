@@ -1,5 +1,5 @@
 import { JsonRpcError } from '@metamask/rpc-errors';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { renderHook } from '@testing-library/react';
 import { captureException } from '../../../shared/lib/sentry';
 import { submitRequestToBackground } from '../../store/background-connection';

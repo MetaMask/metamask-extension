@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import { v4 as uuidv4 } from 'uuid';
 import type { Migrate } from './types';
 

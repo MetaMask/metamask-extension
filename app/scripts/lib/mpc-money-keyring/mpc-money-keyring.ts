@@ -1,8 +1,6 @@
 import { KeyringTypes } from '@metamask/keyring-controller';
 import type { Keyring } from '@metamask/keyring-utils';
-import { isValidHexAddress } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
-import type { Json } from '@metamask/type-utils';
+import { isValidHexAddress, type Hex, type Json } from '@metamask/utils';
 
 const MPC_MONEY_KEYRING_TYPE = KeyringTypes.mpcMoney;
 

@@ -1,5 +1,8 @@
-import { isCaipAssetType, parseCaipAssetType } from '@metamask/utils';
-import { isStrictHexString } from '@metamask/byte-utils';
+import {
+  isCaipAssetType,
+  parseCaipAssetType,
+  isStrictHexString,
+} from '@metamask/utils';
 import { isNativeAddress as isNativeAddressFromBridge } from '@metamask/bridge-controller';
 import { TextColor } from '@metamask/design-system-react';
 import { toChecksumHexAddress } from '../../../shared/lib/hexstring-utils';

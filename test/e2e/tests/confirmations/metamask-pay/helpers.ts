@@ -1,5 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
-import type { Json } from '@metamask/type-utils';
+import type { Hex, Json } from '@metamask/utils';
 import type { Mockttp } from 'mockttp';
 import { keccak256, pad, toHex } from 'viem';
 import FixtureBuilderV2 from '../../../fixtures/fixture-builder-v2';

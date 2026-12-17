@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { TokenWithFiatAmount } from '../../components/app/assets/types';
 import {
   MoneyButtonIntent,

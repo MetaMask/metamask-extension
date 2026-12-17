@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { toHex } from '@metamask/controller-utils';
 import {
   isMusdOnMoneyAccountChain,

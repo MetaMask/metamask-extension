@@ -19,7 +19,7 @@ import {
   type MockAnyNamespace,
 } from '@metamask/messenger';
 import { isValidSIWEOrigin, SIWEMessage } from '@metamask/controller-utils';
-import { bytesToHex, stringToBytes } from '@metamask/byte-utils';
+import { bytesToHex, stringToBytes } from '@metamask/utils';
 import { endTrace, TraceName } from '../../../../shared/lib/trace';
 import { addPersonalMessage, addTypedMessage } from './util';
 import type { AddSignatureMessageRequest, SignatureParams } from './util';

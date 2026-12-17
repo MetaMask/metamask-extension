@@ -1,5 +1,4 @@
-import { JsonRpcRequest, JsonRpcResponse } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { JsonRpcRequest, JsonRpcResponse, type Hex } from '@metamask/utils';
 import {
   NetworkController,
   NetworkClientId,

@@ -7,7 +7,7 @@
 
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { KnownCaipNamespace } from '@metamask/utils';
 import { getEnabledNetworks } from '../../../shared/lib/selectors/multichain';
 

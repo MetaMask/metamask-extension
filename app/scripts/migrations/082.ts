@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import { v4 } from 'uuid';
 import log from 'loglevel';
 

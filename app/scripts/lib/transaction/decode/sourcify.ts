@@ -1,6 +1,5 @@
 import { FunctionFragment, Interface, ParamType } from '@ethersproject/abi';
-import { createProjectLogger } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, createProjectLogger } from '@metamask/utils';
 import {
   DecodedTransactionDataMethod,
   DecodedTransactionDataParam,

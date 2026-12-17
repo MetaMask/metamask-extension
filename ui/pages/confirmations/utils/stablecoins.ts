@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 /**
  * Returns true when the token is listed for its chain in the `stableTokens`

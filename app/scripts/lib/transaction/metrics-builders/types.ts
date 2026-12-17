@@ -2,7 +2,7 @@ import type {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import type {
   TransactionApprovalAmountType,
   TransactionMetaMetricsEvent,

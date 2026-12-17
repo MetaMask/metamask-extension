@@ -1,6 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { parseCaipChainId } from '@metamask/utils';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject, parseCaipChainId } from '@metamask/utils';
 import { formatChainIdToCaip } from '@metamask/bridge-controller';
 
 type VersionedData = {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { TokenWithFiatAmount } from '../../assets/types';
 import {
   MONEY_TOKEN_LIST_CTA_TEST_ID,

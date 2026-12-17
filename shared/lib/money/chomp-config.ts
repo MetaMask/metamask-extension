@@ -1,4 +1,4 @@
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 
 export const MONEY_ACCOUNT_CHOMP_CONFIG_FLAG_NAME = 'moneyAccountChompConfig';
 

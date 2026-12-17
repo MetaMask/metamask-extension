@@ -7,8 +7,7 @@ import type {
 import type { Messenger } from '@metamask/messenger';
 import type { NetworkControllerGetStateAction } from '@metamask/network-controller';
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
-import { createProjectLogger } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { createProjectLogger, type Hex } from '@metamask/utils';
 import type { MoneyAccountAvailability } from '../../../../shared/lib/money/availability';
 import {
   getMoneyAccountGeoBlockedCountries,

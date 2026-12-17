@@ -16,8 +16,7 @@ import {
 import type { TransactionParams } from '@metamask/transaction-controller';
 import type { Provider } from '@metamask/network-controller';
 
-import { JsonRpcParams } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, JsonRpcParams } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
 import { ERC20 } from '@metamask/controller-utils';
 import {

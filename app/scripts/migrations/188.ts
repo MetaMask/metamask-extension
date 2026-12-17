@@ -1,7 +1,5 @@
 import { RpcEndpointType } from '@metamask/network-controller';
-import { getErrorMessage } from '@metamask/error-utils';
-import { hasProperty, isObject } from '@metamask/type-utils';
-import { Hex } from '@metamask/byte-utils';
+import { getErrorMessage, hasProperty, Hex, isObject } from '@metamask/utils';
 import { escapeRegExp } from 'lodash';
 import { captureException } from '../../../shared/lib/sentry';
 import { CHAIN_IDS } from '../../../shared/constants/network';

@@ -5,8 +5,7 @@ import {
   type SentinelRelaySubmitResponse,
   type SentinelSmartTransactionRequest,
 } from '@metamask/sentinel-api-service';
-import { createProjectLogger } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, createProjectLogger } from '@metamask/utils';
 import {
   getSentinelApiMessenger,
   getSentinelNetworkFlags,

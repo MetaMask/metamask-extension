@@ -1,5 +1,5 @@
 import { cloneDeep, fromPairs, map } from 'lodash';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import { CHAIN_IDS } from '../../../shared/constants/network';
 
 type VersionedData = {

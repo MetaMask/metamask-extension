@@ -1,4 +1,4 @@
-import { Hex, add0x } from '@metamask/byte-utils';
+import { Hex, add0x } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
 import { Interface } from '@ethersproject/abi';
 import { parseApprovalTransactionData } from '../transaction.utils';

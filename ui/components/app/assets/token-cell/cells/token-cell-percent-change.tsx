@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { Skeleton } from '@metamask/design-system-react';
 import { getCachedPercentChange } from '../../../../../../shared/lib/token-price';
 import { getMarketData } from '../../../../../selectors';

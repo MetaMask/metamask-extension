@@ -16,7 +16,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 
 import { FEATURE_FLAG_REGISTRY, FeatureFlagStatus } from '../feature-flags';
 

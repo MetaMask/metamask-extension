@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 
 import { type ThresholdConfig } from '../../../../shared/constants/benchmarks';
 

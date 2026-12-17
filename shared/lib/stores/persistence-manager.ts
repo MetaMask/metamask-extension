@@ -1,7 +1,7 @@
 import EventEmitter from 'events';
 import log from 'loglevel';
 import { isEmpty } from 'lodash';
-import { RuntimeObject, hasProperty, isObject } from '@metamask/type-utils';
+import { RuntimeObject, hasProperty, isObject } from '@metamask/utils';
 import { captureException, captureMessage } from '../sentry';
 import {
   INACCESSIBLE_DATABASE_ERROR,

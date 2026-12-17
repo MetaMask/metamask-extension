@@ -5,8 +5,7 @@ import {
 import { ApprovalType } from '@metamask/controller-utils';
 import { DIALOG_APPROVAL_TYPES } from '@metamask/snaps-rpc-methods';
 import { providerErrors } from '@metamask/rpc-errors';
-import { createProjectLogger } from '@metamask/utils';
-import { Json } from '@metamask/type-utils';
+import { createProjectLogger, Json } from '@metamask/utils';
 import { SNAP_MANAGE_ACCOUNTS_CONFIRMATION_TYPES } from '../../../../shared/constants/app';
 
 const log = createProjectLogger('approval-utils');

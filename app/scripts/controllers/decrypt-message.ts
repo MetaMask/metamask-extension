@@ -27,8 +27,7 @@ import {
 import { ApprovalType, ORIGIN_METAMASK } from '@metamask/controller-utils';
 import { Patch } from 'immer';
 import type { KeyringControllerDecryptMessageAction } from '@metamask/keyring-controller';
-import { Eip1024EncryptedData } from '@metamask/utils';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { Eip1024EncryptedData, hasProperty, isObject } from '@metamask/utils';
 import { MetaMetricsEventCategory } from '../../../shared/constants/metametrics';
 import { stripHexPrefix } from '../../../shared/lib/hexstring-utils';
 // This import is only used for the type.

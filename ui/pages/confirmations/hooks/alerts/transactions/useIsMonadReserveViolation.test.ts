@@ -1,6 +1,6 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { toHex } from '@metamask/controller-utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { createElement, Fragment, PropsWithChildren } from 'react';
 
 import { CHAIN_IDS } from '../../../../../../shared/constants/network';

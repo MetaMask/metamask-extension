@@ -3,7 +3,7 @@ import {
   type TransactionMeta,
 } from '@metamask/transaction-controller';
 import { isMusdOnMoneyAccountChain } from '@metamask/money-account-utils';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { isMusdToken } from '../../components/app/musd/constants';
 import type { MoneyAccountDepositIntent } from './deposit-intent';
 

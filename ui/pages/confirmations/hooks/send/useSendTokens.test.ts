@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { waitFor } from '@testing-library/react';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 
 import { renderHookWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../../test/data/mock-state.json';
