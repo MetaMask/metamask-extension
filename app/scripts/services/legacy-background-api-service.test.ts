@@ -4025,11 +4025,13 @@ describe('LegacyBackgroundApiService', () => {
           'KeyringController:submitPassword',
           expect.anything(),
         );
+        expect(callSpy).toHaveBeenCalledWith('AccountsController:ensureReady');
         expect(callSpy).toHaveBeenCalledWith(
-          'AccountsController:ensureReady',
+          'MultichainAccountService:ensureReady',
         );
-        expect(callSpy).toHaveBeenCalledWith('MultichainAccountService:ensureReady');
-        expect(callSpy).toHaveBeenCalledWith('AccountTreeController:ensureReady');
+        expect(callSpy).toHaveBeenCalledWith(
+          'AccountTreeController:ensureReady',
+        );
       });
     });
 
@@ -4135,11 +4137,13 @@ describe('LegacyBackgroundApiService', () => {
         ).resolves.toBeUndefined();
 
         expect(unlockSpy).toHaveBeenCalledWith(authenticationResponse);
+        expect(callSpy).toHaveBeenCalledWith('AccountsController:ensureReady');
         expect(callSpy).toHaveBeenCalledWith(
-          'AccountsController:ensureReady',
+          'MultichainAccountService:ensureReady',
         );
-        expect(callSpy).toHaveBeenCalledWith('MultichainAccountService:ensureReady');
-        expect(callSpy).toHaveBeenCalledWith('AccountTreeController:ensureReady');
+        expect(callSpy).toHaveBeenCalledWith(
+          'AccountTreeController:ensureReady',
+        );
       });
     });
 
@@ -8125,7 +8129,10 @@ function registerUnlockSideEffectHandlers(rootMessenger: RootMessenger): void {
     'MultichainAccountService:ensureReady',
     jest.fn(),
   );
-  rootMessenger.registerActionHandler('AccountTreeController:ensureReady', jest.fn());
+  rootMessenger.registerActionHandler(
+    'AccountTreeController:ensureReady',
+    jest.fn(),
+  );
   rootMessenger.registerActionHandler(
     'KeyringController:getKeyringsByType',
     jest.fn().mockReturnValue([{ setSelectedAccounts: jest.fn() }]),
