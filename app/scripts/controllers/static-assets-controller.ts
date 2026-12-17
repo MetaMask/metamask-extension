@@ -1,5 +1,7 @@
-import type { CaipAssetType, Hex } from '@metamask/utils';
-import { isStrictHexString, parseCaipAssetType } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import { parseCaipAssetType } from '@metamask/utils';
+import { isStrictHexString } from '@metamask/byte-utils';
 import type {
   ControllerGetStateAction,
   ControllerStateChangeEvent,
