@@ -236,6 +236,26 @@ describe('SurveyToast', () => {
     expect(jest.mocked(toast.success)).not.toHaveBeenCalled();
   });
 
+  it.each([false, undefined])(
+    'does not fetch surveys while Basic Functionality is %s',
+    async (useExternalServices) => {
+      mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
+      const state = createState();
+
+      await act(async () => {
+        renderWithProvider(
+          <SurveyToast />,
+          mockStore({
+            ...state,
+            metamask: { ...state.metamask, useExternalServices },
+          }),
+        );
+      });
+
+      expect(mockFetchWithCache).not.toHaveBeenCalled();
+    },
+  );
+
   it('records the dismissal when the toast is closed', async () => {
     mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
 
