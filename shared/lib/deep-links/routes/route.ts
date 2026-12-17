@@ -53,6 +53,11 @@ export type RouteOptions = {
    * @throws if the handler fails to process the params
    */
   handler: (params: URLSearchParams) => Destination;
+  /**
+   * Whether to keep a validated unsigned `ref` parameter that is omitted from
+   * `sig_params` when invoking the handler.
+   */
+  preserveUnsignedReferral?: boolean;
 };
 
 export const SWAP_ROUTE = `${CROSS_CHAIN_SWAP_ROUTE}${PREPARE_SWAP_ROUTE}`;
@@ -78,9 +83,15 @@ export class Route {
    */
   public readonly handler: RouteOptions['handler'];
 
+  /**
+   * @see {@link RouteOptions.preserveUnsignedReferral}
+   */
+  public readonly preserveUnsignedReferral: boolean;
+
   constructor(options: RouteOptions) {
     this.pathname = options.pathname.toLowerCase();
     this.getTitle = options.getTitle;
     this.handler = options.handler;
+    this.preserveUnsignedReferral = options.preserveUnsignedReferral ?? false;
   }
 }

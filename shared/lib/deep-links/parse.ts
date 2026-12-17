@@ -13,6 +13,7 @@ import type { Destination, Route } from './routes/route';
 import { verify, type SignatureStatus } from './verify';
 import { canonicalize } from './canonicalize';
 import { SIG_PARAMS_PARAM } from './common';
+import { getReferralCode } from './referral';
 
 /**
  * Represents the origin of the deep link, either external or internal.
@@ -82,6 +83,15 @@ export async function parse<
     // canonicalize does not remove sig_params, as it is needed for verification
     // but we do not want to pass it to the route handler, so we remove it
     canonicalUrl.searchParams.delete(SIG_PARAMS_PARAM);
+    if (
+      route.preserveUnsignedReferral &&
+      !canonicalUrl.searchParams.has('ref')
+    ) {
+      const referralCode = getReferralCode(url.searchParams);
+      if (referralCode) {
+        canonicalUrl.searchParams.set('ref', referralCode);
+      }
+    }
     destination = route.handler(canonicalUrl.searchParams);
   } catch (error) {
     // tab may have closed in the meantime, the searchParams may have
