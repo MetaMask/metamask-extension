@@ -1,5 +1,6 @@
 import React, { useCallback, useRef } from 'react';
 import { useSelector } from 'react-redux';
+import log from 'loglevel';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   getDataCollectionForMarketing,
@@ -10,8 +11,7 @@ import {
   getIsSocialLoginFlow,
 } from '../../../selectors';
 import {
-  optInToMarketing,
-  optOutOfMarketing,
+  setDataCollectionForMarketing,
   setMarketingConsent,
 } from '../../../store/actions';
 import { SettingsToggleItem } from '../shared/settings-toggle-item';
@@ -82,7 +82,11 @@ export const DataCollectionToggleItem = () => {
         dispatch(setMarketingConsent(newValue));
       }
 
-      dispatch(newValue ? optInToMarketing() : optOutOfMarketing());
+      Promise.resolve(dispatch(setDataCollectionForMarketing(newValue))).catch(
+        (error) => {
+          log.error('Error setting data collection for marketing:', error);
+        },
+      );
       trackPreference(newValue);
     } finally {
       isTogglingRef.current = false;

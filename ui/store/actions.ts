@@ -4516,36 +4516,6 @@ export function saveMarketingConsent(
   };
 }
 
-export function optInToMarketing(): ThunkAction<
-  Promise<void>,
-  MetaMaskReduxState,
-  unknown,
-  AnyAction
-> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('AnalyticsController:optInToMarketing');
-    dispatch({
-      type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-      value: true,
-    });
-  };
-}
-
-export function optOutOfMarketing(): ThunkAction<
-  Promise<void>,
-  MetaMaskReduxState,
-  unknown,
-  AnyAction
-> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('AnalyticsController:optOutOfMarketing');
-    dispatch({
-      type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-      value: false,
-    });
-  };
-}
-
 export function setPna25Acknowledged(
   acknowledged: boolean,
   disableDelay: boolean = false,
