@@ -49,6 +49,7 @@ describe('useMoneyAccountInterest', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: false,
     });
   });
 
@@ -97,6 +98,7 @@ describe('useMoneyAccountInterest', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
 
     renderHookWithProvider(() => useMoneyAccountInterest(), buildState());

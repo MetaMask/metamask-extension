@@ -1544,6 +1544,9 @@
   "alertMessageGasLimitBelowMinimum": {
     "message": "To continue with this transaction, you’ll need to increase the gas limit to 12000 or higher."
   },
+  "alertMessageGasLimitTooLow": {
+    "message": "This site is suggesting a gas limit below the estimated gas needed. Update the gas limit to avoid transaction failure."
+  },
   "alertMessageInsufficientBalanceWithNativeCurrency": {
     "message": "You do not have enough $1 in your account to pay for network fees."
   },
@@ -6105,6 +6108,14 @@
   "moneyApy": {
     "message": "$1 APY"
   },
+  "moneyApyDowngradingPill": {
+    "message": "Moving to standard APY",
+    "description": "Status pill shown on Money Home while funds are migrating from the Premium vault back to the standard vault."
+  },
+  "moneyApyUpgradingPill": {
+    "message": "Upgrading to Premium APY",
+    "description": "Status pill shown on Money Home while subscriber funds are migrating from the standard vault to the Premium vault."
+  },
   "moneyBalanceInfoBody": {
     "message": "Your dollar-backed mUSD balance that's always earning. We don't calculate this into your total account balance."
   },
@@ -6251,6 +6262,12 @@
   "moneyFundDescriptionWithApy": {
     "message": "Fund your Money account and watch your balance grow with up to $1 APY."
   },
+  "moneyGeoBlockDescription": {
+    "message": "Money is not available in your region."
+  },
+  "moneyGeoBlockTitle": {
+    "message": "Money unavailable"
+  },
   "moneyGetApy": {
     "message": "Get $1 APY",
     "description": "Token list row CTA that opens a Money account deposit. $1 is the Money account vault APY including the percent sign, e.g. \"6%\""
@@ -6258,12 +6275,18 @@
   "moneyHomeApyTooltip": {
     "message": "The rate shown is the current Annual Percentage Yield (APY). APY is variable and is not guaranteed."
   },
+  "moneyHomeApyTooltipDowngrading": {
+    "message": "Your funds are moving to the standard vault. The APY shown is for the vault your funds are in right now."
+  },
   "moneyHomeApyTooltipEarning": {
     "message": "Your Money account earns up to $1 APY automatically.",
     "description": "$1 is the current Money Account vault APY, e.g. \"6%\"."
   },
   "moneyHomeApyTooltipPoweredBy": {
     "message": "Money account is powered by Monad."
+  },
+  "moneyHomeApyTooltipUpgrading": {
+    "message": "Your funds are moving to the Premium vault. The APY shown is for the vault your funds are in right now."
   },
   "moneyHowItWorks": {
     "message": "How it works"
@@ -6387,6 +6410,9 @@
   },
   "moneyMeetMusd": {
     "message": "Meet mUSD"
+  },
+  "moneyMemberBadgeLabel": {
+    "message": "Member"
   },
   "moneyMfaReadOnlyBannerDescription": {
     "message": "You turned on extra security in MetaMask mobile. To add funds or withdraw, use your mobile app."
@@ -12351,6 +12377,12 @@
   },
   "tokenContractAddressCopied": {
     "message": "Token address copied"
+  },
+  "tokenContractAddressCopiedToastDescription": {
+    "message": "This address is a token contract address. If you send tokens to this address, you will lose them."
+  },
+  "tokenContractAddressCopiedToastTitle": {
+    "message": "Token contract address copied to clipboard"
   },
   "tokenContractWarning": {
     "message": "Token contract warning"

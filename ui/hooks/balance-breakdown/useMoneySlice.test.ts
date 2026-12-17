@@ -2,13 +2,16 @@ import { renderHook } from '@testing-library/react';
 import BigNumber from 'bignumber.js';
 import { useMoneyAccountBalance } from '../money/useMoneyAccountBalance';
 import { useMoneyAccountInfo } from '../money/useMoneyAccountInfo';
+import { useMoneyVaultApy } from '../money/useMoneyVaultApy';
 import { getMoneySliceStatus, useMoneySlice } from './useMoneySlice';
 
 jest.mock('../money/useMoneyAccountBalance');
 jest.mock('../money/useMoneyAccountInfo');
+jest.mock('../money/useMoneyVaultApy');
 
 const mockUseMoneyAccountBalance = jest.mocked(useMoneyAccountBalance);
 const mockUseMoneyAccountInfo = jest.mocked(useMoneyAccountInfo);
+const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
 
 const identity = (amount: number) => amount;
 
@@ -16,6 +19,7 @@ describe('useMoneySlice', () => {
   const arrange = ({
     isMoneyAccountFeatureEnabled = true,
     hasMoneyAccount = true,
+    isGeoIneligible = false,
     tokenTotal = new BigNumber(250) as BigNumber | undefined,
     isBalanceLoading = false,
     isBalanceFetchError = false,
@@ -26,14 +30,17 @@ describe('useMoneySlice', () => {
       isMoneyAccountFeatureEnabled,
       hasMoneyAccount,
       primaryMoneyAccount: hasMoneyAccount ? { address: '0x1' } : undefined,
+      isGeoIneligible,
     });
     mockUseMoneyAccountBalance.mockReturnValue({
       tokenTotal,
       isBalanceLoading,
       isBalanceFetchError,
+    } as ReturnType<typeof useMoneyAccountBalance>);
+    mockUseMoneyVaultApy.mockReturnValue({
       apyPercent,
       isApyLoading,
-    } as ReturnType<typeof useMoneyAccountBalance>);
+    } as ReturnType<typeof useMoneyVaultApy>);
   };
 
   beforeEach(() => {
@@ -52,6 +59,7 @@ describe('useMoneySlice', () => {
       status: 'ready',
       apyPercent: 4.5,
       apyLoading: false,
+      isGeoIneligible: false,
     });
   });
 
@@ -61,6 +69,9 @@ describe('useMoneySlice', () => {
     renderHook(() => useMoneySlice(identity));
 
     expect(mockUseMoneyAccountBalance).toHaveBeenCalledWith({
+      enabled: false,
+    });
+    expect(mockUseMoneyVaultApy).toHaveBeenCalledWith({
       enabled: false,
     });
   });
@@ -108,6 +119,49 @@ describe('useMoneySlice', () => {
 
     expect(result.current.apyLoading).toBe(true);
     expect(result.current.apyPercent).toBeUndefined();
+  });
+
+  it('shows the row for geo-blocked users with a non-zero balance', () => {
+    // hasMoneyAccount is false for geo-blocked users, but balance is still fetched
+    arrange({
+      hasMoneyAccount: false,
+      isGeoIneligible: true,
+      tokenTotal: new BigNumber(100),
+    });
+
+    const { result } = renderHook(() => useMoneySlice(identity));
+
+    expect(result.current.isVisible).toBe(true);
+    expect(result.current.isGeoIneligible).toBe(true);
+    expect(result.current.valueFiat).toBe(100);
+    expect(result.current.status).toBe('ready');
+  });
+
+  it('hides the row for geo-blocked users with zero balance', () => {
+    arrange({
+      hasMoneyAccount: false,
+      isGeoIneligible: true,
+      tokenTotal: new BigNumber(0),
+    });
+
+    const { result } = renderHook(() => useMoneySlice(identity));
+
+    expect(result.current.isVisible).toBe(false);
+    expect(result.current.isGeoIneligible).toBe(true);
+  });
+
+  it('hides the row for geo-blocked users when balance fetch fails', () => {
+    arrange({
+      hasMoneyAccount: false,
+      isGeoIneligible: true,
+      isBalanceFetchError: true,
+      tokenTotal: undefined,
+    });
+
+    const { result } = renderHook(() => useMoneySlice(identity));
+
+    expect(result.current.isVisible).toBe(false);
+    expect(result.current.status).toBe('ineligible');
   });
 });
 

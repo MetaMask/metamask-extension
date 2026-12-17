@@ -1873,6 +1873,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  confirmations_revoke_approvals: {
+    inProd: false,
+    name: 'confirmations_revoke_approvals',
+    productionDefault: {
+      enabled: false,
+      ignoredOrigins: [],
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   confirmations_transactions: {
     // Contains acceleratedPolling per-chain configs, batchSizeLimit, etc.
     // Storing simplified version; full value has ~100 chain entries.
@@ -3173,6 +3184,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
       enabled: true,
       minimumVersion: '13.57.0',
     },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  earnMoneyVaultApyControl: {
+    inProd: false,
+    name: 'earnMoneyVaultApyControl',
+    productionDefault: {},
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
