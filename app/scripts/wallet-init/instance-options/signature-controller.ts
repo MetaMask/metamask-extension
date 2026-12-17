@@ -18,7 +18,8 @@ type GetSignatureControllerInstanceOptionsRequest = {
  * `SignatureController`.
  *
  * @param request - The request object.
- * @param request.initMessenger - Messenger used to read preferences.
+ * @param request.initMessenger - Messenger used to read preferences and
+ * check typed messages.
  * @returns The signature controller instance options.
  */
 export function getSignatureControllerInstanceOptions({
@@ -30,6 +31,11 @@ export function getSignatureControllerInstanceOptions({
       const state = initMessenger.call('PreferencesController:getState');
       return state.useTransactionSimulations;
     },
+    isTypedMessageBlocked: (request) =>
+      initMessenger.call(
+        'TransactionController:isKeyManagementTypedMessage',
+        request,
+      ),
     // @ts-expect-error: Types of `TraceRequest` are not the same.
     trace,
   };

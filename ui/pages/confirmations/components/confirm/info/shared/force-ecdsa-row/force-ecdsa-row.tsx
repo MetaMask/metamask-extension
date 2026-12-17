@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import {
-  isPQ7702Delegator,
+  isPQDelegator,
   TransactionMeta,
 } from '@metamask/transaction-controller';
 import { Hex } from '@metamask/utils';
@@ -15,7 +15,7 @@ import { OptionRow } from '../../batch/transaction-account-details/transaction-a
 const DELEGATION_PREFIXES = ['0xef0100', '0xef0101'];
 
 /**
- * EXPERIMENTAL. Option to sign a transaction from a PQ EIP-7702 upgraded
+ * EXPERIMENTAL. Option to sign a transaction from a PQ Lean DeleGator
  * account with its original ECDSA key, rather than as a frame transaction.
  * Shows that ECDSA signing is rejected once the account disabled it.
  *
@@ -39,7 +39,7 @@ export function ForceECDSARow() {
     return (
       code.length === 48 &&
       DELEGATION_PREFIXES.some((prefix) => code.startsWith(prefix)) &&
-      isPQ7702Delegator(chainId, `0x${code.slice(8)}`)
+      isPQDelegator(chainId, `0x${code.slice(8)}`)
     );
   }, [chainId, from, hasAuthorizationList, networkClientId]);
 

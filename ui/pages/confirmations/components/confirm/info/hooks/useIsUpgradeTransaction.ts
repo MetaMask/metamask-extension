@@ -1,8 +1,6 @@
 import {
-  getPQ7702DelegatorAddress,
-  getPQ7702RegisterKeyKeyringType,
-  isPQ7702DisableECDSAData,
-  isPQ7702RegisterKeyData,
+  getPQRegistrationInfo,
+  isPQDelegator,
   TransactionMeta,
 } from '@metamask/transaction-controller';
 import { Hex } from '@metamask/utils';
@@ -20,12 +18,13 @@ export function useIsUpgradeTransaction() {
   return {
     isUpgrade,
     isUpgradeOnly:
-      isUpgrade && (!data || data === '0x' || isPQ7702RegisterKeyData(data)),
+      isUpgrade &&
+      (!data || data === '0x' || Boolean(getPQRegistrationInfo(data))),
   };
 }
 
 /**
- * EXPERIMENTAL. Whether the transaction upgrades to the PQ EIP-7702 DeleGator,
+ * EXPERIMENTAL. Whether the transaction upgrades to the PQ Lean DeleGator,
  * whether it registers a post-quantum key and disables the account's ECDSA
  * authority, and the type of the keyring holding the key.
  *
@@ -38,19 +37,16 @@ export function usePQUpgradeTransaction() {
   const data = txParams?.data;
 
   const isPQUpgrade = Boolean(
-    chainId &&
-      authorizationAddress &&
-      getPQ7702DelegatorAddress(chainId)?.toLowerCase() ===
-        authorizationAddress.toLowerCase(),
+    chainId && isPQDelegator(chainId, authorizationAddress),
   );
 
+  const registration = isPQUpgrade ? getPQRegistrationInfo(data) : undefined;
+
   return {
-    isPQDisableECDSA: isPQUpgrade && isPQ7702DisableECDSAData(data),
-    isPQKeyRegistration: isPQUpgrade && isPQ7702RegisterKeyData(data),
+    isPQDisableECDSA: Boolean(registration?.disableECDSA),
+    isPQKeyRegistration: Boolean(registration),
     isPQUpgrade,
-    pqKeyringType: isPQUpgrade
-      ? getPQ7702RegisterKeyKeyringType(data)
-      : undefined,
+    pqKeyringType: registration?.keyringType,
   };
 }
 

@@ -87,6 +87,7 @@ function launch() {
     chromium.executablePath(),
     [
       `--remote-debugging-port=${process.env.CDP_PORT}`,
+      '--remote-debugging-address=127.0.0.1',
       `--user-data-dir=${PROFILE}`,
       '--no-first-run',
       '--no-default-browser-check',

@@ -1,9 +1,11 @@
 import { Messenger } from '@metamask/messenger';
+import type { TransactionControllerIsKeyManagementTypedMessageAction } from '@metamask/transaction-controller';
 import { PreferencesControllerGetStateAction } from '../../controllers/preferences-controller';
 import { RootMessenger } from '../../lib/messenger';
 
 export type SignatureControllerInitMessengerActions =
-  PreferencesControllerGetStateAction;
+  | PreferencesControllerGetStateAction
+  | TransactionControllerIsKeyManagementTypedMessageAction;
 
 export type SignatureControllerInitMessenger = ReturnType<
   typeof getSignatureControllerInitMessenger
@@ -31,7 +33,10 @@ export function getSignatureControllerInitMessenger(
   });
   messenger.delegate({
     messenger: controllerInitMessenger,
-    actions: ['PreferencesController:getState'],
+    actions: [
+      'PreferencesController:getState',
+      'TransactionController:isKeyManagementTypedMessage',
+    ],
   });
   return controllerInitMessenger;
 }

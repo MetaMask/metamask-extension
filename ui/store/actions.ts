@@ -1375,8 +1375,9 @@ export function importNewAccount(
 
 export function addPQAccount(
   keyringType?: string,
+  deployFrom?: Hex,
 ): ThunkAction<
-  Promise<MetaMaskReduxState['metamask']>,
+  Promise<{ address: Hex; deployTransactionId?: string }>,
   MetaMaskReduxState,
   unknown,
   AnyAction
@@ -1385,15 +1386,17 @@ export function addPQAccount(
     dispatch(showLoadingIndication());
 
     try {
-      await submitRequestToBackground(
-        'LegacyBackgroundApiService:addPQAccount',
-        [keyringType],
-      );
+      const result = await submitRequestToBackground<{
+        address: Hex;
+        deployTransactionId?: string;
+      }>('LegacyBackgroundApiService:addPQAccount', [keyringType, deployFrom]);
+
+      await forceUpdateMetamaskState(dispatch);
+
+      return result;
     } finally {
       dispatch(hideLoadingIndication());
     }
-
-    return await forceUpdateMetamaskState(dispatch);
   };
 }
 
@@ -2289,7 +2292,7 @@ export function deleteExpiredNotifications(): ThunkAction<
 
         return Boolean(
           notification.readDate &&
-          new Date(notification.readDate) < expirationTime,
+            new Date(notification.readDate) < expirationTime,
         );
       })
       .map(({ id }) => id);

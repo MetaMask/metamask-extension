@@ -9205,6 +9205,15 @@
   "postQuantumAlgorithmTitle": {
     "message": "Signature algorithm"
   },
+  "postQuantumDeployDescription": {
+    "message": "Pick an account to pay for deploying the new account now. Otherwise it's deployed with its first transaction, which some networks don't allow."
+  },
+  "postQuantumDeployOnFirstSend": {
+    "message": "None of your accounts have funds on this network, so the new account will be deployed with its first transaction."
+  },
+  "postQuantumDeployWith": {
+    "message": "Deploy now (optional)"
+  },
   "postQuantumSigningDescription": {
     "message": "Experimental. Register a post-quantum key derived from your Secret Recovery Phrase, so this account's transactions are signed with it instead of ECDSA."
   },

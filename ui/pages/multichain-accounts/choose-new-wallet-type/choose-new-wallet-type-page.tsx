@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -30,6 +36,7 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   ACCOUNT_LIST_PAGE_ROUTE,
   CONNECT_HARDWARE_ROUTE,
+  CONFIRM_TRANSACTION_ROUTE,
   DEFAULT_ROUTE,
   IMPORT_SRP_ROUTE,
   ADD_WALLET_PAGE_ROUTE,
@@ -58,12 +65,33 @@ import {
   // eslint-disable-next-line import-x/no-restricted-paths
 } from '../../../../app/scripts/lib/snap-keyring/account-watcher-snap';
 import { getSnapRoute } from '../../../helpers/utils/util';
+import {
+  PQTransactionType,
+  getPQTransactionType,
+  isPQKeyringType,
+} from '@metamask/transaction-controller';
+import { isEvmAccountType } from '@metamask/keyring-api';
+import type { Hex } from '@metamask/utils';
 import { PQAlgorithmToggle } from '../../../components/app/pq-algorithm-toggle';
-import { getCurrentChainId } from '../../../../shared/lib/selectors/networks';
+import { PQDeployFunderSelect } from '../../../components/app/pq-deploy-funder-select';
+import type { PQDeployFunder } from '../../../components/app/pq-deploy-funder-select/pq-deploy-funder-select';
+import { getMetaMaskAccountsOrdered } from '../../../selectors';
+import {
+  getAccountGroupWithInternalAccounts,
+  getSelectedAccountGroup,
+} from '../../../selectors/multichain-accounts/account-tree';
+import { getNativeCurrency } from '../../../ducks/metamask/metamask';
+import {
+  getCurrentChainId,
+  getSelectedNetworkClientId,
+} from '../../../../shared/lib/selectors/networks';
 import { usePQAlgorithmSupport } from '../../../hooks/usePQAlgorithmSupport';
-import { addPQAccount } from '../../../store/actions';
+import { addPQAccount, getCode } from '../../../store/actions';
 import type { MetaMaskReduxDispatch } from '../../../store/store';
 import type { WalletTypeOption } from './choose-new-wallet-type-page.types';
+
+// Most accounts offered to deploy a post-quantum account.
+const MAX_PQ_DEPLOY_FUNDERS = 3;
 
 export const ChooseNewWalletTypePage = () => {
   const t = useI18nContext();
@@ -210,10 +238,133 @@ export const ChooseNewWalletTypePage = () => {
       ? selectedPQKeyringType
       : supportedPQKeyringTypes?.[0];
 
+  const isFrameChain =
+    getPQTransactionType(chainId) === PQTransactionType.EIP8141;
+  const accounts = useSelector(getMetaMaskAccountsOrdered) as {
+    address: Hex;
+    balance?: Hex;
+  }[];
+  const accountGroups = useSelector(getAccountGroupWithInternalAccounts);
+  const selectedAccountGroup = useSelector(getSelectedAccountGroup);
+  const ticker = useSelector(getNativeCurrency);
+
+  const networkClientId = useSelector(getSelectedNetworkClientId);
+
+  // The EVM accounts of the account groups with a balance on the current
+  // network, as named in the account list: the selected group first, then the
+  // richest.
+  const fundedAccounts = useMemo(() => {
+    if (!isFrameChain) {
+      return [];
+    }
+
+    const balances = new Map(
+      accounts.map(({ address, balance }) => [address.toLowerCase(), balance]),
+    );
+
+    return accountGroups
+      .flatMap((group) => {
+        const account = group.accounts.find(({ type }) =>
+          isEvmAccountType(type),
+        );
+        const balance = account && balances.get(account.address.toLowerCase());
+
+        return account && balance && BigInt(balance) > 0n
+          ? [
+              {
+                address: account.address as Hex,
+                balance: BigInt(balance),
+                isPQ: isPQKeyringType(account.metadata.keyring.type),
+                isSelected: group.id === selectedAccountGroup,
+                name: group.metadata.name,
+              },
+            ]
+          : [];
+      })
+      .sort((a, b) => {
+        if (a.isSelected !== b.isSelected) {
+          return a.isSelected ? -1 : 1;
+        }
+
+        return b.balance > a.balance ? 1 : -1;
+      });
+  }, [accountGroups, accounts, isFrameChain, selectedAccountGroup]);
+
+  const pqFundedAddresses = fundedAccounts
+    .filter(({ isPQ }) => isPQ)
+    .map(({ address }) => address)
+    .join(',');
+
+  // Post-quantum accounts with code on the current network. Others can't fund
+  // the deployment, as they would have to deploy themselves first.
+  const [deployedPQAccounts, setDeployedPQAccounts] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const addresses = pqFundedAddresses
+      ? (pqFundedAddresses.split(',') as Hex[])
+      : [];
+
+    Promise.all(
+      addresses.map(async (address) => {
+        const code = (await getCode(address, networkClientId).catch(
+          () => '0x',
+        )) as string;
+
+        return code && code !== '0x' ? address : undefined;
+      }),
+    ).then((deployed) => {
+      if (!cancelled) {
+        setDeployedPQAccounts(
+          deployed.filter((address): address is Hex => Boolean(address)),
+        );
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [networkClientId, pqFundedAddresses]);
+
+  const funders = useMemo(
+    () =>
+      fundedAccounts
+        .filter(
+          ({ address, isPQ }) => !isPQ || deployedPQAccounts.includes(address),
+        )
+        .slice(0, MAX_PQ_DEPLOY_FUNDERS),
+    [deployedPQAccounts, fundedAccounts],
+  );
+
+  const funderOptions: PQDeployFunder[] = useMemo(
+    () =>
+      funders.map(({ address, balance, name }) => ({
+        address,
+        balance: `${formatBalance(balance)} ${ticker}`,
+        name,
+      })),
+    [funders, ticker],
+  );
+
+  const [selectedFunder, setFunder] = useState<Hex>();
+
+  // The funder picked if still listed. None by default, so the account
+  // deploys itself in its first transaction.
+  const funder = funders.some(({ address }) => address === selectedFunder)
+    ? selectedFunder
+    : undefined;
+
   const handleAddPQAccount = useCallback(async () => {
-    await dispatch(addPQAccount(pqKeyringType));
-    navigate(DEFAULT_ROUTE);
-  }, [dispatch, navigate, pqKeyringType]);
+    const { deployTransactionId } = await dispatch(
+      addPQAccount(pqKeyringType, funder),
+    );
+
+    navigate(
+      deployTransactionId
+        ? `${CONFIRM_TRANSACTION_ROUTE}/${deployTransactionId}`
+        : DEFAULT_ROUTE,
+    );
+  }, [dispatch, funder, navigate, pqKeyringType]);
 
   const walletOptions: WalletTypeOption[] = useMemo(
     () => [
@@ -245,11 +396,20 @@ export const ChooseNewWalletTypePage = () => {
         iconName: IconName.SecurityKey,
         onClick: handleAddPQAccount,
         children: (
-          <PQAlgorithmToggle
-            keyringType={pqKeyringType ?? ''}
-            onSelect={setPQKeyringType}
-            supportedKeyringTypes={supportedPQKeyringTypes}
-          />
+          <>
+            <PQAlgorithmToggle
+              keyringType={pqKeyringType ?? ''}
+              onSelect={setPQKeyringType}
+              supportedKeyringTypes={supportedPQKeyringTypes}
+            />
+            {isFrameChain && (
+              <PQDeployFunderSelect
+                funders={funderOptions}
+                onSelect={setFunder}
+                value={funder}
+              />
+            )}
+          </>
         ),
       },
       ...(institutionalWalletsEnabled
@@ -291,6 +451,9 @@ export const ChooseNewWalletTypePage = () => {
       handleImportAccount,
       handleConnectHardwareWallet,
       handleAddPQAccount,
+      funder,
+      funderOptions,
+      isFrameChain,
       pqKeyringType,
       supportedPQKeyringTypes,
       handleManageInstitutionalWallets,
@@ -382,3 +545,19 @@ export const ChooseNewWalletTypePage = () => {
     </Page>
   );
 };
+
+/**
+ * Format a balance in wei as an amount of ether with up to 4 decimals.
+ *
+ * @param wei - Balance in wei.
+ * @returns Formatted amount.
+ */
+function formatBalance(wei: bigint): string {
+  const whole = wei / 10n ** 18n;
+  const decimals = ((wei % 10n ** 18n) / 10n ** 14n)
+    .toString()
+    .padStart(4, '0')
+    .replace(/0+$/u, '');
+
+  return decimals ? `${whole}.${decimals}` : whole.toString();
+}

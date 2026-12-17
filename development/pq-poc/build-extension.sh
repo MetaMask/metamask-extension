@@ -21,7 +21,9 @@ node - << 'EOF'
 const fs = require('fs');
 const file = 'development/webpack/webpack.config.ts';
 const marker = '// #endregion conditionally remove developer tooling';
-const config = fs.readFileSync(file, 'utf8');
+const config = fs
+  .readFileSync(file, 'utf8')
+  .replace(/^\s*'@noble\/post-quantum\/slh-dsa\.js\$':.*\n/gmu, '');
 if (!config.includes(marker)) throw new Error(`${marker} not found in ${file}`);
 const alias = `'@noble/post-quantum/slh-dsa.js$': join(projectRoot, '.pq-packages/slh-dsa.mjs'),`;
 fs.writeFileSync(file, config.replace(`${marker}\n`, () => `${marker}\n      ${alias}\n`));
@@ -31,6 +33,7 @@ NODE_OPTIONS=--max-old-space-size=6144 WITH_STATE=$WITH_STATE yarn build:dev
 
 find dist/chrome -name '*.map' -delete
 [[ -f dist/chrome/manifest.json ]] || { echo "dist/chrome/manifest.json is missing" >&2; exit 1; }
+! grep -rls "webpackMissingModule" dist/chrome || { echo "The build has unresolved modules" >&2; exit 1; }
 grep -rqs "SLH-DSA-SHA2-128s" dist/chrome || { echo "The build has no PQ keyrings" >&2; exit 1; }
 for network in "PQ Devnet" "Base PQ Devnet" "Monad PQ Devnet" "Hegota devnet-0"; do
   grep -rqs "$network" dist/chrome || { echo "The build has no $network wallet state" >&2; exit 1; }

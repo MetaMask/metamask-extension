@@ -56,15 +56,12 @@ import {
 } from '@metamask/keyring-api';
 import {
   AccountImportStrategy,
-  ML_DSA_65_MONAD_KEYRING_TYPE,
-  SLH_DSA_MONAD_KEYRING_TYPE,
   KeyringControllerAddNewKeyringAction,
   KeyringControllerChangePasswordAction,
   KeyringControllerExportAccountAction,
   KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
   KeyringControllerGetSigningPublicKeyAction,
-  KeyringControllerSignTransactionHashAction,
   KeyringControllerSignMessageAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
@@ -109,26 +106,17 @@ import { KeyringType } from '@metamask/keyring-api/v2';
 import { normalize } from '@metamask/eth-sig-util';
 import {
   getAccountAddressRelationship,
-  getPQ7702ChangeSequence,
-  getPQ7702DelegatorAddress,
-  getPQ7702KeyRegistrationHash,
-  getPQ7702RegisterKeyData,
-  getPQ7702RegisterKeyKeyringType,
-  getPQ7702RegisterKeyRecipient,
-  getPQ7702SupportedKeyringTypes,
-  getPQTransactionType,
-  isPQ7702DisableECDSAData,
-  isPQ7702RegisterKeyData,
-  PQTransactionType,
   TransactionContainerType,
   TransactionControllerAddTransactionAction,
   TransactionControllerAddTransactionBatchAction,
   TransactionControllerClearUnapprovedTransactionsAction,
   TransactionControllerEstimateGasAction,
-  TransactionControllerEstimateGasBufferedAction,
   TransactionControllerGetNonceLockAction,
+  TransactionControllerGetPQAccountDeployParamsAction,
+  TransactionControllerGetPQKeyringTypesAction,
   TransactionControllerGetStateAction,
   TransactionControllerIsAtomicBatchSupportedAction,
+  TransactionControllerSetPQRegistrationAction,
   TransactionControllerUnapprovedTransactionAddedEvent,
   TransactionControllerUpdateEditableParamsAction,
   TransactionControllerUpdateSecurityAlertResponseAction,
@@ -680,7 +668,6 @@ type AllowedActions =
   | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
   | KeyringControllerGetSigningPublicKeyAction
-  | KeyringControllerSignTransactionHashAction
   | KeyringControllerSignMessageAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
@@ -794,10 +781,12 @@ type AllowedActions =
   | TransactionControllerAddTransactionBatchAction
   | TransactionControllerClearUnapprovedTransactionsAction
   | TransactionControllerEstimateGasAction
-  | TransactionControllerEstimateGasBufferedAction
   | TransactionControllerGetNonceLockAction
   | TransactionControllerGetStateAction
+  | TransactionControllerGetPQAccountDeployParamsAction
+  | TransactionControllerGetPQKeyringTypesAction
   | TransactionControllerIsAtomicBatchSupportedAction
+  | TransactionControllerSetPQRegistrationAction
   | TransactionControllerUpdateEditableParamsAction
   | TransactionControllerUpdateSecurityAlertResponseAction
   | TransactionControllerUpdateTransactionAction
@@ -898,7 +887,6 @@ export class LegacyBackgroundApiService {
   #passkeyAutoUnlockSuppressedResetTimeoutId: NodeJS.Timeout | null = null;
 
   /** Keyring types of the post-quantum algorithms supported, by chain ID. */
-  readonly #pqAlgorithmSupportCache = new Map<Hex, string[]>();
 
   /**
    * Creates a new instance of the LegacyBackgroundApiService.
@@ -2080,9 +2068,16 @@ export class LegacyBackgroundApiService {
    * @param requestedKeyringType - Type of the post-quantum keyring, which
    * determines the signature algorithm. Defaults to the first supported on
    * the current network.
-   * @returns The new account address.
+   * @param deployFrom - Account to deploy the new account from on the current
+   * network, with a transaction to confirm, if any. Otherwise the account is
+   * deployed by its first transaction.
+   * @returns The new account address, and the ID of the deploy transaction if
+   * any.
    */
-  async addPQAccount(requestedKeyringType?: string): Promise<Hex> {
+  async addPQAccount(
+    requestedKeyringType?: string,
+    deployFrom?: Hex,
+  ): Promise<{ address: Hex; deployTransactionId?: string }> {
     const keyringType = await this.#getSupportedPQKeyringType(
       this.getGlobalChainId(),
       requestedKeyringType,
@@ -2106,17 +2101,56 @@ export class LegacyBackgroundApiService {
       this.#messenger.call('AccountsController:setSelectedAccount', account.id);
     }
 
-    return address;
+    const deployTransactionId = deployFrom
+      ? await this.#addPQAccountDeployTransaction(
+          address,
+          keyringType,
+          deployFrom,
+        )
+      : undefined;
+
+    return { address, deployTransactionId };
+  }
+
+  /**
+   * Add a transaction deploying a post-quantum account, sent and paid by
+   * another account, for the user to confirm.
+   *
+   * @param address - Address of the post-quantum account.
+   * @param keyringType - Type of the keyring holding its key.
+   * @param from - Account sending the transaction.
+   * @returns The transaction ID.
+   */
+  async #addPQAccountDeployTransaction(
+    address: Hex,
+    keyringType: string,
+    from: Hex,
+  ): Promise<string> {
+    const publicKey = await this.#messenger.call(
+      'KeyringController:getSigningPublicKey',
+      { from: address, keyringType },
+    );
+
+    const { data, to } = this.#messenger.call(
+      'TransactionController:getPQAccountDeployParams',
+      { keyringType, publicKey },
+    );
+
+    const { selectedNetworkClientId } = this.#messenger.call(
+      'NetworkController:getState',
+    );
+
+    const { id } = await this.addTransaction(
+      { data, from, to, value: '0x0' },
+      { networkClientId: selectedNetworkClientId },
+    );
+
+    return id;
   }
 
   /**
    * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose
    * algorithms are supported on a chain.
-   *
-   * Upgrades registering a key on an EOA are supported on frame and Base
-   * chains, if their EIP-8130 Keystore, PQ DeleGator and the algorithm's
-   * authenticator are deployed. Post-quantum accounts are supported on frame
-   * chains, likewise, and on Monad chains natively, by the Monad keyrings.
    *
    * @param chainId - Chain ID.
    * @param isAccount - Whether to get the keyrings of post-quantum accounts,
@@ -2127,40 +2161,10 @@ export class LegacyBackgroundApiService {
     chainId: Hex,
     isAccount = false,
   ): Promise<string[]> {
-    const transactionType = getPQTransactionType(chainId);
-
-    if (transactionType === PQTransactionType.FlexAuth) {
-      return isAccount
-        ? [ML_DSA_65_MONAD_KEYRING_TYPE, SLH_DSA_MONAD_KEYRING_TYPE]
-        : [];
-    }
-
-    if (transactionType === PQTransactionType.EIP8430 && isAccount) {
-      return [];
-    }
-
-    const cached = this.#pqAlgorithmSupportCache.get(chainId);
-
-    if (cached) {
-      return cached;
-    }
-
-    const networkClientId = this.#messenger.call(
-      'NetworkController:findNetworkClientIdByChainId',
-      chainId,
+    return await this.#messenger.call(
+      'TransactionController:getPQKeyringTypes',
+      { chainId, isAccount },
     );
-
-    const supported = await getPQ7702SupportedKeyringTypes({
-      chainId,
-      getCode: async (address) => await this.getCode(address, networkClientId),
-    });
-
-    // Not caching unsupported chains, in case the RPC request was flaky.
-    if (supported.length) {
-      this.#pqAlgorithmSupportCache.set(chainId, supported);
-    }
-
-    return supported;
   }
 
   /**
@@ -3055,20 +3059,16 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
+   * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ Lean
    * DeleGator also registers a post-quantum key for the account, derived from
-   * the SRP, as an EIP-8130 Keystore actor in the account's own storage, so
-   * that later transactions are sent as post-quantum frame transactions. The
-   * account signs the Keystore changes with ECDSA, and applies them by
-   * calling the DeleGator on itself, or on Base chains by calling the
-   * Keystore. The transaction controller then detects the key when signing.
+   * the SRP, as its only signer, so that later transactions are sent as
+   * post-quantum transactions. The transaction controller then detects the
+   * key when signing.
    *
    * @param transactionId - The ID of the upgrade transaction.
    * @param enabled - Whether to register the post-quantum key.
    * @param disableECDSA - Whether to also permanently disable the account's
-   * ECDSA authority, by revoking its ECDSA Keystore actor and calling the
-   * DeleGator's `registerAndDisableECDSA` on the account, which runs EIP-7851
-   * SETSELFDELEGATE. Ignored unless the key is registered.
+   * ECDSA authority. Ignored unless the key is registered.
    * @param requestedKeyringType - Type of the post-quantum keyring, which
    * determines the signature algorithm. Defaults to the first supported on
    * the transaction's chain.
@@ -3089,134 +3089,22 @@ export class LegacyBackgroundApiService {
       throw new Error(`Transaction with ID ${transactionId} not found.`);
     }
 
-    const { chainId, txParams } = transactionMeta;
-
     const keyringType = enabled
-      ? await this.#getSupportedPQKeyringType(chainId, requestedKeyringType)
+      ? await this.#getSupportedPQKeyringType(
+          transactionMeta.chainId,
+          requestedKeyringType,
+        )
       : undefined;
-
-    const isEnabled = isPQ7702RegisterKeyData(txParams.data);
-    const isECDSADisabled = isPQ7702DisableECDSAData(txParams.data);
-    const shouldDisableECDSA = enabled && disableECDSA;
-
-    if (
-      enabled === isEnabled &&
-      shouldDisableECDSA === isECDSADisabled &&
-      (!enabled ||
-        getPQ7702RegisterKeyKeyringType(txParams.data) === keyringType)
-    ) {
-      return;
-    }
-
-    let data: Hex = '0x';
-    let to = txParams.from as Hex;
 
     if (keyringType) {
       await this.#getOrCreatePQKeyring(keyringType);
-
-      const publicKey = await this.#messenger.call(
-        'KeyringController:getSigningPublicKey',
-        { from: txParams.from, keyringType },
-      );
-
-      const { provider } = this.#messenger.call(
-        'NetworkController:getNetworkClientById',
-        transactionMeta.networkClientId,
-      );
-
-      const account = txParams.from as Hex;
-
-      const sequence = await getPQ7702ChangeSequence({
-        account,
-        chainId,
-        getStorageAt: async (address, slot) =>
-          (await provider.request({
-            method: 'eth_getStorageAt',
-            params: [address, slot, 'latest'],
-          })) as Hex,
-      });
-
-      const registration = {
-        account,
-        disableECDSA: shouldDisableECDSA,
-        keyringType,
-        publicKey,
-        sequence,
-      };
-
-      // The Keystore authenticates the account's own ECDSA actor over the raw
-      // digest.
-      const signature = (await this.#messenger.call(
-        'KeyringController:signMessage',
-        {
-          data: getPQ7702KeyRegistrationHash({ ...registration, chainId }),
-          from: account,
-        },
-      )) as Hex;
-
-      data = getPQ7702RegisterKeyData({
-        ...registration,
-        chainId,
-        signature,
-      });
-
-      const recipient = getPQ7702RegisterKeyRecipient({
-        chainId,
-        from: account,
-      });
-
-      if (!recipient) {
-        throw new Error(
-          `Post-quantum upgrades are not supported on ${chainId}`,
-        );
-      }
-
-      to = recipient;
     }
 
-    const authorizationAddress = getPQ7702DelegatorAddress(chainId);
-
-    if (!authorizationAddress) {
-      throw new Error(`Post-quantum upgrades are not supported on ${chainId}`);
-    }
-
-    const authorizationList = txParams.authorizationList?.map(
-      (authorization, index) =>
-        index === 0
-          ? { ...authorization, address: authorizationAddress }
-          : authorization,
-    );
-
-    const { gas: _gas, ...estimateParams } = txParams;
-
-    const { gas } = await this.#messenger.call(
-      'TransactionController:estimateGasBuffered',
-      { ...estimateParams, authorizationList, data, to },
-      undefined,
-      transactionMeta.networkClientId,
-    );
-
-    const { transactions: latestTransactions } = this.#messenger.call(
-      'TransactionController:getState',
-    );
-    const latestTransactionMeta =
-      latestTransactions.find((tx) => tx.id === transactionId) ??
-      transactionMeta;
-
-    this.#messenger.call(
-      'TransactionController:updateTransaction',
-      {
-        ...latestTransactionMeta,
-        txParams: {
-          ...latestTransactionMeta.txParams,
-          authorizationList,
-          data,
-          gas,
-          to,
-        },
-      },
-      'LegacyBackgroundApiService#setPQ7702KeyRegistration',
-    );
+    await this.#messenger.call('TransactionController:setPQRegistration', {
+      disableECDSA,
+      keyringType,
+      transactionId,
+    });
   }
 
   /**

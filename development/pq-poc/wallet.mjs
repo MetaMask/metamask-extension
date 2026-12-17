@@ -23,6 +23,7 @@ import {
   SLHDSAKeyring,
   SLHDSAMonadKeyring,
 } from './packages/keyring-controller/dist/index.js';
+import { getPQAccountAddress } from './packages/transaction-controller/dist/sca/actions.js';
 
 const ACCOUNTS = 5;
 const ACCOUNT_ETHER = 5;
@@ -123,7 +124,11 @@ async function getAccounts(chain, srp) {
   }
   for (const { algorithm, Keyring } of PQ_ALGORITHMS.filter((entry) => entry.chain === chain)) {
     for (let index = 0; index < ACCOUNTS; index++) {
-      const keyring = new Keyring({ loadWasm: () => fs.promises.readFile(WASM) });
+      const keyring = new Keyring({
+        // The PQ account address of a key comes from the transaction controller; Monad keyrings derive their own.
+        getAddress: (publicKey) => getPQAccountAddress({ keyringType: Keyring.type, publicKey }),
+        loadWasm: () => fs.promises.readFile(WASM),
+      });
       keyring.addRoot('primary', seed);
       await keyring.deserialize({ accounts: [{ entropySource: 'primary', index, version: 0 }] });
       const [address] = await keyring.getAccounts();

@@ -15,6 +15,7 @@ import {
 import { QrKeyring, QrKeyringScannerBridge } from '@metamask/eth-qr-keyring';
 import { QrKeyring as QrKeyringV2 } from '@metamask/eth-qr-keyring/v2';
 import { KeyringClass } from '@metamask/keyring-utils';
+import type { Hex } from '@metamask/utils';
 import LatticeKeyring from 'eth-lattice-keyring';
 import { OneKeyKeyring, TrezorKeyring } from '@metamask/eth-trezor-keyring';
 import {
@@ -217,20 +218,40 @@ export function getKeyringBuilders(
     buildMoneyKeyringBuilder(getMoneyKeyringBuilderMessenger(messenger)),
   );
 
+  const getPQAccountAddress =
+    (keyringType: string) =>
+    (publicKey: Hex): Hex =>
+      messenger.call('TransactionController:getPQAccountAddress', {
+        keyringType,
+        publicKey,
+      });
+
   keyrings.push(
-    Object.assign(() => new MLDSA65Keyring(), {
-      type: ML_DSA_65_KEYRING_TYPE,
-    }),
+    Object.assign(
+      () =>
+        new MLDSA65Keyring({
+          getAddress: getPQAccountAddress(ML_DSA_65_KEYRING_TYPE),
+        }),
+      { type: ML_DSA_65_KEYRING_TYPE },
+    ),
     Object.assign(() => new MLDSA65MonadKeyring(), {
       type: ML_DSA_65_MONAD_KEYRING_TYPE,
     }),
     Object.assign(
-      () => new LeanSPHINCSKeyring({ loadWasm: loadLeanSPHINCSWasm }),
+      () =>
+        new LeanSPHINCSKeyring({
+          getAddress: getPQAccountAddress(LEAN_SPHINCS_KEYRING_TYPE),
+          loadWasm: loadLeanSPHINCSWasm,
+        }),
       { type: LEAN_SPHINCS_KEYRING_TYPE },
     ),
-    Object.assign(() => new SLHDSAKeyring(), {
-      type: SLH_DSA_KEYRING_TYPE,
-    }),
+    Object.assign(
+      () =>
+        new SLHDSAKeyring({
+          getAddress: getPQAccountAddress(SLH_DSA_KEYRING_TYPE),
+        }),
+      { type: SLH_DSA_KEYRING_TYPE },
+    ),
     Object.assign(() => new SLHDSAMonadKeyring(), {
       type: SLH_DSA_MONAD_KEYRING_TYPE,
     }),
