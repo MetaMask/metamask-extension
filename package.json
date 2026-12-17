@@ -176,10 +176,6 @@
     "@metamask/transaction-controller": {
       "type": "non-breaking",
       "previewVersion": "74.10.0-preview-39e6b42ff"
-    },
-    "@metamask/utils": {
-      "type": "non-breaking",
-      "previewVersion": "12.1.0-preview-39e6b42ff"
     }
   },
   "resolutions": {
