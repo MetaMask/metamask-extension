@@ -145,8 +145,6 @@ export class ManifestPlugin<Z extends boolean> {
   isIsolatedHtmlEntry = (name?: string | null) =>
     Boolean(name && this.isolatedHtmlEntries.has(name));
 
-  getIsolatedHtmlEntryNames = () => [...this.isolatedHtmlEntries];
-
   private isWebAccessibleHtml(filename: string) {
     for (const manifest of this.manifests.values()) {
       for (const resource of webAccessibleResourcePaths(manifest)) {

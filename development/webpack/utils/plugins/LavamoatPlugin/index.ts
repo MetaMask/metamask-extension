@@ -1,5 +1,10 @@
 import { join } from 'node:path';
-import type { WebpackPluginInstance, RuleSetRule, Chunk } from 'webpack';
+import type {
+  WebpackPluginInstance,
+  RuleSetRule,
+  Chunk,
+  Compiler,
+} from 'webpack';
 import {
   LavaMoatPlugin,
   exclude as LavamoatExcludeLoader,
@@ -116,28 +121,20 @@ export const getScuttleGlobalThisExceptions = (args: Args) => [
 
 type IsolatedHtmlEntries = {
   isIsolatedHtmlEntry: (name?: string | null) => boolean;
-  getIsolatedHtmlEntryNames: () => string[];
 };
-
-const lockdownBase = [
-  String.raw`runtime\.[0-9a-h]{20}\.js`,
-  String.raw`scripts\/contentscript\.js`,
-  String.raw`service-worker\.js`,
-];
-
-function lockdownPattern(isolatedHtmlNames: string[]) {
-  const isolated = isolatedHtmlNames.map(
-    (name) =>
-      `${name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?:\\.[0-9a-h]{20})?\\.js`,
-  );
-  return new RegExp(`^(?:${[...lockdownBase, ...isolated].join('|')})$`, 'u');
-}
 
 export const lavamoatPlugin = (
   args: Args,
   isolatedHtml?: IsolatedHtmlEntries,
-) =>
-  new LavaMoatPlugin({
+) => {
+  const roots = new Set<Chunk>();
+  class ExtensionLavaMoatPlugin extends LavaMoatPlugin {
+    override apply(compiler: Compiler) {
+      compiler.hooks.thisCompilation.tap('InlineLockdown', () => roots.clear());
+      super.apply(compiler);
+    }
+  }
+  return new ExtensionLavaMoatPlugin({
     rootDir,
     policyLocation: join(
       'lavamoat',
@@ -150,13 +147,10 @@ export const lavamoatPlugin = (
     runChecks: true, // Candidate to disable later for performance. useful in debugging invalid JS errors, but unless the audit proves me wrong this is probably not improving security.
     readableResourceIds: true,
     // Apply lockdown to shared runtimes and self-contained extension entrypoints.
-    // LavaMoat copies options at construct time, before WAR HTML entries exist,
-    // so this must resolve names when `.test` runs during emit.
     inlineLockdown: {
       test: (file: string) =>
-        lockdownPattern(isolatedHtml?.getIsolatedHtmlEntryNames() ?? []).test(
-          file,
-        ),
+        file.endsWith('.js') &&
+        Array.from(roots).some((chunk) => chunk.files.has(file)),
     } as RegExp,
     debugRuntime: args.lavamoatDebug,
     lockdown: {
@@ -175,6 +169,7 @@ export const lavamoatPlugin = (
         // nullUnsafeEntries run fully outside of LavaMoat, no runtime added
         return { mode: 'null_unsafe' };
       } else if (entryOptions?.chunkLoading === 'import-scripts') {
+        roots.add(chunk);
         return {
           mode: 'safe',
           staticShims: [
@@ -193,6 +188,7 @@ export const lavamoatPlugin = (
           },
         };
       } else if (chunk.name === 'scripts/contentscript.js') {
+        roots.add(chunk);
         return {
           mode: 'safe',
           embeddedOptions: {
@@ -204,6 +200,7 @@ export const lavamoatPlugin = (
           },
         };
       } else if (isolatedHtml?.isIsolatedHtmlEntry(chunk.name)) {
+        roots.add(chunk);
         return {
           mode: 'safe',
           embeddedOptions: {
@@ -218,6 +215,7 @@ export const lavamoatPlugin = (
           },
         };
       } else if (chunk.name === 'runtime') {
+        roots.add(chunk);
         return {
           mode: 'safe',
           // If snow is enabled, it needs to run before LavaMoat
@@ -241,6 +239,7 @@ export const lavamoatPlugin = (
       exceptions: getScuttleGlobalThisExceptions(args),
     },
   });
+};
 
 // Unsafe layer that runs code without LavaMoat.
 export const lavamoatUnsafeLayerRule = {

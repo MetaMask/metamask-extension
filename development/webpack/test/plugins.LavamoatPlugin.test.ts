@@ -27,6 +27,7 @@ const mockChunk = ({
 }): Chunk =>
   ({
     name,
+    files: new Set<string>(),
     getEntryOptions: () =>
       chunkLoading === undefined ? undefined : { chunkLoading },
   }) as unknown as Chunk;
@@ -35,7 +36,9 @@ describe('LavamoatPlugin', () => {
   describe('lavamoatPlugin – runtimeConfigurationPerChunk_experimental', () => {
     // Access the internal options via the public `this.options` property that
     // LavaMoatPlugin stores on every instance.
-    const plugin = lavamoatPlugin(mockArgs) as unknown as {
+    const plugin = lavamoatPlugin(mockArgs, {
+      isIsolatedHtmlEntry: (name) => name === 'frame',
+    }) as unknown as {
       options: {
         runtimeConfigurationPerChunk_experimental: (chunk: Chunk) => unknown;
         inlineLockdown: RegExp;
@@ -87,13 +90,26 @@ describe('LavamoatPlugin', () => {
         exceptions.includes('addEventListener'),
         'Sentry must be able to register service worker event listeners',
       );
-      assert.ok(inlineLockdown.test('service-worker.js'));
     });
 
-    it('inlines SES into content script and shared runtime output files', () => {
-      assert.ok(inlineLockdown.test('scripts/contentscript.js'));
-      assert.ok(inlineLockdown.test('runtime.0123456789abcdefghab.js'));
-      assert.ok(!inlineLockdown.test('unrelated.js'));
+    it('selects only emitted JavaScript files of protected roots at emit time', () => {
+      for (const chunk of [
+        mockChunk({ name: 'worker.ts', chunkLoading: 'import-scripts' }),
+        mockChunk({ name: 'scripts/contentscript.js' }),
+        mockChunk({ name: 'runtime' }),
+        mockChunk({ name: 'frame' }),
+      ]) {
+        runtimeConfig(chunk);
+        const file = `dist/${chunk.name}.custom.js`;
+        chunk.files.add(file);
+        chunk.files.add(`${file}.map`);
+        assert.ok(inlineLockdown.test(file), file);
+        assert.ok(!inlineLockdown.test(`${file}.map`));
+      }
+      const unrelated = mockChunk({ name: 'other' });
+      unrelated.files.add('service-worker.js');
+      runtimeConfig(unrelated);
+      assert.ok(!inlineLockdown.test('service-worker.js'));
     });
 
     it('scuttles the content script with its required globals available', () => {
