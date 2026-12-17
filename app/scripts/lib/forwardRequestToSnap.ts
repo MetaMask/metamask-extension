@@ -1,4 +1,6 @@
-import type { Hex, Json, JsonRpcRequest } from '@metamask/utils';
+import type { JsonRpcRequest } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import { HandlerType } from '@metamask/snaps-utils';
 import type { SnapController } from '@metamask/snaps-controllers';
 import { InternalError, type SnapId } from '@metamask/snaps-sdk';
