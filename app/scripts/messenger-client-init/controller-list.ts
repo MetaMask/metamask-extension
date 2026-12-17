@@ -111,6 +111,7 @@ import { AiDigestController } from '@metamask/ai-controllers';
 import { MoneyAccountAvailabilityService } from '../lib/money/money-account-availability';
 import { OnboardingController } from '../controllers/onboarding';
 import { PreferencesController } from '../controllers/preferences-controller';
+import { PQAccountService } from '../services/pq-account-service';
 import { InstitutionalSnapController } from '../controllers/institutional-snap/InstitutionalSnapController';
 import { NetworkOrderController } from '../controllers/network-order';
 import { OAuthService } from '../services/oauth/oauth-service';
@@ -202,6 +203,7 @@ export type MessengerClient =
   | PerpsController
   | PhishingController
   | PreferencesController
+  | PQAccountService
   | QrSyncController
   | RampsController
   | RampsService

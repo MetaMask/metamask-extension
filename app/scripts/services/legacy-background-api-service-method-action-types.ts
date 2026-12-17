@@ -434,32 +434,6 @@ export type LegacyBackgroundApiServiceRemovePermissionsForAction = {
   handler: LegacyBackgroundApiService['removePermissionsFor'];
 };
 
-/**
- * Create an experimental post-quantum (EIP-8141 frame) account and select it.
- *
- * @param requestedKeyringType - Type of the post-quantum keyring, which
- * determines the signature algorithm. Defaults to the first supported on
- * the current network.
- * @returns The new account address.
- */
-export type LegacyBackgroundApiServiceAddPQAccountAction = {
-  type: `LegacyBackgroundApiService:addPQAccount`;
-  handler: LegacyBackgroundApiService['addPQAccount'];
-};
-
-/**
- * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose
- * algorithms are supported on a chain, as their EIP-8130 Keystore,
- * PQ DeleGator and authenticator are deployed.
- *
- * @param chainId - Chain ID.
- * @returns Supported keyring types.
- */
-export type LegacyBackgroundApiServiceGetPQAlgorithmSupportAction = {
-  type: `LegacyBackgroundApiService:getPQAlgorithmSupport`;
-  handler: LegacyBackgroundApiService['getPQAlgorithmSupport'];
-};
-
 export type LegacyBackgroundApiServiceImportAccountWithStrategyAction = {
   type: `LegacyBackgroundApiService:importAccountWithStrategy`;
   handler: LegacyBackgroundApiService['importAccountWithStrategy'];
@@ -642,43 +616,6 @@ export type LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction = {
 export type LegacyBackgroundApiServiceExportAccountAction = {
   type: `LegacyBackgroundApiService:exportAccount`;
   handler: LegacyBackgroundApiService['exportAccount'];
-};
-
-/**
- * EXPERIMENTAL. Sets whether an unapproved transaction is signed with the
- * account's ECDSA key as a standard transaction, even if the account would
- * otherwise send a post-quantum frame transaction.
- *
- * @param transactionId - The ID of the transaction.
- * @param enabled - Whether to force ECDSA signing.
- */
-export type LegacyBackgroundApiServiceSetECDSAForcedAction = {
-  type: `LegacyBackgroundApiService:setECDSAForced`;
-  handler: LegacyBackgroundApiService['setECDSAForced'];
-};
-
-/**
- * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ
- * DeleGator also registers a post-quantum key for the account, derived from
- * the SRP, as an EIP-8130 Keystore actor in the account's own storage, so
- * that later transactions are sent as post-quantum frame transactions. The
- * account signs the Keystore changes with ECDSA, and applies them by
- * calling the DeleGator on itself. The account is linked to the keyring
- * once confirmed.
- *
- * @param transactionId - The ID of the upgrade transaction.
- * @param enabled - Whether to register the post-quantum key.
- * @param disableECDSA - Whether to also permanently disable the account's
- * ECDSA authority, by revoking its ECDSA Keystore actor and calling the
- * DeleGator's `registerAndDisableECDSA` on the account, which runs EIP-7851
- * SETSELFDELEGATE. Ignored unless the key is registered.
- * @param requestedKeyringType - Type of the post-quantum keyring, which
- * determines the signature algorithm. Defaults to the first supported on
- * the transaction's chain.
- */
-export type LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction = {
-  type: `LegacyBackgroundApiService:setPQ7702KeyRegistration`;
-  handler: LegacyBackgroundApiService['setPQ7702KeyRegistration'];
 };
 
 /**
@@ -1293,8 +1230,6 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceOnAccountRemovedAction
   | LegacyBackgroundApiServiceRejectPermissionsRequestAction
   | LegacyBackgroundApiServiceRemovePermissionsForAction
-  | LegacyBackgroundApiServiceAddPQAccountAction
-  | LegacyBackgroundApiServiceGetPQAlgorithmSupportAction
   | LegacyBackgroundApiServiceImportAccountWithStrategyAction
   | LegacyBackgroundApiServiceGetAccountsBySnapIdAction
   | LegacyBackgroundApiServiceSetSelectedInternalAccountAction
@@ -1309,8 +1244,6 @@ export type LegacyBackgroundApiServiceMethodActions =
   | LegacyBackgroundApiServiceSetLockedAction
   | LegacyBackgroundApiServiceSyncKeyringEncryptionKeyAction
   | LegacyBackgroundApiServiceExportAccountAction
-  | LegacyBackgroundApiServiceSetECDSAForcedAction
-  | LegacyBackgroundApiServiceSetPQ7702KeyRegistrationAction
   | LegacyBackgroundApiServiceApplyTransactionContainersExistingAction
   | LegacyBackgroundApiServiceUpsertTransactionUIMetricsFragmentAction
   | LegacyBackgroundApiServiceRejectPendingApprovalAction

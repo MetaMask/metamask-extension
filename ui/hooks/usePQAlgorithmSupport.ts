@@ -1,6 +1,12 @@
 import type { Hex } from '@metamask/utils';
-import { getPQAlgorithmSupport } from '../store/actions';
+import type { RouteMessenger } from '../messengers/route-messenger';
 import { useAsyncResult } from './useAsync';
+import { useMessenger } from './useMessenger';
+
+export type PQAlgorithmSupportMessenger = RouteMessenger<
+  'TransactionController:getPQKeyringTypes',
+  never
+>;
 
 /**
  * EXPERIMENTAL. Get the types of the post-quantum keyrings whose algorithms
@@ -19,10 +25,17 @@ export function usePQAlgorithmSupport(
   loading: boolean;
   supported: string[] | undefined;
 } {
+  const messenger = useMessenger<PQAlgorithmSupportMessenger>();
+
   const { pending, value } = useAsyncResult(
     async () =>
-      chainId ? await getPQAlgorithmSupport(chainId, isAccount) : undefined,
-    [chainId, isAccount],
+      chainId
+        ? await messenger.call('TransactionController:getPQKeyringTypes', {
+            chainId,
+            isAccount,
+          })
+        : undefined,
+    [chainId, isAccount, messenger],
   );
 
   return { loading: pending, supported: value };

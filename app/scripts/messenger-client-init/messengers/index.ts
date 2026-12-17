@@ -105,6 +105,7 @@ import {
 } from './bridge-controller-messenger';
 import { getBridgeStatusControllerMessenger } from './bridge-status-controller-messenger';
 import { getPreferencesControllerMessenger } from './preferences-controller-messenger';
+import { getPQAccountServiceMessenger } from './pq-account-service-messenger';
 import { getAppStateControllerMessenger } from './app-state-controller-messenger';
 import { getPermissionLogControllerMessenger } from './permission-log-controller-messenger';
 import { getShieldSubscriptionServiceMessenger } from './subscription/shield-subscription-service-messenger';
@@ -508,6 +509,10 @@ export const MESSENGER_FACTORIES = {
   },
   PreferencesController: {
     getMessenger: getPreferencesControllerMessenger,
+    getInitMessenger: noop,
+  },
+  PQAccountService: {
+    getMessenger: getPQAccountServiceMessenger,
     getInitMessenger: noop,
   },
   QrSyncController: {

@@ -22,6 +22,12 @@ const mockUseNavigate = jest.fn();
 let mockLocationKey = 'default';
 let mockLocationState: Record<string, unknown> | null = null;
 
+const mockMessenger = { call: jest.fn().mockResolvedValue([]) };
+
+jest.mock('../../../hooks/useMessenger', () => ({
+  useMessenger: () => mockMessenger,
+}));
+
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockUseNavigate,

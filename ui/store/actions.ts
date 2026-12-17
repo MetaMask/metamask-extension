@@ -1373,33 +1373,6 @@ export function importNewAccount(
   };
 }
 
-export function addPQAccount(
-  keyringType?: string,
-  deployFrom?: Hex,
-): ThunkAction<
-  Promise<{ address: Hex; deployTransactionId?: string }>,
-  MetaMaskReduxState,
-  unknown,
-  AnyAction
-> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    dispatch(showLoadingIndication());
-
-    try {
-      const result = await submitRequestToBackground<{
-        address: Hex;
-        deployTransactionId?: string;
-      }>('LegacyBackgroundApiService:addPQAccount', [keyringType, deployFrom]);
-
-      await forceUpdateMetamaskState(dispatch);
-
-      return result;
-    } finally {
-      dispatch(hideLoadingIndication());
-    }
-  };
-}
-
 export function checkHardwareStatus(
   deviceName: HardwareDeviceNames,
   hdPath: string,
@@ -2292,7 +2265,7 @@ export function deleteExpiredNotifications(): ThunkAction<
 
         return Boolean(
           notification.readDate &&
-            new Date(notification.readDate) < expirationTime,
+          new Date(notification.readDate) < expirationTime,
         );
       })
       .map(({ id }) => id);
@@ -7897,63 +7870,6 @@ export async function applyTransactionContainersExisting(
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:applyTransactionContainersExisting',
     [transactionId, containerTypes, incrementToggleCount],
-  );
-}
-
-/**
- * EXPERIMENTAL. Sets whether an EIP-7702 upgrade transaction also registers
- * the account's post-quantum key.
- *
- * @param transactionId - The ID of the upgrade transaction.
- * @param enabled - Whether to register the post-quantum key.
- * @param disableECDSA - Whether to also permanently disable the account's
- * ECDSA authority with EIP-7851 SETSELFDELEGATE.
- * @param keyringType - Type of the post-quantum keyring, which determines the
- * signature algorithm. Defaults to the first supported on the chain.
- */
-export async function setPQ7702KeyRegistration(
-  transactionId: string,
-  enabled: boolean,
-  disableECDSA: boolean,
-  keyringType?: string,
-) {
-  return await submitRequestToBackground(
-    'LegacyBackgroundApiService:setPQ7702KeyRegistration',
-    [transactionId, enabled, disableECDSA, keyringType],
-  );
-}
-
-/**
- * EXPERIMENTAL. Sets whether a transaction is signed with the account's ECDSA
- * key, even if the account would otherwise send a post-quantum frame
- * transaction.
- *
- * @param transactionId - The ID of the transaction.
- * @param enabled - Whether to force ECDSA signing.
- */
-export async function setECDSAForced(transactionId: string, enabled: boolean) {
-  return await submitRequestToBackground(
-    'LegacyBackgroundApiService:setECDSAForced',
-    [transactionId, enabled],
-  );
-}
-
-/**
- * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose algorithms
- * are supported on a chain.
- *
- * @param chainId - Chain ID.
- * @param isAccount - Whether to get the keyrings of post-quantum accounts,
- * rather than of keys registered by upgrades.
- * @returns Supported keyring types.
- */
-export async function getPQAlgorithmSupport(
-  chainId: Hex,
-  isAccount = false,
-): Promise<string[]> {
-  return await submitRequestToBackground<string[]>(
-    'LegacyBackgroundApiService:getPQAlgorithmSupport',
-    [chainId, isAccount],
   );
 }
 

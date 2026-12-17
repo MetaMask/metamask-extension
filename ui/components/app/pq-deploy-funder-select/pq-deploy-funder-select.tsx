@@ -48,7 +48,7 @@ export function PQDeployFunderSelect({
       <Text
         variant={TextVariant.BodySm}
         color={TextColor.TextAlternative}
-        marginTop={4}
+        className="mt-4"
         data-testid="pq-deploy-funder-note"
       >
         {t('postQuantumDeployOnFirstSend')}

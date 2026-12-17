@@ -8,9 +8,15 @@ import { IconName } from '@metamask/design-system-react';
 import { ConfirmInfoSection } from '../../../../../../../components/app/confirm/info/row/section';
 import { useAsyncResult } from '../../../../../../../hooks/useAsync';
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
-import { getCode, setECDSAForced } from '../../../../../../../store/actions';
+import { RouteMessengerProvider } from '../../../../../../../contexts/route-messenger';
+import { useMessenger } from '../../../../../../../hooks/useMessenger';
+import { getCode } from '../../../../../../../store/actions';
 import { useConfirmContext } from '../../../../../context/confirm';
 import { OptionRow } from '../../batch/transaction-account-details/transaction-account-details';
+import {
+  PQ_CONFIRMATION_ALLOWED_CAPABILITIES,
+  PQConfirmationMessenger,
+} from '../../pq-messenger';
 
 const DELEGATION_PREFIXES = ['0xef0100', '0xef0101'];
 
@@ -22,7 +28,19 @@ const DELEGATION_PREFIXES = ['0xef0100', '0xef0101'];
  * @returns The row, or null if the transaction would not be a frame transaction.
  */
 export function ForceECDSARow() {
+  return (
+    <RouteMessengerProvider
+      path="force-ecdsa-row"
+      capabilities={PQ_CONFIRMATION_ALLOWED_CAPABILITIES}
+    >
+      <ForceECDSARowContent />
+    </RouteMessengerProvider>
+  );
+}
+
+function ForceECDSARowContent() {
   const t = useI18nContext();
+  const messenger = useMessenger<PQConfirmationMessenger>();
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { chainId, id, isECDSAForced, networkClientId, txParams } =
     currentConfirmation ?? {};
@@ -44,8 +62,12 @@ export function ForceECDSARow() {
   }, [chainId, from, hasAuthorizationList, networkClientId]);
 
   const handleToggle = useCallback(
-    () => setECDSAForced(id as string, !isECDSAForced),
-    [id, isECDSAForced],
+    () =>
+      messenger.call('TransactionController:setECDSAForced', {
+        enabled: !isECDSAForced,
+        transactionId: id as string,
+      }),
+    [id, isECDSAForced, messenger],
   );
 
   if (!isPQAccount) {

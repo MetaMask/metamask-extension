@@ -1,10 +1,14 @@
 import { Messenger } from '@metamask/messenger';
-import type { TransactionControllerIsKeyManagementTypedMessageAction } from '@metamask/transaction-controller';
+import type {
+  TransactionControllerGetPQTypedMessageSigningRequestAction,
+  TransactionControllerIsKeyManagementTypedMessageAction,
+} from '@metamask/transaction-controller';
 import { PreferencesControllerGetStateAction } from '../../controllers/preferences-controller';
 import { RootMessenger } from '../../lib/messenger';
 
 export type SignatureControllerInitMessengerActions =
   | PreferencesControllerGetStateAction
+  | TransactionControllerGetPQTypedMessageSigningRequestAction
   | TransactionControllerIsKeyManagementTypedMessageAction;
 
 export type SignatureControllerInitMessenger = ReturnType<
@@ -35,6 +39,7 @@ export function getSignatureControllerInitMessenger(
     messenger: controllerInitMessenger,
     actions: [
       'PreferencesController:getState',
+      'TransactionController:getPQTypedMessageSigningRequest',
       'TransactionController:isKeyManagementTypedMessage',
     ],
   });

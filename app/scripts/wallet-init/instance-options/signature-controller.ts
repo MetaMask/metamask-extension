@@ -18,8 +18,8 @@ type GetSignatureControllerInstanceOptionsRequest = {
  * `SignatureController`.
  *
  * @param request - The request object.
- * @param request.initMessenger - Messenger used to read preferences and
- * check typed messages.
+ * @param request.initMessenger - Messenger used to read preferences, and to
+ * check typed messages and get how they are signed.
  * @returns The signature controller instance options.
  */
 export function getSignatureControllerInstanceOptions({
@@ -27,6 +27,11 @@ export function getSignatureControllerInstanceOptions({
 }: GetSignatureControllerInstanceOptionsRequest): SignatureControllerInstanceOptions {
   return {
     decodingApiUrl: process.env.DECODING_API_URL,
+    getTypedMessageSigningRequest: (request) =>
+      initMessenger.call(
+        'TransactionController:getPQTypedMessageSigningRequest',
+        request,
+      ),
     isDecodeSignatureRequestEnabled: () => {
       const state = initMessenger.call('PreferencesController:getState');
       return state.useTransactionSimulations;

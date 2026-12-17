@@ -86,7 +86,14 @@ import {
   getSelectedNetworkClientId,
 } from '../../../../shared/lib/selectors/networks';
 import { usePQAlgorithmSupport } from '../../../hooks/usePQAlgorithmSupport';
-import { addPQAccount, getCode } from '../../../store/actions';
+import {
+  forceUpdateMetamaskState,
+  getCode,
+  hideLoadingIndication,
+  showLoadingIndication,
+} from '../../../store/actions';
+import { useMessenger } from '../../../hooks/useMessenger';
+import type { ChooseNewWalletTypeRouteMessenger } from './messenger';
 import type { MetaMaskReduxDispatch } from '../../../store/store';
 import type { WalletTypeOption } from './choose-new-wallet-type-page.types';
 
@@ -97,6 +104,7 @@ export const ChooseNewWalletTypePage = () => {
   const t = useI18nContext();
   const navigate = useNavigate();
   const dispatch = useDispatch<MetaMaskReduxDispatch>();
+  const messenger = useMessenger<ChooseNewWalletTypeRouteMessenger>();
   const location = useLocation();
   const { trackEvent, createEventBuilder } = useAnalytics();
 
@@ -355,16 +363,28 @@ export const ChooseNewWalletTypePage = () => {
     : undefined;
 
   const handleAddPQAccount = useCallback(async () => {
-    const { deployTransactionId } = await dispatch(
-      addPQAccount(pqKeyringType, funder),
-    );
+    dispatch(showLoadingIndication());
+
+    let deployTransactionId: string | undefined;
+
+    try {
+      ({ deployTransactionId } = await messenger.call(
+        'PQAccountService:addPQAccount',
+        pqKeyringType,
+        funder,
+      ));
+
+      await forceUpdateMetamaskState(dispatch);
+    } finally {
+      dispatch(hideLoadingIndication());
+    }
 
     navigate(
       deployTransactionId
         ? `${CONFIRM_TRANSACTION_ROUTE}/${deployTransactionId}`
         : DEFAULT_ROUTE,
     );
-  }, [dispatch, funder, navigate, pqKeyringType]);
+  }, [dispatch, funder, messenger, navigate, pqKeyringType]);
 
   const walletOptions: WalletTypeOption[] = useMemo(
     () => [

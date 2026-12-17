@@ -61,8 +61,6 @@ import {
   KeyringControllerExportAccountAction,
   KeyringControllerExportEncryptionKeyAction,
   KeyringControllerExportSeedPhraseAction,
-  KeyringControllerGetSigningPublicKeyAction,
-  KeyringControllerSignMessageAction,
   KeyringControllerGetKeyringForAccountAction,
   KeyringControllerGetKeyringsByTypeAction,
   KeyringControllerGetStateAction,
@@ -112,15 +110,11 @@ import {
   TransactionControllerClearUnapprovedTransactionsAction,
   TransactionControllerEstimateGasAction,
   TransactionControllerGetNonceLockAction,
-  TransactionControllerGetPQAccountDeployParamsAction,
-  TransactionControllerGetPQKeyringTypesAction,
   TransactionControllerGetStateAction,
   TransactionControllerIsAtomicBatchSupportedAction,
-  TransactionControllerSetPQRegistrationAction,
   TransactionControllerUnapprovedTransactionAddedEvent,
   TransactionControllerUpdateEditableParamsAction,
   TransactionControllerUpdateSecurityAlertResponseAction,
-  TransactionControllerUpdateTransactionAction,
   TransactionControllerWipeTransactionsAction,
   type TransactionMeta,
   type TransactionParams,
@@ -507,8 +501,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'addTransaction',
   'addTransactionAndWaitForPublish',
   'applyTransactionContainersExisting',
-  'setPQ7702KeyRegistration',
-  'setECDSAForced',
   'attemptLedgerTransportCreation',
   'backupUserData',
   'captureTestError',
@@ -541,7 +533,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'getNextNonce',
   'getOpenMetamaskTabsIds',
   'getPhishingResult',
-  'getPQAlgorithmSupport',
   'getRequestAccountTabIds',
   'getSeedPhrase',
   'getSentinelNetworkFlags',
@@ -551,7 +542,6 @@ const MESSENGER_EXPOSED_METHODS = [
   'getTrezorFeatures',
   'handleDefiReferral',
   'handleDefiReferralOnPermittedAccountsAdded',
-  'addPQAccount',
   'importAccountWithStrategy',
   'importMnemonicToVault',
   'isPublicEndpointUrl',
@@ -667,8 +657,6 @@ type AllowedActions =
   | KeyringControllerExportAccountAction
   | KeyringControllerExportEncryptionKeyAction
   | KeyringControllerExportSeedPhraseAction
-  | KeyringControllerGetSigningPublicKeyAction
-  | KeyringControllerSignMessageAction
   | KeyringControllerGetKeyringForAccountAction
   | KeyringControllerGetKeyringsByTypeAction
   | KeyringControllerGetStateAction
@@ -783,13 +771,9 @@ type AllowedActions =
   | TransactionControllerEstimateGasAction
   | TransactionControllerGetNonceLockAction
   | TransactionControllerGetStateAction
-  | TransactionControllerGetPQAccountDeployParamsAction
-  | TransactionControllerGetPQKeyringTypesAction
   | TransactionControllerIsAtomicBatchSupportedAction
-  | TransactionControllerSetPQRegistrationAction
   | TransactionControllerUpdateEditableParamsAction
   | TransactionControllerUpdateSecurityAlertResponseAction
-  | TransactionControllerUpdateTransactionAction
   | TransactionControllerWipeTransactionsAction
   | UserOperationControllerAddUserOperationFromTransactionAction
   | UserOperationControllerStartPollingByNetworkClientIdAction;
@@ -885,8 +869,6 @@ export class LegacyBackgroundApiService {
   readonly #offscreenPromise: Promise<void>;
 
   #passkeyAutoUnlockSuppressedResetTimeoutId: NodeJS.Timeout | null = null;
-
-  /** Keyring types of the post-quantum algorithms supported, by chain ID. */
 
   /**
    * Creates a new instance of the LegacyBackgroundApiService.
@@ -2062,153 +2044,6 @@ export class LegacyBackgroundApiService {
     }
   }
 
-  /**
-   * Create an experimental post-quantum (EIP-8141 frame) account and select it.
-   *
-   * @param requestedKeyringType - Type of the post-quantum keyring, which
-   * determines the signature algorithm. Defaults to the first supported on
-   * the current network.
-   * @param deployFrom - Account to deploy the new account from on the current
-   * network, with a transaction to confirm, if any. Otherwise the account is
-   * deployed by its first transaction.
-   * @returns The new account address, and the ID of the deploy transaction if
-   * any.
-   */
-  async addPQAccount(
-    requestedKeyringType?: string,
-    deployFrom?: Hex,
-  ): Promise<{ address: Hex; deployTransactionId?: string }> {
-    const keyringType = await this.#getSupportedPQKeyringType(
-      this.getGlobalChainId(),
-      requestedKeyringType,
-      true,
-    );
-
-    await this.#getOrCreatePQKeyring(keyringType);
-
-    const [address] = (await this.#messenger.call(
-      'KeyringController:withKeyring',
-      { type: keyringType },
-      async ({ keyring }) => await keyring.addAccounts(1),
-    )) as Hex[];
-
-    const account = this.#messenger.call(
-      'AccountsController:getAccountByAddress',
-      address,
-    );
-
-    if (account) {
-      this.#messenger.call('AccountsController:setSelectedAccount', account.id);
-    }
-
-    const deployTransactionId = deployFrom
-      ? await this.#addPQAccountDeployTransaction(
-          address,
-          keyringType,
-          deployFrom,
-        )
-      : undefined;
-
-    return { address, deployTransactionId };
-  }
-
-  /**
-   * Add a transaction deploying a post-quantum account, sent and paid by
-   * another account, for the user to confirm.
-   *
-   * @param address - Address of the post-quantum account.
-   * @param keyringType - Type of the keyring holding its key.
-   * @param from - Account sending the transaction.
-   * @returns The transaction ID.
-   */
-  async #addPQAccountDeployTransaction(
-    address: Hex,
-    keyringType: string,
-    from: Hex,
-  ): Promise<string> {
-    const publicKey = await this.#messenger.call(
-      'KeyringController:getSigningPublicKey',
-      { from: address, keyringType },
-    );
-
-    const { data, to } = this.#messenger.call(
-      'TransactionController:getPQAccountDeployParams',
-      { keyringType, publicKey },
-    );
-
-    const { selectedNetworkClientId } = this.#messenger.call(
-      'NetworkController:getState',
-    );
-
-    const { id } = await this.addTransaction(
-      { data, from, to, value: '0x0' },
-      { networkClientId: selectedNetworkClientId },
-    );
-
-    return id;
-  }
-
-  /**
-   * EXPERIMENTAL. Gets the types of the post-quantum keyrings whose
-   * algorithms are supported on a chain.
-   *
-   * @param chainId - Chain ID.
-   * @param isAccount - Whether to get the keyrings of post-quantum accounts,
-   * rather than of keys registered by upgrades.
-   * @returns Supported keyring types.
-   */
-  async getPQAlgorithmSupport(
-    chainId: Hex,
-    isAccount = false,
-  ): Promise<string[]> {
-    return await this.#messenger.call(
-      'TransactionController:getPQKeyringTypes',
-      { chainId, isAccount },
-    );
-  }
-
-  /**
-   * Get a post-quantum keyring type supported on a chain.
-   *
-   * @param chainId - Chain ID.
-   * @param keyringType - Requested keyring type, if any.
-   * @param isAccount - Whether the keyring is of a post-quantum account,
-   * rather than of a key registered by an upgrade.
-   * @returns The requested keyring type, or the first supported one.
-   * @throws If the keyring type is not supported on the chain.
-   */
-  async #getSupportedPQKeyringType(
-    chainId: Hex,
-    keyringType?: string,
-    isAccount = false,
-  ): Promise<string> {
-    const supported = await this.getPQAlgorithmSupport(chainId, isAccount);
-    const supportedKeyringType = keyringType ?? supported[0];
-
-    if (!supportedKeyringType || !supported.includes(supportedKeyringType)) {
-      throw new Error('PQ algorithm not supported on this network');
-    }
-
-    return supportedKeyringType;
-  }
-
-  /**
-   * Create a post-quantum keyring if missing. The keyring controller adds the
-   * root secret of every SRP to it.
-   *
-   * @param keyringType - Keyring type.
-   */
-  async #getOrCreatePQKeyring(keyringType: string): Promise<void> {
-    if (
-      this.#messenger.call('KeyringController:getKeyringsByType', keyringType)
-        .length > 0
-    ) {
-      return;
-    }
-
-    await this.#messenger.call('KeyringController:addNewKeyring', keyringType);
-  }
-
   async importAccountWithStrategy(
     strategy: AccountImportStrategy,
     args: unknown[],
@@ -2484,7 +2319,9 @@ export class LegacyBackgroundApiService {
 
     return this.#messenger.call(
       'SeedlessOnboardingController:resolvePasswordSyncState',
-      { skipCache },
+      {
+        skipCache,
+      },
     );
   }
 
@@ -2502,7 +2339,9 @@ export class LegacyBackgroundApiService {
   } = {}): Promise<boolean | undefined> {
     try {
       const passwordSyncInstruction =
-        await this.#resolveSeedlessPasswordSyncInstruction({ skipCache });
+        await this.#resolveSeedlessPasswordSyncInstruction({
+          skipCache,
+        });
 
       return passwordSyncInstruction !== PasswordSyncInstruction.InSync;
     } catch (error) {
@@ -3033,81 +2872,6 @@ export class LegacyBackgroundApiService {
   }
 
   /**
-   * EXPERIMENTAL. Sets whether an unapproved transaction is signed with the
-   * account's ECDSA key as a standard transaction, even if the account would
-   * otherwise send a post-quantum frame transaction.
-   *
-   * @param transactionId - The ID of the transaction.
-   * @param enabled - Whether to force ECDSA signing.
-   */
-  async setECDSAForced(transactionId: string, enabled: boolean): Promise<void> {
-    const { transactions } = this.#messenger.call(
-      'TransactionController:getState',
-    );
-
-    const transactionMeta = transactions.find((tx) => tx.id === transactionId);
-
-    if (!transactionMeta) {
-      throw new Error(`Transaction with ID ${transactionId} not found.`);
-    }
-
-    this.#messenger.call(
-      'TransactionController:updateTransaction',
-      { ...transactionMeta, isECDSAForced: enabled },
-      'LegacyBackgroundApiService#setECDSAForced',
-    );
-  }
-
-  /**
-   * EXPERIMENTAL. Sets whether an unapproved EIP-7702 upgrade to the PQ Lean
-   * DeleGator also registers a post-quantum key for the account, derived from
-   * the SRP, as its only signer, so that later transactions are sent as
-   * post-quantum transactions. The transaction controller then detects the
-   * key when signing.
-   *
-   * @param transactionId - The ID of the upgrade transaction.
-   * @param enabled - Whether to register the post-quantum key.
-   * @param disableECDSA - Whether to also permanently disable the account's
-   * ECDSA authority. Ignored unless the key is registered.
-   * @param requestedKeyringType - Type of the post-quantum keyring, which
-   * determines the signature algorithm. Defaults to the first supported on
-   * the transaction's chain.
-   */
-  async setPQ7702KeyRegistration(
-    transactionId: string,
-    enabled: boolean,
-    disableECDSA = false,
-    requestedKeyringType?: string,
-  ): Promise<void> {
-    const { transactions } = this.#messenger.call(
-      'TransactionController:getState',
-    );
-
-    const transactionMeta = transactions.find((tx) => tx.id === transactionId);
-
-    if (!transactionMeta) {
-      throw new Error(`Transaction with ID ${transactionId} not found.`);
-    }
-
-    const keyringType = enabled
-      ? await this.#getSupportedPQKeyringType(
-          transactionMeta.chainId,
-          requestedKeyringType,
-        )
-      : undefined;
-
-    if (keyringType) {
-      await this.#getOrCreatePQKeyring(keyringType);
-    }
-
-    await this.#messenger.call('TransactionController:setPQRegistration', {
-      disableECDSA,
-      keyringType,
-      transactionId,
-    });
-  }
-
-  /**
    * Applies the given transaction container types to an existing transaction.
    *
    * @param transactionId - The ID of the transaction to update.
@@ -3139,8 +2903,8 @@ export class LegacyBackgroundApiService {
     const { enforcedSimulationsSlippage, updateTransaction } =
       await applyTransactionContainers({
         isApproved: false,
-        messenger: this
-          .#messenger as unknown as TransactionControllerInitMessenger,
+        messenger:
+          this.#messenger as unknown as TransactionControllerInitMessenger,
         transactionMeta,
         types: containerTypes,
       });
@@ -4236,7 +4000,9 @@ export class LegacyBackgroundApiService {
             )
           : await this.#messenger.call(
               'SeedlessOnboardingController:restoreVaultWithPassword',
-              { password },
+              {
+                password,
+              },
             );
       fetchAllSeedPhrasesSuccess = true;
 

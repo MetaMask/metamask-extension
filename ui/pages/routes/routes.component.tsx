@@ -170,6 +170,7 @@ import { UNLOCK_ROUTE_CAPABILITIES } from '../unlock-page/messenger';
 import { RESTORE_VAULT_ROUTE_CAPABILITIES } from '../keychains/restore-vault-messenger';
 import { REVEAL_SEED_ROUTE_CAPABILITIES } from '../keychains/reveal-seed-messenger';
 import { PRIVATE_KEY_LIST_ROUTE_CAPABILITIES } from '../multichain-accounts/multichain-account-private-key-list-page/messenger';
+import { CHOOSE_NEW_WALLET_TYPE_ROUTE_CAPABILITIES } from '../multichain-accounts/choose-new-wallet-type/messenger';
 import BatchSell from '../batch-sell/batch-sell-page';
 import { RampsFlowLayout } from '../ramps/context/ramps-flow-context';
 import { getConnectingLabel, setTheme } from './utils';
@@ -570,10 +571,11 @@ export const routeConfig = [
         path: ADD_WALLET_PAGE_ROUTE,
         element: <AddWalletPage />,
       },
-      {
+      createRouteWithMessenger({
         path: CHOOSE_NEW_WALLET_TYPE_PAGE_ROUTE,
         element: <ChooseNewWalletTypePage />,
-      },
+        capabilities: CHOOSE_NEW_WALLET_TYPE_ROUTE_CAPABILITIES,
+      }),
       {
         path: MULTICHAIN_ACCOUNT_DETAILS_PAGE_ROUTE,
         element: <MultichainAccountDetailsPage />,

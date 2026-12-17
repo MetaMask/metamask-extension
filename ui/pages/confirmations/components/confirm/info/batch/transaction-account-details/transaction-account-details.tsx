@@ -27,7 +27,8 @@ import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useConfirmContext } from '../../../../../context/confirm';
 import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm/info/row/alert-row/alert-row';
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
-import { setPQ7702KeyRegistration } from '../../../../../../../store/actions';
+import { RouteMessengerProvider } from '../../../../../../../contexts/route-messenger';
+import { useMessenger } from '../../../../../../../hooks/useMessenger';
 import { PQAlgorithmToggle } from '../../../../../../../components/app/pq-algorithm-toggle';
 import { usePQAlgorithmSupport } from '../../../../../../../hooks/usePQAlgorithmSupport';
 import {
@@ -35,9 +36,24 @@ import {
   useIsUpgradeTransaction,
   usePQUpgradeTransaction,
 } from '../../hooks/useIsUpgradeTransaction';
+import {
+  PQ_CONFIRMATION_ALLOWED_CAPABILITIES,
+  PQConfirmationMessenger,
+} from '../../pq-messenger';
 import { RecipientRow } from '../../shared/transaction-details/transaction-details';
 
 export function TransactionAccountDetails() {
+  return (
+    <RouteMessengerProvider
+      path="transaction-account-details"
+      capabilities={PQ_CONFIRMATION_ALLOWED_CAPABILITIES}
+    >
+      <TransactionAccountDetailsContent />
+    </RouteMessengerProvider>
+  );
+}
+
+function TransactionAccountDetailsContent() {
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { isUpgrade, isUpgradeOnly } = useIsUpgradeTransaction();
@@ -124,22 +140,30 @@ function PostQuantumRows({
   transactionId: string;
 }>) {
   const t = useI18nContext();
+  const messenger = useMessenger<PQConfirmationMessenger>();
 
   const handleToggleKey = useCallback(
     () =>
-      setPQ7702KeyRegistration(transactionId, !isEnabled, false, keyringType),
-    [isEnabled, keyringType, transactionId],
+      messenger.call(
+        'PQAccountService:setPQ7702KeyRegistration',
+        transactionId,
+        !isEnabled,
+        false,
+        keyringType,
+      ),
+    [isEnabled, keyringType, messenger, transactionId],
   );
 
   const handleToggleDisableECDSA = useCallback(
     () =>
-      setPQ7702KeyRegistration(
+      messenger.call(
+        'PQAccountService:setPQ7702KeyRegistration',
         transactionId,
         true,
         !isDisableECDSA,
         keyringType,
       ),
-    [isDisableECDSA, keyringType, transactionId],
+    [isDisableECDSA, keyringType, messenger, transactionId],
   );
 
   return (
@@ -186,6 +210,7 @@ function PostQuantumAlgorithmToggle({
   transactionId: string;
 }>) {
   const t = useI18nContext();
+  const messenger = useMessenger<PQConfirmationMessenger>();
   const [pendingKeyringType, setPendingKeyringType] = useState<string | null>(
     null,
   );
@@ -203,7 +228,8 @@ function PostQuantumAlgorithmToggle({
       setPendingKeyringType(selectedKeyringType);
 
       try {
-        await setPQ7702KeyRegistration(
+        await messenger.call(
+          'PQAccountService:setPQ7702KeyRegistration',
           transactionId,
           true,
           isDisableECDSA,
@@ -214,7 +240,7 @@ function PostQuantumAlgorithmToggle({
         setPendingKeyringType(null);
       }
     },
-    [isDisableECDSA, keyringType, pendingKeyringType, transactionId],
+    [isDisableECDSA, keyringType, messenger, pendingKeyringType, transactionId],
   );
 
   return (
