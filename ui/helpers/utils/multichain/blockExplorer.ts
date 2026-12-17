@@ -4,12 +4,12 @@ import type { MultichainNetworkConfiguration } from '@metamask/multichain-networ
 import {
   type CaipAssetType,
   type CaipChainId,
+  type Hex,
   isCaipAssetType,
   KnownCaipNamespace,
   parseCaipAssetType,
   parseCaipChainId,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 import {
   MULTICHAIN_NETWORK_BLOCK_EXPLORER_FORMAT_URLS_MAP,
   MultichainProviderConfig,

@@ -1,6 +1,6 @@
 import { PendingJsonRpcResponse } from '@metamask/utils';
 import { ValidPermission, type Caveat } from '@metamask/permission-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import {
   DEFI_REFERRAL_PARTNERS,
   DefiReferralPartner,

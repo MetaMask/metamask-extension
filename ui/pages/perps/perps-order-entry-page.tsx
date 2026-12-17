@@ -6,7 +6,7 @@ import React, {
   useLayoutEffect,
   useRef,
 } from 'react';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import { useSelector } from 'react-redux';
 import {
   Navigate,

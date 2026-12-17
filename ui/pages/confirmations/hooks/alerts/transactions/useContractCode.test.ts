@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { addHexPrefix, padToEven } from 'ethereumjs-util';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 import { getCode } from '../../../../../store/actions';
 import { useAsyncResult } from '../../../../../hooks/useAsync';

@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { DEFAULT_FIXTURE_ACCOUNT } from '../../constants';
 import { getCleanAppState } from '../../helpers';
 import { Driver } from '../../webdriver/driver';

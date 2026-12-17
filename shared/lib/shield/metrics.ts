@@ -13,7 +13,7 @@ import {
 } from '@metamask/transaction-controller';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { KeyringObject } from '@metamask/keyring-controller';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import {
   ShieldMetricsSourceEnum,
   ShieldSubscriptionRequestSubscriptionStateEnum,

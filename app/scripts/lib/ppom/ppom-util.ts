@@ -6,8 +6,7 @@ import {
   TransactionParams,
   normalizeTransactionParams,
 } from '@metamask/transaction-controller';
-import { JsonRpcRequest, createProjectLogger } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { Hex, JsonRpcRequest, createProjectLogger } from '@metamask/utils';
 import { v4 as uuid } from 'uuid';
 import {
   GetSignatureState,

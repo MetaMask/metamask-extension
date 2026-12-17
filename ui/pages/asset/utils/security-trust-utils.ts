@@ -2,10 +2,10 @@ import {
   type CaipAssetType,
   type CaipChainId,
   isCaipChainId,
+  isStrictHexString,
   KnownCaipNamespace,
   parseCaipAssetType,
 } from '@metamask/utils';
-import { isStrictHexString } from '@metamask/byte-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { isEvmChainId } from '../../../../shared/lib/asset-utils';
 

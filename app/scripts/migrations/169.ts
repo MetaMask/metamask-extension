@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 type VersionedData = {
   meta: { version: number };

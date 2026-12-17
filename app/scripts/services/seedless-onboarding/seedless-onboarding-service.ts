@@ -11,7 +11,7 @@ import {
   SecretType,
   SeedlessOnboardingControllerErrorMessage,
 } from '@metamask/seedless-onboarding-controller';
-import { add0x, bytesToHex, hexToBytes } from '@metamask/byte-utils';
+import { add0x, bytesToHex, hexToBytes } from '@metamask/utils';
 import { createSentryError } from '../../../../shared/lib/error';
 import { TraceName, TraceOperation } from '../../../../shared/lib/trace';
 import { convertEnglishWordlistIndicesToCodepoints } from '../../lib/util';

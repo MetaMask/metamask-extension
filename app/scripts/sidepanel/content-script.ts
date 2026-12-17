@@ -1,5 +1,5 @@
 import browser from 'webextension-polyfill';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import { EXTENSION_MESSAGES } from '../../../shared/constants/messages';
 
 /**

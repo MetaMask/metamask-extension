@@ -8,7 +8,7 @@ import React, {
   type ReactNode,
 } from 'react';
 import type { PerpsAttributionContext as ControllerAttributionContext } from '@metamask/perps-controller';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import {
   PERPS_EVENT_PROPERTY,
   PERPS_EVENT_VALUE,

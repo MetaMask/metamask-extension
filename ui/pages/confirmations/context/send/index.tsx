@@ -6,7 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { isAddress as isEvmAddress } from 'ethers/lib/utils';
 import { isHexString } from 'ethereumjs-util';

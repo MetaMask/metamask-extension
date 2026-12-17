@@ -4,8 +4,8 @@ import {
   parseCaipChainId,
   type CaipAccountId,
   isValidHexAddress,
+  Hex,
 } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
 import log from 'loglevel';
 import { toChecksumHexAddress } from '../../../shared/lib/hexstring-utils';
 

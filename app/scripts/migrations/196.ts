@@ -1,5 +1,4 @@
-import { getErrorMessage } from '@metamask/error-utils';
-import { hasProperty } from '@metamask/type-utils';
+import { getErrorMessage, hasProperty } from '@metamask/utils';
 
 import { captureException } from '../../../shared/lib/sentry';
 import { checkNetworkEnablementState } from './196_utils';

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import type { NamespacedName } from '@metamask/messenger';
-import type { Json } from '@metamask/type-utils';
+import type { Json } from '@metamask/utils';
 import {
   Box,
   Text,

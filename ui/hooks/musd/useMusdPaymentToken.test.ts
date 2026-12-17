@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { providerErrors, serializeError } from '@metamask/rpc-errors';
 import { TransactionType } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { replaceMusdConversionTransactionForPayToken } from '../../components/app/musd/utils/transaction-utils';
 import { useConfirmContext } from '../../pages/confirmations/context/confirm';

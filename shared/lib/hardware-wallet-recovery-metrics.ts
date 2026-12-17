@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention, camelcase -- Segment event properties use snake_case */
 import { ErrorCode, HardwareWalletError } from '@metamask/hw-wallet-sdk';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import {
   MetaMetricsHardwareWalletDeviceType,
   MetaMetricsHardwareWalletRecoveryErrorType,

@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { NestedTransactionMetadata } from '@metamask/transaction-controller';
 import {
   Caveat,

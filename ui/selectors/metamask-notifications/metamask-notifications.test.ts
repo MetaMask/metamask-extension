@@ -1,4 +1,4 @@
-import type { Json } from '@metamask/type-utils';
+import { type Json } from '@metamask/utils';
 import {
   INotification as Notification,
   processNotification,

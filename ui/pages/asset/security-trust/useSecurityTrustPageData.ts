@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
-import { type CaipAssetType, parseCaipAssetType } from '@metamask/utils';
-import { isStrictHexString } from '@metamask/byte-utils';
+import {
+  type CaipAssetType,
+  isStrictHexString,
+  parseCaipAssetType,
+} from '@metamask/utils';
 import { useSelector } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
 import { isNativeCaipAssetId } from '#shared/lib/asset-utils';

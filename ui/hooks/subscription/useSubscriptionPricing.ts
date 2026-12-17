@@ -10,7 +10,7 @@ import {
   ProductType,
   TokenPaymentInfo,
 } from '@metamask/subscription-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { BigNumber } from 'bignumber.js';
 import { getSubscriptionPricing } from '../../selectors/subscription';
 import {

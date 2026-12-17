@@ -10,9 +10,9 @@ import {
 import {
   type CaipAssetType,
   type CaipChainId,
+  type Hex,
   parseCaipAssetType,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 import {
   AssetType,
   FeatureId,

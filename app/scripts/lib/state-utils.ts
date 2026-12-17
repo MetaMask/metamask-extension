@@ -4,7 +4,7 @@ import { SnapControllerState } from '@metamask/snaps-controllers';
 import { Snap } from '@metamask/snaps-utils';
 import { Patch } from 'immer';
 import { cloneDeep } from 'lodash';
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { QR_SYNC_STATE_LOG_KEYS } from '../controllers/qr-sync/metadata';
 
 // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31973

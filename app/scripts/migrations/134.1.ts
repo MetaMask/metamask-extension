@@ -1,6 +1,6 @@
 import { AccountsControllerState } from '@metamask/accounts-controller';
 import { NetworkConfiguration } from '@metamask/network-controller';
-import { hasProperty, isObject } from '@metamask/type-utils';
+import { hasProperty, isObject } from '@metamask/utils';
 import { cloneDeep } from 'lodash';
 
 type VersionedData = {

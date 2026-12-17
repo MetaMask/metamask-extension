@@ -1,5 +1,5 @@
 import type { GasFeeToken } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { NATIVE_TOKEN_ADDRESS } from '../../../../shared/constants/transaction';
 
 /**

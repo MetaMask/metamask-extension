@@ -14,7 +14,7 @@ import {
   bytesToHex,
   remove0x,
   add0x,
-} from '@metamask/byte-utils';
+} from '@metamask/utils';
 import { rlp } from 'ethereumjs-util';
 import { utils as EthersUtils } from 'ethers';
 import { Common } from './keyring-utils';

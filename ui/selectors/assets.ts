@@ -33,13 +33,15 @@ import { toHex } from '@metamask/controller-utils';
 import {
   CaipAssetType,
   CaipChainId,
+  Hex,
   KnownCaipNamespace,
+  hasProperty,
   isCaipAssetType,
+  isObject,
+  isStrictHexString,
   parseCaipAssetType,
   parseCaipChainId,
 } from '@metamask/utils';
-import { Hex, isStrictHexString } from '@metamask/byte-utils';
-import { hasProperty, isObject } from '@metamask/type-utils';
 import { BigNumber } from 'bignumber.js';
 import { groupBy } from 'lodash';
 import { InternalAccount } from '@metamask/keyring-internal-api';

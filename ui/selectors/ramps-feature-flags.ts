@@ -1,5 +1,5 @@
 import { createSelector } from 'reselect';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
 import {
   isProgressiveRolloutWrapper,

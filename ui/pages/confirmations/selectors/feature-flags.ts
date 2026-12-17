@@ -1,5 +1,5 @@
 import { createSelector } from 'reselect';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import {
   hasTransactionType,
   type TransactionMeta,

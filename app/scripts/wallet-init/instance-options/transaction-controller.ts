@@ -11,7 +11,7 @@ import {
   isPayTransactionResumable,
   type TransactionPayControllerMessenger,
 } from '@metamask/transaction-pay-controller';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { WalletOptions } from '@metamask/wallet';
 import { traceAsControllerCallback } from '../../../../shared/lib/trace';
 import { hasTransactionType } from '../../../../shared/lib/transactions.utils';

@@ -1,6 +1,5 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
-import { createProjectLogger } from '@metamask/utils';
-import { Hex } from '@metamask/byte-utils';
+import { createProjectLogger, Hex } from '@metamask/utils';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import {
   ApprovalReset,

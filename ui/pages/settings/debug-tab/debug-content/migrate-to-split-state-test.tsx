@@ -1,5 +1,5 @@
 import { Text } from '@metamask/design-system-react';
-import { isObject } from '@metamask/type-utils';
+import { isObject } from '@metamask/utils';
 import browser from 'webextension-polyfill';
 import React, { useEffect, useState } from 'react';
 

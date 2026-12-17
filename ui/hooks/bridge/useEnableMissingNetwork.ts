@@ -4,8 +4,7 @@ import {
   formatChainIdToHex,
   isNonEvmChainId,
 } from '@metamask/bridge-controller';
-import { type CaipChainId, parseCaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
+import { type CaipChainId, type Hex, parseCaipChainId } from '@metamask/utils';
 import { useSelector } from 'react-redux';
 import { getEnabledNetworksByNamespace } from '../../selectors';
 import { FEATURED_NETWORK_CHAIN_IDS } from '../../../shared/constants/network';

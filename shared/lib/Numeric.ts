@@ -1,6 +1,5 @@
 import { BigNumber } from 'bignumber.js';
-import { isHexString } from '@metamask/byte-utils';
-import { isNullOrUndefined } from '@metamask/type-utils';
+import { isHexString, isNullOrUndefined } from '@metamask/utils';
 import { addHexPrefix } from 'ethereumjs-util';
 import { EtherDenomination } from '../constants/common';
 import { stripHexPrefix } from './hexstring-utils';

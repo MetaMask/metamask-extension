@@ -1,4 +1,4 @@
-import { Json } from '@metamask/type-utils';
+import { Json } from '@metamask/utils';
 import { WINDOW_TITLES } from '../../constants';
 import { Driver } from '../../webdriver/driver';
 import TransactionConfirmation from '../pages/confirmations/transaction-confirmation';

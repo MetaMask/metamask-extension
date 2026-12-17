@@ -1,6 +1,10 @@
 import { formatChainIdToCaip } from '@metamask/bridge-controller';
-import { type CaipChainId, isCaipChainId } from '@metamask/utils';
-import { hasProperty, isPlainObject } from '@metamask/type-utils';
+import {
+  type CaipChainId,
+  hasProperty,
+  isCaipChainId,
+  isPlainObject,
+} from '@metamask/utils';
 import { ALLOWED_BRIDGE_CHAIN_IDS } from '../../constants/bridge';
 
 export type ChainRankingEntry = {

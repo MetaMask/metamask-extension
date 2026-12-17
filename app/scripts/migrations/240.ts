@@ -1,5 +1,4 @@
-import { hasProperty, isObject } from '@metamask/type-utils';
-import { isStrictHexString } from '@metamask/byte-utils';
+import { hasProperty, isObject, isStrictHexString } from '@metamask/utils';
 import { captureException } from '../../../shared/lib/sentry';
 import type { Migrate } from './types';
 

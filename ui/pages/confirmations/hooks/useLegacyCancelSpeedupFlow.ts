@@ -11,7 +11,7 @@ import {
 } from '@metamask/gas-fee-controller';
 import { BigNumber } from 'bignumber.js';
 import { addHexPrefix } from 'ethereumjs-util';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import { PriorityLevels } from '../../../../shared/constants/gas';
 import { Numeric } from '../../../../shared/lib/Numeric';
 import { addTenPercentAndRound } from '../../../helpers/utils/gas';

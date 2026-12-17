@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 import type { Store } from 'redux';
 import { MetaMaskTestReduxProvider } from '../../../../../test/lib/redux-test-provider';
 import mockState from '../../../../../test/data/mock-state.json';

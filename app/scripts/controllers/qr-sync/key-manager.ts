@@ -8,7 +8,7 @@ import {
   bytesToHex,
   bytesToString,
   stringToBytes,
-} from '@metamask/byte-utils';
+} from '@metamask/utils';
 import { decrypt, encrypt, PrivateKey, PublicKey } from 'eciesjs';
 
 export class KeyManager implements IKeyManager {

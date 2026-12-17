@@ -16,7 +16,7 @@ import { promises as fs, readFileSync } from 'fs';
 import path from 'path';
 import mapKeys from 'lodash/mapKeys';
 import * as Sentry from '@sentry/node';
-import { isNullOrUndefined } from '@metamask/type-utils';
+import { isNullOrUndefined } from '@metamask/utils';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs/yargs';
 import {

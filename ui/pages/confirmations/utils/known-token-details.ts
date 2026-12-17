@@ -1,5 +1,5 @@
 import { BigNumber } from 'bignumber.js';
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import { toAssetId } from '../../../../shared/lib/asset-utils';
 import { getInternalAccountByAddress } from '../../../selectors/accounts';
 import { getAssetsBalance, getAssetsInfo } from '../../../selectors/assets';

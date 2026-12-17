@@ -1,10 +1,10 @@
 import {
   type CaipAssetType,
   type CaipChainId,
+  type Hex,
   isCaipAssetType,
   parseCaipAssetType,
 } from '@metamask/utils';
-import type { Hex } from '@metamask/byte-utils';
 import type { TokenAsset } from '@metamask/assets-controllers';
 import { getNativeAssetForChainId } from '@metamask/bridge-controller';
 

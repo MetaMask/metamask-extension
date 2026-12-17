@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/utils';
 import type { NotificationPreferences } from '@metamask/authenticated-user-storage';
 
 export const createMockNotificationPreferences = (

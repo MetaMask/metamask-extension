@@ -4,7 +4,7 @@ import {
   DecodingDataStateChange,
   DecodingDataStateChanges,
 } from '@metamask/signature-controller';
-import { Hex } from '@metamask/byte-utils';
+import { Hex } from '@metamask/utils';
 
 import { TokenStandard } from '../../../../../../../../../shared/constants/transaction';
 import { ConfirmInfoRow } from '../../../../../../../../components/app/confirm/info/row';
