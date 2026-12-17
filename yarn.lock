@@ -8720,22 +8720,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/json-rpc-engine@npm:^11.0.0":
-  version: 11.0.0
-  resolution: "@metamask/json-rpc-engine@npm:11.0.0"
-  dependencies:
-    "@metamask/messenger": "npm:^3.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.2"
-    "@metamask/safe-event-emitter": "npm:^3.1.3"
-    "@metamask/utils": "npm:^11.12.0"
-    "@types/deep-freeze-strict": "npm:^1.1.0"
-    deep-freeze-strict: "npm:^1.1.1"
-    klona: "npm:^2.0.6"
-  checksum: 10/92ed14575019b84d0823324b001e115346633546213c200578a0ae59362aa7e5aa98d3e260a96fd9edf0c7fa14441d2a1a23088c9f3ec10a2ac3dc47e1abd920
-  languageName: node
-  linkType: hard
-
-"@metamask/json-rpc-engine@npm:^11.1.0":
+"@metamask/json-rpc-engine@npm:^11.0.0, @metamask/json-rpc-engine@npm:^11.1.0":
   version: 11.1.0
   resolution: "@metamask/json-rpc-engine@npm:11.1.0"
   dependencies:
@@ -9284,9 +9269,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/multichain-api-middleware@npm:@metamask-previews/multichain-api-middleware@5.2.0-preview-d6f4e391c":
-  version: 5.2.0-preview-d6f4e391c
-  resolution: "@metamask-previews/multichain-api-middleware@npm:5.2.0-preview-d6f4e391c"
+"@metamask/multichain-api-middleware@npm:@metamask-previews/multichain-api-middleware@5.2.0-preview-2198292d0":
+  version: 5.2.0-preview-2198292d0
+  resolution: "@metamask-previews/multichain-api-middleware@npm:5.2.0-preview-2198292d0"
   dependencies:
     "@metamask/accounts-controller": "npm:^40.2.2"
     "@metamask/analytics-controller": "npm:^4.4.0"
@@ -9304,7 +9289,7 @@ __metadata:
     "@open-rpc/meta-schema": "npm:^1.14.9"
     "@open-rpc/schema-utils-js": "npm:^2.2.1"
     jsonschema: "npm:^1.5.0"
-  checksum: 10/01952ba315b1f6dc53c70ef5d7f2fea2305645cadbe84da833f016b7003579b845d3654a8bbdad4abaeb25a893d70b4c3d9e04058c040b30d5fb03dfaa75e14c
+  checksum: 10/5e68cd5644065617e9991eac201297a6ee08d343f8e884035fa9496034bede59ae4daa457bc78f88c02f66947842cc1a22db5f52fb572b4fbff4862f34bdeac8
   languageName: node
   linkType: hard
 

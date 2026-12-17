@@ -911,7 +911,7 @@
     },
     "@metamask/multichain-api-middleware": {
       "type": "non-breaking",
-      "previewVersion": "5.2.0-preview-d6f4e391c"
+      "previewVersion": "5.2.0-preview-2198292d0"
     }
   }
 }
