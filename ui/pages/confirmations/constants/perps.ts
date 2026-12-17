@@ -1,4 +1,5 @@
 import type { Hex } from '@metamask/utils';
+import { USDC_ARBITRUM_TESTNET_ADDRESS } from '@metamask/perps-controller';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 
 export const PERPS_CURRENCY = 'usd';
@@ -10,6 +11,17 @@ export const ARBITRUM_USDC = {
   name: 'USD Coin',
   symbol: 'USDC',
   chainId: CHAIN_IDS.ARBITRUM,
+};
+
+/**
+ * USDC2 on Arbitrum Sepolia: the token the Hyperliquid testnet bridge credits,
+ * and therefore the token a testnet Perps deposit transfers.
+ */
+export const ARBITRUM_SEPOLIA_USDC2 = {
+  address: USDC_ARBITRUM_TESTNET_ADDRESS as Hex,
+  decimals: 6,
+  symbol: 'USDC2',
+  chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
 };
 
 /**

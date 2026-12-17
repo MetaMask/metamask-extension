@@ -4,6 +4,10 @@ import {
   MessengerEvents,
 } from '@metamask/messenger';
 import type { TransactionPayControllerMessenger } from '@metamask/transaction-pay-controller';
+import type {
+  AssetsControllerGetStateAction,
+  AssetsControllerState,
+} from '@metamask/assets-controller';
 import type { DelegationControllerSignDelegationAction } from '@metamask/delegation-controller';
 import type { KeyringControllerSignEip7702AuthorizationAction } from '@metamask/keyring-controller';
 import type {
@@ -26,6 +30,7 @@ import type {
   TransactionControllerUpdateTransactionMetadataAction,
 } from '@metamask/transaction-controller';
 import type { RootMessenger } from '../../lib/messenger';
+import { withHyperliquidTestnetPrices } from '../../lib/transaction/hyperliquid-testnet-prices';
 
 export function getTransactionPayControllerMessenger(
   messenger: RootMessenger<
@@ -46,7 +51,6 @@ export function getTransactionPayControllerMessenger(
       'AccountTreeController:getAccountGroupObject',
       'AccountTreeController:getState',
       'AccountsController:getState',
-      'AssetsController:getState',
       'GasFeeController:getState',
       'NetworkController:findNetworkClientIdByChainId',
       'NetworkController:getNetworkClientById',
@@ -76,7 +80,54 @@ export function getTransactionPayControllerMessenger(
     ],
   });
 
+  delegateAssetsStateForPay(messenger, controllerMessenger);
+
   return controllerMessenger;
+}
+
+/**
+ * Give Pay its own `AssetsController:getState`, which prices the Arbitrum
+ * Sepolia assets of a Hyperliquid testnet deposit from their Arbitrum mainnet
+ * counterparts (see `withHyperliquidTestnetPrices`).
+ * Everything else in the state is passed through unchanged.
+ *
+ * @param messenger - Root messenger that holds the real AssetsController state.
+ * @param controllerMessenger - TransactionPayController messenger.
+ */
+function delegateAssetsStateForPay(
+  messenger: RootMessenger<
+    MessengerActions<TransactionPayControllerMessenger>,
+    MessengerEvents<TransactionPayControllerMessenger>
+  >,
+  controllerMessenger: TransactionPayControllerMessenger,
+): void {
+  const assetsStateMessenger = new Messenger<
+    'AssetsController',
+    AssetsControllerGetStateAction,
+    never
+  >({ namespace: 'AssetsController' });
+
+  // Pay reads this state on every token, balance and price lookup, so reuse
+  // the derived state until AssetsController state changes.
+  let lastState: AssetsControllerState | undefined;
+  let lastPayState: AssetsControllerState | undefined;
+
+  assetsStateMessenger.registerActionHandler(
+    'AssetsController:getState',
+    () => {
+      const state = messenger.call('AssetsController:getState');
+      if (state !== lastState || !lastPayState) {
+        lastState = state;
+        lastPayState = withHyperliquidTestnetPrices(state);
+      }
+      return lastPayState;
+    },
+  );
+
+  assetsStateMessenger.delegate({
+    messenger: controllerMessenger,
+    actions: ['AssetsController:getState'],
+  });
 }
 
 type InitMessengerActions =

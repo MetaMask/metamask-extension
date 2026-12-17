@@ -1,13 +1,32 @@
 import React from 'react';
+import type { TransactionMeta } from '@metamask/transaction-controller';
+import { useConfirmContext } from '../../../../context/confirm';
 import { useAddToken } from '../../../../hooks/tokens/useAddToken';
 import { useDefaultPaySelectedSection } from '../../../../hooks/pay/useDefaultPaySelectedSection';
 import { CustomAmountInfo } from '../../../info/custom-amount-info';
 import { PerpsToRow } from '../../../rows/perps-to-row';
-import { PERPS_CURRENCY, ARBITRUM_USDC } from '../../../../constants/perps';
+import {
+  PERPS_CURRENCY,
+  ARBITRUM_SEPOLIA_USDC2,
+  ARBITRUM_USDC,
+} from '../../../../constants/perps';
 
 const RESULT_ROWS = <PerpsToRow />;
 
+const TESTNET_PAY_TOKEN = {
+  address: ARBITRUM_SEPOLIA_USDC2.address,
+  chainId: ARBITRUM_SEPOLIA_USDC2.chainId,
+};
+
 export const PerpsDepositInfo = () => {
+  const { currentConfirmation } = useConfirmContext<TransactionMeta>();
+  // A Hyperliquid testnet deposit transfers USDC2 on Arbitrum Sepolia. MetaMask
+  // Pay cannot quote a route into a testnet, so the deposit can only be paid
+  // with USDC2 itself, which needs no quote. Track its balance and prefer it
+  // as the pay token; otherwise Pay picks another funded token it cannot use.
+  const isTestnetDeposit =
+    currentConfirmation?.chainId === ARBITRUM_SEPOLIA_USDC2.chainId;
+
   useDefaultPaySelectedSection();
 
   useAddToken({
@@ -17,11 +36,23 @@ export const PerpsDepositInfo = () => {
     tokenAddress: ARBITRUM_USDC.address,
   });
 
+  useAddToken(
+    isTestnetDeposit
+      ? {
+          chainId: ARBITRUM_SEPOLIA_USDC2.chainId,
+          decimals: ARBITRUM_SEPOLIA_USDC2.decimals,
+          symbol: ARBITRUM_SEPOLIA_USDC2.symbol,
+          tokenAddress: ARBITRUM_SEPOLIA_USDC2.address,
+        }
+      : {},
+  );
+
   return (
     <CustomAmountInfo
       autoFocusAmount
       currency={PERPS_CURRENCY}
       hidePayTokenAmount
+      preferredToken={isTestnetDeposit ? TESTNET_PAY_TOKEN : undefined}
       resultRows={RESULT_ROWS}
     />
   );
