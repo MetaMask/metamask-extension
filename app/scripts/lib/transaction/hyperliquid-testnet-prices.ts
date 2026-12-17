@@ -34,6 +34,37 @@ function getFungiblePrice(
 }
 
 /**
+ * The keys an ERC-20 asset can have in state, found the way MetaMask Pay
+ * resolves them: the checksummed ID first, then any key that matches it
+ * case-insensitively, such as a lowercase entry indexed before the checksummed
+ * one.
+ *
+ * @param state - `AssetsController` state.
+ * @param assetId - Checksummed CAIP-19 asset ID.
+ * @returns The matching asset IDs, the checksummed one first.
+ */
+function getErc20AssetIds(
+  state: AssetsControllerState,
+  assetId: CaipAssetType,
+): CaipAssetType[] {
+  const target = assetId.toLowerCase();
+  const variants = (Object.keys(state.assetsInfo) as CaipAssetType[]).filter(
+    (key) => key !== assetId && key.toLowerCase() === target,
+  );
+
+  return [assetId, ...variants];
+}
+
+function getErc20Price(
+  state: AssetsControllerState,
+  assetId: CaipAssetType,
+): FungibleAssetPrice | undefined {
+  return getErc20AssetIds(state, assetId)
+    .map((key) => getFungiblePrice(state.assetsPrice, key))
+    .find(Boolean);
+}
+
+/**
  * The chain's native asset keys, found the way MetaMask Pay resolves them: by
  * their `native` type, since native keys differ between chains.
  *
@@ -73,7 +104,8 @@ function getNativePrice(
  * quotes a testnet asset, so a Hyperliquid testnet Perps deposit can neither
  * load nor submit. USDC2 takes the Arbitrum USDC price and Arbitrum Sepolia ETH
  * the Arbitrum ETH price, each only when it has no price of its own and the
- * mainnet price is known. Otherwise the price stays missing: it is never set
+ * mainnet price is known. Every key Pay may resolve for USDC2 is priced,
+ * including a lowercase-only entry. Otherwise the price stays missing: it is never set
  * to 0. Mainnet entries are never changed.
  *
  * @param state - `AssetsController` state.
@@ -85,13 +117,19 @@ export function withHyperliquidTestnetPrices(
   const { assetsPrice } = state;
   const standIns: AssetsPrice = {};
 
-  const mainnetUsdcPrice = getFungiblePrice(assetsPrice, MAINNET_USDC_ASSET_ID);
+  // Pay reads the price under whichever USDC2 key it resolves, which can be a
+  // lowercase entry until the checksummed one is indexed. A USDC2 price of its
+  // own wins over the Arbitrum USDC stand-in.
+  const usdc2Price =
+    getErc20Price(state, TESTNET_USDC_ASSET_ID) ??
+    getErc20Price(state, MAINNET_USDC_ASSET_ID);
 
-  if (
-    mainnetUsdcPrice &&
-    !getFungiblePrice(assetsPrice, TESTNET_USDC_ASSET_ID)
-  ) {
-    standIns[TESTNET_USDC_ASSET_ID] = mainnetUsdcPrice;
+  if (usdc2Price) {
+    for (const assetId of getErc20AssetIds(state, TESTNET_USDC_ASSET_ID)) {
+      if (!getFungiblePrice(assetsPrice, assetId)) {
+        standIns[assetId] = usdc2Price;
+      }
+    }
   }
 
   const mainnetNativePrice = getNativePrice(state, CHAIN_IDS.ARBITRUM);

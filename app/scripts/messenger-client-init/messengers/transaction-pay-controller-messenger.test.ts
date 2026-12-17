@@ -133,12 +133,34 @@ describe('AssetsController:getState for TransactionPayController', () => {
   });
 
   it('reuses the derived state while AssetsController state is unchanged', () => {
-    const { payMessenger } = setup({ [MAINNET_USDC]: MAINNET_USDC_PRICE });
+    const { payMessenger, state } = setup({
+      [MAINNET_USDC]: MAINNET_USDC_PRICE,
+    });
 
     const first = payMessenger.call('AssetsController:getState');
     const second = payMessenger.call('AssetsController:getState');
 
+    expect(first).not.toBe(state);
+    expect(first.assetsPrice).toHaveProperty(TESTNET_USDC2, MAINNET_USDC_PRICE);
     expect(second).toBe(first);
+  });
+
+  it('derives again when AssetsController state changes', () => {
+    const { getState, payMessenger } = setup({
+      [MAINNET_USDC]: MAINNET_USDC_PRICE,
+    });
+    const first = payMessenger.call('AssetsController:getState');
+    const updatedPrice = { assetPriceType: 'fungible', price: 1.0001 };
+    getState.mockReturnValue({
+      assetsBalance: {},
+      assetsInfo: {},
+      assetsPrice: { [MAINNET_USDC]: updatedPrice },
+    });
+
+    const second = payMessenger.call('AssetsController:getState');
+
+    expect(second).not.toBe(first);
+    expect(second.assetsPrice).toHaveProperty(TESTNET_USDC2, updatedPrice);
   });
 });
 

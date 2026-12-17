@@ -462,6 +462,38 @@ describe('useAutomaticTransactionPayToken', () => {
     });
   });
 
+  it('selects a preferred token that is listed after another funded token when selection is held until it arrives', () => {
+    const preferredToken = {
+      address: PREFERRED_TOKEN_ADDRESS_MOCK as Hex,
+      chainId: PREFERRED_CHAIN_ID_MOCK as Hex,
+    };
+    const otherFundedToken = {
+      address: TOKEN_ADDRESS_1_MOCK,
+      chainId: CHAIN_ID_1_MOCK,
+    };
+    useTransactionPayAvailableTokensMock.mockReturnValue([
+      otherFundedToken,
+    ] as Asset[]);
+
+    const { rerender } = renderHookWithProvider({
+      disable: true,
+      preferredToken,
+    });
+
+    expect(setPayTokenMock).not.toHaveBeenCalled();
+
+    useTransactionPayAvailableTokensMock.mockReturnValue([
+      otherFundedToken,
+      preferredToken,
+    ] as Asset[]);
+    rerender({ currentDisable: false });
+
+    expect(setPayTokenMock).toHaveBeenCalledTimes(1);
+    expect(setPayTokenMock).toHaveBeenCalledWith({
+      assetId: encodeEvmAssetId(preferredToken),
+    });
+  });
+
   it('selects preferred token without availability check for perpsWithdraw', async () => {
     // The user is RECEIVING this token via Relay; they typically have $0
     // wallet balance of it, so the regular `availableTokens` membership check

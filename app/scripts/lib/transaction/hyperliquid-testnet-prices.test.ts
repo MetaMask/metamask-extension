@@ -101,6 +101,66 @@ describe('withHyperliquidTestnetPrices', () => {
 
       expect(result).toBe(state);
     });
+
+    it('prices a lowercase-only USDC2 entry, the key Pay resolves before the checksummed one is indexed', () => {
+      const lowercaseUsdc2 = TESTNET_USDC2.toLowerCase();
+      const state = buildState({
+        assetsInfo: { [lowercaseUsdc2]: { type: 'erc20', decimals: 6 } },
+        assetsPrice: { [MAINNET_USDC]: USDC_PRICE },
+      });
+
+      const result = withHyperliquidTestnetPrices(state);
+
+      expect(result.assetsPrice).toStrictEqual({
+        [MAINNET_USDC]: USDC_PRICE,
+        [TESTNET_USDC2]: USDC_PRICE,
+        [lowercaseUsdc2]: USDC_PRICE,
+      });
+    });
+
+    it('takes a lowercase Arbitrum USDC price when the checksummed entry has none', () => {
+      const lowercaseMainnetUsdc = MAINNET_USDC.toLowerCase();
+      const state = buildState({
+        assetsInfo: { [lowercaseMainnetUsdc]: { type: 'erc20', decimals: 6 } },
+        assetsPrice: { [lowercaseMainnetUsdc]: USDC_PRICE },
+      });
+
+      const result = withHyperliquidTestnetPrices(state);
+
+      expect(result.assetsPrice[TESTNET_USDC2 as never]).toBe(USDC_PRICE);
+    });
+
+    it('gives a lowercase USDC2 entry the checksummed USDC2 price rather than the stand-in', () => {
+      const lowercaseUsdc2 = TESTNET_USDC2.toLowerCase();
+      const usdc2Price = { ...USDC_PRICE, price: 1 };
+      const state = buildState({
+        assetsInfo: { [lowercaseUsdc2]: { type: 'erc20', decimals: 6 } },
+        assetsPrice: {
+          [MAINNET_USDC]: USDC_PRICE,
+          [TESTNET_USDC2]: usdc2Price,
+        },
+      });
+
+      const result = withHyperliquidTestnetPrices(state);
+
+      expect(result.assetsPrice).toStrictEqual({
+        [MAINNET_USDC]: USDC_PRICE,
+        [TESTNET_USDC2]: usdc2Price,
+        [lowercaseUsdc2]: usdc2Price,
+      });
+    });
+
+    it('leaves a lowercase-only USDC2 entry without a price, never 0, when Arbitrum USDC has none', () => {
+      const state = buildState({
+        assetsInfo: {
+          [TESTNET_USDC2.toLowerCase()]: { type: 'erc20', decimals: 6 },
+        },
+      });
+
+      const result = withHyperliquidTestnetPrices(state);
+
+      expect(result).toBe(state);
+    });
   });
 
   describe('Arbitrum Sepolia native ETH', () => {

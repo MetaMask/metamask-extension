@@ -3,6 +3,7 @@ import type { TransactionMeta } from '@metamask/transaction-controller';
 import { useConfirmContext } from '../../../../context/confirm';
 import { useAddToken } from '../../../../hooks/tokens/useAddToken';
 import { useDefaultPaySelectedSection } from '../../../../hooks/pay/useDefaultPaySelectedSection';
+import { useTransactionPayAvailableTokens } from '../../../../hooks/pay/useTransactionPayAvailableTokens';
 import { CustomAmountInfo } from '../../../info/custom-amount-info';
 import { PerpsToRow } from '../../../rows/perps-to-row';
 import {
@@ -23,9 +24,22 @@ export const PerpsDepositInfo = () => {
   // A Hyperliquid testnet deposit transfers USDC2 on Arbitrum Sepolia. MetaMask
   // Pay cannot quote a route into a testnet, so the deposit can only be paid
   // with USDC2 itself, which needs no quote. Track its balance and prefer it
-  // as the pay token; otherwise Pay picks another funded token it cannot use.
+  // as the pay token.
   const isTestnetDeposit =
     currentConfirmation?.chainId === ARBITRUM_SEPOLIA_USDC2.chainId;
+  const availableTokens = useTransactionPayAvailableTokens();
+  const isFundedUsdc2Available = availableTokens.some(
+    (token) =>
+      !token.disabled &&
+      token.address?.toLowerCase() ===
+        TESTNET_PAY_TOKEN.address.toLowerCase() &&
+      String(token.chainId).toLowerCase() ===
+        TESTNET_PAY_TOKEN.chainId.toLowerCase(),
+  );
+  // The preference only applies once funded USDC2 is listed. Until then,
+  // automatic selection would latch another funded token, such as mainnet ETH,
+  // that cannot fund a testnet deposit, so hold it until USDC2 arrives.
+  const isWaitingForUsdc2 = isTestnetDeposit && !isFundedUsdc2Available;
 
   useDefaultPaySelectedSection();
 
@@ -51,6 +65,7 @@ export const PerpsDepositInfo = () => {
     <CustomAmountInfo
       autoFocusAmount
       currency={PERPS_CURRENCY}
+      disableAutomaticToken={isWaitingForUsdc2}
       hidePayTokenAmount
       preferredToken={isTestnetDeposit ? TESTNET_PAY_TOKEN : undefined}
       resultRows={RESULT_ROWS}

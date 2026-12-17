@@ -11,6 +11,8 @@ import { renderWithConfirmContextProvider } from '../../../../../../../test/lib/
 import { CHAIN_IDS } from '../../../../../../../shared/constants/network';
 import { useAddToken } from '../../../../hooks/tokens/useAddToken';
 import { useDefaultPaySelectedSection } from '../../../../hooks/pay/useDefaultPaySelectedSection';
+import { useTransactionPayAvailableTokens } from '../../../../hooks/pay/useTransactionPayAvailableTokens';
+import type { Asset } from '../../../../types/send';
 import { CustomAmountInfo } from '../../../info/custom-amount-info';
 import { PerpsToRow } from '../../../rows/perps-to-row';
 import {
@@ -28,6 +30,10 @@ jest.mock('../../../../hooks/pay/useDefaultPaySelectedSection', () => ({
   useDefaultPaySelectedSection: jest.fn(),
 }));
 
+jest.mock('../../../../hooks/pay/useTransactionPayAvailableTokens', () => ({
+  useTransactionPayAvailableTokens: jest.fn(),
+}));
+
 jest.mock('../../../info/custom-amount-info', () => ({
   CustomAmountInfo: jest.fn(() => (
     <div data-testid="custom-amount-info-mock" />
@@ -39,6 +45,25 @@ const customAmountInfoMock = jest.mocked(CustomAmountInfo);
 const useDefaultPaySelectedSectionMock = jest.mocked(
   useDefaultPaySelectedSection,
 );
+const useTransactionPayAvailableTokensMock = jest.mocked(
+  useTransactionPayAvailableTokens,
+);
+
+const FUNDED_MAINNET_ETH = {
+  address: '0x0000000000000000000000000000000000000000',
+  chainId: CHAIN_IDS.MAINNET,
+  disabled: false,
+} as unknown as Asset;
+
+const FUNDED_USDC2 = {
+  address: ARBITRUM_SEPOLIA_USDC2.address.toLowerCase(),
+  chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+  disabled: false,
+} as unknown as Asset;
+
+function getLastCustomAmountInfoProps() {
+  return customAmountInfoMock.mock.calls.at(-1)?.[0];
+}
 
 function render(chainId: Hex = CHAIN_IDS.ARBITRUM) {
   const transaction = {
@@ -57,6 +82,7 @@ describe('PerpsDepositInfo', () => {
     useAddTokenMock.mockReset();
     customAmountInfoMock.mockClear();
     useDefaultPaySelectedSectionMock.mockClear();
+    useTransactionPayAvailableTokensMock.mockReturnValue([]);
   });
 
   it('applies the default pay selected section', () => {
@@ -108,6 +134,16 @@ describe('PerpsDepositInfo', () => {
         expect.anything(),
       );
     });
+
+    it('keeps automatic pay token selection enabled without USDC2', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([
+        FUNDED_MAINNET_ETH,
+      ]);
+
+      render(CHAIN_IDS.ARBITRUM);
+
+      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(false);
+    });
   });
 
   describe('when the deposit is on Hyperliquid testnet (Arbitrum Sepolia)', () => {
@@ -134,6 +170,38 @@ describe('PerpsDepositInfo', () => {
         }),
         expect.anything(),
       );
+    });
+
+    it('holds automatic pay token selection while only another funded token is listed', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([
+        FUNDED_MAINNET_ETH,
+      ]);
+
+      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
+
+      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(true);
+    });
+
+    it('holds automatic pay token selection while USDC2 is listed without a balance', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([
+        FUNDED_MAINNET_ETH,
+        { ...FUNDED_USDC2, disabled: true } as Asset,
+      ]);
+
+      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
+
+      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(true);
+    });
+
+    it('enables automatic pay token selection once funded USDC2 is listed', () => {
+      useTransactionPayAvailableTokensMock.mockReturnValue([
+        FUNDED_MAINNET_ETH,
+        FUNDED_USDC2,
+      ]);
+
+      render(CHAIN_IDS.ARBITRUM_SEPOLIA);
+
+      expect(getLastCustomAmountInfoProps()?.disableAutomaticToken).toBe(false);
     });
   });
 });
