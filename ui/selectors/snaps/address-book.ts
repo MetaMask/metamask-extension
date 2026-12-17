@@ -2,7 +2,7 @@ import {
   AddressBookController,
   AddressBookEntry,
 } from '@metamask/address-book-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { createParameterizedSelector } from '../../../shared/lib/selectors/selector-creators';
 
 /**

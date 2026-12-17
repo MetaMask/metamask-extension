@@ -1,10 +1,6 @@
 import { invalidParams, MethodNames } from '@metamask/permission-controller';
-import {
-  isNonEmptyArray,
-  Json,
-  JsonRpcRequest,
-  PendingJsonRpcResponse,
-} from '@metamask/utils';
+import { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { isNonEmptyArray, Json } from '@metamask/type-utils';
 import { Caip25EndowmentPermissionName } from '@metamask/chain-agnostic-permission';
 import {
   JsonRpcEngineEndCallback,

@@ -7,11 +7,8 @@ import {
   Caip25EndowmentPermissionName,
   getPermittedEthChainIds,
 } from '@metamask/chain-agnostic-permission';
-import {
-  KnownCaipNamespace,
-  parseCaipChainId,
-  type Hex,
-} from '@metamask/utils';
+import { KnownCaipNamespace, parseCaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { isSnapId } from '@metamask/snaps-utils';
 import {
   isPrefixedFormattedHexString,
