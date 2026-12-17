@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react';
+import log from 'loglevel';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
@@ -414,7 +415,10 @@ describe('Onboarding Create Password', () => {
     });
 
     it('should create new wallet without marketing checked when its social login flow', async () => {
-      const optOutOfMarketingSpy = jest.spyOn(Actions, 'optOutOfMarketing');
+      const setDataCollectionForMarketingSpy = jest.spyOn(
+        Actions,
+        'setDataCollectionForMarketing',
+      );
       const mockStore = configureMockStore([thunk])({
         ...mockState,
         metamask: {
@@ -465,12 +469,15 @@ describe('Onboarding Create Password', () => {
 
       await waitFor(() => {
         expect(mockCreateNewAccount).toHaveBeenCalled();
-        expect(optOutOfMarketingSpy).toHaveBeenCalled();
+        expect(setDataCollectionForMarketingSpy).toHaveBeenCalledWith(false);
       });
     });
 
     it('should opt in locally and write marketing consent to OAuth when marketing is checked in social login flow', async () => {
-      const optInToMarketingSpy = jest.spyOn(Actions, 'optInToMarketing');
+      const setDataCollectionForMarketingSpy = jest.spyOn(
+        Actions,
+        'setDataCollectionForMarketing',
+      );
       const setMarketingConsentSpy = jest.spyOn(Actions, 'setMarketingConsent');
       const mockStore = configureMockStore([thunk])({
         ...mockState,
@@ -503,9 +510,60 @@ describe('Onboarding Create Password', () => {
 
       await waitFor(() => {
         expect(mockCreateNewAccount).toHaveBeenCalled();
-        expect(optInToMarketingSpy).toHaveBeenCalled();
+        expect(setDataCollectionForMarketingSpy).toHaveBeenCalledWith(true);
       });
       expect(setMarketingConsentSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should still navigate when saving marketing consent fails in social login flow', async () => {
+      const logErrorSpy = jest.spyOn(log, 'error').mockImplementation();
+      jest
+        .spyOn(Actions, 'setDataCollectionForMarketing')
+        .mockReturnValueOnce(() =>
+          Promise.reject(new Error('AUS save failed')),
+        );
+      const mockStore = configureMockStore([thunk])({
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          firstTimeFlowType: FirstTimeFlowType.socialCreate,
+        },
+      });
+      const { queryByTestId } = renderWithProvider(
+        <CreatePassword
+          createNewAccount={mockCreateNewAccount}
+          importWithRecoveryPhrase={mockImportWithRecoveryPhrase}
+          secretRecoveryPhrase="SRP"
+        />,
+        mockStore,
+      );
+
+      fireEvent.change(
+        queryByTestId('create-password-new-input') as HTMLElement,
+        {
+          target: { value: '12345678' },
+        },
+      );
+      fireEvent.change(
+        queryByTestId('create-password-confirm-input') as HTMLElement,
+        { target: { value: '12345678' } },
+      );
+      fireEvent.click(queryByTestId('create-password-terms') as HTMLElement);
+      fireEvent.click(queryByTestId('create-password-submit') as HTMLElement);
+
+      await waitFor(() => {
+        expect(mockCreateNewAccount).toHaveBeenCalled();
+        expect(logErrorSpy).toHaveBeenCalledWith(
+          'Error setting data collection for marketing:',
+          expect.any(Error),
+        );
+        expect(mockUseNavigate).toHaveBeenCalledWith(
+          ONBOARDING_DOWNLOAD_APP_ROUTE,
+          { replace: true },
+        );
+      });
+
+      logErrorSpy.mockRestore();
     });
   });
 

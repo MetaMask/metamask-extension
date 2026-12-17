@@ -3574,32 +3574,6 @@ describe('Actions', () => {
     });
   });
 
-  describe('#optInToMarketing', () => {
-    it('calls the analytics controller directly to opt in to marketing', async () => {
-      const store = mockStore();
-      const messengerCallStub = sinon.stub().resolves();
-      setBackgroundConnection({
-        ...background,
-        messengerCall: messengerCallStub,
-      });
-
-      await store.dispatch(actions.optInToMarketing());
-
-      expect(
-        messengerCallStub.calledOnceWithExactly(
-          'AnalyticsController:optInToMarketing',
-          [],
-        ),
-      ).toBe(true);
-      expect(store.getActions()).toStrictEqual([
-        {
-          type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-          value: true,
-        },
-      ]);
-    });
-  });
-
   describe('#setDataCollectionForMarketing', () => {
     it('saves the preference through the consent sync service and updates local state', async () => {
       const store = mockStore();
@@ -3640,32 +3614,6 @@ describe('Actions', () => {
       ).rejects.toThrow('AUS save failed');
 
       expect(store.getActions()).toStrictEqual([]);
-    });
-  });
-
-  describe('#optOutOfMarketing', () => {
-    it('calls the analytics controller directly to opt out of marketing', async () => {
-      const store = mockStore();
-      const messengerCallStub = sinon.stub().resolves();
-      setBackgroundConnection({
-        ...background,
-        messengerCall: messengerCallStub,
-      });
-
-      await store.dispatch(actions.optOutOfMarketing());
-
-      expect(
-        messengerCallStub.calledOnceWithExactly(
-          'AnalyticsController:optOutOfMarketing',
-          [],
-        ),
-      ).toBe(true);
-      expect(store.getActions()).toStrictEqual([
-        {
-          type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-          value: false,
-        },
-      ]);
     });
   });
 

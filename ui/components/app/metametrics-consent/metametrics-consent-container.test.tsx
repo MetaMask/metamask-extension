@@ -1,5 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import React from 'react';
+import log from 'loglevel';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import mockState from '../../../../test/data/mock-state.json';
@@ -24,13 +25,8 @@ jest.mock('../../../selectors/first-time-flow', () => {
 
 jest.mock('../../../store/actions', () => ({
   ...jest.requireActual('../../../store/actions'),
-  optInToMarketing: () => {
-    mockSetDataCollectionForMarketing(true);
-    return { type: 'MOCK_ACTION' };
-  },
-  optOutOfMarketing: () => {
-    mockSetDataCollectionForMarketing(false);
-    return { type: 'MOCK_ACTION' };
+  setDataCollectionForMarketing: (dataCollectionPreference: boolean) => () => {
+    return mockSetDataCollectionForMarketing(dataCollectionPreference);
   },
   setMarketingConsent: (hasEmailMarketingConsent: boolean) => () => {
     mockSetMarketingConsent(hasEmailMarketingConsent);
@@ -58,6 +54,7 @@ const createMockStore = (overrides = {}) =>
 describe('MetaMetricsConsentContainer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSetDataCollectionForMarketing.mockResolvedValue(undefined);
     (getIsSocialLoginFlow as jest.Mock).mockReturnValue(false);
     setBackgroundConnection(backgroundConnectionMock as never);
   });
@@ -179,5 +176,31 @@ describe('MetaMetricsConsentContainer', () => {
     );
 
     expect(mockSetMarketingConsent).not.toHaveBeenCalled();
+  });
+
+  it('logs the failure and still posts OAuth consent when the marketing consent sync fails', async () => {
+    const logErrorSpy = jest.spyOn(log, 'error').mockImplementation();
+    mockSetDataCollectionForMarketing.mockRejectedValueOnce(
+      new Error('AUS save failed'),
+    );
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    renderWithProvider(<MetaMetricsConsentContainer />, createMockStore());
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: messages.onboardedMetametricsAccept.message,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(logErrorSpy).toHaveBeenCalledWith(
+        'Error setting data collection for marketing:',
+        expect.any(Error),
+      );
+    });
+    expect(mockSetDataCollectionForMarketing).toHaveBeenCalledWith(true);
+    expect(mockSetMarketingConsent).toHaveBeenCalledWith(true);
+
+    logErrorSpy.mockRestore();
   });
 });

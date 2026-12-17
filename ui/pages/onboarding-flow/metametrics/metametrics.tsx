@@ -18,8 +18,7 @@ import {
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   setParticipateInMetaMetrics,
-  optInToMarketing,
-  optOutOfMarketing,
+  setDataCollectionForMarketing,
   setPna25Acknowledged,
 } from '../../../store/actions';
 import {
@@ -184,11 +183,13 @@ export default function OnboardingMetametrics() {
         );
       }
 
-      dispatch(
-        isDataCollectionForMarketingChecked
-          ? optInToMarketing()
-          : optOutOfMarketing(),
-      );
+      Promise.resolve(
+        dispatch(
+          setDataCollectionForMarketing(isDataCollectionForMarketingChecked),
+        ),
+      ).catch((error) => {
+        log.error('Error setting data collection for marketing:', error);
+      });
       dispatch(setParticipateInMetaMetrics(isParticipateInMetaMetricsChecked));
     } catch (error) {
       log.error('onConfirm::error', error);

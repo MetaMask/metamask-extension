@@ -34,8 +34,7 @@ import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import { useIsFirefox } from '../../../hooks/useIsFirefox';
 import {
   getIsSeedlessOnboardingUserAuthenticated,
-  optInToMarketing,
-  optOutOfMarketing,
+  setDataCollectionForMarketing,
   setMarketingConsent,
 } from '../../../store/actions';
 import { useOnboardingReset } from '../hooks/useOnboardingReset';
@@ -332,7 +331,11 @@ export default function CreatePassword({
       if (termsChecked) {
         dispatch(setMarketingConsent(true));
       }
-      dispatch(termsChecked ? optInToMarketing() : optOutOfMarketing());
+      Promise.resolve(
+        dispatch(setDataCollectionForMarketing(termsChecked)),
+      ).catch((error) => {
+        log.error('Error setting data collection for marketing:', error);
+      });
       navigate(ONBOARDING_DOWNLOAD_APP_ROUTE, { replace: true });
     } else if (isPasskeyFeatureAvailable) {
       navigate(ONBOARDING_SETUP_PASSKEY_ROUTE, { replace: true });

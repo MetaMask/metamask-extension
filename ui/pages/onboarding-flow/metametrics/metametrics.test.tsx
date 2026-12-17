@@ -1,13 +1,13 @@
 import React from 'react';
 import { fireEvent, waitFor, act } from '@testing-library/react';
+import log from 'loglevel';
 import type { Dispatch, Store } from 'redux';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import { ONBOARDING_COMPLETION_ROUTE } from '../../../helpers/constants/routes';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import {
   setParticipateInMetaMetrics,
-  optInToMarketing,
-  optOutOfMarketing,
+  setDataCollectionForMarketing,
 } from '../../../store/actions';
 import configureStore from '../../../store/store';
 import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
@@ -43,20 +43,15 @@ jest.mock('../../../store/actions.ts', () => {
       dispatch({ type: actionConstants.SET_PARTICIPATE_IN_METAMETRICS, value });
       return Promise.resolve([value]);
     }),
-    optInToMarketing: jest.fn(() => (dispatch: Dispatch) => {
-      dispatch({
-        type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-        value: true,
-      });
-      return Promise.resolve();
-    }),
-    optOutOfMarketing: jest.fn(() => (dispatch: Dispatch) => {
-      dispatch({
-        type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-        value: false,
-      });
-      return Promise.resolve();
-    }),
+    setDataCollectionForMarketing: jest.fn(
+      (value: boolean) => (dispatch: Dispatch) => {
+        dispatch({
+          type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
+          value,
+        });
+        return Promise.resolve();
+      },
+    ),
     setPna25Acknowledged: jest.fn(() => () => Promise.resolve()),
   };
 });
@@ -218,7 +213,7 @@ describe('Onboarding Metametrics Component', () => {
     await clickElement(continueButton);
 
     await waitFor(() => {
-      expect(optOutOfMarketing).toHaveBeenCalled();
+      expect(setDataCollectionForMarketing).toHaveBeenCalledWith(false);
       expect(mockUseNavigate).toHaveBeenCalledWith(
         ONBOARDING_COMPLETION_ROUTE,
         { replace: true },
@@ -281,7 +276,7 @@ describe('Onboarding Metametrics Component', () => {
 
     await waitFor(() => {
       expect(setParticipateInMetaMetrics).toHaveBeenCalledWith(false);
-      expect(optInToMarketing).toHaveBeenCalled();
+      expect(setDataCollectionForMarketing).toHaveBeenCalledWith(true);
     });
   });
 
@@ -303,8 +298,34 @@ describe('Onboarding Metametrics Component', () => {
     await clickElement(getByTestId('metametrics-i-agree'));
 
     await waitFor(() => {
-      expect(optOutOfMarketing).toHaveBeenCalled();
+      expect(setDataCollectionForMarketing).toHaveBeenCalledWith(false);
     });
+  });
+
+  it('still navigates and logs when saving marketing consent fails', async () => {
+    const logErrorSpy = jest.spyOn(log, 'error').mockImplementation();
+    jest
+      .mocked(setDataCollectionForMarketing)
+      .mockReturnValueOnce(() => Promise.reject(new Error('AUS save failed')));
+    const { getByTestId } = renderWithProvider(
+      <OnboardingMetametrics />,
+      store,
+    );
+
+    await clickElement(getByTestId('metametrics-i-agree'));
+
+    await waitFor(() => {
+      expect(logErrorSpy).toHaveBeenCalledWith(
+        'Error setting data collection for marketing:',
+        expect.any(Error),
+      );
+      expect(mockUseNavigate).toHaveBeenCalledWith(
+        ONBOARDING_COMPLETION_ROUTE,
+        { replace: true },
+      );
+    });
+
+    logErrorSpy.mockRestore();
   });
 
   it('clicking the participate checkbox container toggles the participate checkbox', async () => {
