@@ -98,7 +98,6 @@
         "navigator.userAgentData": true
       }
     },
-    "^ background; v popup": {},
     "@slack/webhook>axios": {
       "globals": {
         "postMessage": true,
