@@ -84,7 +84,7 @@ export async function parse<
     // but we do not want to pass it to the route handler, so we remove it
     canonicalUrl.searchParams.delete(SIG_PARAMS_PARAM);
     const referralCode = getReferralCode(url.searchParams);
-    if (referralCode) {
+    if (referralCode && !canonicalUrl.searchParams.has('ref')) {
       canonicalUrl.searchParams.set('ref', referralCode);
     }
     destination = route.handler(canonicalUrl.searchParams);

@@ -213,20 +213,20 @@ describe('parse', () => {
     );
   });
 
-  it('does not duplicate a signed referral included in sig_params', async () => {
+  it('preserves a signed referral included in sig_params verbatim without duplicating it', async () => {
     mockRoutes.set('/test', { handler: mockHandler } as unknown as Route);
     mockVerify.mockResolvedValue(VALID);
 
     await parse(
       new URL(
-        'https://example.com/test?ref=PEDRO&sig=bar&sig_params=ref%2Cfoo&foo=123',
+        'https://example.com/test?ref=data-nerd&sig=bar&sig_params=ref%2Cfoo&foo=123',
       ),
     );
 
     expect(mockHandler).toHaveBeenCalledWith(
       new URLSearchParams([
         ['foo', '123'],
-        ['ref', 'PEDRO'],
+        ['ref', 'data-nerd'],
       ]),
     );
   });
