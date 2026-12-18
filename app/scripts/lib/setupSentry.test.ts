@@ -7,6 +7,7 @@ import {
 import { matchesBackendTarget } from './sentry-trace-propagation';
 import {
   IGNORED_ERROR_MESSAGES,
+  isPuppeteerInjectedReport,
   dropLowValueMarkSpans,
   removeUrlsFromBreadCrumb,
   rewriteReport,
@@ -730,6 +731,56 @@ describe('Setup Sentry', () => {
       expect(liveArgs[1]).toStrictEqual(
         '7EYnhQoR9YM3N7UoaKRoA44Uy8JeaZV3qyouov87awMs',
       );
+    });
+  });
+
+  describe('isPuppeteerInjectedReport', () => {
+    const lavaMoatFrame = {
+      filename: 'webpack/runtime/LavaMoat/runtime',
+    };
+
+    it('is true when a Puppeteer-injected script is in the stack', () => {
+      expect(
+        isPuppeteerInjectedReport({
+          exception: {
+            values: [
+              {
+                value:
+                  'LavaMoat - property "Navigator" of globalThis is inaccessible under scuttling mode.',
+                stacktrace: {
+                  frames: [
+                    { filename: 'pptr:evaluate;_e%20(C%3A%5Capp%5Cindex.cjs)' },
+                    lavaMoatFrame,
+                  ],
+                },
+              },
+            ],
+          },
+        }),
+      ).toBe(true);
+    });
+
+    it('is false when every frame is the extension', () => {
+      expect(
+        isPuppeteerInjectedReport({
+          exception: {
+            values: [
+              {
+                stacktrace: {
+                  frames: [
+                    { filename: 'chrome-extension://abc/scripts/app-init.js' },
+                    lavaMoatFrame,
+                  ],
+                },
+              },
+            ],
+          },
+        }),
+      ).toBe(false);
+    });
+
+    it('is false for an event with no exception', () => {
+      expect(isPuppeteerInjectedReport({ message: 'hello' })).toBe(false);
     });
   });
 
