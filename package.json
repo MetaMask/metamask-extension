@@ -169,8 +169,6 @@
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
   "resolutions": {
-    "@metamask/keyring-controller": "^29.0.0",
-    "@metamask/transaction-controller": "^75.0.0",
     "@metamask/eth-snap-keyring@npm:^24.0.0": "npm:^25.0.0",
     "@metamask/eth-snap-keyring@npm:^24.1.2": "npm:^25.0.0",
     "@metamask/keyring-sdk@npm:^4.3.0": "npm:^5.0.0",
