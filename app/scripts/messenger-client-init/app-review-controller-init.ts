@@ -52,25 +52,23 @@ export const AppReviewControllerInit: MessengerClientInitFunction<
   const messengerClient = new AppReviewController({
     state: persistedState.AppReviewController,
     messenger: controllerMessenger,
-    platform: {
-      isEnabled: () => {
-        const { remoteFeatureFlags } = initMessenger.call(
-          'RemoteFeatureFlagController:getState',
-        );
+    isEnabled: () => {
+      const { remoteFeatureFlags } = initMessenger.call(
+        'RemoteFeatureFlagController:getState',
+      );
 
-        return isAppReviewPromptEnabled(
-          remoteFeatureFlags as Record<string, unknown> | undefined,
-        );
-      },
-      resolveStoreReviewInfo: () => {
-        const extensionId = browser.runtime?.id;
-        if (!extensionId) {
-          return null;
-        }
-        return APP_REVIEW_STORE_BY_EXTENSION_ID[extensionId] ?? null;
-      },
-      isNormalInstall: () => getInstallType() === INSTALL_TYPE.NORMAL,
+      return isAppReviewPromptEnabled(
+        remoteFeatureFlags as Record<string, unknown> | undefined,
+      );
     },
+    resolveStoreReviewInfo: () => {
+      const extensionId = browser.runtime?.id;
+      if (!extensionId) {
+        return null;
+      }
+      return APP_REVIEW_STORE_BY_EXTENSION_ID[extensionId] ?? null;
+    },
+    isNormalInstall: () => getInstallType() === INSTALL_TYPE.NORMAL,
     competingPrompts: {
       [AppReviewCompetingPrompt.SurveyToast]: {},
     },

@@ -12,5 +12,6 @@ export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   'nanoid',
   '@noble/curves',
   '@noble/hashes',
+  '@ethereumjs/common',
   '@ethereumjs/util',
 ];
