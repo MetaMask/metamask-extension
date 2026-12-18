@@ -3221,6 +3221,14 @@
     "message": "Adding account...",
     "description": "Name of a button in loading state, used on multichain account related pages for the account creation process."
   },
+  "createNewWalletErrorDescription": {
+    "message": "We couldn't create a new wallet. Please try again.",
+    "description": "Error description shown when creating a new post-onboarding wallet fails"
+  },
+  "createNewWalletErrorTitle": {
+    "message": "Something went wrong",
+    "description": "Error title shown when creating a new post-onboarding wallet fails"
+  },
   "createPassword": {
     "message": "MetaMask password"
   },
@@ -3245,6 +3253,10 @@
   },
   "createSnapAccountTitle": {
     "message": "Create account"
+  },
+  "creatingNewWallet": {
+    "message": "Creating your new wallet...",
+    "description": "Loading label shown while a new post-onboarding SRP wallet is being generated"
   },
   "creatorAddress": {
     "message": "Creator address"
@@ -12901,6 +12913,10 @@
   },
   "walletConnectionGuide": {
     "message": "our hardware wallet connection guide"
+  },
+  "walletCreatedToast": {
+    "message": "$1 created",
+    "description": "Confirmation banner title shown on the wallet home screen after creating a new post-onboarding wallet. $1 is the wallet name."
   },
   "walletName": {
     "message": "Wallet name"

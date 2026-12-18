@@ -47,6 +47,7 @@ import {
   HARDWARE_WALLET_SIGNATURES_ROUTE,
   TX_DETAILS_ROUTE,
   IMPORT_SRP_ROUTE,
+  CREATE_SRP_ROUTE,
   BASIC_FUNCTIONALITY_OFF_ROUTE,
   DEFI_ROUTE,
   RAMPS_BUILD_QUOTE_ROUTE,
@@ -168,6 +169,7 @@ import { createRouteWithMessenger } from '../../helpers/route-messenger-helpers'
 import { UNLOCK_ROUTE_CAPABILITIES } from '../unlock-page/messenger';
 import { RESTORE_VAULT_ROUTE_CAPABILITIES } from '../keychains/restore-vault-messenger';
 import { REVEAL_SEED_ROUTE_CAPABILITIES } from '../keychains/reveal-seed-messenger';
+import { CREATE_SRP_ROUTE_CAPABILITIES } from '../multi-srp/create-srp/messenger';
 import { PRIVATE_KEY_LIST_ROUTE_CAPABILITIES } from '../multichain-accounts/multichain-account-private-key-list-page/messenger';
 import BatchSell from '../batch-sell/batch-sell-page';
 import { RampsFlowLayout } from '../ramps/context/ramps-flow-context';
@@ -183,6 +185,7 @@ const Lock = mmLazy(() => import('../lock/index.ts'));
 const UnlockPage = mmLazy(() => import('../unlock-page/index.ts'));
 const RestoreVaultPage = mmLazy(() => import('../keychains/restore-vault.tsx'));
 const ImportSrpPage = mmLazy(() => import('../multi-srp/import-srp/index.ts'));
+const CreateSrpPage = mmLazy(() => import('../multi-srp/create-srp/index.ts'));
 const RevealSeedConfirmation = mmLazy(
   () => import('../keychains/reveal-seed.tsx'),
 );
@@ -421,6 +424,11 @@ export const routeConfig = [
         path: IMPORT_SRP_ROUTE,
         element: <ImportSrpPage />,
       },
+      createRouteWithMessenger({
+        path: CREATE_SRP_ROUTE,
+        element: <CreateSrpPage />,
+        capabilities: CREATE_SRP_ROUTE_CAPABILITIES,
+      }),
       {
         path: NETWORKS_ROUTE,
         element: (
