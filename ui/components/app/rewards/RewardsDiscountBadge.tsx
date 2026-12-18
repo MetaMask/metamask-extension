@@ -9,7 +9,7 @@ import {
 
 const DEFAULT_BORDER_CLASS_NAME =
   // eslint-disable-next-line @metamask/design-tokens/color-no-hex
-  'w-max rounded-md bg-gradient-to-r from-[#ECB920] to-[65%] to-[#ECBC2D]/[11%] p-[1px] border-1';
+  'w-max rounded-md bg-gradient-to-r from-[#ECB920] to-65% to-[#ECBC2D]/[11%] p-px border-1';
 
 const DEFAULT_SURFACE_CLASS_NAME =
   // eslint-disable-next-line @metamask/design-tokens/color-no-hex
