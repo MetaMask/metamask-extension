@@ -1,30 +1,25 @@
 import React, { useContext, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
+  AvatarToken,
+  AvatarTokenSize,
   Box,
   BoxAlignItems,
   BoxBackgroundColor,
   BoxBorderColor,
   BoxFlexDirection,
   BoxJustifyContent,
-} from '@metamask/design-system-react';
-import {
-  BlockSize,
-  TextVariant,
-  IconColor,
-} from '../../../helpers/constants/design-system';
-import { I18nContext } from '../../../contexts/i18n';
-import {
-  AvatarToken,
-  AvatarTokenSize,
   Button,
-  ButtonSize,
+  ButtonBaseSize,
   ButtonVariant,
   Icon,
+  IconColor,
   IconName,
   IconSize,
   Text,
-} from '../../../components/component-library';
+  TextVariant,
+} from '@metamask/design-system-react';
+import { I18nContext } from '../../../contexts/i18n';
 import PermissionsConnectFooter from '../../../components/app/permissions-connect-footer';
 
 export default function PermissionsRedirect({ subjectMetadata }) {
@@ -60,7 +55,7 @@ export default function PermissionsRedirect({ subjectMetadata }) {
         boxShadow="var(--shadow-size-lg) var(--color-shadow-default)"
       >
         <Box className="flex" marginBottom={4}>
-          <Text variant={TextVariant.headingMd}>{t('connecting')}</Text>
+          <Text variant={TextVariant.HeadingMd}>{t('connecting')}</Text>
         </Box>
         <Box
           className="flex rounded-full"
@@ -82,7 +77,7 @@ export default function PermissionsRedirect({ subjectMetadata }) {
             <Icon
               name={IconName.Confirmation}
               size={IconSize.Xl}
-              color={IconColor.infoDefault}
+              color={IconColor.InfoDefault}
             />
           </Box>
           <AvatarToken
@@ -103,20 +98,20 @@ export default function PermissionsRedirect({ subjectMetadata }) {
           >
             <Button
               variant={ButtonVariant.Secondary}
-              size={ButtonSize.Lg}
-              width={BlockSize.Full}
-              marginRight={2}
-              disabled
+              size={ButtonBaseSize.Lg}
+              className="mr-2"
+              isFullWidth
+              isDisabled
             >
               {t('back')}
             </Button>
             <Button
               variant={ButtonVariant.Primary}
-              size={ButtonSize.Lg}
-              width={BlockSize.Full}
-              marginLeft={2}
-              disabled
-              loading
+              size={ButtonBaseSize.Lg}
+              className="ml-2"
+              isFullWidth
+              isDisabled
+              isLoading
             />
           </Box>
         </Box>
