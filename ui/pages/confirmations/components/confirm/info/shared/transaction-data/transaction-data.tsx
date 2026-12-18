@@ -4,7 +4,7 @@ import React from 'react';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { hexStripZeros } from '@ethersproject/bytes';
 import _ from 'lodash';
-import { Hex, isHexString } from '@metamask/utils';
+import { Hex, isHexString } from '@metamask/byte-utils';
 
 import { isApprovalMethodName } from '../../../../../../../../shared/constants/transaction';
 import { useDecodedTransactionData } from '../../hooks/useDecodedTransactionData';

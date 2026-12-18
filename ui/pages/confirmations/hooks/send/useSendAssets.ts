@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
-import type { CaipChainId, Hex } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { type Asset } from '../../types/send';
 import { getUseExternalServices } from '../../../../selectors';
 import { getAllMultichainNetworkConfigurations } from '../../../../selectors/multichain/networks';

@@ -5,7 +5,7 @@ import {
   type SimulationData,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import { parseStandardTokenTransactionData } from '../../../../../../../shared/lib/transaction.utils';
 import { generateERC20TransferData } from '../../../../send-utils/send.utils';
