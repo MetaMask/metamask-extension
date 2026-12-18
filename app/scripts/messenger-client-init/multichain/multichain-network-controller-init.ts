@@ -2,37 +2,11 @@ import {
   MultichainNetworkController,
   MultichainNetworkControllerMessenger,
 } from '@metamask/multichain-network-controller';
-import { MultichainNetworks } from '../../../../shared/constants/multichain/networks';
-import { MultichainNativeAssets } from '../../../../shared/constants/multichain/assets';
 import {
   MessengerClientInitFunction,
   MessengerClientInitRequest,
 } from '../types';
 import { MultichainNetworkServiceInit } from './multichain-network-service-init';
-
-/**
- * MultichainNetworkController that always exposes the XRP Ledger network.
- * The controller resets `multichainNetworkConfigurationsByChainId` to the
- * package's list on construction, which does not include XRPL yet, so the
- * entry is added here so the UI can resolve its name.
- */
-class ExtensionMultichainNetworkController extends MultichainNetworkController {
-  constructor(
-    options: ConstructorParameters<typeof MultichainNetworkController>[0],
-  ) {
-    super(options);
-
-    this.update((state) => {
-      state.multichainNetworkConfigurationsByChainId[MultichainNetworks.XRPL] =
-        {
-          chainId: MultichainNetworks.XRPL,
-          name: 'XRP Ledger',
-          nativeCurrency: MultichainNativeAssets.XRPL,
-          isEvm: false,
-        };
-    });
-  }
-}
 
 /**
  * Initialize the Multichain Network controller.
@@ -55,7 +29,7 @@ export const MultichainNetworkControllerInit = ({
 > => {
   const networkService = MultichainNetworkServiceInit();
 
-  const messengerClient = new ExtensionMultichainNetworkController({
+  const messengerClient = new MultichainNetworkController({
     messenger: controllerMessenger,
     state: persistedState.MultichainNetworkController,
     networkService,
