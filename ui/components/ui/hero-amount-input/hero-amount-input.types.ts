@@ -1,12 +1,12 @@
 import type { ComponentPropsWithoutRef, Ref } from 'react';
 
-import type { Input, Text } from '@metamask/design-system-react';
+import type { FontFamily, Input, Text } from '@metamask/design-system-react';
 
 import type { HeroAmountFontSize } from './hero-amount-input.constants';
 
 /**
- * Extra props for the prefix. Text, color, and font size stay owned by the
- * component. `data-testid` defaults to `${data-testid}-prefix`.
+ * Extra props for the prefix. Text, color, font family, and font size stay
+ * owned by the component. `data-testid` defaults to `${data-testid}-prefix`.
  */
 export type HeroAmountPrefixProps = Omit<
   ComponentPropsWithoutRef<typeof Text>,
@@ -24,8 +24,8 @@ export type HeroAmountValueProps = Omit<
 
 /**
  * Extra props for the field, such as a paste handler. Value, change handling,
- * state, and font size stay owned by the component. `data-testid` defaults to
- * `${data-testid}-input`.
+ * state, font family, and font size stay owned by the component.
+ * `data-testid` defaults to `${data-testid}-input`.
  */
 export type HeroAmountFieldProps = Omit<
   ComponentPropsWithoutRef<typeof Input>,
@@ -90,6 +90,11 @@ export type HeroAmountInputProps = {
    * `start` beside the asset picker.
    */
   align?: 'center' | 'start';
+  /**
+   * Font family of the prefix and the amount. Defaults to Hero (Grotzec).
+   * Swap and Bridge pass Default (Inter) to match Mobile.
+   */
+  fontFamily?: FontFamily;
   /**
    * Additional CSS classes merged onto the row.
    */

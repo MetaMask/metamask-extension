@@ -12,6 +12,7 @@ import {
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   HERO_AMOUNT_DIGIT_WIDTH_EM,
+  HERO_AMOUNT_FONT_FAMILY_CLASS,
   HERO_AMOUNT_MAX_FONT_SIZE,
   HERO_AMOUNT_PREFIX_PROBE_FONT_SIZE,
   HERO_AMOUNT_SKELETON_WIDTH,
@@ -68,6 +69,7 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
   isLoading = false,
   maxFontSize = HERO_AMOUNT_MAX_FONT_SIZE,
   align = 'center',
+  fontFamily = FontFamily.Hero,
   className,
   'data-testid': dataTestId = 'hero-amount-input',
   inputRef,
@@ -77,7 +79,7 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
 }) => {
   const t = useI18nContext();
   const [rowRef, rowWidth] = useHeroAmountRowWidth();
-  const [probeRef, prefixEm] = useHeroAmountPrefixWidthEm(prefix);
+  const [probeRef, prefixEm] = useHeroAmountPrefixWidthEm(prefix, fontFamily);
 
   if (isLoading) {
     return (
@@ -92,7 +94,7 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
 
   const displayValue = value || '0';
   const fontSize = getHeroAmountFontSize(
-    prefixEm + displayValue.length * HERO_AMOUNT_DIGIT_WIDTH_EM,
+    prefixEm + displayValue.length * HERO_AMOUNT_DIGIT_WIDTH_EM[fontFamily],
     rowWidth,
     maxFontSize,
   );
@@ -132,7 +134,7 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
           <Text
             asChild
             variant={TextVariant.AmountDisplayLg}
-            fontFamily={FontFamily.Hero}
+            fontFamily={fontFamily}
           >
             <span
               ref={probeRef}
@@ -147,7 +149,7 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
             data-testid={`${dataTestId}-prefix`}
             {...restPrefixProps}
             variant={TextVariant.AmountDisplayLg}
-            fontFamily={FontFamily.Hero}
+            fontFamily={fontFamily}
             color={textColor}
             className={twMerge(SIZE_TRANSITION, prefixClassName, 'shrink-0')}
             style={amountStyle}
@@ -167,7 +169,7 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
           {...restValueProps}
           aria-hidden="true"
           variant={TextVariant.AmountDisplayLg}
-          fontFamily={FontFamily.Hero}
+          fontFamily={fontFamily}
           className={twMerge(
             'invisible block min-w-[1ch] whitespace-pre',
             SIZE_TRANSITION,
@@ -197,7 +199,8 @@ export const HeroAmountInput: React.FC<HeroAmountInputProps> = ({
           isStateStylesDisabled
           textVariant={TextVariant.AmountDisplayLg}
           className={twMerge(
-            'absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-hero',
+            'absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left',
+            HERO_AMOUNT_FONT_FAMILY_CLASS[fontFamily],
             textColor,
             disabled ? 'cursor-default' : 'cursor-text',
             SIZE_TRANSITION,

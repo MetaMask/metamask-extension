@@ -26,7 +26,7 @@ exports[`PrepareBridgePage should render the component, with initial state 1`] =
             >
               <span
                 aria-hidden="true"
-                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-hero invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-default invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="from-amount-row-value"
                 style="font-size: 48px; line-height: 48px;"
               >
@@ -35,7 +35,7 @@ exports[`PrepareBridgePage should render the component, with initial state 1`] =
               <input
                 aria-label="Amount"
                 autocomplete="off"
-                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-hero text-default cursor-text transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-default text-default cursor-text transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="from-amount"
                 inputmode="decimal"
                 placeholder="0"
@@ -166,7 +166,7 @@ exports[`PrepareBridgePage should render the component, with initial state 1`] =
             >
               <span
                 aria-hidden="true"
-                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-hero invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-default invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="to-amount-row-value"
                 style="font-size: 48px; line-height: 48px;"
               >
@@ -175,7 +175,7 @@ exports[`PrepareBridgePage should render the component, with initial state 1`] =
               <input
                 aria-label="Amount"
                 autocomplete="off"
-                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-hero text-default cursor-default transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-default text-default cursor-default transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="to-amount"
                 disabled=""
                 inputmode="decimal"
@@ -301,7 +301,7 @@ exports[`PrepareBridgePage should render the component, with inputs set 1`] = `
             >
               <span
                 aria-hidden="true"
-                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-hero invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-default invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="from-amount-row-value"
                 style="font-size: 48px; line-height: 48px;"
               >
@@ -310,7 +310,7 @@ exports[`PrepareBridgePage should render the component, with inputs set 1`] = `
               <input
                 aria-label="Amount"
                 autocomplete="off"
-                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-hero text-default cursor-text transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-default text-default cursor-text transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="from-amount"
                 inputmode="decimal"
                 placeholder="0"
@@ -441,7 +441,7 @@ exports[`PrepareBridgePage should render the component, with inputs set 1`] = `
             >
               <span
                 aria-hidden="true"
-                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-hero invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="text-default text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium font-default invisible block min-w-[1ch] whitespace-pre transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="to-amount-row-value"
                 style="font-size: 48px; line-height: 48px;"
               >
@@ -450,7 +450,7 @@ exports[`PrepareBridgePage should render the component, with inputs set 1`] = `
               <input
                 aria-label="Amount"
                 autocomplete="off"
-                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-hero text-default cursor-default transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
+                class="w-full outline-none border-transparent placeholder:text-alternative text-s-amount-display-lg leading-s-amount-display-lg tracking-s-amount-display-lg md:text-l-amount-display-lg md:leading-l-amount-display-lg md:tracking-l-amount-display-lg font-bold md:font-medium absolute inset-0 rounded-none border-0 bg-transparent p-0 text-left font-default text-default cursor-default transition-[color,font-size,line-height] duration-100 ease-out motion-reduce:transition-none"
                 data-testid="to-amount"
                 disabled=""
                 inputmode="decimal"

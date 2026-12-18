@@ -302,7 +302,7 @@ describe('BridgeInputGroup', () => {
       act(() => resizeObserver.resize(200));
 
       expect(screen.getByTestId('from-amount')).toHaveStyle({
-        fontSize: '24px',
+        fontSize: '20px',
       });
     });
 
@@ -341,14 +341,14 @@ describe('BridgeInputGroup', () => {
     });
   });
 
-  it('sets the prefix and input in Hero at the same size', () => {
+  it('sets the prefix and input in Inter at the same size', () => {
     renderBridgeInputGroup(
       {},
       {
         amountInputPrefix: '$',
         amountFieldProps: {
           testId: 'from-amount',
-          value: '123456789012',
+          value: '987654321',
         },
       },
     );
@@ -357,7 +357,8 @@ describe('BridgeInputGroup', () => {
     const prefix = screen.getByTestId('from-amount-row-prefix');
 
     for (const element of [prefix, input]) {
-      expect(element).toHaveClass('font-hero');
+      expect(element).toHaveClass('font-default');
+      expect(element).not.toHaveClass('font-hero');
       expect(element).toHaveStyle({ fontSize: '48px', lineHeight: '48px' });
     }
   });

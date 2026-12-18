@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+import { FontFamily } from '@metamask/design-system-react';
+
 import {
   mockResizeObserver,
   type ResizeObserverMock,
@@ -192,11 +194,40 @@ describe('HeroAmountInput', () => {
     }
   });
 
+  it('renders the Default (Inter) font when fontFamily is Default', () => {
+    render(
+      <HeroAmountInput
+        prefix="$"
+        value="100"
+        fontFamily={FontFamily.Default}
+      />,
+    );
+
+    for (const part of ['prefix', 'value', 'input']) {
+      const element = screen.getByTestId(`hero-amount-input-${part}`);
+      expect(element).toHaveClass('font-default');
+      expect(element).not.toHaveClass('font-hero');
+    }
+  });
+
   it('sizes a long amount from the digit width at the popup fallback', () => {
     render(<HeroAmountInput prefix="$" value="12345678901234567890" />);
 
     expect(screen.getByTestId('hero-amount-input-input')).toHaveStyle({
       fontSize: '32px',
+    });
+  });
+
+  it('sizes a long amount from the Inter digit width', () => {
+    render(
+      <HeroAmountInput
+        value="98765432109876543210"
+        fontFamily={FontFamily.Default}
+      />,
+    );
+
+    expect(screen.getByTestId('hero-amount-input-input')).toHaveStyle({
+      fontSize: '24px',
     });
   });
 
@@ -234,6 +265,20 @@ describe('HeroAmountInput', () => {
 
     const probe = screen.getByText('KRW', { selector: '[aria-hidden="true"]' });
     expect(probe).toHaveClass('font-hero', 'font-bold', 'md:font-medium');
+  });
+
+  it('gives the prefix probe the requested font family', () => {
+    render(
+      <HeroAmountInput
+        prefix="KRW"
+        value="1"
+        fontFamily={FontFamily.Default}
+      />,
+    );
+
+    const probe = screen.getByText('KRW', { selector: '[aria-hidden="true"]' });
+    expect(probe).toHaveClass('font-default');
+    expect(probe).not.toHaveClass('font-hero');
   });
 
   describe('prefix width', () => {
