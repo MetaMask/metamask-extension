@@ -101,12 +101,18 @@ export function usePerpsMarketInfo(
 
     let cancelled = false;
 
-    fetchMarketInfos(marketInfoCacheKey).then((infos) => {
-      if (!cancelled) {
-        setMarketInfos(infos);
-        setIsLoading(false);
-      }
-    });
+    fetchMarketInfos(marketInfoCacheKey)
+      .then((infos) => {
+        if (!cancelled) {
+          setMarketInfos(infos);
+          setIsLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
 
     return () => {
       cancelled = true;

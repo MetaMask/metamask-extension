@@ -428,6 +428,7 @@
     "estimatedGasFeeTimeBounds": {},
     "etag": "null",
     "eventsConfigEtag": "null",
+    "exchangeAccountStatuses": {},
     "excludedRegions": "null",
     "eventsConfig": {
       "events": {},
@@ -947,6 +948,7 @@
       }
     ],
     "permissionHistory": {},
+    "perpsAccess": "null",
     "perpsBalances": {},
     "pinnedAccountList": [],
     "popupGasPollTokens": [],
