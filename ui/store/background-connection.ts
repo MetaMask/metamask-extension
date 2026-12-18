@@ -3,7 +3,8 @@ import {
   type ExtractActionResponse,
   NamespacedName,
 } from '@metamask/messenger';
-import { Json, JsonRpcNotification } from '@metamask/utils';
+import { JsonRpcNotification } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 // eslint-disable-next-line import-x/no-restricted-paths
 import { type MetaRpcClientFactory } from '../../app/scripts/lib/metaRPCClientFactory';
 import { MESSENGER_SUBSCRIPTION_NOTIFICATION } from '../../shared/constants/messages';

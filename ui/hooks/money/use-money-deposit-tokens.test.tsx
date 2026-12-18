@@ -2,7 +2,7 @@ import React from 'react';
 import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureMockStore from 'redux-mock-store';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { CHAIN_IDS } from '../../../shared/constants/chain-ids';
 import { MUSD_TOKEN_ADDRESS } from '../../components/app/musd/constants';
 import { useSendTokens } from '../../pages/confirmations/hooks/send/useSendTokens';

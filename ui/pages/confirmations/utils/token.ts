@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js';
 import { memoize } from 'lodash';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { AssetsContractController } from '@metamask/assets-controllers';
 
 import {

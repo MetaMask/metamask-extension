@@ -1,6 +1,7 @@
 import { v4 as uuid } from 'uuid';
 import { ErrorObject } from '@open-rpc/meta-schema';
-import { Json, JsonRpcFailure, JsonRpcResponse } from '@metamask/utils';
+import { JsonRpcFailure, JsonRpcResponse } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { InternalScopeString } from '@metamask/chain-agnostic-permission';
 import { Driver } from '../webdriver/driver';
 
