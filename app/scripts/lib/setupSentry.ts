@@ -668,12 +668,19 @@ function markSessionForDroppedError(report: SentryReport): void {
 }
 
 /**
- * Samples errors at the remote `errorSampleRate`, tagging kept ones.
+ * Samples errors at the rate `getErrorSampleRate` returns for the outermost
+ * exception message, so an `errorSampleRates` entry beats `errorSampleRate`.
+ * Kept errors carry the applied rate in the `error.sample_rate` tag.
  * @param report - The rewritten error event.
  * @returns The tagged report, or null when sampled out.
  */
 export function sampleErrorReport(report: SentryReport): SentryReport | null {
-  const rate = getErrorSampleRate();
+  // Sentry orders `exception.values` cause-first, so the outermost error,
+  // which titles the Sentry issue, is last.
+  const exceptions = report.exception?.values;
+  const rate = getErrorSampleRate(
+    exceptions?.[exceptions.length - 1]?.value ?? report.message,
+  );
   if (Math.random() >= rate) {
     markSessionForDroppedError(report);
     return null;
