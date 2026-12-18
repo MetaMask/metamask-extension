@@ -14,7 +14,7 @@ import {
   getTokenTransferData,
   getTokenAddress,
   getAvailableTokens,
-  isTestnetPerpsDeposit,
+  isPayDisabled,
   isTokenBlocked,
   replaceAccountInNestedTransactions,
 } from './transaction-pay';
@@ -411,10 +411,10 @@ describe('transaction-pay utils', () => {
     });
   });
 
-  describe('isTestnetPerpsDeposit', () => {
+  describe('isPayDisabled', () => {
     it('returns true for a perpsDeposit on Arbitrum Sepolia', () => {
       expect(
-        isTestnetPerpsDeposit({
+        isPayDisabled({
           type: TransactionType.perpsDeposit,
           chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
         } as unknown as TransactionMeta),
@@ -423,7 +423,7 @@ describe('transaction-pay utils', () => {
 
     it('returns false for a perpsDeposit on Arbitrum mainnet', () => {
       expect(
-        isTestnetPerpsDeposit({
+        isPayDisabled({
           type: TransactionType.perpsDeposit,
           chainId: CHAIN_IDS.ARBITRUM,
         } as unknown as TransactionMeta),
@@ -432,7 +432,7 @@ describe('transaction-pay utils', () => {
 
     it('returns false for non-deposit transactions on Arbitrum Sepolia', () => {
       expect(
-        isTestnetPerpsDeposit({
+        isPayDisabled({
           type: TransactionType.perpsWithdraw,
           chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
         } as unknown as TransactionMeta),

@@ -82,7 +82,6 @@ function runHook({
   disablePay = false,
   disableUpdate = false,
   transferAmountRaw,
-  transferDecimals,
   isTokenAmountUpdating = false,
   tokenFiatRate = 1,
   tokenFiatRateMusd,
@@ -112,7 +111,6 @@ function runHook({
   disablePay?: boolean;
   disableUpdate?: boolean;
   transferAmountRaw?: string;
-  transferDecimals?: number;
   isTokenAmountUpdating?: boolean;
   tokenFiatRate?: number;
   tokenFiatRateMusd?: number;
@@ -205,7 +203,6 @@ function runHook({
     });
   jest.mocked(useUpdateTokenAmountModule.useUpdateTokenAmount).mockReturnValue({
     amountRaw: transferAmountRaw,
-    decimals: transferDecimals,
     updateTokenAmount: updateTokenAmountMock,
     isUpdating: isTokenAmountUpdating,
   });
@@ -720,7 +717,6 @@ describe('useTransactionCustomAmount', () => {
             assetId: `eip155:1/erc20:${address}`,
             balanceUsd: '100',
             balanceRaw: '100000000',
-            decimals: 6,
           } as unknown as ReturnType<
             typeof useTransactionPayTokenModule.useTransactionPayToken
           >['payToken'],
@@ -2604,7 +2600,6 @@ describe('useTransactionCustomAmount', () => {
       const { result, rerender } = runHook({
         disablePay: true,
         transferAmountRaw: '0',
-        transferDecimals: 6,
         updateTokenAmountMock,
       });
 
@@ -2624,7 +2619,6 @@ describe('useTransactionCustomAmount', () => {
         .mocked(useUpdateTokenAmountModule.useUpdateTokenAmount)
         .mockReturnValue({
           amountRaw: '10000000',
-          decimals: 6,
           isUpdating: false,
           updateTokenAmount: updateTokenAmountMock,
         });

@@ -27,7 +27,7 @@ import { useLastMoneyAccountWithdrawAmount } from '../../../hooks/transactions/u
 import { getConfirmationTransactionType } from '../../../utils/confirm';
 import {
   getTokenTransferData,
-  isTestnetPerpsDeposit,
+  isPayDisabled as isPayDisabledForTransaction,
 } from '../../../utils/transaction-pay';
 import {
   selectPaymentOverrideByTransactionId,
@@ -82,15 +82,14 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
   const { isWithdraw, canSelectWithdrawToken } = useTransactionPayWithdraw();
   const isMoneyAccountWithdraw =
     transactionType === TransactionType.moneyAccountWithdraw;
-  const isTestnetPerpsDepositTx = isTestnetPerpsDeposit(currentConfirmation);
   // Same-token mUSD deposits and Perps withdrawals require an executable quote
   // rather than a Pay no-op quote.
   const requiresExecutableQuote =
     isPerpsWithdrawTransaction(currentConfirmation) || isMoneyAccountDeposit;
-  // Withdrawals with post-quote disabled and testnet Perps deposits skip Pay
-  // and never fetch quotes.
+  // Pay-disabled confirmations and withdrawals with post-quote disabled skip
+  // Pay and never fetch quotes.
   const isPayDisabled =
-    isTestnetPerpsDepositTx ||
+    isPayDisabledForTransaction(currentConfirmation) ||
     (!requiresExecutableQuote && isWithdraw && !canSelectWithdrawToken);
   const hasQuote = Boolean(quotes?.length);
   const isPayReady =

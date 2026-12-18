@@ -154,10 +154,9 @@ export function useTransactionCustomAmount({
 
   const {
     amountRaw: transferAmountRaw,
-    decimals: transferDecimals,
     isUpdating: isTokenAmountUpdating,
     updateTokenAmount: updateTokenAmountCallback,
-  } = useUpdateTokenAmount({ disablePay });
+  } = useUpdateTokenAmount();
   const totals = useTransactionPayTotals();
 
   const { isSnapToMax, resolveAmountFiat } = useSnapAmountToMax({
@@ -398,35 +397,21 @@ export function useTransactionCustomAmount({
     ? totals?.sourceAmount?.usd
     : primaryRequiredToken?.amountUsd;
 
-  const expectedTransferAmountRaw = useMemo(() => {
-    if (!disablePay || transferDecimals === undefined) {
-      return undefined;
-    }
-
-    const amount = new BigNumber(amountHuman || '0');
-    if (!amount.isFinite() || amount.lt(0)) {
-      return undefined;
-    }
-
-    return amount
-      .times(new BigNumber(10).pow(transferDecimals))
-      .round(0, BigNumber.ROUND_UP)
-      .toString(10);
-  }, [amountHuman, disablePay, transferDecimals]);
-
   useLayoutEffect(() => {
-    if (disablePay && transferAmountRaw !== undefined) {
-      const transferMatches =
-        expectedTransferAmountRaw !== undefined &&
-        transferAmountRaw === expectedTransferAmountRaw;
+    if (disablePay) {
+      const isDebouncing = amountHuman !== amountHumanDebounced;
 
-      if (hasPendingEditRef.current && transferMatches) {
+      if (
+        hasPendingEditRef.current &&
+        !isDebouncing &&
+        !isTokenAmountUpdating
+      ) {
         hasPendingEditRef.current = false;
       }
 
       setIsAmountPending(
         Boolean(isTokenAmountUpdating) ||
-          (hasPendingEditRef.current && !transferMatches),
+          (hasPendingEditRef.current && isDebouncing),
       );
       return;
     }
@@ -449,12 +434,12 @@ export function useTransactionCustomAmount({
     );
   }, [
     amountFiatState,
+    amountHuman,
+    amountHumanDebounced,
     committedAmountUsd,
     disablePay,
-    expectedTransferAmountRaw,
     isTokenAmountUpdating,
     setIsAmountPending,
-    transferAmountRaw,
   ]);
 
   useLayoutEffect(() => {

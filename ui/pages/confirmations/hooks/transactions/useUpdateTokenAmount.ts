@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import type { Hex } from '@metamask/utils';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { BigNumber } from 'bignumber.js';
 import { Interface } from '@ethersproject/abi';
 import { useConfirmContext } from '../../context/confirm';
+import { toAssetId } from '../../../../../shared/lib/asset-utils';
 import { parseStandardTokenTransactionData } from '../../../../../shared/lib/transaction.utils';
 import {
   getMoneyAccountFlow,
   MoneyAccountFlow,
 } from '../../../../../shared/lib/money/money-account-flow';
+import { getAssetsInfo } from '../../../../selectors/assets';
 import { getTokenTransferData } from '../../utils/transaction-pay';
 import { updateEditableParams } from '../../../../store/actions';
 import { updateAtomicBatchData } from '../../../../store/controller-actions/transaction-controller';
@@ -17,7 +20,6 @@ import {
   updateMoneyAccountWithdrawAmount,
 } from '../../../../store/controller-actions/transaction-pay-controller';
 import { useTransactionPayPrimaryRequiredToken } from '../pay/useTransactionPayData';
-import { useGetTokenStandardAndDetails } from '../useGetTokenStandardAndDetails';
 import { useDispatch } from '../../../../store/hooks';
 import { useTransactionAccountOverride } from './useTransactionAccountOverride';
 
@@ -41,13 +43,26 @@ type PendingAmountUpdate = {
   fromAmountRaw: string;
 };
 
-export function useUpdateTokenAmount({
-  disablePay = false,
-}: {
-  disablePay?: boolean;
-} = {}): {
+type AssetsInfoState = Parameters<typeof getAssetsInfo>[0];
+
+function useDecimals(
+  to: string | undefined,
+  chainId: Hex | undefined,
+): number | undefined {
+  const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
+  const assetId = useMemo(
+    () => (to && chainId ? toAssetId(to, chainId) : undefined),
+    [to, chainId],
+  );
+  const assetInfoDecimals = useSelector((state: AssetsInfoState) =>
+    assetId ? getAssetsInfo(state)[assetId]?.decimals : undefined,
+  );
+
+  return primaryRequiredToken?.decimals ?? assetInfoDecimals;
+}
+
+export function useUpdateTokenAmount(): {
   amountRaw?: string;
-  decimals?: number;
   isUpdating: boolean;
   updateTokenAmount: (amountHuman: string) => void;
 } {
@@ -73,26 +88,8 @@ export function useUpdateTokenAmount({
     [transactionMeta],
   );
 
-  const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
   const accountOverride = useTransactionAccountOverride();
-  const shouldLookupTokenDecimals =
-    disablePay &&
-    Boolean(data && to) &&
-    primaryRequiredToken?.decimals === undefined;
-  const tokenDetails = useGetTokenStandardAndDetails(
-    shouldLookupTokenDecimals ? to : undefined,
-    shouldLookupTokenDecimals ? transactionMeta?.chainId : undefined,
-  );
-  const tokenDetailsDecimals =
-    tokenDetails && 'decimalsNumber' in tokenDetails
-      ? tokenDetails.decimalsNumber
-      : undefined;
-
-  const decimals = primaryRequiredToken?.decimals ?? tokenDetailsDecimals;
-  const deferredUpdateRef = useRef<{
-    amountHuman: string;
-    transactionId: string;
-  } | null>(null);
+  const decimals = useDecimals(to, transactionMeta?.chainId);
 
   const amountRaw = useMemo(() => {
     if (!data) {
@@ -151,18 +148,9 @@ export function useUpdateTokenAmount({
         return;
       }
 
-      if (!data || !to) {
+      if (!data || !to || decimals === undefined) {
         return;
       }
-
-      if (decimals === undefined) {
-        if (disablePay) {
-          deferredUpdateRef.current = { amountHuman, transactionId };
-        }
-        return;
-      }
-
-      deferredUpdateRef.current = null;
 
       const newAmountRaw = calcTokenValue(amountHuman, decimals).round(
         0,
@@ -210,7 +198,6 @@ export function useUpdateTokenAmount({
       amountRaw,
       data,
       decimals,
-      disablePay,
       dispatch,
       moneyAccountFlow,
       nestedCallIndex,
@@ -219,21 +206,8 @@ export function useUpdateTokenAmount({
     ],
   );
 
-  useEffect(() => {
-    const deferred = deferredUpdateRef.current;
-    if (!disablePay || !deferred || decimals === undefined) {
-      return;
-    }
-
-    deferredUpdateRef.current = null;
-    if (deferred.transactionId === transactionId) {
-      updateTokenAmount(deferred.amountHuman);
-    }
-  }, [decimals, disablePay, transactionId, updateTokenAmount]);
-
   return {
     amountRaw: data && to ? amountRaw : undefined,
-    decimals,
     isUpdating,
     updateTokenAmount,
   };

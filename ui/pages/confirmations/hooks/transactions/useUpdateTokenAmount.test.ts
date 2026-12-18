@@ -3,6 +3,7 @@ import { act } from '@testing-library/react';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../test/data/confirmations/contract-interaction';
 import { getMockConfirmStateForTransaction } from '../../../../../test/data/confirmations/helper';
 import { renderHookWithConfirmContextProvider } from '../../../../../test/lib/confirmations/render-helpers';
+import { toAssetId } from '../../../../../shared/lib/asset-utils';
 import { updateEditableParams } from '../../../../store/actions';
 import { updateAtomicBatchData } from '../../../../store/controller-actions/transaction-controller';
 import {
@@ -10,7 +11,6 @@ import {
   updateMoneyAccountWithdrawAmount,
 } from '../../../../store/controller-actions/transaction-pay-controller';
 import * as useTransactionPayDataModule from '../pay/useTransactionPayData';
-import * as useGetTokenStandardAndDetailsModule from '../useGetTokenStandardAndDetails';
 import * as transactionPayUtils from '../../utils/transaction-pay';
 import { useTransactionAccountOverride } from './useTransactionAccountOverride';
 import { useUpdateTokenAmount } from './useUpdateTokenAmount';
@@ -42,7 +42,6 @@ jest.mock(
 );
 
 jest.mock('../pay/useTransactionPayData');
-jest.mock('../useGetTokenStandardAndDetails');
 jest.mock('../../utils/transaction-pay');
 jest.mock('./useTransactionAccountOverride');
 
@@ -75,8 +74,7 @@ function runHook({
     index: undefined as number | undefined,
   },
   requiredTokens = [{ decimals: MOCK_DECIMALS, skipIfBalance: false }],
-  tokenDetailsDecimals,
-  disablePay = false,
+  assetsInfo,
 }: {
   transactionMeta?: TransactionMeta;
   tokenTransferData?: {
@@ -85,8 +83,7 @@ function runHook({
     index: number | undefined;
   };
   requiredTokens?: { decimals: number; skipIfBalance?: boolean }[];
-  tokenDetailsDecimals?: number;
-  disablePay?: boolean;
+  assetsInfo?: Record<string, { type: string; decimals?: number }>;
 } = {}) {
   jest
     .mocked(transactionPayUtils.getTokenTransferData)
@@ -109,20 +106,16 @@ function runHook({
         typeof useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken
       >,
     );
-  jest
-    .mocked(useGetTokenStandardAndDetailsModule.useGetTokenStandardAndDetails)
-    .mockReturnValue({
-      decimalsNumber: tokenDetailsDecimals,
-    } as ReturnType<
-      typeof useGetTokenStandardAndDetailsModule.useGetTokenStandardAndDetails
-    >);
 
   const state = getMockConfirmStateForTransaction(transactionMeta);
+  if (assetsInfo) {
+    state.metamask = {
+      ...state.metamask,
+      assetsInfo,
+    };
+  }
 
-  return renderHookWithConfirmContextProvider(
-    () => useUpdateTokenAmount({ disablePay }),
-    state,
-  );
+  return renderHookWithConfirmContextProvider(useUpdateTokenAmount, state);
 }
 
 describe('useUpdateTokenAmount', () => {
@@ -381,18 +374,18 @@ describe('useUpdateTokenAmount', () => {
       expect(updateAtomicBatchDataMock).not.toHaveBeenCalled();
     });
 
-    it('falls back to token details decimals by transaction to and chainId when disablePay is true and primary required token is absent', () => {
+    it('reads decimals synchronously from AssetsController assetsInfo when primary required token is absent', () => {
       const transactionMeta = createMockTransactionMeta({ chainId: '0x66eee' });
       const { result } = runHook({
         transactionMeta,
         requiredTokens: [],
-        tokenDetailsDecimals: 6,
-        disablePay: true,
+        assetsInfo: {
+          [toAssetId(MOCK_TOKEN_ADDRESS, '0x66eee') as string]: {
+            type: 'erc20',
+            decimals: 6,
+          },
+        },
       });
-
-      expect(
-        useGetTokenStandardAndDetailsModule.useGetTokenStandardAndDetails,
-      ).toHaveBeenCalledWith(MOCK_TOKEN_ADDRESS, '0x66eee');
 
       act(() => {
         result.current.updateTokenAmount('10');
@@ -403,86 +396,6 @@ describe('useUpdateTokenAmount', () => {
         .data as string;
       // 10 * 10^6 = 10_000_000 = 0x989680
       expect(calledData).toContain('989680');
-    });
-
-    it('applies a deferred amount update once fallback token decimals resolve when disablePay is true', () => {
-      const transactionMeta = createMockTransactionMeta({ chainId: '0x66eee' });
-      const { result, rerender } = runHook({
-        transactionMeta,
-        requiredTokens: [],
-        tokenDetailsDecimals: undefined,
-        disablePay: true,
-      });
-
-      act(() => {
-        result.current.updateTokenAmount('10');
-      });
-
-      expect(updateEditableParamsMock).not.toHaveBeenCalled();
-
-      jest
-        .mocked(
-          useGetTokenStandardAndDetailsModule.useGetTokenStandardAndDetails,
-        )
-        .mockReturnValue({
-          decimalsNumber: 6,
-        } as ReturnType<
-          typeof useGetTokenStandardAndDetailsModule.useGetTokenStandardAndDetails
-        >);
-
-      act(() => {
-        rerender();
-      });
-
-      expect(updateEditableParamsMock).toHaveBeenCalledTimes(1);
-      const calledData = updateEditableParamsMock.mock.calls[0][1]
-        .data as string;
-      expect(calledData).toContain('989680');
-    });
-
-    it('skips fallback token details lookup and deferred replay when disablePay is false', () => {
-      const transactionMeta = createMockTransactionMeta({ chainId: '0x66eee' });
-      const { result, rerender } = runHook({
-        transactionMeta,
-        requiredTokens: [],
-        tokenDetailsDecimals: undefined,
-        disablePay: false,
-      });
-
-      expect(
-        useGetTokenStandardAndDetailsModule.useGetTokenStandardAndDetails,
-      ).toHaveBeenCalledWith(undefined, undefined);
-
-      act(() => {
-        result.current.updateTokenAmount('10');
-      });
-
-      jest
-        .mocked(
-          useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken,
-        )
-        .mockReturnValue({
-          address: MOCK_TOKEN_ADDRESS,
-          allowUnderMinimum: false,
-          amountFiat: '10',
-          amountHuman: '10',
-          amountRaw: '10000000',
-          amountUsd: '10',
-          balanceFiat: '100',
-          balanceHuman: '100',
-          balanceRaw: '100000000',
-          balanceUsd: '100',
-          chainId: '0x66eee',
-          decimals: 6,
-          skipIfBalance: false,
-          symbol: 'USDC',
-        });
-
-      act(() => {
-        rerender();
-      });
-
-      expect(updateEditableParamsMock).not.toHaveBeenCalled();
     });
   });
 

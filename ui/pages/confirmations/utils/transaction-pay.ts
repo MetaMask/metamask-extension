@@ -159,15 +159,15 @@ export function getTokenAddress(
 }
 
 /**
- * Whether a confirmation is a Perps deposit on a testnet (including Arbitrum
- * Sepolia, which Hyperliquid testnet uses for USDC2 deposits and is not in
- * `TEST_CHAINS`). MetaMask Pay cannot quote or fund testnets, so testnet
- * Perps deposits skip Pay and submit the original transfer directly.
+ * Whether MetaMask Pay should be disabled for a confirmation so it submits
+ * the underlying transaction directly without requiring fiat prices or Pay
+ * quotes. Currently covers testnet Perps deposits (including Arbitrum Sepolia,
+ * which Hyperliquid testnet uses for USDC2 and is not in `TEST_CHAINS`).
  *
  * @param transactionMeta - Confirmation transaction metadata.
- * @returns True when the transaction is a testnet Perps deposit.
+ * @returns True when MetaMask Pay is disabled for this confirmation.
  */
-export function isTestnetPerpsDeposit(
+export function isPayDisabled(
   transactionMeta: TransactionMeta | undefined,
 ): boolean {
   if (
