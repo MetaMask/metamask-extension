@@ -197,41 +197,18 @@ describe('HomeDeepLinkActions', () => {
   );
 
   jestIt.each([
-    ['marketId=123', 'marketId=123&ref=ABC123'],
-    ['ref=original', 'ref=original'],
+    ['link.metamask.io', '', '&ref=ABC123'],
+    ['link.metamask.com', '', '&ref=ABC123'],
+    ['link.metamask.io', '&ref=original', '&ref=original'],
   ])(
-    'passes a route referral only to the mobile QR for %s',
-    (query, expected) => {
-      const { Wrapper, store } = createWrapper({
-        pathname: DEFAULT_ROUTE,
-        search: `?${new URLSearchParams({
-          [HomeQueryParams.PredictDeeplinkUrl]: `https://link.metamask.io/predict?${query}`,
-          ref: 'ABC123',
-        })}`,
-        isNetworkMenuOpen: false,
-      });
-
-      render(<HomeDeepLinkActions />, { wrapper: Wrapper });
-
-      expect(store.getState()).toHaveProperty(
-        'appState.homeDeepLinkQrCode.deeplinkUrl',
-        `https://link.metamask.io/predict?${expected}`,
-      );
-      expect(store.getState()).toHaveProperty(
-        'rewardsMoney.pendingReferralCode',
-        null,
-      );
-    },
-  );
-
-  jestIt.each(['link.metamask.io', 'link.metamask.com'])(
-    'dispatches setHomeDeepLinkQrCode for a valid predict deeplink URL from %s',
-    async (host) => {
+    'forwards the referral once for Predict on %s with existing query "%s"',
+    async (host, existing, expected) => {
       const deeplinkUrl = `https://${host}/predict?marketId=30615&sig_params=marketId&sig=signature&utm_source=twitter`;
       const { Wrapper, store } = createWrapper({
         pathname: DEFAULT_ROUTE,
         search: `?${new URLSearchParams({
-          [HomeQueryParams.PredictDeeplinkUrl]: deeplinkUrl,
+          [HomeQueryParams.PredictDeeplinkUrl]: deeplinkUrl + existing,
+          ref: 'ABC123',
         }).toString()}`,
         isNetworkMenuOpen: false,
       });
@@ -243,11 +220,15 @@ describe('HomeDeepLinkActions', () => {
           store.getState() as { appState: { homeDeepLinkQrCode: unknown } }
         ).appState.homeDeepLinkQrCode;
         expect(qrCode).toEqual({
-          deeplinkUrl,
+          deeplinkUrl: deeplinkUrl + expected,
           descriptionKey: 'deepLinkQrPredictDescription',
           titleKey: 'deepLinkQrPredictTitle',
         });
       });
+      expect(store.getState()).toHaveProperty(
+        'rewardsMoney.pendingReferralCode',
+        null,
+      );
     },
   );
 
