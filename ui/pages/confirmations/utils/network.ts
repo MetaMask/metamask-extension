@@ -1,5 +1,5 @@
 import { CaipChainId, isCaipChainId, Hex } from '@metamask/utils';
-import { TrxScope } from '@metamask/keyring-api';
+import { TrxScope, XrpScope } from '@metamask/keyring-api';
 import { CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP } from '../../../../shared/constants/network';
 import { MULTICHAIN_TOKEN_IMAGE_MAP } from '../../../../shared/constants/multichain/networks';
 
@@ -17,4 +17,8 @@ export const isTronChainId = (chainId: Hex | number | CaipChainId | string) => {
       chainId,
     )
   );
+};
+
+export const isXrplChainId = (chainId: Hex | number | CaipChainId | string) => {
+  return isCaipChainId(chainId) && chainId === `${XrpScope.Mainnet}`;
 };

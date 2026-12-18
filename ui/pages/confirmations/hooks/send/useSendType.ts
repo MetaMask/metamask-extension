@@ -7,7 +7,7 @@ import {
 import { useMemo } from 'react';
 
 import { useSendContext } from '../../context/send';
-import { isTronChainId } from '../../utils/network';
+import { isTronChainId, isXrplChainId } from '../../utils/network';
 
 export const useSendType = () => {
   const { asset, chainId } = useSendContext();
@@ -37,6 +37,10 @@ export const useSendType = () => {
     () => (chainId ? isStellarChainId(chainId) : undefined),
     [chainId],
   );
+  const isXrplSendType = useMemo(
+    () => (chainId ? isXrplChainId(chainId) : undefined),
+    [chainId],
+  );
 
   const assetIsNative = asset ? asset?.isNative === true : undefined;
 
@@ -49,15 +53,18 @@ export const useSendType = () => {
         isSolanaSendType ||
         isBitcoinSendType ||
         isTronSendType ||
-        isStellarSendType,
+        isStellarSendType ||
+        isXrplSendType,
       isNonEvmNativeSendType:
         (isSolanaSendType && assetIsNative) ||
         (isBitcoinSendType && assetIsNative) ||
         (isTronSendType && assetIsNative) ||
-        (isStellarSendType && assetIsNative),
+        (isStellarSendType && assetIsNative) ||
+        (isXrplSendType && assetIsNative),
       isSolanaSendType,
       isStellarSendType,
       isTronSendType,
+      isXrplSendType,
     }),
     [
       isEvmSendType,
@@ -66,6 +73,7 @@ export const useSendType = () => {
       isBitcoinSendType,
       isTronSendType,
       isStellarSendType,
+      isXrplSendType,
     ],
   );
 };

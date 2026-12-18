@@ -90,6 +90,28 @@ export const isTronAccountForSend = (account: InternalAccount): boolean => {
 };
 
 /**
+ * Checks if an account is XRP Ledger-compatible for send operations.
+ *
+ * @param account - The internal account object to check
+ * @returns true if the account can be used for XRP Ledger transactions
+ */
+export const isXrplAccountForSend = (account: InternalAccount): boolean => {
+  if (!account) {
+    return false;
+  }
+
+  if (account.type.startsWith('xrpl:')) {
+    return true;
+  }
+
+  if (account.scopes?.some((scope) => scope.startsWith('xrpl:'))) {
+    return true;
+  }
+
+  return false;
+};
+
+/**
  * Checks if an account is Stellar-compatible for send operations.
  *
  * @param account - The internal account object to check

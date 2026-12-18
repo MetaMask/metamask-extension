@@ -38,6 +38,7 @@ const mockIsBitcoinAccountForSend = jest.mocked(
 const mockIsStellarAccountForSend = jest.mocked(
   accountUtils.isStellarAccountForSend,
 );
+const mockIsXrplAccountForSend = jest.mocked(accountUtils.isXrplAccountForSend);
 
 describe('useAccountRecipients', () => {
   const mockWalletsWithAccounts = {
@@ -155,6 +156,41 @@ describe('useAccountRecipients', () => {
     mockIsEVMAccountForSend.mockReturnValue(false);
     mockIsSolanaAccountForSend.mockReturnValue(false);
     mockIsStellarAccountForSend.mockReturnValue(true);
+
+    const { result } = renderHookWithProvider(
+      () => useAccountRecipients(),
+      mockState,
+    );
+
+    expect(result.current).toEqual([
+      {
+        accountGroupName: 'Account Group 1',
+        address: '0x1234567890abcdef1234567890abcdef12345678',
+        walletName: 'MetaMask Wallet',
+      },
+      {
+        accountGroupName: 'Account Group 1',
+        address: '0xabcdef1234567890abcdef1234567890abcdef12',
+        walletName: 'MetaMask Wallet',
+      },
+      {
+        accountGroupName: 'Account Group 2',
+        address: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
+        walletName: 'Hardware Wallet',
+      },
+    ]);
+  });
+
+  it('returns XRPL account recipients when isXrplSendType is true', () => {
+    mockUseSendType.mockReturnValue({
+      isEvmSendType: false,
+      isSolanaSendType: false,
+      isStellarSendType: false,
+      isXrplSendType: true,
+    } as unknown as ReturnType<typeof useSendType>);
+    mockIsEVMAccountForSend.mockReturnValue(false);
+    mockIsSolanaAccountForSend.mockReturnValue(false);
+    mockIsXrplAccountForSend.mockReturnValue(true);
 
     const { result } = renderHookWithProvider(
       () => useAccountRecipients(),
