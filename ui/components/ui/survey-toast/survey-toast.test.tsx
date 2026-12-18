@@ -4,6 +4,7 @@ import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { act } from 'react-dom/test-utils';
 import fetchWithCache from '../../../../shared/lib/fetch-with-cache';
+import { AppReviewCompetingPrompt } from '../../../../shared/constants/app-review';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
@@ -33,6 +34,17 @@ jest.mock('../../../../shared/lib/fetch-with-cache', () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: jest.fn(),
+}));
+
+const mockReleaseCompetingPromptSlot = jest.fn().mockResolvedValue(undefined);
+
+jest.mock('../../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    claimCompetingPromptSlot: jest.fn().mockResolvedValue(true),
+    releaseCompetingPromptSlot: mockReleaseCompetingPromptSlot,
+    recordCompetingPromptShown: jest.fn().mockResolvedValue(undefined),
+    recordBlocker: jest.fn().mockResolvedValue(undefined),
+  }),
 }));
 
 jest.mock('../../../store/actions', () => ({
@@ -113,6 +125,7 @@ describe('SurveyToast', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockTrackEvent.mockClear();
+    mockReleaseCompetingPromptSlot.mockResolvedValue(undefined);
     jest.restoreAllMocks();
 
     // @ts-expect-error mocking platform
@@ -182,6 +195,35 @@ describe('SurveyToast', () => {
     await waitFor(() => {
       expect(jest.mocked(toast.success)).toHaveBeenCalled();
     });
+  });
+
+  it('does not emit duplicate viewed events when the effect re-runs for the same survey', async () => {
+    mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
+
+    const store = createStore();
+    const { rerender } = renderWithProvider(<SurveyToast />, store);
+
+    await waitFor(() => {
+      expect(jest.mocked(toast.success)).toHaveBeenCalledTimes(1);
+    });
+
+    const viewedCalls = () =>
+      mockTrackEvent.mock.calls.filter(
+        (call) =>
+          (call[0] as { properties?: { response?: string } })?.properties
+            ?.response === 'viewed',
+      );
+
+    expect(viewedCalls()).toHaveLength(1);
+
+    // Re-render keeps the same toast id in the ref. Unstable callback identities
+    // from useAppReview would otherwise re-enter showSurveyIfAllowed.
+    rerender(<SurveyToast />);
+
+    await waitFor(() => {
+      expect(jest.mocked(toast.success)).toHaveBeenCalledTimes(1);
+    });
+    expect(viewedCalls()).toHaveLength(1);
   });
 
   it('handles action click correctly when metametrics is enabled', async () => {
@@ -356,7 +398,7 @@ describe('SurveyToast', () => {
     });
   });
 
-  it('dismisses the shown toast on unmount', async () => {
+  it('dismisses the shown toast and releases the competing prompt slot on unmount', async () => {
     mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
 
     const { unmount } = renderComponent();
@@ -370,9 +412,12 @@ describe('SurveyToast', () => {
     expect(jest.mocked(toast.dismiss)).toHaveBeenCalledWith(
       `survey-toast-${surveyData.valid.id}`,
     );
+    expect(mockReleaseCompetingPromptSlot).toHaveBeenCalledWith(
+      AppReviewCompetingPrompt.SurveyToast,
+    );
   });
 
-  it('does not dismiss anything on unmount when no toast was shown', async () => {
+  it('does not dismiss or release on unmount when no toast was shown', async () => {
     mockFetchWithCache.mockResolvedValue({ surveys: surveyData.stale });
 
     const { unmount } = renderComponent();
@@ -385,5 +430,6 @@ describe('SurveyToast', () => {
 
     expect(jest.mocked(toast.success)).not.toHaveBeenCalled();
     expect(jest.mocked(toast.dismiss)).not.toHaveBeenCalled();
+    expect(mockReleaseCompetingPromptSlot).not.toHaveBeenCalled();
   });
 });

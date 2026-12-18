@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react';
 import log from 'loglevel';
+import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
 import { MetaMetricsEventName } from '../../../../../shared/constants/metametrics';
 import mockState from '../../../../../test/data/mock-state.json';
 import { renderHookWithProvider } from '../../../../../test/lib/render-helpers-navigate';
@@ -32,6 +33,14 @@ jest.mock('../../../../hooks/useAnalytics', () => ({
 
 jest.mock('../../../../hooks/useSegmentContext', () => ({
   useSegmentContext: jest.fn(() => ({ page: { title: 'Settings' } })),
+}));
+
+const mockRecordBlocker = jest.fn().mockResolvedValue(undefined);
+
+jest.mock('../../../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: mockRecordBlocker,
+  }),
 }));
 
 const renderOpenSupport = (
@@ -86,6 +95,9 @@ describe('useOpenSupport', () => {
         properties: expect.objectContaining({ url: SUPPORT_LINK }),
       }),
     );
+    expect(mockRecordBlocker).toHaveBeenCalledWith(
+      AppReviewBlocker.SupportOpened,
+    );
   });
 
   it('opens support without user data when the saved choice is not to share', async () => {
@@ -97,6 +109,9 @@ describe('useOpenSupport', () => {
     expect(getCustomerServiceToken).not.toHaveBeenCalled();
     expect(mockOpenTab).not.toHaveBeenCalled();
     expect(openWindow).toHaveBeenCalledWith(SUPPORT_LINK);
+    expect(mockRecordBlocker).toHaveBeenCalledWith(
+      AppReviewBlocker.SupportOpened,
+    );
   });
 
   it('opens support with the token without tracking the link when the caller tracks it', async () => {

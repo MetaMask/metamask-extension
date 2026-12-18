@@ -3,6 +3,7 @@ export const GAS_API_URL = 'https://gas.api.cx.metamask.io';
 
 export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   '@metamask',
+  '@metamask-previews',
   '@open-rpc/spec',
   '@open-rpc/spec-types',
   '@signinwithethereum',
@@ -11,5 +12,6 @@ export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   'nanoid',
   '@noble/curves',
   '@noble/hashes',
+  '@ethereumjs/common',
   '@ethereumjs/util',
 ];

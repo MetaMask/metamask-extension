@@ -27,6 +27,7 @@ import { toggleDefaultView } from '../../../store/actions';
 import { Icon, IconName, IconSize } from '../../component-library';
 import { Toast, ToastContainer } from '../../multichain';
 import { SurveyToast } from '../../ui/survey-toast/survey-toast';
+import { AppReviewPrompt } from '../../ui/app-review-prompt';
 import { StorageWriteErrorType } from '../../../../shared/constants/errors';
 import { BasicFunctionalityMigrationToast } from '../basic-functionality-migration-toast';
 import { PerpsWithdrawToast } from '../perps/perps-withdraw-toast';
@@ -79,6 +80,7 @@ import {
 
 // Memoized to prevent re-renders when ToastMaster re-renders due to location changes.
 const MemoizedSurveyToast = memo(SurveyToast);
+const MemoizedAppReviewPrompt = memo(AppReviewPrompt);
 const MemoizedPrivacyPolicyToast = memo(PrivacyPolicyToast);
 const MemoizedInfuraSwitchToast = memo(InfuraSwitchToast);
 const MemoizedPerpsWithdrawToast = memo(PerpsWithdrawToast);
@@ -115,6 +117,7 @@ export function ToastMaster() {
       <ToastContainer>
         <MemoizedStorageErrorToast />
         <MemoizedSurveyToast />
+        <MemoizedAppReviewPrompt />
         <MemoizedPrivacyPolicyToast />
         <MemoizedArcUsageNoticeToast />
         <MemoizedInfuraSwitchToast />

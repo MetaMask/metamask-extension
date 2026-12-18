@@ -8,6 +8,7 @@ import {
   BoxFlexDirection,
   BoxJustifyContent,
 } from '@metamask/design-system-react';
+import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
 import { getConsentDecisionMade, getOptedIn } from '../../selectors';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import {
@@ -43,6 +44,7 @@ import VisitSupportDataConsentModal, {
   useOpenSupport,
 } from '../../components/app/modals/visit-support-data-consent-modal';
 import { reloadExtensionFromUi } from '../../helpers/utils/reload-extension-from-ui';
+import { useAppReview } from '../../hooks/useAppReview';
 
 type ErrorPageProps = {
   error: {
@@ -58,6 +60,7 @@ const ErrorPage = ({ error }: ErrorPageProps) => {
   const consentDecisionMade = useSelector(getConsentDecisionMade);
   const isOptedIn = useSelector(getOptedIn);
   const isMetaMetricsEnabled = consentDecisionMade && isOptedIn;
+  const { recordBlocker } = useAppReview();
 
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
@@ -68,6 +71,10 @@ const ErrorPage = ({ error }: ErrorPageProps) => {
     setIsSupportDataConsentModalOpen(true);
   }, []);
   const openSupport = useOpenSupport(showSupportDataConsentModal);
+
+  useEffect(() => {
+    recordBlocker(AppReviewBlocker.ErrorPageOrCrash).catch(() => undefined);
+  }, [recordBlocker]);
 
   const handleClickDescribeButton = (): void => {
     setIsFeedbackModalOpen(true);

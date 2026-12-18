@@ -1011,6 +1011,8 @@ export enum MetaMetricsEventName {
   SrpDefinitionClicked = 'SRP Definition Clicked',
   StakingEntryPointClicked = 'Stake Button Clicked',
   SurveyToast = 'Survey Toast',
+  AppReviewPromptViewed = 'App Review Prompt Viewed',
+  AppReviewPromptInteracted = 'App Review Prompt Interacted',
   SupportLinkClicked = 'Support Link Clicked',
   TermsOfUseShown = 'Terms of Use Shown',
   TermsOfUseAccepted = 'Terms of Use Accepted',

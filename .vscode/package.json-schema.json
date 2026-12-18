@@ -38,6 +38,10 @@
             "@lavamoat/webpack": {
               "type": "string",
               "description": "Sorts generated Webpack policy optimization notes so traversal order cannot cause policy validation diffs. Remove the patch once https://github.com/LavaMoat/LavaMoat/pull/2172 is released."
+            },
+            "@metamask-previews/app-review-controller": {
+              "type": "string",
+              "description": "Temporary npm preview from MetaMask/core#12103 (includes shared Transaction/Bridge/Ramps integrations). Replace with @metamask/app-review-controller once the official package is published."
             }
           }
         },

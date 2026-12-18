@@ -41,6 +41,14 @@ jest.mock('../../selectors', () => ({
   getIsSocialLoginFlow: jest.fn(),
 }));
 
+const mockRecordBlocker = jest.fn().mockResolvedValue(undefined);
+
+jest.mock('../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: mockRecordBlocker,
+  }),
+}));
+
 jest.mock('../../../shared/lib/passkey', () => ({
   ...jest.requireActual<typeof import('../../../shared/lib/passkey')>(
     '../../../shared/lib/passkey',

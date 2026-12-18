@@ -11,6 +11,7 @@ import React, {
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { ErrorCode, HardwareWalletError } from '@metamask/hw-wallet-sdk';
+import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
 import {
   showModal,
   hideModal,
@@ -20,6 +21,7 @@ import { getIsHardwareWalletErrorModalVisible } from '../../selectors';
 import { HARDWARE_WALLET_REPAIR_ROUTE } from '../../helpers/constants/routes';
 import { useDispatch } from '../../store/hooks';
 import { isInE2eTest } from '../../../shared/lib/environment';
+import { useAppReview } from '../../hooks/useAppReview';
 import {
   HardwareWalletProvider,
   useHardwareWalletConfig,
@@ -116,6 +118,7 @@ const HardwareWalletErrorMonitor = ({ children }: { children: ReactNode }) => {
   const { isHardwareWalletAccount } = useHardwareWalletConfig();
   const { connectionState } = useHardwareWalletState();
   const { clearError } = useHardwareWalletActions();
+  const { recordBlocker } = useAppReview();
 
   /**
    * Check if the current route is one where auto-shown error modals are allowed.
@@ -247,6 +250,8 @@ const HardwareWalletErrorMonitor = ({ children }: { children: ReactNode }) => {
         isManuallyShownRef.current = true;
       }
 
+      recordBlocker(AppReviewBlocker.HardwareWalletError);
+
       const modalPayload = {
         name: HARDWARE_WALLET_ERROR_MODAL_NAME,
         error,
@@ -266,6 +271,7 @@ const HardwareWalletErrorMonitor = ({ children }: { children: ReactNode }) => {
       handleRetry,
       isUserRejection,
       openRepairPage,
+      recordBlocker,
     ],
   );
 
