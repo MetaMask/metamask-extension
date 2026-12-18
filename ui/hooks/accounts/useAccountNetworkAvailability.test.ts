@@ -17,7 +17,7 @@ const mockUseSelector = useSelector as jest.MockedFunction<typeof useSelector>;
 
 const EVM_EOA_SCOPE = EthScope.Eoa;
 const ETHEREUM = EthScope.Mainnet;
-const POLYGON = `${KnownCaipNamespace.Eip155}:137`;
+const POLYGON: CaipChainId = `${KnownCaipNamespace.Eip155}:137`;
 const SOLANA = SolScope.Mainnet;
 const BITCOIN = BtcScope.Mainnet;
 

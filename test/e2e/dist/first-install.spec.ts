@@ -1,5 +1,5 @@
 import { Browser } from 'selenium-webdriver';
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { withFixtures } from '../helpers';
 import { errorMessages } from '../webdriver/driver';
 import StartOnboardingPage from '../page-objects/pages/onboarding/start-onboarding-page';

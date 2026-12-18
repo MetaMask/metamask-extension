@@ -123,7 +123,7 @@ export const getCaip25AccountIdsFromAccountGroupAndScope = (
 ): CaipAccountId[] => {
   // Pre-parse all chain namespaces and cache common strings
   const chainNamespaces = new Map<CaipChainId, string>();
-  const eip155Scope = `${KnownCaipNamespace.Eip155}:0`;
+  const eip155Scope: CaipChainId = `${KnownCaipNamespace.Eip155}:0`;
   scopes.forEach((chainId) => {
     try {
       const { namespace } = parseCaipChainId(chainId);
