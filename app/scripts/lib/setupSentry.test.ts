@@ -1,9 +1,17 @@
 import { cloneDeep } from 'lodash';
-import { eventFiltersIntegration } from '@sentry/core';
+import {
+  eventFiltersIntegration,
+  getCurrentScope,
+  makeSession,
+} from '@sentry/core';
 import {
   BROWSER_SHUTTING_DOWN_ERROR,
   MISSING_VAULT_ERROR,
 } from '../../../shared/constants/errors';
+import {
+  applySentryRemoteRates,
+  resetSentryRemoteRates,
+} from '../../../shared/lib/sentry-remote-rates';
 import { matchesBackendTarget } from './sentry-trace-propagation';
 import {
   IGNORED_ERROR_MESSAGES,
@@ -12,6 +20,7 @@ import {
   rewriteReport,
   rewriteTransactionReport,
   shouldCreateSpanForRequest,
+  sampleErrorReport,
 } from './setupSentry';
 
 type TestBreadcrumb = ReturnType<typeof removeUrlsFromBreadCrumb> & {
@@ -380,6 +389,142 @@ describe('Setup Sentry', () => {
       expect(liveError.message).toStrictEqual(
         'Failed for 0x790A8A9E9bc1C9dB991D8721a92e461Db4CfB235',
       );
+    });
+  });
+
+  describe('sampleErrorReport', () => {
+    const errorReport = (value: string, handled?: boolean): TestReport => ({
+      exception: {
+        values: [{ value, mechanism: { handled } }],
+      },
+    });
+
+    async function setRates(sentryFlag: Record<string, unknown>) {
+      globalThis.stateHooks = {
+        getPersistedState: async () => ({
+          data: {
+            RemoteFeatureFlagController: {
+              remoteFeatureFlags: { sentry: sentryFlag },
+            },
+          },
+        }),
+      } as unknown as typeof globalThis.stateHooks;
+      await applySentryRemoteRates();
+    }
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+      getCurrentScope().setSession();
+      getCurrentScope().setClient(undefined);
+      resetSentryRemoteRates();
+      // @ts-expect-error test cleanup of the global hook
+      delete globalThis.stateHooks;
+    });
+
+    it('keeps and tags the report at rate 1', () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.999);
+
+      expect(
+        sampleErrorReport(errorReport('boom'))?.tags?.['error.sample_rate'],
+      ).toBe('1');
+    });
+
+    it('keeps and tags the report when random is below the rate', async () => {
+      await setRates({ errorSampleRate: 0.1 });
+      jest.spyOn(Math, 'random').mockReturnValue(0.05);
+
+      expect(
+        sampleErrorReport(errorReport('boom'))?.tags?.['error.sample_rate'],
+      ).toBe('0.1');
+    });
+
+    it('drops the report when random is at or above the rate', async () => {
+      await setRates({ errorSampleRate: 0.1 });
+      jest.spyOn(Math, 'random').mockReturnValue(0.1);
+
+      expect(sampleErrorReport(errorReport('boom'))).toBeNull();
+    });
+
+    it('keeps existing tags', async () => {
+      await setRates({ errorSampleRate: 0.1 });
+      jest.spyOn(Math, 'random').mockReturnValue(0);
+
+      const report = sampleErrorReport({
+        ...errorReport('boom'),
+        tags: { foo: 'bar' },
+      });
+
+      expect(report?.tags).toStrictEqual({
+        foo: 'bar',
+        'error.sample_rate': '0.1',
+      });
+    });
+
+    it('ignores an invalid rate', async () => {
+      await setRates({ errorSampleRate: 5 });
+      jest.spyOn(Math, 'random').mockReturnValue(0.999);
+
+      expect(
+        sampleErrorReport(errorReport('boom'))?.tags?.['error.sample_rate'],
+      ).toBe('1');
+    });
+
+    describe('when the report is dropped', () => {
+      const captureSession = jest.fn();
+
+      beforeEach(async () => {
+        captureSession.mockClear();
+        await setRates({ errorSampleRate: 0 });
+        jest.spyOn(Math, 'random').mockReturnValue(0);
+        getCurrentScope().setClient({ captureSession } as never);
+      });
+
+      it('marks a fresh session errored for a handled error', () => {
+        const session = makeSession();
+        getCurrentScope().setSession(session);
+
+        expect(sampleErrorReport(errorReport('boom', true))).toBeNull();
+
+        expect(session.errors).toBe(1);
+        expect(session.status).toBe('ok');
+        expect(captureSession).toHaveBeenCalledWith(session);
+      });
+
+      it('marks the session crashed for an unhandled error', () => {
+        const session = makeSession();
+        getCurrentScope().setSession(session);
+
+        sampleErrorReport(errorReport('boom', false));
+
+        expect(session.status).toBe('crashed');
+        expect(session.errors).toBe(1);
+        expect(captureSession).toHaveBeenCalledWith(session);
+      });
+
+      it('does not resend an already errored session for a handled error', () => {
+        const session = makeSession({ errors: 1 });
+        getCurrentScope().setSession(session);
+
+        sampleErrorReport(errorReport('boom', true));
+
+        expect(captureSession).not.toHaveBeenCalled();
+      });
+
+      it('does not throw without a session', () => {
+        expect(() => sampleErrorReport(errorReport('boom'))).not.toThrow();
+        expect(captureSession).not.toHaveBeenCalled();
+      });
+    });
+
+    it('does not tag transactions', async () => {
+      await setRates({ errorSampleRate: 0 });
+
+      const transaction = rewriteTransactionReport({
+        type: 'transaction',
+        transaction: 'Some Transaction',
+      } as TestReport);
+
+      expect(transaction.tags?.['error.sample_rate']).toBeUndefined();
     });
   });
 
