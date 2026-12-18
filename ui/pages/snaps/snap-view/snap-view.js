@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlignItems,

@@ -1,10 +1,9 @@
 import {
   parseCaipAssetType,
   type CaipAssetType,
-  Hex,
-  bigIntToHex,
   KnownCaipNamespace,
 } from '@metamask/utils';
+import { Hex, bigIntToHex } from '@metamask/byte-utils';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
 import {
   AssetBalance,

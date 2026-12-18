@@ -1,4 +1,5 @@
-import { Hex, JsonRpcParams, JsonRpcRequest } from '@metamask/utils';
+import { JsonRpcParams, JsonRpcRequest } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   GenericQuoteRequest,
   QuoteResponseV1,

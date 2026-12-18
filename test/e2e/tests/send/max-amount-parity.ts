@@ -9,7 +9,7 @@
 
 import { strict as assert } from 'assert';
 import type { NetworkState } from '@metamask/network-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { merge } from 'lodash';
 import type { Mockttp } from 'mockttp';
 import { GAS_API_BASE_URL } from '../../../../shared/constants/swaps';

@@ -2,8 +2,8 @@ import {
   CaipChainId,
   KnownCaipNamespace,
   CaipNamespace,
-  Hex,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { useSelector } from 'react-redux';
 import {
   getAddressBookEntryByNetwork,
