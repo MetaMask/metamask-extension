@@ -468,6 +468,48 @@ describe('Numeric', () => {
     });
   });
 
+  describe('shiftedBy', () => {
+    it('moves the decimal point backwards for a positive number of decimals', () => {
+      expect(new Numeric('1500', 10).shiftedBy(3).toString()).toStrictEqual(
+        '1.5',
+      );
+    });
+
+    it('moves the decimal point forwards for a negative number of decimals', () => {
+      expect(new Numeric('1.5', 10).shiftedBy(-3).toString()).toStrictEqual(
+        '1500',
+      );
+    });
+
+    // Math.pow(10, n) is not exact in floating point for these exponents
+    it.each([26, 29, 34, 36])(
+      'shifts 1 followed by %s zeros back to exactly 1',
+      (decimals) => {
+        const value = `1${'0'.repeat(decimals)}`;
+        expect(new Numeric(value, 10).shiftedBy(decimals).toString()).toBe('1');
+      },
+    );
+
+    it.each([4, 5, 17, 20])(
+      'shifts 1 forwards by %s decimals to exactly 1 followed by zeros',
+      (decimals) => {
+        expect(new Numeric(1, 10).shiftedBy(-decimals).toString()).toBe(
+          `1${'0'.repeat(decimals)}`,
+        );
+      },
+    );
+
+    it.each([4, 5, 17, 20])(
+      'produces an integer hex string when converting 1.5 tokens with %s decimals',
+      (decimals) => {
+        const expected = `0x${((15n * 10n ** BigInt(decimals)) / 10n).toString(16)}`;
+        expect(
+          new Numeric('1.5', 10).shiftedBy(-decimals).toPrefixedHexString(),
+        ).toBe(expected);
+      },
+    );
+  });
+
   describe('Base conversion', () => {
     it('should convert a hexadecimal string to a decimal string', () => {
       expect(new Numeric('0x5208', 16).toBase(10).toString()).toStrictEqual(
