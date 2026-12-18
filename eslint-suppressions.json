@@ -244,14 +244,722 @@
       "count": 1
     }
   },
+  "app/scripts/controllers/alert-controller.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "app/scripts/controllers/app-state-controller.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/controllers/decrypt-message.test.ts": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
+  "app/scripts/controllers/institutional-snap/InstitutionalSnapController.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/controllers/onboarding.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/controllers/preferences-controller.test.ts": {
+    "jest/valid-title": {
+      "count": 28
+    }
+  },
   "app/scripts/controllers/qr-sync/qr-sync-controller.ts": {
     "promise/no-nesting": {
       "count": 1
     }
   },
+  "app/scripts/controllers/rewards/rewards-controller.test.ts": {
+    "jest/valid-title": {
+      "count": 173
+    }
+  },
+  "app/scripts/controllers/rewards/rewards-data-service.test.ts": {
+    "jest/valid-title": {
+      "count": 29
+    }
+  },
+  "app/scripts/controllers/rewards/utils/isHardwareAccount.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/controllers/rewards/utils/sortAccounts.test.ts": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
+  "app/scripts/detect-multiple-instances.test.js": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/lib/AbstractPetnamesBridge.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/lib/ComposableObservableStore.test.js": {
+    "jest/valid-title": {
+      "count": 18
+    }
+  },
+  "app/scripts/lib/createRPCMethodTrackingMiddleware.test.js": {
+    "jest/valid-title": {
+      "count": 22
+    }
+  },
+  "app/scripts/lib/encryptor-factory.test.ts": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
   "app/scripts/lib/metaRPCClientFactory.test.js": {
+    "jest/valid-title": {
+      "count": 10
+    },
     "promise/no-callback-in-promise": {
       "count": 3
+    }
+  },
+  "app/scripts/lib/middleware/pending.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/lib/migrator/index.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/lib/notification-manager.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/lib/open-update-tab-and-reload.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/lib/operation-safener.test.ts": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/add-ethereum-chain.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/ethereum-chain-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/get-provider-state.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/log-web3-shim-usage.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/send-metadata.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/switch-ethereum-chain.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/wallet-requestPermissions.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/lib/rpc-method-middleware/handlers/watch-asset.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/lib/setupSentry.test.ts": {
+    "jest/valid-title": {
+      "count": 27
+    }
+  },
+  "app/scripts/lib/signature/util.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/lib/snap-keyring/metrics.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/lib/stream-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/lib/trust-signals/trust-signals-middleware.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/lib/trust-signals/trust-signals-util.test.ts": {
+    "jest/valid-title": {
+      "count": 21
+    }
+  },
+  "app/scripts/lib/util.test.js": {
+    "jest/valid-title": {
+      "count": 46
+    }
+  },
+  "app/scripts/messenger-client-init/rewards-data-service-init.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/metamask-controller.actions.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/metamask-controller.test.js": {
+    "jest/valid-title": {
+      "count": 32
+    }
+  },
+  "app/scripts/migrations/021.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/022.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/023.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/024.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/025.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/026.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/027.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/028.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/029.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/030.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/031.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/034.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/035.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/036.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/037.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/038.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/039.test.ts": {
+    "jest/valid-title": {
+      "count": 14
+    }
+  },
+  "app/scripts/migrations/040.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/041.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/042.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/043.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/044.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/045.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/046.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/047.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/048.test.ts": {
+    "jest/valid-title": {
+      "count": 17
+    }
+  },
+  "app/scripts/migrations/049.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/050.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/051.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/052.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/053.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/054.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/055.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/056.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/057.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/058.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/059.test.ts": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
+  "app/scripts/migrations/060.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/061.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/062.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/063.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/064.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/065.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/066.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/067.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/068.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/069.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/070.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/071.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/072.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/073.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/074.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "app/scripts/migrations/075.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/076.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/077.test.ts": {
+    "jest/valid-title": {
+      "count": 16
+    }
+  },
+  "app/scripts/migrations/079.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/080.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/081.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/082.test.js": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
+  "app/scripts/migrations/083.test.js": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "app/scripts/migrations/085.test.js": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/086.test.js": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/087.test.js": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/089.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "app/scripts/migrations/091.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/092.1.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "app/scripts/migrations/092.2.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/092.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/migrations/093.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "app/scripts/migrations/094.test.ts": {
+    "jest/valid-title": {
+      "count": 17
+    }
+  },
+  "app/scripts/migrations/101.test.js": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/103.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/105.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/106.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "app/scripts/migrations/111.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/112.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/113.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/114.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/115.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/117.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/118.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/120.1.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/135.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "app/scripts/migrations/148.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "app/scripts/migrations/171.test.ts": {
+    "jest/valid-title": {
+      "count": 18
+    }
+  },
+  "app/scripts/migrations/174.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "app/scripts/migrations/184.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/186.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/189.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/197.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/migrations.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/migrations/template.test.js": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/platforms/extension.test.ts": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
+  "app/scripts/services/oauth/oauth-service.test.ts": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
+  "app/scripts/services/oauth/utils.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "app/scripts/services/seedless-onboarding/seedless-onboarding-service.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "app/scripts/services/subscription/shield-subscription-service.test.ts": {
+    "jest/valid-title": {
+      "count": 20
+    }
+  },
+  "app/scripts/services/user-traits-service.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "development/fitness-functions/common/shared.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "development/fitness-functions/rules/javascript-additions.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "development/fitness-functions/rules/scss-additions.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "development/fitness-functions/rules/sinon-assert-syntax.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "development/lib/build-type.test.ts": {
+    "jest/valid-title": {
+      "count": 10
     }
   },
   "development/lint-baseline.mts": {
@@ -277,6 +985,762 @@
       "count": 1
     }
   },
+  "shared/constants/network.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "shared/constants/smartTransactions.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "shared/lib/Numeric.test.ts": {
+    "jest/valid-title": {
+      "count": 86
+    }
+  },
+  "shared/lib/asset-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 30
+    }
+  },
+  "shared/lib/bridge-utils/security-alerts-api.util.test.ts": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
+  "shared/lib/confirmation.utils.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "shared/lib/conversion.utils.test.js": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "shared/lib/deep-links/helpers.test.ts": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
+  "shared/lib/deep-links/metrics.test.ts": {
+    "jest/valid-title": {
+      "count": 17
+    }
+  },
+  "shared/lib/deep-links/routes/route.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "shared/lib/delegation/delegation.test.ts": {
+    "jest/valid-title": {
+      "count": 14
+    }
+  },
+  "shared/lib/delegation/execution.test.ts": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
+  "shared/lib/delegation/utils.test.ts": {
+    "jest/valid-title": {
+      "count": 21
+    }
+  },
+  "shared/lib/environment.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "shared/lib/fetch-with-cache.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "shared/lib/fetch-with-timeout.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "shared/lib/gator-permissions/gator-permissions-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 25
+    }
+  },
+  "shared/lib/gator-permissions/numbers-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
+  "shared/lib/gator-permissions/time-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "shared/lib/hexstring-utils.test.js": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
+  "shared/lib/multichain/accounts.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "shared/lib/multichain/scope-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 15
+    }
+  },
+  "shared/lib/selectors/index.test.ts": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
+  "shared/lib/stores/persistence-manager.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "shared/lib/string-utils.test.js": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "shared/lib/swaps-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "shared/lib/transaction.utils.test.js": {
+    "jest/valid-title": {
+      "count": 19
+    }
+  },
+  "shared/lib/transactions-controller-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "shared/lib/updateTxData.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "test/e2e/dist/vault-decryption-chrome.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/flask/multi-srp/add-accounts.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/flask/multichain-api/evm/wallet_notify.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/flask/snaps/preinstalled-example.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/json-rpc/eth_newBlockFilter.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/json-rpc/wallet_addEthereumChain.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/account-menu.flow.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/activity.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/flows/add-wallet.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/bridge.flow.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    },
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/connect.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/metamask-pay.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/flows/money-account-deposit.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/flows/money-account-withdraw.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/network.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/flows/onboarding.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 6
+    }
+  },
+  "test/e2e/page-objects/flows/passkey-migration.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/qr-sync.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/settings.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/sign.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 5
+    }
+  },
+  "test/e2e/page-objects/flows/snap-permission.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 6
+    }
+  },
+  "test/e2e/page-objects/flows/snap-simple-keyring.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/transaction.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/flows/vault-corruption.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/flows/wallet-fixture.flow.ts": {
+    "e2e-pom/no-locators-in-flows": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/add-wallet/choose-wallet-type-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/add-wallet/import-account-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/add-wallet/import-srp-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/add-wallet/watch-account-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/address-list-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/address-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/details-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/list-page.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    },
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/accounts/private-key-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/asset/nft-details-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/asset/token-overview-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/accountDetailsModal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/add-network-confirmations.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/add-token-confirmations.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/advanced-permissions-introduction.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/connect-account-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/decrypt-message-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/gas-fee-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/get-encryption-key-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/review-permissions-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/snap-sign-in-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/snap-sign-message-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/snap-sign-transaction-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/snap-transaction-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/switch-network-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/token-transfer-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/confirmations/update-network-confirmation.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/contacts/contacts-list-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/add-tokens.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/create-contract.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/dapp-bar-network-selector-popover.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/network-switch-alert-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/snap-install-warning.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/snap-install.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/snap-interactive-dialog.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/snap-txinsight.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/terms-of-use-update-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/dialog/update-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/error-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/hardware-wallet/connect-hardware-wallet-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/hardware-wallet/hardware-wallet-signatures-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/hardware-wallet/select-hardware-wallet-account-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/home/header-navbar.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/home/homepage.ts": {
+    "e2e-pom/no-page-object-cross-instantiation": {
+      "count": 1
+    },
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/home/side-nav-accounts.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/home/tokens-tab.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 4
+    }
+  },
+  "test/e2e/page-objects/pages/networks/add-edit-block-explorer-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/networks/add-edit-network-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/networks/add-edit-rpc-url-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/networks/networks-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/networks/select-network-modal.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 4
+    }
+  },
+  "test/e2e/page-objects/pages/notifications/notification-details-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/notifications/notifications-list-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/confirm-recovery-phrase-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/download-app-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/login-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/onboarding-complete-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/onboarding-metrics-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/onboarding-password-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/onboarding-srp-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/reset-password-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/reveal-recovery-phrase-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/secure-wallet-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/setup-passkey-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/onboarding/start-onboarding-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/permission/edit-connected-accounts-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/permission/gator-permissions-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/permission/permission-list-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/security/phishing-warning-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/send/bitcoin-review-tx-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/send/send-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 2
+    }
+  },
+  "test/e2e/page-objects/pages/settings/about-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/backup-and-sync-settings.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/basic-functionality-off-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 6
+    }
+  },
+  "test/e2e/page-objects/pages/settings/debug-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/experimental-settings.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/notifications-settings-page.ts": {
+    "e2e-pom/no-page-object-cross-instantiation": {
+      "count": 1
+    },
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 4
+    }
+  },
+  "test/e2e/page-objects/pages/settings/preferences-and-display/preferences-and-display-settings.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/preinstalled-example-settings.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/privacy/privacy-settings.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/settings/settings-page.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/snaps/simple-keyring-page.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    },
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/swap/swap-page.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    },
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 7
+    }
+  },
+  "test/e2e/page-objects/pages/test-dapp-bitcoin.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/test-dapp-multichain.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    },
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/test-dapp-send-eth-with-private-key.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/test-dapp-solana.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/test-dapp-tron.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/test-dapp.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/test-snaps.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/vault/critical-error-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
+  "test/e2e/page-objects/pages/vault/decryptor-page.ts": {
+    "e2e-pom/no-try-catch-in-page-objects": {
+      "count": 1
+    }
+  },
   "test/e2e/run-all-pw.mts": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -285,6 +1749,169 @@
   "test/e2e/run-all.mts": {
     "@typescript-eslint/naming-convention": {
       "count": 1
+    }
+  },
+  "test/e2e/snaps/test-snap-cronjob.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/snaps/test-snap-management.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    },
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/snaps/test-snap-metrics.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 4
+    },
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/snaps/test-snap-namelookup.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/snaps/test-snap-txinsights.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/snaps/test-snap-update.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/account/forgot-password.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/confirmations/signatures/permit.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 4
+    },
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 2
+    }
+  },
+  "test/e2e/tests/confirmations/transactions/enforced-simulations.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/metrics/marketing-consent-seedless.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/metrics/transaction-finalized.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/metrics/wallet-creation-attempted.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 3
+    }
+  },
+  "test/e2e/tests/mm-connect/connect-evm.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/mm-connect/dapp-connection-control-bar-network-picker.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/multichain-accounts/account-details.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/network/deprecated-networks.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/network/network-connection.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    },
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/network/switch-custom-network.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    },
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/profile-metrics/profile-metrics.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/request-queuing/batch-txs-per-dapp-diff-network.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/request-queuing/batch-txs-per-dapp-same-network.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/request-queuing/multi-dapp-sendTx-revokePermission.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/send/send-eth.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    },
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/settings/auto-lock.pw.spec.ts": {
+    "e2e-pom/no-hardcoded-delay": {
+      "count": 1
+    }
+  },
+  "test/e2e/tests/settings/preferences-and-display-language.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 10
+    }
+  },
+  "test/e2e/tests/synchronous-injection/synchronous-injection.spec.ts": {
+    "e2e-pom/no-element-interaction-in-specs": {
+      "count": 1
+    }
+  },
+  "test/integration/notifications&auth/notifications-list.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "test/unit-global/locale-query-mismatch.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/app/account-list-item/account-list-item-component.test.js": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/components/app/account-list-item/account-list-item.js": {
@@ -298,11 +1925,17 @@
     }
   },
   "ui/components/app/alert-system/alert-modal/alert-modal.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
   },
   "ui/components/app/alert-system/general-alert/general-alert.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -332,6 +1965,11 @@
   },
   "ui/components/app/app-loading-spinner/app-loading-spinner.js": {
     "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/components/app/app-loading-spinner/app-loading-spinner.test.js": {
+    "jest/valid-title": {
       "count": 2
     }
   },
@@ -366,6 +2004,11 @@
       "count": 4
     }
   },
+  "ui/components/app/assets/nfts/nft-default-image/nft-default-image.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/app/assets/nfts/nft-default-image/nft-default-image.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 3
@@ -381,9 +2024,22 @@
       "count": 1
     }
   },
+  "ui/components/app/assets/nfts/nft-details/nft-details.test.js": {
+    "jest/valid-title": {
+      "count": 14
+    }
+  },
   "ui/components/app/assets/nfts/nft-details/nft-details.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 6
+    }
+  },
+  "ui/components/app/assets/nfts/nft-details/nft-full-image.test.js": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/components/app/assets/nfts/nft-details/nft-full-image.tsx": {
@@ -391,14 +2047,47 @@
       "count": 3
     }
   },
+  "ui/components/app/assets/nfts/nft-empty-state/nft-empty-state.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "ui/components/app/assets/nfts/nft-grid/nft-grid-item-error-boundary.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nft-grid/nft-grid-item-error-boundary.tsx": {
+    "react-components/no-class": {
+      "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nft-grid/nft-grid.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/app/assets/nfts/nft-grid/nft-grid.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nft-options/nft-options.test.js": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/app/assets/nfts/nfts-detection-notice-nfts-tab/nfts-detection-notice-nfts-tab.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/app/assets/nfts/nfts-tab/nfts-tab.test.js": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/components/app/assets/nfts/nfts-tab/nfts-tab.tsx": {
@@ -409,6 +2098,11 @@
   "ui/components/app/assets/token-cell/cells/token-cell-title.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
+    }
+  },
+  "ui/components/app/assets/token-cell/token-cell.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/components/app/assets/token-list/token-list.tsx": {
@@ -424,9 +2118,24 @@
       "count": 1
     }
   },
+  "ui/components/app/assets/util/sort.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/app/balance-empty-state/balance-empty-state.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/components/app/balance-empty-state/balance-empty-state.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
+    }
+  },
+  "ui/components/app/basic-configuration-modal/basic-configuration-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/components/app/bottom-nav-bar/bottom-nav-bar.tsx": {
@@ -455,6 +2164,11 @@
       "count": 4
     }
   },
+  "ui/components/app/configure-snap-popup/configure-snap-popup.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/app/confirm/info/row/address-display.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -463,9 +2177,39 @@
       "count": 2
     }
   },
+  "ui/components/app/confirm/info/row/copy-icon.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/app/confirm/info/row/currency.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/components/app/confirm/info/row/date.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/app/confirm/info/row/divider.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/app/confirm/info/row/expandable-row.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/app/confirm/info/row/expandable-row.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/app/confirm/info/row/row.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/components/app/confirm/info/row/row.tsx": {
@@ -474,6 +2218,16 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/app/confirm/info/row/section.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/app/confirm/info/row/url.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/app/connected-accounts-list/connected-accounts-list-item/connected-accounts-list-item.component.js": {
@@ -495,6 +2249,9 @@
     }
   },
   "ui/components/app/connected-accounts-permissions/connected-accounts-permissions.js": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 1
     },
@@ -531,7 +2288,15 @@
       "count": 1
     }
   },
+  "ui/components/app/error-boundary/error-boundary.tsx": {
+    "react-components/no-class": {
+      "count": 1
+    }
+  },
   "ui/components/app/flask/experimental-area/experimental-area.js": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 4
     }
@@ -551,6 +2316,11 @@
       "count": 2
     }
   },
+  "ui/components/app/import-token/network-selector-custom-import/index.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/app/import-token/network-selector-custom-import/index.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -562,6 +2332,9 @@
     }
   },
   "ui/components/app/menu-droppo.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
@@ -580,13 +2353,31 @@
     }
   },
   "ui/components/app/modal/modal-content/modal-content.component.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/components/app/modal/modal-content/modal-content.component.test.js": {
+    "jest/valid-title": {
+      "count": 1
     }
   },
   "ui/components/app/modal/modal.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 8
+    }
+  },
+  "ui/components/app/modal/modal.component.test.js": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "ui/components/app/modals/add-funds-modal/add-funds-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
     }
   },
   "ui/components/app/modals/add-funds-modal/add-funds-modal.tsx": {
@@ -595,6 +2386,11 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/components/app/modals/confirm-delete-network/confirm-delete-network.test.js": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/components/app/modals/convert-token-to-nft-modal/convert-token-to-nft-modal.js": {
@@ -607,12 +2403,20 @@
       "count": 7
     }
   },
+  "ui/components/app/modals/customize-nonce/customize-nonce.test.js": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/components/app/modals/fade-modal.js": {
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
   },
   "ui/components/app/modals/hardware-wallet-error-modal/hardware-wallet-error-modal.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 1
     }
@@ -645,6 +2449,11 @@
       "count": 9
     }
   },
+  "ui/components/app/modals/qr-scanner/qr-scanner.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/app/modals/visit-support-data-consent-modal/visit-support-data-consent-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
@@ -665,6 +2474,11 @@
       "count": 7
     }
   },
+  "ui/components/app/musd/constants.test.ts": {
+    "jest/valid-title": {
+      "count": 45
+    }
+  },
   "ui/components/app/musd/musd-asset-cta.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 5
@@ -675,6 +2489,16 @@
       "count": 1
     }
   },
+  "ui/components/app/musd/utils/transaction-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 27
+    }
+  },
+  "ui/components/app/musd/utils/validation.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
   "ui/components/app/name/name-details/formatted-value.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -682,6 +2506,11 @@
   },
   "ui/components/app/name/name-details/name-details.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/app/name/name-details/name-display.test.tsx": {
+    "jest/valid-title": {
       "count": 3
     }
   },
@@ -727,6 +2556,9 @@
     }
   },
   "ui/components/app/permission-cell/permission-cell-status.js": {
+    "react/no-array-index-key": {
+      "count": 2
+    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
@@ -765,11 +2597,17 @@
     }
   },
   "ui/components/app/perps/order-book/order-book-skeleton.tsx": {
+    "react/no-array-index-key": {
+      "count": 2
+    },
     "tailwindcss/classnames-order": {
       "count": 1
     }
   },
   "ui/components/app/perps/order-book/order-book.tsx": {
+    "react/no-array-index-key": {
+      "count": 2
+    },
     "tailwindcss/classnames-order": {
       "count": 2
     },
@@ -857,6 +2695,11 @@
       "count": 1
     }
   },
+  "ui/components/app/perps/perps-fiat-summary-rows/perps-fiat-summary-rows.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
   "ui/components/app/perps/perps-fill-tag/perps-fill-tag.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -917,6 +2760,11 @@
     },
     "tailwindcss/enforces-shorthand": {
       "count": 2
+    }
+  },
+  "ui/components/app/perps/perps-skeletons/perps-section-skeleton.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
     }
   },
   "ui/components/app/perps/perps-skeletons/perps-start-trade-cta-skeleton.tsx": {
@@ -1092,12 +2940,27 @@
       "count": 1
     }
   },
+  "ui/components/app/reveal-srp-list/reveal-srp-list.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/app/reveal-srp-list/reveal-srp-list.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/components/app/rewards/AddRewardsAccount.test.tsx": {
+    "jest/valid-title": {
+      "count": 20
+    }
+  },
+  "ui/components/app/rewards/RewardsBadge.test.tsx": {
+    "jest/valid-title": {
+      "count": 19
     }
   },
   "ui/components/app/rewards/RewardsBadge.tsx": {
@@ -1116,6 +2979,11 @@
     },
     "tailwindcss/enforces-shorthand": {
       "count": 1
+    }
+  },
+  "ui/components/app/rewards/RewardsPointsBalance.test.tsx": {
+    "jest/valid-title": {
+      "count": 31
     }
   },
   "ui/components/app/rewards/RewardsVipReferralTag/RewardsVipReferralTag.tsx": {
@@ -1144,9 +3012,19 @@
       "count": 2
     }
   },
+  "ui/components/app/selected-account/selected-account-component.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/app/selected-account/selected-account.component.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/components/app/shield-entry-modal/shield-entry-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/app/shield-entry-modal/shield-entry-modal.tsx": {
@@ -1185,6 +3063,16 @@
       "count": 5
     }
   },
+  "ui/components/app/snaps/keyring-snap-removal-warning/keyring-snap-removal-warning.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/keyring-snap-removal-warning/keyring-snap-removal-warning.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
   "ui/components/app/snaps/show-more/show-more.js": {
     "tailwindcss/no-custom-classname": {
       "count": 2
@@ -1210,12 +3098,20 @@
       "count": 7
     }
   },
+  "ui/components/app/snaps/snap-delineator/snap-delineator.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/app/snaps/snap-home-menu/snap-home-menu.js": {
     "tailwindcss/no-custom-classname": {
       "count": 4
     }
   },
   "ui/components/app/snaps/snap-install-warning/snap-install-warning.js": {
+    "react/no-array-index-key": {
+      "count": 4
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -1225,8 +3121,18 @@
       "count": 4
     }
   },
+  "ui/components/app/snaps/snap-list-item/snap-list-item.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/app/snaps/snap-metadata-modal/snap-metadata-modal.js": {
     "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/components/app/snaps/snap-permission-adapter/snap-permission-adapter.js": {
+    "react/no-array-index-key": {
       "count": 1
     }
   },
@@ -1241,6 +3147,9 @@
     }
   },
   "ui/components/app/snaps/snap-ui-account-selector/snap-ui-account-selector.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -1256,6 +3165,9 @@
     }
   },
   "ui/components/app/snaps/snap-ui-asset-selector/snap-ui-asset-selector.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
@@ -1344,6 +3256,9 @@
     }
   },
   "ui/components/app/snaps/snap-ui-selector/snap-ui-selector.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 6
     }
@@ -1353,9 +3268,29 @@
       "count": 2
     }
   },
+  "ui/components/app/snaps/snap-version/snap-external-pill.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/app/srp-details-modal/srp-details-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/app/srp-details-modal/srp-details-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/app/srp-input-import/parse-secret-recovery-phrase.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "ui/components/app/srp-input-import/srp-input-import.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/components/app/srp-input-import/srp-input-import.tsx": {
@@ -1363,13 +3298,31 @@
       "count": 6
     }
   },
+  "ui/components/app/srp-input/parse-secret-recovery-phrase.test.js": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
   "ui/components/app/srp-input/srp-input.js": {
     "tailwindcss/no-custom-classname": {
       "count": 10
     }
   },
+  "ui/components/app/srp-input/srp-input.test.js": {
+    "jest/valid-title": {
+      "count": 72
+    }
+  },
   "ui/components/app/srp-quiz-modal/QuizContent/QuizContent.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/srp-quiz-modal/SRPQuiz/SRPQuiz.test.js": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -1409,6 +3362,11 @@
       "count": 3
     }
   },
+  "ui/components/app/transaction-status-label/transaction-status-label.test.js": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
   "ui/components/app/transaction/account-name.tsx": {
     "tailwindcss/classnames-order": {
       "count": 2
@@ -1421,6 +3379,11 @@
   },
   "ui/components/app/trust-signal-pill/trust-signal-pill.tsx": {
     "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/components/app/user-preferenced-currency-display/user-preferenced-currency-display.test.js": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -1440,14 +3403,29 @@
       "count": 3
     }
   },
+  "ui/components/app/wallet-overview/eth-overview.test.js": {
+    "jest/valid-title": {
+      "count": 18
+    }
+  },
   "ui/components/app/wallet-overview/wallet-overview.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 1
     }
   },
+  "ui/components/component-library/avatar-base/avatar-base.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
   "ui/components/component-library/avatar-base/avatar-base.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/component-library/avatar-favicon/avatar-favicon.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/components/component-library/avatar-favicon/avatar-favicon.tsx": {
@@ -1458,9 +3436,19 @@
       "count": 2
     }
   },
+  "ui/components/component-library/avatar-icon/avatar-icon.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
   "ui/components/component-library/avatar-icon/avatar-icon.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/component-library/avatar-network/avatar-network.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
     }
   },
   "ui/components/component-library/avatar-network/avatar-network.tsx": {
@@ -1468,8 +3456,18 @@
       "count": 5
     }
   },
+  "ui/components/component-library/avatar-token/avatar-token.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
   "ui/components/component-library/avatar-token/avatar-token.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/badge-wrapper/badge-wrapper.test.tsx": {
+    "jest/valid-title": {
       "count": 5
     }
   },
@@ -1478,9 +3476,19 @@
       "count": 4
     }
   },
+  "ui/components/component-library/banner-alert/banner-alert.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
   "ui/components/component-library/banner-alert/banner-alert.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/component-library/banner-base/banner-base.test.tsx": {
+    "jest/valid-title": {
+      "count": 9
     }
   },
   "ui/components/component-library/banner-base/banner-base.tsx": {
@@ -1488,9 +3496,19 @@
       "count": 2
     }
   },
+  "ui/components/component-library/banner-tip/banner-tip.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
   "ui/components/component-library/banner-tip/banner-tip.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/component-library/box/box.test.tsx": {
+    "jest/valid-title": {
+      "count": 68
     }
   },
   "ui/components/component-library/box/box.tsx": {
@@ -1498,9 +3516,19 @@
       "count": 2
     }
   },
+  "ui/components/component-library/button-base/button-base.test.tsx": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
   "ui/components/component-library/button-base/button-base.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 7
+    }
+  },
+  "ui/components/component-library/button-icon/button-icon.test.tsx": {
+    "jest/valid-title": {
+      "count": 9
     }
   },
   "ui/components/component-library/button-icon/button-icon.tsx": {
@@ -1508,9 +3536,19 @@
       "count": 3
     }
   },
+  "ui/components/component-library/button-link/button-link.test.tsx": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
   "ui/components/component-library/button-link/button-link.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 6
+    }
+  },
+  "ui/components/component-library/button-primary/button-primary.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
     }
   },
   "ui/components/component-library/button-primary/button-primary.tsx": {
@@ -1518,14 +3556,34 @@
       "count": 3
     }
   },
+  "ui/components/component-library/button-secondary/button-secondary.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
   "ui/components/component-library/button-secondary/button-secondary.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/components/component-library/button/button.test.tsx": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
+  "ui/components/component-library/container/container.test.tsx": {
+    "jest/valid-title": {
       "count": 3
     }
   },
   "ui/components/component-library/container/container.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/component-library/file-uploader/file-uploader.test.tsx": {
+    "jest/valid-title": {
+      "count": 14
     }
   },
   "ui/components/component-library/file-uploader/file-uploader.tsx": {
@@ -1538,8 +3596,18 @@
       "count": 5
     }
   },
+  "ui/components/component-library/form-text-field/form-text-field.test.tsx": {
+    "jest/valid-title": {
+      "count": 25
+    }
+  },
   "ui/components/component-library/form-text-field/form-text-field.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/header-base/header-base.test.tsx": {
+    "jest/valid-title": {
       "count": 5
     }
   },
@@ -1553,9 +3621,19 @@
       "count": 1
     }
   },
+  "ui/components/component-library/help-text/help-text.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
   "ui/components/component-library/help-text/help-text.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/component-library/icon/icon.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/components/component-library/icon/icon.tsx": {
@@ -1563,14 +3641,29 @@
       "count": 2
     }
   },
+  "ui/components/component-library/input/input.test.tsx": {
+    "jest/valid-title": {
+      "count": 16
+    }
+  },
   "ui/components/component-library/input/input.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
   },
+  "ui/components/component-library/label/label.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/components/component-library/label/label.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/component-library/modal-body/modal-body.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/components/component-library/modal-body/modal-body.tsx": {
@@ -1586,12 +3679,27 @@
       "count": 3
     }
   },
+  "ui/components/component-library/modal-content/modal-content.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
   "ui/components/component-library/modal-content/modal-content.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/components/component-library/modal-focus/modal-focus.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/components/component-library/modal-footer/modal-footer.test.tsx": {
+    "jest/valid-title": {
+      "count": 9
     }
   },
   "ui/components/component-library/modal-footer/modal-footer.tsx": {
@@ -1604,9 +3712,19 @@
       "count": 1
     }
   },
+  "ui/components/component-library/modal-header/modal-header.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/components/component-library/modal-header/modal-header.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/component-library/modal-overlay/modal-overlay.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/component-library/modal-overlay/modal-overlay.tsx": {
@@ -1614,9 +3732,19 @@
       "count": 1
     }
   },
+  "ui/components/component-library/modal/modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
   "ui/components/component-library/modal/modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/component-library/picker-network/picker-network.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
     }
   },
   "ui/components/component-library/picker-network/picker-network.tsx": {
@@ -1624,9 +3752,19 @@
       "count": 3
     }
   },
+  "ui/components/component-library/popover-header/popover-header.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/components/component-library/popover-header/popover-header.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/component-library/popover/popover.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
     }
   },
   "ui/components/component-library/popover/popover.tsx": {
@@ -1644,9 +3782,24 @@
       "count": 1
     }
   },
+  "ui/components/component-library/select-wrapper/select-wrapper.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
   "ui/components/component-library/select-wrapper/select-wrapper.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/component-library/sensitive-text/sensitive-text.test.tsx": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
+  "ui/components/component-library/skeleton/skeleton.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/component-library/skeleton/skeleton.tsx": {
@@ -1654,9 +3807,24 @@
       "count": 1
     }
   },
+  "ui/components/component-library/success-pill/success-pill.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/components/component-library/tag/tag.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/component-library/tag/tag.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/component-library/text-field/text-field.test.tsx": {
+    "jest/valid-title": {
+      "count": 21
     }
   },
   "ui/components/component-library/text-field/text-field.tsx": {
@@ -1664,9 +3832,19 @@
       "count": 7
     }
   },
+  "ui/components/component-library/text/text.test.tsx": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
   "ui/components/component-library/text/text.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 9
+    }
+  },
+  "ui/components/component-library/textarea/textarea.test.tsx": {
+    "jest/valid-title": {
+      "count": 14
     }
   },
   "ui/components/component-library/textarea/textarea.tsx": {
@@ -1677,6 +3855,11 @@
   "ui/components/multichain-accounts/account-delete-confirm-modal/account-delete-confirm-modal.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
+    }
+  },
+  "ui/components/multichain-accounts/account-details-row/account-details-row.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
     }
   },
   "ui/components/multichain-accounts/account-details-row/account-details-row.tsx": {
@@ -1692,9 +3875,19 @@
       "count": 1
     }
   },
+  "ui/components/multichain-accounts/account-show-srp-row/account-show-srp-row.test.tsx": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
   "ui/components/multichain-accounts/add-multichain-account/add-multichain-account.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 5
+    }
+  },
+  "ui/components/multichain-accounts/address-qr-code-modal/address-qr-code-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
     }
   },
   "ui/components/multichain-accounts/address-qr-code-modal/address-qr-code-modal.tsx": {
@@ -1833,9 +4026,19 @@
       "count": 2
     }
   },
+  "ui/components/multichain/account-picker/account-picker.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/components/multichain/address-copy-button/address-copy-button.js": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/multichain/address-copy-button/address-copy-button.test.js": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/components/multichain/app-header/app-header.tsx": {
@@ -1846,9 +4049,24 @@
       "count": 1
     }
   },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/Asset.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/AssetList.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/components/multichain/asset-picker-amount/asset-picker-modal/AssetList.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 5
+    }
+  },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal-network.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal-network.tsx": {
@@ -1861,6 +4079,11 @@
       "count": 1
     }
   },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 20
+    }
+  },
   "ui/components/multichain/asset-picker-amount/asset-picker-modal/asset-picker-modal.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
@@ -1869,17 +4092,35 @@
       "count": 3
     }
   },
+  "ui/components/multichain/asset-picker-amount/asset-picker-modal/hooks/useAssetMetadata.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
   "ui/components/multichain/asset-picker-amount/asset-picker-modal/hooks/useAssetMetadata.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
+  "ui/components/multichain/avatar-group/avatar-group.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/multichain/avatar-group/avatar-group.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/multichain/badge-status/badge-status.test.js": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/components/multichain/badge-status/badge-status.tsx": {
@@ -1893,6 +4134,9 @@
     }
   },
   "ui/components/multichain/carousel/carousel.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 6
     }
@@ -1918,6 +4162,21 @@
   "ui/components/multichain/dapp-connection-control-bar/dapp-connection-control-bar.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 16
+    }
+  },
+  "ui/components/multichain/disconnect-all-gator-permissions-modal/disconnect-all-gator-permissions-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/components/multichain/disconnect-all-gator-permissions-modal/disconnect-all-gator-permissions-modal.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/disconnect-all-modal/disconnect-all-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/components/multichain/domain-input-resolution-cell/domain-input-resolution-cell.tsx": {
@@ -1947,6 +4206,11 @@
       "count": 1
     }
   },
+  "ui/components/multichain/funding-method-modal/funding-method-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/components/multichain/global-menu-drawer/global-menu-drawer.tsx": {
     "tailwindcss/classnames-order": {
       "count": 4
@@ -1964,6 +4228,16 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/multichain/import-account/json.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/import-nfts-modal/import-nfts-form.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/components/multichain/import-nfts-modal/import-nfts-form.tsx": {
@@ -2012,9 +4286,19 @@
       "count": 2
     }
   },
+  "ui/components/multichain/network-list-menu/add-rpc-url-modal/add-rpc-url-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/multichain/network-list-menu/add-rpc-url-modal/add-rpc-url-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/multichain/network-list-menu/network-list-menu.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/components/multichain/network-list-menu/network-list-menu.tsx": {
@@ -2023,6 +4307,11 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/components/multichain/network-list-menu/network-list-search/network-list-search.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/components/multichain/network-list-menu/popular-network-list/popular-network-list.tsx": {
@@ -2044,6 +4333,11 @@
       "count": 1
     }
   },
+  "ui/components/multichain/network-list-menu/select-rpc-url-modal/select-rpc-url-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
   "ui/components/multichain/network-list-menu/select-rpc-url-modal/select-rpc-url-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 3
@@ -2054,9 +4348,29 @@
       "count": 2
     }
   },
+  "ui/components/multichain/network-manager/hooks/useNetworkManagerState.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/components/multichain/network-manager/network-manager.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/networks-form/networks-form.test.js": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
   "ui/components/multichain/networks-form/networks-form.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/components/multichain/networks-form/use-safe-chains.test.ts": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/components/multichain/nft-item/nft-item.tsx": {
@@ -2090,6 +4404,11 @@
       "count": 2
     }
   },
+  "ui/components/multichain/notification-list-item-icon/notification-list-item-icon.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/components/multichain/notification-list-item-icon/notification-list-item-icon.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -2104,6 +4423,16 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 6
+    }
+  },
+  "ui/components/multichain/notification-list-item-text/notification-list-item-text.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/notification-list-item/notification-list-item.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/components/multichain/notification-list-item/notification-list-item.tsx": {
@@ -2131,9 +4460,19 @@
       "count": 1
     }
   },
+  "ui/components/multichain/pages/gator-permissions/components/review-permission-renderer.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
   "ui/components/multichain/pages/gator-permissions/gator-permissions-page.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/multichain/pages/gator-permissions/helper.test.ts": {
+    "jest/valid-title": {
+      "count": 13
     }
   },
   "ui/components/multichain/pages/gator-permissions/review-permissions/review-gator-permissions-page.tsx": {
@@ -2181,6 +4520,21 @@
       "count": 6
     }
   },
+  "ui/components/multichain/product-tour-popover/product-tour-popover.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/components/multichain/receive-modal/receive-modal.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/multichain/toast/toast.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/multichain/toast/toast.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -2194,6 +4548,11 @@
       "count": 1
     }
   },
+  "ui/components/multichain/token-list-item/token-list-item.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
   "ui/components/multichain/token-list-item/token-list-item.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -2205,6 +4564,11 @@
   "ui/components/multichain/token-management-cell/token-management-cell.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 1
+    }
+  },
+  "ui/components/ui/account-mismatch-warning/acccount-mismatch-warning.component.test.js": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/components/ui/account-mismatch-warning/account-mismatch-warning.component.js": {
@@ -2232,7 +4596,20 @@
       "count": 3
     }
   },
+  "ui/components/ui/box/box.test.tsx": {
+    "jest/valid-title": {
+      "count": 68
+    }
+  },
+  "ui/components/ui/button-group/button-group-component.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/components/ui/button-group/button-group.component.js": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 5
     }
@@ -2245,6 +4622,11 @@
   "ui/components/ui/callout/callout.js": {
     "tailwindcss/no-custom-classname": {
       "count": 9
+    }
+  },
+  "ui/components/ui/card/card.test.js": {
+    "jest/valid-title": {
+      "count": 1
     }
   },
   "ui/components/ui/chip/chip-with-input.js": {
@@ -2267,9 +4649,19 @@
       "count": 1
     }
   },
+  "ui/components/ui/confusable/confusable.component.test.js": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/components/ui/currency-display/currency-display.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/components/ui/currency-display/currency-display.component.test.js": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/components/ui/definition-list/definition-list.js": {
@@ -2300,9 +4692,17 @@
       "count": 1
     }
   },
+  "ui/components/ui/form-combo-field/form-combo-field.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/ui/form-combo-field/form-combo-field.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 3
+    },
+    "react/no-array-index-key": {
+      "count": 1
     },
     "tailwindcss/no-custom-classname": {
       "count": 8
@@ -2321,6 +4721,11 @@
   "ui/components/ui/icon-with-fallback/icon-with-fallback.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/components/ui/icon-with-fallback/icon-with-fallback.test.js": {
+    "jest/valid-title": {
+      "count": 5
     }
   },
   "ui/components/ui/icon/info-icon-inverted.component.js": {
@@ -2346,6 +4751,11 @@
   "ui/components/ui/list-item/list-item.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 9
+    }
+  },
+  "ui/components/ui/list-item/list-item.component.test.js": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/components/ui/loading-heartbeat/index.js": {
@@ -2407,6 +4817,9 @@
     }
   },
   "ui/components/ui/page-container/page-container-content.component.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -2416,17 +4829,39 @@
       "count": 5
     }
   },
+  "ui/components/ui/page-container/page-container-footer/page-container-footer.component.test.js": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/components/ui/page-container/page-container-header/page-container-header.component.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 10
     }
   },
+  "ui/components/ui/page-container/page-container-header/page-container-header.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/components/ui/page-container/page-container.component.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 3
     }
   },
   "ui/components/ui/popover/popover.component.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "react-hooks/static-components": {
       "count": 1
     },
@@ -2439,7 +4874,15 @@
       "count": 4
     }
   },
+  "ui/components/ui/qr-code-view/qr-code-view.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/components/ui/qr-code-view/qr-code-view.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 1
     },
@@ -2473,6 +4916,11 @@
       "count": 5
     }
   },
+  "ui/components/ui/show-hide-toggle/show-hide-toggle.test.js": {
+    "jest/valid-title": {
+      "count": 18
+    }
+  },
   "ui/components/ui/site-origin/site-origin.js": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -2483,6 +4931,11 @@
       "count": 7
     }
   },
+  "ui/components/ui/slider/slider.component.test.js": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/components/ui/snackbar/snackbar.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -2491,6 +4944,16 @@
   "ui/components/ui/spinner/spinner.component.js": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/components/ui/survey-toast/survey-toast.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/components/ui/tab-empty-state/tab-empty-state.test.tsx": {
+    "jest/valid-title": {
+      "count": 13
     }
   },
   "ui/components/ui/tabs/tab/tab.tsx": {
@@ -2509,6 +4972,11 @@
   "ui/components/ui/textarea/textarea.js": {
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/components/ui/textarea/textarea.test.js": {
+    "jest/valid-title": {
+      "count": 8
     }
   },
   "ui/components/ui/toast/toast.tsx": {
@@ -2564,9 +5032,109 @@
       "count": 8
     }
   },
+  "ui/contexts/metamask-notifications/metamask-notifications.test.ts": {
+    "jest/valid-title": {
+      "count": 23
+    }
+  },
+  "ui/ducks/bridge/selectors.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/ducks/confirm-transaction/confirm-transaction.duck.test.js": {
+    "jest/valid-title": {
+      "count": 17
+    }
+  },
+  "ui/ducks/gas/gas-duck.test.js": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "ui/ducks/metamask/metamask.test.js": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
+  "ui/helpers/constants/snaps/delineator.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/helpers/higher-order-components/with-modal-props/with-modal-props.test.js": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/helpers/utils/accounts.test.js": {
+    "jest/valid-title": {
+      "count": 20
+    }
+  },
+  "ui/helpers/utils/confirm-tx.util.test.js": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
+  "ui/helpers/utils/display-critical-error.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/helpers/utils/gas.test.js": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
+  "ui/helpers/utils/isOriginalNativeTokenSymbol.test.ts": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
+  "ui/helpers/utils/network-helper.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "ui/helpers/utils/nfts.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/helpers/utils/notification.utils.test.ts": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
+  "ui/helpers/utils/number-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 17
+    }
+  },
+  "ui/helpers/utils/rewards-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 31
+    }
+  },
+  "ui/helpers/utils/transactions.util.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/helpers/utils/util.test.js": {
+    "jest/valid-title": {
+      "count": 101
+    }
+  },
   "ui/hooks/accounts/useAccountsOperationsLoadingStates.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    }
+  },
+  "ui/hooks/bridge/useBridging.test.ts": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/hooks/bridge/useBridging.ts": {
@@ -2584,14 +5152,29 @@
       "count": 1
     }
   },
+  "ui/hooks/bridge/usePrefillFromBridgeState.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/hooks/bridge/usePrefillFromBridgeState.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
+  "ui/hooks/bridge/usePrefillFromSearchQuery.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
   "ui/hooks/bridge/useQuoteFetchEvents.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    }
+  },
+  "ui/hooks/bridge/useRewards.test.ts": {
+    "jest/valid-title": {
+      "count": 19
     }
   },
   "ui/hooks/bridge/useRewards.ts": {
@@ -2604,9 +5187,24 @@
       "count": 1
     }
   },
+  "ui/hooks/defi/useDeFiPolling.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/gator-permissions/useGatorPermissionTokenInfo.test.tsx": {
+    "jest/valid-title": {
+      "count": 17
+    }
+  },
   "ui/hooks/gator-permissions/useGatorPermissionTokenInfo.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    }
+  },
+  "ui/hooks/gator-permissions/useGatorPermissions.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
     }
   },
   "ui/hooks/gator-permissions/useGatorPermissions.ts": {
@@ -2614,9 +5212,19 @@
       "count": 1
     }
   },
+  "ui/hooks/gator-permissions/useRevokeGatorPermissions.test.tsx": {
+    "jest/valid-title": {
+      "count": 25
+    }
+  },
   "ui/hooks/gator-permissions/useRevokeGatorPermissions.ts": {
     "react-hooks/immutability": {
       "count": 1
+    }
+  },
+  "ui/hooks/gator-permissions/useRevokeGatorPermissionsMultiChain.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/hooks/hardware-wallets/useHwSwapQrState.ts": {
@@ -2624,9 +5232,74 @@
       "count": 1
     }
   },
+  "ui/hooks/identity/useAccountSyncing/useAccountSyncing.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/hooks/identity/useAuthentication/useAutoSignIn.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/identity/useAuthentication/useAutoSignOut.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/identity/useAuthentication/useSignIn.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/identity/useAuthentication/useSignOut.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/identity/useBackupAndSync/useBackupAndSync.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/hooks/identity/useContactSyncing/useContactSyncing.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/hooks/metamask-notifications/useCounter.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/hooks/metamask-notifications/useNotifications.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/metamask-notifications/useSwitchNotifications.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/hooks/metamask-notifications/useSwitchNotifications.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 3
+    }
+  },
+  "ui/hooks/multichain-accounts/useWalletInfo.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/hooks/multichain-accounts/utils.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/hooks/musd/useCustomAmount.test.ts": {
+    "jest/valid-title": {
+      "count": 15
     }
   },
   "ui/hooks/perps/usePerpsMeasurement.ts": {
@@ -2634,13 +5307,43 @@
       "count": 1
     }
   },
+  "ui/hooks/ramps/useRamps/useRamps.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "ui/hooks/subscription/useSubscriptionPricing.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/hooks/useAccountTotalCrossChainFiatBalance.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/hooks/useAlerts.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 2
     }
   },
+  "ui/hooks/useAsync.test.tsx": {
+    "react-components/no-class": {
+      "count": 1
+    }
+  },
   "ui/hooks/useAsync.ts": {
     "react-hooks/exhaustive-deps": {
+      "count": 4
+    }
+  },
+  "ui/hooks/useCurrencyDisplay.test.js": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/hooks/useEarliestNonceByChain.test.ts": {
+    "jest/valid-title": {
       "count": 4
     }
   },
@@ -2649,14 +5352,59 @@
       "count": 1
     }
   },
+  "ui/hooks/useFetchNftdetailsFromTokenURI.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/hooks/useFiatFormatter.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/hooks/useGetAssetImageUrl.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/hooks/useGetFormattedTokensPerChain.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/hooks/useIntersectionObserver.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
+  "ui/hooks/useIsOriginalNativeTokenSymbol.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/hooks/useMetametrics.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/hooks/useModalProps.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/hooks/useMultiPolling.test.ts": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
   "ui/hooks/useMultiPolling.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    }
+  },
+  "ui/hooks/useMultichainBalances.test.ts": {
+    "jest/valid-title": {
+      "count": 5
     }
   },
   "ui/hooks/usePolling.ts": {
@@ -2684,6 +5432,11 @@
       "count": 2
     }
   },
+  "ui/hooks/useShouldShowSpeedUp.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/hooks/useSpinDelay.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -2694,14 +5447,29 @@
       "count": 5
     }
   },
+  "ui/hooks/useThrottle.test.ts": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
   "ui/hooks/useTokenFiatAmount.js": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
+  "ui/hooks/useTokenInsightsData.test.ts": {
+    "jest/valid-title": {
+      "count": 18
+    }
+  },
   "ui/hooks/useTokenInsightsData.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
+    }
+  },
+  "ui/index.test.js": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/layouts/legacy-layout.tsx": {
@@ -2763,6 +5531,16 @@
   "ui/pages/asset/asset.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/pages/asset/components/asset-market-details.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/pages/asset/components/asset-page.test.tsx": {
+    "jest/valid-title": {
+      "count": 9
     }
   },
   "ui/pages/asset/components/asset-page.tsx": {
@@ -2847,6 +5625,11 @@
       "count": 2
     }
   },
+  "ui/pages/asset/market-insights/components/market-insights-trend-sources-modal.tsx": {
+    "react/no-array-index-key": {
+      "count": 2
+    }
+  },
   "ui/pages/asset/market-insights/components/market-insights-view-skeleton.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 1
@@ -2866,6 +5649,11 @@
   "ui/pages/asset/security-trust/useSecurityTrustPageData.ts": {
     "react-hooks/purity": {
       "count": 1
+    }
+  },
+  "ui/pages/asset/util.test.ts": {
+    "jest/valid-title": {
+      "count": 7
     }
   },
   "ui/pages/basic-functionality-required/basic-functionality-required.tsx": {
@@ -2911,6 +5699,11 @@
       "count": 1
     }
   },
+  "ui/pages/bridge/asset-picker/asset.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/pages/bridge/asset-picker/asset.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
@@ -2953,6 +5746,11 @@
       "count": 1
     }
   },
+  "ui/pages/bridge/hooks/useGasIncludedSupport.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/bridge/hooks/useGasIncludedSupport.ts": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
@@ -2961,6 +5759,36 @@
   "ui/pages/bridge/index.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/pages/bridge/prepare/bridge-cta-button.test.tsx": {
+    "jest/valid-title": {
+      "count": 14
+    }
+  },
+  "ui/pages/bridge/prepare/bridge-input-group.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/bridge/prepare/bridge-transaction-settings-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "ui/pages/bridge/prepare/components/bridge-alert-banner-list.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/bridge/prepare/components/bridge-alert-banner-list.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/pages/bridge/prepare/components/bridge-alert-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/pages/bridge/prepare/components/bridge-alert-modal.tsx": {
@@ -2976,6 +5804,16 @@
       "count": 2
     }
   },
+  "ui/pages/bridge/prepare/components/destination-account-picker-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/bridge/prepare/prepare-bridge-page.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/pages/bridge/prepare/prepare-bridge-page.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -2987,12 +5825,25 @@
       "count": 3
     }
   },
+  "ui/pages/bridge/quotes/bridge-quotes-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/bridge/quotes/bridge-quotes-modal.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
     },
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/pages/bridge/quotes/multichain-bridge-quote-card.test.tsx": {
+    "jest/valid-title": {
+      "count": 18
     }
   },
   "ui/pages/bridge/quotes/multichain-bridge-quote-card.tsx": {
@@ -3000,9 +5851,29 @@
       "count": 1
     }
   },
+  "ui/pages/bridge/token-insights-modal/token-insights-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 13
+    }
+  },
   "ui/pages/bridge/token-insights-modal/token-insights-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/pages/bridge/utils/price-impact.test.ts": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
+  "ui/pages/bridge/utils/quote.test.ts": {
+    "jest/valid-title": {
+      "count": 12
+    }
+  },
+  "ui/pages/bridge/utils/tokens.test.ts": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/pages/confirm-add-suggested-nft/confirm-add-suggested-nft.js": {
@@ -3016,9 +5887,19 @@
       "count": 23
     }
   },
+  "ui/pages/confirm-add-suggested-nft/confirm-add-suggested-nft.test.js": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
   "ui/pages/confirm-add-suggested-token/confirm-add-suggested-token.js": {
     "tailwindcss/no-custom-classname": {
       "count": 16
+    }
+  },
+  "ui/pages/confirm-add-suggested-token/confirm-add-suggested-token.test.js": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/pages/confirm-decrypt-message/confirm-decrypt-message.component.js": {
@@ -3027,8 +5908,16 @@
     }
   },
   "ui/pages/confirm-encryption-public-key/confirm-encryption-public-key.component.js": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 19
+    }
+  },
+  "ui/pages/confirm-encryption-public-key/confirm-encryption-public-key.component.test.js": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/pages/confirmations/cancel-speedup/cancel-speedup.tsx": {
@@ -3057,6 +5946,11 @@
       "count": 6
     }
   },
+  "ui/pages/confirmations/components/confirm/footer/footer.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/confirmations/components/confirm/footer/footer.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
@@ -3078,13 +5972,43 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/confirm/header/advanced-details-button.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/header/dapp-initiated-header.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/header/header-info.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/components/confirm/header/header-info.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/confirm/header/header.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/pages/confirmations/components/confirm/header/header.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/header/wallet-initiated-header.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/approve/edit-spending-cap-modal/edit-spending-cap-modal.test.tsx": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -3095,6 +6019,11 @@
   },
   "ui/pages/confirmations/components/confirm/info/approve/hooks/use-is-nft.ts": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/batch/nested-transaction-data/nested-transaction-data.tsx": {
+    "react/no-array-index-key": {
       "count": 1
     }
   },
@@ -3122,6 +6051,9 @@
     }
   },
   "ui/pages/confirmations/components/confirm/info/personal-sign/siwe-sign/siwe-sign.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 1
     }
@@ -3149,13 +6081,41 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/confirm/info/shared/nft-send-heading/nft-send-heading.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/confirmations/components/confirm/info/shared/send-heading/send-heading.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/confirm/info/shared/transaction-data/transaction-data.tsx": {
+    "react/no-array-index-key": {
+      "count": 4
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/shared/transaction-details/transaction-details.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/shield-subscription-approve/billing-details.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-permission/permission-detail-renderer.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/decoded-simulation/decoded-simulation.tsx": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "react/no-array-index-key": {
       "count": 1
     }
   },
@@ -3164,9 +6124,34 @@
       "count": 2
     }
   },
+  "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/permit-simulation/permit-simulation.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/typed-sign-v4-simulation.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/value-display/value-display.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/value-display/value-display.tsx": {
     "@metamask/design-tokens/spacing-grid": {
       "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/confirm/nav/nav.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
     }
   },
   "ui/pages/confirmations/components/confirm/nav/nav.tsx": {
@@ -3174,9 +6159,34 @@
       "count": 3
     }
   },
+  "ui/pages/confirmations/components/confirm/pluggable-section/pluggable-section.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/row/dataTree.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/pages/confirmations/components/confirm/row/typed-sign-data-v1/typedSignDataV1.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/confirm/row/typed-sign-data/typedSignData.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/confirmations/components/confirm/scroll-to-bottom/scroll-to-bottom.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/confirm/title/title.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
     }
   },
   "ui/pages/confirmations/components/confirmation-warning-modal/confirmation-warning-modal.js": {
@@ -3199,14 +6209,29 @@
       "count": 9
     }
   },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/edit-gas-tooltip/edit-gas-tooltip.test.js": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/network-statistics.js": {
     "tailwindcss/no-custom-classname": {
+      "count": 9
+    }
+  },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/network-statistics.test.js": {
+    "jest/valid-title": {
       "count": 9
     }
   },
   "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/status-slider/status-slider.js": {
     "tailwindcss/no-custom-classname": {
       "count": 6
+    }
+  },
+  "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/status-slider/status-slider.test.js": {
+    "jest/valid-title": {
+      "count": 11
     }
   },
   "ui/pages/confirmations/components/edit-gas-fee-popover/network-statistics/tooltips.js": {
@@ -3224,6 +6249,11 @@
       "count": 2
     }
   },
+  "ui/pages/confirmations/components/info/musd-conversion-info/output-amount-tag.test.tsx": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
   "ui/pages/confirmations/components/modals/estimates-modal/estimates-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -3239,8 +6269,23 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/rows/bridge-fee-row/bridge-fee-row.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/amount-recipient/amount-recipient.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/confirmations/components/send/amount-recipient/amount-recipient.tsx": {
     "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/send/amount/amount.test.tsx": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -3261,6 +6306,9 @@
     }
   },
   "ui/pages/confirmations/components/send/diff-highlighted-address/diff-highlighted-address.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 1
     },
@@ -3268,9 +6316,19 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/components/send/header/header.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/components/send/header/header.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/send/hex-data/hex-data.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
     }
   },
   "ui/pages/confirmations/components/send/hex-data/hex-data.tsx": {
@@ -3284,6 +6342,9 @@
     }
   },
   "ui/pages/confirmations/components/send/recipient-input/confusable-recipient-name.tsx": {
+    "react/no-array-index-key": {
+      "count": 2
+    },
     "tailwindcss/no-custom-classname": {
       "count": 2
     }
@@ -3298,6 +6359,16 @@
   },
   "ui/pages/confirmations/components/simulation-details/simulation-details.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/components/simulation-details/sortBalanceChanges.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/components/simulation-details/useLoadingTime.test.ts": {
+    "jest/valid-title": {
       "count": 2
     }
   },
@@ -3336,6 +6407,11 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/confirm/confirm.test.tsx": {
+    "jest/valid-title": {
+      "count": 7
+    }
+  },
   "ui/pages/confirmations/confirm/confirm.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -3356,6 +6432,26 @@
       "count": 2
     }
   },
+  "ui/pages/confirmations/confirmation/templates/create-snap-account.test.js": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/confirmation/templates/remove-snap-account.test.js": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/confirmation/templates/snap-account-redirect.test.js": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/confirmation/templates/switch-ethereum-chain.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/confirmations/hooks/alerts/transactions/useContractCode.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -3371,6 +6467,11 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/hooks/send/useRecipients.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/confirmations/hooks/send/useSendNfts.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -3378,6 +6479,11 @@
   },
   "ui/pages/confirmations/hooks/send/useSendQueryParams.ts": {
     "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/hooks/transactions/dapp-swap-comparison/useDappSwapActions.test.ts": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -3401,9 +6507,24 @@
       "count": 1
     }
   },
+  "ui/pages/confirmations/hooks/useDecodedSignatureMetrics.test.ts": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/pages/confirmations/hooks/useDecodedSignatureMetrics.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
+    }
+  },
+  "ui/pages/confirmations/hooks/useGetTokenStandardAndDetails.test.ts": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/pages/confirmations/hooks/useOriginThrottling.test.ts": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/pages/confirmations/hooks/useSetConfirmationAlerts.ts": {
@@ -3411,14 +6532,59 @@
       "count": 2
     }
   },
+  "ui/pages/confirmations/hooks/useSignatureEventFragment.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/hooks/useSyncConfirmPath.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/hooks/useTrackERC20WithoutDecimalInformation.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/pages/confirmations/hooks/useTransactionFocusEffect.test.ts": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
+  "ui/pages/confirmations/hooks/useTransactionFunction.test.js": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/pages/confirmations/hooks/useTransactionFunctions.js": {
     "react-hooks/preserve-manual-memoization": {
       "count": 1
     }
   },
+  "ui/pages/confirmations/hooks/useTypedSignSignatureInfo.test.js": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/pages/confirmations/selectors/confirm.test.ts": {
+    "jest/valid-title": {
+      "count": 6
+    }
+  },
+  "ui/pages/confirmations/send-utils/send.utils.test.js": {
+    "jest/valid-title": {
+      "count": 15
+    }
+  },
   "ui/pages/confirmations/send/send-inner.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 5
+    }
+  },
+  "ui/pages/confirmations/utils/token.test.ts": {
+    "jest/valid-title": {
+      "count": 10
     }
   },
   "ui/pages/connected-sites/connected-sites.component.js": {
@@ -3565,6 +6731,9 @@
   "ui/pages/defi/components/defi-details-list.tsx": {
     "@metamask/design-tokens/color-no-hex": {
       "count": 1
+    },
+    "react/no-array-index-key": {
+      "count": 1
     }
   },
   "ui/pages/defi/components/defi-details-page.tsx": {
@@ -3647,6 +6816,11 @@
   "ui/pages/discover-search/discover-search.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 2
+    }
+  },
+  "ui/pages/error-page/error-component.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
     }
   },
   "ui/pages/error-page/error-page.component.tsx": {
@@ -3737,6 +6911,11 @@
       "count": 7
     }
   },
+  "ui/pages/index.tsx": {
+    "react-components/no-class": {
+      "count": 1
+    }
+  },
   "ui/pages/keychains/password-prompt.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
@@ -3753,6 +6932,11 @@
   "ui/pages/keychains/quiz-question.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
+    }
+  },
+  "ui/pages/keychains/restore-vault.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
     }
   },
   "ui/pages/keychains/restore-vault.tsx": {
@@ -3779,8 +6963,18 @@
       "count": 1
     }
   },
+  "ui/pages/keychains/reveal-seed.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/keychains/reveal-seed.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/lock/lock.component.tsx": {
+    "react-components/no-class": {
       "count": 1
     }
   },
@@ -3844,6 +7038,11 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/pages/multichain-accounts/account-details/account-type-utils.test.ts": {
+    "jest/valid-title": {
+      "count": 13
     }
   },
   "ui/pages/multichain-accounts/account-list/account-list.tsx": {
@@ -3946,6 +7145,16 @@
       "count": 2
     }
   },
+  "ui/pages/notifications/notifications-list-item.test.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/pages/notifications/notifications-list-placeholder.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/notifications/notifications-list-read-all-button.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -3956,9 +7165,24 @@
       "count": 1
     }
   },
+  "ui/pages/onboarding-flow/account-exist/account-exist.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/pages/onboarding-flow/account-not-found/account-not-found.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
   "ui/pages/onboarding-flow/account-status-layout/account-status-layout.tsx": {
     "tailwindcss/classnames-order": {
       "count": 2
+    }
+  },
+  "ui/pages/onboarding-flow/create-password/create-password.test.tsx": {
+    "jest/valid-title": {
+      "count": 16
     }
   },
   "ui/pages/onboarding-flow/create-password/create-password.tsx": {
@@ -3967,6 +7191,11 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/creation-successful/creation-successful.test.tsx": {
+    "jest/valid-title": {
+      "count": 13
     }
   },
   "ui/pages/onboarding-flow/creation-successful/creation-successful.tsx": {
@@ -3982,9 +7211,19 @@
       "count": 1
     }
   },
+  "ui/pages/onboarding-flow/download-app/download-app.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/onboarding-flow/download-app/download-app.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
+    }
+  },
+  "ui/pages/onboarding-flow/import-srp/import-srp.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
     }
   },
   "ui/pages/onboarding-flow/import-srp/import-srp.tsx": {
@@ -3995,8 +7234,18 @@
       "count": 2
     }
   },
+  "ui/pages/onboarding-flow/metametrics/metametrics.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/onboarding-flow/metametrics/metametrics.tsx": {
     "tailwindcss/no-custom-classname": {
+      "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/onboarding-app-header/onboarding-app-header.test.tsx": {
+    "jest/valid-title": {
       "count": 3
     }
   },
@@ -4006,6 +7255,11 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 9
+    }
+  },
+  "ui/pages/onboarding-flow/onboarding-flow.test.tsx": {
+    "jest/valid-title": {
+      "count": 13
     }
   },
   "ui/pages/onboarding-flow/onboarding-flow.tsx": {
@@ -4024,12 +7278,22 @@
       "count": 1
     }
   },
+  "ui/pages/onboarding-flow/privacy-settings/privacy-settings.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/pages/onboarding-flow/privacy-settings/privacy-settings.tsx": {
     "tailwindcss/classnames-order": {
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
       "count": 13
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/confirm-recovery-phrase.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
     }
   },
   "ui/pages/onboarding-flow/recovery-phrase/confirm-recovery-phrase.tsx": {
@@ -4042,7 +7306,15 @@
       "count": 2
     }
   },
+  "ui/pages/onboarding-flow/recovery-phrase/recovery-phrase-chips.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
+    }
+  },
   "ui/pages/onboarding-flow/recovery-phrase/recovery-phrase-chips.tsx": {
+    "react/no-array-index-key": {
+      "count": 2
+    },
     "tailwindcss/classnames-order": {
       "count": 6
     },
@@ -4053,9 +7325,19 @@
       "count": 9
     }
   },
+  "ui/pages/onboarding-flow/recovery-phrase/reveal-recovery-phrase.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/onboarding-flow/recovery-phrase/reveal-recovery-phrase.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/pages/onboarding-flow/recovery-phrase/review-recovery-phrase.test.tsx": {
+    "jest/valid-title": {
+      "count": 11
     }
   },
   "ui/pages/onboarding-flow/recovery-phrase/review-recovery-phrase.tsx": {
@@ -4089,9 +7371,19 @@
       "count": 8
     }
   },
+  "ui/pages/onboarding-flow/welcome/welcome-login.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/onboarding-flow/welcome/welcome-login.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/pages/onboarding-flow/welcome/welcome.test.tsx": {
+    "jest/valid-title": {
+      "count": 5
     }
   },
   "ui/pages/onboarding-flow/welcome/welcome.tsx": {
@@ -4149,6 +7441,9 @@
     }
   },
   "ui/pages/perps/market-list/index.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 3
     }
@@ -4192,6 +7487,11 @@
       "count": 1
     }
   },
+  "ui/pages/ramps/buy-interstitial/parse-ramp-intent.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/ramps/components/ramps-list-skeleton.tsx": {
     "tailwindcss/enforces-shorthand": {
       "count": 1
@@ -4204,6 +7504,16 @@
   },
   "ui/pages/ramps/token-selection/components/ramps-token-selection-header.tsx": {
     "tailwindcss/classnames-order": {
+      "count": 1
+    }
+  },
+  "ui/pages/ramps/token-selection/token-selection.test.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "ui/pages/remove-snap-account/remove-snap-account.test.tsx": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -4230,9 +7540,24 @@
       "count": 5
     }
   },
+  "ui/pages/routes/routes.component.test.js": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/routes/routes.component.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/pages/routes/utils.test.ts": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
+  "ui/pages/settings/about-tab/about-info.test.tsx": {
+    "jest/valid-title": {
+      "count": 6
     }
   },
   "ui/pages/settings/about-tab/about-info.tsx": {
@@ -4397,6 +7722,11 @@
       "count": 1
     }
   },
+  "ui/pages/shield/plan/shield-payment-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/shield/plan/shield-payment-modal.tsx": {
     "tailwindcss/classnames-order": {
       "count": 5
@@ -4406,6 +7736,9 @@
     }
   },
   "ui/pages/shield/plan/shield-plan.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    },
     "tailwindcss/no-custom-classname": {
       "count": 14
     }
@@ -4421,6 +7754,11 @@
     },
     "tailwindcss/no-custom-classname": {
       "count": 3
+    }
+  },
+  "ui/pages/shield/transaction-shield/claims-form/claims-form.test.tsx": {
+    "jest/valid-title": {
+      "count": 4
     }
   },
   "ui/pages/shield/transaction-shield/claims-form/claims-form.tsx": {
@@ -4458,6 +7796,11 @@
       "count": 2
     }
   },
+  "ui/pages/shield/transaction-shield/components/cancel-membership-modal.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
   "ui/pages/shield/transaction-shield/components/cancel-membership-modal.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -4482,6 +7825,11 @@
       "count": 9
     }
   },
+  "ui/pages/shield/transaction-shield/manage-shield-plan/manage-shield-plan.test.tsx": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
   "ui/pages/shield/transaction-shield/manage-shield-plan/manage-shield-plan.tsx": {
     "tailwindcss/classnames-order": {
       "count": 4
@@ -4504,6 +7852,11 @@
   "ui/pages/shield/transaction-shield/shield-banner-animation.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
+    }
+  },
+  "ui/pages/shield/transaction-shield/transaction-shield.test.tsx": {
+    "jest/valid-title": {
+      "count": 1
     }
   },
   "ui/pages/shield/transaction-shield/transaction-shield.tsx": {
@@ -4531,6 +7884,11 @@
       "count": 10
     }
   },
+  "ui/pages/srp-input-form/index.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
   "ui/pages/swaps/fee-card/fee-card.js": {
     "tailwindcss/no-custom-classname": {
       "count": 12
@@ -4546,6 +7904,11 @@
       "count": 7
     }
   },
+  "ui/pages/swaps/swaps.util.test.js": {
+    "jest/valid-title": {
+      "count": 9
+    }
+  },
   "ui/pages/swaps/view-on-block-explorer/view-on-block-explorer.js": {
     "tailwindcss/no-custom-classname": {
       "count": 1
@@ -4559,6 +7922,11 @@
       "count": 1
     },
     "tailwindcss/no-custom-classname": {
+      "count": 1
+    }
+  },
+  "ui/pages/unlock-page/formatted-counter.test.tsx": {
+    "jest/valid-title": {
       "count": 1
     }
   },
@@ -4589,11 +7957,79 @@
     }
   },
   "ui/pages/unlock-page/unlock-page.component.tsx": {
+    "react-components/no-class": {
+      "count": 1
+    },
     "tailwindcss/classnames-order": {
       "count": 2
     },
     "tailwindcss/no-custom-classname": {
       "count": 4
+    }
+  },
+  "ui/pages/unlock-page/unlock-page.test.tsx": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/selectors/approvals.test.ts": {
+    "jest/valid-title": {
+      "count": 11
+    }
+  },
+  "ui/selectors/assets.test.ts": {
+    "jest/valid-title": {
+      "count": 1
+    }
+  },
+  "ui/selectors/gator-permissions/gator-permissions.test.ts": {
+    "jest/valid-title": {
+      "count": 60
+    }
+  },
+  "ui/selectors/identity/authentication.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/selectors/metamask-notifications/metamask-notifications.test.ts": {
+    "jest/valid-title": {
+      "count": 8
+    }
+  },
+  "ui/selectors/multichain-accounts/utils.test.ts": {
+    "jest/valid-title": {
+      "count": 2
+    }
+  },
+  "ui/selectors/nonce-sorted-transactions-selector.test.js": {
+    "jest/valid-title": {
+      "count": 10
+    }
+  },
+  "ui/selectors/permissions.test.js": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/selectors/selectors.test.js": {
+    "jest/valid-title": {
+      "count": 18
+    }
+  },
+  "ui/selectors/shield/claims.test.ts": {
+    "jest/valid-title": {
+      "count": 3
+    }
+  },
+  "ui/selectors/transactions.test.js": {
+    "jest/valid-title": {
+      "count": 4
+    }
+  },
+  "ui/store/actions.test.js": {
+    "jest/valid-title": {
+      "count": 10
     }
   }
 }
