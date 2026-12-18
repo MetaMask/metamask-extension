@@ -3,6 +3,7 @@ import React from 'react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { screen, fireEvent, waitFor, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProvider } from '../../../test/lib/render-helpers-navigate';
 import mockState from '../../../test/data/mock-state.json';
 import { enLocale as messages } from '../../../test/lib/i18n-helpers';
@@ -2597,6 +2598,7 @@ describe('PerpsMarketDetailPage', () => {
     });
 
     it('uses livePrice.oraclePrice rather than livePrice.markPrice for ClosePositionModal deviation checks', async () => {
+      const user = userEvent.setup();
       const state = createMockState(true);
       const store = mockStore({
         ...state,
@@ -2625,13 +2627,21 @@ describe('PerpsMarketDetailPage', () => {
         ]);
       });
 
-      fireEvent.click(screen.getByTestId('perps-close-cta-button'));
-      fireEvent.click(screen.getByTestId('order-type-limit'));
+      await act(async () => {
+        await user.click(screen.getByTestId('perps-close-cta-button'));
+      });
+      await act(async () => {
+        await user.click(screen.getByTestId('order-type-limit'));
+      });
 
       const limitInput = screen
         .getByTestId('limit-price-input')
         .querySelector('input') as HTMLInputElement;
-      fireEvent.change(limitInput, { target: { value: '3000' } });
+      await act(async () => {
+        await user.clear(limitInput);
+        await user.type(limitInput, '3000');
+        await user.tab();
+      });
 
       expect(
         screen.getByText(

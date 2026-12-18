@@ -1,4 +1,5 @@
 import {
+  DECIMAL_PRECISION_CONFIG,
   TRADING_DEFAULTS,
   getMaxAllowedAmount,
   type MarketInfo,
@@ -277,19 +278,10 @@ export function usePerpsOrderForm({
       limitPrice?: string;
       feeRate?: number;
     }): number | undefined => {
-      if (
-        availableBalance === undefined ||
-        !Number.isFinite(availableBalance) ||
-        params.leverage <= 0 ||
-        !currentPrice ||
-        currentPrice <= 0
-      ) {
-        return undefined;
-      }
-
+      const isLimitOrder = params.type === 'limit';
       const parsedLimit =
-        params.type === 'limit' && params.limitPrice
-          ? Number.parseFloat(params.limitPrice.replace(/,/gu, ''))
+        isLimitOrder && params.limitPrice
+          ? Number.parseFloat(params.limitPrice.replace(/[$,]/gu, ''))
           : undefined;
       const validLimitPrice =
         parsedLimit !== undefined &&
@@ -297,13 +289,32 @@ export function usePerpsOrderForm({
         parsedLimit > 0
           ? parsedLimit
           : undefined;
+      const sizingPrice =
+        isLimitOrder && validLimitPrice !== undefined
+          ? validLimitPrice
+          : currentPrice;
+
+      if (
+        availableBalance === undefined ||
+        !Number.isFinite(availableBalance) ||
+        params.leverage <= 0 ||
+        !sizingPrice ||
+        sizingPrice <= 0
+      ) {
+        return undefined;
+      }
 
       return getMaxAllowedAmount({
         spendableBalance: availableBalance,
-        assetPrice: currentPrice,
-        assetSzDecimals: szDecimals ?? 6,
+        // Extension sizes limit orders directly in limit-price USD
+        // (`getOrderFormPositionSize` divides `amount` by `limitPrice`), so
+        // size Max on the prospective limit price rather than applying a second
+        // `limitPrice / currentPrice` discount.
+        assetPrice: sizingPrice,
+        assetSzDecimals:
+          szDecimals ?? DECIMAL_PRECISION_CONFIG.FallbackSizeDecimals,
         leverage: params.leverage,
-        orderType: params.type === 'limit' ? 'limit' : 'market',
+        orderType: isLimitOrder ? 'limit' : 'market',
         ...(validLimitPrice === undefined
           ? {}
           : { limitPrice: validLimitPrice }),

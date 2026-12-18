@@ -509,6 +509,7 @@ module.exports = {
   ...mockCloseCalculations,
   ...mockTpslCalculations,
   CLOSE_POSITION_CONFIG: mockPerpsConfig.CLOSE_POSITION_CONFIG,
+  DECIMAL_PRECISION_CONFIG: mockPerpsConfig.DECIMAL_PRECISION_CONFIG,
   TP_SL_PRECISION_CONFIG: mockPerpsConfig.TP_SL_PRECISION_CONFIG,
   formatPerpsFiat: mockPerpsFormatters.formatPerpsFiat,
   formatPnl: mockPerpsFormatters.formatPnl,

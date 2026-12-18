@@ -1379,6 +1379,42 @@ describe('usePerpsOrderForm', () => {
       expect(result.current.maxAllowedAmount).toBeLessThan(2000 * 10);
     });
 
+    it('sizes limit Max on the limit execution price instead of double-discounting above market', () => {
+      const { result } = renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            asset: 'ETH',
+            currentPrice: 3000,
+            szDecimals: 4,
+            orderType: 'limit',
+            initialDirection: 'short',
+            initialLeverage: 1,
+            availableBalance: 12,
+            initialDraft: {
+              direction: 'short',
+              type: 'limit',
+              leverage: 1,
+              limitPrice: '3600',
+            },
+          }),
+        mockStateWithLocale,
+      );
+
+      const expectedLimitMax = getMaxAllowedAmount({
+        spendableBalance: 12,
+        assetPrice: 3600,
+        assetSzDecimals: 4,
+        leverage: 1,
+        orderType: 'limit',
+        limitPrice: 3600,
+        isBuy: false,
+      });
+
+      expect(result.current.maxAllowedAmount).toBe(expectedLimitMax);
+      expect(result.current.maxAllowedAmount).toBeGreaterThanOrEqual(10);
+    });
+
     it('leaves maxAllowedAmount undefined when availableBalance is unknown', () => {
       const { result } = renderHookWithProvider(
         () =>

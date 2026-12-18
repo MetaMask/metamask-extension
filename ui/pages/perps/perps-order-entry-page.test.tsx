@@ -4871,6 +4871,64 @@ describe('PerpsOrderEntryPage', () => {
       );
     });
 
+    it('sizes 100% Max for a resting Short limit above market on the limit price basis and submits perpsPlaceOrder', async () => {
+      const user = userEvent.setup();
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          spendableBalance: '12',
+          withdrawableBalance: '12',
+        },
+        isInitialLoading: false,
+      });
+      mockLiveMarketData.mockReturnValue({
+        markets: mockCryptoMarkets.map((market) =>
+          market.symbol === 'ETH'
+            ? { ...market, price: '3000', markPrice: '3000' }
+            : market,
+        ),
+        isInitialLoading: false,
+      });
+      mockSearchParams.set('orderType', 'limit');
+      mockSearchParams.set('direction', 'short');
+
+      renderWithProvider(
+        <PerpsOrderEntryPage />,
+        mockStore(
+          restoreDraft({
+            leverage: 1,
+            orderType: 'limit',
+            limitPrice: '3600',
+            direction: 'short',
+          }),
+        ),
+      );
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      await act(async () => {
+        await user.clear(percentInput);
+        await user.type(percentInput, '100');
+      });
+
+      expect(screen.getByTestId('submit-order-button')).toBeEnabled();
+      await submit(user);
+
+      // 12 USDC at $3,600 limit (1x, szDecimals 4) yields $10 buffered Max
+      // instead of double-discounting by 3600/3000 below the $10 minimum.
+      // $10 / $3,600 = 0.002777... ETH -> 0.0028 ETH ($10.08 notional <= 12 USDC).
+      expect(placeOrderParams()).toEqual(
+        expect.objectContaining({
+          orderType: 'limit',
+          isBuy: false,
+          price: '3600',
+          usdAmount: '10.00',
+          size: '0.0028',
+        }),
+      );
+    });
+
     it('does not classify an opposite-side order that only reduces the position as a flip', async () => {
       // ETH position is long 2.5. A $5,000 short is ~1.65 ETH: a reduction.
       // Applying leverage on top of the notional used to size it past 2.5.

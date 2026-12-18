@@ -886,7 +886,8 @@ describe('OrderEntry', () => {
   });
 
   describe('100% / Max venue-aware sizing (perps-controller 31.0.0)', () => {
-    it('sets 100% market Long amount from getMaxAllowedAmount with buy-price cap instead of balance × leverage', () => {
+    it('sets 100% market Long amount from getMaxAllowedAmount with buy-price cap instead of balance × leverage', async () => {
+      const user = userEvent.setup();
       const onSubmit = jest.fn();
       renderWithProvider(
         <OrderEntry
@@ -905,9 +906,11 @@ describe('OrderEntry', () => {
       const percentInput = screen
         .getByTestId('balance-percent-input')
         .querySelector('input') as HTMLInputElement;
-      fireEvent.change(percentInput, { target: { value: '100' } });
-
-      fireEvent.click(screen.getByTestId('order-entry-submit-button'));
+      await act(async () => {
+        await user.clear(percentInput);
+        await user.type(percentInput, '100');
+        await user.click(screen.getByTestId('order-entry-submit-button'));
+      });
 
       expect(onSubmit).toHaveBeenCalledTimes(1);
       const submittedAmount = Number.parseFloat(
@@ -918,7 +921,8 @@ describe('OrderEntry', () => {
       expect(submittedAmount).toBeLessThan(9500);
     });
 
-    it('caps 100% amount using binding marginTiers instead of balance × leverage', () => {
+    it('caps 100% amount using binding marginTiers instead of balance × leverage', async () => {
+      const user = userEvent.setup();
       const onSubmit = jest.fn();
       renderWithProvider(
         <OrderEntry
@@ -940,9 +944,11 @@ describe('OrderEntry', () => {
       const percentInput = screen
         .getByTestId('balance-percent-input')
         .querySelector('input') as HTMLInputElement;
-      fireEvent.change(percentInput, { target: { value: '100' } });
-
-      fireEvent.click(screen.getByTestId('order-entry-submit-button'));
+      await act(async () => {
+        await user.clear(percentInput);
+        await user.type(percentInput, '100');
+        await user.click(screen.getByTestId('order-entry-submit-button'));
+      });
 
       expect(onSubmit).toHaveBeenCalledTimes(1);
       const submittedAmount = Number.parseFloat(
