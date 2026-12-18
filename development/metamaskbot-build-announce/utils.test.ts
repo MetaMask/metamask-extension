@@ -1,11 +1,7 @@
-import { BENCHMARK_BUILD_TYPES } from '../../shared/constants/benchmarks';
 import {
   buildSectionWithFallback,
   postCommentWithMetamaskBot,
   buildCombo,
-  buildEntryKey,
-  buildArtifactFilename,
-  buildArtifactUrl,
   resolveBaseline,
   extractPresetFromArtifactName,
   extractBrowserFromArtifactFilename,
@@ -151,29 +147,9 @@ describe('postCommentWithMetamaskBot', () => {
   });
 });
 
-describe('artifact utilities', () => {
-  it('builds combo, entry key, filename and URL (defaults to webpack)', () => {
+describe('buildCombo', () => {
+  it('defaults the build type to webpack', () => {
     expect(buildCombo('chrome')).toBe('chrome-webpack');
-    expect(buildEntryKey('loadNewAccount', 'chrome')).toBe(
-      'loadNewAccount|chrome-webpack',
-    );
-    expect(
-      buildArtifactFilename(
-        'chrome',
-        BENCHMARK_BUILD_TYPES.WEBPACK,
-        'interactionUserActions',
-      ),
-    ).toBe('benchmark-chrome-webpack-interactionUserActions.json');
-    expect(
-      buildArtifactUrl(
-        'https://ci.example.com',
-        'chrome',
-        BENCHMARK_BUILD_TYPES.WEBPACK,
-        'interactionUserActions',
-      ),
-    ).toBe(
-      'https://ci.example.com/benchmarks/benchmark-chrome-webpack-interactionUserActions.json',
-    );
   });
 });
 

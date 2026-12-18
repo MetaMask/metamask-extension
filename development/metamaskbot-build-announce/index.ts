@@ -6,7 +6,6 @@ import {
   buildWhatsInRcSection,
   buildWhatsInRcFailureSection,
 } from './cherry-picks-section';
-import { buildPerformanceBenchmarksSection } from './performance-benchmarks';
 import { buildTestPlanSection } from './test-plan';
 import { buildSectionWithFallback, postCommentWithMetamaskBot } from './utils';
 
@@ -69,11 +68,6 @@ async function start(): Promise<void> {
   });
 
   let commentBody = artifactsBody;
-
-  commentBody += await buildSectionWithFallback(
-    () => buildPerformanceBenchmarksSection(HOST_URL),
-    'Performance benchmarks',
-  );
 
   commentBody += await buildSectionWithFallback(
     () =>

@@ -315,7 +315,7 @@ jobs:
         shell: bash
 
   # Pushes benchmark results to extension_benchmark_stats (performance_data.json) for
-  # historical comparison in PR comments. Runs on main/release branch pushes only.
+  # the historical comparison `quality-gate` runs. Runs on main/release branch pushes only.
   # Skip on fork repos — only store stats on the canonical repository.
   store-benchmark-stats:
     name: store-benchmark-stats (main/release only)
