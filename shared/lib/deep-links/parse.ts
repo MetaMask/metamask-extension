@@ -83,14 +83,9 @@ export async function parse<
     // canonicalize does not remove sig_params, as it is needed for verification
     // but we do not want to pass it to the route handler, so we remove it
     canonicalUrl.searchParams.delete(SIG_PARAMS_PARAM);
-    if (
-      route.preserveUnsignedReferral &&
-      !canonicalUrl.searchParams.has('ref')
-    ) {
-      const referralCode = getReferralCode(url.searchParams);
-      if (referralCode) {
-        canonicalUrl.searchParams.set('ref', referralCode);
-      }
+    const referralCode = getReferralCode(url.searchParams);
+    if (referralCode) {
+      canonicalUrl.searchParams.set('ref', referralCode);
     }
     destination = route.handler(canonicalUrl.searchParams);
   } catch (error) {
