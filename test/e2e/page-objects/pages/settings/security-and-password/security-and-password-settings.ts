@@ -7,7 +7,7 @@ import { Driver } from '../../../../webdriver/driver';
  * `SettingsPage.goToSecurityAndPasswordSettings` or
  * `flows/settings.flow.ts` `navigateToSecurityAndPassword`.
  * Owns: entry points to manage wallet recovery, change password, auto-lock and
- * the passkey toggle.
+ * the passkey toggle, and the SRP backup banner for wallets not backed up.
  * Boundaries: the security tab only. Its sub-pages belong to
  * `ManageWalletRecoverySettings`, `ChangePasswordPage`, `AutoLockSettings`,
  * `RegisterPasskeySettings` and `TurnOffPasskeySettings`.
@@ -17,6 +17,9 @@ import { Driver } from '../../../../webdriver/driver';
  */
 class SecurityAndPasswordSettings {
   private readonly autoLockButton = '[data-testid="auto-lock-button"]';
+
+  private readonly backupSrpBanner =
+    '[data-testid="security-backup-srp-banner"]';
 
   private readonly changePasswordButton =
     '[data-testid="change-password-button"]';
@@ -33,6 +36,26 @@ class SecurityAndPasswordSettings {
     this.driver = driver;
   }
 
+  /**
+   * Checks that the SRP backup banner is displayed and contains the given text.
+   * The wallet name in the title is not asserted, so pass the fixed part of
+   * the title, for example "isn't backed up" or "2 wallets aren't backed up".
+   *
+   * @param title - Text the banner must contain.
+   */
+  async checkBackupBannerIsDisplayed(title: string): Promise<void> {
+    console.log(`Check SRP backup banner is displayed with title "${title}"`);
+    await this.driver.waitForSelector({
+      css: this.backupSrpBanner,
+      text: title,
+    });
+  }
+
+  async checkBackupBannerIsNotDisplayed(): Promise<void> {
+    console.log('Check SRP backup banner is not displayed');
+    await this.driver.assertElementNotPresent(this.backupSrpBanner);
+  }
+
   async checkPageIsLoaded(): Promise<void> {
     console.log('Check Security and password settings page is loaded');
     await this.driver.waitForSelector(this.manageWalletRecoveryButton);
@@ -41,6 +64,12 @@ class SecurityAndPasswordSettings {
   async checkPasskeyRowIsDisplayed(): Promise<void> {
     console.log('Check passkey settings row is displayed');
     await this.driver.waitForSelector(this.passkeySettingsRow);
+  }
+
+  async clickBackUpNowOnBanner(): Promise<void> {
+    console.log('Click back up now on SRP backup banner');
+    await this.driver.waitForSelector(this.backupSrpBanner);
+    await this.driver.clickNestedButton('Back up now');
   }
 
   async clickPasskeyToggle(): Promise<void> {

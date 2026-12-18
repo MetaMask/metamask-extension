@@ -150,6 +150,9 @@ class HomePage {
     testId: 'account-overview__asset-tab',
   };
 
+  private readonly walletCreatedToast =
+    '[data-testid="new-wallet-created-toast"]';
+
   constructor(driver: Driver) {
     this.driver = driver;
     this.headerNavbar = new HeaderNavbar(driver);
@@ -450,6 +453,18 @@ class HomePage {
    *
    * @param message - The message to be displayed.
    */
+  /**
+   * Checks that the toast shown after creating a new wallet is displayed.
+   * The wallet name in the title is not asserted, only the "created" suffix.
+   */
+  async checkWalletCreatedToastIsDisplayed(): Promise<void> {
+    console.log('Check wallet created toast is displayed');
+    await this.driver.waitForSelector({
+      css: this.walletCreatedToast,
+      text: 'created',
+    });
+  }
+
   async checkWarningMessageIsDisplayed(message: string): Promise<void> {
     console.log(`Check if warning message ${message} is displayed on homepage`);
     await this.driver.waitForSelector({

@@ -21,6 +21,7 @@
  */
 
 import ChooseWalletTypePage from '../page-objects/pages/accounts/add-wallet/choose-wallet-type-page';
+import CreateSrpPage from '../page-objects/pages/accounts/add-wallet/create-srp-page';
 import ImportAccountPage from '../page-objects/pages/accounts/add-wallet/import-account-page';
 import ImportSrpPage from '../page-objects/pages/accounts/add-wallet/import-srp-page';
 import AccountAddressListPage from '../page-objects/pages/accounts/address-list-page';
@@ -175,6 +176,7 @@ export const ROUTE_PAGE_OBJECT_REGISTRY: RoutePageObjectRegistry = {
   '/multichain-account-details': AccountDetailsPage,
   '/multichain-wallet-details-page': WalletDetailsPage,
   '/choose-new-wallet-type': ChooseWalletTypePage,
+  '/create-srp': CreateSrpPage,
   '/add-wallet-page': ImportAccountPage,
   '/multichain-smart-account/:address': null,
   '/multichain-account-address-list': AccountAddressListPage,

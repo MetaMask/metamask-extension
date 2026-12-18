@@ -76,6 +76,23 @@ class SecureWalletPage {
     );
   }
 
+  /**
+   * Reveal the SRP and continue to the confirm quiz on the deferred backup
+   * screen opened from Security and password settings. That screen uses a
+   * different heading ("Save Secret Recovery Phrase"), so only the reveal and
+   * continue controls are checked.
+   */
+  async revealAndContinueFromSettings(): Promise<void> {
+    console.log('Reveal SRP and continue on deferred backup review page');
+    await this.driver.waitForSelector(this.revealSecretRecoveryPhraseButton);
+    await this.driver.clickElementAndWaitToDisappear(
+      this.revealSecretRecoveryPhraseButton,
+    );
+    await this.driver.clickElementAndWaitToDisappear(
+      this.recoveryPhraseContinueButton,
+    );
+  }
+
   async revealAndDoNotConfirmSRP(): Promise<void> {
     console.log('Do not confirm SRP on secure wallet page during onboarding');
     await this.driver.waitForMultipleSelectors([
