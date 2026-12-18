@@ -5,10 +5,7 @@ import {
   getPerpsStreamManager,
   resetPerpsStreamManager,
 } from '../../../providers/perps/PerpsStreamManager';
-import {
-  getIsPerpsTerminalBackendEnabled,
-  getIsPerpsExperienceAvailable,
-} from '../../../selectors/perps';
+import { getIsPerpsExperienceAvailable } from '../../../selectors/perps';
 import {
   getSelectedEvmInternalAccount,
   selectEvmAddress,
@@ -72,9 +69,6 @@ describe('usePerpsStreamManager', () => {
       }
       if (selector === getUseExternalServices) {
         return useExternalServices;
-      }
-      if (selector === getIsPerpsTerminalBackendEnabled) {
-        return false;
       }
       return (selector as (s: unknown) => unknown)({ metamask: {} });
     });
@@ -153,9 +147,6 @@ describe('usePerpsStreamManager', () => {
         if (selector === getUseExternalServices) {
           return true;
         }
-        if (selector === getIsPerpsTerminalBackendEnabled) {
-          return false;
-        }
         return selector(state as never);
       });
 
@@ -203,32 +194,6 @@ describe('usePerpsStreamManager', () => {
     expect(result.current.error?.message).toBe('No account selected');
     expect(result.current.isInitializing).toBe(false);
     expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
-  });
-
-  it('configures the market backend before initializing the manager', () => {
-    const manager = getPerpsStreamManager();
-    const setUseTerminalApiSpy = jest.spyOn(manager, 'setUseTerminalApi');
-    manager.markets.pushData([{ symbol: 'ENS', name: 'ENS' }] as never[]);
-    getSelectedMock.mockReturnValue(undefined as never);
-    useSelectorMock.mockImplementation((selector) => {
-      if (selector === getIsPerpsExperienceAvailable) {
-        return true;
-      }
-      if (selector === getUseExternalServices) {
-        return true;
-      }
-      if (selector === getIsPerpsTerminalBackendEnabled) {
-        return true;
-      }
-      return (selector as (s: unknown) => unknown)({ metamask: {} });
-    });
-
-    renderHook(() => usePerpsStreamManager());
-
-    expect(setUseTerminalApiSpy).toHaveBeenCalledWith(true);
-    expect(manager.markets.hasCachedData()).toBe(false);
-    manager.setUseTerminalApi(false);
-    setUseTerminalApiSpy.mockRestore();
   });
 
   it('exposes streamManager after initForAddress resolves', async () => {

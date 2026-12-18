@@ -101,6 +101,12 @@ const mockPerpsEventPropertyKeys = {
   RESULT_COUNT: 'result_count',
   RESULT_RANK: 'result_rank',
   MODE: 'mode',
+  QUERY_COUNT: 'query_count',
+  TIME_IN_SEARCH_MS: 'time_in_search_ms',
+  TIME_TO_TAP_MS: 'time_to_tap_ms',
+  QUERY_LENGTH: 'query_length',
+  HAS_RESULTS: 'has_results',
+  ACTIVE_CHIPS: 'active_chips',
   // Abandonment.
   TIME_ON_SCREEN_MS: 'time_on_screen_ms',
   FROM_TOKEN: 'from_token',
@@ -154,6 +160,8 @@ const mockPerpsEventValueLiterals = {
     CLOSE_ALL_CANCELLED: 'close_all_cancelled',
     ORDER_BOOK_OPENED: 'order_book_opened',
     ORDER_BOOK_CLOSED: 'order_book_closed',
+    CHART_OPENED: 'chart_opened',
+    CHART_CLOSED: 'chart_closed',
     DEPOSIT_FLOW_OPENED: 'deposit_flow_opened',
     DEPOSIT_CONFIRMED: 'deposit_confirmed',
     TRADE_SUBMITTED_AFTER_DEPOSIT: 'trade_submitted_after_deposit',
@@ -209,6 +217,23 @@ const mockPerpsEventValueLiterals = {
     VALIDATION: 'validation',
     WARNING: 'warning',
     NETWORK: 'network',
+  },
+  ERROR_MESSAGE_KEY: {
+    ORDER_CHANGED_FROM_LIMIT_TO_MARKET: 'order_changed_from_limit_to_market',
+    OPEN_CROSS_MARGIN_POSITION_DETECTED: 'open_cross_margin_position_detected',
+    INSUFFICIENT_BALANCE: 'insufficient_balance',
+    ORDER_FAILED: 'order_failed',
+    GEO_RESTRICTION: 'geo_restriction',
+    MINIMUM_ORDER_SIZE: 'minimum_order_size',
+    MAXIMUM_LEVERAGE_EXCEEDED: 'maximum_leverage_exceeded',
+    PRICE_DEVIATION_TOO_HIGH: 'price_deviation_too_high',
+    MARKET_AT_CAPACITY: 'market_at_capacity',
+    NETWORK_ERROR: 'network_error',
+    CONNECTION_FAILED: 'connection_failed',
+    POSITION_UPDATE_FAILED: 'position_update_failed',
+    TP_SL_UPDATE_FAILED: 'tp_sl_update_failed',
+    MARGIN_UPDATE_FAILED: 'margin_update_failed',
+    UNKNOWN: 'unknown',
   },
   SOURCE: {
     HOMESCREEN_TAB: 'homescreen_tab',
@@ -291,12 +316,11 @@ function mockMatchesCategory(market, category) {
     return true;
   }
   if (category === 'crypto') {
-    return !mockIsHip3Market(market) || market?.marketType === 'crypto';
+    return mockGetMarketTypeFilter(market) === 'crypto';
   }
   if (category === 'memecoin') {
     return (
-      (!mockIsHip3Market(market) || market?.marketType === 'crypto') &&
-      Boolean(market?.tags?.includes('memecoin'))
+      !mockIsHip3Market(market) && Boolean(market?.tags?.includes('memecoin'))
     );
   }
   if (category === 'new') {
@@ -502,6 +526,7 @@ const mockTpslCalculations = require('@metamask/perps-controller/utils/tpslCalcu
 const mockPerpsConfig = require('@metamask/perps-controller/constants/perpsConfig');
 const mockPerpsFormatters = require('@metamask/perps-controller/utils/perpsFormatters');
 const mockOrderCalculations = require('@metamask/perps-controller/utils/orderCalculations');
+const mockAccountUtils = require('@metamask/perps-controller/utils/accountUtils');
 
 module.exports = {
   ...mockCloseCalculations,
@@ -511,6 +536,7 @@ module.exports = {
   formatPerpsFiat: mockPerpsFormatters.formatPerpsFiat,
   formatPnl: mockPerpsFormatters.formatPnl,
   calculatePositionSize: mockOrderCalculations.calculatePositionSize,
+  getSpendableBalanceForMarket: mockAccountUtils.getSpendableBalanceForMarket,
   DEFAULT_ORDER_BOOK_PREFERENCES: mockDefaultOrderBookPreferences,
   DEFAULT_PRO_LAYOUT_PREFERENCES: mockDefaultProLayoutPreferences,
   DEFAULT_SELECTED_ORDER_TYPE: 'market',
@@ -525,6 +551,8 @@ module.exports = {
   selectVisibleCandleCount: mockSelectVisibleCandleCount,
   getDefaultPerpsControllerState: () => ({
     visibleCandleCount: mockDefaultVisibleCandleCount,
+    exchangeAccountStatuses: {},
+    perpsAccess: null,
   }),
   PERPS_EVENT_PROPERTY: mockPerpsEventPropertyKeys,
   PERPS_EVENT_VALUE: mockPerpsEventValueLiterals,

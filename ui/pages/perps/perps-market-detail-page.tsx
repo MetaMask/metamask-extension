@@ -512,6 +512,7 @@ const PerpsMarketDetailPage = () => {
           timestamp: update.timestamp,
           percentChange24h: update.percentChange24h,
           markPrice: update.markPrice,
+          oraclePrice: update.oraclePrice,
           isTradable: update.isTradable,
         });
       }
@@ -2002,8 +2003,8 @@ const PerpsMarketDetailPage = () => {
                 fontWeight={FontWeight.Medium}
                 data-testid="perps-market-detail-oracle-price"
               >
-                {livePrice?.markPrice
-                  ? formatPerpsFiatUniversal(livePrice.markPrice)
+                {livePrice?.oraclePrice
+                  ? formatPerpsFiatUniversal(livePrice.oraclePrice)
                   : '—'}
               </Text>
             </Box>

@@ -23,6 +23,9 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 import { submitRequestToBackground } from '../../../store/background-connection';
 import { getPerpsStreamManager } from '../../../providers/perps';
 import {
+  selectPerpsActiveProvider,
+  selectPerpsDefaultProvider,
+  selectPerpsEffectiveProvider,
   selectPerpsIsFirstTimeUser,
   selectPerpsIsTestnet,
 } from '../../../selectors/perps-controller';
@@ -93,6 +96,13 @@ export const PerpsView = () => {
     getIsPerpsServiceInterruptionBannerEnabled,
   );
   const isTestnet = useSelector(selectPerpsIsTestnet);
+  const activeProvider = useSelector(selectPerpsActiveProvider);
+  const effectiveProvider = useSelector(selectPerpsEffectiveProvider);
+  const defaultProvider = useSelector(selectPerpsDefaultProvider);
+  const batchProviderId =
+    activeProvider === 'aggregated'
+      ? (effectiveProvider ?? defaultProvider)
+      : undefined;
   const tutorialCompleted = useSelector(selectTutorialCompleted);
   const { isEligible } = usePerpsEligibility();
   const { gate } = useSelectedAccountComplianceGate();
@@ -233,9 +243,22 @@ export const PerpsView = () => {
     });
 
     try {
+      const closeParams =
+        activeProvider === 'aggregated' &&
+        positions.every((position) => position.providerId !== undefined)
+          ? {
+              targets: positions.map((position) => ({
+                symbol: position.symbol,
+                providerId: position.providerId,
+              })),
+            }
+          : {
+              closeAll: true,
+              ...(batchProviderId ? { providerId: batchProviderId } : {}),
+            };
       const result = await submitRequestToBackground<BatchCloseResult>(
         'perpsClosePositions',
-        [{ closeAll: true }],
+        [closeParams],
       );
       const successCount = result?.successCount ?? 0;
       const failureCount = result?.failureCount ?? 0;
@@ -320,8 +343,10 @@ export const PerpsView = () => {
       setIsCloseAllPending(false);
     }
   }, [
+    activeProvider,
     applyPositionsSnapshot,
-    positions.length,
+    batchProviderId,
+    positions,
     t,
     track,
     replacePerpsToastByKey,
@@ -339,9 +364,23 @@ export const PerpsView = () => {
     setIsCancelAllPending(true);
     let result: BatchCloseResult | undefined;
     try {
+      const cancelParams =
+        activeProvider === 'aggregated' &&
+        orders.every((order) => order.providerId !== undefined)
+          ? {
+              orders: orders.map((order) => ({
+                orderId: order.orderId,
+                providerId: order.providerId,
+                orderType: order.orderType,
+              })),
+            }
+          : {
+              cancelAll: true,
+              ...(batchProviderId ? { providerId: batchProviderId } : {}),
+            };
       result = await submitRequestToBackground<BatchCloseResult>(
         'perpsCancelOrders',
-        [{ cancelAll: true }],
+        [cancelParams],
       );
     } catch (error) {
       // No client cancel TRANSACTION event here. TradingService.cancelOrders
@@ -391,7 +430,15 @@ export const PerpsView = () => {
     } finally {
       setIsCancelAllPending(false);
     }
-  }, [isEligible, applyOrdersSnapshot, orders.length, t, track]);
+  }, [
+    activeProvider,
+    batchProviderId,
+    isEligible,
+    applyOrdersSnapshot,
+    orders,
+    t,
+    track,
+  ]);
 
   const isLoading =
     positionsLoading || ordersLoading || marketsLoading || accountLoading;

@@ -1210,4 +1210,184 @@ describe('PerpsView', () => {
       );
     });
   });
+
+  describe('aggregated multi-venue batch routing (perps-controller 28.0.0)', () => {
+    it('passes venue-qualified targets to perpsClosePositions when all positions carry providerId', async () => {
+      jest.mocked(streamHooks.usePerpsLivePositions).mockReturnValue({
+        positions: [
+          { ...mocks.mockPositions[0], symbol: 'ETH', providerId: 'lighter' },
+          {
+            ...mocks.mockPositions[1],
+            symbol: 'BTC',
+            providerId: 'hyperliquid',
+          },
+        ],
+        isInitialLoading: false,
+        isSeeded: true,
+      });
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsClosePositions') {
+          return Promise.resolve({ success: true });
+        }
+        if (method === 'perpsGetPositions') {
+          return Promise.resolve([]);
+        }
+        return Promise.resolve(undefined);
+      });
+
+      const aggregatedStore = configureStore({
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          activeProvider: 'aggregated',
+          defaultProvider: 'hyperliquid',
+        },
+      });
+
+      renderWithProvider(<PerpsView />, aggregatedStore);
+
+      fireEvent.click(screen.getByTestId('perps-close-all-positions'));
+      fireEvent.click(
+        screen.getByTestId('perps-close-all-positions-modal-submit'),
+      );
+
+      await waitFor(() => {
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsClosePositions',
+          [
+            {
+              targets: [
+                { symbol: 'ETH', providerId: 'lighter' },
+                { symbol: 'BTC', providerId: 'hyperliquid' },
+              ],
+            },
+          ],
+        );
+      });
+    });
+
+    it('falls back to explicit defaultProvider on closeAll when a position omits providerId in aggregated mode', async () => {
+      jest.mocked(streamHooks.usePerpsLivePositions).mockReturnValue({
+        positions: [
+          { ...mocks.mockPositions[0], symbol: 'ETH', providerId: 'lighter' },
+          { ...mocks.mockPositions[1], symbol: 'BTC', providerId: undefined },
+        ],
+        isInitialLoading: false,
+        isSeeded: true,
+      });
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsClosePositions') {
+          return Promise.resolve({ success: true });
+        }
+        if (method === 'perpsGetPositions') {
+          return Promise.resolve([]);
+        }
+        return Promise.resolve(undefined);
+      });
+
+      const aggregatedStore = configureStore({
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          activeProvider: 'aggregated',
+          defaultProvider: 'hyperliquid',
+        },
+      });
+
+      renderWithProvider(<PerpsView />, aggregatedStore);
+
+      fireEvent.click(screen.getByTestId('perps-close-all-positions'));
+      fireEvent.click(
+        screen.getByTestId('perps-close-all-positions-modal-submit'),
+      );
+
+      await waitFor(() => {
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsClosePositions',
+          [{ closeAll: true, providerId: 'hyperliquid' }],
+        );
+      });
+    });
+
+    it('passes venue-qualified orders to perpsCancelOrders when all orders carry providerId', async () => {
+      mockExposeCancelAllOrders = true;
+      jest.mocked(streamHooks.usePerpsLiveOrders).mockReturnValue({
+        orders: [
+          {
+            orderId: 'ord-1',
+            symbol: 'ETH',
+            side: 'buy',
+            orderType: 'limit',
+            size: '1',
+            originalSize: '1',
+            price: '3000',
+            filledSize: '0',
+            remainingSize: '1',
+            status: 'open',
+            timestamp: Date.now(),
+            providerId: 'lighter',
+          },
+          {
+            orderId: 'ord-2',
+            symbol: 'BTC',
+            side: 'sell',
+            orderType: 'limit',
+            size: '0.1',
+            originalSize: '0.1',
+            price: '50000',
+            filledSize: '0',
+            remainingSize: '0.1',
+            status: 'open',
+            timestamp: Date.now(),
+            providerId: 'hyperliquid',
+          },
+        ],
+        isInitialLoading: false,
+      });
+      mockSubmitRequestToBackground.mockImplementation((method: string) => {
+        if (method === 'perpsCancelOrders') {
+          return Promise.resolve({ success: true });
+        }
+        if (method === 'perpsGetOpenOrders') {
+          return Promise.resolve([]);
+        }
+        return Promise.resolve(undefined);
+      });
+
+      const aggregatedStore = configureStore({
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          activeProvider: 'aggregated',
+          defaultProvider: 'hyperliquid',
+        },
+      });
+
+      renderWithProvider(<PerpsView />, aggregatedStore);
+
+      fireEvent.click(screen.getByTestId('invoke-cancel-all-orders'));
+
+      await waitFor(() => {
+        expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+          'perpsCancelOrders',
+          [
+            {
+              orders: [
+                {
+                  orderId: 'ord-1',
+                  providerId: 'lighter',
+                  orderType: 'limit',
+                },
+                {
+                  orderId: 'ord-2',
+                  providerId: 'hyperliquid',
+                  orderType: 'limit',
+                },
+              ],
+            },
+          ],
+        );
+      });
+    });
+  });
 });

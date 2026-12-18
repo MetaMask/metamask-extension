@@ -69,6 +69,7 @@ import { OrderTypeToggle } from './components/order-type-toggle';
  * @param props.onLeverageChange
  * @param props.sizeDecimals
  * @param props.markPrice
+ * @param props.marginTiers
  * @param props.autoFocusUsd
  * @param props.autoFocusLimitPrice
  * @param props.usdPlaceholder
@@ -102,6 +103,7 @@ export const OrderEntry = ({
   onLeverageChange,
   sizeDecimals,
   markPrice,
+  marginTiers,
   autoFocusUsd = false,
   autoFocusLimitPrice = false,
   usdPlaceholder,
@@ -148,6 +150,7 @@ export const OrderEntry = ({
     maxLeverage,
     szDecimals,
     markPrice,
+    marginTiers: marginTiers ?? marketInfo?.marginTiers,
     limitPricePrefill,
   });
 

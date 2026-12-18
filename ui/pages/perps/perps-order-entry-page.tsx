@@ -33,6 +33,7 @@ import {
   Skeleton,
 } from '@metamask/design-system-react';
 import {
+  getSpendableBalanceForMarket,
   ORDER_SLIPPAGE_CONFIG,
   PERPS_CONSTANTS,
   PERPS_ERROR_CODES,
@@ -1029,6 +1030,7 @@ const PerpsOrderEntryPage = () => {
           price: update.price,
           timestamp: update.timestamp,
           markPrice: update.markPrice,
+          oraclePrice: update.oraclePrice,
           percentChange24h: update.percentChange24h,
           isTradable: update.isTradable,
         });
@@ -1243,11 +1245,10 @@ const PerpsOrderEntryPage = () => {
     });
   }, []);
 
-  // Oracle mark price from HyperLiquid's activeAssetCtx feed (oraclePx).
-  // This is the price the exchange uses for actual margin assessment and liquidation
-  // triggers, so using it here makes the pre-trade margin estimate match mobile.
+  // Venue mark price from HyperLiquid's activeAssetCtx feed (markPx).
+  // Used for pre-trade margin estimation to match mobile's usePerpsOrderForm.
   // Falls back to currentPrice until the stream delivers its first update.
-  const oraclePrice = (() => {
+  const markPrice = (() => {
     if (!livePrice?.markPrice) {
       return currentPrice;
     }
@@ -1255,18 +1256,37 @@ const PerpsOrderEntryPage = () => {
     return Number.isFinite(parsed) && parsed > 0 ? parsed : currentPrice;
   })();
 
-  // Order-entry surface — use tradeable balance so HyperLiquid unified accounts
-  // funded by spot USDC are recognized as tradeable. Withdraw screens still
-  // read `account.spendableBalance` directly.
-  const availableBalance = Number.parseFloat(getTradeableBalance(account));
+  // Order-entry surface — use per-market spendable balance so Standard-mode
+  // HIP-3 markets respect per-DEX collateral limits while Unified accounts
+  // keep full tradeable spot USDC. Falls back to the aggregate tradeable
+  // balance when the per-market figure is unknown (e.g. before per-DEX
+  // breakdown hydrates or while adding to an existing Standard HIP-3 position).
+  const rawTradeableBalance = getTradeableBalanceRaw(account);
+  const parsedTradeableBalance =
+    rawTradeableBalance === undefined
+      ? Number.NaN
+      : Number.parseFloat(rawTradeableBalance);
+  const marketSpendableBalance =
+    account && decodedSymbol
+      ? getSpendableBalanceForMarket({
+          accountState: {
+            ...account,
+            spendableBalance: rawTradeableBalance ?? '',
+          },
+          symbol: decodedSymbol,
+          positions: allPositions,
+        }).spendableBalance
+      : undefined;
+  const availableBalance =
+    marketSpendableBalance ??
+    (Number.isFinite(parsedTradeableBalance) ? parsedTradeableBalance : 0);
   // A missing or unparseable balance field is an unknown balance, not a zero
   // one: enabling the deposit CTA there would prompt a funded trader to deposit
   // collateral they already hold. Only a balance we actually read counts, so
   // this reads the raw field rather than the `'0'`-defaulted one.
-  const rawTradeableBalance = getTradeableBalanceRaw(account);
   const hasKnownBalance =
-    rawTradeableBalance !== undefined &&
-    Number.isFinite(Number.parseFloat(rawTradeableBalance));
+    marketSpendableBalance !== undefined ||
+    Number.isFinite(parsedTradeableBalance);
   const hasNoAvailableBalance =
     orderMode === 'new' &&
     !isLoadingAccount &&
@@ -2773,7 +2793,8 @@ const PerpsOrderEntryPage = () => {
         <OrderEntry
           asset={decodedSymbol}
           currentPrice={currentPrice}
-          markPrice={oraclePrice}
+          markPrice={markPrice}
+          marginTiers={marketInfo?.marginTiers}
           maxLeverage={maxLeverage}
           availableBalance={availableBalance}
           initialDirection={orderDirection}

@@ -1,6 +1,7 @@
 import type {
   FeeCalculationResult,
   InputMethod,
+  MarketInfo,
 } from '@metamask/perps-controller';
 import { OrderType } from '../types';
 
@@ -157,11 +158,13 @@ export type OrderEntryProps = {
   /** Market size decimals for controller-based position-size formatting */
   sizeDecimals?: number;
   /**
-   * Oracle mark price (oraclePx from HyperLiquid's activeAssetCtx feed).
+   * Venue mark price (markPx from HyperLiquid's activeAssetCtx feed).
    * Used for margin calculation to match mobile's source of truth.
    * Falls back to currentPrice when not yet available.
    */
   markPrice?: number;
+  /** Venue margin tiers used to cap leverage when sizing Max amount. */
+  marginTiers?: MarketInfo['marginTiers'];
   /** Auto-focus the USD size input on mount / when market order type is active */
   autoFocusUsd?: boolean;
   /** Auto-focus the limit price input on mount / when switching to limit order type */

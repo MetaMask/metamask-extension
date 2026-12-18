@@ -183,7 +183,16 @@ const mockSubmitRequestToBackground = jest
   .fn()
   .mockResolvedValue({ success: true });
 let latestPriceSubscriber:
-  | ((updates: { symbol: string; percentChange24h?: string }[]) => void)
+  | ((
+      updates: {
+        symbol: string;
+        price?: string;
+        timestamp?: number;
+        markPrice?: string;
+        oraclePrice?: string;
+        percentChange24h?: string;
+      }[],
+    ) => void)
   | undefined;
 const mockPriceSubscribe = jest.fn((callback) => {
   latestPriceSubscriber = callback;
@@ -2561,6 +2570,30 @@ describe('PerpsMarketDetailPage', () => {
       } finally {
         mockOrders.push(...savedOrders);
       }
+    });
+  });
+
+  describe('oracle price display (perps-controller 26.0.0+)', () => {
+    it('renders livePrice.oraclePrice rather than livePrice.markPrice', () => {
+      const store = mockStore(createMockState(true));
+      renderWithProvider(<PerpsMarketDetailPage />, store);
+
+      act(() => {
+        latestPriceSubscriber?.([
+          {
+            symbol: 'ETH',
+            price: '45100',
+            timestamp: Date.now(),
+            markPrice: '45200',
+            oraclePrice: '44987',
+            percentChange24h: '1.25',
+          },
+        ]);
+      });
+
+      const oracleRow = screen.getByTestId('perps-market-detail-oracle-price');
+      expect(oracleRow).toHaveTextContent('$44,987');
+      expect(oracleRow).not.toHaveTextContent('$45,200');
     });
   });
 });

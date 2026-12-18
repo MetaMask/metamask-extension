@@ -15,10 +15,7 @@ import {
   getPerpsStreamManager,
   type PerpsStreamManager,
 } from '../../../providers/perps/PerpsStreamManager';
-import {
-  getIsPerpsTerminalBackendEnabled,
-  getIsPerpsExperienceAvailable,
-} from '../../../selectors/perps';
+import { getIsPerpsExperienceAvailable } from '../../../selectors/perps';
 import {
   getSelectedEvmInternalAccount,
   selectEvmAddress,
@@ -67,7 +64,6 @@ export function usePerpsStreamManager(): UsePerpsStreamManagerReturn {
   const selectedEvmAddress = useSelector(selectEvmAddress);
   const lastEvmAccount = useSelector(getSelectedEvmInternalAccount);
   const selectedAddress = selectedEvmAddress ?? lastEvmAccount?.address ?? null;
-  const useTerminalApi = useSelector(getIsPerpsTerminalBackendEnabled);
   const useExternalServices = useSelector(getUseExternalServices);
   const available = useSelector(getIsPerpsExperienceAvailable);
   const enabled = available && useExternalServices;
@@ -75,10 +71,6 @@ export function usePerpsStreamManager(): UsePerpsStreamManagerReturn {
   const isTestnet = useSelector(selectPerpsIsTestnet);
 
   const streamManager = getPerpsStreamManager();
-  // Configure the singleton before any dependent hook reads its market cache.
-  // Discover is outside PerpsLayout, where this is otherwise configured, so
-  // this prevents a direct-provider cache from being used while Terminal is on.
-  streamManager.setUseTerminalApi(useTerminalApi);
 
   // Track whether streamManager is ready for this address.
   // Initialize synchronously in case init was already done by a previous call

@@ -1,9 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import type { MarketInfo } from '@metamask/perps-controller';
-import {
-  getIsPerpsExperienceAvailable,
-  getIsPerpsTerminalBackendEnabled,
-} from '../../../selectors/perps';
+import { getIsPerpsExperienceAvailable } from '../../../selectors/perps';
 import { submitRequestToBackground } from '../../../store/background-connection';
 import {
   clearAssetPerpsMarketCache,
@@ -23,19 +20,10 @@ const mockSubmitRequestToBackground = jest.mocked(submitRequestToBackground);
 
 const ETH_MARKET = { name: 'ETH' } as MarketInfo;
 
-function mockPerpsAvailability({
-  isAvailable,
-  useTerminalApi = false,
-}: {
-  isAvailable: boolean;
-  useTerminalApi?: boolean;
-}) {
+function mockPerpsAvailability({ isAvailable }: { isAvailable: boolean }) {
   mockUseSelector.mockImplementation((selector) => {
     if (selector === getIsPerpsExperienceAvailable) {
       return isAvailable;
-    }
-    if (selector === getIsPerpsTerminalBackendEnabled) {
-      return useTerminalApi;
     }
     return undefined;
   });
@@ -59,7 +47,7 @@ describe('useAssetPerpsMarket', () => {
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
       'perpsGetMarkets',
-      [{ symbols: ['ETH'], standalone: true, useTerminalApi: false }],
+      [{ symbols: ['ETH'], standalone: true }],
     );
   });
 
@@ -108,7 +96,7 @@ describe('useAssetPerpsMarket', () => {
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
       'perpsGetMarkets',
-      [{ standalone: true, useTerminalApi: false }],
+      [{ standalone: true }],
     );
   });
 
@@ -248,17 +236,5 @@ describe('useAssetPerpsMarket', () => {
       isLoading: false,
     });
     expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
-  });
-
-  it('forwards the terminal-backend flag on the targeted request', () => {
-    mockPerpsAvailability({ isAvailable: true, useTerminalApi: true });
-    mockSubmitRequestToBackground.mockReturnValue(new Promise(() => undefined));
-
-    renderHook(() => useAssetPerpsMarket('ETH'));
-
-    expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-      'perpsGetMarkets',
-      [{ symbols: ['ETH'], standalone: true, useTerminalApi: true }],
-    );
   });
 });

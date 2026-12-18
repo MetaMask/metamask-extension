@@ -7,6 +7,19 @@ import { submitRequestToBackground } from '../../store/background-connection';
 import { usePerpsOrderFees } from './usePerpsOrderFees';
 import { usePerpsOrderForm } from './usePerpsOrderForm';
 
+const mockGetMaxAllowedAmount = jest.fn();
+
+jest.mock('@metamask/perps-controller', () => {
+  const actual = jest.requireActual('@metamask/perps-controller');
+  return {
+    ...actual,
+    getMaxAllowedAmount: (...args: unknown[]) => {
+      mockGetMaxAllowedAmount(...args);
+      return actual.getMaxAllowedAmount(...args);
+    },
+  };
+});
+
 jest.mock('./usePerpsOrderFees');
 
 jest.mock('../../store/background-connection', () => ({
@@ -1286,6 +1299,31 @@ describe('usePerpsOrderForm', () => {
       expect(onFormStateChange).toHaveBeenCalledWith(
         expect.objectContaining({
           amount: '500',
+        }),
+      );
+    });
+  });
+
+  describe('getMaxAllowedAmount options (perps-controller 31.0.0)', () => {
+    it('forwards isBuy and marginTiers to getMaxAllowedAmount', () => {
+      mockGetMaxAllowedAmount.mockClear();
+      const marginTiers = [{ lowerBound: 0, maxLeverage: 20 }];
+
+      renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            initialDirection: 'short',
+            availableBalance: 1000,
+            marginTiers,
+          }),
+        mockStateWithLocale,
+      );
+
+      expect(mockGetMaxAllowedAmount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isBuy: false,
+          marginTiers,
         }),
       );
     });

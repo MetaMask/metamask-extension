@@ -5445,4 +5445,55 @@ describe('PerpsOrderEntryPage', () => {
       });
     });
   });
+
+  describe('per-market spendable balance (perps-controller 31.0.0)', () => {
+    it('scopes available balance to main DEX on Standard accounts with per-DEX breakdown', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '1000',
+          withdrawableBalance: '1000',
+          subAccountBreakdown: {
+            main: {
+              totalBalance: '250',
+              spendableBalance: '250',
+              withdrawableBalance: '250',
+            },
+            xyz: {
+              totalBalance: '750',
+              spendableBalance: '750',
+              withdrawableBalance: '750',
+            },
+          },
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(screen.getByText(/250\.00 USDC/u)).toBeInTheDocument();
+      expect(screen.queryByText(/1,000\.00 USDC/u)).not.toBeInTheDocument();
+    });
+
+    it('falls back to aggregate tradeable balance when Standard account lacks per-DEX breakdown', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '500',
+          withdrawableBalance: '500',
+          subAccountBreakdown: undefined,
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(screen.getByText(/500\.00 USDC/u)).toBeInTheDocument();
+      expect(screen.getByTestId('submit-order-button')).toBeInTheDocument();
+    });
+  });
 });

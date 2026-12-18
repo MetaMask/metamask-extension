@@ -1,6 +1,7 @@
 import {
   TRADING_DEFAULTS,
   getMaxAllowedAmount,
+  type MarketInfo,
   type OrderType,
 } from '@metamask/perps-controller';
 import { useState, useCallback, useMemo, useEffect } from 'react';
@@ -160,6 +161,8 @@ export type UsePerpsOrderFormOptions = {
    * Falls back to currentPrice when not yet available.
    */
   markPrice?: number;
+  /** Venue margin tiers used to cap leverage when sizing Max amount. */
+  marginTiers?: MarketInfo['marginTiers'];
   /**
    * One-shot limit-price prefill (e.g. from tapping a price in the order book).
    * Applied whenever a new object reference is provided, so re-selecting the
@@ -227,7 +230,8 @@ export type UsePerpsOrderFormReturn = {
  * @param options.sizeDecimals - Market size decimals for controller-backed size formatting
  * @param options.maxLeverage - Maximum leverage for the asset, used by the local liquidation fallback
  * @param options.szDecimals - HyperLiquid size decimals (used for position-size rounding in margin calc)
- * @param options.markPrice - Oracle mark price for margin calculation (falls back to currentPrice)
+ * @param options.markPrice - Venue mark price for margin calculation (falls back to currentPrice)
+ * @param options.marginTiers - Optional venue margin tiers used to cap leverage when sizing Max amount
  * @param options.limitPricePrefill - One-shot limit-price prefill (fresh object per selection)
  * @param options.initialDraft
  * @returns Form state, handlers, and calculated values
@@ -248,6 +252,7 @@ export function usePerpsOrderForm({
   szDecimals,
   maxLeverage = 50,
   markPrice,
+  marginTiers,
   limitPricePrefill,
 }: UsePerpsOrderFormOptions): UsePerpsOrderFormReturn {
   const displayAssetSymbol = getDisplaySymbol(asset);
@@ -277,13 +282,23 @@ export function usePerpsOrderForm({
         assetPrice: currentPrice,
         assetSzDecimals: szDecimals ?? 6,
         leverage,
+        isBuy: initialDirection === 'long',
+        ...(marginTiers ? { marginTiers } : {}),
       });
 
       return tempMaxAmount < defaultAmount
         ? tempMaxAmount.toString()
         : defaultAmount.toString();
     },
-    [mode, isTestnet, currentPrice, availableBalance, szDecimals],
+    [
+      mode,
+      isTestnet,
+      currentPrice,
+      availableBalance,
+      szDecimals,
+      initialDirection,
+      marginTiers,
+    ],
   );
 
   const initialAmountValue = useMemo(

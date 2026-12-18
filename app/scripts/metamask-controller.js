@@ -3422,22 +3422,6 @@ export default class MetamaskController extends EventEmitter {
           },
           subscribeAggregatedOrderBook: (params) =>
             aggregatedOrderBookConnection.subscribe(params),
-          isTerminalBackendEnabled: () => {
-            const { remoteFeatureFlags } = this.controllerMessenger.call(
-              'RemoteFeatureFlagController:getState',
-            );
-            // Resolve through the same manifest-merged path as the UI selector
-            // (`getIsPerpsTerminalBackendEnabled`). Reading raw controller state
-            // here would ignore `.manifest-overrides.json`, so a manifest
-            // override could enable the Terminal backend in the UI while the
-            // bridge kept emitting un-enriched direct-provider market data.
-            const mergedFlags = getRemoteFeatureFlags({
-              metamask: { remoteFeatureFlags },
-            });
-            return isPerpsRemoteConfigSatisfied(
-              mergedFlags.perpsTerminalBackendEnabled,
-            );
-          },
           emit: (channel, data, extra) => {
             if (!perpsStream.canEmit(channel) || !isStreamWritable(outStream)) {
               return;

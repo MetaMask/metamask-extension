@@ -81,6 +81,12 @@ export const selectPerpsIsTestnet = (state: PerpsState): boolean =>
 export const selectPerpsActiveProvider = (state: PerpsState) =>
   state.metamask.activeProvider ?? 'hyperliquid';
 
+export const selectPerpsEffectiveProvider = (state: PerpsState) =>
+  state.metamask.effectiveProvider ?? null;
+
+export const selectPerpsDefaultProvider = (state: PerpsState) =>
+  state.metamask.defaultProvider ?? 'hyperliquid';
+
 /**
  * State shape consumed by `selectPerpsDepositPending`. Kept narrow so tests
  * can supply a partial `metamask` slice without satisfying the full
