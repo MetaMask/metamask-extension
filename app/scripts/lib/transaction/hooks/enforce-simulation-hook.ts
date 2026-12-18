@@ -12,17 +12,17 @@ const log = createProjectLogger('enforce-simulation-hook');
 export class EnforceSimulationHook {
   readonly #messenger: TransactionControllerInitMessenger;
 
-  readonly #isEligible: (transactionMeta: TransactionMeta) => boolean;
+  readonly #canEnforce: (transactionMeta: TransactionMeta) => boolean;
 
   constructor({
     messenger,
-    isEligible,
+    canEnforce,
   }: {
     messenger: TransactionControllerInitMessenger;
-    isEligible: (transactionMeta: TransactionMeta) => boolean;
+    canEnforce: (transactionMeta: TransactionMeta) => boolean;
   }) {
     this.#messenger = messenger;
-    this.#isEligible = isEligible;
+    this.#canEnforce = canEnforce;
   }
 
   getBeforeSignHook(): BeforeSignHook {
@@ -34,11 +34,6 @@ export class EnforceSimulationHook {
   }): Promise<Awaited<ReturnType<BeforeSignHook>>> {
     const { transactionMeta } = request;
     const { containerTypes, txParamsOriginal } = transactionMeta;
-
-    if (!this.#isEligible(transactionMeta)) {
-      log('Skipping as not eligible');
-      return {};
-    }
 
     if (!containerTypes) {
       log('Skipping as no container types set');
@@ -57,6 +52,11 @@ export class EnforceSimulationHook {
     if (!txParamsOriginal) {
       log('Cannot find original transaction parameters');
       throw new Error('Original transaction parameters not found');
+    }
+
+    if (!this.#canEnforce(transactionMeta)) {
+      log('Cannot enforce simulations as transaction is no longer enforceable');
+      throw new Error('Transaction is not eligible for enforced simulations');
     }
 
     const { updateTransaction } = await applyTransactionContainers({

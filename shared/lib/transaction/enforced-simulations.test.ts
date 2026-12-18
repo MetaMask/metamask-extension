@@ -16,6 +16,7 @@ import {
 import {
   DEFAULT_ENFORCED_SIMULATIONS_SLIPPAGE,
   EnforcedSimulationsState,
+  canEnforceSimulations,
   getEnforcedSimulationsSlippage,
   getEnforcedSimulationsSlippageBasisPoints,
   hasPendingEnforcedSimulationsTrustSignals,
@@ -112,6 +113,63 @@ function buildRemoteFeatureFlagState(flag?: {
 }
 
 describe('enforced-simulations', () => {
+  describe('canEnforceSimulations', () => {
+    it('returns true for a dapp transaction on an EIP-7702 chain with a valid simulation', () => {
+      expect(
+        canEnforceSimulations(BASE_TRANSACTION_META, {
+          eip7702SupportedChains: [ETHEREUM_CHAIN_ID],
+        }),
+      ).toBe(true);
+    });
+
+    it('returns false when origin is missing or internal', () => {
+      expect(
+        canEnforceSimulations(
+          { ...BASE_TRANSACTION_META, origin: undefined },
+          { eip7702SupportedChains: [ETHEREUM_CHAIN_ID] },
+        ),
+      ).toBe(false);
+      expect(
+        canEnforceSimulations(
+          { ...BASE_TRANSACTION_META, origin: ORIGIN_METAMASK },
+          { eip7702SupportedChains: [ETHEREUM_CHAIN_ID] },
+        ),
+      ).toBe(false);
+    });
+
+    it('returns false when chain does not support EIP-7702', () => {
+      expect(
+        canEnforceSimulations(BASE_TRANSACTION_META, {
+          eip7702SupportedChains: [UNSUPPORTED_CHAIN_ID],
+        }),
+      ).toBe(false);
+    });
+
+    it('returns false when simulation is missing or failed', () => {
+      expect(
+        canEnforceSimulations(
+          { ...BASE_TRANSACTION_META, simulationData: undefined },
+          { eip7702SupportedChains: [ETHEREUM_CHAIN_ID] },
+        ),
+      ).toBe(false);
+      expect(
+        canEnforceSimulations(
+          {
+            ...BASE_TRANSACTION_META,
+            simulationData: {
+              error: {
+                code: SimulationErrorCode.Reverted,
+                message: 'Reverted',
+              },
+              tokenBalanceChanges: [],
+            },
+          },
+          { eip7702SupportedChains: [ETHEREUM_CHAIN_ID] },
+        ),
+      ).toBe(false);
+    });
+  });
+
   describe('isTransactionTrusted', () => {
     it('returns true when every contract target is trusted', () => {
       expect(
