@@ -115,7 +115,7 @@ export const MultichainAggregatedAddressListRow = ({
   return (
     <Box
       className={classnames(
-        'multichain-aggregated-address-row group',
+        'multichain-aggregated-address-row group/address-row',
         className,
         {
           'hover:bg-muted': !addressCopied,
@@ -152,7 +152,7 @@ export const MultichainAggregatedAddressListRow = ({
           fontWeight={FontWeight.Medium}
           textAlign={TextAlign.Right}
           className={classnames({
-            'text-alternative group-hover:text-primary-default-hover':
+            'text-alternative group-hover/address-row:text-primary-default-hover':
               !addressCopied,
             'text-success-default': addressCopied,
           })}
@@ -164,7 +164,7 @@ export const MultichainAggregatedAddressListRow = ({
           name={copyIcon}
           size={IconSize.Sm}
           className={classnames({
-            'text-icon-alternative group-hover:text-primary-default':
+            'text-icon-alternative group-hover/address-row:text-primary-default':
               !addressCopied,
             'text-success-default': addressCopied,
           })}

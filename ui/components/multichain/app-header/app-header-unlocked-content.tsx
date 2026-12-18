@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useId, useMemo } from 'react';
 
 import { useSelector } from 'react-redux';
 import classnames from 'clsx';
@@ -44,7 +44,7 @@ import {
   getSelectedAccountGroup,
 } from '../../../selectors/multichain-accounts/account-tree';
 import { trace, TraceName, TraceOperation } from '../../../../shared/lib/trace';
-import { MultichainAccountNetworkGroupWithCopyIcon } from '../../multichain-accounts/multichain-account-network-group-with-copy-icon';
+import { MultichainAccountNetworkGroupWithCopyIcon } from '../../multichain-accounts/multichain-account-network-group-with-copy-icon/multichain-account-network-group-with-copy-icon';
 import { useDispatch } from '../../../store/hooks';
 import { getIsDiscoverSearchEnabled } from '../../../selectors/multichain/feature-flags';
 import { AccountName } from './account-name';
@@ -59,6 +59,7 @@ export const AppHeaderUnlockedContent = ({
   menuRef,
   isWideLayout = false,
 }: AppHeaderUnlockedContentProps) => {
+  const addressPopoverId = useId();
   const { trackEvent, createEventBuilder } = useAnalytics();
   const t = useI18nContext();
   const navigate = useNavigate();
@@ -184,6 +185,7 @@ export const AppHeaderUnlockedContent = ({
           >
             <MultichainTriggeredAddressRowsList
               groupId={selectedMultichainAccountId}
+              popoverId={addressPopoverId}
               showAccountHeaderAndBalance={false}
               onViewAllClick={() => {
                 trace({
@@ -194,6 +196,7 @@ export const AppHeaderUnlockedContent = ({
             >
               <MultichainAccountNetworkGroupWithCopyIcon
                 groupId={selectedMultichainAccountId}
+                interestfor={addressPopoverId}
               />
             </MultichainTriggeredAddressRowsList>
           </Box>
@@ -202,6 +205,7 @@ export const AppHeaderUnlockedContent = ({
     );
   }, [
     accountName,
+    addressPopoverId,
     isWideLayout,
     disableAccountPicker,
     selectedMultichainAccountId,
