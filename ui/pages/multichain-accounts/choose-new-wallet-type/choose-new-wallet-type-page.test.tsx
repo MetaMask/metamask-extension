@@ -7,6 +7,7 @@ import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import {
   CONNECT_HARDWARE_ROUTE,
+  CREATE_SRP_ROUTE,
   DEFAULT_ROUTE,
   IMPORT_SRP_ROUTE,
   ADD_WALLET_PAGE_ROUTE,
@@ -116,6 +117,34 @@ describe('ChooseNewWalletTypePage', () => {
       ).toBeInTheDocument();
     });
 
+    it('renders the create new wallet option as the 3rd option before hardware wallet', () => {
+      renderComponent();
+
+      expect(
+        screen.getByTestId('choose-wallet-type-create-wallet'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(messages.createANewWallet.message),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(messages.createANewWalletDescription.message),
+      ).toBeInTheDocument();
+
+      const buttons = screen.getAllByRole('button');
+      const optionTestIds = buttons
+        .map((button) => button.getAttribute('data-testid'))
+        .filter((id): id is string =>
+          Boolean(id?.startsWith('choose-wallet-type-')),
+        );
+
+      expect(optionTestIds.slice(0, 4)).toStrictEqual([
+        'choose-wallet-type-import-wallet',
+        'choose-wallet-type-import-account',
+        'choose-wallet-type-create-wallet',
+        'choose-wallet-type-hardware-wallet',
+      ]);
+    });
+
     it('renders the hardware wallet option', () => {
       renderComponent();
 
@@ -210,6 +239,50 @@ describe('ChooseNewWalletTypePage', () => {
       fireEvent.click(screen.getByTestId('choose-wallet-type-import-account'));
 
       expect(mockUseNavigate).toHaveBeenCalledWith(ADD_WALLET_PAGE_ROUTE);
+    });
+
+    it('navigates to create SRP route in fullscreen mode', () => {
+      mockGetEnvironmentType.mockReturnValue('fullscreen');
+      renderComponent();
+
+      fireEvent.click(screen.getByTestId('choose-wallet-type-create-wallet'));
+
+      expect(mockUseNavigate).toHaveBeenCalledWith(CREATE_SRP_ROUTE);
+      expect(mockOpenExtensionInBrowser).not.toHaveBeenCalled();
+    });
+
+    it('keeps create new wallet flow inside popup when in popup mode', () => {
+      mockGetEnvironmentType.mockReturnValue(ENVIRONMENT_TYPE_POPUP);
+      renderComponent();
+
+      fireEvent.click(screen.getByTestId('choose-wallet-type-create-wallet'));
+
+      expect(mockUseNavigate).toHaveBeenCalledWith(CREATE_SRP_ROUTE);
+      expect(mockOpenExtensionInBrowser).not.toHaveBeenCalled();
+    });
+
+    it('keeps create new wallet flow inside sidepanel when in sidepanel mode', () => {
+      mockGetEnvironmentType.mockReturnValue(ENVIRONMENT_TYPE_SIDEPANEL);
+      renderComponent();
+
+      fireEvent.click(screen.getByTestId('choose-wallet-type-create-wallet'));
+
+      expect(mockUseNavigate).toHaveBeenCalledWith(CREATE_SRP_ROUTE);
+      expect(mockOpenExtensionInBrowser).not.toHaveBeenCalled();
+    });
+
+    it('guards against rapid double-click on create new wallet', () => {
+      mockGetEnvironmentType.mockReturnValue('fullscreen');
+      renderComponent();
+
+      const createWalletOption = screen.getByTestId(
+        'choose-wallet-type-create-wallet',
+      );
+      fireEvent.click(createWalletOption);
+      fireEvent.click(createWalletOption);
+
+      expect(mockUseNavigate).toHaveBeenCalledTimes(1);
+      expect(mockUseNavigate).toHaveBeenCalledWith(CREATE_SRP_ROUTE);
     });
 
     it('navigates to hardware wallet route in fullscreen mode', () => {

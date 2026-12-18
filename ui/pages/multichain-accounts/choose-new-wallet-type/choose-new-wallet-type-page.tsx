@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -30,6 +30,7 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   ACCOUNT_LIST_PAGE_ROUTE,
   CONNECT_HARDWARE_ROUTE,
+  CREATE_SRP_ROUTE,
   DEFAULT_ROUTE,
   IMPORT_SRP_ROUTE,
   ADD_WALLET_PAGE_ROUTE,
@@ -110,6 +111,28 @@ export const ChooseNewWalletTypePage = () => {
   const handleImportAccount = useCallback(() => {
     navigate(ADD_WALLET_PAGE_ROUTE);
   }, [navigate]);
+
+  const isCreatingWalletRef = useRef(false);
+
+  const handleCreateNewWallet = useCallback(() => {
+    trackEvent(
+      createEventBuilder(MetaMetricsEventName.CreateSecretRecoveryPhraseClicked)
+        .addCategory(MetaMetricsEventCategory.Navigation)
+        .build(),
+    );
+
+    navigate(CREATE_SRP_ROUTE);
+  }, [trackEvent, createEventBuilder, navigate]);
+
+  const handleOptionSelect = useCallback((option: WalletTypeOption) => {
+    if (option.id === 'create-wallet') {
+      if (isCreatingWalletRef.current) {
+        return;
+      }
+      isCreatingWalletRef.current = true;
+    }
+    option.onClick();
+  }, []);
 
   const handleConnectHardwareWallet = useCallback(() => {
     trackEvent(
@@ -206,6 +229,13 @@ export const ChooseNewWalletTypePage = () => {
         onClick: handleImportAccount,
       },
       {
+        id: 'create-wallet',
+        titleKey: 'createANewWallet',
+        descriptionKey: 'createANewWalletDescription',
+        iconName: IconName.Add,
+        onClick: handleCreateNewWallet,
+      },
+      {
         id: 'hardware-wallet',
         titleKey: 'connectAHardwareWallet',
         descriptionKey: 'connectAHardwareWalletDescription',
@@ -249,6 +279,7 @@ export const ChooseNewWalletTypePage = () => {
       isAddWatchEthereumAccountEnabled,
       handleImportWallet,
       handleImportAccount,
+      handleCreateNewWallet,
       handleConnectHardwareWallet,
       handleManageInstitutionalWallets,
       handleAddSnapAccount,
@@ -279,11 +310,11 @@ export const ChooseNewWalletTypePage = () => {
           {walletOptions.map((option) => (
             <Box
               key={option.id}
-              onClick={option.onClick}
+              onClick={() => handleOptionSelect(option)}
               onKeyDown={(e: React.KeyboardEvent) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  option.onClick();
+                  handleOptionSelect(option);
                 }
               }}
               alignItems={BoxAlignItems.Center}
@@ -306,7 +337,7 @@ export const ChooseNewWalletTypePage = () => {
               />
               <Box
                 flexDirection={BoxFlexDirection.Column}
-                className="flex-1 min-w-0"
+                className="min-w-0 flex-1"
               >
                 <Text
                   variant={TextVariant.BodyMd}
