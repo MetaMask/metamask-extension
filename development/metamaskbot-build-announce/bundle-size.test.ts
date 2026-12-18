@@ -1,3 +1,4 @@
+import { it as jestIt } from '@jest/globals';
 import { getArtifactLinks } from './artifacts';
 import {
   getHumanReadableSize,
@@ -74,6 +75,8 @@ describe('buildBundleSizeDiffSection', () => {
     background: 1600,
     ui: 2500,
     common: 400,
+    backgroundTotal: 2000,
+    uiTotal: 2900,
     other: 100,
     contentScripts: 60,
     unzipped: 6000,
@@ -86,6 +89,8 @@ describe('buildBundleSizeDiffSection', () => {
       background: 1500,
       ui: 2400,
       common: 400,
+      backgroundTotal: 1900,
+      uiTotal: 2800,
       other: 90,
       contentScripts: 50,
       unzipped: 5800,
@@ -211,20 +216,50 @@ describe('buildBundleSizeDiffSection', () => {
     expect(result).toContain('| ✅ | zip | 4.1 KiB | +200 Bytes | +5.00% |');
   });
 
-  it('shows a warning when the background diff exceeds the threshold', async () => {
-    mockSuccessfulFetches({
-      webpack: {
-        ...webpackSummary,
-        background: 3000,
-      },
-    });
+  const { backgroundTotal, uiTotal, ...legacyBaseline } =
+    bundleSizeData[MERGE_BASE];
+  const baselines = [
+    { format: 'current', storedData: bundleSizeData },
+    { format: 'legacy', storedData: { [MERGE_BASE]: legacyBaseline } },
+  ];
 
-    const result = await buildBundleSizeDiffSection(artifacts, MERGE_BASE);
+  jestIt.each(baselines)(
+    'warns when background growth exceeds the threshold against a $format baseline',
+    async ({ storedData }) => {
+      mockSuccessfulFetches({
+        storedData,
+        webpack: {
+          ...webpackSummary,
+          background: 3000,
+          backgroundTotal: 3400,
+        },
+      });
 
-    expect(result).toContain(
-      '<summary><strong>Bundle Size Diffs [🚨 Warning! Bundle size has increased!]</strong></summary>',
-    );
-  });
+      const result = await buildBundleSizeDiffSection(artifacts, MERGE_BASE);
+
+      expect(result).toContain(
+        '<summary><strong>Bundle Size Diffs [🚨 Warning! Bundle size has increased!]</strong></summary>',
+      );
+    },
+  );
+
+  jestIt.each(baselines)(
+    'ignores UI/other reclassification against a $format baseline',
+    async ({ storedData }) => {
+      mockSuccessfulFetches({
+        storedData,
+        webpack: {
+          ...bundleSizeData[MERGE_BASE],
+          ui: 400,
+          common: 2400,
+        },
+      });
+
+      const result = await buildBundleSizeDiffSection(artifacts, MERGE_BASE);
+
+      expect(result).toContain('<summary>Bundle Size Diffs</summary>');
+    },
+  );
 
   it('uses content scripts increases to trigger warnings', async () => {
     mockSuccessfulFetches({
