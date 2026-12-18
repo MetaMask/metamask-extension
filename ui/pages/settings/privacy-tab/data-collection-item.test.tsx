@@ -175,10 +175,35 @@ describe('DataCollectionToggleItem', () => {
     const messengerActions = mockMessengerCall.mock.calls.map(
       ([method]) => method,
     );
-    expect(messengerActions).toContain(
+    expect(mockMessengerCall).toHaveBeenCalledWith(
       'MarketingConsentSyncService:setMarketingConsent',
+      [true],
     );
-    expect(messengerActions).toContain('OAuthService:setMarketingConsent');
+    expect(mockMessengerCall).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [true],
+    );
+    expect(messengerActions).not.toContain('OAuthService:getMarketingConsent');
+  });
+
+  it('writes marketing consent through OAuth without reading it when social login opts out', () => {
+    (getIsSocialLoginFlow as jest.Mock).mockReturnValue(true);
+    const mockStore = createMockStore({ optedInToMarketing: true });
+    renderWithProvider(<DataCollectionToggleItem />, mockStore);
+
+    fireEvent.click(screen.getByTestId('data-collection-for-marketing-input'));
+
+    const messengerActions = mockMessengerCall.mock.calls.map(
+      ([method]) => method,
+    );
+    expect(mockMessengerCall).toHaveBeenCalledWith(
+      'MarketingConsentSyncService:setMarketingConsent',
+      [false],
+    );
+    expect(mockMessengerCall).toHaveBeenCalledWith(
+      'OAuthService:setMarketingConsent',
+      [false],
+    );
     expect(messengerActions).not.toContain('OAuthService:getMarketingConsent');
   });
 
