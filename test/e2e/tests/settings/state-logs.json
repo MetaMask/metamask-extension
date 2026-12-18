@@ -407,6 +407,9 @@
         "tron:728126428": "boolean",
         "tron:3448148188": "boolean",
         "tron:2494104990": "boolean"
+      },
+      "xrpl": {
+        "xrpl:0": "boolean"
       }
     },
     "enrolledCredentials": [],
@@ -836,6 +839,12 @@
         "nativeCurrency": "string"
       },
       "tron:728126428": {
+        "chainId": "string",
+        "isEvm": "boolean",
+        "name": "string",
+        "nativeCurrency": "string"
+      },
+      "xrpl:0": {
         "chainId": "string",
         "isEvm": "boolean",
         "name": "string",

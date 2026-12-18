@@ -184,9 +184,7 @@
     "defaultMoneyAccountId": null,
     "moneyAccounts": "object"
   },
-  "MoneyAccountUpgradeController": {
-    "upgradedAccounts": "object"
-  },
+  "MoneyAccountUpgradeController": { "upgradedAccounts": "object" },
   "MultichainAssetsController": {
     "accountsAssets": "object",
     "allIgnoredAssets": "object",
@@ -215,7 +213,9 @@
       "eip155": "object",
       "solana": "object",
       "stellar": "object",
-      "tron": "object"
+      "tron": "object",
+      "undefined": "object",
+      "xrpl": "object"
     },
     "nativeAssetIdentifiers": "object"
   },
