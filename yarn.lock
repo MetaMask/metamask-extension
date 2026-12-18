@@ -7868,7 +7868,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/claims-controller@npm:^2.0.0":
+"@metamask/claims-controller@npm:^2.0.0, @metamask/claims-controller@npm:^2.0.1":
   version: 2.0.1
   resolution: "@metamask/claims-controller@npm:2.0.1"
   dependencies:
@@ -8094,7 +8094,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/delegation-controller@npm:^4.0.0, @metamask/delegation-controller@npm:^4.1.1":
+"@metamask/delegation-controller@npm:^4.1.1":
   version: 4.1.1
   resolution: "@metamask/delegation-controller@npm:4.1.1"
   dependencies:
@@ -9431,7 +9431,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/money-account-controller@npm:^3.0.1":
+"@metamask/money-account-controller@npm:^3.0.1, @metamask/money-account-controller@npm:^3.0.3":
   version: 3.0.3
   resolution: "@metamask/money-account-controller@npm:3.0.3"
   dependencies:
@@ -9712,7 +9712,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/network-connection-banner-controller@npm:^1.1.0":
+"@metamask/network-connection-banner-controller@npm:^1.1.1":
   version: 1.1.1
   resolution: "@metamask/network-connection-banner-controller@npm:1.1.1"
   dependencies:
@@ -9894,7 +9894,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/passkey-controller@npm:^4.1.0":
+"@metamask/passkey-controller@npm:^4.1.0, @metamask/passkey-controller@npm:^4.2.0":
   version: 4.2.0
   resolution: "@metamask/passkey-controller@npm:4.2.0"
   dependencies:
@@ -10117,7 +10117,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/profile-metrics-controller@npm:^7.0.0":
+"@metamask/profile-metrics-controller@npm:^7.0.2":
   version: 7.0.2
   resolution: "@metamask/profile-metrics-controller@npm:7.0.2"
   dependencies:
@@ -10140,7 +10140,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/profile-sync-controller@npm:^36.1.3":
+"@metamask/profile-sync-controller@npm:^36.3.2":
   version: 36.3.2
   resolution: "@metamask/profile-sync-controller@npm:36.3.2"
   dependencies:
@@ -10320,7 +10320,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/seedless-onboarding-controller@npm:^13.0.0, @metamask/seedless-onboarding-controller@npm:^13.0.1, @metamask/seedless-onboarding-controller@npm:^13.0.2":
+"@metamask/seedless-onboarding-controller@npm:^13.0.1, @metamask/seedless-onboarding-controller@npm:^13.0.2":
   version: 13.0.2
   resolution: "@metamask/seedless-onboarding-controller@npm:13.0.2"
   dependencies:
@@ -10390,7 +10390,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/signature-controller@npm:^40.1.3":
+"@metamask/signature-controller@npm:^40.1.3, @metamask/signature-controller@npm:^40.1.5":
   version: 40.1.5
   resolution: "@metamask/signature-controller@npm:40.1.5"
   dependencies:
@@ -10704,7 +10704,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/subscription-controller@npm:^19.0.0":
+"@metamask/subscription-controller@npm:^19.0.0, @metamask/subscription-controller@npm:^19.1.1":
   version: 19.1.1
   resolution: "@metamask/subscription-controller@npm:19.1.1"
   dependencies:
@@ -34177,17 +34177,17 @@ __metadata:
     "@metamask/byte-utils": "npm:^0.1.0"
     "@metamask/chain-agnostic-permission": "npm:^3.1.0"
     "@metamask/chomp-api-service": "npm:^8.0.0"
-    "@metamask/claims-controller": "npm:^2.0.0"
+    "@metamask/claims-controller": "npm:^2.0.1"
     "@metamask/client-controller": "npm:^2.0.0"
     "@metamask/client-mcp-core": "npm:0.17.0"
     "@metamask/client-utils": "npm:^3.6.0"
     "@metamask/compliance-controller": "npm:^3.0.0"
-    "@metamask/config-registry-controller": "npm:^6.0.0"
+    "@metamask/config-registry-controller": "npm:^6.0.1"
     "@metamask/connectivity-controller": "npm:^1.0.0"
     "@metamask/contract-metadata": "npm:^2.5.0"
     "@metamask/controller-utils": "npm:^13.1.0"
     "@metamask/core-backend": "npm:^15.0.0"
-    "@metamask/delegation-controller": "npm:^4.0.0"
+    "@metamask/delegation-controller": "npm:^4.1.1"
     "@metamask/delegation-core": "npm:^2.0.0"
     "@metamask/delegation-deployments": "npm:^2.1.0"
     "@metamask/design-system-react": "npm:^0.55.1"
@@ -34244,9 +34244,9 @@ __metadata:
     "@metamask/mobile-wallet-protocol-dapp-client": "npm:^0.3.0"
     "@metamask/money-account-api-data-service": "npm:^2.5.0"
     "@metamask/money-account-balance-service": "npm:^3.2.0"
-    "@metamask/money-account-controller": "npm:^3.0.1"
+    "@metamask/money-account-controller": "npm:^3.0.3"
     "@metamask/money-account-lifecycle-controller": "npm:^2.0.0"
-    "@metamask/money-account-upgrade-controller": "npm:^8.0.0"
+    "@metamask/money-account-upgrade-controller": "npm:^8.0.1"
     "@metamask/money-account-utils": "npm:^2.3.0"
     "@metamask/multichain-account-service": "npm:^14.1.0"
     "@metamask/multichain-api-client": "npm:^0.10.1"
@@ -34254,13 +34254,13 @@ __metadata:
     "@metamask/multichain-network-controller": "npm:^4.1.1"
     "@metamask/multichain-transactions-controller": "npm:^8.0.0"
     "@metamask/name-controller": "npm:^10.0.0"
-    "@metamask/network-connection-banner-controller": "npm:^1.1.0"
+    "@metamask/network-connection-banner-controller": "npm:^1.1.1"
     "@metamask/network-controller": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch"
     "@metamask/network-enablement-controller": "npm:^7.1.5"
     "@metamask/notification-services-controller": "npm:^29.0.1"
     "@metamask/object-multiplex": "npm:^2.0.0"
     "@metamask/obs-store": "npm:^9.0.0"
-    "@metamask/passkey-controller": "npm:^4.1.0"
+    "@metamask/passkey-controller": "npm:^4.2.0"
     "@metamask/permission-controller": "npm:^16.0.0"
     "@metamask/permission-log-controller": "npm:^6.0.0"
     "@metamask/permissions-kernel-snap": "npm:^1.3.0"
@@ -34272,7 +34272,7 @@ __metadata:
     "@metamask/post-message-stream": "npm:^10.0.1"
     "@metamask/preferences-controller": "npm:^24.0.0"
     "@metamask/preinstalled-example-snap": "npm:^0.8.1"
-    "@metamask/profile-metrics-controller": "npm:^7.0.0"
+    "@metamask/profile-metrics-controller": "npm:^7.0.2"
     "@metamask/profile-sync-controller": "npm:^36.1.3"
     "@metamask/providers": "npm:^22.1.1"
     "@metamask/ramps-controller": "npm:^33.0.0"
@@ -34282,14 +34282,14 @@ __metadata:
     "@metamask/rpc-errors": "npm:^7.0.0"
     "@metamask/safe-event-emitter": "npm:^3.1.1"
     "@metamask/scure-bip39": "npm:^2.0.3"
-    "@metamask/seedless-onboarding-controller": "npm:^13.0.0"
+    "@metamask/seedless-onboarding-controller": "npm:^13.0.2"
     "@metamask/selected-network-controller": "npm:^27.1.2"
     "@metamask/sentinel-api-service": "npm:^2.5.0"
     "@metamask/shield-controller": "npm:^8.0.0"
-    "@metamask/signature-controller": "npm:^40.1.3"
+    "@metamask/signature-controller": "npm:^40.1.5"
     "@metamask/skills": "npm:^0.6.0"
     "@metamask/smart-transactions-controller": "npm:^28.0.0"
-    "@metamask/snap-account-service": "npm:^4.0.0"
+    "@metamask/snap-account-service": "npm:^4.1.1"
     "@metamask/snap-simple-keyring-site": "npm:^2.1.1"
     "@metamask/snaps-controllers": "npm:^24.0.2"
     "@metamask/snaps-execution-environments": "npm:^11.3.4"
@@ -34302,7 +34302,7 @@ __metadata:
     "@metamask/solana-wallet-standard": "npm:^1.0.0"
     "@metamask/stellar-wallet-snap": "npm:^2.1.0"
     "@metamask/storage-service": "npm:^2.0.0"
-    "@metamask/subscription-controller": "npm:^19.0.0"
+    "@metamask/subscription-controller": "npm:^19.1.1"
     "@metamask/superstruct": "npm:^3.2.1"
     "@metamask/test-dapp": "npm:9.3.0"
     "@metamask/test-dapp-bitcoin": "npm:^0.3.1"
