@@ -407,6 +407,13 @@ app/scripts/wallet-init/instance-options/storage-service*                @MetaMa
 /ui/helpers/utils/resolve-deep-link-href*                     @MetaMask/extension-security-team
 /ui/pages/deep-link/                                          @MetaMask/extension-security-team
 
+# Basic functionality setting guards. An `exempt` entry in the external-service
+# client registry lets a file contact a host while the setting is off.
+shared/lib/external-service-clients*.ts                                   @MetaMask/extension-privacy-reviewers
+shared/lib/basic-functionality-token*.ts                                  @MetaMask/extension-platform
+app/scripts/lib/basic-functionality-token.ts                              @MetaMask/extension-platform
+ui/selectors/basic-functionality-token.ts                                 @MetaMask/extension-platform
+
 # Exclusions (no codeowners are assigned to these files)
 # ⚠️--------------Keep this section last--------------⚠️
 /.github/scripts/known-feature-flag-constants.mts
