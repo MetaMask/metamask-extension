@@ -3,7 +3,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import webpackApi from 'webpack';
 import type { Configuration, WebpackPluginInstance } from 'webpack';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
@@ -29,7 +29,10 @@ const plugins: WebpackPluginInstance[] = [
         // as a language and errors when `messages.json` is missing.
         from: join(context, '_locales'),
         to: '_locales',
-        filter: (resourcePath) => !resourcePath.split(sep).includes('.cursor'),
+        filter: (resourcePath) =>
+          !relative(join(context, '_locales'), resourcePath)
+            .split(sep)
+            .includes('.cursor'),
       },
       // misc images
       // TODO: fix overlap between this folder and automatically bundled assets
