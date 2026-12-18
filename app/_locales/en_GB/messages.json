@@ -12498,7 +12498,7 @@
     "message": "This transaction includes: $1."
   },
   "transactionProtection": {
-    "message": "Transaction protection",
+    "message": "Transaction Protection",
     "description": "Footer label when Money Account Plus covers the confirmation."
   },
   "transactionProtectionAlertChainNotSupported": {
