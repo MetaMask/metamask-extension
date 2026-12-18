@@ -1,10 +1,5 @@
 import React from 'react';
-import { TextColor, TextVariant } from '@metamask/design-system-react';
-import {
-  BackgroundColor,
-  BorderRadius,
-} from '../../../../helpers/constants/design-system';
-import { Tag } from '../../../component-library';
+import { Tag, TagSeverity } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 
 export const AssetInactiveBadge = () => {
@@ -12,12 +7,11 @@ export const AssetInactiveBadge = () => {
 
   return (
     <Tag
-      label={t('assetInactive')}
-      backgroundColor={BackgroundColor.warningMuted}
-      borderRadius={BorderRadius.pill}
-      labelProps={{ color: TextColor.WarningDefault as never }}
-      textVariant={TextVariant.BodySm}
+      severity={TagSeverity.Warning}
+      className="self-center shrink-0"
       data-testid="asset-inactive-badge"
-    />
+    >
+      {t('assetInactive')}
+    </Tag>
   );
 };
