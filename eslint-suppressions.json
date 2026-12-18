@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  ".github/scripts/benchmark-fp-rate.mts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 10
-    }
-  },
   ".github/scripts/check-feature-flag-registry.mts": {
     "@typescript-eslint/naming-convention": {
       "count": 5
