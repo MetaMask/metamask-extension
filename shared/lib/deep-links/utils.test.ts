@@ -93,14 +93,15 @@ describe('Deep link utils', () => {
         });
       });
 
-      it('returns navigate route for internal route with valid signature', async () => {
+      it('preserves a route-owned referral on a valid internal destination', async () => {
         const createdAt = 1000000;
         jest.setSystemTime(createdAt + 60 * 1000);
 
         mockParse.mockResolvedValue({
           destination: {
             path: '/swap',
-            query: new URLSearchParams('amount=100'),
+            query: new URLSearchParams('amount=100&ref=ABC123'),
+            referralTarget: 'route',
           },
           signature: VALID,
           route: {} as never,
@@ -113,7 +114,8 @@ describe('Deep link utils', () => {
 
         expect(result).toStrictEqual({
           type: DeferredDeepLinkRouteType.Navigate,
-          route: '/swap?amount=100',
+          route: '/swap?amount=100&ref=ABC123',
+          referralTarget: 'route',
           signature: VALID,
         });
       });

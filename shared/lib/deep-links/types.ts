@@ -53,6 +53,7 @@ export type DeferredDeepLinkRoute =
        */
       type: DeferredDeepLinkRouteType.Navigate;
       route: string;
+      referralTarget?: 'route';
       signature: SignatureStatus;
     }
   | {

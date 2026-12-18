@@ -97,6 +97,9 @@ export async function getDeferredDeepLinkRoute(
     return {
       type: DeferredDeepLinkRouteType.Navigate,
       route: queryString ? `${path}?${queryString}` : path,
+      ...(destination.referralTarget && {
+        referralTarget: destination.referralTarget,
+      }),
       signature,
     };
   } catch (error) {

@@ -13,6 +13,7 @@ import type { Destination, Route } from './routes/route';
 import { verify, type SignatureStatus } from './verify';
 import { canonicalize } from './canonicalize';
 import { SIG_PARAMS_PARAM } from './common';
+import { getReferralCode } from './referral';
 
 /**
  * Represents the origin of the deep link, either external or internal.
@@ -83,6 +84,16 @@ export async function parse<
     // but we do not want to pass it to the route handler, so we remove it
     canonicalUrl.searchParams.delete(SIG_PARAMS_PARAM);
     destination = route.handler(canonicalUrl.searchParams);
+    if (
+      'query' in destination &&
+      destination.referralTarget === 'route' &&
+      !destination.query.has('ref')
+    ) {
+      const code = getReferralCode(url.searchParams);
+      if (code) {
+        destination.query.set('ref', code);
+      }
+    }
   } catch (error) {
     // tab may have closed in the meantime, the searchParams may have
     // been rejected by the handler, etc.

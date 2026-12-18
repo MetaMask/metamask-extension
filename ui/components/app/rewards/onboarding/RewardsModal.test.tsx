@@ -1,12 +1,15 @@
 import React from 'react';
+import { it as jestIt } from '@jest/globals';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { useSelector } from 'react-redux';
 
 import {
   selectRewardsModalOpen,
+  selectRewardsDeeplinkUrl,
   selectCandidateSubscriptionId,
 } from '../../../../ducks/rewards/selectors';
+import { setPendingReferralCode } from '../../../../ducks/rewards-money';
 import {
   setRewardsModalOpen,
   setRewardsDeeplinkUrl,
@@ -52,6 +55,7 @@ const mockedUseAppSelector = useAppSelector as jest.Mock;
 
 function setupSelectors({
   isOpen = true,
+  deeplinkUrl = null as string | null,
   candidateSubscriptionId = null as string | null,
   rewardActiveAccountSubscriptionId = null as string | null,
   hardwareWalletType = null,
@@ -60,6 +64,9 @@ function setupSelectors({
     (selector: (state: MetaMaskReduxState) => unknown): unknown => {
       if (selector === selectRewardsModalOpen) {
         return isOpen;
+      }
+      if (selector === selectRewardsDeeplinkUrl) {
+        return deeplinkUrl;
       }
       if (selector === selectCandidateSubscriptionId) {
         return candidateSubscriptionId;
@@ -130,21 +137,36 @@ describe('RewardsModal', () => {
     });
   });
 
-  it('dispatches close and clears the deeplink url when close button is clicked', () => {
-    setupSelectors({ isOpen: true, candidateSubscriptionId: null });
-    const dispatchMock = jest.fn();
-    mockedUseAppDispatch.mockReturnValue(dispatchMock);
+  jestIt.each([null, 'subscribed'])(
+    'returns the referral only when closing native onboarding (subscription: %s)',
+    (candidateSubscriptionId) => {
+      setupSelectors({
+        candidateSubscriptionId,
+        deeplinkUrl: 'https://link.metamask.io/rewards?ref=ABC123',
+      });
+      const dispatchMock = jest.fn();
+      mockedUseAppDispatch.mockReturnValue(dispatchMock);
 
-    render(<RewardsModal />);
+      render(<RewardsModal />);
 
-    const header = screen.getByTestId('rewards-modal-header');
-    const closeButton = header.querySelector('[aria-label]');
-    expect(closeButton).toBeInTheDocument();
-    fireEvent.click(closeButton as Element);
+      const header = screen.getByTestId('rewards-modal-header');
+      const closeButton = header.querySelector('[aria-label]');
+      expect(closeButton).toBeInTheDocument();
+      fireEvent.click(closeButton as Element);
 
-    expect(dispatchMock).toHaveBeenCalledWith(setRewardsModalOpen(false));
-    expect(dispatchMock).toHaveBeenCalledWith(setRewardsDeeplinkUrl(null));
-  });
+      expect(dispatchMock).toHaveBeenCalledWith(setRewardsModalOpen(false));
+      expect(dispatchMock).toHaveBeenCalledWith(setRewardsDeeplinkUrl(null));
+      if (candidateSubscriptionId) {
+        expect(dispatchMock).not.toHaveBeenCalledWith(
+          setPendingReferralCode('ABC123'),
+        );
+      } else {
+        expect(dispatchMock).toHaveBeenCalledWith(
+          setPendingReferralCode('ABC123'),
+        );
+      }
+    },
+  );
 
   it('sets header theme attribute based on useTheme: light', () => {
     setupSelectors({ isOpen: true });

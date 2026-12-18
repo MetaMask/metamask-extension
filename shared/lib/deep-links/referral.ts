@@ -23,21 +23,29 @@ export function getReferralCode(params: URLSearchParams): string | null {
 }
 
 /**
- * Carries a referral outside the extension's hash route for startup to consume.
+ * Adds a validated referral to the document query or the final mobile URL.
  *
- * @param extensionUrl - The internal destination URL, after deep-link parsing.
- * @param params - Parameters from the original deep link, before canonicalization.
- * @returns The destination with temporary document-level referral metadata.
+ * @param destinationUrl - An extension URL or the mobile URL to encode.
+ * @param params - Parameters carrying the referral.
+ * @param referralTarget - Route-owned referrals are already in the hash query.
+ * @returns The destination without replacing an existing referral.
  */
 export function withReferralCode(
-  extensionUrl: string,
+  destinationUrl: string,
   params: URLSearchParams,
+  referralTarget?: 'route',
 ): string {
+  if (referralTarget === 'route') {
+    return destinationUrl;
+  }
   const code = getReferralCode(params);
   if (!code) {
-    return extensionUrl;
+    return destinationUrl;
   }
-  const url = new URL(extensionUrl);
+  const url = new URL(destinationUrl);
+  if (url.searchParams.has('ref')) {
+    return destinationUrl;
+  }
   url.searchParams.set('ref', code);
   return url.toString();
 }
