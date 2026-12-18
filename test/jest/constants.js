@@ -13,6 +13,7 @@ export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   'lodash-es',
   'uuid',
   'nanoid',
+  '@noble/ciphers',
   '@noble/curves',
   '@noble/hashes',
 ];
