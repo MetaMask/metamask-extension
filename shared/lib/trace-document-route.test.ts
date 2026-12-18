@@ -1,4 +1,8 @@
 import * as Sentry from '@sentry/browser';
+import {
+  expectNested,
+  type SpanWindow,
+} from '../../test/e2e/helpers/span-nesting';
 import { getEnvironmentType } from './environment-type';
 import { trace, trackDocumentRouteTrace, TraceName } from './trace';
 
@@ -163,14 +167,20 @@ describe('trace with no caller in a UI document (real SDK)', () => {
             opSpanId: (op as Sentry.Span).spanContext().spanId,
             opTraceId: (op as Sentry.Span).spanContext().traceId,
             traceId: (child as Sentry.Span).spanContext().traceId,
-            parentSpanId: Sentry.spanToJSON(child as Sentry.Span)
-              .parent_span_id,
+            childSpan: child as Sentry.Span,
+            opSpan: op as Sentry.Span,
           }),
         ),
     );
 
     expect(result.traceId).toBe(result.opTraceId);
-    expect(result.parentSpanId).toBe(result.opSpanId);
+    // Serialized once both spans have ended, so their windows are bounded.
+    const childJson = Sentry.spanToJSON(result.childSpan);
+    expect(childJson.parent_span_id).toBe(result.opSpanId);
+    expectNested(
+      childJson as SpanWindow,
+      Sentry.spanToJSON(result.opSpan) as SpanWindow,
+    );
   });
 
   describe('with a declared parentContext', () => {
