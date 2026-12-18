@@ -189,6 +189,7 @@ import {
   getAccountTrackerControllerAccountsByChainId,
   getTokensControllerAllTokens,
 } from '../../shared/lib/selectors/assets-migration';
+import { isProSubscriptionEnabled } from '../../shared/lib/money/feature-flags';
 import { isPerpsRemoteConfigSatisfied } from '../../shared/lib/perps-feature-flags';
 import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
 import { accountSupports7702 } from './lib/account-supports-7702';
@@ -847,44 +848,77 @@ export default class MetamaskController extends EventEmitter {
       (event) => handleRampsOrderStatusChanged(event),
     );
 
-    // on/off shield controller based on shield subscription
+    // Read the subscription and the Plus flag. Coverage checks run only when
+    // basic functionality is enabled.
+    const readShieldCoverageState = () => {
+      const { useExternalServices: hasBasicFunctionalityEnabled } =
+        this.preferencesController.state;
+      if (!hasBasicFunctionalityEnabled) {
+        return undefined;
+      }
+
+      const { subscriptions } = this.controllerMessenger.call(
+        'SubscriptionController:getState',
+      );
+      const { remoteFeatureFlags } = this.controllerMessenger.call(
+        'RemoteFeatureFlagController:getState',
+      );
+
+      return {
+        hasActiveCoverageSubscription: getIsCoverageSubscriptionActive(
+          subscriptions,
+          remoteFeatureFlags,
+        ),
+        subscriptions,
+      };
+    };
+
+    // The Plus flag can turn on while the subscription record stays the same.
+    const syncShieldCoverageController = (coverageState) => {
+      if (!coverageState) {
+        return;
+      }
+
+      if (coverageState.hasActiveCoverageSubscription) {
+        this.shieldController.start();
+      } else {
+        this.shieldController.stop();
+      }
+    };
+
     this.controllerMessenger.subscribe(
       'SubscriptionController:stateChange',
-      (state) => {
-        const { useExternalServices: hasBasicFunctionalityEnabled } =
-          this.preferencesController.state;
-        // shield coverage use security alerts, phish detect and transaction simulations, which is only available when basic functionality is enabled
-        if (!hasBasicFunctionalityEnabled) {
+      () => {
+        const coverageState = readShieldCoverageState();
+        if (!coverageState) {
           return;
         }
 
-        // check if a coverage subscription (Shield or Money Account Plus) is active after the state change
-        const { remoteFeatureFlags } = this.controllerMessenger.call(
-          'RemoteFeatureFlagController:getState',
-        );
-        const hasActiveCoverageSubscription = getIsCoverageSubscriptionActive(
-          state.subscriptions,
-          remoteFeatureFlags,
-        );
-        if (hasActiveCoverageSubscription) {
-          // fetch claims configurations when shield subscription is active
+        if (coverageState.hasActiveCoverageSubscription) {
           this.claimsController.fetchClaimsConfigurations().catch((err) => {
             log.error('Error fetching claims configurations', err);
           });
 
           // Only Shield subscribers opt in to MetaMetrics and security preferences.
           // Money Account Plus starts coverage without these overrides.
-          if (getIsShieldSubscriptionActive(state.subscriptions)) {
+          if (getIsShieldSubscriptionActive(coverageState.subscriptions)) {
             updatePreferencesAndMetricsForShieldSubscription(
               this.preferencesController,
               this.controllerMessenger,
             );
           }
-          this.shieldController.start();
-        } else {
-          this.shieldController.stop();
         }
+
+        syncShieldCoverageController(coverageState);
       },
+    );
+
+    this.controllerMessenger.subscribe(
+      'RemoteFeatureFlagController:stateChange',
+      () => {
+        syncShieldCoverageController(readShieldCoverageState());
+      },
+      (state) => isProSubscriptionEnabled(state?.remoteFeatureFlags),
     );
 
     const petnamesBridgeMessenger = new Messenger({
