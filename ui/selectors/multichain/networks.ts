@@ -119,69 +119,38 @@ const getIsNonEvmNetworksEnabled = createSelector(
     isXrplEnabled,
     internalAccounts,
   ) => {
-    if (
-      isBitcoinEnabled &&
-      isSolanaEnabled &&
-      isTronEnabled &&
-      isStellarEnabled &&
-      isXrplEnabled
-    ) {
-      return {
-        bitcoinEnabled: true,
-        solanaEnabled: true,
-        tronEnabled: true,
-        stellarEnabled: true,
-        xrplEnabled: true,
-      };
-    }
+    const enabled = {
+      bitcoinEnabled: isBitcoinEnabled,
+      solanaEnabled: isSolanaEnabled,
+      tronEnabled: isTronEnabled,
+      stellarEnabled: isStellarEnabled,
+      xrplEnabled: isXrplEnabled,
+    };
 
-    let bitcoinEnabled = isBitcoinEnabled;
-    let solanaEnabled = isSolanaEnabled;
-    let tronEnabled = isTronEnabled;
-    let stellarEnabled = isStellarEnabled;
-    let xrplEnabled = isXrplEnabled;
+    if (Object.values(enabled).every(Boolean)) {
+      return enabled;
+    }
 
     // The scopes have been set to optional because the first time
     // they're used we can't guarantee that the scopes will be set
     // during the keyring migration execution.
+    const scopeToFlag = [
+      [BtcScope.Mainnet, 'bitcoinEnabled'],
+      [SolScope.Mainnet, 'solanaEnabled'],
+      [TrxScope.Mainnet, 'tronEnabled'],
+      [XlmScope.Pubnet, 'stellarEnabled'],
+      [XrpScope.Mainnet, 'xrplEnabled'],
+    ] as const;
+
     for (const { scopes } of internalAccounts) {
-      if (
-        scopes?.includes(
-          BtcScope.Mainnet || BtcScope.Testnet || BtcScope.Signet,
-        )
-      ) {
-        bitcoinEnabled = true;
-      }
-      if (scopes?.includes(SolScope.Mainnet)) {
-        solanaEnabled = true;
-      }
-      if (scopes?.includes(TrxScope.Mainnet)) {
-        tronEnabled = true;
-      }
-      if (scopes?.includes(XlmScope.Pubnet)) {
-        stellarEnabled = true;
-      }
-      if (scopes?.includes(XrpScope.Mainnet)) {
-        xrplEnabled = true;
-      }
-      if (
-        bitcoinEnabled &&
-        solanaEnabled &&
-        tronEnabled &&
-        stellarEnabled &&
-        xrplEnabled
-      ) {
-        break;
+      for (const [scope, flag] of scopeToFlag) {
+        if (scopes?.includes(scope)) {
+          enabled[flag] = true;
+        }
       }
     }
 
-    return {
-      bitcoinEnabled,
-      solanaEnabled,
-      tronEnabled,
-      stellarEnabled,
-      xrplEnabled,
-    };
+    return enabled;
   },
 );
 
@@ -291,8 +260,7 @@ export const getNonEvmMultichainNetworkConfigurationsByChainId =
 
       if (
         xrplEnabled &&
-        multichainNetworkConfigurationsByChainId &&
-        multichainNetworkConfigurationsByChainId[XrpScope.Mainnet]
+        multichainNetworkConfigurationsByChainId?.[XrpScope.Mainnet]
       ) {
         filteredNonEvmNetworkConfigurationsByChainId[XrpScope.Mainnet] =
           multichainNetworkConfigurationsByChainId[XrpScope.Mainnet];
