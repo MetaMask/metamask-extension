@@ -84,7 +84,7 @@ const MOCK_BRIDGE_QUOTE = {
     },
   },
   estimatedProcessingTimeInSeconds: 10,
-  namespace: KnownCaipNamespace.Eip155 as const,
+  namespace: KnownCaipNamespace.Eip155,
   trade: {
     chainId: 1,
     from: '0x123',

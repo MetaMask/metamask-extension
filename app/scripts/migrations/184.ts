@@ -151,11 +151,9 @@ function transformState(state: Record<string, unknown>) {
     return state;
   }
 
-  if (
-    !isObject(
-      networkEnablementState.enabledNetworkMap[KnownCaipNamespace.Eip155],
-    )
-  ) {
+  const eip155NetworkMap: unknown =
+    networkEnablementState.enabledNetworkMap[KnownCaipNamespace.Eip155];
+  if (!isObject(eip155NetworkMap)) {
     captureException(
       new Error(
         `Migration ${version}: NetworkEnablementController.enabledNetworkMap[Eip155] is not an object: ${typeof networkEnablementState.enabledNetworkMap[KnownCaipNamespace.Eip155]}.`,
@@ -165,9 +163,6 @@ function transformState(state: Record<string, unknown>) {
   }
 
   const { networkConfigurationsByChainId } = networkState;
-  const {
-    enabledNetworkMap: { [KnownCaipNamespace.Eip155]: eip155NetworkMap },
-  } = networkEnablementState;
 
   // Merge the MegaETH Testnet v2 network configuration if user already has it.
   if (
