@@ -11,10 +11,11 @@ const SOURCE_FILE = /\.(?:ts|tsx|js|jsx)$/u;
 const NOT_PRODUCTION_SOURCE =
   /\.test\.|\.stories\.|\.proof\.|\.d\.ts$|\/test\/|__mocks__|\/migrations\/|\/vendor\//u;
 
-// Value imports of the fetch helpers, direct `fetch(` calls, and a global or
-// injected `fetch`. A type-only import does not start a request.
+// Value imports of the fetch helpers, direct `fetch(` calls, a global or
+// injected `fetch`, and `fetch.bind(` (how an init file hands the global to a
+// core service). A type-only import does not start a request.
 const STARTS_REQUESTS =
-  /^import\s+(?!type\b)(?!\{\s*type\b)[^;]*fetch-with-(?:cache|timeout)'|(?<![\w.#])fetch\(|\b(?:globalThis|window)\.fetch\b|\bfetchFn\(/mu;
+  /^import\s+(?!type\b)(?!\{\s*type\b)[^;]*fetch-with-(?:cache|timeout)'|(?<![\w.#])fetch\(|\b(?:globalThis|window)\.fetch\b|\bfetchFn\(|(?<![\w.#])fetch\.bind\(/mu;
 
 function listSourceFiles(directory: string): string[] {
   return readdirSync(join(REPO_ROOT, directory), {
