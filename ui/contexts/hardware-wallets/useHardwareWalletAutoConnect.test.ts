@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
+import { type HardwareWalletError } from '@metamask/hw-wallet-sdk';
 import {
   CONFIRM_TRANSACTION_ROUTE,
   CROSS_CHAIN_SWAP_ROUTE,
@@ -460,9 +461,11 @@ describe('useHardwareWalletAutoConnect', () => {
       };
 
       let rejectConnect: (error: Error) => void = () => undefined;
-      const pendingConnect = new Promise<void>((_, reject) => {
-        rejectConnect = reject;
-      });
+      const pendingConnect = new Promise<HardwareWalletError | null>(
+        (_, reject) => {
+          rejectConnect = reject;
+        },
+      );
       const connectFn = jest.fn(() => pendingConnect);
 
       const { unmount } = setupHook(
