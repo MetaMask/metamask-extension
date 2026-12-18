@@ -2829,14 +2829,6 @@
       "count": 1
     }
   },
-  "ui/pages/asset/components/token-buttons.tsx": {
-    "tailwindcss/classnames-order": {
-      "count": 1
-    },
-    "tailwindcss/no-custom-classname": {
-      "count": 5
-    }
-  },
   "ui/pages/asset/hooks/useHistoricalPrices.ts": {
     "react-hooks/purity": {
       "count": 2
