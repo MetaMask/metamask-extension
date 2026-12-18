@@ -7959,12 +7959,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/design-system-react@npm:^0.55.1":
-  version: 0.55.1
-  resolution: "@metamask/design-system-react@npm:0.55.1"
+"@metamask/design-system-react@npm:^0.55.2":
+  version: 0.55.2
+  resolution: "@metamask/design-system-react@npm:0.55.2"
   dependencies:
     "@floating-ui/react-dom": "npm:^2.1.2"
-    "@metamask/design-system-shared": "npm:^0.48.0"
+    "@metamask/design-system-shared": "npm:^0.50.0"
     "@metamask/jazzicon": "npm:^2.0.0"
     "@radix-ui/react-slot": "npm:^1.1.0"
     blo: "npm:^2.0.0"
@@ -7976,18 +7976,18 @@ __metadata:
     "@metamask/utils": ^11.12.1
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/6a5dd91980e7362f4ae2fa4180ce52c8da6704d0d342a7f6839e74598583db8b953934977ef47e35f07c0c1d6e15fdeea73e417276cef1b3c255533f564e094e
+  checksum: 10/8b2d215b267607976a7d66d7983a40769441c8fbc261e1b3b9aab3e0cb607e20e64b0eea41e67b8dbaa46a53ad695447205532a07312c1ee01588a7e27c2aee1
   languageName: node
   linkType: hard
 
-"@metamask/design-system-shared@npm:^0.48.0":
-  version: 0.48.0
-  resolution: "@metamask/design-system-shared@npm:0.48.0"
+"@metamask/design-system-shared@npm:^0.50.0":
+  version: 0.50.0
+  resolution: "@metamask/design-system-shared@npm:0.50.0"
   dependencies:
     "@metamask/utils": "npm:^11.12.1"
   peerDependencies:
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/ba2a71d7c33232ab6610df9a71bb860d3a359f137ccc787929208ec5da0f27e1bfcf22ead90eb2470a956334206dc1b4e45681a299396e1085fd05e32723190e
+  checksum: 10/891021d80c8338f6a038bb683eeec6c72881aeedd67b5ae72e97fcfe46c3ef83c2cc216332cc94fec7216f2cf3fce9f9135b747b3d630b02255b31e49993f220
   languageName: node
   linkType: hard
 
@@ -33868,8 +33868,8 @@ __metadata:
     "@metamask/delegation-controller": "npm:^4.0.0"
     "@metamask/delegation-core": "npm:^2.0.0"
     "@metamask/delegation-deployments": "npm:^2.1.0"
-    "@metamask/design-system-react": "npm:^0.55.1"
-    "@metamask/design-system-shared": "npm:^0.48.0"
+    "@metamask/design-system-react": "npm:^0.55.2"
+    "@metamask/design-system-shared": "npm:^0.50.0"
     "@metamask/design-system-tailwind-preset": "npm:^0.16.0"
     "@metamask/design-tokens": "npm:^13.0.0"
     "@metamask/dummy-package": "workspace:*"
