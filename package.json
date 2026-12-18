@@ -351,12 +351,6 @@
     "@metamask/network-controller@npm:^38.0.2": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch",
     "playwright-core@npm:1.59.1": "patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch"
   },
-  "previewBuilds": {
-    "@metamask/bridge-controller": {
-      "type": "breaking",
-      "previewVersion": "85.0.1-preview-ed60d5f"
-    }
-  },
   "dependencies": {
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
     "@emotion/react": "^11.14.0",
@@ -400,8 +394,8 @@
     "@metamask/bitcoin-wallet-snap": "^3.5.0",
     "@metamask/bitcoin-wallet-standard": "^1.1.0",
     "@metamask/braze-snap": "^1.0.0",
-    "@metamask/bridge-controller": "^83.4.0",
-    "@metamask/bridge-status-controller": "^79.0.2",
+    "@metamask/bridge-controller": "^86.0.0",
+    "@metamask/bridge-status-controller": "^80.2.2",
     "@metamask/browser-passworder": "^6.0.0",
     "@metamask/byte-utils": "^0.1.0",
     "@metamask/chain-agnostic-permission": "^3.1.0",

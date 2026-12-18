@@ -30,6 +30,7 @@ exports[`ui/hooks/bridge/useSubmitBridgeTransaction submitBridgeTransaction exec
           "valueInCurrency": "12",
         },
       },
+      "isCoercedToV2": true,
       "namespace": "eip155",
       "priceImpact": {
         "usd": "988",
@@ -241,6 +242,7 @@ exports[`ui/hooks/bridge/useSubmitBridgeTransaction submitBridgeTransaction exec
           "valueInCurrency": "12",
         },
       },
+      "isCoercedToV2": true,
       "namespace": "eip155",
       "priceImpact": {
         "usd": "988",
