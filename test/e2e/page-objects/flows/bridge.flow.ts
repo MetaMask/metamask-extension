@@ -1,4 +1,5 @@
-import type { CaipAssetType, Hex } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { NETWORK_TO_SHORT_NETWORK_NAME_MAP } from '../../../../shared/constants/bridge';
 import { toAssetId } from '../../../../shared/lib/asset-utils';

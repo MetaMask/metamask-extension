@@ -7,7 +7,7 @@ import React, {
   ReactNode,
   useCallback,
 } from 'react';
-import { numberToHex } from '@metamask/utils';
+import { numberToHex } from '@metamask/byte-utils';
 import { Claim, ClaimStatusEnum } from '@metamask/claims-controller';
 import { getShieldClaims } from '../../store/actions';
 

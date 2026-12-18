@@ -1,4 +1,5 @@
-import { CaipChainId, Hex } from '@metamask/utils';
+import { CaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import React, { memo, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import {

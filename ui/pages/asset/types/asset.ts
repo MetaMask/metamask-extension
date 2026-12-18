@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { type TokenListToken } from '@metamask/assets-controllers';
 import { AssetType } from '../../../../shared/constants/transaction';
 

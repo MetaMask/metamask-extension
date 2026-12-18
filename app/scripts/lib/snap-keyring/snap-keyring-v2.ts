@@ -6,7 +6,7 @@ import { KeyringV1Adapter } from '@metamask/keyring-sdk/v2';
 import { KeyringType } from '@metamask/keyring-api/v2';
 import { KeyringAccount } from '@metamask/keyring-api';
 import { Keyring } from '@metamask/keyring-utils';
-import { assert } from '@metamask/utils';
+import { assert } from '@metamask/type-utils';
 import { isFlask } from '../../../../shared/lib/build-types';
 import {
   RootMessenger,

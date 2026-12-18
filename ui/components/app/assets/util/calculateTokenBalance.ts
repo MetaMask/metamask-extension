@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
 import { stringifyBalance } from '../../../../hooks/useTokenBalances';
 import { hexToDecimal } from '../../../../../shared/lib/conversion.utils';

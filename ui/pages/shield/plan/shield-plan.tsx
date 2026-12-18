@@ -33,7 +33,7 @@ import {
   TextVariant,
   twMerge,
 } from '@metamask/design-system-react';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import log from 'loglevel';
 import {
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,

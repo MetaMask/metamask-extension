@@ -1,5 +1,6 @@
 import { isCaipAssetType, parseCaipAssetType } from '@metamask/utils';
-import type { CaipAssetType, Hex } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { NATIVE_TOKEN_ADDRESS } from '../../constants/transaction';
 import { isNativeCaipAssetId } from '../asset-utils';
 import { formatUnits } from '../unit';

@@ -4,7 +4,8 @@ import {
   AddNetworkFields,
   NetworkConfiguration,
 } from '@metamask/network-controller';
-import { isStrictHexString, type CaipChainId } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import { isStrictHexString } from '@metamask/byte-utils';
 import { useSelector } from 'react-redux';
 import { useCurrencyDisplay } from '../../../../hooks/useCurrencyDisplay';
 import { AssetType } from '../../../../../shared/constants/transaction';

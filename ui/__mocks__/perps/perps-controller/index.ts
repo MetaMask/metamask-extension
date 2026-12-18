@@ -8,12 +8,8 @@
  * and update the webpack/TypeScript aliases.
  */
 
-import type {
-  CaipAccountId,
-  CaipChainId,
-  CaipAssetId,
-  Hex,
-} from '@metamask/utils';
+import type { CaipAccountId, CaipChainId, CaipAssetId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   SUPPORT_CONFIG as SUPPORT_CONFIG_BASE,
   FEEDBACK_CONFIG as FEEDBACK_CONFIG_BASE,

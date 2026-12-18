@@ -4,7 +4,7 @@
  * checkout tab watcher (survives popup unload).
  */
 /* eslint-disable @typescript-eslint/naming-convention */
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
