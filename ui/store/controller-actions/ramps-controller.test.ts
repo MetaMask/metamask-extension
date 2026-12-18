@@ -3,6 +3,7 @@ import {
   addRampsOrder,
   addRampsPrecreatedOrder,
   getRampsBuyWidgetData,
+  getRampsCanonicalAssetId,
   getRampsCountries,
   getRampsOrderFromCallback,
   getRampsPaymentMethods,
@@ -92,6 +93,17 @@ describe('ramps-controller actions', () => {
       expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
         'RampsController:selectProviderForAsset',
         ['eip155:1/slip44:60', { aheadOfHistory: ['crossmint'] }],
+      );
+    });
+  });
+
+  describe('getRampsCanonicalAssetId', () => {
+    it('asks the controller to resolve the raw asset id to the canonical one', async () => {
+      await getRampsCanonicalAssetId('eip155:1/slip44:.');
+
+      expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
+        'RampsController:getCanonicalAssetId',
+        ['eip155:1/slip44:.'],
       );
     });
   });

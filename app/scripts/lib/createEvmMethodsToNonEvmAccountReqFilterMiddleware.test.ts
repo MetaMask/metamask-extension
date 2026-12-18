@@ -1,4 +1,5 @@
-import { jsonrpc2, Json } from '@metamask/utils';
+import { jsonrpc2 } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { BtcAccountType, EthAccountType } from '@metamask/keyring-api';
 import createEvmMethodsToNonEvmAccountReqFilterMiddleware, {
   EvmMethodsToNonEvmAccountFilterMessenger,

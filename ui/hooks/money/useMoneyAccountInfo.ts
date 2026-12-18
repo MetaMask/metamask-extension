@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { selectMoneyAccountFeatureEnabled } from '../../selectors/money/money-account-feature-flags';
 import { getUseExternalServices } from '../../selectors';
 import type { RouteMessengerInstance } from '../../pages/money/messenger';

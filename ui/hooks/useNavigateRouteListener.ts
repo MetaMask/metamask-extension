@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import browser from 'webextension-polyfill';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 
 import { ENVIRONMENT_TYPE_SIDEPANEL } from '#shared/constants/app';
 import { EXTENSION_MESSAGES } from '#shared/constants/messages';

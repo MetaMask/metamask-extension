@@ -1,4 +1,5 @@
-import { Json, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { Patch } from 'immer';
 import { v4 as uuid } from 'uuid';
 import { uniq } from 'lodash';

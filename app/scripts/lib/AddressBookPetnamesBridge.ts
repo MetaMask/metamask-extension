@@ -8,7 +8,7 @@ import {
   NameType,
   NameOrigin,
 } from '@metamask/name-controller';
-import { Hex, isStrictHexString } from '@metamask/utils';
+import { Hex, isStrictHexString } from '@metamask/byte-utils';
 import {
   AbstractPetnamesBridge,
   PetnamesBridgeMessenger,

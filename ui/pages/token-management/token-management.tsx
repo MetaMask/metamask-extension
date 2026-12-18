@@ -30,11 +30,8 @@ import {
   TextFieldSearch,
   TextVariant,
 } from '@metamask/design-system-react';
-import {
-  type CaipAssetType,
-  type CaipChainId,
-  type Hex,
-} from '@metamask/utils';
+import type { CaipAssetType, CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import { ERC20 } from '@metamask/controller-utils';
 import { TokenManagementCell } from '../../components/multichain/token-management-cell';
