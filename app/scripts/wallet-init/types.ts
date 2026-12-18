@@ -17,6 +17,7 @@ import type {
 import type { PreferencesControllerStateChangeEvent } from '../controllers/preferences-controller';
 import type { RootMessenger } from '../lib/messenger';
 import type { MessengerClientFlatState } from '../messenger-client-init/controller-list';
+import type { AccountTreeControllerInitMessengerActions } from './messengers/account-tree-controller-messenger';
 import type {
   AnalyticsControllerInitMessengerActions,
   AnalyticsControllerInitMessengerEvents,
@@ -39,6 +40,7 @@ import { PermissionControllerInitMessengerActions } from './messengers/permissio
  * already covered by `DefaultActions`.
  */
 export type WalletInitMessenger = RootMessenger<
+  | AccountTreeControllerInitMessengerActions
   | AnalyticsControllerGetStateAction
   | AnalyticsControllerInitMessengerActions
   | AuthenticationControllerGetStateAction

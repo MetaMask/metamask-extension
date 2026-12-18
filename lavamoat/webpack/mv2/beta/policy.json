@@ -231,6 +231,13 @@
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
+    "@metamask/multichain-account-service>@ethereumjs/util": {
+      "packages": {
+        "@metamask/multichain-account-service>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/multichain-account-service>@ethereumjs/util>@noble/curves": true,
+        "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@metamask/transaction-controller>@ethereumjs/util": {
       "globals": {
         "TextDecoder": true
@@ -853,7 +860,7 @@
     "@metamask/account-api": {
       "packages": {
         "@metamask/keyring-api": true,
-        "@metamask/keyring-utils": true
+        "@metamask/account-api>@metamask/keyring-utils": true
       }
     },
     "@metamask/account-tree-controller": {
@@ -2147,11 +2154,16 @@
         "bitcoin-address-validation": true
       }
     },
+    "@metamask/account-api>@metamask/keyring-utils": {
+      "packages": {
+        "@metamask/utils": true
+      }
+    },
     "@metamask/logging-controller": {
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/logging-controller>uuid": true
       }
     },
     "@metamask/logo": {
@@ -2357,7 +2369,7 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/util": true,
+        "@metamask/multichain-account-service>@ethereumjs/util": true,
         "@metamask/account-api": true,
         "@metamask/byte-utils": true,
         "@metamask/eth-snap-keyring": true,
@@ -3374,6 +3386,7 @@
         ]
       },
       "packages": {
+        "@metamask/account-tree-controller": true,
         "@metamask/accounts-controller": true,
         "@metamask/address-book-controller": true,
         "@metamask/analytics-controller": true,
@@ -3641,6 +3654,11 @@
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
     },
+    "@metamask/multichain-account-service>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
         "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
@@ -3730,6 +3748,12 @@
       }
     },
     "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/multichain-account-service>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
@@ -7503,6 +7527,12 @@
     "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": {
       "globals": {
         "crypto": true
+      }
+    },
+    "@metamask/logging-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
       }
     },
     "@metamask/message-manager>uuid": {

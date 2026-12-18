@@ -988,6 +988,21 @@ describe('MetaMaskController', () => {
       );
     });
 
+    it('exposes the Wallet-owned account tree in both stores', () => {
+      const tree = metamaskController.wallet.getInstance(
+        'AccountTreeController',
+      );
+
+      expect(metamaskController.accountTreeController).toBe(tree);
+      expect(metamaskController.store.config.AccountTreeController).toBe(tree);
+      expect(metamaskController.memStore.config.AccountTreeController).toBe(
+        tree,
+      );
+      expect(
+        metamaskController.memStore.getState().AccountTreeController,
+      ).toStrictEqual(tree.state);
+    });
+
     describe('should reset states on first time profile load', () => {
       it('in mv2, it should reset state without attempting to call browser storage', () => {
         expect(metamaskController.resetStates).toHaveBeenCalledTimes(1);

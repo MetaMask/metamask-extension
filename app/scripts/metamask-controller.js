@@ -332,7 +332,6 @@ import { NotificationServicesControllerInit } from './messenger-client-init/noti
 import { NotificationServicesPushControllerInit } from './messenger-client-init/notifications/notification-services-push-controller-init';
 import { DelegationControllerInit } from './messenger-client-init/delegation/delegation-controller-init';
 import { isRelaySupported } from './lib/transaction/transaction-relay';
-import { AccountTreeControllerInit } from './messenger-client-init/accounts/account-tree-controller-init';
 import { MultichainAccountServiceInit } from './messenger-client-init/multichain/multichain-account-service-init';
 import { SnapAccountServiceInit } from './messenger-client-init/accounts/snap-account-service-init';
 import {
@@ -590,11 +589,7 @@ export default class MetamaskController extends EventEmitter {
       RatesController: RatesControllerInit,
       StaticAssetsController: StaticAssetsControllerInit,
       MultichainNetworkController: MultichainNetworkControllerInit,
-      // Must be init before `AccountTreeController` to migrate existing pinned and hidden state to the new account tree controller.
       AccountOrderController: AccountOrderControllerInit,
-      // FIXME: Must be init before `MultichainAccountService` to make sure account-tree is updated before
-      // reacting to any `:multichainAccountGroup*` events.
-      AccountTreeController: AccountTreeControllerInit,
       SnapAccountService: SnapAccountServiceInit,
       MultichainAssetsController: MultichainAssetsControllerInit,
       MultichainTransactionsController: MultichainTransactionsControllerInit,
@@ -755,7 +750,9 @@ export default class MetamaskController extends EventEmitter {
       messengerClientsByName.DeFiPositionsController;
     this.deFiPositionsControllerV2 =
       messengerClientsByName.DeFiPositionsControllerV2;
-    this.accountTreeController = messengerClientsByName.AccountTreeController;
+    this.accountTreeController = this.wallet.getInstance(
+      'AccountTreeController',
+    );
     this.oauthService = messengerClientsByName.OAuthService;
     this.shieldSubscriptionService =
       messengerClientsByName.ShieldSubscriptionService;
@@ -1385,6 +1382,7 @@ export default class MetamaskController extends EventEmitter {
 
     this.store.updateStructure({
       AccountsController: this.accountsController,
+      AccountTreeController: this.accountTreeController,
       AppStateController: this.appStateController,
       AppMetadataController: this.appMetadataController,
       KeyringController: this.keyringController,
@@ -1439,6 +1437,7 @@ export default class MetamaskController extends EventEmitter {
     this.memStore = new ComposableObservableStore({
       config: {
         AccountsController: this.accountsController,
+        AccountTreeController: this.accountTreeController,
         ConnectivityController: this.connectivityController,
         AppStateController: this.appStateController,
         AppMetadataController: this.appMetadataController,

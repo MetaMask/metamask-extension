@@ -60,8 +60,6 @@ import {
 } from './defi-positions/defi-positions-controller-v2-messenger';
 import { getDelegationControllerMessenger } from './delegation/delegation-controller-messenger';
 import {
-  getAccountTreeControllerMessenger,
-  getAccountTreeControllerInitMessenger,
   getMultichainAccountServiceMessenger,
   getMultichainAccountServiceInitMessenger,
   getSnapAccountServiceMessenger,
@@ -553,10 +551,6 @@ export const MESSENGER_FACTORIES = {
   AssetsContractController: {
     getMessenger: getAssetsContractControllerMessenger,
     getInitMessenger: getAssetsContractControllerInitMessenger,
-  },
-  AccountTreeController: {
-    getMessenger: getAccountTreeControllerMessenger,
-    getInitMessenger: getAccountTreeControllerInitMessenger,
   },
   WebSocketService: {
     getMessenger: getWebSocketServiceMessenger,
