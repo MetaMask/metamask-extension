@@ -27,6 +27,9 @@ class ManageWalletRecoverySettings {
     text: `Secret Recovery Phrase ${srpIndex.toString()}`,
   });
 
+  private readonly srpNotBackedUpIndicator =
+    '[data-testid="srp-not-backed-up-indicator"]';
+
   private readonly srpShowAccountsButtonByIndex = (srpIndex: number) =>
     `[data-testid="srp-list-show-accounts-${srpIndex - 1}"]`;
 
@@ -80,6 +83,44 @@ class ManageWalletRecoverySettings {
   async checkPageIsLoaded(): Promise<void> {
     console.log('Check Manage wallet recovery settings page is loaded');
     await this.driver.waitForSelector(this.srpList);
+  }
+
+  /**
+   * Check that the "Not backed up" indicator is displayed on a Secret Recovery Phrase.
+   *
+   * @param srpIndex - The 1-based index of the Secret Recovery Phrase.
+   */
+  async checkSrpNotBackedUpIndicatorIsDisplayed(
+    srpIndex: number = 1,
+  ): Promise<void> {
+    console.log(
+      `Check "Not backed up" indicator is displayed on Secret Recovery Phrase ${srpIndex}`,
+    );
+    await this.driver.waitForSelector(this.srpListItemByIndex(srpIndex));
+    await this.driver.waitUntil(
+      async () => {
+        try {
+          const selectedSrp = await this.driver.findElement(
+            this.srpListItemByIndex(srpIndex),
+          );
+          await this.driver.findNestedElement(selectedSrp, {
+            css: this.srpNotBackedUpIndicator,
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { interval: 500, timeout: this.driver.timeout },
+    );
+  }
+
+  /**
+   * Check that no Secret Recovery Phrase in the list shows the "Not backed up" indicator.
+   */
+  async checkSrpNotBackedUpIndicatorIsNotDisplayed(): Promise<void> {
+    console.log('Check no "Not backed up" indicator is displayed');
+    await this.driver.assertElementNotPresent(this.srpNotBackedUpIndicator);
   }
 
   /**

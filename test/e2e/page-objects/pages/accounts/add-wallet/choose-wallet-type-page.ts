@@ -5,13 +5,13 @@ import { Driver } from '../../../../webdriver/driver';
  *
  * Screen: `#/choose-new-wallet-type`, reached from
  * `AccountListPage.clickAddWalletButton`.
- * Owns: the wallet type options (import wallet, import account, hardware
- * wallet, snap account, watch account) and the back button.
+ * Owns: the wallet type options (create new wallet, import wallet, import
+ * account, hardware wallet, snap account, watch account) and the back button.
  * Boundaries: the menu only. Each option opens its own screen:
- * `ImportSrpPage`, `ImportAccountPage`, `ConnectHardwareWalletPage` or
- * `WatchAccountPage`.
- * Related: `AccountListPage`, `ImportSrpPage`, `ImportAccountPage`,
- * `ConnectHardwareWalletPage`, `WatchAccountPage`.
+ * `CreateSrpPage`, `ImportSrpPage`, `ImportAccountPage`,
+ * `ConnectHardwareWalletPage` or `WatchAccountPage`.
+ * Related: `AccountListPage`, `CreateSrpPage`, `ImportSrpPage`,
+ * `ImportAccountPage`, `ConnectHardwareWalletPage`, `WatchAccountPage`.
  *
  * @see ui/pages/multichain-accounts/choose-new-wallet-type/choose-new-wallet-type-page.tsx
  */
@@ -22,6 +22,9 @@ class ChooseWalletTypePage {
 
   private readonly connectHardwareWalletButton =
     '[data-testid="choose-wallet-type-hardware-wallet"]';
+
+  private readonly createNewWalletButton =
+    '[data-testid="choose-wallet-type-create-wallet"]';
 
   private readonly driver: Driver;
 
@@ -102,6 +105,11 @@ class ChooseWalletTypePage {
   async clickConnectHardwareWallet(): Promise<void> {
     console.log('Click connect a hardware wallet option');
     await this.driver.clickElement(this.connectHardwareWalletButton);
+  }
+
+  async clickCreateNewWallet(): Promise<void> {
+    console.log('Click create a new wallet option');
+    await this.driver.clickElement(this.createNewWalletButton);
   }
 
   async clickImportAccount(): Promise<void> {
