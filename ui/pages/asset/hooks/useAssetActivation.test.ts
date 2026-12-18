@@ -1,10 +1,13 @@
 import { act } from '@testing-library/react';
 import { AccountGroupType, AccountWalletType } from '@metamask/account-api';
-import { XlmScope } from '@metamask/keyring-api';
+import { XlmScope, XrpScope } from '@metamask/keyring-api';
 import { errorCodes } from '@metamask/rpc-errors';
 import type { CaipAssetType } from '@metamask/utils';
 
-import { MOCK_ACCOUNT_STELLAR_PUBNET } from '../../../../test/data/mock-accounts';
+import {
+  MOCK_ACCOUNT_STELLAR_PUBNET,
+  MOCK_ACCOUNT_XRPL_MAINNET,
+} from '../../../../test/data/mock-accounts';
 import initializedMockState from '../../../../test/data/mock-state.json';
 import { renderHookWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import {
@@ -14,6 +17,7 @@ import {
 import * as storeActions from '../../../store/actions';
 import { toast } from '../../../components/ui/toast/toast';
 import * as stellarSnapRequests from '../utils/stellar-snap-client-requests';
+import * as xrplSnapRequests from '../utils/xrpl-snap-client-requests';
 import { useAssetActivation } from './useAssetActivation';
 
 const mockNavigate = jest.fn();
@@ -513,5 +517,178 @@ describe('useAssetActivation', () => {
 
       expect(result.current.errorMessage).toBeNull();
     });
+  });
+});
+
+describe('useAssetActivation for XRP Ledger IOUs', () => {
+  const XRPL_IOU_ASSET_ID =
+    'xrpl:0/token:USD.rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY' as CaipAssetType;
+  const XRPL_WALLET_ID = 'entropy:xrpl-test';
+  const XRPL_GROUP_ID = 'entropy:xrpl-test/0';
+
+  const createXrplState = (trustlineLimit: string) => ({
+    ...initializedMockState,
+    metamask: {
+      ...initializedMockState.metamask,
+      internalAccounts: {
+        ...initializedMockState.metamask.internalAccounts,
+        accounts: {
+          ...initializedMockState.metamask.internalAccounts.accounts,
+          [MOCK_ACCOUNT_XRPL_MAINNET.id]: MOCK_ACCOUNT_XRPL_MAINNET,
+        },
+      },
+      accountTree: {
+        ...initializedMockState.metamask.accountTree,
+        wallets: {
+          ...initializedMockState.metamask.accountTree.wallets,
+          [XRPL_WALLET_ID]: {
+            id: XRPL_WALLET_ID,
+            type: AccountWalletType.Entropy,
+            status: 'ready',
+            groups: {
+              [XRPL_GROUP_ID]: {
+                id: XRPL_GROUP_ID,
+                type: AccountGroupType.MultichainAccount,
+                accounts: [MOCK_ACCOUNT_XRPL_MAINNET.id],
+                metadata: {
+                  name: 'XRP Ledger',
+                  entropy: { groupIndex: 0 },
+                  pinned: false,
+                  hidden: false,
+                  lastSelected: 0,
+                },
+              },
+            },
+            metadata: {
+              name: 'XRP Ledger Wallet',
+              entropy: { id: 'xrpl-test' },
+            },
+          },
+        },
+      },
+      selectedAccountGroup: XRPL_GROUP_ID,
+      accountsAssets: {
+        [MOCK_ACCOUNT_XRPL_MAINNET.id]: [XRPL_IOU_ASSET_ID],
+      },
+      assetsInfo: {
+        [XRPL_IOU_ASSET_ID]: {
+          type: 'token',
+          symbol: 'USD',
+          name: 'USD',
+          decimals: 15,
+          image: '',
+        },
+      },
+      assetsBalance: {
+        [MOCK_ACCOUNT_XRPL_MAINNET.id]: {
+          [XRPL_IOU_ASSET_ID]: {
+            amount: '0',
+            metadata: { limit: trustlineLimit },
+          },
+        },
+      },
+    },
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockNavigate.mockClear();
+    window.location.hash = `#${ASSET_ACTIVATION_LOADER_ROUTE}`;
+    jest
+      .spyOn(xrplSnapRequests, 'requestXrplChangeTrustOptAdd')
+      .mockResolvedValue({ status: true });
+    jest
+      .spyOn(xrplSnapRequests, 'requestXrplChangeTrustOptDelete')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(stellarSnapRequests, 'requestStellarChangeTrustOptAdd')
+      .mockResolvedValue({ status: true });
+    jest
+      .spyOn(stellarSnapRequests, 'requestStellarChangeTrustOptDelete')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(storeActions, 'forceUpdateMetamaskState')
+      .mockResolvedValue(undefined as never);
+  });
+
+  afterEach(() => {
+    window.location.hash = '';
+    jest.restoreAllMocks();
+  });
+
+  it('requests XRPL trustline add for an inactive IOU and never calls the Stellar snap', async () => {
+    const { result } = renderHookWithProvider(
+      () =>
+        useAssetActivation({
+          assetId: XRPL_IOU_ASSET_ID,
+          assetSymbol: 'USD',
+        }),
+      createXrplState('0'),
+    );
+
+    expect(result.current.requiresActivate).toBe(true);
+
+    await act(async () => {
+      await result.current.activateAsset();
+    });
+
+    expect(xrplSnapRequests.requestXrplChangeTrustOptAdd).toHaveBeenCalledWith({
+      accountId: MOCK_ACCOUNT_XRPL_MAINNET.id,
+      assetId: XRPL_IOU_ASSET_ID,
+      scope: XrpScope.Mainnet,
+    });
+    expect(
+      stellarSnapRequests.requestStellarChangeTrustOptAdd,
+    ).not.toHaveBeenCalled();
+    expect(storeActions.forceUpdateMetamaskState).toHaveBeenCalled();
+  });
+
+  it('requests XRPL trustline delete for an active IOU', async () => {
+    const { result } = renderHookWithProvider(
+      () =>
+        useAssetActivation({
+          assetId: XRPL_IOU_ASSET_ID,
+          assetSymbol: 'USD',
+        }),
+      createXrplState('1000'),
+    );
+
+    expect(result.current.canDeactivate).toBe(true);
+
+    await act(async () => {
+      await result.current.deactivateAsset();
+    });
+
+    expect(
+      xrplSnapRequests.requestXrplChangeTrustOptDelete,
+    ).toHaveBeenCalledWith({
+      accountId: MOCK_ACCOUNT_XRPL_MAINNET.id,
+      assetId: XRPL_IOU_ASSET_ID,
+      scope: XrpScope.Mainnet,
+    });
+    expect(
+      stellarSnapRequests.requestStellarChangeTrustOptDelete,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('does not request deactivation while the trustline limit is zero', async () => {
+    const { result } = renderHookWithProvider(
+      () =>
+        useAssetActivation({
+          assetId: XRPL_IOU_ASSET_ID,
+          assetSymbol: 'USD',
+        }),
+      createXrplState('0'),
+    );
+
+    expect(result.current.canDeactivate).toBe(false);
+
+    await act(async () => {
+      await result.current.deactivateAsset();
+    });
+
+    expect(
+      xrplSnapRequests.requestXrplChangeTrustOptDelete,
+    ).not.toHaveBeenCalled();
   });
 });

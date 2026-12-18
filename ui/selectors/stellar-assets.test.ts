@@ -10,6 +10,7 @@ import {
   getTrustlineAssetInfoForAccount,
   isAssetSupportActivation,
   isAssetSupportSpendableBalance,
+  isXrplIouAssetId,
 } from './stellar-assets';
 
 const ACCOUNT_ID = MOCK_ACCOUNT_STELLAR_PUBNET.id;
@@ -22,6 +23,10 @@ const TRUSTLINE_USDC =
   'stellar:pubnet/asset:USDC-GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN' as CaipAssetType;
 const SEP41_ASSET_ID =
   'stellar:pubnet/sep41:CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN' as CaipAssetType;
+/** XRP Ledger mainnet USD IOU (fixture issuer from xrpl-wallet-snap tests). */
+const XRPL_IOU_ASSET_ID =
+  'xrpl:0/token:USD.rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY' as CaipAssetType;
+const XRPL_NATIVE_ASSET_ID = 'xrpl:0/slip44:144' as CaipAssetType;
 
 /** 2.5 XLM in stroops (7 decimals). */
 const MINIMUM_RESERVE_BALANCE_STROOPS = '25000000';
@@ -391,6 +396,37 @@ describe('stellar-assets selectors', () => {
     });
   });
 
+  describe('getTrustlineAssetInfoForAccount for XRP Ledger IOUs', () => {
+    it('returns trustline metadata for an XRP Ledger IOU', () => {
+      expect(
+        getTrustlineAssetInfoForAccount(
+          createMockState({
+            [ACCOUNT_ID]: {
+              [XRPL_IOU_ASSET_ID]: {
+                amount: '0',
+                metadata: { limit: '0' },
+              },
+            },
+          }),
+          { accountId: ACCOUNT_ID, assetId: XRPL_IOU_ASSET_ID },
+        ),
+      ).toStrictEqual({ limit: '0' });
+    });
+
+    it('returns undefined for an XRP Ledger IOU without balance metadata', () => {
+      expect(
+        getTrustlineAssetInfoForAccount(
+          createMockState({
+            [ACCOUNT_ID]: {
+              [XRPL_IOU_ASSET_ID]: { amount: '5' },
+            },
+          }),
+          { accountId: ACCOUNT_ID, assetId: XRPL_IOU_ASSET_ID },
+        ),
+      ).toBeUndefined();
+    });
+  });
+
   describe('getIsAssetRequireActivate', () => {
     it('returns false when accountId is missing and no selected account exists', () => {
       expect(
@@ -482,6 +518,38 @@ describe('stellar-assets selectors', () => {
       ).toBe(true);
     });
 
+    it('returns true for an XRP Ledger IOU when trustline limit is "0"', () => {
+      expect(
+        getIsAssetRequireActivate(
+          createMockState({
+            [ACCOUNT_ID]: {
+              [XRPL_IOU_ASSET_ID]: {
+                amount: '0',
+                metadata: { limit: '0' },
+              },
+            },
+          }),
+          { accountId: ACCOUNT_ID, assetId: XRPL_IOU_ASSET_ID },
+        ),
+      ).toBe(true);
+    });
+
+    it('returns false for an XRP Ledger IOU with an active trustline limit', () => {
+      expect(
+        getIsAssetRequireActivate(
+          createMockState({
+            [ACCOUNT_ID]: {
+              [XRPL_IOU_ASSET_ID]: {
+                amount: '5',
+                metadata: { limit: '1000' },
+              },
+            },
+          }),
+          { accountId: ACCOUNT_ID, assetId: XRPL_IOU_ASSET_ID },
+        ),
+      ).toBe(false);
+    });
+
     it('returns false for non-trustline assets', () => {
       expect(
         getIsAssetRequireActivate(mockState, {
@@ -522,6 +590,38 @@ describe('stellar-assets selectors', () => {
       expect(isAssetSupportActivation(SEP41_ASSET_ID)).toBe(false);
     });
 
+    it('returns true for an XRP Ledger IOU', () => {
+      expect(isAssetSupportActivation(XRPL_IOU_ASSET_ID)).toBe(true);
+    });
+
+    it('returns true for an XRP Ledger IOU with a 160-bit hex currency code', () => {
+      expect(
+        isAssetSupportActivation(
+          'xrpl:0/token:524C555344000000000000000000000000000000.rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY' as CaipAssetType,
+        ),
+      ).toBe(true);
+    });
+
+    it('returns false for native XRP', () => {
+      expect(isAssetSupportActivation(XRPL_NATIVE_ASSET_ID)).toBe(false);
+    });
+
+    it('returns false for an XRP Ledger IOU with the XRP code', () => {
+      expect(
+        isAssetSupportActivation(
+          'xrpl:0/token:XRP.rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY' as CaipAssetType,
+        ),
+      ).toBe(false);
+    });
+
+    it('returns false for an XRP Ledger IOU with an invalid issuer', () => {
+      expect(
+        isAssetSupportActivation(
+          'xrpl:0/token:USD.notAnAddress' as CaipAssetType,
+        ),
+      ).toBe(false);
+    });
+
     it('returns false for a non-Stellar asset', () => {
       expect(isAssetSupportActivation(ETHER_NATIVE_ASSET_ID)).toBe(false);
     });
@@ -529,6 +629,24 @@ describe('stellar-assets selectors', () => {
     it('returns false for an empty or undefined assetId', () => {
       expect(isAssetSupportActivation('')).toBe(false);
       expect(isAssetSupportActivation(undefined)).toBe(false);
+    });
+  });
+
+  describe('isXrplIouAssetId', () => {
+    it('returns true for an XRP Ledger IOU', () => {
+      expect(isXrplIouAssetId(XRPL_IOU_ASSET_ID)).toBe(true);
+    });
+
+    it('returns false for a Stellar classic asset', () => {
+      expect(isXrplIouAssetId(TRUSTLINE_USDC)).toBe(false);
+    });
+
+    it('returns false for native XRP', () => {
+      expect(isXrplIouAssetId(XRPL_NATIVE_ASSET_ID)).toBe(false);
+    });
+
+    it('returns false for an undefined assetId', () => {
+      expect(isXrplIouAssetId(undefined)).toBe(false);
     });
   });
 

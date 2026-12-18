@@ -1,5 +1,5 @@
 import { AccountGroupType, AccountWalletType } from '@metamask/account-api';
-import { XlmScope } from '@metamask/keyring-api';
+import { XlmScope, XrpScope } from '@metamask/keyring-api';
 import type { CaipAssetType } from '@metamask/utils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
@@ -7,11 +7,15 @@ import thunk from 'redux-thunk';
 import React from 'react';
 
 import { AssetType } from '../../../../shared/constants/transaction';
-import { MOCK_ACCOUNT_STELLAR_PUBNET } from '../../../../test/data/mock-accounts';
+import {
+  MOCK_ACCOUNT_STELLAR_PUBNET,
+  MOCK_ACCOUNT_XRPL_MAINNET,
+} from '../../../../test/data/mock-accounts';
 import initializedMockState from '../../../../test/data/mock-state.json';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import * as storeActions from '../../../store/actions';
 import * as stellarSnapRequests from '../utils/stellar-snap-client-requests';
+import * as xrplSnapRequests from '../utils/xrpl-snap-client-requests';
 import type { Asset } from '../types/asset';
 import { AssetActivateCard } from './asset-activation-card';
 
@@ -173,5 +177,117 @@ describe('AssetActivateCard', () => {
     });
 
     expect(storeActions.forceUpdateMetamaskState).not.toHaveBeenCalled();
+  });
+});
+
+describe('AssetActivateCard for XRP Ledger IOUs', () => {
+  const XRPL_IOU_ASSET_ID =
+    'xrpl:0/token:USD.rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY' as CaipAssetType;
+  const XRPL_WALLET_ID = 'entropy:xrpl-test';
+  const XRPL_GROUP_ID = 'entropy:xrpl-test/0';
+
+  const XRPL_IOU_TOKEN = {
+    type: AssetType.token,
+    address: XRPL_IOU_ASSET_ID,
+    chainId: XrpScope.Mainnet,
+    symbol: 'USD',
+    decimals: 15,
+    image: '',
+  } as unknown as Asset & { type: typeof AssetType.token };
+
+  const xrplMockStore = configureMockStore([thunk])({
+    ...initializedMockState,
+    metamask: {
+      ...initializedMockState.metamask,
+      internalAccounts: {
+        ...initializedMockState.metamask.internalAccounts,
+        accounts: {
+          ...initializedMockState.metamask.internalAccounts.accounts,
+          [MOCK_ACCOUNT_XRPL_MAINNET.id]: MOCK_ACCOUNT_XRPL_MAINNET,
+        },
+      },
+      accountTree: {
+        ...initializedMockState.metamask.accountTree,
+        wallets: {
+          ...initializedMockState.metamask.accountTree.wallets,
+          [XRPL_WALLET_ID]: {
+            id: XRPL_WALLET_ID,
+            type: AccountWalletType.Entropy,
+            status: 'ready',
+            groups: {
+              [XRPL_GROUP_ID]: {
+                id: XRPL_GROUP_ID,
+                type: AccountGroupType.MultichainAccount,
+                accounts: [MOCK_ACCOUNT_XRPL_MAINNET.id],
+                metadata: {
+                  name: 'XRP Ledger',
+                  entropy: { groupIndex: 0 },
+                  pinned: false,
+                  hidden: false,
+                  lastSelected: 0,
+                },
+              },
+            },
+            metadata: {
+              name: 'XRP Ledger Wallet',
+              entropy: { id: 'xrpl-test' },
+            },
+          },
+        },
+      },
+      selectedAccountGroup: XRPL_GROUP_ID,
+      assetsBalance: {
+        [MOCK_ACCOUNT_XRPL_MAINNET.id]: {
+          [XRPL_IOU_ASSET_ID]: {
+            amount: '0',
+            metadata: { limit: '0' },
+          },
+        },
+      },
+    },
+  });
+
+  beforeEach(() => {
+    jest
+      .spyOn(xrplSnapRequests, 'requestXrplChangeTrustOptAdd')
+      .mockResolvedValue({ status: true });
+    jest
+      .spyOn(storeActions, 'forceUpdateMetamaskState')
+      .mockResolvedValue(undefined as never);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('renders the activate card for an XRP Ledger IOU with trustline limit zero', () => {
+    renderWithProvider(
+      <AssetActivateCard asset={XRPL_IOU_TOKEN} chainName="XRP Ledger" />,
+      xrplMockStore,
+    );
+
+    expect(screen.getByTestId('asset-activate-card')).toBeInTheDocument();
+    expect(screen.getByTestId('asset-activate-button')).toBeInTheDocument();
+    expect(screen.getByText(/USD/u)).toBeInTheDocument();
+  });
+
+  it('submits XRPL changeTrustOpt add when the user taps Activate', async () => {
+    renderWithProvider(
+      <AssetActivateCard asset={XRPL_IOU_TOKEN} chainName="XRP Ledger" />,
+      xrplMockStore,
+    );
+
+    fireEvent.click(screen.getByTestId('asset-activate-button'));
+
+    await waitFor(() => {
+      expect(
+        xrplSnapRequests.requestXrplChangeTrustOptAdd,
+      ).toHaveBeenCalledWith({
+        accountId: MOCK_ACCOUNT_XRPL_MAINNET.id,
+        assetId: XRPL_IOU_ASSET_ID,
+        scope: XrpScope.Mainnet,
+      });
+    });
+    expect(storeActions.forceUpdateMetamaskState).toHaveBeenCalled();
   });
 });
