@@ -148,6 +148,20 @@
               "description": "Patched so `page.evaluate` / `locator.evaluate` work on LavaMoat test builds. Playwright injects a UtilityScript into the page's main world that reads globals LavaMoat scuttles (`eval`, `setInterval`, `Float32Array`, ...), which makes every main-world evaluation throw. On Firefox there is no CDP to bypass it, so the patch evaluates the UtilityScript against a view of the global object where unreadable properties become `undefined`. `locator.evaluateAll` and `page.waitForFunction` use Playwright's InjectedScript instead and still fail on extension pages. Re-create the patch (`lib/server/javascript.js`, `utilityScript()`) whenever playwright-core is bumped; `test/e2e/helpers/playwright-core-patch.test.ts` fails if it is missing."
             }
           }
+        },
+        "previewBuilds": {
+          "type": "object",
+          "description": "Aliases @metamask dependencies to preview builds published from an unmerged pull request in MetaMask/core. Remove an entry once the matching Core release is pinned instead.",
+          "properties": {
+            "@metamask/account-tree-controller": {
+              "type": "object",
+              "description": "Pins the Core account group alignment status preview. Keep it in sync with the multichain-account-service preview."
+            },
+            "@metamask/multichain-account-service": {
+              "type": "object",
+              "description": "Pins the matching Core account group alignment status preview, which exposes the multichain account group status and the getMultichainAccountWallets action."
+            }
+          }
         }
       }
     }
