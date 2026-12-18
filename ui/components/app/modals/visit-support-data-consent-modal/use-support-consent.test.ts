@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 import log from 'loglevel';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { MetaMetricsEventName } from '../../../../../shared/constants/metametrics';
 import mockState from '../../../../../test/data/mock-state.json';
 import { renderHookWithProvider } from '../../../../../test/lib/render-helpers-navigate';

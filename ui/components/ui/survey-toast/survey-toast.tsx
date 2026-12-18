@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { Icon, IconName, IconSize } from '@metamask/design-system-react';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { AppReviewCompetingPrompt } from '../../../../shared/constants/app-review';
 import fetchWithCache from '../../../../shared/lib/fetch-with-cache';
 import { DAY } from '../../../../shared/constants/time';

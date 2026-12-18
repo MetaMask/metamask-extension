@@ -4,7 +4,7 @@ import { Icon, IconName, IconSize } from '@metamask/design-system-react';
 import {
   AppReviewPromptOutcome,
   type EligibleReviewPrompt,
-} from '@metamask-previews/app-review-controller';
+} from '@metamask/app-review-controller';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,

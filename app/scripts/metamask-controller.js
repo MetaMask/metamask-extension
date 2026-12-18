@@ -108,7 +108,7 @@ import { KeyringType } from '@metamask/keyring-api/v2';
 import { KeyringControllerErrorMessage } from '@metamask/keyring-controller';
 import { AggregatedOrderBookConnection } from '@metamask/perps-controller';
 import { LogType } from '@metamask/logging-controller';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { KeyringType as KeyringTypes } from '../../shared/constants/keyring';
 import {
   findAtomicBatchSupportForChain,

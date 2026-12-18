@@ -108,7 +108,7 @@ import { MoneyAccountController } from '@metamask/money-account-controller';
 import { MoneyAccountLifecycleController } from '@metamask/money-account-lifecycle-controller';
 import { MoneyAccountUpgradeController } from '@metamask/money-account-upgrade-controller';
 import { AiDigestController } from '@metamask/ai-controllers';
-import { AppReviewController } from '@metamask-previews/app-review-controller';
+import { AppReviewController } from '@metamask/app-review-controller';
 import { MoneyAccountAvailabilityService } from '../lib/money/money-account-availability';
 import { OnboardingController } from '../controllers/onboarding';
 import { PreferencesController } from '../controllers/preferences-controller';

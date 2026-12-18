@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import log from 'loglevel';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import {
   MetaMetricsContextProp,
   MetaMetricsEventCategory,

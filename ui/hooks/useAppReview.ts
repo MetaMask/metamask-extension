@@ -4,7 +4,7 @@ import {
   type AppReviewControllerState,
   type AppReviewPromptOutcome,
   type EligibleReviewPrompt,
-} from '@metamask-previews/app-review-controller';
+} from '@metamask/app-review-controller';
 import type { Json } from '@metamask/utils';
 import {
   submitRequestToBackground,

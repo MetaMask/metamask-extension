@@ -11,7 +11,7 @@ import React, {
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { ErrorCode, HardwareWalletError } from '@metamask/hw-wallet-sdk';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import {
   showModal,
   hideModal,

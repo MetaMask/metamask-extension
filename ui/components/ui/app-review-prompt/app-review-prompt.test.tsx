@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import {
   AppReviewPromptOutcome,
   AppReviewTrigger,
-} from '@metamask-previews/app-review-controller';
+} from '@metamask/app-review-controller';
 import configureStore from '../../../store/store';
 import { AppReviewStore } from '../../../../shared/constants/app-review';
 import { toast } from '../toast/toast';

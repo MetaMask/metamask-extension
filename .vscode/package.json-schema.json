@@ -38,10 +38,6 @@
             "@lavamoat/webpack": {
               "type": "string",
               "description": "Sorts generated Webpack policy optimization notes so traversal order cannot cause policy validation diffs. Remove the patch once https://github.com/LavaMoat/LavaMoat/pull/2172 is released."
-            },
-            "@metamask-previews/app-review-controller": {
-              "type": "string",
-              "description": "Temporary npm preview from MetaMask/core#12103 (includes shared Transaction/Bridge/Ramps integrations). Replace with @metamask/app-review-controller once the official package is published."
             }
           }
         },
@@ -150,6 +146,18 @@
             "playwright-core@npm:1.59.1": {
               "type": "string",
               "description": "Patched so `page.evaluate` / `locator.evaluate` work on LavaMoat test builds. Playwright injects a UtilityScript into the page's main world that reads globals LavaMoat scuttles (`eval`, `setInterval`, `Float32Array`, ...), which makes every main-world evaluation throw. On Firefox there is no CDP to bypass it, so the patch evaluates the UtilityScript against a view of the global object where unreadable properties become `undefined`. `locator.evaluateAll` and `page.waitForFunction` use Playwright's InjectedScript instead and still fail on extension pages. Re-create the patch (`lib/server/javascript.js`, `utilityScript()`) whenever playwright-core is bumped; `test/e2e/helpers/playwright-core-patch.test.ts` fails if it is missing."
+            },
+            "@metamask/app-review-controller/@metamask/bridge-controller": {
+              "type": "string",
+              "description": "Aligns @metamask/app-review-controller with the extension's bridge-controller version so Yarn does not pull bridge-controller@86 -> accounts-controller@41 -> keyring-sdk@5, which imports createTx from @ethereumjs/tx@10 and breaks against our @ethereumjs/tx@5.4.0 resolution. Remove once extension upgrades bridge-controller/accounts-controller."
+            },
+            "@metamask/app-review-controller/@metamask/bridge-status-controller": {
+              "type": "string",
+              "description": "Aligns @metamask/app-review-controller with the extension's bridge-status-controller version to avoid duplicating controller trees. Remove once extension upgrades bridge-status-controller."
+            },
+            "@metamask/app-review-controller/@metamask/transaction-controller": {
+              "type": "string",
+              "description": "Aligns @metamask/app-review-controller with the extension's transaction-controller version to avoid duplicating controller trees. Remove once extension upgrades transaction-controller."
             }
           }
         }

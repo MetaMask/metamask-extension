@@ -8,7 +8,7 @@ import {
   BoxFlexDirection,
   BoxJustifyContent,
 } from '@metamask/design-system-react';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { getConsentDecisionMade, getOptedIn } from '../../selectors';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import {
@@ -112,7 +112,7 @@ const ErrorPage = ({ error }: ErrorPageProps) => {
     <section className="error-page">
       <section className="error-page__inner-wrapper">
         <Box
-          className="flex error-page__header"
+          className="error-page__header flex"
           flexDirection={BoxFlexDirection.Column}
           alignItems={BoxAlignItems.Center}
         >
@@ -145,7 +145,7 @@ const ErrorPage = ({ error }: ErrorPageProps) => {
         </Text>
 
         <Box
-          className="flex rounded-lg error-page__error-message-wrapper"
+          className="error-page__error-message-wrapper flex rounded-lg"
           marginBottom={2}
           marginTop={2}
           backgroundColor={BoxBackgroundColor.ErrorMuted}

@@ -17,7 +17,7 @@ import browser from 'webextension-polyfill';
 import type { Runtime, Tabs } from 'webextension-polyfill';
 import { isObject } from '@metamask/type-utils';
 import { ExtensionPortStream } from 'extension-port-stream';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
 import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import {

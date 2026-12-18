@@ -5,7 +5,7 @@ import {
 
 // Mocha type definitions are conflicting with Jest
 import { it as jestIt } from '@jest/globals';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import {
   getMockConfirmStateForTransaction,
   getMockPersonalSignConfirmStateForRequest,

@@ -5,7 +5,7 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { NETWORK_TO_NAME_MAP } from '../../../../../shared/constants/network';
 import {
   BlockaidResultType,

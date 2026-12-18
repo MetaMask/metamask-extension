@@ -2,7 +2,7 @@ import browser from 'webextension-polyfill';
 import {
   AppReviewController,
   type AppReviewControllerMessenger,
-} from '@metamask-previews/app-review-controller';
+} from '@metamask/app-review-controller';
 import { INSTALL_TYPE } from '../../../shared/constants/app';
 import {
   APP_REVIEW_PROMPT_FEATURE_FLAG,

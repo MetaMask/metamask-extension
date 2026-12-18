@@ -1,4 +1,4 @@
-import type { AppReviewStoreInfo } from '@metamask-previews/app-review-controller';
+import type { AppReviewStoreInfo } from '@metamask/app-review-controller';
 import { METAMASK_PROD_CHROME_ID } from './app';
 
 /**

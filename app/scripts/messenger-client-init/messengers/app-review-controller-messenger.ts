@@ -7,7 +7,7 @@ import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote
 import type {
   AppReviewControllerAllowedEvents,
   AppReviewControllerMessenger,
-} from '@metamask-previews/app-review-controller';
+} from '@metamask/app-review-controller';
 import { RootMessenger } from '../../lib/messenger';
 
 const APP_REVIEW_CONTROLLER_NAME = 'AppReviewController';

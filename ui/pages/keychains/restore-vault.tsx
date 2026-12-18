@@ -19,7 +19,7 @@ import {
   BoxAlignItems,
   ButtonSize,
 } from '@metamask/design-system-react';
-import { AppReviewBlocker } from '@metamask-previews/app-review-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import {
   createNewVaultAndRestore,
   resetOAuthLoginState,
