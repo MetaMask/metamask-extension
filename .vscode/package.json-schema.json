@@ -131,6 +131,10 @@
               "type": "string",
               "description": "ts-mixer exports a `browser` field that points to the ESM version, but our build system can't process it. This resolution and patch file forces the CommonJS version to be used instead."
             },
+            "@trezor/connect-web": {
+              "type": "string",
+              "description": "Keeps a single version of Trezor Connect in the tree. @solana/wallet-adapter-trezor (only pulled in by the prebuilt @metamask/test-dapp-solana, so never executed here) still asks for ^9, which would otherwise install the whole Connect 9 dependency tree alongside Connect 10."
+            },
             "tar": {
               "type": "string",
               "description": "Forces tar@8 to clear the tar advisories in `yarn audit`. @metamask/foundryup and node-gyp still depend on tar@7 and use its Node stream API, which tar@8 removed, so both are patched (TAR8-WORKAROUND, see the patches in .yarn/patches). Remove when both release tar@8 support: bump them, delete the three patches, the node-gyp resolutions and the patch: on @metamask/foundryup, then re-run yarn audit and yarn lavamoat:auto."

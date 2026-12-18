@@ -1,7 +1,7 @@
 {
   "resolutions": {
     "sass-embedded": {
-      "@bufbuild/protobuf/codegenv2": "./node_modules/@bufbuild/protobuf/dist/commonjs/codegenv2/index.js"
+      "@bufbuild/protobuf/codegenv2": "./node_modules/@bufbuild/protobuf/dist/cjs/codegenv2/index.js"
     }
   },
   "resources": {
