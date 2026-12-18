@@ -1774,13 +1774,13 @@
         "@metamask/eth-hd-keyring>ethereum-cryptography": true
       }
     },
-    "@metamask/eth-json-rpc-filters": {
+    "@metamask/wallet>@metamask/eth-json-rpc-filters": {
       "globals": {
         "console.error": true
       },
       "packages": {
         "@metamask/controller-utils>@metamask/eth-query": true,
-        "@metamask/eth-json-rpc-filters>@metamask/json-rpc-engine": true,
+        "@metamask/wallet>@metamask/eth-json-rpc-filters>@metamask/json-rpc-engine": true,
         "@metamask/safe-event-emitter": true,
         "async-mutex": true,
         "pify": true
@@ -2174,7 +2174,7 @@
         "@metamask/json-rpc-engine>klona": true
       }
     },
-    "@metamask/eth-json-rpc-filters>@metamask/json-rpc-engine": {
+    "@metamask/wallet>@metamask/eth-json-rpc-filters>@metamask/json-rpc-engine": {
       "packages": {
         "@metamask/messenger": true,
         "@metamask/rpc-errors": true,
@@ -2206,23 +2206,6 @@
         "@metamask/utils": true
       }
     },
-    "@metamask/json-rpc-middleware-stream": {
-      "globals": {
-        "console.warn": true,
-        "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
-      "packages": {
-        "@metamask/safe-event-emitter": true,
-        "@metamask/type-utils": true,
-        "@metamask/utils": true,
-        "@metamask/json-rpc-middleware-stream>readable-stream": true
-      }
-    },
     "@metamask/providers>@metamask/json-rpc-middleware-stream": {
       "globals": {
         "console.warn": true,
@@ -2237,7 +2220,29 @@
         "@metamask/safe-event-emitter": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@metamask/providers>readable-stream": true
+        "@metamask/providers>@metamask/json-rpc-middleware-stream>readable-stream": true
+      }
+    },
+    "@metamask/snaps-controllers>@metamask/json-rpc-middleware-stream": {
+      "globals": {
+        "console.warn": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/safe-event-emitter": true,
+        "@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "@metamask/snaps-controllers>@metamask/json-rpc-middleware-stream>readable-stream": true
+      }
+    },
+    "@metamask/wallet>@metamask/json-rpc-middleware-stream": {
+      "packages": {
+        "readable-stream": true
       }
     },
     "@metamask/snaps-sdk>@metamask/key-tree": {
@@ -2359,7 +2364,7 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/utils": true,
-        "uuid": true
+        "@metamask/logging-controller>uuid": true
       }
     },
     "@metamask/logo": {
@@ -2594,7 +2599,7 @@
         "@metamask/chain-agnostic-permission": true,
         "@metamask/controller-utils": true,
         "@metamask/eip-5792-middleware": true,
-        "@metamask/eth-json-rpc-filters": true,
+        "@metamask/wallet>@metamask/eth-json-rpc-filters": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
@@ -3287,7 +3292,7 @@
         "@metamask/base-controller": true,
         "@metamask/byte-utils": true,
         "@metamask/json-rpc-engine": true,
-        "@metamask/json-rpc-middleware-stream": true,
+        "@metamask/snaps-controllers>@metamask/json-rpc-middleware-stream": true,
         "@metamask/object-multiplex": true,
         "@metamask/permission-controller": true,
         "@metamask/post-message-stream": true,
@@ -3592,6 +3597,12 @@
       }
     },
     "@metamask/wallet": {
+      "globals": {
+        "clearInterval": true,
+        "console.debug": true,
+        "console.error": true,
+        "setInterval": true
+      },
       "meta": {
         "webpack-optimization": [
           "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
@@ -3611,16 +3622,22 @@
         "@metamask/connectivity-controller": true,
         "@metamask/controller-utils": true,
         "@metamask/core-backend": true,
+        "@metamask/wallet>@metamask/eth-json-rpc-filters": true,
         "@metamask/gas-fee-controller": true,
         "@metamask/geolocation-controller": true,
+        "@metamask/json-rpc-engine": true,
+        "@metamask/wallet>@metamask/json-rpc-middleware-stream": true,
         "@metamask/keyring-controller": true,
         "@metamask/logging-controller": true,
         "@metamask/messenger": true,
+        "@metamask/multichain-api-middleware": true,
         "@metamask/network-controller": true,
         "@metamask/network-enablement-controller": true,
+        "@metamask/object-multiplex": true,
         "@metamask/passkey-controller": true,
         "@metamask/permission-controller": true,
         "@metamask/remote-feature-flag-controller": true,
+        "@metamask/rpc-errors": true,
         "@metamask/seedless-onboarding-controller": true,
         "@metamask/selected-network-controller": true,
         "@metamask/shield-controller": true,
@@ -3629,7 +3646,8 @@
         "@metamask/subscription-controller": true,
         "@metamask/transaction-controller": true,
         "@metamask/type-utils": true,
-        "@metamask/utils": true
+        "@metamask/utils": true,
+        "readable-stream": true
       }
     },
     "@mui/material": {
@@ -6915,7 +6933,7 @@
         "browserify>string_decoder": true
       }
     },
-    "@metamask/json-rpc-middleware-stream>readable-stream": {
+    "@metamask/providers>@metamask/json-rpc-middleware-stream>readable-stream": {
       "globals": {
         "process.nextTick": true,
         "process.stderr": true,
@@ -6928,6 +6946,22 @@
         "process": true,
         "browserify>string_decoder": true,
         "readable-stream-2>util-deprecate": true
+      }
+    },
+    "@metamask/snaps-controllers>@metamask/json-rpc-middleware-stream>readable-stream": {
+      "globals": {
+        "AbortController": true,
+        "AbortSignal": true,
+        "AggregateError": true,
+        "Blob": true,
+        "queueMicrotask": true
+      },
+      "packages": {
+        "openai>abort-controller": true,
+        "buffer": true,
+        "webpack>events": true,
+        "process": true,
+        "browserify>string_decoder": true
       }
     },
     "@metamask/object-multiplex>readable-stream": {
@@ -7851,6 +7885,12 @@
     "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": {
       "globals": {
         "crypto": true
+      }
+    },
+    "@metamask/logging-controller>uuid": {
+      "globals": {
+        "crypto.getRandomValues": true,
+        "crypto.randomUUID": true
       }
     },
     "@metamask/message-manager>uuid": {

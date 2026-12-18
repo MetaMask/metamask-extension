@@ -48,6 +48,7 @@ import {
 import { recordBackgroundInitializationTiming } from '../../shared/lib/ui-startup-timing';
 import ExtensionPlatform from './platforms/extension';
 import { setupMultiplex } from './lib/stream-utils';
+import { METAMASK_EIP_1193_PROVIDER } from './constants/stream';
 import { getEnvironmentType, getPlatform } from './lib/util';
 import metaRPCClientFactory from './lib/metaRPCClientFactory';
 
@@ -393,7 +394,7 @@ function connectSubstreams(
   const mx = setupMultiplex(connectionStream);
 
   const controllerSubstream = mx.createStream('controller');
-  const providerSubstream = mx.createStream('provider');
+  const providerSubstream = mx.createStream(METAMASK_EIP_1193_PROVIDER);
   mx.ignoreStream('background-liveness');
   mx.ignoreStream('app-init-liveness');
 

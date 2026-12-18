@@ -1,6 +1,6 @@
 import ObjectMultiplex from '@metamask/object-multiplex';
-// @ts-expect-error @types/readable-stream does not export pipeline, Duplex, or finished
-import { finished, pipeline, Duplex } from 'readable-stream';
+// @ts-expect-error @types/readable-stream does not export pipeline, Duplex, Transform, or finished
+import { finished, pipeline, Duplex, Transform } from 'readable-stream';
 
 /**
  * A stream-like object that exposes the internal properties accessed by
@@ -28,6 +28,31 @@ export function setupMultiplex(connectionStream: Duplex): ObjectMultiplex {
     }
   });
   return mux;
+}
+
+/**
+ * Wraps a multiplexed stream so that incoming frames for the given substreams are dropped.
+ * Writes pass through unchanged.
+ *
+ * @param stream - The multiplexed stream to wrap.
+ * @param names - The substream names to drop incoming frames for.
+ * @returns The wrapped stream.
+ */
+export function ignoreSubstreams(stream: Duplex, names: string[]): Duplex {
+  const filter = new Transform({
+    objectMode: true,
+    transform: (
+      frame: { name?: string },
+      _encoding: string,
+      callback: (error: null, frame?: unknown) => void,
+    ) =>
+      callback(
+        null,
+        !frame?.name || names.includes(frame.name) ? undefined : frame,
+      ),
+  });
+  pipeline(stream, filter, () => undefined);
+  return Duplex.from({ readable: filter, writable: stream });
 }
 
 /**
