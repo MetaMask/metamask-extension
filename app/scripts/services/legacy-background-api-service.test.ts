@@ -5356,6 +5356,10 @@ describe('LegacyBackgroundApiService', () => {
         handlers.startShield,
       );
       rootMessenger.registerActionHandler(
+        'RemoteFeatureFlagController:getState',
+        jest.fn().mockReturnValue({ remoteFeatureFlags: {} }),
+      );
+      rootMessenger.registerActionHandler(
         'ShieldController:stop',
         handlers.stopShield,
       );

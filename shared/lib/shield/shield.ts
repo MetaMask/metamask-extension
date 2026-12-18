@@ -30,6 +30,7 @@ import { loadShieldConfig } from './config';
  * @param url - The URL to route through the gateway.
  * @param opts - Optional settings.
  * @param opts.origin - The origin of the request, forwarded to the gateway.
+ * @param opts.remoteFeatureFlags - Remote feature flags for Plus gating.
  * @returns The gateway URL and authorization header.
  */
 export async function getShieldGatewayConfig(
@@ -40,6 +41,7 @@ export async function getShieldGatewayConfig(
   url: string,
   opts?: {
     origin?: string;
+    remoteFeatureFlags?: Record<string, unknown>;
   },
 ): Promise<{ newUrl: string; authorization: string | undefined }> {
   const shieldConfig = loadShieldConfig();
@@ -51,6 +53,7 @@ export async function getShieldGatewayConfig(
   );
   const isCoverageSubscriptionActive = getIsCoverageSubscriptionActive(
     coverageSubscriptions,
+    opts?.remoteFeatureFlags,
   );
 
   if (!isCoverageSubscriptionActive) {

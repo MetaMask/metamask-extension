@@ -144,7 +144,25 @@ describe('subscription-utils', () => {
         SUBSCRIPTION_STATUSES.active,
       );
 
-      expect(getIsMoneyAccountPlusSubscriptionActive([plus])).toBe(true);
+      expect(
+        getIsMoneyAccountPlusSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: true,
+        }),
+      ).toBe(true);
+    });
+
+    it('returns false when subscriptionMoneyAccountOrangeEnabled is disabled', () => {
+      const plus = createSubscription(
+        PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+        SUBSCRIPTION_STATUSES.active,
+      );
+
+      expect(
+        getIsMoneyAccountPlusSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: false,
+        }),
+      ).toBe(false);
+      expect(getIsMoneyAccountPlusSubscriptionActive([plus])).toBe(false);
     });
 
     it('returns false when plus subscription is paused', () => {
@@ -153,7 +171,11 @@ describe('subscription-utils', () => {
         SUBSCRIPTION_STATUSES.paused,
       );
 
-      expect(getIsMoneyAccountPlusSubscriptionActive([plus])).toBe(false);
+      expect(
+        getIsMoneyAccountPlusSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: true,
+        }),
+      ).toBe(false);
     });
 
     it('returns false when plus subscription is canceled', () => {
@@ -162,7 +184,11 @@ describe('subscription-utils', () => {
         SUBSCRIPTION_STATUSES.canceled,
       );
 
-      expect(getIsMoneyAccountPlusSubscriptionActive([plus])).toBe(false);
+      expect(
+        getIsMoneyAccountPlusSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: true,
+        }),
+      ).toBe(false);
     });
 
     it('returns false when shield feature flag is disabled', () => {
@@ -172,7 +198,11 @@ describe('subscription-utils', () => {
         SUBSCRIPTION_STATUSES.active,
       );
 
-      expect(getIsMoneyAccountPlusSubscriptionActive([plus])).toBe(false);
+      expect(
+        getIsMoneyAccountPlusSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: true,
+        }),
+      ).toBe(false);
     });
   });
 
@@ -187,13 +217,22 @@ describe('subscription-utils', () => {
       expect(getIsCoverageSubscriptionActive([shield])).toBe(true);
     });
 
-    it('returns true when only plus is active', () => {
+    it('returns true when only plus is active and flag is enabled', () => {
       const plus = createSubscription(
         PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
         SUBSCRIPTION_STATUSES.active,
       );
 
-      expect(getIsCoverageSubscriptionActive([plus])).toBe(true);
+      expect(
+        getIsCoverageSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: true,
+        }),
+      ).toBe(true);
+      expect(
+        getIsCoverageSubscriptionActive([plus], {
+          subscriptionMoneyAccountOrangeEnabled: false,
+        }),
+      ).toBe(false);
     });
 
     it('returns true when both shield and plus are active', () => {

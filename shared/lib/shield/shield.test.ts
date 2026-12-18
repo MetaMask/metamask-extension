@@ -119,10 +119,30 @@ describe('getShieldGatewayConfig', () => {
       mockGetToken,
       mockGetSubscriptionByProduct,
       targetUrl,
+      { remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true } },
     );
     expect(config).toStrictEqual({
       newUrl: `${gatewayUrl}/proxy?url=${encodeURIComponent(targetUrl)}`,
       authorization: 'Bearer token',
+    });
+  });
+
+  it('returns the original url when Plus is active but subscriptionMoneyAccountOrangeEnabled is disabled', async () => {
+    const { targetUrl, mockGetToken, mockGetSubscriptionByProduct } = setup({
+      plusSubscription: createMockSubscription(
+        PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+      ),
+    });
+
+    const config = await getShieldGatewayConfig(
+      mockGetToken,
+      mockGetSubscriptionByProduct,
+      targetUrl,
+      { remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: false } },
+    );
+    expect(config).toStrictEqual({
+      newUrl: targetUrl,
+      authorization: undefined,
     });
   });
 

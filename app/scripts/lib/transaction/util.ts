@@ -10,6 +10,7 @@ import {
 } from '@metamask/transaction-controller';
 import { KeyringControllerGetKeyringForAccountAction } from '@metamask/keyring-controller';
 import type { PhishingControllerScanAddressAction } from '@metamask/phishing-controller';
+import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import { MessengerActions, MessengerEvents } from '@metamask/messenger';
 import {
   ProductType,
@@ -68,7 +69,8 @@ export type AddTransactionMessenger = RootMessenger<
   | AppStateControllerAddAddressSecurityAlertResponseAction
   | PhishingControllerScanAddressAction
   | SubscriptionControllerGetSubscriptionByProductAction
-  | AuthenticationControllerGetBearerTokenAction,
+  | AuthenticationControllerGetBearerTokenAction
+  | RemoteFeatureFlagControllerGetStateAction,
   MessengerEvents<PPOMMessenger>
 >;
 
@@ -330,7 +332,12 @@ async function getSecurityAlertsConfig(
     );
   const getToken = () =>
     messenger.call('AuthenticationController:getBearerToken');
-  return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url);
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+  return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url, {
+    remoteFeatureFlags,
+  });
 }
 
 function scanAddressForTrustSignals(request: AddTransactionRequest) {

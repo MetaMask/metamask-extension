@@ -11,6 +11,7 @@ import {
 } from '../../../../../shared/lib/shield';
 import { useUserSubscriptions } from '../../../../hooks/subscription/useSubscription';
 import { getUseExternalServices } from '../../../../selectors';
+import { getRemoteFeatureFlags } from '../../../../../shared/lib/selectors/remote-feature-flags';
 import { useConfirmContext } from '../../context/confirm';
 import { isSignatureTransactionType } from '../../utils';
 import { isCorrectDeveloperTransactionType } from '../../../../../shared/lib/confirmation.utils';
@@ -27,6 +28,7 @@ export const useEnableShieldCoverageChecks = () => {
   // Coverage checks use security alerts, phishing detection, and transaction
   // simulations. Those run only when basic functionality is enabled.
   const isBasicFunctionalityEnabled = useSelector(getUseExternalServices);
+  const remoteFeatureFlags = useSelector(getRemoteFeatureFlags);
 
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const isSignature = isSignatureTransactionType(currentConfirmation);
@@ -45,8 +47,11 @@ export const useEnableShieldCoverageChecks = () => {
   }, [subscriptions]);
 
   const isPlusSubscriptionActive = useMemo(() => {
-    return getIsMoneyAccountPlusSubscriptionActive(subscriptions);
-  }, [subscriptions]);
+    return getIsMoneyAccountPlusSubscriptionActive(
+      subscriptions,
+      remoteFeatureFlags,
+    );
+  }, [subscriptions, remoteFeatureFlags]);
 
   // An active Plus subscription takes over coverage only when basic
   // functionality is enabled. Otherwise the Shield state applies, so a paused

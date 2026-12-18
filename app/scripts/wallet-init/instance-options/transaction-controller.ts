@@ -229,12 +229,15 @@ async function getSimulationConfig(
       'SubscriptionController:getSubscriptionByProduct',
       productType,
     );
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
   const origin = opts?.txMeta?.origin;
   const { newUrl } = await getShieldGatewayConfig(
     getToken,
     getSubscriptionByProduct,
     url,
-    { origin },
+    { origin, remoteFeatureFlags },
   );
   return { newUrl };
 }

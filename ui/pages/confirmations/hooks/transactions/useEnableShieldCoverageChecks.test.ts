@@ -149,7 +149,10 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
       }),
     );
 
@@ -178,7 +181,10 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
       }),
     );
 
@@ -202,7 +208,10 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
       }),
     );
 
@@ -230,7 +239,10 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
       }),
     );
 
@@ -259,7 +271,10 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
       }),
     );
 
@@ -341,7 +356,10 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
       }),
     );
 
@@ -367,7 +385,37 @@ describe('useEnableShieldCoverageChecks', () => {
     const { result } = renderHookWithConfirmContextProvider(
       () => useEnableShieldCoverageChecks(),
       getMockContractInteractionConfirmState({
-        metamask: { useExternalServices: true },
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+        },
+      }),
+    );
+
+    expect(result.current.isEnabled).toBe(false);
+    expect(result.current.isPaused).toBe(false);
+    expect(result.current.isShowCoverageIndicator).toBe(false);
+  });
+
+  it('hides Plus coverage when subscriptionMoneyAccountOrangeEnabled is off', () => {
+    useUserSubscriptions.mockReturnValue({
+      subscriptions: [
+        {
+          products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+          status: SUBSCRIPTION_STATUSES.active,
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    const { result } = renderHookWithConfirmContextProvider(
+      () => useEnableShieldCoverageChecks(),
+      getMockContractInteractionConfirmState({
+        metamask: {
+          useExternalServices: true,
+          remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: false },
+        },
       }),
     );
 

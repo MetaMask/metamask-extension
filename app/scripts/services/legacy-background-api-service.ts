@@ -2714,8 +2714,12 @@ export class LegacyBackgroundApiService {
     const subscriptionState = this.#messenger.call(
       'SubscriptionController:getState',
     );
+    const { remoteFeatureFlags } = this.#messenger.call(
+      'RemoteFeatureFlagController:getState',
+    );
     const hasActiveCoverageSubscription = getIsCoverageSubscriptionActive(
       subscriptionState.subscriptions,
+      remoteFeatureFlags,
     );
 
     if (useExternal) {

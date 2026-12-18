@@ -14,6 +14,7 @@ import {
   PausedSubscriptionStatuses,
 } from '../../constants/subscriptions';
 import { getIsMetaMaskShieldFeatureEnabled } from '../environment';
+import { isProSubscriptionEnabled } from '../money/feature-flags';
 import { DAY } from '../../constants/time';
 
 const SUBSCRIPTION_ENDING_SOON_DAYS = DAY;
@@ -79,7 +80,12 @@ export function getIsShieldSubscriptionActive(
 
 export function getIsMoneyAccountPlusSubscriptionActive(
   subscriptions: Subscription | Subscription[] | undefined,
+  remoteFeatureFlags?: Record<string, unknown>,
 ): boolean {
+  if (!isProSubscriptionEnabled(remoteFeatureFlags)) {
+    return false;
+  }
+
   return getIsSubscriptionActive(
     subscriptions,
     PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
@@ -88,10 +94,11 @@ export function getIsMoneyAccountPlusSubscriptionActive(
 
 export function getIsCoverageSubscriptionActive(
   subscriptions: Subscription | Subscription[] | undefined,
+  remoteFeatureFlags?: Record<string, unknown>,
 ): boolean {
   return (
     getIsShieldSubscriptionActive(subscriptions) ||
-    getIsMoneyAccountPlusSubscriptionActive(subscriptions)
+    getIsMoneyAccountPlusSubscriptionActive(subscriptions, remoteFeatureFlags)
   );
 }
 

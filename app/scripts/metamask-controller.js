@@ -859,8 +859,12 @@ export default class MetamaskController extends EventEmitter {
         }
 
         // check if a coverage subscription (Shield or Money Account Plus) is active after the state change
+        const { remoteFeatureFlags } = this.controllerMessenger.call(
+          'RemoteFeatureFlagController:getState',
+        );
         const hasActiveCoverageSubscription = getIsCoverageSubscriptionActive(
           state.subscriptions,
+          remoteFeatureFlags,
         );
         if (hasActiveCoverageSubscription) {
           // fetch claims configurations when shield subscription is active
@@ -911,7 +915,12 @@ export default class MetamaskController extends EventEmitter {
         this.controllerMessenger.call(
           'AuthenticationController:getBearerToken',
         );
-      return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url);
+      const { remoteFeatureFlags } = this.controllerMessenger.call(
+        'RemoteFeatureFlagController:getState',
+      );
+      return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url, {
+        remoteFeatureFlags,
+      });
     };
 
     this.notificationServicesController.init();
