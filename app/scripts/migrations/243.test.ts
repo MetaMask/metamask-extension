@@ -147,6 +147,25 @@ describe(`migration #${version}`, () => {
     expect(changedKeys.size).toBe(0);
   });
 
+  jestIt(
+    'preserves valid CAIP-2 scopes that are not in the scope enums',
+    async () => {
+      const state = createState({
+        'account-1': createAccount({
+          type: EthAccountType.Erc4337,
+          scopes: ['eip155:1', 'eip155:137'],
+        }),
+      });
+      const before = cloneDeep(state.data);
+      const changedKeys = new Set<string>();
+
+      await migrate(state, changedKeys);
+
+      expect(state.data).toStrictEqual(before);
+      expect(changedKeys.size).toBe(0);
+    },
+  );
+
   const invalidScopesCases: [unknown[], string][] = [
     [[], 'an empty array'],
     [['not-a-scope'], 'an unknown scope'],

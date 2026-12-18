@@ -12,6 +12,7 @@ import {
   type CaipChainId,
 } from '@metamask/keyring-api';
 import { hasProperty, isObject } from '@metamask/type-utils';
+import { isCaipChainId } from '@metamask/utils';
 import { isBtcMainnetAddress } from '../../../shared/lib/multichain/accounts';
 import { captureException } from '../../../shared/lib/sentry';
 import type { Migrate } from './types';
@@ -19,32 +20,22 @@ import type { Migrate } from './types';
 export const version = 243;
 
 /**
- * Every scope value the extension knows about.
- *
- * Used to detect accounts whose persisted `scopes` are missing, empty, or
- * contain values that are no longer valid.
- */
-const KNOWN_SCOPES: ReadonlySet<string> = new Set([
-  ...Object.values(EthScope),
-  ...Object.values(BtcScope),
-  ...Object.values(SolScope),
-  ...Object.values(TrxScope),
-  ...Object.values(XlmScope),
-]);
-
-/**
  * Returns whether an account already has a valid `scopes` array.
  *
+ * "Valid" means a non-empty array of CAIP-2 chain IDs. We deliberately do not
+ * restrict this to the scope values known to the extension, so that accounts
+ * with legitimate scopes outside those enums (e.g. a Snap account pinned to
+ * `eip155:1`) keep them instead of being overwritten with a type-derived
+ * default.
+ *
  * @param account - A persisted internal account.
- * @returns Whether `scopes` is a non-empty array of known scope values.
+ * @returns Whether `scopes` is a non-empty array of CAIP-2 chain IDs.
  */
 function hasValidScopes(account: Record<string, unknown>): boolean {
   return (
     Array.isArray(account.scopes) &&
     account.scopes.length > 0 &&
-    account.scopes.every(
-      (scope) => typeof scope === 'string' && KNOWN_SCOPES.has(scope),
-    )
+    account.scopes.every((scope) => isCaipChainId(scope))
   );
 }
 
