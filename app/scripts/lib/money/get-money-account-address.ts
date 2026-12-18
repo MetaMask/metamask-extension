@@ -6,7 +6,7 @@ import {
 } from '@metamask/keyring-controller';
 import { encodeMnemonic } from '@metamask/keyring-sdk';
 import type { Messenger } from '@metamask/messenger';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 export type MoneyAccountAddressMessenger = Messenger<
   string,

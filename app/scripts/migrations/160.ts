@@ -1,5 +1,6 @@
 import { cloneDeep } from 'lodash';
-import { hasProperty, Hex, isObject, RuntimeObject } from '@metamask/utils';
+import { hasProperty, isObject, RuntimeObject } from '@metamask/type-utils';
+import { Hex } from '@metamask/byte-utils';
 import { nanoid } from 'nanoid';
 import type {
   PermissionConstraint,

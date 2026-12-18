@@ -1,5 +1,5 @@
 import { cloneDeep, isObject } from 'lodash';
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { AccountsControllerState } from '@metamask/accounts-controller';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 

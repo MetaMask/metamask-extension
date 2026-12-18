@@ -5,7 +5,7 @@ import ObjectMultiplex from '@metamask/object-multiplex';
 import { pipeline } from 'readable-stream';
 import { Substream } from '@metamask/object-multiplex/dist/Substream';
 import { ExtensionPortStream } from 'extension-port-stream';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { EXTENSION_MESSAGES } from '../../../shared/constants/messages';
 import { COOKIE_ID_MARKETING_WHITELIST_ORIGINS } from '../constants/marketing-site-whitelist';
 import { checkForLastError } from '../../../shared/lib/browser-runtime.utils';

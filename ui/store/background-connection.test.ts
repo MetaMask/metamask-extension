@@ -1,8 +1,5 @@
-import {
-  createDeferredPromise,
-  Json,
-  JsonRpcNotification,
-} from '@metamask/utils';
+import { createDeferredPromise, JsonRpcNotification } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { MESSENGER_SUBSCRIPTION_NOTIFICATION } from '../../shared/constants/messages';
 import { getSerializedTraceContext } from '../../shared/lib/trace';
 import {
