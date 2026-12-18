@@ -148,6 +148,10 @@ describe('DataCollectionToggleItem', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
+  afterEach(() => {
+    submitRequestToBackgroundSpy.mockRestore();
+  });
+
   it('renders title', () => {
     const mockStore = createMockStore();
     renderWithProvider(<DataCollectionToggleItem />, mockStore);
@@ -157,7 +161,7 @@ describe('DataCollectionToggleItem', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders description', () => {
+  it('renders the shared marketing description', () => {
     const mockStore = createMockStore();
     renderWithProvider(<DataCollectionToggleItem />, mockStore);
 
