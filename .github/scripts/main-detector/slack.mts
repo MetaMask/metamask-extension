@@ -3,14 +3,16 @@ import {
   BREAKDOWN_METRICS,
   BROWSERS,
   DEFAULT_CONFIG,
+  PRESETS,
   VERDICT_METRICS,
-  type BatchScores,
+  type BatchResults,
   type Browser,
   type Decision,
   type Finding,
+  type Preset,
 } from './score.mts';
 import { summarizeShifts, toPercent } from './stats.mts';
-import type { PlanInfo } from './report.mts';
+import { perPreset, type PlanInfo } from './report.mts';
 import type { TeamMention } from './teams.mts';
 
 export type SlackPayload = {
@@ -21,8 +23,8 @@ export type SlackPayload = {
 
 export type SlackInput = {
   plan: PlanInfo;
-  first: BatchScores;
-  second?: BatchScores;
+  first: BatchResults;
+  second?: BatchResults;
   decision: Decision;
   repository: string;
   runUrl: string;
@@ -40,9 +42,15 @@ export const pct = (value: number) =>
 export const browserName = (browser: Browser) =>
   browser === 'chrome' ? 'Chrome' : 'Firefox';
 
-// The detector runs a single benchmark preset, so every finding is about it.
-const SCENARIO =
-  'Standard user (default wallet state, not the power user with 30 accounts), loading the home page';
+export const presetName = (preset: Preset) =>
+  preset === 'startupStandardHome' ? 'Standard user' : 'Power user';
+
+const SCENARIOS = {
+  startupStandardHome:
+    'Standard user (default wallet state), loading the home page',
+  startupPowerUserHome:
+    'Power user (30 accounts, transactions and more wallet state), loading the home page',
+} as const satisfies Record<Preset, string>;
 
 const METRIC_LABELS: Record<string, string> = {
   uiStartup: 'UI Startup',
@@ -71,16 +79,19 @@ function linkPullRequest(subject: string, repository: string): string {
   );
 }
 
-function formatFinding(finding: Finding, scores: BatchScores[]): string {
+function formatFinding(finding: Finding, scores: BatchResults[]): string {
   const size = Math.abs(finding.pooled.shiftPct).toFixed(1);
   const ms = Math.abs(finding.pooled.shiftMs).toFixed(0);
   const jobs = scores
-    .flatMap((batch) => batch[finding.browser].shifts[finding.metric] ?? [])
+    .flatMap(
+      (batch) =>
+        batch[finding.preset][finding.browser].shifts[finding.metric] ?? [],
+    )
     .map((shift) => pct(toPercent(shift.logRatio)).replace('%', ''))
     .join(', ');
   const { pooled, first, second } = finding;
   return (
-    `• *${browserName(finding.browser)}, ${metricLabel(finding.metric)}* (\`${finding.metric}\`, ${METRIC_MEANINGS[finding.metric] ?? 'see breakdown'}): ${ms} ms ${finding.direction} (${size}%)` +
+    `• *${presetName(finding.preset)}, ${browserName(finding.browser)}, ${metricLabel(finding.metric)}* (\`${finding.preset}\`, \`${finding.metric}\`, ${METRIC_MEANINGS[finding.metric] ?? 'see breakdown'}): ${ms} ms ${finding.direction} (${size}%)` +
     ` — pooled ${pct(pooled.shiftPct)} [${pct(pooled.lowerPct)}, ${pct(pooled.upperPct)}],` +
     ` batch 1 ${pct(first.shiftPct)}, batch 2 ${pct(second.shiftPct)}\n` +
     `  per job: ${jobs} %`
@@ -92,32 +103,46 @@ const HUGE_SHIFT_PCT = 100;
 
 const FLAG = ':triangular_flag_on_post:';
 
-function breakdownShifts(browser: Browser, scores: BatchScores[]) {
+function breakdownShifts(
+  preset: Preset,
+  browser: Browser,
+  scores: BatchResults[],
+) {
   return BREAKDOWN_METRICS.flatMap((metric) => {
     const ratios = scores.flatMap((batch) =>
-      (batch[browser].shifts[metric] ?? []).map((shift) => shift.logRatio),
+      (batch[preset][browser].shifts[metric] ?? []).map(
+        (shift) => shift.logRatio,
+      ),
     );
     const summary = summarizeShifts(ratios);
     return summary ? [{ metric, shiftPct: summary.shiftPct }] : [];
   });
 }
 
-function formatBreakdown(browser: Browser, scores: BatchScores[]): string {
-  const parts = breakdownShifts(browser, scores).map(
+function formatBreakdown(
+  preset: Preset,
+  browser: Browser,
+  scores: BatchResults[],
+): string {
+  const parts = breakdownShifts(preset, browser, scores).map(
     ({ metric, shiftPct }) =>
       `${metricLabel(metric)} ${pct(shiftPct)}${Math.abs(shiftPct) > HUGE_SHIFT_PCT ? ` ${FLAG}` : ''}`,
   );
-  return `• *${browserName(browser)}* — ${parts.join(', ')}`;
+  return `• *${presetName(preset)}, ${browserName(browser)}* — ${parts.join(', ')}`;
 }
 
 // The rule in ms, per browser and verdict metric, for example "Chrome page load 13.5 ms".
 export function floorsText(key: 'floorMs' | 'loudMs'): string {
-  return BROWSERS.flatMap((browser) =>
-    VERDICT_METRICS.map(
-      (metric) =>
-        `${browserName(browser)} ${metricLabel(metric).toLowerCase()} ${DEFAULT_CONFIG.floors[browser][metric][key].toFixed(1)} ms`,
-    ),
-  ).join(', ');
+  return perPreset(
+    (preset) =>
+      BROWSERS.flatMap((browser) =>
+        VERDICT_METRICS.map(
+          (metric) =>
+            `${browserName(browser)} ${metricLabel(metric).toLowerCase()} ${DEFAULT_CONFIG.floors[preset][browser][metric][key].toFixed(1)} ms`,
+        ),
+      ).join(', '),
+    presetName,
+  );
 }
 
 function teamMention(team: TeamMention): string {
@@ -152,10 +177,20 @@ function policyText(
   return `${size}, and a second batch of runs agreed. PRs and releases are not blocked, but the commit below is worth a look.`;
 }
 
+type ResultGroup = {
+  emoji: string;
+  title: string;
+  note: string;
+  lines: string[];
+};
+
 export type ResultSections = {
   measured: string;
-  groups: { emoji: string; title: string; note: string; lines: string[] }[];
+  groups: ResultGroup[];
   breakdown: string[];
+  // The same groups and breakdown lines of each preset alone, for a view with
+  // a section per preset.
+  presets: { preset: Preset; groups: ResultGroup[]; breakdown: string[] }[];
   notes: string[];
 };
 
@@ -171,53 +206,63 @@ export function resultSections(
 ): ResultSections {
   const { plan, first, second, decision } = input;
   const scores = second ? [first, second] : [first];
-  const jobs = first.chrome.jobsTotal;
-  const measured = `:test_tube: *What was measured*\n• ${SCENARIO}\n• Benchmark \`startupStandardHome\` in Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser, base and head builds alternating on one runner`;
+  const jobs = first[PRESETS[0]].chrome.jobsTotal;
+  const measured = `:test_tube: *What was measured*\n${PRESETS.map((preset) => `• Benchmark \`${preset}\`: ${SCENARIOS[preset]}`).join('\n')}\n• Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser and benchmark, base and head builds alternating on one runner`;
 
-  const slower = decision.findings.filter((f) => f.direction === 'slower');
-  const faster = decision.findings.filter((f) => f.direction === 'faster');
-  const groups = [
-    {
-      emoji: ':red_circle:',
-      title: 'Large regression',
-      note: `${floorsText('loudMs')} or more`,
-      findings: slower.filter((f) => f.level === 'loud'),
-    },
-    {
-      emoji: ':large_yellow_circle:',
-      title: 'Measurable slowdown',
-      note: 'above the noise',
-      findings: slower.filter((f) => f.level === 'quiet'),
-    },
-    {
-      emoji: ':star2:',
-      title: 'Large improvement',
-      note: `${floorsText('loudMs')} or more`,
-      findings: faster.filter((f) => f.level === 'loud'),
-    },
-    {
-      emoji: ':star:',
-      title: 'Measurable speed-up',
-      note: 'above the noise',
-      findings: faster.filter((f) => f.level === 'quiet'),
-    },
-  ]
-    .map(({ findings, ...group }) => ({
-      ...group,
-      lines: findings.map((f) => formatFinding(f, scores)),
-    }))
-    .filter(({ lines }) => lines.length > 0);
+  const groupsOf = (all: Finding[]): ResultGroup[] => {
+    const slower = all.filter((f) => f.direction === 'slower');
+    const faster = all.filter((f) => f.direction === 'faster');
+    return [
+      {
+        emoji: ':red_circle:',
+        title: 'Large regression',
+        note: `${floorsText('loudMs')} or more`,
+        findings: slower.filter((f) => f.level === 'loud'),
+      },
+      {
+        emoji: ':large_yellow_circle:',
+        title: 'Measurable slowdown',
+        note: 'above the noise',
+        findings: slower.filter((f) => f.level === 'quiet'),
+      },
+      {
+        emoji: ':star2:',
+        title: 'Large improvement',
+        note: `${floorsText('loudMs')} or more`,
+        findings: faster.filter((f) => f.level === 'loud'),
+      },
+      {
+        emoji: ':star:',
+        title: 'Measurable speed-up',
+        note: 'above the noise',
+        findings: faster.filter((f) => f.level === 'quiet'),
+      },
+    ]
+      .map(({ findings, ...group }) => ({
+        ...group,
+        lines: findings.map((f) => formatFinding(f, scores)),
+      }))
+      .filter(({ lines }) => lines.length > 0);
+  };
 
-  // A result with no finding still shows where both browsers moved.
-  const browsers =
-    decision.findings.length > 0
-      ? [...new Set(decision.findings.map((f) => f.browser))]
-      : [...BROWSERS];
-  const breakdown = browsers.map((browser) => formatBreakdown(browser, scores));
+  // A result with no finding still shows where every preset and browser moved.
+  const shown = PRESETS.flatMap((preset) =>
+    BROWSERS.filter(
+      (browser) =>
+        decision.findings.length === 0 ||
+        decision.findings.some(
+          (f) => f.preset === preset && f.browser === browser,
+        ),
+    ).map((browser) => ({ preset, browser })),
+  );
+  const breakdownOf = (preset?: Preset) =>
+    shown
+      .filter((pair) => preset === undefined || pair.preset === preset)
+      .map((pair) => formatBreakdown(pair.preset, pair.browser, scores));
 
   const notes: string[] = [];
-  const huge = browsers.some((browser) =>
-    breakdownShifts(browser, scores).some(
+  const huge = shown.some(({ preset, browser }) =>
+    breakdownShifts(preset, browser, scores).some(
       ({ shiftPct }) => Math.abs(shiftPct) > HUGE_SHIFT_PCT,
     ),
   );
@@ -226,7 +271,7 @@ export function resultSections(
       `_${FLAG} Moved by more than ${HUGE_SHIFT_PCT}%. The commit probably changed what the metric measures, not how fast it is._`,
     );
   }
-  if (faster.length > 0) {
+  if (decision.findings.some((f) => f.direction === 'faster')) {
     notes.push(
       '_A speed-up can also mean the metric stopped timing what it should. Check that the metric still measures the same thing._',
     );
@@ -238,10 +283,20 @@ export function resultSections(
   }
   if (decision.unmeasured.length > 0) {
     notes.push(
-      `_Could not measure: ${decision.unmeasured.map(browserName).join(', ')}._`,
+      `_Could not measure: ${decision.unmeasured.map(({ preset, browser }) => `${presetName(preset)} ${browserName(browser)}`).join(', ')}._`,
     );
   }
-  return { measured, groups, breakdown, notes };
+  return {
+    measured,
+    groups: groupsOf(decision.findings),
+    breakdown: breakdownOf(),
+    presets: PRESETS.map((preset) => ({
+      preset,
+      groups: groupsOf(decision.findings.filter((f) => f.preset === preset)),
+      breakdown: breakdownOf(preset),
+    })),
+    notes,
+  };
 }
 
 /**
@@ -332,7 +387,7 @@ export function buildSlackMessage(input: SlackInput): SlackPayload {
   const summary = decision.findings
     .map(
       (finding) =>
-        `${browserName(finding.browser)} ${metricLabel(finding.metric)} (standard user) ${pct(finding.pooled.shiftPct)}`,
+        `${browserName(finding.browser)} ${metricLabel(finding.metric)} (${presetName(finding.preset).toLowerCase()}) ${pct(finding.pooled.shiftPct)}`,
     )
     .join(', ');
   return {

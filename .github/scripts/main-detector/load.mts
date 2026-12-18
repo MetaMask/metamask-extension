@@ -1,11 +1,11 @@
 /**
  * Reads the per-job benchmark artifacts that main-detector-measure.yml uploads
- * as detector-b<batch>-<browser>-s<shard> folders.
+ * as detector-b<batch>-<preset>-<browser>-s<shard> folders.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { BROWSERS, DEFAULT_CONFIG, scoreBatch } from './score.mts';
-import type { BatchScores, JobResult } from './score.mts';
+import { BROWSERS, DEFAULT_CONFIG, PRESETS, scoreBatch } from './score.mts';
+import type { BatchResults, BatchScores, JobResult } from './score.mts';
 
 function parseJson(file: string): unknown {
   try {
@@ -46,7 +46,7 @@ export function readJob(directory: string): JobResult {
 /**
  * @param root - Folder holding the downloaded artifacts.
  * @param batch - 1 for the first batch, 2 for the confirmation batch.
- * @param shards - Number of jobs per browser the batch should have.
+ * @param shards - Number of jobs per preset and browser the batch should have.
  * @param optional - When true, a batch with no artifact folders was not run.
  */
 export function loadBatch(
@@ -54,7 +54,7 @@ export function loadBatch(
   batch: number,
   shards: number,
   optional = false,
-): BatchScores | undefined {
+): BatchResults | undefined {
   const folders = fs.existsSync(root) ? fs.readdirSync(root) : [];
   // A missing optional batch was not run; a missing required one scores as unusable jobs.
   if (
@@ -63,12 +63,21 @@ export function loadBatch(
   ) {
     return undefined;
   }
-  const scores = {} as BatchScores;
-  for (const browser of BROWSERS) {
-    const jobs = Array.from({ length: shards }, (_, shard) =>
-      readJob(path.join(root, `detector-b${batch}-${browser}-s${shard + 1}`)),
-    );
-    scores[browser] = scoreBatch(browser, jobs, DEFAULT_CONFIG);
+  const results = {} as BatchResults;
+  for (const preset of PRESETS) {
+    const scores = {} as BatchScores;
+    for (const browser of BROWSERS) {
+      const jobs = Array.from({ length: shards }, (_, shard) =>
+        readJob(
+          path.join(
+            root,
+            `detector-b${batch}-${preset}-${browser}-s${shard + 1}`,
+          ),
+        ),
+      );
+      scores[browser] = scoreBatch(preset, browser, jobs, DEFAULT_CONFIG);
+    }
+    results[preset] = scores;
   }
-  return scores;
+  return results;
 }
