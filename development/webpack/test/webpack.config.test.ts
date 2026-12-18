@@ -7,6 +7,7 @@ import process from 'node:process';
 import { join, resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { transform } from '@swc/core';
+import CopyPlugin from 'copy-webpack-plugin';
 import webpackApi from 'webpack';
 import type {
   Configuration,
@@ -178,6 +179,53 @@ ${Object.entries(env)
       .map((plugin) => plugin?.constructor.name)
       .filter((name): name is string => typeof name === 'string');
   }
+
+  it('strips translator descriptions only from packaged message catalogs', async () => {
+    const config = await getWebpackConfig();
+    const copyPlugin = config.plugins?.find(
+      (plugin) => plugin instanceof CopyPlugin,
+    );
+    assert(copyPlugin);
+    const { patterns } = copyPlugin as unknown as {
+      patterns: CopyPlugin.Pattern[];
+    };
+    const localePattern = patterns.find(
+      (pattern) => typeof pattern !== 'string' && pattern.to === '_locales',
+    );
+    assert(localePattern && typeof localePattern !== 'string');
+    const { transform: transformLocale } = localePattern;
+    assert(typeof transformLocale === 'function');
+
+    const runtimeMessages = {
+      appName: { message: 'MetaMask' },
+      greeting: {
+        message: 'Hello $NAME$',
+        placeholders: { name: { content: '$1', example: 'Alex' } },
+      },
+    };
+    const catalog = Buffer.from(
+      JSON.stringify({
+        ...runtimeMessages,
+        greeting: {
+          ...runtimeMessages.greeting,
+          description: 'Translator context',
+        },
+      }),
+    );
+    const emitted = await transformLocale(
+      catalog,
+      '/app/_locales/en/messages.json',
+    );
+    assert.deepStrictEqual(JSON.parse(emitted.toString()), runtimeMessages);
+    assert.equal(
+      await transformLocale(catalog, '/app/_locales/index.json'),
+      catalog,
+    );
+    assert.equal(
+      await transformLocale(catalog, '/app/_locales/en/custom-messages.json'),
+      catalog,
+    );
+  });
 
   type SwcReactRule = RuleSetRule & {
     use: {
