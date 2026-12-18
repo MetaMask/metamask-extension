@@ -10305,10 +10305,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/solana-wallet-snap@npm:^7.3.0":
-  version: 7.3.0
-  resolution: "@metamask/solana-wallet-snap@npm:7.3.0"
-  checksum: 10/91306254161447d1661909966992f2268838c06d753fefa12ad5afb1c8292542c83c1a434f0c0f291df62fa077dcb6b52e47cb3bad9f3f0d8b66e2789175e401
+"@metamask/solana-wallet-snap@npm:@metamask-previews/solana-wallet-snap@7.5.0-preview-174de963":
+  version: 7.5.0-preview-174de963
+  resolution: "@metamask-previews/solana-wallet-snap@npm:7.5.0-preview-174de963"
+  checksum: 10/e29c5853528729154a035ed4591a6775182f6c464aa7a48344bacd9e9ad7ef890e8f01f24a4691875527582236395472ac8c5069a125b2413b1b0f331002d2c8
   languageName: node
   linkType: hard
 
