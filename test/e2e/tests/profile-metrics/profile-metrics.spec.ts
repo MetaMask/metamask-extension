@@ -5,9 +5,9 @@ import { withFixtures } from '../../helpers';
 import { login } from '../../page-objects/flows/login.flow';
 import { Driver } from '../../webdriver/driver';
 import { MockedEndpoint } from '../../mock-e2e';
-import HeaderNavbar from '../../page-objects/pages/home/header-navbar';
 import AccountListPage from '../../page-objects/pages/accounts/list-page';
 import { MOCK_ANALYTICS_ID } from '../../constants';
+import { openAccountMenu } from '../../page-objects/flows/account-menu.flow';
 
 const FEATURE_FLAGS_URL = 'https://client-config.api.cx.metamask.io/v1/flags';
 
@@ -35,7 +35,7 @@ const mockRemoteFeatureFlags = () => (mockServer: Mockttp) =>
  */
 function buildConsolidatedProfileMetricsFixture() {
   const fixture = new FixtureBuilderV2()
-    .withMetaMetricsController({
+    .withAnalyticsController({
       analyticsId: MOCK_ANALYTICS_ID,
       optedIn: false,
     })
@@ -214,8 +214,7 @@ describe('Profile Metrics', function () {
           const requestsBeforeAddingAccount = (await authCall.getSeenRequests())
             .length;
 
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();
           await accountListPage.addMultichainAccount();
@@ -238,62 +237,45 @@ describe('Profile Metrics', function () {
     });
   });
 
-  [
-    {
-      title:
-        'when MetaMetrics is disabled and basic functionality is not consolidated',
-      consentDecisionMade: true,
-      optedIn: false,
-      pna25Acknowledged: true,
-    },
-    {
-      title: 'when the user has not acknowledged the privacy change',
-      consentDecisionMade: true,
-      optedIn: true,
-      pna25Acknowledged: false,
-    },
-  ].forEach(({ title, optedIn, consentDecisionMade, pna25Acknowledged }) => {
-    describe(title, function () {
-      it('does not send existing accounts to the API on wallet unlock', async function () {
-        await withFixtures(
-          {
-            fixtures: new FixtureBuilderV2()
-              .withMetaMetricsController({
-                optedIn,
-                consentDecisionMade,
-              })
-              .withAppStateController({
-                pna25Acknowledged,
-              })
-              .withBasicFunctionalityConsolidationDisabled()
-              .build(),
-            testSpecificMock: async (server: Mockttp) => [
-              await mockAuthService(server),
-              await mockRemoteFeatureFlags()(server),
-            ],
-            title: this.test?.fullTitle(),
-          },
-          async ({
-            driver,
-            mockedEndpoint,
-          }: {
-            driver: Driver;
-            mockedEndpoint: MockedEndpoint[];
-          }) => {
-            await login(driver);
+  describe('when the user has not acknowledged the privacy change', function () {
+    it('does not send existing accounts to the API on wallet unlock', async function () {
+      await withFixtures(
+        {
+          fixtures: new FixtureBuilderV2()
+            .withAnalyticsController({
+              optedIn: true,
+              consentDecisionMade: true,
+            })
+            .withAppStateController({
+              pna25Acknowledged: false,
+            })
+            .build(),
+          testSpecificMock: async (server: Mockttp) => [
+            await mockAuthService(server),
+            await mockRemoteFeatureFlags()(server),
+          ],
+          title: this.test?.fullTitle(),
+        },
+        async ({
+          driver,
+          mockedEndpoint,
+        }: {
+          driver: Driver;
+          mockedEndpoint: MockedEndpoint[];
+        }) => {
+          await login(driver);
 
-            await driver.delay(5000);
+          await driver.delay(5000);
 
-            const [authCall] = mockedEndpoint;
-            const requests = await authCall.getSeenRequests();
-            assert.equal(
-              requests.length,
-              0,
-              'Expected no requests to the auth API.',
-            );
-          },
-        );
-      });
+          const [authCall] = mockedEndpoint;
+          const requests = await authCall.getSeenRequests();
+          assert.equal(
+            requests.length,
+            0,
+            'Expected no requests to the auth API.',
+          );
+        },
+      );
     });
   });
 });

@@ -19,6 +19,11 @@ import {
 } from '../../../store/actions';
 import { MetaMaskReduxState } from '../../../selectors';
 import { tEn } from '../../../../test/lib/i18n-helpers';
+import {
+  MOCK_CONFIRMATIONS_ACCOUNT_ID,
+  nativeEvmAssetId,
+  weiToAssetAmount,
+} from '../../../../test/data/confirmations/helper';
 import { CancelSpeedup } from './cancel-speedup';
 
 jest.mock('../../../store/actions', () => ({
@@ -57,6 +62,22 @@ jest.mock('../context/gas-fee-modal', () => ({
     openGasFeeModal: mockOpenGasFeeModal,
     closeGasFeeModal: jest.fn(),
   }),
+}));
+
+const mockEnsureDeviceReadyOrError = jest.fn();
+const mockShowErrorModal = jest.fn();
+let mockIsHardwareWalletAccount = false;
+
+jest.mock('../../../contexts/hardware-wallets', () => ({
+  useHardwareWalletActions: () => ({
+    ensureDeviceReadyOrError: mockEnsureDeviceReadyOrError,
+  }),
+  useHardwareWalletConfig: () => ({
+    isHardwareWalletAccount: mockIsHardwareWalletAccount,
+  }),
+  useHardwareWalletError: () => ({ showErrorModal: mockShowErrorModal }),
+  isHardwareWalletError: jest.fn(),
+  isUserRejectedHardwareWalletError: jest.fn(),
 }));
 
 const mockSelectedInternalAccount = getSelectedInternalAccountFromMockState(
@@ -113,6 +134,8 @@ describe('CancelSpeedup Component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsHardwareWalletAccount = false;
+    mockEnsureDeviceReadyOrError.mockResolvedValue(null);
 
     (useTransactionModalContext as jest.Mock).mockReturnValue({
       currentModal: 'cancelSpeedUpTransaction',
@@ -131,6 +154,7 @@ describe('CancelSpeedup Component', () => {
   };
 
   const BALANCE_ONE_ETH = '0xDE0B6B3A7640000';
+  const GOERLI_NATIVE_ASSET_ID = nativeEvmAssetId('0x5');
 
   const render = (
     props: Partial<React.ComponentProps<typeof CancelSpeedup>> = {},
@@ -157,17 +181,13 @@ describe('CancelSpeedup Component', () => {
       metamask: {
         ...mockState.metamask,
         isInitialized: true,
-        accounts: {
-          [mockSelectedInternalAccount.address]: {
-            address: mockSelectedInternalAccount.address,
-            balance,
-          },
-        },
-        accountsByChainId: {
-          ...mockState.metamask.accountsByChainId,
-          '0x5': {
-            ...mockState.metamask.accountsByChainId['0x5'],
-            [mockSelectedInternalAccount.address]: { balance },
+        assetsBalance: {
+          ...mockState.metamask.assetsBalance,
+          [MOCK_CONFIRMATIONS_ACCOUNT_ID]: {
+            ...mockState.metamask.assetsBalance[MOCK_CONFIRMATIONS_ACCOUNT_ID],
+            [GOERLI_NATIVE_ASSET_ID]: {
+              amount: weiToAssetAmount(balance),
+            },
           },
         },
         preferences: {
@@ -340,6 +360,59 @@ describe('CancelSpeedup Component', () => {
       expect(createCancelTransaction).toHaveBeenCalledTimes(1);
       expect(mockCloseModal).toHaveBeenCalledWith(['cancelSpeedUpTransaction']);
     });
+  });
+
+  it('ignores a second confirm click while the submit is in flight', async () => {
+    let resolvePreflight: (value: unknown) => void = () => undefined;
+    mockIsHardwareWalletAccount = true;
+    mockEnsureDeviceReadyOrError.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePreflight = resolve;
+      }),
+    );
+
+    render({ editGasMode: EditGasModes.cancel });
+
+    const confirmButton = await screen.findByTestId(
+      'cancel-speedup-confirm-button',
+    );
+    fireEvent.click(confirmButton);
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(confirmButton).toBeDisabled();
+    });
+
+    resolvePreflight(null);
+
+    await waitFor(() => {
+      expect(createCancelTransaction).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('shows the hardware wallet error modal instead of submitting when the device is not ready', async () => {
+    mockIsHardwareWalletAccount = true;
+    const deviceError = { code: 'DeviceDisconnected' };
+    mockEnsureDeviceReadyOrError.mockResolvedValue(deviceError);
+
+    render({ editGasMode: EditGasModes.cancel });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('cancel-speedup-confirm-button'),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('cancel-speedup-confirm-button'));
+
+    await waitFor(() => {
+      expect(mockShowErrorModal).toHaveBeenCalledWith(deviceError, {
+        ensureDeviceReadyOptions: { requireBlindSigning: false },
+      });
+    });
+
+    expect(createCancelTransaction).not.toHaveBeenCalled();
+    expect(mockCloseModal).not.toHaveBeenCalled();
   });
 
   it('renders error toast when cancelTransaction rejects', async () => {

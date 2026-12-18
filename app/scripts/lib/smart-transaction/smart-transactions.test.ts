@@ -131,7 +131,9 @@ function withRequest<ReturnValue>(
 
   jest.spyOn(smartTransactionsController, 'getFees').mockResolvedValue({
     tradeTxFees: {
-      cancelFees: [],
+      cancelFees: [
+        { maxFeePerGas: 25687273902, maxPriorityFeePerGas: 5706290472 },
+      ],
       feeEstimate: 42000000000000,
       fees: [{ maxFeePerGas: 12843636951, maxPriorityFeePerGas: 2853145236 }],
       gasLimit: 21000,
@@ -144,6 +146,7 @@ function withRequest<ReturnValue>(
     .mockResolvedValue({
       uuid,
       txHash,
+      txHashes: [],
     });
 
   const request: SubmitSmartTransactionRequest = {
@@ -251,11 +254,37 @@ describe('submitSmartTransactionHook', () => {
       jest
         .spyOn(request.smartTransactionsController, 'getFees')
         .mockImplementation(() => {
-          throw new Error('Backend call to /getFees failed');
+          throw Object.assign(new Error('Backend call to /getFees failed'), {
+            data: {
+              error: 'BACKEND_CALL_FAILED',
+              details: 'Call failure details',
+            },
+          });
         });
       const result = await submitSmartTransactionHook(request);
       expect(request.smartTransactionsController.getFees).toHaveBeenCalled();
-      expect(result).toEqual({ transactionHash: undefined });
+      expect(result).toEqual({
+        transactionHash: undefined,
+        getFeesError: 'BACKEND_CALL_FAILED',
+      });
+    });
+  });
+
+  it('falls back to regular transaction submit if /getFees throws a string error', async () => {
+    await withRequest(async ({ request }) => {
+      jest
+        .spyOn(request.smartTransactionsController, 'getFees')
+        .mockImplementation(() => {
+          throw Object.assign(new Error('Backend call to /getFees failed'), {
+            data: 'BACKEND_CALL_FAILED',
+          });
+        });
+      const result = await submitSmartTransactionHook(request);
+      expect(request.smartTransactionsController.getFees).toHaveBeenCalled();
+      expect(result).toEqual({
+        transactionHash: undefined,
+        getFeesError: 'Backend call to /getFees failed',
+      });
     });
   });
 
@@ -284,11 +313,13 @@ describe('submitSmartTransactionHook', () => {
 
   it('throws an error if there is no uuid', async () => {
     await withRequest(async ({ request }) => {
-      request.smartTransactionsController.submitSignedTransactions = jest.fn(
-        async (_) => {
-          return { uuid: undefined };
-        },
-      );
+      (
+        request.smartTransactionsController as {
+          submitSignedTransactions: unknown;
+        }
+      ).submitSignedTransactions = jest.fn(async (_) => {
+        return { uuid: undefined };
+      });
       await expect(submitSmartTransactionHook(request)).rejects.toThrow(
         'No smart transaction UUID',
       );
@@ -337,16 +368,194 @@ describe('submitSmartTransactionHook', () => {
         expect(submitSignedTransactionsSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             signedTransactions: [request.signedTransactionInHex],
-            signedCanceledTransactions: [],
             txParams,
             transactionMeta: request.transactionMeta,
+          }),
+        );
+        expect(submitSignedTransactionsSpy.mock.calls[0][0]).not.toHaveProperty(
+          'signedCanceledTransactions',
+        );
+      },
+    );
+  });
+
+  it('sends the signer hardware type on sentinel metadata', async () => {
+    const getAccountHardwareType = jest.fn().mockReturnValue('Ledger');
+    await withRequest(
+      {
+        options: { getAccountHardwareType },
+      },
+      async ({ request, messenger, submitSignedTransactionsSpy }) => {
+        setImmediate(() => {
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'pending',
+            uuid,
+            statusMetadata: {
+              minedHash: '',
+            },
+          } as SmartTransaction);
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'success',
+            uuid,
+            statusMetadata: {
+              minedHash: txHash,
+            },
+          } as SmartTransaction);
+        });
+        await submitSmartTransactionHook(request);
+        expect(getAccountHardwareType).toHaveBeenCalledWith(addressFrom);
+        expect(submitSignedTransactionsSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            signedTransactionsWithMetadata: [
+              expect.objectContaining({
+                tx: request.signedTransactionInHex,
+                metadata: expect.objectContaining({
+                  accountHardwareType: 'Ledger',
+                }),
+              }),
+            ],
           }),
         );
       },
     );
   });
 
-  it('signs and submits a smart transaction', async () => {
+  it('omits account hardware type when lookup returns undefined', async () => {
+    await withRequest(
+      {
+        options: {
+          getAccountHardwareType: jest.fn().mockReturnValue(undefined),
+        },
+      },
+      async ({ request, messenger, submitSignedTransactionsSpy }) => {
+        setImmediate(() => {
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'pending',
+            uuid,
+            statusMetadata: {
+              minedHash: '',
+            },
+          } as SmartTransaction);
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'success',
+            uuid,
+            statusMetadata: {
+              minedHash: txHash,
+            },
+          } as SmartTransaction);
+        });
+        await submitSmartTransactionHook(request);
+        const { metadata } =
+          submitSignedTransactionsSpy.mock.calls[0][0]
+            .signedTransactionsWithMetadata[0];
+        expect(metadata).not.toHaveProperty('accountHardwareType');
+      },
+    );
+  });
+
+  it('still submits when the hardware type lookup throws', async () => {
+    await withRequest(
+      {
+        options: {
+          getAccountHardwareType: jest.fn().mockImplementation(() => {
+            throw new Error('keyring down');
+          }),
+        },
+      },
+      async ({ request, messenger, submitSignedTransactionsSpy }) => {
+        setImmediate(() => {
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'pending',
+            uuid,
+            statusMetadata: {
+              minedHash: '',
+            },
+          } as SmartTransaction);
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'success',
+            uuid,
+            statusMetadata: {
+              minedHash: txHash,
+            },
+          } as SmartTransaction);
+        });
+        const result = await submitSmartTransactionHook(request);
+        expect(result).toEqual({ transactionHash: txHash });
+        const { metadata } =
+          submitSignedTransactionsSpy.mock.calls[0][0]
+            .signedTransactionsWithMetadata[0];
+        expect(metadata).not.toHaveProperty('accountHardwareType');
+      },
+    );
+  });
+
+  it('attaches hardware type across multiple fee tiers', async () => {
+    const getAccountHardwareType = jest.fn().mockReturnValue('Trezor');
+    await withRequest(
+      {
+        options: {
+          signedTransactionInHex: undefined,
+          getAccountHardwareType,
+        },
+      },
+      async ({ request, messenger, submitSignedTransactionsSpy }) => {
+        jest
+          .spyOn(request.smartTransactionsController, 'getFees')
+          .mockResolvedValue({
+            tradeTxFees: {
+              cancelFees: [],
+              feeEstimate: 42000000000000,
+              fees: [
+                { maxFeePerGas: 12843636951, maxPriorityFeePerGas: 2853145236 },
+                { maxFeePerGas: 15843636951, maxPriorityFeePerGas: 3853145236 },
+              ],
+              gasLimit: 21000,
+              gasUsed: 21000,
+            },
+            approvalTxFees: null,
+          });
+        (
+          request.transactionController
+            .approveTransactionsWithSameNonce as jest.Mock
+        ).mockResolvedValue(['0xsigned1', '0xsigned2']);
+
+        setImmediate(() => {
+          messenger.publish('SmartTransactionsController:smartTransaction', {
+            status: 'success',
+            uuid,
+            statusMetadata: {
+              minedHash: txHash,
+            },
+          } as SmartTransaction);
+        });
+
+        await submitSmartTransactionHook(request);
+
+        expect(getAccountHardwareType).toHaveBeenCalledTimes(1);
+        expect(getAccountHardwareType).toHaveBeenCalledWith(addressFrom);
+        expect(submitSignedTransactionsSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            signedTransactionsWithMetadata: [
+              expect.objectContaining({
+                tx: '0xsigned1',
+                metadata: expect.objectContaining({
+                  accountHardwareType: 'Trezor',
+                }),
+              }),
+              expect.objectContaining({
+                tx: '0xsigned2',
+                metadata: expect.objectContaining({
+                  accountHardwareType: 'Trezor',
+                }),
+              }),
+            ],
+          }),
+        );
+      },
+    );
+  });
+
+  it('signs and submits only the trade smart transaction', async () => {
     await withRequest(
       {
         options: {
@@ -386,13 +595,18 @@ describe('submitSmartTransactionHook', () => {
           ],
           { hasNonce: true },
         );
+        expect(
+          request.transactionController.approveTransactionsWithSameNonce,
+        ).toHaveBeenCalledTimes(1);
         expect(submitSignedTransactionsSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             signedTransactions: [createSignedTransaction()],
-            signedCanceledTransactions: [],
             txParams,
             transactionMeta: request.transactionMeta,
           }),
+        );
+        expect(submitSignedTransactionsSpy.mock.calls[0][0]).not.toHaveProperty(
+          'signedCanceledTransactions',
         );
       },
     );
@@ -417,11 +631,13 @@ describe('submitBatchSmartTransactionHook', () => {
 
   it('throws an error if there is no uuid', async () => {
     await withRequest(async ({ request }) => {
-      request.smartTransactionsController.submitSignedTransactions = jest.fn(
-        async (_) => {
-          return { uuid: undefined };
-        },
-      );
+      (
+        request.smartTransactionsController as {
+          submitSignedTransactions: unknown;
+        }
+      ).submitSignedTransactions = jest.fn(async (_) => {
+        return { uuid: undefined };
+      });
       await expect(submitBatchSmartTransactionHook(request)).rejects.toThrow(
         'No smart transaction UUID',
       );
@@ -470,14 +686,17 @@ describe('submitBatchSmartTransactionHook', () => {
         },
       },
       async ({ request, messenger }) => {
-        request.smartTransactionsController.submitSignedTransactions = jest.fn(
-          async (_) => {
-            return {
-              uuid,
-              txHashes: ['hash1', 'hash2'],
-            };
-          },
-        );
+        const submitSignedTransactionsMock = jest.fn(async (_) => {
+          return {
+            uuid,
+            txHashes: ['hash1', 'hash2'],
+          };
+        });
+        (
+          request.smartTransactionsController as {
+            submitSignedTransactions: unknown;
+          }
+        ).submitSignedTransactions = submitSignedTransactionsMock;
 
         setImmediate(() => {
           messenger.publish('SmartTransactionsController:smartTransaction', {
@@ -502,12 +721,9 @@ describe('submitBatchSmartTransactionHook', () => {
           results: [{ transactionHash: 'hash1' }, { transactionHash: 'hash2' }],
         });
 
-        expect(
-          request.smartTransactionsController.submitSignedTransactions,
-        ).toHaveBeenCalledWith(
+        expect(submitSignedTransactionsMock).toHaveBeenCalledWith(
           expect.objectContaining({
             signedTransactions: ['0x1234', '0x5678'],
-            signedCanceledTransactions: [],
             ...(request.transactionMeta?.txParams && {
               txParams: request.transactionMeta.txParams,
             }),
@@ -516,20 +732,81 @@ describe('submitBatchSmartTransactionHook', () => {
             }),
           }),
         );
+        expect(submitSignedTransactionsMock).toHaveBeenCalledTimes(1);
+        const submitRequest = submitSignedTransactionsMock.mock.calls[0][0];
+        expect(submitRequest).not.toHaveProperty('signedCanceledTransactions');
+      },
+    );
+  });
+
+  it('attaches hardware type across batch transactions', async () => {
+    const getAccountHardwareType = jest.fn().mockReturnValue('OneKey');
+    await withRequest(
+      {
+        options: {
+          getAccountHardwareType,
+          transactions: [
+            {
+              id: '1',
+              signedTx: '0x1234',
+              params: { to: '0x1', value: '0x0' },
+            },
+            {
+              id: '2',
+              signedTx: '0x5678',
+              params: { to: '0x2', value: '0x0' },
+            },
+          ],
+        },
+      },
+      async ({ request, submitSignedTransactionsSpy }) => {
+        request.featureFlags.extensionReturnTxHashAsapBatch = true;
+        request.transactionController.state.transactions = [
+          { ...request.transactionMeta, id: '1' },
+          { ...request.transactionMeta, id: '2' },
+        ];
+        submitSignedTransactionsSpy.mockResolvedValue({
+          uuid,
+          txHashes: ['hash1', 'hash2'],
+        });
+
+        await submitBatchSmartTransactionHook(request);
+
+        expect(getAccountHardwareType).toHaveBeenCalledWith(addressFrom);
+        expect(submitSignedTransactionsSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            signedTransactionsWithMetadata: [
+              expect.objectContaining({
+                tx: '0x1234',
+                metadata: expect.objectContaining({
+                  accountHardwareType: 'OneKey',
+                }),
+              }),
+              expect.objectContaining({
+                tx: '0x5678',
+                metadata: expect.objectContaining({
+                  accountHardwareType: 'OneKey',
+                }),
+              }),
+            ],
+          }),
+        );
       },
     );
   });
 
   it('returns empty results array when no txHashes are returned', async () => {
     await withRequest(async ({ request, messenger }) => {
-      request.smartTransactionsController.submitSignedTransactions = jest.fn(
-        async (_) => {
-          return {
-            uuid,
-            txHashes: undefined,
-          };
-        },
-      );
+      (
+        request.smartTransactionsController as {
+          submitSignedTransactions: unknown;
+        }
+      ).submitSignedTransactions = jest.fn(async (_) => {
+        return {
+          uuid,
+          txHashes: undefined,
+        };
+      });
 
       setImmediate(() => {
         messenger.publish('SmartTransactionsController:smartTransaction', {
@@ -551,11 +828,13 @@ describe('submitBatchSmartTransactionHook', () => {
 
   it('handles error during transaction submission', async () => {
     await withRequest(async ({ request }) => {
-      request.smartTransactionsController.submitSignedTransactions = jest.fn(
-        async (_) => {
-          throw new Error('Submission error');
-        },
-      );
+      (
+        request.smartTransactionsController as {
+          submitSignedTransactions: unknown;
+        }
+      ).submitSignedTransactions = jest.fn(async (_) => {
+        throw new Error('Submission error');
+      });
 
       await expect(submitBatchSmartTransactionHook(request)).rejects.toThrow(
         'Submission error',
@@ -566,14 +845,16 @@ describe('submitBatchSmartTransactionHook', () => {
   it('returns txHashes asap if extensionReturnTxHashAsapBatch feature flag is enabled', async () => {
     await withRequest(async ({ request }) => {
       request.featureFlags.extensionReturnTxHashAsapBatch = true;
-      request.smartTransactionsController.submitSignedTransactions = jest.fn(
-        async (_) => {
-          return {
-            uuid,
-            txHashes: ['hash1', 'hash2'],
-          };
-        },
-      );
+      (
+        request.smartTransactionsController as {
+          submitSignedTransactions: unknown;
+        }
+      ).submitSignedTransactions = jest.fn(async (_) => {
+        return {
+          uuid,
+          txHashes: ['hash1', 'hash2'],
+        };
+      });
 
       const result = await submitBatchSmartTransactionHook(request);
 
@@ -586,14 +867,16 @@ describe('submitBatchSmartTransactionHook', () => {
   it('waits for transaction hash if extensionReturnTxHashAsapBatch is false', async () => {
     await withRequest(async ({ request, messenger }) => {
       request.featureFlags.extensionReturnTxHashAsapBatch = false;
-      request.smartTransactionsController.submitSignedTransactions = jest.fn(
-        async (_) => {
-          return {
-            uuid,
-            txHashes: ['hash1', 'hash2'],
-          };
-        },
-      );
+      (
+        request.smartTransactionsController as {
+          submitSignedTransactions: unknown;
+        }
+      ).submitSignedTransactions = jest.fn(async (_) => {
+        return {
+          uuid,
+          txHashes: ['hash1', 'hash2'],
+        };
+      });
 
       setImmediate(() => {
         messenger.publish('SmartTransactionsController:smartTransaction', {

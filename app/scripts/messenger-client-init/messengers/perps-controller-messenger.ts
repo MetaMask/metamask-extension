@@ -28,10 +28,13 @@ import type {
   AuthenticatedUserStorageServiceGetNotificationPreferencesAction,
   AuthenticatedUserStorageServicePutNotificationPreferencesAction,
 } from '@metamask/authenticated-user-storage';
+import type { PerpsControllerActions } from '@metamask/perps-controller';
+import type { SubscriptionControllerGetBenefitsAction } from '@metamask/subscription-controller';
 import { RewardsControllerGetPerpsDiscountForAccountAction } from '../../controllers/rewards/rewards-controller-method-action-types';
 import { RootMessenger } from '../../lib/messenger';
 
 type AllowedActions =
+  | PerpsControllerActions
   | NetworkControllerGetStateAction
   | NetworkControllerGetNetworkClientByIdAction
   | NetworkControllerFindNetworkClientIdByChainIdAction
@@ -47,7 +50,8 @@ type AllowedActions =
   | StorageServiceRemoveItemAction
   | RewardsControllerGetPerpsDiscountForAccountAction
   | AuthenticatedUserStorageServiceGetNotificationPreferencesAction
-  | AuthenticatedUserStorageServicePutNotificationPreferencesAction;
+  | AuthenticatedUserStorageServicePutNotificationPreferencesAction
+  | SubscriptionControllerGetBenefitsAction;
 
 type AllowedEvents =
   | RemoteFeatureFlagControllerStateChangeEvent
@@ -94,6 +98,7 @@ export function getPerpsControllerMessenger(
       'StorageService:setItem',
       'StorageService:removeItem',
       'RewardsController:getPerpsDiscountForAccount',
+      'SubscriptionController:getBenefits',
     ],
     events: [
       'RemoteFeatureFlagController:stateChange',

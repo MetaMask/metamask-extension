@@ -1,4 +1,4 @@
-import type { NonEmptyArray } from '@metamask/utils';
+import type { NonEmptyArray } from '@metamask/type-utils';
 import type {
   RequestedPermissions,
   GenericPermissionController,
@@ -13,7 +13,7 @@ import type {
   MetaMetricsEventPayload,
 } from '../../../../../shared/constants/metametrics';
 
-export type GetAccounts = MetamaskController['getPermittedAccounts'];
+export type GetAccounts = () => string[];
 
 export type RequestPermissionsForOrigin = (
   requestedPermissions: RequestedPermissions,

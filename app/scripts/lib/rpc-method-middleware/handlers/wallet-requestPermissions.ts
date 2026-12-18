@@ -13,11 +13,8 @@ import {
   Caip25EndowmentPermissionName,
   getPermittedEthChainIds,
 } from '@metamask/chain-agnostic-permission';
-import type {
-  Json,
-  JsonRpcRequest,
-  PendingJsonRpcResponse,
-} from '@metamask/utils';
+import type { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import type {
   JsonRpcEngineEndCallback,
   JsonRpcEngineNextCallback,
@@ -151,7 +148,7 @@ async function requestPermissionsImplementation(
     delete grantedPermissions[Caip25EndowmentPermissionName];
     // We cannot derive correct eth_accounts value directly from the CAIP-25 permission
     // because the accounts will not be in order of lastSelected
-    const ethAccounts = getAccounts(origin);
+    const ethAccounts = getAccounts();
 
     grantedPermissions[RestrictedMethods.eth_accounts] = {
       ...caip25Endowment,

@@ -8,6 +8,7 @@ import {
   TransactionPayQuote,
   TransactionPayRequiredToken,
   TransactionPaySourceAmount,
+  TransactionPayStrategy,
   TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
 import {
@@ -36,11 +37,9 @@ jest.mock('../../pay/useTransactionPayToken');
 jest.mock('../../pay/useTransactionPayData');
 
 const ADDRESS_MOCK = '0x1234567890abcdef1234567890abcdef12345678' as Hex;
-const CHAIN_ID_MOCK = '0x1' as Hex;
 
 const PAY_TOKEN_MOCK = {
-  address: ADDRESS_MOCK,
-  chainId: CHAIN_ID_MOCK,
+  assetId: `eip155:1/erc20:${ADDRESS_MOCK}`,
 } as TransactionPaymentToken;
 
 const SOURCE_AMOUNT_MOCK = {
@@ -141,6 +140,16 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
+  it('returns no alerts if a dummy no-op quote is available', () => {
+    useTransactionPayQuotesMock.mockReturnValue([
+      { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
+    ]);
+
+    const { result } = runHook();
+
+    expect(result.current).toStrictEqual([]);
+  });
+
   it('returns no alerts if quotes loading', () => {
     useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
@@ -161,7 +170,8 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
-  it('returns no alerts if no source amounts', () => {
+  it('returns no alerts when required amount is not positive', () => {
+    useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(false);
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
 
     const { result } = runHook();
@@ -169,16 +179,11 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
-  it('returns alert for moneyAccountDeposit when source amounts are missing', () => {
+  it('returns alert when pay token selected, positive required amount, and quotes are missing without source amounts', () => {
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
     useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(true);
 
-    const transaction = {
-      ...genUnapprovedContractInteractionConfirmation(),
-      type: TransactionType.moneyAccountDeposit,
-    } as TransactionMeta;
-
-    const { result } = runHook(getMockConfirmStateForTransaction(transaction));
+    const { result } = runHook();
 
     expect(result.current).toStrictEqual([
       expect.objectContaining({

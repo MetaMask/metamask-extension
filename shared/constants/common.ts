@@ -1,4 +1,5 @@
-import { type CaipChainId, isStrictHexString } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import { isStrictHexString } from '@metamask/byte-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { CHAIN_IDS } from './network';
 
@@ -40,8 +41,7 @@ const TEMPO_DEFAULT_BLOCK_EXPLORER_URL = 'https://explore.tempo.xyz/';
 const TEMPO_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL = 'Tempo Explorer';
 const ARC_DEFAULT_BLOCK_EXPLORER_URL = 'https://explorer.arc.io/';
 const ARC_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL = 'Arc Explorer';
-const ROBINHOOD_DEFAULT_BLOCK_EXPLORER_URL =
-  'https://robinhoodchain.blockscout.com/';
+const ROBINHOOD_DEFAULT_BLOCK_EXPLORER_URL = 'https://robin.etherscan.io/';
 const ROBINHOOD_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL =
   'Robinhood Explorer';
 

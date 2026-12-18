@@ -5,7 +5,8 @@ import {
   formatChainIdToCaip,
   isNativeAddress as isNativeAddressFromBridge,
 } from '@metamask/bridge-controller';
-import { isCaipChainId, Hex } from '@metamask/utils';
+import { isCaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { handleFetch } from '@metamask/controller-utils';
 import { isEvmChainId, toAssetId } from '../../shared/lib/asset-utils';
 import { getMarketData } from '../selectors';
@@ -69,7 +70,7 @@ export const useTokenInsightsData = (
   const isEvm = token ? isEvmChainId(token.chainId as Hex) : false;
   const { formatCurrencyWithMinThreshold } = useFormatters();
 
-  // Check TokenRatesController cache (EVM only)
+  // Check marketData cache via assets-migration selectors (EVM only)
   const marketDataState = useSelector(getMarketData) as
     | EvmMarketDataState
     | undefined;

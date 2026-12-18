@@ -43,7 +43,7 @@ async function main(): Promise<void> {
     .filter((filePath) => {
       return (
         /\.(?:js|tsx?)$/u.test(filePath) &&
-        !/^(?:\.storybook|node_modules)\//u.test(filePath)
+        !filePath.startsWith('node_modules/')
       );
     });
 

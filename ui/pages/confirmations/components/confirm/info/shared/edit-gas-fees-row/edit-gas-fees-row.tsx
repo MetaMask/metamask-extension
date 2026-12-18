@@ -1,8 +1,8 @@
+import { Hex } from '@metamask/utils';
 import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
 import React, { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -19,13 +19,14 @@ import {
   TextColor,
   TextVariant,
 } from '@metamask/design-system-react';
-import { TEST_CHAINS } from '../../../../../../../../shared/constants/network';
 import { ConfirmInfoAlertRow } from '../../../../../../../components/app/confirm/info/row/alert-row/alert-row';
 import { RowAlertKey } from '../../../../../../../components/app/confirm/info/row/constants';
 import Tooltip from '../../../../../../../components/ui/tooltip';
+import { TEST_CHAINS } from '../../../../../../../../shared/constants/network';
+import { getPreferences } from '../../../../../../../../shared/lib/selectors/preferences';
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../../../hooks/useFiatFormatter';
-import { getPreferences } from '../../../../../../../../shared/lib/selectors/preferences';
+import { getUseCurrencyRateCheck } from '../../../../../../../selectors';
 import { useConfirmContext } from '../../../../../context/confirm';
 import { useDappSwapContext } from '../../../../../context/dapp-swap';
 import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFailed';
@@ -34,6 +35,7 @@ import { useGasSponsorshipPreference } from '../../../../../hooks/gas/useGasSpon
 import { selectConfirmationAdvancedDetailsOpen } from '../../../../../selectors/preferences';
 import { useBalanceChanges } from '../../../../simulation-details/useBalanceChanges';
 import { useTransactionNativeTicker } from '../../../../../hooks/transactions/useTransactionNativeTicker';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 import { useSelectedGasFeeToken } from '../../hooks/useGasFeeToken';
 import { EditGasIconButton } from '../edit-gas-icon/edit-gas-icon-button';
 import { SelectedGasFeeToken } from '../selected-gas-fee-token';
@@ -66,10 +68,14 @@ export const EditGasFeesRow = ({
   );
   const {
     chainId,
+    gasFeeSponsor,
     isGasFeeSponsored: doesSentinelAllowSponsorship,
     simulationData,
     type: transactionType,
   } = transactionMeta;
+
+  // A MetaMask sponsor keeps the existing copy and icon.
+  const sponsor = gasFeeSponsor === 'MetaMask' ? undefined : gasFeeSponsor;
 
   const estimationFailed = useEstimationFailed();
   const gasFeeToken = useSelectedGasFeeToken();
@@ -81,7 +87,9 @@ export const EditGasFeesRow = ({
   const nativeTokenSymbol = useTransactionNativeTicker() ?? '';
 
   const balanceChangesResult = useBalanceChanges({ chainId, simulationData });
-  const isLoadingGasUsed = !simulationData || balanceChangesResult.pending;
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
+  const isLoadingGasUsed =
+    !simulationData || balanceChangesResult.pending || isMaxTokenFeePending;
 
   // This prevents the gas fee row from showing as sponsored if stx is disabled
   // by the user and 7702 is not supported in the chain.
@@ -105,7 +113,9 @@ export const EditGasFeesRow = ({
 
   let tooltip = t('estimatedFeeTooltip');
   if (isGasFeeSponsored) {
-    tooltip = t('gasSponsorshipOptOutTooltip');
+    tooltip = sponsor
+      ? t('gasSponsorshipSponsorTooltip', [sponsor])
+      : t('gasSponsorshipOptOutTooltip');
   } else if (gasFeeToken?.metaMaskFee && gasFeeToken.metaMaskFee !== '0x0') {
     tooltip = t('confirmGasFeeTokenTooltip', [metamaskFeeFiat]);
   }
@@ -128,7 +138,10 @@ export const EditGasFeesRow = ({
   return (
     <Box flexDirection={BoxFlexDirection.Column}>
       {isSponsorshipModalOpen && (
-        <GasSponsorshipModal onClose={handleCloseSponsorshipModal} />
+        <GasSponsorshipModal
+          sponsor={sponsor}
+          onClose={handleCloseSponsorshipModal}
+        />
       )}
       <ConfirmInfoAlertRow
         alertKey={RowAlertKey.EstimatedFee}
@@ -158,7 +171,7 @@ export const EditGasFeesRow = ({
                 cursor: isSponsorshipEligible ? 'pointer' : 'default',
               }}
             >
-              {isGasFeeSponsored && <GasFeeSponsoredByMetaMask />}
+              {isGasFeeSponsored && <GasFeeSponsored sponsor={sponsor} />}
               {isGasFeeEditable && <EditGasIconButton />}
               {estimationFailed && !isGasFeeSponsored && (
                 <Text color={TextColor.TextDefault}>{t('unavailable')}</Text>
@@ -229,14 +242,17 @@ export const EditGasFeesRow = ({
                 : ' '}
             </Text>
           </Box>
-          {showAdvancedDetails && !estimationFailed && hasFiatValue && (
-            <FiatValue
-              fullValue={fiatFeeWith18SignificantDigits}
-              roundedValue={fiatValue}
-              variant={TextVariant.BodySm}
-              color={TextColor.TextAlternative}
-            />
-          )}
+          {showFiat &&
+            showAdvancedDetails &&
+            !estimationFailed &&
+            hasFiatValue && (
+              <FiatValue
+                fullValue={fiatFeeWith18SignificantDigits}
+                roundedValue={fiatValue}
+                variant={TextVariant.BodySm}
+                color={TextColor.TextAlternative}
+              />
+            )}
         </Box>
       )}
     </Box>
@@ -282,7 +298,7 @@ function FiatValue({
 
 // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
 // eslint-disable-next-line @typescript-eslint/naming-convention
-function GasFeeSponsoredByMetaMask() {
+function GasFeeSponsored({ sponsor }: { sponsor?: string }) {
   const t = useI18nContext();
 
   return (
@@ -297,7 +313,9 @@ function GasFeeSponsoredByMetaMask() {
         size={IconSize.Sm}
         color={IconColor.SuccessDefault}
       />
-      <Text color={TextColor.SuccessDefault}>{t('paidByMetaMask')}</Text>
+      <Text color={TextColor.SuccessDefault}>
+        {sponsor ? t('paidBySponsor', [sponsor]) : t('paidByMetaMask')}
+      </Text>
     </Box>
   );
 }
@@ -307,6 +325,7 @@ function useShowFiat(chainId: Hex): boolean {
 
   const isTestnet = TEST_CHAINS.includes(chainId as TestNetChainId);
   const { showFiatInTestnets } = useSelector(getPreferences);
+  const useCurrencyRateCheck = useSelector(getUseCurrencyRateCheck);
 
-  return !isTestnet || Boolean(showFiatInTestnets);
+  return useCurrencyRateCheck && (!isTestnet || Boolean(showFiatInTestnets));
 }

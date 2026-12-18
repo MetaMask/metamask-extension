@@ -12,7 +12,8 @@ import {
 } from '@metamask/network-controller';
 import { createSelector } from 'reselect';
 import { AccountsControllerState } from '@metamask/accounts-controller';
-import type { CaipChainId, Hex } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   CAIP_FORMATTED_TEST_CHAINS,
   CHAIN_IDS,
@@ -368,17 +369,6 @@ export function getCurrentChainId(state: ProviderConfigState) {
   const { chainId } = getProviderConfig(state);
   return chainId;
 }
-
-export const getIsAllNetworksFilterEnabled = createSelector(
-  getNetworkConfigurationsByChainId,
-  (allNetworks) => {
-    const allOpts: Record<string, boolean> = {};
-    Object.keys(allNetworks || {}).forEach((chain) => {
-      allOpts[chain] = true;
-    });
-    return allOpts;
-  },
-);
 
 /**
  * Returns all available network configurations without test networks.

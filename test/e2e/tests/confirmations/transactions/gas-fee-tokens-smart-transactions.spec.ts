@@ -1,6 +1,6 @@
-import { Anvil } from '@viem/anvil';
 import { Suite } from 'mocha';
 import { MockttpServer } from 'mockttp';
+import { Anvil } from '../../../seeder/anvil';
 import { TX_SENTINEL_URL } from '../../../../../shared/constants/transaction';
 import { decimalToHex } from '../../../../../shared/lib/conversion.utils';
 import FixtureBuilderV2 from '../../../fixtures/fixture-builder-v2';
@@ -16,6 +16,10 @@ import { Driver } from '../../../webdriver/driver';
 import { mockSmartTransactionBatchRequests } from '../../smart-transactions/mocks';
 import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
+import {
+  txSentinelNetwork,
+  txSentinelNetworks,
+} from '../../../mock-response-data/api-responses';
 import {
   GAS_FEE_SPOT_PRICES,
   GAS_FEE_UNIFIED_MAINNET_ADDITIONAL_BALANCES,
@@ -53,12 +57,12 @@ describe('Gas Fee Tokens - Smart Transactions', function (this: Suite) {
         },
         testSpecificMock: async (mockServer: MockttpServer) => {
           await mockMultiNetworkBalancePolling(mockServer);
-          mockSimulationResponse(mockServer);
-          mockSmartTransactionBatchRequests(mockServer, {
+          await mockSimulationResponse(mockServer);
+          await mockSmartTransactionBatchRequests(mockServer, {
             transactionHashes: [TRANSACTION_HASH, TRANSACTION_HASH_2],
           });
-          mockSentinelNetworks(mockServer);
-          mockSpotPrices(mockServer, GAS_FEE_SPOT_PRICES);
+          await mockSentinelNetworks(mockServer);
+          await mockSpotPrices(mockServer, GAS_FEE_SPOT_PRICES);
         },
         title: this.test?.fullTitle(),
         ignoredConsoleErrors: [
@@ -69,7 +73,6 @@ describe('Gas Fee Tokens - Smart Transactions', function (this: Suite) {
       async ({ driver }: { driver: Driver; localNodes: Anvil }) => {
         await login(driver, {
           expectedBalance: '20 ETH',
-          waitForNonEvmAccounts: false,
         });
         await createDappTransaction(driver);
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
@@ -141,7 +144,6 @@ describe('Gas Fee Tokens - Smart Transactions', function (this: Suite) {
       async ({ driver }: { driver: Driver; localNodes: Anvil }) => {
         await login(driver, {
           expectedBalance: '20 ETH',
-          waitForNonEvmAccounts: false,
         });
         await createDappTransaction(driver);
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
@@ -237,21 +239,25 @@ async function mockSimulationResponse(mockServer: MockttpServer) {
 }
 
 async function mockSentinelNetworks(mockServer: MockttpServer) {
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
+  const network = {
+    network: 'ethereum-mainnet',
+    confirmations: true,
+    relayTransactions: true,
+    cubistSigners: ['0x1111111111111111111111111111111111111111'],
+    sendBundle: true,
+    smartTransactions: true,
+  };
+
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
+
+  await txSentinelNetwork
+    .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
     .always()
     .thenCallback(() => {
       return {
         ok: true,
         statusCode: 200,
-        json: {
-          '1': {
-            network: 'ethereum-mainnet',
-            confirmations: true,
-            relayTransactions: true,
-            sendBundle: true,
-          },
-        },
+        json: network,
       };
     });
 }
