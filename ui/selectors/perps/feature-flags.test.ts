@@ -8,7 +8,6 @@ import {
   getIsPerpsOrderBookEnabled,
   getIsPerpsServiceInterruptionBannerEnabled,
   getIsPerpsShowFullAssetNamesEnabled,
-  getIsPerpsTerminalBackendEnabled,
   getIsVipProgramEnabled,
 } from './feature-flags';
 
@@ -438,92 +437,6 @@ describe('Perps Feature Flags', () => {
         },
       };
       expect(getIsPerpsShowFullAssetNamesEnabled(state)).toBe(false);
-    });
-  });
-
-  describe('getIsPerpsTerminalBackendEnabled', () => {
-    it('returns true when flag is enabled and version satisfies', () => {
-      semverGteMock.mockReturnValue(true);
-
-      const state = {
-        metamask: {
-          remoteFeatureFlags: {
-            perpsTerminalBackendEnabled: {
-              enabled: true,
-              minimumVersion: '12.0.0',
-            },
-          },
-        },
-      };
-
-      expect(getIsPerpsTerminalBackendEnabled(state)).toBe(true);
-    });
-
-    it('returns false when flag is disabled', () => {
-      const state = {
-        metamask: {
-          remoteFeatureFlags: {
-            perpsTerminalBackendEnabled: {
-              enabled: false,
-              minimumVersion: '12.0.0',
-            },
-          },
-        },
-      };
-
-      expect(getIsPerpsTerminalBackendEnabled(state)).toBe(false);
-    });
-
-    it('returns false when flag is not present', () => {
-      const state = { metamask: { remoteFeatureFlags: {} } };
-
-      expect(getIsPerpsTerminalBackendEnabled(state)).toBe(false);
-    });
-
-    it('returns false when version does not satisfy', () => {
-      semverGteMock.mockReturnValue(false);
-
-      const state = {
-        metamask: {
-          remoteFeatureFlags: {
-            perpsTerminalBackendEnabled: {
-              enabled: true,
-              minimumVersion: '99.0.0',
-            },
-          },
-        },
-      };
-
-      expect(getIsPerpsTerminalBackendEnabled(state)).toBe(false);
-    });
-
-    it('is enabled via a manifest override even when the controller state omits the flag', () => {
-      getManifestFlagsMock.mockReturnValue({
-        remoteFeatureFlags: { perpsTerminalBackendEnabled: true },
-      });
-
-      const state = { metamask: { remoteFeatureFlags: {} } };
-
-      expect(getIsPerpsTerminalBackendEnabled(state)).toBe(true);
-    });
-
-    it('lets a manifest override take precedence over the controller remote flag', () => {
-      getManifestFlagsMock.mockReturnValue({
-        remoteFeatureFlags: { perpsTerminalBackendEnabled: true },
-      });
-
-      const state = {
-        metamask: {
-          remoteFeatureFlags: {
-            perpsTerminalBackendEnabled: {
-              enabled: false,
-              minimumVersion: '0.0.0',
-            },
-          },
-        },
-      };
-
-      expect(getIsPerpsTerminalBackendEnabled(state)).toBe(true);
     });
   });
 

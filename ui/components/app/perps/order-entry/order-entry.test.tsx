@@ -975,5 +975,32 @@ describe('OrderEntry', () => {
         .querySelector('input') as HTMLInputElement;
       expect(percentInput).toBeDisabled();
     });
+
+    it('falls back to availableBalance * leverage on 100% when price is not yet loaded instead of writing 0.00', async () => {
+      const user = userEvent.setup();
+      renderWithProvider(
+        <OrderEntry
+          {...defaultProps}
+          currentPrice={0}
+          initialLeverage={5}
+          availableBalance={1000}
+        />,
+        mockStore,
+      );
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      const amountInput = screen
+        .getByTestId('amount-input-field')
+        .querySelector('input') as HTMLInputElement;
+
+      await act(async () => {
+        await user.clear(percentInput);
+        await user.type(percentInput, '100');
+      });
+
+      expect(amountInput).toHaveValue('5000.00');
+    });
   });
 });

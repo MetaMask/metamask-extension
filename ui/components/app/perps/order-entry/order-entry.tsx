@@ -365,11 +365,7 @@ export const OrderEntry = ({
             balancePercent={formState.balancePercent}
             onBalancePercentChange={handleBalancePercentChange}
             availableBalance={availableBalance}
-            maxAllowedAmount={
-              availableBalance === undefined
-                ? undefined
-                : (maxAllowedAmount ?? 0)
-            }
+            maxAllowedAmount={maxAllowedAmount}
             leverage={formState.leverage}
             asset={asset}
             currentPrice={currentPrice}
