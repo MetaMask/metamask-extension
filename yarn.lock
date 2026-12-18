@@ -9473,17 +9473,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/node-utils@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@metamask/node-utils@npm:0.1.0"
-  dependencies:
-    "@metamask/error-utils": "npm:^0.1.0"
-    "@metamask/type-utils": "npm:^0.1.0"
-    uuid: "npm:^11.1.1"
-  checksum: 10/b68ec02cb9f62b5c1db3a02a25f9eca9e233e4f7402cf2f2ccbfe1f14c648a93adc2c220cb201202f0d9f7216f93790b47ac6e7f37a8523d387da789c06165dc
-  languageName: node
-  linkType: hard
-
 "@metamask/nonce-tracker@npm:^6.1.0":
   version: 6.1.0
   resolution: "@metamask/nonce-tracker@npm:6.1.0"
@@ -10619,24 +10608,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/utils@npm:^12.0.2":
-  version: 12.0.2
-  resolution: "@metamask/utils@npm:12.0.2"
+"@metamask/utils@npm:@metamask-previews/utils@12.1.0-preview-130027098":
+  version: 12.1.0-preview-130027098
+  resolution: "@metamask-previews/utils@npm:12.1.0-preview-130027098"
   dependencies:
-    "@ethereumjs/tx": "npm:^5.4.0"
+    "@ethereumjs/tx": "npm:^10.1.3"
     "@metamask/byte-utils": "npm:^0.1.0"
     "@metamask/error-utils": "npm:^0.1.0"
-    "@metamask/node-utils": "npm:^0.1.0"
     "@metamask/scure-bip39": "npm:^2.1.1"
     "@metamask/superstruct": "npm:^3.4.1"
     "@metamask/type-utils": "npm:^0.1.0"
-    "@noble/hashes": "npm:^1.8.0"
+    "@noble/hashes": "npm:^2.5.0"
     "@types/debug": "npm:^4.1.7"
-    "@types/lodash": "npm:^4.17.27"
+    "@types/lodash": "npm:^4.17.28"
     debug: "npm:^4.4.3"
     lodash: "npm:^4.18.1"
-    semver: "npm:^7.8.5"
-  checksum: 10/6fc10d2c69f229191f87d07d9d822ba25dd1e37e6838eddce889d435a452bc15f8aa8acc88a01e24800e4fdf0457a8215305c1c1408b0afd9e546480d3339e67
+    semver: "npm:^7.8.6"
+  checksum: 10/088b8b5a6a49faeac42df265af99602a3eb8e569da232c9125af74b300aad0df5c17627f8573df3162c2ffc5db9164cb61aeb8b79326c54628f67ad8fa752362
   languageName: node
   linkType: hard
 
@@ -11184,10 +11172,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/hashes@npm:2.4.0, @noble/hashes@npm:^2.0.1, @noble/hashes@npm:^2.2.0":
+"@noble/hashes@npm:2.4.0":
   version: 2.4.0
   resolution: "@noble/hashes@npm:2.4.0"
   checksum: 10/88d4cdd6cef00f412a39f65bda1d24cba2264c6cacdd1c6c48d7ed66fd9be865ffb7231024fb81177975c684b8a463879b89c5ae6960370b05a546c0fd8afa2c
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:^2.0.1, @noble/hashes@npm:^2.2.0, @noble/hashes@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "@noble/hashes@npm:2.5.0"
+  checksum: 10/dbb6ea9196e84f06a7d94477e330b45c2bfc7cd04077a615f2d2f682f4b5f87a7978386d58b973bd53bf29896c5ba66ca4c758b883226a3e23848406ef18d31b
   languageName: node
   linkType: hard
 
@@ -17482,10 +17477,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/lodash@npm:^4.14.162, @types/lodash@npm:^4.14.191, @types/lodash@npm:^4.17.27":
-  version: 4.17.27
-  resolution: "@types/lodash@npm:4.17.27"
-  checksum: 10/ae02ef86268664e5a024fd1a7d907b676fe7cd9b58b52bdddc7c42c7ffb3d05e869f6bd13e3e6cbb4001cac1d072f5e2a6e5deed2ef7dc62d7853fc735a077be
+"@types/lodash@npm:^4.14.162, @types/lodash@npm:^4.14.191, @types/lodash@npm:^4.17.28":
+  version: 4.17.28
+  resolution: "@types/lodash@npm:4.17.28"
+  checksum: 10/8164e097e5439a891ce126de06aa917c40f7758902394d780ea9fac66c5d383dda70e79182cf682d0842dc6cc5f22aee3539fe813df2a368d25cc2944038c90d
   languageName: node
   linkType: hard
 
@@ -41755,7 +41750,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:^7.0.0, semver@npm:^7.1.1, semver@npm:^7.3.4, semver@npm:^7.3.5, semver@npm:^7.3.7, semver@npm:^7.5.3, semver@npm:^7.5.4, semver@npm:^7.6.0, semver@npm:^7.6.2, semver@npm:^7.6.3, semver@npm:^7.7.1, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.7.4, semver@npm:^7.8.5":
+"semver@npm:^7.0.0, semver@npm:^7.1.1, semver@npm:^7.3.4, semver@npm:^7.3.5, semver@npm:^7.3.7, semver@npm:^7.5.3, semver@npm:^7.5.4, semver@npm:^7.6.0, semver@npm:^7.6.2, semver@npm:^7.6.3, semver@npm:^7.7.1, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.7.4, semver@npm:^7.8.5, semver@npm:^7.8.6":
   version: 7.8.6
   resolution: "semver@npm:7.8.6"
   bin:
