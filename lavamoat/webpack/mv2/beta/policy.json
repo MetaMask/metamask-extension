@@ -97,7 +97,53 @@
         "webpack>events": true
       }
     },
+    "eth-lattice-keyring>@ethereumjs/tx>@ethereumjs/common": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true
+      },
+      "packages": {
+        "eth-lattice-keyring>@ethereumjs/util": true,
+        "buffer": true,
+        "eth-lattice-keyring>gridplus-sdk>crc-32": true,
+        "webpack>events": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/common": {
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util": true,
+        "webpack>events": true
+      }
+    },
+    "@trezor/connect-web>@trezor/connect>@ethereumjs/common": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util' reexports from '@metamask/eth-sig-util>@ethereumjs/rlp' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
+        "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util": true,
+        "prool>eventemitter3": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
+    "eth-lattice-keyring>@ethereumjs/tx>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
+    "@ethereumjs/tx>@ethereumjs/util>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
       }
@@ -107,7 +153,12 @@
         "TextEncoder": true
       }
     },
-    "eth-lattice-keyring>@ethereumjs/util>@ethereumjs/rlp": {
+    "@metamask/eth-ledger-bridge-keyring>@ethereumjs/rlp": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
+    "@metamask/eth-qr-keyring>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
       }
@@ -122,22 +173,65 @@
         "TextEncoder": true
       }
     },
-    "@metamask/transaction-controller>@ethereumjs/rlp": {
-      "globals": {
-        "TextEncoder": true
-      }
-    },
-    "eth-lattice-keyring>gridplus-sdk>@ethereumjs/rlp": {
-      "globals": {
-        "TextEncoder": true
-      }
-    },
     "@ethereumjs/tx": {
       "packages": {
         "@ethereumjs/tx>@ethereumjs/common": true,
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@ethereumjs/tx>ethereum-cryptography": true
+      }
+    },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/snap-account-service>@metamask/accounts-controller>@ethereumjs/util' reexports from '@metamask/eth-sig-util>@ethereumjs/rlp' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@trezor/connect-web>@trezor/connect>@ethereumjs/common": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
+        "@metamask/snap-account-service>@metamask/accounts-controller>@ethereumjs/util": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/curves": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/hashes": true
+      }
+    },
+    "eth-lattice-keyring>@ethereumjs/tx": {
+      "globals": {
+        "Buffer.concat": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true
+      },
+      "packages": {
+        "eth-lattice-keyring>@ethereumjs/tx>@ethereumjs/common": true,
+        "eth-lattice-keyring>@ethereumjs/tx>@ethereumjs/rlp": true,
+        "eth-lattice-keyring>@ethereumjs/util": true,
+        "buffer": true,
+        "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography' reexports from '@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/curves' and webpack collapsed that to a direct import.",
+          "Dependency '@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography' reexports from '@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/hashes' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/curves": true,
+        "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true,
+        "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography": true,
+        "webpack>events": true
+      }
+    },
+    "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
+        "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util>@noble/curves": true,
+        "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util>@noble/hashes": true
       }
     },
     "@ethereumjs/tx>@ethereumjs/util": {
@@ -152,7 +246,7 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@ethereumjs/tx>@ethereumjs/util>@ethereumjs/rlp": true,
         "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": true,
         "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true,
         "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography": true,
@@ -177,12 +271,22 @@
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
     },
+    "@metamask/snap-account-service>@metamask/accounts-controller>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/curves": true,
+        "@metamask/snap-account-service>@metamask/accounts-controller>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@metamask/assets-controller>@ethereumjs/util": {
       "globals": {
         "TextDecoder": true
       },
       "packages": {
-        "@metamask/assets-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
         "@metamask/assets-controller>@ethereumjs/util>@noble/curves": true,
         "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": true
       }
@@ -192,7 +296,7 @@
         "TextDecoder": true
       },
       "packages": {
-        "@metamask/assets-controllers>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
         "@metamask/assets-controllers>@ethereumjs/util>@noble/hashes": true
       }
     },
@@ -226,7 +330,7 @@
     },
     "@metamask/keyring-controller>@ethereumjs/util": {
       "packages": {
-        "@metamask/keyring-controller>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
         "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": true,
         "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
       }
@@ -236,7 +340,7 @@
         "TextDecoder": true
       },
       "packages": {
-        "@metamask/transaction-controller>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
         "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": true,
         "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
       }
@@ -252,9 +356,9 @@
         "console.warn": true
       },
       "packages": {
-        "eth-lattice-keyring>@ethereumjs/util>@ethereumjs/rlp": true,
+        "eth-lattice-keyring>@ethereumjs/tx>@ethereumjs/rlp": true,
         "buffer": true,
-        "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography": true,
+        "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography": true,
         "webpack>events": true,
         "eth-lattice-keyring>@ethereumjs/util>micro-ftch": true
       }
@@ -853,7 +957,7 @@
     "@metamask/account-api": {
       "packages": {
         "@metamask/keyring-api": true,
-        "@metamask/keyring-utils": true
+        "@metamask/account-api>@metamask/keyring-utils": true
       }
     },
     "@metamask/account-tree-controller": {
@@ -1211,18 +1315,27 @@
       "globals": {
         "console.error": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/chain-agnostic-permission>@metamask/api-specs": true,
         "@metamask/byte-utils": true,
         "@metamask/controller-utils": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
+        "@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "@metamask/controller-utils>lodash-es": true
+      }
+    },
+    "@metamask/wallet>@metamask/chain-agnostic-permission": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/wallet>@metamask/chain-agnostic-permission>@metamask/api-specs": true,
+        "@metamask/controller-utils": true,
+        "@metamask/permission-controller": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
         "@metamask/controller-utils>lodash-es": true
@@ -1363,9 +1476,7 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/error-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
+          "Dependency '@metamask/controller-utils' reexports from 'cockatiel' and webpack collapsed that to a direct import."
         ]
       },
       "packages": {
@@ -1487,18 +1598,13 @@
       }
     },
     "@metamask/eip-5792-middleware": {
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/eip-5792-middleware>@metamask/bridge-controller": true,
         "@metamask/byte-utils": true,
         "@metamask/keyring-controller": true,
         "@metamask/rpc-errors": true,
         "@metamask/superstruct": true,
-        "@metamask/transaction-controller": true,
+        "@metamask/eip-5792-middleware>@metamask/transaction-controller": true,
         "@metamask/utils": true,
         "@metamask/controller-utils>lodash-es": true,
         "@metamask/eip-5792-middleware>uuid": true
@@ -1582,6 +1688,17 @@
         "pify": true
       }
     },
+    "@metamask/multichain-api-middleware>@metamask/eth-json-rpc-filters": {
+      "globals": {
+        "console.error": true
+      },
+      "packages": {
+        "@metamask/controller-utils>@metamask/eth-query": true,
+        "@metamask/json-rpc-engine": true,
+        "@metamask/safe-event-emitter": true,
+        "async-mutex": true
+      }
+    },
     "@metamask/network-controller>@metamask/eth-json-rpc-infura": {
       "globals": {
         "fetch": true,
@@ -1620,7 +1737,7 @@
     "@metamask/eth-json-rpc-provider": {
       "packages": {
         "@metamask/json-rpc-engine": true,
-        "nanoid": true
+        "@metamask/eth-json-rpc-provider>nanoid": true
       }
     },
     "@metamask/network-controller>@metamask/eth-json-rpc-infura>@metamask/eth-json-rpc-provider": {
@@ -1646,7 +1763,7 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@metamask/eth-ledger-bridge-keyring>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@ledgerhq/hw-transport": true,
@@ -1694,7 +1811,7 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/rlp": true,
+        "@metamask/eth-qr-keyring>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@metamask/eth-qr-keyring>@keystonehq/bc-ur-registry-eth": true,
@@ -1807,6 +1924,30 @@
         "@metamask/utils": true,
         "async-mutex": true,
         "@metamask/eth-snap-keyring>uuid": true
+      }
+    },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring": {
+      "globals": {
+        "URL": true,
+        "console.error": true,
+        "console.info": true,
+        "console.warn": true
+      },
+      "packages": {
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx": true,
+        "@metamask/byte-utils": true,
+        "@metamask/eth-sig-util": true,
+        "@metamask/keyring-api": true,
+        "@metamask/keyring-internal-api": true,
+        "@metamask/eth-snap-keyring>@metamask/keyring-internal-snap-client": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@metamask/keyring-sdk": true,
+        "@metamask/eth-snap-keyring>@metamask/keyring-snap-sdk": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@metamask/keyring-utils": true,
+        "@metamask/superstruct": true,
+        "@metamask/type-utils": true,
+        "@metamask/utils": true,
+        "async-mutex": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>uuid": true
       }
     },
     "@metamask/eth-trezor-keyring": {
@@ -2094,7 +2235,7 @@
         "@metamask/keyring-api": true,
         "@metamask/keyring-internal-api": true,
         "@metamask/assets-controller>@metamask/keyring-snap-client": true,
-        "@metamask/keyring-utils": true
+        "@metamask/eth-snap-keyring>@metamask/keyring-internal-snap-client>@metamask/keyring-utils": true
       }
     },
     "@metamask/keyring-sdk": {
@@ -2124,10 +2265,15 @@
         "@metamask/keyring-sdk>uuid": true
       }
     },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>@metamask/keyring-sdk": {
+      "packages": {
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>uuid": true
+      }
+    },
     "@metamask/assets-controller>@metamask/keyring-snap-client": {
       "packages": {
         "@metamask/keyring-api": true,
-        "@metamask/keyring-utils": true,
+        "@metamask/assets-controller>@metamask/keyring-snap-client>@metamask/keyring-utils": true,
         "@metamask/superstruct": true,
         "@metamask/assets-controller>@metamask/keyring-snap-client>uuid": true
       }
@@ -2145,6 +2291,27 @@
         "@metamask/superstruct": true,
         "@metamask/utils": true,
         "bitcoin-address-validation": true
+      }
+    },
+    "@metamask/account-api>@metamask/keyring-utils": {
+      "packages": {
+        "@metamask/utils": true
+      }
+    },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>@metamask/keyring-utils": {
+      "packages": {
+        "@metamask/superstruct": true,
+        "bitcoin-address-validation": true
+      }
+    },
+    "@metamask/eth-snap-keyring>@metamask/keyring-internal-snap-client>@metamask/keyring-utils": {
+      "packages": {
+        "@metamask/superstruct": true
+      }
+    },
+    "@metamask/assets-controller>@metamask/keyring-snap-client>@metamask/keyring-utils": {
+      "packages": {
+        "@metamask/superstruct": true
       }
     },
     "@metamask/logging-controller": {
@@ -2374,19 +2541,13 @@
       "globals": {
         "console.error": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/multichain-api-middleware>@metamask/api-specs": true,
         "@metamask/byte-utils": true,
         "@metamask/chain-agnostic-permission": true,
         "@metamask/controller-utils": true,
         "@metamask/eip-5792-middleware": true,
-        "@metamask/eth-json-rpc-filters": true,
+        "@metamask/multichain-api-middleware>@metamask/eth-json-rpc-filters": true,
         "@metamask/json-rpc-engine": true,
         "@metamask/permission-controller": true,
         "@metamask/rpc-errors": true,
@@ -2400,11 +2561,6 @@
     "@metamask/multichain-network-controller": {
       "globals": {
         "URL": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
       },
       "packages": {
         "@metamask/base-controller": true,
@@ -2499,11 +2655,6 @@
       }
     },
     "@metamask/network-enablement-controller": {
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/byte-utils": true,
@@ -2687,8 +2838,8 @@
       "packages": {
         "@metamask/base-controller": true,
         "@metamask/controller-utils": true,
-        "@metamask/transaction-controller": true,
-        "@noble/hashes": true,
+        "@metamask/phishing-controller>@metamask/transaction-controller": true,
+        "@metamask/phishing-controller>@noble/hashes": true,
         "ethereum-cryptography": true,
         "stylelint>fastest-levenshtein": true,
         "punycode": true
@@ -3048,7 +3199,7 @@
         "console.error": true
       },
       "packages": {
-        "@metamask/eth-snap-keyring": true,
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring": true,
         "@metamask/keyring-api": true,
         "@metamask/keyring-controller": true,
         "@metamask/eth-snap-keyring>@metamask/keyring-internal-snap-client": true,
@@ -3273,8 +3424,8 @@
         ]
       },
       "packages": {
-        "@ethereumjs/tx>@ethereumjs/common": true,
-        "@metamask/transaction-controller>@ethereumjs/rlp": true,
+        "@metamask/transaction-controller>@ethereumjs/common": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
         "@ethereumjs/tx": true,
         "@metamask/transaction-controller>@ethereumjs/util": true,
         "@ethersproject/abi": true,
@@ -3300,6 +3451,12 @@
         "webpack>events": true,
         "@metamask/controller-utils>lodash-es": true,
         "@metamask/transaction-controller>uuid": true
+      }
+    },
+    "@metamask/phishing-controller>@metamask/transaction-controller": {
+      "packages": {
+        "@ethersproject/abi": true,
+        "@metamask/metamask-eth-abis": true
       }
     },
     "@metamask/transaction-pay-controller": {
@@ -3380,7 +3537,7 @@
         "@metamask/approval-controller": true,
         "@metamask/base-controller": true,
         "@metamask/browser-passworder": true,
-        "@metamask/chain-agnostic-permission": true,
+        "@metamask/wallet>@metamask/chain-agnostic-permission": true,
         "@metamask/claims-controller": true,
         "@metamask/client-controller": true,
         "@metamask/config-registry-controller": true,
@@ -3631,19 +3788,29 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/curves": {
+      "packages": {
+        "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/curves>@noble/hashes": true
+      }
+    },
+    "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util>@noble/curves>@noble/hashes": true
+      }
+    },
     "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
+        "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "@metamask/keyring-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/keyring-controller>@ethereumjs/util>@noble/hashes": true
+        "@metamask/keyring-controller>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "@metamask/transaction-controller>@ethereumjs/util>@noble/curves": {
       "packages": {
-        "@metamask/transaction-controller>@ethereumjs/util>@noble/hashes": true
+        "@metamask/transaction-controller>@ethereumjs/util>@noble/curves>@noble/hashes": true
       }
     },
     "ethereum-cryptography>@noble/curves": {
@@ -3652,6 +3819,22 @@
       },
       "packages": {
         "@noble/hashes": true
+      }
+    },
+    "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography>@noble/curves": {
+      "globals": {
+        "TextEncoder": true
+      },
+      "packages": {
+        "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography>@noble/hashes": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
+      "globals": {
+        "TextEncoder": true
+      },
+      "packages": {
+        "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true
       }
     },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
@@ -3670,14 +3853,6 @@
         "@metamask/eth-qr-keyring>@keystonehq/bc-ur-registry-eth>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true
       }
     },
-    "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography>@noble/curves": {
-      "globals": {
-        "TextEncoder": true
-      },
-      "packages": {
-        "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true
-      }
-    },
     "@metamask/eth-hd-keyring>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -3691,7 +3866,7 @@
         "TextEncoder": true
       },
       "packages": {
-        "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/curves>@noble/hashes": true
+        "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/hashes": true
       }
     },
     "viem>ox>@noble/curves": {
@@ -3713,6 +3888,24 @@
     "@noble/hashes": {
       "globals": {
         "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/snap-account-service>@metamask/accounts-controller>@ethereumjs/util>@noble/hashes": {
+      "globals": {
         "TextEncoder": true,
         "crypto": true
       }
@@ -3741,6 +3934,12 @@
         "crypto": true
       }
     },
+    "@metamask/phishing-controller>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@metamask/scure-bip39>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -3753,7 +3952,31 @@
         "crypto": true
       }
     },
-    "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util>ethereum-cryptography>@noble/curves>@noble/hashes": {
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>@ethereumjs/tx>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@trezor/connect-web>@trezor/connect>@ethereumjs/common>@ethereumjs/util>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/keyring-controller>@ethereumjs/util>@noble/curves>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/util>@noble/curves>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
@@ -3764,6 +3987,18 @@
         "TextEncoder": true
       }
     },
+    "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@metamask/transaction-controller>@ethereumjs/common>@ethereumjs/util>ethereum-cryptography>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -3771,12 +4006,6 @@
       }
     },
     "@metamask/eth-qr-keyring>@keystonehq/bc-ur-registry-eth>@ethereumjs/util>ethereum-cryptography>@noble/hashes": {
-      "globals": {
-        "TextEncoder": true,
-        "crypto": true
-      }
-    },
-    "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
         "crypto": true
@@ -5231,7 +5460,7 @@
         "setInterval": true
       },
       "packages": {
-        "@ethereumjs/tx": true,
+        "eth-lattice-keyring>@ethereumjs/tx": true,
         "eth-lattice-keyring>@ethereumjs/util": true,
         "ethereumjs-util>bn.js": true,
         "buffer": true,
@@ -5266,6 +5495,16 @@
         "@ethereumjs/tx>ethereum-cryptography>@noble/hashes": true
       }
     },
+    "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography": {
+      "globals": {
+        "TextDecoder": true,
+        "crypto": true
+      },
+      "packages": {
+        "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography>@noble/curves": true,
+        "eth-lattice-keyring>@ethereumjs/tx>ethereum-cryptography>@noble/hashes": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/util>ethereum-cryptography": {
       "globals": {
         "TextDecoder": true,
@@ -5285,16 +5524,6 @@
       "packages": {
         "@metamask/eth-qr-keyring>@keystonehq/bc-ur-registry-eth>@ethereumjs/util>ethereum-cryptography>@noble/curves": true,
         "@metamask/eth-qr-keyring>@keystonehq/bc-ur-registry-eth>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true
-      }
-    },
-    "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography": {
-      "globals": {
-        "TextDecoder": true,
-        "crypto": true
-      },
-      "packages": {
-        "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography>@noble/curves": true,
-        "eth-lattice-keyring>@ethereumjs/util>ethereum-cryptography>@noble/hashes": true
       }
     },
     "@metamask/eth-hd-keyring>ethereum-cryptography": {
@@ -5613,7 +5842,7 @@
         ]
       },
       "packages": {
-        "eth-lattice-keyring>gridplus-sdk>@ethereumjs/rlp": true,
+        "@metamask/eth-sig-util>@ethereumjs/rlp": true,
         "eth-lattice-keyring>gridplus-sdk>@metamask/eth-sig-util": true,
         "viem>abitype": true,
         "eth-lattice-keyring>gridplus-sdk>aes-js": true,
@@ -6129,6 +6358,11 @@
       }
     },
     "@metamask/approval-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/eth-json-rpc-provider>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
@@ -7486,6 +7720,11 @@
       }
     },
     "@metamask/eth-snap-keyring>uuid": {
+      "globals": {
+        "crypto": true
+      }
+    },
+    "@metamask/snap-account-service>@metamask/eth-snap-keyring>uuid": {
       "globals": {
         "crypto": true
       }

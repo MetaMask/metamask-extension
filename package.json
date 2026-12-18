@@ -267,7 +267,7 @@
     "tslib@npm:^2.8.0": "~2.6.0",
     "tslib@npm:^2.8.1": "~2.6.0",
     "elliptic": "^6.6.1",
-    "@ethereumjs/tx": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
+    "@ethereumjs/tx@npm:^5.4.0": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
     "@ledgerhq/errors": "^6.21.0",
     "@trezor/connect-web": "~9.6.0",
     "lodash": "patch:lodash@npm%3A4.18.1#~/.yarn/patches/lodash-npm-4.18.1-a64c3070ac.patch",
@@ -398,7 +398,7 @@
     "@metamask/bridge-status-controller": "^79.0.2",
     "@metamask/browser-passworder": "^6.0.0",
     "@metamask/byte-utils": "^0.1.0",
-    "@metamask/chain-agnostic-permission": "^3.1.0",
+    "@metamask/chain-agnostic-permission": "^4.0.0",
     "@metamask/chomp-api-service": "^8.0.0",
     "@metamask/claims-controller": "^2.0.0",
     "@metamask/client-controller": "^2.0.0",
@@ -903,5 +903,15 @@
       }
     },
     "version": "v1.10.1"
+  },
+  "previewBuilds": {
+    "@metamask/account-tree-controller": {
+      "type": "non-breaking",
+      "previewVersion": "11.2.0-preview-9dba66b6a"
+    },
+    "@metamask/multichain-api-middleware": {
+      "type": "breaking",
+      "previewVersion": "6.0.0-preview-3d69f5cbb"
+    }
   }
 }

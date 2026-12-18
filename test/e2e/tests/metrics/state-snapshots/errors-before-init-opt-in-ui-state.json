@@ -12,14 +12,9 @@
       "selectedAccountGroup": "string"
     },
     "AccountsController": {
-      "internalAccounts": {
-        "accounts": "object",
-        "selectedAccount": "string"
-      }
+      "internalAccounts": { "accounts": "object", "selectedAccount": "string" }
     },
-    "AddressBookController": {
-      "addressBook": "object"
-    },
+    "AddressBookController": { "addressBook": "object" },
     "AlertController": {
       "alertEnabledness": {
         "smartTransactionsMigration": true,
@@ -40,9 +35,7 @@
       "optedIn": true,
       "optedInToMarketing": "boolean"
     },
-    "AnnouncementController": {
-      "announcements": "object"
-    },
+    "AnnouncementController": { "announcements": "object" },
     "AppMetadataController": {
       "currentAppVersion": "string",
       "currentMigrationVersion": "number",
@@ -53,10 +46,7 @@
     },
     "AppStateController": {
       "arcUsageNoticeShown": "boolean",
-      "browserEnvironment": {
-        "browser": "string",
-        "os": "string"
-      },
+      "browserEnvironment": { "browser": "string", "os": "string" },
       "connectedStatusPopoverHasBeenShown": true,
       "defaultHomeActiveTabName": null,
       "hadAdvancedGasFeesSetPriorToMigration92_3": false,
@@ -94,9 +84,7 @@
       "needsProfilePairing": "boolean",
       "needsSocialPairing": "boolean"
     },
-    "BridgeController": {
-      "inputPrimaryDenomination": "string"
-    },
+    "BridgeController": { "inputPrimaryDenomination": "string" },
     "BridgeStatusController": {
       "quoteUpdateStatusStore": "object",
       "txHistory": "object"
@@ -122,12 +110,8 @@
       "nonRPCGasFeeApisDisabled": "boolean"
     },
     "GatorPermissionsController": "object",
-    "KeyringController": {
-      "vault": "string"
-    },
-    "LoggingController": {
-      "logs": "object"
-    },
+    "KeyringController": { "vault": "string" },
+    "LoggingController": { "logs": "object" },
     "MetaMetricsDataDeletionController": {
       "metaMetricsDataDeletionId": null,
       "metaMetricsDataDeletionTimestamp": 0
@@ -143,21 +127,12 @@
       "cryptocurrencies": ["btc", "sol"],
       "fiatCurrency": "usd",
       "rates": {
-        "btc": {
-          "conversionDate": 0,
-          "conversionRate": 0
-        },
-        "sol": {
-          "conversionDate": 0,
-          "conversionRate": 0
-        }
+        "btc": { "conversionDate": 0, "conversionRate": 0 },
+        "sol": { "conversionDate": 0, "conversionRate": 0 }
       }
     },
     "MultichainTransactionsController": "object",
-    "NameController": {
-      "nameSources": "object",
-      "names": "object"
-    },
+    "NameController": { "nameSources": "object", "names": "object" },
     "NetworkController": {
       "networkConfigurationsByChainId": "object",
       "networksMetadata": "object",
@@ -169,13 +144,13 @@
         "eip155": "object",
         "solana": "object",
         "stellar": "object",
-        "tron": "object"
+        "tron": "object",
+        "undefined": "object",
+        "xrpl": "object"
       },
       "nativeAssetIdentifiers": "object"
     },
-    "NetworkOrderController": {
-      "orderedNetworkList": "object"
-    },
+    "NetworkOrderController": { "orderedNetworkList": "object" },
     "NftController": {
       "allNftContracts": "object",
       "allNfts": "object",
@@ -200,15 +175,9 @@
       "onboardingJourneyEnded": true,
       "seedPhraseBackedUp": null
     },
-    "PasskeyController": {
-      "passkeyRecord": null
-    },
-    "PermissionController": {
-      "subjects": "object"
-    },
-    "PermissionLogController": {
-      "permissionHistory": "object"
-    },
+    "PasskeyController": { "passkeyRecord": null },
+    "PermissionController": { "subjects": "object" },
+    "PermissionLogController": { "permissionHistory": "object" },
     "PerpsController": "object",
     "PhishingController": {
       "addressScanCache": "object",
@@ -257,9 +226,7 @@
         "tdpChartIndicators": "object",
         "tdpChartInterval": "string",
         "tdpChartType": "number",
-        "tokenNetworkFilter": {
-          "0x539": "boolean"
-        },
+        "tokenNetworkFilter": { "0x539": "boolean" },
         "tokenSortConfig": "object",
         "useNativeCurrencyAsPrimaryCurrency": "boolean",
         "useSidePanelAsDefault": "boolean"
@@ -323,27 +290,21 @@
       "rewardsVipPerpsFees": "object"
     },
     "SeedlessOnboardingController": "object",
-    "SelectedNetworkController": {
-      "domains": "object"
-    },
+    "SelectedNetworkController": { "domains": "object" },
     "ShieldController": "object",
     "SnapController": {
       "snapStates": "object",
       "snaps": "object",
       "unencryptedSnapStates": "object"
     },
-    "SnapInterfaceController": {
-      "interfaces": "object"
-    },
+    "SnapInterfaceController": { "interfaces": "object" },
     "SnapRegistryController": {
       "database": "object",
       "databaseUnavailable": "boolean",
       "lastUpdated": "number",
       "signature": "string"
     },
-    "SubjectMetadataController": {
-      "subjectMetadata": "object"
-    },
+    "SubjectMetadataController": { "subjectMetadata": "object" },
     "SubscriptionController": "object",
     "TransactionController": {
       "lastFetchedBlockNumbers": "object",
@@ -360,8 +321,5 @@
     },
     "config": "object"
   },
-  "meta": {
-    "storageKind": "split",
-    "version": 242
-  }
+  "meta": { "storageKind": "split", "version": 242 }
 }
