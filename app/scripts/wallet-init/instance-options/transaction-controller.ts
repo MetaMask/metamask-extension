@@ -1,4 +1,4 @@
-import { PRODUCT_TYPES } from '@metamask/subscription-controller';
+import type { ProductType } from '@metamask/subscription-controller';
 import { ORIGIN_METAMASK } from '@metamask/controller-utils';
 import {
   GasFeeEstimateLevel,
@@ -224,15 +224,15 @@ async function getSimulationConfig(
 ) {
   const getToken = () =>
     messenger.call('AuthenticationController:getBearerToken');
-  const getShieldSubscription = () =>
+  const getSubscriptionByProduct = (productType: ProductType) =>
     messenger.call(
       'SubscriptionController:getSubscriptionByProduct',
-      PRODUCT_TYPES.SHIELD,
+      productType,
     );
   const origin = opts?.txMeta?.origin;
   const { newUrl } = await getShieldGatewayConfig(
     getToken,
-    getShieldSubscription,
+    getSubscriptionByProduct,
     url,
     { origin },
   );

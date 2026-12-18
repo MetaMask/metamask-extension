@@ -1,6 +1,7 @@
 import {
   PRODUCT_TYPES,
   PAYMENT_TYPES,
+  ProductType,
   Subscription,
   RECURRING_INTERVALS,
   SUBSCRIPTION_STATUSES,
@@ -14,11 +15,14 @@ jest.mock('./config', () => ({
   loadShieldConfig: () => mockLoadShieldConfig(),
 }));
 
-const MOCK_SUBSCRIPTION: Subscription = {
-  id: 'sub_123456789',
+const createMockSubscription = (
+  productType: ProductType,
+  status: Subscription['status'] = SUBSCRIPTION_STATUSES.active,
+): Subscription => ({
+  id: `sub_${productType}`,
   products: [
     {
-      name: PRODUCT_TYPES.SHIELD,
+      name: productType,
       currency: 'usd',
       unitAmount: 900,
       unitDecimals: 2,
@@ -26,7 +30,7 @@ const MOCK_SUBSCRIPTION: Subscription = {
   ],
   currentPeriodStart: '2024-01-01T00:00:00Z',
   currentPeriodEnd: '2024-02-01T00:00:00Z',
-  status: SUBSCRIPTION_STATUSES.active,
+  status,
   interval: RECURRING_INTERVALS.month,
   paymentMethod: {
     type: PAYMENT_TYPES.byCard,
@@ -38,15 +42,17 @@ const MOCK_SUBSCRIPTION: Subscription = {
   },
   isEligibleForSupport: true,
   cancelType: CANCEL_TYPES.ALLOWED_AT_PERIOD_END,
-};
+});
 
 const setup = ({
   isShieldEnabled = true,
-  isShieldSubscriptionActive = true,
+  shieldSubscription,
+  plusSubscription,
   gatewayUrl = 'https://shield.example.com',
 }: {
   isShieldEnabled?: boolean;
-  isShieldSubscriptionActive?: boolean;
+  shieldSubscription?: Subscription;
+  plusSubscription?: Subscription;
   gatewayUrl?: string | null;
 } = {}) => {
   process.env.METAMASK_SHIELD_ENABLED = isShieldEnabled ? 'true' : 'false';
@@ -56,14 +62,17 @@ const setup = ({
     gatewayUrl: gatewayUrl ?? undefined,
   });
 
+  const subscriptionsByProduct: Partial<Record<ProductType, Subscription>> = {
+    [PRODUCT_TYPES.SHIELD]: shieldSubscription,
+    [PRODUCT_TYPES.MONEY_ACCOUNT_PLUS]: plusSubscription,
+  };
+
   return {
     gatewayUrl,
     mockGetToken: jest.fn().mockResolvedValue('token'),
-    mockGetShieldSubscription: jest
-      .fn()
-      .mockReturnValue(
-        isShieldSubscriptionActive ? MOCK_SUBSCRIPTION : undefined,
-      ),
+    mockGetSubscriptionByProduct: jest.fn(
+      (productType: ProductType) => subscriptionsByProduct[productType],
+    ),
     targetUrl: 'https://example.com',
   };
 };
@@ -73,13 +82,42 @@ describe('getShieldGatewayConfig', () => {
     jest.clearAllMocks();
   });
 
-  it('returns the correct config when the feature is enabled and the subscription is active', async () => {
-    const { gatewayUrl, targetUrl, mockGetToken, mockGetShieldSubscription } =
-      setup();
+  it('returns the correct config when the feature is enabled and the Shield subscription is active', async () => {
+    const {
+      gatewayUrl,
+      targetUrl,
+      mockGetToken,
+      mockGetSubscriptionByProduct,
+    } = setup({
+      shieldSubscription: createMockSubscription(PRODUCT_TYPES.SHIELD),
+    });
 
     const config = await getShieldGatewayConfig(
       mockGetToken,
-      mockGetShieldSubscription,
+      mockGetSubscriptionByProduct,
+      targetUrl,
+    );
+    expect(config).toStrictEqual({
+      newUrl: `${gatewayUrl}/proxy?url=${encodeURIComponent(targetUrl)}`,
+      authorization: 'Bearer token',
+    });
+  });
+
+  it('returns the correct config when the feature is enabled and the Money Account Plus subscription is active', async () => {
+    const {
+      gatewayUrl,
+      targetUrl,
+      mockGetToken,
+      mockGetSubscriptionByProduct,
+    } = setup({
+      plusSubscription: createMockSubscription(
+        PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+      ),
+    });
+
+    const config = await getShieldGatewayConfig(
+      mockGetToken,
+      mockGetSubscriptionByProduct,
       targetUrl,
     );
     expect(config).toStrictEqual({
@@ -89,13 +127,17 @@ describe('getShieldGatewayConfig', () => {
   });
 
   it('returns the correct config when the feature is disabled', async () => {
-    const { targetUrl, mockGetToken, mockGetShieldSubscription } = setup({
+    const { targetUrl, mockGetToken, mockGetSubscriptionByProduct } = setup({
       isShieldEnabled: false,
+      shieldSubscription: createMockSubscription(PRODUCT_TYPES.SHIELD),
+      plusSubscription: createMockSubscription(
+        PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+      ),
     });
 
     const config = await getShieldGatewayConfig(
       mockGetToken,
-      mockGetShieldSubscription,
+      mockGetSubscriptionByProduct,
       targetUrl,
     );
     expect(config).toStrictEqual({
@@ -104,14 +146,17 @@ describe('getShieldGatewayConfig', () => {
     });
   });
 
-  it('returns the correct config when the feature is enabled but the subscription is inactive', async () => {
-    const { targetUrl, mockGetToken, mockGetShieldSubscription } = setup({
-      isShieldSubscriptionActive: false,
+  it('returns the correct config when the feature is enabled but no coverage subscription is active', async () => {
+    const { targetUrl, mockGetToken, mockGetSubscriptionByProduct } = setup({
+      shieldSubscription: createMockSubscription(
+        PRODUCT_TYPES.SHIELD,
+        SUBSCRIPTION_STATUSES.canceled,
+      ),
     });
 
     const config = await getShieldGatewayConfig(
       mockGetToken,
-      mockGetShieldSubscription,
+      mockGetSubscriptionByProduct,
       targetUrl,
     );
     expect(config).toStrictEqual({
@@ -121,12 +166,14 @@ describe('getShieldGatewayConfig', () => {
   });
 
   it('returns the correct config when the token cannot be retrieved', async () => {
-    const { targetUrl, mockGetToken, mockGetShieldSubscription } = setup();
+    const { targetUrl, mockGetToken, mockGetSubscriptionByProduct } = setup({
+      shieldSubscription: createMockSubscription(PRODUCT_TYPES.SHIELD),
+    });
     mockGetToken.mockRejectedValue(new Error('Failed to get token'));
 
     const config = await getShieldGatewayConfig(
       mockGetToken,
-      mockGetShieldSubscription,
+      mockGetSubscriptionByProduct,
       targetUrl,
     );
     expect(config).toStrictEqual({
@@ -136,14 +183,15 @@ describe('getShieldGatewayConfig', () => {
   });
 
   it('throws an error if the feature is enabled but the gateway URL is not set', async () => {
-    const { targetUrl, mockGetToken, mockGetShieldSubscription } = setup({
+    const { targetUrl, mockGetToken, mockGetSubscriptionByProduct } = setup({
       gatewayUrl: null,
+      shieldSubscription: createMockSubscription(PRODUCT_TYPES.SHIELD),
     });
 
     await expect(
       getShieldGatewayConfig(
         mockGetToken,
-        mockGetShieldSubscription,
+        mockGetSubscriptionByProduct,
         targetUrl,
       ),
     ).rejects.toThrow('Shield gateway URL is not set');

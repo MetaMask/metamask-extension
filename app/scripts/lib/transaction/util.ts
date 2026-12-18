@@ -12,7 +12,7 @@ import { KeyringControllerGetKeyringForAccountAction } from '@metamask/keyring-c
 import type { PhishingControllerScanAddressAction } from '@metamask/phishing-controller';
 import { MessengerActions, MessengerEvents } from '@metamask/messenger';
 import {
-  PRODUCT_TYPES,
+  ProductType,
   SubscriptionControllerGetSubscriptionByProductAction,
 } from '@metamask/subscription-controller';
 import { AuthenticationControllerGetBearerTokenAction } from '@metamask/profile-sync-controller/auth';
@@ -323,14 +323,14 @@ async function getSecurityAlertsConfig(
   messenger: AddTransactionMessenger,
   url: string,
 ): Promise<{ newUrl?: string; authorization?: string }> {
-  const getShieldSubscription = () =>
+  const getSubscriptionByProduct = (productType: ProductType) =>
     messenger.call(
       'SubscriptionController:getSubscriptionByProduct',
-      PRODUCT_TYPES.SHIELD,
+      productType,
     );
   const getToken = () =>
     messenger.call('AuthenticationController:getBearerToken');
-  return getShieldGatewayConfig(getToken, getShieldSubscription, url);
+  return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url);
 }
 
 function scanAddressForTrustSignals(request: AddTransactionRequest) {

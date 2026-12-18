@@ -102,7 +102,6 @@ import {
   getEthAccountsForScope,
 } from '@metamask/chain-agnostic-permission';
 
-import { PRODUCT_TYPES } from '@metamask/subscription-controller';
 import { isSnapId } from '@metamask/snaps-utils';
 import { KeyringType } from '@metamask/keyring-api/v2';
 import { KeyringControllerErrorMessage } from '@metamask/keyring-controller';
@@ -184,6 +183,7 @@ import {
   getShieldGatewayConfig,
   updatePreferencesAndMetricsForShieldSubscription,
   getIsCoverageSubscriptionActive,
+  getIsShieldSubscriptionActive,
 } from '../../shared/lib/shield';
 import {
   getAccountTrackerControllerAccountsByChainId,
@@ -868,11 +868,14 @@ export default class MetamaskController extends EventEmitter {
             log.error('Error fetching claims configurations', err);
           });
 
-          // update preferences and metrics optin status after shield subscription is active
-          updatePreferencesAndMetricsForShieldSubscription(
-            this.preferencesController,
-            this.controllerMessenger,
-          );
+          // Only Shield subscribers opt in to MetaMetrics and security preferences.
+          // Money Account Plus starts coverage without these overrides.
+          if (getIsShieldSubscriptionActive(state.subscriptions)) {
+            updatePreferencesAndMetricsForShieldSubscription(
+              this.preferencesController,
+              this.controllerMessenger,
+            );
+          }
           this.shieldController.start();
         } else {
           this.shieldController.stop();
@@ -899,16 +902,16 @@ export default class MetamaskController extends EventEmitter {
     }).init();
 
     this.getSecurityAlertsConfig = async (url) => {
-      const getShieldSubscription = () =>
+      const getSubscriptionByProduct = (productType) =>
         this.controllerMessenger.call(
           'SubscriptionController:getSubscriptionByProduct',
-          PRODUCT_TYPES.SHIELD,
+          productType,
         );
       const getToken = () =>
         this.controllerMessenger.call(
           'AuthenticationController:getBearerToken',
         );
-      return getShieldGatewayConfig(getToken, getShieldSubscription, url);
+      return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url);
     };
 
     this.notificationServicesController.init();
