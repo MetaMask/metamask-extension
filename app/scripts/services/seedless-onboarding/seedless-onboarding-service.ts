@@ -187,10 +187,36 @@ export class SeedlessOnboardingService {
     await this.#seedlessOperationMutex.runExclusive(async () => {
       let isRecovery = false;
       try {
-        const passwordSyncInstruction =
-          await this.#resolveSeedlessPasswordSyncInstruction({
-            skipCache: true,
-          });
+        let passwordSyncInstruction: PasswordSyncInstruction;
+        try {
+          passwordSyncInstruction =
+            await this.#resolveSeedlessPasswordSyncInstruction({
+              skipCache: false,
+            });
+        } catch (error) {
+          // As on mobile, a failed password check does not prevent a local
+          // unlock. A pending recovery must still complete before unlocking.
+          this.#messenger.captureException?.(
+            createSentryError(
+              'Failed to check if seedless password is outdated',
+              error,
+            ),
+          );
+          if (
+            this.#messenger.call('SeedlessOnboardingController:getState')
+              .seedlessOperationLifecycle !== undefined
+          ) {
+            throw error;
+          }
+
+          // Both local vaults must accept the password; do not run recovery.
+          log.warn(
+            'Seedless password check failed; trying local unlock',
+            error,
+          );
+          await this.#unlockSeedlessWallet(password);
+          return;
+        }
 
         if (passwordSyncInstruction === PasswordSyncInstruction.InSync) {
           await this.#unlockSeedlessWallet(password);
