@@ -102,6 +102,27 @@ export const SrpCard = ({
           <Text variant={TextVariant.BodyMd} fontWeight={FontWeight.Medium}>
             {t('srpListName', [index + 1])}
           </Text>
+          {shouldTriggerBackup && (
+            <Box
+              flexDirection={BoxFlexDirection.Row}
+              alignItems={BoxAlignItems.Center}
+              gap={1}
+              data-testid="srp-not-backed-up-indicator"
+            >
+              <Icon
+                name={IconName.Danger}
+                size={IconSize.Xs}
+                color={IconColor.ErrorDefault}
+              />
+              <Text
+                variant={TextVariant.BodySm}
+                fontWeight={FontWeight.Medium}
+                color={TextColor.ErrorDefault}
+              >
+                {t('notBackedUp')}
+              </Text>
+            </Box>
+          )}
           {!hideShowAccounts && (
             <TextButton
               size={TextButtonSize.BodySm}

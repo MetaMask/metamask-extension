@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import classnames from 'clsx';
 import { AccountWalletType } from '@metamask/account-api';
 
 import { Box } from '@metamask/design-system-react';
 import { getWalletIdsByType } from '../../../../selectors/multichain-accounts/account-tree';
-import { getIsPrimarySeedPhraseBackedUp } from '../../../../ducks/metamask/metamask';
+import { getUnbackedUpWallets } from '../../../../selectors/multi-srp/multi-srp';
 import { SrpCard } from './srp-card';
 
 export const SrpList = ({
@@ -17,8 +17,10 @@ export const SrpList = ({
   isSettingsPage?: boolean;
   hideShowAccounts?: boolean;
 }) => {
-  const isPrimarySeedPhraseBackedUp = useSelector(
-    getIsPrimarySeedPhraseBackedUp,
+  const unbackedUpWallets = useSelector(getUnbackedUpWallets);
+  const unbackedUpWalletIds = useMemo(
+    () => new Set(unbackedUpWallets.map((wallet) => wallet.walletId)),
+    [unbackedUpWallets],
   );
 
   const entropyWalletIds = useSelector((state) =>
@@ -43,8 +45,7 @@ export const SrpList = ({
       data-testid="srp-list"
     >
       {entropyWalletIds.map((walletId, index) => {
-        // We only consider the first(primary) keyring for the backup reminder.
-        const shouldTriggerBackup = !isPrimarySeedPhraseBackedUp && index === 0;
+        const shouldTriggerBackup = unbackedUpWalletIds.has(walletId);
 
         return (
           <SrpCard
