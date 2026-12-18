@@ -57,8 +57,18 @@ const StellarClassicAssetIdStruct = pattern(
 );
 
 /**
+ * XRP Ledger IOU (issued currency) CAIP-19 asset id on mainnet. Mirrors the
+ * xrpl-wallet-snap `KnownCaip19IouAssetStruct`: 3-character code or 160-bit hex
+ * code (native `XRP` excluded), then an r-address issuer.
+ */
+const XrplIouAssetIdStruct = pattern(
+  string(),
+  /^xrpl:0\/token:(?!XRP\.)(?:[A-Za-z0-9?!@#$%^&*<>(){}[\]|]{3}|[0-9A-F]{40})\.r[1-9A-HJ-NP-Za-km-z]{24,34}$/u,
+);
+
+/**
  * Trustline enrichment on AssetsController `assetsBalance` metadata for
- * classic Stellar assets.
+ * classic Stellar assets and XRP Ledger IOUs.
  */
 const TrustlineAssetInfoStruct = type({
   limit: ValidAmountStruct,
@@ -82,6 +92,7 @@ const NativeAssetInfoStruct = type({
 
 export type StellarNativeAssetId = Infer<typeof StellarNativeAssetIdStruct>;
 export type StellarClassicAssetId = Infer<typeof StellarClassicAssetIdStruct>;
+export type XrplIouAssetId = Infer<typeof XrplIouAssetIdStruct>;
 export type NativeAssetInfo = Infer<typeof NativeAssetInfoStruct>;
 export type TrustlineAssetInfo = Infer<typeof TrustlineAssetInfoStruct>;
 
@@ -105,15 +116,40 @@ type AssetBalanceEntry =
   AssetsControllerState['assetsBalance'][string][CaipAssetType];
 
 /**
- * Whether the asset supports trustline activation (Stellar classic assets).
+ * Whether the asset is an XRP Ledger IOU (trustline-backed issued currency).
+ *
+ * @param assetId - CAIP asset id to check.
+ * @returns `true` when the asset is an XRP Ledger IOU.
+ */
+export function isXrplIouAssetId(
+  assetId: string | undefined,
+): assetId is XrplIouAssetId & CaipAssetType {
+  return assetId !== undefined && is(assetId, XrplIouAssetIdStruct);
+}
+
+/**
+ * Whether the asset is a Stellar classic asset (trustline-backed).
+ *
+ * @param assetId - CAIP asset id to check.
+ * @returns `true` when the asset is a Stellar classic asset.
+ */
+export function isStellarClassicAssetId(
+  assetId: string | undefined,
+): assetId is StellarClassicAssetId & CaipAssetType {
+  return assetId !== undefined && is(assetId, StellarClassicAssetIdStruct);
+}
+
+/**
+ * Whether the asset supports trustline activation (Stellar classic assets and
+ * XRP Ledger IOUs).
  *
  * @param assetId - CAIP asset id to check.
  * @returns `true` when the asset supports trustline activation.
  */
 export function isAssetSupportActivation(
   assetId: string | undefined,
-): assetId is StellarClassicAssetId & CaipAssetType {
-  return assetId !== undefined && is(assetId, StellarClassicAssetIdStruct);
+): assetId is (StellarClassicAssetId | XrplIouAssetId) & CaipAssetType {
+  return isStellarClassicAssetId(assetId) || isXrplIouAssetId(assetId);
 }
 
 /**
@@ -367,11 +403,17 @@ export const getIsAssetRequireActivate = createParameterizedSelector(
       return false;
     }
     if (assetMetadata) {
+      // TODO: Handle XRPL IOUs with limit '0' and a non-zero balance. On XRPL the trust
+      // line still exists and the account still holds the token, so it should not
+      // require activation. This must be fixed before merge.
       return assetMetadata.limit === '0';
     }
     // Missing metadata is ambiguous (no account vs newly imported).
     // No account → don’t require activation.
     // No metadata → require activation (newly imported).
+    // TODO: For XRPL IOUs, missing metadata may mean "not loaded yet" rather than
+    // "no trustline". Consider treating it as active for XRPL once runtime data is
+    // confirmed. Kept Stellar behaviour for now.
     return true;
   },
 );

@@ -16,14 +16,11 @@ import {
   PREVIOUS_ROUTE,
 } from '../../../helpers/constants/routes';
 import { toast } from '../../../components/ui/toast/toast';
-import {
-  requestStellarChangeTrustOptAdd,
-  requestStellarChangeTrustOptDelete,
-} from '../utils/stellar-snap-client-requests';
+import { getChangeTrustOptRequests } from '../utils/trustline-requests';
 import { getInternalAccountBySelectedAccountGroupAndCaip } from '../../../selectors/multichain-accounts/account-tree';
 
 /**
- * Manages trustline activation and deactivation for supported assets (currently Stellar classic tokens).
+ * Manages trustline activation and deactivation for supported assets (Stellar classic tokens and XRP Ledger IOUs).
  *
  * @param params - Hook parameters.
  * @param params.assetId - Asset id for the trustline asset.
@@ -84,8 +81,10 @@ export const useAssetActivation = ({
   }, []);
 
   const deactivateAsset = useCallback(async () => {
+    const requests = getChangeTrustOptRequests(assetId);
     if (
       !canDeactivate ||
+      !requests ||
       !resolvedAccountId ||
       !chainId ||
       !isCaipAssetType(assetId)
@@ -102,7 +101,7 @@ export const useAssetActivation = ({
     // snap dialog (ConfirmationRouter does not auto-navigate there).
     navigate(ASSET_ACTIVATION_LOADER_ROUTE);
     try {
-      await requestStellarChangeTrustOptDelete({
+      await requests.delete({
         accountId: resolvedAccountId,
         assetId,
         scope: chainId,
@@ -145,8 +144,10 @@ export const useAssetActivation = ({
   ]);
 
   const activateAsset = useCallback(async () => {
+    const requests = getChangeTrustOptRequests(assetId);
     // Non-classic / already-active assets have requiresActivate === false.
     if (
+      !requests ||
       !resolvedAccountId ||
       !chainId ||
       !isCaipAssetType(assetId) ||
@@ -160,7 +161,7 @@ export const useAssetActivation = ({
     // snap dialog (ConfirmationRouter does not auto-navigate there).
     navigate(ASSET_ACTIVATION_LOADER_ROUTE);
     try {
-      const result = await requestStellarChangeTrustOptAdd({
+      const result = await requests.add({
         accountId: resolvedAccountId,
         assetId,
         scope: chainId,
