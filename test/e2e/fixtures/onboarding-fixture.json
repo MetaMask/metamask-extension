@@ -519,7 +519,7 @@
           "tron:728126428": true
         },
         "xrpl": {
-          "xrpl:0": false
+          "xrpl:0": true
         },
         "undefined": {
           "xrpl:0": false
