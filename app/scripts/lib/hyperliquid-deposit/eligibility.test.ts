@@ -1,4 +1,5 @@
-import type { CaipAssetType, Hex } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { HYPERLIQUID_DEPOSIT_USDC_CAIP_ID } from './constants';
 

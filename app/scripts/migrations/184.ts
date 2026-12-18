@@ -1,9 +1,6 @@
-import {
-  getErrorMessage,
-  hasProperty,
-  isObject,
-  KnownCaipNamespace,
-} from '@metamask/utils';
+import { KnownCaipNamespace } from '@metamask/utils';
+import { getErrorMessage } from '@metamask/error-utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import {
   NetworkConfiguration,
   RpcEndpointType,

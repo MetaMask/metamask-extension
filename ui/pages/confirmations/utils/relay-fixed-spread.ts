@@ -1,4 +1,4 @@
-import { Hex, isStrictHexString } from '@metamask/utils';
+import { Hex, isStrictHexString } from '@metamask/byte-utils';
 
 /**
  * Types + helpers for the `confirmations_relay_fixed_spread` remote feature flag.

@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { useQuery } from '@metamask/react-data-query';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';

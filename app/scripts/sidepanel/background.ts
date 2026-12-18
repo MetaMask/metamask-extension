@@ -1,7 +1,7 @@
 import browser from 'webextension-polyfill';
 import log from 'loglevel';
 import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { POPUP_FILE, POPUP_INIT_FILE } from '../../../shared/constants/app';
 import { EXTENSION_MESSAGES } from '../../../shared/constants/messages';
 import { getBooleanFeatureFlag } from '../../../shared/lib/remote-feature-flag-utils';

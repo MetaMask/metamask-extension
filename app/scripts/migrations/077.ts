@@ -1,6 +1,6 @@
 import { cloneDeep } from 'lodash';
 import log from 'loglevel';
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import type { LegacyMigration, MigrationState } from '../lib/migrator';
 import transformState077For082 from './077-supplements/077-supplement-for-082';
 import transformState077For084 from './077-supplements/077-supplement-for-084';

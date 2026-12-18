@@ -1,4 +1,5 @@
-import { Json, JsonRpcResponse } from '@metamask/utils';
+import { JsonRpcResponse } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import {
   GenericQuoteRequest,
   QuoteResponseV1,

@@ -1,4 +1,5 @@
-import { Hex, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import type { Provider } from '@metamask/network-controller';
 import {
   DecodedTransactionDataMethod,
