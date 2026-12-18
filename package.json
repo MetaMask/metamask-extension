@@ -169,6 +169,11 @@
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
   "resolutions": {
+    "@metamask/account-tree-controller": "^12.0.0",
+    "@metamask/accounts-controller": "^41.0.0",
+    "@metamask/eth-money-mpc-keyring": "^1.0.0",
+    "@metamask/money-account-controller": "^3.0.2",
+    "@metamask/multichain-account-service": "^15.0.0",
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
     "@fastify/otel@npm:0.16.0/minimatch": "^11.0.11",
@@ -267,7 +272,8 @@
     "tslib@npm:^2.8.0": "~2.6.0",
     "tslib@npm:^2.8.1": "~2.6.0",
     "elliptic": "^6.6.1",
-    "@ethereumjs/tx": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
+    "@ethereumjs/tx@npm:^4.2.0": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
+    "@ethereumjs/tx@npm:^5.4.0": "patch:@ethereumjs/tx@npm%3A5.4.0#~/.yarn/patches/@ethereumjs-tx-npm-5.4.0-0c4a0f973e.patch",
     "@ledgerhq/errors": "^6.21.0",
     "@trezor/connect-web": "~9.6.0",
     "lodash": "patch:lodash@npm%3A4.18.1#~/.yarn/patches/lodash-npm-4.18.1-a64c3070ac.patch",

@@ -19,6 +19,7 @@ const ACCOUNT_TREE_CONTROLLER_DELEGATED_ACTIONS = [
   'MultichainAccountService:createMultichainAccountGroup',
   'MultichainAccountService:createMultichainAccountGroups',
   'MultichainAccountService:createMultichainAccountWallet',
+  'MultichainAccountService:getMultichainAccountWallets',
   'SnapController:getSnap',
   'KeyringController:getState',
   'KeyringController:verifyPassword',
@@ -33,6 +34,7 @@ const ACCOUNT_TREE_CONTROLLER_DELEGATED_EVENTS = [
   'AccountsController:selectedAccountChange',
   'UserStorageController:stateChange',
   'MultichainAccountService:walletStatusChange',
+  'MultichainAccountService:groupStatusChange',
 ] as const;
 
 const ACCOUNT_TREE_CONTROLLER_INIT_DELEGATED_ACTIONS = [

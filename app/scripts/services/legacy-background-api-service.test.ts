@@ -4026,11 +4026,13 @@ describe('LegacyBackgroundApiService', () => {
           'KeyringController:submitPassword',
           expect.anything(),
         );
+        expect(callSpy).toHaveBeenCalledWith('AccountsController:ensureReady');
         expect(callSpy).toHaveBeenCalledWith(
-          'AccountsController:updateAccounts',
+          'MultichainAccountService:ensureReady',
         );
-        expect(callSpy).toHaveBeenCalledWith('MultichainAccountService:init');
-        expect(callSpy).toHaveBeenCalledWith('AccountTreeController:init');
+        expect(callSpy).toHaveBeenCalledWith(
+          'AccountTreeController:ensureReady',
+        );
       });
     });
 
@@ -4136,11 +4138,13 @@ describe('LegacyBackgroundApiService', () => {
         ).resolves.toBeUndefined();
 
         expect(unlockSpy).toHaveBeenCalledWith(authenticationResponse);
+        expect(callSpy).toHaveBeenCalledWith('AccountsController:ensureReady');
         expect(callSpy).toHaveBeenCalledWith(
-          'AccountsController:updateAccounts',
+          'MultichainAccountService:ensureReady',
         );
-        expect(callSpy).toHaveBeenCalledWith('MultichainAccountService:init');
-        expect(callSpy).toHaveBeenCalledWith('AccountTreeController:init');
+        expect(callSpy).toHaveBeenCalledWith(
+          'AccountTreeController:ensureReady',
+        );
       });
     });
 
@@ -4163,7 +4167,7 @@ describe('LegacyBackgroundApiService', () => {
         ).rejects.toThrow(error);
 
         expect(callSpy).not.toHaveBeenCalledWith(
-          'AccountsController:updateAccounts',
+          'AccountsController:ensureReady',
         );
       });
     });
@@ -5565,11 +5569,11 @@ describe('LegacyBackgroundApiService', () => {
           jest.fn().mockReturnValue({ keyrings: [primaryKeyring] }),
         );
         rootMessenger.registerActionHandler(
-          'AccountsController:updateAccounts',
+          'AccountsController:ensureReady',
           updateAccounts,
         );
         rootMessenger.registerActionHandler(
-          'AccountTreeController:reinit',
+          'AccountTreeController:refresh',
           reinit,
         );
 
@@ -7988,12 +7992,12 @@ function getMessenger(
       'KeyringController:submitPassword',
       'SeedlessOnboardingService:setLocked',
       'SeedlessOnboardingController:submitPassword',
-      'AccountsController:updateAccounts',
+      'AccountsController:ensureReady',
       'AccountsController:clearState',
       'AccountOrderController:updateHiddenAccountsList',
       'AccountTreeController:clearState',
-      'AccountTreeController:init',
-      'AccountTreeController:reinit',
+      'AccountTreeController:ensureReady',
+      'AccountTreeController:refresh',
       'AccountTreeController:getSelectedAccountGroup',
       'AccountTreeController:syncWithUserStorage',
       'AccountTreeController:syncWithUserStorageAtLeastOnce',
@@ -8001,7 +8005,7 @@ function getMessenger(
       'AppStateController:setIsWalletResetInProgress',
       'MultichainAccountService:createMultichainAccountWallet',
       'MultichainAccountService:getMultichainAccountWallet',
-      'MultichainAccountService:init',
+      'MultichainAccountService:ensureReady',
       'MultichainAccountService:removeMultichainAccountWallet',
       'MultichainAccountService:resyncAccounts',
       'MultichainAccountService:alignWallets',
@@ -8119,14 +8123,17 @@ async function withService<ReturnValue>(
  */
 function registerUnlockSideEffectHandlers(rootMessenger: RootMessenger): void {
   rootMessenger.registerActionHandler(
-    'AccountsController:updateAccounts',
+    'AccountsController:ensureReady',
     jest.fn(),
   );
   rootMessenger.registerActionHandler(
-    'MultichainAccountService:init',
+    'MultichainAccountService:ensureReady',
     jest.fn(),
   );
-  rootMessenger.registerActionHandler('AccountTreeController:init', jest.fn());
+  rootMessenger.registerActionHandler(
+    'AccountTreeController:ensureReady',
+    jest.fn(),
+  );
   rootMessenger.registerActionHandler(
     'KeyringController:getKeyringsByType',
     jest.fn().mockReturnValue([{ setSelectedAccounts: jest.fn() }]),
