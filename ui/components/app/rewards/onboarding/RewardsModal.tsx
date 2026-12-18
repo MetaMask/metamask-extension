@@ -7,9 +7,12 @@ import {
   ModalHeader,
   ModalOverlay,
 } from '@metamask/design-system-react';
+import { getReferralCode } from '#shared/lib/deep-links/referral';
+import { setPendingReferralCode } from '#ui/ducks/rewards-money';
 import { ThemeType } from '../../../../../shared/constants/preferences';
 import {
   selectRewardsModalOpen,
+  selectRewardsDeeplinkUrl,
   selectCandidateSubscriptionId,
 } from '../../../../ducks/rewards/selectors';
 import { getHardwareWalletType } from '../../../../../shared/lib/selectors/keyring';
@@ -45,6 +48,7 @@ export default function RewardsModal({
   shieldSubscriptionId,
 }: Readonly<RewardsModalProps>) {
   const isOpen = useSelector(selectRewardsModalOpen);
+  const deeplinkUrl = useSelector(selectRewardsDeeplinkUrl);
   const candidateSubscriptionId = useSelector(selectCandidateSubscriptionId);
   const rewardActiveAccountSubscriptionId = useAppSelector(
     (state) => state.metamask.rewardsActiveAccount?.subscriptionId,
@@ -73,8 +77,14 @@ export default function RewardsModal({
   const handleClose = useCallback(() => {
     dispatch(setRewardsModalOpen(false));
     dispatch(setRewardsDeeplinkUrl(null));
+    if (!isOptedIn && deeplinkUrl) {
+      const code = getReferralCode(new URL(deeplinkUrl).searchParams);
+      if (code) {
+        dispatch(setPendingReferralCode(code));
+      }
+    }
     onClose?.();
-  }, [dispatch, onClose]);
+  }, [deeplinkUrl, dispatch, isOptedIn, onClose]);
 
   return (
     <Modal

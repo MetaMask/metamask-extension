@@ -2,6 +2,10 @@ import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
+  getReferralCode,
+  withReferralCode,
+} from '#shared/lib/deep-links/referral';
+import {
   BATCH_SELL_SELECT_ROUTE,
   DEFAULT_ROUTE,
 } from '../../helpers/constants/routes';
@@ -9,6 +13,7 @@ import { selectIsNetworkMenuOpen } from '../../selectors';
 import { getIsBatchSellEnabled } from '../../selectors/batch-sell/feature-flags';
 import { toggleNetworkMenu } from '../../store/actions';
 import { setHomeDeepLinkQrCode } from '../../ducks/app/app';
+import { setPendingReferralCode } from '../../ducks/rewards-money';
 import { useDispatch } from '../../store/hooks';
 
 import { HomeQueryParams } from '../../../shared/lib/deep-links/routes/home';
@@ -75,6 +80,10 @@ export const useHomeDeepLinkEffects = () => {
   const handleBatchSellDeepLink = useCallback(
     (deeplinkUrl: string) => {
       if (batchSellEnabled) {
+        const code = getReferralCode(new URL(deeplinkUrl).searchParams);
+        if (code) {
+          dispatch(setPendingReferralCode(code));
+        }
         navigate(BATCH_SELL_SELECT_ROUTE);
         return;
       }
@@ -195,17 +204,10 @@ export const useHomeDeepLinkEffects = () => {
       Object.keys(deepLinkHandlers).forEach((key) => {
         params.delete(key);
       });
+      params.delete('ref');
       return params;
     });
   }, [setSearchParams, deepLinkHandlers]);
-
-  const handleDeepLinkAction = useCallback(
-    (action: (param: string) => void, param: string) => {
-      clearDeepLinkParams();
-      action(param);
-    },
-    [clearDeepLinkParams],
-  );
 
   useEffect(() => {
     if (!isHomeRoute) {
@@ -215,11 +217,16 @@ export const useHomeDeepLinkEffects = () => {
     for (const [key, value] of searchParams.entries()) {
       const deepLink = deepLinkHandlers[key as HomeQueryParams];
       if (deepLink?.isValidParam(value)) {
-        handleDeepLinkAction(deepLink.action, value);
+        const param =
+          key === HomeQueryParams.OpenNetworkSelector
+            ? value
+            : withReferralCode(value, searchParams);
+        clearDeepLinkParams();
+        deepLink.action(param);
         break;
       }
     }
-  }, [deepLinkHandlers, handleDeepLinkAction, isHomeRoute, searchParams]);
+  }, [clearDeepLinkParams, deepLinkHandlers, isHomeRoute, searchParams]);
 };
 
 /**

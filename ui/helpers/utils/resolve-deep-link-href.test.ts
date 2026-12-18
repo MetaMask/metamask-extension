@@ -29,6 +29,14 @@ describe('isInternalRouteHref', () => {
 });
 
 describe('resolveTrustedDeepLinkHref', () => {
+  it('carries only the validated unsigned referral to a QR route', async () => {
+    await expect(
+      resolveTrustedDeepLinkHref(
+        'https://link.metamask.io/rewards?sig_params=&ref=abc123&extra=ignored',
+      ),
+    ).resolves.toBe('/rewards?ref=ABC123');
+  });
+
   jestIt.each(['link.metamask.io', 'link.metamask.com'])(
     'resolves a supported deep link from %s',
     async (host) => {

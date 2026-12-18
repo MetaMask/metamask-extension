@@ -25,6 +25,7 @@ export function createHomeQrCodeDestination(
   return {
     path: DEFAULT_ROUTE,
     query: new URLSearchParams({ [queryParam]: deeplinkUrl }),
+    referralTarget: 'route',
   };
 }
 

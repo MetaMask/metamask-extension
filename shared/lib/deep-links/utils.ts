@@ -91,12 +91,13 @@ export async function getDeferredDeepLinkRoute(
     }
 
     // Signature is valid - construct the internal route from path and query parameters
-    const { path, query } = destination;
+    const { path, query, referralTarget } = destination;
     const queryString = query.toString();
 
     return {
       type: DeferredDeepLinkRouteType.Navigate,
       route: queryString ? `${path}?${queryString}` : path,
+      ...(referralTarget && { referralTarget }),
       signature,
     };
   } catch (error) {

@@ -91,6 +91,7 @@ async function updateStateFromUrl(
                 destination.query.toString() ?? null,
               ),
               url.searchParams,
+              destination.referralTarget,
             );
       const title = parsed.route.getTitle(url.searchParams);
 

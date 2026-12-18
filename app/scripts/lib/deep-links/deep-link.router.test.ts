@@ -122,6 +122,23 @@ describe('DeepLinkRouter', () => {
       router.install();
     });
 
+    it('keeps the mobile referral in the hash instead of the startup query', async () => {
+      const actual = jest.requireActual<
+        typeof import('../../../../shared/lib/deep-links/parse')
+      >('../../../../shared/lib/deep-links/parse');
+      parseMock.mockImplementationOnce(actual.parse);
+
+      await onBeforeRequest?.({
+        tabId: 1,
+        url: 'https://link.metamask.io/rewards?sig_params=&ref=abc123&extra=ignored',
+        initiator: 'https://metamask.io',
+      } as browser.WebRequest.OnBeforeRequestDetailsType);
+
+      expect(browser.tabs.update).toHaveBeenCalledWith(1, {
+        url: 'chrome-extension://extension-id/home.html#/rewards?ref=ABC123',
+      });
+    });
+
     it.each([
       {
         initiator: 'https://metamask.io',

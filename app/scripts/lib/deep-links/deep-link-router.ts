@@ -223,7 +223,11 @@ export class DeepLinkRouter extends EventEmitter<{
             parsed.destination.path,
             parsed.destination.query.toString(),
           );
-          link = withReferralCode(link, url.searchParams);
+          link = withReferralCode(
+            link,
+            url.searchParams,
+            parsed.destination.referralTarget,
+          );
         }
       } else {
         // unable to parse, show error page
