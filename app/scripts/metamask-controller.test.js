@@ -37,6 +37,10 @@ import browser from 'webextension-polyfill';
 import { JsonRpcEngine } from '@metamask/json-rpc-engine';
 import { errorCodes } from '@metamask/rpc-errors';
 import { ApprovalType, ERC20 } from '@metamask/controller-utils';
+import {
+  PRODUCT_TYPES,
+  SUBSCRIPTION_STATUSES,
+} from '@metamask/subscription-controller';
 import { parseCaipAccountId } from '@metamask/utils';
 
 import { createTestProviderTools } from '../../test/stub/provider';
@@ -1284,6 +1288,69 @@ describe('MetaMaskController', () => {
         });
 
         expect(openExtensionInBrowserMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('Plus coverage flag', () => {
+      const originalShieldEnabled = process.env.METAMASK_SHIELD_ENABLED;
+
+      afterEach(() => {
+        if (originalShieldEnabled === undefined) {
+          delete process.env.METAMASK_SHIELD_ENABLED;
+        } else {
+          process.env.METAMASK_SHIELD_ENABLED = originalShieldEnabled;
+        }
+      });
+
+      it('starts and stops coverage when the Plus flag changes and the subscription stays the same', () => {
+        process.env.METAMASK_SHIELD_ENABLED = 'true';
+        metamaskController.preferencesController.update((state) => {
+          state.useExternalServices = true;
+        });
+
+        const plusSubscription = {
+          id: 'plus-active',
+          products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+          status: SUBSCRIPTION_STATUSES.active,
+        };
+        metamaskController.subscriptionController.update((state) => {
+          state.subscriptions = [plusSubscription];
+        });
+
+        const start = jest
+          .spyOn(metamaskController.shieldController, 'start')
+          .mockImplementation(() => undefined);
+        const stop = jest
+          .spyOn(metamaskController.shieldController, 'stop')
+          .mockImplementation(() => undefined);
+        start.mockClear();
+        stop.mockClear();
+
+        metamaskController.remoteFeatureFlagController.update((state) => {
+          state.remoteFeatureFlags = {
+            subscriptionMoneyAccountOrangeEnabled: true,
+          };
+        });
+
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(stop).not.toHaveBeenCalled();
+        expect(
+          metamaskController.subscriptionController.state.subscriptions,
+        ).toStrictEqual([plusSubscription]);
+
+        start.mockClear();
+
+        metamaskController.remoteFeatureFlagController.update((state) => {
+          state.remoteFeatureFlags = {
+            subscriptionMoneyAccountOrangeEnabled: false,
+          };
+        });
+
+        expect(stop).toHaveBeenCalledTimes(1);
+        expect(start).not.toHaveBeenCalled();
+        expect(
+          metamaskController.subscriptionController.state.subscriptions,
+        ).toStrictEqual([plusSubscription]);
       });
     });
 

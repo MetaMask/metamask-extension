@@ -1,5 +1,7 @@
 // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
 /* eslint-disable @typescript-eslint/naming-convention */
+import type { ReactElement } from 'react';
+import { it } from '@jest/globals';
 import { TransactionType } from '@metamask/transaction-controller';
 import { renderHookWithConfirmContextProvider } from '../../../../../test/lib/confirmations/render-helpers';
 import {
@@ -14,9 +16,11 @@ import { useSignatureEventFragment } from '../useSignatureEventFragment';
 import { useShieldCoverageAlert } from './useShieldCoverageAlert';
 
 jest.mock('../transactions/useEnableShieldCoverageChecks', () => ({
+  ...jest.requireActual('../transactions/useEnableShieldCoverageChecks'),
   useEnableShieldCoverageChecks: jest.fn(() => ({
     isEnabled: true,
     isPaused: false,
+    coverage: 'shield',
   })),
 }));
 
@@ -45,6 +49,7 @@ describe('useShieldCoverageAlert', () => {
     useEnableShieldCoverageChecks.mockReturnValue({
       isEnabled: true,
       isPaused: false,
+      coverage: 'shield',
     });
 
     (useTransactionEventFragment as jest.Mock).mockReturnValue({
@@ -172,6 +177,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'covered',
           shield_reason: 'shieldCoverageAlertCovered',
           shield_result_response_latency_ms: 150,
@@ -187,6 +193,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'not_covered_malicious',
           shield_reason: 'shieldCoverageAlertMessagePotentialRisks',
           shield_result_response_latency_ms: 'N/A',
@@ -202,6 +209,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'not_covered',
           shield_reason: 'shieldCoverageAlertMessagePotentialRisks',
           shield_result_response_latency_ms: 'N/A',
@@ -217,6 +225,7 @@ describe('useShieldCoverageAlert', () => {
     expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'loading',
           shield_reason: 'shieldCoverageAlertMessagePotentialRisks',
           shield_result_response_latency_ms: 'N/A',
@@ -233,11 +242,107 @@ describe('useShieldCoverageAlert', () => {
     expect(updateSignatureEventFragmentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         properties: {
+          coverage: 'shield',
           shield_result: 'covered',
           shield_reason: 'shieldCoverageAlertCovered',
           shield_result_response_latency_ms: 200,
         },
       }),
+    );
+  });
+
+  describe('modal body copy', () => {
+    const getModalBodyStr = (content: unknown) =>
+      (content as ReactElement<{ modalBodyStr: string }>).props.modalBodyStr;
+
+    it.each([
+      ['covered', 'E104', 'shieldCoverageAlertCovered'],
+      ['unknown', 'E102', 'shieldCoverageAlertMessagePotentialRisks'],
+      ['unknown', 'E008', 'shieldCoverageAlertMessageChainNotSupported'],
+    ])(
+      'shows Shield copy for Shield coverage when status is %s (%s)',
+      (status, reasonCode, expectedModalBodyStr) => {
+        const state = getStateWithCoverage(status, reasonCode);
+
+        const { result } = renderHookWithConfirmContextProvider(
+          () => useShieldCoverageAlert(),
+          state,
+        );
+
+        expect(getModalBodyStr(result.current[0].content)).toBe(
+          expectedModalBodyStr,
+        );
+      },
+    );
+
+    it.each([
+      ['covered', 'E104', 'transactionProtectionAlertCovered'],
+      ['unknown', 'E800', 'transactionProtectionAlertHighRiskTransaction'],
+      ['unknown', 'E008', 'transactionProtectionAlertChainNotSupported'],
+      ['malicious', 'E003', 'transactionProtectionAlertPotentialRisks'],
+      ['unknown', 'E700', 'transactionProtectionAlertSignatureNotSupported'],
+      ['unknown', 'E400', 'transactionProtectionAlertTxTypeNotSupported'],
+      ['unknown', 'E007', 'transactionProtectionAlertUnknown'],
+      ['unknown', 'E801', 'transactionProtectionAlertTokenTrustSignalWarning'],
+    ])(
+      'shows Plus copy for Plus coverage when status is %s (%s)',
+      (status, reasonCode, expectedModalBodyStr) => {
+        useEnableShieldCoverageChecks.mockReturnValue({
+          isEnabled: true,
+          isPaused: false,
+          coverage: 'plus',
+        });
+        const state = getStateWithCoverage(status, reasonCode);
+
+        const { result } = renderHookWithConfirmContextProvider(
+          () => useShieldCoverageAlert(),
+          state,
+        );
+
+        expect(getModalBodyStr(result.current[0].content)).toBe(
+          expectedModalBodyStr,
+        );
+      },
+    );
+
+    it('has Plus copy that does not name Transaction Shield', () => {
+      const plusKeys = [
+        'transactionProtectionAlertCovered',
+        'transactionProtectionAlertHighRiskTransaction',
+        'transactionProtectionAlertChainNotSupported',
+        'transactionProtectionAlertPotentialRisks',
+        'transactionProtectionAlertSignatureNotSupported',
+        'transactionProtectionAlertTokenTrustSignalWarning',
+        'transactionProtectionAlertTxTypeNotSupported',
+        'transactionProtectionAlertUnknown',
+      ];
+
+      plusKeys.forEach((key) => {
+        expect(tEn(key, ['link', '$10,000'])).not.toMatch(/Shield/u);
+      });
+    });
+  });
+
+  it('updates transaction event fragment with plus coverage', () => {
+    useEnableShieldCoverageChecks.mockReturnValue({
+      isEnabled: true,
+      isPaused: false,
+      coverage: 'plus',
+    });
+
+    const state = getStateWithCoverage('covered', 'E104', true, 150);
+    renderHookWithConfirmContextProvider(() => useShieldCoverageAlert(), state);
+
+    expect(updateTransactionEventFragmentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        properties: {
+          coverage: 'plus',
+          shield_result: 'covered',
+          shield_reason: 'shieldCoverageAlertCovered',
+          shield_result_response_latency_ms: 150,
+        },
+      }),
+      expect.anything(),
     );
   });
 });

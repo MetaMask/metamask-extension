@@ -10,9 +10,10 @@ import {
 } from '@metamask/transaction-controller';
 import { KeyringControllerGetKeyringForAccountAction } from '@metamask/keyring-controller';
 import type { PhishingControllerScanAddressAction } from '@metamask/phishing-controller';
+import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import { MessengerActions, MessengerEvents } from '@metamask/messenger';
 import {
-  PRODUCT_TYPES,
+  ProductType,
   SubscriptionControllerGetSubscriptionByProductAction,
 } from '@metamask/subscription-controller';
 import { AuthenticationControllerGetBearerTokenAction } from '@metamask/profile-sync-controller/auth';
@@ -33,6 +34,7 @@ import {
 import { endTrace, TraceName } from '../../../../shared/lib/trace';
 import { ORIGIN_METAMASK } from '../../../../shared/constants/app';
 import { getShieldGatewayConfig } from '../../../../shared/lib/shield/shield';
+import { getRemoteFeatureFlagsFromControllerState } from '../../../../shared/lib/selectors/remote-feature-flags';
 import { scanAddressAndAddToCache } from '../trust-signals/security-alerts-api';
 import { ScanAddressResponse } from '../../../../shared/lib/trust-signals';
 import { getTransactionDataRecipient } from '../../../../shared/lib/transaction.utils';
@@ -68,7 +70,8 @@ export type AddTransactionMessenger = RootMessenger<
   | AppStateControllerAddAddressSecurityAlertResponseAction
   | PhishingControllerScanAddressAction
   | SubscriptionControllerGetSubscriptionByProductAction
-  | AuthenticationControllerGetBearerTokenAction,
+  | AuthenticationControllerGetBearerTokenAction
+  | RemoteFeatureFlagControllerGetStateAction,
   MessengerEvents<PPOMMessenger>
 >;
 
@@ -323,14 +326,20 @@ async function getSecurityAlertsConfig(
   messenger: AddTransactionMessenger,
   url: string,
 ): Promise<{ newUrl?: string; authorization?: string }> {
-  const getShieldSubscription = () =>
+  const getSubscriptionByProduct = (productType: ProductType) =>
     messenger.call(
       'SubscriptionController:getSubscriptionByProduct',
-      PRODUCT_TYPES.SHIELD,
+      productType,
     );
   const getToken = () =>
     messenger.call('AuthenticationController:getBearerToken');
-  return getShieldGatewayConfig(getToken, getShieldSubscription, url);
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+  return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url, {
+    remoteFeatureFlags:
+      getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
+  });
 }
 
 function scanAddressForTrustSignals(request: AddTransactionRequest) {

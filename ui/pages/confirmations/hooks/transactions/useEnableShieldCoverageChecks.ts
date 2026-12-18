@@ -4,20 +4,31 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { useUserSubscriptions } from '../../../../hooks/subscription/useSubscription';
 import {
+  getIsMoneyAccountPlusSubscriptionActive,
   getIsShieldSubscriptionActive,
   getIsShieldSubscriptionPaused,
 } from '../../../../../shared/lib/shield';
+import { useUserSubscriptions } from '../../../../hooks/subscription/useSubscription';
 import { getUseExternalServices } from '../../../../selectors';
+import { getRemoteFeatureFlags } from '../../../../../shared/lib/selectors/remote-feature-flags';
 import { useConfirmContext } from '../../context/confirm';
 import { isSignatureTransactionType } from '../../utils';
 import { isCorrectDeveloperTransactionType } from '../../../../../shared/lib/confirmation.utils';
 
+export const COVERAGE_TYPE = {
+  plus: 'plus',
+  shield: 'shield',
+} as const;
+
+export type CoverageType = (typeof COVERAGE_TYPE)[keyof typeof COVERAGE_TYPE];
+
 export const useEnableShieldCoverageChecks = () => {
   const { subscriptions } = useUserSubscriptions();
-  // shield coverage use security alerts, phish detect and transaction simulations, which is only available when basic functionality is enabled
+  // Coverage checks use security alerts, phishing detection, and transaction
+  // simulations. Those run only when basic functionality is enabled.
   const isBasicFunctionalityEnabled = useSelector(getUseExternalServices);
+  const remoteFeatureFlags = useSelector(getRemoteFeatureFlags);
 
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const isSignature = isSignatureTransactionType(currentConfirmation);
@@ -35,16 +46,38 @@ export const useEnableShieldCoverageChecks = () => {
     return getIsShieldSubscriptionPaused(subscriptions);
   }, [subscriptions]);
 
-  const isEnabled = isBasicFunctionalityEnabled && isShieldSubscriptionActive;
+  const isPlusSubscriptionActive = useMemo(() => {
+    return getIsMoneyAccountPlusSubscriptionActive(
+      subscriptions,
+      remoteFeatureFlags,
+    );
+  }, [subscriptions, remoteFeatureFlags]);
+
+  // An active Plus subscription takes over coverage only when basic
+  // functionality is enabled. Otherwise the Shield state applies, so a paused
+  // Shield subscription still shows its paused indicator.
+  const isPlusCoverageActive =
+    isBasicFunctionalityEnabled && isPlusSubscriptionActive;
+
+  const isEnabled =
+    isBasicFunctionalityEnabled &&
+    (isPlusSubscriptionActive || isShieldSubscriptionActive);
+  // A paused Plus subscription falls back to the Shield state, because the
+  // paused alert copy and route only exist for Shield.
+  const isPaused = isPlusCoverageActive ? false : isShieldSubscriptionPaused;
+  const coverage: CoverageType = isPlusCoverageActive
+    ? COVERAGE_TYPE.plus
+    : COVERAGE_TYPE.shield;
 
   const isShowCoverageIndicator =
-    (isEnabled || isShieldSubscriptionPaused) &&
+    (isEnabled || isPaused) &&
     (isSignature || isTransactionConfirmation) &&
     !isShieldApprovalTx; // TODO: we don't show the shield footer coverage indicator for shield approval transactions atm, remove this once ruleengine update to cover shield subscription transaction
 
   return {
     isEnabled,
-    isPaused: isShieldSubscriptionPaused,
+    isPaused,
     isShowCoverageIndicator,
+    coverage,
   };
 };

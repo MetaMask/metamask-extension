@@ -147,10 +147,14 @@ describe('getShieldApiServiceInstanceOptions', () => {
       shieldApiUrl: 'https://ruleset-engine.uat-api.cx.metamask.io',
     } as ReturnType<typeof loadShieldConfig>);
 
-    expect(getShieldApiServiceInstanceOptions()).toStrictEqual({
+    const options = getShieldApiServiceInstanceOptions();
+
+    expect(options).toStrictEqual({
       baseUrl: 'https://ruleset-engine.uat-api.cx.metamask.io',
       captureException: expect.any(Function),
+      fetchFunction: expect.any(Function),
     });
+    expect(options.fetchFunction).not.toBe(globalThis.fetch);
   });
 
   it('reads the shield API base URL from loadShieldConfig', () => {

@@ -12497,6 +12497,42 @@
   "transactionIncludesTypes": {
     "message": "This transaction includes: $1."
   },
+  "transactionProtection": {
+    "message": "Transaction Protection",
+    "description": "Footer label when Money Account Plus covers the confirmation."
+  },
+  "transactionProtectionAlertChainNotSupported": {
+    "message": "This chain is not supported, so it isn't protected. $1",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
+  "transactionProtectionAlertCovered": {
+    "message": "You're protected up to $2. $1.",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered and the $2 is the coverage amount."
+  },
+  "transactionProtectionAlertHighRiskTransaction": {
+    "message": "This is a high risk transaction, so it isn't protected. $1.",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
+  "transactionProtectionAlertPotentialRisks": {
+    "message": "This transaction has potential risks, so it isn't protected. $1",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
+  "transactionProtectionAlertSignatureNotSupported": {
+    "message": "This signature isn't supported, so it isn't protected. $1",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
+  "transactionProtectionAlertTokenTrustSignalWarning": {
+    "message": "This token shows strong signs of malicious behavior. Continuing may result in loss of funds. $1.",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
+  "transactionProtectionAlertTxTypeNotSupported": {
+    "message": "This transaction type is not supported, so it isn't protected. $1",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
+  "transactionProtectionAlertUnknown": {
+    "message": "This request can't be verified, so it isn't protected. $1.",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
   "transactionSettings": {
     "message": "Transaction settings"
   },
