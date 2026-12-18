@@ -5,8 +5,10 @@ import {
   PRODUCT_TYPES,
   selectHasEntitlement,
   selectIsActiveSubscriber,
+  SUBSCRIPTION_STATUSES,
   type ProductType,
   Subscription,
+  type SubscriptionStatus,
   SubscriptionControllerState,
 } from '@metamask/subscription-controller';
 import { createSelector } from 'reselect';
@@ -78,6 +80,30 @@ export const getLastSelectedPaymentMethodByProduct = (
 
 export const getIsMoneyAccountPlusSubscriber = (state: SubscriptionState) =>
   selectIsActiveSubscriber(state.metamask, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS);
+
+// Unlike paid access (getIsMoneyAccountPlusSubscriber), the hub also shows
+// unpaid states so the user can fund or fix the subscription.
+const MONEY_ACCOUNT_PLUS_HUB_STATUSES = new Set<SubscriptionStatus>([
+  SUBSCRIPTION_STATUSES.active,
+  SUBSCRIPTION_STATUSES.trialing,
+  SUBSCRIPTION_STATUSES.provisional,
+  SUBSCRIPTION_STATUSES.paused,
+  SUBSCRIPTION_STATUSES.unpaid,
+  SUBSCRIPTION_STATUSES.pastDue,
+  SUBSCRIPTION_STATUSES.awaitingFunds,
+]);
+
+export const findMoneyAccountPlusHubSubscription = (
+  subscriptions?: Subscription[],
+) =>
+  subscriptions?.find(
+    (subscription) =>
+      MONEY_ACCOUNT_PLUS_HUB_STATUSES.has(subscription.status) &&
+      hasProduct(subscription, PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
+  );
+
+export const getHasMoneyAccountPlusHubMembership = (state: SubscriptionState) =>
+  Boolean(findMoneyAccountPlusHubSubscription(state.metamask.subscriptions));
 
 export const getHasAnyMoneyAccountPlusEntitlement = (
   state: SubscriptionState,

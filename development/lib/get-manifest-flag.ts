@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { exec as callbackExec } from 'node:child_process';
 
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { merge } from 'lodash';
 
 import type { ManifestFlags } from '../../shared/lib/manifestFlags';

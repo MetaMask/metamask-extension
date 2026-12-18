@@ -1,10 +1,7 @@
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import {
-  parseCaipAssetType,
-  type CaipChainId,
-  type Hex,
-} from '@metamask/utils';
+import { parseCaipAssetType, type CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { SolScope, BtcScope, TrxScope } from '@metamask/keyring-api';
 import { type InternalAccount } from '@metamask/keyring-internal-api';
 import { BigNumber } from 'bignumber.js';

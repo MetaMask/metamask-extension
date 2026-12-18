@@ -90,4 +90,44 @@ describe('useGasTooLowAlerts', () => {
       },
     ]);
   });
+
+  it('returns alert if isDappGasLimitTooLow is true', () => {
+    const alerts = runHook({
+      ...CONFIRMATION_MOCK,
+      isDappGasLimitTooLow: true,
+      txParams: {
+        gas: '0x5208',
+      } as TransactionParams,
+    });
+
+    expect(alerts).toEqual([
+      {
+        actions: [
+          {
+            key: AlertActionKey.ShowAdvancedGasFeeModal,
+            label: 'Update gas limit',
+          },
+        ],
+        field: RowAlertKey.EstimatedFee,
+        isBlocking: true,
+        key: 'gasTooLow',
+        message:
+          'This site is suggesting a gas limit below the estimated gas needed. Update the gas limit to avoid transaction failure.',
+        reason: 'Low gas limit',
+        severity: Severity.Warning,
+      },
+    ]);
+  });
+
+  it('returns no alerts if isDappGasLimitTooLow is falsy and gas meets minimum', () => {
+    expect(
+      runHook({
+        ...CONFIRMATION_MOCK,
+        isDappGasLimitTooLow: undefined,
+        txParams: {
+          gas: '0x5208',
+        } as TransactionParams,
+      }),
+    ).toEqual([]);
+  });
 });

@@ -14,10 +14,14 @@ import {
   toQuoteResponseV2,
   type QuoteMetadata,
 } from '@metamask/bridge-controller';
-import { toChecksumHexAddress } from '@metamask/controller-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { setGlobalDevModeChecks } from 'reselect';
-import { SolAccountType, SolScope } from '@metamask/keyring-api';
+import {
+  SolAccountType,
+  SolScope,
+  type CaipAssetType,
+} from '@metamask/keyring-api';
+import type { AssetsControllerState } from '@metamask/assets-controller';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import {
   createBridgeMockStore,
@@ -36,6 +40,7 @@ import mockErc20Erc20Quotes from '../../../test/data/bridge/mock-quotes-erc20-er
 import mockBridgeQuotesNativeErc20 from '../../../test/data/bridge/mock-quotes-native-erc20';
 import { MultichainNetworks } from '../../../shared/constants/multichain/networks';
 import { NETWORK_TO_SHORT_NETWORK_NAME_MAP } from '../../../shared/constants/bridge';
+import { TRON_SPECIAL_ASSET_CAIP_TYPES } from '../../../shared/constants/multichain/assets';
 import { getBatchSellQuotes } from '../batch-sell/selectors';
 import * as stellarAssetsSelectors from '../../selectors/stellar-assets';
 import { resolveMinimumBalanceToKeep } from '../../pages/bridge/utils/minimum-reserve';
@@ -265,11 +270,29 @@ describe('Bridge selectors', () => {
     fromNativeBalance = '100',
     nonEvmFeesInNative,
     srcTokenAmount = '1000000',
+    extraAssetsBalance,
+    extraAssetsInfo,
+    networkFee,
   }: {
     fromTokenInputValue?: string;
     fromNativeBalance?: string;
     nonEvmFeesInNative?: string;
     srcTokenAmount?: string;
+    extraAssetsBalance?: Record<string, { amount: string }>;
+    extraAssetsInfo?: Record<
+      string,
+      { type: 'resource'; decimals: number; symbol: string; name: string }
+    >;
+    networkFee?: {
+      amount: string;
+      normalizedAmount: string;
+      asset: {
+        assetId: string;
+        decimals: number;
+        symbol: string;
+        name: string;
+      };
+    };
   } = {}) => {
     const tronAsset = getNativeAssetForChainId(ChainId.TRON);
     const ethAsset = getNativeAssetForChainId(ChainId.ETH);
@@ -306,6 +329,27 @@ describe('Bridge selectors', () => {
             nonEvmFeesInNative,
           };
 
+    const quotes = tronQuote
+      ? [
+          (() => {
+            const quote = toQuoteResponseV2(tronQuote);
+            if (!networkFee) {
+              return quote;
+            }
+            return {
+              ...quote,
+              quote: {
+                ...quote.quote,
+                feeData: {
+                  ...quote.quote.feeData,
+                  network: [networkFee],
+                },
+              },
+            };
+          })(),
+        ]
+      : [];
+
     return createBridgeMockStore({
       bridgeSliceOverrides: {
         fromTokenInputValue,
@@ -318,7 +362,7 @@ describe('Bridge selectors', () => {
           srcChainId: ChainId.TRON,
           srcTokenAmount,
         },
-        quotes: tronQuote ? [toQuoteResponseV2(tronQuote)] : [],
+        quotes: quotes as QuoteResponse[],
       },
       metamaskStateOverrides: {
         internalAccounts: {
@@ -334,14 +378,63 @@ describe('Bridge selectors', () => {
             symbol: 'TRX',
             name: 'Tron',
           },
+          ...extraAssetsInfo,
         },
         assetsBalance: {
           [MOCK_ACCOUNT_TRON_MAINNET.id]: {
             [tronAsset.assetId]: {
               amount: fromNativeBalance,
             },
+            ...extraAssetsBalance,
           },
         },
+      },
+    });
+  };
+
+  const getTronBandwidthAsset = () => {
+    const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+    const chainId = tronAsset.assetId.slice(
+      0,
+      tronAsset.assetId.lastIndexOf('/'),
+    );
+    return {
+      assetId:
+        `${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.BANDWIDTH}` as CaipAssetType,
+      decimals: 0,
+      symbol: 'BANDWIDTH',
+      name: 'Bandwidth',
+    };
+  };
+
+  const createTronBandwidthFeeState = ({
+    bandwidthBalance,
+    bandwidthFee = '100',
+    fromNativeBalance = '100',
+  }: {
+    bandwidthBalance: string;
+    bandwidthFee?: string;
+    fromNativeBalance?: string;
+  }) => {
+    const bandwidthAsset = getTronBandwidthAsset();
+    return createTronBridgeState({
+      fromNativeBalance,
+      nonEvmFeesInNative: bandwidthFee,
+      extraAssetsBalance: {
+        [bandwidthAsset.assetId]: { amount: bandwidthBalance },
+      },
+      extraAssetsInfo: {
+        [bandwidthAsset.assetId]: {
+          type: 'resource',
+          decimals: 0,
+          symbol: 'BANDWIDTH',
+          name: 'Bandwidth',
+        },
+      },
+      networkFee: {
+        amount: bandwidthFee,
+        normalizedAmount: bandwidthFee,
+        asset: bandwidthAsset,
       },
     });
   };
@@ -2722,6 +2815,97 @@ describe('Bridge selectors', () => {
       expect(result.isNetworkFeeUnavailable).toBe(false);
     });
 
+    describe('when the Tron quote fee is in bandwidth', () => {
+      const computeBandwidthErrors = (
+        balances: AssetsControllerState['assetsBalance'][string],
+      ) => {
+        const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+        const bandwidthAsset = getTronBandwidthAsset();
+        const fromToken = toBridgeToken(tronAsset);
+        const flattenedBalances = getFromBalances.resultFunc(
+          balances[tronAsset.assetId]?.amount ?? '100',
+          balances[tronAsset.assetId]?.amount ?? '100',
+          fromToken,
+          balances,
+        );
+        return computeQuoteValidationErrors(
+          {
+            quote: {
+              src: {
+                amount: '1000000',
+                normalizedAmount: '1',
+                asset: tronAsset,
+              },
+              feeData: {
+                network: [
+                  {
+                    amount: '100',
+                    normalizedAmount: '100',
+                    asset: bandwidthAsset,
+                  },
+                ],
+              },
+            },
+            chainId: formatChainIdToCaip(ChainId.TRON),
+          } as unknown as QuoteResponse,
+          {
+            priceImpactThresholds: { warning: 0.05, error: 0.25 },
+            isHardwareWalletAccount: false,
+            minimumBalanceForRentExemptionInLamports: null,
+            fromTokenInputValue: '1',
+            nativeBalance: flattenedBalances[tronAsset.assetId] ?? '100',
+            fromTokenBalance: flattenedBalances[tronAsset.assetId] ?? '100',
+            balances: flattenedBalances,
+          },
+        );
+      };
+
+      it('returns isInsufficientGasForQuote=true when bandwidth is less than the fee', () => {
+        const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+        const bandwidthAsset = getTronBandwidthAsset();
+        const state = createTronBandwidthFeeState({ bandwidthBalance: '50' });
+
+        expect(getFromBalances(state)[bandwidthAsset.assetId]).toBe('50');
+        expect(
+          getBridgeQuotes(state).activeQuote?.quote.feeData?.network?.[0]?.asset
+            ?.assetId,
+        ).toBe(bandwidthAsset.assetId);
+        expect(getValidationErrors(state).isInsufficientGasForQuote).toBe(true);
+        expect(
+          computeBandwidthErrors({
+            [tronAsset.assetId]: {
+              amount: '100',
+              metadata: {
+                bandwidth: { limit: '50', available: '50' },
+              },
+            },
+          }).isInsufficientGasForQuote,
+        ).toBe(true);
+      });
+
+      it('returns isInsufficientGasForQuote=false when bandwidth covers the fee', () => {
+        const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+        const bandwidthAsset = getTronBandwidthAsset();
+        const state = createTronBandwidthFeeState({ bandwidthBalance: '100' });
+
+        expect(getFromBalances(state)[bandwidthAsset.assetId]).toBe('100');
+        expect(getValidationErrors(state).isInsufficientGasForQuote).toBe(
+          false,
+        );
+        expect(getValidationErrors(state).isNetworkFeeUnavailable).toBe(false);
+        expect(
+          computeBandwidthErrors({
+            [tronAsset.assetId]: {
+              amount: '100',
+              metadata: {
+                bandwidth: { limit: '100', available: '100' },
+              },
+            },
+          }).isInsufficientGasForQuote,
+        ).toBe(false);
+      });
+    });
+
     it('returns isEstimatedReturnLow=true return value is less than 65% of sent funds', () => {
       const state = createBridgeMockStore({
         featureFlagOverrides: {
@@ -3775,6 +3959,124 @@ describe('Bridge selectors', () => {
       });
       const result = getFromTokenBalance(state);
       expect(result).toBe('2');
+    });
+  });
+
+  describe('getFromBalances', () => {
+    it('overlays from-token and native amounts onto assetsBalance', () => {
+      const native = getNativeAssetForChainId(CHAIN_IDS.MAINNET);
+      const fromToken = toBridgeToken({
+        ...native,
+        assetId: toAssetId(
+          '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+          'eip155:1',
+        ) as CaipAssetType,
+        symbol: 'USDC',
+        name: 'USD Coin',
+        decimals: 6,
+      });
+
+      expect(
+        getFromBalances.resultFunc('1.5', '2.5', fromToken, {
+          [native.assetId]: { amount: '0.1' },
+          [fromToken.assetId]: { amount: '0.2' },
+          'eip155:1/erc20:0xabc': { amount: '10' },
+        }),
+      ).toStrictEqual({
+        [native.assetId]: '1.5',
+        [fromToken.assetId]: '2.5',
+        'eip155:1/erc20:0xabc': '10',
+      });
+    });
+
+    it('overlays native last when fromToken is the native asset', () => {
+      const native = getNativeAssetForChainId(CHAIN_IDS.MAINNET);
+      const fromToken = toBridgeToken(native);
+
+      expect(
+        getFromBalances.resultFunc('1', '2', fromToken, {
+          [native.assetId]: { amount: '0.1' },
+        }),
+      ).toStrictEqual({
+        [native.assetId]: '1',
+      });
+    });
+
+    it('falls back to assetsBalance or 0 when overlay balances are missing', () => {
+      const native = getNativeAssetForChainId(CHAIN_IDS.MAINNET);
+      const fromToken = toBridgeToken(native);
+
+      expect(
+        getFromBalances.resultFunc(null, null, fromToken, {
+          [native.assetId]: { amount: '9' },
+        }),
+      ).toStrictEqual({
+        [native.assetId]: '9',
+      });
+
+      expect(
+        getFromBalances.resultFunc(null, null, fromToken, {}),
+      ).toStrictEqual({
+        [native.assetId]: '0',
+      });
+    });
+
+    it('includes Tron bandwidth from assetsBalance', () => {
+      const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+      const bandwidthAsset = getTronBandwidthAsset();
+      const state = createTronBandwidthFeeState({ bandwidthBalance: '300' });
+
+      expect(getFromBalances(state)).toStrictEqual({
+        [tronAsset.assetId]: '100',
+        [bandwidthAsset.assetId]: '300',
+      });
+    });
+
+    it('includes Tron energy and bandwidth from native balance metadata', () => {
+      const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+      const bandwidthAsset = getTronBandwidthAsset();
+      const fromToken = toBridgeToken(tronAsset);
+      const chainId = tronAsset.assetId.slice(
+        0,
+        tronAsset.assetId.lastIndexOf('/'),
+      );
+
+      expect(
+        getFromBalances.resultFunc('100', '100', fromToken, {
+          [tronAsset.assetId]: {
+            amount: '9',
+            metadata: {
+              bandwidth: { available: '300', limit: '600' },
+              energy: { available: '50', limit: '100' },
+            },
+          },
+        }),
+      ).toStrictEqual({
+        [tronAsset.assetId]: '100',
+        [bandwidthAsset.assetId]: '300',
+        [`${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.ENERGY}`]: '50',
+      });
+    });
+
+    it('prefers Tron resource amounts from metadata over special-asset balances', () => {
+      const tronAsset = getNativeAssetForChainId(ChainId.TRON);
+      const bandwidthAsset = getTronBandwidthAsset();
+      const fromToken = toBridgeToken(tronAsset);
+
+      expect(
+        getFromBalances.resultFunc('100', '100', fromToken, {
+          [tronAsset.assetId]: {
+            amount: '9',
+            metadata: {
+              bandwidth: { available: '300', limit: '600' },
+            },
+          },
+          [bandwidthAsset.assetId]: { amount: '50' },
+        }),
+      ).toStrictEqual({
+        [tronAsset.assetId]: '100',
+        [bandwidthAsset.assetId]: '300',
+      });
     });
   });
 

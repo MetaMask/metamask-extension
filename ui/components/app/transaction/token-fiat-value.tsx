@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { parseCaipAssetType, type Hex } from '@metamask/utils';
+import { parseCaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { TokenAmount } from '../../../../shared/lib/activity/types';
 import { decimalToPrefixedHex } from '../../../../shared/lib/conversion.utils';
 import { formatUnits } from '../../../../shared/lib/unit';

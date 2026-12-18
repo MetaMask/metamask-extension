@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import stringify from 'fast-json-stable-stringify';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { captureException } from '../../shared/lib/sentry';
 import { getCompletedOnboarding } from '../ducks/metamask/metamask';
 import { useSyncEqualityCheck } from './useSyncEqualityCheck';

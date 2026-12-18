@@ -18,8 +18,11 @@ import { mockSpotPrices } from '../../tokens/utils/mocks';
 import { login } from '../../../page-objects/flows/login.flow';
 import {
   swapsFeatureFlags,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
   tokensV3Assets,
   txSentinelNetwork,
+  txSentinelNetworks,
 } from '../../../mock-response-data/api-responses';
 import {
   GAS_FEE_DAI_ADDRESS,
@@ -73,16 +76,16 @@ describe('Gas Fee Tokens - EIP-7702', function (this: Suite) {
           mainnetAdditionalBalances:
             GAS_FEE_UNIFIED_MAINNET_ADDITIONAL_BALANCES,
         },
-        testSpecificMock: (mockServer: MockttpServer) => {
-          mockSimulationResponse(mockServer);
-          mockEip7702FeatureFlag(mockServer);
-          mockTransactionRelayNetworks(mockServer);
-          mockTransactionRelaySubmit(mockServer);
-          mockTransactionRelayStatus(mockServer);
-          mockSmartTransactionFeatureFlags(mockServer);
-          mockTokenAssets(mockServer);
-          mockTokensSupportedNetworks(mockServer);
-          mockSpotPrices(mockServer, SPOT_PRICES);
+        testSpecificMock: async (mockServer: MockttpServer) => {
+          await mockSimulationResponse(mockServer);
+          await mockEip7702FeatureFlag(mockServer);
+          await mockTransactionRelayNetworks(mockServer);
+          await mockTransactionRelaySubmit(mockServer);
+          await mockTransactionRelayStatus(mockServer);
+          await mockSmartTransactionFeatureFlags(mockServer);
+          await mockTokenAssets(mockServer);
+          await mockTokensSupportedNetworks(mockServer);
+          await mockSpotPrices(mockServer, SPOT_PRICES);
         },
         title: this.test?.fullTitle(),
       },
@@ -142,16 +145,16 @@ describe('Gas Fee Tokens - EIP-7702', function (this: Suite) {
           mainnetAdditionalBalances:
             GAS_FEE_UNIFIED_MAINNET_ADDITIONAL_BALANCES,
         },
-        testSpecificMock: (mockServer: MockttpServer) => {
-          mockSimulationResponse(mockServer);
-          mockEip7702FeatureFlag(mockServer);
-          mockTransactionRelayNetworks(mockServer);
-          mockTransactionRelaySubmit(mockServer);
-          mockTransactionRelayStatus(mockServer, { success: false });
-          mockSmartTransactionFeatureFlags(mockServer);
-          mockSpotPrices(mockServer, SPOT_PRICES);
-          mockTokenAssets(mockServer);
-          mockTokensSupportedNetworks(mockServer);
+        testSpecificMock: async (mockServer: MockttpServer) => {
+          await mockSimulationResponse(mockServer);
+          await mockEip7702FeatureFlag(mockServer);
+          await mockTransactionRelayNetworks(mockServer);
+          await mockTransactionRelaySubmit(mockServer);
+          await mockTransactionRelayStatus(mockServer, { success: false });
+          await mockSmartTransactionFeatureFlags(mockServer);
+          await mockSpotPrices(mockServer, SPOT_PRICES);
+          await mockTokenAssets(mockServer);
+          await mockTokensSupportedNetworks(mockServer);
         },
         title: this.test?.fullTitle(),
       },
@@ -264,16 +267,7 @@ async function mockTransactionRelayNetworks(mockServer: MockttpServer) {
     smartTransactions: true,
   };
 
-  await mockServer
-    .forGet(`${TX_SENTINEL_URL}/networks`)
-    .always()
-    .thenCallback(() => {
-      return {
-        ok: true,
-        statusCode: 200,
-        json: { '1': network },
-      };
-    });
+  await txSentinelNetworks.mockRaw(mockServer, { '1': network });
 
   await txSentinelNetwork
     .rule(mockServer, { baseUrl: TX_SENTINEL_URL })
@@ -380,12 +374,6 @@ async function mockTokensSupportedNetworks(mockServer: MockttpServer) {
     partialSupport: [],
   };
 
-  await mockServer
-    .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-    .always()
-    .thenJson(200, supportedNetworks);
-  await mockServer
-    .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-    .always()
-    .thenJson(200, supportedNetworks);
+  await tokenSupportedNetworks.mock(mockServer, supportedNetworks);
+  await tokensSupportedNetworks.mock(mockServer, supportedNetworks);
 }

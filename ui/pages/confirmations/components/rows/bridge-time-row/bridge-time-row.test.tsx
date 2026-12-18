@@ -5,7 +5,8 @@ import type {
   TransactionPayQuote,
   TransactionPayTotals,
 } from '@metamask/transaction-pay-controller';
-import type { Hex, Json } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import { getMockPersonalSignConfirmState } from '../../../../../../test/data/confirmations/helper';
 import { renderWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
 import {
@@ -52,6 +53,8 @@ describe('BridgeTimeRow', () => {
       suppressAutoExit: jest.fn(),
       isAmountPending: false,
       setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     } as ReturnType<typeof useConfirmContext>);
 
     useIsTransactionPayQuotePendingMock.mockReturnValue(false);
@@ -90,6 +93,8 @@ describe('BridgeTimeRow', () => {
       suppressAutoExit: jest.fn(),
       isAmountPending: false,
       setIsAmountPending: jest.fn(),
+      setMaxTokenFeeAdjustment: jest.fn(),
+      setMaxTokenFeeSettled: jest.fn(),
     } as ReturnType<typeof useConfirmContext>);
     useTransactionPayTotalsMock.mockReturnValue({
       estimatedDuration: 29,

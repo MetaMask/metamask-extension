@@ -15,6 +15,7 @@ import { HomeQueryParams } from '../../../shared/lib/deep-links/routes/home';
 import {
   BridgeQueryParams,
   LIMIT_ORDER_TAB,
+  RECURRING_SWAPS_TAB,
 } from '../../../shared/lib/deep-links/routes/swap';
 import { isDeepLinkHost } from '../../../shared/lib/deep-links/common';
 
@@ -44,15 +45,12 @@ function isDeepLinkUrlForPath(urlString: string | undefined, pathname: string) {
   }
 }
 
-function isLimitOrderDeepLinkUrl(urlString: string | undefined) {
+function isSwapDeepLinkUrlForTab(urlString: string | undefined, tab: string) {
   if (!urlString || !isDeepLinkUrlForPath(urlString, '/swap')) {
     return false;
   }
 
-  return (
-    new URL(urlString).searchParams.get(BridgeQueryParams.Tab) ===
-    LIMIT_ORDER_TAB
-  );
+  return new URL(urlString).searchParams.get(BridgeQueryParams.Tab) === tab;
 }
 
 /**
@@ -118,6 +116,19 @@ export const useHomeDeepLinkEffects = () => {
     [dispatch],
   );
 
+  const openRecurringSwapsQrCodeModal = useCallback(
+    (deeplinkUrl: string) => {
+      dispatch(
+        setHomeDeepLinkQrCode({
+          deeplinkUrl,
+          descriptionKey: 'deepLinkQrRecurringSwapsDescription',
+          titleKey: 'deepLinkQrRecurringSwapsTitle',
+        }),
+      );
+    },
+    [dispatch],
+  );
+
   const openTrendingQrCodeModal = useCallback(
     (deeplinkUrl: string) => {
       dispatch(
@@ -145,7 +156,8 @@ export const useHomeDeepLinkEffects = () => {
         action: handleBatchSellDeepLink,
       },
       [HomeQueryParams.LimitOrderDeeplinkUrl]: {
-        isValidParam: isLimitOrderDeepLinkUrl,
+        isValidParam: (param) =>
+          isSwapDeepLinkUrlForTab(param, LIMIT_ORDER_TAB),
         action: openLimitOrderQrCodeModal,
       },
       [HomeQueryParams.OpenNetworkSelector]: {
@@ -156,6 +168,11 @@ export const useHomeDeepLinkEffects = () => {
         isValidParam: (param?: string) =>
           isDeepLinkUrlForPath(param, '/predict'),
         action: openPredictQrCodeModal,
+      },
+      [HomeQueryParams.RecurringSwapsDeeplinkUrl]: {
+        isValidParam: (param) =>
+          isSwapDeepLinkUrlForTab(param, RECURRING_SWAPS_TAB),
+        action: openRecurringSwapsQrCodeModal,
       },
       [HomeQueryParams.TrendingDeeplinkUrl]: {
         isValidParam: (param?: string) =>
@@ -168,6 +185,7 @@ export const useHomeDeepLinkEffects = () => {
       openLimitOrderQrCodeModal,
       openNetworkSelectorModal,
       openPredictQrCodeModal,
+      openRecurringSwapsQrCodeModal,
       openTrendingQrCodeModal,
     ],
   );

@@ -13,7 +13,7 @@ import { MoneyScreenName } from './constants/money-events';
 import { MoneyHowItWorksPage } from './money-how-it-works-page';
 
 const mockUseMoneyAccountAvailability = jest.fn();
-const mockUseMoneyAccountBalance = jest.fn();
+const mockUseMoneyVaultApy = jest.fn();
 const mockNavigate = jest.fn();
 const mockUseLocation = jest.fn();
 
@@ -30,8 +30,8 @@ jest.mock('../../hooks/money/use-money-account-availability', () => ({
   useMoneyAccountAvailability: () => mockUseMoneyAccountAvailability(),
 }));
 
-jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
-  useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
+jest.mock('../../hooks/money/useMoneyVaultApy', () => ({
+  useMoneyVaultApy: () => mockUseMoneyVaultApy(),
 }));
 
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
@@ -52,7 +52,7 @@ describe('MoneyHowItWorksPage', () => {
       },
       isLoading: false,
     });
-    mockUseMoneyAccountBalance.mockReturnValue({
+    mockUseMoneyVaultApy.mockReturnValue({
       apyPercentFormatted: '4.2%',
     });
   });
@@ -120,6 +120,8 @@ describe('MoneyHowItWorksPage', () => {
       messages.moneyHowItWorksFaqMoneyAccountQuestion.message,
       messages.moneyHowItWorksFaqSafeQuestion.message,
       messages.moneyHowItWorksFaqControlsQuestion.message,
+      messages.moneyHowItWorksFaqPrimarySrpQuestion.message,
+      messages.moneyHowItWorksFaqReinstallQuestion.message,
       messages.moneyHowItWorksFaqFeesQuestion.message,
       messages.moneyHowItWorksFaqApyQuestion.message,
       messages.moneyHowItWorksFaqYieldQuestion.message,
@@ -132,7 +134,7 @@ describe('MoneyHowItWorksPage', () => {
     });
     expect(
       screen.getAllByTestId(/^money-how-it-works-faq-.+-details$/u),
-    ).toHaveLength(10);
+    ).toHaveLength(12);
     expect(
       screen.getByTestId('money-how-it-works-disclosures-title'),
     ).toHaveTextContent(messages.moneyHowItWorksDisclosuresTitle.message);
@@ -202,7 +204,7 @@ describe('MoneyHowItWorksPage', () => {
   });
 
   it('falls back to an em dash when APY is unavailable', () => {
-    mockUseMoneyAccountBalance.mockReturnValue({
+    mockUseMoneyVaultApy.mockReturnValue({
       apyPercentFormatted: undefined,
     });
 

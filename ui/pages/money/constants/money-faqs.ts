@@ -30,6 +30,16 @@ export const MONEY_FAQ_ITEMS: MoneyFaqDefinition[] = [
     answerKey: 'moneyHowItWorksFaqControlsAnswer',
   },
   {
+    id: 'primary-srp',
+    questionKey: 'moneyHowItWorksFaqPrimarySrpQuestion',
+    answerKey: 'moneyHowItWorksFaqPrimarySrpAnswer',
+  },
+  {
+    id: 'reinstall',
+    questionKey: 'moneyHowItWorksFaqReinstallQuestion',
+    answerKey: 'moneyHowItWorksFaqReinstallAnswer',
+  },
+  {
     id: 'fees',
     questionKey: 'moneyHowItWorksFaqFeesQuestion',
     answerKey: 'moneyHowItWorksFaqFeesAnswer',

@@ -7,8 +7,14 @@ import { createProjectLogger } from '@metamask/utils';
 import type { Hex } from 'viem';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import { enforceSimulations } from './enforced-simulations';
+import { revokeApprovals } from './revoke-approval';
 
 const log = createProjectLogger('transaction-containers');
+
+const CONTAINER_ORDER = [
+  TransactionContainerType.RevokeApproval,
+  TransactionContainerType.EnforcedSimulations,
+];
 
 export async function applyTransactionContainers({
   isApproved,
@@ -22,6 +28,7 @@ export async function applyTransactionContainers({
   types: TransactionContainerType[];
 }): Promise<{
   enforcedSimulationsSlippage?: number;
+  revokeApprovalCount?: number;
   updateTransaction: (transaction: TransactionMeta) => void;
 }> {
   const { txParamsOriginal } = transactionMeta;
@@ -30,9 +37,29 @@ export async function applyTransactionContainers({
   );
   const finalMetadata = cloneDeep(transactionMeta);
   let enforcedSimulationsSlippage: number | undefined;
+  let revokeApprovalCount: number | undefined;
 
   if (txParamsOriginal) {
     finalMetadata.txParams = cloneDeep(txParamsOriginal);
+  }
+
+  for (const type of CONTAINER_ORDER.filter((containerType) =>
+    types.includes(containerType),
+  )) {
+    if (type === TransactionContainerType.RevokeApproval) {
+      if (!hasEnforcedSimulations) {
+        log('Skipping RevokeApproval without EnforcedSimulations');
+        continue;
+      }
+
+      const { resets, updateTransaction } = await revokeApprovals({
+        messenger,
+        transactionMeta: finalMetadata,
+      });
+
+      revokeApprovalCount = resets.length;
+      updateTransaction(finalMetadata);
+    }
   }
 
   if (hasEnforcedSimulations) {
@@ -62,6 +89,7 @@ export async function applyTransactionContainers({
 
   return {
     enforcedSimulationsSlippage,
+    revokeApprovalCount,
     updateTransaction: (transaction: TransactionMeta) => {
       transaction.containerTypes = types;
 
