@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import { EtherDenomination } from '../constants/common';
 import { Numeric, NumericValue } from './Numeric';

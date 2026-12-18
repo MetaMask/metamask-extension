@@ -465,6 +465,7 @@ describe('useRampsNavigation goToBuy', () => {
 
   it('replace option → in-app navigations replace instead of push', async () => {
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     const { result } = run(
       buildState({
         tokens: {
@@ -574,6 +575,7 @@ describe('useRampsNavigation goToBuy', () => {
 
   it('intent with supported assetId → pre-selects token and navigates to build quote', async () => {
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     const { result, getModalName } = run(
       buildState({
         tokens: {
@@ -602,6 +604,7 @@ describe('useRampsNavigation goToBuy', () => {
 
   it('intent with assetId when pre-select fails → shows RAMPS_UNSUPPORTED and does not navigate', async () => {
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     backgroundHandlers['RampsController:setSelectedToken'] = () => {
       throw new Error('Token not found');
     };
@@ -626,6 +629,8 @@ describe('useRampsNavigation goToBuy', () => {
 
   it('intent with supported assetId matches case-insensitively', async () => {
     const catalogAssetId = 'eip155:1/erc20:0xAbC';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () =>
+      catalogAssetId;
     const { result } = run(
       buildState({
         tokens: {
@@ -649,12 +654,17 @@ describe('useRampsNavigation goToBuy', () => {
     });
   });
 
-  it('intent with a checksummed EVM assetId pre-selects the catalog spelling', async () => {
+  it('intent with a checksummed EVM assetId navigates with the catalog spelling', async () => {
     // Token pages build EVM asset ids from a checksummed address, while the
-    // catalog returns some of them lowercased (mUSD). The controller looks up
-    // the selected token by exact assetId, so the catalog spelling has to win.
+    // catalog returns some of them lowercased (mUSD). The controller resolves
+    // the raw id to the catalog spelling, which drives the build-quote nav; the
+    // raw id is forwarded to `setSelectedToken`, which canonicalizes it itself.
     const catalogAssetId =
       'eip155:1/erc20:0xaca92e438df0b2401ff60da7e4337b687a2435da';
+    const rawAssetId =
+      'eip155:1/erc20:0xACA92E438df0B2401fF60dA7E4337B687a2435DA';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () =>
+      catalogAssetId;
     const { result, getModalName } = run(
       buildState({
         tokens: {
@@ -671,14 +681,12 @@ describe('useRampsNavigation goToBuy', () => {
       }),
     );
 
-    const opened = await goToBuy(result, {
-      assetId: 'eip155:1/erc20:0xACA92E438df0B2401fF60dA7E4337B687a2435DA',
-    });
+    const opened = await goToBuy(result, { assetId: rawAssetId });
 
     expect(opened).toBe('native');
     expect(mockBackground).toHaveBeenCalledWith(
       'RampsController:setSelectedToken',
-      [catalogAssetId],
+      [rawAssetId],
     );
     expect(mockNavigate).toHaveBeenCalledWith(RAMPS_BUILD_QUOTE_ROUTE, {
       state: { assetId: catalogAssetId },
@@ -689,6 +697,8 @@ describe('useRampsNavigation goToBuy', () => {
 
   it('intent with affected-network assetId matches a catalog token with checksum casing', async () => {
     const catalogAssetId = 'eip155:59144/erc20:0xAbC';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () =>
+      catalogAssetId;
     const { result } = run(
       buildState({
         tokens: {
@@ -777,6 +787,9 @@ describe('useRampsNavigation goToBuy', () => {
 
   it('intent with assetId flagged tokenSupported:false → shows RAMPS_UNSUPPORTED', async () => {
     const assetId = 'eip155:1/erc20:0xabc';
+    // The id resolves to a catalog token, so the gate must fail on the token's
+    // `tokenSupported: false` flag rather than treat it as unlisted.
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     const { result, getModalName } = run(
       buildState({
         tokens: {
@@ -800,6 +813,8 @@ describe('useRampsNavigation goToBuy', () => {
     // catalog before pre-selecting the intent.
     const assetId = 'eip155:1/erc20:0xabc';
     const catalogAssetId = 'eip155:1/erc20:0xABC';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () =>
+      catalogAssetId;
     backgroundHandlers['RampsController:getTokens'] = () => ({
       topTokens: [],
       allTokens: [
@@ -821,7 +836,7 @@ describe('useRampsNavigation goToBuy', () => {
     ]);
     expect(mockBackground).toHaveBeenCalledWith(
       'RampsController:setSelectedToken',
-      [catalogAssetId],
+      [assetId],
     );
     expect(mockNavigate).toHaveBeenCalledWith(RAMPS_BUILD_QUOTE_ROUTE, {
       state: { assetId: catalogAssetId },
@@ -833,6 +848,7 @@ describe('useRampsNavigation goToBuy', () => {
   it('resolves the cold-start fetch region through the controller when the persisted region is unavailable', async () => {
     // Use the controller-resolved region, not a lowercased geolocation string.
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     backgroundHandlers['RampsController:getTokens'] = () => ({
       topTokens: [],
       allTokens: [{ assetId, tokenSupported: true } as RampsToken],
@@ -861,6 +877,7 @@ describe('useRampsNavigation goToBuy', () => {
     // setUserRegion can wipe controller state, so skip it when the catalog is
     // already loaded.
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     const { result, getModalName } = run(
       buildState({
         userRegion: null,
@@ -898,6 +915,7 @@ describe('useRampsNavigation goToBuy', () => {
     // Countries are not persisted, so a first buy can land before the
     // controller has anything to resolve the geolocation against.
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     backgroundHandlers['RampsController:getCountries'] = () => [region.country];
     backgroundHandlers['RampsController:setUserRegion'] = () => region;
     backgroundHandlers['RampsController:getTokens'] = () => ({
@@ -920,6 +938,7 @@ describe('useRampsNavigation goToBuy', () => {
       'RampsController:getCountries',
       'RampsController:setUserRegion',
       'RampsController:getTokens',
+      'RampsController:getCanonicalAssetId',
       'RampsController:setSelectedToken',
     ]);
     expect(getModalName()).toBeNull();
@@ -1050,6 +1069,7 @@ describe('useRampsNavigation goToBuy', () => {
     // A stale providers snapshot must not mark a freshly fetched catalog as
     // empty.
     const assetId = 'eip155:1/erc20:0xabc';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () => assetId;
     backgroundHandlers['RampsController:getTokens'] = () => ({
       topTokens: [],
       allTokens: [{ assetId, tokenSupported: true } as RampsToken],
@@ -1120,11 +1140,16 @@ describe('useRampsNavigation goToBuy', () => {
     expect(getModalName()).toBeNull();
   });
 
-  it('intent with a checksummed assetId still uses the catalog spelling while the catalog refreshes', async () => {
-    // An unsettled catalog does not gate the buy, but the tokens it already
-    // holds are still the best source for the assetId spelling.
+  it('intent with a checksummed assetId still navigates with the catalog spelling while the catalog refreshes', async () => {
+    // An unsettled catalog does not gate the buy, but the controller still
+    // resolves the raw id to the catalog spelling from the tokens it holds, and
+    // that canonical id drives the build-quote nav.
     const catalogAssetId =
       'eip155:1/erc20:0xaca92e438df0b2401ff60da7e4337b687a2435da';
+    const rawAssetId =
+      'eip155:1/erc20:0xACA92E438df0B2401fF60dA7E4337B687a2435DA';
+    backgroundHandlers['RampsController:getCanonicalAssetId'] = () =>
+      catalogAssetId;
     const { result } = run(
       buildState({
         tokens: {
@@ -1141,15 +1166,17 @@ describe('useRampsNavigation goToBuy', () => {
       }),
     );
 
-    const opened = await goToBuy(result, {
-      assetId: 'eip155:1/erc20:0xACA92E438df0B2401fF60dA7E4337B687a2435DA',
-    });
+    const opened = await goToBuy(result, { assetId: rawAssetId });
 
     expect(opened).toBe('native');
     expect(mockBackground).toHaveBeenCalledWith(
       'RampsController:setSelectedToken',
-      [catalogAssetId],
+      [rawAssetId],
     );
+    expect(mockNavigate).toHaveBeenCalledWith(RAMPS_BUILD_QUOTE_ROUTE, {
+      state: { assetId: catalogAssetId },
+      replace: false,
+    });
   });
 
   it('intent with assetId and incomplete settled catalog → fails open to build quote', async () => {

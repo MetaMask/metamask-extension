@@ -4,7 +4,8 @@ import {
   type MultichainAssetsRatesControllerState,
   type TokenRatesControllerState,
 } from '@metamask/assets-controllers';
-import type { CaipAssetType, CaipChainId, Hex } from '@metamask/utils';
+import type { CaipAssetType, CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { getNativeAssetId, isEvmChainId } from './asset-utils';
 import { toChecksumHexAddress } from './hexstring-utils';
 
