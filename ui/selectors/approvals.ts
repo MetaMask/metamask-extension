@@ -4,7 +4,7 @@ import {
 } from '@metamask/approval-controller';
 import { ApprovalType } from '@metamask/controller-utils';
 import { createSelector } from 'reselect';
-import { Json } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import {
   createParameterizedSelector,
   createShallowResultSelector,

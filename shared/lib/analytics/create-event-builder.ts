@@ -1,5 +1,5 @@
 import { omitBy } from 'lodash';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import type { EnvironmentType } from '../../constants/app';
 import type {
   MetaMetricsEventOptions,

@@ -520,7 +520,12 @@ export class MetaMaskExtensionLauncher {
   }
 
   async navigateToSettings(): Promise<void> {
-    await this.navigateToExtensionPath(`home.html#${SETTINGS_ROUTE}`);
+    await this.navigateToRoute(SETTINGS_ROUTE);
+  }
+
+  async navigateToRoute(route: string): Promise<void> {
+    const routePath = route.startsWith('/') ? route : `/${route}`;
+    await this.navigateToExtensionPath(`home.html#${routePath}`);
   }
 
   getPage(): Page {

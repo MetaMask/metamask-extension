@@ -2,7 +2,7 @@ import {
   MoneyAccountUpgradeStepError,
   TerminalUpgradeError,
 } from '@metamask/money-account-upgrade-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { upgradeAccountWithRetry } from './upgrade-account-with-retry';
 
 const ABORTED_MESSAGE = 'Money Account upgrade retry aborted';

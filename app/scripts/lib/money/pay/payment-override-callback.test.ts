@@ -11,7 +11,7 @@ import {
   buildMoneyAccountDepositBatch,
   buildMoneyAccountWithdrawBatch,
 } from '@metamask/money-account-utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { getDelegationTransaction } from '../../transaction/delegation';
 import { getPaymentOverrideData } from './payment-override-callback';
 import {
