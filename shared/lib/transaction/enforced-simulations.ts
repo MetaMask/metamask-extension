@@ -137,28 +137,21 @@ export function getEnforcedSimulationsSlippageBasisPoints(
 }
 
 /**
- * Determines whether a transaction is eligible for enforced simulations.
+ * Determines whether a transaction meets the structural preconditions to
+ * build and sign enforced simulation caveats (external origin, EIP-7702 chain
+ * support, and a completed simulation without an error).
  *
- * Requires a completed simulation without an error, since the enforced
- * caveats are derived from the simulated balance changes.
- *
- * Also requires that Blockaid address screening supports the chain. On
- * unsupported chains, `scanAddress` returns Error without hitting the API;
- * that must not turn enforcement on. Then requires that at least one
- * recipient address is loaded and not trusted, based on cached trust signal
- * scan results keyed by chain and address. A recipient with no cache entry,
- * or one still loading, does not disqualify the transaction; only a cached
- * non-Trusted verdict does. Callers that persist a trust-dependent default
- * must separately wait for pending signals via
- * {@link hasPendingEnforcedSimulationsTrustSignals}.
+ * Unlike {@link isEnforcedSimulationsEligible}, this does not inspect
+ * ephemeral trust-signal cache state and is safe to use at signing time once
+ * the user has already opted into enforced simulations.
  *
  * @param transactionMeta - The transaction metadata.
- * @param state - Trust signal state and EIP-7702 supported chains.
- * @returns Whether the transaction is eligible for enforced simulations.
+ * @param state - EIP-7702 supported chains.
+ * @returns Whether enforced simulation caveats can be constructed for the transaction.
  */
-export function isEnforcedSimulationsEligible(
+export function canEnforceSimulations(
   transactionMeta: TransactionMeta,
-  state: EnforcedSimulationsState,
+  state: Pick<EnforcedSimulationsState, 'eip7702SupportedChains'>,
 ): boolean {
   const { chainId, origin, simulationData, type } = transactionMeta;
 
@@ -192,6 +185,39 @@ export function isEnforcedSimulationsEligible(
     });
     return false;
   }
+
+  return true;
+}
+
+/**
+ * Determines whether a transaction is eligible for enforced simulations.
+ *
+ * Requires a completed simulation without an error, since the enforced
+ * caveats are derived from the simulated balance changes.
+ *
+ * Also requires that Blockaid address screening supports the chain. On
+ * unsupported chains, `scanAddress` returns Error without hitting the API;
+ * that must not turn enforcement on. Then requires that at least one
+ * recipient address is loaded and not trusted, based on cached trust signal
+ * scan results keyed by chain and address. A recipient with no cache entry,
+ * or one still loading, does not disqualify the transaction; only a cached
+ * non-Trusted verdict does. Callers that persist a trust-dependent default
+ * must separately wait for pending signals via
+ * {@link hasPendingEnforcedSimulationsTrustSignals}.
+ *
+ * @param transactionMeta - The transaction metadata.
+ * @param state - Trust signal state and EIP-7702 supported chains.
+ * @returns Whether the transaction is eligible for enforced simulations.
+ */
+export function isEnforcedSimulationsEligible(
+  transactionMeta: TransactionMeta,
+  state: EnforcedSimulationsState,
+): boolean {
+  if (!canEnforceSimulations(transactionMeta, state)) {
+    return false;
+  }
+
+  const { chainId, type } = transactionMeta;
 
   if (isEnforcedSimulationsForceEnabled()) {
     log('Eligible - force enabled', { type });

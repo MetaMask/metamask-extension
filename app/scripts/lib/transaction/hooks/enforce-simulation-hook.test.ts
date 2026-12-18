@@ -46,7 +46,7 @@ const TRANSACTION_META_MOCK: TransactionMeta = {
 
 describe('EnforceSimulationHook', () => {
   let messenger: TransactionControllerInitMessenger;
-  const isEligibleMock = jest.fn();
+  const canEnforceMock = jest.fn();
 
   const applyTransactionContainersMock = jest.mocked(
     applyTransactionContainers,
@@ -55,7 +55,7 @@ describe('EnforceSimulationHook', () => {
   beforeEach(() => {
     jest.resetAllMocks();
 
-    isEligibleMock.mockReturnValue(true);
+    canEnforceMock.mockReturnValue(true);
 
     applyTransactionContainersMock.mockResolvedValue({
       updateTransaction: jest.fn(),
@@ -86,7 +86,7 @@ describe('EnforceSimulationHook', () => {
 
     const hook = new EnforceSimulationHook({
       messenger,
-      isEligible: isEligibleMock,
+      canEnforce: canEnforceMock,
     }).getBeforeSignHook();
 
     const { updateTransaction } =
@@ -106,41 +106,71 @@ describe('EnforceSimulationHook', () => {
     );
   });
 
-  describe('does nothing if', () => {
-    it('not eligible', async () => {
-      isEligibleMock.mockReturnValue(false);
+  describe('fails closed if enforced simulations is enabled and', () => {
+    it('transaction is no longer enforceable', async () => {
+      canEnforceMock.mockReturnValue(false);
 
       const hook = new EnforceSimulationHook({
         messenger,
-        isEligible: isEligibleMock,
+        canEnforce: canEnforceMock,
       }).getBeforeSignHook();
 
-      const result = await hook({
-        transactionMeta: TRANSACTION_META_MOCK,
-      });
+      await expect(
+        hook({
+          transactionMeta: {
+            ...TRANSACTION_META_MOCK,
+            containerTypes: [TransactionContainerType.EnforcedSimulations],
+          },
+        }),
+      ).rejects.toThrow('Transaction is not eligible for enforced simulations');
 
       expect(applyTransactionContainersMock).not.toHaveBeenCalled();
-      expect(result).toEqual({});
     });
 
-    it('no container types set', async () => {
+    it('original transaction parameters are missing', async () => {
       const hook = new EnforceSimulationHook({
         messenger,
-        isEligible: isEligibleMock,
+        canEnforce: canEnforceMock,
+      }).getBeforeSignHook();
+
+      await expect(
+        hook({
+          transactionMeta: {
+            ...TRANSACTION_META_MOCK,
+            containerTypes: [TransactionContainerType.EnforcedSimulations],
+            txParamsOriginal: undefined,
+          },
+        }),
+      ).rejects.toThrow('Original transaction parameters not found');
+
+      expect(applyTransactionContainersMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('does nothing if', () => {
+    it('no container types set', async () => {
+      canEnforceMock.mockReturnValue(false);
+
+      const hook = new EnforceSimulationHook({
+        messenger,
+        canEnforce: canEnforceMock,
       }).getBeforeSignHook();
 
       const result = await hook({
         transactionMeta: TRANSACTION_META_MOCK,
       });
 
+      expect(canEnforceMock).not.toHaveBeenCalled();
       expect(applyTransactionContainersMock).not.toHaveBeenCalled();
       expect(result).toEqual({});
     });
 
     it('container types exist but enforced simulations not included', async () => {
+      canEnforceMock.mockReturnValue(false);
+
       const hook = new EnforceSimulationHook({
         messenger,
-        isEligible: isEligibleMock,
+        canEnforce: canEnforceMock,
       }).getBeforeSignHook();
 
       const result = await hook({
@@ -150,6 +180,7 @@ describe('EnforceSimulationHook', () => {
         },
       });
 
+      expect(canEnforceMock).not.toHaveBeenCalled();
       expect(applyTransactionContainersMock).not.toHaveBeenCalled();
       expect(result).toEqual({});
     });

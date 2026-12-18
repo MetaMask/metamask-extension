@@ -11,10 +11,6 @@ import {
   TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/utils';
-import {
-  createCacheKey,
-  ResultType,
-} from '../../../../../shared/lib/trust-signals';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import * as smartTransactionsModule from '../../smart-transaction/smart-transactions';
 import * as sentinelApiModule from '../sentinel-api';
@@ -202,40 +198,27 @@ describe('Transaction Controller Hooks', () => {
       expect(EnforceSimulationHook).toHaveBeenCalledWith(
         expect.objectContaining({
           messenger: request.messenger,
-          isEligible: expect.any(Function),
+          canEnforce: expect.any(Function),
         }),
       );
       expect(beforeSign).toBe(expectedHook);
     });
 
-    describe('isEligible', () => {
-      function getIsEligible() {
+    describe('canEnforce', () => {
+      function getCanEnforce(supportedChains: Hex[] = [CHAIN_ID_MOCK]) {
         const messenger = buildMockMessenger();
 
         jest.mocked(messenger.call).mockImplementation(((action: string) => {
           switch (action) {
-            case 'AppStateController:getState':
-              return {
-                addressSecurityAlertResponses: {
-                  [createCacheKey(CHAIN_ID_MOCK, RECIPIENT_MOCK)]: {
-                    // eslint-disable-next-line @typescript-eslint/naming-convention
-                    result_type: ResultType.Malicious,
-                    label: '',
-                    timestamp: Date.now(),
-                  },
-                },
-              };
             case 'RemoteFeatureFlagController:getState':
               return {
                 remoteFeatureFlags: {
                   // eslint-disable-next-line @typescript-eslint/naming-convention
                   confirmations_eip_7702: {
-                    supportedChains: [CHAIN_ID_MOCK],
+                    supportedChains,
                   },
                 },
               };
-            case 'AccountsController:getState':
-              return { internalAccounts: { accounts: {} } };
             default:
               return undefined;
           }
@@ -243,10 +226,10 @@ describe('Transaction Controller Hooks', () => {
 
         getTransactionControllerHooks(buildMockRequest({ messenger }));
 
-        return jest.mocked(EnforceSimulationHook).mock.calls[0][0].isEligible;
+        return jest.mocked(EnforceSimulationHook).mock.calls[0][0].canEnforce;
       }
 
-      const eligibleTransactionMeta: TransactionMeta = {
+      const enforceableTransactionMeta: TransactionMeta = {
         ...mockTransactionMeta,
         origin: 'https://some-dapp.com',
         simulationData: { tokenBalanceChanges: [] },
@@ -256,20 +239,24 @@ describe('Transaction Controller Hooks', () => {
         },
       };
 
-      it('returns true when the simulation succeeded', () => {
-        expect(getIsEligible()(eligibleTransactionMeta)).toBe(true);
+      it('returns true when simulation succeeded without relying on trust signal cache', () => {
+        expect(getCanEnforce()(enforceableTransactionMeta)).toBe(true);
       });
 
       it('returns false when the simulation failed', () => {
         expect(
-          getIsEligible()({
-            ...eligibleTransactionMeta,
+          getCanEnforce()({
+            ...enforceableTransactionMeta,
             simulationData: {
               error: { code: 'reverted', message: 'Transaction was reverted' },
               tokenBalanceChanges: [],
             },
           }),
         ).toBe(false);
+      });
+
+      it('returns false when the chain does not support EIP-7702', () => {
+        expect(getCanEnforce([])(enforceableTransactionMeta)).toBe(false);
       });
     });
   });

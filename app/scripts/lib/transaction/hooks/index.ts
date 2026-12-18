@@ -16,10 +16,7 @@ import {
 import { Hex } from '@metamask/utils';
 
 import { getEip7702SupportedChains } from '../../../../../shared/lib/eip7702-support-utils';
-import {
-  getInternalEvmAddresses,
-  isEnforcedSimulationsEligible,
-} from '../../../../../shared/lib/transaction/enforced-simulations';
+import { canEnforceSimulations } from '../../../../../shared/lib/transaction/enforced-simulations';
 import { TransactionMetricsRequest } from '../../../../../shared/types/metametrics';
 import { accountSupports7702ForRelay } from '../../account-supports-7702';
 import { getAccountHardwareType } from '../../../../../shared/lib/hardware-wallets';
@@ -92,27 +89,13 @@ function beforePublishHook({ messenger }: TransactionControllerHookRequest) {
 function beforeSignHook({ messenger }: TransactionControllerHookRequest) {
   return new EnforceSimulationHook({
     messenger,
-    isEligible: (transactionMeta) => {
-      const { addressSecurityAlertResponses } = messenger.call(
-        'AppStateController:getState',
-      );
-
+    canEnforce: (transactionMeta) => {
       const featureFlagState = messenger.call(
         'RemoteFeatureFlagController:getState',
       );
 
-      const {
-        internalAccounts: { accounts },
-      } = messenger.call('AccountsController:getState');
-
-      const internalAddresses = getInternalEvmAddresses(
-        Object.values(accounts),
-      );
-
-      return isEnforcedSimulationsEligible(transactionMeta, {
-        addressSecurityAlertResponses,
+      return canEnforceSimulations(transactionMeta, {
         eip7702SupportedChains: getEip7702SupportedChains(featureFlagState),
-        internalAddresses,
       });
     },
   }).getBeforeSignHook();
