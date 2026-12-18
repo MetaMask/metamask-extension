@@ -217,8 +217,6 @@ class PerpsStreamManager {
 
   private blockedPositionsTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private _useTerminalApi = false;
-
   constructor() {
     this.positions = new PerpsDataChannel<Position[]>({
       connectFn: (push) => {
@@ -373,7 +371,7 @@ class PerpsStreamManager {
           }
           submitRequestToBackground<PerpsMarketData[]>(
             'perpsGetMarketDataWithPrices',
-            [{ useTerminalApi: this._useTerminalApi }],
+            [],
           )
             .then((data) => {
               if (!cancelled && !this.markets.hasCachedData()) {
@@ -457,27 +455,6 @@ class PerpsStreamManager {
     subscriptionId: string | null,
   ): void {
     this.activeOrderBookAggregatedSubscriptionId = subscriptionId;
-  }
-
-  /**
-   * Update whether REST fallback calls for market data should route through
-   * the MetaMask Terminal API.  Called from the UI layer whenever the
-   * `perpsTerminalBackendEnabled` remote feature flag changes.
-   *
-   * @param enabled - true to pass `useTerminalApi: true` on market REST calls
-   */
-  setUseTerminalApi(enabled: boolean): void {
-    if (this._useTerminalApi === enabled) {
-      return;
-    }
-    this._useTerminalApi = enabled;
-    // The markets channel may already hold data fetched under the previous
-    // mode (direct-provider vs Terminal-enriched). Drop it so the next
-    // subscribe re-fetches through the correct backend instead of serving
-    // stale-mode data — otherwise a false→true flip could leave un-enriched
-    // direct markets cached and suppress the Terminal REST fallback.
-    this.markets.clearCache();
-    this.liveMarkets = new WeakSet<PerpsMarketData>();
   }
 
   /**
@@ -968,9 +945,8 @@ class PerpsStreamManager {
 
   /**
    * Own a wallet preload until it is ready, released, or times out.
-   * @param options - Account, market backend and requested transition.
+   * @param options - Account and requested transition.
    * @param options.address
-   * @param options.useTerminalApi
    * @param options.accountChanged
    * @param options.provider - Perps provider this preload is for.
    * @param options.isTestnet - Network this preload is for.
@@ -978,13 +954,11 @@ class PerpsStreamManager {
    */
   startPreload({
     address,
-    useTerminalApi,
     accountChanged,
     provider,
     isTestnet,
   }: {
     address: string;
-    useTerminalApi: boolean;
     accountChanged: boolean;
     provider: string;
     isTestnet: boolean;
@@ -992,7 +966,6 @@ class PerpsStreamManager {
     const name = accountChanged
       ? TraceName.PerpsAccountSwitchReconnection
       : TraceName.PerpsConnectionEstablishment;
-    this.setUseTerminalApi(useTerminalApi);
     const id = crypto.randomUUID();
     this.preloadId = id;
     let generation = this.initializationGeneration;

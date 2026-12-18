@@ -8,6 +8,8 @@ import {
   selectPerpsInitializationError,
   selectPerpsIsTestnet,
   selectPerpsActiveProvider,
+  selectPerpsDefaultProvider,
+  selectPerpsEffectiveProvider,
   selectPerpsDepositPending,
   selectPerpsLastDepositEntryPoint,
   selectPerpsLastDepositTransactionId,
@@ -1107,6 +1109,32 @@ describe('perps-controller selectors', () => {
 
     it('returns the controller default when not persisted', () => {
       expect(selectPerpsVisibleCandleCount(buildState())).toBe(30);
+    });
+  });
+
+  describe('selectPerpsDefaultProvider', () => {
+    it('returns defaultProvider when set', () => {
+      expect(
+        selectPerpsDefaultProvider(buildState({ defaultProvider: 'lighter' })),
+      ).toBe('lighter');
+    });
+
+    it('defaults to hyperliquid when unset', () => {
+      expect(selectPerpsDefaultProvider(buildState())).toBe('hyperliquid');
+    });
+  });
+
+  describe('selectPerpsEffectiveProvider', () => {
+    it('returns effectiveProvider when set', () => {
+      expect(
+        selectPerpsEffectiveProvider(
+          buildState({ effectiveProvider: 'lighter' }),
+        ),
+      ).toBe('lighter');
+    });
+
+    it('defaults to null when unset', () => {
+      expect(selectPerpsEffectiveProvider(buildState())).toBeNull();
     });
   });
 });

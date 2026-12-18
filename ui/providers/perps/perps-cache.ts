@@ -39,22 +39,11 @@ type MarketInfoCacheEntry = {
 
 const marketInfoCacheByKey = new Map<string, MarketInfoCacheEntry>();
 
-function marketInfoInternalKey(
-  cacheKey: string,
-  useTerminalApi: boolean,
-): string {
-  return `${cacheKey}:${useTerminalApi ? 'terminal' : 'direct'}`;
-}
-
-function getMarketInfoCacheEntry(
-  cacheKey: string,
-  useTerminalApi: boolean,
-): MarketInfoCacheEntry {
-  const key = marketInfoInternalKey(cacheKey, useTerminalApi);
-  let entry = marketInfoCacheByKey.get(key);
+function getMarketInfoCacheEntry(cacheKey: string): MarketInfoCacheEntry {
+  let entry = marketInfoCacheByKey.get(cacheKey);
   if (!entry) {
     entry = { cached: null, fetchedAt: 0, inflight: null };
-    marketInfoCacheByKey.set(key, entry);
+    marketInfoCacheByKey.set(cacheKey, entry);
   }
   return entry;
 }
@@ -68,28 +57,23 @@ function isMarketInfoCacheWarm(entry: MarketInfoCacheEntry): boolean {
 
 export function peekCachedMarketInfos(
   cacheKey: string,
-  useTerminalApi = false,
 ): MarketInfo[] | undefined {
-  const key = marketInfoInternalKey(cacheKey, useTerminalApi);
-  const entry = marketInfoCacheByKey.get(key);
+  const entry = marketInfoCacheByKey.get(cacheKey);
   if (entry && isMarketInfoCacheWarm(entry)) {
     return entry.cached ?? undefined;
   }
   return undefined;
 }
 
-export function fetchMarketInfos(
-  cacheKey: string,
-  useTerminalApi = false,
-): Promise<MarketInfo[]> {
-  const entry = getMarketInfoCacheEntry(cacheKey, useTerminalApi);
+export function fetchMarketInfos(cacheKey: string): Promise<MarketInfo[]> {
+  const entry = getMarketInfoCacheEntry(cacheKey);
   if (isMarketInfoCacheWarm(entry)) {
     return Promise.resolve(entry.cached as MarketInfo[]);
   }
   if (!entry.inflight) {
     entry.inflight = submitRequestToBackground<MarketInfo[]>(
       'perpsGetMarkets',
-      [{ useTerminalApi }],
+      [],
     )
       .then((infos) => {
         const validated = Array.isArray(infos) ? infos : [];
@@ -111,15 +95,9 @@ export function fetchMarketInfos(
  * `fetchMarketInfos` call refetches it. An in-flight request is kept.
  *
  * @param cacheKey - Perps scope key from `buildPerpsCacheKey`.
- * @param useTerminalApi - Whether the list comes from the terminal backend.
  */
-export function invalidateCachedMarketInfos(
-  cacheKey: string,
-  useTerminalApi = false,
-): void {
-  const entry = marketInfoCacheByKey.get(
-    marketInfoInternalKey(cacheKey, useTerminalApi),
-  );
+export function invalidateCachedMarketInfos(cacheKey: string): void {
+  const entry = marketInfoCacheByKey.get(cacheKey);
   if (entry) {
     entry.cached = null;
     entry.fetchedAt = 0;

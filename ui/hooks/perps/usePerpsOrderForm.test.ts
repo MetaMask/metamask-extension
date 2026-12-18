@@ -1,4 +1,5 @@
 import { it } from '@jest/globals';
+import { getMaxAllowedAmount } from '@metamask/perps-controller';
 import { act } from '@testing-library/react';
 
 import mockState from '../../../test/data/mock-state.json';
@@ -233,7 +234,6 @@ describe('usePerpsOrderForm', () => {
     });
 
     it('rounds a non-zero initial balancePercent to a whole number', () => {
-      // (10 / 3) / 15 * 100 is 22.22…, the ticket's reported "22..." case.
       const { result } = renderHookWithProvider(
         () =>
           usePerpsOrderForm({
@@ -245,7 +245,10 @@ describe('usePerpsOrderForm', () => {
       );
 
       const { balancePercent } = result.current.formState;
-      expect(balancePercent).toBe(22);
+      const expectedPercent = Math.round(
+        (10 / (result.current.maxAllowedAmount as number)) * 100,
+      );
+      expect(balancePercent).toBe(expectedPercent);
       expect(Number.isInteger(balancePercent)).toBe(true);
     });
 
@@ -1110,14 +1113,17 @@ describe('usePerpsOrderForm', () => {
         result.current.handleLeverageChange(10);
       });
 
-      // Size $5000, available $1000, leverage 10x → maxSize $10000 → 50%
-      expect(result.current.formState.balancePercent).toBe(50);
+      // Size $5000 relative to venue-aware maxAllowedAmount at 10x leverage
+      const expectedAt10x = Math.round(
+        (5000 / (result.current.maxAllowedAmount as number)) * 100,
+      );
+      expect(result.current.formState.balancePercent).toBe(expectedAt10x);
 
       act(() => {
         result.current.handleLeverageChange(5);
       });
 
-      // Same size $5000, now leverage 5x → maxSize $5000 → 100%
+      // Same size $5000 now exceeds venue-aware max at 5x → capped at 100%
       expect(result.current.formState.balancePercent).toBe(100);
     });
 
@@ -1288,6 +1294,139 @@ describe('usePerpsOrderForm', () => {
           amount: '500',
         }),
       );
+    });
+  });
+
+  describe('getMaxAllowedAmount sizing (perps-controller 31.0.0)', () => {
+    it('computes maxAllowedAmount below balance × leverage under a market Long buy-price cap', () => {
+      const { result: longResult } = renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            currentPrice: 100,
+            szDecimals: 2,
+            initialDirection: 'long',
+            initialLeverage: 10,
+            availableBalance: 1000,
+            maxSlippageBps: 500,
+          }),
+        mockStateWithLocale,
+      );
+
+      const expectedLongMax = getMaxAllowedAmount({
+        spendableBalance: 1000,
+        assetPrice: 100,
+        assetSzDecimals: 2,
+        leverage: 10,
+        orderType: 'market',
+        isBuy: true,
+        maxSlippageBps: 500,
+      });
+
+      expect(longResult.current.maxAllowedAmount).toBe(expectedLongMax);
+      expect(longResult.current.maxAllowedAmount).toBeLessThan(1000 * 10);
+
+      const { result: shortResult } = renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            currentPrice: 100,
+            szDecimals: 2,
+            initialDirection: 'short',
+            initialLeverage: 10,
+            availableBalance: 1000,
+            maxSlippageBps: 500,
+          }),
+        mockStateWithLocale,
+      );
+
+      expect(longResult.current.maxAllowedAmount).toBeLessThan(
+        shortResult.current.maxAllowedAmount as number,
+      );
+    });
+
+    it('caps maxAllowedAmount when marginTiers constrain leverage', () => {
+      const marginTiers = [
+        { lowerBound: 0, maxLeverage: 10 },
+        { lowerBound: 5000, maxLeverage: 5 },
+      ];
+
+      const { result } = renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            currentPrice: 100,
+            szDecimals: 2,
+            initialDirection: 'short',
+            initialLeverage: 10,
+            availableBalance: 2000,
+            marginTiers,
+          }),
+        mockStateWithLocale,
+      );
+
+      const expectedTieredMax = getMaxAllowedAmount({
+        spendableBalance: 2000,
+        assetPrice: 100,
+        assetSzDecimals: 2,
+        leverage: 10,
+        orderType: 'market',
+        isBuy: false,
+        marginTiers,
+      });
+
+      expect(result.current.maxAllowedAmount).toBe(expectedTieredMax);
+      expect(result.current.maxAllowedAmount).toBeLessThan(2000 * 10);
+    });
+
+    it('sizes limit Max on the limit execution price instead of double-discounting above market', () => {
+      const { result } = renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            asset: 'ETH',
+            currentPrice: 3000,
+            szDecimals: 4,
+            orderType: 'limit',
+            initialDirection: 'short',
+            initialLeverage: 1,
+            availableBalance: 12,
+            initialDraft: {
+              direction: 'short',
+              type: 'limit',
+              leverage: 1,
+              limitPrice: '3600',
+            },
+          }),
+        mockStateWithLocale,
+      );
+
+      const expectedLimitMax = getMaxAllowedAmount({
+        spendableBalance: 12,
+        assetPrice: 3600,
+        assetSzDecimals: 4,
+        leverage: 1,
+        orderType: 'limit',
+        limitPrice: 3600,
+        isBuy: false,
+      });
+
+      expect(result.current.maxAllowedAmount).toBe(expectedLimitMax);
+      expect(result.current.maxAllowedAmount).toBeGreaterThanOrEqual(10);
+    });
+
+    it('leaves maxAllowedAmount undefined when availableBalance is unknown', () => {
+      const { result } = renderHookWithProvider(
+        () =>
+          usePerpsOrderForm({
+            ...defaultOptions,
+            currentPrice: 100,
+            availableBalance: undefined,
+          }),
+        mockStateWithLocale,
+      );
+
+      expect(result.current.maxAllowedAmount).toBeUndefined();
     });
   });
 });

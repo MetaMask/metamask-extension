@@ -24,20 +24,12 @@ export const PERPS_EVENT_PROPERTY = {
   SIZE: 'size',
   /** Extension market-list filter property. */
   MARKET_CATEGORY_FILTER: 'market_category_filter',
-  /** Extension close-all summary property. */
-  NUMBER_POSITIONS_CLOSED: 'number_positions_closed',
   /**
-   * Market-search funnel properties Mobile already emits but the controller
-   * contract does not export yet. Kept here (not inline) so the emitted keys
-   * stay snake_case without tripping the naming-convention lint rule.
+   * Market-search funnel property Extension emits (controller uses SEARCH_QUERY).
+   * Kept here (not inline) so the emitted key stays snake_case without tripping
+   * the naming-convention lint rule.
    */
-  QUERY_COUNT: 'query_count',
-  TIME_IN_SEARCH_MS: 'time_in_search_ms',
-  TIME_TO_TAP_MS: 'time_to_tap_ms',
   QUERY_TEXT: 'query_text',
-  QUERY_LENGTH: 'query_length',
-  HAS_RESULTS: 'has_results',
-  ACTIVE_CHIPS: 'active_chips',
   /**
    * Mobile already emits these; not yet in the controller contract. Prefer
    * the package constants once upstream adds them.
@@ -119,16 +111,6 @@ export const PERPS_EVENT_VALUE = {
   },
   INTERACTION_TYPE: {
     ...CONTROLLER_PERPS_EVENT_VALUE.INTERACTION_TYPE,
-    /** Extension close-all funnel (not yet in controller contract). */
-    CLOSE_ALL_TAPPED: 'close_all_tapped',
-    CLOSE_ALL_CONFIRMED: 'close_all_confirmed',
-    CLOSE_ALL_CANCELLED: 'close_all_cancelled',
-    /** Extension order-book panel open/close (not yet in controller contract). */
-    ORDER_BOOK_OPENED: 'order_book_opened',
-    ORDER_BOOK_CLOSED: 'order_book_closed',
-    /** Extension order-entry chart panel open/close (not yet in controller contract). */
-    CHART_OPENED: 'chart_opened',
-    CHART_CLOSED: 'chart_closed',
     /**
      * Unfunded trade-screen deposit funnel (not yet in the controller contract).
      * Click is BUTTON_CLICKED + DEPOSIT; these cover the later drop-off points.
@@ -158,11 +140,6 @@ export const PERPS_EVENT_VALUE = {
   },
   ERROR_MESSAGE_KEY: {
     ...CONTROLLER_PERPS_EVENT_VALUE.ERROR_MESSAGE_KEY,
-    /**
-     * Kept as an explicit local value (not solely the controller spread) since
-     * `test/mocks/metamask-perps-controller.js` does not define this key.
-     */
-    INSUFFICIENT_BALANCE: 'insufficient_balance',
   },
   /**
    * Extension-only: which flow a PERPS_TRANSACTION_CONSIDERED belongs to. Only

@@ -22,7 +22,18 @@ describe('close position utilities', () => {
   });
 
   describe('getCloseLimitReferencePrice', () => {
-    it('prefers a valid mark price', () => {
+    it('prefers a valid oracle price over mark price', () => {
+      expect(
+        getCloseLimitReferencePrice({
+          oraclePrice: 99,
+          markPrice: 100,
+          currentPrice: 101,
+          midPrice: 102,
+        }),
+      ).toBe(99);
+    });
+
+    it('falls back to a valid mark price when oracle price is absent', () => {
       expect(
         getCloseLimitReferencePrice({
           markPrice: 100,

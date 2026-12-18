@@ -69,6 +69,8 @@ import { OrderTypeToggle } from './components/order-type-toggle';
  * @param props.onLeverageChange
  * @param props.sizeDecimals
  * @param props.markPrice
+ * @param props.marginTiers
+ * @param props.maxSlippageBps
  * @param props.autoFocusUsd
  * @param props.autoFocusLimitPrice
  * @param props.usdPlaceholder
@@ -102,6 +104,8 @@ export const OrderEntry = ({
   onLeverageChange,
   sizeDecimals,
   markPrice,
+  marginTiers,
+  maxSlippageBps,
   autoFocusUsd = false,
   autoFocusLimitPrice = false,
   usdPlaceholder,
@@ -122,6 +126,7 @@ export const OrderEntry = ({
     orderFees,
     closePercent,
     calculations,
+    maxAllowedAmount,
     handleAmountChange,
     handleBalancePercentChange,
     handleLeverageChange,
@@ -148,6 +153,8 @@ export const OrderEntry = ({
     maxLeverage,
     szDecimals,
     markPrice,
+    marginTiers: marginTiers ?? marketInfo?.marginTiers,
+    maxSlippageBps,
     limitPricePrefill,
   });
 
@@ -358,6 +365,7 @@ export const OrderEntry = ({
             balancePercent={formState.balancePercent}
             onBalancePercentChange={handleBalancePercentChange}
             availableBalance={availableBalance}
+            maxAllowedAmount={maxAllowedAmount}
             leverage={formState.leverage}
             asset={asset}
             currentPrice={currentPrice}

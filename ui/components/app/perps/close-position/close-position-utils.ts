@@ -37,21 +37,25 @@ export function parsePositivePrice(value: PriceValue): number | null {
  * Chooses the live reference used by HyperLiquid's oracle-deviation guard.
  *
  * @param prices - Available live prices in priority order.
- * @param prices.markPrice - Oracle mark price.
+ * @param prices.oraclePrice - Exchange oracle price (`oraclePx`).
+ * @param prices.markPrice - Venue mark price (`markPx`), used only as a fallback when `oraclePrice` is absent.
  * @param prices.currentPrice - Current market price.
  * @param prices.midPrice - Optional top-of-book midpoint.
  * @returns The first valid reference price, or `null`.
  */
 export function getCloseLimitReferencePrice({
+  oraclePrice,
   markPrice,
   currentPrice,
   midPrice,
 }: {
+  oraclePrice?: number | string;
   markPrice?: number | string;
   currentPrice: number;
   midPrice?: number;
 }): number | null {
   return (
+    parsePositivePrice(oraclePrice) ??
     parsePositivePrice(markPrice) ??
     parsePositivePrice(currentPrice) ??
     parsePositivePrice(midPrice)

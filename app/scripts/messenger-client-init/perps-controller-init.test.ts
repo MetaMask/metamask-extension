@@ -42,6 +42,7 @@ jest.mock('@metamask/perps-controller', () => {
       initializationAttempts: 0,
       accountState: null,
       perpsBalances: {},
+      exchangeAccountStatuses: {},
       depositInProgress: false,
       lastDepositResult: null,
       withdrawInProgress: false,

@@ -10,7 +10,6 @@ import {
   type TraceRequest,
 } from '../../../shared/lib/trace';
 import { submitRequestToBackground } from '../../store/background-connection';
-import { CandlePeriod } from '../../components/app/perps/constants/chartConfig';
 import type { PerpsStreamManager } from '../../providers/perps/PerpsStreamManager';
 import { usePerpsPreload } from './usePerpsPreload';
 import { usePerpsLivePositions } from './stream/usePerpsLivePositions';
@@ -28,8 +27,6 @@ jest.mock('../../selectors', () => ({
 jest.mock('../../selectors/perps/feature-flags', () => ({
   getIsPerpsExperienceAvailable: (state: { available: boolean }) =>
     state.available,
-  getIsPerpsTerminalBackendEnabled: (state: { terminal: boolean }) =>
-    state.terminal,
 }));
 jest.mock('../../store/background-connection', () => ({
   submitRequestToBackground: jest.fn(),
@@ -51,7 +48,6 @@ const { PerpsStreamManager: ActualManager } = jest.requireActual<
 const mockManager = Object.assign(new ActualManager(), {
   initForAddress: jest.fn(),
   reset: jest.fn(),
-  setUseTerminalApi: jest.fn(),
   prewarm: jest.fn(),
   cleanupPrewarm: jest.fn(),
   clearAllCaches: jest.fn(),
@@ -82,7 +78,6 @@ describe('usePerpsPreload', () => {
     return {
       available: true,
       external: true,
-      terminal: false,
       metamask: {
         activeProvider: 'hyperliquid',
         isTestnet: false,
@@ -196,7 +191,7 @@ describe('usePerpsPreload', () => {
     },
   );
 
-  it.each(['account', 'provider', 'network', 'terminal'] as const)(
+  it.each(['account', 'provider', 'network'] as const)(
     'releases the old owner when %s changes',
     async (change) => {
       let rerender!: () => void;
@@ -214,9 +209,6 @@ describe('usePerpsPreload', () => {
       if (change === 'network') {
         state.metamask.isTestnet = true;
       }
-      if (change === 'terminal') {
-        state.terminal = true;
-      }
 
       await act(async () => {
         rerender();
@@ -233,11 +225,7 @@ describe('usePerpsPreload', () => {
           : TraceName.PerpsConnectionEstablishment,
       );
       expect(mockTrace.mock.calls[1][0].id).not.toBe(firstId);
-      if (change === 'terminal') {
-        expect(mockManager.clearAllCaches).not.toHaveBeenCalled();
-      } else {
-        expect(mockManager.clearAllCaches).toHaveBeenCalled();
-      }
+      expect(mockManager.clearAllCaches).toHaveBeenCalled();
     },
   );
 
@@ -530,50 +518,6 @@ describe('usePerpsPreload', () => {
         fills: [{ orderId: 'new' }],
         isInitialLoading: false,
       });
-      unmount();
-      manager.reset();
-    },
-  );
-  it.each([true, false])(
-    'keeps mounted candle subscriptions receiving updates when Terminal becomes %s',
-    async (terminal) => {
-      const { PerpsStreamManager: Manager } = jest.requireActual<
-        typeof import('../../providers/perps/PerpsStreamManager')
-      >('../../providers/perps/PerpsStreamManager');
-      const manager = new Manager();
-      mockCurrentManager = manager;
-      state.terminal = !terminal;
-      const { rerender, unmount } = renderHook(() => usePerpsPreload(true));
-      await act(async () => undefined);
-      const callback = jest.fn();
-      const unsubscribe = manager.candles.subscribe({
-        symbol: 'BTC',
-        interval: CandlePeriod.OneHour,
-        callback,
-      });
-      const update = (time: number) => ({
-        channel: 'candles',
-        symbol: 'BTC',
-        interval: CandlePeriod.OneHour,
-        data: {
-          candles: [
-            { time, open: '1', high: '2', low: '1', close: '2', volume: '3' },
-          ],
-        },
-      });
-      manager.handleBackgroundUpdate(update(1));
-      expect(callback).toHaveBeenCalledWith(update(1).data);
-
-      state.terminal = terminal;
-      await act(async () => rerender());
-      callback.mockClear();
-      manager.handleBackgroundUpdate(update(2));
-      expect(callback).toHaveBeenCalledWith(update(2).data);
-      expect(submitRequestToBackground).not.toHaveBeenCalledWith(
-        'perpsDeactivateCandleStream',
-        expect.anything(),
-      );
-      unsubscribe();
       unmount();
       manager.reset();
     },

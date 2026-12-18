@@ -153,6 +153,12 @@ function createLogger(deps: InfrastructureDeps): PerpsLogger {
       }
       withScope((scope: Sentry.Scope) => {
         scope.setTag('feature', 'perps');
+        if (options?.level) {
+          scope.setLevel(options.level);
+        }
+        if (options?.fingerprint) {
+          scope.setFingerprint(options.fingerprint);
+        }
         if (options?.tags) {
           for (const [k, v] of Object.entries(options.tags)) {
             scope.setTag(k, String(v));

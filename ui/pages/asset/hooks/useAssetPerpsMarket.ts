@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import type { MarketInfo } from '@metamask/perps-controller';
-import {
-  getIsPerpsExperienceAvailable,
-  getIsPerpsTerminalBackendEnabled,
-} from '../../../selectors/perps';
+import { getIsPerpsExperienceAvailable } from '../../../selectors/perps';
 import { getDisplaySymbol } from '../../../components/app/perps/utils';
 import { submitRequestToBackground } from '../../../store/background-connection';
 
@@ -31,23 +28,16 @@ const MARKET_MISS_TTL_MS = 60_000;
 
 const marketCacheByKey = new Map<string, AssetPerpsMarketCacheEntry>();
 
-function buildAssetPerpsMarketCacheKey(
-  symbol: string,
-  isRwa: boolean,
-  useTerminalApi: boolean,
-): string {
+function buildAssetPerpsMarketCacheKey(symbol: string, isRwa: boolean): string {
   const postfixKey = isRwa ? 'rwa' : 'exact';
-  return `${symbol.toLowerCase()}|${postfixKey}|${
-    useTerminalApi ? 'terminal' : 'direct'
-  }`;
+  return `${symbol.toLowerCase()}|${postfixKey}`;
 }
 
 function getAssetPerpsMarketCacheEntry(
   symbol: string,
   isRwa: boolean,
-  useTerminalApi: boolean,
 ): AssetPerpsMarketCacheEntry {
-  const key = buildAssetPerpsMarketCacheKey(symbol, isRwa, useTerminalApi);
+  const key = buildAssetPerpsMarketCacheKey(symbol, isRwa);
   let entry = marketCacheByKey.get(key);
   if (!entry) {
     entry = {
@@ -79,7 +69,7 @@ async function getMatchedMarket({
   params,
   findMarketPredicate,
 }: {
-  params: { symbols?: string[]; standalone: boolean; useTerminalApi: boolean };
+  params: { symbols?: string[]; standalone: boolean };
   findMarketPredicate: (market: MarketInfo) => boolean;
 }): Promise<MarketInfo | undefined> {
   const markets = await submitRequestToBackground<MarketInfo[]>(
@@ -97,29 +87,27 @@ async function getMatchedMarket({
  * propagated, so the caller can retry instead of committing to Buy / Swap.
  *
  * @param symbol - The wallet asset's symbol (e.g. 'ETH', 'DAI')
- * @param useTerminalApi - Whether to fetch markets from the terminal backend
  * @returns The matching market, or undefined when none exists
  */
 function fetchAssetPerpsMarket(
   symbol: string,
-  useTerminalApi: boolean,
   { isRwa }: { isRwa: boolean },
 ): Promise<MarketInfo | undefined> {
-  const entry = getAssetPerpsMarketCacheEntry(symbol, isRwa, useTerminalApi);
+  const entry = getAssetPerpsMarketCacheEntry(symbol, isRwa);
   if (entry.resolved) {
     return Promise.resolve(entry.market);
   }
   if (!entry.inflight) {
     const lookup = isRwa
       ? {
-          params: { standalone: true, useTerminalApi },
+          params: { standalone: true },
           findMarketPredicate: (market: MarketInfo) =>
             market.name.includes(':') &&
             getDisplaySymbol(market.name).toLowerCase() ===
               symbol.toLowerCase(),
         }
       : {
-          params: { symbols: [symbol], standalone: true, useTerminalApi },
+          params: { symbols: [symbol], standalone: true },
           findMarketPredicate: (market: MarketInfo) =>
             market.name.toLowerCase() === symbol.toLowerCase(),
         };
@@ -145,18 +133,16 @@ function fetchAssetPerpsMarket(
  * user navigates away and comes back.
  *
  * @param symbol - The wallet asset's symbol (e.g. 'ETH', 'DAI')
- * @param useTerminalApi - Whether to fetch markets from the terminal backend
  * @param shouldRetry - Guard so an unmounted caller does not refetch
  * @returns The matching market, or undefined when none exists or both attempts fail
  */
 async function fetchAssetPerpsMarketWithRetry(
   symbol: string,
-  useTerminalApi: boolean,
   shouldRetry: () => boolean,
   { isRwa }: { isRwa: boolean },
 ): Promise<MarketInfo | undefined> {
   try {
-    return await fetchAssetPerpsMarket(symbol, useTerminalApi, { isRwa });
+    return await fetchAssetPerpsMarket(symbol, { isRwa });
   } catch {
     if (!shouldRetry()) {
       return undefined;
@@ -164,7 +150,7 @@ async function fetchAssetPerpsMarketWithRetry(
   }
 
   try {
-    return await fetchAssetPerpsMarket(symbol, useTerminalApi, { isRwa });
+    return await fetchAssetPerpsMarket(symbol, { isRwa });
   } catch {
     return undefined;
   }
@@ -188,23 +174,21 @@ export function useAssetPerpsMarket(
   { isRwa = false }: { isRwa?: boolean } = {},
 ): UseAssetPerpsMarketReturn {
   const isPerpsAvailable = useSelector(getIsPerpsExperienceAvailable);
-  const useTerminalApi = useSelector(getIsPerpsTerminalBackendEnabled);
 
-  const lookupKey = `${isPerpsAvailable}|${symbol}|${isRwa}|${useTerminalApi}`;
+  const lookupKey = `${isPerpsAvailable}|${symbol}|${isRwa}`;
   const [prevLookupKey, setPrevLookupKey] = useState(lookupKey);
   const [market, setMarket] = useState<MarketInfo | undefined>(() => {
     if (!isPerpsAvailable) {
       return undefined;
     }
-    const entry = getAssetPerpsMarketCacheEntry(symbol, isRwa, useTerminalApi);
+    const entry = getAssetPerpsMarketCacheEntry(symbol, isRwa);
     return entry.resolved ? entry.market : undefined;
   });
   const [isLoading, setIsLoading] = useState(() => {
     if (!isPerpsAvailable || !symbol) {
       return false;
     }
-    return !getAssetPerpsMarketCacheEntry(symbol, isRwa, useTerminalApi)
-      .resolved;
+    return !getAssetPerpsMarketCacheEntry(symbol, isRwa).resolved;
   });
 
   if (lookupKey !== prevLookupKey) {
@@ -213,11 +197,7 @@ export function useAssetPerpsMarket(
       setMarket(undefined);
       setIsLoading(false);
     } else {
-      const cached = getAssetPerpsMarketCacheEntry(
-        symbol,
-        isRwa,
-        useTerminalApi,
-      );
+      const cached = getAssetPerpsMarketCacheEntry(symbol, isRwa);
       setMarket(cached.resolved ? cached.market : undefined);
       setIsLoading(!cached.resolved);
     }
@@ -228,7 +208,7 @@ export function useAssetPerpsMarket(
       return undefined;
     }
 
-    const cached = getAssetPerpsMarketCacheEntry(symbol, isRwa, useTerminalApi);
+    const cached = getAssetPerpsMarketCacheEntry(symbol, isRwa);
     if (cached.resolved) {
       return undefined;
     }
@@ -244,17 +224,14 @@ export function useAssetPerpsMarket(
 
     // Never rejects: failures resolve to `undefined` after one retry.
     // eslint-disable-next-line no-void
-    void fetchAssetPerpsMarketWithRetry(
-      symbol,
-      useTerminalApi,
-      () => !cancelled,
-      { isRwa },
-    ).then(settle);
+    void fetchAssetPerpsMarketWithRetry(symbol, () => !cancelled, {
+      isRwa,
+    }).then(settle);
 
     return () => {
       cancelled = true;
     };
-  }, [isPerpsAvailable, symbol, isRwa, useTerminalApi]);
+  }, [isPerpsAvailable, symbol, isRwa]);
 
   if (!isPerpsAvailable) {
     return { market: undefined, isLoading: false };

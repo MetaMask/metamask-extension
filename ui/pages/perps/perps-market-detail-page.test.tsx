@@ -3,6 +3,7 @@ import React from 'react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { screen, fireEvent, waitFor, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProvider } from '../../../test/lib/render-helpers-navigate';
 import mockState from '../../../test/data/mock-state.json';
 import { enLocale as messages } from '../../../test/lib/i18n-helpers';
@@ -183,7 +184,16 @@ const mockSubmitRequestToBackground = jest
   .fn()
   .mockResolvedValue({ success: true });
 let latestPriceSubscriber:
-  | ((updates: { symbol: string; percentChange24h?: string }[]) => void)
+  | ((
+      updates: {
+        symbol: string;
+        price?: string;
+        timestamp?: number;
+        markPrice?: string;
+        oraclePrice?: string;
+        percentChange24h?: string;
+      }[],
+    ) => void)
   | undefined;
 const mockPriceSubscribe = jest.fn((callback) => {
   latestPriceSubscriber = callback;
@@ -2561,6 +2571,86 @@ describe('PerpsMarketDetailPage', () => {
       } finally {
         mockOrders.push(...savedOrders);
       }
+    });
+  });
+
+  describe('oracle price display (perps-controller 26.0.0+)', () => {
+    it('renders livePrice.oraclePrice rather than livePrice.markPrice', () => {
+      const store = mockStore(createMockState(true));
+      renderWithProvider(<PerpsMarketDetailPage />, store);
+
+      act(() => {
+        latestPriceSubscriber?.([
+          {
+            symbol: 'ETH',
+            price: '45100',
+            timestamp: Date.now(),
+            markPrice: '45200',
+            oraclePrice: '44987',
+            percentChange24h: '1.25',
+          },
+        ]);
+      });
+
+      const oracleRow = screen.getByTestId('perps-market-detail-oracle-price');
+      expect(oracleRow).toHaveTextContent('$44,987');
+      expect(oracleRow).not.toHaveTextContent('$45,200');
+    });
+
+    it('uses livePrice.oraclePrice rather than livePrice.markPrice for ClosePositionModal deviation checks', async () => {
+      const user = userEvent.setup();
+      const state = createMockState(true);
+      const store = mockStore({
+        ...state,
+        metamask: {
+          ...state.metamask,
+          remoteFeatureFlags: {
+            ...state.metamask.remoteFeatureFlags,
+            perpsClosePositionLimitOrderEnabled: true,
+          },
+        },
+      });
+      await renderPage(store);
+
+      act(() => {
+        latestPriceSubscriber?.([
+          {
+            symbol: 'ETH',
+            price: '3000',
+            timestamp: Date.now(),
+            // Mark matches the entered limit (3000), while oracle is far away
+            // (100000). Validation must follow oraclePrice and reject 3000.
+            markPrice: '3000',
+            oraclePrice: '100000',
+            percentChange24h: '1.25',
+          },
+        ]);
+      });
+
+      await act(async () => {
+        await user.click(screen.getByTestId('perps-close-cta-button'));
+      });
+      await act(async () => {
+        await user.click(screen.getByTestId('order-type-limit'));
+      });
+
+      const limitInput = screen
+        .getByTestId('limit-price-input')
+        .querySelector('input') as HTMLInputElement;
+      await act(async () => {
+        await user.clear(limitInput);
+        await user.type(limitInput, '3000');
+        await user.tab();
+      });
+
+      expect(
+        screen.getByText(
+          messages.perpsCloseLimitPriceOutsideOracleBand.message,
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId('perps-close-position-modal-submit'),
+      ).toBeDisabled();
     });
   });
 });

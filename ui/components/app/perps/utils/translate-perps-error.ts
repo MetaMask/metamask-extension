@@ -129,7 +129,13 @@ export const ERROR_CODE_TO_I18N_KEY = {
   [PERPS_ERROR_CODES.POSITIONS_FAILED]: 'somethingWentWrong',
   [PERPS_ERROR_CODES.ACCOUNT_STATE_FAILED]: 'somethingWentWrong',
   [PERPS_ERROR_CODES.BATCH_INCOMPLETE]: 'perpsBatchIncomplete',
+  [PERPS_ERROR_CODES.BATCH_SUBMISSION_UNCONFIRMED]: 'perpsBatchIncomplete',
   [PERPS_ERROR_CODES.ORDERS_FAILED]: 'perpsOrdersFailed',
+  [PERPS_ERROR_CODES.ORDERS_STREAM_PAUSED]: 'perpsOrdersFailed',
+  [PERPS_ERROR_CODES.HISTORY_INVALID_REQUEST]: 'somethingWentWrong',
+  [PERPS_ERROR_CODES.HISTORY_TRUNCATED]: 'somethingWentWrong',
+  [PERPS_ERROR_CODES.HISTORY_FAILED]: 'somethingWentWrong',
+  [PERPS_ERROR_CODES.HISTORY_UNSUPPORTED]: 'somethingWentWrong',
   // Scale-order bookkeeping failures: the controller could not preserve the
   // intended size or exposure distribution across the scale's levels.
   [PERPS_ERROR_CODES.ORDER_SCALE_SIZE_CONSERVATION_FAILED]:
@@ -141,6 +147,7 @@ export const ERROR_CODE_TO_I18N_KEY = {
     'perpsLiquidationPriceUnavailable',
   [PERPS_ERROR_CODES.ORDER_NO_LONGER_OPEN]: 'perpsOrderNoLongerOpen',
   [PERPS_ERROR_CODES.MARKETS_FAILED]: 'somethingWentWrong',
+  [PERPS_ERROR_CODES.MARKET_NOT_FOUND]: 'perpsMarketNotFound',
   [PERPS_ERROR_CODES.UNKNOWN_ERROR]: 'somethingWentWrong',
 
   // Order errors
@@ -166,6 +173,8 @@ export const ERROR_CODE_TO_I18N_KEY = {
   [PERPS_ERROR_CODES.DEPOSIT_AMOUNT_REQUIRED]: 'perpsDepositFailed',
   [PERPS_ERROR_CODES.DEPOSIT_AMOUNT_POSITIVE]: 'perpsDepositFailed',
   [PERPS_ERROR_CODES.DEPOSIT_MINIMUM_AMOUNT]: 'perpsDepositFailed',
+  [PERPS_ERROR_CODES.DEPOSIT_AMOUNT_INVALID]: 'perpsDepositFailed',
+  [PERPS_ERROR_CODES.DEPOSIT_INVALID_CALLDATA]: 'perpsDepositFailed',
 
   // Order validation
   [PERPS_ERROR_CODES.ORDER_COIN_REQUIRED]: 'perpsOrderFailed',
@@ -213,6 +222,7 @@ export const ERROR_CODE_TO_I18N_KEY = {
   [PERPS_ERROR_CODES.ORDER_STRATEGY_ROUTE_UNAVAILABLE]: 'perpsOrderFailed',
   [PERPS_ERROR_CODES.ORDER_STRATEGY_HANDLE_UNKNOWN]: 'perpsOrderFailed',
   [PERPS_ERROR_CODES.ORDER_STRATEGY_CANCEL_INCOMPLETE]: 'perpsOrderFailed',
+  [PERPS_ERROR_CODES.ORDER_STRATEGY_CANCEL_UNSUPPORTED]: 'perpsOrderFailed',
   [PERPS_ERROR_CODES.ORDER_EDIT_STRATEGY_UNSUPPORTED]: 'perpsOrderFailed',
   [PERPS_ERROR_CODES.ORDER_TWAP_DURATION_REQUIRED]: 'perpsOrderFailed',
   [PERPS_ERROR_CODES.ORDER_TWAP_DURATION_INVALID]: 'perpsOrderFailed',
@@ -258,6 +268,11 @@ export const ERROR_CODE_TO_I18N_KEY = {
   [PERPS_ERROR_CODES.EXCHANGE_MULTI_SIG_REQUIRED]: 'somethingWentWrong',
   // Stale or reused action nonce; retrying is what resolves it.
   [PERPS_ERROR_CODES.EXCHANGE_INVALID_NONCE]: 'perpsOrderFailed',
+  // Lighter tier cap and integrator fee approval codes (unreachable in HyperLiquid-only Extension UI).
+  [PERPS_ERROR_CODES.ACCOUNT_TIER_CAP_REACHED]: 'perpsOrderFailed',
+  [PERPS_ERROR_CODES.INTEGRATOR_APPROVAL_REQUIRED]: 'perpsOrderFailed',
+  [PERPS_ERROR_CODES.INTEGRATOR_APPROVAL_SLOTS_FULL]: 'perpsOrderFailed',
+  [PERPS_ERROR_CODES.INTEGRATOR_FEE_REJECTED]: 'perpsOrderFailed',
 
   // Wallet / account
   [PERPS_ERROR_CODES.NO_ACCOUNT_SELECTED]: 'perpsWithdrawNoAccount',

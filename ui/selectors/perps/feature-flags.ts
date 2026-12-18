@@ -168,24 +168,6 @@ export const getIsPerpsShowFullAssetNamesEnabled = createSelector(
 );
 
 /**
- * Whether the Terminal API backend is enabled for perps market data.
- *
- * When true, REST calls for market metadata (`getMarkets`,
- * `getMarketDataWithPrices`) route through the MetaMask Terminal API to
- * enrich listings with display names, keywords, tags, and categories.
- * When false, data is fetched directly from the provider (HyperLiquid).
- *
- * Remote flag `perpsTerminalBackendEnabled` — same version-gated shape.
- */
-export const getIsPerpsTerminalBackendEnabled = createSelector(
-  getRemoteFeatureFlags,
-  (remoteFeatureFlags) =>
-    isPerpsRemoteConfigSatisfied(
-      remoteFeatureFlags.perpsTerminalBackendEnabled,
-    ),
-);
-
-/**
  * Whether the Hyperliquid Connection Bar feature is enabled.
  */
 const getIsHyperliquidConnectionBarFlagEnabled = createSelector(
