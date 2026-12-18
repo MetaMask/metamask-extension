@@ -328,7 +328,10 @@ export function usePerpsOrderForm({
   );
 
   const computeInitialAmountValue = useCallback(
-    (leverage: number): string => {
+    (
+      leverage: number,
+      options?: { limitPrice?: string; feeRate?: number },
+    ): string => {
       if (mode !== 'new') {
         return '';
       }
@@ -349,6 +352,8 @@ export function usePerpsOrderForm({
         leverage,
         type: orderType,
         direction: initialDirection,
+        limitPrice: options?.limitPrice,
+        feeRate: options?.feeRate,
       });
 
       if (tempMaxAmount === undefined) {
@@ -643,22 +648,52 @@ export function usePerpsOrderForm({
     }
   }
 
+  const parsedAmount =
+    Number.parseFloat(formState.amount.replace(/,/gu, '')) || 0;
+  let feeNotional: number | undefined;
+  try {
+    feeNotional = getPerpsNotionalUsd(
+      mode === 'close' && existingPosition
+        ? {
+            size: existingPosition.size,
+            price: currentPrice,
+            closePercent: formState.closePercent,
+          }
+        : { usdAmount: formState.amount },
+    );
+  } catch (notionalError) {
+    if (!(notionalError instanceof RangeError)) {
+      throw notionalError;
+    }
+    // Invalid live values leave calculations unavailable until the next update.
+  }
+  const orderFees = usePerpsOrderFees({
+    symbol: asset,
+    orderType: formState.type,
+    amount: feeNotional?.toString(),
+  });
+  const { feeRate } = orderFees;
+
   const defaultAmountFieldsForBalance =
     mode === 'new' && formState.leverage !== undefined
       ? buildDefaultNewOrderAmountFields(
-          computeInitialAmountValue(formState.leverage),
+          computeInitialAmountValue(formState.leverage, {
+            limitPrice: formState.limitPrice,
+            feeRate,
+          }),
           computeMaxAmount({
             leverage: formState.leverage,
             type: formState.type,
             direction: formState.direction,
             limitPrice: formState.limitPrice,
+            feeRate,
           }),
         )
       : {};
   const [prevDefaultAmountKey, setPrevDefaultAmountKey] = useState(
-    `${mode}|${formState.leverage}|${availableBalance}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`,
+    `${mode}|${formState.leverage}|${availableBalance}|${feeRate}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`,
   );
-  const defaultAmountKey = `${mode}|${formState.leverage}|${availableBalance}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`;
+  const defaultAmountKey = `${mode}|${formState.leverage}|${availableBalance}|${feeRate}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`;
 
   // `hasUserEditedAmount` state updates asynchronously; on the same render as a
   // form reset, derive the flag from the incoming draft so default-amount sync
@@ -689,32 +724,6 @@ export function usePerpsOrderForm({
   useEffect(() => {
     onFormStateChange?.(formState);
   }, [formState, onFormStateChange]);
-
-  const parsedAmount =
-    Number.parseFloat(formState.amount.replace(/,/gu, '')) || 0;
-  let feeNotional: number | undefined;
-  try {
-    feeNotional = getPerpsNotionalUsd(
-      mode === 'close' && existingPosition
-        ? {
-            size: existingPosition.size,
-            price: currentPrice,
-            closePercent: formState.closePercent,
-          }
-        : { usdAmount: formState.amount },
-    );
-  } catch (notionalError) {
-    if (!(notionalError instanceof RangeError)) {
-      throw notionalError;
-    }
-    // Invalid live values leave calculations unavailable until the next update.
-  }
-  const orderFees = usePerpsOrderFees({
-    symbol: asset,
-    orderType: formState.type,
-    amount: feeNotional?.toString(),
-  });
-  const { feeRate } = orderFees;
 
   const maxAllowedAmount = useMemo<number | undefined>(() => {
     if (formState.leverage === undefined) {

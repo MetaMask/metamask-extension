@@ -245,6 +245,7 @@ export const PerpsView = () => {
     try {
       const closeParams =
         activeProvider === 'aggregated' &&
+        positions.length > 0 &&
         positions.every((position) => position.providerId !== undefined)
           ? {
               targets: positions.map((position) => ({
@@ -340,6 +341,7 @@ export const PerpsView = () => {
     try {
       const cancelParams =
         activeProvider === 'aggregated' &&
+        orders.length > 0 &&
         orders.every((order) => order.providerId !== undefined)
           ? {
               orders: orders.map((order) => ({
