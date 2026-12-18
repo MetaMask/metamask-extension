@@ -41,7 +41,11 @@ type PendingAmountUpdate = {
   fromAmountRaw: string;
 };
 
-export function useUpdateTokenAmount(): {
+export function useUpdateTokenAmount({
+  disablePay = false,
+}: {
+  disablePay?: boolean;
+} = {}): {
   amountRaw?: string;
   decimals?: number;
   isUpdating: boolean;
@@ -72,7 +76,9 @@ export function useUpdateTokenAmount(): {
   const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
   const accountOverride = useTransactionAccountOverride();
   const shouldLookupTokenDecimals =
-    Boolean(data && to) && primaryRequiredToken?.decimals === undefined;
+    disablePay &&
+    Boolean(data && to) &&
+    primaryRequiredToken?.decimals === undefined;
   const tokenDetails = useGetTokenStandardAndDetails(
     shouldLookupTokenDecimals ? to : undefined,
     shouldLookupTokenDecimals ? transactionMeta?.chainId : undefined,
@@ -150,7 +156,9 @@ export function useUpdateTokenAmount(): {
       }
 
       if (decimals === undefined) {
-        deferredUpdateRef.current = { amountHuman, transactionId };
+        if (disablePay) {
+          deferredUpdateRef.current = { amountHuman, transactionId };
+        }
         return;
       }
 
@@ -202,6 +210,7 @@ export function useUpdateTokenAmount(): {
       amountRaw,
       data,
       decimals,
+      disablePay,
       dispatch,
       moneyAccountFlow,
       nestedCallIndex,
@@ -212,7 +221,7 @@ export function useUpdateTokenAmount(): {
 
   useEffect(() => {
     const deferred = deferredUpdateRef.current;
-    if (!deferred || decimals === undefined) {
+    if (!disablePay || !deferred || decimals === undefined) {
       return;
     }
 
@@ -220,7 +229,7 @@ export function useUpdateTokenAmount(): {
     if (deferred.transactionId === transactionId) {
       updateTokenAmount(deferred.amountHuman);
     }
-  }, [decimals, transactionId, updateTokenAmount]);
+  }, [decimals, disablePay, transactionId, updateTokenAmount]);
 
   return {
     amountRaw: data && to ? amountRaw : undefined,

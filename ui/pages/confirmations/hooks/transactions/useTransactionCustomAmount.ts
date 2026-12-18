@@ -157,7 +157,7 @@ export function useTransactionCustomAmount({
     decimals: transferDecimals,
     isUpdating: isTokenAmountUpdating,
     updateTokenAmount: updateTokenAmountCallback,
-  } = useUpdateTokenAmount();
+  } = useUpdateTokenAmount({ disablePay });
   const totals = useTransactionPayTotals();
 
   const { isSnapToMax, resolveAmountFiat } = useSnapAmountToMax({
