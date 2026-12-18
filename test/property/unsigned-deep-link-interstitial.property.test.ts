@@ -259,8 +259,14 @@ describe('an unsigned or invalidly signed deep link', () => {
       url: url.href,
       initiator: requestOrigin,
     } as NavigationRequest);
-    const [call] = mockTabsUpdate.mock.calls;
-    return call ? classify(call[1].url) : 'none';
+    // Every update counts: a link that opens the interstitial and then its
+    // destination has still opened the destination.
+    const outcomes: Outcome[] = mockTabsUpdate.mock.calls.map(
+      ([, { url: updatedUrl }]) => classify(updatedUrl),
+    );
+    return outcomes.includes('destination')
+      ? 'destination'
+      : (outcomes[0] ?? 'none');
   };
 
   const defer = async (url: URL, status: SignatureStatus) => {
