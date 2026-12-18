@@ -19,7 +19,10 @@ import {
   ShieldState,
 } from '../../../../selectors/shield/coverage';
 import { useConfirmContext } from '../../context/confirm';
-import { useEnableShieldCoverageChecks } from '../transactions/useEnableShieldCoverageChecks';
+import {
+  COVERAGE_TYPE,
+  useEnableShieldCoverageChecks,
+} from '../transactions/useEnableShieldCoverageChecks';
 import { IconName } from '../../../../components/component-library';
 import { TRANSACTION_SHIELD_ROUTE } from '../../../../helpers/constants/routes';
 import { isSignatureTransactionType } from '../../utils';
@@ -163,6 +166,22 @@ const getModalBodyStr = (reasonCode: string | undefined) => {
   return modalBodyStr;
 };
 
+// Money Account Plus copy must not name Transaction Shield.
+const PLUS_MODAL_BODY_STR: Record<string, string> = {
+  shieldCoverageAlertCovered: 'transactionProtectionAlertCovered',
+  shieldCoverageAlertHighRiskTransaction:
+    'transactionProtectionAlertHighRiskTransaction',
+  shieldCoverageAlertMessageChainNotSupported:
+    'transactionProtectionAlertChainNotSupported',
+  shieldCoverageAlertMessagePotentialRisks:
+    'transactionProtectionAlertPotentialRisks',
+  shieldCoverageAlertMessageSignatureNotSupported:
+    'transactionProtectionAlertSignatureNotSupported',
+  shieldCoverageAlertMessageTxTypeNotSupported:
+    'transactionProtectionAlertTxTypeNotSupported',
+  shieldCoverageAlertMessageUnknown: 'transactionProtectionAlertUnknown',
+};
+
 const getShieldResult = (
   status?: CoverageStatus | 'not_shown',
 ): 'covered' | 'not_covered' | 'not_covered_malicious' | 'loading' => {
@@ -211,6 +230,11 @@ export function useShieldCoverageAlert(): Alert[] {
   if (isPaused) {
     modalBodyStr = 'shieldCoverageAlertMessagePaused';
   }
+
+  const displayedModalBodyStr =
+    coverage === COVERAGE_TYPE.plus
+      ? (PLUS_MODAL_BODY_STR[modalBodyStr] ?? modalBodyStr)
+      : modalBodyStr;
 
   const showAlert =
     (isEnabled && Boolean(status)) ||
@@ -303,7 +327,9 @@ export function useShieldCoverageAlert(): Alert[] {
         reason: modalTitle,
         field: RowAlertKey.ShieldFooterCoverageIndicator,
         severity,
-        content: <ShieldCoverageAlertMessage modalBodyStr={modalBodyStr} />,
+        content: (
+          <ShieldCoverageAlertMessage modalBodyStr={displayedModalBodyStr} />
+        ),
         isBlocking: false,
         inlineAlertText,
         inlineAlertTextPill: true,
@@ -329,7 +355,7 @@ export function useShieldCoverageAlert(): Alert[] {
     isPaused,
     t,
     currentConfirmation,
-    modalBodyStr,
+    displayedModalBodyStr,
     onPausedAcknowledgeClick,
     status,
   ]);
