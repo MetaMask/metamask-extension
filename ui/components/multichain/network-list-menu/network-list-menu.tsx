@@ -18,7 +18,8 @@ import {
   toEvmCaipChainId,
   type MultichainNetworkConfiguration,
 } from '@metamask/multichain-network-controller';
-import { type CaipChainId, type Hex } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { ChainId } from '@metamask/controller-utils';
 import {
   AvatarNetworkSize,

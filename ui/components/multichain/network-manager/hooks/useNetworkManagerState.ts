@@ -4,7 +4,8 @@ import {
   toEvmCaipChainId,
   type MultichainNetworkConfiguration,
 } from '@metamask/multichain-network-controller';
-import { CaipChainId, Hex, isStrictHexString } from '@metamask/utils';
+import { CaipChainId } from '@metamask/utils';
+import { Hex, isStrictHexString } from '@metamask/byte-utils';
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { convertCaipToHexChainId } from '../../../../../shared/lib/network.utils';

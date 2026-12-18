@@ -3,7 +3,7 @@ import {
   GasFeeEstimates,
   TransactionParams,
 } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { submitRequestToBackground } from '../../store/background-connection';
 
 export function estimateGasFee(request: {
