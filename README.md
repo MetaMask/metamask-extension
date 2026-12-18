@@ -84,10 +84,9 @@ If you are not a MetaMask Internal Developer, or are otherwise developing on a f
 
 AI coding agents (Cursor, Claude Code, Codex) consume shared skills from the [MetaMask/skills](https://github.com/MetaMask/skills) repo, with an optional private overlay from [Consensys/skills](https://github.com/Consensys/skills). Per [ADR #57](https://github.com/MetaMask/decisions/pull/162) this content is **not committed here** — `yarn skills` syncs it on demand into local-only paths under `.cursor/`, `.claude/`, and `.agents/`.
 
-Zero-config setup:
+To opt in:
 
 ```bash
-yarn install # refreshes the MetaMask/skills cache and syncs the base skill set locally
 yarn skills  # syncs all default skills through the `metamask-skills sync` command
 ```
 
@@ -103,7 +102,7 @@ yarn skills --prune-stale                    # remove stale managed mms-* skills
 
 Use `.skills.local` for persistent skills configuration. Shell environment variables with the same names are supported for one-off or CI overrides and take precedence.
 
-Skipping `yarn skills` is fine — it only affects agent tooling, not the app build. The repo uses the shared `@metamask/skills` package so sync/cache behavior stays uniform across MetaMask packages. Local install/setup syncs the base skill set by default and honors configured domain selections. Set `SKILLS_AUTO_UPDATE=0` in your shell or `.skills.local` to disable automatic sync. CI skips this postinstall step by default.
+Skills are opt-in: `yarn install` no longer syncs them. A blinded ablation (two representative tasks, three replicates per condition) found no quality gain from the full skill set or a domain subset over the minimal root `AGENTS.md`, at about twice the token cost, so the default is no skills. Skipping `yarn skills` only affects agent tooling, not the app build.
 
 ## Git Hooks
 

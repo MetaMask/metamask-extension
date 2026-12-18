@@ -10,7 +10,10 @@ const reactPackageJson = require('react/package.json');
 const reactPlugin = require('eslint-plugin-react');
 const reactHooksPlugin = require('eslint-plugin-react-hooks');
 const tailwindCssPlugin = require('eslint-plugin-tailwindcss');
+const jestPlugin = require('eslint-plugin-jest');
 const pageObjectMemberOrderRule = require('./development/eslint-rules/page-object-member-order');
+const e2ePomPlugin = require('./development/eslint-rules/e2e-pom');
+const noClassComponentsRule = require('./development/eslint-rules/no-class-components');
 const {
   architecturalZones,
   buildSystemZones,
@@ -837,6 +840,75 @@ module.exports = defineConfig([
     },
     rules: {
       'page-object/member-order': 'error',
+    },
+  },
+  /**
+   * E2E Page Object Model boundaries (see `development/eslint-rules/e2e-pom.js`).
+   * Existing violations are baselined in `eslint-suppressions.json`.
+   */
+  {
+    files: ['test/e2e/**/*.spec.{js,ts}'],
+    plugins: { 'e2e-pom': e2ePomPlugin },
+    rules: {
+      'e2e-pom/no-element-interaction-in-specs': 'error',
+      'e2e-pom/no-hardcoded-delay': 'error',
+    },
+  },
+  {
+    files: ['test/e2e/page-objects/flows/**/*.{js,ts}'],
+    plugins: { 'e2e-pom': e2ePomPlugin },
+    rules: {
+      'e2e-pom/no-locators-in-flows': 'error',
+      'e2e-pom/no-try-catch-in-page-objects': 'error',
+      'e2e-pom/no-hardcoded-delay': 'error',
+    },
+  },
+  {
+    files: ['test/e2e/page-objects/pages/**/*.{js,ts}'],
+    plugins: { 'e2e-pom': e2ePomPlugin },
+    rules: {
+      'e2e-pom/no-page-object-cross-instantiation': 'error',
+      'e2e-pom/no-try-catch-in-page-objects': 'error',
+      'e2e-pom/no-hardcoded-delay': 'error',
+    },
+  },
+  /**
+   * React: function components only, stable list keys.
+   * Existing violations are baselined in `eslint-suppressions.json`.
+   */
+  {
+    files: ['ui/**/*.{js,jsx,tsx}'],
+    plugins: {
+      'react-components': { rules: { 'no-class': noClassComponentsRule } },
+    },
+    rules: {
+      'react-components/no-class': 'error',
+      'react/no-array-index-key': 'error',
+    },
+  },
+  /**
+   * Jest test titles describe behavior in present tense ("returns X"), not
+   * "should return X".
+   */
+  {
+    files: ['**/*.test.{js,ts,tsx}'],
+    plugins: { jest: jestPlugin },
+    rules: {
+      'jest/valid-title': [
+        'error',
+        {
+          mustNotMatch: {
+            it: [
+              '^should\\b',
+              'Use present tense ("returns X"), not "should".',
+            ],
+            test: [
+              '^should\\b',
+              'Use present tense ("returns X"), not "should".',
+            ],
+          },
+        },
+      ],
     },
   },
   /**

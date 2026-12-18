@@ -15,6 +15,8 @@ type LintChangedOptions = {
 };
 
 const JS_TS_TSX_MTS_SNAP_FILE_REGEX = /\.(js|mjs|ts|tsx|mts|snap)$/u;
+// Controllers and services exposing messenger methods live under `app/`.
+const MESSENGER_SOURCE_FILE_REGEX = /^app\/.*\.ts$/u;
 const require = createRequire(import.meta.url);
 
 function runGit(args: string[]): string {
@@ -133,6 +135,41 @@ function runToolOnFiles(
 }
 
 /**
+ * Generates (with `--fix`) or checks the `*-method-action-types.ts` files for
+ * the directories of changed `app/` TypeScript files, mirroring
+ * `yarn messenger-action-types:check` in `yarn lint`.
+ *
+ * @param changedFiles - Changed file paths, relative to the repo root.
+ * @param fix - Whether to regenerate instead of checking.
+ * @returns The first non-zero exit code, or 0.
+ */
+function runMessengerActionTypes(changedFiles: string[], fix: boolean): number {
+  const directories = [
+    ...new Set(
+      changedFiles
+        .filter((file) => MESSENGER_SOURCE_FILE_REGEX.test(file))
+        .map((file) => path.posix.dirname(file)),
+    ),
+  ];
+  const cli = path.join(
+    path.dirname(require.resolve('@metamask/messenger-cli/package.json')),
+    'dist',
+    'cli.js',
+  );
+  for (const directory of directories) {
+    const result = spawnSync(
+      process.execPath,
+      [cli, directory, '--formatter', 'oxfmt', fix ? '--generate' : '--check'],
+      { stdio: 'inherit' },
+    );
+    if (result.status !== 0) {
+      return result.status ?? 1;
+    }
+  }
+  return 0;
+}
+
+/**
  * Formats and lints the JavaScript and TypeScript files changed in the current
  * working tree.
  *
@@ -158,6 +195,14 @@ export function main(argv = process.argv.slice(2)): void {
     process.stdout.write(`${file}\n`);
   }
   process.stdout.write('\n');
+
+  const messengerActionTypesExitCode = runMessengerActionTypes(
+    changedFiles,
+    options.fix,
+  );
+  if (messengerActionTypesExitCode !== 0) {
+    process.exit(messengerActionTypesExitCode);
+  }
 
   const oxfmtBin = path.join(
     path.dirname(require.resolve('oxfmt/package.json')),
