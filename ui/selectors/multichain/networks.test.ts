@@ -1,4 +1,4 @@
-import { BtcScope, SolScope } from '@metamask/keyring-api';
+import { BtcScope, SolScope, XrpScope } from '@metamask/keyring-api';
 import {
   type NetworkConfiguration,
   RpcEndpointType,
@@ -17,6 +17,7 @@ import {
   MOCK_ACCOUNT_EOA,
   MOCK_ACCOUNT_BIP122_P2WPKH,
   MOCK_ACCOUNT_SOLANA_MAINNET,
+  MOCK_ACCOUNT_XRPL_MAINNET,
 } from '../../../test/data/mock-accounts';
 import { RemoteFeatureFlagsState } from '../../../shared/lib/selectors/remote-feature-flags';
 import {
@@ -206,6 +207,86 @@ describe('Multichain network selectors', () => {
       ).toStrictEqual({
         ...mockNonEvmNetworks,
       });
+    });
+  });
+
+  describe('XRP Ledger in getNonEvmMultichainNetworkConfigurationsByChainId', () => {
+    const mockXrplNetwork: MultichainNetworkConfiguration = {
+      chainId: XrpScope.Mainnet,
+      name: 'Ripple',
+      nativeCurrency: `${XrpScope.Mainnet}/slip44:144`,
+      isEvm: false,
+    };
+
+    it('returns the XRP Ledger network when the xrplAccounts flag is enabled', () => {
+      const state = {
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          remoteFeatureFlags: {
+            ...mockState.metamask.remoteFeatureFlags,
+            bitcoinAccounts: { enabled: true, minimumVersion: '13.6.0' },
+            solanaAccounts: { enabled: true, minimumVersion: '13.6.0' },
+            tronAccounts: { enabled: true, minimumVersion: '13.6.0' },
+            stellarAccounts: { enabled: true, minimumVersion: '13.6.0' },
+            xrplAccounts: { enabled: true, minimumVersion: '13.6.0' },
+          },
+          multichainNetworkConfigurationsByChainId: {
+            [XrpScope.Mainnet]: mockXrplNetwork,
+          },
+        },
+      };
+
+      expect(
+        getNonEvmMultichainNetworkConfigurationsByChainId(state),
+      ).toStrictEqual({ [XrpScope.Mainnet]: mockXrplNetwork });
+    });
+
+    it('returns the XRP Ledger network when an XRP account exists and the xrplAccounts flag is disabled', () => {
+      const state = {
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          remoteFeatureFlags: {
+            ...mockState.metamask.remoteFeatureFlags,
+            xrplAccounts: { enabled: false, minimumVersion: '13.6.0' },
+          },
+          internalAccounts: {
+            ...mockState.metamask.internalAccounts,
+            accounts: {
+              ...mockState.metamask.internalAccounts.accounts,
+              [MOCK_ACCOUNT_XRPL_MAINNET.id]: MOCK_ACCOUNT_XRPL_MAINNET,
+            },
+          },
+          multichainNetworkConfigurationsByChainId: {
+            [XrpScope.Mainnet]: mockXrplNetwork,
+          },
+        },
+      };
+
+      expect(
+        getNonEvmMultichainNetworkConfigurationsByChainId(state),
+      ).toStrictEqual({ [XrpScope.Mainnet]: mockXrplNetwork });
+    });
+
+    it('omits the XRP Ledger network when there is no XRP account and the xrplAccounts flag is disabled', () => {
+      const state = {
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          remoteFeatureFlags: {
+            ...mockState.metamask.remoteFeatureFlags,
+            xrplAccounts: { enabled: false, minimumVersion: '13.6.0' },
+          },
+          multichainNetworkConfigurationsByChainId: {
+            [XrpScope.Mainnet]: mockXrplNetwork,
+          },
+        },
+      };
+
+      expect(
+        getNonEvmMultichainNetworkConfigurationsByChainId(state),
+      ).not.toHaveProperty([XrpScope.Mainnet]);
     });
   });
 

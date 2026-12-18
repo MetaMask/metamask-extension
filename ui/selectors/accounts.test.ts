@@ -29,6 +29,7 @@ import {
   getInternalAccountsByScope,
   getInternalAccountByAddress,
   getAccountIdByAddress,
+  isXrplAccount,
 } from './accounts';
 
 const MOCK_STATE: AccountsState = {
@@ -265,6 +266,16 @@ describe('Accounts Selectors', () => {
 
       state.metamask.internalAccounts.selectedAccount = '';
       expect(isSelectedInternalAccountEth(state)).toBe(false);
+    });
+  });
+
+  describe('isXrplAccount', () => {
+    it('returns true for an XRP Ledger account', () => {
+      expect(isXrplAccount(MOCK_ACCOUNT_XRPL_MAINNET)).toBe(true);
+    });
+
+    it('returns false for an account of another chain', () => {
+      expect(isXrplAccount(MOCK_ACCOUNT_STELLAR_PUBNET)).toBe(false);
     });
   });
 
