@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import classnames from 'clsx';
 import { State } from '@metamask/snaps-sdk';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import {
   Box,
   ButtonBase,

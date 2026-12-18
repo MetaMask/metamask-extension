@@ -123,6 +123,7 @@ describe('useMoneyAccountApiActivity first-page fetch', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: ADDR_A },
+      isGeoIneligible: false,
     });
     mockParse.mockReturnValue([CARD]);
     mockGetQueryOptions.mockReturnValue({

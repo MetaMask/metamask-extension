@@ -19,7 +19,7 @@
  * @see {@link https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod}
  */
 
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { ENABLED_ADVANCED_PERMISSIONS_FEATURE_FLAG } from '../../../shared/lib/gator-permissions/feature-flags';
 import { getBooleanFeatureFlag } from '../../../shared/lib/remote-feature-flag-utils';
 import { ACTIVE_TAB_DOMAIN_METRICS_FLAG } from '../../../shared/lib/active-tab-domain-metrics';
@@ -1868,6 +1868,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
         monad_usdc: '0x754704bc059f8c67012fed69bc8a327a5aafb603',
         musd: '0xaca92e438df0b2401ff60da7e4337b687a2435da',
       },
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  confirmations_revoke_approvals: {
+    inProd: false,
+    name: 'confirmations_revoke_approvals',
+    productionDefault: {
+      enabled: false,
+      ignoredOrigins: [],
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

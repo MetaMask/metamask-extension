@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { EthAccountType } from '@metamask/keyring-api';
 import mockState from '../../../test/data/mock-state.json';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
@@ -159,6 +159,7 @@ describe('use-money-asset-overview-ctas', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: '0x1234' },
+      isGeoIneligible: false,
     });
     mockApy(0.06, 6);
   });
@@ -215,6 +216,7 @@ describe('use-money-asset-overview-ctas', () => {
           isMoneyAccountFeatureEnabled: true,
           hasMoneyAccount: false,
           primaryMoneyAccount: undefined,
+          isGeoIneligible: false,
         });
 
         expect(isShown(renderCta())).toBe(false);
@@ -472,6 +474,7 @@ describe('use-money-asset-overview-ctas', () => {
         isMoneyAccountFeatureEnabled: true,
         hasMoneyAccount: false,
         primaryMoneyAccount: undefined,
+        isGeoIneligible: false,
       });
       const [, chainId, address] = A_TOKENS[0];
 

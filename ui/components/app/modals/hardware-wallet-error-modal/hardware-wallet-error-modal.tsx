@@ -44,6 +44,7 @@ import {
   mapHardwareWalletTypeToMetricDeviceType,
 } from '../../../../../shared/lib/hardware-wallet-recovery-metrics';
 import {
+  type EnsureDeviceReadyOptions,
   HardwareWalletType,
   handleContinueWithPermissionCheck,
   getHardwareWalletErrorCode,
@@ -171,6 +172,11 @@ type HardwareWalletErrorModalProps = {
    * selected account's. Defaults to the selected account's device.
    */
   ensureDeviceReady?: () => Promise<boolean>;
+  /**
+   * Readiness options passed to the selected account's `ensureDeviceReady`
+   * when retrying (ignored when a target-device `ensureDeviceReady` is provided).
+   */
+  ensureDeviceReadyOptions?: EnsureDeviceReadyOptions;
 };
 
 const RECOVERY_SUCCESS_AUTO_DISMISS_MS = 3000;
@@ -229,6 +235,7 @@ export const HardwareWalletErrorModal = React.memo(
     onRetry: onRetryProp,
     onRepairDevice: onRepairDeviceProp,
     ensureDeviceReady: ensureDeviceReadyProp,
+    ensureDeviceReadyOptions: ensureDeviceReadyOptionsProp,
   }: HardwareWalletErrorModalProps) => {
     const t = useI18nContext();
     const { trackEvent, createEventBuilder } = useAnalytics();
@@ -250,6 +257,7 @@ export const HardwareWalletErrorModal = React.memo(
       onRetry,
       onRepairDevice,
       ensureDeviceReady: ensureTargetDeviceReady,
+      ensureDeviceReadyOptions,
     } = {
       ...modalProps,
       error: errorProp ?? modalProps?.error,
@@ -258,6 +266,8 @@ export const HardwareWalletErrorModal = React.memo(
       onRetry: onRetryProp ?? modalProps?.onRetry,
       onRepairDevice: onRepairDeviceProp ?? modalProps?.onRepairDevice,
       ensureDeviceReady: ensureDeviceReadyProp ?? modalProps?.ensureDeviceReady,
+      ensureDeviceReadyOptions:
+        ensureDeviceReadyOptionsProp ?? modalProps?.ensureDeviceReadyOptions,
     };
 
     const { walletType: selectedAccountWalletType } = useHardwareWalletConfig();
@@ -384,7 +394,9 @@ export const HardwareWalletErrorModal = React.memo(
 
       setIsLoading(true);
       try {
-        const result = await (ensureTargetDeviceReady ?? ensureDeviceReady)();
+        const result = await (ensureTargetDeviceReady
+          ? ensureTargetDeviceReady()
+          : ensureDeviceReady(ensureDeviceReadyOptions));
         if (result) {
           if (!ensureTargetDeviceReady) {
             setConnectionReady();

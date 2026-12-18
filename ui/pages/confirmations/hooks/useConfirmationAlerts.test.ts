@@ -126,6 +126,25 @@ describe('useConfirmationAlerts', () => {
     expect(await getGasLimitAlerts('0x5208')).toHaveLength(0);
   });
 
+  it('adds a gas limit alert when isDappGasLimitTooLow is true', async () => {
+    const baseConfirmation =
+      genUnapprovedContractInteractionConfirmation() as TransactionMeta;
+    const confirmation = {
+      ...baseConfirmation,
+      isDappGasLimitTooLow: true,
+      txParams: { ...baseConfirmation.txParams, gas: '0x5208' },
+    };
+
+    const { result } = await renderAlertsHook(
+      getMockConfirmStateForTransaction(confirmation),
+    );
+
+    const gasTooLowAlerts = (result.current as Alert[]).filter(
+      ({ key }) => key === AlertsName.GasTooLow,
+    );
+    expect(gasTooLowAlerts).toHaveLength(1);
+  });
+
   it('strips row field associations for MM Pay transactions', async () => {
     useNoPayTokenQuotesAlertMock.mockReturnValue([
       {

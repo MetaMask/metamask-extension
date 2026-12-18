@@ -1544,6 +1544,9 @@
   "alertMessageGasLimitBelowMinimum": {
     "message": "To continue with this transaction, you’ll need to increase the gas limit to 12000 or higher."
   },
+  "alertMessageGasLimitTooLow": {
+    "message": "This site is suggesting a gas limit below the estimated gas needed. Update the gas limit to avoid transaction failure."
+  },
   "alertMessageInsufficientBalanceWithNativeCurrency": {
     "message": "You do not have enough $1 in your account to pay for network fees."
   },
@@ -6259,6 +6262,12 @@
   "moneyFundDescriptionWithApy": {
     "message": "Fund your Money account and watch your balance grow with up to $1 APY."
   },
+  "moneyGeoBlockDescription": {
+    "message": "Money is not available in your region."
+  },
+  "moneyGeoBlockTitle": {
+    "message": "Money unavailable"
+  },
   "moneyGetApy": {
     "message": "Get $1 APY",
     "description": "Token list row CTA that opens a Money account deposit. $1 is the Money account vault APY including the percent sign, e.g. \"6%\""
@@ -6344,7 +6353,7 @@
     "message": "What is a MetaMask Money account?"
   },
   "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money is tied to your primary Secret Recovery Phrase. That's the first one in your wallet: the one you created when you set up MetaMask, or the first one you imported. Adding funds from an account on a different Secret Recovery Phrase doesn't change this. Back up your primary Secret Recovery Phrase and keep it somewhere safe. If you lose it, you lose access to your MetaMask Money funds.",
+    "message": "MetaMask Money is tied to your primary Secret Recovery Phrase. That's the first one in your wallet: the one you created or imported when you first set up MetaMask. Adding funds from an account on a different Secret Recovery Phrase doesn't change this. Back up your primary Secret Recovery Phrase and keep it somewhere safe. If you lose it, you lose access to your MetaMask Money funds.",
     "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
   },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
@@ -12368,6 +12377,12 @@
   },
   "tokenContractAddressCopied": {
     "message": "Token address copied"
+  },
+  "tokenContractAddressCopiedToastDescription": {
+    "message": "This address is a token contract address. If you send tokens to this address, you will lose them."
+  },
+  "tokenContractAddressCopiedToastTitle": {
+    "message": "Token contract address copied to clipboard"
   },
   "tokenContractWarning": {
     "message": "Token contract warning"
