@@ -252,7 +252,7 @@ describe('parse', () => {
 
     await parse(
       new URL(
-        'https://example.com/test?ref=PEDRO&ref=JUAN&sig=bar&sig_params=foo&foo=123',
+        'https://example.com/test?ref=ABC123&ref=XYZ789&sig=bar&sig_params=foo&foo=123',
       ),
     );
 
