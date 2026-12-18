@@ -20,6 +20,13 @@ describe('NetworkConstants', () => {
     );
   });
 
+  it('maps SELEMAN Chain to its network logo without CHAIN_IDS entry', () => {
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x11f63']).toBe('./images/smn.png');
+    expect(
+      Object.prototype.hasOwnProperty.call(CHAIN_IDS, 'SELEMAN'),
+    ).toBe(false);
+  });
+
   it('returns network name for chain ids', () => {
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.ARBITRUM]).toBe('Arbitrum');
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.AVALANCHE]).toBe('Avalanche');
