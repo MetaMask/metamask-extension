@@ -177,6 +177,8 @@ const PLUS_MODAL_BODY_STR: Record<string, string> = {
     'transactionProtectionAlertPotentialRisks',
   shieldCoverageAlertMessageSignatureNotSupported:
     'transactionProtectionAlertSignatureNotSupported',
+  shieldCoverageAlertMessageTokenTrustSignalWarning:
+    'transactionProtectionAlertTokenTrustSignalWarning',
   shieldCoverageAlertMessageTxTypeNotSupported:
     'transactionProtectionAlertTxTypeNotSupported',
   shieldCoverageAlertMessageUnknown: 'transactionProtectionAlertUnknown',

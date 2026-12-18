@@ -283,7 +283,7 @@ describe('useShieldCoverageAlert', () => {
       ['unknown', 'E700', 'transactionProtectionAlertSignatureNotSupported'],
       ['unknown', 'E400', 'transactionProtectionAlertTxTypeNotSupported'],
       ['unknown', 'E007', 'transactionProtectionAlertUnknown'],
-      ['unknown', 'E801', 'shieldCoverageAlertMessageTokenTrustSignalWarning'],
+      ['unknown', 'E801', 'transactionProtectionAlertTokenTrustSignalWarning'],
     ])(
       'shows Plus copy for Plus coverage when status is %s (%s)',
       (status, reasonCode, expectedModalBodyStr) => {
@@ -312,6 +312,7 @@ describe('useShieldCoverageAlert', () => {
         'transactionProtectionAlertChainNotSupported',
         'transactionProtectionAlertPotentialRisks',
         'transactionProtectionAlertSignatureNotSupported',
+        'transactionProtectionAlertTokenTrustSignalWarning',
         'transactionProtectionAlertTxTypeNotSupported',
         'transactionProtectionAlertUnknown',
       ];

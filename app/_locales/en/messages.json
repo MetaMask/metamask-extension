@@ -12521,6 +12521,10 @@
     "message": "This signature isn't supported, so it isn't protected. $1",
     "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
   },
+  "transactionProtectionAlertTokenTrustSignalWarning": {
+    "message": "This token shows strong signs of malicious behavior. Continuing may result in loss of funds. $1.",
+    "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
+  },
   "transactionProtectionAlertTxTypeNotSupported": {
     "message": "This transaction type is not supported, so it isn't protected. $1",
     "description": "Coverage alert for Money Account Plus. The $1 is a link to what's covered."
