@@ -198,16 +198,18 @@ export const MultichainAccountServiceInit: MessengerClientInitFunction<
         currState?.remoteFeatureFlags,
       );
 
-      if (prevXrplEnabled !== currXrplEnabled && currXrplEnabled) {
+      if (prevXrplEnabled !== currXrplEnabled) {
         xrplProvider.setEnabled(currXrplEnabled);
 
-        // Creates XRP Ledger accounts for existing wallets.
-        messengerClient.alignWallets().catch((error) => {
-          console.error(
-            'Failed to align wallets after enabling XRP Ledger provider:',
-            error,
-          );
-        });
+        if (currXrplEnabled) {
+          // Creates XRP Ledger accounts for existing wallets.
+          messengerClient.alignWallets().catch((error) => {
+            console.error(
+              'Failed to align wallets after enabling XRP Ledger provider:',
+              error,
+            );
+          });
+        }
       }
 
       return true;

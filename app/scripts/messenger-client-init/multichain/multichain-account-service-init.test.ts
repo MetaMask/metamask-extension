@@ -340,7 +340,7 @@ describe('MultichainAccountServiceInit', () => {
     // @ts-expect-error This is missing from the Mocha type definitions
     it.each([
       { initial: false, next: true, setEnabledCalls: 1, alignCalls: 1 },
-      { initial: true, next: false, setEnabledCalls: 0, alignCalls: 0 },
+      { initial: true, next: false, setEnabledCalls: 1, alignCalls: 0 },
       { initial: false, next: false, setEnabledCalls: 0, alignCalls: 0 },
       { initial: true, next: true, setEnabledCalls: 0, alignCalls: 0 },
     ])(
