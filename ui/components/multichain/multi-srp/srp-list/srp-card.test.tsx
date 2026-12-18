@@ -115,4 +115,19 @@ describe('SrpCard', () => {
 
     expect(getByText('Mock Account 1')).toBeInTheDocument();
   });
+
+  it('displays Not backed up indicator when shouldTriggerBackup is true', () => {
+    const { getByTestId, getByText } = render(true, { isSettingsPage: true });
+
+    expect(getByTestId('srp-not-backed-up-indicator')).toBeInTheDocument();
+    expect(getByText(messages.notBackedUp.message)).toBeInTheDocument();
+  });
+
+  it('does not display Not backed up indicator when shouldTriggerBackup is false', () => {
+    const { queryByTestId } = render(false, { isSettingsPage: true });
+
+    expect(
+      queryByTestId('srp-not-backed-up-indicator'),
+    ).not.toBeInTheDocument();
+  });
 });

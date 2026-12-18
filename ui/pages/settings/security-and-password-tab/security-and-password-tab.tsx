@@ -17,6 +17,7 @@ import { MfaSettingsTestIds } from '../mfa-settings/test-ids';
 import { DEFAULT_AUTO_LOCK_TIME_LIMIT } from '../../../../shared/constants/preferences';
 import { SECURITY_ITEMS } from '../search-config';
 import ManageWalletRecoveryItem from './manage-wallet-recovery-item';
+import BackupSrpBanner from './backup-srp-banner';
 import { formatAutoLockLabel } from './auto-lock-utils';
 import PasskeyItem from './passkey-item';
 
@@ -93,7 +94,12 @@ const SecurityAndPasswordTab = () => {
     ? CONSOLIDATED_BASIC_FUNCTIONALITY_SECURITY_AND_PASSWORD_ITEMS
     : SECURITY_AND_PASSWORD_SETTING_ITEMS;
 
-  return <SettingsTab items={items} />;
+  return (
+    <>
+      <BackupSrpBanner />
+      <SettingsTab items={items} />
+    </>
+  );
 };
 
 export default SecurityAndPasswordTab;

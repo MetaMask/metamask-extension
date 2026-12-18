@@ -14,7 +14,7 @@ import {
 } from '@metamask/design-system-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { getIsPrimarySeedPhraseBackedUp } from '../../../ducks/metamask/metamask';
+import { getHasAnyUnbackedUpWallet } from '../../../selectors/multi-srp/multi-srp';
 import { transitionForward } from '../../../components/ui/transition';
 import { SECURITY_ITEMS } from '../search-config';
 
@@ -25,7 +25,7 @@ type ManageWalletRecoveryItemProps = {
 const ManageWalletRecoveryItem = ({ route }: ManageWalletRecoveryItemProps) => {
   const t = useI18nContext();
   const navigate = useNavigate();
-  const isSRPBackedUp = useSelector(getIsPrimarySeedPhraseBackedUp);
+  const hasUnbackedUpWallets = useSelector(getHasAnyUnbackedUpWallet);
 
   return (
     <Link
@@ -48,9 +48,9 @@ const ManageWalletRecoveryItem = ({ route }: ManageWalletRecoveryItemProps) => {
           <Text variant={TextVariant.BodyMd} fontWeight={FontWeight.Medium}>
             {t(SECURITY_ITEMS['manage-wallet-recovery'])}
           </Text>
-          {!isSRPBackedUp && (
+          {hasUnbackedUpWallets && (
             <Box
-              className="inline-flex self-start items-center gap-1 rounded-md bg-error-muted px-2 py-0.5"
+              className="inline-flex items-center gap-1 self-start rounded-md bg-error-muted px-2 py-0.5"
               data-testid="backup-incomplete-tag"
             >
               <Icon

@@ -7057,6 +7057,10 @@
   "none": {
     "message": "None"
   },
+  "notBackedUp": {
+    "message": "Not backed up",
+    "description": "Indicator shown beneath an unbacked-up wallet in the Secret Recovery Phrase list"
+  },
   "notBusy": {
     "message": "Not busy"
   },
@@ -10347,6 +10351,14 @@
   },
   "securityAndPrivacy": {
     "message": "Security and privacy"
+  },
+  "securityBackupBannerMultipleTitle": {
+    "message": "Important! $1 wallets aren't backed up",
+    "description": "Banner title in Security & Privacy when 2 or more wallets are not backed up. $1 is the number of unbacked-up wallets."
+  },
+  "securityBackupBannerSingleTitle": {
+    "message": "Important! $1 isn't backed up",
+    "description": "Banner title in Security & Privacy when 1 wallet is not backed up. $1 is the wallet name."
   },
   "securityChangePasswordToastError": {
     "message": "Password couldn’t be changed. Please try again."

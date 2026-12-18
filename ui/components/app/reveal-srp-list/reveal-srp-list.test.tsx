@@ -4,6 +4,7 @@ import configureStore, { MetaMaskReduxState } from '../../../store/store';
 import mockState from '../../../../test/data/mock-state.json';
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import {
+  MANAGE_WALLET_RECOVERY_ROUTE,
   ONBOARDING_REVIEW_SRP_ROUTE,
   REVEAL_SEED_ROUTE,
 } from '../../../helpers/constants/routes';
@@ -67,8 +68,14 @@ describe('RevealSrpList', () => {
 
     fireEvent.click(srpListItem);
 
+    const expectedParams = new URLSearchParams({
+      isFromReminder: 'true',
+      isFromSettingsSecurity: 'true',
+      keyringId: mockKeyringId,
+      previousPage: MANAGE_WALLET_RECOVERY_ROUTE,
+    });
     expect(mockUseNavigate).toHaveBeenCalledWith(
-      `${ONBOARDING_REVIEW_SRP_ROUTE}/?isFromReminder=true&isFromSettingsSecurity=true`,
+      `${ONBOARDING_REVIEW_SRP_ROUTE}/?${expectedParams.toString()}`,
     );
   });
 

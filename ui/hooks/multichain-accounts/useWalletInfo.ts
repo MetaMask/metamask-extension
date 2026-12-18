@@ -5,7 +5,10 @@ import { AccountGroupObject } from '@metamask/account-tree-controller';
 import { useHdKeyringsWithSnapAccounts } from '../multi-srp/useHdKeyringsWithSnapAccounts';
 import { getMultichainAccountsByWalletId } from '../../selectors/multichain-accounts/account-tree';
 import { MultichainAccountsState } from '../../selectors/multichain-accounts/account-tree.types';
-import { getIsPrimarySeedPhraseBackedUp } from '../../ducks/metamask/metamask';
+import {
+  getIsPrimarySeedPhraseBackedUp,
+  getSrpBackupStatus,
+} from '../../ducks/metamask/metamask';
 import { stripWalletTypePrefixFromWalletId } from './utils';
 
 /**
@@ -17,6 +20,7 @@ import { stripWalletTypePrefixFromWalletId } from './utils';
 export const useWalletInfo = (walletId: AccountWalletId) => {
   const hdKeyringsWithSnapAccounts = useHdKeyringsWithSnapAccounts();
   const globalSRPBackedUp = useSelector(getIsPrimarySeedPhraseBackedUp);
+  const srpBackupStatus = useSelector(getSrpBackupStatus);
   const rawMultichainAccounts = useSelector((state: MultichainAccountsState) =>
     getMultichainAccountsByWalletId(state, walletId),
   );
@@ -50,10 +54,15 @@ export const useWalletInfo = (walletId: AccountWalletId) => {
 
     const srpIndex = keyringIndex + 1;
 
-    // Only return backup status for the primary SRP (index 1) since the current
-    // backup tracking system only tracks the primary SRP, not individual SRPs.
-    // For all other SRPs, we don't return backup status to avoid showing incorrect information.
-    const isSRPBackedUp = srpIndex === 1 ? globalSRPBackedUp : undefined;
+    let isSRPBackedUp: boolean | undefined;
+    if (keyringId && typeof srpBackupStatus[keyringId] === 'boolean') {
+      isSRPBackedUp = srpBackupStatus[keyringId];
+    } else if (srpIndex === 1) {
+      isSRPBackedUp = globalSRPBackedUp;
+    } else {
+      // Pre-existing secondary SRPs not present in srpBackupStatus default to backed up.
+      isSRPBackedUp = true;
+    }
 
     return {
       multichainAccounts,
@@ -64,6 +73,7 @@ export const useWalletInfo = (walletId: AccountWalletId) => {
     multichainAccounts,
     hdKeyringsWithSnapAccounts,
     globalSRPBackedUp,
+    srpBackupStatus,
     walletId,
   ]);
 };

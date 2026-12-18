@@ -35,6 +35,7 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 import { getWalletsWithAccounts } from '../../../selectors/multichain-accounts/account-tree';
 import {
   ACCOUNT_LIST_PAGE_ROUTE,
+  MULTICHAIN_WALLET_DETAILS_PAGE_ROUTE,
   PREVIOUS_ROUTE,
 } from '../../../helpers/constants/routes';
 import { MultichainAccountCell } from '../../../components/multichain-accounts/multichain-account-cell';
@@ -191,6 +192,7 @@ export const WalletDetailsPage = ({
               )}
               shouldShowBackupReminder={shouldShowBackupReminder}
               keyringId={keyringId}
+              backupFlowReturnRoute={`${MULTICHAIN_WALLET_DETAILS_PAGE_ROUTE}?id=${encodeURIComponent(walletId)}`}
             />
           ) : null}
         </Box>
