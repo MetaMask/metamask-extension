@@ -21,7 +21,7 @@ export const XRPL_ACCOUNT_PROVIDER_NAME = 'XRP Ledger';
  * by the snap ID that created the account.
  */
 export class XrplAccountProvider extends SnapAccountProvider {
-  static providerName = XRPL_ACCOUNT_PROVIDER_NAME;
+  static readonly providerName = XRPL_ACCOUNT_PROVIDER_NAME;
 
   // TODO: Remove once the Snap is fully v2 (see `XlmAccountProvider`).
   protected readonly v1DiscoveryScopes: CaipChainId[] = [

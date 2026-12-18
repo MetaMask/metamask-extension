@@ -59,7 +59,7 @@ type RemoteFeatureFlags = Record<string, unknown> | undefined;
  */
 function getManifestXrplAccountsFlag(): unknown {
   const manifest = globalThis.chrome?.runtime?.getManifest?.() as
-    | { _flags?: { remoteFeatureFlags?: RemoteFeatureFlags } }
+    | { _flags?: { remoteFeatureFlags?: Record<string, unknown> } }
     | undefined;
   return manifest?._flags?.remoteFeatureFlags?.xrplAccounts;
 }
