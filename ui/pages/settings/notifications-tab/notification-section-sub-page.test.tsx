@@ -1,22 +1,26 @@
 import React from 'react';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 
 import { renderWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import { getIsPerpsIncludedInBuild } from '../../../../shared/lib/environment';
+import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import {
   NOTIFICATIONS_SETTINGS_SECTION_ROUTES,
   NOTIFICATIONS_SETTINGS_WALLET_ACTIVITY_ROUTE,
   type NotificationsSettingsSectionType,
 } from '../../../../shared/lib/notifications-settings';
+import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import { createMockNotificationPreferences } from '../../../hooks/metamask-notifications/mocks';
 import {
   useNotificationPreferences,
   type NotificationPreferences,
 } from '../../../hooks/metamask-notifications/useNotificationPreferences';
 import { useAccountSettingsProps } from '../../../hooks/metamask-notifications/useSwitchNotifications';
+import { saveMarketingConsent } from '../../../store/actions';
+import * as BackgroundConnection from '../../../store/background-connection';
 import { NotificationSectionSubPage } from './notification-section-sub-page';
 
 const mockTrackEvent = jest.fn();
@@ -93,7 +97,15 @@ jest.mock(
   }),
 );
 
+jest.mock('../../../store/actions', () => ({
+  ...jest.requireActual('../../../store/actions'),
+  saveMarketingConsent: jest.fn(() => () => Promise.resolve()),
+}));
+
 const mockStore = configureMockStore([thunk]);
+
+const flattenArgs = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value.flatMap(flattenArgs) : [value];
 
 const createInternalAccount = ({
   id,
@@ -121,11 +133,15 @@ const createInternalAccount = ({
 
 describe('NotificationSectionSubPage', () => {
   let consoleWarnSpy: jest.SpyInstance;
+  let submitRequestToBackgroundSpy: jest.SpyInstance;
 
   beforeEach(() => {
     consoleWarnSpy = jest
       .spyOn(console, 'warn')
       .mockImplementation(() => undefined);
+    submitRequestToBackgroundSpy = jest
+      .spyOn(BackgroundConnection, 'submitRequestToBackground')
+      .mockResolvedValue(undefined);
     jest.mocked(useAccountSettingsProps).mockReturnValue({
       data: {},
       initialLoading: false,
@@ -140,6 +156,8 @@ describe('NotificationSectionSubPage', () => {
       isUpdatingPreferences: false,
       error: null,
       refetchPreferences: mockRefetchPreferences,
+      ensurePreferences: jest.fn(),
+      markMarketingChannelsOff: jest.fn(),
       updatePreference: jest.fn(),
       updatePreferencesSection: jest.fn(),
     });
@@ -147,6 +165,7 @@ describe('NotificationSectionSubPage', () => {
 
   afterEach(() => {
     consoleWarnSpy.mockRestore();
+    submitRequestToBackgroundSpy.mockRestore();
     jest.clearAllMocks();
   });
 
@@ -158,6 +177,8 @@ describe('NotificationSectionSubPage', () => {
       isUpdatingPreferences: false,
       error: null,
       refetchPreferences: jest.fn(),
+      ensurePreferences: jest.fn(),
+      markMarketingChannelsOff: jest.fn(),
       updatePreference: jest.fn(),
       updatePreferencesSection: jest.fn(),
     });
@@ -503,6 +524,8 @@ describe('NotificationSectionSubPage', () => {
       isUpdatingPreferences: false,
       error: null,
       refetchPreferences: jest.fn(),
+      ensurePreferences: jest.fn(),
+      markMarketingChannelsOff: jest.fn(),
       updatePreference: jest.fn(),
       updatePreferencesSection: jest.fn(),
     });
@@ -622,6 +645,8 @@ describe('NotificationSectionSubPage', () => {
         isUpdatingPreferences: false,
         error: null,
         refetchPreferences: mockRefetchPreferences,
+        ensurePreferences: jest.fn(),
+        markMarketingChannelsOff: jest.fn(),
         updatePreference: jest.fn(),
         updatePreferencesSection: jest.fn(),
       });
@@ -833,6 +858,8 @@ describe('NotificationSectionSubPage', () => {
         isUpdatingPreferences: false,
         error: null,
         refetchPreferences: mockRefetchPreferences,
+        ensurePreferences: jest.fn(),
+        markMarketingChannelsOff: jest.fn(),
         updatePreference: jest.fn(),
         updatePreferencesSection: jest.fn(),
       });
@@ -907,21 +934,25 @@ describe('NotificationSectionSubPage', () => {
   /* eslint-enable @typescript-eslint/naming-convention */
 
   describe('section notification toggle wiring', () => {
-    const buildStore = () =>
+    const buildStore = (metamaskOverrides = {}) =>
       mockStore({
         metamask: {
           isNotificationServicesEnabled: true,
           isUpdatingMetamaskNotifications: false,
           isUpdatingMetamaskNotificationsAccount: [],
+          marketingConsentDecisionMade: true,
+          optedInToMarketing: false,
           subscriptionAccountsSeen: [],
           accountTree: { selectedAccountGroup: '', wallets: {} },
           internalAccounts: { selectedAccount: '', accounts: {} },
+          ...metamaskOverrides,
         },
       });
 
     const renderSection = (
       section: NotificationsSettingsSectionType,
       preferences: NotificationPreferences,
+      metamaskOverrides = {},
     ) => {
       const updatePreference = jest.fn();
       jest.mocked(useNotificationPreferences).mockReturnValue({
@@ -931,12 +962,14 @@ describe('NotificationSectionSubPage', () => {
         isUpdatingPreferences: false,
         error: null,
         refetchPreferences: jest.fn(),
+        ensurePreferences: jest.fn(),
+        markMarketingChannelsOff: jest.fn(),
         updatePreference,
         updatePreferencesSection: jest.fn(),
       });
       renderWithProvider(
         <NotificationSectionSubPage sectionType={section} />,
-        buildStore(),
+        buildStore(metamaskOverrides),
         NOTIFICATIONS_SETTINGS_SECTION_ROUTES[section],
       );
       return updatePreference;
@@ -992,6 +1025,556 @@ describe('NotificationSectionSubPage', () => {
           messages.notificationsSettingsWalletActivityDescription.message,
         ),
       ).not.toBeInTheDocument();
+    });
+
+    it('shows marketing consent before enabling a marketing channel when both channels are off', () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).not.toHaveBeenCalled();
+    });
+
+    it('shows marketing consent before enabling a marketing channel when the other channel is already on', () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: true,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).not.toHaveBeenCalled();
+    });
+
+    it('shows marketing consent before enabling a channel when consent is unset', () => {
+      const updatePreference = jest.fn();
+      const preferences = createMockNotificationPreferences({
+        marketing: {
+          pushNotificationsEnabled: false,
+          inAppNotificationsEnabled: false,
+        },
+      });
+      jest.mocked(useNotificationPreferences).mockReturnValue({
+        preferences,
+        hasNotificationPreferences: true,
+        isLoading: false,
+        isUpdatingPreferences: false,
+        error: null,
+        refetchPreferences: jest.fn(),
+        ensurePreferences: jest.fn(),
+        markMarketingChannelsOff: jest.fn(),
+        updatePreference,
+        updatePreferencesSection: jest.fn(),
+      });
+
+      renderWithProvider(
+        <NotificationSectionSubPage sectionType="marketing" />,
+        buildStore({ marketingConsentDecisionMade: false }),
+        NOTIFICATIONS_SETTINGS_SECTION_ROUTES.marketing,
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).not.toHaveBeenCalled();
+    });
+
+    ['marketing-consent-sheet-cancel', 'marketing-consent-sheet-close'].forEach(
+      (dismissTestId) => {
+        it(`dismisses marketing consent when ${dismissTestId} is clicked`, () => {
+          const updatePreference = renderSection(
+            'marketing',
+            createMockNotificationPreferences({
+              marketing: {
+                pushNotificationsEnabled: false,
+                inAppNotificationsEnabled: false,
+              },
+            }),
+          );
+
+          fireEvent.click(
+            screen.getByTestId('marketing-push-notifications-toggle-input'),
+          );
+          fireEvent.click(screen.getByTestId(dismissTestId));
+
+          expect(
+            screen.queryByTestId('marketing-consent-sheet'),
+          ).not.toBeInTheDocument();
+          expect(updatePreference).not.toHaveBeenCalled();
+        });
+      },
+    );
+
+    it('dismisses marketing consent when clicking outside the sheet', () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+      fireEvent.mouseDown(document.body);
+
+      expect(
+        screen.queryByTestId('marketing-consent-sheet'),
+      ).not.toBeInTheDocument();
+      expect(updatePreference).not.toHaveBeenCalled();
+    });
+
+    describe('while marketing consent is submitting', () => {
+      const dismissals: [string, () => void][] = [
+        [
+          'the header close button is clicked',
+          () =>
+            fireEvent.click(
+              screen.getByTestId('marketing-consent-sheet-close'),
+            ),
+        ],
+        [
+          'Escape is pressed',
+          () => fireEvent.keyDown(document.body, { key: 'Escape' }),
+        ],
+        [
+          'clicking outside the sheet',
+          () => fireEvent.mouseDown(document.body),
+        ],
+      ];
+
+      // @ts-expect-error This function is missing from the Mocha type definitions
+      it.each(dismissals)(
+        'keeps the sheet open when %s',
+        async (_name: string, dismiss: () => void) => {
+          let resolveConsent: () => void = () => undefined;
+          jest.mocked(saveMarketingConsent).mockReturnValueOnce(() => {
+            return new Promise<void>((resolve) => {
+              resolveConsent = () => resolve();
+            });
+          });
+          const updatePreference = renderSection(
+            'marketing',
+            createMockNotificationPreferences({
+              marketing: {
+                pushNotificationsEnabled: false,
+                inAppNotificationsEnabled: false,
+              },
+            }),
+          );
+
+          fireEvent.click(
+            screen.getByTestId('marketing-push-notifications-toggle-input'),
+          );
+          fireEvent.click(
+            screen.getByTestId('marketing-consent-sheet-confirm'),
+          );
+          await waitFor(() => {
+            expect(
+              screen.getByTestId('marketing-consent-sheet-confirm'),
+            ).toBeDisabled();
+          });
+
+          dismiss();
+
+          expect(
+            screen.getByTestId('marketing-consent-sheet'),
+          ).toBeInTheDocument();
+
+          resolveConsent();
+          await waitFor(() => {
+            expect(updatePreference).toHaveBeenCalledWith(
+              'marketing',
+              'pushNotificationsEnabled',
+              true,
+            );
+          });
+        },
+      );
+    });
+
+    it('opts in to marketing and enables only the selected channel', async () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+      });
+      const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+        (call) => flattenArgs(call),
+      );
+      expect(backgroundArgs).not.toContain('OAuthService:setMarketingConsent');
+      expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    });
+
+    it('also writes OAuth marketing consent for social login users after AUS consent opt-in succeeds', async () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+        expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+          'OAuthService:setMarketingConsent',
+          [true],
+        );
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+      });
+      const backgroundArgs = submitRequestToBackgroundSpy.mock.calls.flatMap(
+        (call) => flattenArgs(call),
+      );
+      expect(backgroundArgs).not.toContain('OAuthService:getMarketingConsent');
+    });
+
+    it('still enables the channel and closes the sheet when OAuth consent write fails for social login users', async () => {
+      submitRequestToBackgroundSpy.mockImplementation((method) => {
+        if (method === 'OAuthService:setMarketingConsent') {
+          return Promise.reject(new Error('OAuth unavailable'));
+        }
+        return Promise.resolve(undefined);
+      });
+
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+        expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+          'OAuthService:setMarketingConsent',
+          [true],
+        );
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('does not write OAuth marketing consent when AUS consent opt-in fails for social login users', async () => {
+      jest
+        .mocked(saveMarketingConsent)
+        .mockReturnValueOnce(() =>
+          Promise.reject(new Error('AUS write failed')),
+        );
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        { firstTimeFlowType: FirstTimeFlowType.socialCreate },
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          messages.notificationsSettingsBoxError.message,
+        );
+      });
+      expect(submitRequestToBackgroundSpy).not.toHaveBeenCalledWith(
+        'OAuthService:setMarketingConsent',
+        expect.anything(),
+      );
+      expect(updatePreference).not.toHaveBeenCalled();
+    });
+
+    it('skips the consent sheet on subsequent channel toggles once consent is saved', async () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenNthCalledWith(
+          2,
+          'marketing',
+          'pushNotificationsEnabled',
+          true,
+        );
+      });
+      expect(
+        screen.queryByTestId('marketing-consent-sheet'),
+      ).not.toBeInTheDocument();
+      expect(saveMarketingConsent).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-opens the consent sheet when Redux marketing consent flips to false after saving consent', async () => {
+      let state = {
+        metamask: {
+          isNotificationServicesEnabled: true,
+          isUpdatingMetamaskNotifications: false,
+          isUpdatingMetamaskNotificationsAccount: [],
+          marketingConsentDecisionMade: true,
+          optedInToMarketing: false,
+          subscriptionAccountsSeen: [],
+          accountTree: { selectedAccountGroup: '', wallets: {} },
+          internalAccounts: { selectedAccount: '', accounts: {} },
+        },
+      };
+      const store = mockStore(() => state);
+      jest.mocked(saveMarketingConsent).mockReturnValueOnce((thunkDispatch) => {
+        state = {
+          metamask: { ...state.metamask, optedInToMarketing: true },
+        };
+        thunkDispatch({ type: 'SET_MARKETING_CONSENT', value: true });
+        return Promise.resolve();
+      });
+      const updatePreference = jest.fn().mockResolvedValue(undefined);
+      jest.mocked(useNotificationPreferences).mockReturnValue({
+        preferences: createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+        hasNotificationPreferences: true,
+        isLoading: false,
+        isUpdatingPreferences: false,
+        error: null,
+        refetchPreferences: jest.fn(),
+        ensurePreferences: jest.fn(),
+        markMarketingChannelsOff: jest.fn(),
+        updatePreference,
+        updatePreferencesSection: jest.fn(),
+      });
+
+      renderWithProvider(
+        <NotificationSectionSubPage sectionType="marketing" />,
+        store,
+        NOTIFICATIONS_SETTINGS_SECTION_ROUTES.marketing,
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-in-app-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenCalledWith(
+          'marketing',
+          'inAppNotificationsEnabled',
+          true,
+        );
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+
+      act(() => {
+        state = {
+          metamask: { ...state.metamask, optedInToMarketing: false },
+        };
+        store.dispatch({ type: 'SET_MARKETING_CONSENT', value: false });
+      });
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes the sheet, surfaces a localized error, and emits analytics once on retry when enabling the channel fails after consent succeeds', async () => {
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+      updatePreference
+        .mockRejectedValueOnce(new Error('Could not enable channel'))
+        .mockResolvedValue(undefined);
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+      expect(saveMarketingConsent).toHaveBeenCalledTimes(1);
+      expect(saveMarketingConsent).toHaveBeenCalledWith(true);
+      expect(
+        screen.getAllByText(messages.notificationsSettingsBoxError.message)
+          .length,
+      ).toBeGreaterThan(0);
+      expect(
+        screen.queryByText('Could not enable channel'),
+      ).not.toBeInTheDocument();
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenCalledTimes(2);
+        expect(mockTrackEvent).toHaveBeenCalledTimes(1);
+      });
+      expect(
+        screen.queryByTestId('marketing-consent-sheet'),
+      ).not.toBeInTheDocument();
+      expect(saveMarketingConsent).toHaveBeenCalledTimes(1);
+      expect(mockTrackEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: MetaMetricsEventName.NotificationsSettingsUpdated,
+          properties: expect.objectContaining({
+            /* eslint-disable @typescript-eslint/naming-convention */
+            settings_type: 'marketing',
+            notification_channel: 'push',
+            /* eslint-enable @typescript-eslint/naming-convention */
+            enabled: true,
+          }),
+        }),
+      );
+    });
+
+    it('keeps the sheet open with a localized error and permits retry when saving marketing consent fails', async () => {
+      jest
+        .mocked(saveMarketingConsent)
+        .mockReturnValueOnce(() =>
+          Promise.reject(new Error('AUS write failed')),
+        );
+      const updatePreference = renderSection(
+        'marketing',
+        createMockNotificationPreferences({
+          marketing: {
+            pushNotificationsEnabled: false,
+            inAppNotificationsEnabled: false,
+          },
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByTestId('marketing-push-notifications-toggle-input'),
+      );
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          messages.notificationsSettingsBoxError.message,
+        );
+      });
+      expect(screen.queryByText('AUS write failed')).not.toBeInTheDocument();
+      expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      expect(updatePreference).not.toHaveBeenCalled();
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByTestId('marketing-consent-sheet-confirm'));
+      await waitFor(() => {
+        expect(updatePreference).toHaveBeenCalledTimes(1);
+        expect(
+          screen.queryByTestId('marketing-consent-sheet'),
+        ).not.toBeInTheDocument();
+      });
+      expect(mockTrackEvent).toHaveBeenCalledTimes(1);
     });
 
     // @ts-expect-error This function is missing from the Mocha type definitions
