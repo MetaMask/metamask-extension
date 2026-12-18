@@ -10,6 +10,7 @@ import {
   type TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
 import { BigNumber } from 'bignumber.js';
+import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { isTestNetwork } from '../../../helpers/utils/network-helper';
 import {
   hasTransactionType,
@@ -155,6 +156,31 @@ export function getTokenAddress(
   }
 
   return transactionMeta?.txParams?.to as Hex;
+}
+
+/**
+ * Whether a confirmation is a Perps deposit on a testnet (including Arbitrum
+ * Sepolia, which Hyperliquid testnet uses for USDC2 deposits and is not in
+ * `TEST_CHAINS`). MetaMask Pay cannot quote or fund testnets, so testnet
+ * Perps deposits skip Pay and submit the original transfer directly.
+ *
+ * @param transactionMeta - Confirmation transaction metadata.
+ * @returns True when the transaction is a testnet Perps deposit.
+ */
+export function isTestnetPerpsDeposit(
+  transactionMeta: TransactionMeta | undefined,
+): boolean {
+  if (
+    !hasTransactionType(transactionMeta, [TransactionType.perpsDeposit]) ||
+    !transactionMeta?.chainId
+  ) {
+    return false;
+  }
+
+  return (
+    transactionMeta.chainId.toLowerCase() === CHAIN_IDS.ARBITRUM_SEPOLIA ||
+    isTestNetwork(transactionMeta.chainId as Hex)
+  );
 }
 
 export function getAvailableTokens({

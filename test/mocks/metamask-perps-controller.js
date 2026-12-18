@@ -502,7 +502,6 @@ const mockTpslCalculations = require('@metamask/perps-controller/utils/tpslCalcu
 const mockPerpsConfig = require('@metamask/perps-controller/constants/perpsConfig');
 const mockPerpsFormatters = require('@metamask/perps-controller/utils/perpsFormatters');
 const mockOrderCalculations = require('@metamask/perps-controller/utils/orderCalculations');
-const mockHyperLiquidConfig = require('@metamask/perps-controller/constants/hyperLiquidConfig');
 
 module.exports = {
   ...mockCloseCalculations,
@@ -512,11 +511,6 @@ module.exports = {
   formatPerpsFiat: mockPerpsFormatters.formatPerpsFiat,
   formatPnl: mockPerpsFormatters.formatPnl,
   calculatePositionSize: mockOrderCalculations.calculatePositionSize,
-  USDC_ARBITRUM_MAINNET_ADDRESS:
-    mockHyperLiquidConfig.USDC_ARBITRUM_MAINNET_ADDRESS,
-  USDC_ARBITRUM_TESTNET_ADDRESS:
-    mockHyperLiquidConfig.USDC_ARBITRUM_TESTNET_ADDRESS,
-  USDC_DECIMALS: mockHyperLiquidConfig.USDC_DECIMALS,
   DEFAULT_ORDER_BOOK_PREFERENCES: mockDefaultOrderBookPreferences,
   DEFAULT_PRO_LAYOUT_PREFERENCES: mockDefaultProLayoutPreferences,
   DEFAULT_SELECTED_ORDER_TYPE: 'market',

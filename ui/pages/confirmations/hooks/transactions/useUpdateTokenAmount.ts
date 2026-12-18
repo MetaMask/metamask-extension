@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Hex } from '@metamask/utils';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { BigNumber } from 'bignumber.js';
@@ -17,6 +17,7 @@ import {
   updateMoneyAccountWithdrawAmount,
 } from '../../../../store/controller-actions/transaction-pay-controller';
 import { useTransactionPayPrimaryRequiredToken } from '../pay/useTransactionPayData';
+import { useGetTokenStandardAndDetails } from '../useGetTokenStandardAndDetails';
 import { useDispatch } from '../../../../store/hooks';
 import { useTransactionAccountOverride } from './useTransactionAccountOverride';
 
@@ -40,7 +41,12 @@ type PendingAmountUpdate = {
   fromAmountRaw: string;
 };
 
-export function useUpdateTokenAmount() {
+export function useUpdateTokenAmount(): {
+  amountRaw?: string;
+  decimals?: number;
+  isUpdating: boolean;
+  updateTokenAmount: (amountHuman: string) => void;
+} {
   const dispatch = useDispatch();
   const { currentConfirmation: transactionMeta } =
     useConfirmContext<TransactionMeta>();
@@ -65,8 +71,22 @@ export function useUpdateTokenAmount() {
 
   const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
   const accountOverride = useTransactionAccountOverride();
+  const shouldLookupTokenDecimals =
+    Boolean(data && to) && primaryRequiredToken?.decimals === undefined;
+  const tokenDetails = useGetTokenStandardAndDetails(
+    shouldLookupTokenDecimals ? to : undefined,
+    shouldLookupTokenDecimals ? transactionMeta?.chainId : undefined,
+  );
+  const tokenDetailsDecimals =
+    tokenDetails && 'decimalsNumber' in tokenDetails
+      ? tokenDetails.decimalsNumber
+      : undefined;
 
-  const decimals = primaryRequiredToken?.decimals;
+  const decimals = primaryRequiredToken?.decimals ?? tokenDetailsDecimals;
+  const deferredUpdateRef = useRef<{
+    amountHuman: string;
+    transactionId: string;
+  } | null>(null);
 
   const amountRaw = useMemo(() => {
     if (!data) {
@@ -125,9 +145,16 @@ export function useUpdateTokenAmount() {
         return;
       }
 
-      if (!data || !to || decimals === undefined) {
+      if (!data || !to) {
         return;
       }
+
+      if (decimals === undefined) {
+        deferredUpdateRef.current = { amountHuman, transactionId };
+        return;
+      }
+
+      deferredUpdateRef.current = null;
 
       const newAmountRaw = calcTokenValue(amountHuman, decimals).round(
         0,
@@ -183,7 +210,21 @@ export function useUpdateTokenAmount() {
     ],
   );
 
+  useEffect(() => {
+    const deferred = deferredUpdateRef.current;
+    if (!deferred || decimals === undefined) {
+      return;
+    }
+
+    deferredUpdateRef.current = null;
+    if (deferred.transactionId === transactionId) {
+      updateTokenAmount(deferred.amountHuman);
+    }
+  }, [decimals, transactionId, updateTokenAmount]);
+
   return {
+    amountRaw: data && to ? amountRaw : undefined,
+    decimals,
     isUpdating,
     updateTokenAmount,
   };

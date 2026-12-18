@@ -74,7 +74,6 @@ const STATE_MOCK = {
 
 function renderHookWithProvider({
   disable = false,
-  disableMoneyAccount = false,
   preferredToken,
   transactionType = TransactionType.perpsDeposit,
   transactionId = TRANSACTION_ID_MOCK,
@@ -84,7 +83,6 @@ function renderHookWithProvider({
   confirmContextValue: confirmContextValueOverride,
 }: {
   disable?: boolean;
-  disableMoneyAccount?: boolean;
   preferredToken?: SetPayTokenRequest;
   transactionType?: TransactionType;
   transactionId?: string;
@@ -143,7 +141,6 @@ function renderHookWithProvider({
     } = {}) =>
       useAutomaticTransactionPayToken({
         disable: currentDisable,
-        disableMoneyAccount,
         preferredToken: currentPreferredToken,
       }),
     { wrapper },
@@ -463,84 +460,6 @@ describe('useAutomaticTransactionPayToken', () => {
         chainId: CHAIN_ID_1_MOCK,
       }),
     });
-  });
-
-  it('selects a preferred token that is listed after another funded token when selection is held until it arrives', () => {
-    const preferredToken = {
-      address: PREFERRED_TOKEN_ADDRESS_MOCK as Hex,
-      chainId: PREFERRED_CHAIN_ID_MOCK as Hex,
-    };
-    const otherFundedToken = {
-      address: TOKEN_ADDRESS_1_MOCK,
-      chainId: CHAIN_ID_1_MOCK,
-    };
-    useTransactionPayAvailableTokensMock.mockReturnValue([
-      otherFundedToken,
-    ] as Asset[]);
-
-    const { rerender } = renderHookWithProvider({
-      disable: true,
-      preferredToken,
-    });
-
-    expect(setPayTokenMock).not.toHaveBeenCalled();
-
-    useTransactionPayAvailableTokensMock.mockReturnValue([
-      otherFundedToken,
-      preferredToken,
-    ] as Asset[]);
-    rerender({ currentDisable: false });
-
-    expect(setPayTokenMock).toHaveBeenCalledTimes(1);
-    expect(setPayTokenMock).toHaveBeenCalledWith({
-      assetId: encodeEvmAssetId(preferredToken),
-    });
-  });
-
-  describe('with disableMoneyAccount', () => {
-    const preferredToken = {
-      address: PREFERRED_TOKEN_ADDRESS_MOCK as Hex,
-      chainId: PREFERRED_CHAIN_ID_MOCK as Hex,
-    };
-
-    beforeEach(() => {
-      useTransactionPayAvailableTokensMock.mockReturnValue([
-        { address: TOKEN_ADDRESS_1_MOCK, chainId: CHAIN_ID_1_MOCK },
-        preferredToken,
-      ] as Asset[]);
-      useAutomaticMoneyAccountPayTokenMock.mockImplementation(
-        ({ disable }) => ({ isPending: false, shouldSelect: !disable }),
-      );
-    });
-
-    it('yields to a balance-based Money Account choice without the option', () => {
-      renderHookWithProvider({ preferredToken });
-
-      expect(setPayTokenMock).not.toHaveBeenCalled();
-    });
-
-    const bypassCases: [string, boolean, PaymentOverride | undefined][] = [
-      ['balance-based Money Account choice', false, undefined],
-      ['Money Account flag default', true, undefined],
-      ['Money Account payment override', false, PaymentOverride.MoneyAccount],
-    ];
-    for (const [label, flagDefault, paymentOverride] of bypassCases) {
-      it(`selects preferred token over ${label}`, () => {
-        useIsMoneyAccountFlagDefaultMock.mockReturnValue(flagDefault);
-        renderHookWithProvider({
-          disableMoneyAccount: true,
-          paymentOverride,
-          preferredToken,
-        });
-
-        expect(useAutomaticMoneyAccountPayTokenMock).toHaveBeenCalledWith(
-          expect.objectContaining({ disable: true }),
-        );
-        expect(setPayTokenMock).toHaveBeenCalledWith({
-          assetId: encodeEvmAssetId(preferredToken),
-        });
-      });
-    }
   });
 
   it('selects preferred token without availability check for perpsWithdraw', async () => {

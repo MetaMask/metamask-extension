@@ -79,7 +79,11 @@ const MOCK_TRANSACTION_META =
 
 function runHook({
   currency,
+  disablePay = false,
   disableUpdate = false,
+  transferAmountRaw,
+  transferDecimals,
+  isTokenAmountUpdating = false,
   tokenFiatRate = 1,
   tokenFiatRateMusd,
   payTokenBalanceUsd = 100,
@@ -105,7 +109,11 @@ function runHook({
   remoteFeatureFlags,
 }: {
   currency?: string;
+  disablePay?: boolean;
   disableUpdate?: boolean;
+  transferAmountRaw?: string;
+  transferDecimals?: number;
+  isTokenAmountUpdating?: boolean;
   tokenFiatRate?: number;
   tokenFiatRateMusd?: number;
   payTokenBalanceUsd?: number;
@@ -196,8 +204,10 @@ function runHook({
       isBalanceUsdKnown: Number(payTokenBalanceUsd) > 0,
     });
   jest.mocked(useUpdateTokenAmountModule.useUpdateTokenAmount).mockReturnValue({
+    amountRaw: transferAmountRaw,
+    decimals: transferDecimals,
     updateTokenAmount: updateTokenAmountMock,
-    isUpdating: false,
+    isUpdating: isTokenAmountUpdating,
   });
   useDepositPrefillMock.mockReturnValue(depositPrefill);
   jest.mocked(useAccountTokensLoading).mockReturnValue(isAccountTokensLoading);
@@ -212,6 +222,7 @@ function runHook({
       const amount = useTransactionCustomAmount({
         balanceUsdOverride,
         currency,
+        disablePay,
         disableUpdate,
         isMaxAvailable,
         prefillMaxOnLoad,
@@ -2586,6 +2597,48 @@ describe('useTransactionCustomAmount', () => {
 
       // Must NOT call updateTokenAmount — doing so restarts the quote cycle
       expect(updateTokenAmountMock).not.toHaveBeenCalled();
+    });
+
+    it('disables deposit prefill, skips quote metrics, and clears direct transfer calldata back to 0 when disablePay is true', () => {
+      const updateTokenAmountMock = jest.fn();
+      const { result, rerender } = runHook({
+        disablePay: true,
+        transferAmountRaw: '0',
+        transferDecimals: 6,
+        updateTokenAmountMock,
+      });
+
+      expect(useDepositPrefillMock).toHaveBeenCalledWith({ disable: true });
+
+      act(() => {
+        result.current.updatePendingAmount('10');
+      });
+      expect(result.current.isAmountPending).toBe(true);
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('10');
+
+      jest
+        .mocked(useUpdateTokenAmountModule.useUpdateTokenAmount)
+        .mockReturnValue({
+          amountRaw: '10000000',
+          decimals: 6,
+          isUpdating: false,
+          updateTokenAmount: updateTokenAmountMock,
+        });
+      rerender();
+      expect(result.current.isAmountPending).toBe(false);
+
+      updateTokenAmountMock.mockClear();
+      act(() => {
+        result.current.updatePendingAmount('0');
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('0');
     });
   });
 });

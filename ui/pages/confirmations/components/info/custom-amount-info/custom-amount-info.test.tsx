@@ -196,7 +196,6 @@ function render(
   options: {
     amountDetails?: (amountFiat: string) => React.ReactNode;
     disableAutomaticToken?: boolean;
-    disableMoneyAccountDefault?: boolean;
     disablePay?: boolean;
     disablePercentageButtons?: boolean;
     displayAccountRow?: boolean;
@@ -227,7 +226,6 @@ function render(
   const {
     amountDetails,
     disableAutomaticToken,
-    disableMoneyAccountDefault,
     disablePay = false,
     disablePercentageButtons,
     displayAccountRow = false,
@@ -364,7 +362,6 @@ function render(
     <CustomAmountInfo
       amountDetails={amountDetails}
       disableAutomaticToken={disableAutomaticToken}
-      disableMoneyAccountDefault={disableMoneyAccountDefault}
       disablePay={disablePay}
       disablePercentageButtons={disablePercentageButtons}
       displayAccountRow={displayAccountRow}
@@ -555,29 +552,23 @@ describe('CustomAmountInfo', () => {
     );
   });
 
-  it('applies Money Account defaults unless disableMoneyAccountDefault is set', () => {
-    render({ isDefaultMoneyAccount: true });
-
-    expect(
-      useDefaultPaySelectedSectionModule.useDefaultPaySelectedSection,
-    ).toHaveBeenCalledWith({ disable: false });
-    expect(
-      useAutomaticTransactionPayTokenModule.useAutomaticTransactionPayToken,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({ disable: true, disableMoneyAccount: false }),
-    );
-  });
-
-  it('bypasses both Money Account defaults when disableMoneyAccountDefault is true', () => {
-    render({ isDefaultMoneyAccount: true, disableMoneyAccountDefault: true });
+  it('disables default pay selected section and keeps amount input enabled when disablePay is true', () => {
+    const { getByTestId } = render({
+      availableTokens: [],
+      disablePay: true,
+      isDefaultMoneyAccount: true,
+      withdraw: { isWithdraw: false, canSelectWithdrawToken: false },
+    });
 
     expect(
       useDefaultPaySelectedSectionModule.useDefaultPaySelectedSection,
     ).toHaveBeenCalledWith({ disable: true });
     expect(
-      useAutomaticTransactionPayTokenModule.useAutomaticTransactionPayToken,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({ disable: false, disableMoneyAccount: true }),
+      useTransactionCustomAmountModule.useTransactionCustomAmount,
+    ).toHaveBeenCalledWith(expect.objectContaining({ disablePay: true }));
+    expect(getByTestId('custom-amount')).not.toHaveAttribute(
+      'data-disabled',
+      'true',
     );
   });
 

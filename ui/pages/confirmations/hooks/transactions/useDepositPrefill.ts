@@ -110,7 +110,9 @@ export type DepositPrefillResult = {
  * - Settles as `DepositPrefillStatus.Skipped` when no funded token can produce
  * an amount, so consumers show $0 rather than an indefinite skeleton
  */
-export function useDepositPrefill(): DepositPrefillResult {
+export function useDepositPrefill({
+  disable = false,
+}: { disable?: boolean } = {}): DepositPrefillResult {
   const transactionMeta = useTransactionMetadataRequest();
   const { payToken } = useTransactionPayToken();
   const availableTokens = useTransactionPayAvailableTokens();
@@ -130,7 +132,7 @@ export function useDepositPrefill(): DepositPrefillResult {
     [depositLimits, transactionMeta],
   );
 
-  const enabled = Boolean(prefilledAmountConfig.enabled);
+  const enabled = !disable && Boolean(prefilledAmountConfig.enabled);
   const {
     balanceUsd: liveBalanceUsd,
     balanceRaw: liveBalanceRaw,

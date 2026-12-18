@@ -3073,11 +3073,6 @@
       "count": 3
     }
   },
-  "ui/pages/confirmations/components/confirm/footer/single-action-footer.tsx": {
-    "tailwindcss/no-custom-classname": {
-      "count": 1
-    }
-  },
   "ui/pages/confirmations/components/confirm/header/header-info.tsx": {
     "tailwindcss/no-custom-classname": {
       "count": 1
