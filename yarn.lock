@@ -3883,13 +3883,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ethereumjs/common@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "@ethereumjs/common@npm:10.0.0"
+"@ethereumjs/common@npm:^10.0.0, @ethereumjs/common@npm:^10.1.3":
+  version: 10.1.3
+  resolution: "@ethereumjs/common@npm:10.1.3"
   dependencies:
-    "@ethereumjs/util": "npm:^10.0.0"
+    "@ethereumjs/util": "npm:^10.1.3"
     eventemitter3: "npm:^5.0.1"
-  checksum: 10/fc56c436f2452867d41ee880d50bd7cad7188369657dd76c23a2d2171a945a53e11a4d61c4935838c3c1b9d800d2707e61fd74fe3c21800e9f0e0e0fa7581ab6
+  checksum: 10/6791d02b724bb8a325cb1676a319668f5b9698e8cfe8663eecc754e692edf4de06f2dd9d9ba68a7d31182f09ed7e59399e348f04fd42c6a85a83ffbb141ceacc
   languageName: node
   linkType: hard
 
@@ -3953,7 +3953,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ethereumjs/util@npm:^10.0.0, @ethereumjs/util@npm:^10.1.3":
+"@ethereumjs/util@npm:^10.1.3":
   version: 10.1.3
   resolution: "@ethereumjs/util@npm:10.1.3"
   dependencies:
@@ -8415,22 +8415,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-trezor-keyring@npm:@metamask-previews/eth-trezor-keyring@11.0.3-preview-690129c":
-  version: 11.0.3-preview-690129c
-  resolution: "@metamask-previews/eth-trezor-keyring@npm:11.0.3-preview-690129c"
+"@metamask/eth-trezor-keyring@npm:^13.0.0":
+  version: 13.0.0
+  resolution: "@metamask/eth-trezor-keyring@npm:13.0.0"
   dependencies:
-    "@ethereumjs/tx": "npm:^5.4.0"
+    "@ethereumjs/tx": "npm:^10.1.3"
     "@ethereumjs/util": "npm:^9.1.0"
+    "@metamask/byte-utils": "npm:^0.1.0"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/hw-wallet-sdk": "npm:^1.0.0"
-    "@metamask/keyring-api": "npm:^24.4.0"
-    "@metamask/keyring-sdk": "npm:^4.3.1"
-    "@metamask/keyring-utils": "npm:^5.0.0"
-    "@metamask/utils": "npm:^11.11.0"
+    "@metamask/keyring-api": "npm:^24.4.2"
+    "@metamask/keyring-sdk": "npm:^5.0.1"
+    "@metamask/keyring-utils": "npm:^6.0.1"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
     "@trezor/connect-web": "npm:^10.0.1"
     hdkey: "npm:^2.1.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/130a9b880a7dd4fbbe478e5c582c55a185a65ff820eab64ce1f8361010a95834024278c0dbd9db3689eee705573b5b744d95d3400cd5ebb3a625be2208f71cbb
+  checksum: 10/e7ad613094ff633cc39c29a37d8b99176a596d5df5c11181bd2c06ecbb763cd98a30fc5b3f839d521a2129081826ccb15da05d98f5271b276cba655f3e00c988
   languageName: node
   linkType: hard
 
@@ -8849,6 +8851,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/keyring-sdk@npm:^5.0.1":
+  version: 5.0.1
+  resolution: "@metamask/keyring-sdk@npm:5.0.1"
+  dependencies:
+    "@ethereumjs/common": "npm:^10.1.3"
+    "@ethereumjs/tx": "npm:^10.1.3"
+    "@metamask/byte-utils": "npm:^0.1.0"
+    "@metamask/eth-sig-util": "npm:^11.0.0"
+    "@metamask/key-derivation-purposes": "npm:^0.1.0"
+    "@metamask/keyring-api": "npm:^24.4.2"
+    "@metamask/keyring-utils": "npm:^6.0.1"
+    "@metamask/scure-bip39": "npm:^2.1.1"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
+    "@noble/hashes": "npm:^1.8.0"
+    async-mutex: "npm:^0.5.0"
+    ethereum-cryptography: "npm:^2.2.1"
+    uuid: "npm:^9.0.1"
+  checksum: 10/89bd0498f8a1e06eb51ca3a895c1cf3ecb13aa8dad43d27ef836a25576c5206d5b25eb51b8d12c2bd6e6adf5dfde0d017650f94087757226bddbe6bf664837c3
+  languageName: node
+  linkType: hard
+
 "@metamask/keyring-snap-client@npm:^10.0.0, @metamask/keyring-snap-client@npm:^10.0.1, @metamask/keyring-snap-client@npm:^10.0.2":
   version: 10.0.2
   resolution: "@metamask/keyring-snap-client@npm:10.0.2"
@@ -8918,6 +8943,20 @@ __metadata:
     "@metamask/utils": "npm:^11.11.0"
     bitcoin-address-validation: "npm:^2.2.3"
   checksum: 10/261cad056370ec89c2d2b29afddfe50dfe0dca302a0f70380eb1fc96c31348bcefdd087d0e17fbe7dec39603408eea1acf8ebc36f230a8b8897fa9e231e4a2b2
+  languageName: node
+  linkType: hard
+
+"@metamask/keyring-utils@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@metamask/keyring-utils@npm:6.0.1"
+  dependencies:
+    "@ethereumjs/tx": "npm:^10.1.3"
+    "@metamask/byte-utils": "npm:^0.1.0"
+    "@metamask/superstruct": "npm:^3.4.1"
+    "@metamask/type-utils": "npm:^0.1.0"
+    "@metamask/utils": "npm:^12.1.0"
+    bitcoin-address-validation: "npm:^2.2.3"
+  checksum: 10/c2a15f2f58caff4c96e625d037b2df1b7058747c69136e25126fb9dfb517e5bc9c7eecc4e4fc6d91fc61a730d8dbb5422a8cd304406306681678d3783315d344
   languageName: node
   linkType: hard
 
@@ -32989,7 +33028,7 @@ __metadata:
     "@metamask/eth-qr-keyring": "npm:^3.0.3"
     "@metamask/eth-sig-util": "npm:^11.0.0"
     "@metamask/eth-snap-keyring": "npm:^24.2.0"
-    "@metamask/eth-trezor-keyring": "npm:@metamask-previews/eth-trezor-keyring@11.0.3-preview-690129c"
+    "@metamask/eth-trezor-keyring": "npm:^13.0.0"
     "@metamask/etherscan-link": "npm:^3.0.0"
     "@metamask/forwarder": "npm:^1.1.0"
     "@metamask/foundryup": "patch:@metamask/foundryup@npm%3A2.0.0#~/.yarn/patches/@metamask-foundryup-npm-2.0.0-bab678b875.patch"

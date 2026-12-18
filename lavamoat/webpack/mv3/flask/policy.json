@@ -97,6 +97,18 @@
         "webpack>events": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util' reexports from '@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util": true,
+        "prool>eventemitter3": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
@@ -138,6 +150,16 @@
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@ethereumjs/tx>ethereum-cryptography": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/curves": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/hashes": true
       }
     },
     "@ethereumjs/tx>@ethereumjs/util": {
@@ -2021,12 +2043,6 @@
       "globals": {
         "Buffer.from": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@ethereumjs/tx": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
@@ -2034,7 +2050,7 @@
         "@metamask/eth-sig-util": true,
         "@metamask/hw-wallet-sdk": true,
         "@metamask/keyring-api": true,
-        "@metamask/keyring-sdk": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
         "buffer": true,
@@ -2329,6 +2345,19 @@
         "async-mutex": true,
         "@metamask/keyring-sdk>ethereum-cryptography": true,
         "@metamask/keyring-sdk>uuid": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk": {
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common": true,
+        "@ethereumjs/tx": true,
+        "@metamask/byte-utils": true,
+        "@metamask/eth-sig-util": true,
+        "@metamask/keyring-api": true,
+        "@metamask/superstruct": true,
+        "async-mutex": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>uuid": true
       }
     },
     "@metamask/assets-controller>@metamask/keyring-snap-client": {
@@ -3854,6 +3883,11 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": {
       "packages": {
         "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
@@ -3948,6 +3982,12 @@
         "crypto": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -4031,6 +4071,11 @@
       }
     },
     "@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": {
       "globals": {
         "TextEncoder": true
       }
@@ -5513,6 +5558,16 @@
       },
       "packages": {
         "@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography": {
+      "globals": {
+        "TextDecoder": true,
+        "crypto": true,
+        "module": true
+      },
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": true
       }
     },
     "ethereumjs-util>ethereum-cryptography": {
@@ -7702,6 +7757,11 @@
       }
     },
     "@metamask/keyring-sdk>uuid": {
+      "globals": {
+        "crypto": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>uuid": {
       "globals": {
         "crypto": true
       }
