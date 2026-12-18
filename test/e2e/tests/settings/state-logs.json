@@ -399,6 +399,9 @@
         "solana:4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z": "boolean",
         "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": "boolean"
       },
+      "xrpl": {
+        "xrpl:0": "boolean"
+      },
       "stellar": {
         "stellar:pubnet": "boolean",
         "stellar:testnet": "boolean"
@@ -806,6 +809,12 @@
         "nativeCurrency": "string"
       },
       "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": {
+        "chainId": "string",
+        "isEvm": "boolean",
+        "name": "string",
+        "nativeCurrency": "string"
+      },
+      "xrpl:0": {
         "chainId": "string",
         "isEvm": "boolean",
         "name": "string",
