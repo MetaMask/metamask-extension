@@ -1599,12 +1599,6 @@
         "TextEncoder": true,
         "setTimeout": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/byte-utils": true,
         "@metamask/eth-sig-util": true,
@@ -1620,7 +1614,7 @@
     "@metamask/eth-json-rpc-provider": {
       "packages": {
         "@metamask/json-rpc-engine": true,
-        "nanoid": true
+        "@metamask/eth-json-rpc-provider>nanoid": true
       }
     },
     "@metamask/network-controller>@metamask/eth-json-rpc-infura>@metamask/eth-json-rpc-provider": {
@@ -1721,8 +1715,6 @@
       },
       "meta": {
         "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import.",
           "Dependency 'ethereum-cryptography' reexports from 'ethereum-cryptography>@noble/curves' and webpack collapsed that to a direct import."
         ]
       },
@@ -3619,16 +3611,16 @@
         "setTimeout": true
       }
     },
-    "@metamask/eth-sig-util>@noble/ciphers": {
+    "@noble/ciphers": {
       "globals": {
-        "Float64Array": true,
         "TextDecoder": true,
         "TextEncoder": true,
         "crypto": true
       }
     },
-    "@noble/ciphers": {
+    "@metamask/eth-sig-util>@noble/ciphers": {
       "globals": {
+        "Float64Array": true,
         "TextDecoder": true,
         "TextEncoder": true,
         "crypto": true
@@ -6137,6 +6129,11 @@
       }
     },
     "@metamask/approval-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/eth-json-rpc-provider>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
