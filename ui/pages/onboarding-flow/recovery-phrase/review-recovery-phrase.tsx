@@ -43,6 +43,7 @@ import { useIsFirefox } from '../../../hooks/useIsFirefox';
 import { useOnboardingSearchParams } from '../hooks/useOnboardingSearchParams';
 import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import { getSeedPhraseBackedUp } from '../../../ducks/metamask/metamask';
+import { getIsSrpBackedUp } from '../../../selectors/multi-srp/multi-srp';
 import { useDispatch } from '../../../store/hooks';
 import { useOnboardingTrace } from '../../../contexts/onboarding-trace';
 import RecoveryPhraseChips from './recovery-phrase-chips';
@@ -66,8 +67,16 @@ export default function RecoveryPhrase({
   const [phraseRevealed, setPhraseRevealed] = useState(false);
   const [showSrpDetailsModal, setShowSrpDetailsModal] = useState(false);
   const isFirefox = useIsFirefox();
-  const { isFromReminder, isFromSettingsSecurity, nextRouteQueryString } =
-    useOnboardingSearchParams();
+  const {
+    isFromReminder,
+    isFromSettingsSecurity,
+    keyringId,
+    previousPage,
+    nextRouteQueryString,
+  } = useOnboardingSearchParams();
+  const isTargetSrpBackedUp = useSelector((state) =>
+    keyringId ? getIsSrpBackedUp(state, keyringId) : hasSeedPhraseBackedUp,
+  );
 
   useEffect(() => {
     if (!secretRecoveryPhrase) {
@@ -80,10 +89,11 @@ export default function RecoveryPhrase({
           replace: true,
         },
       );
-    } else if (hasSeedPhraseBackedUp) {
+    } else if (isTargetSrpBackedUp) {
       // if user has already done the Secure Wallet flow, we can redirect to the next page
       navigate(
-        isFirefox ? ONBOARDING_COMPLETION_ROUTE : ONBOARDING_METAMETRICS,
+        previousPage ??
+          (isFirefox ? ONBOARDING_COMPLETION_ROUTE : ONBOARDING_METAMETRICS),
         { replace: true },
       );
     }
@@ -91,8 +101,9 @@ export default function RecoveryPhrase({
     navigate,
     secretRecoveryPhrase,
     nextRouteQueryString,
-    hasSeedPhraseBackedUp,
+    isTargetSrpBackedUp,
     isFirefox,
+    previousPage,
   ]);
 
   const handleContinue = useCallback(() => {
@@ -237,7 +248,7 @@ export default function RecoveryPhrase({
               <TextButton
                 key="seedPhraseReviewDetails"
                 onClick={handleOnShowSrpDetailsModal}
-                className="hover:bg-transparent active:bg-transparent w-fit"
+                className="w-fit hover:bg-transparent active:bg-transparent"
               >
                 {t('secretRecoveryPhrase')}
               </TextButton>,
