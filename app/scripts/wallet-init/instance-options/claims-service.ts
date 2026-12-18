@@ -15,5 +15,7 @@ export function getClaimsServiceInstanceOptions(): ClaimsServiceInstanceOptions 
 
   return {
     baseUrl: claimsApiUrl,
+    // Unbound fetch throws "Illegal invocation" in the service worker.
+    fetchFunction: globalThis.fetch.bind(globalThis),
   };
 }

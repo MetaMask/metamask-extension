@@ -60,5 +60,7 @@ export function getShieldApiServiceInstanceOptions(): ShieldApiServiceInstanceOp
   return {
     baseUrl: shieldApiUrl,
     captureException,
+    // Unbound fetch throws "Illegal invocation" in the service worker.
+    fetchFunction: globalThis.fetch.bind(globalThis),
   };
 }
