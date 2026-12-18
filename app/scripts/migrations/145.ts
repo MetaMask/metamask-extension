@@ -1,5 +1,6 @@
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
-import { type Hex, hasProperty, isObject } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { cloneDeep } from 'lodash';
 
 type VersionedData = {

@@ -201,6 +201,33 @@ describe('HardwareWalletErrorProvider', () => {
       );
     });
 
+    it('forwards ensureDeviceReadyOptions to the error modal while preserving selected-device cleanup', () => {
+      const store = mockStore(createMockState());
+      const { result } = renderHardwareWalletErrorHook(store);
+      const error = createHardwareWalletError(
+        ErrorCode.DeviceDisconnected,
+        HardwareWalletType.Ledger,
+        'Device not found',
+      );
+      const ensureDeviceReadyOptions = { requireBlindSigning: false };
+
+      act(() => {
+        result.current.showErrorModal(error, { ensureDeviceReadyOptions });
+      });
+
+      expect(mockShowModal).toHaveBeenCalledWith(
+        expect.objectContaining({ error, ensureDeviceReadyOptions }),
+      );
+
+      const { onCancel } = mockShowModal.mock.calls[0][0];
+      act(() => {
+        onCancel();
+      });
+
+      expect(mockHideModal).toHaveBeenCalled();
+      expect(mockClearError).toHaveBeenCalledTimes(1);
+    });
+
     it('does not clear the selected account device error when a target device modal is cancelled', () => {
       const store = mockStore(createMockState());
       const { result } = renderHardwareWalletErrorHook(store);

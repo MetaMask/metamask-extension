@@ -13,7 +13,8 @@ import type {
   StartSpanOptions,
   TraceparentData,
 } from '@sentry/types';
-import { createModuleLogger, hasProperty, isObject } from '@metamask/utils';
+import { createModuleLogger } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import type {
   TraceCallback as ControllerTraceCallback,
   TraceRequest as ControllerTraceRequest,

@@ -35,13 +35,12 @@ import {
 import {
   CaipAccountId,
   CaipChainId,
-  Hex,
-  Json,
-  NonEmptyArray,
   parseCaipAccountId,
   parseCaipChainId,
   toCaipAccountId,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json, NonEmptyArray } from '@metamask/type-utils';
 import { Mutex } from 'async-mutex';
 import {
   BtcAccountType,
@@ -3226,8 +3225,7 @@ export class LegacyBackgroundApiService {
         'KeyringController:withController',
         async (controller) => {
           const hasKeyring = controller.keyrings.some(
-            (entry) =>
-              (entry as unknown as { type: string }).type === keyringType,
+            ({ keyring }) => keyring.type === keyringType,
           );
           if (!hasKeyring) {
             await controller.addNewKeyring(keyringType);

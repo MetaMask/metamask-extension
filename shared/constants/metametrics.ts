@@ -1,5 +1,5 @@
 import type { AuthConnection } from '@metamask/seedless-onboarding-controller';
-import { Json } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import type {
   DeviceType,
   EnvironmentType,

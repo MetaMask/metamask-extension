@@ -1,5 +1,7 @@
 import type { Balance, CaipAssetId } from '@metamask/keyring-api';
-import type { CaipChainId, Json } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
+import type { AssetBalance } from '@metamask/assets-controller';
 import { TRON_SPECIAL_ASSET_CAIP_TYPES } from '../constants/multichain/assets';
 
 /**
@@ -66,14 +68,15 @@ function asRecord(value: unknown): Record<string, Json> | null {
  * otherwise null (the metadata path is not in use for this balance).
  */
 export function getTronResourcesFromMetadata(
-  metadata: Record<string, Json> | undefined,
+  metadata: unknown,
 ): TronResourcesSnapshot | null {
-  if (!metadata) {
+  const record = asRecord(metadata);
+  if (!record) {
     return null;
   }
 
-  const energy = asRecord(metadata.energy);
-  const bandwidth = asRecord(metadata.bandwidth);
+  const energy = asRecord(record.energy);
+  const bandwidth = asRecord(record.bandwidth);
 
   if (!energy && !bandwidth) {
     return null;
@@ -90,6 +93,43 @@ export function getTronResourcesFromMetadata(
     },
   };
 }
+
+/**
+ * Flattens TRX balance metadata into special-asset CAIP-19 amount entries.
+ * Only `available` (current) values are emitted; missing or malformed values
+ * are omitted so legacy special-asset balances can fill them in.
+ *
+ * @param assetBalance - The TRX native balance entry, if any.
+ * @param chainId - The CAIP chain ID of the Tron network.
+ * @returns Amounts keyed by `${chainId}/slip44:energy` and
+ * `${chainId}/slip44:bandwidth`.
+ */
+export const getTronResourceAmountsFromMetadata = (
+  assetBalance: AssetBalance | undefined,
+  chainId: CaipChainId,
+): Record<CaipAssetId, string> => {
+  const metadata =
+    assetBalance && 'metadata' in assetBalance
+      ? assetBalance.metadata
+      : undefined;
+  const snapshot = getTronResourcesFromMetadata(metadata);
+  if (!snapshot) {
+    return {};
+  }
+
+  const amounts: Record<string, string> = {};
+  if (snapshot.energy.current !== null) {
+    amounts[`${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.ENERGY}`] = String(
+      snapshot.energy.current,
+    );
+  }
+  if (snapshot.bandwidth.current !== null) {
+    amounts[`${chainId}/${TRON_SPECIAL_ASSET_CAIP_TYPES.BANDWIDTH}`] = String(
+      snapshot.bandwidth.current,
+    );
+  }
+  return amounts as Record<CaipAssetId, string>;
+};
 
 /**
  * Extracts Tron energy and bandwidth data from the Tron special assets

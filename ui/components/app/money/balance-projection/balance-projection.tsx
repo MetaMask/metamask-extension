@@ -11,7 +11,7 @@ import {
   TextVariant,
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import { useMoneyAccountBalance } from '../../../../hooks/money/useMoneyAccountBalance';
+import { useMoneyDepositApy } from '../../../../hooks/money/useMoneyDepositApy';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import {
   MoneyComponentName,
@@ -20,8 +20,6 @@ import {
   MoneyTooltipType,
 } from '../../../../pages/money/constants/money-events';
 import { moneyFormatUsd } from '../../../../helpers/money/format';
-import { RouteMessengerProvider } from '../../../../contexts/route-messenger';
-import { MONEY_ACCOUNT_BALANCE_ALLOWED_CAPABILITIES } from '../messenger';
 import { TooltipText } from '../tooltip-text';
 
 const PROJECTED_YEARS = 1;
@@ -54,9 +52,9 @@ function isPositiveNumberOrZero(value: number | undefined): value is number {
  * @param props.amountFiat - Fiat amount currently in the custom-amount input.
  * @returns The subtitle, a loading skeleton, or nothing.
  */
-const BalanceProjectionContent = ({ amountFiat }: BalanceProjectionProps) => {
+export const BalanceProjection = ({ amountFiat }: BalanceProjectionProps) => {
   const t = useI18nContext();
-  const { apyDecimal, apyPercent, isApyLoading } = useMoneyAccountBalance();
+  const { apyDecimal, apyPercent, isApyLoading } = useMoneyDepositApy();
   const { trackTooltipClicked } = useMoneyAnalytics({
     screenName: MoneyScreenName.MoneyDeposit,
   });
@@ -158,21 +156,5 @@ const BalanceProjectionContent = ({ amountFiat }: BalanceProjectionProps) => {
     </Box>
   );
 };
-
-/**
- * {@link BalanceProjectionContent} wrapped in the route messenger that
- * `useMoneyAccountBalance` needs for the availability gate.
- *
- * @param props - See {@link BalanceProjectionProps}.
- * @returns The subtitle, or nothing.
- */
-export const BalanceProjection = (props: BalanceProjectionProps) => (
-  <RouteMessengerProvider
-    path="money-account-balance-projection"
-    capabilities={MONEY_ACCOUNT_BALANCE_ALLOWED_CAPABILITIES}
-  >
-    <BalanceProjectionContent {...props} />
-  </RouteMessengerProvider>
-);
 
 export default BalanceProjection;

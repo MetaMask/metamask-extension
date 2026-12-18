@@ -276,6 +276,55 @@ describe('HomeDeepLinkActions', () => {
     expect(qrCode).toBeNull();
   });
 
+  jestIt.each(['link.metamask.io', 'link.metamask.com'])(
+    'opens the Recurring Swaps QR prompt for a valid deeplink from %s',
+    async (host) => {
+      const deeplinkUrl = `https://${host}/swap?tab=recurring&utm_source=twitter`;
+      const { Wrapper, store } = createWrapper({
+        pathname: DEFAULT_ROUTE,
+        search: `?${new URLSearchParams({
+          [HomeQueryParams.RecurringSwapsDeeplinkUrl]: deeplinkUrl,
+        })}`,
+        isNetworkMenuOpen: false,
+      });
+
+      render(<HomeDeepLinkActions />, { wrapper: Wrapper });
+
+      await waitFor(() => {
+        expect(store.getState()).toHaveProperty('appState.homeDeepLinkQrCode', {
+          deeplinkUrl,
+          descriptionKey: 'deepLinkQrRecurringSwapsDescription',
+          titleKey: 'deepLinkQrRecurringSwapsTitle',
+        });
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+    },
+  );
+
+  jestIt.each([
+    'https://link.metamask.io/swap',
+    'https://link.metamask.io/swap?tab=limit',
+    'https://link.metamask.io/predict?tab=recurring',
+    'https://example.com/swap?tab=recurring',
+    'http://link.metamask.io/swap?tab=recurring',
+    'https://link.metamask.io:444/swap?tab=recurring',
+  ])('ignores a mismatched Recurring Swaps QR deeplink: %s', (deeplinkUrl) => {
+    const { Wrapper, store } = createWrapper({
+      pathname: DEFAULT_ROUTE,
+      search: `?${new URLSearchParams({
+        [HomeQueryParams.RecurringSwapsDeeplinkUrl]: deeplinkUrl,
+      })}`,
+      isNetworkMenuOpen: false,
+    });
+
+    render(<HomeDeepLinkActions />, { wrapper: Wrapper });
+
+    expect(store.getState()).toHaveProperty(
+      'appState.homeDeepLinkQrCode',
+      null,
+    );
+  });
+
   it('shows the QR code for a valid batch sell deeplink URL when the feature is unavailable in the extension', async () => {
     const deeplinkUrl = 'https://link.metamask.io/batch-sell';
     const { Wrapper, store } = createWrapper({

@@ -1,5 +1,6 @@
 import type { NetworkConfiguration } from '@metamask/network-controller';
-import type { Hex, PendingJsonRpcResponse } from '@metamask/utils';
+import type { PendingJsonRpcResponse } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { providerErrors } from '@metamask/rpc-errors';
 import {
   CHAIN_IDS,

@@ -10,7 +10,7 @@ import type {
   TokenResolution,
   TranslationKeys,
 } from '@metamask/7715-permission-types';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { isSnapId } from '@metamask/snaps-utils';
 import {
   Box,

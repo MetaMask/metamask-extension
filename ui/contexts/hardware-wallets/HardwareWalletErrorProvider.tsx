@@ -28,7 +28,11 @@ import {
   useHardwareWalletState,
   useHardwareWalletActions,
 } from './HardwareWalletContext';
-import { ConnectionStatus, HardwareWalletType } from './types';
+import {
+  ConnectionStatus,
+  HardwareWalletType,
+  type EnsureDeviceReadyOptions,
+} from './types';
 import {
   HARDWARE_WALLET_ERROR_MODAL_NAME,
   HARDWARE_WALLET_REPAIR_WALLET_TYPE_PARAM,
@@ -50,6 +54,11 @@ type ShowErrorModalOptions = {
    * other than the selected account's.
    */
   ensureDeviceReady?: () => Promise<boolean>;
+  /**
+   * Readiness options passed to the selected account's `ensureDeviceReady`
+   * when the user retries from the error modal.
+   */
+  ensureDeviceReadyOptions?: EnsureDeviceReadyOptions;
 };
 
 type HardwareWalletErrorContextType = {
@@ -250,6 +259,7 @@ const HardwareWalletErrorMonitor = ({ children }: { children: ReactNode }) => {
         onCancel: handleCancel,
         onRepairDevice: openRepairPage,
         ensureDeviceReady: options?.ensureDeviceReady,
+        ensureDeviceReadyOptions: options?.ensureDeviceReadyOptions,
         isOpen: true,
       };
       dispatch(showModal(modalPayload));
