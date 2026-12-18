@@ -7,6 +7,8 @@ import {
   getShowDownloadMobileAppSlide,
 } from '../../selectors';
 import { getRemoteFeatureFlags } from '../../../shared/lib/selectors/remote-feature-flags';
+import { getBasicFunctionalityToken } from '../../../shared/lib/basic-functionality-token';
+import { getBasicFunctionalityTokenSelector } from '../../selectors/basic-functionality-token';
 import { getSelectedInternalAccount } from '../../../shared/lib/selectors/accounts';
 import { getCurrentLocale } from '../../ducks/locale/locale';
 import { updateSlides } from '../../store/actions';
@@ -58,6 +60,7 @@ const ZERO_BALANCE = '0x0';
 const mockGetSlides = jest.fn();
 const mockGetSelectedAccountCachedBalance = jest.fn();
 const mockGetUseExternalServices = jest.fn();
+const mockGetBasicFunctionalityToken = jest.fn();
 const mockGetSelectedInternalAccount = jest
   .fn()
   .mockReturnValue({ address: '0xabc' });
@@ -99,6 +102,9 @@ describe('useCarouselManagement (simple Contentful tests)', () => {
         if (selector === getUseExternalServices) {
           return mockGetUseExternalServices() as TSelected;
         }
+        if (selector === (getBasicFunctionalityTokenSelector as MockSelector)) {
+          return mockGetBasicFunctionalityToken() as TSelected;
+        }
         if (selector === getShowDownloadMobileAppSlide) {
           return mockGetShowDownloadMobileAppSlide() as TSelected;
         }
@@ -116,6 +122,9 @@ describe('useCarouselManagement (simple Contentful tests)', () => {
     mockGetSlides.mockReturnValue([]);
     mockGetSelectedAccountCachedBalance.mockReturnValue(ZERO_BALANCE);
     mockGetUseExternalServices.mockReturnValue(false);
+    mockGetBasicFunctionalityToken.mockReturnValue(
+      getBasicFunctionalityToken({ useExternalServices: true }),
+    );
     mockGetRemoteFeatureFlags.mockReturnValue({
       contentfulCarouselEnabled: true,
     });
@@ -126,6 +135,15 @@ describe('useCarouselManagement (simple Contentful tests)', () => {
     expect(mockUpdateSlides).toHaveBeenCalled();
     return mockUpdateSlides.mock.calls[0][0];
   };
+
+  test('does not fetch slides while Basic Functionality is off', async () => {
+    mockGetBasicFunctionalityToken.mockReturnValue(undefined);
+
+    renderHook(() => useCarouselManagement());
+    await waitFor(() => expect(mockUpdateSlides).toHaveBeenCalledWith([]));
+
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
 
   test('zero balance, fund first and undismissable', async () => {
     renderHook(() => useCarouselManagement());

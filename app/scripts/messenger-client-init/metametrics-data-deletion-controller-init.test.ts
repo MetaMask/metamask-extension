@@ -12,7 +12,9 @@ import { getDataDeletionServiceMessenger } from './messengers/data-deletion-serv
 
 jest.mock('../controllers/metametrics-data-deletion/metametrics-data-deletion');
 
-function getInitRequestMock(): jest.Mocked<
+function getInitRequestMock(
+  preferencesState: { useExternalServices?: boolean } = {},
+): jest.Mocked<
   MessengerClientInitRequest<MetaMetricsDataDeletionControllerMessenger>
 > {
   const baseMessenger = getRootMessenger<never, never>();
@@ -31,6 +33,9 @@ function getInitRequestMock(): jest.Mocked<
         return new DataDeletionService({
           messenger: getDataDeletionServiceMessenger(baseMessenger),
         });
+      }
+      if (controllerName === 'PreferencesController') {
+        return { state: preferencesState };
       }
     },
   );
@@ -53,6 +58,23 @@ describe('MetaMetricsDataDeletionControllerInit', () => {
       messenger: expect.any(Object),
       state: undefined,
       dataDeletionService: expect.any(DataDeletionService),
+      readBasicFunctionalityToken: expect.any(Function),
     });
+  });
+
+  it('reads the Basic Functionality token from the current preferences', () => {
+    const preferencesState: { useExternalServices?: boolean } = {
+      useExternalServices: true,
+    };
+    MetaMetricsDataDeletionControllerInit(getInitRequestMock(preferencesState));
+    const [[{ readBasicFunctionalityToken }]] = jest
+      .mocked(MetaMetricsDataDeletionController)
+      .mock.calls.slice(-1);
+
+    expect(readBasicFunctionalityToken()).toBeDefined();
+
+    preferencesState.useExternalServices = false;
+
+    expect(readBasicFunctionalityToken()).toBeUndefined();
   });
 });

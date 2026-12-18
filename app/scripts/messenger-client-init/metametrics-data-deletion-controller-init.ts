@@ -2,6 +2,7 @@ import {
   MetaMetricsDataDeletionController,
   MetaMetricsDataDeletionControllerMessenger,
 } from '../controllers/metametrics-data-deletion/metametrics-data-deletion';
+import { createBasicFunctionalityTokenReader } from '../lib/basic-functionality-token';
 import type { DataDeletionService } from '../services/data-deletion-service';
 import { MessengerClientInitFunction } from './types';
 
@@ -23,10 +24,15 @@ export const MetaMetricsDataDeletionControllerInit: MessengerClientInitFunction<
     'DataDeletionService',
   ) as DataDeletionService;
 
+  const preferencesController = getMessengerClient('PreferencesController');
+
   const messengerClient = new MetaMetricsDataDeletionController({
     messenger: controllerMessenger,
     state: persistedState.MetaMetricsDataDeletionController,
     dataDeletionService,
+    readBasicFunctionalityToken: createBasicFunctionalityTokenReader(
+      () => preferencesController.state,
+    ),
   });
 
   return {

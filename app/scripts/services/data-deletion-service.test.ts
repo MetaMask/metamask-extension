@@ -8,11 +8,19 @@ import {
   MockAnyNamespace,
 } from '@metamask/messenger';
 import {
+  getBasicFunctionalityToken,
+  type BasicFunctionalityToken,
+} from '../../../shared/lib/basic-functionality-token';
+import {
   DataDeletionService,
   RETRIES,
   MAX_CONSECUTIVE_FAILURES,
   DataDeletionServiceMessenger,
 } from './data-deletion-service';
+
+const token = getBasicFunctionalityToken({
+  useExternalServices: true,
+}) as BasicFunctionalityToken;
 
 // We're not customizing the default max delay
 // The default can be found here: https://github.com/connor4312/cockatiel?tab=readme-ov-file#exponentialbackoff
@@ -44,6 +52,7 @@ describe('DataDeletionService', () => {
 
       const response =
         await dataDeletionService.createDataDeletionRegulationTask(
+          token,
           mockAnalyticsId,
         );
 
@@ -55,7 +64,10 @@ describe('DataDeletionService', () => {
       const dataDeletionService = new DataDeletionService(getDefaultOptions());
 
       await expect(
-        dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId),
+        dataDeletionService.createDataDeletionRegulationTask(
+          token,
+          mockAnalyticsId,
+        ),
       ).rejects.toThrow('Failed to fetch');
     });
 
@@ -67,7 +79,10 @@ describe('DataDeletionService', () => {
       const dataDeletionService = new DataDeletionService(getDefaultOptions());
 
       await expect(
-        dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId),
+        dataDeletionService.createDataDeletionRegulationTask(
+          token,
+          mockAnalyticsId,
+        ),
       ).rejects.toThrow('Failed to fetch');
     });
 
@@ -88,6 +103,7 @@ describe('DataDeletionService', () => {
 
       const response =
         await dataDeletionService.createDataDeletionRegulationTask(
+          token,
           mockAnalyticsId,
         );
 
@@ -124,6 +140,7 @@ describe('DataDeletionService', () => {
           fetchWithFakeTimers({
             fetchOperation: () =>
               dataDeletionService.createDataDeletionRegulationTask(
+                token,
                 mockAnalyticsId,
               ),
             retries,
@@ -161,6 +178,7 @@ describe('DataDeletionService', () => {
         await fetchWithFakeTimers({
           fetchOperation: () =>
             dataDeletionService.createDataDeletionRegulationTask(
+              token,
               mockAnalyticsId,
             ),
           retries: 0,
@@ -195,6 +213,7 @@ describe('DataDeletionService', () => {
         await fetchWithFakeTimers({
           fetchOperation: () =>
             dataDeletionService.createDataDeletionRegulationTask(
+              token,
               mockAnalyticsId,
             ),
           retries: 1,
@@ -217,6 +236,7 @@ describe('DataDeletionService', () => {
           fetchWithFakeTimers({
             fetchOperation: () =>
               dataDeletionService.createDataDeletionRegulationTask(
+                token,
                 mockAnalyticsId,
               ),
             // Advance timers enough to resolve default number of retries
@@ -249,6 +269,7 @@ describe('DataDeletionService', () => {
         await fetchWithFakeTimers({
           fetchOperation: () =>
             dataDeletionService.createDataDeletionRegulationTask(
+              token,
               mockAnalyticsId,
             ),
           retries,
@@ -280,6 +301,7 @@ describe('DataDeletionService', () => {
         await fetchWithFakeTimers({
           fetchOperation: () =>
             dataDeletionService.createDataDeletionRegulationTask(
+              token,
               mockAnalyticsId,
             ),
           retries: 1,
@@ -324,7 +346,10 @@ describe('DataDeletionService', () => {
           circuitBreakDuration: defaultMaxRetryDelay * 10,
         });
         const fetchOperation = () =>
-          dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId);
+          dataDeletionService.createDataDeletionRegulationTask(
+            token,
+            mockAnalyticsId,
+          );
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() =>
@@ -364,7 +389,10 @@ describe('DataDeletionService', () => {
           onBreak,
         });
         const fetchOperation = () =>
-          dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId);
+          dataDeletionService.createDataDeletionRegulationTask(
+            token,
+            mockAnalyticsId,
+          );
 
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
@@ -399,7 +427,10 @@ describe('DataDeletionService', () => {
           onDegraded,
         });
         const fetchOperation = () =>
-          dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId);
+          dataDeletionService.createDataDeletionRegulationTask(
+            token,
+            mockAnalyticsId,
+          );
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() =>
@@ -454,7 +485,10 @@ describe('DataDeletionService', () => {
           circuitBreakDuration,
         });
         const fetchOperation = () =>
-          dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId);
+          dataDeletionService.createDataDeletionRegulationTask(
+            token,
+            mockAnalyticsId,
+          );
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() =>
@@ -523,7 +557,10 @@ describe('DataDeletionService', () => {
           circuitBreakDuration,
         });
         const fetchOperation = () =>
-          dataDeletionService.createDataDeletionRegulationTask(mockAnalyticsId);
+          dataDeletionService.createDataDeletionRegulationTask(
+            token,
+            mockAnalyticsId,
+          );
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() => {
@@ -568,8 +605,10 @@ describe('DataDeletionService', () => {
       mockDataDeletionStatusInterceptor(mockTaskId).reply(200, mockResponse);
       const dataDeletionService = new DataDeletionService(getDefaultOptions());
 
-      const response =
-        await dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+      const response = await dataDeletionService.fetchDeletionRegulationStatus(
+        token,
+        mockTaskId,
+      );
 
       expect(response).toStrictEqual(mockOverAllStatus);
     });
@@ -581,7 +620,7 @@ describe('DataDeletionService', () => {
       const dataDeletionService = new DataDeletionService(getDefaultOptions());
 
       await expect(
-        dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+        dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId),
       ).rejects.toThrow('Failed to fetch');
     });
 
@@ -593,7 +632,7 @@ describe('DataDeletionService', () => {
       const dataDeletionService = new DataDeletionService(getDefaultOptions());
 
       await expect(
-        dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+        dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId),
       ).rejects.toThrow('Failed to fetch');
     });
 
@@ -615,8 +654,10 @@ describe('DataDeletionService', () => {
       mockDataDeletionStatusInterceptor(mockTaskId).reply(200, mockResponse);
       const dataDeletionService = new DataDeletionService(getDefaultOptions());
 
-      const response =
-        await dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+      const response = await dataDeletionService.fetchDeletionRegulationStatus(
+        token,
+        mockTaskId,
+      );
 
       expect(response).toStrictEqual(mockOverAllStatus);
     });
@@ -652,7 +693,10 @@ describe('DataDeletionService', () => {
         await expect(
           fetchWithFakeTimers({
             fetchOperation: () =>
-              dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+              dataDeletionService.fetchDeletionRegulationStatus(
+                token,
+                mockTaskId,
+              ),
             retries,
           }),
         ).rejects.toThrow('The user aborted a request');
@@ -689,7 +733,10 @@ describe('DataDeletionService', () => {
 
         await fetchWithFakeTimers({
           fetchOperation: () =>
-            dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+            dataDeletionService.fetchDeletionRegulationStatus(
+              token,
+              mockTaskId,
+            ),
           retries: 0,
         });
 
@@ -725,7 +772,10 @@ describe('DataDeletionService', () => {
 
         await fetchWithFakeTimers({
           fetchOperation: () =>
-            dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+            dataDeletionService.fetchDeletionRegulationStatus(
+              token,
+              mockTaskId,
+            ),
           retries: 1,
         });
 
@@ -745,7 +795,10 @@ describe('DataDeletionService', () => {
         await expect(() =>
           fetchWithFakeTimers({
             fetchOperation: () =>
-              dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+              dataDeletionService.fetchDeletionRegulationStatus(
+                token,
+                mockTaskId,
+              ),
             // Advance timers enough to resolve default number of retries
             retries: RETRIES,
           }),
@@ -780,7 +833,10 @@ describe('DataDeletionService', () => {
 
         await fetchWithFakeTimers({
           fetchOperation: () =>
-            dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+            dataDeletionService.fetchDeletionRegulationStatus(
+              token,
+              mockTaskId,
+            ),
           retries,
         });
 
@@ -813,7 +869,10 @@ describe('DataDeletionService', () => {
 
         await fetchWithFakeTimers({
           fetchOperation: () =>
-            dataDeletionService.fetchDeletionRegulationStatus(mockTaskId),
+            dataDeletionService.fetchDeletionRegulationStatus(
+              token,
+              mockTaskId,
+            ),
           retries: 1,
         });
 
@@ -857,7 +916,7 @@ describe('DataDeletionService', () => {
           circuitBreakDuration: defaultMaxRetryDelay * 10,
         });
         const fetchOperation = () =>
-          dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+          dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId);
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() =>
@@ -897,7 +956,7 @@ describe('DataDeletionService', () => {
           onBreak,
         });
         const fetchOperation = () =>
-          dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+          dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId);
 
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
@@ -932,7 +991,7 @@ describe('DataDeletionService', () => {
           onDegraded,
         });
         const fetchOperation = () =>
-          dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+          dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId);
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() =>
@@ -988,7 +1047,7 @@ describe('DataDeletionService', () => {
           circuitBreakDuration,
         });
         const fetchOperation = () =>
-          dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+          dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId);
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() =>
@@ -1060,7 +1119,7 @@ describe('DataDeletionService', () => {
           circuitBreakDuration,
         });
         const fetchOperation = () =>
-          dataDeletionService.fetchDeletionRegulationStatus(mockTaskId);
+          dataDeletionService.fetchDeletionRegulationStatus(token, mockTaskId);
         // Initial calls to exhaust maximum allowed failures
         for (const _ of Array(attemptsToTriggerBreak).keys()) {
           await expect(() => {

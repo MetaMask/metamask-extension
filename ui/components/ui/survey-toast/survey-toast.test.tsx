@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import { act } from 'react-dom/test-utils';
+import { it } from '@jest/globals';
 import fetchWithCache from '../../../../shared/lib/fetch-with-cache';
 import {
   MetaMetricsEventCategory,
@@ -235,6 +236,26 @@ describe('SurveyToast', () => {
     expect(mockFetchWithCache).not.toHaveBeenCalled();
     expect(jest.mocked(toast.success)).not.toHaveBeenCalled();
   });
+
+  it.each([false, undefined])(
+    'does not fetch surveys while Basic Functionality is %s',
+    async (useExternalServices) => {
+      mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });
+      const state = createState();
+
+      await act(async () => {
+        renderWithProvider(
+          <SurveyToast />,
+          mockStore({
+            ...state,
+            metamask: { ...state.metamask, useExternalServices },
+          }),
+        );
+      });
+
+      expect(mockFetchWithCache).not.toHaveBeenCalled();
+    },
+  );
 
   it('records the dismissal when the toast is closed', async () => {
     mockFetchWithCache.mockResolvedValue({ surveys: surveyData.valid });

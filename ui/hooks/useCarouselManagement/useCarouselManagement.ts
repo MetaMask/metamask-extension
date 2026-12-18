@@ -17,6 +17,7 @@ import {
 } from '../../selectors';
 import { getRemoteFeatureFlags } from '../../../shared/lib/selectors/remote-feature-flags';
 import { getSelectedInternalAccount } from '../../../shared/lib/selectors/accounts';
+import { getBasicFunctionalityTokenSelector } from '../../selectors/basic-functionality-token';
 import { getCurrentLocale } from '../../ducks/locale/locale';
 import { isMaintainedLocale } from '../../../shared/constants/locales';
 import { useDispatch } from '../../store/hooks';
@@ -103,6 +104,9 @@ export const useCarouselManagement = ({
   const totalBalance = useSelector(getSelectedAccountCachedBalance);
   const selectedAccount = useSelector(getSelectedInternalAccount);
   const useExternalServices = useSelector(getUseExternalServices);
+  const basicFunctionalityToken = useSelector(
+    getBasicFunctionalityTokenSelector,
+  );
   const showDownloadMobileAppSlide = useSelector(getShowDownloadMobileAppSlide);
   const prevSlidesRef = useRef<CarouselSlide[]>();
 
@@ -177,8 +181,8 @@ export const useCarouselManagement = ({
       return;
     }
 
-    // If carousel is disabled, clear the slides
-    if (!enabled) {
+    // If carousel is disabled, or Basic Functionality is off, clear the slides
+    if (!enabled || !basicFunctionalityToken) {
       const empty: CarouselSlide[] = [];
       if (!isEqual(prevSlidesRef.current, empty)) {
         dispatch(updateSlides(empty));
@@ -202,6 +206,7 @@ export const useCarouselManagement = ({
       try {
         const { prioritySlides, regularSlides } =
           await fetchCarouselSlidesFromContentful(
+            basicFunctionalityToken,
             isMaintainedLocale(currentLocale) ? currentLocale : undefined,
           );
 
@@ -273,6 +278,7 @@ export const useCarouselManagement = ({
     };
   }, [
     enabled,
+    basicFunctionalityToken,
     dispatch,
     store,
     hasZeroBalance,

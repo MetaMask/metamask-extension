@@ -75,5 +75,18 @@ type MigratedClientPath = keyof {
 // Moving a client between states, in either direction, fails tsc here until
 // this list matches `EXTERNAL_SERVICE_CLIENTS`.
 type Describe_MigratedClients = [
-  Expect<IsEquivalent<MigratedClientPath, never>>,
+  Expect<
+    IsEquivalent<
+      MigratedClientPath,
+      | 'app/scripts/messenger-client-init/snaps/snap-controller-init.ts'
+      | 'app/scripts/messenger-client-init/profile-metrics-controller-init.ts'
+      | 'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts'
+      | 'ui/components/ui/survey-toast/survey-toast.tsx'
+      | 'ui/components/multichain/networks-form/use-safe-chains.ts'
+      | 'app/scripts/lib/defi-referrals/referral-api-check.ts'
+      | 'app/scripts/services/data-deletion-service.ts'
+      | 'app/scripts/lib/ens-ipfs/setup.ts'
+      | 'ui/store/actions.ts'
+    >
+  >,
 ];
