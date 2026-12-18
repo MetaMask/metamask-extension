@@ -1734,7 +1734,7 @@
         "@metamask/snaps-utils>@metamask/cryptography": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
-        "@noble/ciphers": true,
+        "@metamask/eth-sig-util>@noble/ciphers": true,
         "ethereum-cryptography>@noble/curves": true,
         "buffer": true,
         "ethereum-cryptography": true
@@ -3617,6 +3617,14 @@
         "WebSocket": true,
         "clearTimeout": true,
         "setTimeout": true
+      }
+    },
+    "@metamask/eth-sig-util>@noble/ciphers": {
+      "globals": {
+        "Float64Array": true,
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "crypto": true
       }
     },
     "@noble/ciphers": {
