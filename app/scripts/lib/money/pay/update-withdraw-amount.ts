@@ -1,5 +1,12 @@
-import { buildMoneyAccountWithdrawBatch } from '@metamask/money-account-utils';
-import type { TransactionMeta } from '@metamask/transaction-controller';
+import {
+  buildMoneyAccountMultiVaultWithdrawBatch,
+  buildMoneyAccountWithdrawBatch,
+  type MoneyAccountTxParams,
+} from '@metamask/money-account-utils';
+import type {
+  NestedTransactionMetadata,
+  TransactionMeta,
+} from '@metamask/transaction-controller';
 import { isStrictHexString, type Hex } from '@metamask/utils';
 import {
   getMoneyAccountFlow,
@@ -13,13 +20,17 @@ import { parseStandardTokenTransactionData } from '../../../../../shared/lib/tra
 import {
   beginAmountCommit,
   clearAmountCommitIfCurrent,
-  commitTransactionPayUpdates,
+  commitWithdrawBatchCalls,
   getPendingAmountCommit,
   getTransactionMeta,
   parseMusdHumanAmount,
   pruneStaleAmountCommits,
 } from './amount-commit';
-import { getMoneyPayContext, type MoneyPayMessenger } from './pay-context';
+import {
+  getMoneyPayContext,
+  getPremiumVaultConfig,
+  type MoneyPayMessenger,
+} from './pay-context';
 
 export type { MoneyAccountWithdrawAmountUpdate };
 
@@ -153,7 +164,7 @@ async function commitWithdrawAmount({
 
   try {
     const recipient = resolveWithdrawRecipient(messenger, recipientOverride);
-    const updates = await encodeWithdrawCalldata({
+    const calls = await encodeWithdrawCalldata({
       amount: amountRaw,
       messenger,
       recipient,
@@ -165,13 +176,20 @@ async function commitWithdrawAmount({
       return false;
     }
 
-    commitTransactionPayUpdates(messenger, transactionId, updates);
+    const committed = await commitWithdrawBatchCalls(
+      messenger,
+      transactionId,
+      calls,
+      isCurrent,
+    );
+    if (!committed) {
+      return false;
+    }
 
-    const committed = getTransactionMeta(messenger, transactionId);
-    const transactionData = committed?.txParams?.data as Hex | undefined;
+    const committedTx = getTransactionMeta(messenger, transactionId);
+    const transactionData = committedTx?.txParams?.data as Hex | undefined;
     return {
-      withdrawData: updates[0].data,
-      transferData: updates[1].data,
+      calls,
       ...(transactionData ? { transactionData } : {}),
     };
   } catch (error) {
@@ -219,7 +237,8 @@ function resolveWithdrawRecipient(
 function getTransfer(
   transaction: TransactionMeta | undefined,
 ): { to: Hex; amountRaw: bigint } | undefined {
-  const data = transaction?.nestedTransactions?.[1]?.data;
+  const nested = transaction?.nestedTransactions;
+  const data = nested?.[nested.length - 1]?.data;
   const parsed = data ? parseStandardTokenTransactionData(data) : undefined;
 
   if (parsed?.name !== 'transfer') {
@@ -237,8 +256,17 @@ function getTransfer(
   return amountRaw === 0n ? undefined : { to, amountRaw };
 }
 
+function toNestedCall(tx: MoneyAccountTxParams): NestedTransactionMetadata {
+  return {
+    data: tx.params.data ?? ('0x' as Hex),
+    to: tx.params.to,
+    type: tx.type,
+    value: tx.params.value,
+  };
+}
+
 /**
- * Encodes the withdraw + transfer pair for a raw mUSD amount.
+ * Encodes the vault withdraw(s) + transfer calls for a raw mUSD amount.
  *
  * @param options - Options bag.
  * @param options.amount - Withdrawal amount in mUSD base units.
@@ -246,7 +274,7 @@ function getTransfer(
  * @param options.recipient - Account that receives the withdrawal.
  * @param options.paymentToken - Selected Pay receive token, if any.
  * @param options.transaction - The withdrawal transaction.
- * @returns Nested calldata updates for the withdraw and transfer calls.
+ * @returns Full ordered nested call list (withdraw call(s) followed by transfer).
  */
 async function encodeWithdrawCalldata({
   amount,
@@ -260,35 +288,44 @@ async function encodeWithdrawCalldata({
   recipient: Hex;
   paymentToken?: WithdrawPaymentToken;
   transaction: TransactionMeta;
-}): Promise<
-  {
-    nestedTransactionIndex: number;
-    data: Hex;
-  }[]
-> {
+}): Promise<NestedTransactionMetadata[]> {
   const context = getMoneyPayContext(messenger);
   if (!context) {
     throw new Error(`${LOG_TAG} Money account withdrawal is not available`);
   }
 
   const { moneyAccountAddress, vaultConfig, provider } = context;
-  const { withdrawTx, transferTx } = await buildMoneyAccountWithdrawBatch({
-    amount,
-    chainId: vaultConfig.chainId,
-    tellerAddress: vaultConfig.tellerAddress,
-    accountantAddress: vaultConfig.accountantAddress,
+  const premiumVaultConfig = getPremiumVaultConfig(messenger);
+  const transferRecipient = getMoneyAccountWithdrawTransferTarget({
     moneyAccountAddress,
-    recipient: getMoneyAccountWithdrawTransferTarget({
-      moneyAccountAddress,
-      recipient,
-      paymentToken,
-      transaction,
-    }),
-    provider,
+    recipient,
+    paymentToken,
+    transaction,
   });
 
-  return [
-    { nestedTransactionIndex: 0, data: withdrawTx.params.data },
-    { nestedTransactionIndex: 1, data: transferTx.params.data },
-  ];
+  // Core's multi-vault builder throws on 0n, so a zero-amount placeholder keeps the single-vault builder.
+  const { withdrawTxs, transferTx } =
+    amount === 0n
+      ? await buildMoneyAccountWithdrawBatch({
+          amount,
+          chainId: vaultConfig.chainId,
+          tellerAddress: vaultConfig.tellerAddress,
+          accountantAddress: vaultConfig.accountantAddress,
+          moneyAccountAddress,
+          recipient: transferRecipient,
+          provider,
+        }).then(({ withdrawTx, transferTx: tx }) => ({
+          withdrawTxs: [withdrawTx],
+          transferTx: tx,
+        }))
+      : await buildMoneyAccountMultiVaultWithdrawBatch({
+          amount,
+          baseVaultConfig: vaultConfig,
+          premiumVaultConfig,
+          moneyAccountAddress,
+          recipient: transferRecipient,
+          provider,
+        });
+
+  return [...withdrawTxs.map(toNestedCall), toNestedCall(transferTx)];
 }

@@ -9201,9 +9201,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/money-account-utils@npm:^2.2.1, @metamask/money-account-utils@npm:^2.3.0":
-  version: 2.3.0
-  resolution: "@metamask/money-account-utils@npm:2.3.0"
+"@metamask/money-account-utils@npm:2.4.0, @metamask/money-account-utils@npm:^2.2.1, @metamask/money-account-utils@npm:^2.3.0":
+  version: 2.4.0
+  resolution: "@metamask/money-account-utils@npm:2.4.0"
   dependencies:
     "@ethersproject/abi": "npm:^5.8.0"
     "@ethersproject/abstract-provider": "npm:^5.8.0"
@@ -9211,7 +9211,7 @@ __metadata:
     "@metamask/chomp-api-service": "npm:^8.0.0"
     "@metamask/transaction-controller": "npm:^74.9.0"
     "@metamask/utils": "npm:^12.1.0"
-  checksum: 10/633fbf775bab24dc79a3263c1c83d22ecdc01933c1894454441028124f9b833bac0ff456e9a03082674c7f8ad22e381e1c7dfaebbb1d48ef7e1fccf4f8efcebd
+  checksum: 10/d0c47a1a0adabc65dc2d84612f71b3984724ffba6fa1a4b5a57d2206c6aa6e408af993eb50eaf316b7709e80ee2c6f273a18808ee1aa23a3afe59514d8ade48c
   languageName: node
   linkType: hard
 
@@ -33923,7 +33923,7 @@ __metadata:
     "@metamask/money-account-controller": "npm:^3.0.1"
     "@metamask/money-account-lifecycle-controller": "npm:^2.0.0"
     "@metamask/money-account-upgrade-controller": "npm:^8.0.0"
-    "@metamask/money-account-utils": "npm:^2.3.0"
+    "@metamask/money-account-utils": "npm:2.4.0"
     "@metamask/multichain-account-service": "npm:^14.1.0"
     "@metamask/multichain-api-client": "npm:^0.10.1"
     "@metamask/multichain-api-middleware": "npm:^5.2.0"

@@ -1,7 +1,7 @@
 import { BigNumber } from 'bignumber.js';
 import {
   buildMoneyAccountDepositBatch,
-  buildMoneyAccountWithdrawBatch,
+  buildMoneyAccountMultiVaultWithdrawBatch,
 } from '@metamask/money-account-utils';
 import {
   TransactionStatus,
@@ -18,6 +18,7 @@ import { getDelegationTransaction } from '../../transaction/delegation';
 import { parseMusdHumanAmount } from './amount-commit';
 import {
   getMoneyPayContext,
+  getPremiumVaultConfig,
   type PaymentOverrideMessenger,
 } from './pay-context';
 
@@ -143,18 +144,19 @@ async function getMoneyAccountWithdrawPaymentOverrideData(
 
   const { moneyAccountAddress, networkClientId, provider, vaultConfig } =
     context;
-  const { transferTx, withdrawTx } = await buildMoneyAccountWithdrawBatch({
-    accountantAddress: vaultConfig.accountantAddress,
-    amount,
-    chainId: vaultConfig.chainId,
-    moneyAccountAddress,
-    provider,
-    recipient,
-    tellerAddress: vaultConfig.tellerAddress,
-  });
+  const premiumVaultConfig = getPremiumVaultConfig(messenger);
+  const { transferTx, withdrawTxs } =
+    await buildMoneyAccountMultiVaultWithdrawBatch({
+      amount,
+      baseVaultConfig: vaultConfig,
+      moneyAccountAddress,
+      premiumVaultConfig,
+      provider,
+      recipient,
+    });
 
   const rawCalls: BatchTransactionParams[] = [
-    toBatchCall(withdrawTx.params),
+    ...withdrawTxs.map((tx) => toBatchCall(tx.params)),
     toBatchCall(transferTx.params),
   ];
 
