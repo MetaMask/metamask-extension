@@ -6,7 +6,10 @@ import {
 } from './types';
 import { parse } from './parse';
 import { DEEP_LINK_ROUTE } from './routes/route';
-import { shouldShowDeepLinkInterstitial } from './security-policy';
+import {
+  clearDeepLinkDestination,
+  type DeepLinkInterstitialContext,
+} from './security-policy';
 
 /**
  * Builds the interstitial page route with the given URL path and query.
@@ -68,35 +71,38 @@ export async function getDeferredDeepLinkRoute(
     // SECURITY BOUNDARY — **YOU PROBABLY SHOULDN'T EDIT THIS**
     // Keep the deferred flow on the same centralized policy as intercepted
     // links. Do not add route-specific exceptions or remote lookups here.
-    if (
-      shouldShowDeepLinkInterstitial({
-        source: 'deferred',
-        signatureStatus: signature,
-      })
-    ) {
-      return {
-        type: DeferredDeepLinkRouteType.Interstitial,
-        urlPathAndQuery: url.pathname + url.search,
-        signature,
-      };
-    }
+    const context = {
+      source: 'deferred',
+      signatureStatus: signature,
+    } as const satisfies DeepLinkInterstitialContext;
 
     // If the destination has a redirectTo property, it's an external URL redirect.
     if ('redirectTo' in destination) {
-      return {
-        type: DeferredDeepLinkRouteType.Redirect,
-        url: destination.redirectTo.toString(),
-        signature,
-      };
+      const redirectUrl = clearDeepLinkDestination(context, () =>
+        destination.redirectTo.toString(),
+      );
+      if (redirectUrl !== undefined) {
+        return {
+          type: DeferredDeepLinkRouteType.Redirect,
+          url: redirectUrl,
+          signature,
+        };
+      }
+    } else {
+      // Internal route, built from the path and query parameters.
+      const { path, query } = destination;
+      const route = clearDeepLinkDestination(context, () => {
+        const queryString = query.toString();
+        return queryString ? `${path}?${queryString}` : path;
+      });
+      if (route !== undefined) {
+        return { type: DeferredDeepLinkRouteType.Navigate, route, signature };
+      }
     }
 
-    // Signature is valid - construct the internal route from path and query parameters
-    const { path, query } = destination;
-    const queryString = query.toString();
-
     return {
-      type: DeferredDeepLinkRouteType.Navigate,
-      route: queryString ? `${path}?${queryString}` : path,
+      type: DeferredDeepLinkRouteType.Interstitial,
+      urlPathAndQuery: url.pathname + url.search,
       signature,
     };
   } catch (error) {

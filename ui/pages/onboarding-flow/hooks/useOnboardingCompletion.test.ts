@@ -13,6 +13,10 @@ import {
 } from '../../../../shared/lib/deep-links/types';
 import * as deepLinkUtils from '../../../../shared/lib/deep-links/utils';
 import {
+  clearDeepLinkDestination,
+  type InterstitialCleared,
+} from '../../../../shared/lib/deep-links/security-policy';
+import {
   INVALID,
   MISSING,
   VALID,
@@ -38,6 +42,21 @@ jest.mock('../../../hooks/useAnalytics', () => {
 });
 
 const mockUseNavigate = jest.fn();
+
+// Clears a destination through the policy, as `getDeferredDeepLinkRoute` does
+// for a validly signed link.
+function clearValidDeferredDestination(
+  destination: string,
+): InterstitialCleared {
+  const cleared = clearDeepLinkDestination(
+    { source: 'deferred', signatureStatus: VALID },
+    () => destination,
+  );
+  if (cleared === undefined) {
+    throw new Error('The policy must clear a validly signed deferred link.');
+  }
+  return cleared;
+}
 
 jest.mock('react-router-dom', () => {
   return {
@@ -1095,7 +1114,7 @@ describe('useOnboardingCompletion', () => {
             .mocked(deepLinkUtils.getDeferredDeepLinkRoute)
             .mockResolvedValue({
               type: DeferredDeepLinkRouteType.Navigate,
-              route: '/swap',
+              route: clearValidDeferredDestination('/swap'),
               signature: VALID,
             });
           const browserMock = jest.requireMock('webextension-polyfill');
@@ -1140,12 +1159,12 @@ describe('useOnboardingCompletion', () => {
       it.each([
         {
           type: DeferredDeepLinkRouteType.Navigate,
-          route: '/swap',
+          route: clearValidDeferredDestination('/swap'),
           signature: VALID,
         },
         {
           type: DeferredDeepLinkRouteType.Redirect,
-          url: 'https://example.com/callback',
+          url: clearValidDeferredDestination('https://example.com/callback'),
           signature: VALID,
         },
         {

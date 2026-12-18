@@ -78,3 +78,30 @@ export function shouldShowDeepLinkInterstitial(
       !context.getSkipDeepLinkInterstitial())
   );
 }
+
+// Type-level only: a cleared destination comes from `clearDeepLinkDestination`
+// or from a cast, which lint rejects outside this file.
+declare const interstitialClearedBrand: unique symbol;
+
+/**
+ * A deep link destination URL that `clearDeepLinkDestination` released without
+ * the interstitial. Every sink that opens a deep link destination takes this
+ * type, so a destination cannot open unless this policy decided it may.
+ */
+export type InterstitialCleared = string &
+  Readonly<{ [interstitialClearedBrand]: true }>;
+
+/**
+ * The only producer of {@link InterstitialCleared}: builds the destination only
+ * when the interstitial need not show, and yields `undefined` otherwise.
+ */
+export function clearDeepLinkDestination(
+  context: DeepLinkInterstitialContext,
+  resolveDestinationUrl: () => string,
+): InterstitialCleared | undefined {
+  if (shouldShowDeepLinkInterstitial(context)) {
+    return undefined;
+  }
+  // eslint-disable-next-line no-restricted-syntax -- the one place a cleared destination is minted.
+  return resolveDestinationUrl() as InterstitialCleared;
+}
