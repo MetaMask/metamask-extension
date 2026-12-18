@@ -195,17 +195,17 @@ export class SeedlessOnboardingService {
             });
         } catch (error) {
           // As on mobile, a failed password check does not prevent a local
-          // unlock. A pending recovery must still complete before unlocking.
+          // unlock unless a Seedless operation is pending.
           this.#messenger.captureException?.(
             createSentryError(
               'Failed to check if seedless password is outdated',
               error,
             ),
           );
-          if (
+          const hasPendingLifecycle =
             this.#messenger.call('SeedlessOnboardingController:getState')
-              .seedlessOperationLifecycle !== undefined
-          ) {
+              .seedlessOperationLifecycle !== undefined;
+          if (hasPendingLifecycle) {
             throw error;
           }
 
