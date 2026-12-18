@@ -113,6 +113,7 @@ describe('Send flow', function (this: Suite) {
         title: this.test?.fullTitle(),
         testSpecificMock: buildSolanaTestSpecificMock({
           mockGetTransactionFailed: true,
+          mockSecurityAlertsScanError: true,
         }),
       },
       async ({ driver }) => {

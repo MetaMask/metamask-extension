@@ -1857,6 +1857,22 @@ export async function mockSecurityAlertSwap(mockServer: Mockttp) {
     });
 }
 
+/**
+ * Answers the Security Alerts scan with a non-retryable 400, so the Snap's
+ * retrying fetch policy gives up at once and renders its error copy.
+ *
+ * @param mockServer - The mock server.
+ * @returns The mocked endpoint.
+ */
+export async function mockSecurityAlertsScanBadRequest(
+  mockServer: Mockttp,
+): Promise<MockedEndpoint> {
+  return await mockServer
+    .forPost(SECURITY_ALERT_BRIDGE_URL_REGEX)
+    .always()
+    .thenCallback(() => ({ statusCode: 400, json: { error: 'Bad Request' } }));
+}
+
 export async function mockPriceApiSpotPriceSwap(mockServer: Mockttp) {
   return await mockServer
     .forGet(SPOT_PRICE_API)
@@ -2275,6 +2291,7 @@ export type SolanaMockOptions = {
   mockSwapSOLtoUSDC?: boolean;
   mockSwapWithNoQuotes?: boolean;
   walletConnect?: boolean;
+  mockSecurityAlertsScanError?: boolean;
   withProtocolSnap?: boolean;
   withCustomMocks?: (
     mockServer: Mockttp,
@@ -2294,6 +2311,7 @@ export function buildSolanaTestSpecificMock(options: SolanaMockOptions = {}) {
     mockSwapSOLtoUSDC,
     mockSwapWithNoQuotes,
     walletConnect = false,
+    mockSecurityAlertsScanError = false,
     withProtocolSnap,
     withCustomMocks,
   } = options;
@@ -2311,6 +2329,9 @@ export function buildSolanaTestSpecificMock(options: SolanaMockOptions = {}) {
     if (walletConnect) {
       mockList.push(await mockGetTokenAccountsByOwnerDevnet(mockServer));
       mockList.push(await mockGetAccountInfoDevnet(mockServer));
+    }
+    if (mockSecurityAlertsScanError) {
+      mockList.push(await mockSecurityAlertsScanBadRequest(mockServer));
     }
     mockList.push(await mockGetMultipleAccounts(mockServer));
     if (mockGetTransactionSuccess) {
