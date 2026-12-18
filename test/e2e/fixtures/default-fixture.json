@@ -892,10 +892,10 @@
           "tron:728126428": false
         },
         "xrpl": {
-          "xrpl:0": true
+          "xrpl:0": false
         },
         "undefined": {
-          "xrpl:0": true
+          "xrpl:0": false
         }
       },
       "nativeAssetIdentifiers": {
