@@ -76,12 +76,7 @@ export function createMemoryRouterWrapper(options = {}) {
       { initialEntries },
     );
 
-    const container = (
-      <RouterProvider
-        router={router}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      />
-    );
+    const container = <RouterProvider router={router} />;
 
     return store ? (
       <MetaMaskTestReduxProvider store={store}>

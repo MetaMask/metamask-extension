@@ -168,12 +168,7 @@
         "@ethereumjs/tx>ethereum-cryptography>@scure/bip32": true
       }
     },
-    "react-router-dom": {
-      "globals": {
-        "history": true
-      }
-    },
-    "react-router-dom>@remix-run/router": {
+    "react-router-dom>react-router": {
       "globals": {
         "history": true
       }

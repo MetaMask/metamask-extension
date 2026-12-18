@@ -1,16 +1,23 @@
 import { isDeepLinkHost } from '../../../shared/lib/deep-links/common';
 import { NavigationOrigin, parse } from '../../../shared/lib/deep-links/parse';
 
+// URL parsing strips tabs and newlines and reads `\` as `/`, so `/\t/host` and
+// `/\host` resolve to the protocol-relative `//host`.
+// eslint-disable-next-line no-control-regex
+const NON_ROUTE_CHARACTERS = /[\u0000-\u001F\u007F\\]/u;
+
 /**
- * Refuses `//`: no route has it, and React Router 6 is quadratic on slash runs.
+ * Accepts root-relative route paths and refuses protocol-relative URLs (`//`),
+ * including ones spelled with control characters or backslashes.
  *
  * @param href - The href to check.
  */
 export function isInternalRouteHref(href: string): boolean {
-  const [path] = href.split(/[?#]/u, 1);
-  // TODO: Narrow to `!path.startsWith('//')` when React Router is upgraded:
-  // https://github.com/MetaMask/metamask-extension/issues/48467
-  return path.startsWith('/') && !path.includes('//');
+  return (
+    href.startsWith('/') &&
+    !href.startsWith('//') &&
+    !NON_ROUTE_CHARACTERS.test(href)
+  );
 }
 
 function toInternalHref(path: string, query: URLSearchParams): string {

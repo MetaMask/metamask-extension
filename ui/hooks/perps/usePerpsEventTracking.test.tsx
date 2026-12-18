@@ -474,10 +474,7 @@ describe('usePerpsEventTracking', () => {
 
     it('carries utm on the first emit after the search updates in place', async () => {
       render(
-        <MemoryRouter
-          initialEntries={['/perps/market-list']}
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-        >
+        <MemoryRouter initialEntries={['/perps/market-list']}>
           <Routes>
             <Route element={<LayoutProvider />}>
               <Route path="/perps/market-list" element={<ContinueToMarket />} />

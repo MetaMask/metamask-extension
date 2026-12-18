@@ -25,15 +25,7 @@ const renderMainLayout = (isWideLayout = false) => {
       children: [{ path: '/', element: <div data-testid="page" /> }],
     },
   ]);
-  render(
-    <RouterProvider
-      router={router}
-      future={{
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        v7_startTransition: true,
-      }}
-    />,
-  );
+  render(<RouterProvider router={router} />);
 };
 
 describe('MainLayout', () => {

@@ -250,23 +250,13 @@ function renderUseHardwareWalletSignatures({
       ],
       {
         initialEntries,
-        future: {
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          v7_relativeSplatPath: true,
-        },
       },
     );
 
     return (
       <MetaMaskTestReduxProvider store={store}>
         <I18nProvider currentLocale="en" current={en} en={en}>
-          <RouterProvider
-            router={router}
-            future={{
-              // eslint-disable-next-line @typescript-eslint/naming-convention
-              v7_startTransition: true,
-            }}
-          />
+          <RouterProvider router={router} />
         </I18nProvider>
       </MetaMaskTestReduxProvider>
     );

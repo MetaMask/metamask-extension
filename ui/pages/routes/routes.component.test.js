@@ -367,10 +367,7 @@ describe('Routes Component', () => {
     rtlRender(
       <Provider store={store}>
         <React.Suspense fallback={null}>
-          <RouterProvider
-            router={router}
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-          />
+          <RouterProvider router={router} />
         </React.Suspense>
       </Provider>,
     );
