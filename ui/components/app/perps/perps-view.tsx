@@ -265,43 +265,17 @@ export const PerpsView = () => {
 
       if (successCount > 0 && failureCount > 0) {
         setBatchActionError(t('somethingWentWrong'));
-        // Client-owned until the controller emits the count: 9.2.1's batch close
-        // event carries status/duration/bulk_action_id but NOT
-        // number_positions_closed.
-        //
-        // This is NOT a temporary bridge: TAT-3150 scopes bulk_action_id per
-        // event only, and the TAT-3463 audit explicitly removed the batch
-        // summary from its scope, so no controller release is scheduled to
-        // publish the count. The client is the source of record until a core
-        // ticket adds it — do not delete this on a routine dependency bump.
-        track(MetaMetricsEventName.PerpsPositionCloseTransaction, {
-          // EXECUTED, not FAILED: the controller sets `success = successCount >
-          // 0` and emits EXECUTED for a partial batch. Reporting FAILED here
-          // would contradict the controller's own event for the same action.
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.EXECUTED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]: successCount,
-        });
         replacePerpsToastByKey({
           key: PERPS_TOAST_KEYS.CLOSE_ALL_PARTIAL,
           messageParams: [successCount, positionCount],
         });
       } else if (!result?.success || failureCount > 0) {
         setBatchActionError(t('somethingWentWrong'));
-        track(MetaMetricsEventName.PerpsPositionCloseTransaction, {
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.FAILED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]: successCount,
-        });
         replacePerpsToastByKey({
           key: PERPS_TOAST_KEYS.CLOSE_ALL_FAILED,
         });
         return;
       } else {
-        track(MetaMetricsEventName.PerpsPositionCloseTransaction, {
-          // Same vocabulary as the controller's batch event.
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.EXECUTED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]:
-            successCount || positionCount,
-        });
         replacePerpsToastByKey({
           key: PERPS_TOAST_KEYS.CLOSE_ALL_SUCCESS,
         });

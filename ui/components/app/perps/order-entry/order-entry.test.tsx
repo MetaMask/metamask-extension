@@ -884,4 +884,90 @@ describe('OrderEntry', () => {
       );
     });
   });
+
+  describe('100% / Max venue-aware sizing (perps-controller 31.0.0)', () => {
+    it('sets 100% market Long amount from getMaxAllowedAmount with buy-price cap instead of balance × leverage', () => {
+      const onSubmit = jest.fn();
+      renderWithProvider(
+        <OrderEntry
+          {...defaultProps}
+          currentPrice={100}
+          sizeDecimals={2}
+          initialDirection="long"
+          initialLeverage={10}
+          availableBalance={1000}
+          maxSlippageBps={500}
+          onSubmit={onSubmit}
+        />,
+        mockStore,
+      );
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      fireEvent.change(percentInput, { target: { value: '100' } });
+
+      fireEvent.click(screen.getByTestId('order-entry-submit-button'));
+
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      const submittedAmount = Number.parseFloat(
+        onSubmit.mock.calls[0][0].amount,
+      );
+      // 1000 * 10 = 10000 naive; 5% buy slippage cap reduces max below 9500.
+      expect(submittedAmount).toBeGreaterThan(0);
+      expect(submittedAmount).toBeLessThan(9500);
+    });
+
+    it('caps 100% amount using binding marginTiers instead of balance × leverage', () => {
+      const onSubmit = jest.fn();
+      renderWithProvider(
+        <OrderEntry
+          {...defaultProps}
+          currentPrice={100}
+          sizeDecimals={2}
+          initialDirection="short"
+          initialLeverage={10}
+          availableBalance={2000}
+          marginTiers={[
+            { lowerBound: 0, maxLeverage: 10 },
+            { lowerBound: 5000, maxLeverage: 5 },
+          ]}
+          onSubmit={onSubmit}
+        />,
+        mockStore,
+      );
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      fireEvent.change(percentInput, { target: { value: '100' } });
+
+      fireEvent.click(screen.getByTestId('order-entry-submit-button'));
+
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      const submittedAmount = Number.parseFloat(
+        onSubmit.mock.calls[0][0].amount,
+      );
+      // 2000 * 10 = 20000 naive; tier cap (5x above $5k) pulls max below $12k.
+      expect(submittedAmount).toBeGreaterThan(0);
+      expect(submittedAmount).toBeLessThan(12000);
+    });
+
+    it('disables percent controls and displays fallback when availableBalance is undefined', () => {
+      renderWithProvider(
+        <OrderEntry {...defaultProps} availableBalance={undefined} />,
+        mockStore,
+      );
+
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('--');
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      expect(percentInput).toBeDisabled();
+    });
+  });
 });

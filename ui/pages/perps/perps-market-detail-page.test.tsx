@@ -2595,5 +2595,52 @@ describe('PerpsMarketDetailPage', () => {
       expect(oracleRow).toHaveTextContent('$44,987');
       expect(oracleRow).not.toHaveTextContent('$45,200');
     });
+
+    it('uses livePrice.oraclePrice rather than livePrice.markPrice for ClosePositionModal deviation checks', async () => {
+      const state = createMockState(true);
+      const store = mockStore({
+        ...state,
+        metamask: {
+          ...state.metamask,
+          remoteFeatureFlags: {
+            ...state.metamask.remoteFeatureFlags,
+            perpsClosePositionLimitOrderEnabled: true,
+          },
+        },
+      });
+      await renderPage(store);
+
+      act(() => {
+        latestPriceSubscriber?.([
+          {
+            symbol: 'ETH',
+            price: '3000',
+            timestamp: Date.now(),
+            // Mark matches the entered limit (3000), while oracle is far away
+            // (100000). Validation must follow oraclePrice and reject 3000.
+            markPrice: '3000',
+            oraclePrice: '100000',
+            percentChange24h: '1.25',
+          },
+        ]);
+      });
+
+      fireEvent.click(screen.getByTestId('perps-close-cta-button'));
+      fireEvent.click(screen.getByTestId('order-type-limit'));
+
+      const limitInput = screen
+        .getByTestId('limit-price-input')
+        .querySelector('input') as HTMLInputElement;
+      fireEvent.change(limitInput, { target: { value: '3000' } });
+
+      expect(
+        screen.getByText(
+          messages.perpsCloseLimitPriceOutsideOracleBand.message,
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId('perps-close-position-modal-submit'),
+      ).toBeDisabled();
+    });
   });
 });

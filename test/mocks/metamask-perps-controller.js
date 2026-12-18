@@ -397,29 +397,6 @@ class MockAggregatedOrderBookConnection {
   }
 }
 
-/**
- * Simplified max-amount helper for unit tests (matches controller shape; omits
- * position-size rounding details that are covered by controller tests).
- *
- * @param {object} params
- * @param {number} params.spendableBalance
- * @param {number} params.assetPrice
- * @param {number} params.assetSzDecimals
- * @param {number} params.leverage
- * @returns {number}
- */
-function mockGetMaxAllowedAmount({
-  spendableBalance,
-  assetPrice,
-  assetSzDecimals,
-  leverage,
-}) {
-  if (spendableBalance === 0 || !assetPrice || assetSzDecimals === undefined) {
-    return 0;
-  }
-  return Math.max(0, Math.floor(spendableBalance * leverage * 0.99));
-}
-
 // Mirrors DEFAULT_PRO_LAYOUT_PREFERENCES in @metamask/perps-controller.
 const mockDefaultProLayoutPreferences = {
   orderBookExpanded: false,
@@ -542,6 +519,7 @@ module.exports = {
   DEFAULT_SELECTED_ORDER_TYPE: 'market',
   PERPS_CONSTANTS: {
     DefaultMaxLeverage: 50,
+    FallbackDataDisplay: '--',
     PendingTradeConfigurationTtlMs: mockPendingTradeConfigurationTtlMs,
   },
   selectPendingTradeConfiguration: mockSelectPendingTradeConfiguration,
@@ -562,7 +540,7 @@ module.exports = {
   MAX_SLIPPAGE_BOUNDS: mockMaxSlippageBounds,
   PERFORMANCE_CONFIG: mockPerformanceConfig,
   TRADING_DEFAULTS: mockTradingDefaults,
-  getMaxAllowedAmount: mockGetMaxAllowedAmount,
+  getMaxAllowedAmount: mockOrderCalculations.getMaxAllowedAmount,
   BASIS_POINTS_DIVISOR: 10000,
   MARKET_CATEGORIES: mockMarketCategories,
   isHip3Market: mockIsHip3Market,

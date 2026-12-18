@@ -1258,14 +1258,11 @@ const PerpsOrderEntryPage = () => {
 
   // Order-entry surface — use per-market spendable balance so Standard-mode
   // HIP-3 markets respect per-DEX collateral limits while Unified accounts
-  // keep full tradeable spot USDC. Falls back to the aggregate tradeable
-  // balance when the per-market figure is unknown (e.g. before per-DEX
-  // breakdown hydrates or while adding to an existing Standard HIP-3 position).
+  // keep full tradeable spot USDC. When Core returns undefined (e.g. a
+  // Standard account missing target-DEX breakdown or adding to an open HIP-3
+  // position), keep buying power unknown rather than falling back to aggregate
+  // cross-DEX funds, and keep unknown distinct from a known zero balance.
   const rawTradeableBalance = getTradeableBalanceRaw(account);
-  const parsedTradeableBalance =
-    rawTradeableBalance === undefined
-      ? Number.NaN
-      : Number.parseFloat(rawTradeableBalance);
   const marketSpendableBalance =
     account && decodedSymbol
       ? getSpendableBalanceForMarket({
@@ -1277,16 +1274,11 @@ const PerpsOrderEntryPage = () => {
           positions: allPositions,
         }).spendableBalance
       : undefined;
-  const availableBalance =
-    marketSpendableBalance ??
-    (Number.isFinite(parsedTradeableBalance) ? parsedTradeableBalance : 0);
-  // A missing or unparseable balance field is an unknown balance, not a zero
-  // one: enabling the deposit CTA there would prompt a funded trader to deposit
-  // collateral they already hold. Only a balance we actually read counts, so
-  // this reads the raw field rather than the `'0'`-defaulted one.
-  const hasKnownBalance =
-    marketSpendableBalance !== undefined ||
-    Number.isFinite(parsedTradeableBalance);
+  const availableBalance = marketSpendableBalance;
+  // A missing, unparseable, or unknown per-market balance is NOT a known zero
+  // balance: enabling the deposit CTA there would prompt a funded trader to
+  // deposit collateral they already hold.
+  const hasKnownBalance = availableBalance !== undefined;
   const hasNoAvailableBalance =
     orderMode === 'new' &&
     !isLoadingAccount &&
@@ -1347,7 +1339,11 @@ const PerpsOrderEntryPage = () => {
   ]);
 
   const isInsufficientFunds = useMemo(() => {
-    if (!orderFormState || orderMode === 'close') {
+    if (
+      !orderFormState ||
+      orderMode === 'close' ||
+      availableBalance === undefined
+    ) {
       return false;
     }
     const amount =
@@ -2795,6 +2791,7 @@ const PerpsOrderEntryPage = () => {
           currentPrice={currentPrice}
           markPrice={markPrice}
           marginTiers={marketInfo?.marginTiers}
+          maxSlippageBps={submittedMaxSlippageBps}
           maxLeverage={maxLeverage}
           availableBalance={availableBalance}
           initialDirection={orderDirection}

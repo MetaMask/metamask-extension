@@ -359,6 +359,7 @@ export type ClosePositionModalProps = {
   onClose: () => void;
   position: Position;
   currentPrice: number;
+  oraclePrice?: number | string;
   markPrice?: number | string;
   midPrice?: number;
   sizeDecimals?: number;
@@ -378,6 +379,7 @@ export const ClosePositionModal = ({
   onClose,
   position,
   currentPrice,
+  oraclePrice,
   markPrice,
   midPrice,
   sizeDecimals,
@@ -554,11 +556,12 @@ export const ClosePositionModal = ({
   const referencePrice = useMemo(
     () =>
       getCloseLimitReferencePrice({
+        oraclePrice,
         markPrice,
         currentPrice,
         midPrice,
       }),
-    [markPrice, currentPrice, midPrice],
+    [oraclePrice, markPrice, currentPrice, midPrice],
   );
 
   const isLimitPriceOutsideDeviation =

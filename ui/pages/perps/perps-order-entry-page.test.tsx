@@ -5477,7 +5477,7 @@ describe('PerpsOrderEntryPage', () => {
       expect(screen.queryByText(/1,000\.00 USDC/u)).not.toBeInTheDocument();
     });
 
-    it('falls back to aggregate tradeable balance when Standard account lacks per-DEX breakdown', () => {
+    it('keeps market availability unknown and disables Max when Standard account lacks per-DEX breakdown', () => {
       mockLiveAccount.mockReturnValue({
         account: {
           ...mockAccountState,
@@ -5492,8 +5492,105 @@ describe('PerpsOrderEntryPage', () => {
       const store = mockStore(createMockState());
       renderWithProvider(<PerpsOrderEntryPage />, store);
 
-      expect(screen.getByText(/500\.00 USDC/u)).toBeInTheDocument();
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('--');
+      expect(availableRow).not.toHaveTextContent('500.00 USDC');
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      expect(percentInput).toBeDisabled();
+
+      // Unknown availability must not flip the trade button into a Deposit CTA.
       expect(screen.getByTestId('submit-order-button')).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('perps-order-entry-deposit-button'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('keeps market availability unknown and disables Max when a funded Standard HIP-3 account already has an open position', () => {
+      mockUseParams.mockReturnValue({ symbol: 'xyz:TSLA' });
+      mockLivePositions.mockReturnValue({
+        positions: [
+          {
+            ...mockPositions[0],
+            symbol: 'xyz:TSLA',
+          },
+        ],
+        isInitialLoading: false,
+      });
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '1000',
+          withdrawableBalance: '1000',
+          subAccountBreakdown: {
+            main: {
+              totalBalance: '600',
+              spendableBalance: '600',
+              withdrawableBalance: '600',
+            },
+            xyz: {
+              totalBalance: '400',
+              spendableBalance: '400',
+              withdrawableBalance: '400',
+            },
+          },
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('--');
+      expect(availableRow).not.toHaveTextContent('1,000.00 USDC');
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      expect(percentInput).toBeDisabled();
+
+      // Distinct from a known zero balance: still shows primary trade action.
+      expect(screen.getByTestId('submit-order-button')).toBeInTheDocument();
+    });
+
+    it('distinguishes a known zero target-DEX balance on Standard mode from unknown availability', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '750',
+          withdrawableBalance: '750',
+          subAccountBreakdown: {
+            main: {
+              totalBalance: '0',
+              spendableBalance: '0',
+              withdrawableBalance: '0',
+            },
+            xyz: {
+              totalBalance: '750',
+              spendableBalance: '750',
+              withdrawableBalance: '750',
+            },
+          },
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('0.00 USDC');
     });
   });
 });

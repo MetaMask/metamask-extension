@@ -863,11 +863,9 @@ describe('PerpsView', () => {
       );
     });
 
-    it('shows partial toast and reports EXECUTED with the count when some positions fail to close', async () => {
+    it('shows partial toast without emitting a duplicate terminal close transaction event', async () => {
       mockSubmitRequestToBackground.mockImplementation((method: string) => {
         if (method === 'perpsClosePositions') {
-          // Shape the controller actually produces: it sets
-          // `success = successCount > 0`, so a partial batch is success: true.
           return Promise.resolve({
             success: true,
             successCount: 1,
@@ -891,25 +889,26 @@ describe('PerpsView', () => {
         });
       });
 
-      // 9.2.1's batch close event carries status/duration/bulk_action_id but not
-      // number_positions_closed, so the client stays the only source of the
-      // count. The status must match the controller's, which reports EXECUTED
-      // for any batch with successCount > 0 — a client FAILED here would
-      // contradict the controller's event for the same action.
+      // Core v31 emits the terminal PositionCloseTransaction including
+      // number_positions_closed, so the UI keeps interaction events + toasts
+      // without emitting a duplicate terminal transaction event.
       const closeTxCalls = mockAnalyticsTrackEvent.mock.calls.filter(
         ([arg]) =>
           arg?.name === MetaMetricsEventName.PerpsPositionCloseTransaction,
       );
-      expect(closeTxCalls).toHaveLength(1);
-      expect(closeTxCalls[0][0].properties).toEqual(
+      expect(closeTxCalls).toHaveLength(0);
+      expect(mockAnalyticsTrackEvent).toHaveBeenCalledWith(
         expect.objectContaining({
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.EXECUTED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]: 1,
+          name: MetaMetricsEventName.PerpsUiInteraction,
+          properties: expect.objectContaining({
+            [PERPS_EVENT_PROPERTY.INTERACTION_TYPE]:
+              PERPS_EVENT_VALUE.INTERACTION_TYPE.CLOSE_ALL_CONFIRMED,
+          }),
         }),
       );
     });
 
-    it('reports EXECUTED with the full count when every position closes', async () => {
+    it('shows success toast without emitting a duplicate terminal close transaction event', async () => {
       mockSubmitRequestToBackground.mockImplementation((method: string) => {
         if (method === 'perpsClosePositions') {
           return Promise.resolve({
@@ -938,17 +937,10 @@ describe('PerpsView', () => {
         ([arg]) =>
           arg?.name === MetaMetricsEventName.PerpsPositionCloseTransaction,
       );
-      expect(closeTxCalls).toHaveLength(1);
-      expect(closeTxCalls[0][0].properties).toEqual(
-        expect.objectContaining({
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.EXECUTED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]:
-            mocks.mockPositions.length,
-        }),
-      );
+      expect(closeTxCalls).toHaveLength(0);
     });
 
-    it('shows failed toast when all positions fail to close and still reports the count', async () => {
+    it('shows failed toast when all positions fail to close without emitting a duplicate terminal event', async () => {
       mockSubmitRequestToBackground.mockImplementation((method: string) => {
         if (method === 'perpsClosePositions') {
           return Promise.resolve({
@@ -977,13 +969,7 @@ describe('PerpsView', () => {
         ([arg]) =>
           arg?.name === MetaMetricsEventName.PerpsPositionCloseTransaction,
       );
-      expect(closeTxCalls).toHaveLength(1);
-      expect(closeTxCalls[0][0].properties).toEqual(
-        expect.objectContaining({
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.FAILED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]: 0,
-        }),
-      );
+      expect(closeTxCalls).toHaveLength(0);
     });
 
     it('reports the displayed error when close all throws', async () => {

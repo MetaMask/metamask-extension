@@ -2264,6 +2264,7 @@ const PerpsMarketDetailPage = () => {
           onClose={() => setIsCloseModalOpen(false)}
           position={position}
           currentPrice={currentPrice}
+          oraclePrice={livePrice?.oraclePrice}
           markPrice={livePrice?.markPrice}
           sizeDecimals={marketInfo?.szDecimals}
           buttonClicked={closeButtonClicked}

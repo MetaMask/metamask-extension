@@ -15,6 +15,7 @@ import {
   IconName,
   IconColor,
 } from '@metamask/design-system-react';
+import { PERPS_CONSTANTS } from '@metamask/perps-controller';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -59,6 +60,7 @@ const handleNumericFocusSelectAll = (
  * @param options0.balancePercent
  * @param options0.onBalancePercentChange
  * @param options0.availableBalance
+ * @param options0.maxAllowedAmount
  * @param options0.leverage
  * @param options0.asset
  * @param options0.currentPrice
@@ -79,6 +81,7 @@ export const AmountInput = ({
   balancePercent,
   onBalancePercentChange,
   availableBalance,
+  maxAllowedAmount,
   leverage,
   asset,
   currentPrice,
@@ -165,13 +168,16 @@ export const AmountInput = ({
     return `${formatPositionSize(totalPositionSize, szDecimals)} ${getDisplaySymbol(asset)}`;
   }, [asset, currentPositionSize, szDecimals]);
 
-  // Floor to 2 decimals instead of rounding. At 100% the size is computed as
-  // availableBalance * leverage; rounding up (toFixed) could push the amount
-  // above that budget, so marginRequired (amount / leverage) exceeded the
-  // available balance by a sub-cent and the order form showed a false
-  // "Insufficient funds" error. Flooring guarantees the amount never exceeds
-  // availableBalance * leverage, mirroring mobile's Math.floor in
-  // usePerpsOrderForm (handlePercentageAmount / handleMaxAmount).
+  const isBalanceUnknown = availableBalance === undefined;
+  // Prefer Core's venue-aware `getMaxAllowedAmount` (accounts for buy slippage
+  // cap, limit price, fees, margin tiers, and buffer); fall back to raw
+  // `availableBalance * leverage` only for standalone callers without it.
+  const effectiveMaxSize = isBalanceUnknown
+    ? 0
+    : (maxAllowedAmount ?? availableBalance * leverage);
+
+  // Floor to 2 decimals instead of rounding so 100% never exceeds the venue
+  // budget and triggers a false "Insufficient funds" error.
   const formatAmount = useCallback(
     (value: number): string => (Math.floor(value * 100) / 100).toFixed(2),
     [],
@@ -187,11 +193,13 @@ export const AmountInput = ({
       onInputMethodChange?.('keypad');
       onAmountChange(value);
 
-      const maxSize = availableBalance * leverage;
-      if (value && maxSize > 0) {
+      if (value && effectiveMaxSize > 0) {
         const numValue = Number.parseFloat(value);
         if (!Number.isNaN(numValue) && numValue > 0) {
-          const pct = Math.min(Math.round((numValue / maxSize) * 100), 100);
+          const pct = Math.min(
+            Math.round((numValue / effectiveMaxSize) * 100),
+            100,
+          );
           onBalancePercentChange(pct);
           setPercentInputValue(String(pct));
         } else {
@@ -207,8 +215,7 @@ export const AmountInput = ({
       onAmountChange,
       onInputMethodChange,
       onBalancePercentChange,
-      availableBalance,
-      leverage,
+      effectiveMaxSize,
     ],
   );
 
@@ -254,9 +261,11 @@ export const AmountInput = ({
       }
       const usdSize = numToken * currentPrice;
       onAmountChange(formatAmount(usdSize));
-      const maxSize = availableBalance * leverage;
-      if (maxSize > 0) {
-        const pct = Math.min(Math.round((usdSize / maxSize) * 100), 100);
+      if (effectiveMaxSize > 0) {
+        const pct = Math.min(
+          Math.round((usdSize / effectiveMaxSize) * 100),
+          100,
+        );
         onBalancePercentChange(pct);
         setPercentInputValue(String(pct));
       } else {
@@ -266,8 +275,7 @@ export const AmountInput = ({
     },
     [
       currentPrice,
-      leverage,
-      availableBalance,
+      effectiveMaxSize,
       onAmountChange,
       onInputMethodChange,
       onBalancePercentChange,
@@ -303,6 +311,9 @@ export const AmountInput = ({
 
   const handleSliderChange = useCallback(
     (_event: Event, value: number | number[]) => {
+      if (isBalanceUnknown) {
+        return;
+      }
       const percent = Array.isArray(value) ? value[0] : value;
       onInputMethodChange?.(percent >= 100 ? 'max' : 'slider');
       onBalancePercentChange(percent);
@@ -310,23 +321,28 @@ export const AmountInput = ({
       if (percent === 0) {
         onAmountChange('');
       } else {
-        const maxSize = availableBalance * leverage;
-        const newAmount = (maxSize * percent) / 100;
+        const newAmount =
+          percent >= 100
+            ? effectiveMaxSize
+            : (effectiveMaxSize * percent) / 100;
         onAmountChange(formatAmount(newAmount));
       }
     },
     [
+      isBalanceUnknown,
       onAmountChange,
       onInputMethodChange,
       onBalancePercentChange,
-      availableBalance,
-      leverage,
+      effectiveMaxSize,
       formatAmount,
     ],
   );
 
   const handlePercentInputChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (isBalanceUnknown) {
+        return;
+      }
       const { value } = event.target;
       if (value === '' || isDigitsOnlyInput(value)) {
         setPercentInputValue(value);
@@ -337,24 +353,29 @@ export const AmountInput = ({
           if (num === 0) {
             onAmountChange('');
           } else {
-            const maxSize = availableBalance * leverage;
-            const newAmount = (maxSize * num) / 100;
+            const newAmount =
+              num >= 100 ? effectiveMaxSize : (effectiveMaxSize * num) / 100;
             onAmountChange(formatAmount(newAmount));
           }
         }
       }
     },
     [
+      isBalanceUnknown,
       onAmountChange,
       onInputMethodChange,
       onBalancePercentChange,
-      availableBalance,
-      leverage,
+      effectiveMaxSize,
       formatAmount,
     ],
   );
 
   const handlePercentInputBlur = useCallback(() => {
+    if (isBalanceUnknown) {
+      onBalancePercentChange(0);
+      setPercentInputValue('0');
+      return;
+    }
     const num = parseInt(percentInputValue, 10);
     if (isNaN(num) || num < 0) {
       onBalancePercentChange(0);
@@ -363,17 +384,17 @@ export const AmountInput = ({
     } else if (num > 100) {
       onBalancePercentChange(100);
       setPercentInputValue('100');
-      onAmountChange(formatAmount(availableBalance * leverage));
+      onAmountChange(formatAmount(effectiveMaxSize));
     } else {
       onBalancePercentChange(num);
       setPercentInputValue(String(num));
     }
   }, [
+    isBalanceUnknown,
     percentInputValue,
     onAmountChange,
     onBalancePercentChange,
-    availableBalance,
-    leverage,
+    effectiveMaxSize,
     formatAmount,
   ]);
 
@@ -410,7 +431,9 @@ export const AmountInput = ({
           gap={2}
         >
           <SensitiveText variant={TextVariant.BodySm} isHidden={privacyMode}>
-            {`${formatNumber(availableBalance, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`}
+            {isBalanceUnknown
+              ? PERPS_CONSTANTS.FallbackDataDisplay
+              : `${formatNumber(availableBalance, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`}
           </SensitiveText>
           {hasNoAvailableBalance ? (
             <Button
@@ -503,6 +526,7 @@ export const AmountInput = ({
             step={1}
             value={balancePercent}
             onChange={handleSliderChange}
+            disabled={isBalanceUnknown}
           />
         </Box>
         <Box className="shrink-0" style={{ width: '4.5rem' }}>
@@ -512,6 +536,7 @@ export const AmountInput = ({
             onChange={handlePercentInputChange}
             onFocus={handleNumericFocusSelectAll}
             onBlur={handlePercentInputBlur}
+            disabled={isBalanceUnknown}
             borderRadius={BorderRadius.MD}
             borderWidth={0}
             backgroundColor={BackgroundColor.backgroundMuted}
