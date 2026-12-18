@@ -59,6 +59,10 @@ jest.mock('./feature-flags', () => ({
     const { stellarAccounts } = state.metamask.remoteFeatureFlags;
     return stellarAccounts?.enabled;
   }),
+  getIsXrplSupportEnabled: jest.fn((state) => {
+    const { xrplAccounts } = state.metamask.remoteFeatureFlags;
+    return xrplAccounts?.enabled;
+  }),
 }));
 
 jest.mock('../../../shared/lib/selectors/multichain', () => ({
@@ -160,6 +164,7 @@ const mockState: TestState = {
       tronAccounts: { enabled: true, minimumVersion: '13.6.0' },
       tronTestnetsEnabled: false,
       stellarAccounts: { enabled: true, minimumVersion: '13.6.0' },
+      xrplAccounts: { enabled: false, minimumVersion: '13.6.0' },
     },
     multichainNetworkConfigurationsByChainId: {
       ...mockNonEvmNetworks,

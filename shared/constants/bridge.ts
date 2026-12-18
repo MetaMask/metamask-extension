@@ -170,6 +170,7 @@ export const NETWORK_TO_SHORT_NETWORK_NAME_MAP: Record<
   [MultichainNetworks.BITCOIN_SIGNET]: 'Bitcoin Mutinynet',
   [MultichainNetworks.TRON]: 'Tron',
   [MultichainNetworks.STELLAR]: 'Stellar',
+  [MultichainNetworks.XRPL]: 'XRP Ledger',
 };
 
 export const STATIC_METAMASK_BASE_URL = 'https://static.cx.metamask.io';

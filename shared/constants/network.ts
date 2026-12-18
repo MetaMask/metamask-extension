@@ -1,6 +1,12 @@
 import type { AddNetworkFields } from '@metamask/network-controller';
 import { RpcEndpointType } from '@metamask/network-controller';
-import { BtcScope, SolScope, TrxScope, XlmScope } from '@metamask/keyring-api';
+import {
+  BtcScope,
+  SolScope,
+  TrxScope,
+  XlmScope,
+  XrpScope,
+} from '@metamask/keyring-api';
 import { capitalize, pick } from 'lodash';
 import {
   CaipChainId,
@@ -1358,6 +1364,8 @@ export const CHAIN_ID_PORTFOLIO_LANDING_PAGE_URL_MAP: Record<
   [MultichainNetworks.TRON]: 'https://app.metamask.io/explore/networks/tron',
   [MultichainNetworks.STELLAR]:
     'https://app.metamask.io/explore/networks/stellar',
+  // TODO: confirm the XRP Ledger slug with the portfolio team.
+  [MultichainNetworks.XRPL]: 'https://app.metamask.io/explore/networks/xrpl',
 } as const;
 
 export const INFURA_BLOCKED_KEY = 'countryBlocked';
@@ -1717,6 +1725,7 @@ export const FEATURED_NETWORK_CHAIN_IDS_MULTICHAIN = [
   BtcScope.Mainnet,
   TrxScope.Mainnet,
   XlmScope.Pubnet,
+  XrpScope.Mainnet,
   CHAIN_IDS.MAINNET,
   ...FEATURED_RPCS.map((rpc) => rpc.chainId),
 ];

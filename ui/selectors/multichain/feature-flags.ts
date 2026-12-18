@@ -76,6 +76,21 @@ export const getIsStellarSupportEnabled = createSelector(
 );
 
 /**
+ * Get the state of the `xrplAccounts` remote feature flag.
+ *
+ * @param _state - The MetaMask state object
+ * @returns The state of the `xrplAccounts` remote feature flag.
+ */
+export const getIsXrplSupportEnabled = createSelector(
+  getRemoteFeatureFlags,
+  ({ xrplAccounts }) => {
+    let enabled = false;
+    enabled = isMultichainFeatureEnabled(xrplAccounts);
+    return enabled;
+  },
+);
+
+/**
  * Get the state of the `solanaTestnetsEnabled` remote feature flag.
  *
  * @param _state - The MetaMask state object
