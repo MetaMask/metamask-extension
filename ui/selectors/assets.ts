@@ -1164,6 +1164,7 @@ export const selectAccountGroupBalanceForEmptyState = createSelector(
         KnownCaipNamespace.Bip122,
         KnownCaipNamespace.Stellar,
         KnownCaipNamespace.Tron,
+        KnownCaipNamespace.Xrpl,
       ].flatMap((namespace) =>
         Object.keys(allMainnetNetworksMap?.[namespace] || {}),
       ),
@@ -1331,6 +1332,7 @@ export const selectAccountGroupBalanceIsLoadedForEmptyState = createSelector(
         KnownCaipNamespace.Bip122,
         KnownCaipNamespace.Stellar,
         KnownCaipNamespace.Tron,
+        KnownCaipNamespace.Xrpl,
       ].flatMap((namespace) =>
         Object.keys(allMainnetNetworksMap?.[namespace] || {}),
       ),

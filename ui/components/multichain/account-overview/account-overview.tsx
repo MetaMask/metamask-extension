@@ -6,6 +6,7 @@ import {
   SolAccountType,
   TrxAccountType,
   XlmAccountType,
+  XrpAccountType,
 } from '@metamask/keyring-api';
 import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/accounts';
 import { AccountOverviewEth } from './account-overview-eth';
@@ -21,6 +22,8 @@ export function AccountOverview(props: AccountOverviewProps) {
   const account = useSelector(getSelectedInternalAccount);
 
   const renderAccountOverviewOption = () => {
+    // TODO ACCOUNT API: XRPL snap accounts are typed `any:account`, so the
+    // XRP case does not match them yet.
     switch (account.type) {
       case EthAccountType.Eoa:
       case EthAccountType.Erc4337:
@@ -32,6 +35,7 @@ export function AccountOverview(props: AccountOverviewProps) {
       case SolAccountType.DataAccount:
       case TrxAccountType.Eoa:
       case XlmAccountType.Account:
+      case XrpAccountType.Account:
         return <AccountOverviewNonEvm {...props}></AccountOverviewNonEvm>;
       default:
         return <AccountOverviewUnknown {...props}></AccountOverviewUnknown>;

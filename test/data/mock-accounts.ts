@@ -14,6 +14,9 @@ import {
   XlmAccountType,
   XlmMethod,
   XlmScope,
+  XrpAccountType,
+  XrpMethod,
+  XrpScope,
 } from '@metamask/keyring-api';
 import { ETH_EOA_METHODS } from '../../shared/constants/eth-methods';
 
@@ -229,6 +232,21 @@ export const MOCK_ACCOUNT_STELLAR_PUBNET: InternalAccount = {
   },
 };
 
+export const MOCK_ACCOUNT_XRPL_MAINNET: InternalAccount = {
+  id: 'xrpl-mainnet-account-id',
+  address: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh',
+  options: {},
+  methods: [XrpMethod.SignTransaction, XrpMethod.SignMessage],
+  scopes: [XrpScope.Mainnet],
+  type: XrpAccountType.Account,
+  metadata: {
+    name: 'XRP Ledger Account',
+    keyring: { type: KeyringTypes.snap },
+    importTime: 1691565967600,
+    lastSelected: 1955565967656,
+  },
+};
+
 export const MOCK_ACCOUNTS = {
   [MOCK_ACCOUNT_EOA.id]: MOCK_ACCOUNT_EOA,
   [MOCK_ACCOUNT_ERC4337.id]: MOCK_ACCOUNT_ERC4337,
@@ -239,6 +257,7 @@ export const MOCK_ACCOUNTS = {
   [MOCK_ACCOUNT_TRON_NILE.id]: MOCK_ACCOUNT_TRON_NILE,
   [MOCK_ACCOUNT_TRON_SHASTA.id]: MOCK_ACCOUNT_TRON_SHASTA,
   [MOCK_ACCOUNT_STELLAR_PUBNET.id]: MOCK_ACCOUNT_STELLAR_PUBNET,
+  [MOCK_ACCOUNT_XRPL_MAINNET.id]: MOCK_ACCOUNT_XRPL_MAINNET,
   [MOCK_ACCOUNT_HARDWARE.id]: MOCK_ACCOUNT_HARDWARE,
   [MOCK_ACCOUNT_PRIVATE_KEY.id]: MOCK_ACCOUNT_PRIVATE_KEY,
 };
@@ -254,6 +273,7 @@ export const MOCK_ACCOUNT_ID_BY_ADDRESS = {
   [MOCK_ACCOUNT_TRON_NILE.address]: MOCK_ACCOUNT_TRON_NILE.id,
   [MOCK_ACCOUNT_TRON_SHASTA.address]: MOCK_ACCOUNT_TRON_SHASTA.id,
   [MOCK_ACCOUNT_STELLAR_PUBNET.address]: MOCK_ACCOUNT_STELLAR_PUBNET.id,
+  [MOCK_ACCOUNT_XRPL_MAINNET.address]: MOCK_ACCOUNT_XRPL_MAINNET.id,
   [MOCK_ACCOUNT_HARDWARE.address]: MOCK_ACCOUNT_HARDWARE.id,
   [MOCK_ACCOUNT_PRIVATE_KEY.address]: MOCK_ACCOUNT_PRIVATE_KEY.id,
 };

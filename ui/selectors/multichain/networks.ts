@@ -14,6 +14,7 @@ import {
   SolScope,
   TrxScope,
   XlmScope,
+  XrpScope,
   isEvmAccountType,
 } from '@metamask/keyring-api';
 import type { InternalAccount } from '@metamask/keyring-internal-api';
@@ -60,6 +61,7 @@ import {
   getIsTronSupportEnabled,
   getIsTronTestnetSupportEnabled,
   getIsStellarSupportEnabled,
+  getIsXrplSupportEnabled,
 } from './feature-flags';
 
 // Selector types
@@ -107,59 +109,48 @@ const getIsNonEvmNetworksEnabled = createSelector(
   getIsSolanaSupportEnabled,
   getIsTronSupportEnabled,
   getIsStellarSupportEnabled,
+  getIsXrplSupportEnabled,
   getInternalAccounts,
   (
     isBitcoinEnabled,
     isSolanaEnabled,
     isTronEnabled,
     isStellarEnabled,
+    isXrplEnabled,
     internalAccounts,
   ) => {
-    if (
-      isBitcoinEnabled &&
-      isSolanaEnabled &&
-      isTronEnabled &&
-      isStellarEnabled
-    ) {
-      return {
-        bitcoinEnabled: true,
-        solanaEnabled: true,
-        tronEnabled: true,
-        stellarEnabled: true,
-      };
-    }
+    const enabled = {
+      bitcoinEnabled: isBitcoinEnabled,
+      solanaEnabled: isSolanaEnabled,
+      tronEnabled: isTronEnabled,
+      stellarEnabled: isStellarEnabled,
+      xrplEnabled: isXrplEnabled,
+    };
 
-    let bitcoinEnabled = isBitcoinEnabled;
-    let solanaEnabled = isSolanaEnabled;
-    let tronEnabled = isTronEnabled;
-    let stellarEnabled = isStellarEnabled;
+    if (Object.values(enabled).every(Boolean)) {
+      return enabled;
+    }
 
     // The scopes have been set to optional because the first time
     // they're used we can't guarantee that the scopes will be set
     // during the keyring migration execution.
+    const scopeToFlag = [
+      [BtcScope.Mainnet, 'bitcoinEnabled'],
+      [SolScope.Mainnet, 'solanaEnabled'],
+      [TrxScope.Mainnet, 'tronEnabled'],
+      [XlmScope.Pubnet, 'stellarEnabled'],
+      [XrpScope.Mainnet, 'xrplEnabled'],
+    ] as const;
+
     for (const { scopes } of internalAccounts) {
-      if (
-        scopes?.includes(
-          BtcScope.Mainnet || BtcScope.Testnet || BtcScope.Signet,
-        )
-      ) {
-        bitcoinEnabled = true;
-      }
-      if (scopes?.includes(SolScope.Mainnet)) {
-        solanaEnabled = true;
-      }
-      if (scopes?.includes(TrxScope.Mainnet)) {
-        tronEnabled = true;
-      }
-      if (scopes?.includes(XlmScope.Pubnet)) {
-        stellarEnabled = true;
-      }
-      if (bitcoinEnabled && solanaEnabled && tronEnabled && stellarEnabled) {
-        break;
+      for (const [scope, flag] of scopeToFlag) {
+        if (scopes?.includes(scope)) {
+          enabled[flag] = true;
+        }
       }
     }
 
-    return { bitcoinEnabled, solanaEnabled, tronEnabled, stellarEnabled };
+    return enabled;
   },
 );
 
@@ -185,8 +176,13 @@ export const getNonEvmMultichainNetworkConfigurationsByChainId =
 
       // This is not ideal but since there are only a few non-EVM networks
       // we can just filter them out based on the support enabled
-      const { bitcoinEnabled, solanaEnabled, tronEnabled, stellarEnabled } =
-        isNonEvmNetworksEnabled;
+      const {
+        bitcoinEnabled,
+        solanaEnabled,
+        tronEnabled,
+        stellarEnabled,
+        xrplEnabled,
+      } = isNonEvmNetworksEnabled;
 
       if (
         bitcoinEnabled &&
@@ -260,6 +256,14 @@ export const getNonEvmMultichainNetworkConfigurationsByChainId =
       ) {
         filteredNonEvmNetworkConfigurationsByChainId[XlmScope.Pubnet] =
           multichainNetworkConfigurationsByChainId[XlmScope.Pubnet];
+      }
+
+      if (
+        xrplEnabled &&
+        multichainNetworkConfigurationsByChainId?.[XrpScope.Mainnet]
+      ) {
+        filteredNonEvmNetworkConfigurationsByChainId[XrpScope.Mainnet] =
+          multichainNetworkConfigurationsByChainId[XrpScope.Mainnet];
       }
 
       return filteredNonEvmNetworkConfigurationsByChainId;

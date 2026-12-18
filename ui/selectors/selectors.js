@@ -77,6 +77,7 @@ import {
   getIsBitcoinTestnetSupportEnabled,
   getIsTronTestnetSupportEnabled,
 } from './multichain/feature-flags';
+export { getIsXrplSupportEnabled } from './multichain/feature-flags';
 
 import { getEnvironmentType } from '../../shared/lib/environment-type';
 // TODO: Remove restricted import

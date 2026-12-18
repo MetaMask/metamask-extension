@@ -7,6 +7,7 @@ import {
   SolScope,
   TrxScope,
   XlmScope,
+  XrpScope,
 } from '@metamask/keyring-api';
 import {
   AvatarNetwork,
@@ -174,6 +175,12 @@ const DefaultNetworks = memo(() => {
     getInternalAccountBySelectedAccountGroupAndCaip(state, XlmScope.Pubnet),
   );
 
+  // TODO ACCOUNT API: relies on the XRPL snap account exposing the `xrpl:0`
+  // scope; confirm this with the snap before relying on it.
+  const xrplAccountGroup = useSelector((state) =>
+    getInternalAccountBySelectedAccountGroupAndCaip(state, XrpScope.Mainnet),
+  );
+
   // Get blacklisted chain IDs from feature flag
   const blacklistedChainIds = useSelector(
     selectAdditionalNetworksBlacklistFeatureFlag,
@@ -313,6 +320,9 @@ const DefaultNetworks = memo(() => {
         if (xlmAccountGroup && network.chainId === XlmScope.Pubnet) {
           return true;
         }
+        if (xrplAccountGroup && network.chainId === XrpScope.Mainnet) {
+          return true;
+        }
         return false;
       });
     };
@@ -389,6 +399,7 @@ const DefaultNetworks = memo(() => {
     solAccountGroup,
     trxAccountGroup,
     xlmAccountGroup,
+    xrplAccountGroup,
     evmAccountGroup,
     dispatch,
     enabledChainIds,

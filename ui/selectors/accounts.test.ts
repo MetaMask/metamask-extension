@@ -4,6 +4,7 @@ import {
   BtcScope,
   SolScope,
   XlmScope,
+  XrpScope,
   CaipChainId,
 } from '@metamask/keyring-api';
 import { ETH_EOA_METHODS } from '../../shared/constants/eth-methods';
@@ -14,6 +15,7 @@ import {
   MOCK_ACCOUNT_BIP122_P2WPKH,
   MOCK_ACCOUNT_ID_BY_ADDRESS,
   MOCK_ACCOUNT_STELLAR_PUBNET,
+  MOCK_ACCOUNT_XRPL_MAINNET,
 } from '../../test/data/mock-accounts';
 import mockState from '../../test/data/mock-state.json';
 import {
@@ -27,6 +29,7 @@ import {
   getInternalAccountsByScope,
   getInternalAccountByAddress,
   getAccountIdByAddress,
+  isXrplAccount,
 } from './accounts';
 
 const MOCK_STATE: AccountsState = {
@@ -263,6 +266,16 @@ describe('Accounts Selectors', () => {
 
       state.metamask.internalAccounts.selectedAccount = '';
       expect(isSelectedInternalAccountEth(state)).toBe(false);
+    });
+  });
+
+  describe('isXrplAccount', () => {
+    it('returns true for an XRP Ledger account', () => {
+      expect(isXrplAccount(MOCK_ACCOUNT_XRPL_MAINNET)).toBe(true);
+    });
+
+    it('returns false for an account of another chain', () => {
+      expect(isXrplAccount(MOCK_ACCOUNT_STELLAR_PUBNET)).toBe(false);
     });
   });
 
@@ -505,6 +518,31 @@ describe('Accounts Selectors', () => {
       );
       expect(result).toEqual(expect.arrayContaining([stellarAccount]));
       expect(result).toHaveLength(1);
+    });
+
+    it('returns the XRP Ledger account when requesting the XRPL mainnet scope', () => {
+      const solanaAccount = {
+        ...MOCK_ACCOUNT_EOA,
+        id: `${MOCK_ACCOUNT_EOA.id}-sol1`,
+        scopes: [SolScope.Mainnet],
+      };
+      const state: AccountsState = {
+        metamask: {
+          internalAccounts: {
+            selectedAccount: solanaAccount.id,
+            accounts: {
+              [solanaAccount.id]: solanaAccount,
+              [MOCK_ACCOUNT_XRPL_MAINNET.id]: MOCK_ACCOUNT_XRPL_MAINNET,
+            },
+          },
+        },
+      } as unknown as AccountsState;
+
+      const result = getInternalAccountsByScope(
+        state,
+        XrpScope.Mainnet as CaipChainId,
+      );
+      expect(result).toEqual([MOCK_ACCOUNT_XRPL_MAINNET]);
     });
   });
 });

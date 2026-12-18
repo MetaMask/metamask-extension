@@ -7,6 +7,7 @@ import {
   TrxAccountType,
   isEvmAccountType,
   XlmAccountType,
+  XrpAccountType,
 } from '@metamask/keyring-api';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { KnownCaipNamespace, parseCaipChainId } from '@metamask/utils';
@@ -38,6 +39,13 @@ export function isTronAccount(account: InternalAccount) {
 
 export function isStellarAccount(account: InternalAccount) {
   const { Account } = XlmAccountType;
+  return Boolean(account && account.type === Account);
+}
+
+// TODO ACCOUNT API: XRPL snap accounts are typed `any:account`, so this type
+// check does not match them until the Account API maps them to XRPL.
+export function isXrplAccount(account: InternalAccount) {
+  const { Account } = XrpAccountType;
   return Boolean(account && account.type === Account);
 }
 
