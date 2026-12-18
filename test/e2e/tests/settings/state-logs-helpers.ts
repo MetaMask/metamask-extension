@@ -227,6 +227,9 @@ const getIgnoredKeys = (): string[] => [
   'metamask.appActiveTab', // Firefox doesn't support sidepanel and tabs may not be available at startup in E2E tests
   'metamask.currencyRates.MON',
   'metamask.enabledNetworkMap.eip155.0x8f',
+  // The MultichainNetworkController records XRPL enablement under a literal
+  // "undefined" namespace key that only appears in some runs.
+  'metamask.enabledNetworkMap.undefined',
   'metamask.nativeAssetIdentifiers.eip155:143',
   'metamask.accountsByChainId.0x8f',
 ];
