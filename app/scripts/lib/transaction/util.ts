@@ -34,6 +34,7 @@ import {
 import { endTrace, TraceName } from '../../../../shared/lib/trace';
 import { ORIGIN_METAMASK } from '../../../../shared/constants/app';
 import { getShieldGatewayConfig } from '../../../../shared/lib/shield/shield';
+import { getRemoteFeatureFlagsFromControllerState } from '../../../../shared/lib/selectors/remote-feature-flags';
 import { scanAddressAndAddToCache } from '../trust-signals/security-alerts-api';
 import { ScanAddressResponse } from '../../../../shared/lib/trust-signals';
 import { getTransactionDataRecipient } from '../../../../shared/lib/transaction.utils';
@@ -336,7 +337,8 @@ async function getSecurityAlertsConfig(
     'RemoteFeatureFlagController:getState',
   );
   return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url, {
-    remoteFeatureFlags,
+    remoteFeatureFlags:
+      getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
   });
 }
 

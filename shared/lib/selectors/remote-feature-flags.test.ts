@@ -1,6 +1,7 @@
 import * as manifestFlags from '../manifestFlags';
 import {
   getRemoteFeatureFlags,
+  getRemoteFeatureFlagsFromControllerState,
   RemoteFeatureFlagsState,
 } from './remote-feature-flags';
 
@@ -127,6 +128,34 @@ describe('#getRemoteFeatureFlags', () => {
       flag1: { a: 1, b: 3 },
       flag2: false,
       flag3: false,
+    });
+  });
+});
+
+describe('getRemoteFeatureFlagsFromControllerState', () => {
+  let getManifestFlagsMock: jest.SpyInstance;
+
+  beforeEach(() => {
+    getManifestFlagsMock = jest
+      .spyOn(manifestFlags, 'getManifestFlags')
+      .mockReturnValue({});
+  });
+
+  afterEach(() => {
+    getManifestFlagsMock.mockRestore();
+  });
+
+  it('lets a manifest override win over the controller flag', () => {
+    getManifestFlagsMock.mockReturnValue({
+      remoteFeatureFlags: { subscriptionMoneyAccountOrangeEnabled: true },
+    });
+
+    expect(
+      getRemoteFeatureFlagsFromControllerState({
+        subscriptionMoneyAccountOrangeEnabled: false,
+      }),
+    ).toStrictEqual({
+      subscriptionMoneyAccountOrangeEnabled: true,
     });
   });
 });

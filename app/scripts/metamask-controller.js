@@ -191,7 +191,10 @@ import {
 } from '../../shared/lib/selectors/assets-migration';
 import { isProSubscriptionEnabled } from '../../shared/lib/money/feature-flags';
 import { isPerpsRemoteConfigSatisfied } from '../../shared/lib/perps-feature-flags';
-import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
+import {
+  getRemoteFeatureFlags,
+  getRemoteFeatureFlagsFromControllerState,
+} from '../../shared/lib/selectors/remote-feature-flags';
 import { accountSupports7702 } from './lib/account-supports-7702';
 import { keyringSnapPermissionsBuilder } from './lib/snap-keyring/keyring-snaps-permissions';
 
@@ -867,7 +870,7 @@ export default class MetamaskController extends EventEmitter {
       return {
         hasActiveCoverageSubscription: getIsCoverageSubscriptionActive(
           subscriptions,
-          remoteFeatureFlags,
+          getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
         ),
         subscriptions,
       };
@@ -918,7 +921,10 @@ export default class MetamaskController extends EventEmitter {
       () => {
         syncShieldCoverageController(readShieldCoverageState());
       },
-      (state) => isProSubscriptionEnabled(state?.remoteFeatureFlags),
+      (state) =>
+        isProSubscriptionEnabled(
+          getRemoteFeatureFlagsFromControllerState(state?.remoteFeatureFlags),
+        ),
     );
 
     const petnamesBridgeMessenger = new Messenger({
@@ -953,7 +959,8 @@ export default class MetamaskController extends EventEmitter {
         'RemoteFeatureFlagController:getState',
       );
       return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url, {
-        remoteFeatureFlags,
+        remoteFeatureFlags:
+          getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
       });
     };
 

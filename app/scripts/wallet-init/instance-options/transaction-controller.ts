@@ -21,6 +21,7 @@ import {
 } from '../../../../shared/lib/transaction/enforced-simulations';
 import { getIsSmartTransaction } from '../../../../shared/lib/selectors';
 import { getShieldGatewayConfig } from '../../../../shared/lib/shield';
+import { getRemoteFeatureFlagsFromControllerState } from '../../../../shared/lib/selectors/remote-feature-flags';
 import type {
   TransactionMetaEventPayload,
   TransactionMetricsRequest,
@@ -237,7 +238,11 @@ async function getSimulationConfig(
     getToken,
     getSubscriptionByProduct,
     url,
-    { origin, remoteFeatureFlags },
+    {
+      origin,
+      remoteFeatureFlags:
+        getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
+    },
   );
   return { newUrl };
 }

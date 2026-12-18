@@ -28,6 +28,25 @@ export const getRemoteFeatureFlags = createSelector(
   (manifestFlags, stateFlags) => merge({}, stateFlags, manifestFlags),
 );
 
+/**
+ * Applies manifest overrides to flags read from `RemoteFeatureFlagController`.
+ * Manifest values win, same as {@link getRemoteFeatureFlags}.
+ *
+ * @param stateFlags - Flags from the controller.
+ * @returns Flags with manifest overrides applied.
+ */
+export function getRemoteFeatureFlagsFromControllerState(
+  stateFlags:
+    | RemoteFeatureFlagControllerState['remoteFeatureFlags']
+    | undefined,
+): RemoteFeatureFlagControllerState['remoteFeatureFlags'] {
+  return getRemoteFeatureFlags({
+    metamask: {
+      remoteFeatureFlags: stateFlags ?? {},
+    },
+  });
+}
+
 // Stable reference for the empty case so the selector does not return a fresh
 // object each call (which would break referential equality and cause redundant
 // rerenders / useSelector stability warnings).

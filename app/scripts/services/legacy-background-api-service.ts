@@ -267,6 +267,7 @@ import {
 import { getIsSeedlessOnboardingFeatureEnabled } from '../../../shared/lib/environment';
 import type { ExternalServicesOwnedPreference } from '../../../shared/lib/basic-functionality-consolidation';
 import { getIsCoverageSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
+import { getRemoteFeatureFlagsFromControllerState } from '../../../shared/lib/selectors/remote-feature-flags';
 import { getAllEnabledNetworkClientIds } from '../../../shared/lib/network.utils';
 import { getTokensControllerAllTokens } from '../../../shared/lib/selectors/assets-migration';
 import { toAssetId } from '../../../shared/lib/asset-utils';
@@ -2719,7 +2720,7 @@ export class LegacyBackgroundApiService {
     );
     const hasActiveCoverageSubscription = getIsCoverageSubscriptionActive(
       subscriptionState.subscriptions,
-      remoteFeatureFlags,
+      getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
     );
 
     if (useExternal) {
