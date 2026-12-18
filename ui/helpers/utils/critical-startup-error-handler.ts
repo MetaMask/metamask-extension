@@ -1,5 +1,6 @@
 import type browser from 'webextension-polyfill';
-import { isObject, hasProperty, createDeferredPromise } from '@metamask/utils';
+import { createDeferredPromise } from '@metamask/utils';
+import { isObject, hasProperty } from '@metamask/type-utils';
 import log from 'loglevel';
 import { type ErrorLike } from '../../../shared/constants/errors';
 import {

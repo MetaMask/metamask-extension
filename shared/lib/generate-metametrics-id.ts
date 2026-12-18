@@ -1,4 +1,4 @@
-import { bytesToHex } from '@metamask/utils';
+import { bytesToHex } from '@metamask/byte-utils';
 import { keccak256 } from 'ethereum-cryptography/keccak';
 
 /**
