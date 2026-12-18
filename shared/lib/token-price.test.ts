@@ -4,7 +4,7 @@ import {
   type MultichainAssetsRatesControllerState,
   type TokenRatesControllerState,
 } from '@metamask/assets-controllers';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   getCachedPercentChange,
   getCachedSpotPrice,

@@ -1,4 +1,5 @@
-import type { Hex, Json } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import type { Mockttp } from 'mockttp';
 import { encodeFunctionData, keccak256, pad, toHex } from 'viem';
 import {

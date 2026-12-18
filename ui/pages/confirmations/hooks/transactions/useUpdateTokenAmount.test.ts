@@ -108,14 +108,23 @@ function runHook({
     );
 
   const state = getMockConfirmStateForTransaction(transactionMeta);
-  if (assetsInfo) {
-    state.metamask = {
-      ...state.metamask,
-      assetsInfo,
-    };
-  }
+  const stateWithAssets = assetsInfo
+    ? {
+        ...state,
+        metamask: {
+          ...state.metamask,
+          assetsInfo: {
+            ...state.metamask.assetsInfo,
+            ...assetsInfo,
+          },
+        },
+      }
+    : state;
 
-  return renderHookWithConfirmContextProvider(useUpdateTokenAmount, state);
+  return renderHookWithConfirmContextProvider(
+    useUpdateTokenAmount,
+    stateWithAssets,
+  );
 }
 
 describe('useUpdateTokenAmount', () => {

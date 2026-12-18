@@ -1,6 +1,6 @@
 import { cloneDeep } from 'lodash';
 import log from 'loglevel';
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 
 export const version = 117;
 

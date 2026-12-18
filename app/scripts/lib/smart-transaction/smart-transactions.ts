@@ -16,7 +16,7 @@ import {
   TransactionType,
   type PublishBatchHookTransaction,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import log from 'loglevel';
 import { Messenger } from '@metamask/messenger';
 import { ORIGIN_METAMASK } from '../../../../shared/constants/app';

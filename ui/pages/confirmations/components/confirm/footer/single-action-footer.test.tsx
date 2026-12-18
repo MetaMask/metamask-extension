@@ -7,7 +7,7 @@ import {
   type TransactionPayQuote,
   TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { CHAIN_IDS } from '../../../../../../shared/constants/network';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
