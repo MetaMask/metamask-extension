@@ -392,6 +392,7 @@ describe('an unsigned or invalidly signed deep link', () => {
     'when %s and the Token API classifies its asset as known-safe',
     (flow) => {
       it('still goes to the interstitial', async () => {
+        let parsed = 0;
         await fc.assert(
           fc.asyncProperty(
             fc.constantFrom(...DEEP_LINK_HOSTS),
@@ -413,6 +414,7 @@ describe('an unsigned or invalidly signed deep link', () => {
               if (!(await parse(url))) {
                 return;
               }
+              parsed += 1;
 
               if (flow === 'intercepted') {
                 expect(await intercept(url, status, origin)).toBe(
@@ -427,6 +429,8 @@ describe('an unsigned or invalidly signed deep link', () => {
           ),
           { numRuns: NUM_RUNS },
         );
+        // A generator no handler accepts would check nothing.
+        expect(parsed).toBeGreaterThan(0);
       });
     },
   );
