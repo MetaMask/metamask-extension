@@ -226,6 +226,7 @@ export const SENTRY_BACKGROUND_STATE: SentryBackgroundControllerMasks = {
     onboardingJourneyEnded: true,
     onboardingTabs: false,
     seedPhraseBackedUp: true,
+    srpBackupStatus: false,
   },
   PasskeyController: {
     passkeyRecord: false,

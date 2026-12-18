@@ -7,6 +7,9 @@ import { SOLANA_WALLET_SNAP_ID } from '../../../shared/lib/accounts';
 import {
   getSnapAccountsByKeyringId,
   getShouldShowSeedPhraseReminder,
+  getIsSrpBackedUp,
+  getUnbackedUpWallets,
+  getHasAnyUnbackedUpWallet,
 } from './multi-srp';
 
 const mockGetSelectedAccountTokensAcrossChains = jest.fn();
@@ -343,6 +346,131 @@ describe('Multi SRP Selectors', () => {
       );
 
       expect(result).toStrictEqual([]);
+    });
+  });
+
+  describe('per-wallet SRP backup selectors', () => {
+    const buildState = ({
+      firstTimeFlowType = 'create',
+      seedPhraseBackedUp = true,
+      srpBackupStatus = {},
+      includeSecondKeyring = true,
+    }: {
+      firstTimeFlowType?: string;
+      seedPhraseBackedUp?: boolean | null;
+      srpBackupStatus?: Record<string, boolean>;
+      includeSecondKeyring?: boolean;
+    } = {}) => ({
+      ...mockDefaultState,
+      metamask: {
+        ...mockDefaultState.metamask,
+        firstTimeFlowType,
+        seedPhraseBackedUp,
+        srpBackupStatus,
+        keyrings: [
+          {
+            type: KeyringTypes.hd,
+            accounts: [mockHdAccount.address],
+            metadata: { id: mockKeyringId, name: '' },
+          },
+          ...(includeSecondKeyring
+            ? [
+                {
+                  type: KeyringTypes.hd,
+                  accounts: [mockHdAccountFromSecondSrp.address],
+                  metadata: { id: mockKeyringIdFromSecondSrp, name: '' },
+                },
+              ]
+            : []),
+        ],
+        accountTree: {
+          wallets: {
+            [`entropy:${mockKeyringId}`]: {
+              id: `entropy:${mockKeyringId}`,
+              type: 'entropy',
+              groups: {},
+              metadata: { name: 'Wallet 1', entropy: { id: mockKeyringId } },
+            },
+            ...(includeSecondKeyring
+              ? {
+                  [`entropy:${mockKeyringIdFromSecondSrp}`]: {
+                    id: `entropy:${mockKeyringIdFromSecondSrp}`,
+                    type: 'entropy',
+                    groups: {},
+                    metadata: {
+                      name: 'Wallet 2',
+                      entropy: { id: mockKeyringIdFromSecondSrp },
+                    },
+                  },
+                }
+              : {}),
+          },
+        },
+      },
+    });
+
+    it('defaults pre-existing secondary SRPs to backed up', () => {
+      const state = buildState({ seedPhraseBackedUp: true });
+
+      expect(getIsSrpBackedUp(state, mockKeyringId)).toBe(true);
+      expect(getIsSrpBackedUp(state, mockKeyringIdFromSecondSrp)).toBe(true);
+      expect(getUnbackedUpWallets(state)).toStrictEqual([]);
+      expect(getHasAnyUnbackedUpWallet(state)).toBe(false);
+    });
+
+    it('tracks newly created secondary SRP as not backed up independently', () => {
+      const state = buildState({
+        seedPhraseBackedUp: true,
+        srpBackupStatus: { [mockKeyringIdFromSecondSrp]: false },
+      });
+
+      expect(getIsSrpBackedUp(state, mockKeyringId)).toBe(true);
+      expect(getIsSrpBackedUp(state, mockKeyringIdFromSecondSrp)).toBe(false);
+      expect(getUnbackedUpWallets(state)).toStrictEqual([
+        {
+          walletId: `entropy:${mockKeyringIdFromSecondSrp}`,
+          keyringId: mockKeyringIdFromSecondSrp,
+          walletName: 'Wallet 2',
+          isPrimary: false,
+        },
+      ]);
+      expect(getHasAnyUnbackedUpWallet(state)).toBe(true);
+    });
+
+    it('prioritizes primary wallet first without double-counting when both primary and secondary are unbacked up', () => {
+      const state = buildState({
+        seedPhraseBackedUp: false,
+        srpBackupStatus: {
+          [mockKeyringId]: false,
+          [mockKeyringIdFromSecondSrp]: false,
+        },
+      });
+
+      const result = getUnbackedUpWallets(state);
+      expect(result).toHaveLength(2);
+      expect(result[0]).toStrictEqual({
+        walletId: `entropy:${mockKeyringId}`,
+        keyringId: mockKeyringId,
+        walletName: 'Wallet 1',
+        isPrimary: true,
+      });
+      expect(result[1]).toStrictEqual({
+        walletId: `entropy:${mockKeyringIdFromSecondSrp}`,
+        keyringId: mockKeyringIdFromSecondSrp,
+        walletName: 'Wallet 2',
+        isPrimary: false,
+      });
+    });
+
+    it('excludes removed/deleted wallets from unbacked-up list even if stale entry remains in srpBackupStatus', () => {
+      const state = buildState({
+        seedPhraseBackedUp: true,
+        includeSecondKeyring: false,
+        srpBackupStatus: { [mockKeyringIdFromSecondSrp]: false },
+      });
+
+      expect(getUnbackedUpWallets(state)).toStrictEqual([]);
+      expect(getHasAnyUnbackedUpWallet(state)).toBe(false);
     });
   });
 });
