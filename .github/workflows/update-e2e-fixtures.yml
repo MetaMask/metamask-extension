@@ -109,6 +109,12 @@ jobs:
       - name: Preserve canonical build resolver
         run: cp .github/scripts/shared/resolve-build-run.mts "$RUNNER_TEMP/resolve-build-run.mts"
 
+      - name: Set up Node.js for the build resolver
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
       # Resolve the artifact before any PR-controlled setup can run so the
       # copied resolver cannot be replaced first.
       - name: Find dist artifact run
