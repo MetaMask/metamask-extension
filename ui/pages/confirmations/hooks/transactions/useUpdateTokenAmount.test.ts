@@ -3,6 +3,7 @@ import { act } from '@testing-library/react';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../test/data/confirmations/contract-interaction';
 import { getMockConfirmStateForTransaction } from '../../../../../test/data/confirmations/helper';
 import { renderHookWithConfirmContextProvider } from '../../../../../test/lib/confirmations/render-helpers';
+import { toAssetId } from '../../../../../shared/lib/asset-utils';
 import { updateEditableParams } from '../../../../store/actions';
 import { updateAtomicBatchData } from '../../../../store/controller-actions/transaction-controller';
 import {
@@ -73,6 +74,7 @@ function runHook({
     index: undefined as number | undefined,
   },
   requiredTokens = [{ decimals: MOCK_DECIMALS, skipIfBalance: false }],
+  assetsInfo,
 }: {
   transactionMeta?: TransactionMeta;
   tokenTransferData?: {
@@ -81,6 +83,7 @@ function runHook({
     index: number | undefined;
   };
   requiredTokens?: { decimals: number; skipIfBalance?: boolean }[];
+  assetsInfo?: Record<string, { type: string; decimals?: number }>;
 } = {}) {
   jest
     .mocked(transactionPayUtils.getTokenTransferData)
@@ -105,8 +108,23 @@ function runHook({
     );
 
   const state = getMockConfirmStateForTransaction(transactionMeta);
+  const stateWithAssets = assetsInfo
+    ? {
+        ...state,
+        metamask: {
+          ...state.metamask,
+          assetsInfo: {
+            ...state.metamask.assetsInfo,
+            ...assetsInfo,
+          },
+        },
+      }
+    : state;
 
-  return renderHookWithConfirmContextProvider(useUpdateTokenAmount, state);
+  return renderHookWithConfirmContextProvider(
+    useUpdateTokenAmount,
+    stateWithAssets,
+  );
 }
 
 describe('useUpdateTokenAmount', () => {
@@ -350,7 +368,7 @@ describe('useUpdateTokenAmount', () => {
       expect(updateAtomicBatchDataMock).not.toHaveBeenCalled();
     });
 
-    it('does nothing when only skipIfBalance required tokens are present', () => {
+    it('does nothing when only skipIfBalance required tokens are present and token details do not resolve decimals', () => {
       const transactionMeta = createMockTransactionMeta();
       const { result } = runHook({
         transactionMeta,
@@ -363,6 +381,30 @@ describe('useUpdateTokenAmount', () => {
 
       expect(updateEditableParamsMock).not.toHaveBeenCalled();
       expect(updateAtomicBatchDataMock).not.toHaveBeenCalled();
+    });
+
+    it('reads decimals synchronously from AssetsController assetsInfo when primary required token is absent', () => {
+      const transactionMeta = createMockTransactionMeta({ chainId: '0x66eee' });
+      const { result } = runHook({
+        transactionMeta,
+        requiredTokens: [],
+        assetsInfo: {
+          [toAssetId(MOCK_TOKEN_ADDRESS, '0x66eee') as string]: {
+            type: 'erc20',
+            decimals: 6,
+          },
+        },
+      });
+
+      act(() => {
+        result.current.updateTokenAmount('10');
+      });
+
+      expect(updateEditableParamsMock).toHaveBeenCalledTimes(1);
+      const calledData = updateEditableParamsMock.mock.calls[0][1]
+        .data as string;
+      // 10 * 10^6 = 10_000_000 = 0x989680
+      expect(calledData).toContain('989680');
     });
   });
 

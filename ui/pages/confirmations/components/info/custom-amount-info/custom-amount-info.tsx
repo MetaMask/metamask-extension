@@ -149,7 +149,7 @@ export const CustomAmountInfo = React.memo(
     showAccountDivider = true,
   }: CustomAmountInfoProps) => {
     const isDefaultMoneyAccount = useIsMoneyAccountFlagDefault();
-    useDefaultPaySelectedSection();
+    useDefaultPaySelectedSection({ disable: Boolean(disablePay) });
     useAutomaticTransactionPayToken({
       disable:
         Boolean(disablePay) ||
@@ -169,7 +169,8 @@ export const CustomAmountInfo = React.memo(
     // regardless of whether token selection is enabled, so the amount input
     // must stay usable with an empty wallet in both flag states.
     const { isWithdraw } = useTransactionPayWithdraw();
-    const hasTokens = availableTokens.length > 0 || isWithdraw;
+    const hasTokens =
+      availableTokens.length > 0 || isWithdraw || Boolean(disablePay);
     const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
     // Withdraws source funds off-chain (vault / HyperCore) and money-account
     // withdraw batches have no `requiredAssets`, so Pay never populates a
@@ -211,6 +212,7 @@ export const CustomAmountInfo = React.memo(
     } = useTransactionCustomAmount({
       balanceUsdOverride,
       currency,
+      disablePay,
       disableUpdate,
       isMaxAvailable,
       prefillMaxOnLoad,

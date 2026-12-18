@@ -67,12 +67,14 @@ const DEBOUNCE_DELAY = 500;
 
 export function useTransactionCustomAmount({
   currency,
+  disablePay = false,
   disableUpdate = false,
   balanceUsdOverride,
   isMaxAvailable = false,
   prefillMaxOnLoad = false,
 }: {
   currency?: string;
+  disablePay?: boolean;
   disableUpdate?: boolean;
   /**
    * Whether the Max shortcut is offered. When true, a typed amount equal to
@@ -150,8 +152,11 @@ export function useTransactionCustomAmount({
     isNoFeeToken(payTokenAsset.address, String(payTokenAsset.chainId)),
   );
 
-  const { updateTokenAmount: updateTokenAmountCallback } =
-    useUpdateTokenAmount();
+  const {
+    amountRaw: transferAmountRaw,
+    isUpdating: isTokenAmountUpdating,
+    updateTokenAmount: updateTokenAmountCallback,
+  } = useUpdateTokenAmount();
   const totals = useTransactionPayTotals();
 
   const { isSnapToMax, resolveAmountFiat } = useSnapAmountToMax({
@@ -167,7 +172,10 @@ export function useTransactionCustomAmount({
   // the debounce keep a typed amount instead of cancelling it when that
   // identity changes mid-keystroke.
   const updateTokenAmountRef = useRef(updateTokenAmountCallback);
+  const disablePayRef = useRef(disablePay);
   const disableUpdateRef = useRef(disableUpdate);
+  const isMoneyAccountWithdrawRef = useRef(isMoneyAccountWithdraw);
+  const transferAmountRawRef = useRef(transferAmountRaw);
   const transactionIdRef = useRef(transactionId);
   // Set by the latest render. Commits the settled typed amount as Max when it
   // matches the displayed balance; returns whether it did.
@@ -178,9 +186,19 @@ export function useTransactionCustomAmount({
 
   useEffect(() => {
     updateTokenAmountRef.current = updateTokenAmountCallback;
+    disablePayRef.current = disablePay;
     disableUpdateRef.current = disableUpdate;
+    isMoneyAccountWithdrawRef.current = isMoneyAccountWithdraw;
+    transferAmountRawRef.current = transferAmountRaw;
     transactionIdRef.current = transactionId;
-  }, [disableUpdate, transactionId, updateTokenAmountCallback]);
+  }, [
+    disablePay,
+    disableUpdate,
+    isMoneyAccountWithdraw,
+    transactionId,
+    transferAmountRaw,
+    updateTokenAmountCallback,
+  ]);
   const hasPrefilledMaxRef = useRef(false);
   const userEditedRef = useRef(false);
   const amountChangeTimeRef = useRef(0);
@@ -230,7 +248,7 @@ export function useTransactionCustomAmount({
   >(undefined);
   const hasUserEditedAmount =
     editedTransactionId !== undefined && editedTransactionId === transactionId;
-  const depositPrefill = useDepositPrefill();
+  const depositPrefill = useDepositPrefill({ disable: disablePay });
   const isDepositPrefillEnabled =
     depositPrefill.status !== DepositPrefillStatus.Disabled;
   const isDepositPrefilled =
@@ -254,8 +272,20 @@ export function useTransactionCustomAmount({
       setAmountHumanDebounced(value);
       // Same as mobile: a zero transfer must not update tx data or request
       // quotes. TransactionPayController skips zero required amounts, but
-      // writing 0 still kicks the quote pipeline.
-      if (disableUpdateRef.current || isZeroHumanAmount(value)) {
+      // writing 0 still kicks the quote pipeline. When Pay is disabled on a
+      // direct ERC-20 transfer, allow clearing a non-zero calldata amount back
+      // to 0 so submit disables again.
+      const shouldClearDirectTransfer =
+        disablePayRef.current &&
+        userEditedRef.current &&
+        !isMoneyAccountWithdrawRef.current &&
+        transferAmountRawRef.current !== undefined &&
+        transferAmountRawRef.current !== '0';
+
+      if (
+        disableUpdateRef.current ||
+        (!shouldClearDirectTransfer && isZeroHumanAmount(value))
+      ) {
         return;
       }
 
@@ -264,6 +294,9 @@ export function useTransactionCustomAmount({
       }
 
       updateTokenAmountRef.current(value);
+      if (disablePayRef.current) {
+        return;
+      }
       // Emitted only after the debounce actually triggers a quote refresh
       // via updateEditableParams -> TransactionPayController:stateChange.
       const id = transactionIdRef.current;
@@ -351,6 +384,12 @@ export function useTransactionCustomAmount({
     !isMoneyAccountDeposit &&
     !isMoneyAccountWithdraw;
 
+  const amountHuman = useMemo(
+    () =>
+      getAmountHumanFromFiat(amountFiat, tokenFiatRate, hasBalanceUsdOverride),
+    [amountFiat, hasBalanceUsdOverride, tokenFiatRate],
+  );
+
   // Input-based quotes store the post-fee target on the required token. The
   // source total is the amount the field is editing. Other Pay flows commit
   // that amount onto the required token before the new quote lands.
@@ -359,6 +398,24 @@ export function useTransactionCustomAmount({
     : primaryRequiredToken?.amountUsd;
 
   useLayoutEffect(() => {
+    if (disablePay) {
+      const isDebouncing = amountHuman !== amountHumanDebounced;
+
+      if (
+        hasPendingEditRef.current &&
+        !isDebouncing &&
+        !isTokenAmountUpdating
+      ) {
+        hasPendingEditRef.current = false;
+      }
+
+      setIsAmountPending(
+        Boolean(isTokenAmountUpdating) ||
+          (hasPendingEditRef.current && isDebouncing),
+      );
+      return;
+    }
+
     // Compare the typed value, not `amountFiat`. Quote-derived Max keeps
     // showing the previous quote until `isMaxAmount` updates, and that
     // display still matches the committed amount.
@@ -375,19 +432,21 @@ export function useTransactionCustomAmount({
         committedAmountUsd !== undefined &&
         !amountMatches,
     );
-  }, [amountFiatState, committedAmountUsd, setIsAmountPending]);
+  }, [
+    amountFiatState,
+    amountHuman,
+    amountHumanDebounced,
+    committedAmountUsd,
+    disablePay,
+    isTokenAmountUpdating,
+    setIsAmountPending,
+  ]);
 
   useLayoutEffect(() => {
     return () => {
       setIsAmountPending(false);
     };
   }, [setIsAmountPending]);
-
-  const amountHuman = useMemo(
-    () =>
-      getAmountHumanFromFiat(amountFiat, tokenFiatRate, hasBalanceUsdOverride),
-    [amountFiat, hasBalanceUsdOverride, tokenFiatRate],
-  );
 
   // Undebounced counterpart to `hasInput`. Quote-derived results (fee,
   // estimated time, total) must disappear the moment the field is cleared

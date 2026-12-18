@@ -8,6 +8,7 @@ import {
   TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
 import type { Json } from '@metamask/type-utils';
+import { CHAIN_IDS } from '../../../../../../shared/constants/network';
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
@@ -760,5 +761,59 @@ describe('<SingleActionFooter />', () => {
     });
 
     expect(getByTestId('confirm-footer-button')).toBeEnabled();
+  });
+
+  describe('testnet perps deposits (Pay disabled)', () => {
+    const ZERO_TRANSFER_DATA =
+      '0xa9059cbb0000000000000000000000002df1c51e09aecf9cacb7bc98cb1742757f163df70000000000000000000000000000000000000000000000000000000000000000';
+    const TEN_USDC_TRANSFER_DATA =
+      '0xa9059cbb0000000000000000000000002df1c51e09aecf9cacb7bc98cb1742757f163df70000000000000000000000000000000000000000000000000000000000989680';
+
+    function genTestnetPerpsDeposit(data: string) {
+      const base = genUnapprovedContractInteractionConfirmation({
+        chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+      });
+      return {
+        ...base,
+        type: TransactionType.perpsDeposit,
+        origin: 'metamask',
+        txParams: {
+          ...('txParams' in base ? base.txParams : {}),
+          data,
+        },
+      };
+    }
+
+    it('keeps Add funds disabled and not loading before a positive transfer amount is written', () => {
+      jest
+        .mocked(useTransactionPayPrimaryRequiredToken)
+        .mockReturnValue(undefined);
+      jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+
+      const { getByTestId } = render({
+        confirmation: genTestnetPerpsDeposit(ZERO_TRANSFER_DATA),
+      });
+
+      const button = getByTestId('confirm-footer-button');
+      expect(button).toHaveTextContent(messages.addFunds.message);
+      expect(button).toBeDisabled();
+      expect(button).not.toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('enables Add funds once the transfer calldata has a positive amount without Pay quotes or required tokens', () => {
+      jest
+        .mocked(useTransactionPayPrimaryRequiredToken)
+        .mockReturnValue(undefined);
+      jest.mocked(useTransactionPayQuotes).mockReturnValue([]);
+
+      const { getByTestId } = render({
+        confirmation: genTestnetPerpsDeposit(TEN_USDC_TRANSFER_DATA),
+      });
+
+      const button = getByTestId('confirm-footer-button');
+      expect(button).toHaveTextContent(messages.addFunds.message);
+      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-busy', 'true');
+    });
   });
 });

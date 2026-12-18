@@ -9,6 +9,7 @@ import {
   hasTransactionType,
   isPerpsWithdrawTransaction,
 } from '../../../../../../shared/lib/transactions.utils';
+import { parseStandardTokenTransactionData } from '../../../../../../shared/lib/transaction.utils';
 import { Footer as PageFooter } from '../../../../../components/multichain/pages/page';
 import useAlerts from '../../../../../hooks/useAlerts';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
@@ -24,6 +25,10 @@ import { useTransactionPayToken } from '../../../hooks/pay/useTransactionPayToke
 import { useTransactionPayWithdraw } from '../../../hooks/pay/useTransactionPayWithdraw';
 import { useLastMoneyAccountWithdrawAmount } from '../../../hooks/transactions/useLastMoneyAccountWithdrawAmount';
 import { getConfirmationTransactionType } from '../../../utils/confirm';
+import {
+  getTokenTransferData,
+  isPayDisabled as isPayDisabledForTransaction,
+} from '../../../utils/transaction-pay';
 import {
   selectPaymentOverrideByTransactionId,
   type TransactionPayState,
@@ -81,9 +86,11 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
   // rather than a Pay no-op quote.
   const requiresExecutableQuote =
     isPerpsWithdrawTransaction(currentConfirmation) || isMoneyAccountDeposit;
-  // Withdrawals with post-quote disabled skip Pay and never fetch quotes.
+  // Pay-disabled confirmations and withdrawals with post-quote disabled skip
+  // Pay and never fetch quotes.
   const isPayDisabled =
-    !requiresExecutableQuote && isWithdraw && !canSelectWithdrawToken;
+    isPayDisabledForTransaction(currentConfirmation) ||
+    (!requiresExecutableQuote && isWithdraw && !canSelectWithdrawToken);
   const hasQuote = Boolean(quotes?.length);
   const isPayReady =
     isPayDisabled || (requiresExecutableQuote ? hasExecutableQuote : hasQuote);
@@ -103,10 +110,10 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
       transaction: currentConfirmation,
     });
 
-    // Money-account withdraw batches have no `requiredAssets`, so Pay never
-    // resolves a primary required token. Waiting on it leaves Send spinning.
+    // Money-account withdraw batches and Pay-disabled confirmations never
+    // resolve a Pay primary required token. Waiting on it leaves the CTA spinning.
     const isAwaitingRequiredToken =
-      !primaryRequiredToken && !isMoneyAccountWithdraw;
+      !isPayDisabled && !primaryRequiredToken && !isMoneyAccountWithdraw;
 
     const hasBlockingAlerts = blockingAlerts.length > 0;
     const firstAlert = blockingAlerts[0];
@@ -120,6 +127,8 @@ function useSingleActionButtonState(isGaslessLoading: boolean): ButtonState {
     let hasAmount = hasPositivePayAmount(primaryRequiredToken, totals);
     if (isMoneyAccountWithdraw) {
       hasAmount = isPositiveAmount(lastWithdrawAmount);
+    } else if (isPayDisabled) {
+      hasAmount = hasPositiveTokenTransferAmount(currentConfirmation);
     }
 
     const buttonText =
@@ -200,6 +209,23 @@ function isPositiveAmount(value: string | undefined): boolean {
     return false;
   }
   return new BigNumber(value).gt(0);
+}
+
+function hasPositiveTokenTransferAmount(
+  transaction: TransactionMeta | undefined,
+): boolean {
+  const transferData = getTokenTransferData(transaction);
+  if (!transferData?.data) {
+    return false;
+  }
+
+  const parsed = parseStandardTokenTransactionData(transferData.data);
+  const value = parsed?.args?._value;
+  if (!value) {
+    return false;
+  }
+
+  return new BigNumber(value.toString()).gt(0);
 }
 
 /**

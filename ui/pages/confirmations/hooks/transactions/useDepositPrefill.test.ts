@@ -219,8 +219,8 @@ function setupMocks(
   });
 }
 
-function runHook() {
-  return renderHook(() => useDepositPrefill());
+function runHook(options?: { disable?: boolean }) {
+  return renderHook(() => useDepositPrefill(options));
 }
 
 describe('useDepositPrefill', () => {
@@ -237,6 +237,20 @@ describe('useDepositPrefill', () => {
       });
 
       const { result } = runHook();
+
+      expect(result.current).toEqual({
+        prefillAmount: undefined,
+        percentage: undefined,
+        isLimitCapped: false,
+        isUncappedMaxPrefill: false,
+        status: DepositPrefillStatus.Disabled,
+      });
+    });
+
+    it('returns disabled result when disable option is true even if flag is enabled', () => {
+      setupMocks();
+
+      const { result } = runHook({ disable: true });
 
       expect(result.current).toEqual({
         prefillAmount: undefined,

@@ -1,4 +1,7 @@
-import { TransactionMeta } from '@metamask/transaction-controller';
+import {
+  TransactionMeta,
+  TransactionType,
+} from '@metamask/transaction-controller';
 import { toCaipAssetType } from '@metamask/utils';
 import { hexToNumber, type Hex } from '@metamask/byte-utils';
 import type {
@@ -12,6 +15,7 @@ import {
   getTokenTransferData,
   getTokenAddress,
   getAvailableTokens,
+  isPayDisabled,
   isTokenBlocked,
   replaceAccountInNestedTransactions,
 } from './transaction-pay';
@@ -405,6 +409,35 @@ describe('transaction-pay utils', () => {
       const result = getAvailableTokens({ payToken, tokens });
 
       expect(result).toHaveLength(0);
+    });
+  });
+
+  describe('isPayDisabled', () => {
+    it('returns true for a perpsDeposit on Arbitrum Sepolia', () => {
+      expect(
+        isPayDisabled({
+          type: TransactionType.perpsDeposit,
+          chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+        } as unknown as TransactionMeta),
+      ).toBe(true);
+    });
+
+    it('returns false for a perpsDeposit on Arbitrum mainnet', () => {
+      expect(
+        isPayDisabled({
+          type: TransactionType.perpsDeposit,
+          chainId: CHAIN_IDS.ARBITRUM,
+        } as unknown as TransactionMeta),
+      ).toBe(false);
+    });
+
+    it('returns false for non-deposit transactions on Arbitrum Sepolia', () => {
+      expect(
+        isPayDisabled({
+          type: TransactionType.perpsWithdraw,
+          chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+        } as unknown as TransactionMeta),
+      ).toBe(false);
     });
   });
 

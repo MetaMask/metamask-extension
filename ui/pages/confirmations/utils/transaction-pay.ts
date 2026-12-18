@@ -10,6 +10,7 @@ import {
   type TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
 import { BigNumber } from 'bignumber.js';
+import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { isTestNetwork } from '../../../helpers/utils/network-helper';
 import {
   hasTransactionType,
@@ -155,6 +156,31 @@ export function getTokenAddress(
   }
 
   return transactionMeta?.txParams?.to as Hex;
+}
+
+/**
+ * Whether MetaMask Pay should be disabled for a confirmation so it submits
+ * the underlying transaction directly without requiring fiat prices or Pay
+ * quotes. Currently covers testnet Perps deposits (including Arbitrum Sepolia,
+ * which Hyperliquid testnet uses for USDC2 and is not in `TEST_CHAINS`).
+ *
+ * @param transactionMeta - Confirmation transaction metadata.
+ * @returns True when MetaMask Pay is disabled for this confirmation.
+ */
+export function isPayDisabled(
+  transactionMeta: TransactionMeta | undefined,
+): boolean {
+  if (
+    !hasTransactionType(transactionMeta, [TransactionType.perpsDeposit]) ||
+    !transactionMeta?.chainId
+  ) {
+    return false;
+  }
+
+  return (
+    transactionMeta.chainId.toLowerCase() === CHAIN_IDS.ARBITRUM_SEPOLIA ||
+    isTestNetwork(transactionMeta.chainId as Hex)
+  );
 }
 
 export function getAvailableTokens({

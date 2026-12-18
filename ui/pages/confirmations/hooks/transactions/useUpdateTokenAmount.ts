@@ -1,14 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import type { Hex } from '@metamask/byte-utils';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { BigNumber } from 'bignumber.js';
 import { Interface } from '@ethersproject/abi';
 import { useConfirmContext } from '../../context/confirm';
+import { toAssetId } from '../../../../../shared/lib/asset-utils';
 import { parseStandardTokenTransactionData } from '../../../../../shared/lib/transaction.utils';
 import {
   getMoneyAccountFlow,
   MoneyAccountFlow,
 } from '../../../../../shared/lib/money/money-account-flow';
+import { getAssetsInfo } from '../../../../selectors/assets';
 import { getTokenTransferData } from '../../utils/transaction-pay';
 import { updateEditableParams } from '../../../../store/actions';
 import { updateAtomicBatchData } from '../../../../store/controller-actions/transaction-controller';
@@ -40,7 +43,29 @@ type PendingAmountUpdate = {
   fromAmountRaw: string;
 };
 
-export function useUpdateTokenAmount() {
+type AssetsInfoState = Parameters<typeof getAssetsInfo>[0];
+
+function useDecimals(
+  to: string | undefined,
+  chainId: Hex | undefined,
+): number | undefined {
+  const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
+  const assetId = useMemo(
+    () => (to && chainId ? toAssetId(to, chainId) : undefined),
+    [to, chainId],
+  );
+  const assetInfoDecimals = useSelector((state: AssetsInfoState) =>
+    assetId ? getAssetsInfo(state)[assetId]?.decimals : undefined,
+  );
+
+  return primaryRequiredToken?.decimals ?? assetInfoDecimals;
+}
+
+export function useUpdateTokenAmount(): {
+  amountRaw?: string;
+  isUpdating: boolean;
+  updateTokenAmount: (amountHuman: string) => void;
+} {
   const dispatch = useDispatch();
   const { currentConfirmation: transactionMeta } =
     useConfirmContext<TransactionMeta>();
@@ -63,10 +88,8 @@ export function useUpdateTokenAmount() {
     [transactionMeta],
   );
 
-  const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
   const accountOverride = useTransactionAccountOverride();
-
-  const decimals = primaryRequiredToken?.decimals;
+  const decimals = useDecimals(to, transactionMeta?.chainId);
 
   const amountRaw = useMemo(() => {
     if (!data) {
@@ -184,6 +207,7 @@ export function useUpdateTokenAmount() {
   );
 
   return {
+    amountRaw: data && to ? amountRaw : undefined,
     isUpdating,
     updateTokenAmount,
   };

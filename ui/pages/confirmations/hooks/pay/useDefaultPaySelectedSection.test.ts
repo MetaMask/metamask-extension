@@ -111,6 +111,17 @@ describe('useDefaultPaySelectedSection', () => {
     );
   });
 
+  it('applies no Money Account default when disabled', () => {
+    useIsMoneyAccountFlagDefaultMock.mockReturnValue(true);
+    useIsMoneyAccountPerpsNavigationMock.mockReturnValue(true);
+    mockConfirmation(TransactionType.perpsDeposit);
+
+    renderHook(() => useDefaultPaySelectedSection({ disable: true }));
+
+    expect(applyMoneyAccountOverrideMock).not.toHaveBeenCalled();
+    expect(updateTransactionPaymentTokenMock).not.toHaveBeenCalled();
+  });
+
   it('applies the override for perpsDeposit', () => {
     useIsMoneyAccountFlagDefaultMock.mockReturnValue(true);
     mockConfirmation(TransactionType.perpsDeposit);
