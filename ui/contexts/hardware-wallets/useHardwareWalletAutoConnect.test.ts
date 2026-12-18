@@ -119,7 +119,7 @@ describe('useHardwareWalletAutoConnect', () => {
       expect(webConnectionUtils.subscribeToWebUsbEvents).not.toHaveBeenCalled();
     });
 
-    it('subscribes to WebUSB events for Trezor wallet with granted permissions', () => {
+    it('does not subscribe to native device events for Trezor', () => {
       renderHook(
         () =>
           useHardwareWalletAutoConnect({
@@ -139,11 +139,7 @@ describe('useHardwareWalletAutoConnect', () => {
         { wrapper: createWrapper() },
       );
 
-      expect(webConnectionUtils.subscribeToWebUsbEvents).toHaveBeenCalledWith(
-        HardwareWalletType.Trezor,
-        expect.any(Function),
-        expect.any(Function),
-      );
+      expect(webConnectionUtils.subscribeToWebUsbEvents).not.toHaveBeenCalled();
       expect(webConnectionUtils.subscribeToWebHidEvents).not.toHaveBeenCalled();
     });
 
@@ -229,50 +225,6 @@ describe('useHardwareWalletAutoConnect', () => {
       expect(
         webConnectionUtils.checkHardwareWalletPermission,
       ).toHaveBeenCalledWith(HardwareWalletType.Ledger);
-      expect(mockConnectRef).toHaveBeenCalled();
-      expect(mockSetAutoConnected).toHaveBeenCalledWith('0x123');
-    });
-
-    it('handles native Trezor device connect event through WebUSB', async () => {
-      const mockAdapter = {
-        connect: jest.fn().mockResolvedValue(undefined),
-        disconnect: jest.fn().mockResolvedValue(undefined),
-        isConnected: jest.fn().mockReturnValueOnce(false).mockReturnValue(true),
-        destroy: jest.fn(),
-      };
-
-      renderHook(
-        () =>
-          useHardwareWalletAutoConnect({
-            state: createMockState({ walletType: HardwareWalletType.Trezor }),
-            refs: createMockRefs({
-              adapterRef: { current: mockAdapter },
-              connectRef: { current: mockConnectRef },
-            }),
-            setHardwareConnectionPermissionState:
-              mockSetHardwareConnectionPermissionState,
-            updateConnectionState: mockUpdateConnectionState,
-            hardwareConnectionPermissionState:
-              HardwareConnectionPermissionState.Granted,
-            isWebHidAvailable: false,
-            isWebUsbAvailable: true,
-            handleDisconnect: mockHandleDisconnect,
-            resetAutoConnectState: mockResetAutoConnectState,
-            setAutoConnected: mockSetAutoConnected,
-          }),
-        { wrapper: createWrapper() },
-      );
-
-      const subscribeCall = (
-        webConnectionUtils.subscribeToWebUsbEvents as jest.Mock
-      ).mock.calls[0];
-      const connectCallback = subscribeCall[1];
-
-      await connectCallback({ productId: 123 } as USBDevice);
-
-      expect(
-        webConnectionUtils.checkHardwareWalletPermission,
-      ).toHaveBeenCalledWith(HardwareWalletType.Trezor);
       expect(mockConnectRef).toHaveBeenCalled();
       expect(mockSetAutoConnected).toHaveBeenCalledWith('0x123');
     });
@@ -602,7 +554,7 @@ describe('useHardwareWalletAutoConnect', () => {
       });
     });
 
-    it('handles native Trezor device disconnect event through WebUSB', async () => {
+    it('skips teardown when signing is in progress', async () => {
       const mockAdapter = {
         connect: jest.fn().mockResolvedValue(undefined),
         disconnect: jest.fn().mockResolvedValue(undefined),
@@ -613,51 +565,7 @@ describe('useHardwareWalletAutoConnect', () => {
       renderHook(
         () =>
           useHardwareWalletAutoConnect({
-            state: createMockState({ walletType: HardwareWalletType.Trezor }),
-            refs: createMockRefs({
-              adapterRef: { current: mockAdapter },
-            }),
-            setHardwareConnectionPermissionState:
-              mockSetHardwareConnectionPermissionState,
-            updateConnectionState: mockUpdateConnectionState,
-            hardwareConnectionPermissionState:
-              HardwareConnectionPermissionState.Granted,
-            isWebHidAvailable: false,
-            isWebUsbAvailable: true,
-            handleDisconnect: mockHandleDisconnect,
-            resetAutoConnectState: mockResetAutoConnectState,
-            setAutoConnected: mockSetAutoConnected,
-          }),
-        { wrapper: createWrapper() },
-      );
-
-      const subscribeCall = (
-        webConnectionUtils.subscribeToWebUsbEvents as jest.Mock
-      ).mock.calls[0];
-      const disconnectCallback = subscribeCall[2];
-
-      disconnectCallback({ productId: 123 } as USBDevice);
-
-      await waitFor(() => {
-        expect(mockHandleDisconnect).toHaveBeenCalled();
-        expect(
-          webConnectionUtils.checkHardwareWalletPermission,
-        ).toHaveBeenCalledWith(HardwareWalletType.Trezor);
-      });
-    });
-
-    it('skips teardown when signing is in progress (Trezor SDK session close workaround)', async () => {
-      const mockAdapter = {
-        connect: jest.fn().mockResolvedValue(undefined),
-        disconnect: jest.fn().mockResolvedValue(undefined),
-        isConnected: jest.fn().mockReturnValue(true),
-        destroy: jest.fn(),
-      };
-
-      renderHook(
-        () =>
-          useHardwareWalletAutoConnect({
-            state: createMockState({ walletType: HardwareWalletType.Trezor }),
+            state: createMockState(),
             refs: createMockRefs({
               adapterRef: { current: mockAdapter },
               isSigningInProgressRef: { current: true },
@@ -667,8 +575,8 @@ describe('useHardwareWalletAutoConnect', () => {
             updateConnectionState: mockUpdateConnectionState,
             hardwareConnectionPermissionState:
               HardwareConnectionPermissionState.Granted,
-            isWebHidAvailable: false,
-            isWebUsbAvailable: true,
+            isWebHidAvailable: true,
+            isWebUsbAvailable: false,
             handleDisconnect: mockHandleDisconnect,
             resetAutoConnectState: mockResetAutoConnectState,
             setAutoConnected: mockSetAutoConnected,
@@ -677,11 +585,11 @@ describe('useHardwareWalletAutoConnect', () => {
       );
 
       const subscribeCall = (
-        webConnectionUtils.subscribeToWebUsbEvents as jest.Mock
+        webConnectionUtils.subscribeToWebHidEvents as jest.Mock
       ).mock.calls[0];
       const disconnectCallback = subscribeCall[2];
 
-      disconnectCallback({ productId: 123 } as USBDevice);
+      disconnectCallback({ productId: 123 } as HIDDevice);
 
       expect(mockHandleDisconnect).not.toHaveBeenCalled();
     });
@@ -836,36 +744,6 @@ describe('useHardwareWalletAutoConnect', () => {
       expect(mockUnsubscribe).toHaveBeenCalled();
     });
 
-    it('unsubscribes from WebUSB events for Trezor on cleanup', () => {
-      const mockUnsubscribe = jest.fn();
-      (webConnectionUtils.subscribeToWebUsbEvents as jest.Mock).mockReturnValue(
-        mockUnsubscribe,
-      );
-
-      const { unmount } = renderHook(
-        () =>
-          useHardwareWalletAutoConnect({
-            state: createMockState({ walletType: HardwareWalletType.Trezor }),
-            refs: createMockRefs(),
-            setHardwareConnectionPermissionState:
-              mockSetHardwareConnectionPermissionState,
-            updateConnectionState: mockUpdateConnectionState,
-            hardwareConnectionPermissionState:
-              HardwareConnectionPermissionState.Granted,
-            isWebHidAvailable: false,
-            isWebUsbAvailable: true,
-            handleDisconnect: mockHandleDisconnect,
-            resetAutoConnectState: mockResetAutoConnectState,
-            setAutoConnected: mockSetAutoConnected,
-          }),
-        { wrapper: createWrapper() },
-      );
-
-      unmount();
-
-      expect(mockUnsubscribe).toHaveBeenCalled();
-    });
-
     it('subscribes to WebHID events for Ledger when not on a hardware wallet route', () => {
       setupHook({}, {}, [DEFAULT_ROUTE]);
 
@@ -934,53 +812,6 @@ describe('useHardwareWalletAutoConnect', () => {
       );
       expect(webConnectionUtils.getConnectedDevices).toHaveBeenCalledWith(
         HardwareWalletType.Ledger,
-      );
-      expect(mockConnectRef).toHaveBeenCalled();
-    });
-
-    it('auto-connects Trezor when a paired device is discovered', async () => {
-      const mockAdapter = {
-        connect: jest.fn().mockResolvedValue(undefined),
-        disconnect: jest.fn().mockResolvedValue(undefined),
-        isConnected: jest.fn().mockReturnValueOnce(false).mockReturnValue(true),
-        destroy: jest.fn(),
-      };
-
-      (webConnectionUtils.getConnectedDevices as jest.Mock).mockResolvedValue([
-        { productId: 123 },
-      ]);
-
-      renderHook(
-        () =>
-          useHardwareWalletAutoConnect({
-            state: createMockState({ walletType: HardwareWalletType.Trezor }),
-            refs: createMockRefs({
-              adapterRef: { current: mockAdapter },
-              connectRef: { current: mockConnectRef },
-            }),
-            setHardwareConnectionPermissionState:
-              mockSetHardwareConnectionPermissionState,
-            updateConnectionState: mockUpdateConnectionState,
-            hardwareConnectionPermissionState:
-              HardwareConnectionPermissionState.Granted,
-            isWebHidAvailable: false,
-            isWebUsbAvailable: true,
-            handleDisconnect: mockHandleDisconnect,
-            resetAutoConnectState: mockResetAutoConnectState,
-            setAutoConnected: mockSetAutoConnected,
-          }),
-        { wrapper: createWrapper() },
-      );
-
-      await waitFor(() => {
-        expect(mockSetAutoConnected).toHaveBeenCalledWith('0x123');
-      });
-
-      expect(mockUpdateConnectionState).toHaveBeenCalledWith(
-        ConnectionState.connected(),
-      );
-      expect(webConnectionUtils.getConnectedDevices).toHaveBeenCalledWith(
-        HardwareWalletType.Trezor,
       );
       expect(mockConnectRef).toHaveBeenCalled();
     });

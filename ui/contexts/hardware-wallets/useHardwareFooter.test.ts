@@ -207,6 +207,21 @@ describe('useHardwareFooter', () => {
       expect(result.current.isHardwareWalletReady).toBe(true);
     });
 
+    it('returns ready for Trezor without a connected device', () => {
+      mockConnectionState.status = ConnectionStatus.Disconnected;
+      (useHardwareWalletConfig as jest.Mock).mockReturnValue({
+        isHardwareWalletAccount: true,
+        walletType: HardwareWalletType.Trezor,
+        accountAddress: HARDWARE_ACCOUNT_ADDRESS,
+        hardwareConnectionPermissionState:
+          HardwareConnectionPermissionState.Granted,
+      });
+
+      const { result } = renderUseHardwareFooter();
+
+      expect(result.current.isHardwareWalletReady).toBe(true);
+    });
+
     it('returns ready for QR wallet when camera permission is already granted', () => {
       mockConnectionState.status = ConnectionStatus.Disconnected;
       (useHardwareWalletConfig as jest.Mock).mockReturnValue({

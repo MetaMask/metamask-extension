@@ -30,7 +30,6 @@ import {
 import { isInE2eTest } from '../../../../shared/lib/environment';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import { trackHardwareWalletRecoveryConnectCtaClicked } from '../../../helpers/utils/track-hardware-wallet-recovery-connect-cta-clicked';
-import { isFirefoxBrowser } from '../../../../shared/lib/browser-runtime.utils';
 import useSubmitBridgeTransaction from '../../../hooks/bridge/useSubmitBridgeTransaction';
 
 export const BridgeCTAButton = ({
@@ -99,9 +98,10 @@ export const BridgeCTAButton = ({
     if (walletType === HardwareWalletType.Qr) {
       return true;
     }
-    // Trezor on Firefox uses a different connection flow and does not require
-    // the "Connect Trezor" preflight step before the CTA.
-    if (walletType === HardwareWalletType.Trezor && isFirefoxBrowser()) {
+    // Trezor devices are owned by Trezor Suite, so there is no device
+    // connection for the extension to establish in a "Connect Trezor"
+    // preflight step before the CTA.
+    if (walletType === HardwareWalletType.Trezor) {
       return true;
     }
     return [ConnectionStatus.Connected, ConnectionStatus.Ready].includes(
