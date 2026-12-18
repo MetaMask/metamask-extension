@@ -326,6 +326,12 @@ const ConnectHardwareForm = () => {
         if (deviceName === HardwareDeviceNames.ledger) {
           const hwError = toHardwareWalletError(e, HardwareWalletType.Ledger);
 
+          // Retrying can't succeed here; show the acknowledge-only modal.
+          if (hwError.code === ErrorCode.DeviceMultipleConnected) {
+            showErrorModal(hwError);
+            return;
+          }
+
           if (
             hwError.code !== ErrorCode.Unknown &&
             hwError.code !== ErrorCode.ConnectionClosed
@@ -397,6 +403,7 @@ const ConnectHardwareForm = () => {
       dispatch,
       hardwareAccounts.length,
       setCurrentDevice,
+      showErrorModal,
       showTemporaryAlert,
       t,
       unlocked,
@@ -731,6 +738,16 @@ const ConnectHardwareForm = () => {
             })
             .build(),
         );
+
+        if (deviceName === HardwareDeviceNames.ledger) {
+          const hwError = toHardwareWalletError(e, HardwareWalletType.Ledger);
+          if (hwError.code === ErrorCode.DeviceMultipleConnected) {
+            setError(null);
+            showErrorModal(hwError);
+            return;
+          }
+        }
+
         setError(errorMessage);
       }
     },
@@ -741,6 +758,7 @@ const ConnectHardwareForm = () => {
       hdEntropyIndex,
       navigate,
       selectedAccounts,
+      showErrorModal,
       t,
       trackEvent,
     ],
