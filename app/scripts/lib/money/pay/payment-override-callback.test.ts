@@ -9,7 +9,7 @@ import {
 } from '@metamask/transaction-pay-controller';
 import {
   buildMoneyAccountDepositBatch,
-  buildMoneyAccountWithdrawBatch,
+  buildMoneyAccountMultiVaultWithdrawBatch,
 } from '@metamask/money-account-utils';
 import type { Hex } from '@metamask/byte-utils';
 import { getDelegationTransaction } from '../../transaction/delegation';
@@ -18,13 +18,14 @@ import {
   createMoneyPayMessengerMock,
   MONEY_ACCOUNT_ADDRESS_MOCK,
   NETWORK_CLIENT_ID_MOCK,
+  PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
 } from './test-mocks';
 
 jest.mock('@metamask/money-account-utils', () => ({
   ...jest.requireActual('@metamask/money-account-utils'),
   buildMoneyAccountDepositBatch: jest.fn(),
-  buildMoneyAccountWithdrawBatch: jest.fn(),
+  buildMoneyAccountMultiVaultWithdrawBatch: jest.fn(),
 }));
 jest.mock('../../transaction/delegation', () => ({
   getDelegationTransaction: jest.fn(),
@@ -38,13 +39,15 @@ const MOCK_AUTHORIZATION_LIST = [
 ];
 
 const MOCK_WITHDRAW_BATCH = {
-  withdrawTx: {
-    params: {
-      to: VAULT_CONFIG_MOCK.tellerAddress,
-      data: '0xwithdraw' as Hex,
-      value: '0x0' as Hex,
+  withdrawTxs: [
+    {
+      params: {
+        to: VAULT_CONFIG_MOCK.tellerAddress,
+        data: '0xwithdraw' as Hex,
+        value: '0x0' as Hex,
+      },
     },
-  },
+  ],
   transferTx: {
     params: {
       to: VAULT_CONFIG_MOCK.underlyingToken,
@@ -52,6 +55,26 @@ const MOCK_WITHDRAW_BATCH = {
       value: '0x0' as Hex,
     },
   },
+};
+
+const MOCK_SPLIT_WITHDRAW_BATCH = {
+  withdrawTxs: [
+    {
+      params: {
+        to: VAULT_CONFIG_MOCK.tellerAddress,
+        data: '0xwithdrawbase' as Hex,
+        value: '0x0' as Hex,
+      },
+    },
+    {
+      params: {
+        to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+        data: '0xwithdrawpremium' as Hex,
+        value: '0x0' as Hex,
+      },
+    },
+  ],
+  transferTx: MOCK_WITHDRAW_BATCH.transferTx,
 };
 
 const MOCK_DEPOSIT_BATCH = {
@@ -85,7 +108,9 @@ const VALID_TX_DATA = {
   tokens: [],
 };
 
-const buildWithdrawBatchMock = jest.mocked(buildMoneyAccountWithdrawBatch);
+const buildWithdrawBatchMock = jest.mocked(
+  buildMoneyAccountMultiVaultWithdrawBatch,
+);
 const buildDepositBatchMock = jest.mocked(buildMoneyAccountDepositBatch);
 const getDelegationTransactionMock = jest.mocked(getDelegationTransaction);
 
@@ -166,19 +191,81 @@ describe('getPaymentOverrideData', () => {
     expect(result).toStrictEqual({ calls: [] });
   });
 
-  it('builds the withdraw batch with the parsed amount and EOA recipient', async () => {
-    const { messenger } = createMoneyPayMessengerMock();
+  it('builds the multi-vault withdraw batch with base config, premium config, parsed amount, and EOA recipient', async () => {
+    const { messenger } = createMoneyPayMessengerMock({
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+      },
+    });
 
     await getPaymentOverrideData(buildRequest(), messenger);
 
     expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
         amount: AMOUNT_RAW,
-        chainId: VAULT_CONFIG_MOCK.chainId,
-        tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
-        accountantAddress: VAULT_CONFIG_MOCK.accountantAddress,
+        baseVaultConfig: VAULT_CONFIG_MOCK,
+        premiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
         moneyAccountAddress: MONEY_ACCOUNT_ADDRESS_MOCK,
         recipient: USER_EOA,
+      }),
+    );
+  });
+
+  it('omits premiumVaultConfig when absent or configured for a different chain', async () => {
+    const { messenger } = createMoneyPayMessengerMock({
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+        moneyAccountPremiumVaultConfig: {
+          ...PREMIUM_VAULT_CONFIG_MOCK,
+          chainId: '0x1',
+        },
+      },
+    });
+
+    await getPaymentOverrideData(buildRequest(), messenger);
+
+    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        baseVaultConfig: VAULT_CONFIG_MOCK,
+        premiumVaultConfig: undefined,
+      }),
+    );
+  });
+
+  it('wraps split base and premium withdraw calls in a delegation', async () => {
+    buildWithdrawBatchMock.mockResolvedValue(
+      MOCK_SPLIT_WITHDRAW_BATCH as never,
+    );
+    const { messenger } = createMoneyPayMessengerMock({
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+      },
+    });
+
+    await getPaymentOverrideData(buildRequest(), messenger);
+
+    expect(getDelegationTransactionMock).toHaveBeenCalledWith(
+      expect.objectContaining({ messenger }),
+      expect.objectContaining({
+        nestedTransactions: [
+          {
+            to: VAULT_CONFIG_MOCK.tellerAddress,
+            data: '0xwithdrawbase',
+            value: '0x0',
+          },
+          {
+            to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+            data: '0xwithdrawpremium',
+            value: '0x0',
+          },
+          {
+            to: VAULT_CONFIG_MOCK.underlyingToken,
+            data: '0xtransfer',
+            value: '0x0',
+          },
+        ],
       }),
     );
   });
@@ -245,6 +332,38 @@ describe('getPaymentOverrideData', () => {
           {
             to: VAULT_CONFIG_MOCK.tellerAddress,
             data: '0xwithdraw',
+            value: '0x0',
+          },
+          {
+            to: VAULT_CONFIG_MOCK.underlyingToken,
+            data: '0xtransfer',
+            value: '0x0',
+          },
+        ],
+      });
+    });
+
+    it('returns split raw withdraw and transfer calls without delegation wrap', async () => {
+      buildWithdrawBatchMock.mockResolvedValue(
+        MOCK_SPLIT_WITHDRAW_BATCH as never,
+      );
+      const { messenger } = createMoneyPayMessengerMock();
+
+      const result = await getPaymentOverrideData(
+        buildNonAtomicRequest(),
+        messenger,
+      );
+
+      expect(result).toStrictEqual({
+        calls: [
+          {
+            to: VAULT_CONFIG_MOCK.tellerAddress,
+            data: '0xwithdrawbase',
+            value: '0x0',
+          },
+          {
+            to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+            data: '0xwithdrawpremium',
             value: '0x0',
           },
           {

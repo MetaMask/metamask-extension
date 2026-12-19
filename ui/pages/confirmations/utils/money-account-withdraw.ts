@@ -123,11 +123,16 @@ export function getTransferAmountRawFromData(
 export function hasFundedWithdrawCalldata(
   transaction: TransactionMeta | undefined,
 ): boolean {
-  if (!isEncodedCalldata(transaction?.nestedTransactions?.[0]?.data)) {
+  const nested = transaction?.nestedTransactions;
+  if (!nested || nested.length < 2) {
+    return false;
+  }
+  const withdrawCalls = nested.slice(0, -1);
+  if (!withdrawCalls.every((call) => isEncodedCalldata(call?.data))) {
     return false;
   }
   const amountRaw = getTransferAmountRawFromData(
-    transaction?.nestedTransactions?.[1]?.data,
+    nested[nested.length - 1]?.data,
   );
   return Boolean(amountRaw && amountRaw !== '0');
 }
@@ -181,16 +186,17 @@ export function doesWithdrawCalldataMatchAmount(
   if (!expectedRaw) {
     return false;
   }
+  const nested = transaction?.nestedTransactions;
   const encodedRaw = getTransferAmountRawFromData(
-    transaction?.nestedTransactions?.[1]?.data,
+    nested?.[nested.length - 1]?.data,
   );
   return encodedRaw === expectedRaw;
 }
 
 /**
  * Narrows an encoder result to a funded withdraw update. The UI bridge can
- * strip unknown shapes, so anything without encoded withdraw calldata and a
- * non-zero transfer amount is rejected.
+ * strip unknown shapes, so anything without at least two calls, encoded
+ * withdraw call(s) before the last, and a non-zero transfer last is rejected.
  *
  * @param value - Raw value returned by the background amount encoder.
  * @returns The funded update, or `undefined` when it is not funded.
@@ -198,18 +204,34 @@ export function doesWithdrawCalldataMatchAmount(
 export function asFundedWithdrawUpdate(
   value: unknown,
 ): MoneyAccountWithdrawAmountUpdate | undefined {
-  if (!value || typeof value !== 'object') {
+  if (!value || typeof value !== 'object' || !('calls' in value)) {
     return undefined;
   }
-  if (!('withdrawData' in value) || !('transferData' in value)) {
+  const { calls } = value as MoneyAccountWithdrawAmountUpdate;
+  if (!Array.isArray(calls) || calls.length < 2) {
     return undefined;
   }
-  const { withdrawData, transferData } =
-    value as MoneyAccountWithdrawAmountUpdate;
-  if (!isEncodedCalldata(withdrawData)) {
+  const withdrawCalls = calls.slice(0, -1);
+  if (
+    !withdrawCalls.every(
+      (call) =>
+        call &&
+        typeof call === 'object' &&
+        typeof call.to === 'string' &&
+        isEncodedCalldata(call.data),
+    )
+  ) {
     return undefined;
   }
-  const amountRaw = getTransferAmountRawFromData(transferData);
+  const transferCall = calls[calls.length - 1];
+  if (
+    !transferCall ||
+    typeof transferCall !== 'object' ||
+    typeof transferCall.to !== 'string'
+  ) {
+    return undefined;
+  }
+  const amountRaw = getTransferAmountRawFromData(transferCall.data);
   if (!amountRaw || amountRaw === '0') {
     return undefined;
   }
@@ -217,7 +239,7 @@ export function asFundedWithdrawUpdate(
     'transactionData' in value
       ? (value as MoneyAccountWithdrawAmountUpdate).transactionData
       : undefined;
-  return { withdrawData, transferData, transactionData };
+  return { calls, transactionData };
 }
 
 /**
@@ -267,11 +289,11 @@ export function withFundedBatchCalldata(
 }
 
 /**
- * Patches encoder-returned nested calldata onto a transaction and rebuilds
- * the parent execute calldata from it.
+ * Replaces the transaction's nested calls with the encoder-returned call list
+ * and rebuilds the parent execute calldata from it.
  *
  * @param transaction - Transaction to patch.
- * @param update - Encoded nested withdraw + transfer calldata.
+ * @param update - Encoded nested withdraw + transfer calls.
  * @returns The patched transaction, or `null` when it cannot be patched into
  * a funded batch.
  */
@@ -279,22 +301,10 @@ export function applyWithdrawCalldata(
   transaction: TransactionMeta | undefined,
   update: MoneyAccountWithdrawAmountUpdate,
 ): TransactionMeta | null {
-  if (!transaction) {
+  if (!transaction || update.calls.length < 2) {
     return null;
   }
   const next = asWithdrawTransactionToApprove(transaction);
-  const nested = [...(next.nestedTransactions ?? [])];
-  if (!nested[0] || !nested[1]) {
-    return null;
-  }
-  nested[0] = {
-    ...nested[0],
-    data: update.withdrawData,
-  };
-  nested[1] = {
-    ...nested[1],
-    data: update.transferData,
-  };
-  next.nestedTransactions = nested;
+  next.nestedTransactions = update.calls.map((call) => ({ ...call }));
   return withFundedBatchCalldata(next);
 }

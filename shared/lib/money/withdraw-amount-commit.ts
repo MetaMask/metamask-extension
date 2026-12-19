@@ -1,15 +1,17 @@
-import type { TransactionMeta } from '@metamask/transaction-controller';
+import type {
+  NestedTransactionMetadata,
+  TransactionMeta,
+} from '@metamask/transaction-controller';
 import type { Hex } from '@metamask/byte-utils';
 
 /**
- * Encoded nested withdraw + transfer calldata returned by a Money Account
+ * Encoded nested withdraw + transfer calls returned by a Money Account
  * amount commit. Shared across the background encoder and the UI confirm
  * bridge so the contract cannot drift.
  */
 export type MoneyAccountWithdrawAmountUpdate = {
+  calls: NestedTransactionMetadata[];
   transactionData?: Hex;
-  transferData: Hex;
-  withdrawData: Hex;
 };
 
 /**
@@ -42,7 +44,8 @@ export function getMoneyAccountWithdrawTransferTarget({
     return recipient;
   }
 
-  const musdAddress = transaction.nestedTransactions?.[1]?.to;
+  const nested = transaction.nestedTransactions;
+  const musdAddress = nested?.[nested.length - 1]?.to;
   const isDirect =
     paymentToken.chainId.toLowerCase() === transaction.chainId?.toLowerCase() &&
     paymentToken.address.toLowerCase() === musdAddress?.toLowerCase();

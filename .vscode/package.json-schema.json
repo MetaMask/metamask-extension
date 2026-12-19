@@ -38,6 +38,10 @@
             "@lavamoat/webpack": {
               "type": "string",
               "description": "Sorts generated Webpack policy optimization notes so traversal order cannot cause policy validation diffs. Remove the patch once https://github.com/LavaMoat/LavaMoat/pull/2172 is released."
+            },
+            "@metamask/money-account-utils": {
+              "type": "string",
+              "description": "Pinned to 2.4.0 because 2.4.1 bumps @metamask/transaction-controller to ^75.0.0 while this repo is on ^74.10.0. Unpin once @metamask/transaction-controller is upgraded to 75."
             }
           }
         },

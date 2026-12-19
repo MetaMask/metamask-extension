@@ -12,12 +12,14 @@ import type {
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import type {
   TransactionControllerAddTransactionBatchAction,
+  TransactionControllerEstimateGasAction,
   TransactionControllerGetStateAction,
   TransactionControllerUnapprovedTransactionAddedEvent,
   TransactionControllerUpdateTransactionMetadataAction,
 } from '@metamask/transaction-controller';
 import { isStrictHexString, type Hex } from '@metamask/byte-utils';
 import {
+  getMoneyAccountPremiumVaultConfig,
   getMoneyAccountVaultConfig,
   type MoneyAccountVaultConfig,
 } from '../../../../../shared/lib/money/vault-config';
@@ -32,6 +34,7 @@ export type MoneyPayActions =
   | NetworkControllerGetNetworkClientByIdAction
   | MoneyAccountControllerGetMoneyAccountAction
   | TransactionControllerAddTransactionBatchAction
+  | TransactionControllerEstimateGasAction
   | TransactionControllerGetStateAction
   | TransactionControllerUpdateTransactionMetadataAction;
 
@@ -100,6 +103,33 @@ export function getVaultConfig(
     'RemoteFeatureFlagController:getState',
   );
   return getMoneyAccountVaultConfig(remoteFeatureFlags);
+}
+
+/**
+ * Reads and parses the Money Account premium vault config from remote feature
+ * flags, returning it only when its chain matches the base vault config.
+ *
+ * @param messenger - The messenger to read the flags through.
+ * @returns The parsed premium vault config, or `undefined` when unserved,
+ * malformed, or on a different chain than the base vault.
+ */
+export function getPremiumVaultConfig(
+  messenger: MoneyPayMessenger,
+): MoneyAccountVaultConfig | undefined {
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+  const baseConfig = getMoneyAccountVaultConfig(remoteFeatureFlags);
+  const premiumConfig = getMoneyAccountPremiumVaultConfig(remoteFeatureFlags);
+  if (
+    !baseConfig ||
+    !premiumConfig ||
+    premiumConfig.chainId.toLowerCase() !== baseConfig.chainId.toLowerCase()
+  ) {
+    return undefined;
+  }
+
+  return premiumConfig;
 }
 
 /**

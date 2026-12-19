@@ -1,8 +1,10 @@
 import { BigNumber } from 'bignumber.js';
 import { MUSD_DECIMALS } from '@metamask/money-account-utils';
 import {
+  generateEIP7702BatchTransaction,
   TransactionStatus,
   updateEIP7702BatchData,
+  type NestedTransactionMetadata,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
 import type { GetAmountDataResponse } from '@metamask/transaction-pay-controller';
@@ -213,21 +215,109 @@ export function commitTransactionPayUpdates(
       // neither GasFeePoller nor the resimulation loop writes `txParams.gas`.
       // The batch shape is fixed, so the existing estimate stays valid across
       // amount changes.
-      transaction.gasUsed = undefined;
-      transaction.securityAlertResponse = undefined;
-      transaction.simulationData = undefined;
-      transaction.simulationFails = undefined;
-
-      if (transaction.revert) {
-        delete transaction.revert.gas;
-        delete transaction.revert.simulation;
-
-        if (!transaction.revert.receipt) {
-          transaction.revert = undefined;
-        }
-      }
+      clearAmountDerivedMetadata(transaction);
     },
   });
+}
+
+/**
+ * Replaces nested withdrawal calls, regenerates parent EIP-7702 execute()
+ * calldata, and re-estimates gas when the call count changes (e.g. a 2-call
+ * single-vault batch switching to a 3-call split across base and premium
+ * vaults). Funds already sit in the vault, so re-estimation avoids the
+ * pre-funding revert issue on deposits.
+ *
+ * @param messenger - Messenger used to read, estimate, and write the transaction.
+ * @param transactionId - Id of the transaction to update.
+ * @param calls - Full ordered nested call list (withdraw call(s) + transfer last).
+ * @param isCurrent - Optional intent predicate; skips committing if superseded.
+ * @returns Whether the transaction metadata was committed.
+ */
+export async function commitWithdrawBatchCalls(
+  messenger: MoneyPayMessenger,
+  transactionId: string,
+  calls: NestedTransactionMetadata[],
+  isCurrent?: () => boolean,
+): Promise<boolean> {
+  if (!calls.length) {
+    return false;
+  }
+
+  const transaction = getTransactionMeta(messenger, transactionId);
+  if (!transaction) {
+    return false;
+  }
+
+  const from = transaction.txParams?.from as Hex | undefined;
+  const batch = from ? generateEIP7702BatchTransaction(from, calls) : undefined;
+  const callCountChanged =
+    (transaction.nestedTransactions?.length ?? 0) !== calls.length;
+
+  let estimatedGas: Hex | undefined;
+  if (callCountChanged && batch && transaction.networkClientId) {
+    const estimationParams = {
+      ...transaction.txParams,
+      to: batch.to ?? from,
+      data: batch.data,
+    };
+    delete estimationParams.gas;
+
+    try {
+      const { gas, simulationFails } = await messenger.call(
+        'TransactionController:estimateGas',
+        estimationParams,
+        transaction.networkClientId,
+      );
+      if (!simulationFails && gas) {
+        estimatedGas = gas as Hex;
+      }
+    } catch {
+      // Keep the existing gas limit if re-estimation fails.
+    }
+  }
+
+  if (isCurrent && !isCurrent()) {
+    return false;
+  }
+
+  messenger.call('TransactionController:updateTransactionMetadata', {
+    transactionId,
+    skipResimulate: true,
+    callback: (liveTransaction) => {
+      liveTransaction.nestedTransactions = calls.map((call) => ({ ...call }));
+      const liveFrom = liveTransaction.txParams?.from as Hex | undefined;
+      if (liveFrom) {
+        const liveBatch = generateEIP7702BatchTransaction(liveFrom, calls);
+        liveTransaction.txParams.to = liveBatch.to ?? liveFrom;
+        liveTransaction.txParams.data = liveBatch.data;
+      }
+
+      if (estimatedGas) {
+        liveTransaction.txParams.gas = estimatedGas;
+        liveTransaction.gasLimitNoBuffer = estimatedGas;
+      }
+
+      clearAmountDerivedMetadata(liveTransaction);
+    },
+  });
+
+  return true;
+}
+
+function clearAmountDerivedMetadata(transaction: TransactionMeta): void {
+  transaction.gasUsed = undefined;
+  transaction.securityAlertResponse = undefined;
+  transaction.simulationData = undefined;
+  transaction.simulationFails = undefined;
+
+  if (transaction.revert) {
+    delete transaction.revert.gas;
+    delete transaction.revert.simulation;
+
+    if (!transaction.revert.receipt) {
+      transaction.revert = undefined;
+    }
+  }
 }
 
 /**
