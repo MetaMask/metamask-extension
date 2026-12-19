@@ -1,3 +1,4 @@
+import { MockedEndpoint } from 'mockttp';
 import { Driver } from '../../../webdriver/driver';
 import {
   closeActivityTransactionDetails,
@@ -7,7 +8,10 @@ import { login } from '../../../page-objects/flows/login.flow';
 import { switchToNetworkFromNetworkSelect } from '../../../page-objects/flows/network.flow';
 import ActivityTab from '../../../page-objects/pages/home/activity-tab';
 import HomePage from '../../../page-objects/pages/home/homepage';
-import { withStellarFixtures } from '../../stellar/fixtures/with-stellar-fixtures';
+import {
+  waitForStellarTransactionsSync,
+  withStellarFixtures,
+} from '../../stellar/fixtures/with-stellar-fixtures';
 import { DEFAULT_STELLAR_ADDRESS } from '../../../constants';
 import { STELLAR_NETWORK_NAME } from '../../stellar/mocks/stellar-constants';
 import {
@@ -44,7 +48,13 @@ describe('Stellar - Activity status', function () {
         ],
         title: this.test?.fullTitle(),
       },
-      async ({ driver }: { driver: Driver }) => {
+      async ({
+        driver,
+        mockedEndpoint,
+      }: {
+        driver: Driver;
+        mockedEndpoint: MockedEndpoint[];
+      }) => {
         await login(driver, { validateBalance: false });
         await switchToNetworkFromNetworkSelect(driver, STELLAR_NETWORK_NAME);
 
@@ -53,6 +63,7 @@ describe('Stellar - Activity status', function () {
         await homePage.goToActivityList();
         const activityTab = new ActivityTab(driver);
         await activityTab.checkPageIsLoaded();
+        await waitForStellarTransactionsSync(driver, mockedEndpoint);
 
         await activityTab.checkTransactionActivityByText('Sent XLM');
         await activityTab.checkTransactionAmount('-1 XLM');

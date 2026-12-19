@@ -2,12 +2,8 @@ import {
   createAsyncMiddleware,
   type AsyncJsonRpcEngineNextCallback,
 } from '@metamask/json-rpc-engine';
-import {
-  isPlainObject,
-  type Json,
-  type JsonRpcRequest,
-  type PendingJsonRpcResponse,
-} from '@metamask/utils';
+import type { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { isPlainObject, type Json } from '@metamask/type-utils';
 import log from 'loglevel';
 import { HYPERLIQUID_ORIGIN } from '../../../../shared/constants/defi-referrals';
 import {

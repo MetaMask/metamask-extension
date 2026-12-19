@@ -114,10 +114,7 @@ describe.skip('Snap Account Transfers', function (this: Suite) {
           })
           .withEnabledNetworks({ eip155: { '0x1': true } })
           .build(),
-        testSpecificMock: async (mockServer: Mockttp) => {
-          await mockSnapSimpleKeyringAndSiteWithSpotPrices(mockServer);
-          return [await mockPriceApi(mockServer)];
-        },
+        testSpecificMock: mockSnapSimpleKeyringAndSiteWithSpotPrices,
         dappOptions: {
           customDappPaths: [DAPP_PATH.SNAP_SIMPLE_KEYRING_SITE],
         },

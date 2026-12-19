@@ -107,3 +107,65 @@ export function getSyncSummaryCounts(
 
   return { syncedWalletCount, syncedAccountCount };
 }
+
+/**
+ * Whether a wallet is an HD/SRP wallet exported as a mnemonic payload.
+ * Only Entropy wallets are exported as `mnemonic` by AccountTreeController.
+ *
+ * @param wallet - Account tree wallet to check.
+ */
+export function isHdWallet(wallet: AccountWalletObject): boolean {
+  return wallet.type === AccountWalletType.Entropy;
+}
+
+/**
+ * Picks the selection summary message key and its values.
+ * The wallet count is left out when no HD/SRP wallet is selected.
+ *
+ * @param selectedWalletCount - Number of selected HD/SRP wallets.
+ * @param selectedAccountGroupCount - Number of selected account groups.
+ */
+export function getSelectionSummary(
+  selectedWalletCount: number,
+  selectedAccountGroupCount: number,
+): { key: string; values: number[] } {
+  if (selectedWalletCount === 0) {
+    return {
+      key:
+        selectedAccountGroupCount === 1
+          ? 'qrSyncSelectionSummaryOneAccountOnly'
+          : 'qrSyncSelectionSummaryAccountsOnly',
+      values: [selectedAccountGroupCount],
+    };
+  }
+
+  const values = [selectedWalletCount, selectedAccountGroupCount];
+
+  if (selectedWalletCount === 1 && selectedAccountGroupCount === 1) {
+    return { key: 'qrSyncSelectionSummaryOneWalletOneAccount', values };
+  }
+  if (selectedWalletCount === 1) {
+    return { key: 'qrSyncSelectionSummaryOneWallet', values };
+  }
+  if (selectedAccountGroupCount === 1) {
+    return { key: 'qrSyncSelectionSummaryOneAccount', values };
+  }
+  return { key: 'qrSyncSelectionSummary', values };
+}
+
+/**
+ * Whether the selected account groups include at least one HD/SRP wallet.
+ *
+ * @param wallets - Syncable wallets shown in the wallet picker.
+ * @param selectedAccountGroupIds - Selected account group IDs.
+ */
+export function hasSelectedHdWallet(
+  wallets: AccountTreeWallets,
+  selectedAccountGroupIds: AccountGroupId[],
+): boolean {
+  return selectedAccountGroupIds.some((accountGroupId) => {
+    const walletId = extractWalletIdFromGroupId(accountGroupId);
+    const wallet = wallets[walletId];
+    return Boolean(wallet && isHdWallet(wallet));
+  });
+}

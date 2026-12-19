@@ -1,4 +1,7 @@
-import type { InputMethod } from '@metamask/perps-controller';
+import type {
+  FeeCalculationResult,
+  InputMethod,
+} from '@metamask/perps-controller';
 import { OrderType } from '../types';
 
 /**
@@ -261,9 +264,13 @@ export type OrderSummaryProps = {
   liquidationPrice: string | null;
   /**
    * MetaMask fee discount percentage (whole numbers). When provided and
-   * positive, the fees row renders a VIP badge alongside the fee value.
+   * positive, the fees row renders a Member or VIP badge alongside the fee value.
    */
   metamaskFeeRateDiscountPercentage?: number;
+  /**
+   * Source that priced this fee. `subscription` shows the orange Member badge.
+   */
+  feeSource?: FeeCalculationResult['feeSource'];
   /** MetaMask fee rate used in the fees tooltip. */
   metamaskFeeRate?: number;
   /** MetaMask fee rate before any VIP discount. */

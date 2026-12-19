@@ -1,10 +1,9 @@
 import {
   parseCaipAssetType,
   type CaipAssetType,
-  Hex,
-  bigIntToHex,
   KnownCaipNamespace,
 } from '@metamask/utils';
+import { Hex, bigIntToHex } from '@metamask/byte-utils';
 import { toChecksumHexAddress } from '@metamask/controller-utils';
 import {
   AssetBalance,
@@ -926,6 +925,10 @@ function parseBalanceWithDecimals(
   balanceString: string,
   decimals: number,
 ): Hex {
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255) {
+    return '0x0';
+  }
+
   // Scientific notation (e.g. "1e-18") cannot be split on "." correctly —
   // handle it separately before the normal fixed-point path.
   if (balanceString.includes('e') || balanceString.includes('E')) {

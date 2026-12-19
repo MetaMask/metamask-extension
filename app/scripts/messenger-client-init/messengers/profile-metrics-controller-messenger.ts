@@ -30,7 +30,9 @@ export function getProfileMetricsControllerMessenger(
       'AccountsController:getState',
       'ProfileMetricsService:submitMetrics',
       'ProfileMetricsService:fetchNonces',
+      'ProfileMetricsService:fetchVerifiedAccounts',
       'ProofOfOwnershipService:sign',
+      'KeyringController:isUnlocked',
     ],
     events: [
       'AccountsController:accountAdded',

@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { getTokenStandardAndDetailsByChain } from '../../../../store/actions';
 import { useAddToken } from '../tokens/useAddToken';
 import { useImportPayToken } from './useImportPayToken';

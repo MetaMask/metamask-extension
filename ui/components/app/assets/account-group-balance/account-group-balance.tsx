@@ -9,11 +9,8 @@ import {
   BoxFlexDirection,
   BoxFlexWrap,
   FontFamily,
-  SensitiveText,
-  Skeleton,
   TextVariant,
 } from '@metamask/design-system-react';
-import { useAccountGroupLiveTotal } from '#ui/hooks/assets/use-account-group-live-total';
 import { getMultichainNativeTokenBalance } from '../../../../selectors/assets';
 
 import {
@@ -23,6 +20,7 @@ import {
   selectAnyEnabledNetworksAreAvailable,
 } from '../../../../selectors';
 import { getPreferences } from '../../../../../shared/lib/selectors/preferences';
+import { getIntlLocale } from '../../../../ducks/locale/locale';
 import { useFormatters } from '../../../../hooks/useFormatters';
 import { getCurrentCurrency } from '../../../../ducks/metamask/metamask';
 import { isZeroAmount } from '../../../../helpers/utils/number-utils';
@@ -32,32 +30,39 @@ import { hexWEIToDecETH } from '../../../../../shared/lib/conversion.utils';
 import { TEST_CHAINS } from '../../../../../shared/constants/network';
 import { getNetworkConfigurationsByChainId } from '../../../../../shared/lib/selectors/networks';
 import { useAssetsHaveLoaded } from '../hooks/useAssetsHaveLoaded';
+import { AnimatedBalanceText } from '../../../ui/animated-balance-text';
 
 export type AccountGroupBalanceProps = {
   classPrefix: string;
   balanceIsCached: boolean;
   handleSensitiveToggle: () => void;
-  balance: string;
+  evmNativeBalance: string;
   chainId: CaipChainId | Hex;
+  fiatTotal?: number;
+  currency?: string;
+  /**
+   * Shows the loading placeholder even when a total is available, e.g. while
+   * the overview waits to confirm that a zero balance is real.
+   */
+  isLoading?: boolean;
 };
 
 export const AccountGroupBalance = ({
   classPrefix,
   balanceIsCached,
   handleSensitiveToggle,
-  balance,
+  evmNativeBalance,
   chainId,
+  fiatTotal,
+  currency: currencyProp,
+  isLoading: isLoadingProp = false,
 }: AccountGroupBalanceProps) => {
   const { privacyMode, showNativeTokenAsMainBalance } =
     useSelector(getPreferences);
   const enabledNetworks = useSelector(getEnabledNetworksByNamespace);
   const { formatCurrency, formatTokenQuantity } = useFormatters();
+  const locale = useSelector(getIntlLocale);
 
-  const {
-    total,
-    currency: liveTotalCurrency,
-    hasBalance,
-  } = useAccountGroupLiveTotal();
   const fallbackCurrency = useSelector(getCurrentCurrency);
   const anyEnabledNetworksAreAvailable = useSelector(
     selectAnyEnabledNetworksAreAvailable,
@@ -125,7 +130,7 @@ export const AccountGroupBalance = ({
   let formattedNativeBalance = null;
   if (showNativeTokenAsMain || isTestnetSelected) {
     if (isEvm) {
-      const decimalBalance = parseFloat(hexWEIToDecETH(balance));
+      const decimalBalance = parseFloat(hexWEIToDecETH(evmNativeBalance));
 
       formattedNativeBalance = formatTokenQuantity(
         decimalBalance,
@@ -139,69 +144,83 @@ export const AccountGroupBalance = ({
     }
   }
 
-  const currency = hasBalance
-    ? (liveTotalCurrency ?? fallbackCurrency)
-    : undefined;
+  const currency =
+    fiatTotal === undefined ? undefined : (currencyProp ?? fallbackCurrency);
+
+  // Shows the native token balance instead of the fiat total.
+  const showsNativeBalance =
+    showNativeTokenAsMain || (isTestnetSelected && !showConversionForTestnets);
 
   const formattedTotal = useMemo(() => {
-    if (
-      showNativeTokenAsMain ||
-      (isTestnetSelected && !showConversionForTestnets)
-    ) {
+    if (showsNativeBalance) {
       return formattedNativeBalance;
     }
-    if (total === undefined) {
+    if (fiatTotal === undefined) {
       return null;
     }
-    return formatCurrency(total, currency);
+    return formatCurrency(fiatTotal, currency);
   }, [
-    showNativeTokenAsMain,
-    isTestnetSelected,
-    total,
+    showsNativeBalance,
+    fiatTotal,
     formatCurrency,
     currency,
     formattedNativeBalance,
-    showConversionForTestnets,
   ]);
 
-  const totalIsUnresolved = isZeroAmount(total) || currency === undefined;
+  const totalIsUnresolved = isZeroAmount(fiatTotal) || currency === undefined;
+  const isLoading =
+    isLoadingProp ||
+    (totalIsUnresolved &&
+      ((isEvm && !anyEnabledNetworksAreAvailable) || !assetsHaveLoaded));
+
+  // Placeholder that shimmers until the real balance is known, then rolls into it.
+  const loadingValue = useMemo(
+    () =>
+      showsNativeBalance
+        ? formatTokenQuantity(0, nativeCurrencySymbol)
+        : formatCurrency(0, fallbackCurrency),
+    [
+      showsNativeBalance,
+      formatTokenQuantity,
+      nativeCurrencySymbol,
+      formatCurrency,
+      fallbackCurrency,
+    ],
+  );
 
   return (
-    <Skeleton
-      hideChildren={
-        totalIsUnresolved &&
-        ((isEvm && !anyEnabledNetworksAreAvailable) || !assetsHaveLoaded)
-      }
-      className="mb-1"
-      data-testid="account-group-balance-skeleton"
+    <Box
+      className={classnames(
+        'mb-1 flex',
+        `${classPrefix}-overview__primary-balance`,
+        {
+          [`${classPrefix}-overview__cached-balance`]: balanceIsCached,
+        },
+      )}
+      data-testid={`${classPrefix}-overview__primary-currency`}
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={BoxAlignItems.Center}
+      flexWrap={BoxFlexWrap.Wrap}
+      onClick={handleSensitiveToggle}
     >
-      <Box
-        className={classnames(
-          'flex',
-          `${classPrefix}-overview__primary-balance`,
-          {
-            [`${classPrefix}-overview__cached-balance`]: balanceIsCached,
-          },
-        )}
-        data-testid={`${classPrefix}-overview__primary-currency`}
-        flexDirection={BoxFlexDirection.Row}
-        alignItems={BoxAlignItems.Center}
-        flexWrap={BoxFlexWrap.Wrap}
-        onClick={handleSensitiveToggle}
-      >
-        <SensitiveText
-          ellipsis
-          variant={TextVariant.AmountDisplayLg}
-          fontFamily={FontFamily.Hero}
-          isHidden={privacyMode}
-          data-testid="account-value-and-suffix"
-          className="cursor-pointer transition-colors duration-200 hover:text-text-alternative"
-        >
-          {/* We should always show something but the check is just to appease TypeScript */}
-          {formattedTotal}
-        </SensitiveText>
-      </Box>
-    </Skeleton>
+      <AnimatedBalanceText
+        ellipsis
+        variant={TextVariant.AmountDisplayLg}
+        fontFamily={FontFamily.Hero}
+        isHidden={privacyMode}
+        isLoading={isLoading}
+        locale={locale}
+        loadingValue={loadingValue}
+        // We should always show something but the fallback is just to appease TypeScript
+        value={formattedTotal ?? ''}
+        data-testid={
+          isLoading
+            ? 'account-group-balance-loading'
+            : 'account-value-and-suffix'
+        }
+        className="cursor-pointer transition-colors duration-200 hover:text-text-alternative"
+      />
+    </Box>
   );
 };
 

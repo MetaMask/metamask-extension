@@ -30,8 +30,8 @@ export function useInsufficientBalanceAlerts({
 } = {}): Alert[] {
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
-  const { selectedGasFeeToken, gasFeeTokens, excludeNativeTokenForFee } =
-    currentConfirmation ?? {};
+  const { gasFeeTokens, excludeNativeTokenForFee } = currentConfirmation ?? {};
+  const selectedGasFeeToken = getActiveSelectedGasFeeToken(currentConfirmation);
   // Post-quote withdraw flows don't use the user's native balance for gas the
   // same way as standard txs, so suppress the "insufficient balance" alert
   // even when native balance is low. Gate on the post-quote flag rather than
@@ -142,4 +142,26 @@ export function useInsufficientBalanceAlerts({
       },
     ];
   }, [nativeCurrency, showAlert, t]);
+}
+
+// A selected token that is missing from the loaded gasFeeTokens list is stale
+// and is not used for the fee, so the native balance check still applies.
+// With `excludeNativeTokenForFee` (Tempo) the fee falls back to the first
+// available token instead, so the selection is kept.
+function getActiveSelectedGasFeeToken(
+  transactionMeta: TransactionMeta | undefined,
+): string | undefined {
+  const selectedGasFeeToken = transactionMeta?.selectedGasFeeToken;
+  const { gasFeeTokens, excludeNativeTokenForFee } = transactionMeta ?? {};
+
+  const isStale =
+    Boolean(selectedGasFeeToken) &&
+    !excludeNativeTokenForFee &&
+    Array.isArray(gasFeeTokens) &&
+    !gasFeeTokens.some(
+      ({ tokenAddress }) =>
+        tokenAddress.toLowerCase() === selectedGasFeeToken?.toLowerCase(),
+    );
+
+  return isStale ? undefined : selectedGasFeeToken;
 }

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type { Hex } from '@metamask/utils';
 import { useSelector } from 'react-redux';
+import type { MoneyAccountAvailability } from '../../../shared/lib/money/availability';
 import { getRemoteFeatureFlags } from '../../../shared/lib/selectors/remote-feature-flags';
 import { isMoneyAccountEnabled } from '../../../shared/lib/money/feature-flags';
 import { getUseExternalServices } from '../../selectors';
@@ -12,11 +12,11 @@ import {
 import { submitRequestToBackground } from '../../store/background-connection';
 import { MoneyAccountAvailabilityServiceQueryKeys } from './query-keys';
 
-export type MoneyAccountAvailability =
-  | { isAvailable: true; address: Hex }
-  | { isAvailable: false };
-
 const unavailable: MoneyAccountAvailability = { isAvailable: false };
+
+export type UseMoneyAccountAvailabilityOptions = {
+  enabled?: boolean;
+};
 
 /**
  * Resolves whether the Money Account surface is available and returns its
@@ -26,12 +26,17 @@ const unavailable: MoneyAccountAvailability = { isAvailable: false };
  * flag, so a user with the toggle off costs no geolocation fetch and no seed
  * access.
  *
+ * @param options - Optional query controls.
+ * @param options.enabled - Whether to query availability. Defaults to true.
  * @returns The Money Account availability query and normalized availability.
  */
-export function useMoneyAccountAvailability() {
+export function useMoneyAccountAvailability({
+  enabled = true,
+}: UseMoneyAccountAvailabilityOptions = {}) {
   const remoteFeatureFlags = useSelector(getRemoteFeatureFlags);
   const isBasicFunctionalityEnabled = useSelector(getUseExternalServices);
   const isEnabled =
+    enabled &&
     isMoneyAccountEnabled(remoteFeatureFlags) &&
     Boolean(isBasicFunctionalityEnabled);
 

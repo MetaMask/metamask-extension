@@ -1,9 +1,6 @@
 import { rpcErrors, serializeError } from '@metamask/rpc-errors';
-import type {
-  Json,
-  JsonRpcRequest,
-  PendingJsonRpcResponse,
-} from '@metamask/utils';
+import type { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import type { TaggedApiMethod } from '../messenger-client-init/utils';
 import {
   continueTraceContext,

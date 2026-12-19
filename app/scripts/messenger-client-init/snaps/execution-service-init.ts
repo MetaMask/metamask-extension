@@ -4,7 +4,7 @@ import {
   IframeExecutionService,
   OffscreenExecutionService,
 } from '@metamask/snaps-controllers';
-import { assert } from '@metamask/utils';
+import { assert } from '@metamask/type-utils';
 import { SubjectType } from '@metamask/permission-controller';
 import { Duplex } from 'readable-stream';
 import { MessengerClientInitFunction } from '../types';

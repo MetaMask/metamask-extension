@@ -6,7 +6,6 @@ import semver from 'semver';
 import { isSnapId } from '@metamask/snaps-utils';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
-  BackgroundColor,
   BlockSize,
   Display,
   FlexWrap,
@@ -136,7 +135,7 @@ function SnapSettings({ snapId, initRemove, resetInitRemove }) {
       <SnapAuthorshipExpanded snapId={snap.id} snap={snap} />
       <Box className="snap-view__content__description" marginTop={[4, 7]}>
         <SnapDelineator type={DelineatorType.Description} snapName={snapName}>
-          <ShowMore buttonBackground={BackgroundColor.backgroundDefault}>
+          <ShowMore>
             <Text>{description}</Text>
           </ShowMore>
         </SnapDelineator>

@@ -2,6 +2,8 @@ import {
   AccountsControllerGetSelectedAccountAction,
   AccountsControllerGetStateAction,
 } from '@metamask/accounts-controller';
+import type { AccountTreeControllerGetAccountsFromSelectedAccountGroupAction } from '@metamask/account-tree-controller';
+import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { ApprovalControllerActions } from '@metamask/approval-controller';
 import {
   BridgeStatusControllerActions,
@@ -52,6 +54,7 @@ import {
   TransactionControllerUpdateTransactionAction,
 } from '@metamask/transaction-controller';
 import { TransactionPayControllerActions } from '@metamask/transaction-pay-controller';
+import type { AssetsControllerGetAssetsAction } from '@metamask/assets-controller';
 import type { RootMessenger } from '../../lib/messenger';
 import { AppStateControllerGetStateAction } from '../../controllers/app-state-controller';
 import { AppStateControllerSetDefaultHomeActiveTabNameAction } from '../../controllers/app-state-controller-method-action-types';
@@ -69,9 +72,12 @@ export type TransactionControllerInitMessenger = ReturnType<
 export type TransactionControllerInitMessengerActions =
   | AccountsControllerGetSelectedAccountAction
   | AccountsControllerGetStateAction
+  | AccountTreeControllerGetAccountsFromSelectedAccountGroupAction
   | ApprovalControllerActions
+  | AssetsControllerGetAssetsAction
   | AppStateControllerGetStateAction
   | AppStateControllerSetDefaultHomeActiveTabNameAction
+  | AssetsContractControllerGetTokenStandardAndDetailsAction
   | AuthenticationController.AuthenticationControllerGetBearerTokenAction
   | BridgeStatusControllerActions
   | DelegationControllerSignDelegationAction
@@ -152,12 +158,15 @@ export function getTransactionControllerInitMessenger(
     ],
     actions: [
       'AccountsController:getState',
+      'AccountTreeController:getAccountsFromSelectedAccountGroup',
       'ApprovalController:acceptRequest',
       'ApprovalController:addRequest',
       'ApprovalController:endFlow',
       'ApprovalController:startFlow',
       'ApprovalController:updateRequestState',
       'AppStateController:getState',
+      'AssetsContractController:getTokenStandardAndDetails',
+      'AssetsController:getAssets',
       'AuthenticationController:getBearerToken',
       'BridgeStatusController:getState',
       'BridgeStatusController:submitTx',
