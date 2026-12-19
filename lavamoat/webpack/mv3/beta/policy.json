@@ -867,7 +867,7 @@
         "@ledgerhq/device-management-kit>purify-ts": true,
         "@ledgerhq/device-management-kit>reflect-metadata": true,
         "rxjs": true,
-        "@ledgerhq/device-management-kit>semver": true,
+        "semver": true,
         "@ledgerhq/device-management-kit>uuid": true,
         "@ledgerhq/device-management-kit>xstate": true
       }
@@ -920,7 +920,7 @@
       "packages": {
         "@ledgerhq/errors": true,
         "buffer": true,
-        "@ledgerhq/hw-transport-webhid>@ledgerhq/devices>semver": true
+        "semver": true
       }
     },
     "@ledgerhq/hw-app-eth>@ledgerhq/domain-service": {
@@ -7404,24 +7404,6 @@
       }
     },
     "semver": {
-      "globals": {
-        "console.error": true,
-        "process": true
-      },
-      "packages": {
-        "process": true
-      }
-    },
-    "@ledgerhq/device-management-kit>semver": {
-      "globals": {
-        "console.error": true,
-        "process": true
-      },
-      "packages": {
-        "process": true
-      }
-    },
-    "@ledgerhq/hw-transport-webhid>@ledgerhq/devices>semver": {
       "globals": {
         "console.error": true,
         "process": true

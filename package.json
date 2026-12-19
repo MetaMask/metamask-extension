@@ -349,7 +349,10 @@
     "@metamask/network-controller@npm:^38.0.0": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch",
     "@metamask/network-controller@npm:^38.0.1": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch",
     "@metamask/network-controller@npm:^38.0.2": "patch:@metamask/network-controller@npm%3A38.0.2#~/.yarn/patches/@metamask-network-controller-npm-38.0.2-4b2811178e.patch",
-    "playwright-core@npm:1.59.1": "patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch"
+    "playwright-core@npm:1.59.1": "patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch",
+    "semver@npm:7.7.2": "^7.8.6",
+    "semver@npm:7.7.3": "^7.8.6",
+    "semver@npm:7.7.4": "^7.8.6"
   },
   "dependencies": {
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
@@ -822,7 +825,7 @@
     "sass-loader": "^17.0.0",
     "schema-utils": "^4.2.0",
     "selenium-webdriver": "^4.44.0",
-    "semver": "^7.5.4",
+    "semver": "^7.8.6",
     "serve-handler": "^6.1.2",
     "sharp": "^0.35.5",
     "sinon": "^9.0.0",
@@ -855,7 +858,7 @@
     "yazl": "^3.3.1"
   },
   "engines": {
-    "node": ">=26.13.1",
+    "node": ">=26.15.1",
     "yarn": "^4.14.1"
   },
   "lavamoat": {

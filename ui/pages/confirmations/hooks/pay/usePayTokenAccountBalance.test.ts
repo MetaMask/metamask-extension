@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import type { TransactionPaymentToken } from '@metamask/transaction-pay-controller';
 import { renderHook } from '@testing-library/react';
 import { useSendTokens } from '../send/useSendTokens';
