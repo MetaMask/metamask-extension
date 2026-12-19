@@ -1,5 +1,5 @@
 import browser from 'webextension-polyfill';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 type VersionedData = {
   meta: { version: number };

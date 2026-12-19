@@ -64,7 +64,7 @@ jest.mock('./perps-positions-orders', () => {
 });
 
 const mockAnalyticsTrackEvent = jest.fn();
-const mockUsePerpsBottomNavSource = jest.fn<
+const mockUsePerpsEntrySource = jest.fn<
   typeof PERPS_EVENT_VALUE.SOURCE.BOTTOM_NAV_BAR | undefined,
   []
 >(() => undefined);
@@ -86,8 +86,8 @@ const mockSubmitRequestToBackground = jest.fn().mockResolvedValue(undefined);
 const mockGetPerpsStreamManager = jest.fn();
 const mockReplacePerpsToastByKey = jest.fn();
 
-jest.mock('../../../hooks/perps/usePerpsBottomNavSource', () => ({
-  usePerpsBottomNavSource: () => mockUsePerpsBottomNavSource(),
+jest.mock('../../../hooks/perps/usePerpsEntrySource', () => ({
+  usePerpsEntrySource: () => mockUsePerpsEntrySource(),
 }));
 
 jest.mock('../../../hooks/perps/usePerpsTransactionHistory', () => ({
@@ -260,7 +260,7 @@ describe('PerpsView', () => {
       value: 'visible',
     });
     mockExposeCancelAllOrders = false;
-    mockUsePerpsBottomNavSource.mockReturnValue(undefined);
+    mockUsePerpsEntrySource.mockReturnValue(undefined);
     mockUsePerpsEligibility.mockReturnValue({ isEligible: true });
     mockComplianceGate.mockImplementation(async (action: () => unknown) =>
       action(),
@@ -269,6 +269,7 @@ describe('PerpsView', () => {
     jest.mocked(streamHooks.usePerpsLivePositions).mockReturnValue({
       positions: mocks.mockPositions,
       isInitialLoading: false,
+      isSeeded: false,
     });
     jest.mocked(streamHooks.usePerpsLiveOrders).mockReturnValue({
       orders: mocks.mockOrders,
@@ -411,6 +412,7 @@ describe('PerpsView', () => {
           },
         ],
         isInitialLoading: false,
+        isSeeded: false,
       });
       jest.mocked(streamHooks.usePerpsLiveAccount).mockReturnValue({
         account: {
@@ -444,6 +446,7 @@ describe('PerpsView', () => {
           },
         ],
         isInitialLoading: false,
+        isSeeded: false,
       });
       jest.mocked(streamHooks.usePerpsLiveAccount).mockReturnValue({
         account: {
@@ -1114,7 +1117,7 @@ describe('PerpsView', () => {
     });
 
     it('fires Perp Screen Viewed with bottom_nav_bar source when opened from bottom nav', () => {
-      mockUsePerpsBottomNavSource.mockReturnValue(
+      mockUsePerpsEntrySource.mockReturnValue(
         PERPS_EVENT_VALUE.SOURCE.BOTTOM_NAV_BAR,
       );
 
@@ -1135,6 +1138,7 @@ describe('PerpsView', () => {
       jest.mocked(streamHooks.usePerpsLivePositions).mockReturnValue({
         positions: mocks.mockPositions,
         isInitialLoading: true,
+        isSeeded: false,
       });
 
       renderWithProvider(<PerpsView />, mockStore);

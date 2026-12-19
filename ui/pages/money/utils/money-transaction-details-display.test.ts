@@ -4,7 +4,7 @@ import {
   TransactionType,
 } from '@metamask/transaction-controller';
 import { MUSD_TOKEN, MUSD_TOKEN_ADDRESS } from '@metamask/money-account-utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import MOCK_MONEY_TRANSACTIONS from '../constants/mock-activity-data';
 import {
   formatMoneyActivityDetailsDate,
@@ -205,6 +205,18 @@ describe('getMoneyActivityTransactionHash', () => {
         chainId: '0x8f',
       } as unknown as TransactionMeta),
     ).toStrictEqual({ hash: parentHash, chainId: '0x8f' });
+  });
+
+  it('labels a Money withdraw hash with its destination chain', () => {
+    expect(
+      getMoneyActivityTransactionHash(
+        buildDeposit({
+          type: 'moneyAccountWithdraw',
+          hash: parentHash,
+          metamaskPay: { chainId: '0x2105', isPostQuote: true },
+        } as Partial<TransactionMeta>),
+      ),
+    ).toStrictEqual({ hash: parentHash, chainId: '0x2105' });
   });
 
   it('falls back to the required transaction hash for the 0x0 Pay placeholder', () => {

@@ -16,7 +16,7 @@ import {
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { useMoneyAccountAvailability } from '../../hooks/money/use-money-account-availability';
 import { useInAppBack } from '../../hooks/useInAppBack';
-import { useMoneyAccountBalance } from '../../hooks/money/useMoneyAccountBalance';
+import { useMoneyDepositApy } from '../../hooks/money/useMoneyDepositApy';
 import { useMoneyAddDepositToken } from '../../hooks/money/use-money-add-deposit-token';
 import { useMoneyDepositTokens } from '../../hooks/money/use-money-deposit-tokens';
 import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
@@ -37,7 +37,7 @@ export function MoneyEarnPage() {
   const privacyMode = useSelector(getPrivacyMode);
   const { availability, isLoading: isAvailabilityLoading } =
     useMoneyAccountAvailability();
-  const { apyDecimal, apyPercent } = useMoneyAccountBalance({
+  const { apyDecimal, apyPercent } = useMoneyDepositApy({
     enabled: availability.isAvailable,
   });
   const { tokens, isNoFeeToken } = useMoneyDepositTokens();
@@ -45,10 +45,11 @@ export function MoneyEarnPage() {
     () => tokens.filter((token) => token.moneyFiatAmountUsd > 0),
     [tokens],
   );
-  const { handleAddToken, isDepositLoading } = useMoneyAddDepositToken({
-    screenName: MoneyScreenName.MoneyPotentialEarnings,
-    tokenRowComponentName: MoneyComponentName.PotentialEarningsTokenRow,
-  });
+  const { handleAddToken, isDepositDisabled, isDepositLoading } =
+    useMoneyAddDepositToken({
+      screenName: MoneyScreenName.MoneyPotentialEarnings,
+      tokenRowComponentName: MoneyComponentName.PotentialEarningsTokenRow,
+    });
   const { trackScreenViewed, trackTooltipClicked } = useMoneyAnalytics({
     screenName: MoneyScreenName.MoneyPotentialEarnings,
   });
@@ -91,7 +92,7 @@ export function MoneyEarnPage() {
         className="flex min-h-full flex-col gap-4 bg-background-default p-4"
         data-testid="money-earn-loading"
       >
-        <Skeleton className="h-8 w-8" />
+        <Skeleton className="size-8" />
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-16 w-full" />
@@ -103,7 +104,7 @@ export function MoneyEarnPage() {
         className="flex min-h-full flex-col bg-background-default"
         data-testid="money-earn-page"
       >
-        <div className="flex items-center px-2 py-2">
+        <div className="flex items-center p-2">
           <ButtonIcon
             iconName={IconName.ArrowLeft}
             ariaLabel={t('back')}
@@ -132,16 +133,20 @@ export function MoneyEarnPage() {
               onAddClick={() =>
                 handleAddToken(token, index, eligibleTokens.length)
               }
-              isAddDisabled={isDepositLoading}
+              isAddDisabled={isDepositDisabled || isDepositLoading}
             />
           ))}
         </div>
 
-        <div className="sticky bottom-0 bg-background-default px-4 py-4">
+        <div className="sticky bottom-0 bg-background-default p-4">
           <Button
             size={ButtonSize.Lg}
             isLoading={isDepositLoading}
-            isDisabled={eligibleTokens.length === 0}
+            isDisabled={
+              eligibleTokens.length === 0 ||
+              isDepositDisabled ||
+              isDepositLoading
+            }
             onClick={handleConvert}
             className="w-full"
             data-testid="money-earn-convert-cta"

@@ -1,10 +1,14 @@
 import React from 'react';
-import { Subscription } from '@metamask/subscription-controller';
+import {
+  Subscription,
+  SUBSCRIPTION_STATUSES,
+} from '@metamask/subscription-controller';
 import {
   BannerAlert,
   BannerAlertSeverity,
 } from '../../../../components/component-library';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../../shared/lib/environment';
 import { formatOptionalDate } from '../utils';
 
 type MembershipErrorBannerProps = {
@@ -51,7 +55,12 @@ const MembershipErrorBanner = ({
     );
   }
 
-  if (currentShieldSubscription && isSubscriptionEndingSoon) {
+  if (
+    currentShieldSubscription &&
+    isSubscriptionEndingSoon &&
+    (currentShieldSubscription.status !== SUBSCRIPTION_STATUSES.canceled ||
+      getIsMetaMaskShieldFeatureEnabled())
+  ) {
     return (
       <BannerAlert
         description={t('shieldTxMembershipErrorInsufficientFunds', [

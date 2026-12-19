@@ -9,11 +9,8 @@ import { useSelector } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { TrendingAsset } from '@metamask/assets-controllers';
 import type { PerpsMarketData } from '@metamask/perps-controller';
-import {
-  isCaipAssetType,
-  type CaipAssetType,
-  type Json,
-} from '@metamask/utils';
+import { isCaipAssetType, type CaipAssetType } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   Box,
   BoxAlignItems,
@@ -872,20 +869,23 @@ export const DiscoverSearchPage = () => {
             data-testid="discover-search-back-button"
           />
         </Link>
-        <TextFieldSearch
-          autoFocus={true}
-          className="min-w-0 flex-1"
-          placeholder={t('searchTokens')}
-          value={searchQuery}
-          onChange={handleSearchChange}
-          clearButtonOnClick={handleSearchClear}
-          inputProps={
-            {
-              'data-testid': 'discover-search-input',
-              spellCheck: false,
-            } as React.ComponentPropsWithoutRef<'input'>
-          }
-        />
+        <search className="flex min-w-0 flex-1">
+          <TextFieldSearch
+            autoFocus={true}
+            className="w-full"
+            placeholder={t('searchTokens')}
+            value={searchQuery}
+            onChange={handleSearchChange}
+            clearButtonOnClick={handleSearchClear}
+            inputAriaLabel={t('searchTokens')}
+            inputProps={
+              {
+                'data-testid': 'discover-search-input',
+                spellCheck: false,
+              } as React.ComponentPropsWithoutRef<'input'>
+            }
+          />
+        </search>
       </Box>
 
       <Tabs

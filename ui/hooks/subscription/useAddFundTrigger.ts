@@ -137,7 +137,7 @@ export const useHandleShieldAddFundTrigger = () => {
       if (
         !shieldSubscription ||
         !selectedProductPrice ||
-        !cryptoPaymentInfo ||
+        !cryptoPaymentInfo?.crypto ||
         !isSubscriptionPaused
       ) {
         throw new Error('Invalid parameters to handle shield add fund trigger');

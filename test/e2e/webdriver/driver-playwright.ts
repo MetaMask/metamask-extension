@@ -1,7 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { expect } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type {
+  BrowserContext,
+  Locator,
+  Page,
+  Worker as PlaywrightWorker,
+} from '@playwright/test';
 
 /**
  * PlaywrightDriver — drop-in replacement for `webdriver/driver.js`'s `Driver`
@@ -426,14 +431,6 @@ export class PlaywrightDriver {
       source = `function() { var __name = (fn) => fn; return (${source}).apply(null, arguments); }`;
     }
 
-    // On Chrome extension pages, use CDP to bypass LavaMoat scuttling.
-    // Playwright's page.evaluate() internally uses Float32Array for serialization,
-    // which triggers scuttling errors. CDP Runtime.evaluate avoids this.
-    if (this.shouldUseCDPBypass()) {
-      return this.executeScriptViaCDPMainWorld<TResult>(source, args);
-    }
-
-    // Standard path for non-extension pages or Firefox
     return (await this.page.evaluate<
       TResult,
       { source: string; passedArgs: unknown[] }
@@ -445,46 +442,6 @@ export class PlaywrightDriver {
       },
       { source, passedArgs: args },
     )) as TResult;
-  }
-
-  /**
-   * Executes a script via CDP in the MAIN world to:
-   * 1. Bypass LavaMoat scuttling (Playwright's serialization uses Float32Array)
-   * 2. Access main world variables like window.stateHooks
-   * @param source
-   * @param args
-   */
-  private async executeScriptViaCDPMainWorld<TResult>(
-    source: string,
-    args: unknown[],
-  ): Promise<TResult> {
-    const cdp = await this.page.context().newCDPSession(this.page);
-    try {
-      // Build expression that evaluates the function with args
-      const expression = `
-        (function() {
-          const fn = new Function('args', 'return (' + ${JSON.stringify(source)} + ').apply(null, args);');
-          return fn(${JSON.stringify(args)});
-        })()
-      `;
-
-      // Evaluate in the main world (no contextId = default execution context)
-      const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', {
-        expression,
-        returnByValue: true,
-        awaitPromise: true,
-      });
-
-      if (exceptionDetails) {
-        throw new Error(
-          `CDP executeScript failed: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`,
-        );
-      }
-
-      return result.value as TResult;
-    } finally {
-      await cdp.detach();
-    }
   }
 
   // Selenium's executeAsyncScript resolves when the script invokes its trailing
@@ -499,6 +456,33 @@ export class PlaywrightDriver {
     throw new Error(
       'PlaywrightDriver.executeAsyncScript is not yet implemented.',
     );
+  }
+
+  /**
+   * Runs a script in the extension's MV3 service worker. Mirrors the Selenium
+   * driver: the script is the body of an async function, so it can `return`
+   * and `await`.
+   *
+   * @param script - JS function body to run in the service worker.
+   * @param options - Options.
+   * @param options.timeout - How long to wait for the service worker to start.
+   * @returns The value returned by the script.
+   */
+  async executeScriptInExtensionServiceWorker<TResult = unknown>(
+    script: string,
+    { timeout = this.timeout }: { timeout?: number } = {},
+  ): Promise<TResult> {
+    const isExtensionWorker = (worker: PlaywrightWorker) =>
+      worker.url().startsWith(this.extensionUrl);
+    const worker =
+      this.context.serviceWorkers().find(isExtensionWorker) ??
+      (await this.context.waitForEvent('serviceworker', {
+        predicate: isExtensionWorker,
+        timeout,
+      }));
+    return (await worker.evaluate(
+      `(async () => {\n${script}\n})()`,
+    )) as TResult;
   }
 
   // -- Element finders -------------------------------------------------------
@@ -799,7 +783,13 @@ export class PlaywrightDriver {
     return element;
   }
 
-  async clickElement(rawLocator: RawLocator, retries = 3): Promise<void> {
+  async clickElement(
+    rawLocator: RawLocator,
+    {
+      retries = 3,
+      timeout = this.timeout,
+    }: { retries?: number; timeout?: number } = {},
+  ): Promise<void> {
     // Direct `locator.click()` — Playwright's built-in auto-wait already
     // checks attached + visible + stable + enabled + receives-pointer-events
     // before dispatching, so the `findClickableElement` pre-flight round
@@ -816,7 +806,7 @@ export class PlaywrightDriver {
     let lastError: unknown;
     for (let attempt = 0; attempt < retries; attempt += 1) {
       try {
-        await locator.click({ timeout: this.timeout });
+        await locator.click({ timeout });
         return;
       } catch (error) {
         lastError = error;
@@ -1073,7 +1063,16 @@ export class PlaywrightDriver {
 
   // -- Navigation -----------------------------------------------------------
 
-  async navigate(page: string = PAGES.HOME): Promise<void> {
+  async navigate(
+    page: string = PAGES.HOME,
+    {
+      waitForControllers = true,
+      waitForControllersTimeout = this.timeout,
+    }: {
+      waitForControllers?: boolean;
+      waitForControllersTimeout?: number;
+    } = {},
+  ): Promise<void> {
     const target =
       this.browser === 'firefox' && page === PAGES.SIDEPANEL
         ? PAGES.HOME
@@ -1081,6 +1080,21 @@ export class PlaywrightDriver {
     await this.page.goto(`${this.extensionUrl}/${target}.html`, {
       waitUntil: 'domcontentloaded',
     });
+    if (waitForControllers) {
+      await this.waitForControllersLoaded(waitForControllersTimeout);
+    }
+  }
+
+  /**
+   * Waits until the page marks its controllers as loaded with the
+   * `controller-loaded` class, which is also when `stateHooks` are set up.
+   *
+   * @param timeout - Maximum time to wait, in milliseconds.
+   */
+  async waitForControllersLoaded(timeout = 10000): Promise<void> {
+    await this.page
+      .locator('.controller-loaded')
+      .waitFor({ state: 'attached', timeout });
   }
 
   async openNewPage(url: string): Promise<string> {

@@ -1,4 +1,8 @@
 {
+  "24hChange": {
+    "message": "24 小时变化",
+    "description": "Title for the 24 hour change of the token price"
+  },
   "CSS_loadingTakingTooLongActionText": {
     "message": "如果问题仍然存在，请重启 MetaMask。",
     "description": "Second line of the message that is shown when the initial loading of the MetaMask UI takes a very long time."
@@ -8,7 +12,7 @@
     "description": "First line of the message that is shown when the initial loading of the MetaMask UI takes a very long time."
   },
   "QRHardwarePubkeyAccountOutOfRange": {
-    "message": "暂无更多账户。若想访问下方未列出的其他账户，请重新连接您的硬件钱包并选择它。"
+    "message": "暂无更多账户。如需访问下方未列出的其他账户，请重新连接您的硬件钱包并选择该账户。"
   },
   "QRHardwareScanInstructions": {
     "message": "将二维码放在摄像头前。屏幕是模糊的，但不影响对二维码的读取。"
@@ -48,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "显示 1 个账户"
   },
-  "about": {
-    "message": "关于"
-  },
   "aboutMetaMask": {
     "message": "MetaMask 简介"
   },
@@ -59,10 +60,6 @@
   },
   "acceptAndClose": {
     "message": "接受并关闭"
-  },
-  "acceptTermsOfUse": {
-    "message": "我已阅读并同意 $1",
-    "description": "$1 is the `terms` message"
   },
   "accessRestrictedContactSupport": {
     "message": "联系支持团队"
@@ -1147,9 +1144,6 @@
   "addAUrl": {
     "message": "添加 URL"
   },
-  "addAWallet": {
-    "message": "添加钱包"
-  },
   "addAccount": {
     "message": "添加账户"
   },
@@ -1257,82 +1251,14 @@
   "addWallet": {
     "message": "添加钱包"
   },
-  "add_device_error_connection": {
-    "message": "无法与您的手机保持安全连接。请检查网络连接后重试。"
-  },
-  "add_device_error_expired": {
-    "message": "此同步会话已过期。请重新开始以生成新的二维码。"
-  },
-  "add_device_error_generic": {
-    "message": "与您的手机同步时出现问题。请重试。"
-  },
   "add_device_error_invalid_code": {
-    "message": "验证码有误。请重新开始以同步您的手机。"
-  },
-  "add_device_error_rejected": {
-    "message": "同步已在您的手机上取消。请重新开始以尝试同步。"
-  },
-  "add_device_error_sync_failed": {
-    "message": "无法将您的账户完整同步至手机。请重试。"
-  },
-  "add_device_error_title": {
-    "message": "同步未能完成"
-  },
-  "add_device_success_desc_imported_plural": {
-    "message": "已将 $1 个导入账户同步到您的手机。",
-    "description": "$1 is the number of imported accounts. Used when only imported accounts were synced"
-  },
-  "add_device_success_desc_imported_singular": {
-    "message": "已将 1 个导入账户同步到您的手机。",
-    "description": "Used when a single imported account was synced"
-  },
-  "add_device_success_desc_wallet_plural": {
-    "message": "已将 $1 个钱包同步到您的手机。",
-    "description": "$1 is the number of wallets. Used when only wallets were synced"
-  },
-  "add_device_success_desc_wallet_plural_imported_plural": {
-    "message": "已将 $1 个钱包和 $2 个导入账户同步到您的手机。",
-    "description": "$1 is the number of wallets, $2 is the number of imported accounts"
-  },
-  "add_device_success_desc_wallet_plural_imported_singular": {
-    "message": "已将 $1 个钱包和 1 个导入账户同步到您的手机。",
-    "description": "$1 is the number of wallets. Used when multiple wallets and a single imported account were synced"
-  },
-  "add_device_success_desc_wallet_singular": {
-    "message": "已将 1 个钱包同步到您的手机。",
-    "description": "Used when a single wallet was synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_plural": {
-    "message": "已将 1 个钱包和 $1 个导入账户同步到您的手机。",
-    "description": "$1 is the number of imported accounts. Used when a single wallet and multiple imported accounts were synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_singular": {
-    "message": "已将 1 个钱包和 1 个导入账户同步到您的手机。",
-    "description": "Used when a single wallet and a single imported account were synced"
-  },
-  "add_device_success_title": {
-    "message": "设备已配对"
-  },
-  "add_device_syncing_desc": {
-    "message": "正在将您选择的账户同步到手机。"
+    "message": "该验证码不正确。请重试。"
   },
   "add_device_syncing_title": {
     "message": "正在导入账户"
   },
   "add_device_try_again": {
-    "message": "请重试"
-  },
-  "add_device_validating_desc": {
-    "message": "正在与您的手机建立安全的加密连接。"
-  },
-  "add_device_validating_title": {
-    "message": "正在配对设备"
-  },
-  "add_wallets": {
-    "message": "选择要同步的内容"
-  },
-  "add_wallets_desc": {
-    "message": "选择要导入到手机的钱包和账户。您之后可以更改。"
+    "message": "获取新验证码"
   },
   "added": {
     "message": "已添加"
@@ -1427,9 +1353,6 @@
   "advancedGasPriceModalTitle": {
     "message": "高级网络费"
   },
-  "advancedGasPriceTitle": {
-    "message": "燃料价格"
-  },
   "advancedPermissionSmallCase": {
     "message": "高级许可"
   },
@@ -1507,6 +1430,12 @@
   "alertMessageAddressTrustSignalMalicious": {
     "message": "安全合作伙伴已将此地址标记为恶意活动。"
   },
+  "alertMessageAddressTrustSignalMaliciousWithAddress": {
+    "message": "安全合作伙伴已将此地址 $1 标记为恶意活动。"
+  },
+  "alertMessageAddressTrustSignalWarningWithAddress": {
+    "message": "安全合作伙伴没有足够可靠的历史记录来验证此地址 $1。"
+  },
   "alertMessageBurnAddress": {
     "message": "您正在将资产发送至销毁地址。若继续操作，您将损失该笔资产。"
   },
@@ -1524,6 +1453,12 @@
   },
   "alertMessageInsufficientBalanceWithNativeCurrency": {
     "message": "您的账户中没有足够的 $1 来支付网络费用。"
+  },
+  "alertMessageNestedAddressTrustSignalMaliciousWithAddress": {
+    "message": "安全合作伙伴已将嵌套交易地址 $1 标记为恶意活动。"
+  },
+  "alertMessageNestedAddressTrustSignalWarningWithAddress": {
+    "message": "安全合作伙伴没有足够可靠的历史记录来验证此嵌套交易地址 $1。"
   },
   "alertMessageNoGasPrice": {
     "message": "您手动更新费用后，我们才能继续进行此交易。"
@@ -1600,6 +1535,12 @@
   "alertReasonMultipleApprovals": {
     "message": "非必要权限"
   },
+  "alertReasonNestedAddressTrustSignalMalicious": {
+    "message": "嵌套地址已标记为高风险"
+  },
+  "alertReasonNestedAddressTrustSignalWarning": {
+    "message": "嵌套地址信号有限"
+  },
   "alertReasonNoGasPrice": {
     "message": "无法使用费用估算"
   },
@@ -1672,12 +1613,6 @@
   },
   "amount": {
     "message": "金额"
-  },
-  "amountReceived": {
-    "message": "已收款金额"
-  },
-  "amountSent": {
-    "message": "已发送金额"
   },
   "andForListItems": {
     "message": "$1，和 $2",
@@ -1791,9 +1726,6 @@
     "message": "使用 MetaMask 推荐码，交易可获得 4% 的返现。",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "尝试免费取消兑换"
-  },
   "attributes": {
     "message": "属性"
   },
@@ -1835,9 +1767,6 @@
   },
   "available": {
     "message": "可用"
-  },
-  "average": {
-    "message": "平均值"
   },
   "back": {
     "message": "返回"
@@ -1910,6 +1839,9 @@
   },
   "balanceOutdated": {
     "message": "余额可能已过期"
+  },
+  "balanceUnavailable": {
+    "message": "余额不可用"
   },
   "baseFee": {
     "message": "基础费用"
@@ -2094,15 +2026,8 @@
     "message": "资产",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "兑换",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "区块浏览器 URL"
-  },
-  "blockExplorerUrlDefinition": {
-    "message": "用作此网络的区块浏览器的 URL。"
   },
   "blockExplorerView": {
     "message": "在 $1 查看账户",
@@ -2320,7 +2245,7 @@
     "message": "由于您的交易规模和可用流动性，您的价格将比市场价格低约 $1。此差额已计入当前报价中。"
   },
   "bridgePriceImpactNormalDescription": {
-    "message": "这是您的交易对代币市场价格产生的影响。具体取决于交易规模、可用流动性以及服务商费用。MetaMask 无法控制价格影响。"
+    "message": "这是您的交易对代币市场价格产生的影响。影响程度取决于交易规模、可用流动性和服务商费用。MetaMask 无法控制价格影响。"
   },
   "bridgePriceImpactTooltipTitle": {
     "message": "价格影响"
@@ -2616,9 +2541,6 @@
   "chainId": {
     "message": "链 ID"
   },
-  "chainIdDefinition": {
-    "message": "用于签署此网络的交易的链 ID。"
-  },
   "chainIdExistsErrorMsg": {
     "message": "此链 ID 目前已被 $1 网络使用。"
   },
@@ -2679,12 +2601,32 @@
   "changePasswordWarningDescription": {
     "message": "在此处更改密码将锁定您正在使用的其他设备上的 MetaMask。您需要使用新密码重新登录。"
   },
+  "chartNoData": {
+    "message": "无图表数据",
+    "description": "Title shown when advanced chart fails to load"
+  },
+  "chartNoDataDescription": {
+    "message": "我们无法加载图表。请尝试切换到折线模式。",
+    "description": "Description shown when advanced chart fails to load, suggesting user switch to line chart"
+  },
+  "chartTypeCandlestick": {
+    "message": "K 线图",
+    "description": "Accessible label for the candlestick chart type toggle button on the token details page chart"
+  },
+  "chartTypeLine": {
+    "message": "折线图",
+    "description": "Accessible label for the line chart type toggle button on the token details page chart"
+  },
   "checkNetworkConnectivity": {
     "message": "检查网络连接。"
   },
   "checkNetworkConnectivityOr": {
     "message": "检查网络连接，或者 $1。",
     "description": "$1 is a link to update the network."
+  },
+  "chooseJsonFile": {
+    "message": "选择 JSON 文件",
+    "description": "Button to select a JSON file when importing an account"
   },
   "chromeRequiredForHardwareWallets": {
     "message": "您需要在 Google Chrome 上使用 MetaMask 以连接到您的硬件钱包。"
@@ -2707,9 +2649,9 @@
   "click": {
     "message": "点击"
   },
-  "clickToConnectLedgerViaWebHID": {
-    "message": "点击这里以通过 WebHID 连接您的 Ledger",
-    "description": "Text that can be clicked to open a browser popup for connecting the ledger device via webhid"
+  "clickHere": {
+    "message": "点击此处",
+    "description": "Link to help when a JSON account import is not working"
   },
   "clipboardClearFailed": {
     "message": "无法清除剪贴板。请重试。"
@@ -2795,9 +2737,6 @@
   "confirmFieldNeverExpires": {
     "message": "永不过期"
   },
-  "confirmFieldPaymaster": {
-    "message": "费用支付方"
-  },
   "confirmFieldPeriodDurationBiWeekly": {
     "message": "每两周"
   },
@@ -2822,9 +2761,6 @@
   },
   "confirmFieldTooltipJustification": {
     "message": "网站提供的请求依据"
-  },
-  "confirmFieldTooltipPaymaster": {
-    "message": "此交易的费用将由 paymaster 智能合约支付。"
   },
   "confirmFieldTotalExposure": {
     "message": "总风险敞口"
@@ -3124,8 +3060,9 @@
   "contractInteraction": {
     "message": "合约交互"
   },
-  "convertAgain": {
-    "message": "再次转换"
+  "convert": {
+    "message": "兑换",
+    "description": "Label for the source token row in deposit confirmations"
   },
   "convertTokenToNFTDescription": {
     "message": "我们检测到该资产是NFT。MetaMask现在完全原生支持NFT。您想将它从您的代币列表中删除并将它添加为NFT吗？"
@@ -3234,9 +3171,6 @@
   "currencySymbol": {
     "message": "货币符号"
   },
-  "currencySymbolDefinition": {
-    "message": "此网络的货币显示的股票代码。"
-  },
   "current": {
     "message": "当前"
   },
@@ -3290,9 +3224,6 @@
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "任何人都可以创建代币，包括创建现有代币的虚假版本。了解 $1"
   },
-  "customerSupport": {
-    "message": "客户支持团队"
-  },
   "dappSuggested": {
     "message": "建议的网站"
   },
@@ -3331,7 +3262,7 @@
     "message": "用于营销目的的数据收集"
   },
   "dataCollectionForMarketingDescription": {
-    "message": "我们会收集您如何与我们的营销传播互动的数据，以便我们分享相关动态（例如产品功能和其他资讯）。"
+    "message": "我们会收集您如何与我们的营销传播互动的数据，以便为您发送个性化更新。"
   },
   "dataCollectionForMarketingDescriptionSocialLogin": {
     "message": "获取产品更新、提示和新闻（包括电子邮件推送）。我们可能会利用您的互动信息来优化我们分享的内容。"
@@ -3426,7 +3357,7 @@
   },
   "deepLink_Error404_CTA_LinkText": {
     "message": "更新至 MetaMask 最新版本",
-    "description": "Part of `deepLink_Error404_CTA`. The text links to https://support.metamask.io/configure/wallet/how-to-update-the-version-of-metamask/"
+    "description": "Part of `deepLink_Error404_CTA`. The text links to https://support.metamask.com/configure/wallet/how-to-update-the-version-of-metamask/"
   },
   "deepLink_ErrorMissingUrl": {
     "message": "未提供可导航的 URL。"
@@ -3439,6 +3370,12 @@
   },
   "deepLink_GoToTheHomePageButton": {
     "message": "返回主页"
+  },
+  "deepLink_MobileShareDescription": {
+    "message": "使用您的移动设备扫描此二维码，以在 MetaMask 移动端打开此链接。"
+  },
+  "deepLink_MobileShareTitle": {
+    "message": "在 MetaMask 移动端继续"
   },
   "deepLink_RedirectingToMetaMask": {
     "message": "重定向至 MetaMask"
@@ -3461,6 +3398,9 @@
   },
   "deepLink_theHomePage": {
     "message": "主页"
+  },
+  "deepLink_theMoneyDepositPage": {
+    "message": "Money 充值页面"
   },
   "deepLink_theMoneyPage": {
     "message": "Money 页面"
@@ -3564,28 +3504,21 @@
   "deleteMetaMetricsData": {
     "message": "删除MetaMetrics数据"
   },
-  "deleteMetaMetricsDataDescription": {
-    "message": "这将删除与您在此设备上的使用相关的 MetaMetrics 历史数据。删除此数据后，您的钱包和账户将保持原样。此过程可能需要最多 30 天。查看我们的 $1。",
-    "description": "$1 will have text saying Privacy Policy "
-  },
   "deleteMetaMetricsDataDescriptionV2": {
-    "message": "这将会删除与您的钱包关联的历史 MetaMetrics 数据。MetaMetrics 包含匿名使用数据和诊断数据。您的钱包和账户将保持不变。此过程最长可能需要 30 天。查看我们的 $1。",
+    "message": "这将删除与您的钱包关联的历史 MetaMetrics 数据。MetaMetrics 包含匿名使用数据和诊断数据。您的钱包和账户将完全保持现状。此过程最多可能需要 30 天。查看我们的 $1。",
     "description": "$1 will have text saying Privacy Policy "
   },
   "deleteMetaMetricsDataErrorDesc": {
-    "message": "由于分析系统服务器问题，现在无法完成此请求，请稍后再试。"
-  },
-  "deleteMetaMetricsDataErrorTitle": {
-    "message": "我们现在无法删除此数据"
+    "message": "由于分析系统服务器问题，此请求目前无法完成。请稍后再试。"
   },
   "deleteMetaMetricsDataErrorToast": {
     "message": "无法删除"
   },
-  "deleteMetaMetricsDataModalDesc": {
-    "message": "我们即将删除您所有的MetaMetrics数据。您确定吗？"
-  },
   "deleteMetaMetricsDataModalTitle": {
     "message": "要删除MetaMetrics数据吗？"
+  },
+  "deleteMetaMetricsDataPrivacyNotice": {
+    "message": "隐私声明"
   },
   "deleteMetaMetricsDataRequestedDescription": {
     "message": "您在 $1 发起了删除操作。此过程最长可能需要 30 天。查看 $2。",
@@ -3883,10 +3816,6 @@
   "enableSmartContractAccountDescription": {
     "message": "在支持的网络上，解锁更快的交易速度、更低的网络费用及增强的安全性。"
   },
-  "enableToken": {
-    "message": "启用 $1",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
   "enabled": {
     "message": "已启用"
   },
@@ -3961,30 +3890,21 @@
   "enterYourPasswordSocialLoginFlow": {
     "message": "输入 MetaMask 密码"
   },
+  "enterYourPrivateKey": {
+    "message": "输入您的私钥",
+    "description": "Placeholder for the private key field when importing an account"
+  },
   "enter_verification_code": {
     "message": "输入验证码"
   },
-  "enter_verification_code_desc": {
-    "message": "为了安全起见，请输入您设备上 MetaMask 应用中显示的验证码。"
-  },
   "enter_verification_code_error": {
-    "message": "验证码错误，请重试。"
+    "message": "该验证码不正确。请重试。"
   },
-  "enter_verification_code_expired": {
-    "message": "验证码已过期"
-  },
-  "enter_verification_code_expires_in": {
-    "message": "$1 秒后过期",
-    "description": "$1 is the number of seconds remaining before the verification code expires"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "错误次数过多。请使用新的二维码重新开始。"
+  "enter_verification_code_try_again": {
+    "message": "请重试"
   },
   "enter_your_password": {
     "message": "输入您的密码"
-  },
-  "enter_your_password_desc": {
-    "message": "为了账户安全，请输入密码查看二维码。"
   },
   "enteredMalicious": {
     "message": "你输入的地址"
@@ -3992,9 +3912,6 @@
   "errorCode": {
     "message": "代码：$1",
     "description": "Displayed error code for debugging purposes. $1 is the error code"
-  },
-  "errorGettingSafeChainList": {
-    "message": "获取安全链列表时出错，请谨慎继续。"
   },
   "errorLegalTextFirstInfo": {
     "message": "技术诊断信息。"
@@ -4158,18 +4075,18 @@
   "fieldRequired": {
     "message": "$1 为必填项"
   },
-  "fileImportFail": {
-    "message": "文件导入失败？点击这里！",
-    "description": "Helps user import their account from a JSON file"
+  "fileImportNotWorking": {
+    "message": "文件导入失败？",
+    "description": "Prompt shown above the JSON import help link"
   },
   "fileUploaderDescription": {
     "message": "点击上传或拖放"
   },
   "fileUploaderInvalidFileTypeError": {
-    "message": "文件类型无效。请上传支持的文件格式。"
+    "message": "文件类型无效。请上传受支持的文件格式。"
   },
   "fileUploaderMaxFileSizeError": {
-    "message": "文件大小超出 $1MB。请上传较小的文件。",
+    "message": "文件大小超过 $1MB。请上传更小的文件。",
     "description": "$1 is the maximum file size in MB"
   },
   "flaskWelcomeUninstall": {
@@ -4200,7 +4117,7 @@
     "message": "代币金额必须是整数"
   },
   "forbiddenIpfsGateway": {
-    "message": "禁用的 IPFS 网关：请指定一个 CID 网关"
+    "message": "禁用的 IPFS 网关：请指定 CID 网关"
   },
   "forgetDevice": {
     "message": "忽略此设备"
@@ -4314,9 +4231,6 @@
   "gasTimingSecondsShort": {
     "message": "$1 秒",
     "description": "$1 represents a number of seconds"
-  },
-  "gasUsed": {
-    "message": "使用的燃料"
   },
   "gatorNoJustificationProvided": {
     "message": "未就该许可提供任何正当理由"
@@ -4432,9 +4346,6 @@
   },
   "generalCameraErrorTitle": {
     "message": "出错了...."
-  },
-  "generateNewQrCode": {
-    "message": "生成新的二维码"
   },
   "genericExplorerView": {
     "message": "在$1查看账户"
@@ -4731,52 +4642,6 @@
   "history": {
     "message": "历史记录"
   },
-  "holdToRevealContent1": {
-    "message": "您的私钥助记词提供 $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContent2'"
-  },
-  "holdToRevealContent2": {
-    "message": "对您的钱包和资金的完整访问权限。",
-    "description": "Is the bolded text in 'holdToRevealContent1'"
-  },
-  "holdToRevealContent3": {
-    "message": "请勿与任何人分享此信息。$1 $2",
-    "description": "$1 is a message from 'holdToRevealContent4' and $2 is a text link with the message from 'holdToRevealContent5'"
-  },
-  "holdToRevealContent4": {
-    "message": "MetaMask 支持团队不会要求提供此项信息，",
-    "description": "Part of 'holdToRevealContent3'"
-  },
-  "holdToRevealContent5": {
-    "message": "但网络钓鱼者可能会。",
-    "description": "The text link in 'holdToRevealContent3'"
-  },
-  "holdToRevealContentPrivateKey1": {
-    "message": "您的私钥提供 $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealContentPrivateKey2": {
-    "message": "对您的钱包和资金的完整访问权限。",
-    "description": "Is the bolded text in 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealLockedLabel": {
-    "message": "按住以显示圆圈锁定"
-  },
-  "holdToRevealPrivateKey": {
-    "message": "按住以显示私钥"
-  },
-  "holdToRevealPrivateKeyTitle": {
-    "message": "保护好您的私钥"
-  },
-  "holdToRevealSRP": {
-    "message": "按住以显示 SRP"
-  },
-  "holdToRevealSRPTitle": {
-    "message": "确保 SRP 的安全"
-  },
-  "holdToRevealUnlockedLabel": {
-    "message": "按住以显示圆圈解锁"
-  },
   "home": {
     "message": "主页",
     "description": "Label for the Home tab in the bottom navigation bar"
@@ -4786,6 +4651,9 @@
   },
   "honeypotTitle": {
     "message": "蜜罐"
+  },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid 余额"
   },
   "hyperliquidDepositPromptDescription": {
     "message": "存入任意代币即可。我们会自动将其兑换并发送到您的 Hyperliquid 账户，免收 MetaMask 费用。",
@@ -4836,7 +4704,7 @@
     "message": "导入钱包"
   },
   "importAWalletDescription": {
-    "message": "使用 12、18 或 24 个单词的助记词"
+    "message": "使用私钥助记词"
   },
   "importAccountError": {
     "message": "导入账户时出错。"
@@ -4857,7 +4725,7 @@
     "message": "很抱歉，在未来我们将会加快此流程。"
   },
   "importAccountMsg": {
-    "message": "导入的账户将不会与最初创建的 MetaMask 账户私钥助记词相关联。了解更多有关导入账户的信息"
+    "message": "导入的账户不会与您的 MetaMask 私钥助记词关联。"
   },
   "importAccountWithSocialMsg": {
     "message": "导入的私钥会备份到您的账户中，并在您使用相同的 Google 或 Apple 账户登录时自动同步。"
@@ -4870,7 +4738,7 @@
     "message": "导入账户"
   },
   "importAnAccountDescription": {
-    "message": "通过私钥"
+    "message": "使用私钥"
   },
   "importNFT": {
     "message": "导入NFT"
@@ -4951,9 +4819,6 @@
   },
   "insufficientTokens": {
     "message": "代币不足。"
-  },
-  "interactWithSmartContract": {
-    "message": "智能合约"
   },
   "interactingWith": {
     "message": "正在与下述内容交互："
@@ -5052,6 +4917,18 @@
     "message": "JSON 文件",
     "description": "format for importing an account"
   },
+  "jsonImportPasswordIncorrect": {
+    "message": "该密码无效。",
+    "description": "Shown under the JSON import password field when a password was entered after a blank attempt already failed"
+  },
+  "jsonImportPasswordIncorrectOrOptional": {
+    "message": "该密码无效。如果您的文件没有密码，请留空。",
+    "description": "Shown under the JSON import password field when a password was entered and no blank attempt has failed yet"
+  },
+  "jsonImportPasswordRequired": {
+    "message": "此文件需要密码。",
+    "description": "Shown under the JSON import password field when importing with the password left blank fails"
+  },
   "keyringAccountName": {
     "message": "账户名称"
   },
@@ -5127,20 +5004,8 @@
   "ledgerAccountRestriction": {
     "message": "您需要先使用最后一个账户，然后才能添加新账户。"
   },
-  "ledgerConnectionInstructionCloseOtherApps": {
-    "message": "关闭任何连接到您设备的其他软件，然后点击这里刷新。"
-  },
-  "ledgerConnectionInstructionHeader": {
-    "message": "点击确认前："
-  },
-  "ledgerConnectionInstructionStepFour": {
-    "message": "在您的 Ledger 设备上启用“智能合约数据”或“盲签”。"
-  },
-  "ledgerConnectionInstructionStepThree": {
-    "message": "请确保您的 Ledger 设备已插入并选择以太坊应用程序。"
-  },
   "ledgerConnectionStatusAppClosedDescription": {
-    "message": "请在您的 Ledger 设备上打开它以继续"
+    "message": "请在 Ledger 设备上打开该应用以继续"
   },
   "ledgerConnectionStatusAppClosedTitle": {
     "message": "以太坊应用已关闭"
@@ -5149,7 +5014,7 @@
     "message": "已发现 Ledger 设备"
   },
   "ledgerConnectionStatusDeviceLockedDescription": {
-    "message": "请解锁您的 Ledger 设备以继续"
+    "message": "请解锁 Ledger 设备以继续"
   },
   "ledgerConnectionStatusDeviceLockedTitle": {
     "message": "Ledger已锁定"
@@ -5170,7 +5035,7 @@
     "message": "未找到设备"
   },
   "ledgerConnectionStatusDeviceUnresponsiveDescription": {
-    "message": "请断开并重新连接您的设备"
+    "message": "断开设备连接，然后重新连接"
   },
   "ledgerConnectionStatusDeviceUnresponsiveTitle": {
     "message": "Ledger 无响应"
@@ -5188,7 +5053,7 @@
     "message": "正在查找您的设备"
   },
   "ledgerDeviceOpenFailureMessage": {
-    "message": "Ledger 设备打开失败。您的 Ledger 可能已连接到其他软件。请关闭 Ledger Live 或其他连接到您的 Ledger 设备的应用程序，并尝试再次连接。"
+    "message": "Ledger 设备打开失败。您的 Ledger 可能已连接到其他软件。请关闭 Ledger Live 或连接到 Ledger 设备的其他应用程序，然后重试连接。"
   },
   "ledgerErrorConnectionIssue": {
     "message": "请重新连接Ledger，打开ETH应用程序，然后重试。"
@@ -5227,7 +5092,7 @@
     "message": "Ledger Live 响应时间过长或连接超时。请确保 Ledger Live 应用程序已打开且您的设备已解锁。"
   },
   "ledgerWebHIDNotConnectedErrorMessage": {
-    "message": "Ledger 设备未连接。如果您想要连接您的 Ledger，请再次点击“继续”并批准 HID 连接",
+    "message": "Ledger 设备未连接。如果您希望连接 Ledger，请再次点击“继续”并批准 HID 连接。",
     "description": "An error message shown to the user during the hardware connect flow."
   },
   "lightTheme": {
@@ -5296,7 +5161,7 @@
     "message": "登录"
   },
   "loginErrorSessionExpiredDescription": {
-    "message": "请重新登录以继续。"
+    "message": "您的会话已过期。请重新登录以继续。"
   },
   "loginErrorSessionExpiredTitle": {
     "message": "会话已过期"
@@ -5305,7 +5170,7 @@
     "message": "更新 Telegram"
   },
   "loginErrorTelegramOutdatedDescription": {
-    "message": "无法连接到 Telegram。这通常是因为你的 Telegram 应用版本过旧。请更新 Telegram 后重试。"
+    "message": "无法连接到 Telegram。这通常是因为您的 Telegram 应用版本过旧。请更新 Telegram 后重试。"
   },
   "loginErrorTelegramOutdatedTitle": {
     "message": "无法使用 Telegram 登录"
@@ -5333,9 +5198,6 @@
   },
   "mainnetToken": {
     "message": "该地址与已知的以太坊主网代币地址匹配。重新检查您尝试添加的代币的合约地址和网络。"
-  },
-  "makeAnotherSwap": {
-    "message": "创建新的交换"
   },
   "makeSmartContractsEasier": {
     "message": "让智能合约更易读懂"
@@ -5382,6 +5244,94 @@
   },
   "marketDetails": {
     "message": "市场详情"
+  },
+  "marketInsightsCarouselPause": {
+    "message": "暂停资讯轮播",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "继续资讯轮播",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "此摘要由第三方 AI 生成，内容可能不够准确或未考虑您的个性化需求。请勿将本摘要用于交易、投资、法律或税务决策。过往业绩并不预示未来结果。",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "AI 生成内容",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "附加反馈",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "我们如何改进？",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "还可输入 $1 个字符",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "您的回答有助于优化我们的 AI 摘要。",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "难以理解",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "有害或具有攻击性",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "不准确",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "不相关",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "其他",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "提交",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "反馈",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "AI 生成",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "新闻来源",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1 天前",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1 小时前",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1 分钟前",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "刚刚",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "市场洞察",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "市价"
@@ -5441,9 +5391,6 @@
   "metaMaskConnectStatusParagraphTwo": {
     "message": "连接状态按钮显示所访问的网站是否与您当前选择的账户连接。"
   },
-  "metaMetricsIdNotAvailableError": {
-    "message": "由于您从未选择过 MetaMetrics，因此此处没有要删除的数据。"
-  },
   "metadataModalSourceTooltip": {
     "message": "$1 托管于 npm 上，$2 是此 Snap 的唯一标识符。",
     "description": "$1 is the snap name and $2 is the snap NPM id."
@@ -5456,9 +5403,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Swap"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps 正在进行维护。请稍后再查看。"
   },
   "metamaskVersion": {
     "message": "MetaMask 版本"
@@ -5505,8 +5449,14 @@
   "mfaErrorGeneric": {
     "message": "出现问题，请重试。"
   },
+  "mfaErrorInvalidCode": {
+    "message": "该验证码不正确。请重试"
+  },
   "mfaErrorInvalidPasskey": {
     "message": "您的通行密钥无法验证。请重试。"
+  },
+  "mfaErrorInvalidTotpCode": {
+    "message": "该验证码不正确。请重试"
   },
   "mfaErrorLimitReached": {
     "message": "您已达到此方式的设限。"
@@ -5518,7 +5468,7 @@
     "message": "请登录以继续。"
   },
   "mfaErrorTooManyAttempts": {
-    "message": "尝试次数过多。请请求新的验证码。"
+    "message": "验证码错误次数过多。请获取新验证码。"
   },
   "mfaErrorTotpExpired": {
     "message": "耗时过长。请输入您应用中的当前验证码。"
@@ -5544,6 +5494,12 @@
   "mfaFailureRetry": {
     "message": "请重试"
   },
+  "mfaFailureSupportDescription": {
+    "message": "联系支持团队以继续。"
+  },
+  "mfaFailureSupportTitle": {
+    "message": "我们无法验证您的详细信息"
+  },
   "mfaFailureTitle": {
     "message": "出错了"
   },
@@ -5560,7 +5516,7 @@
     "message": "使用您的设备或密码管理器确认"
   },
   "mfaIntroPasskeyDone": {
-    "message": "已保存到此设备"
+    "message": "已保存到您的密码管理器。"
   },
   "mfaIntroTitle": {
     "message": "设置两步验证"
@@ -5586,12 +5542,23 @@
   "mfaOtpDescriptionTotp": {
     "message": "打开您的身份验证应用，输入 6 位验证码。"
   },
+  "mfaOtpDescriptionUnsent": {
+    "message": "我们将向您的电子邮件发送 6 位验证码。请在下方输入以验证您的电子邮件。"
+  },
+  "mfaOtpDescriptionUnsentWithEmail": {
+    "message": "我们将向 $1 发送 6 位验证码。请在下方输入以验证您的电子邮件。",
+    "description": "$1 is the user's masked email address"
+  },
   "mfaOtpDescriptionWithEmail": {
     "message": "我们已向 $1 发送 6 位验证码。请在下方输入以验证您的电子邮件。",
     "description": "$1 is the email address the code was sent to"
   },
   "mfaOtpGetNewCode": {
     "message": "获取新验证码"
+  },
+  "mfaOtpGetNewCodeIn": {
+    "message": "$1 秒后获取新验证码",
+    "description": "$1 is a number of seconds"
   },
   "mfaOtpResend": {
     "message": "重新发送验证码"
@@ -5609,8 +5576,11 @@
   "mfaOtpRetryIn": {
     "message": "$1 秒后重试"
   },
+  "mfaOtpSend": {
+    "message": "发送验证码"
+  },
   "mfaOtpSendIn": {
-    "message": "$1 秒后发送新验证码",
+    "message": "$1 秒后发送验证码",
     "description": "$1 is a number of seconds"
   },
   "mfaOtpSending": {
@@ -5618,6 +5588,9 @@
   },
   "mfaOtpTitle": {
     "message": "输入您的验证码"
+  },
+  "mfaOtpVerifying": {
+    "message": "正在验证代码"
   },
   "mfaPasskeyTitleSetup": {
     "message": "创建通行密钥"
@@ -5634,6 +5607,9 @@
   "mfaPickerPasskey": {
     "message": "使用通行密钥验证"
   },
+  "mfaPickerPasskeyFailed": {
+    "message": "无法使用通行密钥。请重试或改用其他验证方式。"
+  },
   "mfaPickerTitle": {
     "message": "使用两步验证确认"
   },
@@ -5646,8 +5622,14 @@
   "mfaSettingsAddedOn": {
     "message": "已添加 $1"
   },
+  "mfaSettingsAuthenticatorAppAdded": {
+    "message": "身份验证应用已添加"
+  },
   "mfaSettingsEmailRemoved": {
     "message": "电子邮件验证已移除"
+  },
+  "mfaSettingsEmailVerified": {
+    "message": "电子邮件已验证"
   },
   "mfaSettingsLastEmailDescription": {
     "message": "此电子邮件是此账户唯一的安全方式。请在移除前添加第二种方式。"
@@ -5663,6 +5645,12 @@
   },
   "mfaSettingsNotice": {
     "message": "这些方式可为 Money Account 交易提供更多保障。它们无法恢复您的钱包。"
+  },
+  "mfaSettingsNoticeSocialLogin": {
+    "message": "这些方式为 Money Account 交易和恢复钱包提供更多保障。"
+  },
+  "mfaSettingsOn": {
+    "message": "开"
   },
   "mfaSettingsRemoveElsewhereDescription": {
     "message": "您的其他方式仅在 MetaMask 移动应用中有效。请从那里移除您的电子邮件。"
@@ -5703,11 +5691,23 @@
   "mfaSettingsUsedForMoney": {
     "message": "正在验证 Money 交易"
   },
+  "mfaSettingsUsedForWalletRecovery": {
+    "message": "钱包恢复"
+  },
   "mfaTotpSetupContinue": {
     "message": "继续"
   },
+  "mfaTotpSetupCopied": {
+    "message": "设置密钥已复制"
+  },
+  "mfaTotpSetupDescription": {
+    "message": "使用您的身份验证应用扫描二维码，或输入设置密钥。"
+  },
   "mfaTotpSetupKey": {
     "message": "设置密钥"
+  },
+  "mfaTotpSetupManual": {
+    "message": "或手动输入"
   },
   "mfaTotpSetupQrAlt": {
     "message": "二维码用于将 MetaMask 添加到您的身份验证应用"
@@ -5722,21 +5722,13 @@
     "message": "若交易处理期间价格发生波动，根据您设置的滑点容差范围，此为您至少可获得的代币数量。该估算值由流动性提供商提供，因此实际兑换数量可能有所差异。"
   },
   "minimumReceivedExplanationTitle": {
-    "message": "最少可获得的代币数量"
+    "message": "最低收款金额"
   },
   "minimumReceivedLabel": {
     "message": "最低收款金额"
   },
   "minute": {
     "message": "分钟"
-  },
-  "mismatchedChainLinkText": {
-    "message": "验证网络信息",
-    "description": "Serves as link text for the 'mismatchedChain' key. This text will be embedded inside the translation for that key."
-  },
-  "mismatchedChainRecommendation": {
-    "message": "我们建议您在继续之前$1。",
-    "description": "$1 is a clickable link with text defined by the 'mismatchedChainLinkText' key. The link will open to instructions for users to validate custom network details."
   },
   "mismatchedNetworkName": {
     "message": "根据我们的记录，该网络名称可能与此链 ID 不匹配。"
@@ -5771,6 +5763,20 @@
     "message": "可用余额：$1",
     "description": "$1 is the formatted Money Account vault withdrawable balance"
   },
+  "moneyAccountDepositConvert": {
+    "message": "兑换 $1",
+    "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
+  },
+  "moneyAccountDepositEstTime": {
+    "message": "预计时间"
+  },
+  "moneyAccountDepositHeader": {
+    "message": "添加到 MetaMask Money",
+    "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "无锁仓限制"
+  },
   "moneyAccountProjectedBalance": {
     "message": "预计 1 年后余额:"
   },
@@ -5780,6 +5786,10 @@
   },
   "moneyActivity": {
     "message": "活动"
+  },
+  "moneyActivityAmountUnavailable": {
+    "message": "金额不可用",
+    "description": "Shown in place of a Money card activity amount when the historical mUSD value cannot be calculated"
   },
   "moneyActivityCard": {
     "message": "卡"
@@ -5981,6 +5991,40 @@
   "moneyExploreBenefits": {
     "message": "查看您的权益"
   },
+  "moneyFtueBenefitConvertTitle": {
+    "message": "按 1:1 转换为 MetaMask USD"
+  },
+  "moneyFtueBenefitEarnDescription": {
+    "message": "收益会实时入账您的余额，无需领取。"
+  },
+  "moneyFtueBenefitEarnTitle": {
+    "message": "自动赚取收益"
+  },
+  "moneyFtueBenefitSpendTitle": {
+    "message": "随处发送或消费"
+  },
+  "moneyFtueBenefitTradeDescription": {
+    "message": "直接从您的 Money 余额为兑换、永续合约和预测提供资金。"
+  },
+  "moneyFtueBenefitTradeTitle": {
+    "message": "使用同一余额交易"
+  },
+  "moneyFtueBenefitWithdrawTitle": {
+    "message": "无锁仓限制"
+  },
+  "moneyFtueDescription": {
+    "message": "MetaMask Money 是一个稳定币账户，最高可赚取 $1 年化收益率，内置交易、发送和消费功能。",
+    "description": "$1 is the current mUSD APY, including the percent sign."
+  },
+  "moneyFtueHeadline": {
+    "message": "使用同一余额赚取、交易和消费"
+  },
+  "moneyFtueStartEarning": {
+    "message": "开始赚取"
+  },
+  "moneyFtueTitle": {
+    "message": "MetaMask Money"
+  },
   "moneyFundDescription": {
     "message": "为您的 Money Account 充值，见证余额增长。"
   },
@@ -6028,6 +6072,12 @@
   "moneyHowItWorksFaqApyQuestion": {
     "message": "使用 MetaMask Money Account 能赚取多少收益？"
   },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "由您自己掌控。MetaMask 采用自主托管模式，因此无法访问、冻结或转移您的资金。这就是我们与银行及托管型加密货币平台的区别。您的资金不由任何第三方托管。MetaMask Money 与您的主私钥助记词绑定，请备份并妥善保管这组私钥助记词。使用私钥导入账户无法恢复 MetaMask Money。如果丢失主私钥助记词，您将无法再动用 MetaMask Money 中的资金。"
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "我在 MetaMask Money 中的资金由谁掌控？"
+  },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "大多数地区都可以使用！目前暂不支持美国制裁清单上的国家/地区以及英国。"
   },
@@ -6058,6 +6108,28 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "什么是 MetaMask Money Account？"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money 与您的主私钥助记词绑定。这是钱包中的第一组私钥助记词，也就是您初次设置 MetaMask 时创建的那组，或您最先导入的那组。即使从与其他私钥助记词关联的账户存入资金，这一绑定关系也不会改变。请备份主私钥助记词并妥善保管。如果丢失这组私钥助记词，您将无法再动用 MetaMask Money 中的资金。",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Money 与哪组私钥助记词绑定？",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money 只会显示与您的主私钥助记词关联的资金。如果您恢复钱包时先导入了另一组私钥助记词，看到的就是与之对应的 MetaMask Money。要重新看到原有余额，请重装 MetaMask，并先导入您的主私钥助记词。使用私钥导入账户无法恢复 MetaMask Money。",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "我重装了 MetaMask，却看不到 MetaMask Money 的余额了。这是怎么回事？",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
+  },
+  "moneyHowItWorksFaqSafeAnswer": {
+    "message": "安全，但与所有去中心化金融产品一样，它存在风险。这是一款自托管钱包，意味着您可以通过私钥完全掌控自己的账户。\n\n风险包括智能合约故障、协议漏洞利用、流动性短缺、第三方故障以及法律或监管限制。Money Account 不受联邦存款保险公司 (FDIC) 或任何政府机构保障。存在亏损风险。"
+  },
+  "moneyHowItWorksFaqSafeQuestion": {
+    "message": "MetaMask Money Account 安全吗？"
   },
   "moneyHowItWorksFaqTitle": {
     "message": "常见问题"
@@ -6259,9 +6331,6 @@
     "message": "多链账户简介",
     "description": "Title for the multichain accounts introduction modal."
   },
-  "multichainAddEthereumChainConfirmationDescription": {
-    "message": "您正在将此网络添加到 MetaMask 并授予该网站其使用许可。"
-  },
   "multichainAddressViewAll": {
     "message": "查看全部"
   },
@@ -6278,42 +6347,6 @@
   "multipleSnapConnectionWarning": {
     "message": "$1 想连接 $2 个 snap。",
     "description": "$1 is the dapp and $2 is the number of snaps it wants to connect to."
-  },
-  "musdAssetConvertBenefitDailyBonus": {
-    "message": "每日奖励",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitDollarBacked": {
-    "message": "美元挂钩",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitNoLockups": {
-    "message": "无锁仓限制",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitNoMetaMaskFee": {
-    "message": "无 MetaMask 手续费",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertDescriptionHighlight": {
-    "message": "$1% 年化奖励",
-    "description": "Shown in Figma accent lime (#baf24a) inside the mUSD asset details convert section description. $1 is the APY percentage."
-  },
-  "musdAssetConvertDescriptionLead": {
-    "message": "获得 ",
-    "description": "Text before the green APY phrase on the mUSD asset details convert section"
-  },
-  "musdAssetConvertDescriptionTail": {
-    "message": " 通过将 USDC、USDT 和 DAI 兑换为 mUSD。",
-    "description": "Text after the green APY phrase on the mUSD asset details convert section"
-  },
-  "musdAssetConvertLearnMore": {
-    "message": "了解更多。",
-    "description": "Button to open the mUSD support article from the asset details convert section"
-  },
-  "musdAssetConvertTitle": {
-    "message": "兑换您的稳定币",
-    "description": "Title of the convert section on the mUSD asset details page"
   },
   "musdAssetPositionBalance": {
     "message": "余额",
@@ -6342,30 +6375,9 @@
   "musdBuyMusd": {
     "message": "购买 mUSD"
   },
-  "musdClaimTitle": {
-    "message": "领取奖励",
-    "description": "Title for the mUSD bonus claim confirmation screen"
-  },
   "musdConversionFeeTooltipDescription": {
     "message": "mUSD 兑换费用包含网络费用，并可能包含提供商费用。兑换为 mUSD 时，MetaMask 不收取任何费用。",
     "description": "Body text shown above the fee breakdown in the transaction fee tooltip for mUSD conversion"
-  },
-  "musdConversionTitle": {
-    "message": "已兑换为 mUSD",
-    "description": "Title shown in the transaction details modal for mUSD conversion transactions"
-  },
-  "musdConversionToastFailed": {
-    "message": "mUSD 兑换失败"
-  },
-  "musdConversionToastInProgress": {
-    "message": "正在将 $1 兑换为 mUSD",
-    "description": "$1 is the source token symbol (e.g., USDC)"
-  },
-  "musdConversionToastSuccess": {
-    "message": "mUSD 兑换成功"
-  },
-  "musdConversionToastSuccessDescription": {
-    "message": "奖励将在一天内可领取。"
   },
   "musdConvert": {
     "message": "兑换"
@@ -6374,7 +6386,7 @@
     "message": "开始使用"
   },
   "musdEducationHeadline": {
-    "message": "获得稳定币的 $1% 奖励",
+    "message": "稳定币可享\n$1% 收益",
     "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
@@ -6482,7 +6494,7 @@
     "message": "编辑网络详情"
   },
   "nativeTokenScamWarningDescription": {
-    "message": "原生代币符号与具有关联链 ID 网络的原生代币的预期符号不匹配。您输入了 $1，而预期的代币符号为 $2。请验证您是否连接到正确的链。",
+    "message": "原生代币符号与关联链 ID 对应网络的原生代币预期符号不匹配。您输入的是 $1，而预期代币符号是 $2。请确认您已连接到正确的链。",
     "description": "$1 represents the currency name, $2 represents the expected currency symbol"
   },
   "nativeTokenScamWarningDescriptionExpectedTokenFallback": {
@@ -6526,14 +6538,23 @@
     "message": "您正在 $1 上交易。",
     "description": "$1 is the name of the network"
   },
-  "networkDetails": {
-    "message": "网络详情"
-  },
   "networkFee": {
     "message": "网络费"
   },
   "networkFeeExplanation": {
     "message": "网络费用取决于网络的繁忙程度及交易的复杂程度。"
+  },
+  "networkFeeExplanationGasless": {
+    "message": "这笔网络费用以 $1 支付，并直接从本次兑换中扣除，因此即使没有 $2，您也可以完成兑换。网络费用取决于网络拥堵程度和交易复杂度。",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "这笔网络费用以 $1 支付，并直接从本次兑换中扣除，因此即使没有 $2，您也可以完成兑换。这笔费用占预计到账金额的 $3%。增加兑换金额可降低这一比例。",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "网络费用取决于网络拥堵程度和交易复杂度。这笔费用占预计到账金额的 $1%。增加兑换金额可降低这一比例。",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
   },
   "networkFeeExplanationTitle": {
     "message": "网络费"
@@ -6546,9 +6567,6 @@
   },
   "networkNameBitcoin": {
     "message": "比特币"
-  },
-  "networkNameDefinition": {
-    "message": "与此网络关联的名称。"
   },
   "networkNameEthereum": {
     "message": "以太坊"
@@ -6596,9 +6614,6 @@
   },
   "networkTabPopular": {
     "message": "热门"
-  },
-  "networkURL": {
-    "message": "网络 URL"
   },
   "networkURLDefinition": {
     "message": "用于访问此网络的 URL。"
@@ -6656,9 +6671,6 @@
   "newNftAddedMessage": {
     "message": "NFT已成功添加！"
   },
-  "newPassword": {
-    "message": "新密码（至少 8 个字符）"
-  },
   "newPasswordCreate": {
     "message": "创建新密码"
   },
@@ -6703,17 +6715,6 @@
   "nftUnsupportedEmptyDescription": {
     "message": "该网络不支持 NFT。"
   },
-  "nftWarningContent": {
-    "message": "您正在授予对 $1 的访问权限，包括您将来可能拥有的任何 NFT。另一端的一方可以随时从您的钱包中转账这些NFT，而无需询问您，直到您撤销此授权。$2",
-    "description": "$1 is nftWarningContentBold bold part, $2 is Learn more link"
-  },
-  "nftWarningContentBold": {
-    "message": "您所有的 $1 NFT",
-    "description": "$1 is name of the collection"
-  },
-  "nftWarningContentGrey": {
-    "message": "请谨慎行事。"
-  },
   "nfts": {
     "message": "NFT"
   },
@@ -6733,6 +6734,10 @@
     "message": "无 $1 地址",
     "description": "$1 is the default address scope"
   },
+  "noDepositFee": {
+    "message": "无存款手续费",
+    "description": "Label shown next to Money account when depositing into Perps incurs no deposit fee"
+  },
   "noDomainResolution": {
     "message": "没有提供域名解析。"
   },
@@ -6742,9 +6747,6 @@
   },
   "noHardwareWalletOrSnapsSupport": {
     "message": "Snaps 和大多数硬件钱包与您的当前浏览器版本不兼容。"
-  },
-  "noMMFeeSwapping": {
-    "message": "无 MetaMask 费用"
   },
   "noNetworkFee": {
     "message": "无网络费"
@@ -7007,9 +7009,6 @@
   "off": {
     "message": "关"
   },
-  "offlineForMaintenance": {
-    "message": "离线维护"
-  },
   "ok": {
     "message": "确定"
   },
@@ -7031,18 +7030,14 @@
   "onboardedMetametricsKey3": {
     "message": "其他相关宣传材料"
   },
-  "onboardedMetametricsLink": {
-    "message": "MetaMetrics"
-  },
   "onboardedMetametricsParagraph1": {
-    "message": "除了 $1，我们还想使用数据来了解您如何与营销通信交互。",
-    "description": "$1 represents the 'onboardedMetametricsLink' locale string"
+    "message": "我们希望使用数据（例如来自 Cookie 的信息）来了解您如何与我们的营销传播互动。"
   },
   "onboardedMetametricsParagraph2": {
     "message": "这可以帮助我们个性化与您分享的内容，例如："
   },
   "onboardedMetametricsParagraph3": {
-    "message": "请记住，我们绝不会出卖您提供的数据，而且您可以随时选择退出。"
+    "message": "我们绝不会出售或共享您提供的数据。您可以随时选择退出。"
   },
   "onboardedMetametricsTitle": {
     "message": "帮助我们改善您的体验"
@@ -7088,19 +7083,19 @@
     "message": "我们将收集基本的产品使用数据，并可能会将这些信息与链上数据关联。"
   },
   "onboardingMetametricCheckboxDescriptionTwo": {
-    "message": "我们会使用这些数据了解您与营销内容的互动情况，并可能向您推送相关资讯（如产品功能更新）。"
+    "message": "我们将收集数据以了解您如何与我们的营销传播互动。我们可能使用这些数据来分享相关内容（例如产品更新）。"
   },
   "onboardingMetametricCheckboxTitleOne": {
-    "message": "收集基本使用数据"
+    "message": "基本使用数据"
   },
   "onboardingMetametricCheckboxTitleTwo": {
-    "message": "营销更新"
+    "message": "营销数据"
   },
   "onboardingMetametricsContinue": {
     "message": "继续"
   },
   "onboardingMetametricsDescription": {
-    "message": "我们希望获取以下权限。您可以随时选择关闭权限或删除您的使用数据。"
+    "message": "我们希望请求这些权限。您可以随时选择退出或删除您的使用数据。"
   },
   "onboardingMetametricsTitle": {
     "message": "请帮助我们改进 MetaMask"
@@ -7143,13 +7138,6 @@
   },
   "openFullScreen": {
     "message": "开启全屏模式"
-  },
-  "openFullScreenForLedgerWebHid": {
-    "message": "全屏打开以连接您的 Ledger。",
-    "description": "Shown to the user on the confirm screen when they are viewing MetaMask in a popup window but need to connect their ledger via webhid."
-  },
-  "openInBlockExplorer": {
-    "message": "在区块浏览器上打开"
   },
   "openMultichainAccountAddressMenu": {
     "message": "打开多链账户地址菜单"
@@ -7207,11 +7195,12 @@
   "overrideContentSecurityPolicyHeader": {
     "message": "覆盖 Content-Security-Policy 标头"
   },
-  "padlock": {
-    "message": "挂锁"
-  },
   "paidByMetaMask": {
     "message": "由 MetaMask 支付"
+  },
+  "paidBySponsor": {
+    "message": "由 $1 支付",
+    "description": "$1 is the name of the party paying the network fee, such as a dapp."
   },
   "paidWith": {
     "message": "已使用以下支付方式付款："
@@ -7411,10 +7400,6 @@
   },
   "paste": {
     "message": "粘贴"
-  },
-  "pastePrivateKey": {
-    "message": "请粘贴您的私钥:",
-    "description": "For importing an account from a private key"
   },
   "payWith": {
     "message": "支付方式：",
@@ -7984,9 +7969,6 @@
   "perpsDepositFundsTitle": {
     "message": "向永续合约账户存入资金"
   },
-  "perpsDepositTitle": {
-    "message": "已注资的永续合约账户"
-  },
   "perpsDepositToastErrorDescription": {
     "message": "您的资金未添加至永续合约。请重试。"
   },
@@ -8132,6 +8114,10 @@
   "perpsIncludesPnl": {
     "message": "含盈亏 $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "余额不足，无法完成此操作。请检查您的可用资金。",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "保证金不足，无法下此订单。"
   },
@@ -8153,6 +8139,10 @@
   },
   "perpsLeverage": {
     "message": "杠杆"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "无法降低杠杆.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "限制"
@@ -8188,6 +8178,10 @@
   },
   "perpsMargin": {
     "message": "保证金"
+  },
+  "perpsMarginAdjustmentFailed": {
+    "message": "无法调整保证金。请重试。",
+    "description": "Shown when adding or removing margin on a position fails"
   },
   "perpsMarginRiskWarning": {
     "message": "移除保证金会导致更接近清算价格。请确保您留有足够的缓冲空间。"
@@ -8394,8 +8388,24 @@
   "perpsPosition": {
     "message": "仓位"
   },
+  "perpsPositionNotFound": {
+    "message": "未找到仓位.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "此订单将翻转您的仓位走向。请先平仓现有仓位。",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "头寸"
+  },
+  "perpsPostOnlyWindow": {
+    "message": "网络升级后交易暂时受限，将很快恢复。请几分钟后重试。",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "此价格会跨越买卖差价，因此只挂单订单未下达。请调整价格，或使用非仅挂单订单。",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
   },
   "perpsPriceMoved": {
     "message": "价格已变动 $1%，超过了您 $2% 的滑移范围。请查看更新后的价格并重试。",
@@ -8429,6 +8439,10 @@
   },
   "perpsReduceOnly": {
     "message": "仅减仓"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "此订单将增加您的持仓。仅允许只减仓订单。",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "从收藏夹中移除"
@@ -8464,7 +8478,7 @@
   },
   "perpsServiceInterruptionContactSupport": {
     "message": "联系支持部门",
-    "description": "Inline link in the Perps outage banner that opens MetaMask support."
+    "description": "Inline link in the Perps outage banner that opens the MetaMask help center after data-sharing consent."
   },
   "perpsServiceInterruptionDescription": {
     "message": "部分服务暂时不可用。$1，或 $2。",
@@ -8472,7 +8486,7 @@
   },
   "perpsServiceInterruptionFaqLink": {
     "message": "在常见问题解答中查看您的选项",
-    "description": "Inline link in the Perps outage banner that opens the Perps help-center hub."
+    "description": "Inline link in the Perps outage banner that opens the Perps troubleshoot article."
   },
   "perpsServiceInterruptionTitle": {
     "message": "我们遇到了服务中断",
@@ -8704,6 +8718,10 @@
     "message": "部分平仓订单提交失败",
     "description": "Error toast text shown when placing a partial perps limit close order fails"
   },
+  "perpsToastPositionAlreadyClosed": {
+    "message": "此仓位已平仓",
+    "description": "Toast text shown when a perps TP/SL update or close targets a position that closed before the request reached the provider"
+  },
   "perpsToastPositionStillActive": {
     "message": "您的仓位仍有效",
     "description": "Subtitle shown in perps close failure toasts when the position remains open"
@@ -8755,6 +8773,10 @@
   "perpsTopMoversLosers": {
     "message": "跌幅榜",
     "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "无法更新止盈/止损。请重试。",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "交易"
@@ -8899,7 +8921,7 @@
     "message": "提现已提交"
   },
   "perpsWithdrawTooltip": {
-    "message": "MetaMask 将为您兑换为您想要的代币。兑换至 mUSD 时，MetaMask 不收取任何费用。",
+    "message": "MetaMask 会为您兑换成您想要的代币。",
     "description": "Tooltip shown on the Transaction fee row of the Perps Withdraw confirmation"
   },
   "perpsWithdrawalEmptyTitle": {
@@ -8918,10 +8940,6 @@
   },
   "personalAddressDetected": {
     "message": "检测到个人地址。请输入代币合约地址。"
-  },
-  "pin": {
-    "message": "置顶",
-    "description": "Pin label used in multichain account menu"
   },
   "pinMetaMask": {
     "message": "固定 MetaMask 扩展程序"
@@ -9001,10 +9019,6 @@
     "message": "私钥已隐藏",
     "description": "Explains that the private key input is hidden"
   },
-  "privateKeyShow": {
-    "message": "显示/隐藏私钥输入",
-    "description": "Describes a toggle that is used to show or hide the private key input"
-  },
   "privateKeyShown": {
     "message": "正在显示此私钥",
     "description": "Explains that the private key input is being shown"
@@ -9013,14 +9027,8 @@
     "message": "私钥",
     "description": "Private keys row label on multichain account details page."
   },
-  "privateNetwork": {
-    "message": "私有网络"
-  },
   "proceed": {
     "message": "继续"
-  },
-  "proceedWithTransaction": {
-    "message": "我仍然想继续"
   },
   "provide": {
     "message": "提供"
@@ -9067,13 +9075,6 @@
   "qrCameraAccessNeededTitle": {
     "message": "需要访问相机",
     "description": "Title when the camera permission dialog was dismissed without a choice."
-  },
-  "qrCodeExpired": {
-    "message": "二维码已过期"
-  },
-  "qrCodeExpiresIn": {
-    "message": "$1 秒后过期",
-    "description": "$1 is the number of seconds remaining before the QR code expires"
   },
   "qrErrorMismatchedTransactionBody": {
     "message": "此二维码对应另一笔交易。请取消并重试，确保先用您的硬件钱包扫描 MetaMask 中显示的二维码。",
@@ -9130,6 +9131,14 @@
   "qrHardwareScanSignatureNext": {
     "message": "扫描下一个二维码",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
+  },
+  "qrSyncAccountCount": {
+    "message": "$1 个账户",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 个账户",
+    "description": "$1 is the number of accounts in a wallet"
   },
   "queued": {
     "message": "队列中"
@@ -9380,16 +9389,8 @@
   "receiveCrypto": {
     "message": "接收加密货币"
   },
-  "receiveToken": {
-    "message": "收款代币",
-    "description": "Row label on the Transaction Details page for withdrawal flows (e.g. Perps Withdraw), showing which token the user receives"
-  },
   "received": {
     "message": "已收到"
-  },
-  "receivedTotal": {
-    "message": "收款总额",
-    "description": "Row label on the Transaction Details page for withdrawal flows (e.g. Perps Withdraw), showing the net amount received after fees"
   },
   "receivingAddress": {
     "message": "接收地址",
@@ -9442,6 +9443,12 @@
   },
   "relayerFee": {
     "message": "中继器费用"
+  },
+  "rememberSupportPreference": {
+    "message": "记住我的支持偏好"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "启用后，MetaMask 会记住您是否希望与我们的支持中心分享您的用户 ID 和应用版本。分享此信息将帮助我们更好地解决您的问题。"
   },
   "remindMeLater": {
     "message": "明白了",
@@ -9503,9 +9510,25 @@
   "removeSnapDescription": {
     "message": "此操作将会删除snap及其数据，并撤销您获授予的权限。"
   },
+  "removeWalletAriaLabel": {
+    "message": "移除 $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "您的账户和资金仍保留在您的硬件钱包中。如需在 MetaMask 中再次使用，重新连接设备即可。",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "移除此钱包",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "重命名",
     "description": "Multichain account menu item for triggering account rename action modal"
+  },
+  "renameAccount": {
+    "message": "重命名账户",
+    "description": "Title of the modal for renaming a multichain account"
   },
   "replace": {
     "message": "替换"
@@ -9574,9 +9597,6 @@
   "restore": {
     "message": "恢复"
   },
-  "restoreUserData": {
-    "message": "恢复用户数据"
-  },
   "restoreWalletDescription": {
     "message": "请输入您的$1。导入钱包将清除此设备上当前的钱包数据。此操作无法撤销。",
     "description": "$1 is the Secret Recovery Phrase"
@@ -9597,7 +9617,7 @@
     "message": "此处的代币使用了与您关注的另一种代币相同的符号，这可能会让人感到困惑或具有欺骗性。"
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "此密钥授予您对相关链上账户的完全控制权。$1",
+    "message": "持有此私钥即可完全控制您在对应网络上的账户。登录任何网站都不需要提供私钥。$1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -9624,7 +9644,7 @@
     "message": "文本"
   },
   "revealSeedWordsWarning": {
-    "message": "确保没人窥视您的屏幕。MetaMask 支持团队绝不会索要此类信息。"
+    "message": "请确保周围无人窥视您的屏幕。MetaMask 官方客服绝不会向您索要助记词，任何网站也无需助记词即可登录。"
   },
   "revealSensitiveContent": {
     "message": "显示敏感内容"
@@ -9684,7 +9704,7 @@
     "message": "添加账户失败"
   },
   "rewardsMoneyReferralActiveTrader": {
-    "message": "由于近期的交易活动，您不能被推荐。"
+    "message": "此推荐码仅适用于新交易者。"
   },
   "rewardsMoneyReferralAlreadyReferred": {
     "message": "您已被其他用户推荐过。"
@@ -9913,9 +9933,6 @@
   },
   "scanQrCode": {
     "message": "扫描二维码"
-  },
-  "scan_qr_code_desc": {
-    "message": "请使用您要添加的设备上的 MetaMask 应用扫描此二维码。"
   },
   "scrollDown": {
     "message": "向下滚动"
@@ -10397,9 +10414,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "选择要接收的资产"
-  },
-  "sendSelectSendAsset": {
-    "message": "选择要发送的资产"
   },
   "sendToPerps": {
     "message": "转入永续合约"
@@ -11075,6 +11089,10 @@
   "showAdvancedDetails": {
     "message": "显示高级信息"
   },
+  "showAllNetworks": {
+    "message": "显示全部（$1）",
+    "description": "$1 is the number of network pills, including all networks"
+  },
   "showDefaultAddress": {
     "message": "显示默认地址"
   },
@@ -11086,6 +11104,9 @@
   },
   "showExtensionInFullSizeViewDescription": {
     "message": "开启此选项，以便当您点击扩展程序图标时默认为全尺寸视图。"
+  },
+  "showFewer": {
+    "message": "收起"
   },
   "showFiatConversionInTestnets": {
     "message": "在测试网络上显示兑换"
@@ -11210,9 +11231,6 @@
   "simulationDetailsUnavailable": {
     "message": "不可用"
   },
-  "simulationErrorMessageV2": {
-    "message": "我们无法估算燃料。合约中可能存在错误，这笔交易可能会失败。"
-  },
   "simulationsSettingDescription": {
     "message": "开启后，可在您确认交易或签名前预估余额变化，但不保证最终结果。$1"
   },
@@ -11279,12 +11297,6 @@
   },
   "smartAccountRequestsFromDappsDescriptionV2": {
     "message": "允许 dapp 为标准账户请求智能账户功能。MetaMask 只会将账户升级至经过我们审计的智能账户。"
-  },
-  "smartAccountUpgradeBannerDescription": {
-    "message": "地址相同。功能更加智能化。"
-  },
-  "smartAccountUpgradeBannerTitle": {
-    "message": "切换至智能账户"
   },
   "smartContractAddress": {
     "message": "智能合约地址"
@@ -11494,6 +11506,14 @@
   "sortByDecliningBalance": {
     "message": "余额降序（$1 高-低）",
     "description": "Indicates a descending order based on token fiat balance. $1 is the preferred currency symbol"
+  },
+  "sortedAscending": {
+    "message": "按升序排列",
+    "description": "Accessible name for a column sorted with the lowest value, or A to Z, first."
+  },
+  "sortedDescending": {
+    "message": "按降序排列",
+    "description": "Accessible name for a column sorted with the highest value, or Z to A, first."
   },
   "source": {
     "message": "来源"
@@ -11712,12 +11732,6 @@
   "stakingWithdrawal": {
     "message": "质押提取"
   },
-  "standardAccountLabel": {
-    "message": "标准账户"
-  },
-  "start_with_new_qr_code": {
-    "message": "使用新的二维码开始"
-  },
   "stateCorruptionAreYouSure": {
     "message": "您确定要继续吗？"
   },
@@ -11775,56 +11789,8 @@
   "strong": {
     "message": "强"
   },
-  "stxCancelled": {
-    "message": "交换就会失败"
-  },
-  "stxCancelledDescription": {
-    "message": "由于预计交易会失败，该交易已被取消，以避免产生不必要的网络费用。"
-  },
-  "stxCancelledSubDescription": {
-    "message": "再次尝试进行交换。下次我们会在这里保护您免受类似风险。 "
-  },
-  "stxFailure": {
-    "message": "交换失败"
-  },
-  "stxFailureDescription": {
-    "message": "突然的市场变化可能导致失败。如果问题仍然存在，请联系$1。",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.io"
-  },
   "stxOptInDescriptionV2": {
     "message": "开启智能交易，以获得更加安全可靠的交易体验。$1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "正在秘密提交您的Swap..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "正在公开提交您的Swap..."
-  },
-  "stxSuccess": {
-    "message": "交换完成！"
-  },
-  "stxSuccessDescription": {
-    "message": "您的$1现在可用。",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Swap距离完成尚有<",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "正在尝试取消您的交易......"
-  },
-  "stxUnknown": {
-    "message": "状态未知"
-  },
-  "stxUnknownDescription": {
-    "message": "有一笔交易已经成功，但我们不确定是哪一笔。这可能是由于在处理此交换时提交了另一笔交易。"
-  },
-  "stxUserCancelled": {
-    "message": "交换已取消"
-  },
-  "stxUserCancelledDescription": {
-    "message": "您的交易已被取消，您并未支付任何不必要的网络费用。"
   },
   "submit": {
     "message": "提交"
@@ -11873,16 +11839,6 @@
   "swapAggregator": {
     "message": "聚合器"
   },
-  "swapAllowSwappingOf": {
-    "message": "允许交换 $1",
-    "description": "Shows a user that they need to allow a token for swapping on their hardware wallet"
-  },
-  "swapAmountReceived": {
-    "message": "保证金额"
-  },
-  "swapAmountReceivedInfo": {
-    "message": "这是您将收到的最低金额。根据滑点值，您可能会收到更多。"
-  },
   "swapAndSend": {
     "message": "兑换并发送"
   },
@@ -11890,23 +11846,8 @@
     "message": "批准 $1 进行交换",
     "description": "Used in the transaction display list to describe a transaction that is an approve call on a token that is to be swapped.. $1 is the symbol of a token that has been approved."
   },
-  "swapAreYouStillThere": {
-    "message": "您还在吗？"
-  },
-  "swapAreYouStillThereDescription": {
-    "message": "如果您想继续，我们准备好为您显示最新报价"
-  },
   "swapConfirmWithHwWallet": {
     "message": "使用您的硬件钱包确认"
-  },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "在您的 Ledger 的 Etherum 应用程序中，转到“设置”并允许合约数据。然后再次尝试交换。"
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "您的 Ledger 上未启用合约数据"
-  },
-  "swapCustom": {
-    "message": "自定义"
   },
   "swapDecentralizedExchange": {
     "message": "去中心化交易所"
@@ -11914,60 +11855,8 @@
   "swapDirectContract": {
     "message": "直接合约"
   },
-  "swapEditLimit": {
-    "message": "编辑限制"
-  },
-  "swapEnableDescription": {
-    "message": "这是必须的，并且允许 MetaMask 兑换您的 $1。",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "这将 $1 进行交换",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapEstimatedNetworkFees": {
-    "message": "预估网络费用"
-  },
-  "swapEstimatedNetworkFeesInfo": {
-    "message": "这是预估的网络费用，将用于完成您的交换。实际金额可能会根据网络条件而变化。"
-  },
-  "swapFailedErrorDescriptionWithSupportLink": {
-    "message": "交易有时会失败，我们随时为您提供帮助。如果此问题仍然存在，您可以在 $1 联系我们的客服，以获得进一步的帮助。",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.io"
-  },
-  "swapFailedErrorTitle": {
-    "message": "交换失败"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "获取$2的$1报价",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "取得报价中..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "呃……出错了。再试一次，如果错误仍存在，请联系客服。"
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "获取报价出错"
-  },
-  "swapFromTo": {
-    "message": "$1 到 $2 的交换",
-    "description": "Tells a user that they need to confirm on their hardware wallet a swap of 2 tokens. $1 is a source token and $2 is a destination token"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask 不会从网络费用中获利。这些费用仅为估算值，可能会根据网络繁忙程度和交易复杂程度发生变化。通过$1了解更多信息。",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "参见此处",
-    "description": "Text for link in swapGasFeesExplanation"
-  },
-  "swapGasFeesIncluded": {
-    "message": " 已包含"
-  },
-  "swapGasFeesSplit": {
-    "message": "上一页显示的网络费用包含这两笔交易产生的费用。"
   },
   "swapGasFeesSponsored": {
     "message": "由 MetaMask 支付"
@@ -11975,97 +11864,20 @@
   "swapGasFeesSponsoredExplanation": {
     "message": "该网络费用由 MetaMask 支付，因此即使您账户中没有 $1 也可进行交易。"
   },
-  "swapIncludesMMFee": {
-    "message": "包括 $1% 的 MetaMask 费用。",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapLearnMore": {
-    "message": "了解有关 Swaps 的更多信息"
-  },
-  "swapLiquiditySourceInfo": {
-    "message": "我们搜索多种流动性来源（交易所、聚合器和专业做市商），以比较汇率和网络费用。"
-  },
-  "swapMaxSlippage": {
-    "message": "最大滑点"
-  },
-  "swapMetaMaskFee": {
-    "message": "MetaMask 费用"
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "该报价中会自动计入一笔 $1% 的费用。您支付该费用以换取使用 MetaMask 流动性提供商信息聚合软件的许可证。",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 报价。",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapOnceTransactionHasProcess": {
-    "message": "处理完此交易后，您的 $1 将被添加到您的账户中。",
-    "description": "This message communicates the token that is being transferred. It is shown on the awaiting swap screen. The $1 will be a token symbol."
-  },
-  "swapProcessing": {
-    "message": "处理中"
-  },
-  "swapQuoteDetails": {
-    "message": "报价详情"
-  },
-  "swapQuoteSource": {
-    "message": "报价来源"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "请请求新的报价，以获得最新的价格。"
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "报价超时"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "缩小您的交易规模或者使用不同的代币。"
-  },
-  "swapQuotesNotAvailableErrorDescription": {
-    "message": "尝试调整金额或滑点设置，然后重试。"
-  },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "无可用报价"
-  },
-  "swapRate": {
-    "message": "价格"
-  },
-  "swapReceiving": {
-    "message": "正在接收"
-  },
-  "swapReceivingInfoTooltip": {
-    "message": "这是一个预估额。确切的金额取决于滑点。"
   },
   "swapRequestForQuotation": {
     "message": "请求报价"
   },
-  "swapSelect": {
-    "message": "选择"
-  },
-  "swapSelectAQuote": {
-    "message": "选择一个报价"
-  },
-  "swapSelectAToken": {
-    "message": "选择代币"
-  },
-  "swapSelectQuotePopoverDescription": {
-    "message": "以下是从多个流动性来源收集到的所有报价。"
-  },
   "swapSelectToken": {
     "message": "选择代币"
-  },
-  "swapShowLatestQuotes": {
-    "message": "显示最新报价"
   },
   "swapSlippageAutoDescription": {
     "message": "自动"
   },
   "swapSlippageCappedDescription": {
     "message": "滑移容差上限为 100%。"
-  },
-  "swapSlippageHighDescription": {
-    "message": "输入的滑点（$1%）被认为是很高的，可能会因而得到较差的汇率",
-    "description": "$1 is the amount of % for slippage"
   },
   "swapSlippageHighTitle": {
     "message": "高滑点"
@@ -12077,43 +11889,11 @@
   "swapSlippageLowTitle": {
     "message": "低滑点"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "滑点必须大于或等于 0"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "提高滑点以继续"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "滑点容差必须小于等于 15%。任何更高的比例将导致不良费率。"
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "非常高的滑点"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "如果价格于下单到订单确认期间发生变化，这被称为“滑点”。如果滑点超过“最大滑点”设置，您的兑换将会自动取消。"
   },
-  "swapSlippageZeroDescription": {
-    "message": "零滑点报价供应商较少，这将导致报价竞争力下降。"
-  },
-  "swapSlippageZeroTitle": {
-    "message": "寻找零滑点供应商"
-  },
-  "swapSource": {
-    "message": "流动性来源"
-  },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "兑换交易较为复杂，且对时效要求较高。我们建议采用此网络费用，以便在成本和成功完成兑换的可能性之间取得良好平衡。"
-  },
-  "swapToConfirmWithHwWallet": {
-    "message": "使用您的硬件钱包确认"
-  },
-  "swapTokenAvailable": {
-    "message": "您的 $1 已添加到您的账户。",
-    "description": "This message is shown after a swap is successful and communicates the exact amount of tokens the user has received for a swap. The $1 is a decimal number of tokens followed by the token symbol."
   },
   "swapTokenNotAvailable": {
     "message": "在此地区无法兑换代币"
@@ -12121,32 +11901,23 @@
   "swapTokens": {
     "message": "兑换代币"
   },
-  "swapTransactionComplete": {
-    "message": "交易完成"
-  },
-  "swapTwoTransactions": {
-    "message": "2笔交易"
-  },
   "swapUnknown": {
     "message": "未知"
   },
   "swapValidationInsufficientGasMessage": {
     "message": "您的 $1 不足以支付此次兑换的网络费用。请输入较小的金额或购买更多 $1。"
   },
-  "swapZeroSlippage": {
-    "message": "0%滑点"
-  },
   "swapsMaxSlippage": {
     "message": "滑点容差"
   },
-  "swapsViewInActivity": {
-    "message": "在活动中查看"
+  "swapsRebateBanner": {
+    "message": "您将获得 $1% 的手续费返还"
   },
-  "switch": {
-    "message": "切换"
+  "swapsRebateTooltipContent": {
+    "message": "将本次交易中 MetaMask 手续费的 $1% 作为奖励返还给您，以 mUSD 形式支付到您的 Money Account。不包含网络费用。详情请查看“奖励”标签页。"
   },
-  "switchBack": {
-    "message": "切换回"
+  "swapsRebateTooltipTitle": {
+    "message": "交易奖励"
   },
   "switchBackToPopup": {
     "message": "切换回弹窗"
@@ -12182,9 +11953,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "符号不得超过11个字符。"
   },
-  "syncAccounts": {
-    "message": "与移动设备同步"
-  },
   "syncing": {
     "message": "同步中……"
   },
@@ -12199,9 +11967,6 @@
   },
   "terms": {
     "message": "使用条款"
-  },
-  "termsOfService": {
-    "message": "服务条款"
   },
   "termsOfUseAgree": {
     "message": "同意"
@@ -12240,6 +12005,9 @@
   "to": {
     "message": "至"
   },
+  "today": {
+    "message": "今天"
+  },
   "toggleDecodeDescription": {
     "message": "我们使用 4byte.directory 和 Sourcify 服务来解码和显示更易读的交易数据。这可以帮助您了解待定交易和过去交易的结果，但可能会导致您的 IP 地址共享。"
   },
@@ -12257,6 +12025,9 @@
   },
   "tokenContractAddress": {
     "message": "代币合约地址"
+  },
+  "tokenContractAddressCopied": {
+    "message": "代币地址已复制"
   },
   "tokenContractWarning": {
     "message": "代币合约警告"
@@ -12346,9 +12117,6 @@
   "transactionDataFunction": {
     "message": "功能"
   },
-  "transactionDetailGasHeading": {
-    "message": "预估网络费用"
-  },
   "transactionError": {
     "message": "交易出错。合约代码中抛出异常。"
   },
@@ -12363,27 +12131,6 @@
   },
   "transactionFlowNetwork": {
     "message": "网络"
-  },
-  "transactionHistoryBaseFee": {
-    "message": "基础费用（GWEI）"
-  },
-  "transactionHistoryL1GasLabel": {
-    "message": "L1 网络费用总计"
-  },
-  "transactionHistoryL2GasLimitLabel": {
-    "message": "L2 燃料限制"
-  },
-  "transactionHistoryL2GasPriceLabel": {
-    "message": "2层燃料价格"
-  },
-  "transactionHistoryMaxFeePerGas": {
-    "message": "每单位燃料的最大费用"
-  },
-  "transactionHistoryPriorityFee": {
-    "message": "优先费用（GWEI）"
-  },
-  "transactionHistoryTotalGasFee": {
-    "message": "网络费用总额"
   },
   "transactionIdCopied": {
     "message": "交易 ID 已复制"
@@ -12568,9 +12315,6 @@
     "message": "将 $1 $2 兑换为 $3",
     "description": "Tells a user that they need to confirm on their hardware wallet a swap of 2 tokens. $1 is a source token and $2 is a destination token"
   },
-  "units": {
-    "message": "单位"
-  },
   "unknown": {
     "message": "未知"
   },
@@ -12614,10 +12358,6 @@
   "unpin": {
     "message": "取消置顶"
   },
-  "unrecognizedChain": {
-    "message": "该自定义网络无法识别",
-    "description": "$1 is a clickable link with text defined by the 'unrecognizedChanLinkText' key. The link will open to instructions for users to validate custom network details."
-  },
   "unsendableAsset": {
     "message": "当前不支持发送NFT (ERC-721)代币",
     "description": "This is an error message we show the user if they attempt to send an NFT asset type, for which currently don't support sending"
@@ -12630,9 +12370,6 @@
   },
   "update": {
     "message": "更新"
-  },
-  "updateEthereumChainConfirmationDescription": {
-    "message": "此网站正在请求更新您的默认网络 URL。您可以随时编辑默认值和网络信息。"
   },
   "updateInformation": {
     "message": "我们已对钱包进行全方位升级，安全性更高、运行更流畅，并新增多项功能。立即更新，即可获得最新防护措施并体验最新优化功能。"
@@ -12713,9 +12450,6 @@
   "useTokenDetectionPrivacyDesc": {
     "message": "要自动显示发送到您账户的代币，需要与第三方服务器通信以获取代币的图像。这些服务器将会获取您的 IP 地址。"
   },
-  "usedByClients": {
-    "message": "可用于各种不同的客户端"
-  },
   "userOpContractDeployError": {
     "message": "不支持从智能合约账户进行合约部署"
   },
@@ -12742,10 +12476,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "在区块浏览器上查看"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "在 $2 上查看 $1",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "在 Etherscan 上查看 $1",
@@ -12776,16 +12506,19 @@
     "message": "访问网站"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "确认"
+    "message": "继续"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "您是否愿意将 MetaMask 标识符和应用程序版本信息分享给我们的支持中心？这将有助于我们更好地解决您的问题，但此操作为可选。"
+    "message": "继续即表示您同意与我们的支持中心分享您的用户 ID 和应用版本。这将帮助我们更好地解决您的问题。"
   },
   "visitSupportDataConsentModalReject": {
     "message": "不分享"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "保存我的偏好"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "与支持团队分享设备信息"
+    "message": "与支持团队分享您的用户 ID"
   },
   "visitWebSite": {
     "message": "访问我们的网站"
@@ -12814,9 +12547,6 @@
   },
   "walletReadyLoseSrpFromReminder": {
     "message": "如果您忘记密码或失去登录权限，此私钥助记词可以帮助您重新获得访问权限。"
-  },
-  "wantToAddThisNetwork": {
-    "message": "想要添加此网络吗？"
   },
   "wantsToAddThisAsset": {
     "message": "这将允许将以下资产添加至您的钱包。"
@@ -12919,9 +12649,6 @@
   },
   "yourBalance": {
     "message": "您的余额"
-  },
-  "yourNFTmayBeAtRisk": {
-    "message": "您的 NFT 可能面临风险"
   },
   "yourWalletIsReady": {
     "message": "您的钱包已准备就绪"

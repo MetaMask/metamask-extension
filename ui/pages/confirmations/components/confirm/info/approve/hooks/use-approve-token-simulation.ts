@@ -2,7 +2,7 @@ import { TransactionMeta } from '@metamask/transaction-controller';
 import { BigNumber } from 'bignumber.js';
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { calcTokenAmount } from '../../../../../../../../shared/lib/transactions-controller-utils';
 import { getIntlLocale } from '../../../../../../../ducks/locale/locale';
 import { formatAmount } from '../../../../../../../../shared/lib/format-amount';
@@ -30,7 +30,7 @@ export const useApproveTokenSimulation = (
     parseApprovalTransactionData(transactionData ?? '0x') ?? {};
 
   const isNFT = isToNFT && !tokenAddress;
-  const value = parsedValue ?? new BigNumber(0);
+  const value = useMemo(() => parsedValue ?? new BigNumber(0), [parsedValue]);
 
   const decodedSpendingCap = calcTokenAmount(
     value,
@@ -46,14 +46,18 @@ export const useApproveTokenSimulation = (
   }, [decodedSpendingCap, isNFT, locale, tokenPrefix]);
 
   const { spendingCap, isUnlimitedSpendingCap } = useMemo(() => {
-    if (!isNFT && isSpendingCapUnlimited(parseInt(decodedSpendingCap, 10))) {
+    if (
+      !isNFT &&
+      decimals !== undefined &&
+      isSpendingCapUnlimited(Number.parseInt(decodedSpendingCap, 10))
+    ) {
       return { spendingCap: decodedSpendingCap, isUnlimitedSpendingCap: true };
     }
     return {
       spendingCap: `${tokenPrefix}${decodedSpendingCap}`,
       isUnlimitedSpendingCap: false,
     };
-  }, [decodedSpendingCap, isNFT, tokenPrefix]);
+  }, [decimals, decodedSpendingCap, isNFT, tokenPrefix]);
 
   return {
     isUnlimitedSpendingCap,

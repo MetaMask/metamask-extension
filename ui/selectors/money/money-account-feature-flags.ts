@@ -8,12 +8,17 @@ import {
   isMoneyActivityDetailsEnabled,
   isMoneyActivityMockDataEnabled,
   isMoneyEarningSectionEnabled,
+  isMoneyHistoricalVaultShareValuationsEnabled,
   isMoneyHomeScreenCardEnabled,
   isMoneyTokenListItemCtaEnabled,
   isMoneyEarnBannerEnabled,
   isMoneyAssetOverviewBalanceCtaEnabled,
+  isProSubscriptionEnabled,
 } from '../../../shared/lib/money/feature-flags';
-import { getMoneyAccountVaultConfig } from '../../../shared/lib/money/vault-config';
+import {
+  getMoneyAccountPremiumVaultConfig,
+  getMoneyAccountVaultConfig,
+} from '../../../shared/lib/money/vault-config';
 
 /**
  * The APY controls from the `earnMoneyVaultApyControl` remote feature flag.
@@ -23,6 +28,10 @@ export type MoneyVaultApyRemoteConfig = {
   vaultApyFallback: number | undefined;
   /** When configured, always shown instead of the live APY. */
   vaultApyOverride: number | undefined;
+  /** Used when the live premium APY is unavailable (outage or pre-position). */
+  premiumVaultApyFallback: number | undefined;
+  /** When configured, always shown instead of the live premium APY. */
+  premiumVaultApyOverride: number | undefined;
 };
 
 export const FALLBACK_MONEY_DEPOSIT_MIN_BALANCE = 0.01;
@@ -81,6 +90,17 @@ export const selectMoneyHomeScreenCardEnabled = createSelector(
 );
 
 /**
+ * Selects whether the `subscriptionMoneyAccountOrangeEnabled` flag is on.
+ *
+ * @param state - The MetaMask state object.
+ * @returns Whether the Pro subscription flag is enabled.
+ */
+export const selectProSubscriptionEnabled = createSelector(
+  getRemoteFeatureFlags,
+  isProSubscriptionEnabled,
+);
+
+/**
  * Selects whether the realized Earnings section on Money Home is enabled.
  *
  * @param state - The MetaMask state object.
@@ -104,6 +124,18 @@ export const selectMoneyAccountVaultConfig = createSelector(
 );
 
 /**
+ * Selects the Money Account premium vault config, or `undefined` when the
+ * flag is unserved or malformed.
+ *
+ * @param state - The MetaMask state object.
+ * @returns The parsed premium vault config, or `undefined`.
+ */
+export const selectMoneyAccountPremiumVaultConfig = createSelector(
+  getRemoteFeatureFlags,
+  getMoneyAccountPremiumVaultConfig,
+);
+
+/**
  * Selects the Money vault APY fallback and override.
  *
  * @param state - The MetaMask state object.
@@ -118,6 +150,12 @@ export const selectMoneyVaultApyRemoteConfig = createSelector(
     return {
       vaultApyFallback: parseNonNegativeFinite(control?.vaultApyFallback),
       vaultApyOverride: parseNonNegativeFinite(control?.vaultApyOverride),
+      premiumVaultApyFallback: parseNonNegativeFinite(
+        control?.premiumVaultApyFallback,
+      ),
+      premiumVaultApyOverride: parseNonNegativeFinite(
+        control?.premiumVaultApyOverride,
+      ),
     };
   },
 );
@@ -176,6 +214,18 @@ export const selectMoneyActivityMockDataEnabled = createSelector(
 export const selectMoneyActivityDetailsEnabled = createSelector(
   getRemoteFeatureFlags,
   isMoneyActivityDetailsEnabled,
+);
+
+/**
+ * Selects whether card spend and cashback rows use historical vault-share
+ * valuations.
+ *
+ * @param state - The MetaMask state object.
+ * @returns Whether historical vault-share valuations are enabled.
+ */
+export const selectMoneyEnableHistoricalVaultShareValuations = createSelector(
+  getRemoteFeatureFlags,
+  isMoneyHistoricalVaultShareValuationsEnabled,
 );
 
 /**

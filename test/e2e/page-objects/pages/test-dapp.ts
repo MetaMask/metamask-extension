@@ -44,6 +44,8 @@ class TestDapp {
 
   private readonly approveTokensButtonWithoutGas = '#approveTokensWithoutGas';
 
+  private readonly chainIdHexValue = { css: '#chainId', text: '0x' };
+
   private readonly connectAccountButton = '#connectButton';
 
   private readonly connectDappButton = {
@@ -66,6 +68,8 @@ class TestDapp {
   private readonly driver: Driver;
 
   private readonly eip5792SendCallsError = '#eip5792SendCallsError';
+
+  private readonly eip6963ProvidersSection = '#eip6963:not([hidden])';
 
   private readonly eip747ContractAddressInput = '#eip747ContractAddress';
 
@@ -586,6 +590,12 @@ class TestDapp {
     console.log('Test Dapp page is loaded');
   }
 
+  async checkProviderIsAttached(): Promise<void> {
+    console.log('Wait for MetaMask provider to be attached to the test dapp');
+    await this.driver.waitForSelector(this.eip6963ProvidersSection);
+    await this.driver.waitForSelector(this.chainIdHexValue);
+  }
+
   /**
    * Verify the number of providers displayed in the test dapp.
    *
@@ -984,6 +994,9 @@ class TestDapp {
   async disconnectAccount(publicAddress: string) {
     console.log('Disconnect account from test dapp');
     await this.driver.clickElement(this.revokePermissionButton);
+    await this.driver.waitForSelector(this.connectAccountButton, {
+      state: 'enabled',
+    });
     await this.driver.refresh();
     await this.checkPageIsLoaded();
     await this.checkConnectedAccounts(publicAddress, false);

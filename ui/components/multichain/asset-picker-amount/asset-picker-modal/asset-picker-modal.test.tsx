@@ -8,7 +8,6 @@ import {
   RpcEndpointType,
 } from '@metamask/network-controller';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-import { useTokenTracker } from '../../../../hooks/useTokenTracker';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../../test/data/mock-send-state.json';
 import { AssetType } from '../../../../../shared/constants/transaction';
@@ -25,7 +24,7 @@ import {
   getTokens,
 } from '../../../../ducks/metamask/metamask';
 import { getConversionRate } from '../../../../ducks/metamask/base-selectors';
-import { getTopAssets } from '../../../../ducks/swaps/swaps';
+import { getChainIdToNativeTokenImageUrlMap } from '../../../../selectors/config-registry/config-registry';
 import {
   getMultichainNetworkConfigurationsByChainId,
   getMultichainCurrentChainId,
@@ -72,10 +71,6 @@ jest.mock('../../../../hooks/useI18nContext', () => ({
   useI18nContext: jest.fn(),
 }));
 
-jest.mock('../../../../hooks/useTokenTracker', () => ({
-  useTokenTracker: jest.fn(),
-}));
-
 const mockGetRenderableTokenData = jest.fn();
 jest.mock('../../../../hooks/useTokensToSearch', () => ({
   getRenderableTokenData: (data: unknown) => mockGetRenderableTokenData(data),
@@ -86,10 +81,25 @@ jest.mock('../../../../hooks/useMultichainBalances', () => ({
   useMultichainBalances: () => mockUseMultichainBalances(),
 }));
 
+const networkPickerNetwork = {
+  nativeCurrency: 'ETH',
+  chainId: '0x1',
+  defaultBlockExplorerUrlIndex: 0,
+  blockExplorerUrls: ['https://explorerurl'],
+  defaultRpcEndpointIndex: 0,
+  rpcEndpoints: [
+    {
+      networkClientId: 'test1',
+      url: 'https://rpcurl',
+      type: RpcEndpointType.Custom,
+    },
+  ],
+  name: 'Network name',
+} as unknown as NetworkConfiguration;
+
 describe('AssetPickerModal', () => {
   const useSelectorMock = useSelector as jest.Mock;
   const useI18nContextMock = useI18nContext as jest.Mock;
-  const useTokenTrackerMock = useTokenTracker as jest.Mock;
   const mockStore = configureStore([thunk]);
   const store = mockStore(mockState);
 
@@ -151,16 +161,13 @@ describe('AssetPickerModal', () => {
       if (selector === getTokens) {
         return [];
       }
-      if (selector === getTopAssets) {
-        return [];
+      if (selector === getChainIdToNativeTokenImageUrlMap) {
+        return {};
       }
       return undefined;
     });
 
     useI18nContextMock.mockReturnValue((key: string) => key);
-    useTokenTrackerMock.mockReturnValue({
-      tokensWithBalances: [],
-    });
     mockGetRenderableTokenData.mockReturnValue({});
     mockUseMultichainBalances.mockReturnValue({ assetsWithBalance: [] });
   });
@@ -280,21 +287,7 @@ describe('AssetPickerModal', () => {
       <AssetPickerModal
         {...defaultProps}
         header="selectNetworkHeader"
-        network={{
-          nativeCurrency: 'ETH',
-          chainId: '0x1',
-          defaultBlockExplorerUrlIndex: 0,
-          blockExplorerUrls: ['https://explorerurl'],
-          defaultRpcEndpointIndex: 0,
-          rpcEndpoints: [
-            {
-              networkClientId: 'test1',
-              url: 'https://rpcurl',
-              type: RpcEndpointType.Custom,
-            },
-          ],
-          name: 'Network name',
-        }}
+        network={networkPickerNetwork}
       />,
       store,
     );
@@ -307,27 +300,34 @@ describe('AssetPickerModal', () => {
     expect(modalContent).toBeInTheDocument();
   });
 
+  it('renders the multiselect network avatar group with member logos', () => {
+    const { getByTestId } = renderWithProvider(
+      <AssetPickerModal
+        {...defaultProps}
+        header="selectNetworkHeader"
+        network={networkPickerNetwork}
+        isMultiselectEnabled
+        selectedChainIds={['0x1', '0xa']}
+        networks={
+          [
+            { chainId: '0x1', name: 'Ethereum Mainnet' },
+            { chainId: '0xa', name: 'Optimism' },
+          ] as unknown as NetworkConfiguration[]
+        }
+      />,
+      store,
+    );
+
+    expect(getByTestId('multichain-asset-picker__network')).toBeInTheDocument();
+  });
+
   it('should not render network picker when onNetworkPickerClick prop is not defined', () => {
     const { getByText, getAllByRole } = renderWithProvider(
       <AssetPickerModal
         {...defaultProps}
         onNetworkPickerClick={undefined}
         header="selectNetworkHeader"
-        network={{
-          nativeCurrency: 'ETH',
-          chainId: '0x1',
-          defaultBlockExplorerUrlIndex: 0,
-          blockExplorerUrls: ['https://explorerurl'],
-          defaultRpcEndpointIndex: 0,
-          rpcEndpoints: [
-            {
-              networkClientId: 'test1',
-              url: 'https://rpcurl',
-              type: RpcEndpointType.Custom,
-            },
-          ],
-          name: 'Network name',
-        }}
+        network={networkPickerNetwork}
       />,
       store,
     );

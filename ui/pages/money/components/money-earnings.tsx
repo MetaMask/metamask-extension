@@ -25,7 +25,7 @@ const EARNINGS_ROWS = [
 ] as const;
 
 type MoneyEarningsProps = {
-  monthlyEarnings: string;
+  monthlyEarnings?: string;
   lifetimeEarnings?: string;
   isMonthlyLoading: boolean;
   isLifetimeLoading: boolean;
@@ -110,7 +110,7 @@ export function MoneyEarnings({
                   }
                   data-testid={`money-earnings-${key}-value`}
                 >
-                  {earnings[key]}
+                  {earnings[key] ?? '—'}
                 </SensitiveText>
               )}
             </div>

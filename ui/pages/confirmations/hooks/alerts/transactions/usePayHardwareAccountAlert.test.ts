@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import { TransactionType } from '@metamask/transaction-controller';
 import { waitFor } from '@testing-library/react';
@@ -91,7 +91,7 @@ function buildState({
       ...(payerKeyringType && transactionId
         ? {
             transactionData: {
-              [transactionId]: { accountOverride: PAYER_ADDRESS },
+              [transactionId]: { accountOverride: PAYER_ACCOUNT_ID },
             },
           }
         : {}),

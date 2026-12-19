@@ -11,10 +11,10 @@ import {
 import {
   TransactionPayControllerMessenger,
   TransactionPayPublishHook,
+  TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 
-import { AccountOverviewTabKey } from '../../../../../shared/constants/app-state';
 import { getEip7702SupportedChains } from '../../../../../shared/lib/eip7702-support-utils';
 import {
   getInternalEvmAddresses,
@@ -22,6 +22,7 @@ import {
 } from '../../../../../shared/lib/transaction/enforced-simulations';
 import { TransactionMetricsRequest } from '../../../../../shared/types/metametrics';
 import { accountSupports7702ForRelay } from '../../account-supports-7702';
+import { getAccountHardwareType } from '../../../../../shared/lib/hardware-wallets';
 import {
   getSmartTransactionCommonParams,
   SmartTransactionHookMessenger,
@@ -34,6 +35,7 @@ import { getTransactionById } from '../util';
 import { isSendBundleSupported } from '../sentinel-api';
 import { Delegation7702PublishHook } from './delegation-7702-publish';
 import { EnforceSimulationHook } from './enforce-simulation-hook';
+import { fetchBalanceForNonSelectedFrom } from './fetch-non-selected-from-balance';
 
 export type TransactionControllerHookRequest = {
   getFlatState: () => MessengerClientFlatState;
@@ -77,6 +79,7 @@ function afterAddHook({ messenger }: TransactionControllerHookRequest) {
       'ShieldSubscriptionService:submitSubscriptionSponsorshipIntent',
       transactionMeta,
     );
+    fetchBalanceForNonSelectedFrom({ messenger, transactionMeta });
     return {};
   };
 }
@@ -152,6 +155,19 @@ function publishHook({
       return payResult;
     }
 
+    // Fail closed until TransactionPayPublishHook enforces this in core.
+    const payData = messenger.call('TransactionPayController:getState')
+      ?.transactionData?.[transactionMeta.id];
+    const hasNoOpQuote = payData?.quotes?.some(
+      (quote) => quote.strategy === TransactionPayStrategy.None,
+    );
+
+    if (payData?.paymentToken && !hasNoOpQuote) {
+      throw new Error(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
+      );
+    }
+
     const { isExternalSign } = transactionMeta;
 
     const keyringSupports7702 = await accountSupports7702ForRelay(
@@ -164,8 +180,6 @@ function publishHook({
 
     const isSwapGasIncluded7702 = transactionMeta.isGasFeeIncluded;
 
-    let attemptedHook = false;
-
     if (
       keyringSupports7702 &&
       !isRevokeDelegation &&
@@ -174,7 +188,6 @@ function publishHook({
         !sendBundleSupport ||
         isExternalSign)
     ) {
-      attemptedHook = true;
       const hook = new Delegation7702PublishHook({
         messenger,
       }).getHook();
@@ -202,8 +215,6 @@ function publishHook({
       isSmartTransaction &&
       (sendBundleSupport || transactionMeta.selectedGasFeeToken === undefined)
     ) {
-      attemptedHook = true;
-
       const result = await submitSmartTransactionHook({
         transactionMeta,
         signedTransactionInHex: signedTx as Hex,
@@ -212,6 +223,8 @@ function publishHook({
         controllerMessenger: messenger,
         isSmartTransaction,
         featureFlags,
+        getAccountHardwareType: (address) =>
+          getAccountHardwareType(messenger, address),
       });
 
       if (result?.getFeesError) {
@@ -247,20 +260,6 @@ function publishHook({
           console.error('Failed to record sentinel_stx metrics fragment', e);
         }
         return result;
-      }
-    }
-
-    if (attemptedHook) {
-      try {
-        await messenger.call(
-          'AppStateController:setDefaultHomeActiveTabName',
-          AccountOverviewTabKey.Activity,
-        );
-      } catch (error) {
-        console.error(
-          'Failed to set default home active tab for fallback transaction',
-          error,
-        );
       }
     }
 
@@ -309,6 +308,8 @@ function publishBatchHook({
       isSmartTransaction,
       featureFlags,
       transactionMeta,
+      getAccountHardwareType: (address) =>
+        getAccountHardwareType(messenger, address),
     });
 
     if (result) {

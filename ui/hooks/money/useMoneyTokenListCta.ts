@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { TokenWithFiatAmount } from '../../components/app/assets/types';
 import {
   MoneyButtonIntent,
@@ -14,12 +14,13 @@ import { useMoneyDepositCtaEligibility } from './use-money-deposit-cta-eligibili
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 
 const LABEL_KEY = 'moneyGetApy';
 
 export type MoneyTokenListCta = {
   label: string;
+  isDisabled: boolean;
   isLoading: boolean;
   shouldShow: (token: TokenWithFiatAmount) => boolean;
   onClick: (token: TokenWithFiatAmount) => void;
@@ -47,11 +48,11 @@ export function useMoneyTokenListCta(
   const { hasMoneyAccount } = useMoneyAccountInfo();
   const isActive = isCtaEnabled && hasMoneyAccount && hasCtaTokens;
 
-  const { apyPercent, apyPercentFormatted } = useMoneyVaultApy({
+  const { apyPercent, apyPercentFormatted } = useMoneyDepositApy({
     enabled: isActive,
   });
   const hasPositiveApy = apyPercent !== undefined && apyPercent > 0;
-  const { initiateDeposit, isLoading } = useMoneyAccountDeposit();
+  const { initiateDeposit, isDisabled, isLoading } = useMoneyAccountDeposit();
   const { trackTokenButtonClicked } = useMoneyAnalytics({
     screenName: MoneyScreenName.WalletHome,
     componentName: MoneyComponentName.TokenListItemCta,
@@ -59,7 +60,7 @@ export function useMoneyTokenListCta(
 
   const onClick = useCallback(
     (token: TokenWithFiatAmount) => {
-      if (!apyPercentFormatted || isLoading) {
+      if (!apyPercentFormatted || isLoading || isDisabled) {
         return;
       }
 
@@ -82,11 +83,17 @@ export function useMoneyTokenListCta(
           address: token.address as Hex,
           chainId: token.chainId as Hex,
         },
+        ftueOrigin: {
+          kind: 'surface',
+          screenName: MoneyScreenName.WalletHome,
+          componentName: MoneyComponentName.TokenListItemCta,
+        },
       });
     },
     [
       apyPercentFormatted,
       initiateDeposit,
+      isDisabled,
       isLoading,
       tokens,
       trackTokenButtonClicked,
@@ -98,6 +105,7 @@ export function useMoneyTokenListCta(
       isActive && hasPositiveApy && apyPercentFormatted
         ? {
             label: t(LABEL_KEY, [apyPercentFormatted]),
+            isDisabled,
             isLoading,
             shouldShow: isEligible,
             onClick,
@@ -107,6 +115,7 @@ export function useMoneyTokenListCta(
       apyPercentFormatted,
       hasPositiveApy,
       isActive,
+      isDisabled,
       isEligible,
       isLoading,
       onClick,

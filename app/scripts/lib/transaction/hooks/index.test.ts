@@ -6,25 +6,41 @@ import {
   PublishBatchHookRequest,
   PublishBatchHookTransaction,
 } from '@metamask/transaction-controller';
-import { TransactionPayPublishHook } from '@metamask/transaction-pay-controller';
+import {
+  TransactionPayPublishHook,
+  TransactionPayStrategy,
+} from '@metamask/transaction-pay-controller';
+import type { Hex } from '@metamask/byte-utils';
+import {
+  createCacheKey,
+  ResultType,
+} from '../../../../../shared/lib/trust-signals';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import * as smartTransactionsModule from '../../smart-transaction/smart-transactions';
 import * as sentinelApiModule from '../sentinel-api';
 import { Delegation7702PublishHook } from './delegation-7702-publish';
 import { EnforceSimulationHook } from './enforce-simulation-hook';
+import { fetchBalanceForNonSelectedFrom } from './fetch-non-selected-from-balance';
 import {
   getTransactionControllerHooks,
   type TransactionControllerHookRequest,
 } from '.';
 
 jest.mock('@metamask/transaction-controller');
-jest.mock('@metamask/transaction-pay-controller');
+jest.mock('@metamask/transaction-pay-controller', () => ({
+  TransactionPayPublishHook: jest.fn(),
+  TransactionPayStrategy: {
+    None: 'none',
+  },
+}));
 jest.mock('../../smart-transaction/smart-transactions');
 jest.mock('../sentinel-api');
 jest.mock('./delegation-7702-publish');
 jest.mock('./enforce-simulation-hook');
+jest.mock('./fetch-non-selected-from-balance');
 
 const CHAIN_ID_MOCK = '0x1';
+const RECIPIENT_MOCK = '0x1234567890abcdef1234567890abcdef12345678';
 
 function buildMockMessenger(): TransactionControllerInitMessenger {
   return {
@@ -135,6 +151,19 @@ describe('Transaction Controller Hooks', () => {
       );
     });
 
+    it('fetches balances for the transaction from account', async () => {
+      const messenger = buildMockMessenger();
+      const request = buildMockRequest({ messenger });
+      const { afterAdd } = getTransactionControllerHooks(request);
+
+      await afterAdd?.({ transactionMeta: mockTransactionMeta });
+
+      expect(fetchBalanceForNonSelectedFrom).toHaveBeenCalledWith({
+        messenger,
+        transactionMeta: mockTransactionMeta,
+      });
+    });
+
     it('returns an empty object', async () => {
       const request = buildMockRequest();
       const { afterAdd } = getTransactionControllerHooks(request);
@@ -177,6 +206,71 @@ describe('Transaction Controller Hooks', () => {
         }),
       );
       expect(beforeSign).toBe(expectedHook);
+    });
+
+    describe('isEligible', () => {
+      function getIsEligible() {
+        const messenger = buildMockMessenger();
+
+        jest.mocked(messenger.call).mockImplementation(((action: string) => {
+          switch (action) {
+            case 'AppStateController:getState':
+              return {
+                addressSecurityAlertResponses: {
+                  [createCacheKey(CHAIN_ID_MOCK, RECIPIENT_MOCK)]: {
+                    // eslint-disable-next-line @typescript-eslint/naming-convention
+                    result_type: ResultType.Malicious,
+                    label: '',
+                    timestamp: Date.now(),
+                  },
+                },
+              };
+            case 'RemoteFeatureFlagController:getState':
+              return {
+                remoteFeatureFlags: {
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  confirmations_eip_7702: {
+                    supportedChains: [CHAIN_ID_MOCK],
+                  },
+                },
+              };
+            case 'AccountsController:getState':
+              return { internalAccounts: { accounts: {} } };
+            default:
+              return undefined;
+          }
+        }) as unknown as TransactionControllerInitMessenger['call']);
+
+        getTransactionControllerHooks(buildMockRequest({ messenger }));
+
+        return jest.mocked(EnforceSimulationHook).mock.calls[0][0].isEligible;
+      }
+
+      const eligibleTransactionMeta: TransactionMeta = {
+        ...mockTransactionMeta,
+        origin: 'https://some-dapp.com',
+        simulationData: { tokenBalanceChanges: [] },
+        txParams: {
+          ...mockTransactionMeta.txParams,
+          to: RECIPIENT_MOCK,
+        },
+      };
+
+      it('returns true when the simulation succeeded', () => {
+        expect(getIsEligible()(eligibleTransactionMeta)).toBe(true);
+      });
+
+      it('returns false when the simulation failed', () => {
+        expect(
+          getIsEligible()({
+            ...eligibleTransactionMeta,
+            simulationData: {
+              error: { code: 'reverted', message: 'Transaction was reverted' },
+              tokenBalanceChanges: [],
+            },
+          }),
+        ).toBe(false);
+      });
     });
   });
 
@@ -290,6 +384,41 @@ describe('Transaction Controller Hooks', () => {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         properties: { transaction_submission_method: 'sentinel_relay' },
       });
+    });
+
+    it('passes the hardware type lookup to the smart transaction hook', async () => {
+      jest
+        .mocked(smartTransactionsModule.getSmartTransactionCommonParams)
+        .mockReturnValue({
+          isSmartTransaction: true,
+          featureFlags: {
+            extensionReturnTxHashAsap: false,
+            extensionReturnTxHashAsapBatch: false,
+            mobileActive: false,
+            extensionActive: false,
+          },
+          isHardwareWalletAccount: false,
+        });
+
+      let lookup: ((address?: string) => string | undefined) | undefined;
+      jest
+        .mocked(smartTransactionsModule.submitSmartTransactionHook)
+        .mockImplementation(async (submitRequest) => {
+          lookup = submitRequest.getAccountHardwareType;
+          return { transactionHash: '0xstxHash' };
+        });
+
+      const messenger = buildMockMessenger();
+      (messenger.call as jest.Mock).mockReturnValue({
+        keyrings: [{ type: 'Ledger Hardware', accounts: ['0xabc'] }],
+      });
+      const request = buildMockRequest({ messenger });
+      const { publish } = getTransactionControllerHooks(request);
+
+      await publish?.(mockTransactionMeta);
+
+      expect(lookup?.('0xabc')).toBe('Ledger');
+      expect(messenger.call).toHaveBeenCalledWith('KeyringController:getState');
     });
 
     it('records sentinel_stx submission via metrics fragment on STX hook success', async () => {
@@ -495,38 +624,6 @@ describe('Transaction Controller Hooks', () => {
       expect(result).toStrictEqual({ transactionHash: undefined });
     });
 
-    it('sets Activity tab when a hook was attempted but fell back', async () => {
-      const delegation7702HookFn: jest.MockedFn<PublishHook> = jest.fn();
-      delegation7702HookFn.mockResolvedValue({ transactionHash: undefined });
-      jest.mocked(Delegation7702PublishHook).mockImplementation(
-        () =>
-          ({
-            getHook: () => delegation7702HookFn,
-          }) as unknown as Delegation7702PublishHook,
-      );
-
-      const messenger = buildMockMessenger();
-      (messenger.call as jest.Mock).mockImplementation((action: string) => {
-        if (action === 'KeyringController:getKeyringForAccount') {
-          return { type: 'HD Key Tree' };
-        }
-        return undefined;
-      });
-
-      const request = buildMockRequest({ messenger });
-      const { publish } = getTransactionControllerHooks(request);
-
-      await publish?.({
-        ...mockTransactionMeta,
-        isExternalSign: true,
-      } as TransactionMeta);
-
-      expect(messenger.call).toHaveBeenCalledWith(
-        'AppStateController:setDefaultHomeActiveTabName',
-        expect.anything(),
-      );
-    });
-
     it('calls Delegation7702PublishHook when isGasFeeIncluded is true even on STX+sendBundle chain', async () => {
       jest
         .mocked(sentinelApiModule.isSendBundleSupported)
@@ -613,6 +710,88 @@ describe('Transaction Controller Hooks', () => {
       expect(delegation7702HookFn).not.toHaveBeenCalled();
       expect(result).toBeDefined();
     });
+
+    it('throws and skips Delegation7702PublishHook when a payment token is selected without a quote', async () => {
+      const delegation7702HookFn: jest.MockedFn<PublishHook> = jest.fn();
+      jest.mocked(Delegation7702PublishHook).mockImplementation(
+        () =>
+          ({
+            getHook: () => delegation7702HookFn,
+          }) as unknown as Delegation7702PublishHook,
+      );
+
+      const messenger = buildMockMessenger();
+      (messenger.call as jest.Mock).mockImplementation((action: string) => {
+        if (action === 'TransactionPayController:getState') {
+          return {
+            transactionData: {
+              [mockTransactionMeta.id]: {
+                paymentToken: { assetId: 'eip155:1/erc20:0x1' },
+                quotes: [],
+              },
+            },
+          };
+        }
+        if (action === 'KeyringController:getKeyringForAccount') {
+          return { type: 'HD Key Tree' };
+        }
+        return undefined;
+      });
+
+      const request = buildMockRequest({ messenger });
+      const { publish } = getTransactionControllerHooks(request);
+
+      await expect(
+        publish?.({
+          ...mockTransactionMeta,
+          isExternalSign: true,
+        } as TransactionMeta),
+      ).rejects.toThrow(
+        'MetaMask Pay: Cannot publish transaction without an executable quote',
+      );
+      expect(delegation7702HookFn).not.toHaveBeenCalled();
+    });
+
+    it('allows Delegation7702PublishHook when a dummy no-op quote is present', async () => {
+      const delegation7702HookFn: jest.MockedFn<PublishHook> = jest
+        .fn()
+        .mockResolvedValue({ transactionHash: '0xdirectHash' });
+      jest.mocked(Delegation7702PublishHook).mockImplementation(
+        () =>
+          ({
+            getHook: () => delegation7702HookFn,
+          }) as unknown as Delegation7702PublishHook,
+      );
+
+      const messenger = buildMockMessenger();
+      (messenger.call as jest.Mock).mockImplementation((action: string) => {
+        if (action === 'TransactionPayController:getState') {
+          return {
+            transactionData: {
+              [mockTransactionMeta.id]: {
+                paymentToken: { assetId: 'eip155:1/erc20:0x1' },
+                quotes: [{ strategy: TransactionPayStrategy.None }],
+              },
+            },
+          };
+        }
+        if (action === 'KeyringController:getKeyringForAccount') {
+          return { type: 'HD Key Tree' };
+        }
+        return undefined;
+      });
+
+      const request = buildMockRequest({ messenger });
+      const { publish } = getTransactionControllerHooks(request);
+
+      const result = await publish?.({
+        ...mockTransactionMeta,
+        isExternalSign: true,
+      } as TransactionMeta);
+
+      expect(delegation7702HookFn).toHaveBeenCalledTimes(1);
+      expect(result).toStrictEqual({ transactionHash: '0xdirectHash' });
+    });
   });
 
   describe('publishBatch', () => {
@@ -662,6 +841,54 @@ describe('Transaction Controller Hooks', () => {
       expect(
         smartTransactionsModule.submitBatchSmartTransactionHook,
       ).toHaveBeenCalled();
+    });
+
+    it('passes the hardware type lookup to the batch smart transaction hook', async () => {
+      jest
+        .mocked(smartTransactionsModule.getSmartTransactionCommonParams)
+        .mockReturnValue({
+          isSmartTransaction: true,
+          featureFlags: {
+            extensionReturnTxHashAsap: false,
+            extensionReturnTxHashAsapBatch: false,
+            mobileActive: false,
+            extensionActive: false,
+          },
+          isHardwareWalletAccount: false,
+        });
+
+      let lookup: ((address?: string) => string | undefined) | undefined;
+      jest
+        .mocked(smartTransactionsModule.submitBatchSmartTransactionHook)
+        .mockImplementation(async (submitRequest) => {
+          lookup = submitRequest.getAccountHardwareType;
+          return { results: [] };
+        });
+
+      const messenger = buildMockMessenger();
+      (messenger.call as jest.Mock).mockImplementation((action: string) => {
+        if (action === 'TransactionController:getState') {
+          return { transactions: [mockBatchTransactionMeta] };
+        }
+        if (action === 'KeyringController:getState') {
+          return {
+            keyrings: [{ type: 'Ledger Hardware', accounts: ['0xabc'] }],
+          };
+        }
+        return undefined;
+      });
+
+      const request = buildMockRequest({ messenger });
+      const { publishBatch } = getTransactionControllerHooks(request);
+
+      await publishBatch?.({
+        transactions: [
+          { id: 'batch-tx-last' } as unknown as PublishBatchHookTransaction,
+        ],
+      } as unknown as PublishBatchHookRequest);
+
+      expect(lookup?.('0xabc')).toBe('Ledger');
+      expect(messenger.call).toHaveBeenCalledWith('KeyringController:getState');
     });
 
     it('throws when transaction is not found', async () => {

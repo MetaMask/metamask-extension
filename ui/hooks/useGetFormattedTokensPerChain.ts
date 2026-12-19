@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { Token } from '@metamask/assets-controllers';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { getAllTokens } from '../selectors';
 import { getCurrentChainId } from '../../shared/lib/selectors/networks';
 import { hexToDecimal } from '../../shared/lib/conversion.utils';

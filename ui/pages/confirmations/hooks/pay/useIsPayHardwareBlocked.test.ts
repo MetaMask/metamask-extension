@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { TransactionType } from '@metamask/transaction-controller';
 import { waitFor } from '@testing-library/react';
 import {
@@ -58,6 +58,20 @@ describe('useIsPayHardwareBlocked', () => {
         const { result } = runHook(txType, false);
         await waitFor(() => {
           expect(result.current).toBe(true);
+        });
+      });
+    }
+  });
+
+  describe('moneyAccountWithdraw', () => {
+    for (const flagEnabled of [true, false]) {
+      it(`returns false when the flag is ${flagEnabled ? 'enabled' : 'disabled'}`, async () => {
+        const { result } = runHook(
+          TransactionType.moneyAccountWithdraw,
+          flagEnabled,
+        );
+        await waitFor(() => {
+          expect(result.current).toBe(false);
         });
       });
     }

@@ -9,7 +9,7 @@ import type {
   FetchBalanceWithFallbackOptions,
 } from '@metamask/money-account-balance-service';
 import { MUSD_MONEY_ACCOUNT_CHAIN_IDS } from '@metamask/money-account-utils';
-import { hexToNumber } from '@metamask/utils';
+import { hexToNumber } from '@metamask/byte-utils';
 import log from 'loglevel';
 import { MoneyAccountBalanceServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import { queryClient } from '../../contexts/query-client';

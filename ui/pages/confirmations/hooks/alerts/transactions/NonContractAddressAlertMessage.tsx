@@ -1,5 +1,5 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { getNetworkConfigurationsByChainId } from '../../../../../../shared/lib/selectors/networks';

@@ -22,7 +22,11 @@ import {
   IconColor,
   JustifyContent,
 } from '../../../../../helpers/constants/design-system';
-import { SHIELD_PLAN_ROUTE } from '../../../../../helpers/constants/routes';
+import {
+  SHIELD_PLAN_ROUTE,
+  TRANSACTION_SHIELD_ROUTE,
+} from '../../../../../helpers/constants/routes';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../../../shared/lib/environment';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useConfirmContext } from '../../../context/confirm';
 import { PAY_TRANSACTION_TYPES } from '../../../constants/pay';
@@ -61,7 +65,11 @@ export const WalletInitiatedHeader = () => {
           hasInsufficientBalance,
       );
       onCancel({ location: MetaMetricsEventLocation.Confirmation });
-      navigate(SHIELD_PLAN_ROUTE);
+      navigate(
+        getIsMetaMaskShieldFeatureEnabled()
+          ? SHIELD_PLAN_ROUTE
+          : TRANSACTION_SHIELD_ROUTE,
+      );
       return;
     }
 
@@ -104,7 +112,7 @@ export const WalletInitiatedHeader = () => {
       return t('shieldConfirmMembership');
     }
     if (confirmationType === TransactionType.moneyAccountDeposit) {
-      return t('addFunds');
+      return t('moneyAccountDepositHeader');
     }
     if (confirmationType === TransactionType.moneyAccountWithdraw) {
       return t('send');

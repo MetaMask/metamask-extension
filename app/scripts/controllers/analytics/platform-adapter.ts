@@ -5,7 +5,7 @@ import type {
   AnalyticsPlatformAdapter,
   AnalyticsUserTraits,
 } from '@metamask/analytics-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { omit } from 'lodash';
 import {
   METAMETRICS_ANONYMOUS_ID,
@@ -379,6 +379,15 @@ export function createPlatformAdapter(
       }
 
       const enrichedContext = enrichEventContext(context, enrichmentContext);
+      // Traits are deltas, so `traits.canonical_profile_id` is only present when
+      // it changes. Braze Cloud Mode resolves `external_id` from this context
+      // field on every identify call (see `app/scripts/lib/segment/braze.md`).
+      const canonicalProfileId =
+        enrichmentContext.getProfileIdentityProperties().canonical_profile_id;
+      if (canonicalProfileId) {
+        enrichedContext.canonical_profile_id = canonicalProfileId;
+      }
+
       const payload = {
         ...buildBasePayload({ userId }, enrichedContext, options),
         ...(traits ? { traits } : {}),

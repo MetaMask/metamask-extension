@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import React from 'react';
 import { fireEvent } from '@testing-library/react';
 import {
@@ -13,8 +14,14 @@ import { renderWithConfirmContextProvider } from '../../../../../../test/lib/con
 import configureStore from '../../../../../store/store';
 import * as ConfirmActions from '../../../hooks/useConfirmActions';
 import { tEn } from '../../../../../../test/lib/i18n-helpers';
+import * as environment from '../../../../../../shared/lib/environment';
+import {
+  SHIELD_PLAN_ROUTE,
+  TRANSACTION_SHIELD_ROUTE,
+} from '../../../../../helpers/constants/routes';
 import { WalletInitiatedHeader } from './wallet-initiated-header';
 
+const mockNavigate = jest.fn();
 const mockHandleShieldSubscriptionApprovalTransactionRejected = jest.fn();
 
 jest.mock('../../../hooks/transactions/useShieldConfirm', () => ({
@@ -37,6 +44,16 @@ const getPerpsDepositState = () => {
   return getMockConfirmStateForTransaction({
     ...base,
     type: TransactionType.perpsDeposit,
+    origin: 'metamask',
+  } as TransactionMeta);
+};
+
+/** Build a confirm state for a moneyAccountDeposit transaction. */
+const getMoneyAccountDepositState = () => {
+  const base = genUnapprovedContractInteractionConfirmation({ chainId: '0x1' });
+  return getMockConfirmStateForTransaction({
+    ...base,
+    type: TransactionType.moneyAccountDeposit,
     origin: 'metamask',
   } as TransactionMeta);
 };
@@ -78,7 +95,7 @@ const render = (state = getMockTokenTransferConfirmState({})) => {
 
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
-  useNavigate: () => jest.fn(),
+  useNavigate: () => mockNavigate,
 }));
 
 describe('<WalletInitiatedHeader />', () => {
@@ -101,29 +118,43 @@ describe('<WalletInitiatedHeader />', () => {
     expect(mockOnCancel).toHaveBeenCalled();
   });
 
-  it('tracks Shield rejection when the back button is pressed', () => {
-    mockHandleShieldSubscriptionApprovalTransactionRejected.mockClear();
-    const mockOnCancel = jest.fn();
-    jest.spyOn(ConfirmActions, 'useConfirmActions').mockImplementation(() => ({
-      onCancel: mockOnCancel,
-      resetTransactionState: jest.fn(),
-    }));
+  it.each([
+    [true, SHIELD_PLAN_ROUTE],
+    [false, TRANSACTION_SHIELD_ROUTE],
+  ])(
+    'tracks Shield rejection when Shield is %s and navigates to %s',
+    (isShieldEnabled, expectedRoute) => {
+      mockNavigate.mockClear();
+      mockHandleShieldSubscriptionApprovalTransactionRejected.mockClear();
+      const shieldSpy = jest
+        .spyOn(environment, 'getIsMetaMaskShieldFeatureEnabled')
+        .mockReturnValue(isShieldEnabled);
+      const mockOnCancel = jest.fn();
+      jest
+        .spyOn(ConfirmActions, 'useConfirmActions')
+        .mockImplementation(() => ({
+          onCancel: mockOnCancel,
+          resetTransactionState: jest.fn(),
+        }));
 
-    const { getByTestId } = render(getShieldSubscriptionApprovalState());
-    fireEvent.click(getByTestId('wallet-initiated-header-back-button'));
+      const { getByTestId } = render(getShieldSubscriptionApprovalState());
+      fireEvent.click(getByTestId('wallet-initiated-header-back-button'));
 
-    expect(
-      mockHandleShieldSubscriptionApprovalTransactionRejected,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: TransactionType.shieldSubscriptionApprove,
-      }),
-      false,
-    );
-    expect(mockOnCancel).toHaveBeenCalledWith({
-      location: 'confirmation',
-    });
-  });
+      expect(
+        mockHandleShieldSubscriptionApprovalTransactionRejected,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: TransactionType.shieldSubscriptionApprove,
+        }),
+        false,
+      );
+      expect(mockOnCancel).toHaveBeenCalledWith({
+        location: 'confirmation',
+      });
+      expect(mockNavigate).toHaveBeenCalledWith(expectedRoute);
+      shieldSpy.mockRestore();
+    },
+  );
 
   it('calls onCancel with navigateBackToPreviousPage for musdClaim', () => {
     const mockOnCancel = jest.fn();
@@ -248,6 +279,12 @@ describe('<WalletInitiatedHeader />', () => {
     const { getByText } = render(getMoneyAccountWithdrawState());
 
     expect(getByText(tEn('send'))).toBeInTheDocument();
+  });
+
+  it('shows moneyAccountDepositHeader as the header title for moneyAccountDeposit', () => {
+    const { getByText } = render(getMoneyAccountDepositState());
+
+    expect(getByText(tEn('moneyAccountDepositHeader'))).toBeInTheDocument();
   });
 
   it('hides AdvancedDetailsButton visually for perpsWithdraw', () => {

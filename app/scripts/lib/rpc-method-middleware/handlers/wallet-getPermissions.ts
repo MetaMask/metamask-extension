@@ -15,7 +15,8 @@ import {
   JsonRpcEngineNextCallback,
   MethodHandler,
 } from '@metamask/json-rpc-engine';
-import { Json, JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { PermissionNames } from '../../../controllers/permissions';
 import {
   CaveatTypes,

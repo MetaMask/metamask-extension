@@ -7,6 +7,8 @@ export type TabProps<TKey extends string = string> = Omit<
 > & {
   /** CSS class name for the tab container */
   className?: string;
+  /** HTML id for the tab button element */
+  id?: string;
   /** Test id for the tab element */
   'data-testid'?: string;
   /** Whether the tab is currently active (set by parent Tabs component) */
@@ -53,6 +55,10 @@ export type TabsProps<TKey extends string = string> = Omit<
   className?: string;
   /** Enable transition animation when switching tabs */
   animated?: boolean;
+  /** Renders a slot at the end of the tab row */
+  hasTabEndSlot?: boolean;
+  /** Class name for the row that has the tab list and the end slot */
+  tabRowClassName?: string;
 };
 
 export type TabsHandle<TKey extends string = string> = {

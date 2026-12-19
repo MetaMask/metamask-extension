@@ -18,6 +18,7 @@ import {
 } from '../../../hooks/perps/stream';
 import { usePerpsTransactionHistory } from '../../../hooks/perps/usePerpsTransactionHistory';
 import { PERPS_RECENT_ACTIVITY_MAX_TRANSACTIONS } from '../../../../shared/constants/perps';
+import { useAppLayout } from '../../../contexts/app-layout';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { submitRequestToBackground } from '../../../store/background-connection';
 import { getPerpsStreamManager } from '../../../providers/perps';
@@ -35,7 +36,7 @@ import { usePerpsEligibility } from '../../../hooks/perps';
 import { getTradeableBalance } from '../../../hooks/perps/getTradeableBalance';
 import { usePerpsMeasurement } from '../../../hooks/perps/usePerpsMeasurement';
 import { usePerpsEventTracking } from '../../../hooks/perps/usePerpsEventTracking';
-import { usePerpsBottomNavSource } from '../../../hooks/perps/usePerpsBottomNavSource';
+import { usePerpsEntrySource } from '../../../hooks/perps/usePerpsEntrySource';
 import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
 import { captureException } from '../../../../shared/lib/sentry';
 import {
@@ -83,9 +84,10 @@ type BatchCloseResult = {
 
 export const PerpsView = () => {
   const t = useI18nContext();
+  const { isWideLayout } = useAppLayout();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const bottomNavSource = usePerpsBottomNavSource();
+  const entrySource = usePerpsEntrySource();
   const isFirstTimeUser = useSelector(selectPerpsIsFirstTimeUser);
   const isServiceInterruptionBannerEnabled = useSelector(
     getIsPerpsServiceInterruptionBannerEnabled,
@@ -421,7 +423,7 @@ export const PerpsView = () => {
       [PERPS_EVENT_PROPERTY.OPEN_POSITION]: positions.length,
       [PERPS_EVENT_PROPERTY.OPEN_ORDER]: orders.length,
       [PERPS_EVENT_PROPERTY.SOURCE]:
-        bottomNavSource ?? PERPS_EVENT_VALUE.SOURCE.HOMESCREEN_TAB,
+        entrySource ?? PERPS_EVENT_VALUE.SOURCE.HOMESCREEN_TAB,
       [PERPS_EVENT_PROPERTY.HAS_PERP_BALANCE]: hasPerpBalance,
       [PERPS_EVENT_PROPERTY.OUTAGE_BANNER_SHOWN]:
         isServiceInterruptionBannerEnabled,
@@ -505,6 +507,7 @@ export const PerpsView = () => {
           onAddFunds={triggerDeposit}
           onWithdraw={triggerWithdraw}
           onLearnMore={() => dispatch(setTutorialModalOpen(true))}
+          layout={isWideLayout ? 'row' : 'column'}
         />
       </Box>
 

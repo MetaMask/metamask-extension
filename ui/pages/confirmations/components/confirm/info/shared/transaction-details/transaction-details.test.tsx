@@ -1,7 +1,7 @@
 import React from 'react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { toHex } from '@metamask/controller-utils';
 import {
@@ -386,8 +386,8 @@ describe('Transaction Details', () => {
 
         const recipientRow = getByTestId('transaction-details-recipient-row');
         expect(recipientRow).toBeInTheDocument();
-        expect(recipientRow).toHaveTextContent('0x11111...11111');
-        expect(recipientRow).not.toHaveTextContent('0x22222...22222');
+        expect(recipientRow).toHaveTextContent(originalTo);
+        expect(recipientRow).not.toHaveTextContent(delegationManager);
       });
     });
 

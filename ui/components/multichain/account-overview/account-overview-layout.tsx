@@ -3,8 +3,12 @@ import { useSelector } from 'react-redux';
 import { TraceName, TraceOperation } from '#shared/lib/trace';
 import { TraceCoordinator } from '#ui/hooks/useTraceCoordinator';
 import { getSelectedAccountGroupNetworkGenerationKey } from '#ui/selectors/assets';
+import { selectCoreUxBalanceBreakdownEnabled } from '#ui/selectors/multichain/feature-flags';
+import { getIsBrazeBannerHomeEnabled } from '#ui/selectors/braze';
 import { NetworkConnectionBanner } from '../../app/network-connection-banner';
 import { MoneyAccountBalance } from '../../app/money/money-account-balance';
+import { AssetsHaveLoadedProvider } from '../../app/assets/hooks/useAssetsHaveLoaded';
+import { BrazeBanner } from '../braze-banner';
 import {
   AccountOverviewTabsProps,
   AccountOverviewTabs,
@@ -26,6 +30,10 @@ export const AccountOverviewLayout = ({
   const homepageTraceId = useSelector(
     getSelectedAccountGroupNetworkGenerationKey,
   );
+  const isBalanceBreakdownEnabled = useSelector(
+    selectCoreUxBalanceBreakdownEnabled,
+  );
+  const isBrazeBannerHomeEnabled = useSelector(getIsBrazeBannerHomeEnabled);
   const heroRef = useCallback((node: HTMLDivElement | null) => {
     if (node) {
       node.setAttribute('elementtiming', 'hero');
@@ -36,33 +44,32 @@ export const AccountOverviewLayout = ({
   }, []);
 
   return (
-    <TraceCoordinator
-      name={TraceName.HomepageReady}
-      op={TraceOperation.HomepagePerformance}
-      parentId={tabsProps.showTokens === false ? undefined : homepageTraceId}
-      requiredSignals={homepageRequiredSignals}
-    >
-      <div
-        ref={heroRef}
-        className="account-overview__balance-wrapper flex flex-col p-4 pb-2 gap-4"
-        data-testid={dataTestId}
+    <AssetsHaveLoadedProvider>
+      <TraceCoordinator
+        name={TraceName.HomepageReady}
+        op={TraceOperation.HomepagePerformance}
+        parentId={tabsProps.showTokens === false ? undefined : homepageTraceId}
+        requiredSignals={homepageRequiredSignals}
       >
-        <NetworkConnectionBanner />
+        <div
+          ref={heroRef}
+          className="flex flex-col p-4 pb-2 gap-4 wide-layout:gap-6 wide-layout:p-6"
+          data-testid={dataTestId}
+        >
+          <NetworkConnectionBanner />
 
-        {children}
+          {children}
 
-        {/*
-          Renders nothing unless there is a Money Account with a balance to
-          show, which is every user until the Money keyring is registered. Sits
-          below the hero balance and above the carousel, mirroring where mobile
-          puts it on the wallet home.
-        */}
-        <MoneyAccountBalance />
+          {/* When enabled, balance breakdown rows replace MoneyAccountBalance */}
+          {isBalanceBreakdownEnabled ? null : <MoneyAccountBalance />}
 
-        <Carousel />
-      </div>
+          {/* Like Mobile, the Braze flag replaces the carousel, even when no
+              Braze banner is available. */}
+          {isBrazeBannerHomeEnabled ? <BrazeBanner /> : <Carousel />}
+        </div>
 
-      <AccountOverviewTabs {...tabsProps} />
-    </TraceCoordinator>
+        <AccountOverviewTabs {...tabsProps} />
+      </TraceCoordinator>
+    </AssetsHaveLoadedProvider>
   );
 };

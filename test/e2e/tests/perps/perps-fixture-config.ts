@@ -10,9 +10,12 @@ import {
   getProductionRemoteFlagApiResponse,
   getProductionRemoteFlagDefaults,
 } from '../../feature-flags/feature-flag-registry';
-import { BOTTOM_NAV_AB_TEST_KEY } from '../../../../shared/lib/ab-testing/configs/bottom-nav-bar';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { formatUnits } from '../../../../shared/lib/unit';
+import {
+  priceV1ExchangeRates,
+  priceV3Spot,
+} from '../../mock-response-data/api-responses';
 import {
   MOCK_ETH_OPEN_LONG_FILL,
   MOCK_ETH_LIMIT_ORDER,
@@ -93,7 +96,6 @@ const PERPS_ELIGIBLE_REMOTE_FEATURE_FLAGS = {
   // is on in production (registry value), so it stays registered; tests that
   // need the slippage UI can opt in explicitly. Covered by unit tests + recipe.
   perpsSlippageConfig2: { enabled: false, minimumVersion: '0.0.0' },
-  [BOTTOM_NAV_AB_TEST_KEY]: 'control',
 };
 
 /**
@@ -152,8 +154,6 @@ const PERPS_GEO_BLOCKED_REMOTE_FEATURE_FLAGS = {
     PERPS_ELIGIBLE_REMOTE_FEATURE_FLAGS.confirmations_pay_post_quote,
   perpsEnabledVersion: { enabled: true, minimumVersion: '0.0.0' },
   perpsPerpTradingGeoBlockedCountriesV2: { blockedRegions: ['US'] },
-  [BOTTOM_NAV_AB_TEST_KEY]:
-    PERPS_ELIGIBLE_REMOTE_FEATURE_FLAGS[BOTTOM_NAV_AB_TEST_KEY],
 };
 
 const PERPS_GEO_BLOCKED_FLAG = {
@@ -174,9 +174,6 @@ const PERPS_GEO_BLOCKED_FLAG = {
  * without `GeolocationController:getGeolocation` on PerpsControllerMessenger,
  * `refreshEligibility()` would fail and perps-controller would set `isEligible`
  * to true, hiding the geo-block modal. Deferred checks keep `isEligible: false`.
- * Callers must use `login(..., { waitForNonEvmAccounts: false })` because the
- * home flow otherwise waits for non-EVM account icons that do not load when
- * basic functionality is off.
  *
  * Also sets isFirstTimeUser to false so the tutorial modal does not intercept clicks.
  *
@@ -214,8 +211,6 @@ export function getPerpsGeoBlockConfig(title?: string) {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         confirmations_pay: { name: 'empty' },
         perpsPerpTradingGeoBlockedCountriesV2: { blockedRegions: ['US'] },
-        [BOTTOM_NAV_AB_TEST_KEY]:
-          PERPS_ELIGIBLE_REMOTE_FEATURE_FLAGS[BOTTOM_NAV_AB_TEST_KEY],
       });
       await server
         .forGet('https://client-config.api.cx.metamask.io/v1/flags')
@@ -276,8 +271,6 @@ async function mockEligibleFeatureFlags(
     // market submit disabled without order-book estimates.
     perpsSlippageConfig2:
       PERPS_ELIGIBLE_REMOTE_FEATURE_FLAGS.perpsSlippageConfig2,
-    [BOTTOM_NAV_AB_TEST_KEY]:
-      PERPS_ELIGIBLE_REMOTE_FEATURE_FLAGS[BOTTOM_NAV_AB_TEST_KEY],
     ...overrides,
   });
   await server
@@ -351,8 +344,8 @@ async function mockArbitrumGasData(server: Mockttp): Promise<void> {
 }
 
 async function mockArbitrumUsdcPriceData(server: Mockttp): Promise<void> {
-  await server
-    .forGet(`${PRICE_API_BASE_URL}/v1/exchange-rates`)
+  await priceV1ExchangeRates
+    .rule(server)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
@@ -372,8 +365,8 @@ async function mockArbitrumUsdcPriceData(server: Mockttp): Promise<void> {
       },
     }));
 
-  await server
-    .forGet(`${PRICE_API_BASE_URL}/v3/spot-prices`)
+  await priceV3Spot
+    .rule(server)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);
@@ -692,36 +685,6 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
       })
       .withRemoteFeatureFlagController({
         remoteFeatureFlags: PERPS_WITHDRAW_CONFIRMATION_FLAG.remoteFeatureFlags,
-      })
-      .withTokensController({
-        allTokens: {
-          [CHAIN_IDS.MAINNET]: {
-            [DEFAULT_FIXTURE_ACCOUNT_LOWERCASE]: [
-              {
-                address: MAINNET_MUSD_ADDRESS,
-                symbol: 'mUSD',
-                image: `https://static.cx.metamask.io/api/v1/tokenIcons/1/${MAINNET_MUSD_ADDRESS.toLowerCase()}.png`,
-                isERC721: false,
-                decimals: MAINNET_MUSD_DECIMALS,
-                aggregators: ['metamask'],
-                name: 'MetaMask USD',
-              },
-            ],
-          },
-          [CHAIN_IDS.ARBITRUM]: {
-            [DEFAULT_FIXTURE_ACCOUNT_LOWERCASE]: [
-              {
-                address: ARBITRUM_USDC_ADDRESS,
-                symbol: 'USDC',
-                image: `https://static.cx.metamask.io/api/v1/tokenIcons/42161/${ARBITRUM_USDC_ADDRESS.toLowerCase()}.png`,
-                isERC721: false,
-                decimals: 6,
-                aggregators: ['metamask'],
-                name: 'USD Coin',
-              },
-            ],
-          },
-        },
       })
       .withAssetsController({
         customAssets: {

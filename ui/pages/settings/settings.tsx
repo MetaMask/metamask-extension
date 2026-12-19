@@ -4,7 +4,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import {
@@ -81,16 +80,6 @@ const normalizeSettingsPath = (path: string) =>
 
 const getRoutePathname = (path: string) => path.split('?')[0];
 
-const reactRetainedElementSelector = 'input, select, textarea, img';
-
-const clearReactInternalReferences = (element: Element) => {
-  for (const key of Object.keys(element)) {
-    if (key.startsWith('__reactFiber$') || key.startsWith('__reactProps$')) {
-      delete (element as unknown as Record<string, unknown>)[key];
-    }
-  }
-};
-
 const useIsSidepanelCompactSettingsLayout = (isSidepanel: boolean) => {
   const [isCompact, setIsCompact] = useState(() =>
     isSidepanel && typeof window !== 'undefined'
@@ -152,28 +141,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const settingsRootRef = useRef<HTMLElement | null>(null);
   const searchResults = useSettingsSearch(searchValue);
-
-  const setSettingsRootRef = useCallback((element: HTMLElement | null) => {
-    if (element) {
-      settingsRootRef.current = element;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      settingsRootRef.current
-        ?.querySelectorAll(reactRetainedElementSelector)
-        .forEach((element) => {
-          // React 17 leaves per-node non-delegated event listeners on these
-          // elements. If the browser retains one listener target, the target's
-          // React internals and parent links can retain the whole settings tree.
-          clearReactInternalReferences(element);
-          element.remove();
-        });
-    };
-  }, []);
 
   // --- Shield entry modal interception ---
   const hasSubscribedToShield = useSelector(getHasSubscribedToShield);
@@ -194,7 +162,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   );
   if (!hasHandledShieldEntryQuery && shouldShowShieldEntryFromQuery) {
     setHasHandledShieldEntryQuery(true);
-    if (!hasSubscribedToShield) {
+    if (shouldInterceptShieldTab) {
       setShowShieldEntryModal(true);
     }
   }
@@ -266,25 +234,32 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     [snapsMetadata],
   );
 
+  const visibleTabs = useMemo(
+    () =>
+      isShieldFeatureEnabled || hasSubscribedToShield
+        ? SETTINGS_TABS
+        : SETTINGS_TABS.filter(({ path }) => path !== TRANSACTION_SHIELD_ROUTE),
+    [isShieldFeatureEnabled, hasSubscribedToShield],
+  );
   const itemTabs = useMemo(
     () =>
-      SETTINGS_TABS.map((item) => ({
+      visibleTabs.map((item) => ({
         key: item.path,
         content: t(item.labelKey),
         iconName: item.iconName,
       })),
-    [t],
+    [t, visibleTabs],
   );
   const groupedItemTabs = useMemo(() => {
     const sections = SETTINGS_ROOT_SECTIONS.map(({ titleKeys, paths }) => {
-      const items = SETTINGS_TABS.filter((item) =>
-        paths.includes(item.path),
-      ).map((item) => ({
-        key: item.path,
-        content: t(item.labelKey),
-        iconName: item.iconName,
-        dataTestId: `settings-tab-item-${item.id}`,
-      }));
+      const items = visibleTabs
+        .filter((item) => paths.includes(item.path))
+        .map((item) => ({
+          key: item.path,
+          content: t(item.labelKey),
+          iconName: item.iconName,
+          dataTestId: `settings-tab-item-${item.id}`,
+        }));
 
       return {
         key: titleKeys.join('-'),
@@ -307,7 +282,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
     }
 
     return sections;
-  }, [t, settingsPageSnapIds, snapNameGetter]);
+  }, [t, settingsPageSnapIds, snapNameGetter, visibleTabs]);
 
   const handleCloseSearch = () => {
     setIsSearchOpen(false);
@@ -336,7 +311,7 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   } else if (showRootLandingPage) {
     mainContent = (
       <Box className="flex-1 overflow-y-auto">
-        <SettingsRoot onBeforeNavigate={handleTabClick} />
+        <SettingsRoot tabs={visibleTabs} onBeforeNavigate={handleTabClick} />
       </Box>
     );
   } else {
@@ -462,7 +437,6 @@ const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <Box
-      ref={setSettingsRootRef}
       data-testid="parent-selector-settings-page"
       flexDirection={BoxFlexDirection.Column}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
