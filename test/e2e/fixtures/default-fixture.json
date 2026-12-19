@@ -571,6 +571,12 @@
           "isEvm": false,
           "name": "Tron",
           "nativeCurrency": "tron:728126428/slip44:195"
+        },
+        "xrpl:0": {
+          "chainId": "xrpl:0",
+          "isEvm": false,
+          "name": "Ripple",
+          "nativeCurrency": "xrpl:0/slip44:144"
         }
       },
       "networksWithTransactionActivity": {},
@@ -884,6 +890,12 @@
           "tron:2494104990": false,
           "tron:3448148188": false,
           "tron:728126428": false
+        },
+        "undefined": {
+          "xrpl:0": false
+        },
+        "xrpl": {
+          "xrpl:0": false
         }
       },
       "nativeAssetIdentifiers": {
