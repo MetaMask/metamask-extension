@@ -1,7 +1,4 @@
-import {
-  MpcMoneyKeyring as MpcMoneyKeyringV2,
-  type MpcMoneyKeyringOptions,
-} from '@metamask/eth-money-mpc-keyring/v2';
+import { MpcMoneyKeyring as MpcMoneyKeyringV2 } from '@metamask/eth-money-mpc-keyring/v2';
 import { EthAccountType, EthScope } from '@metamask/keyring-api';
 import { MpcMoneyKeyring } from './mpc-money-keyring';
 import {
@@ -59,8 +56,14 @@ describe('buildMpcMoneyKeyringV2Builder', () => {
   it('wraps the legacy keyring passed to it', async () => {
     const legacyKeyring = buildMpcMoneyKeyringBuilder()();
 
+    // Two `@ethereumjs/tx` copies coexist (the extension's patched 5.x and the
+    // 10.x pulled by the new keyrings), so the `Keyring` types on either side of
+    // the builder's `signTransaction` differ structurally. The stub satisfies
+    // the V1 contract at runtime, so bridge the type gap with a cast.
     const wrapper = buildMpcMoneyKeyringV2Builder()(
-      legacyKeyring as MpcMoneyKeyringOptions['legacyKeyring'],
+      legacyKeyring as unknown as Parameters<
+        ReturnType<typeof buildMpcMoneyKeyringV2Builder>
+      >[0],
       { id: 'ignored-metadata-id', name: '' },
     );
 
@@ -91,7 +94,7 @@ describe('buildMpcMoneyKeyringV2Builder', () => {
     expect(typeof accounts[0].id).toBe('string');
   });
 
-  it('createAccounts returns the existing account served by the stub, without running the MPC setup', async () => {
+  it('createAccounts runs setup and returns the existing account served by the stub', async () => {
     process.env.MM_MONEY_MPC_ADDRESS = STATIC_ADDRESS;
     const legacyKeyring = new MpcMoneyKeyring();
     const setupSpy = jest.spyOn(legacyKeyring, 'setup');
@@ -101,7 +104,7 @@ describe('buildMpcMoneyKeyringV2Builder', () => {
       wrapper.createAccounts({ type: 'custom' }),
     ).resolves.toHaveLength(1);
 
-    expect(setupSpy).not.toHaveBeenCalled();
+    expect(setupSpy).toHaveBeenCalledTimes(1);
   });
 
   it('deleting accounts is not supported', async () => {

@@ -325,6 +325,7 @@ const mockAccountTreeState = {
         'entropy:01JKAF3DSGM3AB87EM9N0K41AJ/0': {
           id: 'entropy:01JKAF3DSGM3AB87EM9N0K41AJ/0' as const,
           type: AccountGroupType.MultichainAccount as const,
+          status: 'uninitialized' as const,
           accounts: ['test-account-1'] as [string, ...string[]],
           metadata: {
             name: 'Test Account Group 1',
