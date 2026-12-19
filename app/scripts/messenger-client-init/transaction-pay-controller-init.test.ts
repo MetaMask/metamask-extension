@@ -3,9 +3,14 @@ import {
   TransactionPayControllerMessenger,
 } from '@metamask/transaction-pay-controller';
 import {
+  PRODUCT_TYPES,
+  SUBSCRIPTION_STATUSES,
+} from '@metamask/subscription-controller';
+import {
   TransactionType,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
+import type { Hex } from '@metamask/byte-utils';
 import { MOCK_ACCOUNT_EOA } from '../../../test/data/mock-accounts';
 import { getRootMessenger } from '../lib/messenger';
 import {
@@ -74,8 +79,38 @@ const ACCOUNTS_MOCK = {
   [MOCK_ACCOUNT_EOA.id]: MOCK_ACCOUNT_EOA,
 };
 
+const VAULT_CONFIG_MOCK = {
+  chainId: '0x8f' as Hex,
+  boringVault: '0xb4563bcD3B7764CCBf497f515585f70B6C3EA5Ae' as Hex,
+  tellerAddress: '0x2D49EA58A4C70b62c8B56DE971310d9e999c8117' as Hex,
+  accountantAddress: '0x7382c5b8B51B8C4f127B3123C1039581BAA5A06B' as Hex,
+  lensAddress: '0xA816ECd922de94c6879AD23B9A884dB257F20947' as Hex,
+  underlyingToken: '0xacA92E438df0B2401fF60dA7E4337B687a2435DA' as Hex,
+};
+
+const PREMIUM_CANDIDATE_OPTIONS = {
+  remoteFeatureFlags: {
+    moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+    moneyAccountPremiumVaultConfig: {
+      ...VAULT_CONFIG_MOCK,
+      tellerAddress: '0x2222222222222222222222222222222222222222' as Hex,
+    },
+  },
+  subscriptions: [
+    {
+      id: 'sub-1',
+      status: SUBSCRIPTION_STATUSES.active,
+      products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+    },
+  ],
+};
+
 function getInitRequestMock(
   transactions: TransactionMeta[] = [],
+  options: {
+    remoteFeatureFlags?: Record<string, unknown>;
+    subscriptions?: unknown[];
+  } = {},
 ): jest.Mocked<
   MessengerClientInitRequest<
     TransactionPayControllerMessenger,
@@ -84,12 +119,18 @@ function getInitRequestMock(
 > {
   const baseMessenger = getRootMessenger<never, never>();
   const initMessenger = getTransactionPayControllerInitMessenger(baseMessenger);
-  jest
-    .spyOn(initMessenger, 'call')
-    .mockImplementation(((action: string) =>
-      action === 'AccountsController:getState'
-        ? { internalAccounts: { accounts: ACCOUNTS_MOCK } }
-        : { transactions }) as never);
+  jest.spyOn(initMessenger, 'call').mockImplementation(((action: string) => {
+    if (action === 'AccountsController:getState') {
+      return { internalAccounts: { accounts: ACCOUNTS_MOCK } };
+    }
+    if (action === 'RemoteFeatureFlagController:getState') {
+      return { remoteFeatureFlags: options.remoteFeatureFlags ?? {} };
+    }
+    if (action === 'SubscriptionController:getState') {
+      return { subscriptions: options.subscriptions ?? [] };
+    }
+    return { transactions };
+  }) as never);
 
   const requestMock = {
     ...buildControllerInitRequestMock(),
@@ -221,9 +262,16 @@ describe('TransactionPayControllerInit', () => {
 
     afterEach(resetMaxSourceBalancesForTests);
 
-    function initApi() {
-      const { api, messengerClient } =
-        TransactionPayControllerInit(getInitRequestMock());
+    function initApi(
+      transactions: TransactionMeta[] = [],
+      options?: {
+        remoteFeatureFlags?: Record<string, unknown>;
+        subscriptions?: unknown[];
+      },
+    ) {
+      const { api, messengerClient } = TransactionPayControllerInit(
+        getInitRequestMock(transactions, options),
+      );
       if (!api) {
         throw new Error('Expected init result to expose an api');
       }
@@ -288,6 +336,55 @@ describe('TransactionPayControllerInit', () => {
       updater(config as never);
 
       expect(config).toEqual({ isMaxAmount: false, atomic: undefined });
+    });
+
+    it('keeps non-atomic mode when clearing max on a premium-candidate deposit', () => {
+      const { api, setTransactionConfigMock } = initApi(
+        [
+          {
+            id: 'tx-1',
+            chainId: VAULT_CONFIG_MOCK.chainId,
+            type: TransactionType.moneyAccountDeposit,
+          } as TransactionMeta,
+        ],
+        PREMIUM_CANDIDATE_OPTIONS,
+      );
+
+      api.setTransactionPayIsMaxAmount('tx-1', false, {
+        isMoneyAccountDeposit: true,
+      });
+
+      const updater = setTransactionConfigMock.mock.calls[0][1];
+      const config: { isMaxAmount?: boolean; atomic?: boolean } = {};
+      updater(config as never);
+
+      expect(config).toEqual({ isMaxAmount: false, atomic: false });
+    });
+
+    it('keeps atomic-max rules when arming max on a premium-candidate deposit', () => {
+      const { api, setTransactionConfigMock } = initApi(
+        [
+          {
+            id: 'tx-1',
+            chainId: VAULT_CONFIG_MOCK.chainId,
+            type: TransactionType.moneyAccountDeposit,
+          } as TransactionMeta,
+        ],
+        PREMIUM_CANDIDATE_OPTIONS,
+      );
+
+      api.setTransactionPayIsMaxAmount('tx-1', true, {
+        isAtomicMaxAllowed: true,
+        isMoneyAccountDeposit: true,
+      });
+
+      const updater = setTransactionConfigMock.mock.calls[0][1];
+      const config: { isMaxAmount?: boolean; atomic?: boolean } = {
+        atomic: false,
+      };
+      updater(config as never);
+
+      expect(config).toEqual({ isMaxAmount: true, atomic: undefined });
     });
 
     it('records the source balance so getBalance can supply it for deposit max', () => {
@@ -534,6 +631,39 @@ describe('TransactionPayControllerInit', () => {
       });
     });
 
+    it('keeps non-max money-account deposits non-atomic when clearing the override', () => {
+      const { api, setTransactionConfigMock } = initApi([
+        {
+          id: 'tx-deposit',
+          type: TransactionType.moneyAccountDeposit,
+        } as TransactionMeta,
+      ]);
+
+      api.setTransactionPayPaymentOverride('tx-deposit', {
+        paymentOverride: undefined,
+      });
+
+      const updater = setTransactionConfigMock.mock.calls[0][1];
+      const config: {
+        paymentOverride?: string;
+        refundTo?: string;
+        atomic?: boolean;
+        isMaxAmount?: boolean;
+      } = {
+        paymentOverride: 'moneyAccount',
+        atomic: false,
+        isMaxAmount: false,
+      };
+      updater(config as never);
+
+      expect(config).toEqual({
+        paymentOverride: undefined,
+        refundTo: undefined,
+        atomic: false,
+        isMaxAmount: false,
+      });
+    });
+
     it('keeps max-amount money-account deposits non-atomic when clearing the override', () => {
       const { api, setTransactionConfigMock } = initApi([
         {
@@ -652,9 +782,16 @@ describe('TransactionPayControllerInit', () => {
     const BATCH_ID = '0xb47c41d0000000000000000000000000' as const;
     const ACCOUNT_OVERRIDE = ACCOUNT_OVERRIDE_MOCK;
 
-    function initApi() {
-      const { api, messengerClient } =
-        TransactionPayControllerInit(getInitRequestMock());
+    function initApi(
+      transactions: TransactionMeta[] = [],
+      options?: {
+        remoteFeatureFlags?: Record<string, unknown>;
+        subscriptions?: unknown[];
+      },
+    ) {
+      const { api, messengerClient } = TransactionPayControllerInit(
+        getInitRequestMock(transactions, options),
+      );
       if (!api) {
         throw new Error('Expected init result to expose an api');
       }
@@ -703,6 +840,38 @@ describe('TransactionPayControllerInit', () => {
       expect(config).toEqual({
         accountOverride: ACCOUNT_OVERRIDE,
         isQuoteRequired: true,
+      });
+    });
+
+    it('seeds atomic false for a premium deposit candidate', async () => {
+      const { api, setTransactionConfigMock } = initApi(
+        [
+          {
+            id: 'tx-deposit',
+            chainId: VAULT_CONFIG_MOCK.chainId,
+            type: TransactionType.moneyAccountDeposit,
+          } as TransactionMeta,
+        ],
+        PREMIUM_CANDIDATE_OPTIONS,
+      );
+
+      await api.createMoneyAccountDepositTransaction(
+        BATCH_ID,
+        ACCOUNT_OVERRIDE,
+      );
+
+      const updater = setTransactionConfigMock.mock.calls[0][1];
+      const config: {
+        accountOverride?: string;
+        isQuoteRequired?: boolean;
+        atomic?: boolean;
+      } = {};
+      updater(config as never);
+
+      expect(config).toEqual({
+        accountOverride: ACCOUNT_OVERRIDE,
+        isQuoteRequired: true,
+        atomic: false,
       });
     });
   });
@@ -1071,8 +1240,17 @@ describe('TransactionPayControllerInit', () => {
     });
   });
 
-  it('forwards getAmountData to getMoneyAccountAmountData', async () => {
-    TransactionPayControllerInit(getInitRequestMock());
+  it('forwards getAmountData and Pay transactionData to getMoneyAccountAmountData', async () => {
+    const { messengerClient } =
+      TransactionPayControllerInit(getInitRequestMock());
+    const txPayData = { isMaxAmount: true };
+    (
+      messengerClient as unknown as {
+        state: { transactionData: Record<string, unknown> };
+      }
+    ).state = {
+      transactionData: { 'tx-1': txPayData },
+    };
 
     const controllerMock = jest.mocked(TransactionPayController);
     const lastCall =
@@ -1081,6 +1259,7 @@ describe('TransactionPayControllerInit', () => {
 
     const request = {
       amount: '1000000',
+      secondLeg: true,
       transaction: { id: 'tx-1' },
     };
     await lastCall.getAmountData?.(request as never);
@@ -1088,6 +1267,7 @@ describe('TransactionPayControllerInit', () => {
     expect(getMoneyAccountAmountDataMock).toHaveBeenCalledWith(
       expect.anything(),
       request,
+      txPayData,
     );
   });
 

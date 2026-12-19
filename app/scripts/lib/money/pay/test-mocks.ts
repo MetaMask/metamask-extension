@@ -36,6 +36,8 @@ function createProviderMock(chainId: Hex = VAULT_CONFIG_MOCK.chainId) {
 export type MessengerMockOptions = {
   /** Remote flags returned by `RemoteFeatureFlagController:getState`. */
   remoteFeatureFlags?: Record<string, unknown>;
+  /** Subscriptions returned by `SubscriptionController:getState`. */
+  subscriptions?: unknown[];
   /** The money account, or undefined for "not created yet". */
   moneyAccountAddress?: Hex;
   /** Throw from `findNetworkClientIdByChainId` ("chain not configured"). */
@@ -61,6 +63,9 @@ export function createMoneyPayMessengerMock(
 
   const handlers: Record<string, (...args: unknown[]) => unknown> = {
     'RemoteFeatureFlagController:getState': () => ({ remoteFeatureFlags }),
+    'SubscriptionController:getState': () => ({
+      subscriptions: options.subscriptions ?? [],
+    }),
     'MoneyAccountController:getMoneyAccount': () =>
       'moneyAccountAddress' in options && !options.moneyAccountAddress
         ? undefined
