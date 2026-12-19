@@ -2,7 +2,7 @@ import type {
   NestedTransactionMetadata,
   TransactionMeta,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 /**
  * Encoded nested withdraw + transfer calls returned by a Money Account

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TransactionMeta } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   createEIP7702UpgradeTransaction,
   createEIP7702DowngradeTransaction,

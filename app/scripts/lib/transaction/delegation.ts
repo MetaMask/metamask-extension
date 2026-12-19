@@ -8,7 +8,8 @@ import type {
   TransactionControllerIsAtomicBatchSupportedAction,
   TransactionControllerGetNonceLockAction,
 } from '@metamask/transaction-controller';
-import { Hex, bytesToHex, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex, bytesToHex } from '@metamask/byte-utils';
 import { toHex } from '@metamask/controller-utils';
 import type { Messenger } from '@metamask/messenger';
 import type { DelegationControllerSignDelegationAction } from '@metamask/delegation-controller';

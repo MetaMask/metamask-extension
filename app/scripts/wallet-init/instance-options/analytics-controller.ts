@@ -1,5 +1,5 @@
 import type { AnalyticsControllerState } from '@metamask/analytics-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import type { WalletOptions } from '@metamask/wallet';
 import type { Browser } from 'webextension-polyfill';
 import { registerABTestAnalyticsMapping } from '../../../../shared/lib/ab-testing/ab-test-analytics';

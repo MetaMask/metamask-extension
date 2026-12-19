@@ -1,6 +1,6 @@
 import { BoxElement, JSXElement, BoxProps } from '@metamask/snaps-sdk/jsx';
 import { getJsxChildren } from '@metamask/snaps-utils';
-import { NonEmptyArray } from '@metamask/utils';
+import { NonEmptyArray } from '@metamask/type-utils';
 import {
   AlignItems,
   Display,

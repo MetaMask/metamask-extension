@@ -1,4 +1,5 @@
-import { CaipChainId, Hex } from '@metamask/utils';
+import { CaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import { MultichainNetworkConfiguration } from '@metamask/multichain-network-controller';
 import { useMemo } from 'react';

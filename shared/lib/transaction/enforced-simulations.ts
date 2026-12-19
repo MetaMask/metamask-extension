@@ -7,7 +7,8 @@ import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-
 import { isEvmAccountType } from '@metamask/keyring-api';
 import type { InternalAccount } from '@metamask/keyring-internal-api';
 import { isAddressScanSupportedChainId } from '@metamask/phishing-controller';
-import { Hex, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   CachedScanAddressResponse,
   createCacheKey,

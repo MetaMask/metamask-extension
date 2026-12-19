@@ -5,12 +5,12 @@ import {
 } from '@metamask/network-controller';
 import {
   getChecksumAddress,
-  Hex,
-  Json,
   JsonRpcParams,
   JsonRpcRequest,
   JsonRpcResponse,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json } from '@metamask/type-utils';
 import { detectSIWE } from '@metamask/controller-utils';
 
 import { MESSAGE_TYPE } from '../../../../shared/constants/app';
