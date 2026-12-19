@@ -2,12 +2,27 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import {
   CHAIN_IDS,
+  CHAINLIST_CHAIN_IDS_MAP,
+  CHAIN_ID_TO_CURRENCY_SYMBOL_MAP,
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
+  CHAIN_ID_TOKEN_IMAGE_MAP,
   FEATURED_RPCS,
   NETWORK_TO_NAME_MAP,
 } from './network';
 
 describe('NetworkConstants', () => {
+  it('maps GOAL Chain to its native GCM symbol and network/token logo', () => {
+    const chainId = CHAINLIST_CHAIN_IDS_MAP.GOAL_MAINNET;
+
+    expect(chainId).toBe('0xaefe9');
+    expect(NETWORK_TO_NAME_MAP[chainId]).toBe('GOAL Chain');
+    expect(CHAIN_ID_TO_CURRENCY_SYMBOL_MAP[chainId]).toBe('GCM');
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[chainId]).toBe(
+      './images/goalchain.png',
+    );
+    expect(CHAIN_ID_TOKEN_IMAGE_MAP[chainId]).toBe('./images/goalchain.png');
+  });
+
   it('has images files that exist for defined networks', () => {
     Object.values(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP).forEach((image) =>
       expect(existsSync(join('app', image))).toBe(true),
