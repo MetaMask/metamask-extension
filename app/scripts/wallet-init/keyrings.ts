@@ -31,6 +31,7 @@ import { qrKeyringBuilderFactory } from '../lib/qr-keyring-builder-factory';
 import { TrezorOffscreenBridge } from '../lib/offscreen-bridge/trezor-offscreen-bridge';
 import { TrezorMv2Bridge } from '../lib/offscreen-bridge/trezor-mv2-bridge';
 import { LedgerOffscreenBridge } from '../lib/offscreen-bridge/ledger-offscreen-bridge';
+import { LatticeKeyringCompat } from '../lib/lattice-keyring-compat';
 import { LatticeKeyringOffscreen } from '../lib/offscreen-bridge/lattice-offscreen-keyring';
 import { LatticeKeyringV2 } from '../lib/offscreen-bridge/lattice-keyring-v2';
 import { hardwareKeyringBuilderFactory } from '../lib/hardware-keyring-builder-factory';
@@ -169,7 +170,7 @@ export function getKeyringBuilders(
 
   if (isManifestV3 === false) {
     keyrings.push(
-      keyringBuilderFactory(LatticeKeyring as unknown as KeyringClass),
+      keyringBuilderFactory(LatticeKeyringCompat as unknown as KeyringClass),
       hardwareKeyringBuilderFactory(
         TrezorKeyring as unknown as KeyringClass,
         overrides?.trezorBridge || TrezorMv2Bridge,
