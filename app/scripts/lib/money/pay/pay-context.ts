@@ -10,6 +10,7 @@ import type {
   NetworkControllerGetNetworkClientByIdAction,
 } from '@metamask/network-controller';
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
+import type { SubscriptionControllerGetStateAction } from '@metamask/subscription-controller';
 import type {
   TransactionControllerAddTransactionBatchAction,
   TransactionControllerGetStateAction,
@@ -28,6 +29,7 @@ export type MoneyPayActions =
   | AccountsControllerGetSelectedAccountAction
   | AccountsControllerGetStateAction
   | RemoteFeatureFlagControllerGetStateAction
+  | SubscriptionControllerGetStateAction
   | NetworkControllerFindNetworkClientIdByChainIdAction
   | NetworkControllerGetNetworkClientByIdAction
   | MoneyAccountControllerGetMoneyAccountAction
