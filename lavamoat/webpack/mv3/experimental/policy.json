@@ -1791,18 +1791,13 @@
         "Intl.DateTimeFormat": true,
         "Intl.NumberFormat": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@metamask/byte-utils": true,
         "@metamask/contract-metadata": true,
         "@metamask/controller-utils": true,
         "@metamask/keyring-api": true,
         "@metamask/snaps-utils>@metamask/slip44": true,
-        "@metamask/client-utils>@metamask/transaction-controller": true,
+        "@metamask/transaction-controller": true,
         "@metamask/utils": true,
         "@metamask/client-utils>eth-chainlist": true
       }
@@ -2368,7 +2363,7 @@
     "@metamask/eth-json-rpc-provider": {
       "packages": {
         "@metamask/json-rpc-engine": true,
-        "nanoid": true
+        "@metamask/eth-json-rpc-provider>nanoid": true
       }
     },
     "@metamask/network-controller>@metamask/eth-json-rpc-infura>@metamask/eth-json-rpc-provider": {
@@ -3913,7 +3908,7 @@
         "@metamask/base-data-service": true,
         "@metamask/controller-utils": true,
         "@metamask/signature-controller": true,
-        "@metamask/shield-controller>@metamask/transaction-controller": true,
+        "@metamask/transaction-controller": true,
         "@metamask/utils": true,
         "cockatiel": true,
         "@metamask/controller-utils>lodash-es": true
@@ -3946,12 +3941,6 @@
         "console.log": true,
         "setInterval": true
       },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
-      },
       "packages": {
         "@ethersproject/bytes": true,
         "ethers>@ethersproject/keccak256": true,
@@ -3962,7 +3951,7 @@
         "@metamask/polling-controller": true,
         "@metamask/sentinel-api-service": true,
         "@metamask/superstruct": true,
-        "@metamask/smart-transactions-controller>@metamask/transaction-controller": true,
+        "@metamask/transaction-controller": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
         "@metamask/smart-transactions-controller>bignumber.js": true,
@@ -7829,6 +7818,11 @@
       }
     },
     "@metamask/approval-controller>nanoid": {
+      "globals": {
+        "crypto.getRandomValues": true
+      }
+    },
+    "@metamask/eth-json-rpc-provider>nanoid": {
       "globals": {
         "crypto.getRandomValues": true
       }
