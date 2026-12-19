@@ -81,7 +81,10 @@ export const MultichainAccountServiceInit: MessengerClientInitFunction<
   // wires XLM via `XLM_ACCOUNT_PROVIDER_NAME` like SOL/BTC/TRX.
   const xlmProvider = new AccountProviderWrapper(
     controllerMessenger,
-    new XlmAccountProvider(controllerMessenger, snapAccountProviderConfig),
+    new XlmAccountProvider(controllerMessenger, {
+      ...snapAccountProviderConfig,
+      createAccounts: { timeoutMs: 10000 },
+    }),
   );
 
   const messengerClient = new MultichainAccountService({

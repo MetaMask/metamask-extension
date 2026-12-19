@@ -2,6 +2,7 @@ import {
   AccountProviderWrapper,
   MultichainAccountService,
   MultichainAccountServiceMessenger,
+  XlmAccountProvider,
 } from '@metamask/multichain-account-service';
 import {
   ActionConstraint,
@@ -121,6 +122,19 @@ describe('MultichainAccountServiceInit', () => {
         },
       });
       expect(callArg.providerConfigs).not.toHaveProperty('Stellar');
+    });
+
+    it('creates the Stellar provider with a 10 second create accounts timeout', () => {
+      const requestMock = buildInitRequestMock();
+      MultichainAccountServiceInit(requestMock);
+
+      expect(jest.mocked(XlmAccountProvider)).toHaveBeenCalledWith(
+        requestMock.controllerMessenger,
+        expect.objectContaining({
+          maxConcurrency: 1,
+          createAccounts: { timeoutMs: 10000 },
+        }),
+      );
     });
 
     it('passes config with trace function', () => {
