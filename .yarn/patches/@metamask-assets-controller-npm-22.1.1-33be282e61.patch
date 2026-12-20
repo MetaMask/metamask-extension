@@ -1,0 +1,15 @@
+diff --git a/dist/AssetsController.js b/dist/AssetsController.js
+index d010132d45d64c8db2d816e5f540a25e0892a8d7..47d9bd8e681e2493c3061ad26636ae03e3416422 100644
+--- a/dist/AssetsController.js
++++ b/dist/AssetsController.js
+@@ -924,8 +924,8 @@ let AssetsController = (() => {
+             const previousSet = new Set(previous);
+             // Only enabled chains are subscribed by this controller, so a change on a
+             // disabled chain has nothing to hand off or refresh.
+-            const addedChains = activeChains.filter((ch) => !previousSet.has(ch) && this.#enabledChains.has(ch));
+-            const removedChains = previous.filter((ch) => !activeChains.includes(ch) && this.#enabledChains.has(ch));
++            const addedChains = activeChains.filter((ch) => !previousSet.has(ch));
++            const removedChains = previous.filter((ch) => !activeChains.includes(ch));
+             // Refresh subscriptions to use updated data source availability.
+             if (addedChains.length > 0 || removedChains.length > 0) {
+                 this.#subscribeAssets();

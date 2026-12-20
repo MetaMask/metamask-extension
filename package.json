@@ -359,7 +359,9 @@
     "playwright-core@npm:1.59.1": "patch:playwright-core@npm%3A1.59.1#~/.yarn/patches/playwright-core-npm-1.59.1-e63605649f.patch",
     "semver@npm:7.7.2": "^7.8.6",
     "semver@npm:7.7.3": "^7.8.6",
-    "semver@npm:7.7.4": "^7.8.6"
+    "semver@npm:7.7.4": "^7.8.6",
+    "@metamask/assets-controller@npm:^22.1.1": "patch:@metamask/assets-controller@npm%3A22.1.1#~/.yarn/patches/@metamask-assets-controller-npm-22.1.1-33be282e61.patch",
+    "@metamask/assets-controller@npm:^22.1.0": "patch:@metamask/assets-controller@npm%3A22.1.1#~/.yarn/patches/@metamask-assets-controller-npm-22.1.1-33be282e61.patch"
   },
   "dependencies": {
     "@babel/runtime": "patch:@babel/runtime@npm%3A7.29.2#~/.yarn/patches/@babel-runtime-npm-7.29.2-b49cad1c67.patch",
@@ -396,7 +398,7 @@
     "@metamask/analytics-controller": "^4.3.1",
     "@metamask/announcement-controller": "^9.0.0",
     "@metamask/approval-controller": "^10.0.0",
-    "@metamask/assets-controller": "22.1.1",
+    "@metamask/assets-controller": "patch:@metamask/assets-controller@npm%3A22.1.1#~/.yarn/patches/@metamask-assets-controller-npm-22.1.1-33be282e61.patch",
     "@metamask/assets-controllers": "^114.0.1",
     "@metamask/authenticated-user-storage": "^4.2.0",
     "@metamask/base-controller": "^10.1.0",
