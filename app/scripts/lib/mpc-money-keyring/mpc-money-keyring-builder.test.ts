@@ -1,4 +1,7 @@
-import { MpcMoneyKeyring as MpcMoneyKeyringV2 } from '@metamask/eth-money-mpc-keyring/v2';
+import {
+  MpcMoneyKeyring as MpcMoneyKeyringV2,
+  type MpcMoneyKeyringOptions,
+} from '@metamask/eth-money-mpc-keyring/v2';
 import { EthAccountType, EthScope } from '@metamask/keyring-api';
 import { MpcMoneyKeyring } from './mpc-money-keyring';
 import {
@@ -56,14 +59,8 @@ describe('buildMpcMoneyKeyringV2Builder', () => {
   it('wraps the legacy keyring passed to it', async () => {
     const legacyKeyring = buildMpcMoneyKeyringBuilder()();
 
-    // Two `@ethereumjs/tx` copies coexist (the extension's patched 5.x and the
-    // 10.x pulled by the new keyrings), so the `Keyring` types on either side of
-    // the builder's `signTransaction` differ structurally. The stub satisfies
-    // the V1 contract at runtime, so bridge the type gap with a cast.
     const wrapper = buildMpcMoneyKeyringV2Builder()(
-      legacyKeyring as unknown as Parameters<
-        ReturnType<typeof buildMpcMoneyKeyringV2Builder>
-      >[0],
+      legacyKeyring as MpcMoneyKeyringOptions['legacyKeyring'],
       { id: 'ignored-metadata-id', name: '' },
     );
 
