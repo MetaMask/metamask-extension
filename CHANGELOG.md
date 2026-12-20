@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.61.1]
+
+### Fixed
+
+- Fixed a bug that blocked some social login users from unlocking their wallet when a password sync check failed (#48746)
+
 ## [13.61.0]
 
 ### Added
@@ -3860,7 +3866,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This changelog was split off with 12.22.0
 - All older changes can be found in [docs/CHANGELOG_older.md](https://github.com/MetaMask/metamask-extension/blob/main/docs/CHANGELOG_older.md)
 
-[Unreleased]: https://github.com/MetaMask/metamask-extension/compare/v13.61.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-extension/compare/v13.61.1...HEAD
+[13.61.1]: https://github.com/MetaMask/metamask-extension/compare/v13.61.0...v13.61.1
 [13.61.0]: https://github.com/MetaMask/metamask-extension/compare/v13.60.0...v13.61.0
 [13.60.0]: https://github.com/MetaMask/metamask-extension/compare/v13.59.0...v13.60.0
 [13.59.0]: https://github.com/MetaMask/metamask-extension/compare/v13.58.0...v13.59.0
