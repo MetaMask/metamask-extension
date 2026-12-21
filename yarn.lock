@@ -7693,10 +7693,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/bitcoin-wallet-snap@npm:^3.5.0":
-  version: 3.5.0
-  resolution: "@metamask/bitcoin-wallet-snap@npm:3.5.0"
-  checksum: 10/3fa39c1e2a50b5325e35bed57f10e343e4ce6a8cd8ce765c4552f704b2fd493f528a7ad83b1b13a1e6ce7a6192c94c7d6124eaa8a9621297f9f32ff655a7f4cb
+"@metamask/bitcoin-wallet-snap@npm:@metamask-previews/bitcoin-wallet-snap@3.5.0-preview-0a7fc76e":
+  version: 3.5.0-preview-0a7fc76e
+  resolution: "@metamask-previews/bitcoin-wallet-snap@npm:3.5.0-preview-0a7fc76e"
+  checksum: 10/35b2b3ed3fdc1f64419bc8b34b242f5ab67a8a1652045e4b6302c9e3c272957a8b6100e104e0a2e05906b82671d05ea78e4277e0007570a2c7420bd949a947d6
   languageName: node
   linkType: hard
 
@@ -10665,10 +10665,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/solana-wallet-snap@npm:^7.3.0":
-  version: 7.3.0
-  resolution: "@metamask/solana-wallet-snap@npm:7.3.0"
-  checksum: 10/91306254161447d1661909966992f2268838c06d753fefa12ad5afb1c8292542c83c1a434f0c0f291df62fa077dcb6b52e47cb3bad9f3f0d8b66e2789175e401
+"@metamask/solana-wallet-snap@npm:@metamask-previews/solana-wallet-snap@7.5.0-preview-0a7fc76e":
+  version: 7.5.0-preview-0a7fc76e
+  resolution: "@metamask-previews/solana-wallet-snap@npm:7.5.0-preview-0a7fc76e"
+  checksum: 10/a043decaeb7b73dfe3f742f2b018188d5ce5d13df75aea3705ad4754b8ea276eecb1b20e35b95d5e0633c33df74ce84ab33de7a6efad73cf111d722f92d96acc
   languageName: node
   linkType: hard
 
@@ -10980,10 +10980,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/tron-wallet-snap@npm:^4.6.1":
-  version: 4.6.1
-  resolution: "@metamask/tron-wallet-snap@npm:4.6.1"
-  checksum: 10/3feb7c37fc57725e2b3371a84732afc8de129813d8210dcdef3b238c66a418b940445b034264fa181eeefb3b07719e377707500e7a5ec044db79ff68d90b3f6f
+"@metamask/tron-wallet-snap@npm:@metamask-previews/tron-wallet-snap@4.6.1-preview-0a7fc76e":
+  version: 4.6.1-preview-0a7fc76e
+  resolution: "@metamask-previews/tron-wallet-snap@npm:4.6.1-preview-0a7fc76e"
+  checksum: 10/8ab85a6ca13c213c534f9ea0251d58ee99b76405f2e34ebedcf129b92528a613eab11cdbb37c4d2aff2f2659112912d0eb17d35d57e43d01df6366ad434348a3
   languageName: node
   linkType: hard
 

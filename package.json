@@ -909,9 +909,21 @@
       "type": "non-breaking",
       "previewVersion": "11.2.0-preview-9dba66b6a"
     },
+    "@metamask/bitcoin-wallet-snap": {
+      "type": "non-breaking",
+      "previewVersion": "3.5.0-preview-0a7fc76e"
+    },
     "@metamask/multichain-api-middleware": {
       "type": "breaking",
       "previewVersion": "6.0.0-preview-3d69f5cbb"
+    },
+    "@metamask/solana-wallet-snap": {
+      "type": "non-breaking",
+      "previewVersion": "7.5.0-preview-0a7fc76e"
+    },
+    "@metamask/tron-wallet-snap": {
+      "type": "non-breaking",
+      "previewVersion": "4.6.1-preview-0a7fc76e"
     }
   }
 }
