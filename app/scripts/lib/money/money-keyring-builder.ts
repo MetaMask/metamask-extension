@@ -45,7 +45,10 @@ async function getMnemonic(
     async ({ keyring }) => {
       // `mnemonic` holds wordlist indices as a byte view, not the phrase
       // itself; `encodeMnemonic` turns it into the UTF-8 bytes of the phrase.
-      const { mnemonic } = keyring as HdKeyring;
+      // The runtime keyring is the HD keyring, but `EthKeyring` (via
+      // keyring-utils 6.x) is typed against @ethereumjs/tx v10 and no longer
+      // overlaps `HdKeyring` structurally.
+      const { mnemonic } = keyring as unknown as HdKeyring;
 
       if (!mnemonic) {
         throw new Error('Unable to get mnemonic to initialize MoneyKeyring');

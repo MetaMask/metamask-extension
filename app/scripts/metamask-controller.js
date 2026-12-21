@@ -96,7 +96,6 @@ import {
   getSessionScopes,
   setPermittedEthChainIds,
   getPermittedAccountsForScopes,
-  getAllScopesFromCaip25CaveatValue,
   requestPermittedChainsPermissionIncremental,
   getCaip25PermissionFromLegacyPermissions,
   getEthAccountsForScope,
@@ -138,7 +137,6 @@ import {
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
-  MetaMetricsRequestedThrough,
 } from '../../shared/constants/metametrics';
 
 import {
@@ -1920,10 +1918,10 @@ export default class MetamaskController extends EventEmitter {
 
         // remove any existing notification subscriptions for removed authorizations
         for (const [origin, authorization] of removedAuthorizations.entries()) {
-          const sessionScopes = getSessionScopes(authorization, {
-            getNonEvmSupportedMethods:
-              this.getNonEvmSupportedMethods.bind(this),
-          });
+          const sessionScopes = getSessionScopes(
+            authorization,
+            this.controllerMessenger,
+          );
           // if the eth_subscription notification is in the scope and eth_subscribe is in the methods
           // then remove middleware and unsubscribe
           Object.entries(sessionScopes).forEach(([scope, scopeObject]) => {
@@ -1941,10 +1939,10 @@ export default class MetamaskController extends EventEmitter {
 
         // add new notification subscriptions for added/changed authorizations
         for (const [origin, authorization] of changedAuthorizations.entries()) {
-          const sessionScopes = getSessionScopes(authorization, {
-            getNonEvmSupportedMethods:
-              this.getNonEvmSupportedMethods.bind(this),
-          });
+          const sessionScopes = getSessionScopes(
+            authorization,
+            this.controllerMessenger,
+          );
 
           // if the eth_subscription notification is in the scope and eth_subscribe is in the methods
           // then get the subscriptionManager going for that scope
@@ -2794,13 +2792,6 @@ export default class MetamaskController extends EventEmitter {
     );
   }
 
-  getNonEvmSupportedMethods(scope) {
-    return this.controllerMessenger.call(
-      'MultichainRoutingService:getSupportedMethods',
-      scope,
-    );
-  }
-
   /**
    * For origins with a solana or tron scope permitted, sends a wallet_notify -> metamask_accountChanged
    * event to fire for the scope with the currently selected account if any are
@@ -2818,9 +2809,10 @@ export default class MetamaskController extends EventEmitter {
       return;
     }
 
-    const sessionScopes = getSessionScopes(caip25Caveat.value, {
-      getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-    });
+    const sessionScopes = getSessionScopes(
+      caip25Caveat.value,
+      this.controllerMessenger,
+    );
 
     // The optional chain operator below shouldn't be needed as
     // the existence of sessionProperties is enforced by the caveat
@@ -4415,71 +4407,37 @@ export default class MetamaskController extends EventEmitter {
     // `wallet_createSession`). The `wallet_invokeMethod` handler unwraps inner
     // requests and forwards them via `next()`, where they are picked up by
     // `createMultichainInvokedMethodMiddleware` below.
+    const multichainApiMessenger = new Messenger({
+      namespace: 'MultichainApiMessenger',
+      parent: this.controllerMessenger,
+    });
+    this.controllerMessenger.delegate({
+      messenger: multichainApiMessenger,
+      actions: [
+        'AccountTreeController:getAccountContextByAddress',
+        'AccountTreeController:getAccountGroupObject',
+        'AccountsController:listAccounts',
+        'AnalyticsController:trackEvent',
+        'NetworkController:findNetworkClientIdByChainId',
+        'NetworkController:getNetworkConfigurationByChainId',
+        'NetworkController:getState',
+        'PermissionController:getCaveat',
+        'PermissionController:requestPermissions',
+        'PermissionController:revokePermission',
+        'PermissionController:updateCaveat',
+        'MultichainRoutingService:getSupportedAccounts',
+        'MultichainRoutingService:getSupportedMethods',
+        'MultichainRoutingService:handleRequest',
+        'MultichainRoutingService:isSupportedScope',
+      ],
+    });
     engine.push(
       createMultichainApiMethodMiddleware({
-        findNetworkClientIdByChainId:
-          this.networkController.findNetworkClientIdByChainId.bind(
-            this.networkController,
-          ),
-        listAccounts: this.accountsController.listAccounts.bind(
-          this.accountsController,
-        ),
-        requestPermissionsForOrigin: (requestedPermissions, options = {}) =>
-          this.permissionController.requestPermissions(
-            { origin },
-            requestedPermissions,
-            options,
-          ),
-        getCaveatForOrigin: this.permissionController.getCaveat.bind(
-          this.permissionController,
-          origin,
-        ),
-        updateCaveat: this.permissionController.updateCaveat.bind(
-          this.permissionController,
-          origin,
-        ),
-        getSelectedNetworkClientId: () =>
-          this.networkController.state.selectedNetworkClientId,
-        revokePermissionForOrigin:
-          this.permissionController.revokePermission.bind(
-            this.permissionController,
-            origin,
-          ),
-        getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-        isNonEvmScopeSupported: this.controllerMessenger.call.bind(
-          this.controllerMessenger,
-          'MultichainRoutingService:isSupportedScope',
-        ),
-        handleNonEvmRequestForOrigin: (params) =>
-          this.controllerMessenger.call(
-            'MultichainRoutingService:handleRequest',
-            {
-              ...params,
-              origin,
-            },
-          ),
-        getNonEvmAccountAddresses: this.controllerMessenger.call.bind(
-          this.controllerMessenger,
-          'MultichainRoutingService:getSupportedAccounts',
-        ),
-        trackSessionCreatedEvent: (approvedCaip25CaveatValue) =>
-          trackEvent(
-            createEventBuilder(MetaMetricsEventName.PermissionsRequested)
-              .addProperties({
-                api_source: MetaMetricsRequestedThrough.MultichainApi,
-                method: MESSAGE_TYPE.WALLET_CREATE_SESSION,
-                chain_id_list: getAllScopesFromCaip25CaveatValue(
-                  approvedCaip25CaveatValue,
-                ),
-              })
-              .build(),
-          ),
-        sortAccountIdsByLastSelected:
-          this.sortAccountIdsByLastSelected.bind(this),
+        messenger: multichainApiMessenger,
         // The session handlers hydrate `sessionProperties.eip155Capabilities`
         // through this hook, which is backed by a cache that never waits on
         // a cold entry and is scoped to the chains the dapp was granted.
-        getCapabilities: this.sessionCapabilities.getCapabilities,
+        hooks: { getCapabilities: this.sessionCapabilities.getCapabilities },
       }),
     );
 
@@ -4549,9 +4507,10 @@ export default class MetamaskController extends EventEmitter {
       );
 
       // add new notification subscriptions for changed authorizations
-      const sessionScopes = getSessionScopes(caip25Caveat.value, {
-        getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-      });
+      const sessionScopes = getSessionScopes(
+        caip25Caveat.value,
+        this.controllerMessenger,
+      );
 
       // if the eth_subscription notification is in the scope and eth_subscribe is in the methods
       // then get the subscriptionManager going for that scope
@@ -5231,11 +5190,10 @@ export default class MetamaskController extends EventEmitter {
   }
 
   async _notifyAuthorizationChange(origin, newAuthorization) {
-    const sessionScopes = getSessionScopes(newAuthorization, {
-      getNonEvmSupportedMethods: this.getNonEvmSupportedMethods.bind(this),
-      sortAccountIdsByLastSelected:
-        this.sortAccountIdsByLastSelected.bind(this),
-    });
+    const sessionScopes = getSessionScopes(
+      newAuthorization,
+      this.controllerMessenger,
+    );
 
     this.notifyConnections(
       origin,
@@ -5246,37 +5204,6 @@ export default class MetamaskController extends EventEmitter {
         },
       },
       API_TYPE.CAIP_MULTICHAIN,
-    );
-  }
-
-  /**
-   * Sorts CAIP account IDs by the associated account address lastSelected value.
-   *
-   * @param {string[]} accountIds - CAIP account IDs to sort.
-   * @returns {string[]} Sorted CAIP account IDs.
-   */
-  sortAccountIdsByLastSelected(accountIds) {
-    if (accountIds.length < 2) {
-      return accountIds;
-    }
-
-    const addressByCaipAccountId = new Map(
-      accountIds.map((caipAccountId) => {
-        const { address } = parseCaipAccountId(caipAccountId);
-        return [caipAccountId, address];
-      }),
-    );
-
-    const addresses = [...new Set(addressByCaipAccountId.values())];
-    const sortedAddresses = this.sortAddressesByLastSelected(addresses);
-    const rankByAddress = new Map(
-      sortedAddresses.map((address, index) => [address, index]),
-    );
-
-    return [...accountIds].sort(
-      (firstAccountId, secondAccountId) =>
-        rankByAddress.get(addressByCaipAccountId.get(firstAccountId)) -
-        rankByAddress.get(addressByCaipAccountId.get(secondAccountId)),
     );
   }
 

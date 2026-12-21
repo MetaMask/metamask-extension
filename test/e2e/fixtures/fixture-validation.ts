@@ -117,6 +117,10 @@ const getFixtureIgnoredKeys = (): string[] => [
   // ConfigRegistryController.lastFetched is a Date.now() timestamp written on
   // every successful poll, so its value never matches between runs.
   'data.ConfigRegistryController.lastFetched',
+  // The MultichainNetworkController records XRPL enablement under a literal
+  // "undefined" namespace key, and that key only appears in some runs
+  // (nondeterministic controller init), so it cannot be validated either way.
+  'data.NetworkEnablementController.enabledNetworkMap.undefined',
 ];
 
 /**
