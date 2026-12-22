@@ -3213,6 +3213,14 @@
   "create": {
     "message": "Create"
   },
+  "createANewWallet": {
+    "message": "Create a new wallet",
+    "description": "Option in Add Wallet flow to generate a new post-onboarding Secret Recovery Phrase wallet"
+  },
+  "createANewWalletDescription": {
+    "message": "Generate a new Secret Recovery Phrase",
+    "description": "Description for the Create a new wallet option in the Add Wallet flow"
+  },
   "createMultichainAccountButton": {
     "message": "Add account",
     "description": "Name of a button used on multichain account related pages for triggering the account creation process."
