@@ -3357,6 +3357,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  extensionRegionFormatting: {
+    inProd: true,
+    name: 'extensionRegionFormatting',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   extensionSignedDeepLinkWarningEnabled: {
     inProd: true,
     name: 'extensionSignedDeepLinkWarningEnabled',
