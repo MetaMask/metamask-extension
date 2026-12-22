@@ -8,6 +8,10 @@ import {
 import { isAddress } from 'ethers/lib/utils';
 import { ActiveSubscriptionStatuses } from '../../../../../shared/constants/subscriptions';
 import {
+  createSentryError,
+  extractMessageFromUnknownError,
+} from '../../../../../shared/lib/error';
+import {
   getMoneyAccountPremiumVaultConfig,
   type MoneyAccountVaultConfig,
 } from '../../../../../shared/lib/money/vault-config';
@@ -119,8 +123,10 @@ export async function getPremiumDepositAuthorization(
 
     return undefined;
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`${ERROR_PREFIX}${message}`, { cause: error });
+    throw createSentryError(
+      `${ERROR_PREFIX}${extractMessageFromUnknownError(error)}`,
+      error,
+    );
   }
 }
 

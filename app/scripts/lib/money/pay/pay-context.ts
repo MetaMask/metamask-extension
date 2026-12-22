@@ -12,6 +12,7 @@ import type {
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import type { SubscriptionControllerGetStateAction } from '@metamask/subscription-controller';
 import type {
+  TransactionMeta,
   TransactionControllerAddTransactionBatchAction,
   TransactionControllerGetStateAction,
   TransactionControllerUnapprovedTransactionAddedEvent,
@@ -102,6 +103,21 @@ export function getVaultConfig(
     'RemoteFeatureFlagController:getState',
   );
   return getMoneyAccountVaultConfig(remoteFeatureFlags);
+}
+
+/**
+ * Chain of a Money Account deposit: the transaction's own chain, else the
+ * vault chain.
+ *
+ * @param transaction - Deposit transaction, if found.
+ * @param vaultChainId - Chain of the vault config, used as the fallback.
+ * @returns The deposit chain.
+ */
+export function getDepositChainId<VaultChainId extends Hex | undefined>(
+  transaction: TransactionMeta | undefined,
+  vaultChainId: VaultChainId,
+): Hex | VaultChainId {
+  return (transaction?.chainId as Hex | undefined) ?? vaultChainId;
 }
 
 /**

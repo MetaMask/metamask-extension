@@ -35,6 +35,7 @@ import {
 } from '../lib/money/pay/update-withdraw-amount';
 import { subscribePersistPayMetadata } from '../lib/money/pay/persist-pay-metadata';
 import {
+  getDepositChainId,
   getPayEvmAccountOverride,
   getVaultConfig,
   type MoneyPayMessenger,
@@ -447,9 +448,10 @@ function isDepositTransactionPremiumCandidate(
   const transaction = moneyPayMessenger
     .call('TransactionController:getState')
     .transactions.find(({ id }) => id === transactionId);
-  const chainId =
-    (transaction?.chainId as Hex | undefined) ??
-    getVaultConfig(moneyPayMessenger)?.chainId;
+  const chainId = getDepositChainId(
+    transaction,
+    getVaultConfig(moneyPayMessenger)?.chainId,
+  );
 
   return Boolean(
     chainId && isPremiumDepositCandidate(moneyPayMessenger, chainId),

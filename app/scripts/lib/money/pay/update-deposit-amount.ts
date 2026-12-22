@@ -20,7 +20,11 @@ import {
   pruneStaleAmountCommits,
   toMusdAmountHex,
 } from './amount-commit';
-import { getMoneyPayContext, type MoneyPayMessenger } from './pay-context';
+import {
+  getDepositChainId,
+  getMoneyPayContext,
+  type MoneyPayMessenger,
+} from './pay-context';
 import {
   encodePremiumDeposit,
   getPremiumDepositAuthorization,
@@ -87,8 +91,7 @@ export async function getMoneyAccountAmountData(
     throw new Error(`${LOG_TAG} Money account deposit is not available`);
   }
 
-  const chainId =
-    (transaction.chainId as Hex | undefined) ?? context.vaultConfig.chainId;
+  const chainId = getDepositChainId(transaction, context.vaultConfig.chainId);
 
   const premiumVaultConfig =
     secondLeg && !isExcludedFromPremiumRoute(transaction, transactionData)

@@ -6,6 +6,10 @@ import type {
 import { createProjectLogger } from '@metamask/utils';
 import { Hex } from '@metamask/byte-utils';
 import { hexToDecimal } from '../../../../shared/lib/conversion.utils';
+import {
+  createSentryError,
+  extractMessageFromUnknownError,
+} from '../../../../shared/lib/error';
 
 export type {
   SentinelNetwork,
@@ -113,8 +117,10 @@ export async function getVaultWhitelistSignature(
       { chainId, sender: address, recipient: address, amount },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`${ERROR_PREFIX}${message}`, { cause: error });
+    throw createSentryError(
+      `${ERROR_PREFIX}${extractMessageFromUnknownError(error)}`,
+      error,
+    );
   }
 }
 
