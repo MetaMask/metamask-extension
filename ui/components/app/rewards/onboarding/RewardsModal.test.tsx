@@ -5,8 +5,10 @@ import { useSelector } from 'react-redux';
 
 import {
   selectRewardsModalOpen,
+  selectRewardsDeeplinkUrl,
   selectCandidateSubscriptionId,
 } from '../../../../ducks/rewards/selectors';
+import { setPendingReferralCode } from '../../../../ducks/rewards-money';
 import {
   setRewardsModalOpen,
   setRewardsDeeplinkUrl,
@@ -52,6 +54,7 @@ const mockedUseAppSelector = useAppSelector as jest.Mock;
 
 function setupSelectors({
   isOpen = true,
+  deeplinkUrl = null as string | null,
   candidateSubscriptionId = null as string | null,
   rewardActiveAccountSubscriptionId = null as string | null,
   hardwareWalletType = null,
@@ -60,6 +63,9 @@ function setupSelectors({
     (selector: (state: MetaMaskReduxState) => unknown): unknown => {
       if (selector === selectRewardsModalOpen) {
         return isOpen;
+      }
+      if (selector === selectRewardsDeeplinkUrl) {
+        return deeplinkUrl;
       }
       if (selector === selectCandidateSubscriptionId) {
         return candidateSubscriptionId;
@@ -107,8 +113,10 @@ describe('RewardsModal', () => {
     setupSelectors({
       isOpen: true,
       candidateSubscriptionId: 'valid-subscription-id',
+      deeplinkUrl: 'https://link.metamask.io/rewards?ref=ABC123',
     });
-    mockedUseAppDispatch.mockReturnValue(jest.fn());
+    const dispatch = jest.fn();
+    mockedUseAppDispatch.mockReturnValue(dispatch);
 
     render(<RewardsModal />);
 
@@ -116,6 +124,8 @@ describe('RewardsModal', () => {
     expect(
       screen.queryByTestId('onboarding-main-step'),
     ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'close' }));
+    expect(dispatch).not.toHaveBeenCalledWith(setPendingReferralCode('ABC123'));
   });
 
   (['error', 'pending', 'retry'] as const).forEach((id) => {
@@ -131,7 +141,9 @@ describe('RewardsModal', () => {
   });
 
   it('dispatches close and clears the deeplink url when close button is clicked', () => {
-    setupSelectors({ isOpen: true, candidateSubscriptionId: null });
+    setupSelectors({
+      deeplinkUrl: 'https://link.metamask.io/rewards?ref=ABC123',
+    });
     const dispatchMock = jest.fn();
     mockedUseAppDispatch.mockReturnValue(dispatchMock);
 
@@ -144,6 +156,7 @@ describe('RewardsModal', () => {
 
     expect(dispatchMock).toHaveBeenCalledWith(setRewardsModalOpen(false));
     expect(dispatchMock).toHaveBeenCalledWith(setRewardsDeeplinkUrl(null));
+    expect(dispatchMock).toHaveBeenCalledWith(setPendingReferralCode('ABC123'));
   });
 
   it('sets header theme attribute based on useTheme: light', () => {

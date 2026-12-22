@@ -31,6 +31,20 @@ export type Destination =
   | {
       path: string;
       query: URLSearchParams;
+      /**
+       * Temporary mobile QR handoff. Normally `ref` belongs to the extension
+       * document (home.html?ref=...#/path): startup consumes it and opens the
+       * extension invite. A QR fallback must instead carry it after the hash
+       * so the destination can include it in the mobile link without opening
+       * a second invite here. This is a delivery choice, not a trust signal:
+       * `ref` may be unsigned and must never influence signature verification.
+       *
+       * Opt in only for destinations that build a mobile QR. If a destination
+       * can also open natively, its UI must hand the code back to the native
+       * invite in that case. Remove the opt-in when the native route ships;
+       * remove this option once the last registered QR fallback is gone.
+       */
+      referralTarget?: 'route';
     }
   | {
       redirectTo: URL;

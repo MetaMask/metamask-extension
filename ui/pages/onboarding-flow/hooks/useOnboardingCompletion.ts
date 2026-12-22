@@ -118,8 +118,10 @@ export function useOnboardingCompletion() {
       if (deferredDeepLinkResult && deferredDeepLinkToUse?.originalUrl) {
         const url = new URL(deferredDeepLinkToUse.originalUrl);
         if (
+          !onboardingRedirect &&
           !pendingReferralCode &&
-          deferredDeepLinkResult.type === DeferredDeepLinkRouteType.Navigate
+          deferredDeepLinkResult.type === DeferredDeepLinkRouteType.Navigate &&
+          deferredDeepLinkResult.referralTarget !== 'route'
         ) {
           const referralCode = getReferralCode(url.searchParams);
           if (referralCode) {

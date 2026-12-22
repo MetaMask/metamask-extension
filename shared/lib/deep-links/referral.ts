@@ -22,22 +22,34 @@ export function getReferralCode(params: URLSearchParams): string | null {
     : null;
 }
 
+/** Copies only a valid referral into the destination, preserving an existing code. */
+export function addReferralCode(
+  target: URLSearchParams,
+  source: URLSearchParams,
+): void {
+  const code = getReferralCode(source);
+  if (code && !target.has('ref')) {
+    target.set('ref', code);
+  }
+}
+
 /**
- * Carries a referral outside the extension's hash route for startup to consume.
+ * Adds the referral to a document or mobile link unless its route already owns it.
  *
- * @param extensionUrl - The internal destination URL, after deep-link parsing.
- * @param params - Parameters from the original deep link, before canonicalization.
- * @returns The destination with temporary document-level referral metadata.
+ * @param destinationUrl - An extension URL or the mobile URL to encode.
+ * @param params - Parameters carrying the referral.
+ * @param referralTarget - QR destinations use the hash route instead of the document.
+ * @returns The destination without replacing an existing referral.
  */
 export function withReferralCode(
-  extensionUrl: string,
+  destinationUrl: string,
   params: URLSearchParams,
+  referralTarget?: 'route',
 ): string {
-  const code = getReferralCode(params);
-  if (!code) {
-    return extensionUrl;
+  if (referralTarget === 'route' || !params.has('ref')) {
+    return destinationUrl;
   }
-  const url = new URL(extensionUrl);
-  url.searchParams.set('ref', code);
+  const url = new URL(destinationUrl);
+  addReferralCode(url.searchParams, params);
   return url.toString();
 }

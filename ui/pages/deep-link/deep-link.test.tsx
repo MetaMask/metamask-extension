@@ -138,6 +138,25 @@ describe('DeepLink', () => {
     expect(queryByTestId('deep-link-mobile-share')).not.toBeInTheDocument();
   });
   describe('referral continuation', () => {
+    it('keeps a QR referral out of the startup query on Continue', async () => {
+      const actual = jest.requireActual<
+        typeof import('../../../shared/lib/deep-links/parse')
+      >('../../../shared/lib/deep-links/parse');
+      parseMock.mockImplementationOnce(actual.parse);
+      const { findByTestId } = renderDeepLink(
+        new URLSearchParams({
+          u: '/predict?sig_params=marketId&marketId=123&ref=abc123&extra=ignored',
+        }).toString(),
+      );
+
+      const anchor = await findByTestId('deep-link-continue-button');
+      const href = new URL(anchor.getAttribute('href') ?? '');
+      expect(href.search).toBe('');
+      expect(href.hash).toBe(
+        '#/?predictDeeplinkUrl=https%3A%2F%2Flink.metamask.io%2Fpredict%3FmarketId%3D123&ref=ABC123',
+      );
+    });
+
     jestIt.each(['missing', 'valid'] as const)(
       'includes a portable referral in the actual anchor for a %s signature',
       async (signature) => {

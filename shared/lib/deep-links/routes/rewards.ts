@@ -7,6 +7,7 @@ export const rewards = new Route({
     return {
       path: '/rewards',
       query: params,
+      referralTarget: 'route',
     };
   },
 });

@@ -943,14 +943,15 @@ describe('useOnboardingCompletion', () => {
     });
 
     it('navigates to internal route when deferred deep link has Navigate type and side panel is disabled', async () => {
-      const testRoute = '/swap';
+      const testRoute = '/rewards?ref=ABC123';
       (deepLinkUtils.getDeferredDeepLinkRoute as jest.Mock).mockResolvedValue({
         type: DeferredDeepLinkRouteType.Navigate,
         route: testRoute,
+        referralTarget: 'route',
         signature: VALID,
       });
 
-      const { result } = renderHookWithProvider(
+      const { result, store } = renderHookWithProvider(
         () => useOnboardingCompletion(),
         {
           ...mockState,
@@ -958,7 +959,7 @@ describe('useOnboardingCompletion', () => {
             ...mockState.metamask,
             deferredDeepLink: {
               createdAt: Date.now(),
-              originalUrl: 'https://link.metamask.io/swap',
+              originalUrl: 'https://link.metamask.io/rewards?ref=abc123',
             },
           },
         },
@@ -972,6 +973,7 @@ describe('useOnboardingCompletion', () => {
         expect(mockUseNavigate).toHaveBeenCalledWith(testRoute);
         expect(mockRemoveDeferredDeepLink).toHaveBeenCalled();
       });
+      expect(store.getState().rewardsMoney.pendingReferralCode).toBeNull();
     });
 
     it('waits for deep link tracking before navigating', async () => {
@@ -1118,7 +1120,7 @@ describe('useOnboardingCompletion', () => {
                 ...mockState.metamask,
                 deferredDeepLink: {
                   createdAt: Date.now(),
-                  referringLink: `https://link.metamask.io/swap${referralQuery}`,
+                  originalUrl: `https://link.metamask.io/swap${referralQuery}`,
                 },
               },
             },
@@ -1179,7 +1181,7 @@ describe('useOnboardingCompletion', () => {
                 deferredDeepLink: {
                   createdAt: Date.now(),
                   originalUrl:
-                    'https://link.metamask.io/swap?attributionId=install-123&utm_source=campaign',
+                    'https://link.metamask.io/swap?attributionId=install-123&utm_source=campaign&ref=INSTALL',
                 },
               },
             },
@@ -1198,6 +1200,7 @@ describe('useOnboardingCompletion', () => {
           expect(browserMock.sidePanel.open).not.toHaveBeenCalled();
           expect(mockRemoveDeferredDeepLink).toHaveBeenCalledTimes(1);
           expect(store.getState().appState.onboardingRedirect).toBeNull();
+          expect(store.getState().rewardsMoney.pendingReferralCode).toBeNull();
           const deferredEvents = mockTrackEvent.mock.calls.filter(
             ([event]) => event.name === MetaMetricsEventName.DeepLinkUsed,
           );
