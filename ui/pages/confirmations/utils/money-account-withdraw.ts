@@ -117,24 +117,33 @@ export function getTransferAmountRawFromData(
  * "encoded" (they have a selector). The Monadscan withdraw that transferred
  * nothing was approved because we treated that zero transfer as ready.
  *
+ * @param calls - Ordered nested calls: vault withdraw(s), then the transfer.
+ * @returns Whether the calls encode a withdrawal of a non-zero amount.
+ */
+function areFundedWithdrawCalls(
+  calls: { to?: string; data?: string }[] | undefined,
+): boolean {
+  if (!Array.isArray(calls) || calls.length < 2) {
+    return false;
+  }
+  if (!calls.every((call) => typeof call?.to === 'string')) {
+    return false;
+  }
+  if (!calls.slice(0, -1).every((call) => isEncodedCalldata(call.data))) {
+    return false;
+  }
+  const amountRaw = getTransferAmountRawFromData(calls[calls.length - 1]?.data);
+  return Boolean(amountRaw && amountRaw !== '0');
+}
+
+/**
  * @param transaction - Transaction whose nested calls to inspect.
  * @returns Whether nested withdraw + transfer encode a non-zero amount.
  */
 export function hasFundedWithdrawCalldata(
   transaction: TransactionMeta | undefined,
 ): boolean {
-  const nested = transaction?.nestedTransactions;
-  if (!nested || nested.length < 2) {
-    return false;
-  }
-  const withdrawCalls = nested.slice(0, -1);
-  if (!withdrawCalls.every((call) => isEncodedCalldata(call?.data))) {
-    return false;
-  }
-  const amountRaw = getTransferAmountRawFromData(
-    nested[nested.length - 1]?.data,
-  );
-  return Boolean(amountRaw && amountRaw !== '0');
+  return areFundedWithdrawCalls(transaction?.nestedTransactions);
 }
 
 /**
@@ -207,39 +216,11 @@ export function asFundedWithdrawUpdate(
   if (!value || typeof value !== 'object' || !('calls' in value)) {
     return undefined;
   }
-  const { calls } = value as MoneyAccountWithdrawAmountUpdate;
-  if (!Array.isArray(calls) || calls.length < 2) {
+  const { calls, transactionData, gas, gasLimitNoBuffer } =
+    value as MoneyAccountWithdrawAmountUpdate;
+  if (!areFundedWithdrawCalls(calls)) {
     return undefined;
   }
-  const withdrawCalls = calls.slice(0, -1);
-  if (
-    !withdrawCalls.every(
-      (call) =>
-        call &&
-        typeof call === 'object' &&
-        typeof call.to === 'string' &&
-        isEncodedCalldata(call.data),
-    )
-  ) {
-    return undefined;
-  }
-  const transferCall = calls[calls.length - 1];
-  if (
-    !transferCall ||
-    typeof transferCall !== 'object' ||
-    typeof transferCall.to !== 'string'
-  ) {
-    return undefined;
-  }
-  const amountRaw = getTransferAmountRawFromData(transferCall.data);
-  if (!amountRaw || amountRaw === '0') {
-    return undefined;
-  }
-  const transactionData =
-    'transactionData' in value
-      ? (value as MoneyAccountWithdrawAmountUpdate).transactionData
-      : undefined;
-  const { gas, gasLimitNoBuffer } = value as MoneyAccountWithdrawAmountUpdate;
   return {
     calls,
     transactionData,
