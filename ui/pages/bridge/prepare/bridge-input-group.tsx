@@ -12,6 +12,7 @@ import {
 import { getAccountLink } from '@metamask/etherscan-link';
 import { parseCaipAssetType } from '@metamask/utils';
 import {
+  FontFamily,
   FontWeight,
   IconColor,
   IconName,
@@ -220,6 +221,9 @@ export const BridgeInputGroup = ({
           isLoading={isAmountLoading}
           maxFontSize={AMOUNT_FIELD_MAX_FONT_SIZE}
           align="start"
+          // The Swap/Bridge inputs stay in Inter, like Mobile; the card view
+          // reads as too busy in Grotzec.
+          fontFamily={FontFamily.Default}
           inputRef={inputRef}
           data-testid={`${amountFieldProps.testId}-row`}
           className={twMerge(

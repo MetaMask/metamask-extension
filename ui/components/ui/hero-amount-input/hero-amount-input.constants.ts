@@ -1,3 +1,5 @@
+import { FontFamily } from '@metamask/design-system-react';
+
 /**
  * Font-size steps shared with the Mobile Grotzec amount inputs: an 88px
  * start, stepping down to a 20px floor. Line height equals the font size.
@@ -37,8 +39,28 @@ export const HERO_AMOUNT_MIN_FONT_SIZE: HeroAmountFontSize = 20;
  */
 export const HERO_AMOUNT_FALLBACK_WIDTH = 328;
 
-/** Widest Grotzec digit, in em. Every amount character is counted at this width. */
-export const HERO_AMOUNT_DIGIT_WIDTH_EM = 0.43;
+/**
+ * Widest digit of each font family, in em. Every amount character is counted
+ * at its font's widest digit, so the size depends only on how many characters
+ * are typed, not which ones. Measured from the bundled fonts: the Grotzec
+ * Cond Bold cut renders 0.429em digits, and Inter's digits are widest at
+ * 0.666em in the SemiBold cut, which is the heavier weight the amounts
+ * render at below md.
+ */
+export const HERO_AMOUNT_DIGIT_WIDTH_EM: Record<FontFamily, number> = {
+  [FontFamily.Default]: 0.67,
+  [FontFamily.Hero]: 0.43,
+};
+
+/**
+ * Tailwind font-family class per font family, for elements the design system
+ * does not give a `fontFamily` prop, such as MMDS `Input`. Mirrors the class
+ * MMDS `Text` renders for the same font family.
+ */
+export const HERO_AMOUNT_FONT_FAMILY_CLASS: Record<FontFamily, string> = {
+  [FontFamily.Default]: 'font-default',
+  [FontFamily.Hero]: 'font-hero',
+};
 
 /** Font size of the offscreen prefix probe. Its width divided by this is em. */
 export const HERO_AMOUNT_PREFIX_PROBE_FONT_SIZE = 100;
