@@ -56,15 +56,14 @@ export function isPremiumDepositCandidate(
   }
 
   const { subscriptions } = messenger.call('SubscriptionController:getState');
-  const plusSubscription = subscriptions?.find((subscription) =>
-    subscription.products.some(
-      (product) => product.name === PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
-    ),
-  );
-
   return Boolean(
-    plusSubscription &&
-    PREMIUM_DEPOSIT_CANDIDATE_STATUSES.has(plusSubscription.status),
+    subscriptions?.some(
+      (subscription) =>
+        PREMIUM_DEPOSIT_CANDIDATE_STATUSES.has(subscription.status) &&
+        subscription.products.some(
+          (product) => product.name === PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+        ),
+    ),
   );
 }
 

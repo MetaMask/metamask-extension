@@ -87,6 +87,23 @@ describe('premium-deposit', () => {
       ).toBe(false);
     });
 
+    it('returns true when an active Plus subscription follows a canceled one', () => {
+      const { messenger } = createMoneyPayMessengerMock({
+        remoteFeatureFlags: {
+          moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+          moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+        },
+        subscriptions: [
+          createPlusSubscription(SUBSCRIPTION_STATUSES.canceled),
+          createPlusSubscription(SUBSCRIPTION_STATUSES.active),
+        ],
+      });
+
+      expect(
+        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
+      ).toBe(true);
+    });
+
     it('returns false when there is no Plus subscription', () => {
       const { messenger } = createMoneyPayMessengerMock({
         remoteFeatureFlags: {
