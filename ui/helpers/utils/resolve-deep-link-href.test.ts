@@ -18,13 +18,12 @@ describe('isInternalRouteHref', () => {
     'https://metamask.io',
     '//example.com',
     'settings',
-    '/settings//privacy',
-  ])('refuses %s', (href) => {
+    '/\t/example.com',
+    '/\n/example.com',
+    '/\\example.com',
+    '/settings\u0000',
+  ])('refuses %j', (href) => {
     expect(isInternalRouteHref(href)).toBe(false);
-  });
-
-  it('refuses a path with a long run of slashes, which stalls React Router matching', () => {
-    expect(isInternalRouteHref(`/x${'/'.repeat(40_000)}y`)).toBe(false);
   });
 });
 

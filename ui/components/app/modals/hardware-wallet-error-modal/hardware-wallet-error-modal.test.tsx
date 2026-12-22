@@ -2,12 +2,7 @@
 import React from 'react';
 import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import {
-  MemoryRouter,
-  type MemoryRouterProps,
-  Route,
-  Routes,
-} from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import {
   Category,
   ErrorCode,
@@ -112,13 +107,6 @@ const createTestError = (
   return createHardwareWalletError(code, walletType, userMessage || message);
 };
 
-const memoryRouterFuture = {
-  ['v7_startTransition' as keyof NonNullable<MemoryRouterProps['future']>]:
-    true,
-  ['v7_relativeSplatPath' as keyof NonNullable<MemoryRouterProps['future']>]:
-    true,
-} as NonNullable<MemoryRouterProps['future']>;
-
 /**
  * `HardwareWalletErrorModal` uses {@link useHardwareWalletRecoveryLocation}, which needs
  * React Router and Redux. Default route `/` yields `Send`, matching prior mock behavior.
@@ -131,7 +119,7 @@ function wrapHardwareWalletModalTree(
 ) {
   return (
     <Provider store={store}>
-      <MemoryRouter initialEntries={['/']} future={memoryRouterFuture}>
+      <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="*" element={ui} />
         </Routes>
