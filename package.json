@@ -168,6 +168,16 @@
     "yarn-binary:download": "corepack pack -o .yarn/yarn-corepack.tgz",
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
+  "previewBuilds": {
+    "@metamask/account-tree-controller": {
+      "type": "non-breaking",
+      "previewVersion": "11.2.0-preview-dc1ab410a"
+    },
+    "@metamask/multichain-account-service": {
+      "type": "non-breaking",
+      "previewVersion": "14.1.0-preview-dc1ab410a"
+    }
+  },
   "resolutions": {
     "test-exclude@npm:8.0.0/glob": "^14.0.2",
     "sockjs@npm:0.3.24/websocket-driver": "^0.8.3",
