@@ -203,17 +203,22 @@ describe('commitWithdrawBatchCalls', () => {
     type: TransactionType.tokenMethodTransfer,
   };
 
-  function createWithdrawTx(): TransactionMeta {
-    const tx = createTransaction();
-    tx.networkClientId = NETWORK_CLIENT_ID_MOCK;
-    tx.txParams.gas = '0x5208';
-    tx.gasLimitNoBuffer = '0x6000';
-    return tx;
-  }
+  const SPLIT_CALLS = [
+    WITHDRAW_CALL_BASE,
+    WITHDRAW_CALL_PREMIUM,
+    TRANSFER_CALL,
+  ];
 
-  it('replaces nested calls and regenerates parent data without re-estimating gas when call count is unchanged', async () => {
-    const transaction = createWithdrawTx();
-    const estimateGas = jest.fn();
+  function setup(
+    estimateGas = jest.fn().mockResolvedValue({
+      gas: '0x7a120',
+      simulationFails: undefined,
+    }),
+  ) {
+    const transaction = createTransaction();
+    transaction.networkClientId = NETWORK_CLIENT_ID_MOCK;
+    transaction.txParams.gas = '0x5208';
+    transaction.gasLimitNoBuffer = '0x6000';
     const updateTransactionMetadata = jest.fn((options: unknown) => {
       const { callback } = options as {
         callback: (tx: TransactionMeta) => void;
@@ -225,132 +230,101 @@ describe('commitWithdrawBatchCalls', () => {
         'TransactionController:getState': () => ({
           transactions: [transaction],
         }),
-        'TransactionController:estimateGas': estimateGas,
+        'TransactionController:estimateGasBuffered': estimateGas,
         'TransactionController:updateTransactionMetadata':
           updateTransactionMetadata,
       },
     });
+    return {
+      messenger,
+      transaction,
+      estimateGas,
+      updateTransactionMetadata,
+    };
+  }
+
+  it('replaces nested calls and regenerates parent data', async () => {
+    const { messenger, transaction } = setup();
 
     const committed = await commitWithdrawBatchCalls(
+      messenger,
+      TRANSACTION_ID,
+      SPLIT_CALLS,
+      () => true,
+    );
+
+    expect(committed).toBe(true);
+    expect(transaction.nestedTransactions).toStrictEqual(SPLIT_CALLS);
+    expect(transaction.txParams.data).not.toBe('0x');
+  });
+
+  it('stores the buffered estimate even when the call count is unchanged', async () => {
+    const { messenger, transaction, estimateGas } = setup();
+
+    await commitWithdrawBatchCalls(
       messenger,
       TRANSACTION_ID,
       [WITHDRAW_CALL_PREMIUM, TRANSFER_CALL],
+      () => true,
     );
 
-    expect(committed).toBe(true);
-    expect(estimateGas).not.toHaveBeenCalled();
-    expect(transaction.nestedTransactions).toStrictEqual([
-      WITHDRAW_CALL_PREMIUM,
-      TRANSFER_CALL,
-    ]);
-    expect(transaction.txParams.data).not.toBe('0x');
-    expect(transaction.txParams.gas).toBe('0x5208');
-    expect(transaction.gasLimitNoBuffer).toBe('0x6000');
-  });
-
-  it('re-estimates gas and updates txParams.gas and gasLimitNoBuffer when call count changes', async () => {
-    const transaction = createWithdrawTx();
-    const estimateGas = jest.fn().mockResolvedValue({
-      gas: '0x7a120',
-      simulationFails: undefined,
-    });
-    const updateTransactionMetadata = jest.fn((options: unknown) => {
-      const { callback } = options as {
-        callback: (tx: TransactionMeta) => void;
-      };
-      callback(transaction);
-    });
-    const { messenger } = createMoneyPayMessengerMock({
-      handlers: {
-        'TransactionController:getState': () => ({
-          transactions: [transaction],
-        }),
-        'TransactionController:estimateGas': estimateGas,
-        'TransactionController:updateTransactionMetadata':
-          updateTransactionMetadata,
-      },
-    });
-
-    const committed = await commitWithdrawBatchCalls(
-      messenger,
-      TRANSACTION_ID,
-      [WITHDRAW_CALL_BASE, WITHDRAW_CALL_PREMIUM, TRANSFER_CALL],
-    );
-
-    expect(committed).toBe(true);
     expect(estimateGas).toHaveBeenCalledWith(
       expect.objectContaining({
         from: transaction.txParams.from,
         to: transaction.txParams.from,
-        data: expect.stringMatching(/^0x/u),
+        data: transaction.txParams.data,
       }),
+      undefined,
       NETWORK_CLIENT_ID_MOCK,
     );
     expect(estimateGas.mock.calls[0][0].gas).toBeUndefined();
-    expect(transaction.nestedTransactions).toStrictEqual([
-      WITHDRAW_CALL_BASE,
-      WITHDRAW_CALL_PREMIUM,
-      TRANSFER_CALL,
-    ]);
     expect(transaction.txParams.gas).toBe('0x7a120');
-    expect(transaction.gasLimitNoBuffer).toBe('0x7a120');
+    expect(transaction.gasLimitNoBuffer).toBeUndefined();
   });
 
-  it('keeps the existing gas limit if re-estimation reports simulationFails', async () => {
-    const transaction = createWithdrawTx();
-    const estimateGas = jest.fn().mockResolvedValue({
-      gas: '0x99999',
-      simulationFails: { reason: 'revert', debug: {} },
-    });
-    const updateTransactionMetadata = jest.fn((options: unknown) => {
-      const { callback } = options as {
-        callback: (tx: TransactionMeta) => void;
-      };
-      callback(transaction);
-    });
-    const { messenger } = createMoneyPayMessengerMock({
-      handlers: {
-        'TransactionController:getState': () => ({
-          transactions: [transaction],
-        }),
-        'TransactionController:estimateGas': estimateGas,
-        'TransactionController:updateTransactionMetadata':
-          updateTransactionMetadata,
-      },
-    });
+  it('keeps the gas limit and records simulationFails when the estimate reports a failure', async () => {
+    const simulationFails = { reason: 'revert', debug: {} };
+    const { messenger, transaction } = setup(
+      jest.fn().mockResolvedValue({ gas: '0x4b1ee00', simulationFails }),
+    );
 
-    await commitWithdrawBatchCalls(messenger, TRANSACTION_ID, [
-      WITHDRAW_CALL_BASE,
-      WITHDRAW_CALL_PREMIUM,
-      TRANSFER_CALL,
-    ]);
+    await commitWithdrawBatchCalls(
+      messenger,
+      TRANSACTION_ID,
+      SPLIT_CALLS,
+      () => true,
+    );
 
     expect(transaction.txParams.gas).toBe('0x5208');
     expect(transaction.gasLimitNoBuffer).toBe('0x6000');
+    expect(transaction.simulationFails).toStrictEqual(simulationFails);
   });
 
-  it('skips committing when superseded while gas re-estimation is in flight', async () => {
-    const transaction = createWithdrawTx();
-    const estimateGas = jest.fn().mockResolvedValue({
-      gas: '0x7a120',
-      simulationFails: undefined,
-    });
-    const updateTransactionMetadata = jest.fn();
-    const { messenger } = createMoneyPayMessengerMock({
-      handlers: {
-        'TransactionController:getState': () => ({
-          transactions: [transaction],
-        }),
-        'TransactionController:estimateGas': estimateGas,
-        'TransactionController:updateTransactionMetadata':
-          updateTransactionMetadata,
-      },
-    });
+  it('commits the calls and keeps the gas limit when the estimate rejects', async () => {
+    const { messenger, transaction } = setup(
+      jest.fn().mockRejectedValue(new Error('RPC error')),
+    );
 
     const committed = await commitWithdrawBatchCalls(
       messenger,
       TRANSACTION_ID,
-      [WITHDRAW_CALL_BASE, WITHDRAW_CALL_PREMIUM, TRANSFER_CALL],
+      SPLIT_CALLS,
+      () => true,
+    );
+
+    expect(committed).toBe(true);
+    expect(transaction.nestedTransactions).toStrictEqual(SPLIT_CALLS);
+    expect(transaction.txParams.gas).toBe('0x5208');
+    expect(transaction.gasLimitNoBuffer).toBe('0x6000');
+  });
+
+  it('skips committing when superseded while the estimate is in flight', async () => {
+    const { messenger, updateTransactionMetadata } = setup();
+
+    const committed = await commitWithdrawBatchCalls(
+      messenger,
+      TRANSACTION_ID,
+      SPLIT_CALLS,
       () => false,
     );
 

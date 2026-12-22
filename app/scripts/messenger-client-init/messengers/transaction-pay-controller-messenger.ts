@@ -18,7 +18,7 @@ import type {
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import type {
   TransactionControllerAddTransactionBatchAction,
-  TransactionControllerEstimateGasAction,
+  TransactionControllerEstimateGasBufferedAction,
   TransactionControllerGetNonceLockAction,
   TransactionControllerGetStateAction,
   TransactionControllerIsAtomicBatchSupportedAction,
@@ -95,7 +95,7 @@ type InitMessengerActions =
   | NetworkControllerGetNetworkClientByIdAction
   | RemoteFeatureFlagControllerGetStateAction
   | TransactionControllerAddTransactionBatchAction
-  | TransactionControllerEstimateGasAction;
+  | TransactionControllerEstimateGasBufferedAction;
 
 type InitMessengerEvents = TransactionControllerUnapprovedTransactionAddedEvent;
 
@@ -129,7 +129,7 @@ export function getTransactionPayControllerInitMessenger(
       'NetworkController:getNetworkClientById',
       'RemoteFeatureFlagController:getState',
       'TransactionController:addTransactionBatch',
-      'TransactionController:estimateGas',
+      'TransactionController:estimateGasBuffered',
       'TransactionController:getNonceLock',
       'TransactionController:getState',
       'TransactionController:isAtomicBatchSupported',

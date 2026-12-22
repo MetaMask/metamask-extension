@@ -222,22 +222,25 @@ export function commitTransactionPayUpdates(
 
 /**
  * Replaces nested withdrawal calls, regenerates parent EIP-7702 execute()
- * calldata, and re-estimates gas when the call count changes (e.g. a 2-call
- * single-vault batch switching to a 3-call split across base and premium
- * vaults). Funds already sit in the vault, so re-estimation avoids the
- * pre-funding revert issue on deposits.
+ * calldata, and re-estimates gas. The estimate runs on every commit: the batch
+ * grows when it splits across base and premium vaults, and a failed estimate
+ * is retried on the next amount. Funds already sit in the vault, so this does
+ * not hit the pre-funding revert that deposits have.
+ *
+ * A failed estimate keeps the previous gas limit. Monad has no fallback
+ * override, so the controller's fallback is a large share of the block limit.
  *
  * @param messenger - Messenger used to read, estimate, and write the transaction.
  * @param transactionId - Id of the transaction to update.
  * @param calls - Full ordered nested call list (withdraw call(s) + transfer last).
- * @param isCurrent - Optional intent predicate; skips committing if superseded.
+ * @param isCurrent - Intent predicate; skips committing if superseded.
  * @returns Whether the transaction metadata was committed.
  */
 export async function commitWithdrawBatchCalls(
   messenger: MoneyPayMessenger,
   transactionId: string,
   calls: NestedTransactionMetadata[],
-  isCurrent?: () => boolean,
+  isCurrent: () => boolean,
 ): Promise<boolean> {
   if (!calls.length) {
     return false;
@@ -250,11 +253,10 @@ export async function commitWithdrawBatchCalls(
 
   const from = transaction.txParams?.from as Hex | undefined;
   const batch = from ? generateEIP7702BatchTransaction(from, calls) : undefined;
-  const callCountChanged =
-    (transaction.nestedTransactions?.length ?? 0) !== calls.length;
 
   let estimatedGas: Hex | undefined;
-  if (callCountChanged && batch && transaction.networkClientId) {
+  let estimationSimulationFails: TransactionMeta['simulationFails'];
+  if (batch && transaction.networkClientId) {
     const estimationParams = {
       ...transaction.txParams,
       to: batch.to ?? from,
@@ -264,19 +266,22 @@ export async function commitWithdrawBatchCalls(
 
     try {
       const { gas, simulationFails } = await messenger.call(
-        'TransactionController:estimateGas',
+        'TransactionController:estimateGasBuffered',
         estimationParams,
+        undefined,
         transaction.networkClientId,
       );
-      if (!simulationFails && gas) {
+      if (simulationFails) {
+        estimationSimulationFails = simulationFails;
+      } else {
         estimatedGas = gas as Hex;
       }
     } catch {
-      // Keep the existing gas limit if re-estimation fails.
+      // Keep the previous limit. The next commit estimates again.
     }
   }
 
-  if (isCurrent && !isCurrent()) {
+  if (!isCurrent()) {
     return false;
   }
 
@@ -294,10 +299,14 @@ export async function commitWithdrawBatchCalls(
 
       if (estimatedGas) {
         liveTransaction.txParams.gas = estimatedGas;
-        liveTransaction.gasLimitNoBuffer = estimatedGas;
+        // Consumers prefer this over `txParams.gas`, so a stale value wins.
+        liveTransaction.gasLimitNoBuffer = undefined;
       }
 
       clearAmountDerivedMetadata(liveTransaction);
+      if (estimationSimulationFails) {
+        liveTransaction.simulationFails = estimationSimulationFails;
+      }
     },
   });
 

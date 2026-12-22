@@ -137,7 +137,7 @@ function setup({
     remoteFeatureFlags,
     handlers: {
       'TransactionController:getState': () => ({ transactions }),
-      'TransactionController:estimateGas': estimateGas,
+      'TransactionController:estimateGasBuffered': estimateGas,
       'TransactionController:updateTransactionMetadata':
         updateTransactionMetadata,
       'AccountsController:getSelectedAccount': () => ({
@@ -294,7 +294,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(tx.nestedTransactions?.[0].to).toBe(
       PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
     );
-    expect(estimateGas).not.toHaveBeenCalled();
+    expect(estimateGas).toHaveBeenCalledTimes(1);
   });
 
   it('commits a 3-call split withdrawal across base and premium vaults and re-estimates gas', async () => {
@@ -350,7 +350,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(tx.nestedTransactions).toHaveLength(3);
     expect(estimateGas).toHaveBeenCalledTimes(1);
     expect(tx.txParams.gas).toBe('0x7a120');
-    expect(tx.gasLimitNoBuffer).toBe('0x7a120');
+    expect(tx.gasLimitNoBuffer).toBeUndefined();
   });
 
   it('passes undefined premiumVaultConfig when missing or on a different chain', async () => {

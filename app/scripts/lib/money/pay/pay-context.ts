@@ -12,7 +12,7 @@ import type {
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import type {
   TransactionControllerAddTransactionBatchAction,
-  TransactionControllerEstimateGasAction,
+  TransactionControllerEstimateGasBufferedAction,
   TransactionControllerGetStateAction,
   TransactionControllerUnapprovedTransactionAddedEvent,
   TransactionControllerUpdateTransactionMetadataAction,
@@ -34,7 +34,7 @@ export type MoneyPayActions =
   | NetworkControllerGetNetworkClientByIdAction
   | MoneyAccountControllerGetMoneyAccountAction
   | TransactionControllerAddTransactionBatchAction
-  | TransactionControllerEstimateGasAction
+  | TransactionControllerEstimateGasBufferedAction
   | TransactionControllerGetStateAction
   | TransactionControllerUpdateTransactionMetadataAction;
 
