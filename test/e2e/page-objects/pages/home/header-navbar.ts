@@ -206,7 +206,7 @@ class HeaderNavbar {
   }
 
   async clickAddressCopyButton(): Promise<void> {
-    await this.driver.clickElement(this.networkAddressesLink);
+    await this.clickNetworkAddresses();
     await this.driver.clickElement(this.copyAddressButton);
   }
 
@@ -226,11 +226,18 @@ class HeaderNavbar {
   }
 
   /**
-   * Click the network addresses link
+   * Hover the network addresses trigger to open the quick-copy popover.
    */
   async clickNetworkAddresses(): Promise<void> {
-    console.log('Click the network addresses link');
-    await this.driver.clickElement(this.networkAddressesLink);
+    console.log(
+      'Hover the network addresses trigger to open quick-copy popover',
+    );
+    const container = await this.driver.findElement(this.networkAddressesLink);
+    const trigger = await container.findElement({
+      css: '[data-testid="network-group-with-copy-icon"]',
+    });
+    await this.driver.hoverElement(await this.driver.findElement('body'));
+    await this.driver.hoverElement(trigger);
   }
 
   async clickNotificationCount(count: number): Promise<void> {
