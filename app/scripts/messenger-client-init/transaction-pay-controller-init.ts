@@ -172,7 +172,10 @@ function getApi(
 
       const isNonMaxPremiumCandidate =
         options.isMoneyAccountDeposit && !isMaxAmount
-          ? isDepositPremiumCandidate(moneyPayMessenger, transactionId)
+          ? isDepositTransactionPremiumCandidate(
+              moneyPayMessenger,
+              transactionId,
+            )
           : false;
 
       messengerClient.setTransactionConfig(transactionId, (config) => {
@@ -437,7 +440,7 @@ function seedWithdrawPayConfig(
  * @param transactionId - Deposit transaction id.
  * @returns Whether the deposit is a premium candidate.
  */
-function isDepositPremiumCandidate(
+function isDepositTransactionPremiumCandidate(
   moneyPayMessenger: MoneyPayMessenger,
   transactionId: string,
 ): boolean {
@@ -478,7 +481,7 @@ function seedDepositPayConfig(
   transactionId: string,
   accountOverride: string,
 ): void {
-  const isPremiumCandidate = isDepositPremiumCandidate(
+  const isPremiumCandidate = isDepositTransactionPremiumCandidate(
     moneyPayMessenger,
     transactionId,
   );
