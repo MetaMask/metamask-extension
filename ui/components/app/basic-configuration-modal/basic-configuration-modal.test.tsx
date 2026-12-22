@@ -28,9 +28,9 @@ jest.mock('../../../hooks/useAnalytics', () => {
 jest.mock('../../../store/actions', () => ({
   // Returning the real action lets the reducer update consent state, so a
   // regression that opts out of marketing fails the state assertion below.
-  setDataCollectionForMarketing: jest.fn((value: boolean) => ({
+  optOutOfMarketing: jest.fn(() => ({
     type: 'SET_DATA_COLLECTION_FOR_MARKETING',
-    value,
+    value: false,
   })),
   setParticipateInMetaMetrics: jest.fn((value: boolean | null) => ({
     type: 'SET_PARTICIPATE_IN_METAMETRICS',
@@ -136,10 +136,8 @@ const arrangeMocks = <T extends boolean>({
 };
 
 /**
- * Turning Basic Functionality off must not call `setDataCollectionForMarketing`.
- * That action calls `MarketingConsentSyncService:setMarketingConsent` via the
- * messenger, and MarketingConsentSyncService persists the change to
- * Authenticated User Storage.
+ * Turning Basic Functionality off must not call `optOutOfMarketing` or clear
+ * marketing consent in Redux state.
  *
  * @param store - The store rendered with marketing consent already on.
  */
@@ -148,7 +146,7 @@ const expectMarketingConsentUntouched = (
 ) => {
   const { metamask } = store.getState();
 
-  expect(Actions.setDataCollectionForMarketing).not.toHaveBeenCalled();
+  expect(Actions.optOutOfMarketing).not.toHaveBeenCalled();
   expect(metamask.optedInToMarketing).toBe(true);
   expect(metamask.marketingConsentDecisionMade).toBe(true);
   expect(metamask.optedIn).toBe(false);
@@ -271,7 +269,7 @@ describe('BasicConfigurationModal', () => {
 
       expect(hideBasicFunctionalityModal).toHaveBeenCalledTimes(1);
       expect(Actions.setParticipateInMetaMetrics).toHaveBeenCalledTimes(0);
-      expect(Actions.setDataCollectionForMarketing).toHaveBeenCalledTimes(0);
+      expect(Actions.optOutOfMarketing).toHaveBeenCalledTimes(0);
       expect(Actions.toggleExternalServices).toHaveBeenCalledTimes(1);
       expect(Actions.toggleExternalServices).toHaveBeenCalledWith(true);
     });

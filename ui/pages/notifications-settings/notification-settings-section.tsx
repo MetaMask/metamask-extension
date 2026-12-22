@@ -1,4 +1,11 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useSelector } from 'react-redux';
 import {
   Box,
   BoxFlexDirection,
@@ -27,6 +34,11 @@ import type {
 } from '../../hooks/metamask-notifications/useNotificationPreferences';
 import { useSwitchAccountNotificationsChange } from '../../hooks/metamask-notifications/useSwitchNotifications';
 import { useAnalytics } from '../../hooks/useAnalytics';
+import { useDispatch } from '../../store/hooks';
+import { saveMarketingConsent, setMarketingConsent } from '../../store/actions';
+import { getIsSocialLoginFlow } from '../../selectors';
+import { getDataCollectionForMarketing } from '../../selectors/metametrics';
+import { MarketingConsentSheet } from '../../components/app/marketing-consent-sheet/marketing-consent-sheet';
 import { NotificationsSettingsPerAccount } from './notifications-settings-per-account';
 import type { NotificationWalletGroup } from './notifications-settings-helpers';
 import type { NotificationsSettingsSectionConfig } from './notifications-settings-types';
@@ -280,7 +292,7 @@ const WalletActivitySectionContent = ({
             {t('notificationsSettingsSelectAccounts')}
           </Text>
           <button
-            className="border-0 bg-transparent p-0 text-primary-default cursor-pointer"
+            className="cursor-pointer border-0 bg-transparent p-0 text-primary-default"
             data-testid="notifications-settings-toggle-all-accounts"
             disabled={shouldDisableToggleAllAccounts}
             onClick={toggleAllAccounts}
@@ -397,7 +409,19 @@ export function NotificationSettingsSection({
   const t = useI18nContext();
   const { listNotifications } = useMetamaskNotificationsContext();
   const { trackEvent, createEventBuilder } = useAnalytics();
+  const dispatch = useDispatch();
+  const dataCollectionForMarketing = useSelector(getDataCollectionForMarketing);
+  const isSocialLoginFlow = useSelector(getIsSocialLoginFlow);
   const [preferenceError, setPreferenceError] = useSafeState<string | null>(
+    null,
+  );
+  const [hasSavedMarketingConsent, setHasSavedMarketingConsent] =
+    useSafeState(false);
+  const [pendingMarketingChannel, setPendingMarketingChannel] =
+    useState<NotificationPreferenceChannelKey | null>(null);
+  const [isMarketingConsentSubmitting, setIsMarketingConsentSubmitting] =
+    useState(false);
+  const [marketingSheetError, setMarketingSheetError] = useState<string | null>(
     null,
   );
 
@@ -410,48 +434,114 @@ export function NotificationSettingsSection({
       : preferences[section.type];
   const SectionContent = SECTION_CONTENT_BY_TYPE[section.type];
   const showChannelToggles = section.type !== 'walletActivity';
+  // A channel can already be on without consent (e.g. seeded before consent
+  // was required), so the other channel still needs consent first.
+  const hasMarketingConsent =
+    dataCollectionForMarketing === true || hasSavedMarketingConsent;
+  const isMarketingConsentRequired =
+    section.type === 'marketing' && !hasMarketingConsent;
+
+  useEffect(() => {
+    if (dataCollectionForMarketing === false) {
+      setHasSavedMarketingConsent(false);
+    }
+  }, [dataCollectionForMarketing, setHasSavedMarketingConsent]);
+
+  const savePreference = useCallback(
+    async (key: NotificationPreferenceChannelKey, value: boolean) => {
+      await updatePreference(section.type, key, value);
+      trackEvent(
+        createEventBuilder(MetaMetricsEventName.NotificationsSettingsUpdated)
+          .addCategory(MetaMetricsEventCategory.NotificationSettings)
+          .addProperties({
+            /* eslint-disable @typescript-eslint/naming-convention */
+            settings_type: SETTINGS_TYPE_BY_SECTION[section.type],
+            notification_channel:
+              key === 'pushNotificationsEnabled' ? 'push' : 'in_app',
+            enabled: value,
+            /* eslint-enable @typescript-eslint/naming-convention */
+          })
+          .build(),
+      );
+      listNotifications();
+    },
+    [
+      createEventBuilder,
+      listNotifications,
+      section.type,
+      trackEvent,
+      updatePreference,
+    ],
+  );
 
   const handleTogglePreference = useCallback(
     async (key: NotificationPreferenceChannelKey) => {
       setPreferenceError(null);
       const oldValue = Boolean(sectionPreferences[key]);
       const newValue = !oldValue;
+
+      if (isMarketingConsentRequired && newValue) {
+        setMarketingSheetError(null);
+        setPendingMarketingChannel(key);
+        return;
+      }
+
       try {
-        await updatePreference(section.type, key, newValue);
-        trackEvent(
-          createEventBuilder(MetaMetricsEventName.NotificationsSettingsUpdated)
-            .addCategory(MetaMetricsEventCategory.NotificationSettings)
-            .addProperties({
-              // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-              /* eslint-disable @typescript-eslint/naming-convention */
-              settings_type: SETTINGS_TYPE_BY_SECTION[section.type],
-              notification_channel:
-                key === 'pushNotificationsEnabled' ? 'push' : 'in_app',
-              enabled: newValue,
-              /* eslint-enable @typescript-eslint/naming-convention */
-            })
-            .build(),
-        );
-        listNotifications();
-      } catch (error) {
-        setPreferenceError(
-          error instanceof Error
-            ? error.message
-            : t('notificationsSettingsBoxError'),
-        );
+        await savePreference(key, newValue);
+      } catch {
+        setPreferenceError(t('notificationsSettingsBoxError'));
       }
     },
     [
-      createEventBuilder,
-      listNotifications,
-      section.type,
+      isMarketingConsentRequired,
       sectionPreferences,
+      savePreference,
       setPreferenceError,
       t,
-      trackEvent,
-      updatePreference,
     ],
   );
+
+  const handleMarketingConsentOptIn = useCallback(async () => {
+    if (!pendingMarketingChannel) {
+      return;
+    }
+
+    setIsMarketingConsentSubmitting(true);
+    setMarketingSheetError(null);
+    try {
+      if (!hasMarketingConsent) {
+        try {
+          await dispatch(saveMarketingConsent(true));
+          if (isSocialLoginFlow) {
+            dispatch(setMarketingConsent(true));
+          }
+          setHasSavedMarketingConsent(true);
+        } catch {
+          setMarketingSheetError(t('notificationsSettingsBoxError'));
+          return;
+        }
+      }
+
+      try {
+        await savePreference(pendingMarketingChannel, true);
+        setPendingMarketingChannel(null);
+      } catch {
+        setPendingMarketingChannel(null);
+        setPreferenceError(t('notificationsSettingsBoxError'));
+      }
+    } finally {
+      setIsMarketingConsentSubmitting(false);
+    }
+  }, [
+    dispatch,
+    hasMarketingConsent,
+    isSocialLoginFlow,
+    pendingMarketingChannel,
+    savePreference,
+    setHasSavedMarketingConsent,
+    setPreferenceError,
+    t,
+  ]);
 
   return (
     <Box
@@ -499,6 +589,17 @@ export function NotificationSettingsSection({
           accountSettingsProps={accountSettingsProps}
         />
       )}
+      <MarketingConsentSheet
+        isOpen={pendingMarketingChannel !== null}
+        isSubmitting={isMarketingConsentSubmitting}
+        title={t('notificationsSettingsMarketingConsentSheetTitle')}
+        description={t('notificationsSettingsMarketingConsentSheetDescription')}
+        confirmLabel={t('notificationsSettingsMarketingConsentSheetOptIn')}
+        testId="marketing-consent-sheet"
+        error={marketingSheetError}
+        onClose={() => setPendingMarketingChannel(null)}
+        onConfirm={handleMarketingConsentOptIn}
+      />
     </Box>
   );
 }
