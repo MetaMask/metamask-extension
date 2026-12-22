@@ -1,4 +1,9 @@
-import { E2E_TESTS_REGEX, JS_REGEX, SCSS_REGEX } from './constants';
+import {
+  E2E_TESTS_REGEX,
+  JS_REGEX,
+  SCSS_REGEX,
+  COMPONENT_LIBRARY_REGEX,
+} from './constants';
 
 describe('Regular Expressions used in Fitness Functions', (): void => {
   describe(`E2E_TESTS_REGEX "${E2E_TESTS_REGEX}"`, (): void => {
@@ -139,6 +144,40 @@ describe('Regular Expressions used in Fitness Functions', (): void => {
       PATHS_IT_SHOULD_NOT_MATCH.forEach((path: string): void => {
         it(`should not match "${path}"`, (): void => {
           const result = SCSS_REGEX.test(path);
+          expect(result).toStrictEqual(false);
+        });
+      });
+    });
+  });
+
+  describe(`COMPONENT_LIBRARY_REGEX "${COMPONENT_LIBRARY_REGEX}"`, (): void => {
+    const PATHS_IT_SHOULD_MATCH = [
+      'ui/components/component-library/index.ts',
+      'ui/components/component-library/new-component/new-component.tsx',
+      'ui/components/component-library/new-component/new-component.test.tsx',
+      'ui/components/component-library/nested/path/file.scss',
+    ];
+
+    const PATHS_IT_SHOULD_NOT_MATCH = [
+      'ui/components/ui/button/button.tsx',
+      'ui/components/app/button/button.tsx',
+      'ui/components/component-library-other/file.ts',
+      'app/ui/components/component-library/file.ts',
+    ];
+
+    describe('included paths', (): void => {
+      PATHS_IT_SHOULD_MATCH.forEach((path: string): void => {
+        it(`should match "${path}"`, (): void => {
+          const result = COMPONENT_LIBRARY_REGEX.test(path);
+          expect(result).toStrictEqual(true);
+        });
+      });
+    });
+
+    describe('excluded paths', (): void => {
+      PATHS_IT_SHOULD_NOT_MATCH.forEach((path: string): void => {
+        it(`should not match "${path}"`, (): void => {
+          const result = COMPONENT_LIBRARY_REGEX.test(path);
           expect(result).toStrictEqual(false);
         });
       });
