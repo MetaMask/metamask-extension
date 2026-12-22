@@ -1,3 +1,7 @@
+import {
+  PRODUCT_TYPES,
+  type SubscriptionStatus,
+} from '@metamask/subscription-controller';
 import type {
   TransactionMeta,
   TransactionType,
@@ -13,6 +17,28 @@ export const VAULT_CONFIG_MOCK = {
   lensAddress: '0xA816ECd922de94c6879AD23B9A884dB257F20947' as Hex,
   underlyingToken: '0xacA92E438df0B2401fF60dA7E4337B687a2435DA' as Hex,
 };
+
+export const PREMIUM_VAULT_CONFIG_MOCK = {
+  ...VAULT_CONFIG_MOCK,
+  boringVault: '0x1111111111111111111111111111111111111111' as Hex,
+  tellerAddress: '0x2222222222222222222222222222222222222222' as Hex,
+  accountantAddress: '0x3333333333333333333333333333333333333333' as Hex,
+  lensAddress: '0x4444444444444444444444444444444444444444' as Hex,
+};
+
+/**
+ * A Money Account Plus subscription in the given status.
+ *
+ * @param status - Subscription status.
+ * @returns The subscription mock.
+ */
+export function createPlusSubscription(status: SubscriptionStatus) {
+  return {
+    id: 'sub-1',
+    status,
+    products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
+  };
+}
 
 export const MONEY_ACCOUNT_ADDRESS_MOCK =
   '0xd5fe9b0579443e7025cf3309ba420977710e7183' as Hex;

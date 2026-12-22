@@ -2,10 +2,7 @@ import {
   TransactionPayController,
   TransactionPayControllerMessenger,
 } from '@metamask/transaction-pay-controller';
-import {
-  PRODUCT_TYPES,
-  SUBSCRIPTION_STATUSES,
-} from '@metamask/subscription-controller';
+import { SUBSCRIPTION_STATUSES } from '@metamask/subscription-controller';
 import {
   TransactionType,
   type TransactionMeta,
@@ -28,6 +25,11 @@ import {
   syncMoneyAccountWithdrawTransfer,
   updateMoneyAccountWithdrawAmount,
 } from '../lib/money/pay/update-withdraw-amount';
+import {
+  createPlusSubscription,
+  PREMIUM_VAULT_CONFIG_MOCK,
+  VAULT_CONFIG_MOCK,
+} from '../lib/money/pay/test-mocks';
 import { getDelegationTransaction } from '../lib/transaction/delegation';
 import { MessengerClientInitRequest } from './types';
 import { buildControllerInitRequestMock } from './test/utils';
@@ -79,30 +81,12 @@ const ACCOUNTS_MOCK = {
   [MOCK_ACCOUNT_EOA.id]: MOCK_ACCOUNT_EOA,
 };
 
-const VAULT_CONFIG_MOCK = {
-  chainId: '0x8f' as Hex,
-  boringVault: '0xb4563bcD3B7764CCBf497f515585f70B6C3EA5Ae' as Hex,
-  tellerAddress: '0x2D49EA58A4C70b62c8B56DE971310d9e999c8117' as Hex,
-  accountantAddress: '0x7382c5b8B51B8C4f127B3123C1039581BAA5A06B' as Hex,
-  lensAddress: '0xA816ECd922de94c6879AD23B9A884dB257F20947' as Hex,
-  underlyingToken: '0xacA92E438df0B2401fF60dA7E4337B687a2435DA' as Hex,
-};
-
 const PREMIUM_CANDIDATE_OPTIONS = {
   remoteFeatureFlags: {
     moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
-    moneyAccountPremiumVaultConfig: {
-      ...VAULT_CONFIG_MOCK,
-      tellerAddress: '0x2222222222222222222222222222222222222222' as Hex,
-    },
+    moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
   },
-  subscriptions: [
-    {
-      id: 'sub-1',
-      status: SUBSCRIPTION_STATUSES.active,
-      products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
-    },
-  ],
+  subscriptions: [createPlusSubscription(SUBSCRIPTION_STATUSES.active)],
 };
 
 function getInitRequestMock(

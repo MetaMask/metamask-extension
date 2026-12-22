@@ -3,10 +3,7 @@ import {
   buildMoneyAccountDepositBatch,
   TELLER_ABI,
 } from '@metamask/money-account-utils';
-import {
-  PRODUCT_TYPES,
-  SUBSCRIPTION_STATUSES,
-} from '@metamask/subscription-controller';
+import { SUBSCRIPTION_STATUSES } from '@metamask/subscription-controller';
 import {
   TransactionStatus,
   TransactionType,
@@ -21,7 +18,9 @@ import {
 } from './update-deposit-amount';
 import {
   createMoneyPayMessengerMock,
+  createPlusSubscription,
   MONEY_ACCOUNT_ADDRESS_MOCK,
+  PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
 } from './test-mocks';
 
@@ -35,20 +34,6 @@ jest.mock('../../transaction/sentinel-api', () => ({
 
 const buildDepositBatchMock = jest.mocked(buildMoneyAccountDepositBatch);
 const getVaultWhitelistSignatureMock = jest.mocked(getVaultWhitelistSignature);
-
-const PREMIUM_VAULT_CONFIG_MOCK = {
-  ...VAULT_CONFIG_MOCK,
-  boringVault: '0x1111111111111111111111111111111111111111' as Hex,
-  tellerAddress: '0x2222222222222222222222222222222222222222' as Hex,
-  accountantAddress: '0x3333333333333333333333333333333333333333' as Hex,
-  lensAddress: '0x4444444444444444444444444444444444444444' as Hex,
-};
-
-const ACTIVE_PLUS_SUBSCRIPTION = {
-  id: 'sub-1',
-  status: SUBSCRIPTION_STATUSES.active,
-  products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
-};
 
 const VALID_BASE_DEPOSIT_DATA = new Interface(TELLER_ABI).encodeFunctionData(
   'deposit',
@@ -441,7 +426,7 @@ describe('getMoneyAccountAmountData', () => {
           moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
           moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
         },
-        subscriptions: [ACTIVE_PLUS_SUBSCRIPTION],
+        subscriptions: [createPlusSubscription(SUBSCRIPTION_STATUSES.active)],
       });
     }
 

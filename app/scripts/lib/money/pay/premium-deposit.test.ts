@@ -5,7 +5,6 @@ import { TELLER_ABI } from '@metamask/money-account-utils';
 import {
   PRODUCT_TYPES,
   SUBSCRIPTION_STATUSES,
-  type SubscriptionStatus,
 } from '@metamask/subscription-controller';
 import { getVaultWhitelistSignature } from '../../transaction/sentinel-api';
 import {
@@ -15,7 +14,9 @@ import {
 } from './premium-deposit';
 import {
   createMoneyPayMessengerMock,
+  createPlusSubscription,
   MONEY_ACCOUNT_ADDRESS_MOCK,
+  PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
 } from './test-mocks';
 
@@ -26,22 +27,6 @@ jest.mock('../../transaction/sentinel-api', () => ({
 const getVaultWhitelistSignatureMock = jest.mocked(getVaultWhitelistSignature);
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
-
-const PREMIUM_VAULT_CONFIG_MOCK = {
-  ...VAULT_CONFIG_MOCK,
-  boringVault: '0x1111111111111111111111111111111111111111' as Hex,
-  tellerAddress: '0x2222222222222222222222222222222222222222' as Hex,
-  accountantAddress: '0x3333333333333333333333333333333333333333' as Hex,
-  lensAddress: '0x4444444444444444444444444444444444444444' as Hex,
-};
-
-function createPlusSubscription(status: SubscriptionStatus) {
-  return {
-    id: 'sub-1',
-    status,
-    products: [{ name: PRODUCT_TYPES.MONEY_ACCOUNT_PLUS }],
-  };
-}
 
 describe('premium-deposit', () => {
   beforeEach(() => {
