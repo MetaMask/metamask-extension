@@ -13,6 +13,7 @@ jobs:
       BRANCH: ${{ github.head_ref || github.ref_name }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       SLACK_WEBHOOK_METAMASK_EXTENSION: ${{ secrets.SLACK_WEBHOOK_METAMASK_EXTENSION }}
+      SLACK_AUDIT_CHANNEL: ${{ vars.SLACK_AUDIT_CHANNEL }}
       # True only when the PR head lives in a different repository (no secrets).
       IS_CROSS_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
@@ -136,8 +137,11 @@ jobs:
         if: ${{ !cancelled() && steps.download-baseline.outcome == 'success' }}
         env:
           BASELINE_RUN_ID: ${{ steps.find-baseline-run.outputs.run-id }}
+          # Only this step posts; the install and lint steps run branch code and must not see the token.
+          # The audit posts with the bot so replies can thread under it; the webhook is the fallback.
+          SLACK_BOT_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.SLACK_BOT_TOKEN || '' }}
         run: |
-          yarn tsx .github/scripts/yarn-audit-diff.mts
+          node .github/scripts/yarn-audit-diff.mts
 
       # On push-to-main, rename the audit output to audit-baseline.json so the
       # uploaded artifact name matches what PR runs download to .tmp.

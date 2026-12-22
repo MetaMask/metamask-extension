@@ -7,6 +7,7 @@ import {
   AUDIT_RAW_DEV,
   AUDIT_RAW_PROD,
   BLOCKING_SEVERITIES,
+  failedAuditMessage,
   type ParsedAdvisory,
   formatAdvisoryTree,
   githubAnnotate,
@@ -99,11 +100,14 @@ function parseJsonOrNdjson(text: string): unknown[] {
   return parseJsonLines(text);
 }
 
-function spawnYarnAudit(environment: 'production' | 'development'): string {
+function spawnYarnAudit(environment: 'production' | 'development'): {
+  text: string;
+  exitCode?: number | null;
+} {
   // If the local script pre-warmed the raw output in parallel, use it.
   const cached = environment === 'production' ? AUDIT_RAW_PROD : AUDIT_RAW_DEV;
   if (existsSync(cached)) {
-    return readFileSync(cached, 'utf8');
+    return { text: readFileSync(cached, 'utf8') };
   }
 
   const result = spawnSync(
@@ -116,7 +120,10 @@ function spawnYarnAudit(environment: 'production' | 'development'): string {
 
   // Yarn may exit non-zero when vulnerabilities are found.
   // Prefer stdout (where the JSON is), but include stderr as fallback.
-  return `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  return {
+    text: `${result.stdout ?? ''}\n${result.stderr ?? ''}`,
+    exitCode: result.status,
+  };
 }
 
 function isAuditLeaf(value: unknown): value is YarnAuditTreeLeaf {
@@ -177,11 +184,20 @@ function extractAuditLeaves(
 }
 
 function runYarnAudit(): { prod: unknown[]; dev: unknown[] } {
-  const prodText = spawnYarnAudit('production');
-  const devText = spawnYarnAudit('development');
+  const prodRun = spawnYarnAudit('production');
+  const devRun = spawnYarnAudit('development');
+  const prodText = prodRun.text;
+  const devText = devRun.text;
 
   const prod = parseJsonOrNdjson(prodText);
   const dev = parseJsonOrNdjson(devText);
+
+  const failed =
+    failedAuditMessage('production', prod.length, prodRun.exitCode, prodText) ??
+    failedAuditMessage('development', dev.length, devRun.exitCode, devText);
+  if (failed) {
+    throw new Error(failed);
+  }
 
   if (prod.length === 0 && dev.length === 0) {
     const combined = `${prodText}\n${devText}`.trim();

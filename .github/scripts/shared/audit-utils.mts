@@ -13,6 +13,28 @@ export const AUDIT_DETAILS_FILE = '.tmp/audit-details.md';
 export const AUDIT_RAW_PROD = '.tmp/audit-raw-production.txt';
 export const AUDIT_RAW_DEV = '.tmp/audit-raw-development.txt';
 
+// The autofix scripts in MetaMask/github-tools find these issues by this prefix; change both together.
+export const AUDIT_ISSUE_TITLE_PREFIX =
+  'Yarn Audit: new or newly blocking advisories on main';
+
+/**
+ * Yarn exits non-zero both for findings and for errors, but findings come with JSON. A non-zero exit
+ * with no JSON is a failed audit (a registry error, say) and must not count as zero advisories: on
+ * main that result becomes the baseline, and the next run reports nearly everything as new.
+ * `exitCode` is undefined when the output was read from a pre-warmed file.
+ */
+export function failedAuditMessage(
+  environment: string,
+  recordCount: number,
+  exitCode: number | null | undefined,
+  output: string,
+): string | undefined {
+  if (exitCode === undefined || exitCode === 0 || recordCount > 0) {
+    return undefined;
+  }
+  return `yarn npm audit (${environment}) exited with ${exitCode ?? 'no exit code'} and printed no JSON: ${output.trim().slice(0, 500)}`;
+}
+
 // ---------------------------------------------------------------------------
 // Types shared between yarn-audit-and-triage.mts and yarn-audit-diff.mts
 // ---------------------------------------------------------------------------

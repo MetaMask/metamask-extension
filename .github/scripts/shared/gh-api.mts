@@ -16,6 +16,8 @@ export type GhApiOptions = {
   jq?: string;
   method?: string;
   body?: Record<string, unknown>;
+  /** Newer gh refuses a response with ANSI escapes (job logs) unless told to pass it. */
+  allowEscapeSequences?: boolean;
 };
 
 /**
@@ -37,6 +39,9 @@ export function ghApi(
   if (opts?.jq) {
     args.push('--jq', opts.jq);
   }
+  if (opts?.allowEscapeSequences) {
+    args.push('--allow-escape-sequences');
+  }
   if (opts?.method) {
     args.push('--method', opts.method);
   }
@@ -50,4 +55,13 @@ export function ghApi(
     maxBuffer: 10 * 1024 * 1024,
     env,
   });
+}
+
+/**
+ * jq that keeps the open PRs whose head branch is `head` and applies `projection` to each.
+ * Filtering the list is needed because the `head=` query filter returned nothing for a
+ * branch name with a slash.
+ */
+export function headRefFilter(head: string, projection: string): string {
+  return `.[] | select(.head.ref == "${head}") | ${projection}`;
 }
