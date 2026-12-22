@@ -4466,32 +4466,20 @@ export function setParticipateInMetaMetrics(
   };
 }
 
-export function optInToMarketing(): ThunkAction<
-  Promise<void>,
-  MetaMaskReduxState,
-  unknown,
-  AnyAction
-> {
+export function setDataCollectionForMarketing(
+  dataCollectionPreference: boolean,
+): ThunkAction<Promise<void>, MetaMaskReduxState, unknown, AnyAction> {
   return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('AnalyticsController:optInToMarketing');
+    log.debug(`background.MarketingConsentSyncService:setMarketingConsent`);
+    // The service applies the consent to AnalyticsController and saves it to
+    // AUS, so the call rejects if AUS did not save it.
+    await submitRequestToBackground('messengerCall', [
+      'MarketingConsentSyncService:setMarketingConsent',
+      [dataCollectionPreference],
+    ]);
     dispatch({
       type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-      value: true,
-    });
-  };
-}
-
-export function optOutOfMarketing(): ThunkAction<
-  Promise<void>,
-  MetaMaskReduxState,
-  unknown,
-  AnyAction
-> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('AnalyticsController:optOutOfMarketing');
-    dispatch({
-      type: actionConstants.SET_DATA_COLLECTION_FOR_MARKETING,
-      value: false,
+      value: dataCollectionPreference,
     });
   };
 }
