@@ -22,6 +22,11 @@ on:
         required: false
         type: string
         default: ''
+      preset:
+        description: all, or the one preset to measure (a dispatch of main-detector.yml chooses it)
+        required: false
+        type: string
+        default: all
 
 permissions:
   contents: read
@@ -40,13 +45,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Presets in score.mts (PRESETS) must match.
-        preset:
-          - startupStandardHome
-          - startupPowerUserHome
-          - startupUsefulScreenReadyHome
-          - startupUsefulScreenReadyUnlock
-          - startupUsefulScreenReadyConfirmation
+        # Presets in score.mts (PRESETS) must match. A dispatch may choose one.
+        preset: ${{ fromJSON((inputs.preset == '' || inputs.preset == 'all') && '["startupStandardHome","startupPowerUserHome","startupUsefulScreenReadyHome","startupUsefulScreenReadyUnlock","startupUsefulScreenReadyConfirmation"]' || format('["{0}"]', inputs.preset)) }}
         browser: [chrome, firefox]
         # DETECTOR_SHARDS in main-detector.yml must equal the number of shards
         # of one preset and browser.

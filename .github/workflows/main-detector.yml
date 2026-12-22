@@ -59,6 +59,18 @@ on:
         description: Dry run only, milliseconds of busy-wait added to the head build
         required: false
         type: string
+      preset:
+        description: Benchmark preset to measure, or all of them. Presets in score.mts (PRESETS) must match
+        required: false
+        type: choice
+        options:
+          - all
+          - startupStandardHome
+          - startupPowerUserHome
+          - startupUsefulScreenReadyHome
+          - startupUsefulScreenReadyUnlock
+          - startupUsefulScreenReadyConfirmation
+        default: all
       base_sha:
         description: Compare the head with the build of exactly this commit (the base branch commit a pull request build contains), not with its first-parent ancestor
         required: false
@@ -73,14 +85,14 @@ on:
         type: boolean
         default: false
 
-run-name: ${{ format('Main performance detector {0}{1}{2}{3}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', (inputs.mode == 'aa' || inputs.mode == 'noop') && format(' ({0})', inputs.mode) || '', inputs.inject_head_ms && ' (inject)' || '', inputs.pr_number && format(' (PR {0})', inputs.pr_number) || '') }}
+run-name: ${{ format('Main performance detector {0}{1}{2}{3}{4}', inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main', (inputs.mode == 'aa' || inputs.mode == 'noop') && format(' ({0})', inputs.mode) || '', inputs.inject_head_ms && ' (inject)' || '', inputs.preset && inputs.preset != 'all' && format(' ({0})', inputs.preset) || '', inputs.pr_number && format(' (PR {0})', inputs.pr_number) || '') }}
 
 # One run per commit. Runs for different commits are independent and none is
 # cancelled: a later merge must not drop the check of an earlier one. A dispatch
 # with no head_sha measures the tip of main, which a title cannot name, so it
 # is called latest-main and no commit's heartbeat or re-run check counts it.
 concurrency:
-  group: main-detector-${{ inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main' }}
+  group: main-detector-${{ inputs.head_sha || github.event.workflow_run.head_sha || 'latest-main' }}${{ inputs.preset && inputs.preset != 'all' && format('-{0}', inputs.preset) || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -247,6 +259,7 @@ jobs:
           HEAD_SHA: ${{ steps.quick.outputs.head }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          PRESET: ${{ inputs.preset }}
           BASE: ${{ inputs.base_sha }}
           MAIN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
@@ -259,6 +272,14 @@ jobs:
             echo "::error::inject_head_ms must be a non-negative number"
             exit 1
           fi
+          # Empty for a pull request run, which always measures every preset.
+          case "${PRESET:-all}" in
+            all | startupStandardHome | startupPowerUserHome | startupUsefulScreenReadyHome | startupUsefulScreenReadyUnlock | startupUsefulScreenReadyConfirmation) ;;
+            *)
+              echo "::error::preset must be all or one of the presets in score.mts (PRESETS)"
+              exit 1
+              ;;
+          esac
           if [[ "$MODE" == noop && -n "$INJECT" ]]; then
             echo "::error::mode=noop measures an unmodified head; leave inject_head_ms empty"
             exit 1
@@ -324,12 +345,13 @@ jobs:
             fi
           fi
 
-          plan=$(jq -c --argjson canary "$canary" --arg inject "$INJECT" --arg mode "$MODE" '{
+          plan=$(jq -c --argjson canary "$canary" --arg inject "$INJECT" --arg mode "$MODE" --arg preset "${PRESET:-all}" '{
             headSha: .head.sha,
             headSubject: .subjects[.head.sha],
             baseSha: (if $canary then .head.sha else .base.sha end),
             canary: $canary,
             noop: ($mode == "noop"),
+            preset: (if $preset == "all" then null else $preset end),
             injectMs: (if $inject == "" then null else ($inject | tonumber) end),
             rangeSize: (if $canary then 1 else (.range | length) end),
             headRun: .head.run,
@@ -369,6 +391,7 @@ jobs:
       plan: ${{ needs.plan.outputs.plan }}
       batch: 1
       inject_head_ms: ${{ inputs.inject_head_ms }}
+      preset: ${{ inputs.preset || 'all' }}
 
   score-first:
     needs: [plan, measure-first]
@@ -416,6 +439,7 @@ jobs:
       plan: ${{ needs.plan.outputs.plan }}
       batch: 2
       inject_head_ms: ${{ inputs.inject_head_ms }}
+      preset: ${{ inputs.preset || 'all' }}
 
   report:
     needs: [plan, score-first, measure-confirm]

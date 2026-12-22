@@ -116,9 +116,17 @@ what it should, so check that first. A breakdown metric that moves by more than
   are allowed to fail and the message posts without team tags.
 - A dispatch without `head_sha` measures the tip of `main` and is titled
   `latest-main`; neither the heartbeat nor the re-run check counts it.
-- Manual runs: `workflow_dispatch` with `head_sha`, `mode=aa` for a canary, and
-  `post_slack` to post. `inject_head_ms` adds a busy-wait to the head build for
-  a positive control.
+- Manual runs: `workflow_dispatch` with `head_sha`, `mode=aa` for a canary,
+  `mode=noop` for a negative control, and `post_slack` to post. `inject_head_ms`
+  adds a busy-wait to the head build for a positive control. `mode=noop`
+  measures a head against a base built in a different `Main` run whose files
+  are the same (`compare-builds-cli.mts --zips` must say so), and it rejects
+  `inject_head_ms`.
+- One preset: `preset` (default `all`) restricts a dispatch to one benchmark
+  preset. Only that preset's jobs run, its name is added to the run title, and
+  the plan carries it, so the other presets are neither scored nor listed as
+  unmeasured. The heartbeat does not count such a run as checking the commit.
+  Runs from `workflow_run` and the PR check always measure every preset.
 - Failures: the run fails, and the heartbeat reports it, when a batch could not
   be measured, when a successful `Main` run left no build, or when the secret
   is missing on a `workflow_run` or `schedule` run. A `Main` re-run is ignored

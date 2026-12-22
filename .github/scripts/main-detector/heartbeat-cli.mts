@@ -72,9 +72,10 @@ async function main(): Promise<void> {
   });
   const detectorRuns = listRuns('main-detector.yml', new Date(from))
     .map((run) => ({ ...run, sha: shaOf(run.title) }))
-    // Positive and negative controls and canaries say nothing about whether the commit was checked.
+    // Positive and negative controls, canaries and runs of a single preset say nothing about whether the commit was checked.
     .filter(
-      (run) => run.sha !== '' && !/\((aa|noop|inject)\)/u.test(run.title),
+      (run) =>
+        run.sha !== '' && !/\((aa|noop|inject|startup\w+)\)/u.test(run.title),
     );
 
   const health = assessHealth(mainRuns, detectorRuns);
