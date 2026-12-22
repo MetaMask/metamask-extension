@@ -53,8 +53,8 @@ const LOG_TAG = '[Money Account]';
  * A quoted withdrawal is bridged by the money account, so the transfer keeps
  * the mUSD on the money account and Pay sends the output to the recipient.
  *
- * Confirm patches the returned hexes onto the approval clone because the UI
- * bridge can strip nested calldata from the store copy.
+ * Confirm applies the returned calls and gas limit onto the approval clone
+ * because the UI bridge can strip nested calldata from the store copy.
  *
  * @param messenger - Messenger used to encode and commit.
  * @param transactionId - Id of the Money Account withdrawal transaction.
@@ -188,9 +188,13 @@ async function commitWithdrawAmount({
 
     const committedTx = getTransactionMeta(messenger, transactionId);
     const transactionData = committedTx?.txParams?.data as Hex | undefined;
+    const gas = committedTx?.txParams?.gas as Hex | undefined;
+    const gasLimitNoBuffer = committedTx?.gasLimitNoBuffer;
     return {
       calls,
       ...(transactionData ? { transactionData } : {}),
+      ...(gas ? { gas } : {}),
+      ...(gasLimitNoBuffer ? { gasLimitNoBuffer } : {}),
     };
   } catch (error) {
     if (!isCurrent()) {

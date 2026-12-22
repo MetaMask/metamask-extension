@@ -12,6 +12,8 @@ import type { Hex } from '@metamask/byte-utils';
 export type MoneyAccountWithdrawAmountUpdate = {
   calls: NestedTransactionMetadata[];
   transactionData?: Hex;
+  gas?: Hex;
+  gasLimitNoBuffer?: string;
 };
 
 /**

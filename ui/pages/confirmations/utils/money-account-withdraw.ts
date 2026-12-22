@@ -239,7 +239,12 @@ export function asFundedWithdrawUpdate(
     'transactionData' in value
       ? (value as MoneyAccountWithdrawAmountUpdate).transactionData
       : undefined;
-  return { calls, transactionData };
+  const { gas, gasLimitNoBuffer } = value as MoneyAccountWithdrawAmountUpdate;
+  return {
+    calls,
+    transactionData,
+    ...(gas ? { gas, gasLimitNoBuffer } : {}),
+  };
 }
 
 /**
@@ -306,5 +311,11 @@ export function applyWithdrawCalldata(
   }
   const next = asWithdrawTransactionToApprove(transaction);
   next.nestedTransactions = update.calls.map((call) => ({ ...call }));
+  // `transaction` can predate the encode, so persisting it as is would restore
+  // the old gas limit.
+  if (update.gas) {
+    next.txParams.gas = update.gas;
+    next.gasLimitNoBuffer = update.gasLimitNoBuffer;
+  }
   return withFundedBatchCalldata(next);
 }

@@ -231,6 +231,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(result).toStrictEqual({
       calls: EXPECTED_DEFAULT_CALLS,
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
     expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -290,6 +291,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
         },
       ],
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
     expect(tx.nestedTransactions?.[0].to).toBe(
       PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
@@ -346,6 +348,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
         },
       ],
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
     expect(tx.nestedTransactions).toHaveLength(3);
     expect(estimateGas).toHaveBeenCalledTimes(1);
@@ -403,6 +406,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(result).toStrictEqual({
       calls: EXPECTED_DEFAULT_CALLS,
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
     expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -430,6 +434,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(result).toStrictEqual({
       calls: EXPECTED_DEFAULT_CALLS,
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
     expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ recipient: SELECTED_ACCOUNT }),
@@ -568,6 +573,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
         },
       ],
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
     resolveFirst(buildMultiVaultResult());
     await expect(first).resolves.toBe(false);

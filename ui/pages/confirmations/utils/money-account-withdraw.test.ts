@@ -365,6 +365,22 @@ describe('money-account-withdraw', () => {
       expect(result?.txParams.data).toBe(expected.data);
     });
 
+    it('applies the gas limit of the encode over the older one', () => {
+      const transaction = buildTransaction(
+        PLACEHOLDER_NESTED,
+      ) as TransactionMeta;
+      transaction.txParams.gas = '0x5208';
+      transaction.gasLimitNoBuffer = '0x5208';
+
+      const result = applyWithdrawCalldata(transaction, {
+        calls: SPLIT_FUNDED_NESTED ?? [],
+        gas: '0x7a120',
+      });
+
+      expect(result?.txParams.gas).toBe('0x7a120');
+      expect(result?.gasLimitNoBuffer).toBeUndefined();
+    });
+
     it('does not mutate the source transaction', () => {
       const transaction = buildTransaction(PLACEHOLDER_NESTED);
 
