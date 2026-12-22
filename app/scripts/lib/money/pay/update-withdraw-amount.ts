@@ -1,6 +1,5 @@
 import {
   buildMoneyAccountMultiVaultWithdrawBatch,
-  buildMoneyAccountWithdrawBatch,
   type MoneyAccountTxParams,
 } from '@metamask/money-account-utils';
 import type {
@@ -307,29 +306,15 @@ async function encodeWithdrawCalldata({
     transaction,
   });
 
-  // Core's multi-vault builder throws on 0n, so a zero-amount placeholder keeps the single-vault builder.
   const { withdrawTxs, transferTx } =
-    amount === 0n
-      ? await buildMoneyAccountWithdrawBatch({
-          amount,
-          chainId: vaultConfig.chainId,
-          tellerAddress: vaultConfig.tellerAddress,
-          accountantAddress: vaultConfig.accountantAddress,
-          moneyAccountAddress,
-          recipient: transferRecipient,
-          provider,
-        }).then(({ withdrawTx, transferTx: tx }) => ({
-          withdrawTxs: [withdrawTx],
-          transferTx: tx,
-        }))
-      : await buildMoneyAccountMultiVaultWithdrawBatch({
-          amount,
-          baseVaultConfig: vaultConfig,
-          premiumVaultConfig,
-          moneyAccountAddress,
-          recipient: transferRecipient,
-          provider,
-        });
+    await buildMoneyAccountMultiVaultWithdrawBatch({
+      amount,
+      baseVaultConfig: vaultConfig,
+      premiumVaultConfig,
+      moneyAccountAddress,
+      recipient: transferRecipient,
+      provider,
+    });
 
   return [...withdrawTxs.map(toNestedCall), toNestedCall(transferTx)];
 }

@@ -1,8 +1,5 @@
 import { Interface } from '@ethersproject/abi';
-import {
-  buildMoneyAccountMultiVaultWithdrawBatch,
-  buildMoneyAccountWithdrawBatch,
-} from '@metamask/money-account-utils';
+import { buildMoneyAccountMultiVaultWithdrawBatch } from '@metamask/money-account-utils';
 import {
   TransactionStatus,
   TransactionType,
@@ -24,13 +21,11 @@ import {
 jest.mock('@metamask/money-account-utils', () => ({
   ...jest.requireActual('@metamask/money-account-utils'),
   buildMoneyAccountMultiVaultWithdrawBatch: jest.fn(),
-  buildMoneyAccountWithdrawBatch: jest.fn(),
 }));
 
 const buildMultiVaultWithdrawBatchMock = jest.mocked(
   buildMoneyAccountMultiVaultWithdrawBatch,
 );
-const buildWithdrawBatchMock = jest.mocked(buildMoneyAccountWithdrawBatch);
 
 const TRANSACTION_ID = 'withdraw-amount-tx';
 const ACCOUNT_OVERRIDE = '0xabcdef1234567890abcdef1234567890abcdef12' as Hex;
@@ -242,7 +237,6 @@ describe('updateMoneyAccountWithdrawAmount', () => {
         premiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
       }),
     );
-    expect(buildWithdrawBatchMock).not.toHaveBeenCalled();
 
     const nextTransaction = createWithdrawTransaction();
     getUpdateCallback(updateTransactionMetadata)(nextTransaction);
@@ -514,7 +508,6 @@ describe('updateMoneyAccountWithdrawAmount', () => {
 
     expect(result).toBe(false);
     expect(buildMultiVaultWithdrawBatchMock).not.toHaveBeenCalled();
-    expect(buildWithdrawBatchMock).not.toHaveBeenCalled();
     expect(updateTransactionMetadata).not.toHaveBeenCalled();
   });
 
