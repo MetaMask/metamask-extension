@@ -66,6 +66,7 @@ export type PaymentOverrideMessenger = Messenger<
 export type MoneyPayContext = {
   moneyAccountAddress: Hex;
   vaultConfig: MoneyAccountVaultConfig;
+  premiumVaultConfig: MoneyAccountVaultConfig | undefined;
   networkClientId: string;
   provider: Web3Provider;
 };
@@ -179,6 +180,7 @@ export function getMoneyPayContext(
   return {
     moneyAccountAddress,
     vaultConfig,
+    premiumVaultConfig: getPremiumVaultConfig(messenger),
     networkClientId,
     provider: new Web3Provider(provider as unknown as ExternalProvider),
   };

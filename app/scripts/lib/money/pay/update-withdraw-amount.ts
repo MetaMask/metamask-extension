@@ -13,6 +13,7 @@ import {
 } from '../../../../../shared/lib/money/money-account-flow';
 import {
   getMoneyAccountWithdrawTransferTarget,
+  getWithdrawTransferCall,
   type MoneyAccountWithdrawAmountUpdate,
 } from '../../../../../shared/lib/money/withdraw-amount-commit';
 import { parseStandardTokenTransactionData } from '../../../../../shared/lib/transaction.utils';
@@ -25,11 +26,7 @@ import {
   parseMusdHumanAmount,
   pruneStaleAmountCommits,
 } from './amount-commit';
-import {
-  getMoneyPayContext,
-  getPremiumVaultConfig,
-  type MoneyPayMessenger,
-} from './pay-context';
+import { getMoneyPayContext, type MoneyPayMessenger } from './pay-context';
 
 export type { MoneyAccountWithdrawAmountUpdate };
 
@@ -240,8 +237,7 @@ function resolveWithdrawRecipient(
 function getTransfer(
   transaction: TransactionMeta | undefined,
 ): { to: Hex; amountRaw: bigint } | undefined {
-  const nested = transaction?.nestedTransactions;
-  const data = nested?.[nested.length - 1]?.data;
+  const data = getWithdrawTransferCall(transaction?.nestedTransactions)?.data;
   const parsed = data ? parseStandardTokenTransactionData(data) : undefined;
 
   if (parsed?.name !== 'transfer') {
@@ -307,22 +303,20 @@ async function encodeWithdrawCalldata({
     throw new Error(`${LOG_TAG} Money account withdrawal is not available`);
   }
 
-  const { moneyAccountAddress, vaultConfig, provider } = context;
-  const premiumVaultConfig = getPremiumVaultConfig(messenger);
-  const transferRecipient = getMoneyAccountWithdrawTransferTarget({
-    moneyAccountAddress,
-    recipient,
-    paymentToken,
-    transaction,
-  });
-
+  const { moneyAccountAddress, vaultConfig, premiumVaultConfig, provider } =
+    context;
   const { withdrawTxs, transferTx } =
     await buildMoneyAccountMultiVaultWithdrawBatch({
       amount,
       baseVaultConfig: vaultConfig,
       premiumVaultConfig,
       moneyAccountAddress,
-      recipient: transferRecipient,
+      recipient: getMoneyAccountWithdrawTransferTarget({
+        moneyAccountAddress,
+        recipient,
+        paymentToken,
+        transaction,
+      }),
       provider,
     });
 

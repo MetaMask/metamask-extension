@@ -17,6 +17,19 @@ export type MoneyAccountWithdrawAmountUpdate = {
 };
 
 /**
+ * The mUSD transfer is always the last call of a withdrawal batch, after one or
+ * two vault withdraws.
+ *
+ * @param calls - Ordered nested calls of a withdrawal batch.
+ * @returns The transfer call, or `undefined` when there are no calls.
+ */
+export function getWithdrawTransferCall<Call>(
+  calls: Call[] | undefined,
+): Call | undefined {
+  return calls?.[calls.length - 1];
+}
+
+/**
  * Picks who the nested mUSD transfer of a withdrawal pays. Same-chain mUSD is
  * not quoted, so it pays the recipient directly. Any other receive token is
  * quoted and bridged from the money account, so the mUSD stays there and Pay
@@ -46,8 +59,9 @@ export function getMoneyAccountWithdrawTransferTarget({
     return recipient;
   }
 
-  const nested = transaction.nestedTransactions;
-  const musdAddress = nested?.[nested.length - 1]?.to;
+  const musdAddress = getWithdrawTransferCall(
+    transaction.nestedTransactions,
+  )?.to;
   const isDirect =
     paymentToken.chainId.toLowerCase() === transaction.chainId?.toLowerCase() &&
     paymentToken.address.toLowerCase() === musdAddress?.toLowerCase();

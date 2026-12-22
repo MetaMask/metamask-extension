@@ -18,7 +18,6 @@ import { getDelegationTransaction } from '../../transaction/delegation';
 import { parseMusdHumanAmount } from './amount-commit';
 import {
   getMoneyPayContext,
-  getPremiumVaultConfig,
   type PaymentOverrideMessenger,
 } from './pay-context';
 
@@ -142,9 +141,13 @@ async function getMoneyAccountWithdrawPaymentOverrideData(
     return { calls: [] };
   }
 
-  const { moneyAccountAddress, networkClientId, provider, vaultConfig } =
-    context;
-  const premiumVaultConfig = getPremiumVaultConfig(messenger);
+  const {
+    moneyAccountAddress,
+    networkClientId,
+    premiumVaultConfig,
+    provider,
+    vaultConfig,
+  } = context;
   const { transferTx, withdrawTxs } =
     await buildMoneyAccountMultiVaultWithdrawBatch({
       amount,

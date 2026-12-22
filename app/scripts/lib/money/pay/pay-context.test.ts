@@ -17,6 +17,7 @@ describe('getMoneyPayContext', () => {
     expect(context).toStrictEqual({
       moneyAccountAddress: MONEY_ACCOUNT_ADDRESS_MOCK,
       vaultConfig: VAULT_CONFIG_MOCK,
+      premiumVaultConfig: undefined,
       networkClientId: NETWORK_CLIENT_ID_MOCK,
       provider: expect.anything(),
     });

@@ -8,7 +8,10 @@ import type { Hex } from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import { cloneDeep } from 'lodash';
 
-import type { MoneyAccountWithdrawAmountUpdate } from '../../../../shared/lib/money/withdraw-amount-commit';
+import {
+  getWithdrawTransferCall,
+  type MoneyAccountWithdrawAmountUpdate,
+} from '../../../../shared/lib/money/withdraw-amount-commit';
 import { parseStandardTokenTransactionData } from '../../../../shared/lib/transaction.utils';
 
 /**
@@ -132,7 +135,9 @@ function areFundedWithdrawCalls(
   if (!calls.slice(0, -1).every((call) => isEncodedCalldata(call.data))) {
     return false;
   }
-  const amountRaw = getTransferAmountRawFromData(calls[calls.length - 1]?.data);
+  const amountRaw = getTransferAmountRawFromData(
+    getWithdrawTransferCall(calls)?.data,
+  );
   return Boolean(amountRaw && amountRaw !== '0');
 }
 
@@ -195,9 +200,8 @@ export function doesWithdrawCalldataMatchAmount(
   if (!expectedRaw) {
     return false;
   }
-  const nested = transaction?.nestedTransactions;
   const encodedRaw = getTransferAmountRawFromData(
-    nested?.[nested.length - 1]?.data,
+    getWithdrawTransferCall(transaction?.nestedTransactions)?.data,
   );
   return encodedRaw === expectedRaw;
 }
