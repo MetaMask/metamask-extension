@@ -11,7 +11,6 @@ import {
   getMoneyAccountFlow,
   MoneyAccountFlow,
 } from '../../../../../shared/lib/money/money-account-flow';
-import { getMoneyAccountPremiumVaultConfig } from '../../../../../shared/lib/money/vault-config';
 import {
   beginAmountCommit,
   clearAmountCommitIfCurrent,
@@ -25,7 +24,7 @@ import { getMoneyPayContext, type MoneyPayMessenger } from './pay-context';
 import {
   encodePremiumDeposit,
   getPremiumDepositAuthorization,
-  isPremiumDepositCandidate,
+  getPremiumDepositVaultConfig,
 } from './premium-deposit';
 
 const LOG_TAG = '[Money Account]';
@@ -34,23 +33,18 @@ const LOG_TAG = '[Money Account]';
  * Excludes max-amount and fiat-funded deposits from direct premium routing.
  * Keep the base teller for those even if Core requests a second leg.
  *
- * @param messenger - Messenger used to check premium candidacy.
  * @param transaction - Deposit transaction metadata.
- * @param chainId - Deposit chain.
  * @param transactionData - Optional TransactionPayController state for this transaction.
- * @returns Whether this deposit may route directly to the premium teller.
+ * @returns Whether this deposit must not route directly to the premium teller.
  */
-function isPremiumDepositRoute(
-  messenger: MoneyPayMessenger,
+function isExcludedFromPremiumRoute(
   transaction: TransactionMeta,
-  chainId: Hex,
   transactionData?: TransactionData,
 ): boolean {
-  return (
-    isPremiumDepositCandidate(messenger, chainId) &&
-    !transactionData?.isMaxAmount &&
-    !transaction.metamaskPay?.fiat?.orderId &&
-    !transactionData?.fiatPayment?.orderId
+  return Boolean(
+    transactionData?.isMaxAmount ||
+    transaction.metamaskPay?.fiat?.orderId ||
+    transactionData?.fiatPayment?.orderId,
   );
 }
 
@@ -97,12 +91,8 @@ export async function getMoneyAccountAmountData(
     (transaction.chainId as Hex | undefined) ?? context.vaultConfig.chainId;
 
   const premiumVaultConfig =
-    secondLeg &&
-    isPremiumDepositRoute(messenger, transaction, chainId, transactionData)
-      ? getMoneyAccountPremiumVaultConfig(
-          messenger.call('RemoteFeatureFlagController:getState')
-            .remoteFeatureFlags,
-        )
+    secondLeg && !isExcludedFromPremiumRoute(transaction, transactionData)
+      ? getPremiumDepositVaultConfig(messenger, chainId)
       : undefined;
 
   const premiumAuthorization = premiumVaultConfig

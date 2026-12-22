@@ -7,7 +7,10 @@ import {
 } from '@metamask/subscription-controller';
 import { isAddress } from 'ethers/lib/utils';
 import { ActiveSubscriptionStatuses } from '../../../../../shared/constants/subscriptions';
-import { getMoneyAccountPremiumVaultConfig } from '../../../../../shared/lib/money/vault-config';
+import {
+  getMoneyAccountPremiumVaultConfig,
+  type MoneyAccountVaultConfig,
+} from '../../../../../shared/lib/money/vault-config';
 import { getVaultWhitelistSignature } from '../../transaction/sentinel-api';
 import type { MoneyPayMessenger } from './pay-context';
 
@@ -34,9 +37,42 @@ export type PremiumDepositAuthorization = {
 
 /**
  * Pre-filters deposits before consulting Sentinel for authoritative
- * eligibility. True when the premium vault config targets `chainId` and the
- * Money Account Plus subscription is active, trialing, provisional, or past
+ * eligibility. Returns the premium vault config when it targets `chainId` and
+ * the Money Account Plus subscription is active, trialing, provisional, or past
  * due.
+ *
+ * @param messenger - Messenger used to read feature flags and subscriptions.
+ * @param chainId - Deposit chain.
+ * @returns The premium vault config, or `undefined` when the premium route is
+ * not a candidate for this deposit.
+ */
+export function getPremiumDepositVaultConfig(
+  messenger: MoneyPayMessenger,
+  chainId: Hex,
+): MoneyAccountVaultConfig | undefined {
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+  const premiumVaultConfig =
+    getMoneyAccountPremiumVaultConfig(remoteFeatureFlags);
+  if (premiumVaultConfig?.chainId.toLowerCase() !== chainId.toLowerCase()) {
+    return undefined;
+  }
+
+  const { subscriptions } = messenger.call('SubscriptionController:getState');
+  const hasEligiblePlusSubscription = subscriptions?.some(
+    (subscription) =>
+      PREMIUM_DEPOSIT_CANDIDATE_STATUSES.has(subscription.status) &&
+      subscription.products.some(
+        (product) => product.name === PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
+      ),
+  );
+  return hasEligiblePlusSubscription ? premiumVaultConfig : undefined;
+}
+
+/**
+ * Whether a deposit on `chainId` is a premium route candidate. See
+ * {@link getPremiumDepositVaultConfig}.
  *
  * @param messenger - Messenger used to read feature flags and subscriptions.
  * @param chainId - Deposit chain.
@@ -46,25 +82,7 @@ export function isPremiumDepositCandidate(
   messenger: MoneyPayMessenger,
   chainId: Hex,
 ): boolean {
-  const { remoteFeatureFlags } = messenger.call(
-    'RemoteFeatureFlagController:getState',
-  );
-  const premiumVaultConfig =
-    getMoneyAccountPremiumVaultConfig(remoteFeatureFlags);
-  if (premiumVaultConfig?.chainId.toLowerCase() !== chainId.toLowerCase()) {
-    return false;
-  }
-
-  const { subscriptions } = messenger.call('SubscriptionController:getState');
-  return Boolean(
-    subscriptions?.some(
-      (subscription) =>
-        PREMIUM_DEPOSIT_CANDIDATE_STATUSES.has(subscription.status) &&
-        subscription.products.some(
-          (product) => product.name === PRODUCT_TYPES.MONEY_ACCOUNT_PLUS,
-        ),
-    ),
-  );
+  return Boolean(getPremiumDepositVaultConfig(messenger, chainId));
 }
 
 /**
