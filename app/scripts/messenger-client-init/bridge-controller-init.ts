@@ -151,8 +151,6 @@ export const BridgeControllerInit: MessengerClientInitFunction<
     config: {
       customBridgeApiBaseUrl: BRIDGE_API_BASE_URL,
     },
-
-    getUseAssetsControllerForRates: () => true,
   });
 
   // Overrides the polling base class's per-cycle `_executePoll` hook. The cast

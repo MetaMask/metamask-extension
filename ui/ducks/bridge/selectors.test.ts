@@ -4,6 +4,7 @@ import {
   ChainId,
   type QuoteResponse,
   QuoteStreamCompleteReason,
+  RequestStatus,
   SortOrder,
   toQuoteMetadataV1,
   formatChainIdToCaip,
@@ -1500,6 +1501,7 @@ describe('Bridge selectors', () => {
         estimatedProcessingTimeInSeconds,
         chainId,
         namespace,
+        isCoercedToV2,
         ...calculatedQuoteMetadata
       } = recommendedQuote as QuoteResponse & QuoteMetadata;
       expect(calculatedQuoteMetadata).toMatchSnapshot();
@@ -2080,6 +2082,7 @@ describe('Bridge selectors', () => {
         estimatedProcessingTimeInSeconds,
         chainId,
         namespace,
+        isCoercedToV2,
         ...calculatedQuoteMetadata
       } = recommendedQuote;
       expect(recommendedQuote).toStrictEqual(
@@ -3602,15 +3605,20 @@ describe('Bridge selectors', () => {
             typeof getActiveQuoteInsufficientNativeReserveError.resultFunc
           >[4],
         );
-      const isInsufficientGasForTokenSource = (nativeBalance: string) =>
-        computeQuoteValidationErrors(buildQuote(usdcAssetId, '10'), {
+      const isInsufficientGasForQuote = (
+        srcAssetId: string,
+        nativeBalance: string,
+        srcAmount: string,
+        fromTokenBalance = nativeBalance,
+      ) =>
+        computeQuoteValidationErrors(buildQuote(srcAssetId, srcAmount), {
           priceImpactThresholds: { warning: 0.05, error: 0.25 },
           isHardwareWalletAccount: false,
           minimumBalanceForRentExemptionInLamports: null,
-          fromTokenInputValue: '10',
-          validatedSrcAmount: '10',
+          fromTokenInputValue: srcAmount,
+          validatedSrcAmount: srcAmount,
           nativeBalance,
-          fromTokenBalance: '100',
+          fromTokenBalance,
           balances: { [native.assetId]: nativeBalance, [usdcAssetId]: '100' },
         }).isInsufficientGasForQuote;
 
@@ -3621,6 +3629,13 @@ describe('Bridge selectors', () => {
         });
       });
 
+      it('does not flag insufficient gas for a native source that only misses the reserve', () => {
+        // 10 covers fee 0.00001 + sent 9; reserve 1.5 stays on the banner path
+        expect(isInsufficientGasForQuote(native.assetId, '10', '9')).toBe(
+          false,
+        );
+      });
+
       it('shows the reserve banner when the balance cannot cover the reserve', () => {
         expect(getReserveError('1', '0.2')).toStrictEqual({
           minimumNativeBalanceToBeKeptInAccount: '1.5',
@@ -3629,8 +3644,12 @@ describe('Bridge selectors', () => {
       });
 
       it('flags insufficient gas for a token source that cannot cover fee + reserve', () => {
-        expect(isInsufficientGasForTokenSource('0.4')).toBe(true);
-        expect(isInsufficientGasForTokenSource('2')).toBe(false);
+        expect(isInsufficientGasForQuote(usdcAssetId, '0.4', '10', '100')).toBe(
+          true,
+        );
+        expect(isInsufficientGasForQuote(usdcAssetId, '2', '10', '100')).toBe(
+          false,
+        );
       });
     });
 
@@ -3866,6 +3885,141 @@ describe('Bridge selectors', () => {
           }),
         );
       });
+    });
+
+    it('returns isTxAlertPresent=true when a tx alert is set', () => {
+      const state = createBridgeMockStore({
+        bridgeSliceOverrides: { txAlert: { message: 'test alert' } },
+      });
+      expect(getValidationErrors(state).isTxAlertPresent).toBe(true);
+    });
+
+    it('returns isTxAlertLoading=true when txAlertStatus is loading', () => {
+      const state = createBridgeMockStore({
+        bridgeSliceOverrides: { txAlertStatus: RequestStatus.LOADING },
+      });
+      expect(getValidationErrors(state).isTxAlertLoading).toBe(true);
+    });
+
+    it('returns isNoQuotesAvailable=true when quoteStreamComplete.hasQuotes is false', () => {
+      const state = createBridgeMockStore({
+        bridgeStateOverrides: {
+          quotes: [],
+          quoteStreamComplete: { hasQuotes: false, quoteCount: 0 },
+        },
+      });
+      expect(getValidationErrors(state).isNoQuotesAvailable).toBe(true);
+    });
+
+    it('returns isStockMarketClosed=true when dest stock market is closed', () => {
+      const now = Date.now();
+      const state = createBridgeMockStore({
+        featureFlagOverrides: {
+          bridgeConfig: {},
+          rwaTokensEnabled: true,
+        } as never,
+        bridgeSliceOverrides: {
+          toToken: toBridgeToken({
+            decimals: 18,
+            assetId: 'eip155:1/erc20:0xstock',
+            symbol: 'AAPL',
+            name: 'Apple',
+            rwaData: {
+              instrumentType: 'stock',
+              market: {
+                nextOpen: new Date(now + 100000).toISOString(),
+                nextClose: new Date(now + 200000).toISOString(),
+              },
+            },
+          }),
+        },
+      });
+      const result = getValidationErrors(state as never, now);
+      expect(result.isStockMarketClosed).toBe(true);
+      expect(result.isInOffHoursTrading).toBe(false);
+    });
+
+    it('returns isInOffHoursTrading=true when dest stock is in off-hours', () => {
+      const now = Date.now();
+      const state = createBridgeMockStore({
+        featureFlagOverrides: {
+          bridgeConfig: {},
+          rwaTokensEnabled: true,
+        } as never,
+        bridgeSliceOverrides: {
+          toToken: toBridgeToken({
+            decimals: 18,
+            assetId: 'eip155:1/erc20:0xstock',
+            symbol: 'AAPL',
+            name: 'Apple',
+            rwaData: {
+              instrumentType: 'stock',
+              market: {
+                nextOpen: new Date(now + 100000).toISOString(),
+                nextClose: new Date(now + 200000).toISOString(),
+              },
+              offhours: {
+                nextOpen: new Date(now - 50000).toISOString(),
+                nextClose: new Date(now + 50000).toISOString(),
+              },
+            },
+          }),
+        },
+      });
+      const result = getValidationErrors(state as never, now);
+      expect(result.isInOffHoursTrading).toBe(true);
+      expect(result.isStockMarketClosed).toBe(false);
+    });
+  });
+
+  describe('computeQuoteValidationErrors', () => {
+    const solAsset = getNativeAssetForChainId(ChainId.SOLANA);
+    const fromToken = toBridgeToken(solAsset);
+    const LAMPORT_RESERVE = '890880';
+    const solQuote = {
+      chainId: formatChainIdToCaip(ChainId.SOLANA),
+      quote: {
+        src: {
+          amount: '400000000',
+          normalizedAmount: '0.4',
+          asset: solAsset,
+        },
+        feeData: {
+          network: [
+            {
+              amount: '5000',
+              normalizedAmount: '0.000005',
+              asset: solAsset,
+            },
+          ],
+        },
+      },
+    } as unknown as QuoteResponse;
+
+    const computeSolanaErrors = (
+      nativeBalance: string,
+      minimumBalanceForRentExemptionInLamports: string | null,
+    ) =>
+      computeQuoteValidationErrors(solQuote, {
+        priceImpactThresholds: { warning: 0.05, error: 0.25 },
+        isHardwareWalletAccount: false,
+        minimumBalanceForRentExemptionInLamports,
+        fromToken,
+        fromTokenInputValue: '0.4',
+        validatedSrcAmount: '0.4',
+        nativeBalance,
+        fromTokenBalance: nativeBalance,
+        balances: { [solAsset.assetId]: nativeBalance },
+      });
+
+    it('includes Solana rent-exemption in the post-quote gas check', () => {
+      expect(
+        computeSolanaErrors('0.4005', null).isInsufficientGasForQuote,
+      ).toBe(false);
+      expect(
+        computeSolanaErrors('0.4005', LAMPORT_RESERVE)
+          .isInsufficientGasForQuote,
+      ).toBe(true);
     });
   });
 

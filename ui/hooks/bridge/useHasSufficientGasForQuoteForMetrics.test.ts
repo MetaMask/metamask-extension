@@ -144,6 +144,26 @@ describe('useHasSufficientGasForQuoteForMetrics', () => {
     expect(hasSufficientGas('15.1')).toBe(true);
   });
 
+  it('does not require quote reserve for a native quote', () => {
+    const native = getNativeAssetForChainId(ChainId.ETH);
+    const quote = buildQuote(NATIVE_TOKEN, '10', '80', ChainId.ETH);
+    quote.quote.feeData.reserve = [
+      { amount: '20000000000000000000', normalizedAmount: '20', asset: native },
+    ];
+    const hasSufficientGas = (nativeBalance: string) => {
+      mockGetFromBalances.mockReturnValue({
+        [native.assetId]: nativeBalance,
+      } as ReturnType<typeof bridgeSelectors.getFromBalances>);
+      return renderUseHasSufficientGasForQuoteForMetrics().result.current(
+        quote,
+      );
+    };
+
+    // fee 10 + sent 80; reserve 20 stays out of the gas check
+    expect(hasSufficientGas('90.1')).toBe(true);
+    expect(hasSufficientGas('89.9')).toBe(false);
+  });
+
   it('applies the Solana rent reserve based on quoteRequest.srcChainId', () => {
     mockGetQuoteRequest.mockReturnValue({ srcChainId: ChainId.SOLANA });
 
