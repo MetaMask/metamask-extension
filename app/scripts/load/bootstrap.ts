@@ -1,10 +1,21 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-// WARNING: This code runs outside of LavaMoat
 
-// The root compartment will populate this with hooks
-global.stateHooks = {} as typeof stateHooks;
+// Preserve the object created by the pre-LavaMoat init-state-hooks prelude.
+// The fallback keeps bootstrap usable in isolated tests.
+globalThis.stateHooks ??= {} as typeof stateHooks;
 
 if (process.env.ENABLE_SENTRY === 'true') {
+  for (const globalName of [
+    'requestAnimationFrame',
+    'setInterval',
+    'setTimeout',
+  ] as const) {
+    const original = globalThis[globalName];
+    if (typeof original === 'function') {
+      Reflect.set(globalThis, globalName, original.bind(globalThis));
+    }
+  }
+
   require('../sentry-install');
 }
 
