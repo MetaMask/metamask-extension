@@ -1332,8 +1332,15 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'confirmations_pay_extended',
     productionDefault: {
+      defaultPaySelectedSection: {
+        perpsWithdraw: 'money-account',
+      },
       depositLimit: {
         moneyAccountDeposit: 500000,
+      },
+      enableMoneyAccountTransactions: {
+        perpsDeposit: true,
+        perpsWithdraw: true,
       },
       excludeChainIdsFromInfura: ['0x8f'],
       maxBalanceRefreshInterval: {
