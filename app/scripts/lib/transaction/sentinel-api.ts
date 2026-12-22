@@ -99,6 +99,8 @@ export async function getSentinelSigners(chainId: Hex): Promise<Hex[]> {
  * @param address - The Money Account depositing and receiving shares.
  * @param amount - The settled amount in raw mUSD units.
  * @returns The signature and deadline, or an ineligible result.
+ * @throws If the messenger is not initialized or the service request fails. The
+ * message has the `Sentinel API: ` prefix and `cause` holds the original error.
  */
 export async function getVaultWhitelistSignature(
   chainId: Hex,

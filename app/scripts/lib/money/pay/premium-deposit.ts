@@ -95,6 +95,9 @@ export function isPremiumDepositCandidate(
  * @param amount - Settled raw mUSD amount.
  * @returns Compliance authorization, or `undefined` when Sentinel marks the
  * account ineligible.
+ * @throws If `address` is not a valid address, or the Sentinel request fails.
+ * The message has the `Premium Deposit: ` prefix and `cause` holds the original
+ * error.
  */
 export async function getPremiumDepositAuthorization(
   chainId: Hex,
