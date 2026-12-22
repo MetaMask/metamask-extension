@@ -45,7 +45,7 @@ async function getMnemonic(
     async ({ keyring }) => {
       // `mnemonic` holds wordlist indices as a byte view, not the phrase
       // itself; `encodeMnemonic` turns it into the UTF-8 bytes of the phrase.
-      const { mnemonic } = keyring as HdKeyring;
+      const { mnemonic } = keyring as unknown as HdKeyring;
 
       if (!mnemonic) {
         throw new Error('Unable to get mnemonic to initialize MoneyKeyring');
