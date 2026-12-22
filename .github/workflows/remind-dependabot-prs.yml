@@ -1,0 +1,27 @@
+name: Remind Dependabot PRs
+
+# Posts a weekly Slack message of the open Dependabot PRs, tagging the owning team.
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    name: Remind Dependabot PRs
+    if: github.repository == 'MetaMask/metamask-extension'
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      statuses: read
+      id-token: write
+    uses: MetaMask/github-tools/.github/workflows/remind-dependabot-prs.yml@v1
+    with:
+      maintainer-team: extension-platform
+      reminder-note: ':wave: *Open Dependabot PRs.* Check the changelogs, fix CI if it fails, and get approval before merging.'
+    secrets:
+      slack-webhook-url: ${{ secrets.DEPENDENCY_UPDATES_SLACK_WEBHOOK_URL }}
