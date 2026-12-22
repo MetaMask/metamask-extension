@@ -10,6 +10,12 @@ import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { mockNetworkState } from '../../../../test/stub/networks';
 import { AssetType } from '../../../../shared/constants/transaction';
 import { toAssetId } from '../../../../shared/lib/asset-utils';
+import {
+  MetaMetricsEventCategory,
+  MetaMetricsEventName,
+} from '../../../../shared/constants/metametrics';
+// eslint-disable-next-line import-x/no-restricted-paths -- TODO(ADR-0021): route-isolation backlog
+import { getMultichainAccountAddressListReceivePagePath } from '../../multichain-accounts/multichain-account-address-list-page';
 import { MOCK_ACCOUNT_STELLAR_PUBNET } from '../../../../test/data/mock-accounts';
 import initializedMockState from '../../../../test/data/mock-state.json';
 import * as storeActions from '../../../store/actions';
@@ -19,6 +25,12 @@ import TokenButtons from './token-buttons';
 
 const mockGoToBuy = jest.fn().mockResolvedValue('native');
 const mockOpenBridgeExperience = jest.fn();
+const mockNavigate = jest.fn();
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
 
 jest.mock('../../../hooks/ramps/useRampsNavigation/useRampsNavigation', () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -220,6 +232,71 @@ describe('TokenButtons perps action row', () => {
   });
 });
 
+describe('TokenButtons receive wiring', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const tokenWithBalance = {
+    ...token,
+    balance: { value: '100', display: '100', fiat: '100' },
+  } as Asset & { type: AssetType.token };
+
+  it('renders Receive after Swap in the standard row for a token with a balance', () => {
+    renderWithProvider(<TokenButtons token={tokenWithBalance} />, store);
+
+    expect(
+      screen
+        .getAllByTestId(
+          /^(token-overview-(buy|swap|receive)|eth-overview-send)$/u,
+        )
+        .map((element) => element.getAttribute('data-testid')),
+    ).toStrictEqual([
+      'token-overview-buy',
+      'eth-overview-send',
+      'token-overview-swap',
+      'token-overview-receive',
+    ]);
+    expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
+  });
+
+  it('renders Receive after Swap in the standard row for a zero-balance token', () => {
+    renderWithProvider(<TokenButtons token={token} />, store);
+
+    expect(
+      screen
+        .getAllByTestId(
+          /^(token-overview-(buy|swap|receive)|eth-overview-send)$/u,
+        )
+        .map((element) => element.getAttribute('data-testid')),
+    ).toStrictEqual([
+      'token-overview-buy',
+      'token-overview-swap',
+      'token-overview-receive',
+    ]);
+  });
+
+  it('opens the receive address list and tracks the click', () => {
+    renderWithProvider(<TokenButtons token={tokenWithBalance} />, store);
+
+    fireEvent.click(screen.getByTestId('token-overview-receive'));
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      getMultichainAccountAddressListReceivePagePath(
+        initializedMockState.metamask.selectedAccountGroup,
+      ),
+    );
+    expect(mockTrackEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: MetaMetricsEventName.NavReceiveButtonClicked,
+        properties: expect.objectContaining({
+          category: MetaMetricsEventCategory.Navigation,
+          location: 'asset-page',
+          text: 'Receive',
+        }),
+      }),
+    );
+  });
+});
+
 describe('TokenButtons swap balance-aware defaults', () => {
   beforeEach(() => jest.clearAllMocks());
 
@@ -305,6 +382,7 @@ describe('TokenButtons asset deactivation wiring', () => {
         },
       },
       selectedAccountGroup: STELLAR_GROUP_ID,
+      useExternalServices: true,
       assetsInfo: {
         [PUBNET_USDC_ASSET]: {
           type: 'asset',
@@ -367,8 +445,83 @@ describe('TokenButtons asset deactivation wiring', () => {
     );
 
     expect(
-      screen.getByTestId('token-overview-deactivate-asset'),
+      screen
+        .getAllByTestId(
+          /^(token-overview-(buy|swap|receive|deactivate-asset)|eth-overview-send)$/u,
+        )
+        .map((element) => element.getAttribute('data-testid')),
+    ).toStrictEqual([
+      'token-overview-buy',
+      'token-overview-swap',
+      'token-overview-receive',
+      'token-overview-deactivate-asset',
+    ]);
+    expect(screen.queryByTestId('token-overview-more')).not.toBeInTheDocument();
+  });
+
+  it('moves Receive and Deactivate into More when the row would have five actions', () => {
+    const fundedTrustlineToken = {
+      ...STELLAR_TOKEN,
+      balance: { value: '25.5', display: '25.50', fiat: '25.50' },
+    } as Asset & { type: typeof AssetType.token };
+
+    renderWithProvider(
+      <TokenButtons token={fundedTrustlineToken} disableSendForNonEvm />,
+      mockStore,
+    );
+
+    expect(screen.getByTestId('token-overview-buy')).toBeInTheDocument();
+    expect(screen.getByTestId('eth-overview-send')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-swap')).toBeInTheDocument();
+    expect(screen.getByTestId('token-overview-more')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('token-overview-receive'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('token-overview-deactivate-asset'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('token-overview-more'));
+
+    expect(
+      screen.getByTestId('token-overview-more-receive'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('token-overview-more-deactivate-asset'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('token-overview-more-swap'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('runs Receive and Deactivate from the More menu', async () => {
+    const fundedTrustlineToken = {
+      ...STELLAR_TOKEN,
+      balance: { value: '25.5', display: '25.50', fiat: '25.50' },
+    } as Asset & { type: typeof AssetType.token };
+
+    renderWithProvider(
+      <TokenButtons token={fundedTrustlineToken} disableSendForNonEvm />,
+      mockStore,
+    );
+
+    fireEvent.click(screen.getByTestId('token-overview-more'));
+    fireEvent.click(screen.getByTestId('token-overview-more-receive'));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      getMultichainAccountAddressListReceivePagePath(STELLAR_GROUP_ID),
+    );
+
+    fireEvent.click(screen.getByTestId('token-overview-more-deactivate-asset'));
+
+    await waitFor(() => {
+      expect(
+        stellarSnapRequests.requestStellarChangeTrustOptDelete,
+      ).toHaveBeenCalledWith({
+        accountId: MOCK_ACCOUNT_STELLAR_PUBNET.id,
+        assetId: PUBNET_USDC_ASSET,
+        scope: XlmScope.Pubnet,
+      });
+    });
   });
 
   it('submits remove trustline when tapped', async () => {
