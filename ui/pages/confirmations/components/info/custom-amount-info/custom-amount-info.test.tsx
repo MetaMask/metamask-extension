@@ -16,6 +16,7 @@ import * as useTransactionCustomAmountModule from '../../../hooks/transactions/u
 import * as useTransactionCustomAmountAlertsModule from '../../../hooks/transactions/useTransactionCustomAmountAlerts';
 import * as useAutomaticTransactionPayTokenModule from '../../../hooks/pay/useAutomaticTransactionPayToken';
 import * as useIsMoneyAccountFlagDefaultModule from '../../../hooks/pay/useIsMoneyAccountFlagDefault';
+import * as useDefaultPaySelectedSectionModule from '../../../hooks/pay/useDefaultPaySelectedSection';
 import * as useTransactionPayMetricsModule from '../../../hooks/pay/useTransactionPayMetrics';
 import * as useTransactionPayAvailableTokensModule from '../../../hooks/pay/useTransactionPayAvailableTokens';
 import * as useTransactionPayDataModule from '../../../hooks/pay/useTransactionPayData';
@@ -548,6 +549,26 @@ describe('CustomAmountInfo', () => {
       expect.objectContaining({
         disable: true,
       }),
+    );
+  });
+
+  it('disables default pay selected section and keeps amount input enabled when disablePay is true', () => {
+    const { getByTestId } = render({
+      availableTokens: [],
+      disablePay: true,
+      isDefaultMoneyAccount: true,
+      withdraw: { isWithdraw: false, canSelectWithdrawToken: false },
+    });
+
+    expect(
+      useDefaultPaySelectedSectionModule.useDefaultPaySelectedSection,
+    ).toHaveBeenCalledWith({ disable: true });
+    expect(
+      useTransactionCustomAmountModule.useTransactionCustomAmount,
+    ).toHaveBeenCalledWith(expect.objectContaining({ disablePay: true }));
+    expect(getByTestId('custom-amount')).not.toHaveAttribute(
+      'data-disabled',
+      'true',
     );
   });
 

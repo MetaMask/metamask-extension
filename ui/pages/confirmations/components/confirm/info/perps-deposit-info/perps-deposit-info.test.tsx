@@ -1,7 +1,14 @@
 import React from 'react';
+import {
+  TransactionMeta,
+  TransactionType,
+} from '@metamask/transaction-controller';
+import type { Hex } from '@metamask/utils';
 import configureStore from '../../../../../../store/store';
-import mockState from '../../../../../../../test/data/mock-state.json';
-import { renderWithProvider } from '../../../../../../../test/lib/render-helpers-navigate';
+import { getMockConfirmStateForTransaction } from '../../../../../../../test/data/confirmations/helper';
+import { genUnapprovedContractInteractionConfirmation } from '../../../../../../../test/data/confirmations/contract-interaction';
+import { renderWithConfirmContextProvider } from '../../../../../../../test/lib/confirmations/render-helpers';
+import { CHAIN_IDS } from '../../../../../../../shared/constants/network';
 import { useAddToken } from '../../../../hooks/tokens/useAddToken';
 import { useDefaultPaySelectedSection } from '../../../../hooks/pay/useDefaultPaySelectedSection';
 import { CustomAmountInfo } from '../../../info/custom-amount-info';
@@ -29,6 +36,23 @@ const useDefaultPaySelectedSectionMock = jest.mocked(
   useDefaultPaySelectedSection,
 );
 
+function getLastCustomAmountInfoProps() {
+  return customAmountInfoMock.mock.calls.at(-1)?.[0];
+}
+
+function render(chainId: Hex = CHAIN_IDS.ARBITRUM) {
+  const transaction = {
+    ...genUnapprovedContractInteractionConfirmation({ chainId }),
+    type: TransactionType.perpsDeposit,
+  } as TransactionMeta;
+  const state = getMockConfirmStateForTransaction(transaction);
+
+  return renderWithConfirmContextProvider(
+    <PerpsDepositInfo />,
+    configureStore(state),
+  );
+}
+
 describe('PerpsDepositInfo', () => {
   beforeEach(() => {
     useAddTokenMock.mockReset();
@@ -36,14 +60,16 @@ describe('PerpsDepositInfo', () => {
     useDefaultPaySelectedSectionMock.mockClear();
   });
 
-  it('applies the default pay selected section', () => {
-    renderWithProvider(<PerpsDepositInfo />, configureStore(mockState));
+  it('applies the default pay selected section on mainnet', () => {
+    render(CHAIN_IDS.ARBITRUM);
 
-    expect(useDefaultPaySelectedSectionMock).toHaveBeenCalled();
+    expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
+      disable: false,
+    });
   });
 
   it('registers Arbitrum USDC via useAddToken', () => {
-    renderWithProvider(<PerpsDepositInfo />, configureStore(mockState));
+    render();
 
     expect(useAddTokenMock).toHaveBeenCalledWith({
       chainId: ARBITRUM_USDC.chainId,
@@ -53,16 +79,34 @@ describe('PerpsDepositInfo', () => {
     });
   });
 
-  it('renders CustomAmountInfo with the Perps currency, hidePayTokenAmount, and resultRows', () => {
-    renderWithProvider(<PerpsDepositInfo />, configureStore(mockState));
+  it('renders CustomAmountInfo with Pay enabled on Arbitrum mainnet', () => {
+    render(CHAIN_IDS.ARBITRUM);
 
-    expect(customAmountInfoMock).toHaveBeenCalledWith(
+    expect(getLastCustomAmountInfoProps()).toStrictEqual(
       expect.objectContaining({
+        autoFocusAmount: true,
         currency: PERPS_CURRENCY,
+        disablePay: false,
         hidePayTokenAmount: true,
         resultRows: expect.objectContaining({ type: PerpsToRow }),
       }),
-      expect.anything(),
+    );
+  });
+
+  it('disables Pay and Money Account default on Hyperliquid testnet (Arbitrum Sepolia)', () => {
+    render(CHAIN_IDS.ARBITRUM_SEPOLIA);
+
+    expect(useDefaultPaySelectedSectionMock).toHaveBeenCalledWith({
+      disable: true,
+    });
+    expect(getLastCustomAmountInfoProps()).toStrictEqual(
+      expect.objectContaining({
+        autoFocusAmount: true,
+        currency: PERPS_CURRENCY,
+        disablePay: true,
+        hidePayTokenAmount: true,
+        resultRows: expect.objectContaining({ type: PerpsToRow }),
+      }),
     );
   });
 });

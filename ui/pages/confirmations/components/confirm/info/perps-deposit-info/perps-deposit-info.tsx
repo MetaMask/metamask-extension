@@ -1,6 +1,9 @@
 import React from 'react';
+import type { TransactionMeta } from '@metamask/transaction-controller';
+import { useConfirmContext } from '../../../../context/confirm';
 import { useAddToken } from '../../../../hooks/tokens/useAddToken';
 import { useDefaultPaySelectedSection } from '../../../../hooks/pay/useDefaultPaySelectedSection';
+import { isPayDisabled } from '../../../../utils/transaction-pay';
 import { CustomAmountInfo } from '../../../info/custom-amount-info';
 import { PerpsToRow } from '../../../rows/perps-to-row';
 import { PERPS_CURRENCY, ARBITRUM_USDC } from '../../../../constants/perps';
@@ -8,7 +11,13 @@ import { PERPS_CURRENCY, ARBITRUM_USDC } from '../../../../constants/perps';
 const RESULT_ROWS = <PerpsToRow />;
 
 export const PerpsDepositInfo = () => {
-  useDefaultPaySelectedSection();
+  const { currentConfirmation } = useConfirmContext<TransactionMeta>();
+  // Hyperliquid testnet deposits transfer Arbitrum Sepolia USDC2 directly.
+  // Skip MetaMask Pay so the confirmation submits the original transfer with
+  // the custom amount instead of requiring fiat prices or Pay quotes.
+  const payDisabled = isPayDisabled(currentConfirmation);
+
+  useDefaultPaySelectedSection({ disable: payDisabled });
 
   useAddToken({
     chainId: ARBITRUM_USDC.chainId,
@@ -21,6 +30,7 @@ export const PerpsDepositInfo = () => {
     <CustomAmountInfo
       autoFocusAmount
       currency={PERPS_CURRENCY}
+      disablePay={payDisabled}
       hidePayTokenAmount
       resultRows={RESULT_ROWS}
     />
