@@ -33,6 +33,11 @@ export enum SignatureType {
  * @see node_modules/@metamask/test-dapp/dist/index.html
  */
 class TestDapp {
+  private readonly activeProviderName = {
+    css: '#activeProviderName',
+    text: 'MetaMask',
+  };
+
   private readonly addNetworkButton = '#addEthereumChain';
 
   private readonly addTokensToWalletButton = {
@@ -594,6 +599,8 @@ class TestDapp {
     console.log('Wait for MetaMask provider to be attached to the test dapp');
     await this.driver.waitForSelector(this.eip6963ProvidersSection);
     await this.driver.waitForSelector(this.chainIdHexValue);
+    await this.driver.waitForSelector(this.activeProviderName);
+    await this.driver.waitForElementToStopMoving(this.connectAccountButton);
   }
 
   /**
