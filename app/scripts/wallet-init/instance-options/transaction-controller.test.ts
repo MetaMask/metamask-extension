@@ -55,6 +55,10 @@ describe('TransactionController wallet instance options', () => {
       'PreferencesController:getState',
       () => preferencesState as never,
     );
+    rootMessenger.registerActionHandler(
+      'RemoteFeatureFlagController:getState',
+      () => ({ remoteFeatureFlags: {} }) as never,
+    );
 
     const messenger = getTransactionControllerInitMessenger(rootMessenger);
 

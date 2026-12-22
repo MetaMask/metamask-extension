@@ -2,6 +2,7 @@ import {
   CANCEL_TYPES,
   CancelType,
   PAYMENT_TYPES,
+  PRODUCT_TYPES,
   ProductType,
   RECURRING_INTERVALS,
   Subscription,
@@ -17,24 +18,45 @@ import type {
   // This file is only accessed by MetamaskController.
   // eslint-disable-next-line import-x/no-restricted-paths
 } from '../../../app/scripts/lib/messenger';
-import { getIsShieldSubscriptionActive } from './subscription-utils';
+import { getIsCoverageSubscriptionActive } from './subscription-utils';
 import { loadShieldConfig } from './config';
 
+/**
+ * Get the gateway URL and bearer token for a security request. The gateway is
+ * used for coverage subscribers (Shield or Money Account Plus).
+ *
+ * @param getToken - Returns the bearer token for the user.
+ * @param getSubscriptionByProduct - Returns the subscription for a product, if any.
+ * @param url - The URL to route through the gateway.
+ * @param opts - Optional settings.
+ * @param opts.origin - The origin of the request, forwarded to the gateway.
+ * @param opts.remoteFeatureFlags - Remote feature flags for Plus gating.
+ * @returns The gateway URL and authorization header.
+ */
 export async function getShieldGatewayConfig(
   getToken: () => Promise<string>,
-  getShieldSubscription: () => Subscription | undefined,
+  getSubscriptionByProduct: (
+    productType: ProductType,
+  ) => Subscription | undefined,
   url: string,
   opts?: {
     origin?: string;
+    remoteFeatureFlags?: Record<string, unknown>;
   },
 ): Promise<{ newUrl: string; authorization: string | undefined }> {
   const shieldConfig = loadShieldConfig();
-  const shieldSubscription = getShieldSubscription();
-  const isShieldSubscriptionActive = shieldSubscription
-    ? getIsShieldSubscriptionActive(shieldSubscription)
-    : false;
+  const coverageSubscriptions = [
+    getSubscriptionByProduct(PRODUCT_TYPES.SHIELD),
+    getSubscriptionByProduct(PRODUCT_TYPES.MONEY_ACCOUNT_PLUS),
+  ].filter((subscription): subscription is Subscription =>
+    Boolean(subscription),
+  );
+  const isCoverageSubscriptionActive = getIsCoverageSubscriptionActive(
+    coverageSubscriptions,
+    opts?.remoteFeatureFlags,
+  );
 
-  if (!isShieldSubscriptionActive) {
+  if (!isCoverageSubscriptionActive) {
     return {
       newUrl: url,
       authorization: undefined,

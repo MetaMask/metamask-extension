@@ -54,7 +54,7 @@ import { HardwareDeviceNames } from '../../../shared/constants/hardware-wallets'
 import { MetaMetricsEventCategory } from '../../../shared/constants/metametrics';
 import { toAssetId } from '../../../shared/lib/asset-utils';
 import { captureException } from '../../../shared/lib/sentry';
-import { getIsShieldSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
+import { getIsCoverageSubscriptionActive } from '../../../shared/lib/shield/subscription-utils';
 import { trace, TraceName } from '../../../shared/lib/trace';
 import { PASSKEY_AUTO_UNLOCK_SUPPRESSION_DURATION_MS } from '../../../shared/constants/passkey';
 import { DecodedTransactionDataSource } from '../../../shared/types/transaction-decode';
@@ -105,11 +105,11 @@ const mockGetManifestFlags = jest.mocked(getManifestFlags);
 
 jest.mock('../../../shared/lib/shield/subscription-utils', () => ({
   ...jest.requireActual('../../../shared/lib/shield/subscription-utils'),
-  getIsShieldSubscriptionActive: jest.fn(),
+  getIsCoverageSubscriptionActive: jest.fn(),
 }));
 
-const mockGetIsShieldSubscriptionActive = jest.mocked(
-  getIsShieldSubscriptionActive,
+const mockGetIsCoverageSubscriptionActive = jest.mocked(
+  getIsCoverageSubscriptionActive,
 );
 
 jest.mock('../controllers/analytics', () => ({
@@ -5310,7 +5310,7 @@ describe('LegacyBackgroundApiService', () => {
 
   describe('toggleExternalServices', () => {
     afterEach(() => {
-      mockGetIsShieldSubscriptionActive.mockReset();
+      mockGetIsCoverageSubscriptionActive.mockReset();
     });
 
     /**
@@ -5356,6 +5356,10 @@ describe('LegacyBackgroundApiService', () => {
         handlers.startShield,
       );
       rootMessenger.registerActionHandler(
+        'RemoteFeatureFlagController:getState',
+        jest.fn().mockReturnValue({ remoteFeatureFlags: {} }),
+      );
+      rootMessenger.registerActionHandler(
         'ShieldController:stop',
         handlers.stopShield,
       );
@@ -5363,7 +5367,7 @@ describe('LegacyBackgroundApiService', () => {
     }
 
     it('enables external services and starts shield when a subscription is active', async () => {
-      mockGetIsShieldSubscriptionActive.mockReturnValue(true);
+      mockGetIsCoverageSubscriptionActive.mockReturnValue(true);
 
       await withService(({ rootMessenger }) => {
         const handlers = registerToggleExternalServicesHandlers(rootMessenger);
@@ -5385,7 +5389,7 @@ describe('LegacyBackgroundApiService', () => {
     });
 
     it('enables external services without starting shield when no subscription is active', async () => {
-      mockGetIsShieldSubscriptionActive.mockReturnValue(false);
+      mockGetIsCoverageSubscriptionActive.mockReturnValue(false);
 
       await withService(({ rootMessenger }) => {
         const handlers = registerToggleExternalServicesHandlers(rootMessenger);
@@ -5401,7 +5405,7 @@ describe('LegacyBackgroundApiService', () => {
     });
 
     it('forwards owned preference overrides when enabling', async () => {
-      mockGetIsShieldSubscriptionActive.mockReturnValue(false);
+      mockGetIsCoverageSubscriptionActive.mockReturnValue(false);
 
       await withService(({ rootMessenger }) => {
         const handlers = registerToggleExternalServicesHandlers(rootMessenger);
@@ -5421,7 +5425,7 @@ describe('LegacyBackgroundApiService', () => {
     });
 
     it('disables external services and stops shield when a subscription is active', async () => {
-      mockGetIsShieldSubscriptionActive.mockReturnValue(true);
+      mockGetIsCoverageSubscriptionActive.mockReturnValue(true);
 
       await withService(({ rootMessenger }) => {
         const handlers = registerToggleExternalServicesHandlers(rootMessenger);
@@ -5443,7 +5447,7 @@ describe('LegacyBackgroundApiService', () => {
     });
 
     it('disables external services without stopping shield when no subscription is active', async () => {
-      mockGetIsShieldSubscriptionActive.mockReturnValue(false);
+      mockGetIsCoverageSubscriptionActive.mockReturnValue(false);
 
       await withService(({ rootMessenger }) => {
         const handlers = registerToggleExternalServicesHandlers(rootMessenger);

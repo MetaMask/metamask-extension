@@ -102,7 +102,6 @@ import {
   getEthAccountsForScope,
 } from '@metamask/chain-agnostic-permission';
 
-import { PRODUCT_TYPES } from '@metamask/subscription-controller';
 import { isSnapId } from '@metamask/snaps-utils';
 import { KeyringType } from '@metamask/keyring-api/v2';
 import { KeyringControllerErrorMessage } from '@metamask/keyring-controller';
@@ -183,14 +182,19 @@ import { toChecksumHexAddress } from '../../shared/lib/hexstring-utils';
 import {
   getShieldGatewayConfig,
   updatePreferencesAndMetricsForShieldSubscription,
+  getIsCoverageSubscriptionActive,
   getIsShieldSubscriptionActive,
 } from '../../shared/lib/shield';
 import {
   getAccountTrackerControllerAccountsByChainId,
   getTokensControllerAllTokens,
 } from '../../shared/lib/selectors/assets-migration';
+import { isProSubscriptionEnabled } from '../../shared/lib/money/feature-flags';
 import { isPerpsRemoteConfigSatisfied } from '../../shared/lib/perps-feature-flags';
-import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
+import {
+  getRemoteFeatureFlags,
+  getRemoteFeatureFlagsFromControllerState,
+} from '../../shared/lib/selectors/remote-feature-flags';
 import { accountSupports7702 } from './lib/account-supports-7702';
 import { keyringSnapPermissionsBuilder } from './lib/snap-keyring/keyring-snaps-permissions';
 
@@ -847,37 +851,80 @@ export default class MetamaskController extends EventEmitter {
       (event) => handleRampsOrderStatusChanged(event),
     );
 
-    // on/off shield controller based on shield subscription
+    // Read the subscription and the Plus flag. Coverage checks run only when
+    // basic functionality is enabled.
+    const readShieldCoverageState = () => {
+      const { useExternalServices: hasBasicFunctionalityEnabled } =
+        this.preferencesController.state;
+      if (!hasBasicFunctionalityEnabled) {
+        return undefined;
+      }
+
+      const { subscriptions } = this.controllerMessenger.call(
+        'SubscriptionController:getState',
+      );
+      const { remoteFeatureFlags } = this.controllerMessenger.call(
+        'RemoteFeatureFlagController:getState',
+      );
+
+      return {
+        hasActiveCoverageSubscription: getIsCoverageSubscriptionActive(
+          subscriptions,
+          getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
+        ),
+        subscriptions,
+      };
+    };
+
+    // The Plus flag can turn on while the subscription record stays the same.
+    const syncShieldCoverageController = (coverageState) => {
+      if (!coverageState) {
+        return;
+      }
+
+      if (coverageState.hasActiveCoverageSubscription) {
+        this.shieldController.start();
+      } else {
+        this.shieldController.stop();
+      }
+    };
+
     this.controllerMessenger.subscribe(
       'SubscriptionController:stateChange',
-      (state) => {
-        const { useExternalServices: hasBasicFunctionalityEnabled } =
-          this.preferencesController.state;
-        // shield coverage use security alerts, phish detect and transaction simulations, which is only available when basic functionality is enabled
-        if (!hasBasicFunctionalityEnabled) {
+      () => {
+        const coverageState = readShieldCoverageState();
+        if (!coverageState) {
           return;
         }
 
-        // check if the shield subscription is active after the state change
-        const hasActiveShieldSubscription = getIsShieldSubscriptionActive(
-          state.subscriptions,
-        );
-        if (hasActiveShieldSubscription) {
-          // fetch claims configurations when shield subscription is active
+        if (coverageState.hasActiveCoverageSubscription) {
           this.claimsController.fetchClaimsConfigurations().catch((err) => {
             log.error('Error fetching claims configurations', err);
           });
 
-          // update preferences and metrics optin status after shield subscription is active
-          updatePreferencesAndMetricsForShieldSubscription(
-            this.preferencesController,
-            this.controllerMessenger,
-          );
-          this.shieldController.start();
-        } else {
-          this.shieldController.stop();
+          // Only Shield subscribers opt in to MetaMetrics and security preferences.
+          // Money Account Plus starts coverage without these overrides.
+          if (getIsShieldSubscriptionActive(coverageState.subscriptions)) {
+            updatePreferencesAndMetricsForShieldSubscription(
+              this.preferencesController,
+              this.controllerMessenger,
+            );
+          }
         }
+
+        syncShieldCoverageController(coverageState);
       },
+    );
+
+    this.controllerMessenger.subscribe(
+      'RemoteFeatureFlagController:stateChange',
+      () => {
+        syncShieldCoverageController(readShieldCoverageState());
+      },
+      (state) =>
+        isProSubscriptionEnabled(
+          getRemoteFeatureFlagsFromControllerState(state?.remoteFeatureFlags),
+        ),
     );
 
     const petnamesBridgeMessenger = new Messenger({
@@ -899,16 +946,22 @@ export default class MetamaskController extends EventEmitter {
     }).init();
 
     this.getSecurityAlertsConfig = async (url) => {
-      const getShieldSubscription = () =>
+      const getSubscriptionByProduct = (productType) =>
         this.controllerMessenger.call(
           'SubscriptionController:getSubscriptionByProduct',
-          PRODUCT_TYPES.SHIELD,
+          productType,
         );
       const getToken = () =>
         this.controllerMessenger.call(
           'AuthenticationController:getBearerToken',
         );
-      return getShieldGatewayConfig(getToken, getShieldSubscription, url);
+      const { remoteFeatureFlags } = this.controllerMessenger.call(
+        'RemoteFeatureFlagController:getState',
+      );
+      return getShieldGatewayConfig(getToken, getSubscriptionByProduct, url, {
+        remoteFeatureFlags:
+          getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
+      });
     };
 
     this.notificationServicesController.init();

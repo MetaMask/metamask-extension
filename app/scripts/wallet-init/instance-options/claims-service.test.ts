@@ -13,6 +13,8 @@ describe('getClaimsServiceInstanceOptions', () => {
 
     expect(options).toStrictEqual({
       baseUrl: 'https://claims.uat-api.cx.metamask.io',
+      fetchFunction: expect.any(Function),
     });
+    expect(options.fetchFunction).not.toBe(globalThis.fetch);
   });
 });

@@ -1,4 +1,4 @@
-import { PRODUCT_TYPES } from '@metamask/subscription-controller';
+import type { ProductType } from '@metamask/subscription-controller';
 import { ORIGIN_METAMASK } from '@metamask/controller-utils';
 import {
   GasFeeEstimateLevel,
@@ -21,6 +21,7 @@ import {
 } from '../../../../shared/lib/transaction/enforced-simulations';
 import { getIsSmartTransaction } from '../../../../shared/lib/selectors';
 import { getShieldGatewayConfig } from '../../../../shared/lib/shield';
+import { getRemoteFeatureFlagsFromControllerState } from '../../../../shared/lib/selectors/remote-feature-flags';
 import type {
   TransactionMetaEventPayload,
   TransactionMetricsRequest,
@@ -224,17 +225,24 @@ async function getSimulationConfig(
 ) {
   const getToken = () =>
     messenger.call('AuthenticationController:getBearerToken');
-  const getShieldSubscription = () =>
+  const getSubscriptionByProduct = (productType: ProductType) =>
     messenger.call(
       'SubscriptionController:getSubscriptionByProduct',
-      PRODUCT_TYPES.SHIELD,
+      productType,
     );
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
   const origin = opts?.txMeta?.origin;
   const { newUrl } = await getShieldGatewayConfig(
     getToken,
-    getShieldSubscription,
+    getSubscriptionByProduct,
     url,
-    { origin },
+    {
+      origin,
+      remoteFeatureFlags:
+        getRemoteFeatureFlagsFromControllerState(remoteFeatureFlags),
+    },
   );
   return { newUrl };
 }
