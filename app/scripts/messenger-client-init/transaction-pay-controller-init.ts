@@ -77,9 +77,10 @@ export const TransactionPayControllerInit: MessengerClientInitFunction<
         getMoneyAccountAmountData(
           initMessenger as MoneyPayMessenger,
           amountDataRequest,
-          messengerClient.state?.transactionData?.[
-            amountDataRequest.transaction.id
-          ],
+          getPayTransactionData(
+            messengerClient,
+            amountDataRequest.transaction.id,
+          ),
         ),
       getBalance: (balanceRequest) =>
         getBalance(balanceRequest, initMessenger as MoneyPayMessenger),
@@ -246,8 +247,10 @@ function getApi(
       // `updatePaymentToken` is synchronous: it resolves the token and writes
       // state before returning, so the refresh cannot land after the amount
       // commit below and only throws synchronously.
-      const paymentToken =
-        messengerClient.state?.transactionData?.[transactionId]?.paymentToken;
+      const paymentToken = getPayTransactionData(
+        messengerClient,
+        transactionId,
+      )?.paymentToken;
       if (paymentToken) {
         try {
           messengerClient.updatePaymentToken({
@@ -279,8 +282,10 @@ function getApi(
       amountHuman: string,
       recipientOverride?: Hex,
     ) => {
-      const transactionData =
-        messengerClient.state?.transactionData?.[transactionId];
+      const transactionData = getPayTransactionData(
+        messengerClient,
+        transactionId,
+      );
       return updateMoneyAccountWithdrawAmount(
         moneyPayMessenger,
         transactionId,
@@ -380,6 +385,13 @@ function subscribeWithdrawTransferSync(
   );
 }
 
+function getPayTransactionData(
+  messengerClient: TransactionPayController,
+  transactionId: string,
+): TransactionPayController['state']['transactionData'][string] | undefined {
+  return messengerClient.state?.transactionData?.[transactionId];
+}
+
 function getWithdrawPaymentToken(
   transactionData:
     | TransactionPayController['state']['transactionData'][string]
@@ -394,8 +406,7 @@ async function syncWithdrawTransfer(
   moneyPayMessenger: MoneyPayMessenger,
   transactionId: string,
 ): Promise<void> {
-  const transactionData =
-    messengerClient.state?.transactionData?.[transactionId];
+  const transactionData = getPayTransactionData(messengerClient, transactionId);
 
   await syncMoneyAccountWithdrawTransfer(
     moneyPayMessenger,
