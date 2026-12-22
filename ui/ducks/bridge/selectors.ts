@@ -130,7 +130,6 @@ import { getCurrentCurrency } from '../metamask/metamask';
 import type { MetaMaskReduxState } from '../../store/store';
 import {
   buildInsufficientNativeReserveError,
-  resolveGasCheckMinimumBalance,
   resolveMinimumBalanceToKeep,
   resolveMinimumReserveBalanceForCaipAssetId,
 } from '../../pages/bridge/utils/minimum-reserve';
@@ -1150,10 +1149,9 @@ export const computeQuoteValidationErrors = (
       !hasSufficientGasForQuote({
         balances,
         quote: quote.quote,
-        minimumBalance: resolveGasCheckMinimumBalance(
-          quote,
-          minimumBalanceToKeep,
-        ),
+        additionalFeeData: minimumBalanceToKeep
+          ? [minimumBalanceToKeep]
+          : undefined,
         ignoreGasLessFlags: isHardwareWalletAccount && !gasIncluded,
       }),
     ),

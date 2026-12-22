@@ -91,7 +91,7 @@ describe('buildMpcMoneyKeyringV2Builder', () => {
     expect(typeof accounts[0].id).toBe('string');
   });
 
-  it('createAccounts returns the existing account served by the stub, without running the MPC setup', async () => {
+  it('createAccounts runs setup and returns the existing account served by the stub', async () => {
     process.env.MM_MONEY_MPC_ADDRESS = STATIC_ADDRESS;
     const legacyKeyring = new MpcMoneyKeyring();
     const setupSpy = jest.spyOn(legacyKeyring, 'setup');
@@ -101,7 +101,7 @@ describe('buildMpcMoneyKeyringV2Builder', () => {
       wrapper.createAccounts({ type: 'custom' }),
     ).resolves.toHaveLength(1);
 
-    expect(setupSpy).not.toHaveBeenCalled();
+    expect(setupSpy).toHaveBeenCalledTimes(1);
   });
 
   it('deleting accounts is not supported', async () => {

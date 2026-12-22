@@ -68,6 +68,7 @@ exports[`Bridge selectors getBatchSellQuotes returns quote list and fetch data, 
       "valueInCurrency": "0.00000006442841952",
     },
   },
+  "isCoercedToV2": true,
   "minToTokenAmount": {
     "amount": "13.98428",
     "usd": "41.95284",
@@ -120,6 +121,7 @@ exports[`Bridge selectors getBatchSellQuotes returns quote list and fetch data, 
       "valueInCurrency": "0.00000006442841952",
     },
   },
+  "isCoercedToV2": true,
   "minToTokenAmount": {
     "amount": "13.98428",
     "usd": "13.8444372",
@@ -272,6 +274,7 @@ exports[`Bridge selectors getBridgeQuotes returns quote list and fetch data, ins
       "valueInCurrency": "0.00000006442841952",
     },
   },
+  "isCoercedToV2": true,
   "minToTokenAmount": {
     "amount": "13.98428",
     "usd": "13.8444372",
@@ -323,6 +326,7 @@ exports[`Bridge selectors getBridgeQuotes returns quote list and fetch data, ins
       "valueInCurrency": "0.00000006442841952",
     },
   },
+  "isCoercedToV2": true,
   "minToTokenAmount": {
     "amount": "13.98428",
     "usd": "13.8444372",

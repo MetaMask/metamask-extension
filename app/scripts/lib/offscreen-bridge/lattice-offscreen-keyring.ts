@@ -1,8 +1,8 @@
-import LatticeKeyring from 'eth-lattice-keyring';
 import {
   OffscreenCommunicationTarget,
   KnownOrigins,
 } from '../../../../shared/constants/offscreen-communication';
+import { LatticeKeyringCompat } from '../lattice-keyring-compat';
 
 /**
  * This keyring extends the default keyring but uses a overwritten _getCreds
@@ -21,7 +21,7 @@ import {
  * offscreen bridges because this keyring requires no bridge to function
  * appropriately.
  */
-class LatticeKeyringOffscreen extends LatticeKeyring {
+class LatticeKeyringOffscreen extends LatticeKeyringCompat {
   static type: string;
 
   constructor(opts = {}) {
@@ -91,6 +91,6 @@ class LatticeKeyringOffscreen extends LatticeKeyring {
   }
 }
 
-LatticeKeyringOffscreen.type = LatticeKeyring.type;
+LatticeKeyringOffscreen.type = LatticeKeyringCompat.type;
 
 export { LatticeKeyringOffscreen };

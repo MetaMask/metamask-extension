@@ -16,5 +16,7 @@ declare module 'eth-lattice-keyring' {
         }
       | undefined
     >;
+
+    signTransaction(address: string, tx: object): Promise<unknown>;
   }
 }

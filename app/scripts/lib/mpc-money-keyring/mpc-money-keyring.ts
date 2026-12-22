@@ -31,6 +31,14 @@ export class MpcMoneyKeyring implements Keyring {
   readonly type: string = MPC_MONEY_KEYRING_TYPE;
 
   /**
+   * Whether the keyring is read-only (no MFA available).
+   *
+   * The stub keeps the read/write shape of the current extension behavior, so
+   * the V2 adapter advertises the MPC money keyring's account methods.
+   */
+  readonly isReadOnly: boolean = false;
+
+  /**
    * Return the serialized state of the keyring.
    *
    * @returns The serialized state of the keyring.

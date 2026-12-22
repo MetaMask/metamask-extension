@@ -155,7 +155,6 @@
   "test/mocks/lightweight-charts.js",
   "test/setup.js",
   "test/stub/keyring-bridge.js",
-  "test/stub/keyring-utils.js",
   "test/stub/provider.js",
   "test/stub/tx-meta-stub.js",
   "test/unit-global/balance-formatter.test.js",

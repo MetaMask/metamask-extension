@@ -10,7 +10,7 @@ import {
   AccountsControllerListMultichainAccountsAction,
   AccountsControllerSetAccountNameAction,
   AccountsControllerSetSelectedAccountAction,
-  AccountsControllerUpdateAccountsAction,
+  AccountsControllerRefreshAction,
 } from '@metamask/accounts-controller';
 import type {
   ApprovalControllerAcceptRequestAction,
@@ -46,7 +46,7 @@ export type SnapKeyringBuilderAllowedActions =
   | AccountsControllerGetAccountByAddressAction
   | AccountsControllerSetAccountNameAction
   | AccountsControllerListMultichainAccountsAction
-  | AccountsControllerUpdateAccountsAction
+  | AccountsControllerRefreshAction
   | SnapControllerHandleRequestAction
   | SnapControllerGetSnapAction
   | PreferencesControllerGetStateAction
