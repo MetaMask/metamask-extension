@@ -1142,3 +1142,85 @@ describe('OAuthService - revokeRefreshToken', () => {
     });
   });
 });
+
+describe('OAuthService - setMarketingConsent', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    mockGetAccessToken.mockResolvedValue('mock-access-token');
+  });
+
+  it('posts marketing opt-in status with bearer token via messenger action', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+    } as Response);
+
+    // eslint-disable-next-line no-new
+    new OAuthService({
+      messenger,
+      webAuthenticator: mockWebAuthenticator,
+      platform: mockPlatform,
+      trackEvent: mockTrackEvent,
+    });
+    const oauthConfig = loadOAuthConfig();
+
+    const result = await messenger.call(
+      'OAuthService:setMarketingConsent',
+      true,
+    );
+
+    expect(result).toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      `${oauthConfig.authServerUrl}/api/v1/oauth/marketing_opt_in_status`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer mock-access-token',
+        },
+        body: JSON.stringify({
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          opt_in_status: true,
+        }),
+      },
+    );
+  });
+
+  it('captures exception and throws when access token is missing', async () => {
+    mockGetAccessToken.mockResolvedValueOnce('');
+    const fetchSpy = jest.spyOn(global, 'fetch');
+
+    const oauthService = new OAuthService({
+      messenger,
+      webAuthenticator: mockWebAuthenticator,
+      platform: mockPlatform,
+      trackEvent: mockTrackEvent,
+    });
+
+    await expect(oauthService.setMarketingConsent(false)).rejects.toThrow(
+      'No access token found',
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(mockCaptureException).toHaveBeenCalled();
+  });
+
+  it('captures exception and throws when auth server returns non-ok response', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 500,
+    } as Response);
+
+    const oauthService = new OAuthService({
+      messenger,
+      webAuthenticator: mockWebAuthenticator,
+      platform: mockPlatform,
+      trackEvent: mockTrackEvent,
+    });
+
+    await expect(oauthService.setMarketingConsent(false)).rejects.toThrow(
+      'Failed to post marketing opt in status',
+    );
+    expect(mockCaptureException).toHaveBeenCalled();
+  });
+});

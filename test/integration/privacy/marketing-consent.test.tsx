@@ -42,10 +42,8 @@ const baseBackgroundMock = createMockImplementation({});
 
 const setupSubmitRequestToBackgroundMocks = ({
   marketingConsentWriteFails = false,
-  marketingConsentRead = Promise.resolve(false),
 }: {
   marketingConsentWriteFails?: boolean;
-  marketingConsentRead?: Promise<boolean>;
 } = {}) => {
   mockedBackgroundConnection.submitRequestToBackground.mockImplementation(
     (method: string, args: unknown[] = []) => {
@@ -60,20 +58,9 @@ const setupSubmitRequestToBackgroundMocks = ({
           ? Promise.reject(new Error('Failed to post marketing opt in status'))
           : Promise.resolve(true);
       }
-      if (method === 'OAuthService:getMarketingConsent') {
-        return marketingConsentRead;
-      }
       return baseBackgroundMock(method);
     },
   );
-};
-
-const createDeferred = <Type,>() => {
-  let resolve: (value: Type) => void = () => undefined;
-  const promise = new Promise<Type>((res) => {
-    resolve = res;
-  });
-  return { promise, resolve };
 };
 
 const getSocialLoginState = (overrides: Record<string, unknown> = {}) => ({
@@ -177,10 +164,8 @@ describe('Marketing Consent', () => {
 
   describe('Data collection toggle in privacy settings', () => {
     it('keeps the toggle off when a social login user opts out and the OAuth marketing consent write fails', async () => {
-      const staleServerConsentRead = createDeferred<boolean>();
       setupSubmitRequestToBackgroundMocks({
         marketingConsentWriteFails: true,
-        marketingConsentRead: staleServerConsentRead.promise,
       });
 
       await integrationTestRender({
@@ -211,16 +196,12 @@ describe('Marketing Consent', () => {
         MetaMetricsEventCategory.Settings,
       );
 
-      staleServerConsentRead.resolve(true);
       await flushPendingAsyncWork();
       await expectToggleValue('false');
     });
 
     it('keeps the toggle off when a social login user opts out and the OAuth marketing consent write succeeds', async () => {
-      const staleServerConsentRead = createDeferred<boolean>();
-      setupSubmitRequestToBackgroundMocks({
-        marketingConsentRead: staleServerConsentRead.promise,
-      });
+      setupSubmitRequestToBackgroundMocks();
 
       await integrationTestRender({
         preloadedState: getSocialLoginState(),
@@ -247,16 +228,13 @@ describe('Marketing Consent', () => {
         MetaMetricsEventCategory.Settings,
       );
 
-      staleServerConsentRead.resolve(true);
       await flushPendingAsyncWork();
       await expectToggleValue('false');
     });
 
     it('keeps the toggle on when a social login user opts in and the OAuth marketing consent write fails', async () => {
-      const staleServerConsentRead = createDeferred<boolean>();
       setupSubmitRequestToBackgroundMocks({
         marketingConsentWriteFails: true,
-        marketingConsentRead: staleServerConsentRead.promise,
       });
 
       await integrationTestRender({
@@ -289,7 +267,6 @@ describe('Marketing Consent', () => {
         MetaMetricsEventCategory.Settings,
       );
 
-      staleServerConsentRead.resolve(false);
       await flushPendingAsyncWork();
       await expectToggleValue('true');
     });

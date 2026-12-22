@@ -23,7 +23,7 @@ import { FirstTimeFlowType } from '../../../../shared/constants/onboarding';
 import { getIsPasskeyFeatureEnabled } from '../../../../shared/lib/environment';
 import { TraceName, TraceOperation } from '../../../../shared/lib/trace';
 import * as Actions from '../../../store/actions';
-import { setBackgroundConnection } from '../../../store/background-connection';
+import * as BackgroundConnection from '../../../store/background-connection';
 import { MetaMetricsContext } from '../../../contexts/metametrics';
 import CreatePassword from './create-password';
 
@@ -110,9 +110,16 @@ describe('Onboarding Create Password', () => {
 
   const mockCreateNewAccount = jest.fn().mockResolvedValue('');
   const mockImportWithRecoveryPhrase = jest.fn().mockResolvedValue('');
+  let submitRequestToBackgroundSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    setBackgroundConnection(backgroundConnectionMock as never);
+    submitRequestToBackgroundSpy = jest.spyOn(
+      BackgroundConnection,
+      'submitRequestToBackground',
+    );
+    BackgroundConnection.setBackgroundConnection(
+      backgroundConnectionMock as never,
+    );
   });
 
   afterEach(() => {
@@ -471,6 +478,23 @@ describe('Onboarding Create Password', () => {
         expect(mockCreateNewAccount).toHaveBeenCalled();
         expect(setDataCollectionForMarketingSpy).toHaveBeenCalledWith(false);
       });
+
+      const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+        ([method]) => method,
+      );
+      expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+        'messengerCall',
+        ['MarketingConsentSyncService:setMarketingConsent', [false]],
+      );
+      expect(backgroundMethods).not.toContain(
+        'AnalyticsController:optOutOfMarketing',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:setMarketingConsent',
+      );
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:getMarketingConsent',
+      );
     });
 
     it('should opt in locally and write marketing consent to OAuth when marketing is checked in social login flow', async () => {
@@ -512,7 +536,23 @@ describe('Onboarding Create Password', () => {
         expect(mockCreateNewAccount).toHaveBeenCalled();
         expect(setDataCollectionForMarketingSpy).toHaveBeenCalledWith(true);
       });
+
       expect(setMarketingConsentSpy).toHaveBeenCalledWith(true);
+
+      const backgroundMethods = submitRequestToBackgroundSpy.mock.calls.map(
+        ([method]) => method,
+      );
+      expect(submitRequestToBackgroundSpy).toHaveBeenCalledWith(
+        'messengerCall',
+        ['MarketingConsentSyncService:setMarketingConsent', [true]],
+      );
+      expect(backgroundMethods).not.toContain(
+        'AnalyticsController:optInToMarketing',
+      );
+      expect(backgroundMethods).toContain('OAuthService:setMarketingConsent');
+      expect(backgroundMethods).not.toContain(
+        'OAuthService:getMarketingConsent',
+      );
     });
 
     it('should still navigate when saving marketing consent fails in social login flow', async () => {
