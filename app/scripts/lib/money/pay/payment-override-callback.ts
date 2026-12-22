@@ -113,8 +113,8 @@ async function wrapCallsInDelegation(
  * Builds the Money Account vault-withdraw + mUSD-transfer calls that fund a
  * confirmation (e.g. Perps deposit) from the money account.
  *
- * Atomic flows wrap the pair in a fresh EIP-7702 delegation so Relay can
- * embed it. Non-atomic flows return the raw calls for a sponsored batch after
+ * Atomic flows wrap the calls in a fresh EIP-7702 delegation so Relay can
+ * embed them. Non-atomic flows return the raw calls for a sponsored batch after
  * Relay completes — the money account is already delegated.
  *
  * @param messenger - Messenger used to resolve vault context and sign.

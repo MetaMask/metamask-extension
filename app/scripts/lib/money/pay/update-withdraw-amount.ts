@@ -57,7 +57,7 @@ const LOG_TAG = '[Money Account]';
  * @param amountHuman - Exact human-readable mUSD amount.
  * @param recipientOverride - Address that receives the redeemed mUSD, if set.
  * @param paymentToken - Selected Pay receive token, if any.
- * @returns Encoded nested calldata, or `false` when this intent did not commit.
+ * @returns Encoded nested calls, or `false` when this intent did not commit.
  */
 export async function updateMoneyAccountWithdrawAmount(
   messenger: MoneyPayMessenger,

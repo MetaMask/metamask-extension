@@ -313,6 +313,12 @@ export async function commitWithdrawBatchCalls(
   return true;
 }
 
+/**
+ * Clears simulation, security and receipt-less revert data that describes the
+ * previous amount.
+ *
+ * @param transaction - Transaction to mutate.
+ */
 function clearAmountDerivedMetadata(transaction: TransactionMeta): void {
   transaction.gasUsed = undefined;
   transaction.securityAlertResponse = undefined;
