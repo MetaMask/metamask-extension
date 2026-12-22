@@ -6,7 +6,14 @@ import type {
   Event as SentryEvent,
   TransactionEvent,
 } from '@sentry/types';
-import { debug as sentrySdkLogger, type StartSpanOptions } from '@sentry/core';
+import {
+  debug as sentrySdkLogger,
+  getClient,
+  getCurrentScope,
+  getIsolationScope,
+  updateSession,
+  type StartSpanOptions,
+} from '@sentry/core';
 import { cloneDeep, escapeRegExp } from 'lodash';
 import browser from 'webextension-polyfill';
 import { BROWSER_SHUTTING_DOWN_ERROR } from '../../../shared/constants/errors';
@@ -14,7 +21,10 @@ import { sentryLogger as log } from '../../../shared/lib/sentry';
 import { isManifestV3 } from '../../../shared/lib/mv3.utils';
 import { getManifestFlags } from '../../../shared/lib/manifestFlags';
 import { getSentryRelease } from '../../../shared/lib/sentry-release';
-import { applySentryRemoteRates } from '../../../shared/lib/sentry-remote-rates';
+import {
+  applySentryRemoteRates,
+  getErrorSampleRate,
+} from '../../../shared/lib/sentry-remote-rates';
 import {
   trackDocumentRouteTrace,
   trackBackgroundPageload,
@@ -55,6 +65,7 @@ type SentryStackFrame = {
 
 type SentryExceptionValue = {
   value?: string;
+  mechanism?: { handled?: boolean };
   stacktrace?: {
     frames?: SentryStackFrame[];
   };
@@ -187,9 +198,9 @@ function getClientOptions(): SentryClientOptions {
     // which would otherwise make the next error look like a different stack (background timers
     // usually run after beforeSend finished; rapid UI captures often dedupe first).
     beforeSend: (report) =>
-      rewriteReport(
-        safeCloneReport(report as SentryReport),
-      ) as SentryErrorEvent,
+      sampleErrorReport(
+        rewriteReport(safeCloneReport(report as SentryReport)),
+      ) as SentryErrorEvent | null,
     beforeSendTransaction: (report) => {
       const transaction = rewriteTransactionReport(
         safeCloneReport(report as SentryReport),
@@ -628,6 +639,46 @@ export function rewriteReport(report: SentryReport): SentryReport {
   } catch (err) {
     log('Error rewriting report', err);
   }
+  return report;
+}
+
+/**
+ * Counts a sampled-out error against the release-health session, as the SDK
+ * does for sent errors, so sampling cannot inflate crash-free rates.
+ * @param report - The error event being dropped.
+ */
+function markSessionForDroppedError(report: SentryReport): void {
+  const session =
+    getCurrentScope().getSession() ?? getIsolationScope().getSession();
+  if (!session || session.status !== 'ok') {
+    return;
+  }
+  const exceptions = report.exception?.values;
+  const crashed = exceptions
+    ? exceptions.some((ex) => ex.mechanism?.handled === false)
+    : report.level === 'fatal';
+  const errored = Boolean(exceptions);
+  if (session.errors === 0 || crashed) {
+    updateSession(session, {
+      ...(crashed && { status: 'crashed' as const }),
+      errors: session.errors || Number(errored || crashed),
+    });
+    getClient()?.captureSession(session);
+  }
+}
+
+/**
+ * Samples errors at the remote `errorSampleRate`, tagging kept ones.
+ * @param report - The rewritten error event.
+ * @returns The tagged report, or null when sampled out.
+ */
+export function sampleErrorReport(report: SentryReport): SentryReport | null {
+  const rate = getErrorSampleRate();
+  if (Math.random() >= rate) {
+    markSessionForDroppedError(report);
+    return null;
+  }
+  report.tags = { ...report.tags, 'error.sample_rate': String(rate) };
   return report;
 }
 
