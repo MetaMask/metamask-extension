@@ -1043,6 +1043,17 @@ describe('NotificationSectionSubPage', () => {
       );
 
       expect(screen.getByTestId('marketing-consent-sheet')).toBeInTheDocument();
+      const expectedHint =
+        messages.notificationsSettingsMarketingConsentSheetTurnOffHint.message
+          .replace('$1', messages.settings.message)
+          .replace('$2', messages.securityAndPrivacy.message);
+      expect(
+        screen.getByText(
+          (_, element) =>
+            element?.tagName === 'P' &&
+            element.textContent?.trim() === expectedHint,
+        ),
+      ).toBeInTheDocument();
       expect(updatePreference).not.toHaveBeenCalled();
     });
 

@@ -97,11 +97,7 @@ export const DataCollectionToggleItem = () => {
     <>
       <SettingsToggleItem
         title={t(PRIVACY_ITEMS['data-collection'])}
-        description={t(
-          isSocialLoginFlow
-            ? 'dataCollectionForMarketingDescriptionSocialLogin'
-            : 'dataCollectionForMarketingDescription',
-        )}
+        description={t('dataCollectionForMarketingDescription')}
         value={dataCollectionForMarketing === true}
         onToggle={handleToggle}
         dataTestId="data-collection-for-marketing-input"
@@ -111,7 +107,7 @@ export const DataCollectionToggleItem = () => {
       <MarketingConsentSheet
         {...sheetProps}
         title={t('marketingConsentOptOutSheetTitle')}
-        description={t('marketingConsentOptOutSheetDescription')}
+        paragraphs={[t('marketingConsentOptOutSheetDescription')]}
         confirmLabel={t('marketingConsentOptOutSheetConfirm')}
         testId="marketing-consent-opt-out-sheet"
       />
