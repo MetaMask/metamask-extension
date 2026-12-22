@@ -2,8 +2,118 @@
   "account": {
     "message": "Conta"
   },
+  "accountDetails": {
+    "message": "Detalhes da conta"
+  },
+  "accountDetailsSrpBackUpMessage": {
+    "message": "Fazer cópia de segurança",
+    "description": "Text used to describe action for SRP backup. Used on multichain account details."
+  },
+  "accountIdenticon": {
+    "message": "Ícone da conta"
+  },
+  "accountImported": {
+    "message": "Conta importada",
+    "description": "Success toast shown after a private key or JSON account is imported"
+  },
+  "accountName": {
+    "message": "Nome da conta"
+  },
+  "accountNameAlreadyInUse": {
+    "message": "Este nome já está a ser utilizado.",
+    "description": "Error help text used under the input field for renaming multichain account when user tries to use existing name."
+  },
+  "accountNameDuplicate": {
+    "message": "Este nome de conta já existe",
+    "description": "This is an error message shown when the user enters a new account name that matches an existing account name"
+  },
+  "accountNameReserved": {
+    "message": "Este nome de conta está reservado",
+    "description": "This is an error message shown when the user enters a new account name that is reserved for future use"
+  },
+  "accountOptions": {
+    "message": "Opções da conta"
+  },
+  "accountSelectionRequired": {
+    "message": "Tem de selecionar uma conta!"
+  },
+  "accountTypeNotSupported": {
+    "message": "Tipo de conta não suportado"
+  },
+  "accounts": {
+    "message": "Contas"
+  },
+  "accountsConnected": {
+    "message": "Contas ligadas"
+  },
+  "accountsCount": {
+    "message": "$1 contas",
+    "description": "Label showing number of accounts selected, $1 is the count"
+  },
+  "addNetwork": {
+    "message": "Adicionar rede"
+  },
+  "addNetworkConfirmationTitle": {
+    "message": "Adicionar $1",
+    "description": "$1 represents network name"
+  },
+  "addNetworkDescription": {
+    "message": "Um site está a sugerir detalhes de rede adicionais."
+  },
+  "address": {
+    "message": "Endereço"
+  },
+  "addressCopied": {
+    "message": "Endereço copiado"
+  },
+  "addressMismatch": {
+    "message": "Endereço do site não corresponde"
+  },
+  "addressMismatchOriginal": {
+    "message": "URL atual: $1",
+    "description": "$1 replaced by origin URL in confirmation request"
+  },
+  "addressPoisoningBadge": {
+    "message": "Envenenado"
+  },
+  "addressPoisoningMessage": {
+    "message": "Este endereço é muito parecido com um que já utilizou. Pode ter sido criado para o enganar e levar a enviar fundos para o destinatário errado."
+  },
+  "addressPoisoningTitle": {
+    "message": "Detetado envenenamento de endereço"
+  },
+  "addressQrCodeModalDescription": {
+    "message": "Utilize este endereço para receber tokens e colecionáveis na rede $1",
+    "description": "$1 is the network name"
+  },
+  "addressQrCodeModalHeading": {
+    "message": "Endereço $1",
+    "description": "$1 is the network name"
+  },
+  "addresses": {
+    "message": "Endereços",
+    "description": "Multichain account menu item for linking to addresses page"
+  },
   "advanced": {
     "message": "Avançadas"
+  },
+  "advancedDetailsDataDesc": {
+    "message": "Dados"
+  },
+  "advancedDetailsHexDesc": {
+    "message": "Hex"
+  },
+  "advancedDetailsNonceDesc": {
+    "message": "Nonce"
+  },
+  "advancedDetailsNonceTooltip": {
+    "message": "Este é o número de transação de uma conta. O nonce da primeira transação é 0 e aumenta sequencialmente."
+  },
+  "advancedEIP1559ModalTitle": {
+    "message": "Taxa de rede avançada"
+  },
+  "advancedGasPriceModalTitle": {
+    "message": "Taxa de rede avançada"
   },
   "amount": {
     "message": "Quantia"
@@ -20,14 +130,65 @@
     "message": "MetaMask Flask",
     "description": "The name of the application (Flask)"
   },
+  "autoLock": {
+    "message": "Bloqueio automático"
+  },
+  "autoLockAfter15Seconds": {
+    "message": "Após 15 segundos"
+  },
+  "autoLockAfter1Minute": {
+    "message": "Após 1 minuto"
+  },
+  "autoLockAfter30Seconds": {
+    "message": "Após 30 segundos"
+  },
+  "autoLockAfter5Minutes": {
+    "message": "Após 5 minutos"
+  },
+  "autoLockAfterMinutes": {
+    "message": "Após $1 minutos"
+  },
+  "autoLockNever": {
+    "message": "Nunca"
+  },
+  "autoLockTimeLimit": {
+    "message": "Temporizador de bloqueio automático (minutos)"
+  },
   "back": {
     "message": "Anterior"
+  },
+  "backup": {
+    "message": "Cópia de segurança"
+  },
+  "backupApprovalNotice": {
+    "message": "Faça uma cópia de segurança da sua Frase de Recuperação Secreta para manter a sua carteira e os seus fundos seguros."
+  },
+  "backupNow": {
+    "message": "Fazer cópia de segurança agora"
   },
   "basic": {
     "message": "Básico"
   },
   "cancel": {
     "message": "Cancelar"
+  },
+  "cancelSpeedupAlreadyConfirmedDescription": {
+    "message": "Não foi possível atualizar a sua transação porque já foi confirmada na blockchain."
+  },
+  "cancelSpeedupFailedDescription": {
+    "message": "Ocorreu um erro ao atualizar a sua transação."
+  },
+  "cancelTransactionDescription": {
+    "message": "Esta transação será cancelada e esta taxa de rede substituirá a original."
+  },
+  "cancelTransactionFailed": {
+    "message": "Falha ao cancelar a transação"
+  },
+  "cancelTransactionTitle": {
+    "message": "Cancelar transação"
+  },
+  "cancelled": {
+    "message": "Cancelada"
   },
   "close": {
     "message": "Fechar"
@@ -38,14 +199,124 @@
   "connect": {
     "message": "Ligar"
   },
+  "connectAHardwareWallet": {
+    "message": "Ligar uma carteira de hardware"
+  },
+  "connectAHardwareWalletDescription": {
+    "message": "Por USB ou código QR"
+  },
+  "connectAnyway": {
+    "message": "Ligar mesmo assim"
+  },
+  "connectHardwareDevice": {
+    "message": "Ligar $1",
+    "description": "$1 is the hardware wallet device name"
+  },
+  "connectManually": {
+    "message": "Ligar manualmente ao site atual"
+  },
+  "connectWithMetaMask": {
+    "message": "Ligar com a MetaMask"
+  },
+  "connectedAccountsDescriptionPlural": {
+    "message": "Tem $1 contas ligadas a este site.",
+    "description": "$1 is the number of accounts"
+  },
+  "connectedAccountsDescriptionSingular": {
+    "message": "Tem 1 conta ligada a este site."
+  },
+  "connectedAccountsEmptyDescription": {
+    "message": "A MetaMask não está ligada a este site. Para se ligar a um site web3, procure e clique no botão de ligação."
+  },
+  "connectedSites": {
+    "message": "Sites ligados"
+  },
+  "connectedSitesDescription": {
+    "message": "A conta $1 está ligada a estes sites. Estes podem ver o endereço da sua conta.",
+    "description": "$1 is the account name"
+  },
+  "connectedSitesEmptyDescription": {
+    "message": "A conta $1 não está ligada a nenhum site.",
+    "description": "$1 is the account name"
+  },
+  "connecting": {
+    "message": "A ligar"
+  },
+  "connectingTo": {
+    "message": "A ligar a $1"
+  },
+  "connectingToMainnet": {
+    "message": "A ligar à Ethereum Mainnet"
+  },
+  "connectingToSepolia": {
+    "message": "A ligar à rede de teste Sepolia"
+  },
+  "connectionDescription": {
+    "message": "Ligar este site à MetaMask"
+  },
+  "connectionFailed": {
+    "message": "Falha na ligação"
+  },
+  "connectionFailedDescription": {
+    "message": "Falha ao obter $1. Verifique a sua ligação à rede e tente novamente.",
+    "description": "$1 is the name of the snap being fetched."
+  },
+  "connectionRequest": {
+    "message": "Pedido de ligação"
+  },
+  "connections": {
+    "message": "Ligações"
+  },
+  "contactDeleted": {
+    "message": "Contacto eliminado"
+  },
+  "contactDetails": {
+    "message": "Detalhes do contacto"
+  },
+  "contactUpdated": {
+    "message": "Contacto atualizado"
+  },
+  "contactUs": {
+    "message": "Contacte-nos"
+  },
+  "contacts": {
+    "message": "Contactos"
+  },
   "copiedExclamation": {
     "message": "Copiado!"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copyAddress": {
+    "message": "Copiar endereço para a área de transferência"
+  },
+  "copyAddressShort": {
+    "message": "Copiar endereço"
   },
   "copyToClipboard": {
     "message": "Copiar para a área de transferência"
   },
+  "copyTransactionId": {
+    "message": "Copiar ID da transação"
+  },
   "create": {
     "message": "Criar"
+  },
+  "createPassword": {
+    "message": "Palavra-passe da MetaMask"
+  },
+  "createPasswordCreate": {
+    "message": "Criar palavra-passe"
+  },
+  "createPasswordDetails": {
+    "message": "Desbloqueia a MetaMask apenas neste dispositivo."
+  },
+  "createPasswordMarketing": {
+    "message": "Receber novidades do produto, dicas e notícias, incluindo por email. Podemos utilizar as suas interações para melhorar o que partilhamos."
+  },
+  "currencySymbol": {
+    "message": "Símbolo da moeda"
   },
   "delete": {
     "message": "Eliminar"
@@ -53,17 +324,167 @@
   "details": {
     "message": "Detalhes"
   },
+  "disconnect": {
+    "message": "Desligar"
+  },
+  "disconnectAllAccounts": {
+    "message": "Desligar todas as contas"
+  },
+  "disconnectAllAccountsConfirmationDescription": {
+    "message": "Tem a certeza de que pretende desligar? Poderá perder funcionalidades do site."
+  },
+  "disconnectAllSites": {
+    "message": "Desligar tudo"
+  },
+  "disconnectAllSitesDescriptionText": {
+    "message": "Esta ação desliga todas as suas contas de todas as dapps. Terá de voltar a ligá-las para as utilizar novamente."
+  },
+  "disconnectAllSitesError": {
+    "message": "Não foi possível desligar algumas dapps. Tente novamente."
+  },
+  "disconnectAllSitesQuestion": {
+    "message": "Desligar tudo?"
+  },
+  "disconnectAllSitesSuccess": {
+    "message": "Todas as dapps foram desligadas com êxito."
+  },
+  "disconnectPrompt": {
+    "message": "Desligar $1"
+  },
+  "disconnectQuestion": {
+    "message": "Desligar?"
+  },
+  "disconnectSiteDescriptionText": {
+    "message": "Esta ação desliga todas as suas contas de $1. Terá de voltar a ligar-se para utilizar esta dapp novamente.",
+    "description": "$1 is the site hostname"
+  },
+  "disconnectSiteSuccess": {
+    "message": "Desligado de $1 com êxito.",
+    "description": "$1 is the site hostname"
+  },
+  "disconnectThisAccount": {
+    "message": "Desligar esta conta"
+  },
   "done": {
     "message": "Concluído"
   },
   "edit": {
     "message": "Editar"
   },
+  "errorCode": {
+    "message": "Código: $1",
+    "description": "Displayed error code for debugging purposes. $1 is the error code"
+  },
+  "errorMessage": {
+    "message": "Mensagem: $1",
+    "description": "Displayed error message for debugging purposes. $1 is the error message"
+  },
+  "errorName": {
+    "message": "Código: $1",
+    "description": "Displayed error name for debugging purposes. $1 is the error name"
+  },
+  "errorPageContactSupport": {
+    "message": "Contactar o suporte",
+    "description": "Button for contact MM support"
+  },
+  "errorPageDescribeUsWhatHappened": {
+    "message": "Descreva o que aconteceu",
+    "description": "Button for submitting report to sentry"
+  },
+  "errorPageInfo": {
+    "message": "Não é possível mostrar as suas informações. Não se preocupe, a sua carteira e os seus fundos estão seguros.",
+    "description": "Information banner shown in the error page"
+  },
+  "errorPageMessageTitle": {
+    "message": "Mensagem de erro",
+    "description": "Title for description, which is displayed for debugging purposes"
+  },
+  "errorPageTitle": {
+    "message": "A MetaMask encontrou um erro",
+    "description": "Title of generic error page"
+  },
+  "errorPageTryAgain": {
+    "message": "Tentar novamente",
+    "description": "Button for try again"
+  },
+  "errorWhileConnectingToRPC": {
+    "message": "Erro ao ligar à rede personalizada."
+  },
   "fast": {
     "message": "Rápido"
   },
   "forgetDevice": {
     "message": "Esquecer este dispositivo"
+  },
+  "forgotPassword": {
+    "message": "Esqueceu-se da palavra-passe?"
+  },
+  "forgotPasswordModalButton": {
+    "message": "Importar carteira"
+  },
+  "forgotPasswordModalButtonLink": {
+    "message": "Não sei a minha frase"
+  },
+  "forgotPasswordModalContactSupport": {
+    "message": "$1 se precisar de ajuda.",
+    "description": "$1 is the support link"
+  },
+  "forgotPasswordModalContactSupportLink": {
+    "message": "Contacte o suporte"
+  },
+  "forgotPasswordModalDescription1": {
+    "message": "Não conseguimos recuperar a sua palavra-passe."
+  },
+  "forgotPasswordModalDescription2": {
+    "message": "Volte a adicionar a sua carteira à MetaMask introduzindo a Frase de Recuperação Secreta associada."
+  },
+  "forgotPasswordModalTitle": {
+    "message": "Esqueceu-se da palavra-passe?"
+  },
+  "gas": {
+    "message": "Gas"
+  },
+  "gasLimit": {
+    "message": "Limite de gas"
+  },
+  "gasLimitBelowMinimum": {
+    "message": "O limite de gas tem de ser, no mínimo, 12000"
+  },
+  "gasLimitEditingUnavailable": {
+    "message": "Não é possível editar o limite de gas até a MetaMask fornecer uma estimativa."
+  },
+  "gasPrice": {
+    "message": "Preço do gas"
+  },
+  "gasPriceExcessive": {
+    "message": "A sua taxa de rede está definida com um valor desnecessariamente elevado. Considere reduzir o montante."
+  },
+  "gasPriceFetchFailed": {
+    "message": "A estimativa do preço do gas falhou devido a um erro de rede."
+  },
+  "gasTimingHoursShort": {
+    "message": "$1 h",
+    "description": "$1 represents a number of hours"
+  },
+  "gasTimingLow": {
+    "message": "Lenta"
+  },
+  "gasTimingMinutesShort": {
+    "message": "$1 min",
+    "description": "$1 represents a number of minutes"
+  },
+  "gasTimingSecondsShort": {
+    "message": "$1 s",
+    "description": "$1 represents a number of seconds"
+  },
+  "general": {
+    "message": "Geral"
+  },
+  "generalCameraError": {
+    "message": "Não foi possível aceder à sua câmara. Tente novamente."
+  },
+  "generalCameraErrorTitle": {
+    "message": "Ocorreu um erro..."
   },
   "here": {
     "message": "aqui",
@@ -79,15 +500,193 @@
     "message": "Importar",
     "description": "Button to import an account from a selected file"
   },
+  "importAWallet": {
+    "message": "Importar uma carteira"
+  },
+  "importAWalletDescription": {
+    "message": "Com uma Frase de Recuperação Secreta"
+  },
+  "importAccountError": {
+    "message": "Erro ao importar a conta."
+  },
+  "importAccountErrorIsSRP": {
+    "message": "Introduziu uma Frase de Recuperação Secreta (ou mnemónica). Para importar uma conta aqui, tem de introduzir uma chave privada, que é uma cadeia hexadecimal com 64 caracteres."
+  },
+  "importAccountErrorNotAValidPrivateKey": {
+    "message": "Esta chave privada não é válida. Introduziu uma cadeia hexadecimal, mas esta tem de ter 64 caracteres."
+  },
+  "importAccountErrorNotHexadecimal": {
+    "message": "Esta chave privada não é válida. Tem de introduzir uma cadeia hexadecimal com 64 caracteres."
+  },
+  "importAccountMsg": {
+    "message": "As contas importadas não ficam associadas à sua Frase de Recuperação Secreta da MetaMask."
+  },
+  "importAnAccount": {
+    "message": "Importar uma conta"
+  },
+  "importAnAccountDescription": {
+    "message": "Com uma chave privada"
+  },
+  "importNFT": {
+    "message": "Importar NFT"
+  },
+  "importNFTPage": {
+    "message": "Página de importação de NFT"
+  },
+  "importSecretRecoveryPhrase": {
+    "message": "Importar Frase de Recuperação Secreta"
+  },
+  "importTokensError": {
+    "message": "Não foi possível importar os tokens. Tente novamente mais tarde."
+  },
+  "importWalletSuccess": {
+    "message": "Carteira $1 importada",
+    "description": "$1 is the index of the secret recovery phrase"
+  },
   "imported": {
     "message": "Importado",
     "description": "status showing that an account has been fully loaded into the keyring"
   },
+  "insufficientBalance": {
+    "message": "Saldo insuficiente."
+  },
+  "insufficientBalanceToCoverFees": {
+    "message": "Saldo insuficiente para cobrir as taxas"
+  },
+  "insufficientFunds": {
+    "message": "Fundos insuficientes."
+  },
+  "insufficientFundsSend": {
+    "message": "Fundos insuficientes"
+  },
+  "insufficientTokens": {
+    "message": "Tokens insuficientes."
+  },
+  "invalidAddress": {
+    "message": "Endereço inválido"
+  },
+  "invalidAddressRecipient": {
+    "message": "O endereço do destinatário é inválido"
+  },
+  "invalidAssetType": {
+    "message": "Este ativo é um NFT e tem de ser adicionado novamente na página Importar NFT, no separador NFT"
+  },
+  "invalidChainIdTooBig": {
+    "message": "ID de cadeia inválido. O ID de cadeia é demasiado grande."
+  },
+  "invalidHexData": {
+    "message": "Dados hexadecimais inválidos"
+  },
+  "invalidHexNumber": {
+    "message": "Número hexadecimal inválido."
+  },
+  "invalidHexNumberLeadingZeros": {
+    "message": "Número hexadecimal inválido. Remova os zeros à esquerda."
+  },
+  "invalidIpfsGateway": {
+    "message": "Gateway IPFS inválido: o valor tem de ser um URL válido"
+  },
+  "invalidNumber": {
+    "message": "Número inválido. Introduza um número decimal ou um número hexadecimal com o prefixo '0x'."
+  },
+  "invalidNumberLeadingZeros": {
+    "message": "Número inválido. Remova os zeros à esquerda."
+  },
+  "invalidRPC": {
+    "message": "URL de RPC inválido"
+  },
+  "invalidSeedPhrase": {
+    "message": "Frase de Recuperação Secreta inválida"
+  },
+  "invalidSeedPhraseCaseSensitive": {
+    "message": "Entrada inválida! A Frase de Recuperação Secreta distingue maiúsculas de minúsculas."
+  },
+  "invalidSeedPhraseNotFound": {
+    "message": "Frase de Recuperação Secreta não encontrada."
+  },
+  "invalidValue": {
+    "message": "Valor inválido"
+  },
+  "language": {
+    "message": "Idioma"
+  },
+  "learnHow": {
+    "message": "Saiba como"
+  },
   "learnMore": {
-    "message": "Aprenda mais"
+    "message": "Saiba mais"
+  },
+  "learnMoreUpperCase": {
+    "message": "Saiba mais"
   },
   "loading": {
     "message": "A carregar..."
+  },
+  "lock": {
+    "message": "Bloquear"
+  },
+  "lockMetaMaskLoadingMessage": {
+    "message": "A bloquear a MetaMask..."
+  },
+  "network": {
+    "message": "Rede"
+  },
+  "networkChanged": {
+    "message": "Rede alterada"
+  },
+  "networkChangedMessage": {
+    "message": "Está agora a efetuar transações na rede $1.",
+    "description": "$1 is the name of the network"
+  },
+  "networkFee": {
+    "message": "Taxa de rede"
+  },
+  "networkFeeExplanation": {
+    "message": "As taxas de rede dependem do congestionamento da rede e da complexidade da sua transação."
+  },
+  "networkFeeExplanationTitle": {
+    "message": "Taxa de rede"
+  },
+  "networkMenuHeading": {
+    "message": "Selecionar uma rede"
+  },
+  "networkName": {
+    "message": "Nome da rede"
+  },
+  "networkNotSupportedByThisAccount": {
+    "message": "Não suportada por esta conta."
+  },
+  "networkOptions": {
+    "message": "Opções de rede"
+  },
+  "networkStatus": {
+    "message": "Estado da rede"
+  },
+  "networkStatusBaseFeeTooltip": {
+    "message": "A taxa base é definida pela rede e muda a cada 13-14 segundos. As nossas opções $1 e $2 têm em conta aumentos súbitos.",
+    "description": "$1 and $2 are bold text for Medium and Aggressive respectively."
+  },
+  "networkStatusPriorityFeeTooltip": {
+    "message": "Intervalo de taxas de prioridade (também conhecidas como \"gorjeta ao minerador\"). Este valor vai para os mineradores e incentiva-os a dar prioridade à sua transação."
+  },
+  "networkStatusStabilityFeeTooltip": {
+    "message": "As taxas de rede estão $1 em relação às últimas 72 horas.",
+    "description": "$1 is networks stability value - stable, low, high"
+  },
+  "networkSuggested": {
+    "message": "Rede sugerida"
+  },
+  "networkTabCustom": {
+    "message": "Personalizadas"
+  },
+  "networkTabPopular": {
+    "message": "Populares"
+  },
+  "networkURLDefinition": {
+    "message": "O URL utilizado para aceder a esta rede."
+  },
+  "networks": {
+    "message": "Redes"
   },
   "next": {
     "message": "Seguinte"
@@ -101,14 +700,121 @@
   "on": {
     "message": "Ativado"
   },
+  "onboardingAdvancedPrivacyIPFSDescription": {
+    "message": "O gateway IPFS permite aceder e visualizar dados alojados por terceiros. Pode adicionar um gateway IPFS personalizado ou continuar a utilizar o predefinido."
+  },
+  "onboardingAdvancedPrivacyIPFSInvalid": {
+    "message": "Introduza um URL válido"
+  },
+  "onboardingAdvancedPrivacyIPFSTitle": {
+    "message": "Adicionar gateway IPFS personalizado"
+  },
+  "onboardingAdvancedPrivacyNetworkDescriptionCallToAction": {
+    "message": "clique aqui"
+  },
+  "onboardingAdvancedPrivacyNetworkTitle": {
+    "message": "Escolha a sua rede"
+  },
+  "onboardingContinueWith": {
+    "message": "Continuar com $1",
+    "description": "$1 is the type of login used Google, Apple, etc."
+  },
+  "onboardingCreateWallet": {
+    "message": "Criar uma nova carteira"
+  },
+  "onboardingImportWallet": {
+    "message": "Já tenho uma carteira"
+  },
+  "onboardingLoginFooter": {
+    "message": "Ao continuar, aceito os $1 e o $2 da MetaMask"
+  },
+  "onboardingLoginFooterPrivacyNotice": {
+    "message": "Aviso de Privacidade"
+  },
+  "onboardingLoginFooterTermsOfUse": {
+    "message": "Termos de Utilização"
+  },
+  "onboardingMetametricCheckboxDescriptionOneUpdated": {
+    "message": "Vamos recolher dados básicos de utilização do produto. Poderemos associar estas informações a dados on-chain."
+  },
+  "onboardingMetametricCheckboxDescriptionTwo": {
+    "message": "Vamos recolher dados para perceber como interage com as nossas comunicações de marketing. Poderemos utilizar estes dados para partilhar novidades relevantes (como atualizações do produto)."
+  },
+  "onboardingMetametricCheckboxTitleOne": {
+    "message": "Dados básicos de utilização"
+  },
+  "onboardingMetametricCheckboxTitleTwo": {
+    "message": "Dados de marketing"
+  },
+  "onboardingMetametricsContinue": {
+    "message": "Continuar"
+  },
+  "onboardingMetametricsDescription": {
+    "message": "Gostaríamos de pedir estas permissões. Pode recusar ou eliminar os seus dados de utilização a qualquer momento."
+  },
+  "onboardingMetametricsTitle": {
+    "message": "Ajude-nos a melhorar a MetaMask"
+  },
+  "onboardingSignInWith": {
+    "message": "Iniciar sessão com $1",
+    "description": "$1 is the type of login used Google, Apple, etc"
+  },
+  "onboardingSrpCreate": {
+    "message": "Utilizar Frase de Recuperação Secreta"
+  },
+  "onboardingSrpImport": {
+    "message": "Importar com a Frase de Recuperação Secreta"
+  },
+  "onboardingSrpImportError": {
+    "message": "Utilize apenas letras minúsculas, verifique a ortografia e coloque as palavras pela ordem original."
+  },
+  "onboardingSrpInputClearAll": {
+    "message": "Limpar tudo"
+  },
+  "onboardingSrpInputPlaceholder": {
+    "message": "Coloque um espaço entre cada palavra e certifique-se de que ninguém está a ver."
+  },
   "origin": {
     "message": "Origem"
   },
   "password": {
     "message": "Palavra-passe"
   },
+  "passwordChangedRecently": {
+    "message": "A sua palavra-passe foi alterada"
+  },
+  "passwordChangedRecentlyDescription": {
+    "message": "Introduza a nova palavra-passe para manter a sessão iniciada na MetaMask."
+  },
+  "passwordNotLongEnough": {
+    "message": "Tem de ter, pelo menos, 8 caracteres"
+  },
+  "passwordTermsWarning": {
+    "message": "Se perder esta palavra-passe, a MetaMask não a pode repor."
+  },
+  "passwordToggleHide": {
+    "message": "Ocultar palavra-passe"
+  },
+  "passwordToggleShow": {
+    "message": "Mostrar palavra-passe"
+  },
+  "passwordsDontMatch": {
+    "message": "As palavras-passe não coincidem."
+  },
+  "privacy": {
+    "message": "Privacidade"
+  },
   "privacyMsg": {
     "message": "Política de Privacidade"
+  },
+  "receive": {
+    "message": "Receber"
+  },
+  "receiveCrypto": {
+    "message": "Receber cripto"
+  },
+  "received": {
+    "message": "Recebido"
   },
   "reject": {
     "message": "Rejeitar"
@@ -125,17 +831,273 @@
   "restore": {
     "message": "Restaurar"
   },
+  "revealSecretRecoveryPhrase": {
+    "message": "Fazer cópia de segurança da Frase de Recuperação Secreta"
+  },
+  "revealSecretRecoveryPhraseSettings": {
+    "message": "Revelar Frase de Recuperação Secreta"
+  },
+  "revealSeedWordsDescription1": {
+    "message": "A sua $1 dá acesso total à sua carteira, aos seus fundos e às suas contas.",
+    "description": "This is a sentence consisting of link using 'revealSeedWordsSRPName' as $1."
+  },
+  "revealSeedWordsQR": {
+    "message": "QR"
+  },
+  "revealSeedWordsSRPName": {
+    "message": "Frase de Recuperação Secreta"
+  },
+  "revealSeedWordsText": {
+    "message": "Texto"
+  },
+  "revealSeedWordsWarning": {
+    "message": "Certifique-se de que ninguém está a olhar para o seu ecrã. O suporte da MetaMask nunca lhe vai pedir isto. Nenhum site precisa da sua Frase de Recuperação Secreta para iniciar sessão."
+  },
+  "revealSensitiveContent": {
+    "message": "Revelar conteúdo sensível"
+  },
   "save": {
     "message": "Guardar"
   },
   "search": {
     "message": "Pesquisar"
   },
+  "secretRecoveryPhrase": {
+    "message": "Frase de Recuperação Secreta"
+  },
+  "securityAndPrivacy": {
+    "message": "Segurança e privacidade"
+  },
   "send": {
     "message": "Enviar"
   },
+  "sendAlertNewAddressMessage": {
+    "message": "Está a enviar para este endereço pela primeira vez. Confirme que está correto antes de continuar: $1",
+    "description": "$1 is the recipient address"
+  },
+  "sendAlertNewAddressTitle": {
+    "message": "Novo endereço"
+  },
+  "sendSelectReceiveAsset": {
+    "message": "Selecionar o ativo a receber"
+  },
+  "sendingAsset": {
+    "message": "A enviar $1"
+  },
+  "sendingDisabled": {
+    "message": "O envio de ativos NFT ERC-1155 ainda não é suportado."
+  },
+  "sendingNativeAsset": {
+    "message": "A enviar $1",
+    "description": "$1 represents the native currency symbol for the current network (e.g. ETH or BNB)"
+  },
   "settings": {
     "message": "Definições"
+  },
+  "speed": {
+    "message": "Velocidade"
+  },
+  "speedUp": {
+    "message": "Acelerar"
+  },
+  "speedUpCancellation": {
+    "message": "Acelerar este cancelamento"
+  },
+  "speedUpTransactionDescription": {
+    "message": "Esta taxa de rede substituirá a original."
+  },
+  "speedUpTransactionFailed": {
+    "message": "Falha ao acelerar a transação"
+  },
+  "speedUpTransactionTitle": {
+    "message": "Acelerar transação"
+  },
+  "srpAlreadyImportedError": {
+    "message": "Esta Frase de Recuperação Secreta já foi importada."
+  },
+  "srpDetailsOwnsAccessListItemOne": {
+    "message": "Levar todo o seu dinheiro"
+  },
+  "srpDetailsOwnsAccessListItemThree": {
+    "message": "Alterar os seus dados de início de sessão"
+  },
+  "srpDetailsOwnsAccessListItemTwo": {
+    "message": "Confirmar transações"
+  },
+  "srpDetailsOwnsAccessListTitle": {
+    "message": "Qualquer pessoa com a sua Frase de Recuperação Secreta pode:"
+  },
+  "srpDetailsTitle": {
+    "message": "O que é uma Frase de Recuperação Secreta?"
+  },
+  "srpImportDuplicateAccountError": {
+    "message": "A conta que está a tentar importar é um duplicado."
+  },
+  "srpInputNumberOfWords": {
+    "message": "Tenho uma frase de $1 palavras",
+    "description": "This is the text for each option in the dropdown where a user selects how many words their secret recovery phrase has during import. The $1 is the number of words (either 12, 15, 18, 21, or 24)."
+  },
+  "srpListName": {
+    "message": "Frase de Recuperação Secreta $1",
+    "description": "$1 is the order of the Secret Recovery Phrase"
+  },
+  "srpListNumberOfAccounts": {
+    "message": "$1 contas",
+    "description": "$1 is the number of accounts in the list"
+  },
+  "srpListSelectionDescription": {
+    "message": "A Frase de Recuperação Secreta a partir da qual a sua nova conta será gerada"
+  },
+  "srpListSingleOrZero": {
+    "message": "$1 conta",
+    "description": "$1 is the number of accounts in the list, it is either 1 or 0"
+  },
+  "srpListStateBackedUp": {
+    "message": "Revelar"
+  },
+  "srpListStateNotBackedUp": {
+    "message": "Cópia de segurança"
+  },
+  "srpPasteFailedTooManyWords": {
+    "message": "Não foi possível colar porque o texto tinha mais de 24 palavras. Uma Frase de Recuperação Secreta pode ter, no máximo, 24 palavras.",
+    "description": "Description of SRP paste error when the pasted content has too many words"
+  },
+  "srpPasteTip": {
+    "message": "Pode colar a sua Frase de Recuperação Secreta completa em qualquer campo.",
+    "description": "Our secret recovery phrase input is split into one field per word. This message explains to users that they can paste their entire secrete recovery phrase into any field, and we will handle it correctly."
+  },
+  "srpSecurityQuizGetStarted": {
+    "message": "Começar"
+  },
+  "srpSecurityQuizImgAlt": {
+    "message": "Um olho com uma fechadura no centro e três campos de palavra-passe a flutuar"
+  },
+  "srpSecurityQuizIntroduction": {
+    "message": "Para revelar a sua Frase de Recuperação Secreta, tem de responder corretamente a duas perguntas"
+  },
+  "srpSecurityQuizQuestionOneQuestion": {
+    "message": "Se perder a sua Frase de Recuperação Secreta, a MetaMask..."
+  },
+  "srpSecurityQuizQuestionOneRightAnswer": {
+    "message": "Não o pode ajudar"
+  },
+  "srpSecurityQuizQuestionOneRightAnswerDescription": {
+    "message": "Escreva-a num papel, grave-a em metal ou guarde-a em vários locais secretos para nunca a perder. Se a perder, perde-a para sempre."
+  },
+  "srpSecurityQuizQuestionOneRightAnswerTitle": {
+    "message": "Certo! Ninguém o pode ajudar a recuperar a sua Frase de Recuperação Secreta"
+  },
+  "srpSecurityQuizQuestionOneWrongAnswer": {
+    "message": "Pode recuperá-la por si"
+  },
+  "srpSecurityQuizQuestionOneWrongAnswerDescription": {
+    "message": "Se perder a sua Frase de Recuperação Secreta, perde-a para sempre. Ninguém o pode ajudar a recuperá-la, digam o que disserem."
+  },
+  "srpSecurityQuizQuestionOneWrongAnswerTitle": {
+    "message": "Errado! Ninguém o pode ajudar a recuperar a sua Frase de Recuperação Secreta"
+  },
+  "srpSecurityQuizQuestionTwoQuestion": {
+    "message": "Se alguém, mesmo um agente de suporte, lhe pedir a sua Frase de Recuperação Secreta..."
+  },
+  "srpSecurityQuizQuestionTwoRightAnswer": {
+    "message": "Está a ser vítima de burla"
+  },
+  "srpSecurityQuizQuestionTwoRightAnswerDescription": {
+    "message": "Quem afirma precisar da sua Frase de Recuperação Secreta está a mentir-lhe. Se a partilhar, essa pessoa vai roubar os seus ativos."
+  },
+  "srpSecurityQuizQuestionTwoRightAnswerTitle": {
+    "message": "Correto! Partilhar a sua Frase de Recuperação Secreta nunca é boa ideia"
+  },
+  "srpSecurityQuizQuestionTwoWrongAnswer": {
+    "message": "Deve entregá-la"
+  },
+  "srpSecurityQuizQuestionTwoWrongAnswerDescription": {
+    "message": "Quem afirma precisar da sua Frase de Recuperação Secreta está a mentir-lhe. Se a partilhar, essa pessoa vai roubar os seus ativos."
+  },
+  "srpSecurityQuizQuestionTwoWrongAnswerTitle": {
+    "message": "Não! Nunca partilhe a sua Frase de Recuperação Secreta com ninguém"
+  },
+  "srpSecurityQuizTitle": {
+    "message": "Questionário de segurança"
+  },
+  "srpToggleShow": {
+    "message": "Mostrar/ocultar esta palavra da Frase de Recuperação Secreta",
+    "description": "Describes a toggle that is used to show or hide a single word of the secret recovery phrase"
+  },
+  "srpWordHidden": {
+    "message": "Esta palavra está oculta",
+    "description": "Explains that a word in the secret recovery phrase is hidden"
+  },
+  "srpWordShown": {
+    "message": "Esta palavra está visível",
+    "description": "Explains that a word in the secret recovery phrase is being shown"
+  },
+  "terms": {
+    "message": "Termos de Utilização"
+  },
+  "termsOfService": {
+    "message": "Termos de serviço"
+  },
+  "termsOfUseAgree": {
+    "message": "Aceitar"
+  },
+  "termsOfUseAgreeText": {
+    "message": "Aceito os Termos de Utilização, que se aplicam à minha utilização da MetaMask e de todas as suas funcionalidades."
+  },
+  "termsOfUseFooterText": {
+    "message": "Desloque para ler todas as secções"
+  },
+  "termsOfUseTitle": {
+    "message": "Reveja os nossos Termos de Utilização"
+  },
+  "transaction": {
+    "message": "Transação"
+  },
+  "transactionConfirmed": {
+    "message": "Transação confirmada"
+  },
+  "transactionDataFunction": {
+    "message": "Função"
+  },
+  "transactionDetailGasHeading": {
+    "message": "Taxa de rede estimada"
+  },
+  "transactionError": {
+    "message": "Erro na transação. Foi lançada uma exceção no código do contrato."
+  },
+  "transactionErrorNoContract": {
+    "message": "A tentar chamar uma função num endereço que não é um contrato."
+  },
+  "transactionFailed": {
+    "message": "A transação falhou"
+  },
+  "transactionFee": {
+    "message": "Taxa de transação"
+  },
+  "transactionFlowNetwork": {
+    "message": "Rede"
+  },
+  "transactionIdCopied": {
+    "message": "ID da transação copiado"
+  },
+  "transactionIdLabel": {
+    "message": "ID da transação",
+    "description": "Label for the source transaction ID field."
+  },
+  "transactionIncludesTypes": {
+    "message": "Esta transação inclui: $1."
+  },
+  "transactionSettings": {
+    "message": "Definições da transação"
+  },
+  "transactionSubmitted": {
+    "message": "Transação submetida"
+  },
+  "transactions": {
+    "message": "Transações"
+  },
+  "transactionsAndAssets": {
+    "message": "Transações e ativos"
   },
   "tryAgain": {
     "message": "Tentar novamente"
@@ -145,6 +1107,35 @@
   },
   "unlock": {
     "message": "Desbloquear"
+  },
+  "unlockPageIncorrectPassword": {
+    "message": "Palavra-passe incorreta. Tente novamente."
+  },
+  "unlockPageTooManyFailedAttempts": {
+    "message": "Demasiadas tentativas. Tente novamente dentro de "
+  },
+  "unlockToReveal": {
+    "message": "Desbloquear para revelar",
+    "description": "Label used for Private Keys row on multichain account details page."
+  },
+  "wallet": {
+    "message": "Carteira"
+  },
+  "walletConnectionGuide": {
+    "message": "o nosso guia de ligação de carteiras de hardware"
+  },
+  "walletName": {
+    "message": "Nome da carteira"
+  },
+  "walletReadyLearn": {
+    "message": "$1 pode manter esta frase em segurança para nunca perder o acesso ao seu dinheiro.",
+    "description": "$1 is the link to Learn how"
+  },
+  "walletReadyLoseSrp": {
+    "message": "Se perder a sua Frase de Recuperação Secreta, não poderá utilizar a sua carteira."
+  },
+  "walletReadyLoseSrpFromReminder": {
+    "message": "Esta Frase de Recuperação Secreta pode ajudá-lo a recuperar o acesso caso se esqueça da sua palavra-passe ou perca o acesso ao seu início de sessão."
   },
   "welcomeBack": {
     "message": "Bem-vindo de volta!"
