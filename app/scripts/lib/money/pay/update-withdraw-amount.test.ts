@@ -497,6 +497,18 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     );
   });
 
+  it('throws rather than committing a call with no calldata', async () => {
+    buildMultiVaultWithdrawBatchMock.mockResolvedValueOnce(
+      buildMultiVaultResult({ withdrawData: '' as Hex }),
+    );
+    const { messenger, updateTransactionMetadata } = setup();
+
+    await expect(
+      updateMoneyAccountWithdrawAmount(messenger, TRANSACTION_ID, '1'),
+    ).rejects.toThrow('Withdraw batch call is missing calldata');
+    expect(updateTransactionMetadata).not.toHaveBeenCalled();
+  });
+
   it('returns false for a zero amount without encoding', async () => {
     const { messenger, updateTransactionMetadata } = setup();
 

@@ -259,9 +259,19 @@ function getTransfer(
   return amountRaw === 0n ? undefined : { to, amountRaw };
 }
 
+/**
+ * Converts a built vault or transfer transaction into a nested batch call.
+ *
+ * @param tx - Transaction from the withdraw batch builder.
+ * @returns The nested call.
+ * @throws If the call has no calldata: an empty call mines and moves no funds.
+ */
 function toNestedCall(tx: MoneyAccountTxParams): NestedTransactionMetadata {
+  if (!tx.params.data) {
+    throw new Error(`${LOG_TAG} Withdraw batch call is missing calldata`);
+  }
   return {
-    data: tx.params.data ?? ('0x' as Hex),
+    data: tx.params.data,
     to: tx.params.to,
     type: tx.type,
     value: tx.params.value,
