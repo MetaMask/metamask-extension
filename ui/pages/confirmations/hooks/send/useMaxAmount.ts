@@ -16,8 +16,10 @@ import { useSendType } from './useSendType';
  * `TransactionController`.
  *
  * For non-EVM sends the network getter in `useNonEvmMaxAmount` computes the
- * maximum. Tron asks the Snap, which subtracts the network fees and, when the
- * recipient is unknown or inactive, the account activation reserve.
+ * maximum for every chain in its registry (Tron, Solana, Bitcoin and Stellar).
+ * The network Snap quotes the maximum, subtracting the chain fees and, where
+ * applicable, the rent-exempt minimum, account activation reserve or minimum
+ * balance reserve. Chains without a getter fall back to the full balance.
  */
 export const useMaxAmount = () => {
   const { asset } = useSendContext();
