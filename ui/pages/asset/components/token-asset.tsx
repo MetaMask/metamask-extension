@@ -1,6 +1,7 @@
 import { Token } from '@metamask/assets-controllers';
 import { NetworkConfiguration } from '@metamask/network-controller';
-import { CaipAssetType, Hex, isCaipChainId } from '@metamask/utils';
+import { CaipAssetType, isCaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';

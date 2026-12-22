@@ -4,11 +4,8 @@ import {
   RpcEndpointType,
   NetworkStatus,
 } from '@metamask/network-controller';
-import {
-  type Hex,
-  type CaipChainId,
-  KnownCaipNamespace,
-} from '@metamask/utils';
+import { type CaipChainId, KnownCaipNamespace } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { type MultichainNetworkConfiguration } from '@metamask/multichain-network-controller';
 
 import { type NetworkState } from '../../../shared/lib/selectors/networks';

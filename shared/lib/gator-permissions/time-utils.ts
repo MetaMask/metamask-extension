@@ -1,5 +1,5 @@
 import type { Rule } from '@metamask/7715-permission-types';
-import { bigIntToHex, Hex, hexToBigInt } from '@metamask/utils';
+import { bigIntToHex, Hex, hexToBigInt } from '@metamask/byte-utils';
 import { DateTime } from 'luxon';
 import {
   DAY,
