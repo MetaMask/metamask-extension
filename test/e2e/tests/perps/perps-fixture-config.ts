@@ -10,6 +10,7 @@ import {
   getProductionRemoteFlagApiResponse,
   getProductionRemoteFlagDefaults,
 } from '../../feature-flags/feature-flag-registry';
+import { MUSD_MONAD_ASSET_ID } from '../confirmations/metamask-pay/constants';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { formatUnits } from '../../../../shared/lib/unit';
 import {
@@ -78,6 +79,7 @@ const PERPS_WITHDRAW_CONFIRMATION_ENABLED_FLAG = {
 
 type RelayQuoteRequestBody = {
   amount?: string;
+  destinationChainId?: number | string;
   user?: string;
 };
 
@@ -445,6 +447,8 @@ async function mockRelayWithdrawData(server: Mockttp): Promise<void> {
         };
       }
 
+      const destinationChainId =
+        Number(body.destinationChainId) || MAINNET_CHAIN_ID_DECIMAL;
       const targetRawAmount = getMainnetMusdRawAmount(sourceRawAmount);
       const formattedAmount = formatUnits(
         BigInt(targetRawAmount),
@@ -473,7 +477,7 @@ async function mockRelayWithdrawData(server: Mockttp): Promise<void> {
               amountFormatted: formattedAmount,
               amountUsd: formattedAmount,
               currency: {
-                chainId: MAINNET_CHAIN_ID_DECIMAL,
+                chainId: destinationChainId,
                 decimals: MAINNET_MUSD_DECIMALS,
                 address: MAINNET_MUSD_ADDRESS,
                 symbol: 'mUSD',
@@ -668,10 +672,10 @@ export function getPerpsConfigEligibleWithEthLongPosition(title?: string) {
 /**
  * Eligible Perps fixture for the Withdraw confirmation flow.
  *
- * The confirmation prefers mainnet mUSD as its destination token on load.
- * Pre-seeding mUSD (and Arbitrum USDC for gas/network setup) token metadata
- * and rates avoids depending on async token discovery before
- * `TransactionPayController` resolves that token.
+ * The confirmation defaults to the Money Account (Monad mUSD) as its
+ * destination. Pre-seeding Monad mUSD, mainnet mUSD and Arbitrum USDC token
+ * metadata and rates avoids depending on async token discovery before
+ * `TransactionPayController` resolves the pay token.
  *
  * @param title - The test title for debugging.
  * @returns Partial withFixtures config to spread into withFixtures().
@@ -706,6 +710,12 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
             name: 'MetaMask USD',
             decimals: MAINNET_MUSD_DECIMALS,
           },
+          [MUSD_MONAD_ASSET_ID]: {
+            type: 'erc20',
+            symbol: 'mUSD',
+            name: 'MetaMask USD',
+            decimals: MAINNET_MUSD_DECIMALS,
+          },
           [ARBITRUM_USDC_ASSET_ID]: {
             type: 'erc20',
             symbol: 'USDC',
@@ -721,6 +731,13 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
         },
         assetsPrice: {
           [MAINNET_MUSD_ASSET_ID]: {
+            assetPriceType: 'fungible',
+            id: 'metamask-usd',
+            lastUpdated: 0,
+            price: 1,
+            usdPrice: 1,
+          },
+          [MUSD_MONAD_ASSET_ID]: {
             assetPriceType: 'fungible',
             id: 'metamask-usd',
             lastUpdated: 0,
