@@ -11,6 +11,7 @@ import {
   updateMoneyAccountDepositAmount,
   updateMoneyAccountWithdrawAmount,
   getLastMoneyAccountWithdrawAmount,
+  getRejectedMoneyAccountWithdrawAmount,
 } from './transaction-pay-controller';
 
 jest.mock('../background-connection');
@@ -235,6 +236,38 @@ describe('transaction-pay-controller actions', () => {
       await updateMoneyAccountWithdrawAmount(transactionId, '1.25');
 
       expect(getLastMoneyAccountWithdrawAmount(transactionId)).toBe('1.25');
+    });
+
+    it('records an amount the vaults cannot cover until the next attempt', async () => {
+      const transactionId = 'tx-withdraw-refused';
+      mockSubmitRequestToBackground.mockRejectedValueOnce(
+        new Error('Insufficient Money Account vault balance for withdrawal'),
+      );
+
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '5'),
+      ).rejects.toThrow('Insufficient Money Account vault balance');
+      expect(getRejectedMoneyAccountWithdrawAmount(transactionId)).toBe('5');
+
+      await updateMoneyAccountWithdrawAmount(transactionId, '4');
+
+      expect(
+        getRejectedMoneyAccountWithdrawAmount(transactionId),
+      ).toBeUndefined();
+    });
+
+    it('does not record an amount when the request fails for another reason', async () => {
+      const transactionId = 'tx-withdraw-rpc-error';
+      mockSubmitRequestToBackground.mockRejectedValueOnce(
+        new Error('RPC error'),
+      );
+
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '5'),
+      ).rejects.toThrow('RPC error');
+      expect(
+        getRejectedMoneyAccountWithdrawAmount(transactionId),
+      ).toBeUndefined();
     });
   });
 });

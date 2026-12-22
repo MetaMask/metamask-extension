@@ -17,7 +17,10 @@ import { hasTransactionType } from '../../../../../../shared/lib/transactions.ut
 import { MoneyAccountBalanceServiceQueryKeys } from '../../../../../../shared/lib/money/query-keys';
 import { useConfirmContext } from '../../../context/confirm';
 import { useTransactionPayPrimaryRequiredToken } from '../../pay/useTransactionPayData';
-import { useLastMoneyAccountWithdrawAmount } from '../../transactions/useLastMoneyAccountWithdrawAmount';
+import {
+  useLastMoneyAccountWithdrawAmount,
+  useRejectedMoneyAccountWithdrawAmount,
+} from '../../transactions/useLastMoneyAccountWithdrawAmount';
 import { AlertsName } from '../constants';
 
 const MUSD_UNIT = 10 ** MUSD_DECIMALS;
@@ -42,7 +45,8 @@ function disabledWithdrawAlertQueryFn(): never {
  * Blocking alert when a money-account withdraw exceeds withdrawable vault
  * balance (`vmusdValueInMusd` only — free mUSD is not withdrawable via this
  * path). Matches the Max / available-balance source used by
- * `useTransactionCustomAmount` for money-account withdraws.
+ * `useTransactionCustomAmount` for money-account withdraws. Also fires when the
+ * background refused the current amount after reading the vaults on chain.
  *
  * Reads the same react-query cache `useMoneyAccountBalance` writes (from the
  * withdraw info messenger) so this can run in `useConfirmationAlerts` without
@@ -62,6 +66,9 @@ export function useInsufficientMoneyAccountBalanceAlert({
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const primaryRequiredToken = useTransactionPayPrimaryRequiredToken();
   const lastWithdrawAmount = useLastMoneyAccountWithdrawAmount(
+    currentConfirmation?.id ?? '',
+  );
+  const rejectedWithdrawAmount = useRejectedMoneyAccountWithdrawAmount(
     currentConfirmation?.id ?? '',
   );
 
@@ -122,8 +129,8 @@ export function useInsufficientMoneyAccountBalanceAlert({
 
   const isInsufficient =
     isMoneyAccountWithdraw &&
-    withdrawableMusd !== undefined &&
-    withdrawableMusd.lt(amountHuman);
+    (rejectedWithdrawAmount === amountHuman ||
+      Boolean(withdrawableMusd?.lt(amountHuman)));
 
   return useMemo(() => {
     if (!isInsufficient) {
