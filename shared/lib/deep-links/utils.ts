@@ -34,8 +34,8 @@ export function buildInterstitialRoute(urlPathAndQuery: string): string {
  *
  * @param deferredDeepLink - The deferred deep link data, or null if none is stored.
  * @returns A DeferredDeepLinkRoute with either:
- * - `type: DeferredDeepLinkRouteType.Redirect` and `url: string` for external URLs with a valid signature.
- * - `type: DeferredDeepLinkRouteType.Navigate` and `route: string` for internal routes with valid signature.
+ * - `type: DeferredDeepLinkRouteType.Redirect` and `url: InterstitialCleared` for external URLs with a valid signature.
+ * - `type: DeferredDeepLinkRouteType.Navigate` and `route: InterstitialCleared` for internal routes with valid signature.
  * - `type: DeferredDeepLinkRouteType.Interstitial` and `urlPathAndQuery: string` for unsigned/invalid signature links.
  * - `null` if the input is null, parsing fails, the link is invalid, or the link is older than two hours.
  */

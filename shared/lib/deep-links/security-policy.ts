@@ -85,8 +85,10 @@ declare const interstitialClearedBrand: unique symbol;
 
 /**
  * A deep link destination URL that `clearDeepLinkDestination` released without
- * the interstitial. Every sink that opens a deep link destination takes this
- * type, so a destination cannot open unless this policy decided it may.
+ * the interstitial. Every sink in `deep-link-router.ts` that opens a
+ * destination takes this type, so a destination cannot open there unless this
+ * policy decided it may. The deferred-link sinks in `useOnboardingCompletion`
+ * take a plain `string`.
  */
 export type InterstitialCleared = string &
   Readonly<{ [interstitialClearedBrand]: true }>;
