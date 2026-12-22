@@ -44,6 +44,7 @@ const EMPTY_APPLIED_RATES = {
   wrapperSampleRate: undefined,
   transactionSampleRates: undefined,
   errorSampleRate: undefined,
+  errorSampleRates: undefined,
   persistenceWriteSampleRate: undefined,
 };
 
@@ -70,6 +71,7 @@ describe('applySentryRemoteRates', () => {
       wrapperSampleRate: 0.5,
       transactionSampleRates: undefined,
       errorSampleRate: undefined,
+      errorSampleRates: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.02);
@@ -107,6 +109,7 @@ describe('applySentryRemoteRates', () => {
         wrapperSampleRate: undefined,
         transactionSampleRates: undefined,
         errorSampleRate: undefined,
+        errorSampleRates: undefined,
         persistenceWriteSampleRate: undefined,
       });
       expect(client.options.tracesSampleRate).toBe(0.0075);
@@ -135,6 +138,7 @@ describe('applySentryRemoteRates', () => {
       wrapperSampleRate: undefined,
       transactionSampleRates: undefined,
       errorSampleRate: undefined,
+      errorSampleRates: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.0075);
@@ -169,6 +173,7 @@ describe('applySentryRemoteRates', () => {
       wrapperSampleRate: undefined,
       transactionSampleRates: undefined,
       errorSampleRate: undefined,
+      errorSampleRates: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.03);
@@ -192,6 +197,7 @@ describe('applySentryRemoteRates', () => {
       wrapperSampleRate: undefined,
       transactionSampleRates: undefined,
       errorSampleRate: undefined,
+      errorSampleRates: undefined,
       persistenceWriteSampleRate: undefined,
     });
     expect(client.options.tracesSampleRate).toBe(0.04);
@@ -424,7 +430,7 @@ describe('applySentryRemoteRates', () => {
   });
 });
 
-describe('error sample rate', () => {
+describe('error sample rates', () => {
   beforeEach(() => {
     globalThis.stateHooks = {} as typeof globalThis.stateHooks;
   });
@@ -462,6 +468,50 @@ describe('error sample rate', () => {
     await applySentryRemoteRates(client);
 
     expect(getErrorSampleRate()).toBe(0);
+  });
+
+  it('lets an override beat the base rate, exactly or by prefix', async () => {
+    mockPersistedState({
+      errorSampleRate: 0.2,
+      errorSampleRates: {
+        'exact message': 0.01,
+        'Failed to get selected multichain account*': 0.05,
+        'Failed*': 0.5,
+      },
+    });
+
+    await applySentryRemoteRates(mockClient());
+
+    expect(getErrorSampleRate('exact message')).toBe(0.01);
+    expect(getErrorSampleRate('exact message plus')).toBe(0.2);
+    expect(
+      getErrorSampleRate(
+        'Failed to get selected multichain account for network: solana:abc',
+      ),
+    ).toBe(0.05);
+    expect(getErrorSampleRate('Failed elsewhere')).toBe(0.5);
+    expect(getErrorSampleRate('other')).toBe(0.2);
+    expect(getErrorSampleRate(undefined)).toBe(0.2);
+  });
+
+  it('ignores malformed override entries', async () => {
+    mockPersistedState({
+      errorSampleRates: { good: 0.3, negative: -1, text: '0.5', nan: NaN },
+    });
+
+    await applySentryRemoteRates(mockClient());
+
+    expect(getErrorSampleRate('good')).toBe(0.3);
+    expect(getErrorSampleRate('negative')).toBe(1);
+    expect(getErrorSampleRate('text')).toBe(1);
+  });
+
+  it('ignores a non-object errorSampleRates', async () => {
+    mockPersistedState({ errorSampleRates: [0.1] });
+
+    await applySentryRemoteRates(mockClient());
+
+    expect(getErrorSampleRate('x')).toBe(1);
   });
 
   it('reads errorSampleRate from manifest overrides over the persisted flag', async () => {
