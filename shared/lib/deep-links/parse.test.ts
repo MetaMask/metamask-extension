@@ -194,4 +194,70 @@ describe('parse', () => {
       new URLSearchParams([['value', '123']]),
     );
   });
+
+  it('injects a normalized unsigned referral omitted from sig_params', async () => {
+    mockRoutes.set('/test', { handler: mockHandler } as unknown as Route);
+    mockVerify.mockResolvedValue(VALID);
+
+    await parse(
+      new URL(
+        'https://example.com/test?ref=data-nerd&sig=bar&sig_params=foo&foo=123',
+      ),
+    );
+
+    expect(mockHandler).toHaveBeenCalledWith(
+      new URLSearchParams([
+        ['foo', '123'],
+        ['ref', 'DATANERD'],
+      ]),
+    );
+  });
+
+  it('preserves a signed referral included in sig_params verbatim without duplicating it', async () => {
+    mockRoutes.set('/test', { handler: mockHandler } as unknown as Route);
+    mockVerify.mockResolvedValue(VALID);
+
+    await parse(
+      new URL(
+        'https://example.com/test?ref=data-nerd&sig=bar&sig_params=ref%2Cfoo&foo=123',
+      ),
+    );
+
+    expect(mockHandler).toHaveBeenCalledWith(
+      new URLSearchParams([
+        ['foo', '123'],
+        ['ref', 'data-nerd'],
+      ]),
+    );
+  });
+
+  it('does not inject an invalid unsigned referral', async () => {
+    mockRoutes.set('/test', { handler: mockHandler } as unknown as Route);
+    mockVerify.mockResolvedValue(VALID);
+
+    await parse(
+      new URL(
+        'https://example.com/test?ref=ABC_123&sig=bar&sig_params=foo&foo=123',
+      ),
+    );
+
+    expect(mockHandler).toHaveBeenCalledWith(
+      new URLSearchParams([['foo', '123']]),
+    );
+  });
+
+  it('does not inject a duplicate unsigned referral', async () => {
+    mockRoutes.set('/test', { handler: mockHandler } as unknown as Route);
+    mockVerify.mockResolvedValue(VALID);
+
+    await parse(
+      new URL(
+        'https://example.com/test?ref=ABC123&ref=XYZ789&sig=bar&sig_params=foo&foo=123',
+      ),
+    );
+
+    expect(mockHandler).toHaveBeenCalledWith(
+      new URLSearchParams([['foo', '123']]),
+    );
+  });
 });
