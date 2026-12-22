@@ -80,21 +80,21 @@ export default function setupEnsIpfsResolver({
 
     const ensSiteUrl = `https://app.ens.domains/name/${name}`;
 
+    // If we're testing ENS domain resolution support,
+    // we assume the ENS domains URL
+    if (process.env.IN_TEST) {
+      if (useAddressBarEnsResolution || ipfsGateway) {
+        await browser.tabs.update(tabId, { url: ensSiteUrl });
+      }
+      return;
+    }
+
     // We cannot show this if useAddressBarEnsResolution is off...
     if (useAddressBarEnsResolution && ipfsGateway) {
       await browser.tabs.update(tabId, { url: 'loading.html' });
     }
 
     let url: string | null = ensSiteUrl;
-
-    // If we're testing ENS domain resolution support,
-    // we assume the ENS domains URL
-    if (process.env.IN_TEST) {
-      if (useAddressBarEnsResolution || ipfsGateway) {
-        await browser.tabs.update(tabId, { url });
-      }
-      return;
-    }
 
     try {
       const { type, hash } = await resolveEnsToIpfsContentId({
