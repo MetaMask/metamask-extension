@@ -105,6 +105,13 @@ class ConfirmEncryptionPublicKeyBase extends Component {
   renderRequestIcon = () => {
     const { requesterAddress } = this.props;
 
+    // Maskicon computes its icon synchronously during render and throws on a
+    // null address (design-system-react >= 0.55.2), so only render an account
+    // avatar when the requester actually has one.
+    if (!requesterAddress) {
+      return null;
+    }
+
     return (
       <div className="request-encryption-public-key__request-icon">
         <PreferredAvatar
