@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import type { MarketInfo } from '@metamask/perps-controller';
 import {
   clearPerpsMarketInfoModuleCache,
@@ -7,7 +6,6 @@ import {
   invalidateCachedMarketInfos,
   peekCachedMarketInfos,
 } from '../../providers/perps/perps-cache';
-import { getIsPerpsTerminalBackendEnabled } from '../../selectors/perps';
 import { usePerpsCacheKey } from './usePerpsCacheKey';
 
 export { clearPerpsMarketInfoModuleCache };
@@ -57,25 +55,22 @@ export function usePerpsMarketInfo(
   { enabled = true }: { enabled?: boolean } = {},
 ): UsePerpsMarketInfoReturn {
   const marketInfoCacheKey = usePerpsCacheKey();
-  const useTerminalApi = useSelector(getIsPerpsTerminalBackendEnabled);
 
-  const lookupKey = `${enabled}|${marketInfoCacheKey}|${useTerminalApi}`;
+  const lookupKey = `${enabled}|${marketInfoCacheKey}`;
   const [prevLookupKey, setPrevLookupKey] = useState(lookupKey);
   const [retryCount, setRetryCount] = useState(0);
 
   const [marketInfos, setMarketInfos] = useState<MarketInfo[] | undefined>(
     () => {
       if (enabled) {
-        return peekCachedMarketInfos(marketInfoCacheKey, useTerminalApi);
+        return peekCachedMarketInfos(marketInfoCacheKey);
       }
       return undefined;
     },
   );
   const [isLoading, setIsLoading] = useState(() => {
     if (enabled) {
-      return (
-        peekCachedMarketInfos(marketInfoCacheKey, useTerminalApi) === undefined
-      );
+      return peekCachedMarketInfos(marketInfoCacheKey) === undefined;
     }
     return false;
   });
@@ -83,7 +78,7 @@ export function usePerpsMarketInfo(
   if (lookupKey !== prevLookupKey) {
     setPrevLookupKey(lookupKey);
     if (enabled) {
-      const cached = peekCachedMarketInfos(marketInfoCacheKey, useTerminalApi);
+      const cached = peekCachedMarketInfos(marketInfoCacheKey);
       setMarketInfos(cached);
       setIsLoading(cached === undefined);
     } else {
@@ -99,24 +94,30 @@ export function usePerpsMarketInfo(
 
     // State was seeded from a warm cache. After a retry, read through
     // fetchMarketInfos even if the list is warm again, so loading settles.
-    const cached = peekCachedMarketInfos(marketInfoCacheKey, useTerminalApi);
+    const cached = peekCachedMarketInfos(marketInfoCacheKey);
     if (cached && retryCount === 0) {
       return undefined;
     }
 
     let cancelled = false;
 
-    fetchMarketInfos(marketInfoCacheKey, useTerminalApi).then((infos) => {
-      if (!cancelled) {
-        setMarketInfos(infos);
-        setIsLoading(false);
-      }
-    });
+    fetchMarketInfos(marketInfoCacheKey)
+      .then((infos) => {
+        if (!cancelled) {
+          setMarketInfos(infos);
+          setIsLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [marketInfoCacheKey, useTerminalApi, enabled, retryCount]);
+  }, [marketInfoCacheKey, enabled, retryCount]);
 
   // Reuse a cached list that has the symbol (another consumer may have
   // fetched it after this one failed); otherwise refetch the scope, since a
@@ -125,16 +126,16 @@ export function usePerpsMarketInfo(
     if (!enabled) {
       return;
     }
-    const cached = peekCachedMarketInfos(marketInfoCacheKey, useTerminalApi);
+    const cached = peekCachedMarketInfos(marketInfoCacheKey);
     if (cached?.some((candidate) => isSymbolMatch(candidate, symbol))) {
       setMarketInfos(cached);
       setIsLoading(false);
       return;
     }
-    invalidateCachedMarketInfos(marketInfoCacheKey, useTerminalApi);
+    invalidateCachedMarketInfos(marketInfoCacheKey);
     setIsLoading(true);
     setRetryCount((count) => count + 1);
-  }, [enabled, marketInfoCacheKey, useTerminalApi, symbol]);
+  }, [enabled, marketInfoCacheKey, symbol]);
 
   if (!enabled) {
     return { market: undefined, isLoading: false, retry };

@@ -1,6 +1,8 @@
 import {
+  DECIMAL_PRECISION_CONFIG,
   TRADING_DEFAULTS,
   getMaxAllowedAmount,
+  type MarketInfo,
   type OrderType,
 } from '@metamask/perps-controller';
 import { useState, useCallback, useMemo, useEffect } from 'react';
@@ -66,36 +68,36 @@ const NO_LOCAL_LEVERAGE: number[] = [];
  *
  * @param state - Current form state.
  * @param leverage - Leverage to apply.
- * @param balance - Tradeable balance, used to size the position.
+ * @param maxSize - Maximum USD order size for the new leverage, or undefined when balance is unknown.
  * @returns Form state with the leverage and its balance percentage.
  */
 function withLeverage(
   state: OrderFormState,
   leverage: number,
-  balance: number,
+  maxSize: number | undefined,
 ): OrderFormState {
   const amount = parseFloat(state.amount.replace(/,/gu, '')) || 0;
-  const maxSize = balance * leverage;
   const balancePercent =
-    maxSize > 0 ? Math.min(Math.round((amount / maxSize) * 100), 100) : 0;
+    maxSize !== undefined && maxSize > 0
+      ? Math.min(Math.round((amount / maxSize) * 100), 100)
+      : 0;
 
   return { ...state, leverage, balancePercent };
 }
 
 function buildDefaultNewOrderAmountFields(
   amountValue: string,
-  leverage: number,
-  balance: number,
+  maxSize: number | undefined,
 ): Partial<Pick<OrderFormState, 'amount' | 'balancePercent'>> {
   if (!amountValue || amountValue === '0') {
     return {};
   }
 
-  const initialMarginRequired = Number.parseFloat(amountValue) / leverage;
+  const parsedAmount = Number.parseFloat(amountValue);
   const initialBalancePercent =
-    balance > 0
-      ? Math.min((initialMarginRequired / balance) * 100, 100)
-      : TRADING_DEFAULTS.marginPercent;
+    maxSize !== undefined && maxSize > 0
+      ? Math.min((parsedAmount / maxSize) * 100, 100)
+      : 0;
 
   return {
     amount: amountValue,
@@ -160,6 +162,10 @@ export type UsePerpsOrderFormOptions = {
    * Falls back to currentPrice when not yet available.
    */
   markPrice?: number;
+  /** Venue margin tiers used to cap leverage when sizing Max amount. */
+  marginTiers?: MarketInfo['marginTiers'];
+  /** Active market-order slippage tolerance in basis points for Max sizing. */
+  maxSlippageBps?: number;
   /**
    * One-shot limit-price prefill (e.g. from tapping a price in the order book).
    * Applied whenever a new object reference is provided, so re-selecting the
@@ -185,6 +191,8 @@ export type UsePerpsOrderFormReturn = {
     orderValue: string | null;
     estimatedFees: number | null;
   };
+  /** Controller-calculated maximum USD order size, undefined when balance is unknown. */
+  maxAllowedAmount: number | undefined;
   /** Handler for amount changes */
   handleAmountChange: (amount: string) => void;
   /** Handler for balance percent changes */
@@ -227,7 +235,9 @@ export type UsePerpsOrderFormReturn = {
  * @param options.sizeDecimals - Market size decimals for controller-backed size formatting
  * @param options.maxLeverage - Maximum leverage for the asset, used by the local liquidation fallback
  * @param options.szDecimals - HyperLiquid size decimals (used for position-size rounding in margin calc)
- * @param options.markPrice - Oracle mark price for margin calculation (falls back to currentPrice)
+ * @param options.markPrice - Venue mark price for margin calculation (falls back to currentPrice)
+ * @param options.marginTiers - Optional venue margin tiers used to cap leverage when sizing Max amount
+ * @param options.maxSlippageBps - Active market-order slippage tolerance in basis points for Max sizing
  * @param options.limitPricePrefill - One-shot limit-price prefill (fresh object per selection)
  * @param options.initialDraft
  * @returns Form state, handlers, and calculated values
@@ -238,7 +248,7 @@ export function usePerpsOrderForm({
   initialDirection,
   mode,
   existingPosition,
-  availableBalance = 0,
+  availableBalance,
   onFormStateChange,
   onSubmit,
   orderType = 'market',
@@ -248,6 +258,8 @@ export function usePerpsOrderForm({
   szDecimals,
   maxLeverage = 50,
   markPrice,
+  marginTiers,
+  maxSlippageBps,
   limitPricePrefill,
 }: UsePerpsOrderFormOptions): UsePerpsOrderFormReturn {
   const displayAssetSymbol = getDisplaySymbol(asset);
@@ -258,8 +270,68 @@ export function usePerpsOrderForm({
     Boolean(initialDraft?.amount),
   );
 
+  const computeMaxAmount = useCallback(
+    (params: {
+      leverage: number;
+      type: OrderType;
+      direction: 'long' | 'short';
+      limitPrice?: string;
+      feeRate?: number;
+    }): number | undefined => {
+      const isLimitOrder = params.type === 'limit';
+      const parsedLimit =
+        isLimitOrder && params.limitPrice
+          ? Number.parseFloat(params.limitPrice.replace(/[$,]/gu, ''))
+          : undefined;
+      const validLimitPrice =
+        parsedLimit !== undefined &&
+        Number.isFinite(parsedLimit) &&
+        parsedLimit > 0
+          ? parsedLimit
+          : undefined;
+      const sizingPrice =
+        isLimitOrder && validLimitPrice !== undefined
+          ? validLimitPrice
+          : currentPrice;
+
+      if (
+        availableBalance === undefined ||
+        !Number.isFinite(availableBalance) ||
+        params.leverage <= 0 ||
+        !sizingPrice ||
+        sizingPrice <= 0
+      ) {
+        return undefined;
+      }
+
+      return getMaxAllowedAmount({
+        spendableBalance: availableBalance,
+        // Extension sizes limit orders directly in limit-price USD
+        // (`getOrderFormPositionSize` divides `amount` by `limitPrice`), so
+        // size Max on the prospective limit price rather than applying a second
+        // `limitPrice / currentPrice` discount.
+        assetPrice: sizingPrice,
+        assetSzDecimals:
+          szDecimals ?? DECIMAL_PRECISION_CONFIG.FallbackSizeDecimals,
+        leverage: params.leverage,
+        orderType: isLimitOrder ? 'limit' : 'market',
+        ...(validLimitPrice === undefined
+          ? {}
+          : { limitPrice: validLimitPrice }),
+        isBuy: params.direction === 'long',
+        ...(maxSlippageBps === undefined ? {} : { maxSlippageBps }),
+        ...(params.feeRate === undefined ? {} : { feeRate: params.feeRate }),
+        ...(marginTiers ? { marginTiers } : {}),
+      });
+    },
+    [availableBalance, currentPrice, szDecimals, maxSlippageBps, marginTiers],
+  );
+
   const computeInitialAmountValue = useCallback(
-    (leverage: number): string => {
+    (
+      leverage: number,
+      options?: { limitPrice?: string; feeRate?: number },
+    ): string => {
       if (mode !== 'new') {
         return '';
       }
@@ -268,22 +340,39 @@ export function usePerpsOrderForm({
         ? TRADING_DEFAULTS.amount.testnet
         : TRADING_DEFAULTS.amount.mainnet;
 
+      if (availableBalance === undefined) {
+        return '';
+      }
+
       if (!currentPrice || currentPrice <= 0) {
         return defaultAmount.toString();
       }
 
-      const tempMaxAmount = getMaxAllowedAmount({
-        spendableBalance: availableBalance,
-        assetPrice: currentPrice,
-        assetSzDecimals: szDecimals ?? 6,
+      const tempMaxAmount = computeMaxAmount({
         leverage,
+        type: orderType,
+        direction: initialDirection,
+        limitPrice: options?.limitPrice,
+        feeRate: options?.feeRate,
       });
+
+      if (tempMaxAmount === undefined) {
+        return '';
+      }
 
       return tempMaxAmount < defaultAmount
         ? tempMaxAmount.toString()
         : defaultAmount.toString();
     },
-    [mode, isTestnet, currentPrice, availableBalance, szDecimals],
+    [
+      mode,
+      availableBalance,
+      isTestnet,
+      currentPrice,
+      computeMaxAmount,
+      orderType,
+      initialDirection,
+    ],
   );
 
   const initialAmountValue = useMemo(
@@ -312,6 +401,12 @@ export function usePerpsOrderForm({
     const leverage = initialDraft?.leverage ?? defaultLeverage;
     const takeProfitPrice = initialDraft?.takeProfitPrice ?? '';
     const stopLossPrice = initialDraft?.stopLossPrice ?? '';
+    const maxSize = computeMaxAmount({
+      leverage,
+      type: orderType,
+      direction: initialDirection,
+      limitPrice: initialDraft?.limitPrice,
+    });
 
     return {
       ...mockOrderFormDefaults,
@@ -319,7 +414,7 @@ export function usePerpsOrderForm({
       direction: initialDirection,
       type: orderType,
       leverage,
-      ...buildDefaultNewOrderAmountFields(amount, leverage, availableBalance),
+      ...buildDefaultNewOrderAmountFields(amount, maxSize),
       limitPrice: initialDraft?.limitPrice ?? '',
       takeProfitPrice,
       stopLossPrice,
@@ -336,7 +431,7 @@ export function usePerpsOrderForm({
     initialAmountValue,
     defaultLeverage,
     orderType,
-    availableBalance,
+    computeMaxAmount,
   ]);
 
   /**
@@ -474,8 +569,11 @@ export function usePerpsOrderForm({
         mode === 'new'
           ? buildDefaultNewOrderAmountFields(
               initialAmountValue,
-              resetLeverage,
-              availableBalance,
+              computeMaxAmount({
+                leverage: resetLeverage,
+                type: orderType,
+                direction: initialDirection,
+              }),
             )
           : {};
 
@@ -518,7 +616,16 @@ export function usePerpsOrderForm({
   ) {
     setFormState((prev) =>
       prev.leverage !== undefined && prev.leverage > maxLeverage
-        ? withLeverage(prev, maxLeverage, availableBalance)
+        ? withLeverage(
+            prev,
+            maxLeverage,
+            computeMaxAmount({
+              leverage: maxLeverage,
+              type: prev.type,
+              direction: prev.direction,
+              limitPrice: prev.limitPrice,
+            }),
+          )
         : prev,
     );
   }
@@ -541,18 +648,52 @@ export function usePerpsOrderForm({
     }
   }
 
+  const parsedAmount =
+    Number.parseFloat(formState.amount.replace(/,/gu, '')) || 0;
+  let feeNotional: number | undefined;
+  try {
+    feeNotional = getPerpsNotionalUsd(
+      mode === 'close' && existingPosition
+        ? {
+            size: existingPosition.size,
+            price: currentPrice,
+            closePercent: formState.closePercent,
+          }
+        : { usdAmount: formState.amount },
+    );
+  } catch (notionalError) {
+    if (!(notionalError instanceof RangeError)) {
+      throw notionalError;
+    }
+    // Invalid live values leave calculations unavailable until the next update.
+  }
+  const orderFees = usePerpsOrderFees({
+    symbol: asset,
+    orderType: formState.type,
+    amount: feeNotional?.toString(),
+  });
+  const { feeRate } = orderFees;
+
   const defaultAmountFieldsForBalance =
     mode === 'new' && formState.leverage !== undefined
       ? buildDefaultNewOrderAmountFields(
-          computeInitialAmountValue(formState.leverage),
-          formState.leverage,
-          availableBalance,
+          computeInitialAmountValue(formState.leverage, {
+            limitPrice: formState.limitPrice,
+            feeRate,
+          }),
+          computeMaxAmount({
+            leverage: formState.leverage,
+            type: formState.type,
+            direction: formState.direction,
+            limitPrice: formState.limitPrice,
+            feeRate,
+          }),
         )
       : {};
   const [prevDefaultAmountKey, setPrevDefaultAmountKey] = useState(
-    `${mode}|${formState.leverage}|${availableBalance}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`,
+    `${mode}|${formState.leverage}|${availableBalance}|${feeRate}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`,
   );
-  const defaultAmountKey = `${mode}|${formState.leverage}|${availableBalance}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`;
+  const defaultAmountKey = `${mode}|${formState.leverage}|${availableBalance}|${feeRate}|${defaultAmountFieldsForBalance.amount}|${defaultAmountFieldsForBalance.balancePercent}`;
 
   // `hasUserEditedAmount` state updates asynchronously; on the same render as a
   // form reset, derive the flag from the incoming draft so default-amount sync
@@ -584,31 +725,25 @@ export function usePerpsOrderForm({
     onFormStateChange?.(formState);
   }, [formState, onFormStateChange]);
 
-  const parsedAmount =
-    Number.parseFloat(formState.amount.replace(/,/gu, '')) || 0;
-  let feeNotional: number | undefined;
-  try {
-    feeNotional = getPerpsNotionalUsd(
-      mode === 'close' && existingPosition
-        ? {
-            size: existingPosition.size,
-            price: currentPrice,
-            closePercent: formState.closePercent,
-          }
-        : { usdAmount: formState.amount },
-    );
-  } catch (notionalError) {
-    if (!(notionalError instanceof RangeError)) {
-      throw notionalError;
+  const maxAllowedAmount = useMemo<number | undefined>(() => {
+    if (formState.leverage === undefined) {
+      return undefined;
     }
-    // Invalid live values leave calculations unavailable until the next update.
-  }
-  const orderFees = usePerpsOrderFees({
-    symbol: asset,
-    orderType: formState.type,
-    amount: feeNotional?.toString(),
-  });
-  const { feeRate } = orderFees;
+    return computeMaxAmount({
+      leverage: formState.leverage,
+      type: formState.type,
+      direction: formState.direction,
+      limitPrice: formState.limitPrice,
+      feeRate,
+    });
+  }, [
+    computeMaxAmount,
+    formState.leverage,
+    formState.type,
+    formState.direction,
+    formState.limitPrice,
+    feeRate,
+  ]);
   const parsedLimitPrice = formState.limitPrice
     ? Number.parseFloat(formState.limitPrice.replace(/,/gu, ''))
     : NaN;
@@ -799,9 +934,21 @@ export function usePerpsOrderForm({
           values: [...picked.filter((value) => value !== leverage), leverage],
         };
       });
-      setFormState((prev) => withLeverage(prev, leverage, availableBalance));
+      setFormState((prev) =>
+        withLeverage(
+          prev,
+          leverage,
+          computeMaxAmount({
+            leverage,
+            type: prev.type,
+            direction: prev.direction,
+            limitPrice: prev.limitPrice,
+            feeRate,
+          }),
+        ),
+      );
     },
-    [asset, availableBalance, mode],
+    [asset, computeMaxAmount, feeRate, mode],
   );
 
   const handleAutoCloseEnabledChange = useCallback((enabled: boolean) => {
@@ -840,6 +987,7 @@ export function usePerpsOrderForm({
     orderFees,
     closePercent: formState.closePercent,
     calculations,
+    maxAllowedAmount,
     handleAmountChange,
     handleBalancePercentChange,
     handleLeverageChange,

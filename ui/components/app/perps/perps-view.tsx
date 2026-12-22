@@ -23,6 +23,9 @@ import { useI18nContext } from '../../../hooks/useI18nContext';
 import { submitRequestToBackground } from '../../../store/background-connection';
 import { getPerpsStreamManager } from '../../../providers/perps';
 import {
+  selectPerpsActiveProvider,
+  selectPerpsDefaultProvider,
+  selectPerpsEffectiveProvider,
   selectPerpsIsFirstTimeUser,
   selectPerpsIsTestnet,
 } from '../../../selectors/perps-controller';
@@ -93,6 +96,13 @@ export const PerpsView = () => {
     getIsPerpsServiceInterruptionBannerEnabled,
   );
   const isTestnet = useSelector(selectPerpsIsTestnet);
+  const activeProvider = useSelector(selectPerpsActiveProvider);
+  const effectiveProvider = useSelector(selectPerpsEffectiveProvider);
+  const defaultProvider = useSelector(selectPerpsDefaultProvider);
+  const batchProviderId =
+    activeProvider === 'aggregated'
+      ? (effectiveProvider ?? defaultProvider)
+      : undefined;
   const tutorialCompleted = useSelector(selectTutorialCompleted);
   const { isEligible } = usePerpsEligibility();
   const { gate } = useSelectedAccountComplianceGate();
@@ -233,52 +243,40 @@ export const PerpsView = () => {
     });
 
     try {
+      const closeParams =
+        activeProvider === 'aggregated' &&
+        positions.length > 0 &&
+        positions.every((position) => position.providerId !== undefined)
+          ? {
+              targets: positions.map((position) => ({
+                symbol: position.symbol,
+                providerId: position.providerId,
+              })),
+            }
+          : {
+              closeAll: true,
+              ...(batchProviderId ? { providerId: batchProviderId } : {}),
+            };
       const result = await submitRequestToBackground<BatchCloseResult>(
         'perpsClosePositions',
-        [{ closeAll: true }],
+        [closeParams],
       );
       const successCount = result?.successCount ?? 0;
       const failureCount = result?.failureCount ?? 0;
 
       if (successCount > 0 && failureCount > 0) {
         setBatchActionError(t('somethingWentWrong'));
-        // Client-owned until the controller emits the count: 9.2.1's batch close
-        // event carries status/duration/bulk_action_id but NOT
-        // number_positions_closed.
-        //
-        // This is NOT a temporary bridge: TAT-3150 scopes bulk_action_id per
-        // event only, and the TAT-3463 audit explicitly removed the batch
-        // summary from its scope, so no controller release is scheduled to
-        // publish the count. The client is the source of record until a core
-        // ticket adds it — do not delete this on a routine dependency bump.
-        track(MetaMetricsEventName.PerpsPositionCloseTransaction, {
-          // EXECUTED, not FAILED: the controller sets `success = successCount >
-          // 0` and emits EXECUTED for a partial batch. Reporting FAILED here
-          // would contradict the controller's own event for the same action.
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.EXECUTED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]: successCount,
-        });
         replacePerpsToastByKey({
           key: PERPS_TOAST_KEYS.CLOSE_ALL_PARTIAL,
           messageParams: [successCount, positionCount],
         });
       } else if (!result?.success || failureCount > 0) {
         setBatchActionError(t('somethingWentWrong'));
-        track(MetaMetricsEventName.PerpsPositionCloseTransaction, {
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.FAILED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]: successCount,
-        });
         replacePerpsToastByKey({
           key: PERPS_TOAST_KEYS.CLOSE_ALL_FAILED,
         });
         return;
       } else {
-        track(MetaMetricsEventName.PerpsPositionCloseTransaction, {
-          // Same vocabulary as the controller's batch event.
-          [PERPS_EVENT_PROPERTY.STATUS]: PERPS_EVENT_VALUE.STATUS.EXECUTED,
-          [PERPS_EVENT_PROPERTY.NUMBER_POSITIONS_CLOSED]:
-            successCount || positionCount,
-        });
         replacePerpsToastByKey({
           key: PERPS_TOAST_KEYS.CLOSE_ALL_SUCCESS,
         });
@@ -320,8 +318,10 @@ export const PerpsView = () => {
       setIsCloseAllPending(false);
     }
   }, [
+    activeProvider,
     applyPositionsSnapshot,
-    positions.length,
+    batchProviderId,
+    positions,
     t,
     track,
     replacePerpsToastByKey,
@@ -339,9 +339,24 @@ export const PerpsView = () => {
     setIsCancelAllPending(true);
     let result: BatchCloseResult | undefined;
     try {
+      const cancelParams =
+        activeProvider === 'aggregated' &&
+        orders.length > 0 &&
+        orders.every((order) => order.providerId !== undefined)
+          ? {
+              orders: orders.map((order) => ({
+                orderId: order.orderId,
+                providerId: order.providerId,
+                orderType: order.orderType,
+              })),
+            }
+          : {
+              cancelAll: true,
+              ...(batchProviderId ? { providerId: batchProviderId } : {}),
+            };
       result = await submitRequestToBackground<BatchCloseResult>(
         'perpsCancelOrders',
-        [{ cancelAll: true }],
+        [cancelParams],
       );
     } catch (error) {
       // No client cancel TRANSACTION event here. TradingService.cancelOrders
@@ -391,7 +406,15 @@ export const PerpsView = () => {
     } finally {
       setIsCancelAllPending(false);
     }
-  }, [isEligible, applyOrdersSnapshot, orders.length, t, track]);
+  }, [
+    activeProvider,
+    batchProviderId,
+    isEligible,
+    applyOrdersSnapshot,
+    orders,
+    t,
+    track,
+  ]);
 
   const isLoading =
     positionsLoading || ordersLoading || marketsLoading || accountLoading;

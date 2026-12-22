@@ -4871,6 +4871,64 @@ describe('PerpsOrderEntryPage', () => {
       );
     });
 
+    it('sizes 100% Max for a resting Short limit above market on the limit price basis and submits perpsPlaceOrder', async () => {
+      const user = userEvent.setup();
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          spendableBalance: '12',
+          withdrawableBalance: '12',
+        },
+        isInitialLoading: false,
+      });
+      mockLiveMarketData.mockReturnValue({
+        markets: mockCryptoMarkets.map((market) =>
+          market.symbol === 'ETH'
+            ? { ...market, price: '3000', markPrice: '3000' }
+            : market,
+        ),
+        isInitialLoading: false,
+      });
+      mockSearchParams.set('orderType', 'limit');
+      mockSearchParams.set('direction', 'short');
+
+      renderWithProvider(
+        <PerpsOrderEntryPage />,
+        mockStore(
+          restoreDraft({
+            leverage: 1,
+            orderType: 'limit',
+            limitPrice: '3600',
+            direction: 'short',
+          }),
+        ),
+      );
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      await act(async () => {
+        await user.clear(percentInput);
+        await user.type(percentInput, '100');
+      });
+
+      expect(screen.getByTestId('submit-order-button')).toBeEnabled();
+      await submit(user);
+
+      // 12 USDC at $3,600 limit (1x, szDecimals 4) yields $10 buffered Max
+      // instead of double-discounting by 3600/3000 below the $10 minimum.
+      // $10 / $3,600 = 0.002777... ETH -> 0.0028 ETH ($10.08 notional <= 12 USDC).
+      expect(placeOrderParams()).toEqual(
+        expect.objectContaining({
+          orderType: 'limit',
+          isBuy: false,
+          price: '3600',
+          usdAmount: '10.00',
+          size: '0.0028',
+        }),
+      );
+    });
+
     it('does not classify an opposite-side order that only reduces the position as a flip', async () => {
       // ETH position is long 2.5. A $5,000 short is ~1.65 ETH: a reduction.
       // Applying leverage on top of the notional used to size it past 2.5.
@@ -5443,6 +5501,154 @@ describe('PerpsOrderEntryPage', () => {
         symbol: 'ETH',
         filledDescription: expect.stringMatching(/^Long [^ ]+ ETH$/u),
       });
+    });
+  });
+
+  describe('per-market spendable balance (perps-controller 31.0.0)', () => {
+    it('scopes available balance to main DEX on Standard accounts with per-DEX breakdown', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '1000',
+          withdrawableBalance: '1000',
+          subAccountBreakdown: {
+            main: {
+              totalBalance: '250',
+              spendableBalance: '250',
+              withdrawableBalance: '250',
+            },
+            xyz: {
+              totalBalance: '750',
+              spendableBalance: '750',
+              withdrawableBalance: '750',
+            },
+          },
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      expect(screen.getByText(/250\.00 USDC/u)).toBeInTheDocument();
+      expect(screen.queryByText(/1,000\.00 USDC/u)).not.toBeInTheDocument();
+    });
+
+    it('keeps market availability unknown and disables Max when Standard account lacks per-DEX breakdown', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '500',
+          withdrawableBalance: '500',
+          subAccountBreakdown: undefined,
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('--');
+      expect(availableRow).not.toHaveTextContent('500.00 USDC');
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      expect(percentInput).toBeDisabled();
+
+      // Unknown availability must not flip the trade button into a Deposit CTA.
+      expect(screen.getByTestId('submit-order-button')).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('perps-order-entry-deposit-button'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('keeps market availability unknown and disables Max when a funded Standard HIP-3 account already has an open position', () => {
+      mockUseParams.mockReturnValue({ symbol: 'xyz:TSLA' });
+      mockLivePositions.mockReturnValue({
+        positions: [
+          {
+            ...mockPositions[0],
+            symbol: 'xyz:TSLA',
+          },
+        ],
+        isInitialLoading: false,
+      });
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '1000',
+          withdrawableBalance: '1000',
+          subAccountBreakdown: {
+            main: {
+              totalBalance: '600',
+              spendableBalance: '600',
+              withdrawableBalance: '600',
+            },
+            xyz: {
+              totalBalance: '400',
+              spendableBalance: '400',
+              withdrawableBalance: '400',
+            },
+          },
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('--');
+      expect(availableRow).not.toHaveTextContent('1,000.00 USDC');
+
+      const percentInput = screen
+        .getByTestId('balance-percent-input')
+        .querySelector('input') as HTMLInputElement;
+      expect(percentInput).toBeDisabled();
+
+      // Distinct from a known zero balance: still shows primary trade action.
+      expect(screen.getByTestId('submit-order-button')).toBeInTheDocument();
+    });
+
+    it('distinguishes a known zero target-DEX balance on Standard mode from unknown availability', () => {
+      mockLiveAccount.mockReturnValue({
+        account: {
+          ...mockAccountState,
+          accountMode: 'disabled',
+          spendableBalance: '750',
+          withdrawableBalance: '750',
+          subAccountBreakdown: {
+            main: {
+              totalBalance: '0',
+              spendableBalance: '0',
+              withdrawableBalance: '0',
+            },
+            xyz: {
+              totalBalance: '750',
+              spendableBalance: '750',
+              withdrawableBalance: '750',
+            },
+          },
+        },
+        isInitialLoading: false,
+      });
+
+      const store = mockStore(createMockState());
+      renderWithProvider(<PerpsOrderEntryPage />, store);
+
+      const availableRow = screen.getByTestId(
+        'amount-input-available-to-trade-row',
+      );
+      expect(availableRow).toHaveTextContent('0.00 USDC');
     });
   });
 });

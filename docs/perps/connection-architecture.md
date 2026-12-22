@@ -27,14 +27,14 @@ Code: `ui/index.js` `connectToBackground`; `ui/providers/perps/PerpsStreamManage
 
 ## Who sends lifecycle requests
 
-| Caller                                                                | Request                                                                                                                         | When                                                                                                                                                         |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `usePerpsPreload` through `PerpsStreamManager.startPreload`           | `perpsRegisterPreload`, then `perpsInitForAccount` (skipped when already initialised for the address), then `perpsStartPreload` | Wallet ready, Perps available, Basic Functionality on, an EVM address selected. Runs again when address, provider, network or Terminal backend flag changes. |
-| `usePerpsPreload` session `stop`                                      | `perpsStopPreload(id, preserveConnection)`                                                                                      | Effect cleanup. `preserveConnection` is true after a successful preload, which leaves teardown to the background grace period.                               |
-| `usePerpsStreamManager` through `initForAddress`                      | `perpsInitForAccount(address)`                                                                                                  | Stream hook mount, and address, provider or network change. Sends nothing when the manager is already initialised for the address.                           |
-| `PerpsLayout`, `PerpsViewStreamBoundary` through `usePerpsViewActive` | `perpsViewActive(true)`, then `perpsViewActive(false)`                                                                          | Mount and unmount. `PerpsViewStreamBoundary` wraps `PerpsView` in the Perps tab.                                                                             |
-| `PerpsTab`                                                            | `perpsDisconnect`                                                                                                               | Basic Functionality is off.                                                                                                                                  |
-| `PerpsLayout`                                                         | `perpsCheckHealth`                                                                                                              | The page becomes visible, unless it was hidden for less than 30 s.                                                                                           |
+| Caller                                                                | Request                                                                                                                         | When                                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `usePerpsPreload` through `PerpsStreamManager.startPreload`           | `perpsRegisterPreload`, then `perpsInitForAccount` (skipped when already initialised for the address), then `perpsStartPreload` | Wallet ready, Perps available, Basic Functionality on, an EVM address selected. Runs again when address, provider or network changes. |
+| `usePerpsPreload` session `stop`                                      | `perpsStopPreload(id, preserveConnection)`                                                                                      | Effect cleanup. `preserveConnection` is true after a successful preload, which leaves teardown to the background grace period.        |
+| `usePerpsStreamManager` through `initForAddress`                      | `perpsInitForAccount(address)`                                                                                                  | Stream hook mount, and address, provider or network change. Sends nothing when the manager is already initialised for the address.    |
+| `PerpsLayout`, `PerpsViewStreamBoundary` through `usePerpsViewActive` | `perpsViewActive(true)`, then `perpsViewActive(false)`                                                                          | Mount and unmount. `PerpsViewStreamBoundary` wraps `PerpsView` in the Perps tab.                                                      |
+| `PerpsTab`                                                            | `perpsDisconnect`                                                                                                               | Basic Functionality is off.                                                                                                           |
+| `PerpsLayout`                                                         | `perpsCheckHealth`                                                                                                              | The page becomes visible, unless it was hidden for less than 30 s.                                                                    |
 
 - `initForAddress` returns at once when ready for the address and shares a pending init for the same address. Otherwise it resets the channels, keeps mounted candle subscribers, and queues behind the previous init so an A, B, A switch cannot finish out of order. A failed init resets the manager and rethrows.
 - While an init is pending, `handleBackgroundUpdate` drops updates until an `accountSession` update for the new address arrives.
@@ -48,7 +48,7 @@ Code: `ui/hooks/perps/usePerpsPreload.ts` `usePerpsPreload`; `ui/providers/perps
 - Only modal layouts branch on the UI surface (slippage, candle period, order book config, tutorial). The popup, side panel and full-screen page mount the same hooks.
 - `PerpsStreamManager` is a module-level singleton shared by every Perps view in a UI. The background coordinator serialises provider teardown and activation across windows (outside the sparse checkout).
 - A popup close ends the page before React cleanup runs. `perpsViewActive(false)` can then fail, and the last Perps route stays persisted for the next open.
-- On a cold mount `PerpsLayout` seeds the channels from the controller caches in Redux, in a layout effect. Markets are skipped while the Terminal backend is on. User channels load only when the cached address matches the selected account. Positions load as a seed, so the REST fallback still confirms them.
+- On a cold mount `PerpsLayout` seeds the channels from the controller caches in Redux, in a layout effect. User channels load only when the cached address matches the selected account. Positions load as a seed, so the REST fallback still confirms them.
 - `usePerpsLifecycleBreadcrumbs` adds Sentry breadcrumbs when the popup opens, hides, shows and closes.
 
 Code: `ui/pages/perps/perps-layout.tsx` `PerpsLayout`; `ui/providers/perps/PerpsStreamManager.ts` `getPerpsStreamManager`, `hydrateFromControllerCache`; `ui/hooks/perps/stream/usePerpsViewActive.ts`; `ui/hooks/perps/usePerpsLifecycleBreadcrumbs.ts` `usePerpsLifecycleBreadcrumbs`.
@@ -60,7 +60,7 @@ Code: `ui/pages/perps/perps-layout.tsx` `PerpsLayout`; `ui/providers/perps/Perps
 | `positions`                                        | Background push, with optimistic TP/SL applied       | `perpsGetPositions` after 3 s with no live data                                                       |
 | `orders`                                           | Background push                                      | `perpsGetOpenOrders` after 3 s with no cache                                                          |
 | `account`                                          | Background push                                      | `perpsGetAccountState` after 3 s with no cache. A failed fetch pushes nothing, so the skeleton stays. |
-| `markets`                                          | Background push                                      | `perpsGetMarketDataWithPrices` with `useTerminalApi` after 3 s with no cache                          |
+| `markets`                                          | Background push                                      | `perpsGetMarketDataWithPrices` after 3 s with no cache                                                |
 | `prices`                                           | Background push, merged by symbol                    | None                                                                                                  |
 | `orderBook`                                        | Background push                                      | None                                                                                                  |
 | `orderBookAggregated`, `orderBookAggregatedStatus` | Background push for the active `subscriptionId` only | None                                                                                                  |
@@ -69,7 +69,6 @@ Code: `ui/pages/perps/perps-layout.tsx` `PerpsLayout`; `ui/providers/perps/Perps
 
 - `prewarm` holds subscriptions on `positions`, `orders`, `account`, `markets`, `prices` and `orderBook`. `cleanupPrewarm` drops them and keeps the cache.
 - An optimistic TP/SL override lasts 30 s. Stream position pushes are held for 3 s after an optimistic update, then the latest one applies.
-- `setUseTerminalApi` clears the markets cache when the flag changes.
 
 ### PerpsDataChannel
 
@@ -86,14 +85,14 @@ Code: `ui/pages/perps/perps-layout.tsx` `PerpsLayout`; `ui/providers/perps/Perps
 - `fetchHistoricalCandles` loads 50 to 500 older candles through `perpsFetchHistoricalCandles` and keeps the newest 1000.
 - `reconnect` re-activates keys that have subscribers. It has no production caller.
 
-Code: `ui/providers/perps/PerpsStreamManager.ts` `PerpsStreamManager`, `prewarm`, `cleanupPrewarm`, `setOptimisticTPSL`, `setUseTerminalApi`; `ui/providers/perps/PerpsDataChannel.ts` `PerpsDataChannel`; `ui/providers/perps/CandleStreamChannel.ts` `CandleStreamChannel`.
+Code: `ui/providers/perps/PerpsStreamManager.ts` `PerpsStreamManager`, `prewarm`, `cleanupPrewarm`, `setOptimisticTPSL`; `ui/providers/perps/PerpsDataChannel.ts` `PerpsDataChannel`; `ui/providers/perps/CandleStreamChannel.ts` `CandleStreamChannel`.
 
 ## perps-cache.ts
 
-| Cache       | Request                                 | TTL   | Key                                                     |
-| ----------- | --------------------------------------- | ----- | ------------------------------------------------------- |
-| Market info | `perpsGetMarkets` with `useTerminalApi` | 5 min | `provider:network:address`, plus `terminal` or `direct` |
-| Order fills | `perpsGetOrderFills` from 90 days back  | 30 s  | `provider:network:address`                              |
+| Cache       | Request                                | TTL   | Key                        |
+| ----------- | -------------------------------------- | ----- | -------------------------- |
+| Market info | `perpsGetMarkets`                      | 5 min | `provider:network:address` |
+| Order fills | `perpsGetOrderFills` from 90 days back | 30 s  | `provider:network:address` |
 
 - Both share one in-flight request per key. A failed request resolves to an empty list and caches nothing.
 - `usePerpsMarketInfo` and `usePerpsMarketFills` read them, keyed by `usePerpsCacheKey`.

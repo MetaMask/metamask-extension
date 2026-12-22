@@ -58,6 +58,8 @@ function setupSentryScope() {
     setTag: jest.fn(),
     setContext: jest.fn(),
     setExtras: jest.fn(),
+    setLevel: jest.fn(),
+    setFingerprint: jest.fn(),
   };
   const withScope = jest.fn((cb: (scope: typeof mockScope) => void) =>
     cb(mockScope),
@@ -390,6 +392,22 @@ describe('createPerpsInfrastructure', () => {
         });
       });
 
+      it('forwards optional level and fingerprint to Sentry scope', () => {
+        const mockScope = setupSentryScope();
+
+        const { logger } = createPerpsInfrastructure(getDeps());
+        logger.error(new Error('non-fatal warning'), {
+          level: 'warning',
+          fingerprint: ['perps', 'stream-gap'],
+        });
+
+        expect(mockScope.setLevel).toHaveBeenCalledWith('warning');
+        expect(mockScope.setFingerprint).toHaveBeenCalledWith([
+          'perps',
+          'stream-gap',
+        ]);
+      });
+
       it('works correctly when options are omitted', () => {
         const mockScope = setupSentryScope();
 
@@ -400,6 +418,8 @@ describe('createPerpsInfrastructure', () => {
         expect(mockScope.setTag).toHaveBeenCalledWith('feature', 'perps');
         expect(mockScope.setContext).not.toHaveBeenCalled();
         expect(mockScope.setExtras).not.toHaveBeenCalled();
+        expect(mockScope.setLevel).not.toHaveBeenCalled();
+        expect(mockScope.setFingerprint).not.toHaveBeenCalled();
         expect(mockCaptureException).toHaveBeenCalledWith(error);
       });
     });

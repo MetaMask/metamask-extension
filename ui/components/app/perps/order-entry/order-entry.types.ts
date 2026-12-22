@@ -1,6 +1,7 @@
 import type {
   FeeCalculationResult,
   InputMethod,
+  MarketInfo,
 } from '@metamask/perps-controller';
 import { OrderType } from '../types';
 
@@ -116,8 +117,8 @@ export type OrderEntryProps = {
   currentPrice: number;
   /** Maximum leverage allowed for this asset */
   maxLeverage: number;
-  /** Available balance for trading */
-  availableBalance: number;
+  /** Available balance for trading, undefined when per-market buying power is unknown. */
+  availableBalance?: number;
   /** Initial order direction (defaults to 'long') */
   initialDirection?: OrderDirection;
   /** Callback when order is submitted (used when showSubmitButton is true) */
@@ -157,11 +158,15 @@ export type OrderEntryProps = {
   /** Market size decimals for controller-based position-size formatting */
   sizeDecimals?: number;
   /**
-   * Oracle mark price (oraclePx from HyperLiquid's activeAssetCtx feed).
+   * Venue mark price (markPx from HyperLiquid's activeAssetCtx feed).
    * Used for margin calculation to match mobile's source of truth.
    * Falls back to currentPrice when not yet available.
    */
   markPrice?: number;
+  /** Venue margin tiers used to cap leverage when sizing Max amount. */
+  marginTiers?: MarketInfo['marginTiers'];
+  /** Active market-order slippage tolerance in basis points for Max sizing. */
+  maxSlippageBps?: number;
   /** Auto-focus the USD size input on mount / when market order type is active */
   autoFocusUsd?: boolean;
   /** Auto-focus the limit price input on mount / when switching to limit order type */
@@ -203,8 +208,10 @@ export type AmountInputProps = {
   balancePercent: number;
   /** Callback when balance percentage changes */
   onBalancePercentChange: (percent: number) => void;
-  /** Available balance for calculating percentages */
-  availableBalance: number;
+  /** Available balance for calculating percentages, undefined when per-market buying power is unknown. */
+  availableBalance?: number;
+  /** Controller-calculated maximum USD order size for 100% / Max controls. */
+  maxAllowedAmount?: number;
   /** Current leverage (affects max amount) */
   leverage: number;
   /** Asset symbol for token conversion display */

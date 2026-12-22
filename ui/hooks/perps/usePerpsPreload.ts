@@ -5,10 +5,7 @@ import {
   selectEvmAddress,
   getUseExternalServices,
 } from '../../selectors';
-import {
-  getIsPerpsExperienceAvailable,
-  getIsPerpsTerminalBackendEnabled,
-} from '../../selectors/perps/feature-flags';
+import { getIsPerpsExperienceAvailable } from '../../selectors/perps/feature-flags';
 import {
   selectPerpsActiveProvider,
   selectPerpsIsTestnet,
@@ -30,7 +27,6 @@ export function usePerpsPreload(walletReady: boolean): void {
   const address = selectedEvmAddress ?? lastEvmAccount?.address;
   const provider = useSelector(selectPerpsActiveProvider);
   const isTestnet = useSelector(selectPerpsIsTestnet);
-  const useTerminalApi = useSelector(getIsPerpsTerminalBackendEnabled);
   const enabled = walletReady && available && useExternalServices;
   const previousRequestedAddress = useRef<string>();
 
@@ -59,11 +55,10 @@ export function usePerpsPreload(walletReady: boolean): void {
     previousRequestedAddress.current = address.toLowerCase();
     const session = manager.startPreload({
       address,
-      useTerminalApi,
       accountChanged,
       provider,
       isTestnet,
     });
     return () => session.stop();
-  }, [enabled, address, provider, isTestnet, useTerminalApi]);
+  }, [enabled, address, provider, isTestnet]);
 }
