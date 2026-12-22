@@ -46,6 +46,7 @@ import {
   MANAGE_WALLET_RECOVERY_ROUTE,
 } from '../../../helpers/constants/routes';
 import { getSeedPhraseBackedUp } from '../../../ducks/metamask/metamask';
+import { getIsSrpBackedUp } from '../../../selectors/multi-srp/multi-srp';
 import { useIsFirefox } from '../../../hooks/useIsFirefox';
 import {
   useIsPasskeyActive,
@@ -93,9 +94,16 @@ export default function RevealRecoveryPhrase({
   const isFirefox = useIsFirefox();
   const { trackEvent, createEventBuilder } = useAnalytics();
   const hdEntropyIndex = useSelector(getHDEntropyIndex);
-  const { isFromSettingsSecurity, previousPage, nextRouteQueryString } =
-    useOnboardingSearchParams();
+  const {
+    isFromSettingsSecurity,
+    keyringId,
+    previousPage,
+    nextRouteQueryString,
+  } = useOnboardingSearchParams();
   const hasSeedPhraseBackedUp = useSelector(getSeedPhraseBackedUp);
+  const isTargetSrpBackedUp = useSelector((state) =>
+    keyringId ? getIsSrpBackedUp(state, keyringId) : hasSeedPhraseBackedUp,
+  );
 
   const isPasskeyActive = useIsPasskeyActive();
   const isPasskeyIncompatibleInSidepanel =
@@ -117,13 +125,14 @@ export default function RevealRecoveryPhrase({
   }`;
 
   useEffect(() => {
-    if (hasSeedPhraseBackedUp) {
+    if (isTargetSrpBackedUp) {
       navigate(
-        isFirefox ? ONBOARDING_COMPLETION_ROUTE : ONBOARDING_METAMETRICS,
+        previousPage ??
+          (isFirefox ? ONBOARDING_COMPLETION_ROUTE : ONBOARDING_METAMETRICS),
         { replace: true },
       );
     }
-  }, [navigate, hasSeedPhraseBackedUp, isFirefox]);
+  }, [navigate, isTargetSrpBackedUp, isFirefox, previousPage]);
 
   useEffect(
     () => () => {
@@ -198,7 +207,10 @@ export default function RevealRecoveryPhrase({
     async (authenticationResponse: PasskeyAuthenticationResponse) => {
       await revealSeedPhrase(
         MetaMetricsEventVerificationMethod.Passkey,
-        () => exportSeedPhraseWithPasskey(authenticationResponse),
+        () =>
+          keyringId
+            ? exportSeedPhraseWithPasskey(authenticationResponse, keyringId)
+            : exportSeedPhraseWithPasskey(authenticationResponse),
         (error) => {
           captureException(
             createSentryError('Reveal SRP backup with passkey failed', error),
@@ -207,7 +219,7 @@ export default function RevealRecoveryPhrase({
         },
       );
     },
-    [exportSeedPhraseWithPasskey, revealSeedPhrase],
+    [exportSeedPhraseWithPasskey, keyringId, revealSeedPhrase],
   );
 
   const handleUsePassword = useCallback(() => {
@@ -230,11 +242,14 @@ export default function RevealRecoveryPhrase({
     async (_password: string) => {
       await revealSeedPhrase(
         MetaMetricsEventVerificationMethod.Password,
-        () => getSeedPhrase(_password),
+        () =>
+          keyringId
+            ? getSeedPhrase(_password, keyringId)
+            : getSeedPhrase(_password),
         () => setIsIncorrectPasswordError(true),
       );
     },
-    [revealSeedPhrase],
+    [keyringId, revealSeedPhrase],
   );
 
   const returnToPreviousPage = useCallback(() => {
@@ -292,7 +307,7 @@ export default function RevealRecoveryPhrase({
             ariaLabel={t('close')}
           />
         </Box>
-        {screen === VERIFY_PASSKEY_SCREEN && !hasSeedPhraseBackedUp ? (
+        {screen === VERIFY_PASSKEY_SCREEN && !isTargetSrpBackedUp ? (
           <PasskeyVerification
             flow="reveal-recovery-phrase"
             troubleshootLocation="reveal-srp-backup"
