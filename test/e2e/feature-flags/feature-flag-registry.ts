@@ -76,7 +76,7 @@ export type FeatureFlagRegistryEntry = {
  * Remote flag values are stored in the exact format returned by the production
  * client-config API, so they can be served directly by mock-e2e.js.
  *
- * Production defaults last synced: 2026-12-15
+ * Production defaults last synced: 2026-12-22
  * Source: https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod
  */
 /* eslint-disable @typescript-eslint/naming-convention -- production API flag names */
@@ -1332,8 +1332,15 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'confirmations_pay_extended',
     productionDefault: {
+      defaultPaySelectedSection: {
+        perpsWithdraw: 'money-account',
+      },
       depositLimit: {
         moneyAccountDeposit: 500000,
+      },
+      enableMoneyAccountTransactions: {
+        perpsDeposit: true,
+        perpsWithdraw: true,
       },
       excludeChainIdsFromInfura: ['0x8f'],
       maxBalanceRefreshInterval: {
@@ -1874,11 +1881,18 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   },
 
   confirmations_revoke_approvals: {
-    inProd: false,
+    inProd: true,
     name: 'confirmations_revoke_approvals',
     productionDefault: {
-      enabled: false,
-      ignoredOrigins: [],
+      versions: {
+        '0.0.0': {
+          enabled: false,
+        },
+        '13.62.0': {
+          enabled: true,
+          ignoredOrigins: [],
+        },
+      },
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -2979,7 +2993,7 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'coreUxBalanceBreakdown',
     productionDefault: {
       enabled: false,
-      minimumVersion: '13.60.0',
+      minimumVersion: '13.62.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -3189,9 +3203,12 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   },
 
   earnMoneyVaultApyControl: {
-    inProd: false,
+    inProd: true,
     name: 'earnMoneyVaultApyControl',
-    productionDefault: {},
+    productionDefault: {
+      premiumVaultApyFallback: 0,
+      vaultApyFallback: 0,
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -3353,6 +3370,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'extensionPlatformAutoReloadAfterUpdate',
     productionDefault: false,
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  extensionRegionFormatting: {
+    inProd: true,
+    name: 'extensionRegionFormatting',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -3683,6 +3711,21 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'moneyAccountGeoBlockedCountries',
     productionDefault: {
       blockedRegions: ['GB'],
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  moneyAccountPremiumVaultConfig: {
+    inProd: true,
+    name: 'moneyAccountPremiumVaultConfig',
+    productionDefault: {
+      accountantAddress: '',
+      boringVault: '',
+      chainId: '',
+      lensAddress: '',
+      tellerAddress: '',
+      underlyingToken: '',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -4541,7 +4584,7 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'tokenDetailsAdvancedCharts',
     productionDefault: {
       enabled: false,
-      minimumVersion: '13.58.0',
+      minimumVersion: '13.61.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
