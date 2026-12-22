@@ -851,6 +851,8 @@ export enum MetaMetricsEventName {
   ForceUpgradeClickedUpdateToLatestVersion = 'Force Upgrade Clicked Update to Latest Version',
   HyperliquidDepositPromptViewed = 'Hyperliquid Deposit Prompt Viewed',
   HyperliquidDepositPromptInteracted = 'Hyperliquid Deposit Prompt Interacted',
+  CreateSecretRecoveryPhraseCompleted = 'Create Secret Recovery Phrase Completed',
+  CreateSecretRecoveryPhraseFailed = 'Create Secret Recovery Phrase Failed',
   ImportSecretRecoveryPhrase = 'Import Secret Recovery Phrase',
   KeyExportSelected = 'Key Export Selected',
   KeyExportRequested = 'Key Export Requested',
