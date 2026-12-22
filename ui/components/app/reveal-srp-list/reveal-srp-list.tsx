@@ -20,6 +20,7 @@ import { SrpList } from '../../multichain/multi-srp/srp-list/srp-list';
 import { BackgroundColor } from '../../../helpers/constants/design-system';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
+  MANAGE_WALLET_RECOVERY_ROUTE,
   ONBOARDING_REVIEW_SRP_ROUTE,
   REVEAL_SEED_ROUTE,
 } from '../../../helpers/constants/routes';
@@ -75,8 +76,13 @@ export const RevealSrpList = () => {
 
   const onSrpActionComplete = (keyringId: string, triggerBackup?: boolean) => {
     if (triggerBackup) {
-      const backUpSRPRoute = `${ONBOARDING_REVIEW_SRP_ROUTE}/?isFromReminder=true&isFromSettingsSecurity=true`;
-      navigate(backUpSRPRoute);
+      const params = new URLSearchParams({
+        isFromReminder: 'true',
+        isFromSettingsSecurity: 'true',
+        keyringId,
+        previousPage: MANAGE_WALLET_RECOVERY_ROUTE,
+      });
+      navigate(`${ONBOARDING_REVIEW_SRP_ROUTE}/?${params.toString()}`);
     } else {
       navigate(`${REVEAL_SEED_ROUTE}/${keyringId}`);
     }
@@ -116,7 +122,7 @@ export const RevealSrpList = () => {
               <Box className="flex" alignItems={BoxAlignItems.Center} gap={2}>
                 {renderSocialLoginIcon(socialLoginType as AuthConnection)}
               </Box>
-              <Box className="flex-col flex">
+              <Box className="flex flex-col">
                 <Text fontWeight={FontWeight.Medium}>
                   {t('securitySocialLoginEnabled')}
                 </Text>

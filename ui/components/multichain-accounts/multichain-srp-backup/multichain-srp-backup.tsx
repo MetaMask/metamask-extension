@@ -41,6 +41,9 @@ export const MultichainSrpBackup = ({
   const handleSrpBackupClick = useCallback(() => {
     if (shouldShowBackupReminder) {
       const backUpSRPParams = new URLSearchParams({ isFromReminder: 'true' });
+      if (keyringId) {
+        backUpSRPParams.set('keyringId', keyringId);
+      }
       if (backupFlowReturnRoute) {
         backUpSRPParams.set('previousPage', backupFlowReturnRoute);
       }

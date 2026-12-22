@@ -169,7 +169,7 @@ describe('AccountShowSrpRow', () => {
       }
 
       expect(mockUseNavigate).toHaveBeenCalledWith(
-        `${ONBOARDING_REVIEW_SRP_ROUTE}/?isFromReminder=true`,
+        `${ONBOARDING_REVIEW_SRP_ROUTE}/?isFromReminder=true&keyringId=mock-hd-keyring-id`,
       );
     });
 

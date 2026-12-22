@@ -110,7 +110,7 @@ describe('useWalletInfo', () => {
         mockRawMultichainAccounts['01JKAF3DSGM3AB87EM9N0K41AJ:default'],
       ],
       keyringId: '01JKAF3DSGM3AB87EM9N0K41AJ',
-      isSRPBackedUp: undefined, // Not primary SRP, so backup status is undefined
+      isSRPBackedUp: true, // Pre-existing secondary SRPs default to backed up
     });
   });
 
