@@ -4,7 +4,17 @@ import {
   ControllerStateChangeEvent,
   StateMetadata,
 } from '@metamask/base-controller';
+import type {
+  AccountsControllerGetAccountByAddressAction,
+  AccountsControllerSetSelectedAccountAction,
+} from '@metamask/accounts-controller';
+import type { AccountTreeControllerSyncWithUserStorageAction } from '@metamask/account-tree-controller';
+import { EthAccountType } from '@metamask/keyring-api';
 import type { Messenger } from '@metamask/messenger';
+import type { MultichainAccountServiceCreateMultichainAccountWalletAction } from '@metamask/multichain-account-service';
+import { generateMnemonic } from '@metamask/scure-bip39';
+import { wordlist } from '@metamask/scure-bip39/dist/wordlists/english';
+import { Mutex } from 'async-mutex';
 import log from 'loglevel';
 import { FirstTimeFlowType } from '../../../shared/constants/onboarding';
 import { getIsSeedlessOnboardingFeatureEnabled } from '../../../shared/lib/environment';
@@ -13,6 +23,7 @@ import type {
   OnboardingJourneyTraceEndRequest,
   OnboardingJourneyTraceRequest,
 } from '../../../shared/types/onboarding';
+import { convertEnglishWordlistIndicesToCodepoints } from '../lib/util';
 import type ExtensionPlatform from '../platforms/extension';
 import type {
   SentryTracingServiceBufferedEndTraceAction,
@@ -28,6 +39,12 @@ const controllerName = 'OnboardingController';
  */
 export type OnboardingControllerState = {
   seedPhraseBackedUp: boolean | null;
+  /**
+   * Per-SRP backup status keyed by HD keyring ID (entropy source).
+   * Newly created post-onboarding SRPs start as `false` until backed up.
+   * Pre-existing secondary SRPs not present in this map default to backed up.
+   */
+  srpBackupStatus: Record<string, boolean>;
   firstTimeFlowType: FirstTimeFlowType | null;
   completedOnboarding: boolean;
   hasSeenOnboardingCompletionPage: boolean;
@@ -44,6 +61,7 @@ export type OnboardingControllerState = {
  */
 export const getDefaultOnboardingControllerState = () => ({
   seedPhraseBackedUp: null,
+  srpBackupStatus: {} as Record<string, boolean>,
   firstTimeFlowType: null,
   completedOnboarding: false,
   hasSeenOnboardingCompletionPage: false,
@@ -71,6 +89,12 @@ const controllerMetadata: StateMetadata<OnboardingControllerState> = {
     includeInStateLogs: true,
     persist: true,
     includeInDebugSnapshot: true,
+    usedInUi: true,
+  },
+  srpBackupStatus: {
+    includeInStateLogs: true,
+    persist: true,
+    includeInDebugSnapshot: false,
     usedInUi: true,
   },
   firstTimeFlowType: {
@@ -139,7 +163,11 @@ export type OnboardingControllerControllerEvents =
  */
 export type AllowedActions =
   | SentryTracingServiceBufferedTraceAction
-  | SentryTracingServiceBufferedEndTraceAction;
+  | SentryTracingServiceBufferedEndTraceAction
+  | MultichainAccountServiceCreateMultichainAccountWalletAction
+  | AccountsControllerGetAccountByAddressAction
+  | AccountsControllerSetSelectedAccountAction
+  | AccountTreeControllerSyncWithUserStorageAction;
 
 /**
  * Events that this controller is allowed to subscribe.
@@ -157,6 +185,8 @@ export type OnboardingControllerMessenger = Messenger<
 
 const MESSENGER_EXPOSED_METHODS = [
   'setSeedPhraseBackedUp',
+  'setSrpBackedUp',
+  'createNewSrpWallet',
   'completeOnboarding',
   'setHasSeenOnboardingCompletionPage',
   'setFirstTimeFlowType',
@@ -178,6 +208,8 @@ export class OnboardingController extends BaseController<
   OnboardingControllerMessenger
 > {
   readonly #platform: ExtensionPlatform;
+
+  readonly #createWalletMutex = new Mutex();
 
   readonly #onboardingJourneysByTabId = new Map<
     string | undefined,
@@ -246,6 +278,91 @@ export class OnboardingController extends BaseController<
     this.update((state) => {
       state.seedPhraseBackedUp = newSeedPhraseBackUpState;
     });
+  }
+
+  /**
+   * Sets the backup status for a specific SRP identified by its HD keyring ID.
+   *
+   * @param keyringId - The HD keyring ID (entropy source).
+   * @param backedUp - Whether the SRP has been backed up by the user.
+   */
+  setSrpBackedUp(keyringId: string, backedUp: boolean): void {
+    this.update((state) => {
+      state.srpBackupStatus = {
+        ...state.srpBackupStatus,
+        [keyringId]: backedUp,
+      };
+    });
+  }
+
+  /**
+   * Generates a brand-new post-onboarding SRP wallet, adds it to the vault,
+   * marks it as not backed up, selects its first account, and returns the
+   * generated phrase and keyring ID so the user can back it up immediately
+   * without re-entering their password.
+   *
+   * @returns The generated secret recovery phrase and new HD keyring ID.
+   */
+  async createNewSrpWallet(): Promise<{
+    secretRecoveryPhrase: string;
+    keyringId: string;
+  }> {
+    const releaseLock = await this.#createWalletMutex.acquire();
+    try {
+      const mnemonic = generateMnemonic(wordlist);
+      const wallet = await this.messenger.call(
+        'MultichainAccountService:createMultichainAccountWallet',
+        {
+          type: 'import',
+          mnemonic,
+        },
+      );
+      const keyringId = wallet.entropySource;
+
+      const newAccount = wallet
+        .getMultichainAccountGroup(0)
+        ?.get({ type: EthAccountType.Eoa });
+
+      if (!newAccount) {
+        throw new Error('No new account found');
+      }
+
+      // Mark the new wallet as not backed up immediately so closing the tab
+      // mid-backup preserves the unbacked-up warning across the app.
+      this.setSrpBackedUp(keyringId, false);
+
+      const account = this.messenger.call(
+        'AccountsController:getAccountByAddress',
+        newAccount.address,
+      );
+      if (!account) {
+        throw new Error(`No account found for address: ${newAccount.address}`);
+      }
+      this.messenger.call('AccountsController:setSelectedAccount', account.id);
+
+      if (this.state.completedOnboarding) {
+        // Sync account tree in the background without blocking the UI.
+        // eslint-disable-next-line no-void
+        void this.messenger
+          .call('AccountTreeController:syncWithUserStorage')
+          .catch((error) => {
+            log.error(
+              'OnboardingController: failed to sync account tree after creating new SRP wallet',
+              error,
+            );
+          });
+      }
+
+      const secretRecoveryPhrase =
+        convertEnglishWordlistIndicesToCodepoints(mnemonic).toString('utf8');
+
+      return {
+        secretRecoveryPhrase,
+        keyringId,
+      };
+    } finally {
+      releaseLock();
+    }
   }
 
   /**
@@ -444,6 +561,7 @@ export class OnboardingController extends BaseController<
       state.onboardingJourneyEnded = false;
       state.firstTimeFlowType = null;
       state.seedPhraseBackedUp = null;
+      state.srpBackupStatus = {};
       state.onboardingTabs = {};
     });
   }

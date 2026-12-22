@@ -28,11 +28,19 @@ function setupController({
   addTabRemovedListener = jest.fn(),
   bufferedTrace = jest.fn(),
   bufferedEndTrace = jest.fn(),
+  createMultichainAccountWallet = jest.fn(),
+  getAccountByAddress = jest.fn(),
+  setSelectedAccount = jest.fn(),
+  syncWithUserStorage = jest.fn().mockResolvedValue(undefined),
   observeTabRemoval = true,
 }: {
   addTabRemovedListener?: jest.Mock;
   bufferedTrace?: jest.Mock;
   bufferedEndTrace?: jest.Mock;
+  createMultichainAccountWallet?: jest.Mock;
+  getAccountByAddress?: jest.Mock;
+  setSelectedAccount?: jest.Mock;
+  syncWithUserStorage?: jest.Mock;
   observeTabRemoval?: boolean;
 } = {}): OnboardingController {
   const messenger = new Messenger<
@@ -48,6 +56,22 @@ function setupController({
     'SentryTracingService:bufferedEndTrace',
     bufferedEndTrace,
   );
+  messenger.registerActionHandler(
+    'MultichainAccountService:createMultichainAccountWallet',
+    createMultichainAccountWallet,
+  );
+  messenger.registerActionHandler(
+    'AccountsController:getAccountByAddress',
+    getAccountByAddress,
+  );
+  messenger.registerActionHandler(
+    'AccountsController:setSelectedAccount',
+    setSelectedAccount,
+  );
+  messenger.registerActionHandler(
+    'AccountTreeController:syncWithUserStorage',
+    syncWithUserStorage,
+  );
   const onboardingControllerMessenger: OnboardingControllerMessenger =
     new Messenger({
       namespace: 'OnboardingController',
@@ -58,6 +82,10 @@ function setupController({
     actions: [
       'SentryTracingService:bufferedTrace',
       'SentryTracingService:bufferedEndTrace',
+      'MultichainAccountService:createMultichainAccountWallet',
+      'AccountsController:getAccountByAddress',
+      'AccountsController:setSelectedAccount',
+      'AccountTreeController:syncWithUserStorage',
     ],
     events: [],
   });
@@ -596,6 +624,7 @@ describe('OnboardingController', () => {
           "onboardingJourneyEnded": false,
           "onboardingTabs": {},
           "seedPhraseBackedUp": null,
+          "srpBackupStatus": {},
         }
       `);
     });
@@ -616,6 +645,7 @@ describe('OnboardingController', () => {
           "hasSeenOnboardingCompletionPage": false,
           "onboardingJourneyEnded": false,
           "seedPhraseBackedUp": null,
+          "srpBackupStatus": {},
         }
       `);
     });
@@ -636,8 +666,94 @@ describe('OnboardingController', () => {
           "hasSeenOnboardingCompletionPage": false,
           "onboardingTabs": {},
           "seedPhraseBackedUp": null,
+          "srpBackupStatus": {},
         }
       `);
+    });
+  });
+
+  describe('setSrpBackedUp', () => {
+    it('tracks backup status per keyring ID independently', () => {
+      const controller = setupController();
+
+      controller.setSrpBackedUp('keyring-1', false);
+      controller.setSrpBackedUp('keyring-2', true);
+
+      expect(controller.state.srpBackupStatus).toStrictEqual({
+        'keyring-1': false,
+        'keyring-2': true,
+      });
+
+      controller.setSrpBackedUp('keyring-1', true);
+      expect(controller.state.srpBackupStatus).toStrictEqual({
+        'keyring-1': true,
+        'keyring-2': true,
+      });
+    });
+
+    it('clears srpBackupStatus on resetOnboarding', () => {
+      const controller = setupController();
+      controller.setSrpBackedUp('keyring-1', false);
+
+      controller.resetOnboarding();
+
+      expect(controller.state.srpBackupStatus).toStrictEqual({});
+    });
+  });
+
+  describe('createNewSrpWallet', () => {
+    it('creates a new SRP wallet, marks it not backed up, selects its first account, and returns the phrase and keyring ID', async () => {
+      const mockKeyringId = '01NEWKEYRINGID000000000001';
+      const mockAddress = '0x1234567890abcdef1234567890abcdef12345678';
+      const mockAccountId = 'account-id-1';
+
+      const createMultichainAccountWallet = jest.fn().mockResolvedValue({
+        entropySource: mockKeyringId,
+        getMultichainAccountGroup: jest.fn().mockReturnValue({
+          get: jest.fn().mockReturnValue({ address: mockAddress }),
+        }),
+      });
+      const getAccountByAddress = jest
+        .fn()
+        .mockReturnValue({ id: mockAccountId, address: mockAddress });
+      const setSelectedAccount = jest.fn();
+      const syncWithUserStorage = jest.fn().mockResolvedValue(undefined);
+
+      const controller = setupController({
+        createMultichainAccountWallet,
+        getAccountByAddress,
+        setSelectedAccount,
+        syncWithUserStorage,
+      });
+      controller.completeOnboarding();
+
+      const result = await controller.createNewSrpWallet();
+
+      expect(result.keyringId).toBe(mockKeyringId);
+      expect(result.secretRecoveryPhrase.split(' ')).toHaveLength(12);
+      expect(createMultichainAccountWallet).toHaveBeenCalledWith({
+        type: 'import',
+        mnemonic: expect.any(Uint8Array),
+      });
+      expect(controller.state.srpBackupStatus[mockKeyringId]).toBe(false);
+      expect(getAccountByAddress).toHaveBeenCalledWith(mockAddress);
+      expect(setSelectedAccount).toHaveBeenCalledWith(mockAccountId);
+      expect(syncWithUserStorage).toHaveBeenCalledTimes(1);
+    });
+
+    it('throws when no EOA account is found in the created wallet', async () => {
+      const createMultichainAccountWallet = jest.fn().mockResolvedValue({
+        entropySource: '01NEWKEYRINGID000000000002',
+        getMultichainAccountGroup: jest.fn().mockReturnValue({
+          get: jest.fn().mockReturnValue(undefined),
+        }),
+      });
+
+      const controller = setupController({ createMultichainAccountWallet });
+
+      await expect(controller.createNewSrpWallet()).rejects.toThrow(
+        'No new account found',
+      );
     });
   });
 });

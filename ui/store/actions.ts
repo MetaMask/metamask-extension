@@ -5857,6 +5857,20 @@ export function setSeedPhraseBackedUp(
   };
 }
 
+export function setSrpBackedUp(
+  keyringId: string,
+  backedUp: boolean,
+): ThunkAction<Promise<void>, MetaMaskReduxState, unknown, AnyAction> {
+  return async (dispatch: MetaMaskReduxDispatch) => {
+    log.debug(`background.setSrpBackedUp`);
+    await submitRequestToBackground('OnboardingController:setSrpBackedUp', [
+      keyringId,
+      backedUp,
+    ]);
+    await forceUpdateMetamaskState(dispatch);
+  };
+}
+
 export function setHasSeenOnboardingCompletionPage(
   hasSeenOnboardingCompletionPage: boolean,
 ): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {

@@ -184,6 +184,7 @@ export default function reduceMetamask(state = initialState, action) {
         isUnlocked: false,
         onboardingTabs: {},
         seedPhraseBackedUp: null,
+        srpBackupStatus: {},
         // reset analytics opt-in status
         analyticsId: null,
         optedIn: false,
@@ -525,6 +526,12 @@ export function getIsWalletResetInProgress(state) {
 
 export function getSeedPhraseBackedUp(state) {
   return state.metamask.seedPhraseBackedUp;
+}
+
+const EMPTY_SRP_BACKUP_STATUS = {};
+
+export function getSrpBackupStatus(state) {
+  return state.metamask.srpBackupStatus ?? EMPTY_SRP_BACKUP_STATUS;
 }
 
 /**
