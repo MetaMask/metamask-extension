@@ -72,6 +72,12 @@ export type MessengerMockOptions = {
   handlers?: Record<string, (...args: unknown[]) => unknown>;
 };
 
+/** The flags and subscriptions that decide premium deposit candidacy. */
+export type PremiumCandidateMockOptions = Pick<
+  MessengerMockOptions,
+  'remoteFeatureFlags' | 'subscriptions'
+>;
+
 /**
  * A `MoneyPayMessenger` whose `call` routes to per-action handlers.
  *

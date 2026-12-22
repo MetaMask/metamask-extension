@@ -22,6 +22,7 @@ import {
   MONEY_ACCOUNT_ADDRESS_MOCK,
   PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
+  type PremiumCandidateMockOptions,
 } from './test-mocks';
 
 jest.mock('@metamask/money-account-utils', () => ({
@@ -101,10 +102,7 @@ function createDepositTransaction(
 
 function setup(
   transactions: TransactionMeta[] = [createDepositTransaction()],
-  options: {
-    remoteFeatureFlags?: Record<string, unknown>;
-    subscriptions?: unknown[];
-  } = {},
+  options: PremiumCandidateMockOptions = {},
 ) {
   const updateTransactionMetadata = jest.fn((updateOptions: unknown) => {
     const { transactionId, callback } =

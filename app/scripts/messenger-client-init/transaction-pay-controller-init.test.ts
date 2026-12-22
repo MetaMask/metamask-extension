@@ -29,6 +29,7 @@ import {
   createPlusSubscription,
   PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
+  type PremiumCandidateMockOptions,
 } from '../lib/money/pay/test-mocks';
 import { getDelegationTransaction } from '../lib/transaction/delegation';
 import { MessengerClientInitRequest } from './types';
@@ -91,10 +92,7 @@ const PREMIUM_CANDIDATE_OPTIONS = {
 
 function getInitRequestMock(
   transactions: TransactionMeta[] = [],
-  options: {
-    remoteFeatureFlags?: Record<string, unknown>;
-    subscriptions?: unknown[];
-  } = {},
+  options: PremiumCandidateMockOptions = {},
 ): jest.Mocked<
   MessengerClientInitRequest<
     TransactionPayControllerMessenger,
@@ -248,10 +246,7 @@ describe('TransactionPayControllerInit', () => {
 
     function initApi(
       transactions: TransactionMeta[] = [],
-      options?: {
-        remoteFeatureFlags?: Record<string, unknown>;
-        subscriptions?: unknown[];
-      },
+      options?: PremiumCandidateMockOptions,
     ) {
       const { api, messengerClient } = TransactionPayControllerInit(
         getInitRequestMock(transactions, options),
@@ -768,10 +763,7 @@ describe('TransactionPayControllerInit', () => {
 
     function initApi(
       transactions: TransactionMeta[] = [],
-      options?: {
-        remoteFeatureFlags?: Record<string, unknown>;
-        subscriptions?: unknown[];
-      },
+      options?: PremiumCandidateMockOptions,
     ) {
       const { api, messengerClient } = TransactionPayControllerInit(
         getInitRequestMock(transactions, options),
