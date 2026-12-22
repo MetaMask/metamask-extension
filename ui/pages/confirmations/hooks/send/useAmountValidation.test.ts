@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { Numeric } from '../../../../../shared/lib/Numeric';
 import mockState from '../../../../../test/data/mock-state.json';
 import { EVM_NATIVE_ASSET } from '../../../../../test/data/send/assets';
@@ -248,6 +248,56 @@ describe('mapSnapErrorCodeIntoTranslation', () => {
     ).toEqual('invalidValue');
   });
 });
+
+const STELLAR_ACCOUNT_ID = 'stellar-account-id';
+const STELLAR_NATIVE_ASSET_ID = 'stellar:pubnet/slip44:148';
+const STELLAR_NATIVE_ASSET = {
+  assetId: STELLAR_NATIVE_ASSET_ID,
+  chainId: 'stellar:pubnet',
+  decimals: 7,
+  isNative: true,
+  // 13.8482214 XLM in stroops
+  rawBalance: '0x8411226',
+  symbol: 'XLM',
+};
+
+const getStellarState = (withSpendableMetadata = true) => ({
+  ...mockState,
+  metamask: {
+    ...mockState.metamask,
+    assetsBalance: {
+      [STELLAR_ACCOUNT_ID]: {
+        [STELLAR_NATIVE_ASSET_ID]: {
+          amount: '13.8482214',
+          ...(withSpendableMetadata
+            ? {
+                metadata: {
+                  minimumReserveBalance: '30000000',
+                  spendableBalance: '108482214',
+                },
+              }
+            : {}),
+        },
+      },
+    },
+    assetsInfo: {
+      [STELLAR_NATIVE_ASSET_ID]: {
+        decimals: 7,
+        name: 'Stellar Lumens',
+        symbol: 'XLM',
+        type: 'native',
+      },
+    },
+  },
+});
+
+const mockStellarSendContext = (value: string) =>
+  jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
+    asset: STELLAR_NATIVE_ASSET,
+    chainId: 'stellar:pubnet',
+    fromAccount: { id: STELLAR_ACCOUNT_ID },
+    value,
+  } as unknown as SendContext.SendContextType);
 
 describe('useAmountValidation', () => {
   afterEach(() => {
@@ -605,5 +655,163 @@ describe('useAmountValidation', () => {
     await waitFor(() =>
       expect(result.current.amountError).toEqual('Insufficient funds'),
     );
+  });
+
+  describe('Stellar native XLM spendable balance', () => {
+    const EXCEEDS_SPENDABLE = 'Exceeds spendable balance';
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const flushSnapValidation = async () => {
+      await act(async () => {
+        jest.advanceTimersByTime(300);
+      });
+    };
+
+    it('returns insufficient funds when amount is above the total balance', async () => {
+      mockStellarSendContext('20');
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(),
+      );
+      await flushSnapValidation();
+
+      await waitFor(() =>
+        expect(result.current.amountError).toEqual('Insufficient funds'),
+      );
+      expect(mockValidateAmountWithSnap).not.toHaveBeenCalled();
+    });
+
+    it('returns exceeds spendable balance when amount is between spendable and total balance', async () => {
+      mockStellarSendContext('13.848');
+      mockValidateAmountWithSnap.mockResolvedValue({
+        valid: false,
+        errors: [{ code: 'InsufficientBalance' }],
+      });
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(),
+      );
+      await flushSnapValidation();
+
+      await waitFor(() =>
+        expect(result.current.amountError).toEqual(EXCEEDS_SPENDABLE),
+      );
+    });
+
+    it('returns exceeds spendable balance from validateNonEvmAmountAsync', async () => {
+      mockStellarSendContext('13.848');
+      mockValidateAmountWithSnap.mockResolvedValue({
+        valid: false,
+        errors: [{ code: 'InsufficientBalance' }],
+      });
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(),
+      );
+
+      let error: string | undefined;
+      await act(async () => {
+        error = await result.current.validateNonEvmAmountAsync();
+      });
+      expect(error).toEqual(EXCEEDS_SPENDABLE);
+    });
+
+    it('falls back to insufficient funds when spendable metadata is missing', async () => {
+      mockStellarSendContext('13.848');
+      mockValidateAmountWithSnap.mockResolvedValue({
+        valid: false,
+        errors: [{ code: 'InsufficientBalance' }],
+      });
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(false),
+      );
+      await flushSnapValidation();
+
+      await waitFor(() =>
+        expect(result.current.amountError).toEqual('Insufficient funds'),
+      );
+    });
+
+    it('keeps the fee error unchanged', async () => {
+      mockStellarSendContext('10.8482214');
+      mockValidateAmountWithSnap.mockResolvedValue({
+        valid: false,
+        errors: [{ code: 'InsufficientBalanceToCoverFee' }],
+      });
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(),
+      );
+      await flushSnapValidation();
+
+      await waitFor(() =>
+        expect(result.current.amountError).toEqual(
+          'Insufficient balance to cover fees',
+        ),
+      );
+    });
+
+    it('does not change the Tron insufficient balance error', async () => {
+      jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
+        asset: {
+          assetId: 'tron:728126428/slip44:195',
+          chainId: 'tron:728126428',
+          decimals: 6,
+          isNative: true,
+          rawBalance: '0x989680',
+          symbol: 'TRX',
+        },
+        chainId: 'tron:728126428',
+        fromAccount: { id: STELLAR_ACCOUNT_ID },
+        value: '5',
+      } as unknown as SendContext.SendContextType);
+      mockValidateAmountWithSnap.mockResolvedValue({
+        valid: false,
+        errors: [{ code: 'InsufficientBalance' }],
+      });
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(),
+      );
+      await flushSnapValidation();
+
+      await waitFor(() =>
+        expect(result.current.amountError).toEqual('Insufficient funds'),
+      );
+    });
+
+    it('keeps the insufficient funds error for EVM sends', async () => {
+      jest.spyOn(SendContext, 'useSendContext').mockReturnValue({
+        asset: { ...EVM_NATIVE_ASSET, rawBalance: '0x5' },
+        chainId: '0x5',
+        from: MOCK_ADDRESS_1,
+        value: '10',
+      } as unknown as SendContext.SendContextType);
+
+      const { result } = renderHookWithProvider(
+        () => useAmountValidation(),
+        getStellarState(),
+      );
+      await flushSnapValidation();
+
+      await waitFor(() =>
+        expect(result.current.amountError).toEqual('Insufficient funds'),
+      );
+      expect(mockValidateAmountWithSnap).not.toHaveBeenCalled();
+    });
   });
 });
