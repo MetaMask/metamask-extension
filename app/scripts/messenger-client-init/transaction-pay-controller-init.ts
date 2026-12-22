@@ -259,11 +259,11 @@ function getApi(
       }
 
       // Re-assert quote-required on every amount update so confirmations
-      // created before seedDepositPayConfig still quote. Leave atomic and
-      // isMaxAmount alone — Max / uncapped 100% prefill set those separately.
-      // Forcing `atomic: false` here made Relay quote EXACT_INPUT for every
-      // typed amount (no embedded vault txs). Non-max deposits must stay
-      // atomic so Relay uses EXACT_OUTPUT, matching mobile.
+      // created before seedDepositPayConfig still quote. Leave `atomic` and
+      // `isMaxAmount` alone: seedDepositPayConfig and
+      // setTransactionPayIsMaxAmount own them. Forcing `atomic: false` here
+      // would make Relay quote EXACT_INPUT for standard deposits, which must
+      // stay atomic (EXACT_OUTPUT), matching mobile.
       messengerClient.setTransactionConfig(transactionId, (config) => {
         config.isQuoteRequired = true;
       });
