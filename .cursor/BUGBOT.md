@@ -15,6 +15,7 @@ Automated test quality enforcement and bug detection for MetaMask Extension code
 - This file: general coding, unit test, E2E test, controller, and front-end performance rules.
 - `ui/.cursor/BUGBOT.md`: design system UI review rules for `ui/**`, through the shared
   `.cursor/bugbot/design-system-ui.md`.
+- `app/_locales/.cursor/BUGBOT.md`: content guidelines for `app/_locales/en/messages.json`.
 
 Flag only issues in code this PR adds or modifies. Do not flag what lint or type checks
 already catch, but flag a new `eslint-disable` or `oxlint-disable` comment that gives no
@@ -214,3 +215,7 @@ When both conditions hold, inspect the fixture builder chain in the same `withFi
 - Verify immutable reducers, no side effects, and serializable state
 - Check normalized state structure (byId/allIds) and proper selector memoization
 - Ensure efficient selector patterns (avoid Object.values() without memoization, combine multiple useSelector calls)
+
+### 6. Content Guidelines (Locales)
+
+- Applies to `app/_locales/en/messages.json` through `app/_locales/.cursor/BUGBOT.md`, which is loaded only for locale changes.
