@@ -7,7 +7,6 @@ import {
   OffscreenCommunicationTarget,
 } from '../../shared/constants/offscreen-communication';
 import { bootstrapLedger } from './hardware-wallets/ledger-router';
-import initTrezor from './hardware-wallets/trezor';
 import initLattice from './hardware-wallets/lattice';
 import initConnectivityDetection from './connectivity';
 
@@ -27,12 +26,11 @@ function initializePostMessageStream() {
 }
 
 /**
- * Initialize the ledger, trezor, and lattice keyring connections, and the
+ * Initialize the ledger and lattice keyring connections, and the
  * post message stream for the Snaps environment.
  */
 async function init(): Promise<void> {
   initializePostMessageStream();
-  initTrezor();
   initLattice();
 
   try {

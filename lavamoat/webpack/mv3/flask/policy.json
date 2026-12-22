@@ -97,6 +97,18 @@
         "webpack>events": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util' reexports from '@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util": true,
+        "prool>eventemitter3": true
+      }
+    },
     "@ethereumjs/tx>@ethereumjs/rlp": {
       "globals": {
         "TextEncoder": true
@@ -138,6 +150,16 @@
         "@ethereumjs/tx>@ethereumjs/rlp": true,
         "@ethereumjs/tx>@ethereumjs/util": true,
         "@ethereumjs/tx>ethereum-cryptography": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util": {
+      "globals": {
+        "TextDecoder": true
+      },
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@ethereumjs/rlp": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/curves": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/hashes": true
       }
     },
     "@ethereumjs/tx>@ethereumjs/util": {
@@ -2019,14 +2041,7 @@
     },
     "@metamask/eth-trezor-keyring": {
       "globals": {
-        "Buffer.from": true,
-        "setTimeout": true
-      },
-      "meta": {
-        "webpack-optimization": [
-          "Dependency '@metamask/utils' reexports from '@metamask/byte-utils' and webpack collapsed that to a direct import.",
-          "Dependency '@metamask/utils' reexports from '@metamask/type-utils' and webpack collapsed that to a direct import."
-        ]
+        "Buffer.from": true
       },
       "packages": {
         "@ethereumjs/tx": true,
@@ -2035,7 +2050,7 @@
         "@metamask/eth-sig-util": true,
         "@metamask/hw-wallet-sdk": true,
         "@metamask/keyring-api": true,
-        "@metamask/keyring-sdk": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk": true,
         "@metamask/type-utils": true,
         "@metamask/utils": true,
         "buffer": true,
@@ -2330,6 +2345,19 @@
         "async-mutex": true,
         "@metamask/keyring-sdk>ethereum-cryptography": true,
         "@metamask/keyring-sdk>uuid": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk": {
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common": true,
+        "@ethereumjs/tx": true,
+        "@metamask/byte-utils": true,
+        "@metamask/eth-sig-util": true,
+        "@metamask/keyring-api": true,
+        "@metamask/superstruct": true,
+        "async-mutex": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography": true,
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>uuid": true
       }
     },
     "@metamask/assets-controller>@metamask/keyring-snap-client": {
@@ -3855,6 +3883,11 @@
         "@noble/hashes": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/curves": {
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/hashes": true
+      }
+    },
     "@metamask/eth-sig-util>@ethereumjs/util>@noble/curves": {
       "packages": {
         "@metamask/eth-sig-util>@ethereumjs/util>@noble/hashes": true
@@ -3949,6 +3982,12 @@
         "crypto": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>@ethereumjs/common>@ethereumjs/util>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@metamask/assets-controller>@ethereumjs/util>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -4036,6 +4075,11 @@
         "TextEncoder": true
       }
     },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true
+      }
+    },
     "@metamask/eth-ledger-bridge-keyring>@ledgerhq/context-module>ethers>@noble/hashes": {
       "globals": {
         "TextEncoder": true
@@ -4076,25 +4120,6 @@
         "document": true,
         "navigator.userAgent": true,
         "navigator.userAgentData": true
-      }
-    },
-    "@google/genai>protobufjs>@protobufjs/codegen": {
-      "globals": {
-        "console.log": true
-      }
-    },
-    "@google/genai>protobufjs>@protobufjs/fetch": {
-      "globals": {
-        "XMLHttpRequest": true
-      },
-      "packages": {
-        "@google/genai>protobufjs>@protobufjs/aspromise": true
-      }
-    },
-    "@google/genai>protobufjs>@protobufjs/float": {
-      "globals": {
-        "Float32Array": true,
-        "Float64Array": true
       }
     },
     "@metamask/design-system-react>@radix-ui/react-slot>@radix-ui/react-compose-refs": {
@@ -4474,12 +4499,6 @@
         "navigator.credentials.get": true
       }
     },
-    "@trezor/connect-web>@trezor/connect>@trezor/schema-utils>@sinclair/typebox": {
-      "globals": {
-        "Float32Array": true,
-        "Float64Array": true
-      }
-    },
     "@solana/addresses": {
       "globals": {
         "Intl.Collator": true,
@@ -4611,135 +4630,63 @@
         "loglevel": true
       }
     },
-    "@trezor/connect-web>@trezor/connect-common": {
+    "@trezor/connect-common": {
       "globals": {
+        "URL": true,
+        "chrome.runtime.id": true,
+        "chrome.runtime.lastError": true,
+        "chrome.runtime.onMessageExternal.addListener": true,
+        "chrome.runtime.onMessageExternal.removeListener": true,
+        "chrome.tabs.get": true,
+        "chrome.tabs.update": true,
         "console.warn": true,
-        "localStorage.getItem": true,
-        "localStorage.setItem": true,
-        "navigator": true,
-        "setTimeout": true,
-        "window": true
+        "crypto.randomUUID": true,
+        "setTimeout": true
       },
       "packages": {
-        "@trezor/connect-web>@trezor/connect-common>@trezor/env-utils": true,
-        "@trezor/connect-web>@trezor/utils": true,
-        "tslib": true
+        "@trezor/connect-web>@trezor/utils": true
       }
     },
     "@trezor/connect-web": {
       "globals": {
+        "URL": true,
         "URLSearchParams": true,
-        "__TREZOR_CONNECT_SRC": true,
-        "addEventListener": true,
-        "btoa": true,
+        "__SUITE_WEB_URL__": true,
         "chrome": true,
         "clearInterval": true,
         "clearTimeout": true,
-        "console.warn": true,
-        "document.body": true,
+        "document.body.appendChild": true,
         "document.createElement": true,
-        "document.createTextNode": true,
         "document.getElementById": true,
-        "document.querySelectorAll": true,
+        "location.href": true,
         "location.origin": true,
         "navigator": true,
         "open": true,
-        "origin": true,
-        "removeEventListener": true,
         "setInterval": true,
         "setTimeout": true
       },
       "packages": {
-        "@trezor/connect-web>@trezor/connect-common": true,
-        "@trezor/connect-web>@trezor/connect": true,
+        "@trezor/connect-common": true,
         "@trezor/connect-web>@trezor/utils": true,
-        "@trezor/connect-web>@trezor/connect>@trezor/blockchain-link>@trezor/websocket-client": true,
-        "webpack>events": true,
-        "tslib": true
-      }
-    },
-    "@trezor/connect-web>@trezor/connect": {
-      "packages": {
-        "@trezor/connect-web>@trezor/connect>@trezor/device-utils": true,
-        "@trezor/connect-web>@trezor/connect>@trezor/protobuf": true,
-        "@trezor/connect-web>@trezor/connect>@trezor/schema-utils": true,
-        "@trezor/connect-web>@trezor/connect>@trezor/transport": true,
-        "@trezor/connect-web>@trezor/utils": true,
-        "tslib": true
-      }
-    },
-    "@trezor/connect-web>@trezor/connect>@trezor/device-utils": {
-      "packages": {
-        "tslib": true
-      }
-    },
-    "@trezor/connect-web>@trezor/connect-common>@trezor/env-utils": {
-      "globals": {
-        "innerHeight": true,
-        "innerWidth": true,
-        "location.hostname": true,
-        "location.origin": true,
-        "navigator.languages": true,
-        "navigator.platform": true,
-        "navigator.userAgent": true,
-        "process": true,
-        "screen.height": true,
-        "screen.width": true
-      },
-      "packages": {
-        "process": true,
-        "@trezor/connect-web>@trezor/connect-common>@trezor/env-utils>ua-parser-js": true
-      }
-    },
-    "@trezor/connect-web>@trezor/connect>@trezor/protobuf": {
-      "globals": {
-        "Buffer.from": true
-      },
-      "packages": {
-        "@trezor/connect-web>@trezor/connect>@trezor/schema-utils": true,
-        "buffer": true,
-        "@trezor/connect-web>@trezor/connect>@trezor/protobuf>long": true,
-        "@google/genai>protobufjs": true,
-        "tslib": true
-      }
-    },
-    "@trezor/connect-web>@trezor/connect>@trezor/schema-utils": {
-      "globals": {
-        "Buffer": true,
-        "console.warn": true
-      },
-      "packages": {
-        "@trezor/connect-web>@trezor/connect>@trezor/schema-utils>@sinclair/typebox": true,
-        "buffer": true,
-        "ts-mixer": true
+        "@trezor/connect-web>@trezor/websocket-client": true,
+        "webpack>events": true
       }
     },
     "@trezor/connect-web>@trezor/utils": {
       "globals": {
         "AbortController": true,
-        "Blob": true,
-        "Buffer.alloc": true,
-        "Buffer.allocUnsafe": true,
-        "Intl.NumberFormat": true,
-        "TextEncoder": true,
-        "clearInterval": true,
         "clearTimeout": true,
         "console.error": true,
         "console.info": true,
         "console.log": true,
         "console.warn": true,
-        "crypto.getRandomValues": true,
-        "setInterval": true,
         "setTimeout": true
       },
       "packages": {
-        "@trezor/connect-web>@trezor/utils>bignumber.js": true,
-        "buffer": true,
-        "webpack>events": true,
-        "tslib": true
+        "webpack>events": true
       }
     },
-    "@trezor/connect-web>@trezor/connect>@trezor/blockchain-link>@trezor/websocket-client": {
+    "@trezor/connect-web>@trezor/websocket-client": {
       "globals": {
         "WebSocket": true,
         "clearTimeout": true,
@@ -4747,8 +4694,7 @@
       },
       "packages": {
         "@trezor/connect-web>@trezor/utils": true,
-        "webpack>events": true,
-        "tslib": true
+        "webpack>events": true
       }
     },
     "@zxing/browser": {
@@ -4970,12 +4916,6 @@
       }
     },
     "@ngraveio/bc-ur>bignumber.js": {
-      "globals": {
-        "crypto": true,
-        "define": true
-      }
-    },
-    "@trezor/connect-web>@trezor/utils>bignumber.js": {
       "globals": {
         "crypto": true,
         "define": true
@@ -5618,6 +5558,16 @@
       },
       "packages": {
         "@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography": {
+      "globals": {
+        "TextDecoder": true,
+        "crypto": true,
+        "module": true
+      },
+      "packages": {
+        "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>ethereum-cryptography>@noble/hashes": true
       }
     },
     "ethereumjs-util>ethereum-cryptography": {
@@ -6265,20 +6215,6 @@
         "navigator": true
       }
     },
-    "@trezor/connect-web>@trezor/connect>@trezor/protobuf>long": {
-      "globals": {
-        "WebAssembly.Instance": true,
-        "WebAssembly.Module": true,
-        "define": true
-      }
-    },
-    "@google/genai>protobufjs>long": {
-      "globals": {
-        "WebAssembly.Instance": true,
-        "WebAssembly.Module": true,
-        "define": true
-      }
-    },
     "lottie-web": {
       "globals": {
         "Blob": true,
@@ -6582,24 +6518,6 @@
     "react-markdown>property-information": {
       "packages": {
         "browserify>xtend": true
-      }
-    },
-    "@google/genai>protobufjs": {
-      "globals": {
-        "process": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "@google/genai>protobufjs>@protobufjs/aspromise": true,
-        "@google/genai>protobufjs>@protobufjs/base64": true,
-        "@google/genai>protobufjs>@protobufjs/codegen": true,
-        "@google/genai>protobufjs>@protobufjs/eventemitter": true,
-        "@google/genai>protobufjs>@protobufjs/fetch": true,
-        "@google/genai>protobufjs>@protobufjs/float": true,
-        "@google/genai>protobufjs>@protobufjs/path": true,
-        "@google/genai>protobufjs>@protobufjs/pool": true,
-        "@google/genai>protobufjs>@protobufjs/utf8": true,
-        "@google/genai>protobufjs>long": true
       }
     },
     "crypto-browserify>public-encrypt": {
@@ -7616,11 +7534,6 @@
         "browserify>util>is-typed-array": true
       }
     },
-    "@trezor/connect-web>@trezor/connect-common>@trezor/env-utils>ua-parser-js": {
-      "globals": {
-        "define": true
-      }
-    },
     "@ensdomains/content-hash>cids>uint8arrays": {
       "globals": {
         "TextDecoder": true
@@ -7826,6 +7739,11 @@
       }
     },
     "@metamask/keyring-sdk>uuid": {
+      "globals": {
+        "crypto": true
+      }
+    },
+    "@metamask/eth-trezor-keyring>@metamask/keyring-sdk>uuid": {
       "globals": {
         "crypto": true
       }

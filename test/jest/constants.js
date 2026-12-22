@@ -6,6 +6,7 @@ export const ESM_DEPENDENCIES_TO_TRANSPILE = [
   '@open-rpc/spec',
   '@open-rpc/spec-types',
   '@signinwithethereum',
+  '@trezor',
   'lodash-es',
   'uuid',
   'nanoid',
