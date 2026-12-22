@@ -94,8 +94,6 @@ export async function postCommentWithMetamaskBot({
   return response;
 }
 
-const ENTRY_KEY_SEPARATOR = '|';
-
 const COMBO_SEPARATOR = '-';
 
 /**
@@ -110,57 +108,6 @@ export function buildCombo(
   buildType: string = BENCHMARK_BUILD_TYPES.WEBPACK,
 ): string {
   return `${platform}${COMBO_SEPARATOR}${buildType}`;
-}
-
-/**
- * Builds a unique key for a benchmark entry.
- * Used to track entries across different data structures (maps, lookups).
- *
- * @param benchmarkName - Benchmark name (e.g., 'loadNewAccount').
- * @param platform - Browser platform (e.g., 'chrome').
- * @param [buildType] - Bundler id. Defaults to webpack.
- * @returns Entry key (e.g., 'loadNewAccount|chrome-webpack').
- */
-export function buildEntryKey(
-  benchmarkName: string,
-  platform: string,
-  buildType: string = BENCHMARK_BUILD_TYPES.WEBPACK,
-): string {
-  return `${benchmarkName}${ENTRY_KEY_SEPARATOR}${buildCombo(platform, buildType)}`;
-}
-
-/**
- * Builds a CI artifact filename.
- *
- * @param platform - Browser platform (e.g., 'chrome').
- * @param buildType - Bundler id (e.g. 'webpack').
- * @param preset - Preset name (e.g., 'interactionUserActions').
- * @returns Artifact filename (e.g., 'benchmark-chrome-webpack-interactionUserActions.json').
- */
-export function buildArtifactFilename(
-  platform: string,
-  buildType: string,
-  preset: string,
-): string {
-  return `benchmark-${platform}-${buildType}-${preset}.json`;
-}
-
-/**
- * Builds a full CI artifact URL.
- *
- * @param hostUrl - Base URL for artifacts (e.g., 'https://ci.example.com').
- * @param platform - Browser platform (e.g., 'chrome').
- * @param buildType - Bundler id (e.g. 'webpack').
- * @param preset - Preset name (e.g., 'interactionUserActions').
- * @returns Full artifact URL.
- */
-export function buildArtifactUrl(
-  hostUrl: string,
-  platform: string,
-  buildType: string,
-  preset: string,
-): string {
-  return `${hostUrl}/benchmarks/${buildArtifactFilename(platform, buildType, preset)}`;
 }
 
 /**
