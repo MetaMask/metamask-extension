@@ -14,25 +14,33 @@ When the `Main` workflow finishes for a push to `main`, `main-detector.yml`:
    and manifest (ignoring `build_id`). Only the `plan` job runs, in seconds. One
    in ten identical pairs runs anyway as an A/A canary: base and head are the
    same build, so any ping is a false alarm.
-3. Otherwise runs 5 jobs per browser. Each job runs the base and head build
-   alternately in one session on one runner, so runner and browser differences
-   cancel out.
+3. Otherwise runs 5 jobs per browser for each of two presets,
+   `startupStandardHome` and `startupPowerUserHome` (20 jobs per batch). Each
+   job runs the base and head build alternately in one session on one runner,
+   so runner and browser differences cancel out.
 4. Scores the shift of head over base, in ms, for `uiStartup` and `load` in
-   Chrome and Firefox. If the first batch looks suspicious, a second
-   independent batch confirms it.
+   Chrome and Firefox, for each preset on its own. If the first batch looks
+   suspicious in any preset, a second independent batch of every preset
+   confirms it.
 
 ## Reading a ping
 
 A ping is only sent when the second batch confirms it: the pooled jobs, the
 first batch alone and the second batch alone must each pass the same rule, in
-the same direction. The message shows the pooled shift
-with its 95% bounds, the per-job shifts, and a breakdown (`loadScripts`,
+the same direction. A finding in either preset raises the ping, and the ping
+is as loud as its loudest finding; every finding names its preset. The message
+shows the pooled shift with its 95% bounds, the per-job shifts, and a breakdown (`loadScripts`,
 `setupStore`, `firstReactRender`, `longTaskTotalDuration`) to point at the phase.
 
 | Shift, in ms | Chrome load | Chrome uiStartup | Firefox load | Firefox uiStartup |
 | ------------ | ----------- | ---------------- | ------------ | ----------------- |
 | Quiet ping   | 13.5 ms     | 16.1 ms          | 34.9 ms      | 41.5 ms           |
 | Loud ping    | 45.1 ms     | 53.7 ms          | 87.2 ms      | 103.8 ms          |
+
+Both presets use these numbers, but `DEFAULT_CONFIG.floors` keys them by preset
+so they can diverge. The power-user preset has no calibration of its own: 68 of
+68 unthrottled A/A runs of it on these floors raised no ping, and 7 of 7 runs
+with 147 ms injected into the head were loud.
 
 A page load that got 40 ms slower in Chrome pings, quietly. Each job measures
 the shift in ms, as the head's mean less the base's, and the batch pools those
@@ -50,8 +58,8 @@ to 3 of those standard deviations and above timer resolution; a metric with no
 floor in `DEFAULT_CONFIG.floors`, such as the breakdown, never pings.
 
 The one-sided 95% bound applies to each test on its own. A commit has up to
-eight first-stage tests (2 browsers, 2 metrics, 2 directions), so the second
-batch is what keeps false pings rare, and the canary pings measure the rate.
+sixteen first-stage tests (2 presets, 2 browsers, 2 metrics, 2 directions), so
+the second batch is what keeps false pings rare, and the canary pings measure the rate.
 
 Faster is reported too. A large speed-up can mean the metric stopped timing
 what it should, so check that first. A breakdown metric that moves by more than
@@ -65,7 +73,8 @@ what it should, so check that first. A breakdown metric that moves by more than
    workflow, set `head_sha`. A real change repeats; most false alarms do not.
 3. For a suspected harness or metric change (the breakdown moves by orders of
    magnitude, or one browser only), compare the artifacts `detector-b1-*` and
-   `detector-b2-*`, which hold the raw per-session samples.
+   `detector-b2-*` (named `detector-b<batch>-<preset>-<browser>-s<shard>`),
+   which hold the raw per-session samples.
 4. The A/A canary message ("a false alarm on the A/A canary") means the detector fired on
    identical builds. Note it, and do not investigate the commit.
 

@@ -15,6 +15,10 @@ import {
 export type Browser = 'chrome' | 'firefox';
 export const BROWSERS = ['chrome', 'firefox'] as const;
 
+// Benchmark presets the detector measures, scores and reports.
+export const PRESETS = ['startupStandardHome', 'startupPowerUserHome'] as const;
+export type Preset = (typeof PRESETS)[number];
+
 // Metrics that can raise a ping.
 export const VERDICT_METRICS = ['uiStartup', 'load'] as const;
 // Metrics reported to explain a ping; they never raise one.
@@ -29,36 +33,38 @@ export const BREAKDOWN_METRICS = [
 // ping is loud, for one series.
 export type SeriesFloor = { floorMs: number; loudMs: number };
 
+type BrowserFloors = Record<Browser, Record<string, SeriesFloor>>;
+
 export type DetectorConfig = {
-  // Per browser and verdict metric. A metric with no entry never raises a ping.
-  floors: Record<Browser, Record<string, SeriesFloor>>;
+  // Per preset, browser and verdict metric. A metric with no entry never raises a ping.
+  floors: Record<Preset, BrowserFloors>;
   // Fewest usable jobs for a batch to count as measured.
   minJobs: number;
   // Leading browser sessions dropped as warm-up.
   skipSessions: number;
 };
 
+// Floors are in ms: noise has a part that does not scale with the series, so a
+// percentage is meaningless on a short one. README.md says how they were set.
+const STANDARD_HOME_FLOORS = {
+  chrome: {
+    load: { floorMs: 13.5, loudMs: 45.1 },
+    uiStartup: { floorMs: 16.1, loudMs: 53.7 },
+  },
+  firefox: {
+    load: { floorMs: 34.9, loudMs: 87.2 },
+    uiStartup: { floorMs: 41.5, loudMs: 103.8 },
+  },
+} as const satisfies BrowserFloors;
+
 export const DEFAULT_CONFIG: DetectorConfig = {
-  // A floor is in ms because noise has a part that does not scale with the
-  // series, so a percentage is meaningless on a short one: 1.5% of 30 ms is
-  // below timer jitter. Set a series' floor from its own A/A runs at about 2 to
-  // 3 SD of the mean shift of one batch, and keep it above timer resolution.
-  // The ping also needs the one-sided 95% bound on the same side of zero and a
-  // second batch that agrees.
-  //
-  // The 100 `mode=aa` runs of 2026-11-20 gave these SDs of a batch's mean
-  // shift (Chrome load, Chrome uiStartup, Firefox load, Firefox uiStartup):
-  // 4.8, 5.2, 15.6 and 22.6 ms, so the floors below are 2.8, 3.1, 2.2 and 1.8
-  // SD. Loud is 5% of those runs' base medians (902, 1073, 1744 and 2075 ms).
   floors: {
-    chrome: {
-      load: { floorMs: 13.5, loudMs: 45.1 },
-      uiStartup: { floorMs: 16.1, loudMs: 53.7 },
-    },
-    firefox: {
-      load: { floorMs: 34.9, loudMs: 87.2 },
-      uiStartup: { floorMs: 41.5, loudMs: 103.8 },
-    },
+    startupStandardHome: STANDARD_HOME_FLOORS,
+    // Not calibrated on its own: 68 of 68 unthrottled A/A runs of power user on
+    // the standard-home floors raised no ping, and 7 of 7 runs with 147 ms
+    // injected were loud. Replace this with its own numbers once its A/A runs
+    // show a different noise.
+    startupPowerUserHome: STANDARD_HOME_FLOORS,
   },
   minJobs: 4,
   skipSessions: 2,
@@ -160,6 +166,7 @@ export type BatchScore = {
 };
 
 export function scoreBatch(
+  preset: Preset,
   browser: Browser,
   jobs: JobResult[],
   config: DetectorConfig,
@@ -188,8 +195,8 @@ export function scoreBatch(
       summary,
       // Breakdown metrics have no floor and never raise a ping.
       verdict:
-        summary && config.floors[browser][metric]
-          ? classify(summary, config.floors[browser][metric])
+        summary && config.floors[preset][browser][metric]
+          ? classify(summary, config.floors[preset][browser][metric])
           : { level: 'none' },
     };
   }
@@ -202,7 +209,10 @@ export function scoreBatch(
   };
 }
 
+// One preset's batch, per browser.
 export type BatchScores = Record<Browser, BatchScore>;
+// A batch of every preset.
+export type BatchResults = Record<Preset, BatchScores>;
 
 // Verdict metrics that crossed a threshold in one batch.
 function suspiciousMetrics(score: BatchScore) {
@@ -213,16 +223,20 @@ function suspiciousMetrics(score: BatchScore) {
 
 /**
  * @param first - Scores of the first batch.
- * @returns Whether any browser and metric is suspicious enough to need a second batch.
+ * @returns Whether any preset, browser and metric is suspicious enough to need a second batch.
  */
-export function needsConfirmation(first: BatchScores): boolean {
-  return BROWSERS.some(
-    (browser) =>
-      first[browser].measurable && suspiciousMetrics(first[browser]).length > 0,
+export function needsConfirmation(first: BatchResults): boolean {
+  return PRESETS.some((preset) =>
+    BROWSERS.some(
+      (browser) =>
+        first[preset][browser].measurable &&
+        suspiciousMetrics(first[preset][browser]).length > 0,
+    ),
   );
 }
 
 export type Finding = {
+  preset: Preset;
   browser: Browser;
   metric: string;
   direction: Direction;
@@ -232,69 +246,76 @@ export type Finding = {
   pooled: ShiftSummary;
 };
 
+export type Unmeasured = { preset: Preset; browser: Browser };
+
 export type Decision = {
+  // The highest level of any finding, in any preset.
   ping: Level;
   findings: Finding[];
-  // Browsers whose first batch, or its needed confirmation, could not be measured.
-  unmeasured: Browser[];
+  // Presets and browsers whose first batch, or its needed confirmation, could not be measured.
+  unmeasured: Unmeasured[];
 };
 
 /**
  * A finding is confirmed when the pooled jobs of both batches pass the rule
  * and the first batch and the second batch each pass it alone, in the same
- * direction as the pooled result.
+ * direction as the pooled result. Each preset is judged on its own.
  *
  * @param first - Scores of the first batch.
  * @param second - Scores of the confirmation batch, absent when none was run.
  * @param config - Floors and limits.
  */
 export function decide(
-  first: BatchScores,
-  second: BatchScores | undefined,
+  first: BatchResults,
+  second: BatchResults | undefined,
   config: DetectorConfig,
 ): Decision {
   const findings: Finding[] = [];
-  const unmeasured: Browser[] = [];
-  for (const browser of BROWSERS) {
-    if (!first[browser].measurable) {
-      unmeasured.push(browser);
-      continue;
-    }
-    const suspicious = suspiciousMetrics(first[browser]);
-    if (suspicious.length === 0) {
-      continue;
-    }
-    if (!second?.[browser].measurable) {
-      unmeasured.push(browser);
-      continue;
-    }
-    for (const metric of suspicious) {
-      const firstSummary = first[browser].metrics[metric].summary;
-      const secondSummary = second[browser].metrics[metric].summary;
-      const pooled = summarizeJobShifts([
-        ...first[browser].shifts[metric],
-        ...(second[browser].shifts[metric] ?? []),
-      ]);
-      if (!firstSummary || !secondSummary || !pooled) {
-        unmeasured.push(browser);
-        break;
+  const unmeasured: Unmeasured[] = [];
+  for (const preset of PRESETS) {
+    for (const browser of BROWSERS) {
+      const firstScore = first[preset][browser];
+      if (!firstScore.measurable) {
+        unmeasured.push({ preset, browser });
+        continue;
       }
-      const floor = config.floors[browser][metric];
-      const verdict = classify(pooled, floor);
-      const sameWay =
-        first[browser].metrics[metric].verdict.direction ===
-          verdict.direction &&
-        classify(secondSummary, floor).direction === verdict.direction;
-      if (verdict.level !== 'none' && verdict.direction && sameWay) {
-        findings.push({
-          browser,
-          metric,
-          direction: verdict.direction,
-          level: verdict.level,
-          first: firstSummary,
-          second: secondSummary,
-          pooled,
-        });
+      const suspicious = suspiciousMetrics(firstScore);
+      if (suspicious.length === 0) {
+        continue;
+      }
+      const secondScore = second?.[preset][browser];
+      if (!secondScore?.measurable) {
+        unmeasured.push({ preset, browser });
+        continue;
+      }
+      for (const metric of suspicious) {
+        const firstSummary = firstScore.metrics[metric].summary;
+        const secondSummary = secondScore.metrics[metric].summary;
+        const pooled = summarizeJobShifts([
+          ...firstScore.shifts[metric],
+          ...(secondScore.shifts[metric] ?? []),
+        ]);
+        if (!firstSummary || !secondSummary || !pooled) {
+          unmeasured.push({ preset, browser });
+          break;
+        }
+        const floor = config.floors[preset][browser][metric];
+        const verdict = classify(pooled, floor);
+        const sameWay =
+          firstScore.metrics[metric].verdict.direction === verdict.direction &&
+          classify(secondSummary, floor).direction === verdict.direction;
+        if (verdict.level !== 'none' && verdict.direction && sameWay) {
+          findings.push({
+            preset,
+            browser,
+            metric,
+            direction: verdict.direction,
+            level: verdict.level,
+            first: firstSummary,
+            second: secondSummary,
+            pooled,
+          });
+        }
       }
     }
   }

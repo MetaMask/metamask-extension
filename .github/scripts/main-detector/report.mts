@@ -1,10 +1,12 @@
 import {
   BREAKDOWN_METRICS,
   BROWSERS,
+  PRESETS,
   VERDICT_METRICS,
-  type BatchScores,
+  type BatchResults,
   type Decision,
   type DetectorConfig,
+  type Preset,
   type Verdict,
 } from './score.mts';
 import type { ShiftSummary } from './stats.mts';
@@ -28,20 +30,36 @@ const cell = (summary: ShiftSummary | undefined) =>
     ? `${fmt(summary.shiftPct)} [${fmt(summary.lowerPct)}, ${fmt(summary.upperPct)}] n=${summary.jobs}`
     : 'n/a';
 
+// Describes every preset, once while they all read the same; `label` names a
+// preset when they differ.
+export function perPreset(
+  describe: (preset: Preset) => string,
+  label: (preset: Preset) => string = (preset) => preset,
+): string {
+  const texts = PRESETS.map(describe);
+  return new Set(texts).size === 1
+    ? texts[0]
+    : PRESETS.map((preset, index) => `${label(preset)}: ${texts[index]}`).join(
+        '; ',
+      );
+}
+
 const floorsText = (config: DetectorConfig, key: 'floorMs' | 'loudMs') =>
-  BROWSERS.flatMap((browser) =>
-    VERDICT_METRICS.map(
-      (metric) =>
-        `${config.floors[browser][metric][key].toFixed(1)} ms ${browser} ${metric}`,
-    ),
-  ).join(', ');
+  perPreset((preset) =>
+    BROWSERS.flatMap((browser) =>
+      VERDICT_METRICS.map(
+        (metric) =>
+          `${config.floors[preset][browser][metric][key].toFixed(1)} ms ${browser} ${metric}`,
+      ),
+    ).join(', '),
+  );
 
 const verdictCell = (verdict: Verdict) =>
   verdict.level === 'none' ? '' : `${verdict.level} ${verdict.direction}`;
 
 function batchTable(
   title: string,
-  scores: BatchScores,
+  scores: BatchResults,
   metrics: readonly string[],
   withVerdict: boolean,
 ): string[] {
@@ -49,32 +67,36 @@ function batchTable(
     `#### ${title}`,
     '',
     withVerdict
-      ? '| Browser | Metric | Head vs base [95% bounds] | Verdict |'
-      : '| Browser | Metric | Head vs base [95% bounds] |',
-    withVerdict ? '|---|---|---|---|' : '|---|---|---|',
+      ? '| Preset | Browser | Metric | Head vs base [95% bounds] | Verdict |'
+      : '| Preset | Browser | Metric | Head vs base [95% bounds] |',
+    withVerdict ? '|---|---|---|---|---|' : '|---|---|---|---|',
   ];
-  for (const browser of BROWSERS) {
-    for (const metric of metrics) {
-      const score = scores[browser].metrics[metric];
-      const row = `| ${browser} | ${metric} | ${cell(score.summary)}`;
-      lines.push(
-        withVerdict ? `${row} | ${verdictCell(score.verdict)} |` : `${row} |`,
-      );
+  for (const preset of PRESETS) {
+    for (const browser of BROWSERS) {
+      for (const metric of metrics) {
+        const score = scores[preset][browser].metrics[metric];
+        const row = `| ${preset} | ${browser} | ${metric} | ${cell(score.summary)}`;
+        lines.push(
+          withVerdict ? `${row} | ${verdictCell(score.verdict)} |` : `${row} |`,
+        );
+      }
     }
   }
   return [...lines, ''];
 }
 
-const jobsLine = (title: string, scores: BatchScores) =>
-  `${title}: ${BROWSERS.map(
-    (browser) =>
-      `${browser} ${scores[browser].jobsUsable}/${scores[browser].jobsTotal} jobs usable`,
+const jobsLine = (title: string, scores: BatchResults) =>
+  `${title}: ${PRESETS.flatMap((preset) =>
+    BROWSERS.map(
+      (browser) =>
+        `${preset} ${browser} ${scores[preset][browser].jobsUsable}/${scores[preset][browser].jobsTotal} jobs usable`,
+    ),
   ).join(', ')}`;
 
 export function renderSummary(options: {
   plan: PlanInfo;
-  first: BatchScores;
-  second?: BatchScores;
+  first: BatchResults;
+  second?: BatchResults;
   decision: Decision;
   config: DetectorConfig;
 }): string {
@@ -99,18 +121,18 @@ export function renderSummary(options: {
 
   if (decision.findings.length > 0) {
     lines.push(
-      '| Browser | Metric | Direction | First batch | Second batch | Pooled |',
-      '|---|---|---|---|---|---|',
+      '| Preset | Browser | Metric | Direction | First batch | Second batch | Pooled |',
+      '|---|---|---|---|---|---|---|',
       ...decision.findings.map(
         (finding) =>
-          `| ${finding.browser} | ${finding.metric} | ${finding.level} ${finding.direction} | ${cell(finding.first)} | ${cell(finding.second)} | ${cell(finding.pooled)} |`,
+          `| ${finding.preset} | ${finding.browser} | ${finding.metric} | ${finding.level} ${finding.direction} | ${cell(finding.first)} | ${cell(finding.second)} | ${cell(finding.pooled)} |`,
       ),
       '',
     );
   }
   if (decision.unmeasured.length > 0) {
     lines.push(
-      `Could not measure: ${decision.unmeasured.join(', ')} (too few usable jobs in a batch).`,
+      `Could not measure: ${decision.unmeasured.map(({ preset, browser }) => `${preset} ${browser}`).join(', ')} (too few usable jobs in a batch).`,
       '',
     );
   }
@@ -141,7 +163,7 @@ export function resultLabel(decision: Decision, plan: PlanInfo): string {
       ...new Set(
         decision.findings.map(
           (finding) =>
-            `${finding.browser} ${finding.metric} ${finding.direction}`,
+            `${finding.preset} ${finding.browser} ${finding.metric} ${finding.direction}`,
         ),
       ),
     ].join(', ');
