@@ -182,6 +182,60 @@ describe('sentry-make-transport', () => {
       fetchSpy.mockRestore();
     });
 
+    describe('keepalive', () => {
+      async function sendAndGetRequestInit(): Promise<RequestInit | undefined> {
+        const fetchSpy = mockFetchForTransport();
+        globalThis.stateHooks = {
+          ...globalThis.stateHooks,
+          getSentryState: () => ({
+            ...emptySentrySnapshot(),
+            state: {
+              AnalyticsController: {
+                analyticsId: 'keepalive-id',
+                optedIn: true,
+                consentDecisionMade: true,
+              },
+            },
+          }),
+        };
+
+        const transport = makeTransport(
+          createTestTransportOptions() as Parameters<
+            typeof Sentry.makeFetchTransport
+          >[0],
+        );
+        await transport.send([
+          {},
+          [[{ type: 'event' }, { message: 'test' }]],
+        ] as unknown as TestEnvelope);
+
+        const [, init] = fetchSpy.mock.calls[0] as FetchCallArgs;
+        fetchSpy.mockRestore();
+        return init;
+      }
+
+      afterEach(() => {
+        Reflect.deleteProperty(globalThis, 'ServiceWorkerGlobalScope');
+      });
+
+      it('sends without keepalive in the service worker', async () => {
+        Object.defineProperty(globalThis, 'ServiceWorkerGlobalScope', {
+          configurable: true,
+          value: class {
+            static [Symbol.hasInstance]() {
+              return true;
+            }
+          },
+        });
+
+        expect((await sendAndGetRequestInit())?.keepalive).toBe(false);
+      });
+
+      it("keeps the SDK's keepalive outside the service worker", async () => {
+        expect((await sendAndGetRequestInit())?.keepalive).toBe(true);
+      });
+    });
+
     it('uses app state from getSentryState when available', async () => {
       const fetchSpy = mockFetchForTransport();
 
