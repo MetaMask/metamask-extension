@@ -39,6 +39,10 @@ import {
 import { MetaMetricsEventName } from '../../../shared/constants/metametrics';
 import { DISCOVER_SEARCH_PREVIEW_COUNT } from '../../hooks/discover-search/constants';
 import { getDiscoverViewMoreAction } from '../../hooks/discover-search/get-discover-view-more-action';
+import {
+  orderDiscoverSearchSections,
+  shouldPromoteStocksSection,
+} from '../../hooks/discover-search/stocks-promotion';
 import { useEnableFeaturedEvmNetwork } from '../../hooks/useEnableFeaturedEvmNetwork';
 import { useDiscoverSearch } from '../../hooks/discover-search/useDiscoverSearch';
 import type {
@@ -47,6 +51,7 @@ import type {
 } from '../../hooks/discover-search/types';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import { useI18nContext } from '../../hooks/useI18nContext';
+import { getIsDiscoverSearchPromoteStocksExactTickerEnabled } from '../../selectors/multichain/feature-flags';
 import { getIsPerpsExperienceAvailable } from '../../selectors/perps/feature-flags';
 import { buildAssetRoutePath } from '../../../shared/lib/asset-route';
 import { useGlobalMenuRouteTransition } from '../routes/global-menu-route-transition';
@@ -102,7 +107,7 @@ const DiscoverSearchEmptyState = ({
 };
 
 const DiscoverSearchSectionDivider = () => (
-  <Box className="px-4 py-2">
+  <Box className="px-4 py-2" data-testid="discover-search-section-divider">
     <Box className="border-t border-muted" />
   </Box>
 );
@@ -111,6 +116,11 @@ const SEARCH_QUERY_PARAM = 'q';
 const SEARCH_TAB_PARAM = 'tab';
 const DEFAULT_DISCOVER_SEARCH_TAB: DiscoverSearchTab = 'all';
 const DISCOVER_SEARCH_ROW_HEIGHT = 72;
+const ALL_TAB_SECTION_ORDER: readonly DiscoverSearchSectionId[] = [
+  'crypto',
+  'perps',
+  'stocks',
+];
 
 type ExploreSearchTabName = 'all' | 'tokens' | 'perps' | 'stocks';
 
@@ -187,6 +197,9 @@ export const DiscoverSearchPage = () => {
   const runCloseTransition = useGlobalMenuRouteTransition();
   const enableFeaturedEvmNetwork = useEnableFeaturedEvmNetwork();
   const isPerpsAvailable = useSelector(getIsPerpsExperienceAvailable);
+  const isStocksPromotionEnabled = useSelector(
+    getIsDiscoverSearchPromoteStocksExactTickerEnabled,
+  );
   const trackedSearchKey = useRef<string | null>(null);
   const pendingTabSwitch = useRef<PendingTabSwitch | null>(null);
   const hasTrackedScroll = useRef(false);
@@ -208,6 +221,13 @@ export const DiscoverSearchPage = () => {
     query: searchQuery,
     activeTab,
   });
+
+  const isStocksPromoted = useMemo(
+    () =>
+      isStocksPromotionEnabled &&
+      shouldPromoteStocksSection(searchQuery, stocks),
+    [isStocksPromotionEnabled, searchQuery, stocks],
+  );
 
   const getSectionResultCount = useCallback(
     (section: DiscoverSearchSectionId) => {
@@ -335,6 +355,8 @@ export const DiscoverSearchPage = () => {
         position,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         result_count: getResultCount(activeTab),
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        stocks_promoted: isStocksPromoted,
       });
       if (isCaipAssetType(asset.assetId)) {
         const addedNetwork = await enableFeaturedEvmNetwork(asset.assetId);
@@ -353,6 +375,7 @@ export const DiscoverSearchPage = () => {
       activeTab,
       enableFeaturedEvmNetwork,
       getResultCount,
+      isStocksPromoted,
       navigate,
       searchQuery,
       t,
@@ -396,12 +419,21 @@ export const DiscoverSearchPage = () => {
         position,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         result_count: getResultCount(activeTab),
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        stocks_promoted: isStocksPromoted,
       });
       navigate(
         `${PERPS_MARKET_DETAIL_ROUTE}/${encodeURIComponent(market.symbol)}`,
       );
     },
-    [activeTab, getResultCount, navigate, searchQuery, trackExploreSearchEvent],
+    [
+      activeTab,
+      getResultCount,
+      isStocksPromoted,
+      navigate,
+      searchQuery,
+      trackExploreSearchEvent,
+    ],
   );
 
   const handleViewAll = useCallback(
@@ -540,6 +572,8 @@ export const DiscoverSearchPage = () => {
       comes_from_view_all_tap: pendingSwitch.comesFromViewAllTap || undefined,
       // eslint-disable-next-line @typescript-eslint/naming-convention
       result_count: getResultCount(pendingSwitch.tab),
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      stocks_promoted: isStocksPromoted,
     });
     pendingTabSwitch.current = null;
   }, [
@@ -547,6 +581,7 @@ export const DiscoverSearchPage = () => {
     activeTabIsLoading,
     getResultCount,
     isDebouncing,
+    isStocksPromoted,
     searchQuery,
     trackExploreSearchEvent,
   ]);
@@ -573,6 +608,8 @@ export const DiscoverSearchPage = () => {
       tab_name: getExploreSearchTabName(activeTab),
       // eslint-disable-next-line @typescript-eslint/naming-convention
       result_count: getResultCount(activeTab),
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      stocks_promoted: isStocksPromoted,
     });
     trackedSearchKey.current = searchKey;
   }, [
@@ -580,6 +617,7 @@ export const DiscoverSearchPage = () => {
     activeTabIsLoading,
     getResultCount,
     isDebouncing,
+    isStocksPromoted,
     searchQuery,
     trackExploreSearchEvent,
     trimmedSearchQuery,
@@ -603,10 +641,13 @@ export const DiscoverSearchPage = () => {
       tab_name: getExploreSearchTabName(activeTab),
       // eslint-disable-next-line @typescript-eslint/naming-convention
       result_count: getResultCount(activeTab),
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      stocks_promoted: isStocksPromoted,
     });
   }, [
     activeTab,
     getResultCount,
+    isStocksPromoted,
     searchQuery,
     trackExploreSearchEvent,
     trimmedSearchQuery,
@@ -634,6 +675,33 @@ export const DiscoverSearchPage = () => {
   const showPerpsPreview =
     isPerpsAvailable && (previewPerps.length > 0 || perps.isLoading);
   const showStocksPreview = previewStocks.length > 0 || stocks.isLoading;
+
+  const orderedAllSectionIds = useMemo(
+    () => orderDiscoverSearchSections(ALL_TAB_SECTION_ORDER, isStocksPromoted),
+    [isStocksPromoted],
+  );
+
+  const visibleAllSectionIds = useMemo(
+    () =>
+      orderedAllSectionIds.filter((sectionId) => {
+        switch (sectionId) {
+          case 'crypto':
+            return showCryptoPreview;
+          case 'perps':
+            return showPerpsPreview;
+          case 'stocks':
+            return showStocksPreview;
+          default:
+            return false;
+        }
+      }),
+    [
+      orderedAllSectionIds,
+      showCryptoPreview,
+      showPerpsPreview,
+      showStocksPreview,
+    ],
+  );
 
   const renderAllTabSkeleton = () => (
     <Box
@@ -748,8 +816,12 @@ export const DiscoverSearchPage = () => {
     );
   };
 
-  const renderScrollableTabContent = (content: React.ReactNode) => (
+  const renderScrollableTabContent = (
+    content: React.ReactNode,
+    scrollContainerKey?: string,
+  ) => (
     <ScrollContainer
+      key={scrollContainerKey}
       className="h-full min-h-0 overflow-y-auto overscroll-contain pb-6"
       onScroll={handleResultsContainerScroll}
     >
@@ -757,24 +829,10 @@ export const DiscoverSearchPage = () => {
     </ScrollContainer>
   );
 
-  const allTabContent = (() => {
-    if (showAllLoading) {
-      return renderAllTabSkeleton();
-    }
-    if (showAllEmpty) {
-      return hasAllError ? (
-        <DiscoverSearchErrorState />
-      ) : (
-        <DiscoverSearchEmptyState
-          noResultsMessage={noResultsMessage}
-          query={trimmedSearchQuery}
-          onAssetPress={handlePopularAssetPress}
-        />
-      );
-    }
-    return (
-      <Box flexDirection={BoxFlexDirection.Column}>
-        {showCryptoPreview ? (
+  const renderAllTabSection = (sectionId: DiscoverSearchSectionId) => {
+    switch (sectionId) {
+      case 'crypto':
+        return (
           <>
             <DiscoverSearchSectionHeader
               title={t('perpsFilterCrypto')}
@@ -795,11 +853,10 @@ export const DiscoverSearchPage = () => {
               'crypto',
             )}
           </>
-        ) : null}
-
-        {showPerpsPreview ? (
+        );
+      case 'perps':
+        return (
           <>
-            {showCryptoPreview ? <DiscoverSearchSectionDivider /> : null}
             <DiscoverSearchSectionHeader
               title={t('perps')}
               onViewAll={() => handleViewAll('perps')}
@@ -813,13 +870,10 @@ export const DiscoverSearchPage = () => {
             />
             {renderPerpsList(previewPerps, perps.isLoading, perps.error)}
           </>
-        ) : null}
-
-        {showStocksPreview ? (
+        );
+      case 'stocks':
+        return (
           <>
-            {showCryptoPreview || showPerpsPreview ? (
-              <DiscoverSearchSectionDivider />
-            ) : null}
             <DiscoverSearchSectionHeader
               title={t('perpsFilterStocks')}
               onViewAll={() => handleViewAll('stocks')}
@@ -839,7 +893,35 @@ export const DiscoverSearchPage = () => {
               'stocks',
             )}
           </>
-        ) : null}
+        );
+      default:
+        return null;
+    }
+  };
+
+  const allTabContent = (() => {
+    if (showAllLoading) {
+      return renderAllTabSkeleton();
+    }
+    if (showAllEmpty) {
+      return hasAllError ? (
+        <DiscoverSearchErrorState />
+      ) : (
+        <DiscoverSearchEmptyState
+          noResultsMessage={noResultsMessage}
+          query={trimmedSearchQuery}
+          onAssetPress={handlePopularAssetPress}
+        />
+      );
+    }
+    return (
+      <Box flexDirection={BoxFlexDirection.Column}>
+        {visibleAllSectionIds.map((sectionId, index) => (
+          <React.Fragment key={sectionId}>
+            {index > 0 ? <DiscoverSearchSectionDivider /> : null}
+            {renderAllTabSection(sectionId)}
+          </React.Fragment>
+        ))}
       </Box>
     );
   })();
@@ -900,7 +982,10 @@ export const DiscoverSearchPage = () => {
         }}
       >
         <Tab name={t('all')} tabKey="all" data-testid="discover-tab-all">
-          {renderScrollableTabContent(allTabContent)}
+          {renderScrollableTabContent(
+            allTabContent,
+            `all-${isStocksPromoted ? 'stocks-promoted' : 'default-order'}`,
+          )}
         </Tab>
 
         <Tab
