@@ -141,6 +141,7 @@ export enum TraceName {
   BatchSellModal = 'Batch Sell Modal',
   StateLoad = 'State Load',
   StatePersist = 'State Persist',
+  MessengerEventWrite = 'Messenger Event Write',
   // Money
   MoneyActivityVaultShareValuationsFetch = 'Money Activity Vault Share Valuations Fetch',
   MoneyActivityValuationsReady = 'Money Activity Valuations Ready',
@@ -210,6 +211,7 @@ export enum TraceOperation {
   MusdConversionDataFetch = 'musd.conversion.data_fetch',
   StateRead = 'state.read',
   StateWrite = 'state.write',
+  MessengerEventWrite = 'messenger.event_write',
   BridgeScreenPerformance = 'bridge.screen.performance',
   BridgeDataFetch = 'bridge.data_fetch',
   // Money
