@@ -5,9 +5,12 @@ import { pipeline, Duplex } from 'readable-stream';
 class Substream extends Duplex {
   parent: Duplex;
 
-  constructor(parent: Duplex) {
+  name: string;
+
+  constructor(parent: Duplex, name: string) {
     super({ objectMode: true });
     this.parent = parent;
+    this.name = name;
   }
 
   _read() {
@@ -19,10 +22,12 @@ class Substream extends Duplex {
     _encoding: BufferEncoding,
     callback: (error?: Error | null) => void,
   ) {
-    this.parent.push({
-      type: 'caip-348',
-      data: value,
-    });
+    if (isObject(value) && value.name === this.name) {
+      this.parent.push({
+        type: 'caip-348',
+        data: value.data,
+      });
+    }
     callback();
   }
 }
@@ -30,9 +35,12 @@ class Substream extends Duplex {
 export class CaipStream extends Duplex {
   substream: Duplex;
 
-  constructor() {
+  name: string;
+
+  constructor(name: string) {
     super({ objectMode: true });
-    this.substream = new Substream(this);
+    this.name = name;
+    this.substream = new Substream(this, name);
   }
 
   _read() {
@@ -45,7 +53,7 @@ export class CaipStream extends Duplex {
     callback: (error?: Error | null) => void,
   ) {
     if (isObject(value) && value.type === 'caip-348') {
-      this.substream.push(value.data);
+      this.substream.push({ name: this.name, data: value.data });
     }
     callback();
   }
@@ -54,15 +62,16 @@ export class CaipStream extends Duplex {
 /**
  * Creates a pipeline using a port stream meant to be consumed by the JSON-RPC engine:
  * - accepts only incoming CAIP messages intended for evm providers from the port stream
- * - unwraps these incoming messages into a new stream that the JSON-RPC engine should operate off
- * - wraps the outgoing messages from the new stream back into the CAIP message format
+ * - unwraps these incoming messages into `{ name, data }` frames on a new stream that a multiplexer can operate off
+ * - wraps the outgoing frames for `name` from the new stream back into the CAIP message format, and drops other frames
  * - writes these messages back to the port stream
  *
  * @param portStream - The source and sink duplex stream
+ * @param name - The name of the multiplexed substream the CAIP messages are exposed as
  * @returns a new duplex stream that should be operated on instead of the original portStream
  */
-export const createCaipStream = (portStream: Duplex): Duplex => {
-  const caipStream = new CaipStream();
+export const createCaipStream = (portStream: Duplex, name: string): Duplex => {
+  const caipStream = new CaipStream(name);
 
   /** Cleanly end the CAIP side if the port goes away. */
   const handlePortGone = () => {

@@ -2,6 +2,8 @@ import { Duplex, PassThrough } from 'readable-stream';
 import { createDeferredPromise } from '@metamask/utils';
 import { createCaipStream } from './caip-stream';
 
+const NAME = 'test-substream';
+
 const writeToStream = async (stream: Duplex, message: unknown) => {
   const { promise: isWritten, resolve: writeCallback } =
     createDeferredPromise();
@@ -60,7 +62,7 @@ describe('CAIP Stream', () => {
       const sourceStream = new PassThrough({ objectMode: true });
       const sourceStreamChunks = readFromStream(sourceStream);
 
-      const providerStream = createCaipStream(sourceStream);
+      const providerStream = createCaipStream(sourceStream, NAME);
       const providerStreamChunks = readFromStream(providerStream);
 
       await writeToStream(sourceStream, {
@@ -71,7 +73,23 @@ describe('CAIP Stream', () => {
       expect(sourceStreamChunks).toStrictEqual([
         { type: 'caip-348', data: { foo: 'bar' } },
       ]);
-      expect(providerStreamChunks).toStrictEqual([{ foo: 'bar' }]);
+      expect(providerStreamChunks).toStrictEqual([
+        { name: NAME, data: { foo: 'bar' } },
+      ]);
+    });
+
+    it('ignores incoming messages that are not caip-348 messages', async () => {
+      const sourceStream = new PassThrough({ objectMode: true });
+
+      const providerStream = createCaipStream(sourceStream, NAME);
+      const providerStreamChunks = readFromStream(providerStream);
+
+      await writeToStream(sourceStream, {
+        type: 'other',
+        data: { foo: 'bar' },
+      });
+
+      expect(providerStreamChunks).toStrictEqual([]);
     });
 
     it('pipes and wraps a message from the substream to the source stream', async () => {
@@ -79,10 +97,11 @@ describe('CAIP Stream', () => {
       // when sourceStream gets written back to at the end of the CAIP pipeline
       const sourceStream = new MockStream();
 
-      const providerStream = createCaipStream(sourceStream);
+      const providerStream = createCaipStream(sourceStream, NAME);
 
       await writeToStream(providerStream, {
-        foo: 'bar',
+        name: NAME,
+        data: { foo: 'bar' },
       });
 
       // Note that it's not possible to verify the output side of the internal SplitStream
@@ -92,12 +111,25 @@ describe('CAIP Stream', () => {
       ]);
     });
 
+    it('drops outgoing frames for other substreams', async () => {
+      const sourceStream = new MockStream();
+
+      const providerStream = createCaipStream(sourceStream, NAME);
+
+      await writeToStream(providerStream, {
+        name: 'other-substream',
+        data: { foo: 'bar' },
+      });
+
+      expect(sourceStream.chunks).toStrictEqual([]);
+    });
+
     it('ends the substream when the source stream ends', async () => {
       // using a fake stream here instead of PassThrough to prevent a loop
       // when sourceStream gets written back to at the end of the CAIP pipeline
       const sourceStream = new MockStream();
 
-      const providerStream = createCaipStream(sourceStream);
+      const providerStream = createCaipStream(sourceStream, NAME);
 
       const { promise, resolve } = createDeferredPromise();
       providerStream.on('close', () => resolve?.());
@@ -112,7 +144,7 @@ describe('CAIP Stream', () => {
       const mockPort = createMockPort();
       (sourceStream as unknown as { _port: typeof mockPort })._port = mockPort;
 
-      const providerStream = createCaipStream(sourceStream);
+      const providerStream = createCaipStream(sourceStream, NAME);
 
       const errorSpy = jest.fn();
       providerStream.on('error', errorSpy);

@@ -1,7 +1,6 @@
 import addEthereumChain, {
   type AddEthereumChainHooks,
 } from './add-ethereum-chain';
-import ethAccounts, { type EthAccountsHooks } from './eth-accounts';
 import getProviderState, {
   type GetProviderStateHooks,
 } from './get-provider-state';
@@ -40,7 +39,6 @@ export const handlers = {
 };
 
 export type Eip1193OnlyHooks = SwitchEthereumChainHooks &
-  EthAccountsHooks &
   RequestEthereumAccountsHooks &
   GetPermissionsHooks &
   RequestPermissionsHooks &
@@ -48,13 +46,8 @@ export type Eip1193OnlyHooks = SwitchEthereumChainHooks &
 
 export const eip1193OnlyHandlers = {
   ...switchEthereumChain,
-  ...ethAccounts,
   ...requestAccounts,
   ...getPermissions,
   ...requestPermissions,
   ...revokePermissions,
 };
-
-export type { EthAccountsHooks };
-
-export const ethAccountsHandler = ethAccounts;
