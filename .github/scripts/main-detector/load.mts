@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BROWSERS, DEFAULT_CONFIG, PRESETS, scoreBatch } from './score.mts';
-import type { BatchResults, BatchScores, JobResult } from './score.mts';
+import type { BatchResults, BatchScores, JobResult, Preset } from './score.mts';
 
 function parseJson(file: string): unknown {
   try {
@@ -48,12 +48,14 @@ export function readJob(directory: string): JobResult {
  * @param batch - 1 for the first batch, 2 for the confirmation batch.
  * @param shards - Number of jobs per preset and browser the batch should have.
  * @param optional - When true, a batch with no artifact folders was not run.
+ * @param presets - The presets the batch measured, every one unless a dispatch chose one.
  */
 export function loadBatch(
   root: string,
   batch: number,
   shards: number,
   optional = false,
+  presets: readonly Preset[] = PRESETS,
 ): BatchResults | undefined {
   const folders = fs.existsSync(root) ? fs.readdirSync(root) : [];
   // A missing optional batch was not run; a missing required one scores as unusable jobs.
@@ -64,7 +66,7 @@ export function loadBatch(
     return undefined;
   }
   const results = {} as BatchResults;
-  for (const preset of PRESETS) {
+  for (const preset of presets) {
     const scores = {} as BatchScores;
     for (const browser of BROWSERS) {
       const jobs = Array.from({ length: shards }, (_, shard) =>

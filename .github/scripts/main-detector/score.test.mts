@@ -3,6 +3,7 @@ import {
   classify,
   decide,
   jobShifts,
+  measuredPresets,
   needsConfirmation,
   scoreBatch,
   type BatchResults,
@@ -663,5 +664,55 @@ describe('Useful Screen Ready presets', () => {
     expect(summary).not.toContain(
       '| startupUsefulScreenReadyHome | chrome | uiStartup |',
     );
+  });
+});
+
+describe('a dispatch of one preset', () => {
+  const preset = 'startupUsefulScreenReadyHome';
+  const only = (factors: number[]) =>
+    ({ [preset]: screenScores(preset, factors) }) as unknown as BatchResults;
+
+  it('lists only the presets the batch holds', () => {
+    expect(measuredPresets(only([1, 1, 1, 1, 1]))).toStrictEqual([preset]);
+    expect(measuredPresets(scores(makeJobs([1, 1, 1, 1, 1])))).toHaveLength(5);
+  });
+
+  it('does not report the presets it did not run as unmeasured', () => {
+    const decision = decide(only([1, 1, 1, 1, 1]), undefined, DEFAULT_CONFIG);
+    expect(decision.unmeasured).toStrictEqual([]);
+    expect(decision.ping).toBe('none');
+  });
+
+  it('confirms and decides a finding of the one preset', () => {
+    const slower = [1.08, 1.081, 1.079, 1.08, 1.08];
+    expect(needsConfirmation(only(slower))).toBe(true);
+    const decision = decide(only(slower), only(slower), DEFAULT_CONFIG);
+    expect(decision.ping).toBe('loud');
+    expect(
+      new Set(decision.findings.map((finding) => finding.preset)),
+    ).toStrictEqual(new Set([preset]));
+  });
+
+  it('renders only the preset it measured', () => {
+    const first = only([1, 1, 1, 1, 1]);
+    const summary = renderSummary({
+      plan: {
+        headSha: 'a'.repeat(40),
+        headSubject: 'subject',
+        baseSha: 'b'.repeat(40),
+        canary: false,
+        noop: true,
+        preset,
+        rangeSize: 1,
+      },
+      first,
+      decision: decide(first, undefined, DEFAULT_CONFIG),
+      config: DEFAULT_CONFIG,
+    });
+    expect(summary).toContain(`Dispatched with preset \`${preset}\``);
+    expect(summary).toContain('This is a no-op run');
+    expect(summary).toContain(`| ${preset} | chrome | usefulScreenReadyHome |`);
+    expect(summary).not.toContain('| startupStandardHome |');
+    expect(summary).not.toContain('Could not measure');
   });
 });

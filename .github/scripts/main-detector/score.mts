@@ -243,8 +243,17 @@ export function scoreBatch(
 
 // One preset's batch, per browser.
 export type BatchScores = Record<Browser, BatchScore>;
-// A batch of every preset.
+// A batch of every preset, or of the one preset a dispatch chose to measure.
 export type BatchResults = Record<Preset, BatchScores>;
+
+/**
+ * @param results - A scored batch.
+ * @returns The presets the batch holds, in PRESETS order. Every preset, unless
+ * a dispatch measured only one (the `preset` input of main-detector.yml).
+ */
+export function measuredPresets(results: BatchResults): Preset[] {
+  return PRESETS.filter((preset) => results[preset] !== undefined);
+}
 
 // Verdict metrics that crossed a threshold in one batch.
 function suspiciousMetrics(preset: Preset, score: BatchScore) {
@@ -258,7 +267,7 @@ function suspiciousMetrics(preset: Preset, score: BatchScore) {
  * @returns Whether any preset, browser and metric is suspicious enough to need a second batch.
  */
 export function needsConfirmation(first: BatchResults): boolean {
-  return PRESETS.some((preset) =>
+  return measuredPresets(first).some((preset) =>
     BROWSERS.some(
       (browser) =>
         first[preset][browser].measurable &&
@@ -304,7 +313,7 @@ export function decide(
 ): Decision {
   const findings: Finding[] = [];
   const unmeasured: Unmeasured[] = [];
-  for (const preset of PRESETS) {
+  for (const preset of measuredPresets(first)) {
     for (const browser of BROWSERS) {
       const firstScore = first[preset][browser];
       if (!firstScore.measurable) {

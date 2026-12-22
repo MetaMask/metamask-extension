@@ -3,7 +3,7 @@ import {
   BREAKDOWN_METRICS,
   BROWSERS,
   DEFAULT_CONFIG,
-  PRESETS,
+  measuredPresets,
   VERDICT_METRICS,
   type BatchResults,
   type Browser,
@@ -227,8 +227,9 @@ export function resultSections(
 ): ResultSections {
   const { plan, first, second, decision } = input;
   const scores = second ? [first, second] : [first];
-  const jobs = first[PRESETS[0]].chrome.jobsTotal;
-  const measured = `:test_tube: *What was measured*\n${PRESETS.map((preset) => `• Benchmark \`${preset}\`: ${SCENARIOS[preset]}`).join('\n')}\n• Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser and benchmark, base and head builds alternating on one runner`;
+  const presets = measuredPresets(first);
+  const jobs = first[presets[0]].chrome.jobsTotal;
+  const measured = `:test_tube: *What was measured*\n${presets.map((preset) => `• Benchmark \`${preset}\`: ${SCENARIOS[preset]}`).join('\n')}\n• Chrome and Firefox, ${scores.length} batch${scores.length === 1 ? '' : 'es'} of ${jobs} paired jobs per browser and benchmark, base and head builds alternating on one runner`;
 
   const groupsOf = (all: Finding[]): ResultGroup[] => {
     const slower = all.filter((f) => f.direction === 'slower');
@@ -267,7 +268,7 @@ export function resultSections(
   };
 
   // A result with no finding still shows where every preset and browser moved.
-  const shown = PRESETS.flatMap((preset) =>
+  const shown = presets.flatMap((preset) =>
     BROWSERS.filter(
       (browser) =>
         decision.findings.length === 0 ||
@@ -311,7 +312,7 @@ export function resultSections(
     measured,
     groups: groupsOf(decision.findings),
     breakdown: breakdownOf(),
-    presets: PRESETS.map((preset) => ({
+    presets: presets.map((preset) => ({
       preset,
       groups: groupsOf(decision.findings.filter((f) => f.preset === preset)),
       breakdown: breakdownOf(preset),

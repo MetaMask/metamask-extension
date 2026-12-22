@@ -126,6 +126,15 @@ describe('detector artifacts', () => {
     );
   });
 
+  it('loads only the presets a dispatch chose', () => {
+    for (const browser of ['chrome', 'firefox']) {
+      writeJob(`detector-b1-startupPowerUserHome-${browser}-s1`, goodJob);
+    }
+    const scores = loadBatch(root, 1, 1, false, ['startupPowerUserHome']);
+    expect(Object.keys(scores ?? {})).toStrictEqual(['startupPowerUserHome']);
+    expect(scores?.startupPowerUserHome.chrome.jobsUsable).toBe(1);
+  });
+
   it('returns nothing for an optional batch that was not run', () => {
     writeJob('detector-b1-startupStandardHome-chrome-s1', goodJob);
     expect(loadBatch(root, 2, 2, true)).toBeUndefined();

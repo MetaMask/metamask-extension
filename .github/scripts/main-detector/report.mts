@@ -2,6 +2,7 @@ import {
   BREAKDOWN_METRICS,
   BROWSERS,
   PRESETS,
+  measuredPresets,
   VERDICT_METRICS,
   type BatchResults,
   type Decision,
@@ -17,10 +18,14 @@ export type PlanInfo = {
   baseSha: string;
   // True when base and head are the same build, run as a false-alarm canary.
   canary: boolean;
+  // True when head and base are separate builds of the same files, run as a negative control.
+  noop?: boolean;
   // Dry run only: milliseconds of busy-wait added to the head build.
   injectMs?: number | null;
   // Number of commits between the base (exclusive) and the head (inclusive).
   rangeSize: number;
+  // The one preset a dispatch measured; absent or null when all of them ran.
+  preset?: Preset | null;
 };
 
 const fmt = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
@@ -79,7 +84,7 @@ function batchTable(
       : '| Preset | Browser | Metric | Head vs base [95% bounds] |',
     withVerdict ? '|---|---|---|---|---|' : '|---|---|---|---|',
   ];
-  for (const preset of PRESETS) {
+  for (const preset of measuredPresets(scores)) {
     for (const browser of BROWSERS) {
       for (const metric of metrics(preset)) {
         const score = scores[preset][browser].metrics[metric];
@@ -94,12 +99,14 @@ function batchTable(
 }
 
 const jobsLine = (title: string, scores: BatchResults) =>
-  `${title}: ${PRESETS.flatMap((preset) =>
-    BROWSERS.map(
-      (browser) =>
-        `${preset} ${browser} ${scores[preset][browser].jobsUsable}/${scores[preset][browser].jobsTotal} jobs usable`,
-    ),
-  ).join(', ')}`;
+  `${title}: ${measuredPresets(scores)
+    .flatMap((preset) =>
+      BROWSERS.map(
+        (browser) =>
+          `${preset} ${browser} ${scores[preset][browser].jobsUsable}/${scores[preset][browser].jobsTotal} jobs usable`,
+      ),
+    )
+    .join(', ')}`;
 
 export function renderSummary(options: {
   plan: PlanInfo;
@@ -117,8 +124,14 @@ export function renderSummary(options: {
     plan.canary
       ? 'This is an A/A canary: base and head are the same build, so any finding is a false alarm.'
       : '',
+    plan.noop
+      ? 'This is a no-op run: the head build holds the same files as the base, built in a separate Main run, so any finding is a false alarm.'
+      : '',
     typeof plan.injectMs === 'number'
       ? `Dry run: the head build was slowed by ${plan.injectMs} ms on purpose.`
+      : '',
+    plan.preset
+      ? `Dispatched with preset \`${plan.preset}\`: only that benchmark was measured.`
       : '',
     '',
     `**Result: ${resultLabel(decision, plan)}**`,

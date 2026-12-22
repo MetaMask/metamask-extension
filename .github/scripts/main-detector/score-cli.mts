@@ -8,9 +8,11 @@ import { loadBatch } from './load.mts';
 import { renderSummary, resultLabel, type PlanInfo } from './report.mts';
 import {
   DEFAULT_CONFIG,
+  PRESETS,
   decide,
   needsConfirmation,
   type BatchResults,
+  type Preset,
 } from './score.mts';
 
 function setOutputs(file: string | undefined, values: Record<string, string>) {
@@ -50,7 +52,13 @@ async function main(): Promise<void> {
   }
 
   const plan: PlanInfo = JSON.parse(fs.readFileSync(planFile, 'utf8'));
-  const first = loadBatch(dir, 1, shards) as BatchResults;
+  // A dispatch can measure one preset; the plan then names it, and the others
+  // were never run, so they are neither scored nor reported as unmeasured.
+  const presets: readonly Preset[] = plan.preset ? [plan.preset] : PRESETS;
+  if (!presets.every((preset) => PRESETS.includes(preset))) {
+    throw new Error(`plan.preset must be one of ${PRESETS.join(', ')}`);
+  }
+  const first = loadBatch(dir, 1, shards, false, presets) as BatchResults;
 
   if (stage === 'first') {
     const confirm = needsConfirmation(first);
@@ -62,7 +70,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const second = loadBatch(dir, 2, shards, true);
+  const second = loadBatch(dir, 2, shards, true, presets);
   const decision = decide(first, second, DEFAULT_CONFIG);
   const label = resultLabel(decision, plan);
   fs.writeFileSync(
