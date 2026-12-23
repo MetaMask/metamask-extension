@@ -302,6 +302,20 @@ export const EXTERNAL_SERVICE_CLIENTS = {
   ),
   'app/scripts/controllers/rewards-money/rewards-money-data-service.ts':
     notYetMigrated('injectedFetch', 'Rewards money API.'),
+  'app/scripts/messenger-client-init/rewards-data-service-init.ts':
+    notYetMigrated(
+      'injectedFetch',
+      'Gives RewardsDataService the global fetch; the entry for rewards-data-service.ts covers its requests.',
+    ),
+  'app/scripts/messenger-client-init/rewards-money-data-service-init.ts':
+    notYetMigrated(
+      'injectedFetch',
+      'Gives RewardsMoneyDataService the global fetch; the entry for rewards-money-data-service.ts covers its requests.',
+    ),
+  'app/scripts/wallet-init/instance-options/config-registry-api-service.ts':
+    notYetMigrated('injectedFetch', 'Config registry API.'),
+  'app/scripts/wallet-init/instance-options/geolocation-api-service.ts':
+    notYetMigrated('injectedFetch', 'Geolocation lookup.'),
   'app/scripts/messenger-client-init/profile-metrics-service-init.ts':
     notYetMigrated(
       'injectedFetch',

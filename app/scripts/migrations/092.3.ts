@@ -1,4 +1,4 @@
-import { hasProperty, isNullOrUndefined, isObject } from '@metamask/utils';
+import { hasProperty, isNullOrUndefined, isObject } from '@metamask/type-utils';
 import { cloneDeep } from 'lodash';
 import log from 'loglevel';
 

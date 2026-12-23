@@ -1,4 +1,4 @@
-import { bytesToHex, stringToBytes } from '@metamask/utils';
+import { bytesToHex, stringToBytes } from '@metamask/byte-utils';
 
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { createPPOMMiddleware } from './ppom-middleware';

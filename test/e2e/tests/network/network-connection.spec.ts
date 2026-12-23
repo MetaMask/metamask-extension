@@ -1,5 +1,5 @@
 import { Suite } from 'mocha';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { NETWORK_CLIENT_ID, WINDOW_TITLES } from '../../constants';
 import { withFixtures } from '../../helpers';

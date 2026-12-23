@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   DEFAULT_TOP_X,
   DEFAULT_CACHE_EXPIRATION_MS,

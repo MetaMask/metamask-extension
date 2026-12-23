@@ -13,7 +13,7 @@
  * 5) A global afterEach hook restores the backup copy of the manifest, so that the next test gets the normal manifest
  */
 import fs from 'fs';
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { folder, getManifestVersion } from './set-manifest-flags';
 
 // Override console.log to support color control via boolean parameter

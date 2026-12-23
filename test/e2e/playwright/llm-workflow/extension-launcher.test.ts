@@ -44,6 +44,7 @@ let tempDir = '';
 type FakePage = {
   url: () => string;
   on: jest.Mock;
+  goto: jest.Mock;
   waitForLoadState: jest.Mock;
 };
 
@@ -60,6 +61,7 @@ function createPage(url: string): FakePage {
   return {
     url: () => url,
     on: jest.fn(),
+    goto: jest.fn().mockResolvedValue(null),
     waitForLoadState: jest.fn().mockResolvedValue(undefined),
   };
 }
@@ -199,6 +201,40 @@ describe('MetaMaskExtensionLauncher headless window size', () => {
     session.send.mockRejectedValue(new Error('CDP call failed'));
 
     await expect(launch(context, true)).resolves.toBeDefined();
+  });
+});
+
+describe('MetaMaskExtensionLauncher in-tab navigation', () => {
+  async function launchWithPage(page: FakePage) {
+    const { context } = createContext([page]);
+    jest
+      .mocked(chromium.launchPersistentContext)
+      .mockResolvedValue(context as unknown as BrowserContext);
+    const launcher = new MetaMaskExtensionLauncher({
+      headless: true,
+      userDataDir: path.join(tempDir, 'user-data'),
+      screenshotDir: path.join(tempDir, 'screenshots'),
+    });
+    await launcher.launch();
+    return launcher;
+  }
+
+  it('opens the settings route', async () => {
+    const page = createPage(EXTENSION_URL);
+    const launcher = await launchWithPage(page);
+
+    await launcher.navigateToSettings();
+
+    expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/settings`);
+  });
+
+  it('adds a missing leading slash', async () => {
+    const page = createPage(EXTENSION_URL);
+    const launcher = await launchWithPage(page);
+
+    await launcher.navigateToRoute('settings');
+
+    expect(page.goto).toHaveBeenCalledWith(`${EXTENSION_URL}#/settings`);
   });
 });
 

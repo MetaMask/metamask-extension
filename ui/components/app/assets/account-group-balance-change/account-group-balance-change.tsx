@@ -1,27 +1,45 @@
-import { type BalanceChangePeriod } from '@metamask/assets-controllers';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { Box, BoxFlexDirection, Skeleton } from '@metamask/design-system-react';
 
 import { TextVariant } from '../../../../helpers/constants/design-system';
 import { useFormatters } from '../../../../hooks/useFormatters';
 import { getCurrentCurrency } from '../../../../ducks/metamask/metamask';
+import { getPrivacyMode } from '../../../../selectors';
 import { SensitiveText } from '../../../component-library';
-import { useAccountGroupBalanceDisplay } from './useAccountGroupBalanceDisplay';
+import { determineBalanceColor, isValidAmount } from './get-display-balance';
 
 export type AccountGroupBalanceChangeProps = {
-  period: BalanceChangePeriod;
+  amountChange: number;
+  percentChange: number;
+  currency?: string;
+  isLoading?: boolean;
 };
 
 const balanceAmountSpanStyle = { whiteSpace: 'pre' } as const;
 
-const AccountGroupBalanceChangeComponent = ({
-  period,
+export const AccountGroupBalanceChange = ({
+  amountChange,
+  percentChange,
+  currency: currencyProp,
+  isLoading = false,
 }: AccountGroupBalanceChangeProps) => {
-  const { privacyMode, color, amountChange, percentChange, isLoading } =
-    useAccountGroupBalanceDisplay(period);
+  const privacyMode = useSelector(getPrivacyMode);
   const { formatCurrency, formatPercentWithMinThreshold } = useFormatters();
-  const currency = useSelector(getCurrentCurrency);
+  const fallbackCurrency = useSelector(getCurrentCurrency);
+  const currency = currencyProp ?? fallbackCurrency;
+
+  let valueChange: number | undefined;
+  if (isValidAmount(amountChange)) {
+    valueChange = amountChange;
+  } else if (isValidAmount(percentChange)) {
+    valueChange = percentChange;
+  }
+
+  const color = useMemo(
+    () => determineBalanceColor(valueChange, privacyMode),
+    [valueChange, privacyMode],
+  );
 
   return (
     <Skeleton hideChildren={isLoading}>
@@ -51,7 +69,3 @@ const AccountGroupBalanceChangeComponent = ({
     </Skeleton>
   );
 };
-
-export const AccountGroupBalanceChange = (
-  props: AccountGroupBalanceChangeProps,
-) => <AccountGroupBalanceChangeComponent {...props} />;

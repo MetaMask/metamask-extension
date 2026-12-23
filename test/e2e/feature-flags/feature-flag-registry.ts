@@ -19,7 +19,7 @@
  * @see {@link https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod}
  */
 
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { ENABLED_ADVANCED_PERMISSIONS_FEATURE_FLAG } from '../../../shared/lib/gator-permissions/feature-flags';
 import { getBooleanFeatureFlag } from '../../../shared/lib/remote-feature-flag-utils';
 import { ACTIVE_TAB_DOMAIN_METRICS_FLAG } from '../../../shared/lib/active-tab-domain-metrics';
@@ -76,7 +76,7 @@ export type FeatureFlagRegistryEntry = {
  * Remote flag values are stored in the exact format returned by the production
  * client-config API, so they can be served directly by mock-e2e.js.
  *
- * Production defaults last synced: 2026-12-08
+ * Production defaults last synced: 2026-12-15
  * Source: https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod
  */
 /* eslint-disable @typescript-eslint/naming-convention -- production API flag names */
@@ -1873,6 +1873,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  confirmations_revoke_approvals: {
+    inProd: false,
+    name: 'confirmations_revoke_approvals',
+    productionDefault: {
+      enabled: false,
+      ignoredOrigins: [],
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   confirmations_transactions: {
     // Contains acceleratedPolling per-chain configs, batchSizeLimit, etc.
     // Storing simplified version; full value has ~100 chain entries.
@@ -2978,8 +2989,8 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'coreUxHyperliquidConnectionBar',
     productionDefault: {
-      enabled: false,
-      minimumVersion: '13.60.0',
+      enabled: true,
+      minimumVersion: '13.61.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -3173,6 +3184,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
       enabled: true,
       minimumVersion: '13.57.0',
     },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  earnMoneyVaultApyControl: {
+    inProd: false,
+    name: 'earnMoneyVaultApyControl',
+    productionDefault: {},
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -4117,6 +4136,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
       enabled: false,
       minimumVersion: '13.60.0',
       providerIds: [],
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  rampsSellV2Extension: {
+    inProd: false,
+    name: 'rampsSellV2Extension',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,

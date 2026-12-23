@@ -3,11 +3,15 @@ import { render, screen } from '@testing-library/react';
 
 import WalletOverview from './wallet-overview';
 
-const renderWalletOverview = ({ className }: { className?: string } = {}) => {
+const renderWalletOverview = ({
+  className,
+  footer,
+}: { className?: string; footer?: React.ReactNode } = {}) => {
   const { container } = render(
     <WalletOverview
       balance={<span data-testid="balance" />}
       buttons={<span data-testid="buttons" />}
+      footer={footer}
       className={className}
     />,
   );

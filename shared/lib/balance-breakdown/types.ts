@@ -10,6 +10,8 @@ export type BalanceSliceStatus =
   | 'error'
   | 'ineligible';
 
+export type FiatConverter = (usdAmount: number) => number | undefined;
+
 export type BalanceSliceDelta = {
   amount: number;
   /** Fractional change (e.g. 0.0124 → 1.24%). */
@@ -26,6 +28,8 @@ export type BalanceSlice = {
   apyPercent?: number;
   apyLoading?: boolean;
   value1dAgoFiat?: number;
+  // Currently only used for Money to show non-zero balances even when geo-blocked
+  isGeoIneligible?: boolean;
 };
 
 export type BalanceSliceData = BalanceSlice & {

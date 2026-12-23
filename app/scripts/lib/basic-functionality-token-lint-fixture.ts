@@ -10,8 +10,8 @@ import {
 
 declare const value: unknown;
 
-export const castToToken = value as BasicFunctionalityToken;
-export const assertedToToken = <BasicFunctionalityToken>value;
-export const doubleCastToToken = value as unknown as BasicFunctionalityToken;
-export const castToGatedCallback = value as GatedOnBasicFunctionality<string>;
-export const importedMinter = getBasicFunctionalityToken;
+const castToToken = value as BasicFunctionalityToken;
+const assertedToToken = <BasicFunctionalityToken>value;
+const doubleCastToToken = value as unknown as BasicFunctionalityToken;
+const castToGatedCallback = value as GatedOnBasicFunctionality<string>;
+const importedMinter = getBasicFunctionalityToken;

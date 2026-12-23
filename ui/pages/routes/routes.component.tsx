@@ -6,7 +6,8 @@ import { useLocation, Navigate, Outlet } from 'react-router-dom';
 import { useIdleTimer } from 'react-idle-timer';
 
 import type { ApprovalRequest } from '@metamask/approval-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
+import { Toaster as DesignSystemToaster } from '@metamask/design-system-react';
 import { MainLayout } from '#ui/layouts/main-layout';
 import { ContentLayout } from '#ui/layouts/content-layout';
 import { usePerpsPreload } from '../../hooks/perps/usePerpsPreload';
@@ -956,7 +957,7 @@ export default function Routes() {
       className={classnames('app', {
         [`os-${os}`]: Boolean(os),
         [`browser-${browser}`]: Boolean(browser),
-        'group app--sidepanel': isSidepanel,
+        'app--sidepanel group': isSidepanel,
       })}
       dir={textDirection}
     >
@@ -1003,6 +1004,9 @@ export default function Routes() {
       <ToastMaster />
 
       {isUnlocked ? <Toaster /> : null}
+      {isUnlocked ? (
+        <DesignSystemToaster className="bottom-20 mx-auto max-w-[360px]" />
+      ) : null}
       {isUnlocked ? <Modals /> : null}
     </div>
   );
