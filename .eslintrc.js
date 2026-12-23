@@ -20,6 +20,18 @@ const babelConfig = require('./.eslintrc.babel');
 const nodeConfigs = require('./.eslintrc.node');
 const typescriptCompatConfig = require('./.eslintrc.typescript-compat');
 
+// Matches `x as InterstitialCleared`, `<InterstitialCleared>x` and
+// `x as unknown as InterstitialCleared`, the same casts to the
+// router's `DeepLinkPageURL`, and casts to the types that carry them
+// (`DeepLinkRedirectTarget`, `DeferredDeepLinkRoute`). Each brand has
+// one mint site, which disables this rule on its line.
+const deepLinkCastRestriction = {
+  selector:
+    ':matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name=/^(InterstitialCleared|DeepLinkPageURL|DeepLinkRedirectTarget|DeferredDeepLinkRoute)$/]',
+  message:
+    'Get a deep link destination from clearDeepLinkDestination; a cast opens it without the interstitial policy deciding.',
+};
+
 const reactVersion = reactPackageJson.version;
 const gitignorePath = path.resolve(__dirname, '.gitignore');
 
@@ -314,17 +326,7 @@ module.exports = defineConfig([
           selector: 'SequenceExpression',
           message: 'Sequence expressions are not allowed',
         },
-        // Matches `x as InterstitialCleared`, `<InterstitialCleared>x` and
-        // `x as unknown as InterstitialCleared`, the same casts to the
-        // router's `DeepLinkPageURL`, and casts to the types that carry them
-        // (`DeepLinkRedirectTarget`, `DeferredDeepLinkRoute`). Each brand has
-        // one mint site, which disables this rule on its line.
-        {
-          selector:
-            ':matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.typeName.name=/^(InterstitialCleared|DeepLinkPageURL|DeepLinkRedirectTarget|DeferredDeepLinkRoute)$/]',
-          message:
-            'Get a deep link destination from clearDeepLinkDestination; a cast opens it without the interstitial policy deciding.',
-        },
+        deepLinkCastRestriction,
         // {
         //   selector: "BinaryExpression[operator='in']",
         //   message: 'The "in" operator is not allowed',
@@ -798,6 +800,8 @@ module.exports = defineConfig([
             .join('|')}/]`,
           message: 'Avoid using global network selectors in confirmations',
         },
+        // This list replaces the TypeScript block's, so repeat what must hold here.
+        deepLinkCastRestriction,
       ],
     },
   },
