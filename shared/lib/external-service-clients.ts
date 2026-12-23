@@ -44,46 +44,35 @@ export type ExternalServiceClientEntry =
   | ReturnType<typeof exempt>;
 
 export const EXTERNAL_SERVICE_CLIENTS = {
-  // Not yet migrated: needs the token, still checks the setting on its own or not at all.
+  // Migrated: the request-starting function takes a token.
   'app/scripts/messenger-client-init/snaps/snap-controller-init.ts':
-    notYetMigrated(
-      'controller',
-      'getFeatureFlags reads useExternalServices to set disableSnaps; SnapController takes any callback.',
-    ),
+    requiresToken('controller', 'getFeatureFlags'),
   'app/scripts/messenger-client-init/profile-metrics-controller-init.ts':
-    notYetMigrated(
-      'controller',
-      'assertUserOptedIn reads useExternalServices; ProfileMetricsController takes any callback.',
-    ),
+    requiresToken('controller', 'assertUserOptedIn'),
   'ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.ts':
-    notYetMigrated(
-      'fetch',
-      'The Contentful fetch runs when the enabled option is set; the carousel component reads useExternalServices to set it.',
-    ),
-  'ui/components/ui/survey-toast/survey-toast.tsx': notYetMigrated(
+    requiresToken('fetch', 'fetchCarouselSlidesFromContentful'),
+  'ui/components/ui/survey-toast/survey-toast.tsx': requiresToken(
     'fetchWithCache',
-    'The survey toast reads useExternalServices before fetching surveys.',
+    'fetchSurveys',
   ),
-  'ui/components/multichain/networks-form/use-safe-chains.ts': notYetMigrated(
+  'ui/components/multichain/networks-form/use-safe-chains.ts': requiresToken(
     'fetchWithCache',
-    'useSafeChains reads useExternalServices before loading the chain list.',
+    'loadSafeChains',
   ),
-  'app/scripts/lib/defi-referrals/referral-api-check.ts': notYetMigrated(
+  'app/scripts/lib/defi-referrals/referral-api-check.ts': requiresToken(
     'fetch',
-    'The Hyperliquid referral check; its caller in legacy-background-api-service.ts reads useExternalServices first.',
+    'checkHyperliquidHasReferralCode',
   ),
-  'app/scripts/services/data-deletion-service.ts': notYetMigrated(
+  'app/scripts/services/data-deletion-service.ts': requiresToken(
     'getFetchWithTimeout',
-    'The Delete MetaMetrics data button in Privacy settings asks the Segment regulation API to delete data already collected, then checks the status of that request; the setting is not checked.',
+    'createDataDeletionRegulationTask',
   ),
-  'app/scripts/lib/ens-ipfs/setup.ts': notYetMigrated(
+  'app/scripts/lib/ens-ipfs/setup.ts': requiresToken(
     'getFetchWithTimeout',
-    'Navigating to an ENS address resolves through the user RPC, and the one fetch is a HEAD request to the IPFS gateway chosen in settings; the setting is not checked.',
+    'headIpfsGateway',
   ),
-  'ui/store/actions.ts': notYetMigrated(
-    'fetch',
-    'Transaction Shield claim submission, started by the user; the setting is not checked.',
-  ),
+  'ui/store/actions.ts': requiresToken('fetch', 'submitShieldClaim'),
+  // Not yet migrated: needs the token, still checks the setting on its own or not at all.
   'app/scripts/messenger-client-init/assets/assets-controller-init.ts':
     notYetMigrated(
       'controller',

@@ -11,7 +11,6 @@ import {
 } from '../../../../shared/constants/metametrics';
 import {
   getLastViewedUserSurvey,
-  getUseExternalServices,
   getAnalyticsId,
   getConsentDecisionMade,
   getOptedIn,
@@ -21,6 +20,8 @@ import { ACCOUNTS_API_BASE_URL } from '../../../../shared/constants/accounts';
 import { setLastViewedUserSurvey } from '../../../store/actions';
 import { ToastContent, type ToastWithClose, toast } from '../toast/toast';
 import { useDispatch } from '../../../store/hooks';
+import type { BasicFunctionalityToken } from '../../../../shared/lib/basic-functionality-token';
+import { getBasicFunctionalityTokenSelector } from '../../../selectors/basic-functionality-token';
 
 type Survey = {
   url: string;
@@ -34,6 +35,25 @@ const toastIdPrefix = 'survey-toast';
 const getToastId = (surveyId: number) => `${toastIdPrefix}-${surveyId}`;
 const surveyQueryKey = 'survey-toast';
 
+// The survey endpoint is a MetaMask-hosted external service.
+export const fetchSurveys = async (
+  _token: BasicFunctionalityToken,
+  url: string,
+  signal: AbortSignal,
+) =>
+  fetchWithCache({
+    url,
+    fetchOptions: {
+      method: 'GET',
+      headers: {
+        'x-metamask-clientproduct': 'metamask-extension',
+      },
+      signal,
+    },
+    functionName: 'fetchSurveys',
+    cacheOptions: { cacheRefreshTime: process.env.IN_TEST ? 0 : DAY },
+  });
+
 export function SurveyToast() {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
@@ -41,7 +61,9 @@ export function SurveyToast() {
   const lastViewedUserSurvey = useSelector(getLastViewedUserSurvey);
   const isOptedIn = useSelector(getOptedIn);
   const consentDecisionMade = useSelector(getConsentDecisionMade);
-  const basicFunctionality = useSelector(getUseExternalServices);
+  const basicFunctionalityToken = useSelector(
+    getBasicFunctionalityTokenSelector,
+  );
   const isUnlocked = useSelector(getIsUnlocked);
   const analyticsId = useSelector(getAnalyticsId);
   const isMetaMetricsEnabled = consentDecisionMade && isOptedIn;
@@ -51,7 +73,7 @@ export function SurveyToast() {
 
   const canFetchSurvey =
     isUnlocked &&
-    basicFunctionality &&
+    basicFunctionalityToken !== undefined &&
     Boolean(analyticsId) &&
     isMetaMetricsEnabled;
 
@@ -61,18 +83,14 @@ export function SurveyToast() {
     staleTime: process.env.IN_TEST ? 0 : DAY,
     queryFn: async ({ signal }) => {
       try {
-        const response = await fetchWithCache({
-          url: surveyUrl,
-          fetchOptions: {
-            method: 'GET',
-            headers: {
-              'x-metamask-clientproduct': 'metamask-extension',
-            },
-            signal,
-          },
-          functionName: 'fetchSurveys',
-          cacheOptions: { cacheRefreshTime: process.env.IN_TEST ? 0 : DAY },
-        });
+        if (!basicFunctionalityToken) {
+          return null;
+        }
+        const response = await fetchSurveys(
+          basicFunctionalityToken,
+          surveyUrl,
+          signal,
+        );
 
         const _survey = response?.surveys as Survey;
 

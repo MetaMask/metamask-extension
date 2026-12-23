@@ -69,6 +69,7 @@ import {
   ShieldMetricsSourceEnum,
 } from '../../../../../shared/constants/subscriptions';
 import { getLatestShieldSubscription } from '../../../../selectors/subscription';
+import { getBasicFunctionalityTokenSelector } from '../../../../selectors/basic-functionality-token';
 import Tooltip from '../../../../components/ui/tooltip';
 import {
   ERROR_MESSAGE_MAP,
@@ -94,6 +95,9 @@ const ClaimsForm = ({
   const { hasMaxDrafts, saveDraft, deleteDraft } = useClaimDraft();
   const validSubmissionWindowDays = useSelector(getValidSubmissionWindowDays);
   const latestShieldSubscription = useSelector(getLatestShieldSubscription);
+  const basicFunctionalityToken = useSelector(
+    getBasicFunctionalityTokenSelector,
+  );
   const { captureShieldCtaClickedEvent, captureShieldClaimSubmissionEvent } =
     useSubscriptionMetrics();
   const [isSubmittingClaim, setIsSubmittingClaim] = useState(false);
@@ -354,7 +358,9 @@ const ClaimsForm = ({
   }, [captureShieldCtaClickedEvent]);
 
   const handleSubmitClaim = useCallback(async () => {
-    if (isInvalidData) {
+    // The claims service is an external host: nothing is sent while Basic
+    // Functionality is off.
+    if (isInvalidData || basicFunctionalityToken === undefined) {
       return;
     }
 
@@ -379,7 +385,7 @@ const ClaimsForm = ({
       // track the event when the claim submission is started
       trackClaimSubmissionEvent('started');
 
-      await submitShieldClaim({
+      await submitShieldClaim(basicFunctionalityToken, {
         chainId: chainIdNumber.toString(),
         email,
         impactedWalletAddress: impactedWalletAddress as `0x${string}`,
@@ -426,6 +432,7 @@ const ClaimsForm = ({
     }
   }, [
     isInvalidData,
+    basicFunctionalityToken,
     chainId,
     email,
     impactedWalletAddress,
@@ -919,7 +926,11 @@ const ClaimsForm = ({
             className="flex-1"
             variant={ButtonVariant.Primary}
             size={ButtonSize.Lg}
-            disabled={isInvalidData || isSubmittingClaim}
+            disabled={
+              isInvalidData ||
+              isSubmittingClaim ||
+              basicFunctionalityToken === undefined
+            }
             onClick={handleSubmitClaim}
           >
             {t('shieldClaimSubmit')}

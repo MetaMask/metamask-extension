@@ -4,6 +4,7 @@ import { isProduction } from '../../../shared/lib/environment';
 import { captureException } from '../../../shared/lib/sentry';
 import packageJson from '../../../package.json';
 import { getNormalizedLocale } from '../../../shared/constants/locales';
+import type { BasicFunctionalityToken } from '../../../shared/lib/basic-functionality-token';
 
 const APP_VERSION = packageJson.version;
 const CONTENT_TYPE = 'promotionalBanner';
@@ -116,7 +117,12 @@ async function fetchEntries(
   return json as ContentfulBannerResponse;
 }
 
+/**
+ * @param _token - From `getBasicFunctionalityTokenSelector`: Contentful is an external host.
+ * @param locale - Locale to request, when the content is maintained in it.
+ */
 export async function fetchCarouselSlidesFromContentful(
+  _token: BasicFunctionalityToken,
   locale?: string,
 ): Promise<{
   prioritySlides: CarouselSlide[];

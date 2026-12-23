@@ -10,6 +10,7 @@ import {
   CircuitState,
 } from 'cockatiel';
 import { Messenger } from '@metamask/messenger';
+import type { BasicFunctionalityToken } from '../../../shared/lib/basic-functionality-token';
 import getFetchWithTimeout from '../../../shared/lib/fetch-with-timeout';
 import { DeleteRegulationStatus } from '../../../shared/constants/metametrics';
 import { DataDeletionServiceMethodActions } from './data-deletion-service-method-action-types';
@@ -252,10 +253,15 @@ export class DataDeletionService {
    * returns a "regulation ID" to keep track of this request and get status updates for it.
    * https://docs.segmentapis.com/tag/Deletion-and-Suppression#operation/createSourceRegulation
    *
+   * @param _token - Proof that Basic Functionality is on; Segment is an
+   * external service.
    * @param analyticsId - The ID associated with the analytics data that we will be deleting.
    * @returns The regulation ID for the deletion request.
    */
-  async createDataDeletionRegulationTask(analyticsId: string): Promise<string> {
+  async createDataDeletionRegulationTask(
+    _token: BasicFunctionalityToken,
+    analyticsId: string,
+  ): Promise<string> {
     const response = await this.#createDataDeletionTaskPolicy.execute(() =>
       this.#fetchWithTimeout(
         `${this.#analyticsDataDeletionEndpoint}/regulations/sources/${
@@ -284,10 +290,13 @@ export class DataDeletionService {
    * Fetch the status of the given deletion request.
    * https://docs.segmentapis.com/tag/Deletion-and-Suppression#operation/getRegulation
    *
+   * @param _token - Proof that Basic Functionality is on; Segment is an
+   * external service.
    * @param deleteRegulationId - The Segment "regulation ID" for the deletion request to check.
    * @returns The status of the given deletion request.
    */
   async fetchDeletionRegulationStatus(
+    _token: BasicFunctionalityToken,
     deleteRegulationId: string,
   ): Promise<DeleteRegulationStatus> {
     const response = await this.#fetchStatusPolicy.execute(() =>

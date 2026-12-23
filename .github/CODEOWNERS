@@ -413,6 +413,10 @@ shared/lib/external-service-clients*.ts                                   @MetaM
 shared/lib/basic-functionality-token*.ts                                  @MetaMask/extension-platform
 app/scripts/lib/basic-functionality-token.ts                              @MetaMask/extension-platform
 ui/selectors/basic-functionality-token.ts                                 @MetaMask/extension-platform
+app/scripts/lib/defi-referrals/referral-api-check.proof.ts                @MetaMask/extension-platform
+ui/components/ui/survey-toast/survey-toast.proof.ts                       @MetaMask/extension-platform
+ui/hooks/useCarouselManagement/fetchCarouselSlidesFromContentful.proof.ts @MetaMask/extension-platform
+ui/components/multichain/networks-form/use-safe-chains.proof.ts           @MetaMask/extension-platform @MetaMask/core-extension-ux
 
 # Exclusions (no codeowners are assigned to these files)
 # ⚠️--------------Keep this section last--------------⚠️
